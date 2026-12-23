@@ -16,7 +16,7 @@ import { paperLitter, PENN_MAGS } from './heroes/pennDress';
 import { PACKS, SALON, GEAR } from '../runtime/shopCards';
 
 type Side = 'x0' | 'x1';
-export const HERO_SHOPS = new Set(['beauty', 'pawn', 'bodega', 'hardware', 'shoe_repair', 'coffee_shop']);
+export const HERO_SHOPS = new Set(['beauty', 'pawn', 'bodega', 'hardware', 'shoe_repair', 'coffee_shop', 'clothing', 'barber']);
 export function rng(seed: string) { let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; }; }
 /** false when a footprint stands in the street door's path (2.2 m landing) or the back room door's */
 export const clear = (s: ShopShell, x0: number, x1: number, z0: number, z1: number) => !(x1 > s.doorX - 0.9 && x0 < s.doorX + 0.9 && z0 < s.z0 + 2.2) && !(s.backDoorX !== null && x1 > s.backDoorX - 0.6 && x0 < s.backDoorX + 0.6 && z1 > s.z1 - 1.1);
@@ -159,7 +159,7 @@ export function useWear(k: Kit, s: ShopShell, seed: string, o: { tiles?: Mat; le
 
 type Fr = { x: number; z: number; yaw: number };
 /** a rounded-rectangle loop in frame f, centred on local (cx, cz), half sizes hw x hd, corner radius r, at height y */
-function loop(k: Kit, f: Fr, cx: number, cz: number, hw: number, hd: number, r: number, y: number): [number, number, number][] {
+export function loop(k: Kit, f: Fr, cx: number, cz: number, hw: number, hd: number, r: number, y: number): [number, number, number][] {
   const per = k.low ? 2 : 4, out: [number, number, number][] = []; r = Math.min(r, hw, hd);
   for (const [q, sx, sv] of [[0, 1, 1], [1, -1, 1], [2, -1, -1], [3, 1, -1]]) for (let i = 0; i < per; i++) { const a = (q + i / (per - 1)) * Math.PI / 2, [wx, wz] = P.toWorld(f, cx + sx * (hw - r) + Math.cos(a) * r, cz - (sv * (hd - r) + Math.sin(a) * r)); out.push([wx, y, wz]); }
   return out;

@@ -36,7 +36,9 @@ first and update it last.
 ## W 23rd St row (exteriors' new fronts, Nos. 14 to 22)
 - Layout: `src/interiors/slice.ts` row(), from exteriors' `docs/exteriors/row_bays.json`: the narrow bay is a stair door, the wide one a shop with its door in the middle. No reveals of ours; the fronts are exteriors'.
 - Built (`src/interiors/gen/rowShops.ts`, board `docs/interiors/w23_shops_v1.jpg`, gallery only): No. 14 hardware, No. 16 shoe repair, No. 18 coffee shop. High 45k / Low 20k vertices a shop at most.
-- Laid out with the generic interiors, not yet dressed: No. 20 clothing (pool hall upstairs), No. 22 barber.
+- No. 20 men's clothing and No. 22 barber shop (2026-12-23, `src/interiors/gen/rowShops2.ts`, board `docs/interiors/w23_shops_20_22_v1.jpg`).
+- Light (`rowLight`): by day the show window lights the front and the lamps drop to 42%; in the evening the lamps carry the room and are 1.25 to 1.6 times as strong as before. All five, day beside evening: `docs/interiors/w23_shops_v2_day_evening.jpg`.
+- No. 18's back counter has steel sheets, a range, a stained hood and plates.
 - Next, in exteriors' order: buildings 1462, 2833, 1865, 2105 ...
 
 ## Story rooms

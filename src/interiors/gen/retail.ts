@@ -16,6 +16,7 @@ function runClear(s: ShopShell, side: 'x0' | 'x1', depth: number, along0: number
 import { wallFrame } from './food';
 import { beautyHero, pawnHero, salonBasin, pledges, nearZ } from './sliceHero';
 import { hardwareHero, shoeHero } from './rowShops';
+import { barberHero, menswearHero } from './rowShops2';
 import type { ShopKind } from '../catalog';
 
 /** the vertical slice's units: their hero dressing (sliceHero.ts) replaces a few generic props below */
@@ -73,6 +74,7 @@ export function genPawn(c: GenCtx) {
 }
 
 export function genBarber(c: GenCtx, beauty = false) {
+  if (!beauty && SLICE_ID.test(c.unit.id) && c.unit.w > 5 && c.unit.d > 10) return barberHero(c);
   const { k, r } = c; const s = shopShell(c, beauty ? 'beauty' : 'barber'); shopLights(c, s);
   const D = s.z1 - s.z0, W = s.x1 - s.x0;
   const side: 'x0' | 'x1' = s.doorX < (s.x0 + s.x1) / 2 ? 'x1' : 'x0';
@@ -172,6 +174,7 @@ export function genNewsstand(c: GenCtx) {
 }
 
 export function genClothing(c: GenCtx, kind: ShopKind) {
+  if (kind === 'clothing' && SLICE_ID.test(c.unit.id) && c.unit.w > 5 && c.unit.d > 10) return menswearHero(c);
   const { k, r } = c; const s = shopShell(c, kind); shopLights(c, s, { kind: kind === 'fur_showroom' ? 'globe' : undefined, intensity: 1.15 });
   const D = s.z1 - s.z0, W = s.x1 - s.x0;
   const side: 'x0' | 'x1' = s.doorX < (s.x0 + s.x1) / 2 ? 'x1' : 'x0';

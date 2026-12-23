@@ -10,19 +10,26 @@ import type { Kit } from '../kit/Kit';
 import { type GenCtx, type ShopShell, shopShell, backRoom } from './common';
 import { finish, card, useWear, turned, pad, rng, clear } from './sliceHero';
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 /** a wall as a board: a = along it, y = up, o = out into the room */
-type Board = (a: number, y: number, o: number) => V3;
-const side = (x: number, n: number): Board => (a, y, o) => [x + n * o, y, a];
-const back = (z: number): Board => (a, y, o) => [a, y, z - o];
-const OAK = tint(M.wood, '#7a5230', { wear: 0.7 }), OAK_DK = tint(M.woodDark, '#4a2e18', { wear: 0.6 }), HANDLE = tint(M.wood, '#b08850'), STEEL = tint(M.steel, '#8d8f8c'), BLUED = tint(M.steel, '#4c5054'), GALV = tint(M.steel, '#a3a8a6', { wear: 0.6 }), BRASS = tint(M.chrome, '#b09048'), CAST = tint(M.steel, '#3a4a40', { wear: 0.6 }), RED = tint(M.paintRed, '#9a2a1e');
-const NEAR = { lod: 'near' } as const;
-function slab(k: Kit, B: Board, a0: number, a1: number, y0: number, y1: number, o0: number, o1: number, m: Mat, o: Parameters<Kit['box']>[7] = { occlude: false }) { const p = B(a0, y0, o0), q = B(a1, y1, o1); k.box(Math.min(p[0], q[0]), y0, Math.min(p[2], q[2]), Math.max(p[0], q[0]), y1, Math.max(p[2], q[2]), m, o); }
+export type Board = (a: number, y: number, o: number) => V3;
+export const side = (x: number, n: number): Board => (a, y, o) => [x + n * o, y, a];
+export const back = (z: number): Board => (a, y, o) => [a, y, z - o];
+export const OAK = tint(M.wood, '#7a5230', { wear: 0.7 }), OAK_DK = tint(M.woodDark, '#4a2e18', { wear: 0.6 }), HANDLE = tint(M.wood, '#b08850'), STEEL = tint(M.steel, '#8d8f8c'), BLUED = tint(M.steel, '#4c5054'), GALV = tint(M.steel, '#a3a8a6', { wear: 0.6 }), BRASS = tint(M.chrome, '#b09048'), CAST = tint(M.steel, '#3a4a40', { wear: 0.6 }), RED = tint(M.paintRed, '#9a2a1e');
+/**
+ * How these shops are lit (oversight, 23 Dec: "daylight falls in by day, the lamps carry the evening", "judge by lamp values"):
+ * the show window lets in about what a north light does over the first meters, the lamps drop to under half by day (the front is lit
+ * from the street, they carry the back), and at night they are as strong as the tubes and bulbs an owner of 1974 would have put up.
+ */
+export function rowLight(k: Kit, cell: number, lamps: number) { const c = k.cells[cell]; c.win = 3.6; c.lampDay = 0.42; for (const l of k.lights) if (l.cell === cell && l.kind !== 'neon' && l.kind !== 'window') l.intensity *= lamps; }
+const BLACKISH = tint(M.black, '#1a1816');
+export const NEAR = { lod: 'near' } as const;
+export function slab(k: Kit, B: Board, a0: number, a1: number, y0: number, y1: number, o0: number, o1: number, m: Mat, o: Parameters<Kit['box']>[7] = { occlude: false }) { const p = B(a0, y0, o0), q = B(a1, y1, o1); k.box(Math.min(p[0], q[0]), y0, Math.min(p[2], q[2]), Math.max(p[0], q[0]), y1, Math.max(p[2], q[2]), m, o); }
 /** a flat face on the board, `o` out (four vertices: labels, samples, small ware) */
-function leaf(k: Kit, B: Board, a0: number, a1: number, y0: number, y1: number, o: number, m: Mat) {
+export function leaf(k: Kit, B: Board, a0: number, a1: number, y0: number, y1: number, o: number, m: Mat) {
   const p = B(a0, y0, o), q = B(a1, y0, o), u = B(a0, y0, o + 1), nx = u[0] - p[0], nz = u[2] - p[2]; k.quad(p, [q[0] - p[0], 0, q[2] - p[2]], [0, y1 - y0, 0], [nx, 0, nz], m, { tess: 99 });
 }
-const rod = (k: Kit, B: Board, a: V3, b: V3, r: number, m: Mat, seg = 4) => k.tube(B(...a), B(...b), r, m, k.low ? 3 : seg);
+export const rod = (k: Kit, B: Board, a: V3, b: V3, r: number, m: Mat, seg = 4) => k.tube(B(...a), B(...b), r, m, k.low ? 3 : seg);
 /** a ring of tube in the board's plane (rope, hose and cord coils) */
 function coil(k: Kit, B: Board, a: number, y: number, o: number, R0: number, r: number, turns: number, m: Mat, oval = 1.25) {
   const N = k.low ? 7 : 12; for (let t = 0; t < (k.low ? 1 : Math.min(2, turns)); t++) { const rr = R0 - t * r * 0.7, off = o + t * r * 1.5, da = Math.sin(t * 2.3) * r; for (let q = 0; q < N; q++) { const p = q / N * 6.2832, s = (q + 1) / N * 6.2832; k.tube(B(a + da + Math.cos(p) * rr, y + Math.sin(p) * rr * oval, off), B(a + da + Math.cos(s) * rr, y + Math.sin(s) * rr * oval, off), r, m, 3); } }
@@ -69,7 +76,7 @@ function paintCan(k: Kit, x: number, y: number, z: number, r: number, h: number,
   k.cyl(x, y, z, r, h - 0.006, tint(M.paper, C), seg, { top: false }); k.cyl(x, y + h - 0.006, z, r + 0.002, 0.006, tint(M.steel, '#b4b8b6'), seg);
   if (!k.low) { const nx = -Math.sin(yaw), nz = -Math.cos(yaw), w = r * 1.1; k.quad([x + nx * (r + 0.002) + nz * w / 2, y + h * 0.28, z + nz * (r + 0.002) - nx * w / 2], [-nz * w, 0, nx * w], [0, h * 0.4, 0], [nx, 0, nz], tint(M.paper, pi % 2 ? '#efe6cc' : '#e0c878'), { tess: 99 }); }
 }
-const SEG = (k: Kit) => (k.low ? 7 : 9);
+export const SEG = (k: Kit) => (k.low ? 7 : 9);
 /** open shelving on a side wall; fn(a, y, room) stocks one spot and says how far it reached */
 function shelfRun(k: Kit, B: Board, a0: number, a1: number, h: number, lv: number, d: number, stock: (a: number, y: number, room: number, l: number, end: number) => number) {
   slab(k, B, a0, a1, 0, h, 0, 0.015, tint(M.paneling, '#8c7650', { wear: 0.6 })); const n = Math.max(1, Math.round((a1 - a0) / 1.25)), st = (h - 0.1) / lv;
@@ -145,7 +152,7 @@ export function hardwareHero(c: GenCtx) {
   const g = tint(M.enamelGreen, '#2f5a40'); for (const z of [s.z0 + 2.2, s.z0 + 4.4, s.z0 + 7.2]) P.pendant(k, wx + n * 1.2, z, s.H, 0.95, 2.9, g); for (const z of [s.z0 + 2.4, s.z0 + 5.6, s.z0 + 8.6]) P.pendant(k, ox - n * 1.35, z, s.H, 0.95, 2.8, g);
   k.light(cx, s.H - 0.4, s.z0 + 1.2, [0.94, 1.0, 0.94], 1.4, 'tube', undefined, 2, true); P.fluorescent(k, cx, s.z0 + 1.2, s.H, 1.22, 1.6);
   useWear(k, s, id, { ledges: [[Math.min(wx, wx + n * 0.3), 2.252, d0, Math.max(wx, wx + n * 0.3), d1]] }); void L;
-  backRoom(c, s, 'storage');
+  rowLight(k, s.cell, 1.6); backRoom(c, s, 'storage');
 }
 /** a pail or tub: flared, rolled rim, bail; `up` = seen from below, hung by its bail */
 function pail(k: Kit, x: number, y: number, z: number, r: number, h: number, m: Mat, up = false) {
@@ -221,7 +228,7 @@ export function shoeHero(c: GenCtx) {
     card(k, ox - n * 0.03, 2.2, (r0 + r1) / 2, 1.9, 0.44, -n, 0, 'shop_board', 'NOT RESPONSIBLE FOR SHOES|LEFT OVER 30 DAYS'); }
   for (let q = 0; q < 6; q++) { const x = ox - n * (0.16 + (q % 3) * 0.17), z = s.z1 - 0.24 - Math.floor(q / 3) * 0.2; if (clear(s, x - 0.1, x + 0.1, z - 0.1, z + 0.1)) k.cyl(x, 0, z, 0.075, 1.0 + (q % 3) * 0.13, tint(M.vinylBrown, ['#8a5a34', '#5a3420', '#1e1814', '#a87848'][q % 4]), 12); }   // rolled hides
   const g = tint(M.enamelGreen, '#2f5a40'); for (const z of [s.z0 + 1.9, s.z0 + 4.3, s.z0 + 6.6, s.z0 + 9]) if (z < s.z1 - 0.6) P.pendant(k, (s.x0 + s.x1) / 2 + n * -0.15, z, s.H, 0.95, 2.7, g);
-  useWear(k, s, id, {}); backRoom(c, s, 'storage');
+  useWear(k, s, id, {}); rowLight(k, s.cell, 1.6); backRoom(c, s, 'storage');
 }
 /** the outsole stitcher: a cast column on a splayed foot, the head with its horn, a handwheel, the thread cone */
 function stitcher(k: Kit, x: number, z: number, n: number) {
@@ -256,11 +263,28 @@ export function coffeeHero(c: GenCtx, s: ShopShell, sd: 'x0' | 'x1', cz: number,
     slab(k, O, a0, a1, 1.02, 1.055, 0, 0.27, PINK); slab(k, O, a0, a1, 1.025, 1.05, 0.27, 0.276, CH); { const p = O((a0 + a1) / 2, 1.03, 0.13); k.collider({ c: p, h: [0.13, 0.03, (a1 - a0) / 2], yaw: 0 }); const q = O(a0, 0, 0), w = O(a1, 0, 0.27); k.record('shelf', q[0], 1.02, q[2], w[0], 1.055, w[2]); }
     for (let a = a0 + 0.2; a < a1; a += 0.95) { rod(k, O, [a, 0.78, 0.01], [a, 1.02, 0.23], 0.011, CH, 6); slab(k, O, a - 0.012, a + 0.012, 0.74, 1.02, 0, 0.012, CH); }
     // the day's specials lettered on paper and tacked up in a row, a soda fountain's worth of them, sun-yellowed
-    { const SP = ['MEAT LOAF|MASHED & VEG~1.65', 'CHICKEN SOUP|CUP .35~BOWL .55', 'LIVER & ONIONS~1.75', 'BLT|ON TOAST~.95', 'EGG CREAM|OUR OWN SYRUP~.35', 'TODAY|SPLIT PEA SOUP~.45', 'FRESH PIE|A LA MODE~.75', 'GRILLED CHEESE|W/ TOMATO~.80', 'NO CHECKS|PLEASE', 'WESTERN OMELET~1.35', 'RICE PUDDING~.40', 'HOT PASTRAMI|ON RYE~1.60'];
+    { const SP = ['MEAT LOAF|WITH 2 VEG|1.65', 'CHICKEN SOUP|CUP .35|BOWL .55', 'LIVER|& ONIONS 1.75', 'BLT|ON TOAST~.95', 'EGG CREAM|OUR OWN SYRUP~.35', 'TODAY|SPLIT PEA SOUP~.45', 'FRESH PIE|A LA MODE~.75', 'GRILLED CHEESE|W/ TOMATO~.80', 'NO CHECKS|PLEASE', 'WESTERN|OMELET 1.35', 'RICE|PUDDING .40', 'HOT PASTRAMI|ON RYE 1.60'];
       for (let a = a0 + 0.3, q = 0; a < a1 - 0.2; a += 0.56 + (q % 3) * 0.04, q++) { const y = 1.74 + ((q * 5) % 3 - 1) * 0.05, w = q % 4 === 2 ? 0.5 : 0.44, h = q % 4 === 2 ? 0.26 : 0.32; card(k, ox - n * 0.004, y, a, w, h, -n, 0, 'shop_board', SP[q % SP.length]); for (const e of [-1, 1]) leaf(k, O, a + e * w * 0.44 - 0.012, a + e * w * 0.44 + 0.012, y + h / 2 - 0.02, y + h / 2 + 0.025, 0.006, tint(M.paper, '#d8cfa8')); } }
     for (let a = a0 + 0.35, q = 0; a < a1 - 0.2; a += 0.62, q++) { const p = O(a, 1.055, 0.14); if (q % 3 === 0) { k.box(p[0] - 0.05, 1.055, p[2] - 0.06, p[0] + 0.05, 1.17, p[2] + 0.06, CH, { occlude: false }); const g = O(a + 0.15, 1.055, 0.13); k.cyl(g[0], 1.055, g[2], 0.03, 0.1, tint(M.glass, '#efeade'), 8); k.cyl(g[0], 1.155, g[2], 0.031, 0.03, CH, 8, { r1: 0.01 }); } else if (R() < 0.7) { k.cyl(p[0], 1.055, p[2], 0.07, 0.008, M.porcelain, 12); k.cyl(p[0], 1.063, p[2], 0.034, 0.065, M.porcelain, 10, { r1: 0.042, top: false }); k.cyl(p[0], 1.115, p[2], 0.037, 0.003, tint(M.paper, '#3a2214'), 10); } else { const g = O(a, 1.055, 0.15); k.obox(g[0], 1.06, g[2], 0.13, 0.006, 0.1, 0.2, tint(M.newsprint, '#d4ccb6'), { occlude: false }); } }
     for (let a = a0 + 0.3, q = 0; a < a1 - 0.2; a += 0.78, q++) { const w = q % 3 === 1 ? 0.5 : 0.36, h = q % 3 === 1 ? 0.36 : 0.44, y = 2.5 + (q % 2) * 0.05; slab(k, O, a - w / 2 - 0.025, a + w / 2 + 0.025, y - h / 2 - 0.025, y + h / 2 + 0.025, 0, 0.02, q % 2 ? OAK_DK : M.black); const p = O(a, y, 0.022); k.artSlot('photo', p[0], y, p[2], w, h, -n, 0); } } }
+  // the back counter: brushed steel up the wall behind it, in sheets with a cap and screws; plates in stacks, glasses upside down on a rack, soup in its warmers
+  { const SS = tint(M.mirror, '#9fa09a'), a0 = cz, a1 = zEnd, n0 = Math.max(1, Math.round((a1 - a0) / 1.22)), sw = (a1 - a0) / n0, STL = tint(M.steel, '#b0b2ad');
+    for (let q = 0; q < n0; q++) { slab(k, A, a0 + q * sw + 0.004, a0 + (q + 1) * sw - 0.004, 0.94, 1.44, 0, 0.04, SS); slab(k, A, a0 + (q + 1) * sw - 0.014, a0 + (q + 1) * sw + 0.014, 0.94, 1.44, 0.04, 0.043, STL); if (!k.low) for (const y of [1.0, 1.2, 1.4]) rod(k, A, [a0 + (q + 1) * sw, y, 0.042], [a0 + (q + 1) * sw, y, 0.046], 0.005, CH, 5); }
+    slab(k, A, a0, a1, 1.43, 1.445, 0, 0.046, STL); slab(k, A, a0, a1, 0.92, 0.95, 0, 0.055, STL);
+    // the range at the kitchen end: a broiler and open burners with stock pots, under a hood that has seen twenty years of bacon
+    const c1 = zEnd - 0.12, c0 = Math.max(cz + (zEnd - cz) * 0.66, c1 - 1.9), IRN = tint(M.steel, '#2b2927', { wear: 0.8 }), GR = tint(M.paper, '#5a4220', { wear: 0.9 });
+    slab(k, A, c0, c1, 0.92, 1.09, 0.04, 0.6, tint(M.steel, '#8f918c')); slab(k, A, c0 + 0.03, c1 - 0.03, 1.09, 1.1, 0.07, 0.57, IRN); for (let q = 0; q < 6; q++) rod(k, A, [c0 + 0.14 + q * (c1 - c0 - 0.28) / 5, 1.0, 0.6], [c0 + 0.14 + q * (c1 - c0 - 0.28) / 5, 1.0, 0.628], 0.02, BLACKISH, 8);
+    const half = c0 + (c1 - c0) * 0.52; for (let a = c0 + 0.06; a < half - 0.04; a += k.low ? 0.09 : 0.042) rod(k, A, [a, 1.115, 0.1], [a, 1.115, 0.54], 0.007, IRN, 4); for (const [a, o] of [[0.24, 0.2], [0.24, 0.43], [0.7, 0.2], [0.7, 0.43]] as [number, number][]) { const p = A(half + a, 1.1, o); k.tube(A(half + a - 0.13, 1.115, o), A(half + a + 0.13, 1.115, o), 0.007, IRN, 4); k.tube(A(half + a, 1.115, o - 0.1), A(half + a, 1.115, o + 0.1), 0.007, IRN, 4); k.cyl(p[0], 1.1, p[2], 0.05, 0.008, IRN, 10); }
+    for (const [a, o, rr, h] of [[0.24, 0.24, 0.13, 0.2], [0.7, 0.42, 0.1, 0.12]] as [number, number, number, number][]) { const p = A(half + a, 1.123, o); turned(k, p[0], p[2], [[rr * 0.96, 1.123], [rr, 1.14], [rr, 1.123 + h], [rr * 1.04, 1.128 + h], [rr * 0.7, 1.15 + h]], tint(M.steel, '#a8a9a4'), 14); k.cyl(p[0], 1.15 + h, p[2], 0.018, 0.02, BLACKISH, 8); }
+    k.variant('grill', NEAR, () => { for (let q = 0; q < 4; q++) { const p = A(c0 + 0.16 + (q % 2) * 0.2, 1.125, 0.2 + Math.floor(q / 2) * 0.2); k.cyl(p[0], 1.122, p[2], 0.05, 0.014, tint(M.paper, q === 3 ? '#8a4a30' : '#4a2a1a'), 10); } const e = A(c0 + 0.55, 1.13, 0.5); k.obox(e[0], 1.128, e[2], 0.045, 0.003, 0.05, 0.4, tint(M.steel, '#b0b2ad'), { occlude: false }); k.tube([e[0] + n * 0.04, 1.13, e[2]], [e[0] + n * 0.2, 1.17, e[2] + 0.05], 0.009, OAK_DK, 5); });
+    // the hood: a lip, sloping sides to the wall, slatted filters under it, its duct, and what has run down and hardened
+    const h0 = c0 - 0.08, h1 = c1 + 0.08, V = (a: number, y: number, o: number) => A(a, y, o), HD = tint(M.steel, '#8a8a82', { wear: 0.9 }); slab(k, A, h0, h1, 1.74, 1.9, 0, 0.72, HD);
+    k.loft([[V(h0, 1.9, 0.004), V(h0, 1.9, 0.72), V(h1, 1.9, 0.72), V(h1, 1.9, 0.004)], [V(h0 + 0.3, 2.42, 0.004), V(h0 + 0.3, 2.42, 0.36), V(h1 - 0.3, 2.42, 0.36), V(h1 - 0.3, 2.42, 0.004)]], HD, { capEnd: true, flip: n < 0 }); { const p = A((h0 + h1) / 2, 2.42, 0.19); k.cyl(p[0], 2.4, p[2], 0.13, s.H - 2.4, tint(M.steel, '#7c7d77', { wear: 0.9 }), 12, { top: false }); }
+    for (let a = h0 + 0.05; a < h1 - 0.05; a += k.low ? 0.16 : 0.07) slab(k, A, a, a + 0.03, 1.732, 1.742, 0.08, 0.66, IRN); const RB = rng(id + 'hood'); for (let q = 0; q < (k.low ? 8 : 26); q++) { const a = h0 + 0.03 + RB() * (h1 - h0 - 0.1), w = 0.006 + RB() * 0.02, d = 0.03 + RB() * 0.11; leaf(k, A, a, a + w, 1.9 - d, 1.9, 0.7215 + q * 0.00005, tint(GR, RB() < 0.5 ? '#4a3418' : '#6a4c22')); } slab(k, A, h0, h1, 1.735, 1.755, 0.715, 0.728, GR); { const p = A((h0 + h1) / 2, 1.82, 0.3); k.light(p[0] + n * 0.1, 1.68, p[2], [1, 0.86, 0.62], 0.9, 'bulb', undefined, 2, true); }
+    // plates and bowls in stacks along the free counter, the glass rack over the sink end
+    const PL = (a: number, o: number, cnt: number, rr: number) => { const p = A(a, 0.94, o); if (k.low) { k.cyl(p[0], 0.94, p[2], rr, cnt * 0.013, M.porcelain, 10); return; } for (let u = 0; u < cnt; u++) k.cyl(p[0] + (RB() - 0.5) * 0.004, 0.94 + u * 0.013, p[2] + (RB() - 0.5) * 0.004, rr * 0.62, 0.011, M.porcelain, 14, { r1: rr }); };
+    for (let a = c0 - 0.2, q = 0; a > cz + (zEnd - cz) * 0.56 && q < 5; a -= 0.27, q++) PL(a, 0.4 - (q % 2) * 0.13, 7 + Math.floor(RB() * 9), q % 3 === 2 ? 0.085 : 0.125); }
   // light over the counter: a row of small enamel shades
   for (let a = cz + 0.6; a < zEnd - 0.2; a += 1.45) { const p = A(a, 0, face - 0.3); P.pendant(k, p[0], p[2], s.H, Math.max(0.8, s.H - 2.35), 1.7, tint(M.enamelGreen, '#7a2e22')); }
-  useWear(k, s, id, { tiles: tint(M.subway, '#5d8478') });
+  useWear(k, s, id, { tiles: tint(M.subway, '#5d8478') }); rowLight(k, s.cell, 1.6);
 }

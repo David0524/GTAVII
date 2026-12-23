@@ -19,7 +19,7 @@ export const isSliceShopUnit = (id: string) => /^b\d+s\d+$/.test(id);
 
 export function windowDisplay(c: GenCtx) {
   const { k, unit: u } = c;
-  if (SKIP.has(u.kind)) return;
+  if (SKIP.has(u.kind) || ((u.kind === 'clothing' || u.kind === 'barber') && u.w > 5 && u.d > 10)) return;   // (rowShops2.ts dresses its own windows)
   const wins = facadeOpenings(u, c.b.year, c.b.fh).filter((q) => q.kind === 'window');
   const hh = (a: number, b: number) => { const v = Math.sin(a * 12.9898 + b * 78.233 + u.w * 3.1) * 43758.5453; return v - Math.floor(v); };
   const pv = k.cur; k.use(0);
@@ -101,13 +101,14 @@ export function shopAge(c: GenCtx) {
   const [x0, , z0, x1, H, z1] = k.cells[ci].box as number[];
   k.fillOf(ci, 0.3);
   // the tubes a little dimmer (aged diffusers; no color shift, the lamps keep their own white): falloff and dark corners instead of an even wash
-  for (const L of k.lights) if (L.cell === ci) { L.intensity *= 0.76; }
+  const own = k.cells[ci].win !== undefined;   // the W 23rd St row sets its own light (rowShops.ts rowLight) and floor wear
+  if (!own) for (const L of k.lights) if (L.cell === ci) { L.intensity *= 0.76; }
   const pv = k.cur; k.use(ci);
   const DIRT = tint(M.concrete, '#3e362c');
   for (const [wx, nx] of [[PARTY, 1], [u.w - PARTY, -1]] as [number, number][]) {
     smokeStain(k, wx, z0 + 0.3, wx, z1 - 0.2, nx, 0, H - 1.3, H - 0.02);
     const a = wx + nx * 0.003, b = wx + nx * 0.005; k.box(Math.min(a, b), 0, z0 + 0.3, Math.max(a, b), 0.12, z1 - 0.2, DIRT, { occlude: false });
   }
-  wornLane(k, u.door.t, WALL_T + 0.4, (x0 + x1) / 2, z1 - 1.4, 0.9, 0);
+  if (!own) wornLane(k, u.door.t, WALL_T + 0.4, (x0 + x1) / 2, z1 - 1.4, 0.9, 0);
   k.use(pv);
 }
