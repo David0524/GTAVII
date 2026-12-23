@@ -815,15 +815,19 @@ async function main() {
     }
     // how the player looks, walking through a crowd as thick as the game's: remarks from people near and facing them, one at a time, none in a scene
     {
-      const s2 = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 300, fetchBinary }); await s2.load(); s2.setClock(14 * 60); const look: Record<string, number> = {}; let last = -1e9, bad = '', T = 0, quiet = false;
+      const s2 = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 300, fetchBinary }); await s2.load(); s2.setClock(14 * 60); const look: Record<string, number> = {}; let last = -1e9, bad = '', T = 0, quiet = false, eyes = 0, atMe = 0, solo = 0; const remarked = new Map<number, number>();
       for (let k = 0; k < 900; k++) s2.update(SIM_DT, f);
       const w = s2.debugAgents().peds.filter((p) => p.state === 'walk'), busy = (p: { x: number; z: number }) => w.filter((q) => Math.hypot(q.x - p.x, q.z - p.z) < 20).length, b2 = w.reduce((m, p) => (busy(p) > busy(m) ? p : m), w[0]), me = { x: b2.x, z: b2.z };
       s2.on('pedGreets', (e) => { if (quiet) bad = 'talked over a scene'; if (!e.look) return; look[e.context] = (look[e.context] ?? 0) + 1; const q = s2.debugAgents().peds.find((x) => x.id === e.id)!, dx = me.x - q.x, dz = me.z - q.z, d = Math.hypot(dx, dz);
-        if (T - last < 11.9) bad = `two ${(T - last).toFixed(1)} s apart`; if (d > 5.3) bad = `${d.toFixed(1)} m off`; if ((-Math.sin(q.yaw) * dx - Math.cos(q.yaw) * dz) / d < 0.45) bad = 'facing away'; if (e.context === 'wanted' && /beat_cop|plainclothes/.test(e.pool)) bad = 'a policeman gossiping'; last = T; });
-      const run = (secs: number) => { for (let k = 0; k < secs / SIM_DT; k++) { const q = s2.debugAgents().peds.find((p) => p.id === b2.id); if (q) { me.x = q.x + 1.5; me.z = q.z; } s2.setExternalActors([{ id: 'player', x: me.x, z: me.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); s2.update(SIM_DT, me); T += SIM_DT; } }; // (keeps pace with one of them)
+        if (T - last < 11.9) bad = `two ${(T - last).toFixed(1)} s apart`; if (d > 5.3) bad = `${d.toFixed(1)} m off`; if ((-Math.sin(q.yaw) * dx - Math.cos(q.yaw) * dz) / d < 0.45) bad = 'facing away'; if (e.context === 'wanted' && /beat_cop|plainclothes/.test(e.pool)) bad = 'a policeman gossiping'; last = T; remarked.set(e.id, T); });
+      const run = (secs: number) => { for (let k = 0; k < secs / SIM_DT; k++) { const q = s2.debugAgents().peds.find((p) => p.id === b2.id); if (q) { me.x = q.x + 1.5; me.z = q.z; } s2.setExternalActors([{ id: 'player', x: me.x, z: me.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); s2.update(SIM_DT, me); T += SIM_DT;
+        if (k % 15 === 0) for (const p of s2.peds) { const t = remarked.get(p.id), on = !Number.isNaN(p.lookX); // where people look: at me as they remark, at their company as they talk
+          if (t !== undefined && T - t > 0.1 && T - t < 2.3 && Math.hypot(p.lookX - me.x, p.lookZ - me.z) < 0.01) atMe++; else if (t !== undefined && T - t > 0.1 && T - t < 2.3) bad = 'a remark without a look';
+          if (on && p.groupId && Math.hypot(p.lookX - p.x, p.lookZ - p.z) < 4.5) eyes++; else if (on && !p.groupId && Math.hypot(p.lookX - me.x, p.lookZ - me.z) > 0.01) solo++; } } };
+// (keeps pace with one of them)
       for (const l of ['wanted', 'bad_driving', 'bruised', 'sharp'] as const) { s2.setPlayerLook(l); run(90); }
       quiet = true; s2.setPlayerLook('wanted', true); run(60);
-      report.look = look; if (bad) problems.push(`remarks on the player: ${bad}`); if (!look.wanted || Object.keys(look).length < 3) problems.push(`remarks on the player: too few ${JSON.stringify(look)}`);
+      report.look = look; report.eyes = { company: eyes, atPlayer: atMe }; if (!eyes || !atMe || solo) problems.push(`where people look: ${JSON.stringify({ eyes, atMe, solo })}`); if (bad) problems.push(`remarks on the player: ${bad}`); if (!look.wanted || Object.keys(look).length < 3) problems.push(`remarks on the player: too few ${JSON.stringify(look)}`);
     }
     report.memory = { contexts: ctx, robbedRep: rep.score, helpedRep: sim.reputation(helpedAt.x, helpedAt.z).score, greetings: sim.greetings };
     if (!ctx.greet_known) problems.push(`memory: nobody recalled the favour ${JSON.stringify(ctx)}`);
@@ -899,7 +903,7 @@ async function main() {
       for (const s2 of [direct, remote] as any[]) { s2.setView(f.x, f.z, 0, -1, 75, 60); s2.setExternalActors([{ id: 'player', x: f.x, z: f.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); s2.update(SIM_DT, f); }
       if (direct.vehicles.length !== remote.vehicles.length || direct.peds.length !== remote.peds.length) { worst = Infinity; break; }
       direct.vehicles.forEach((v, i) => { worst = Math.max(worst, Math.abs(v.x - remote.vehicles[i].x) + Math.abs(v.z - remote.vehicles[i].z) + (v.state === remote.vehicles[i].state ? 0 : 99)); });
-      direct.peds.forEach((p, i) => { worst = Math.max(worst, Math.abs(p.x - remote.peds[i].x) + Math.abs(p.z - remote.peds[i].z) + (p.state === remote.peds[i].state && p.archetype === remote.peds[i].archetype ? 0 : 99)); });
+      direct.peds.forEach((p, i) => { worst = Math.max(worst, Math.abs(p.x - remote.peds[i].x) + Math.abs(p.z - remote.peds[i].z) + (p.state === remote.peds[i].state && p.archetype === remote.peds[i].archetype && p.groupId === remote.peds[i].groupId && (Number.isNaN(p.lookX) ? Number.isNaN(remote.peds[i].lookX) : Math.abs(p.lookX - remote.peds[i].lookX) + Math.abs(p.lookZ - remote.peds[i].lookZ) < 0.01) ? 0 : 99)); });
     }
     const pk = (await remote.call<unknown[]>('parkedCars', f.x, f.z, 120)).length, pd = direct.parkedCars(f.x, f.z, 120).length;
     report.worker = { maxViewError: worst, eventsDirect: evD, eventsRemote: evR, parked: [pd, pk] };

@@ -266,7 +266,7 @@ function newPed(S: SimCore, arch: ArchetypeRt, edge: number, s: number): Ped {
     laneF: undefined, hug: undefined, space: 0.6, latGoalT: -1, mate: undefined, mateSide: undefined, mates: undefined, grpNode: undefined, grpEdge: undefined,
     crowded: false, kerbT: 0, jamT: 0, turnTo: undefined, turnNode: undefined, detourV: undefined, detourT: undefined, castId: undefined, scriptId: undefined, regular: undefined, bench: undefined, directions: undefined, door: undefined, incidentCar: undefined, walkFrom: undefined, slotS: -1, slotLat: 0, leanS: -1, leanL: 0, crossNext: -1, yOff: undefined, bumpCd: undefined, bumpPrev: undefined, bumpResponse: undefined,
     vendor: undefined, carry: undefined, carryUntil: undefined, buyCd: undefined, memKind: undefined, memT: undefined, greetCd: undefined, grudge: undefined, grudgeT: undefined, forgive: undefined,
-    lodN: 0, lodT: 0, goHold: 0, faceYaw: undefined, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
+    lodN: 0, lodT: 0, eyesT: -1, vi: 0, goHold: 0, faceYaw: undefined, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
   };
   // where across the sidewalk: slow walkers browse along the shop windows, a few keep to the kerb, the rest keep
   // right (two-way flow), fast ones nearer the middle where they can pass

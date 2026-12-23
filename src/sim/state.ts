@@ -120,6 +120,7 @@ export interface Ped {
   goHold?: number;
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
   turnTo?: number; turnNode?: number;
+  /** looking at the player until this sim time (someone who greets or remarks on them) */ eyesT: number; /** where this ped is in the views (writePedViews) */ vi: number;
 }
 
 export interface Hail { ped: number; road: number; side: number; x: number; z: number; claimedBy: number; t: number }

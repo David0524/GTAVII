@@ -75,6 +75,10 @@ export interface PedView {
   x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number;
   /** where the ped's turn ends (same convention as yaw): yaw while not turning. Characters open the first turn step toward it. */
   turnTo?: number;
+  /** what they're looking at (world x, z; NaN: nothing in particular): the player while greeting them, a companion while talking */
+  lookX: number; lookZ: number;
+  /** people walking together share one: the leader's ped id (0: alone) */
+  groupId: number;
 }
 export type SimEventType = 'honk' | 'collision' | 'nearMiss' | 'hail';
 export interface SimOptions {
@@ -470,8 +474,8 @@ export class Simulation {
   private writePedViews(alpha: number) {
     const S = this.core;
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, brace: undefined }); // (every field up front: one shape)
-    ps.length = S.peds.length;
+    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, brace: undefined, lookX: NaN, lookZ: NaN, groupId: 0 }); // (every field up front: one shape)
+    ps.length = S.peds.length; let pl: { x: number; z: number } | null = null; for (let i = 0; i < S.actors.length; i++) if (S.actors[i].kind === 'player') { pl = S.actors[i]; break; }
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
       o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; const pa = p.lodN && p.lodN > 1 ? Math.min(1, ((S.t - (p.lodT ?? S.t)) / this.dt + alpha) / p.lodN) : alpha; o.x = p.px + (p.x - p.px) * pa; o.z = p.pz + (p.z - p.pz) * pa;
@@ -482,6 +486,16 @@ export class Simulation {
       if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
+      p.vi = i; o.groupId = 0; if (pl && p.eyesT > S.t) { o.lookX = pl.x; o.lookZ = pl.z; } else { o.lookX = NaN; o.lookZ = NaN; }
+    }
+    // company: one id for the group, and they turn to each other now and then as they talk (from the clock and the ids: no draws)
+    for (let i = 0; i < S.peds.length; i++) {
+      const p = S.peds[i]; if (p.mate === undefined) continue;
+      const L = S.pedById.get(p.mate); if (!L || !L.alive || S.peds[L.vi] !== L) continue;
+      const a = ps[i], b = ps[L.vi]; a.groupId = b.groupId = L.id;
+      if ((p.state !== 'walk' && p.state !== 'waitCross') || (L.state !== 'walk' && L.state !== 'waitCross') || Math.abs(a.x - b.x) > 3 || Math.abs(a.z - b.z) > 3) continue;
+      const c = (S.t + L.id * 3.7) % 11;
+      if (c < 3) { if (a.lookX !== a.lookX) { a.lookX = b.x; a.lookZ = b.z; } } else if (c > 4 && c < 6.5 && b.lookX !== b.lookX) { b.lookX = a.x; b.lookZ = a.z; }
     }
   }
 

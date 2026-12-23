@@ -2584,3 +2584,12 @@ than either game.
 the limit is 8). After 3 s he now really squeezes past: he and the people beside him accept 0.28 m, and he may step half a metre outside the usual path at the corner.
 The longest hold on six seeds is 7.2 s, most are 3-4 s. The easy car chase came out with only three events on two seeds (the minimum is four), so easy
 drivers now try something every 8 s instead of 11. Their top speed is unchanged.
+
+## Where people look, and who is together
+
+`PedView` now has `lookX`/`lookZ` (world position, NaN when they look at nothing in particular) and `groupId` (0 when alone). Someone who greets the player or
+remarks on them looks at them for 2.5 s. People walking together share a `groupId` and take turns looking at each other, a few seconds in every eleven.
+Both come from the clock and the ids, so the sim's random draws, and every seed's street, stay the same.
+
+**vs RDR2 / GTA V:** RDR2's people turn their heads to you as they greet you, and companions look at each other as they talk. The sim now gives the renderer what it needs for both;
+it isn't on screen until street crowd turns the heads.

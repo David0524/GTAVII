@@ -131,7 +131,7 @@ export class Memory {
     const h = S.minute / 60;
     const context = dark ? 'brownout' : S.weather === 'rain' ? 'rain' : this.tempF() >= 90 && h > 10 && h < 20 ? 'heat' : h >= 22 || h < 5 ? 'night' : 'idle';
     p.greetCd = S.t + 45; this.ambient++;
-    S.emit('pedGreets', { id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood: 'ambient', recall: null, archetype: p.arch.def.id, x: p.x, z: p.z, ambient: true });
+    p.eyesT = S.t + 2.5; S.emit('pedGreets', { id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood: 'ambient', recall: null, archetype: p.arch.def.id, x: p.x, z: p.z, ambient: true });
   }
 
   private look: PlayerLook | null = null; private quiet = false; remarks = 0;
@@ -155,7 +155,7 @@ export class Memory {
     if (u - Math.floor(u) >= LOOK_CHANCE) return;
     this.nextLook = S.t + LOOK_GAP[look]; this.remarks++;
     const own = p.arch.def.barks ?? '';
-    S.emit('pedGreets', { id: p.id, pool: LOOK_POOLS.has(own) ? own : 'barks.passerby', context: look, mood: look === 'wanted' ? 'wary' : 'neutral', recall: null, archetype: p.arch.def.id, x: p.x, z: p.z, look: true });
+    p.eyesT = S.t + 2.5; S.emit('pedGreets', { id: p.id, pool: LOOK_POOLS.has(own) ? own : 'barks.passerby', context: look, mood: look === 'wanted' ? 'wary' : 'neutral', recall: null, archetype: p.arch.def.id, x: p.x, z: p.z, look: true });
   }
 
   step(dt: number) {
@@ -200,7 +200,7 @@ export class Memory {
         S.emit('pedConfronts', { id: p.id, act: 'shove', target: 'player', x: p.x, z: p.z, archetype: p.arch.def.id });
         this.setGrudge(p, 2); // got it off his chest, for now
       }
-      S.emit('pedGreets', { grudge, recallTag, id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
+      p.eyesT = S.t + 2.5; S.emit('pedGreets', { grudge, recallTag, id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
     });
     void dt;
   }
