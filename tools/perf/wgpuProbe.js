@@ -39,4 +39,16 @@
   };
   D.createRenderBundleEncoder = function (d) { W.bundles++; return cb.call(this, d); };
   const X = GPURenderPassEncoder.prototype.executeBundles; GPURenderPassEncoder.prototype.executeBundles = function (b) { W.executed++; return X.call(this, b); };
+  // totals sampled every 10 s: [t, phase, {created / destroyed counts, live buffer and texture MB, uploads}]. Only explicit
+  // destroy() is seen; objects left to the garbage collector still count as live here
+  const T = { buf: 0, bufX: 0, bufMB: 0, tex: 0, texX: 0, texMB: 0, bind: 0, layout: 0, view: 0, submit: 0, writeN: 0, writeMB: 0 }, bytes = new WeakMap();
+  const bpp = (f) => /bc1|bc4|etc2-rgb8|eac-r11/.test(f) ? 0.5 : /^bc|^etc2|^eac|^astc/.test(f) ? 1 : /rgba32/.test(f) ? 16 : /rgba16/.test(f) ? 8 : /^r8/.test(f) ? 1 : /^(rg8|r16|depth16)/.test(f) ? 2 : 4;
+  const wrap = (P, m, fn) => { const o = P[m]; P[m] = function (...a) { const r = o.apply(this, a); fn(r, a, this); return r; }; };
+  wrap(D, 'createBuffer', (r, [d]) => { T.buf++; T.bufMB += d.size / 1048576; bytes.set(r, d.size / 1048576); });
+  wrap(D, 'createTexture', (r, [d]) => { const z = d.size, w = z.width ?? z[0], h = z.height ?? z[1] ?? 1, n = z.depthOrArrayLayers ?? z[2] ?? 1, b = w * h * n * bpp(d.format) * (d.mipLevelCount > 1 ? 1.33 : 1) * (d.sampleCount || 1) / 1048576; T.tex++; T.texMB += b; bytes.set(r, b); });
+  wrap(GPUBuffer.prototype, 'destroy', (r, a, o) => { if (bytes.has(o)) { T.bufX++; T.bufMB -= bytes.get(o); bytes.delete(o); } });
+  wrap(GPUTexture.prototype, 'destroy', (r, a, o) => { if (bytes.has(o)) { T.texX++; T.texMB -= bytes.get(o); bytes.delete(o); } });
+  wrap(D, 'createBindGroup', () => { T.bind++; }); wrap(D, 'createBindGroupLayout', () => { T.layout++; }); wrap(GPUTexture.prototype, 'createView', () => { T.view++; });
+  wrap(GPUQueue.prototype, 'submit', () => { T.submit++; }); wrap(GPUQueue.prototype, 'writeBuffer', (r, a) => { T.writeN++; T.writeMB += (a[4] !== undefined ? a[4] * (a[2].BYTES_PER_ELEMENT ?? 1) : a[2].byteLength) / 1048576; });
+  W.totals = []; setInterval(() => { W.totals.push([now(), ph(), Object.fromEntries(Object.entries(T).map(([k, v]) => [k, Math.round(v)]))]); }, 10000);
 })();

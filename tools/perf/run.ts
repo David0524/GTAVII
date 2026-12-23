@@ -70,6 +70,9 @@ if (process.argv.includes('--drawby')) await page.addInitScript('globalThis.__pe
 if (process.argv.includes('--promo')) await page.addInitScript('globalThis.__perfPromo = true;'); // parked LOD0 promotion count per second // GL object counters only on soaks (they wrap hot GL calls)
 await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
 if (WEBGPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
+// --wgpu-limits: ask for the adapter's own maxInterStageShaderVariables from outside the game (stands in for a build that requests it)
+if (process.argv.includes('--wgpu-limits')) await page.addInitScript({ content: `(() => { const r = GPUAdapter.prototype.requestDevice; GPUAdapter.prototype.requestDevice = function (d) {
+  return r.call(this, { ...(d || {}), requiredLimits: { ...(d?.requiredLimits || {}), maxInterStageShaderVariables: this.limits.maxInterStageShaderVariables } }); }; })()` });
 const consoleErr: string[] = [];
 page.on('pageerror', (e) => consoleErr.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 300));

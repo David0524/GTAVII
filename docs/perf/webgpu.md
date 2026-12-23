@@ -24,3 +24,11 @@ Title screen only, about 95-110 s per run, one run each.
 - **Fix tested:** requesting `maxInterStageShaderVariables` at the adapter's own limit, injected from outside the game, gave 0 failures on 9.3.4 and on 83fe5015. Not tested on the live build. In the game: pass `requiredLimits` to `WebGPURenderer`, capped at what the adapter reports, since the request fails if it asks for more.
 - An adapter that offers only 16 would still fail, so the garment shader should also lose at least one input.
 - **Not known:** whether every desktop browser counts `front_facing` toward the limit. The Chromium used here does.
+
+## First play run on WebGPU: 9.3.4, High (12-23)
+Local 9.3.4 (ea523d31), New Game, dialogue, walk, then 5 minutes of play. SwiftShader, one run.
+- **Reaches play and stays alive.** No device loss, no validation errors. 4 failed clothing pipelines, all before play.
+- **Main-loop CPU is far higher than on WebGL2:** 498 ms per frame at play start, 794 ms six minutes later. WebGL2 on the same build: about 40 ms. Cause unknown. It may be the main thread waiting on SwiftShader's slow GPU process, so it is not yet evidence about real desktops. A profiled run is queued.
+- **It climbs while draws fall** (607 -> 442 per frame).
+- **GPU process memory climbs:** 7.0 -> 8.9 GB in 4 minutes, about 460 MB a minute, with the game's geometries (about 830) and textures (about 155) flat and the page process swinging without a trend. WebGL2 High uses about 2.0 GB there. Cause unknown; `wgpuProbe.js` now samples buffers, textures, bind groups and uploads every 10 s.
+- Measured by oversight, New Game on WebGPU High: the live build's scene pass was rejected at least 151 times by the opening; 9.3.5 rejected none, with the clothing missing; 9.3.5 plus the adapter limit ran with 0 errors into play.
