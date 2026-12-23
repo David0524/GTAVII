@@ -616,9 +616,12 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number, o
   const phone = 'NEW YORK, N.Y.  •  KLondike 5-0' + LIVERY_LINES[Math.floor(r() * LIVERY_LINES.length)];
   g.textBaseline = 'middle'; g.textAlign = 'center';
   if (id === 'brand.mercys') {
-    // red slab-serif caps and a red eight-point starburst sale tag
+    // red slab-serif caps and a red price ticket: a tag with a pointed end and a punched hole, tilted a little (no star or rays)
     g.fillStyle = ink('#b8161e');
-    g.beginPath(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, rr = k % 2 ? 42 : 80; g.lineTo(140 + Math.cos(a) * rr, 120 + Math.sin(a) * rr); } g.closePath(); g.fill();
+    g.save(); g.translate(142, 122); g.rotate(-0.2);
+    g.beginPath(); g.moveTo(-92, 0); g.lineTo(-50, -48); g.lineTo(84, -48); g.lineTo(84, 48); g.lineTo(-50, 48); g.closePath();
+    g.moveTo(-43, 0); g.arc(-54, 0, 11, 0, Math.PI * 2); g.fill('evenodd');
+    g.restore();
     g.font = `900 120px Rockwell, "Courier New", serif`; g.fillText(name.toUpperCase(), 590, 110, 760);
     g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'HERALD SQUARE  •  DELIVERY').toUpperCase(), 590, 205, 760);
     return;

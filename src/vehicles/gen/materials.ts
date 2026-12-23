@@ -981,11 +981,12 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // sampled out along the normal: only what is in front of the panel counts (a recess, a
       // neighbouring part), never the structure behind it
       const uvw: N = (positionLocal as N).add((normalLocal as N).mul(cavOff)).sub(cavMin).div(cavSize);
-      const front: N = smoothstep(float(0.04), float(0.32), (cavTex as N).sample(uvw).r);
+      const before: N = (cavTex as N).sample(uvw).r, front: N = smoothstep(float(0.04), float(0.32), before);
       // joints: a tight symmetric read at the surface, high only within a few cm of where two
       // surfaces meet (deck/backlight, cowl/windscreen, drip rails, moulding steps)
       const uvj: N = (positionLocal as N).add((normalLocal as N).mul(0.004)).sub(cavMin).div(cavSize);
-      const joint: N = smoothstep(float(0.56), float(0.8), (cavTex as N).sample(uvj).g);
+      const joint: N = smoothstep(float(0.56), float(0.8), (cavTex as N).sample(uvj).g)
+        .mul(smoothstep(float(0.01), float(0.06), before)); // (nothing outside: it's a brace under the skin, a dirty band across a clean hood)
       cav = (max(front, joint) as N).mul(cavOn);
       const nC: N = (fractal(positionLocal.mul(11), 2) as N).mul(0.5).add(0.5);
       const amt: N = clamp((u.dirt as N).mul(0.9).add((u.age as N).mul(0.7)).add(0.12), 0, 1);
