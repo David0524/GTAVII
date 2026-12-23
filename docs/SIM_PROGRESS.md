@@ -2666,3 +2666,24 @@ Still open: in thick traffic a car can be caught halfway across by the queue and
 
 **vs GTA V:** its cars have real front-wheel steering and suspension. Ours follow the path and turn the body to match, which looks right from the sidewalk; the front wheels
 themselves don't turn yet.
+
+## A cart that shut the sidewalk
+
+Gameplay's M26 tail stopped arriving. Replayed from the Hotel Corwin along W 31st by Broadway, he failed 11 times in 12 at busy hours. A hot-dog cart and the man behind it filled the whole
+1.5 m walking strip on that side street, and everyone behind them stood there for good, ordinary walkers too. It could happen before, but the packed-corner change made it far more
+common. Vendors now set up only where there's room to pass behind them (about one stall in forty was somewhere too narrow). He now arrives in every replay (18 on the final code, in 225-282 s). If a crowd
+still stops a tailed man for 12 s within 25 m of a point on his route, that counts as reaching it. The gate walks this route on every seed.
+
+**vs RDR2:** its tails are scripted walks through a crowd that is kept clear of them. Ours goes through the same street as everyone else, so the street itself has to work.
+
+## Room to change lanes, and ambulances
+
+- **A car starts a lane change only with room on the other side:** 14 m behind a slow car, 9 m otherwise. Held up for 6 s or more before a turn it must make, its own length and a metre will do.
+- **Drivers let a siren through better.** A cab pulling in to the kerb leaves the gutter free. Drivers near a siren move over at once. If the unit is stuck, the car boxed in ahead of it may
+  change lanes, and a double-parked driver runs back and pulls off.
+
+First unit to an off-peak call by the Flatiron, 60 runs or more each: 65 s at worst before the cars learned to steer, 34 s now; the average is about 18 s in both.
+
+Still open: in thick traffic about 2-3% of car time is spent stopped partway across, and a car held like that for 8 s still eases over without rolling (roughly 0.4% of car time).
+
+**vs GTA V:** its traffic mostly stops dead for sirens. Here drivers make room by where they are, as New York drivers do.

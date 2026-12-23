@@ -139,6 +139,13 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
       r.x += r.vx * SIM_DT; r.z += r.vz * SIM_DT; s.setExternalActors(actor(r, out < 0)); s.setView(r.x, r.z, dx, dz); s.update(SIM_DT, { x: r.x, z: r.z }); }
     report.cab = { jumpedOut: +out.toFixed(1), onFoot: +(caught - out).toFixed(1), doubledBack: back }; if (out < 0 || caught < 0 || caught - out < 30) problems.push(`cab chase: ${JSON.stringify(report.cab)}`);
   }
+  { // tail from the Hotel Corwin along W 31st, by Broadway, in the evening (gameplay's M26 o8: a cart filled the narrow sidewalk and he never got there)
+    const s = await make(20), c = (a: RegExp, b: RegExp) => { const q = corner(a, b)!; return { x: q.x - 10, z: q.z - 9 }; }, at = { x: -289.9, z: -680.1 }, r = new Runner(at.x, at.z); warm(s, at.x, at.z); let T = 0, walked = 0, lx = NaN, lz = 0;
+    s.startAgent({ id: 't', role: 'tail', body: 'foot', oblivious: true, x: at.x + 8, z: at.z, route: [c(/^West 31st/, /^Broadway/), c(/^West 31st/, /^(5th|Fifth) Avenue/)] });
+    for (; T < 420; T += SIM_DT) { const q = s.agentStates[0]; if (!q || q.state === 'arrived') break; if (lx === lx) walked += Math.hypot(q.x - lx, q.z - lz); lx = q.x; lz = q.z;
+      if (q.distance > 12) r.step(SIM_DT, q, 2.2, 2.2); else r.vx = r.vz = 0; s.setExternalActors(actor(r)); s.setView(r.x, r.z, q.x - r.x, q.z - r.z); s.update(SIM_DT, { x: r.x, z: r.z }); }
+    report.tailCorwin = { seconds: Math.round(T), walked: Math.round(walked), state: s.agentStates[0]?.state }; if (s.agentStates[0]?.state !== 'arrived' || walked > 400) problems.push(`tail from the Corwin: ${JSON.stringify(report.tailCorwin)}`);
+  }
   { // tail, someone planted dead in his way every 12 s: he steps round and gets there, the short way (gameplay's M4 o2)
     const s = await make(20), r = { x: -806, z: -1142, vx: 0, vz: 0 }; warm(s, r.x, r.z); let last = 0, near = 0, walked = 0, t = 0;
     s.startAgent({ id: 't', role: 'tail', body: 'foot', oblivious: true, x: -788.8, z: -1136.3, route: [{ x: -606.7, z: -1071.7 }, { x: -605.5, z: -992.1 }] });
