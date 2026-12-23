@@ -18,7 +18,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M2 o4c | interior.corwin_floor11 | walter_hollis: in his doorway, lean |  |
 | M2 o6 | interior.corwin_lobby | nobody | voice only: carmen_arce |
 | M3 o1 | loc.penn_hack_stand | delroy_tate: against his cab's fender, lean | cut.m03_the_rules |
-| M3 o5 | W 34th St & Broadway | luis_navarro: at the curb by the driver's window, stand |  |
+| M3 o5 | W 34th St & 6th Ave | luis_navarro: at the curb by the driver's window, stand |  |
 | M3 o6c | W 41st St & 8th Ave | fare_runner: against the wall where he was caught, crouch |  |
 | M3 o8 | loc.penn_hack_stand | delroy_tate: at his cab's hood, stand |  |
 | M4 o1 | interior.feld_loft † | sam_feld: by the cutting table, stand; carmen_arce: at a machine in row three, sit; dwayne_little: by the freight door, stand |  |

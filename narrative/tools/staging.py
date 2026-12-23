@@ -89,6 +89,8 @@ INSERT = {
     ("cold_storage", "o8"): {"id": "o7b", "type": "dialogue", "text": "See who's feeding Wurtz", "script": "dlg.m18_delphine"},
     ("partners_meeting", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni has a note from Lisle", "script": "dlg.m20_eleni_note"},
     ("cold_storage", None): {"id": "o10b", "type": "dialogue", "text": "Somebody's waiting on the dock", "script": "dlg.m18_negatives", "requireNoHeat": True},
+    ("cold_storage", "o10b"): {"id": "o10a", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
+    ("exposure", "o4"): {"id": "o3b", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
     ("flip", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni took a message", "script": "dlg.m24_message"},
     ("flip", None): {"id": "o7", "type": "dialogue", "text": "Eleni's at the street door", "script": "dlg.m24_eleni", "requireNoHeat": True},
     ("labor_day", "o1"): {"id": "o0", "type": "dialogue", "text": "Answer the phone", "script": "dlg.m32_call", "marker": "interior.varelas_office", "offstage": ["char.teddy_arce"]},
@@ -155,7 +157,7 @@ def apply_one(m):
     ids = [o["id"] for o in m["objectives"]]
     for (mk, before), new in INSERT.items():
         if mk == k and new["id"] not in ids:
-            m["objectives"].insert([o["id"] for o in m["objectives"]].index(before) if before else len(ids), dict(new))
+            m["objectives"].insert([o["id"] for o in m["objectives"]].index(before) if before else len(m["objectives"]), dict(new))
     for o in m["objectives"]:
         o["text"] = TEXT.get((k, o["id"]), o["text"])
         for key, table in (("seats", SEATS), ("offstage", OFFSTAGE)):

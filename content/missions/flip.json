@@ -112,13 +112,6 @@
       }
     },
     {
-      "id": "o7",
-      "type": "dialogue",
-      "text": "Eleni's at the street door",
-      "script": "dlg.m24_eleni",
-      "requireNoHeat": true
-    },
-    {
       "id": "o6",
       "type": "goto",
       "text": "Back to the loft before Lisle calls",
@@ -129,6 +122,13 @@
         "pursuers": "radio cars: they heard the shooting",
         "note": "Act 3 curve: the drive home is a getaway."
       }
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Eleni's at the street door",
+      "script": "dlg.m24_eleni",
+      "requireNoHeat": true
     }
   ],
   "fail": [

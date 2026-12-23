@@ -161,6 +161,13 @@
       "marker": "interior.varelas_vault"
     },
     {
+      "id": "o10a",
+      "type": "goto",
+      "text": "Down to the loading dock",
+      "to": "loc.varelas_loft",
+      "radius": 15
+    },
+    {
       "id": "o10b",
       "type": "dialogue",
       "text": "Somebody's waiting on the dock",

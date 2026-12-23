@@ -22,7 +22,7 @@ ROWS = """
 2 o4c | interior.corwin_floor11 | walter_hollis: in his doorway, lean
 2 o6 | interior.corwin_lobby | -
 3 o1 | loc.penn_hack_stand | delroy_tate: against his cab's fender, lean
-3 o5 | W 34th St & Broadway | luis_navarro: at the curb by the driver's window, stand
+3 o5 | W 34th St & 6th Ave | luis_navarro: at the curb by the driver's window, stand
 3 o6c | W 41st St & 8th Ave | npc.fare_runner: against the wall where he was caught, crouch
 3 o8 | loc.penn_hack_stand | delroy_tate: at his cab's hood, stand
 4 o1 | interior.feld_loft | sam_feld: by the cutting table, stand; carmen_arce: at a machine in row three, sit; dwayne_little: by the freight door, stand
@@ -204,6 +204,9 @@ def build():
                    "mode": "live" if who else "voice", "people": who}
             if entered != place:
                 row["placeNotEntered"] = True
+            left = left_at(m, o)
+            if who and not o.get("marker") and left and place != "by branch" and left != place and (left, place) not in SAME:
+                errs.append(f"{w}: staged at {place} but the player is left at {left}")
             if off:
                 row["offstage"] = sorted(off)
             if (m["id"], o["id"]) in cuts:
@@ -211,6 +214,22 @@ def build():
             out.append(row)
     errs += [f"M{n} {o}: row for no dialogue objective" for n, o in rows]
     return errs, out
+
+
+SAME = {("W 34th St & Broadway", "loc.herald_sq_store")}   # the store fills that corner
+LOOSE = {"follow", "escort", "evade"}   # these end wherever the other party goes
+
+
+def left_at(m, o):
+    """Where the step before a dialogue leaves the player; None when it can't be known from the data."""
+    os = m["objectives"]
+    for p in reversed(os[:os.index(o)]):
+        at = p.get("to") or p.get("marker") or p.get("at")
+        if at:
+            return at.split(", ")[0]
+        if p["type"] in LOOSE or p["type"] == "chase":
+            return None
+    return None
 
 
 def md(rows):

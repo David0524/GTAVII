@@ -60,6 +60,13 @@
       "marker": "interior.varelas_office"
     },
     {
+      "id": "o3b",
+      "type": "goto",
+      "text": "Down to the loading dock",
+      "to": "loc.varelas_loft",
+      "radius": 15
+    },
+    {
       "id": "o4",
       "type": "dialogue",
       "text": "Buy a locker key from Brannock",
