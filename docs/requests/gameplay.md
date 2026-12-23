@@ -746,3 +746,12 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 
 - `storyRun.cjs` jumped in four places without writing it down: to a mission's start, to its giver, to the mission's car, and to the subject of a photograph. The mission play chat found three of them; the fourth, the start, was in M2 of runs pl10, pl11 and pl12.
 - With BOT_PLAY it now walks. A walk that fails is written as JUMPED and counts against the verdict, a jump at the start too. A clock set by the bot is written down as well.
+
+## 2026-12-23: 76. Every fight on open floor
+
+- **`76_open_floor_for_every_fight.patch`:**
+  - Whoever starts within 8 m of the player in a story fight starts on floor the player can walk to, clear of walls, furniture, the player and each other. A place that is not is changed for the nearest that is.
+  - They face the player and know he is there. M2's movers stood with their backs to him and never came for a player who stood still.
+  - The net: an opponent who takes nothing from the player's blows for 20 s, or has been after him with his fists for 20 s without getting anywhere, is set on open floor, out of sight where there is any (notice `fighterFreed`).
+- **Measured** with the new `tools/gameplay/fightCheck.ts` (every indoor fight of the story, from up to 400 spots, looking four ways). Starts with an opponent inside a wall or furniture, before and after: M2 33% and 0.3%, M14 50% and 0, M21 14% and 0, M24 30% and 0, M28 23% and 0, M29 27% and 0, M32 11% and 0.1%. Left: in 4% of M2's starts a mover is where the player cannot walk to. It does not cover fights that begin in the street, or arrests.
+- **Checked:** 869 tests, 863 pass, 0 fail; tsc clean. **Not seen in the browser yet**: the run now playing has it.
