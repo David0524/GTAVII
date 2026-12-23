@@ -445,7 +445,7 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
   tag('fit: drape');
   if (style.drape) { const r = drapeFront(Q, body, style.drape); pushed += r; }
   tag('fit: layer');
-  if (g.slot && g.off && g.ref && !(globalThis as { __noLayer?: boolean }).__noLayer) { const r = yield* layerPassSteps(Q, g, body.joints[JI.spine_02 * 3 + 1]); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
+  if (g.slot && g.off && g.ref && !(globalThis as { __noLayer?: boolean }).__noLayer) { const r = yield* layerPassSteps(Q, g, body.joints[JI.spine_02 * 3 + 1], [body.joints[JI.pelvis * 3], body.joints[JI.pelvis * 3 + 2]]); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
   if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
   tag('fit: normals');
   const N = weldedNormals(Q, g.idx, null);
@@ -566,7 +566,7 @@ const NONE: number[] = [];
  *  back as a dark notch). ?oldlayer */
 const OLD_FOLDS = typeof location !== 'undefined' && location.search.includes('oldfolds');
 const OLD_LAYER = typeof location !== 'undefined' && location.search.includes('oldlayer');
-function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number): Generator<void, { pushed: number; maxPush: number }> {
+function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number, ax0: [number, number]): Generator<void, { pushed: number; maxPush: number }> {
   let t0 = performance.now();
   const n = Q.length / 3, cell = 0.04, grid = new Map<string, number[]>();
   // triangles bucketed by every cell their bounding box touches
@@ -596,6 +596,9 @@ function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number): Genera
     if (Q[v * 3 + 1] > maxY || (g.role && g.role[v])) continue;
     const N = [GN[v * 3], GN[v * 3 + 1], GN[v * 3 + 2]]; if (!N[0] && !N[1] && !N[2]) continue;
     const O = [Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]];
+    // the majority rule is for the trunk's outer faces: a lining or a pocket faces in, and pushed 'in' along its own normal it came
+    // out through the jacket (the suit's right pocket, 14 of the cast); a cuff at the hip's height is not under the coat's skirt
+    if (sweep !== 0 && (Math.abs(O[0] - ax0[0]) > 0.24 || (O[0] - ax0[0]) * N[0] + (O[2] - ax0[1]) * N[2] < 0)) continue;
     const k = `${Math.floor(O[0] / cell)},${Math.floor(O[1] / cell)},${Math.floor(O[2] / cell)}`;
     // signed distance along v's normal to the nearest other piece's surface (+: that piece is outside v)
     let du = Infinity, uOff = 0, uSlot = -1;
@@ -633,7 +636,7 @@ function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number): Genera
       }
     }
     const P0 = Float32Array.from(Q);
-    for (let v = 0; v < n; v++) { const w = id[v], d = need[w]; if (!d) continue; for (let k = 0; k < 3; k++) Q[v * 3 + k] = P0[v * 3 + k] - GN[w * 3 + k] * d; pushed++; maxPush = Math.max(maxPush, d); }
+    for (let v = 0; v < n; v++) { const w = id[v], d = need[w]; if (!d) continue; const f = (P0[w * 3] - ax0[0]) * GN[w * 3] + (P0[w * 3 + 2] - ax0[1]) * GN[w * 3 + 2] < 0 ? -d : d; /* (a lining's normal faces in: it goes in with its shell) */ for (let k = 0; k < 3; k++) Q[v * 3 + k] = P0[v * 3 + k] - GN[w * 3 + k] * f; pushed++; maxPush = Math.max(maxPush, d); }
   }
   }
   return { pushed, maxPush };

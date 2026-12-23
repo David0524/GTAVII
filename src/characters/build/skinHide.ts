@@ -15,7 +15,7 @@ const OVER = 0.06, BEHIND = 0.05, SIDE = 0.02;
 
 export function hideSkinUnder(main: GeoArrays, joints: Float32Array) { const g = hideSkinUnderSteps(main, joints); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 /** kit: cloth drawn as a mesh of its own (the leads and the cast), its positions lifted by `lift` to stand with main's */
-export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?: { pos: Float32Array; nrm: Float32Array; idx: ArrayLike<number>; lift: number; /** leave the legs alone below this height: a skirt on skirt bones swings clear of them */ minY?: number }): Generator<void, { dropped: number; tucked: number }> {
+export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?: { pos: Float32Array; nrm: Float32Array; idx: ArrayLike<number>; lift: number; /** leave the legs alone below this height: a skirt swings clear of them */ minY?: number }): Generator<void, { dropped: number; tucked: number }> {
   const n = main.vertexCount, I = main.index, cell = 0.05; let P = main.position, N = main.normal, t0 = performance.now();
   if (kit) { const m = kit.pos.length; P = new Float32Array(n * 3 + m); P.set(main.position); P.set(kit.pos, n * 3); for (let i = n * 3 + 1; i < P.length; i += 3) P[i] += kit.lift; N = new Float32Array(n * 3 + m); N.set(main.normal); N.set(kit.nrm, n * 3); }
   const cloth: number[] = [], grid = new Map<number, number[]>();
