@@ -34,7 +34,7 @@ const GRIME = tint(M.concrete, '#6a665e');
 const BEAM = tint(M.paintDarkGreen, '#3e4a3a');
 
 /** Where the 7th Ave stair meets the sidewalk (local; d = 7th Ave west sidewalk, y = sidewalk above the 8th Ave floor). */
-export const PENN_7TH = { s0: 15.6, s1: 26.4, d0: 247.2, d1: 249.2, y: 2.73 };   // north of 392 7th Ave's face (ends s = 9.4), kerb at d ≈ 250–251 here
+export const PENN_7TH = { s0: 15.6, s1: 26.4, d0: 247.2, d1: 249.2, y: 2.73 };   // on the sidewalk clear of 392 7th Ave and the kerb, from the 8th Ave door of building 4188 (tests/interiorsPins.test.ts)
 
 function squareColumn(k: Kit, x: number, z: number, y0: number, y1: number, h = 0.32) {
   k.box(x - h, y0, z - h, x + h, y1, z + h, CLAD, { collide: true });
@@ -74,8 +74,8 @@ function genPennStationBody(c: GenCtx) {
   const vx0 = -12.4, vx1 = Math.min(12, u.w), vz0 = WALL_T, vz1 = 2.9;
   const ent = k.cell('penn_8th_ave_entrance', [vx0, yC - 0.2, vz0, vx1, 3.2, vz1], 0);
   const door = { s0: u.door.t - 1.6, s1: u.door.t + 1.6 };     // a double pair of doors
-  k.room(-0.2, vz0, vx1, vz1, 0, 3.2, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 0, y1: 2.3 }] }, { collide: true, skip: ['x0'] });
-  k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 0, 2.3);
+  k.room(-0.2, vz0, vx1, vz1, 0, 3.2, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 0, y1: 2.3 }, { s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 2.68, y1: 3.1 }] }, { collide: true, skip: ['x0'] });
+  k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 0, 2.3); k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 2.68, 3.1); k.box(door.s0, 2.68, vz0 - 0.03, door.s1, 3.1, vz0 - 0.015, M.glass, { glass: true, occlude: false });   // the transom
   k.door(`${u.id}:street_a`, door.s0, 0, vz0 + 0.05, 1.6, 2.3, 0, -1, { street: true, glazed: true, cellA: ent, cellB: -1, mat: tint(M.steel, '#8a8a82') });
   k.door(`${u.id}:street_b`, door.s1, 0, vz0 + 0.05, 1.6, 2.3, Math.PI, 1, { cellA: ent, cellB: -1, glazed: true, mat: tint(M.steel, '#8a8a82') });
   k.artSlot('sign', u.door.t, 2.65, vz1 - 0.02, 2.4, 0.4, 0, -1, undefined, undefined, 'int.penn_station_sign');   // PENNSYLVANIA STATION · TRAINS · SUBWAY ▼
@@ -201,7 +201,11 @@ function genPennStationBody(c: GenCtx) {
   k.artSlot('sign', pbx, yC + 2.1, pbz - 0.93, 1.2, 0.22, 0, -1, undefined, undefined, 'int.penn_police_post');   // POLICE · TRANSIT AUTHORITY
   k.slot('transit_cop', pbx, yC, pbz - 1.3, 0);
   // porters, holiday strollers, sleepers; posters and the transit dressing kit
-  for (let q = 0; q < 3; q++) k.slot('penn_porter', mx0 + 6 + q * 12, yC, mz0 + 6 + r.range(0, 30), r.range(0, 6.28));
+  for (let q = 0; q < 3; q++) {   // on open floor: past any bench, kiosk or column in the way
+    const x = mx0 + 6 + q * 12; let z = mz0 + 6 + r.range(0, 30); const hit = () => k.colliders.some((c) => c.c[1] + c.h[1] > yC + 0.3 && c.c[1] - c.h[1] < yC + 1.7 && Math.abs(c.c[0] - x) < Math.max(c.h[0], c.yaw ? c.h[2] : 0) + 0.45 && Math.abs(c.c[2] - z) < Math.max(c.h[2], c.yaw ? c.h[0] : 0) + 0.45);
+    for (let n = 0; n < 30 && hit(); n++) z += 0.5;
+    k.slot('penn_porter', x, yC, z, r.range(0, 6.28));
+  }
   for (let q = 0; q < 6; q++) k.slot('commuter', r.range(mx0 + 3, mx1 - 3), yC, r.range(mz0 + 4, mz1 - 6), r.range(0, 6.28));
   // m09 (oversight 17 Dec: "the hall is empty"): seated travellers on the waiting rows (not the sleepers' benches), a queue
   // at the LIRR windows, two at the hot-dog counter, browsers at the concourse newsstand; prio 2-3 so sim can thin them on
