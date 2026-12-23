@@ -583,3 +583,10 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Slots:** `bondsman` is now found for `char.bondsman_rizzo`.
 - **Tested headless only.** Shop-role lines are not in this patch.
 - **`docs/ECONOMY_TABLES.md`** lists every price and payment (`tools/gameplay/economyTable.ts` makes it).
+
+## 2026-12-23: 48. The people in shops talk
+
+- **Patch:** `docs/requests/patches/48_shop_talk.patch`, after 47. It needs narrative's `content/barks/shops.json` (bb6e3e2f1 or later) and uses the sim's existing `occupants`.
+- **What it does:** `src/engine/ShopTalk.ts`. Someone who serves greets the player once as they come up. Somebody near says something every 16 to 34 s. If the player is wanted, hurt, well dressed or has just driven a wreck, they get those lines first. Nobody talks over a scene or a fight. No line of a bag repeats until all have been heard, and the save remembers.
+- **`tests/tailLive.test.ts`** walks every foot tail of the main story in the real sim. It skips without mission agents. With sim 96d01965, M4 o2 can stop dead: Dwayne stands in front of the player for good. Sim has the details.
+- **Tested headless only.**
