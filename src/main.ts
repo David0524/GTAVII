@@ -577,6 +577,9 @@ async function main() {
   const fly = new FlyCamera(director.gameplay, input);
   let mode: Mode = 'onfoot';
   const camParam = params.get('cam');
+  // ?cam= holds its view (vehicles 2026-12-17: night boards lost the camera to the follow cam when the game started or a
+  // save loaded under it): placing the player keeps photo mode while a ?cam view is held. ?camhold=0 gives it back
+  const camHold = !!camParam && params.get('camhold') !== '0';
   if (camParam) {
     const [x, y0, z, yaw, pitch] = camParam.split(',').map(Number);
     const y = params.has('camrel') ? y0 + heightAt(x, z) + SIDEWALK_H : y0; // ?camrel=1: y is height above the ground
@@ -1161,7 +1164,7 @@ async function main() {
     const r = (gp?.g as unknown as { restRefusal?(): { line: string; untilS: number | null } | null } | undefined)?.restRefusal?.();
     return r?.line ? (r.untilS ? `${r.line} Give it a few minutes.` : r.line) : CANT_REST[why] ?? 'Not now';
   };
-  const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
+  const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = camHold ? 'photo' : 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
   let cineActors: ReturnType<typeof charactersActors> | null = null;
   let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
   // cutscene set (UI 86ade5ac): ambient peds inside the scene's radius or the camera-to-subject corridor (1.5 m wide)
@@ -1449,7 +1452,7 @@ async function main() {
       loadReport.mark('continue');
       const last = await saves.latest().catch(() => null);
       if (!last) { host.newGame!(); return true; }
-      try { await saves.load(last.slot); mode = 'onfoot'; return true; } catch { return false; }
+      try { await saves.load(last.slot); mode = camHold ? 'photo' : 'onfoot'; return true; } catch { return false; }
     },
   };
   // Cutscene-scoped set dressing (UI request): placed while a scene plays, cleared at its end. Vehicles only for now
