@@ -647,3 +647,10 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **`56_street_look.patch`** calls sim's coming `sim.setPlayerLook(look, quiet)` when the look or `quiet` changes, indoors, outdoors and in a car. `quiet` is true while a story scene or line plays. It does nothing until sim has the function.
 - **`57_upstairs_together.patch`**: M4 could not be started properly. Mr. Feld was waiting in his 9th-floor loft, but Carmen and Dwayne were put at the building's street door, and the scene then waited for the player to go down to them. People without a place of their own now stand with whoever is already in the room, or on the storey where that room's places are.
 - **Checked:** 844 tests, 838 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
+
+## 2026-12-23: 58. Out first
+
+- **Patch:** `docs/requests/patches/58_out_first.patch`, after 57.
+- **Seen in the built game (M4 o2, seed 1974, sim 5f1e2e14):** Dwayne set off on the street while Teddy was still in the 9th-floor loft, and the mission failed with "You lost them" within 40 s, twice. A player would have the same.
+- **Now:** a chase, tail or race waits while the player is inside a building, with "Down to the street" (or "Out to the street") on the HUD and the marker on its door. After five minutes it starts anyway.
+- **Checked:** 845 tests, 839 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
