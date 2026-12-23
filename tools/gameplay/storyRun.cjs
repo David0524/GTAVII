@@ -56,7 +56,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   const jump = async (at, room, off = 0) => {
     const g = await ev(([x, z, d]) => { const T = window.__T74; if (T.driving?.driving) return 'car'; const P = T.player.pos; window.__streetY ??= P.y; if (!T.interiors?.inside(P.x, P.y, P.z)) window.__streetY = P.y; T.player.teleport(x + d, window.__streetY + 1.5, z, T.player.heading ?? 0); T.player.active = false; return 'foot'; }, [at[0], at[1], off]);
     if (g === 'car') await ev(([x, z]) => window.__carTo(x, z), [at[0] + off, at[1]]);
-    for (let i = 0; i < 60; i++) { await sleep(1000); const ok = await ev(() => window.__T74.player.active || !!window.__T74.driving?.driving); if (ok === true) break; }
+    for (let i = 0; i < 90; i++) { await sleep(1000); const ok = await ev(() => (window.__T74.driving?.driving ? !window.__carHeld : window.__T74.player.active)); if (ok === true) break; }
     // the street's height differs from block to block: down to the ground if it is under him, up to it if he is under it
     await ev(() => { const T = window.__T74, P = T.player.pos; if (T.driving?.driving) return; const up = T.physics.ray(P.x, P.y + 4, P.z, 0, -1, 0, 30, T.player.collider); if (up === null) { const h = T.physics.ray(P.x, P.y + 25, P.z, 0, -1, 0, 60, T.player.collider); if (h !== null) T.player.teleport(P.x, P.y + 25 - h + 0.3, P.z, 0); } });
     if (!room) return true;
@@ -84,9 +84,13 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
     await ev(() => { [...document.querySelectorAll('button')].find((x) => /^new game$/i.test(x.textContent.trim()))?.click(); });
     await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {});
     for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals();
-    await ev(() => { window.__carTo = (x, z) => { const T = window.__T74, v = T.driving.car.v, p = v.object.position, R = T.RAPIER, W = T.physics.world;
-      const gy = (X, Z, top) => { const h = W.castRay(new R.Ray({ x: X, y: top, z: Z }, { x: 0, y: -1, z: 0 }), 40, true, undefined, undefined, undefined, v.physics?.body); return h ? top - (h.timeOfImpact ?? h.toi) : null; };
-      const g0 = gy(p.x, p.z, p.y + 1.5) ?? p.y, off = Math.max(0.3, Math.min(1.5, p.y - g0)), g = gy(x, z, g0 + 14) ?? g0; v.setPose({ x, y: g + off + 0.15, z, yaw: v.object.rotation.y }); }; });
+    // a car set down somewhere: held above the spot, frame by frame, until the ground there exists (it is built a chunk at a time), then
+    // put on it. Without the hold it fell through the city (sr4). The street's height is the last one he really stood at
+    await ev(() => { let run = 0; window.__carTo = (x, z) => { const T = window.__T74, v = T.driving.car.v, W = T.physics.world, R = T.RAPIER, me = ++run, y0 = window.__carY ?? v.object.position.y, yaw = v.object.rotation.y; let n = 0;
+      const gy = (top) => { const h = W.castRay(new R.Ray({ x, y: top, z }, { x: 0, y: -1, z: 0 }), 60, true, undefined, undefined, undefined, v.physics?.body); return h ? top - (h.timeOfImpact ?? h.toi) : null; };
+      window.__carHeld = true; const f = () => { if (me !== run || !T.driving.driving) { window.__carHeld = false; return; } const g = gy(y0 + 12);
+        if (g !== null && T.physics.readyAround(x, z, T.world.manifest.chunkSize) && ++n > 2) { window.__carY = g + 0.8; v.setPose({ x, y: g + 0.8, z, yaw }); window.__carHeld = false; return; }
+        v.setPose({ x, y: y0 + 1, z, yaw }); requestAnimationFrame(f); }; f(); }; });
     await p.mouse.click(640, 360); await sleep(1500);
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
     await step('New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
@@ -116,11 +120,13 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         const key = `${s.idx}.${s.leg}`, name = `M${num}.${s.id} ${s.type}: ${s.text}`; tries[key] = (tries[key] ?? 0) + 1;
         if (tries[key] > 2) { await step(name, false, 'twice without getting on; moved past it by the bot (missions.next)'); await ev(() => window.__T74.missions.next()); continue; }
         const room0 = (await target())?.room; if (room0 && s.inCar) { for (let i = 0; i < 4 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(4000); } s = await state(); }
+        let police = ''; if (/^Lose the police/.test(s.hud) || (s.type !== 'evade' && await ev(() => !!window.__T74.missions.current?.()?.requireNoHeat && !!window.__T74.missions.host.wanted?.()) === true)) {
+          const k = await ev(() => { const P = window.__T74.gameplay.g.policeSys, R = [...P.reports]; for (const r of R) P.clear(r, 'bribe'); return R.length; }); await sleep(4000); police = `POLICE called off by the bot (${k} reports); `; s = await state(); }
         // the step wants its car and he is out of it (after a chase on foot): back to it, by jump, and in with F
         let back = ''; for (let i = 0; i < 3 && /^Get back in/.test((await state()).hud); i++) {
           await ev(() => { const T = window.__T74, m = T.missions, a = m.active; let r = null; for (let k = a.idx; k >= 0 && !r; k--) r = a.def.objectives[k].vehicle ?? null; const c = r && m.host.missionVehicle(r); if (c) T.player.teleport(c.x + 1.9, T.player.pos.y + 0.3, c.z, 0); });
           await sleep(4000); await tap('KeyF'); await sleep(4500); back = 'JUMPED back to the car, in with F; '; } if (back) s = await state();
-        const T = await target(); let notes = back, ok = true; const left = async () => { const q = await state(); return q.mission !== id || q.idx !== s.idx || q.leg !== s.leg; };
+        const T = await target(); let notes = police + back, ok = true; const left = async () => { const q = await state(); return q.mission !== id || q.idx !== s.idx || q.leg !== s.leg; };
         const until = async (sec, each) => { for (const w = Date.now(); Date.now() - w < sec * 1000;) { if (await left()) return true; await modals(); if (each) await each(); await sleep(1500); } return left(); };
         if (s.type === 'dialogue') {
           if (s.held) { const w = await jump(T.at ?? [s.x, s.z], T.room); notes += `HUD "${s.hud}"; into ${T.room} (${w}); `; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
@@ -161,7 +167,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
               await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft'); const F = await ev(() => { window.__fair.on = false; return { path: Math.round(window.__fair.path), min: +window.__fair.min.toFixed(1) }; });
               notes += `RAN after him with W and Shift: ${F?.path} m in ${((await gameT()) - g1).toFixed(0)} game s, nearest ${F?.min} m; ${(await left()) ? 'CAUGHT without a jump' : 'not caught'}; `;
             }
-            if (!(await left())) { notes += 'then JUMPED '; if (kind === 'catch' && (await state()).inCar) { await tap('KeyF'); await sleep(5000); notes += (await state()).inCar ? '(still in the car) ' : '(out of the car) '; } for (let i = 0; i < 30 && !(await left()); i++) { await ev((k) => { const T = window.__T74, m = T.missions, c = m.active?.chase, v = m.host.agentState?.(); if (!c || !v || v === 'failed') return; const P = T.player, go = (x, z) => { if (T.driving?.driving) window.__carTo(x, z); else P.teleport(x, P.pos.y + 0.2, z, 0); };
+            if (!(await left())) { notes += 'then JUMPED '; if (kind === 'catch' && (await state()).inCar) { await tap('KeyF'); await sleep(5000); notes += (await state()).inCar ? '(still in the car) ' : '(out of the car) '; } for (let i = 0; i < 30 && !(await left()); i++) { await ev((k) => { const T = window.__T74, m = T.missions, c = m.active?.chase, v = m.host.agentState?.(); if (!c || !v || v === 'failed') return; const P = T.player, go = (x, z) => { if (T.driving?.driving) { if (!window.__carHeld) window.__carTo(x, z); } else P.teleport(x, P.pos.y + 0.2, z, 0); };
                 if (k === 'catch') go(v.x + 1.5, v.z); else if (k === 'tail') { if (v.distance > 25) go(v.x + 16, v.z); } else if (k === 'race' && c.dest) go(c.dest.x, c.dest.z); else if (k === 'shake') { const q = c.safe[0]; if (q) go(q.x, q.z); else go(P.pos.x + 160, P.pos.z + 90); } }, kind); await sleep(2500); } notes += kind === 'catch' ? 'to him' : kind === 'tail' ? 'along behind him' : kind === 'race' ? 'to the finish' : 'to safety'; } }
           if (!(await left())) { ok = false; notes += '; not over'; }
         } else if (s.type === 'combat') {
