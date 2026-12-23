@@ -11,7 +11,7 @@
  */
 import { fallbackShopKind } from '../../interiors/shopKinds';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
-import { Kit, frame, type MatKey } from './kit';
+import { Kit, frame, type Frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
 import { fireEscape } from './fireEscape';
 import { buildFireSite } from './lot';
@@ -88,6 +88,11 @@ export interface BuildingSpec {
   blades?: number[];
   /** not a building: the fire site's builder (lot.ts) in place of faces and floors */
   lot?: 'firesite';
+  /** a landmark front the grammar can't say: its own builder draws everything, with the kit's walls, openings and glass (FacadeTools).
+   *  `faces` still lists the street walls: the shell's cut and its distance box come from them */
+  build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => void;
+  /** points (world x, z) whose mean ground height seats this part, when it is one of several fronts of a building on a slope */
+  seat?: [number, number][];
   /** shifts which shop bays are lit and which gated (rows: not every house alike) */
   phase?: number;
   /** oriel projection (m), default 0.55 */
@@ -101,7 +106,7 @@ function frameFor(f: FaceSpec, oy: number) {
   return { fr: frame(f.a[0], oy, f.a[1], tx, tz, -tz, tx), L };
 }
 
-interface Hole { s0: number; s1: number; y0: number; y1: number; arch: boolean }
+export interface Hole { s0: number; s1: number; y0: number; y1: number; arch: boolean }
 
 /** Level of detail for the current build (set by buildHeroBuilding):
  *  0 Ultra: everything; 1 High: reveals + glass, piers, oriels, courses, cornice without modillions, no sashes / AC /
@@ -569,6 +574,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
   k.grime = 1; void L;
 }
 
+/** What a landmark's own builder (BuildingSpec.build) borrows from the grammar */
+export interface FacadeTools { wallWithHoles: typeof wallWithHoles; glassRGB: typeof glassRGB; shopRGB: typeof shopRGB; pavePool: typeof pavePool; groundAt: typeof groundAt; frameFor: (a: [number, number], b: [number, number], oy: number) => { fr: Frame; L: number } }
+const TOOLS: FacadeTools = { wallWithHoles, glassRGB, shopRGB, pavePool, groundAt, frameFor: (a, b, oy) => frameFor({ a, b, kind: 'street' }, oy) };
+
 export interface BuildResult { kit: Kit; holes: number }
 
 /** Build a hero building. `oy` is the sidewalk height at the facade (world y); `seed` varies lit windows. */
@@ -586,6 +595,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   const oy = oy0 + (spec.base ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
+  if (spec.build) { spec.build(k, oy, LOD, TOOLS); k.resetState(); return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);

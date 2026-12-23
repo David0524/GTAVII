@@ -10,11 +10,19 @@
    "parts": [
     {
      "id": "store_east",
-     "top": 51.0,
+     "top": 46.4,
      "ring": [
       [-506,-983.36],[-493.02,-983.33],[-457.65,-983.24],[-420.74,-983.14],[-397.67,-984],[-396.8,-981.77],[-391.92,-983.66],[-381.14,-955.9],[-372.27,-933.09],[-385.01,-929.07],[-384.77,-923.15],[-402.15,-923.2],[-483.65,-923.41],[-496.14,-923.45],[-506,-923.47]
      ],
-     "note": "1902 store and its 1910 storey; the cornice line at the street is about 47 m, the parapet and roof 51"
+     "note": "1902 store: the terrace behind its street balustrade (the survey reads 47 there)"
+    },
+    {
+     "id": "store_east_attic",
+     "top": 51.0,
+     "ring": [
+      [-506,-926.8],[-388.2,-926.6],[-388.4,-932.1],[-376.6,-935.8],[-394.6,-980.2],[-506,-979.8]
+     ],
+     "note": "the storey added in 1910, set back behind it"
     },
     {
      "id": "east_roof_block",
@@ -75,8 +83,8 @@
    ],
    "check": {
     "cells": 12019,
-    "medianErrorM": 1.1,
-    "within3m": 0.674,
+    "medianErrorM": 1.5,
+    "within3m": 0.638,
     "nowMedianErrorM": 41.5,
     "nowWithin3m": 0.097
    }

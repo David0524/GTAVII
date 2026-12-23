@@ -6,7 +6,7 @@ The game draws each of these as one block at one height. The outlines and measur
 |---|---|---|---|---|
 | Mercy's, 1948 | 97.7 m over the whole site | East 61%: 51 m. West: 61 m at the street, stepping back to 98 m | 41.5 m | 1.1 m |
 | Hotel Pennsylvania, 4138 | 86 m solid box | 18 m base, four wings of 78 to 90 m open to W 32nd St, a 22 m annex at the east end | 4.2 m | 0.5 m |
-| Gambles, 402 | 57.2 m | 51 m at the street, 57 m set back about 7 to 21 m | 2.6 m | 0.1 m |
+| Gambles, 402 | 57.2 m | 51 m at the street, 57 m set back about 6 to 21 m | 2.6 m | 0.1 m |
 
 **Change in one step:** drawn shell (near and far), collision, roof surface, minimap outline, skyline layer if they are in it, baked wall occlusion.
 Keep building ids 1948, 4138 and 402 on the ground-level part, so doors, interiors and my fronts still find them.
