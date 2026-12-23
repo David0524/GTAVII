@@ -30,7 +30,8 @@ export class PlayerController {
   private prev = { x: 0, y: 0, z: 0 };
   readonly vel = { x: 0, y: 0, z: 0 };
   heading = 0; // yaw: 0 = facing -Z
-  grounded = false;
+  /** true until a physics step says otherwise: a player waiting for its ground stood there in the falling pose */
+  grounded = true;
   mode: LocoMode = 'run';
   private airTime = 0;
   private climb: { t: number; dur: number; from: [number, number, number]; to: [number, number, number] } | null = null;
@@ -56,7 +57,7 @@ export class PlayerController {
 
   teleport(x: number, y: number, z: number, heading = this.heading) {
     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
-    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null;
+    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null; this.grounded = true; this.airTime = 0;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
     this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
   }
