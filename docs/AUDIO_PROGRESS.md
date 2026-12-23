@@ -1522,6 +1522,8 @@ there. The synthesis now has a dip at that note which follows the rpm, so the re
 - `shots/audio/engine_ab.ogg` and `vehicles.ogg` are re-rendered with it. The engine clips in the ear pack are older.
 
 The Kokoro set is complete: 8,241 lines in 53 banks, none missing, 398 audio files with both sets. It stays off.
+`shots/audio/voice_compare/names_kokoro.mp3` (+ `.txt`) has the lexicon's names, each in a real game line; 25 of the 27
+are spoken somewhere. Nobody has checked them by ear.
 
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
