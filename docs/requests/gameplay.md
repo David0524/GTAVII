@@ -544,3 +544,10 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **The card showed 100 times the pay:** "Your cut $38,000" for M3's $380. The runtime sends cents and the card reads dollars. The wallet was right. The fix is the `missionEnd` line in `src/engine/MissionGlue.ts` and can be taken by itself.
 - **Speakers:** people without a name showed as "NPC.FARE". `roleName` in `src/cinematics/content.ts` now gives all 84 a label ("Fare", "Truck driver").
 - **Weather:** content lists weather for main missions too. Patch 40 read it for every mission; now only side work waits for it.
+
+## 2026-12-23: 43. A player who is ahead of the calendar
+
+- **Patch:** `docs/requests/patches/43_story_gap.patch`, after 42.
+- **For UI's "later that week" card** (WS9 builds it): `UiHost.storyGap()` gives the day the story goes on when nothing of it is open today. `UiHost.skipToStory()` moves the calendar there.
+- **Tails that do not mind being followed** use sim's `oblivious` (cd626033).
+- **In the built game, for M1 to M9,** one step uses a mission car: M3's race against a rival cab. Losing it does not fail the mission.
