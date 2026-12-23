@@ -747,7 +747,7 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - `storyRun.cjs` jumped in four places without writing it down: to a mission's start, to its giver, to the mission's car, and to the subject of a photograph. The mission play chat found three of them; the fourth, the start, was in M2 of runs pl10, pl11 and pl12.
 - With BOT_PLAY it now walks. A walk that fails is written as JUMPED and counts against the verdict, a jump at the start too. A clock set by the bot is written down as well.
 
-## 2026-12-24: 76. Every fight on open floor
+## 2026-12-23: 76. Every fight on open floor
 
 - **`76_open_floor_for_every_fight.patch`:**
   - Whoever starts within 8 m of the player in a story fight starts on floor the player can walk to, clear of walls, furniture, the player and each other. A place that is not is changed for the nearest that is.
