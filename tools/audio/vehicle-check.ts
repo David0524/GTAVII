@@ -186,8 +186,8 @@ async function main() {
         const lv = async (o: Record<string, unknown>) => { const r = await render({ drive: { profile: p, keys: [[0, rpm, load], [9, rpm, load]], ...o } }, 3.5, '^veh\\.'); return { db: rms(seg(r.M, r.sr, 1, 3.3)), r }; };
         // The two layers fire at the same rate from whatever phase they started in, so one render is one phase (+-2 dB): the
         // power mean over six cars (seeds) is the class's level.
-        const syn = await lv({ hybrid: false }), hs = []; for (let c = 0; c < 6; c++) hs.push((await lv({ id: `test.car${c}` })).db); const hy = { db: 10 * Math.log10(hs.reduce((s, v) => s + 10 ** (v / 10), 0) / hs.length) }, gl = await lv({ layer: 'grains' }), sl = await lv({ layer: 'synth' });
-        const d = hy.db - syn.db; row.push(`${label}: synth layer ${sl.db.toFixed(1)}, recorded layer ${gl.db.toFixed(1)}, hybrid ${hy.db.toFixed(1)} vs all-synth ${syn.db.toFixed(1)} dB (${d >= 0 ? '+' : ''}${d.toFixed(1)})`);
+        const syn = await lv({ hybrid: false }), hs = []; for (let c = 0; c < 6; c++) hs.push((await lv({ id: `test.car${c}` })).db); const spread = Math.max(...hs) - Math.min(...hs); const hy = { db: 10 * Math.log10(hs.reduce((s, v) => s + 10 ** (v / 10), 0) / hs.length) }, gl = await lv({ layer: 'grains' }), sl = await lv({ layer: 'synth' });
+        const d = hy.db - syn.db; row.push(`${label}: synth layer ${sl.db.toFixed(1)}, recorded layer ${gl.db.toFixed(1)}, hybrid ${hy.db.toFixed(1)} vs all-synth ${syn.db.toFixed(1)} dB (${d >= 0 ? '+' : ''}${d.toFixed(1)}; car to car ${Math.min(...hs).toFixed(1)}..${Math.max(...hs).toFixed(1)}, spread ${spread.toFixed(1)})`); if (spread > 6) fail(`${p} ${label}: cars of one class ${spread.toFixed(1)} dB apart (pass <= 6)`);
         if (Math.abs(d) > 2) fail(`${p} ${label}: hybrid ${d.toFixed(1)} dB off the all-synth loudness (pass +-2)`);
         if (gl.db < sl.db - 10) fail(`${p} ${label}: recorded layer too quiet to matter`);
       }

@@ -1450,6 +1450,12 @@ The target was 0.15 on High at rush hour. It isn't met.
 - **Whisper** is a real one: the speaker's own render with the voiced excitation replaced by breath noise (linear prediction per 25 ms frame). 0% voiced frames against 79% for the same speaker's normal line. In both voice sets.
 - **Subtitle-only by narrative's choice:** the seven `call_*` phone scripts (29 lines).
 
+**Update, narrative 12e1a61a2.** 8,241 lines, all voiced in eSpeak. Now covered: `content/fails.json` (311) and `barks.shops` (225, spoken by `npc.occupant.<role>`; a role with nothing to say falls back to the service or passer-by pool).
+- **Stage directions are no longer spoken.** 29 lines began with "(Teddy)", "(Payphone)" and so on, and the renders said it aloud. "(Teddy)" in a shared pool now picks his voice; "(Payphone)" and "(Radio)" put the line on that filter.
+- **Written silences:** a second before Delphine's "No." (M32) and after "That's not the gun, kid." (M07).
+- **Kokoro:** narrative's 27 pronunciations are in `lexicon_names.json`; adding a word re-renders only the lines that say it. `pace.json` has their speeds by emotion.
+- **Files:** part-full voice banks are shared, to stay under 400 audio files with both sets.
+
 ## Story sounds (2026-12-23)
 `tools/audio/story-sounds-check.ts`; listen: shots/audio/story_sounds.ogg (+ key).
 - **Foot chase** (`world/chase.ts`): the player's breath after about 4 s of running, in and out, deeper to 15 s, got back over 6 s; never over a scene line. Tackles from gameplay's `tackle` event: two bodies on the pavement, or a sprawl and a skid.

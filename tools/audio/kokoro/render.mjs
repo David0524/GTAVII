@@ -17,8 +17,8 @@ export const MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 export const SAMPLE_RATE = 24000;
 const here = dirname(fileURLToPath(import.meta.url));
 
-export function loadLexicon(path = join(here, 'lexicon.json')) {
-  const raw = JSON.parse(readFileSync(path, 'utf8'));
+export function loadLexicon(paths = [join(here, 'lexicon.json'), join(here, 'lexicon_names.json')]) {
+  const raw = { words: Object.assign({}, ...[paths].flat().map((p) => JSON.parse(readFileSync(p, 'utf8')).words)) };
   // Whole words, case-insensitive, with Unicode letter boundaries (\b doesn't treat á, ñ, ü as word characters).
   return Object.entries(raw.words ?? {}).map(([word, ipa]) => ({ word, ipa, re: new RegExp(`(?<!\\p{L})${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'giu') }));
 }

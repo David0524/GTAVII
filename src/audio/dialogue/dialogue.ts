@@ -71,6 +71,8 @@ export class DialogueSystem {
     const duration = buf ? buf.duration : ph.duration;
     if (buf) this.stats.rendered++; else this.stats.placeholder++;
     const env = this.env;
+    // Narrative marks how a line is heard in front of it: a payphone, a radio.
+    if (!o.filter) { const m = /^\s*\((Payphone|Phone|Radio)\)/.exec(line.text ?? ''); if (m) o = { ...o, filter: m[1] === 'Radio' ? 'radio' : 'phone' }; }
     // Under the whispering arches a voice from the far corner runs along the tile and arrives at yours: heard close, in
     // front of the face you have to the wall, thin and bright, with the vault's comb on it, however softly it was said.
     const far = o.at && !o.filter && env.whisperingArch?.() ? (typeof o.at === 'function' ? o.at() : o.at) : null, L = env.vm.listener;
@@ -220,10 +222,14 @@ export class DialogueSystem {
   async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[], filter?: 'pa' | 'pa_far'): Promise<boolean> {
     if (!this.ambientBarks) return false;
     const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? ""))) ?? [];
+    // A shop role with nothing for the moment: staff fall back to the service pool, customers to the passers-by.
+    if (!lines.length && /^(barks\.)?shops$/.test(pool) && context.includes('.')) { const [role, ev] = context.split('.'); return this.barkFrom(/^customer|^(parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait)$/.test(role) ? 'passerby' : 'service', ev, at, undefined, subtitle, emotions, filter); }
     if (!lines.length) return false;
     // No-repeat shuffle bag per (pool, context, emotion filter): every line once before any repeats (narrative's BARK_PASS).
     const bagKey = (c: string) => `${pool}|${c}|${emotions?.join(',') ?? ''}`, sigOf = (ls: typeof lines) => ls.map((x) => x.text).join('\u0001');
     const l = lines[this.bags.draw(bagKey(context), lines.length, sigOf(lines), this.env.rng)];
+    // Who says it: a lead's line in a shared pool is marked "(Teddy)"; a shop's belongs to the role in its context.
+    const mark = LEAD_MARK[/^\((\w+)\)/.exec(l.text)?.[1] ?? '']; if (mark) speaker = mark; else if (/^(barks\.)?shops$/.test(pool) && !speaker.startsWith('npc.occupant.')) speaker = `npc.occupant.${context.split('.')[0]}`;
     // While this bark's bank is loaded: the next picks this pool will make (this context's next 3; the next of its other
     // common contexts), both voices of the archetype, go into the line cache, so they don't load the bank again.
     const also: { speaker: string; emotion?: string; text?: string }[] = []; const base = speaker.replace(/\.b$/, '');
@@ -263,6 +269,7 @@ const waiters: { until: number; res: () => void; ctx: BaseAudioContext }[] = [];
 export function runAudioSleepers(ctx: BaseAudioContext) { for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].ctx === ctx && ctx.currentTime >= waiters[i].until) { const w = waiters[i]; waiters.splice(i, 1); w.res(); } }
 
 /** Speaker treatment: none, a 1974 telephone (carbon mic, 300-3400 Hz, grit) or a radio speaker. */
+const LEAD_MARK: Record<string, string> = { Teddy: 'char.teddy_arce', Delphine: 'char.delphine_moore', Nick: 'char.nick_varelas' };
 /** Beyond this (m) a line under the whispering arches came across the vault, not from beside you. */
 const ARCH_NEAR = 4;
 function speakerChain(ctx: BaseAudioContext, filter: 'phone' | 'radio' | 'pa' | 'pa_far' | 'arch' | undefined, nodes: AudioNode[]): AudioNode[] {
