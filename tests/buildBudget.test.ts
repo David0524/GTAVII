@@ -56,6 +56,13 @@ test('a person is drawn whole or not at all', () => {
   const hat = obj({ name: 'x hat' }); x[0].parent!.add(hat); x.push(hat); // a new part of someone already in the picture
   f.drawn.length = 0; b.frame(0, () => { h(obj({ name: 'new' })); for (const p of x) h(p); }); assert.ok(f.drawn.includes('x hat'));
 });
+test('an object disposed before it was ever built does not release bindings it never took', () => {
+  const f = fake(1), released: object[] = [], dropped: object[] = [], done = {}, never = {}, data = new Map<object, object>([[done, { initialized: true }]]);
+  const B = { get: (o: object) => data.get(o) ?? {}, delete: (o: object) => { dropped.push(o); }, deleteForRender: (o: object) => { released.push(o); } };
+  (f.r as unknown as { _bindings: unknown })._bindings = B; installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now);
+  B.deleteForRender(never); B.deleteForRender(done);
+  assert.deepEqual(released, [done]); assert.deepEqual(dropped, [never]);
+});
 test("three still has the internals the budget relies on", () => {
   assert.equal(typeof (THREE.WebGPURenderer.prototype as unknown as Record<string, unknown>)._renderObjectDirect, 'function');
 });

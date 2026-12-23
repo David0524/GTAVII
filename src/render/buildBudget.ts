@@ -23,6 +23,7 @@ type R = {
   _renderObjectDirect: (...a: unknown[]) => void; _handleObjectFunction: unknown; _currentRenderContext: unknown;
   _objects: { get(...a: unknown[]): RO };
   _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown };
+  _bindings?: { get(ro: object): { initialized?: boolean }; delete(ro: object): unknown; deleteForRender(ro: object): void };
   _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown };
 };
 export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number } }
@@ -30,6 +31,11 @@ export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds p
 export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false): BuildBudget {
   const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 } };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
+  // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
+  // builds the shader to find out which, then counts down the uniform group every object in the pass shares, and at zero
+  // deletes its buffer (WebGL2 23 Dec: "used but unbound uniform buffer", the player drawn without head or hands)
+  const B = r._bindings;
+  if (B) { const release = B.deleteForRender; B.deleteForRender = function (ro) { if (B.get(ro).initialized === true) release.call(B, ro); else B.delete(ro); }; }
   let left = Infinity, built = 0, active = false;
   /** this frame's choice for each person, per render (shadows and the picture choose apart) */
   const people = new Map<unknown, Map<object, boolean>>();
