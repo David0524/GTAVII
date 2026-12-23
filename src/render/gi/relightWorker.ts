@@ -5,7 +5,7 @@ import { LAYER_BYTES, probeCount, QUANT, quantOf, readHeader, SKY_BYTES, type Gi
 import { atlasOf, relight, type GiAtlas, type GiLight, type GiRecords } from './relight';
 
 export type GiRequest = { kind: 'load'; file: ArrayBuffer } | { kind: 'light'; light: GiLight; buffer?: ArrayBuffer };
-export type GiReply = { kind: 'ready'; header: GiHeader; atlas: GiAtlas; ms: number } | { kind: 'lit'; buffer: ArrayBuffer; ms: number } | { kind: 'error'; error: string };
+export type GiReply = { kind: 'ready'; header: GiHeader; atlas: GiAtlas; masks: Uint8Array[]; ms: number } | { kind: 'lit'; buffer: ArrayBuffer; ms: number } | { kind: 'error'; error: string };
 let head: GiHeader, atlas: GiAtlas, rec: GiRecords;
 const post = (m: GiReply, t: Transferable[] = []) => (self as unknown as Worker).postMessage(m, t);
 
@@ -21,7 +21,7 @@ self.onmessage = async (ev: MessageEvent<GiRequest>) => {
         return { mask, sky: take(SKY_BYTES, QUANT.sky), layers: header.layers.map((l) => take(LAYER_BYTES, quantOf(l))) };
       });
       if (o !== raw.length) throw new Error(`light volume: ${raw.length} bytes, expected ${o}`);
-      post({ kind: 'ready', header, atlas, ms: performance.now() - t0 });
+      post({ kind: 'ready', header, atlas, masks: rec.map((r) => r.mask), ms: performance.now() - t0 });
     } else {
       const buf = ev.data.buffer ?? new ArrayBuffer(atlas.width * atlas.height * atlas.depth * 4);
       relight(head, rec, atlas, ev.data.light, new Uint8Array(buf)); post({ kind: 'lit', buffer: buf, ms: performance.now() - t0 }, [buf]);

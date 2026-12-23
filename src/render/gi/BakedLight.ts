@@ -67,7 +67,7 @@ export class BakedLight {
    *  (oversight, m3b). Down in the street the bake's lamp bounce takes its place, and fades upward by itself. */
   nightDim = 0.55;
 
-  private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas) {
+  private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas, private masks: Uint8Array[]) {
     this.light = new GiLightSource(this);
     weightFn = () => this.weight();
   }
@@ -85,7 +85,7 @@ export class BakedLight {
         worker.onmessage = (e: MessageEvent<GiReply>) => (e.data.kind === 'ready' ? res(e.data) : rej(new Error(e.data.kind === 'error' ? e.data.error : 'unexpected reply')));
         worker.onerror = (e) => rej(new Error(e.message)); worker.postMessage({ kind: 'load', file } satisfies GiRequest, [file]);
       });
-      const gi = new BakedLight(atmosphere, ready.header, ready.atlas), a = ready.atlas, n = a.width * a.height * a.depth * 4;
+      const gi = new BakedLight(atmosphere, ready.header, ready.atlas, ready.masks), a = ready.atlas, n = a.width * a.height * a.depth * 4;
       gi.worker = worker; worker.onmessage = (e: MessageEvent<GiReply>) => gi.reply(e.data);
       const t = gi.tex = new THREE.Data3DTexture(new Uint8Array(n), a.width, a.height, a.depth);
       t.name = 'gi:volume'; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 4; t.needsUpdate = true;
@@ -163,9 +163,9 @@ export class BakedLight {
     if ((this.evT -= dt) <= 0) {
       this.evT = 0.2; const b = this.box(), e = cam.matrixWorld.elements, p = cam.position, L = this.last;
       const inside = Math.min(p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z) > EDGE;
-      // where one stands, and 6 and 12 m along the view
-      const pts = [0, 6, 12].map((d) => [p.x - e[8] * d, Math.max(1.2, p.y - e[9] * d), p.z - e[10] * d]);
-      this.evWant = on && inside && L && this.stats.ready ? adaptStops(this.header, this.atlas, this.tex.image.data as Uint8Array, pts, L) * (1 - L.lamps) : 0;
+      // where one stands, and up to 12 m along the view
+      const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, Math.max(1.2, p.y - e[9] * d), p.z - e[10] * d]);
+      this.evWant = on && inside && L && this.stats.ready ? adaptStops(this.header, this.atlas, this.tex.image.data as Uint8Array, this.masks, pts, L) * (1 - L.lamps) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
     return 2 ** this.ev;
