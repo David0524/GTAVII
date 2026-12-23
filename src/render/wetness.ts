@@ -98,7 +98,7 @@ export const rippleSlope = Fn(([xz, t, amount]: any[]) => {
     const live: any = smoothstep(0, 0.02, amount.sub(hash(k.add(beat.mul(3.1)).add(17)).mul(0.9)));
     s.addAssign(d.div(max(r, 1e-3)).mul(wave).mul(live));
   }
-  return s.mul(0.22);
+  return s.mul(0.13);
 });
 void vec4; void dot;
 

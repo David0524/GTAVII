@@ -21,7 +21,7 @@ import {
 import { offscreenGlow } from './streetGlow';
 import { rippleSlope, waterFresnel, wetU } from './wetness';
 
-const STEPS = 24, REFINE = 4, TAPS = 7;
+const STEPS = 24, REFINE = 4, TAPS = 9;
 const quad = /*@__PURE__*/ new (THREE.QuadMesh as any)(), size = /*@__PURE__*/ new THREE.Vector2();
 let state: any;
 
@@ -136,13 +136,14 @@ export class WetReflectionNode extends Base {
           const P: any = getViewPosition(p, depth.sample(p).r, projInv), dir: any = normalize(this.camWorld.mul(vec4(P, 0)).xyz);
           const sharp: any = sharpOf(m), rough: any = mix(float(0.42), float(0.03), sharp);
           // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
-          const reach: any = mix(float(0.07), float(0.0012), sharp), lod: any = mix(float(1.8), float(0), sharp.sqrt());
+          const reach: any = mix(float(0.12), float(0.0012), sharp), lod: any = mix(float(2.2), float(0), sharp.sqrt());
           // looking down the smear is round, along the street it is a thin vertical streak
-          const wide: any = clamp(dir.y.negate().mul(1.5), 0.08, 1);
+          const wide: any = clamp(dir.y.mul(dir.y).mul(1.2), 0.03, 0.8);
           const sum: any = vec4(0).toVar();
           for (let i = -TAPS; i <= TAPS; i++) {
+            // (the smear runs further towards the viewer than away: these taps look up the street more than down)
             // (tap spacing ~ one texel of that mip, or a lamp breaks into blobs)
-            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(wide).mul(0.7 * Math.sin(i * 2.4)), reach.mul(f));
+            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(wide).mul(0.7 * Math.sin(i * 2.4)), reach.mul(f - 0.3));
             // (not .level(): a pass texture's clone drops its uv, r187, and every tap would read the same point)
             const tap: any = this.out.sample(p.add(o)); tap.levelNode = lod;
             sum.addAssign(tap.mul(g));
