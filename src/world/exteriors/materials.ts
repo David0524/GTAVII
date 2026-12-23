@@ -35,26 +35,29 @@ export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: s
   if (!p) { p = load(base).then((t) => { t.name = `ext:${base.split('/').pop()}`; return t; }); atlasCache.set(base, p); }
   return p;
 }
+/** Facade tints = a real clean reflectance / the texture's measured mean (tools/gi/albedo.json on claude/baked-light-74): brick 26%, sooty
+ *  brick 22%, limestone 49%, brownstone 17%, dark stone 22%, enamel and painted piers 10 to 11%, slate 9%, iron 7%. Soot is applied once,
+ *  as streaks and patches (nodes.ts weather, the streak decals). Too dark on screen is exposure's or the light's business, not paint's. */
 export const EXT_MATS: Record<MatKey, ExtMat> = {
-  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.0, 0.9, 0.86], normalScale: 1.2, weather: 1 },
-  brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [0.6, 0.55, 0.52], weather: 0.7 },
-  stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [0.85, 0.78, 0.74], roughMul: 1.05 },
+  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.81, 2.72, 3.2], normalScale: 1.2, weather: 1 },
+  brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 0.7 },
+  stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05 },
   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
-  slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.55, 0.56, 0.6] },
-  iron: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.35, 0.33, 0.32], roughMul: 0.9, doubleSide: true },
+  slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.379, 0.43, 0.481] },
+  iron: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [3.2, 3.15, 2.85], roughMul: 0.9, doubleSide: true },
   roof: { set: 'textures/materials/tar_roof', tile: 3.0, tint: [0.7, 0.7, 0.7] },
-  shopfront: { set: 'textures/materials/cast_iron_painted', tile: 1.5, tint: [0.4, 0.56, 0.45], roughMul: 0.75, weather: 0.35, enamel: true }, // storefront frames and bulkheads: green enamel over cast iron and wood, glossier than masonry, chipped and grimed (0.21 0.3 0.24 with the map's metalness read near-black by day)
+  shopfront: { set: 'textures/materials/cast_iron_painted', tile: 1.5, tint: [0.158, 0.267, 0.232], roughMul: 0.75, weather: 0.35, enamel: true }, // storefront frames and bulkheads: green enamel over cast iron and wood, glossier than masonry, chipped and grimed (0.21 0.3 0.24 with the map's metalness read near-black by day)
   sash: { set: null, tile: 1, color: [0.19, 0.15, 0.11], roughness: 0.55, doubleSide: true },
   glass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.08, metalness: 0.0, litEmissive: [1.0, 0.68, 0.36], kind: 'window', room: { depth: 4.2, extraHalf: 1.1, floor: -0.85, ceil: 2.6 } },
   shopglass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.06, metalness: 0.0, litEmissive: [1.0, 0.8, 0.55], kind: 'shop', room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } },
   acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.86, 0.82, 0.72], roughMul: 1.0, enamel: true } /* lighter beige enamel: must read against the brick at 40 m */,
   awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
   gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [8, 8, 8.3], roughMul: 0.8, enamel: true, kind: 'gate' }, // galvanized slats gone dull (the set is black iron: at 0.5 a shut gate was a black hole)
-  brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [0.78, 0.95, 0.95], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
-  brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.3, 0.37, 0.3], roughMul: 0.95, weather: 0.6 },
+  brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [2.73, 3.38, 3.48], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
+  brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.293, 0.389, 0.555], roughMul: 0.95, weather: 0.6 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
-  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.8, 0.79, 0.75], roughMul: 1.0, kind: 'rustic' },
-  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.8, 0.76, 0.68], roughMul: 1.0 },
+  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.37, 1.43, 1.53], roughMul: 1.0, kind: 'rustic' },
+  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.4, 1.46, 1.53], roughMul: 1.0 },
   terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, tint: [0.9, 0.78, 0.58], roughness: 0.55 },
   roadgrime: { set: null, tile: 1, color: [0.025, 0.022, 0.02], kind: 'roadgrime' },
   roadpatch: { set: 'textures/exteriors/asphalt_patched', tile: 2.2, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },

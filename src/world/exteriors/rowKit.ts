@@ -15,11 +15,12 @@ import type { RowFront } from './rowFronts';
 type V3 = [number, number, number];
 export type RowType = 'rowhouse' | 'castiron' | 'tenement' | 'loft' | 'taxpayer';
 
-/** 1974 paint over old brick, as multipliers on the painted-brick set (a dull green-grey at 1): cream gone grey, ox-blood, battleship
- *  grey, ochre, dirty white, landlord's brown */
-const PAINT: V3[] = [[2.6, 1.95, 2.6], [1.5, 0.42, 0.5], [1.25, 1.05, 1.9], [2.2, 1.35, 0.9], [3.1, 2.5, 3.6], [1.15, 0.68, 0.75]];
-/** shopfront, cornice and cast-iron enamel, multipliers on the green shopfront set: green, cream, ox-blood, near-black green, blue-grey, brown */
-const ENAMEL: V3[] = [[1, 1, 1], [2.4, 1.6, 1.75], [1.3, 0.35, 0.4], [0.4, 0.4, 0.42], [0.75, 0.62, 0.85], [1.25, 0.6, 0.55]];
+/** real reflectances (linear) turned into multipliers on a set's own clean colour (materials.ts) */
+const on = (base: V3) => (c: V3): V3 => [c[0] / base[0], c[1] / base[1], c[2] / base[2]];
+/** 1974 paint over old brick: cream gone grey, ox-blood, battleship grey, ochre, dirty white, landlord's brown */
+const PAINT: V3[] = ([[0.4, 0.37, 0.29], [0.24, 0.09, 0.07], [0.23, 0.235, 0.23], [0.35, 0.26, 0.15], [0.46, 0.44, 0.39], [0.19, 0.13, 0.1]] as V3[]).map(on([0.095, 0.105, 0.08]));
+/** shopfront enamel: the set's mid green, cream, ox-blood, near-black green, blue-grey, brown */
+const ENAMEL: V3[] = ([[0.075, 0.118, 0.088], [0.3, 0.27, 0.2], [0.17, 0.05, 0.04], [0.05, 0.062, 0.053], [0.09, 0.11, 0.13], [0.13, 0.085, 0.055]] as V3[]).map(on([0.075, 0.118, 0.088]));
 /** cornice and cast-iron paint, plain albedos on the 'paint' set (its own fine chips; the shopfront set's big ones read as rot over a
  *  whole front): stone-cream, dirty white, grey, bottle green, ox-blood, brown */
 const METAL: V3[] = [[0.42, 0.37, 0.28], [0.5, 0.48, 0.43], [0.2, 0.21, 0.215], [0.07, 0.11, 0.085], [0.17, 0.05, 0.04], [0.13, 0.085, 0.06]];
@@ -49,7 +50,7 @@ export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: Building
   let wall = pick(options[type]); for (let i = 0; i < 6 && prev && wall === prev.wall && type !== 'castiron'; i++) wall = pick(options[type]);
   const WALL: MatKey = (['brownstone', 'brick_paint', 'brick', 'brick_soot', 'paint', 'limestone_smooth', 'terracotta_buff'] as const)[wall];
   const tint: BuildingSpec['tint'] = { shopfront: pick(ENAMEL), paint: pick(type === 'castiron' ? METAL.slice(0, 4) : METAL) };
-  if (wall === 1) tint.brick_paint = pick(PAINT); else tint.brick_paint = pick([PAINT[5], PAINT[2], [1, 1, 1] as V3]); // (the shop piers' old paint)
+  if (wall === 1) tint.brick_paint = pick(PAINT); else tint.brick_paint = pick([PAINT[5], [1, 1, 1] as V3, [1, 1, 1] as V3]); // (the shop piers' old paint)
   if (wall === 2) tint.brick = pick(BRICKS);
   if (wall === 0) tint.brownstone = pick([[1, 1, 1], [1.2, 1.12, 1.05], [0.85, 0.85, 0.88]] as V3[]);
   const stoneT = 0.75 + rnd() * 0.5; tint.stone = wall === 0 ? [stoneT * 0.75, stoneT * 0.62, stoneT * 0.55] : [stoneT, stoneT, stoneT];

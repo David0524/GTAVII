@@ -13,7 +13,7 @@ import { fallbackShopKind } from '../../interiors/shopKinds';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type MatKey } from './kit';
 import { fireEscape } from './fireEscape';
-import { BAY_FLOORS } from './bayFloors';
+import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
 
 export type HeadStyle = 'frame' | 'lintel' | 'hood' | 'brick';
 export type FloorKind = 'shop' | 'arched' | 'paired' | 'single';
@@ -133,8 +133,10 @@ const fract = (v: number) => v - Math.floor(v);
 const SLICE_KIND = new Map<string, number>((sliceBays as { id: string; kindId?: number }[]).map((b) => [b.id, b.kindId ?? 0]));
 const shopRGB = (lit: boolean, seed: number, halfW: number, kindId = 0, top = 2.4): [number, number, number] =>
   [(lit ? 0.5 : 0) + Math.min(0.49, seed * 0.49), halfW, Math.round(top * 20) + 0.5 + kindId / 64]; // blue: integer part = glass top (uv y, 5 cm steps) for shopRoomNode's room height; fraction = kind
-const glassRGB = (lit: boolean, seed: number, halfW: number, blindBottom: number): [number, number, number] =>
-  [(lit ? 0.5 : 0) + Math.min(0.49, seed * 0.49), halfW, Math.max(0, blindBottom) / 3];
+/** window glass: blue's integer part = pane height in 5 cm steps when the shader draws the sash (High, Medium, Low; 0 on Ultra, whose
+ *  sashes are geometry), its fraction = blind bottom (m) / 6 */
+const glassRGB = (lit: boolean, seed: number, halfW: number, blindBottom: number, height = 0): [number, number, number] =>
+  [(lit ? 0.5 : 0) + Math.min(0.49, seed * 0.49), halfW, Math.round(height * 20) + Math.min(0.98, Math.max(0, blindBottom) / 6)];
 
 /** Reveal (jambs, head/soffit, sill bed) + sash window + interior-mapped glass for one hole, set back `depth`. */
 function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress, floorY0: number) {
@@ -143,7 +145,7 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     // flush glass on the solid wall: the window grid, no reveal
     const r2 = (h.s1 - h.s0) / 2, c2 = h.s0 + r2;
     // the blind bottom (m above the sill) rides in the vertex colour as on the higher tiers: Low draws it as a flat band
-    k.rgb = glassRGB(win.lit, win.seed, r2, win.blind > 0 ? (h.y1 - h.y0) * (1 - win.blind) : 99); k.uvMap = (s, y) => [s - c2, y - h.y0];
+    k.rgb = glassRGB(win.lit, win.seed, r2, win.blind > 0 ? (h.y1 - h.y0) * (1 - win.blind) : 99, h.y1 - h.y0 + (h.arch ? r2 : 0)); k.uvMap = (s, y) => [s - c2, y - h.y0];
     k.wall('glass', h.s0, h.s1, h.y0, h.y1, 0.015);
     if (h.arch) { const N = 6, arc: [number, number, number][] = [], base: [number, number, number][] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([c2 + r2 * Math.cos(t), h.y1 + r2 * Math.sin(t), 0.015]); base.push([c2 + r2 * Math.cos(t), h.y1, 0.015]); } k.strip('glass', base, arc); }
     k.rgb = null; k.uvMap = null; return;
@@ -183,7 +185,7 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   const fo = LOD === 0 ? ft : 0;
   const halfW = r - fo, gy0 = ac ? mid + 0.035 : h.y0 + fo;
   const blindBottom = win.blind > 0 ? (top - fo - gy0) * (1 - win.blind) : 99;
-  k.rgb = glassRGB(win.lit, win.seed, halfW, blindBottom); k.uvMap = (s, y) => [s - cx, y - gy0];
+  k.rgb = glassRGB(win.lit, win.seed, halfW, blindBottom, LOD === 1 ? h.y1 - h.y0 + (h.arch ? halfW : 0) : 0); k.uvMap = (s, y) => [s - cx, y - gy0];
   k.wall('glass', h.s0 + fo, h.s1 - fo, gy0, top - fo, fd - fz - 0.01);
   if (h.arch) {
     const N = 10, arc: [number, number, number][] = [], base: [number, number, number][] = [];
@@ -373,7 +375,9 @@ function dormer(k: Kit, cx: number, y0: number, w: number, depth: number, wallH:
 
 /** The 1974 ground floor: piers at bay lines, bulkheads, recessed plate glass, transom, sign fascia. */
 /** One shop bay as interiors' slice.ts sees it: a unit behind (clear glass) and/or a door (s = door centre from the face's a end). */
-export interface BayEntry { unit: string | null; door: { s: number; w: number; h: number } | null; /** interiors' SHOP_KIND_ID for the bay (slice_bays.json kindId); 0 = generic shop */ kindId?: number }
+export interface BayEntry { unit: string | null; door: { s: number; w: number; h: number } | null; /** interiors' SHOP_KIND_ID for the bay (slice_bays.json kindId); 0 = generic shop */ kindId?: number; /** this fascia board and no other */ board?: number }
+/** the one Chock Full o' Nerves on the block: the coffee shop at 200 Fifth on 23rd St */
+const CHAIN = 'f200:0:4';
 
 /** lettering atlas rows (tools/exteriors/signs.py: LUNCHEONETTE, SHOE REPAIR · HATS CLEANED, CUT RATE DRUGS,
  *  TAILOR · ALTERATIONS) by interiors' SHOP_KIND_ID: coffee shop and diner, shoe repair, drugstore, tailor; other kinds
@@ -391,7 +395,7 @@ const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefine
 /** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
  *  4 Krause Hardware 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
  *  green frieze shows; engine's shop sign names it): Krause Hardware hung over the live beauty salon. Kind 0: any board */
-const FASCIA_BY_KIND: Record<number, number[]> = { 6: [1, 3], 7: [3], 8: [3, 1, 2], 11: [6], 21: [4], 23: [5] };
+const FASCIA_BY_KIND: Record<number, number[]> = { 6: [3], 7: [3], 8: [3, 2], 11: [6], 21: [4], 23: [5] };
 const CARDS_BY_KIND: Record<number, number[]> = { 1: [8, 0], 2: [5, 0], 3: [4, 5], 4: [8, 9], 5: [15, 1], 6: [10, 11], 7: [8, 10], 8: [11, 10], 9: [0, 1], 10: [14, 2], 11: [8, 9], 12: [9, 0], 14: [6, 7], 16: [12, 13], 17: [15, 2], 21: [13, 1], 22: [6, 1], 23: [1, 2] };
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0, floors: (number | null)[] | null = null) {
@@ -403,9 +407,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     if (i + 1 >= edges.length) break;
     const a = s + pier / 2, b = edges[i + 1] - pier / 2;
     // a painted fascia board over most bays (sign-writer's enamel: fascia atlas, 8 boards; every tier, it reads far)
-    const fk = entries?.[i]?.kindId ?? 0, fRows = fk ? FASCIA_BY_KIND[fk] ?? [] : [0, 1, 2, 3, 4, 5, 6, 7];
-    if (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3) {
-      const row = fRows[(i * 3 + Math.round(L * 13)) % fRows.length], fy0 = h - 0.93, fy1 = h - 0.15;
+    const fk = entries?.[i]?.kindId ?? 0, fRows = fk ? FASCIA_BY_KIND[fk] ?? [] : [0, 2, 3, 4, 5, 6, 7]; // (row 1, Chock Full o' Nerves, hangs once on the block: CHAIN)
+    const board = entries?.[i]?.board;
+    if (board !== undefined || (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3)) {
+      const row = board ?? fRows[(i * 3 + Math.round(L * 13)) % fRows.length], fy0 = h - 0.93, fy1 = h - 0.15;
       k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
       k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null;
     }
@@ -567,7 +572,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   let holes = 0;
   // building-scale soot (reads at 20–30 m): dark under the cornice fading over ~7 m, a dirty ground storey
   const gTop = floorsTop, gGround = spec.floors[0].h;
-  k.heightGrime = (y) => (y > gTop - 9 ? 0.42 + 0.58 * Math.min(1, (gTop - y) / 9) : 1) * (y < gGround + 3 ? 0.5 + 0.5 * Math.max(0, y / (gGround + 3)) : 1); // 1974 soot: heavy under the cornice, a dirty ground storey (oversight vs DOCUMERICA)
+  // (occlusion a metre and up is baked lighting's; this is dirt only: the drip band under the cornice, splash at the foot)
+  k.heightGrime = (y) => (y > gTop - 2.5 ? 0.78 + 0.22 * Math.min(1, Math.max(0, gTop - y) / 2.5) : 1) * (y < 1 ? 0.8 + 0.2 * Math.max(0, y) : 1); void gGround; // 1974 soot: heavy under the cornice, a dirty ground storey (oversight vs DOCUMERICA)
   const lod0 = LOD;
   // runs of consecutive 'corner' faces (a rounded corner or the prow): each face's arc offset and its run's length, so a
   // window column can be cut across the middle of a long nose (the Flatiron prow has a window on every storey)
@@ -650,9 +656,9 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           // a door from the spec (the interiors index's street door), clear of the piers
           const D = ents0?.[b] ? null : face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1]), dl = edgesS[b] + 0.32 + (D?.w ?? 0) / 2, dr = edgesS[b + 1] - 0.32 - (D?.w ?? 0) / 2;
           const door = D && dl <= dr ? { s: Math.min(dr, Math.max(dl, D.s)), w: D.w, h: 2.25 } : null;
-          const known = ents0?.[b]?.kindId ?? D?.kindId ?? SLICE_KIND.get(`${spec.id}:${fI}:${b}`) ?? 0;
+          const known = ents0?.[b]?.kindId ?? D?.kindId ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
           const kindId = known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind); prevKind = kindId;
-          return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId };
+          return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
