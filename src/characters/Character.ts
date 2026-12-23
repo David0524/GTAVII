@@ -70,6 +70,11 @@ const _ikTargets: Record<'l' | 'r', FootTarget | null> = { l: null, r: null }, _
 const _fp = new THREE.Vector3(), _knee = new THREE.Vector3();
 const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
 const OLD_MARKS = typeof location !== 'undefined' && location.search.includes('oldmarks');
+const OLD_SWING = typeof location !== 'undefined' && location.search.includes('oldswing');
+/** The stock walk swings the arms wide already: with a gait swing of 1.2 and up the hands came to 70% of the height, an arm out into the
+ *  next person at a stroll. The same mapping as the crowd's baked rings (crowd/templateBuild.ts crowdSwing), so nobody's walk changes
+ *  as they come near. ?oldswing */
+const calmSwing = (swing: number) => Math.min(0.85, 0.3 + 0.42 * swing);
 const OLD_STANCE = typeof location !== 'undefined' && location.search.includes('oldstance');
 const OLD_STAIR = typeof location !== 'undefined' && location.search.includes('oldstair');
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
@@ -306,7 +311,7 @@ export class Character {
 
   private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
-    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: this.appearance.gait.swing, bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance) });
+    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance) });
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();

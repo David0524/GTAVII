@@ -30,6 +30,10 @@ const isFemale = (e: CastEntry) => {
   const g = `${e.gender ?? ''} ${e.pronouns ?? ''}`.toLowerCase();
   if (/female|she|woman/.test(g)) return true;
   if (/male|he\b|man/.test(g)) return false;
+  // how the sheet itself speaks of them, when it is all one way (Jung-ho, 'his pride', was built as a woman: his note names a
+  // woman of the family)
+  const own = JSON.stringify([e.appearance, e.visual]).toLowerCase(), sheHere = /\b(she|her|hers|herself)\b/.test(own), heHere = /\b(he|his|him|himself)\b/.test(own);
+  if (sheHere !== heHere) return sheHere;
   // decisive role words in who-they-are fields (not the speech samples: Albertine's lines about her late husband
   // — "he", "him", "Harold" — outvoted "Widow" and she was built as a man)
   const who = `${e.name ?? ''} ${(e as { role?: string }).role ?? ''} ${(e as { occupation?: string }).occupation ?? ''} ${(e as { note?: string }).note ?? ''}`.toLowerCase();
@@ -99,6 +103,9 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   else if (/jeans|denim/.test(t)) { o.bottom.kind = 'jeans'; o.bottom.fabric = fab(CLOTH.denim70, { pattern: 'denim', scale: 0.0035, rough: 0.9 }); }
   else if (/skirt/.test(t)) { o.bottom.kind = 'skirt'; o.bottom.length = /mini|short/.test(t) ? -0.1 : /midi|long/.test(t) ? 0.15 : 0; const c = colourNear(/skirt/); if (c) o.bottom.fabric = fab(c); }
   else if (/slacks|trousers|pants|flares|bell/.test(t)) { o.bottom.kind = 'trousers'; const c = colourNear(/slacks|trousers|pants|flares/); if (c) o.bottom.fabric = fab(c, { sheen: /poly/.test(t) ? 0.3 : 0 }); if (/flare|bell/.test(t)) o.bottom.flare = 0.06; }
+  // trousers named on the sheet over a random draw that was a dress: full length, and no dress (Nora's kept a skirt's length, so
+  // under her coat nothing was drawn between the hem and the shins)
+  if ((o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans') && (o.dress || o.bottom.length < 1.9)) { o.dress = false; if (o.bottom.length < 1.9) o.bottom.length = 2.1; o.bottom.flare = Math.min(o.bottom.flare, 0.05); }
   // outer layer
   const outer: OuterKind | null = /trench/.test(t) ? 'trench' : /raincoat/.test(t) ? 'raincoat' : /overcoat|topcoat|\b(good|wool|winter|cloth|long) coat\b/.test(t) ? 'overcoat' : /windbreaker/.test(t) ? 'windbreaker' : /leather jacket/.test(t) ? 'leather' :
     /cardigan/.test(t) ? 'cardigan' : /smock|apron/.test(t) ? 'smock' : /sport ?coat|blazer/.test(t) ? 'sportCoat' : /leisure suit/.test(t) ? 'leisureJacket' : /suit|jacket/.test(t) ? 'suitJacket' : /vest/.test(t) ? 'vest' : null;

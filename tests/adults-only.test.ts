@@ -54,7 +54,7 @@ test('no girlish dress: no boots, flats or sneakers with a skirt under 60, no po
 test('heads that read too young are out of the street pool', async () => {
   const { HeadLibrary } = await import('../src/characters/heads/rocketbox');
   const lib = Object.create(HeadLibrary.prototype) as { index: unknown[]; pool: { id: string }[] };
-  lib.index = ['Female_Adult_01', 'Female_Adult_11', 'Female_Adult_12'].map((id) => ({ id, tag: {} }));
+  lib.index = ['Female_Adult_01', 'Female_Adult_11', 'Female_Adult_12', 'Male_Adult_09'].map((id) => ({ id, tag: {} }));
   assert.deepEqual(lib.pool.map((h) => h.id), ['Female_Adult_01']);
 });
 
