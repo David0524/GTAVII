@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_coop_thief_1",
+  "context": "Hallisey's roof. He looks into the box the thief dropped.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.ignatz_hallisey",
+      "emotion": "tender",
+      "text": "You ran four roofs for the Admiral? He flew home an hour ago. He's asleep."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.ignatz_hallisey",
+      "emotion": "wry",
+      "text": "This one's a street pigeon. The man stole a pigeon nobody owns."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.ignatz_hallisey",
+      "emotion": "warm",
+      "text": "Seventy-five, for your knees. And Sunday, bet on the Admiral. He's had his exercise."
+    }
+  ]
+}

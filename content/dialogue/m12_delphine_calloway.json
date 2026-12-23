@@ -1,7 +1,13 @@
 {
   "id": "dlg.m12_delphine_calloway",
-  "context": "M12 o6. Fifth Ave & W 36th. Delphine knocks on the window of Calloway's parked sedan.",
+  "context": "M12 o6. Fifth Ave & W 36th. Calloway stands by her parked sedan, straightening her jacket.",
   "lines": [
+    {
+      "id": "l0",
+      "speaker": "char.ruth_calloway",
+      "emotion": "shaken",
+      "text": "Those two had badges. I know both their names. Thank you, whoever you are."
+    },
     {
       "id": "l1",
       "speaker": "char.delphine_moore",

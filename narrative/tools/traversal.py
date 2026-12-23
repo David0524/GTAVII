@@ -100,7 +100,7 @@ SIDE = {
  ("mission.side_skip_board", "o5"): {
    "preChase": True,
    "route": [
-     b("cellar_doors", "he bolts out through the sidewalk cellar doors of the pool hall", "tv.w41_cellar"),
+     b("cellar_doors", "he bolts a block up Eighth and down a pair of sidewalk cellar doors on W 41st", "tv.w41_cellar"),
      b("fence_climb", "a chain-link fence into a rubble lot off W 41st", "tv.w41_lot_fence"),
      b("vault", "a burned-out car hulk in the lot", "tv.w41_lot_car"),
      b("fence_climb", "the lot's back fence, onto W 40th", "tv.w40_fence")],

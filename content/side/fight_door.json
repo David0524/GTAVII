@@ -17,7 +17,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The promoter's door job",
-      "script": "dlg.side_fight_door_1"
+      "script": "dlg.side_fight_door_1",
+      "place": "W 33rd St, 7th–8th Aves, south side"
     },
     {
       "id": "o2",
@@ -30,7 +31,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Check tickets at the door",
-      "script": "dlg.side_fight_door_2"
+      "script": "dlg.side_fight_door_2",
+      "place": "W 33rd St & 7th Ave"
     },
     {
       "id": "o4",
@@ -43,13 +45,15 @@
           "count": 1
         }
       ],
-      "nonLethalAllowed": true
+      "nonLethalAllowed": true,
+      "place": "W 33rd St & 7th Ave"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "text": "Nick's ringside bet",
-      "script": "dlg.side_fight_door_3"
+      "script": "dlg.side_fight_door_3",
+      "place": "W 33rd St & 7th Ave"
     }
   ],
   "fail": [],
@@ -97,7 +101,7 @@
   "marketsNote": "Gameplay betting: openFight at the bookie's odds; fixMarket per 'fixed'. Fighter names match street_text's fight card.",
   "start": {
     "type": "talk",
-    "at": "interior.garden_lobby",
+    "at": "W 33rd St, 7th–8th Aves, south side",
     "who": "char.augustus_kitt"
   }
 }

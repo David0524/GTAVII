@@ -98,13 +98,13 @@
       "name": "The Shamrock Rail",
       "kind": "bar",
       "hours": [
-        "11:00",
+        "05:00",
         "04:00"
       ]
     },
     {
       "id": "interior.royal_cafeteria",
-      "address": "8th Ave & W 40th St, west side",
+      "address": "8th Ave & W 41st St, west side",
       "facade": "avenue",
       "name": "Royal Cafeteria",
       "kind": "diner",
@@ -515,7 +515,7 @@
     },
     {
       "id": "interior.corner_pocket",
-      "address": "W 41st St, 8th–9th Aves, south side (2nd floor)",
+      "address": "W 40th St, 8th–9th Aves, south side (2nd floor)",
       "facade": "street",
       "name": "Corner Pocket Billiards",
       "kind": "bar",
@@ -623,7 +623,7 @@
     },
     {
       "id": "interior.taxi_bureau",
-      "address": "W 33rd St, 6th–7th Aves, south side (3rd floor)",
+      "address": "W 33rd St, 6th–7th Aves, south side",
       "facade": "street",
       "name": "Hack License Bureau (invented city office)",
       "kind": "office",
@@ -692,7 +692,7 @@
     },
     {
       "id": "interior.ticker_bureau",
-      "address": "W 26th St & 7th Ave, NE corner (2nd floor)",
+      "address": "W 26th St & 7th Ave, NE corner",
       "facade": "street",
       "name": "The Daily Ticker midtown bureau",
       "kind": "office",
@@ -855,7 +855,7 @@
     },
     {
       "id": "interior.corwin_elevator_shaft",
-      "address": "W 31st St (Hotel Corwin), basement to machine room",
+      "address": "W 31st St, Broadway–6th Ave, north side (basement to machine room)",
       "facade": "interior",
       "name": "Hotel Corwin: the dead elevator shaft",
       "kind": "shaft",

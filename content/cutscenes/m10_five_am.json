@@ -231,11 +231,13 @@
       "blocking": "",
       "beats": [
         "l_end: seeds the Carriers and Villalba",
-        "Out: toGameplay behind Teddy, facing west"
+        "Out: toGameplay behind Teddy, facing west",
+        "l_end2"
       ],
-      "durationSec": 4.9,
+      "durationSec": 8.9,
       "dialogue": [
-        "dlg.m10_moretti#l_end"
+        "dlg.m10_moretti#l_end",
+        "dlg.m10_moretti#l_end2"
       ],
       "notes": "film: hold 1.0 s after the line",
       "cutOn": "lineEnd",
@@ -252,8 +254,10 @@
   ],
   "subtitles": {
     "dlg.m10_moretti#l1": [
-      "Five a.m. I've got gladiolus, roses and a",
-      "cop who wants twenty. One of those wilts."
+      "Five a.m. I've got gladiolus,",
+      "",
+      "roses and a cop who wants two hundred.",
+      "One of those wilts."
     ],
     "dlg.m10_moretti#l2": [
       "I'm not a cop, Mrs. Moretti.",
@@ -268,7 +272,7 @@
       "Third time since June. Who does that?"
     ],
     "dlg.m10_moretti#l_press": [
-      "Twenty, Mrs. Moretti. Or next week",
+      "Two hundred, Mrs. Moretti. Or next week",
       "they send somebody who isn't polite."
     ],
     "dlg.m10_moretti#l_press2": [
@@ -286,6 +290,11 @@
     "dlg.m10_moretti#l_end": [
       "Ask the Carriers' boys about my tires.",
       "Ask the one with the radio voice."
+    ],
+    "dlg.m10_moretti#l_end2": [
+      "There goes their truck.",
+      "My cash box is down at Sixth.",
+      "Take the van. Get there first!"
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

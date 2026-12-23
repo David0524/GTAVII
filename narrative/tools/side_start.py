@@ -18,7 +18,7 @@ START = {
  "corner_pocket": (E, "interior.corner_pocket"),
  "desk_requests": (S, "activity.desk_requests"),
  "fence_wants": (E, "interior.marty_back_room"),
- "fight_door": (T, "interior.garden_lobby", "char.augustus_kitt"),
+ "fight_door": (T, "W 33rd St, 7th–8th Aves, south side", "char.augustus_kitt"),
  "fire_escape_gardens": (T, "loc.moretti_flowers", "char.anna_moretti"),
  "four_pianos": (T, "W 35th St & 8th Ave", "char.janos_tibor"),
  "garden_runaway": (A, "W 31st St & 7th Ave"),
@@ -51,7 +51,7 @@ START = {
  "rent_day": (T, "interior.varelas_office", "char.eleni_varelas"),
  "rizo_147": (T, "interior.herald_sq_station", "char.rizo_147"),
  "runaway_rack": (A, "W 37th St & 8th Ave"),
- "skip_board": (E, "interior.abend_bail"),
+ "skip_board": (T, "interior.abend_bail", "char.bondsman_rizzo"),   # his desk slot is `bondsman`, 10:00-02:00
  "stuck_elevator": (E, "interior.fifth_ave_tower"),
  "sully_weekly": (A, "W 41st St & 6th Ave"),
  "tar_beach": (A, "W 35th St & 9th Ave"),
@@ -70,6 +70,7 @@ START = {
 # stand before M3 could be talked into; M3 unlocks the cab shift).
 REQUIRES = {
  "hack_turns": {"missionsDone": ["mission.hack"]},
+ "skip_board": {"timeWindow": ["10:00", "02:00"]},   # when Abend is at his desk
 }
 
 
@@ -88,4 +89,4 @@ def apply_side(d):
     if key in REQUIRES:
         rq = d.setdefault("requires", {})
         for k, v in REQUIRES[key].items():
-            rq[k] = sorted(set(rq.get(k, [])) | set(v))
+            rq[k] = v if k == "timeWindow" else sorted(set(rq.get(k, [])) | set(v))   # a window has an order

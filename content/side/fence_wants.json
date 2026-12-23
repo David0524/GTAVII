@@ -23,7 +23,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Marty names this week's want",
-      "script": "dlg.side_fence_wants_1"
+      "script": "dlg.side_fence_wants_1",
+      "place": "interior.marty_back_room"
     },
     {
       "id": "o3",
@@ -44,7 +45,8 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Take the cut",
-      "script": "dlg.side_fence_wants_2"
+      "script": "dlg.side_fence_wants_2",
+      "place": "interior.marty_back_room"
     }
   ],
   "fail": [],

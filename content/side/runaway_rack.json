@@ -24,7 +24,8 @@
       "type": "follow",
       "text": "Run after the loose rack",
       "target": "npc.garment_pushboy",
-      "keepWithinM": 30
+      "keepWithinM": 30,
+      "to": "W 37th St & 9th Ave"
     },
     {
       "id": "o3",
@@ -37,7 +38,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "The shop's thanks",
-      "script": "dlg.side_runaway_rack_1"
+      "script": "dlg.side_runaway_rack_1",
+      "place": "W 37th St & 9th Ave"
     }
   ],
   "fail": [],

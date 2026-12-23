@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Earl's morning slips",
-      "script": "dlg.side_numbers_runner_1"
+      "script": "dlg.side_numbers_runner_1",
+      "place": "loc.poole_shine"
     },
     {
       "id": "o2",
@@ -36,7 +37,8 @@
       "id": "o4",
       "type": "evade",
       "text": "Slip the plainclothes tail",
-      "seconds": 30
+      "seconds": 30,
+      "place": "W 40th St & 9th Ave"
     },
     {
       "id": "o5",

@@ -1,0 +1,24 @@
+{
+  "id": "dlg.m20_eleni_note",
+  "context": "M20 o0. The Varelas loft, morning. Eleni reads a note off cream paper, holding it by one corner.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "From Mr. Lisle. 'Partners' meeting, eleven o'clock.' You have partners, Nikos?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nick_varelas",
+      "emotion": "evasive",
+      "text": "Investors. It's a word. Howard likes words."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.eleni_varelas",
+      "emotion": "cold",
+      "text": "Then ask him one for me. Ask him which hotels."
+    }
+  ]
+}

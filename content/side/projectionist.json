@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The projectionist's lost reels",
-      "script": "dlg.side_projectionist_1"
+      "script": "dlg.side_projectionist_1",
+      "place": "interior.velvet_moon_auditorium"
     },
     {
       "id": "o2",
@@ -39,6 +40,24 @@
       "to": "W 42nd St & 8th Ave",
       "item": "item.film_reel",
       "radius": 15
+    },
+    {
+      "id": "o5",
+      "type": "wait",
+      "until": "00:00",
+      "text": "Lou runs it at midnight",
+      "place": "interior.velvet_moon_auditorium"
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Pier Seventeen, 1949",
+      "script": "dlg.side_screening",
+      "marker": "interior.velvet_moon_auditorium",
+      "offstage": [
+        "char.pier17_detective",
+        "char.harold_cho"
+      ]
     }
   ],
   "fail": [],

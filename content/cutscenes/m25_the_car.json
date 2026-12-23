@@ -99,6 +99,48 @@
       "choices": "dlg.m25_the_car#c1"
     },
     {
+      "id": "s6a",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static, interior",
+      "framing": "Both faces in the windshield's reflection; Mayhew's hand comes off the wheel",
+      "blocking": "",
+      "beats": [
+        "Branch: get out of the city"
+      ],
+      "durationSec": 8,
+      "dialogue": [
+        "dlg.m25_the_car#l_go",
+        "dlg.m25_the_car#l_go2"
+      ],
+      "showIf": {
+        "choice": "dlg.m25_the_car#c1",
+        "option": 0
+      }
+    },
+    {
+      "id": "s6b",
+      "type": "insert",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Mayhew's hand on the ignition key; it turns",
+      "blocking": "Teddy looks straight ahead",
+      "beats": [
+        "Branch: driving to Calloway",
+        "l_cal3"
+      ],
+      "durationSec": 12,
+      "dialogue": [
+        "dlg.m25_the_car#l_cal",
+        "dlg.m25_the_car#l_cal2",
+        "dlg.m25_the_car#l_cal3"
+      ],
+      "showIf": {
+        "choice": "dlg.m25_the_car#c1",
+        "option": 1
+      }
+    },
+    {
       "id": "s7",
       "type": "wide",
       "lensMm": 32,

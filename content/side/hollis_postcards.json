@@ -23,7 +23,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Read them together",
-      "script": "dlg.side_postcards"
+      "script": "dlg.side_postcards",
+      "place": "interior.corwin_lobby"
     }
   ],
   "fail": [],

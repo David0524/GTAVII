@@ -107,7 +107,9 @@ def main():
             if mdone not in planned: E(f"{w}: requires.missionsDone unknown {mdone}")
         for o in m["objectives"]:
             ow = f"{w}.{o['id']}"
-            if o.get("if"): flag_ok(ow + " if", o["if"].lstrip("!"))
+            if o.get("if"):
+                flag_ok(ow + " if", o["if"])
+                if "!" in o["if"] or "&&" in o["if"]: E(f"{ow}: the runner's objective `if` takes one plain flag; use `when`")
             for f in o.get("onComplete", {}).get("setFlags", []): flag_ok(ow + " onComplete", f)
             rel_ok(ow, o.get("onComplete", {}).get("relationships"))
             if o["type"] not in OBJ_TYPES: E(f"{ow}: unknown objective type {o['type']}")
@@ -128,6 +130,7 @@ def main():
             t = o.get("text", "")
             if not t: E(f"{ow}: missing objective text")
             if len(t) > OBJ_TEXT_MAX: E(f"{ow}: objective text {len(t)} chars > {OBJ_TEXT_MAX}: {t}")
+            if o["type"] == "photo" and not o.get("at"): E(f"{ow}: photo without `at` (where the subject stands)")
             for k in ("to", "at"):
                 if isinstance(o.get(k), str): loc_ok(ow, o[k])
             for r in o.get("route", []): loc_ok(ow, r)
@@ -135,6 +138,13 @@ def main():
                 v = o.get(k)
                 if v and v.startswith("char.") and v not in cast: E(f"{ow}: {k} {v} unknown")
             if o.get("marker") and o["marker"] not in interiors: E(f"{ow}: interior {o['marker']} unknown")
+            if "seats" in o or "offstage" in o:
+                sf = C / "dialogue" / f"{o.get('script', '.').split('.', 1)[1]}.json"
+                spk = {l.get("speaker") for l in jl(sf)["lines"]} if o["type"] == "dialogue" and sf.is_file() else set()
+                for c in list(o.get("seats", {})) + o.get("offstage", []):
+                    if c not in spk: E(f"{ow}: staged character {c} doesn't speak in {o.get('script')}")
+                for c in set(o.get("seats", {})) & set(o.get("offstage", [])): E(f"{ow}: {c} is both seated and offstage")
+                if len(set(o.get("seats", {}).values())) < len(o.get("seats", {})): E(f"{ow}: two characters in one seat")
             for z in o.get("safeZones", []): loc_ok(ow, z)
             if o["type"] == "combat":
                 if o.get("mode") not in ("takedown", "melee", "firefight", "survive", "defend", "eliminate"): E(f"{ow}: bad combat mode")
@@ -151,6 +161,9 @@ def main():
             E(f"{w}: fewer checkpoints than one per 5 minutes")
         for f in m.get("fail", []):
             if f["type"] not in FAIL_TYPES: E(f"{w}: unknown fail type {f['type']}")
+            if f["type"] == "timer":
+                if not f.get("seconds"): E(f"{w}: timer fail has no seconds")
+                if f.get("objective") and f["objective"] not in {o["id"] for o in m["objectives"]}: E(f"{w}: timer fail names unknown objective {f['objective']}")
         rw = m["rewards"]
         for f in rw.get("setFlags", []): flag_ok(w, f)
         for u in rw.get("unlock", []):
@@ -190,7 +203,11 @@ def main():
             if sp.startswith("char.") and sp not in cast: E(f"{lw}: speaker {sp} unknown")
             elif not (sp.startswith("char.") or sp.startswith("npc.")): E(f"{lw}: speaker must be char.* or npc.*")
             if l.get("goto") and l["goto"] not in lids: E(f"{lw}: goto {l['goto']} missing")
-            if l.get("if") and l["if"].lstrip("!") not in flags: E(f"{lw}: condition flag {l['if']} undocumented")
+            for t in (l.get("if") or "").split("&&"):
+                if t.strip() and t.strip().lstrip("!") not in flags: E(f"{lw}: condition flag {t.strip()} undocumented")
+            if "requires" in l:  # the runtime reads `if` only (line_gates.py)
+                from line_gates import expr as _gate
+                if l.get("if") != _gate(l["requires"]): E(f"{lw}: `if` doesn't match `requires`; run narrative/tools/line_gates.py")
             req_ok(lw, l.get("requires"))
             for f in l.get("setFlags", []): flag_ok(lw, f)
         # branch paths: walking from one choice's target (following gotos, else the next line) must not run into a
@@ -341,6 +358,7 @@ def main():
             ow = f"{sw}.{o['id']}"
             if o["type"] not in OBJ_TYPES: E(f"{ow}: unknown objective type {o['type']}")
             if len(o.get("text", "")) > OBJ_TEXT_MAX: E(f"{ow}: objective text over {OBJ_TEXT_MAX}: {o.get('text')}")
+            if o["type"] == "photo" and not o.get("at"): E(f"{ow}: photo without `at` (where the subject stands)")
             for k in ("to", "at"):
                 if isinstance(o.get(k), str): loc_ok(ow, o[k])
             if o.get("marker") and o["marker"] not in interiors: E(f"{ow}: interior {o['marker']} unknown")
@@ -351,6 +369,11 @@ def main():
         for cp in sp.get("checkpoints", []):
             if cp not in oids: E(f"{sw}: checkpoint {cp} not an objective")
         if not sp.get("mobile"): E(f"{sw}: missing mobile note")
+
+    # one id per line in a script (audio and goto both key on it)
+    for f_ in sorted((C / "dialogue").glob("*.json")):
+        ids_ = [l.get("id") for l in jl(f_)["lines"]]
+        for i_ in {x for x in ids_ if ids_.count(x) > 1}: E(f"dlg.{f_.stem}: line id {i_} used twice")
 
     # collectibles (Hollis's postcards, density pass)
     hp = C / "collectibles" / "hollis_postcards.json"
@@ -372,7 +395,7 @@ def main():
                 walk(v)
         elif isinstance(x, list):
             for v in x: walk(v)
-    walk([list(missions.values()), list(dialogue.values())])
+    walk([list(missions.values()), list(dialogue.values()), [json.loads(f.read_text()) for f in (C / "side").glob("*.json")]])
     for f in flags:
         if f not in set_somewhere: W(f"{f}: documented but never set by any mission or dialogue")
 
@@ -436,8 +459,14 @@ def main():
         for _r in sorted(set(re.findall(r"vehicle_role\.[a-z_]+", _f.read_text()))):
             if _r not in _vr: E(f"{_f.relative_to(C)}: {_r} has no row in vehicle_roles.json")
 
+    import step_places
+    for e in step_places.build()[0]: E(f"step_places: {e} (run narrative/tools/step_places.py)")
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)
+    import scene_staging
+    serrs, srows = scene_staging.build()
+    errs += [f"scene_staging: {e}" for e in serrs]
+    if (C / "scene_staging.json").exists() and jl(C / "scene_staging.json")["scenes"] != srows: E("scene_staging.json is stale: run narrative/tools/scene_staging.py")
     print(f"{len(archs)} archetypes, {len(pools)} bark pools ({sum(len(x['lines']) for x in pools.values())} lines), {len(acts_doc)} activities, {len(missions)}/{len(planned)} missions, {len(dialogue)} dialogue scripts, {len(triggers)} triggers, "
           f"{len(spawns)} spawns, {len(interiors)} interiors, {len(flags)} flags ({len(set_somewhere)} set by written content); "
           f"{len(errs)} errors, {len(warns)} warnings")

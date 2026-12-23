@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-29",
       "1974-07-29"
+    ],
+    "missionsDone": [
+      "mission.cold_storage"
     ]
   },
   "start": {
@@ -42,7 +45,8 @@
         "setFlags": [
           "flag.corwin_power_cut"
         ]
-      }
+      },
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
@@ -91,7 +95,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Who told Gus to throw the switch?",
-      "script": "dlg.m19_gus"
+      "script": "dlg.m19_gus",
+      "marker": "interior.corwin_basement"
     },
     {
       "id": "o4",
@@ -104,7 +109,9 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Room 1112",
-      "script": "dlg.m19_hollis"
+      "script": "dlg.m19_hollis",
+      "place": "interior.corwin_floor11",
+      "room": "room_1112"
     },
     {
       "id": "o6",
@@ -117,7 +124,8 @@
       "id": "o7",
       "type": "dialogue",
       "text": "The lobby holds a wake",
-      "script": "dlg.m19_wake"
+      "script": "dlg.m19_wake",
+      "place": "interior.corwin_lobby"
     }
   ],
   "fail": [

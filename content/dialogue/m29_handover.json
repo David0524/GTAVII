@@ -11,7 +11,8 @@
         "all": [
           "flag.ledger_to_prosecutor"
         ]
-      }
+      },
+      "if": "flag.ledger_to_prosecutor"
     },
     {
       "id": "l2a",
@@ -22,7 +23,33 @@
         "all": [
           "flag.ledger_to_prosecutor"
         ]
-      }
+      },
+      "if": "flag.ledger_to_prosecutor"
+    },
+    {
+      "id": "l3a",
+      "speaker": "char.ruth_calloway",
+      "emotion": "dry",
+      "text": "Mr. Varelas is upstairs already. He's on his second reading.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor",
+          "flag.nick_flipped"
+        ]
+      },
+      "if": "flag.ledger_to_prosecutor && flag.nick_flipped"
+    },
+    {
+      "id": "l4a",
+      "speaker": "char.ruth_calloway",
+      "emotion": "crisp",
+      "text": "Seventy-five hundred, to live somewhere else till the trial. Pack light.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor"
+        ]
+      },
+      "if": "flag.ledger_to_prosecutor"
     },
     {
       "id": "l1b",
@@ -33,7 +60,8 @@
         "all": [
           "flag.ledger_to_press"
         ]
-      }
+      },
+      "if": "flag.ledger_to_press"
     },
     {
       "id": "l2b",
@@ -44,7 +72,32 @@
         "all": [
           "flag.ledger_to_press"
         ]
-      }
+      },
+      "if": "flag.ledger_to_press"
+    },
+    {
+      "id": "l3b",
+      "speaker": "char.nora_finch",
+      "emotion": "rapid",
+      "text": "My editor said no. Then he saw Miss Moore's picture of his brother-in-law.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_press"
+        ]
+      },
+      "if": "flag.ledger_to_press"
+    },
+    {
+      "id": "l4b",
+      "speaker": "char.nora_finch",
+      "emotion": "rapid",
+      "text": "Now he says yes, and ten thousand dollars. Which one of you spells for a living?",
+      "requires": {
+        "all": [
+          "flag.ledger_to_press"
+        ]
+      },
+      "if": "flag.ledger_to_press"
     },
     {
       "id": "l1c",
@@ -55,7 +108,8 @@
         "all": [
           "flag.ledger_kept"
         ]
-      }
+      },
+      "if": "flag.ledger_kept"
     },
     {
       "id": "l2c",
@@ -66,7 +120,20 @@
         "all": [
           "flag.ledger_kept"
         ]
-      }
+      },
+      "if": "flag.ledger_kept"
+    },
+    {
+      "id": "l3c",
+      "speaker": "char.howard_lisle",
+      "emotion": "soft",
+      "text": "Thirty-five thousand. The first month feels heavy, Mr. Arce. Only the first.",
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.ledger_kept"
     },
     {
       "id": "l1d",
@@ -77,7 +144,8 @@
         "all": [
           "flag.ledger_burned"
         ]
-      }
+      },
+      "if": "flag.ledger_burned"
     },
     {
       "id": "l2d",
@@ -88,7 +156,8 @@
         "all": [
           "flag.ledger_burned"
         ]
-      }
+      },
+      "if": "flag.ledger_burned"
     }
   ]
 }

@@ -15,6 +15,18 @@
       "text": "I parked on the sidewalk. A ticket? Good. For once I'd like to pay what I owe."
     },
     {
+      "id": "l2b",
+      "speaker": "char.nick_varelas",
+      "emotion": "wry",
+      "text": "Eighteen thousand. Three ways. Go on, count it."
+    },
+    {
+      "id": "l2c",
+      "speaker": "char.delphine_moore",
+      "emotion": "quiet",
+      "text": "No."
+    },
+    {
       "id": "l3a",
       "speaker": "char.teddy_arce",
       "emotion": "quiet",
@@ -23,7 +35,8 @@
         "all": [
           "flag.ledger_to_prosecutor"
         ]
-      }
+      },
+      "if": "flag.ledger_to_prosecutor"
     },
     {
       "id": "l3b",
@@ -34,7 +47,8 @@
         "all": [
           "flag.ledger_to_press"
         ]
-      }
+      },
+      "if": "flag.ledger_to_press"
     },
     {
       "id": "l3c",
@@ -45,7 +59,8 @@
         "all": [
           "flag.ledger_kept"
         ]
-      }
+      },
+      "if": "flag.ledger_kept"
     },
     {
       "id": "l3d",
@@ -56,7 +71,68 @@
         "all": [
           "flag.ledger_burned"
         ]
-      }
+      },
+      "if": "flag.ledger_burned"
+    },
+    {
+      "id": "l3e",
+      "speaker": "char.nick_varelas",
+      "emotion": "gentle",
+      "text": "They'll ask you about the car, my friend.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor"
+        ]
+      },
+      "if": "flag.ledger_to_prosecutor"
+    },
+    {
+      "id": "l3f",
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "I know. I've been practicing.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor"
+        ]
+      },
+      "if": "flag.ledger_to_prosecutor"
+    },
+    {
+      "id": "l3g",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "They spelled my name right. I bought six.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_press"
+        ]
+      },
+      "if": "flag.ledger_to_press"
+    },
+    {
+      "id": "l3h",
+      "speaker": "char.delphine_moore",
+      "emotion": "cold",
+      "text": "And who comes to my table Sundays, Teddy? You?",
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.ledger_kept"
+    },
+    {
+      "id": "l3i",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "Forty pages. I'd have made prints.",
+      "requires": {
+        "all": [
+          "flag.ledger_burned"
+        ]
+      },
+      "if": "flag.ledger_burned"
     },
     {
       "id": "l4a",
@@ -68,7 +144,8 @@
           "flag.delphine_shop",
           "flag.tina_stays"
         ]
-      }
+      },
+      "if": "flag.delphine_shop && flag.tina_stays"
     },
     {
       "id": "l4b",
@@ -80,7 +157,8 @@
           "flag.delphine_shop",
           "flag.tina_gone"
         ]
-      }
+      },
+      "if": "flag.delphine_shop && flag.tina_gone"
     },
     {
       "id": "l4c",
@@ -89,9 +167,23 @@
       "text": "No shop. The club meets Sunday. Same table. Clean count.",
       "requires": {
         "none": [
-          "flag.delphine_shop"
+          "flag.delphine_shop",
+          "flag.club_merged_kye"
         ]
-      }
+      },
+      "if": "!flag.delphine_shop && !flag.club_merged_kye"
+    },
+    {
+      "id": "l4d",
+      "speaker": "char.delphine_moore",
+      "emotion": "warm",
+      "text": "No shop. Two ledgers, one pot. Mrs. Baek already found a mistake in mine.",
+      "requires": {
+        "all": [
+          "flag.club_merged_kye"
+        ]
+      },
+      "if": "flag.club_merged_kye"
     },
     {
       "id": "l5a",
@@ -102,7 +194,8 @@
         "all": [
           "flag.corwin_to_council"
         ]
-      }
+      },
+      "if": "flag.corwin_to_council"
     },
     {
       "id": "l5b",
@@ -113,7 +206,8 @@
         "all": [
           "flag.corwin_kept"
         ]
-      }
+      },
+      "if": "flag.corwin_kept"
     },
     {
       "id": "l5c",
@@ -124,13 +218,38 @@
         "all": [
           "flag.corwin_sold_on"
         ]
-      }
+      },
+      "if": "flag.corwin_sold_on"
+    },
+    {
+      "id": "l6a",
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "Carl called from Florida. Collect. He hates fish.",
+      "requires": {
+        "all": [
+          "flag.teddy_spared_mayhew"
+        ]
+      },
+      "if": "flag.teddy_spared_mayhew"
+    },
+    {
+      "id": "l6b",
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "Carl's been talking to Calloway two weeks. She ran out of tape.",
+      "requires": {
+        "none": [
+          "flag.teddy_spared_mayhew"
+        ]
+      },
+      "if": "!flag.teddy_spared_mayhew"
     },
     {
       "id": "l3",
       "speaker": "char.teddy_arce",
       "emotion": "quiet",
-      "text": "Dusk on Broadway. Same corner. Long enough now the dogs know me by name."
+      "text": "Same corner. Same dog. He nodded."
     },
     {
       "id": "l7a",
@@ -141,7 +260,8 @@
         "all": [
           "flag.ledger_to_prosecutor"
         ]
-      }
+      },
+      "if": "flag.ledger_to_prosecutor"
     },
     {
       "id": "l7b",
@@ -152,7 +272,8 @@
         "all": [
           "flag.ledger_to_press"
         ]
-      }
+      },
+      "if": "flag.ledger_to_press"
     },
     {
       "id": "l7c",
@@ -163,7 +284,8 @@
         "all": [
           "flag.ledger_kept"
         ]
-      }
+      },
+      "if": "flag.ledger_kept"
     },
     {
       "id": "l7d",
@@ -174,7 +296,8 @@
         "all": [
           "flag.ledger_burned"
         ]
-      }
+      },
+      "if": "flag.ledger_burned"
     }
   ]
 }

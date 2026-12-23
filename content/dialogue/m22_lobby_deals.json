@@ -15,6 +15,12 @@
       "text": "Mr. Varelas! Ray Bauer. Legit. Very legit. Is the deal still on? Is anything on?"
     },
     {
+      "id": "l2b",
+      "speaker": "char.ray_bauer",
+      "emotion": "nervous",
+      "text": "Three thousand cash for whatever fur's in your car. Tonight I don't trust paper."
+    },
+    {
       "id": "l3",
       "speaker": "char.nora_finch",
       "emotion": "rapid",

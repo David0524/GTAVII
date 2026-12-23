@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-30",
       "1974-08-30"
+    ],
+    "missionsDone": [
+      "mission.the_ledger"
     ]
   },
   "start": {
@@ -38,7 +41,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Eleni, packed or not",
-      "script": "dlg.m30_eleni"
+      "script": "dlg.m30_eleni",
+      "marker": "interior.varelas_office"
     },
     {
       "id": "o2",
@@ -51,7 +55,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "The deed, if you'll sign it",
-      "script": "dlg.m30_baeks"
+      "script": "dlg.m30_baeks",
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o4",
@@ -71,7 +76,8 @@
       "id": "o6",
       "type": "dialogue",
       "text": "Odessa's lobby chair",
-      "script": "dlg.m30_odessa"
+      "script": "dlg.m30_odessa",
+      "place": "interior.corwin_lobby"
     }
   ],
   "fail": [

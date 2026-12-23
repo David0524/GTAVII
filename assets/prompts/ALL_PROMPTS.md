@@ -1328,12 +1328,12 @@ Create a 1974 police WANTED sheet: offset-printed black on cheap white paper, bi
 ### 119. READY · `int.precinct_wanted_2` · priority 2 · status: **accepted**
 - **file:** `int_precinct_wanted_2.png` · **size:** 720×1000 (0.72:1) · **owner:** interiors
 - **use:** Midtown Central station house (interior.station_house_desk): MISSING sheet, station-house cork board (0.36 × 0.50 m); ingest to art/interiors/precinct_wanted_2.png
-- **text policy:** exact · **text:** `MISSING / DENISE WALCOTT, 24 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100`
+- **text policy:** exact · **text:** `MISSING / DENISE WALCOTT, 27 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100`
 - **accept:** text letter-perfect and legible at 512 px; the paper fills the frame; no real brand or logo; 1974-plausible materials only; the person reads as an invented adult, front-on, against a height chart
 - **prompt:**
 
 ```text
-Create a 1974 police MISSING PERSON sheet: offset-printed black on cream paper, big condensed MISSING headline, a coarse halftone front-on photo of an invented adult woman of 24 with medium skin and shoulder-length hair against a height chart, typed lines below. Pinned with one red pushpin, slightly faded by window light. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "MISSING / DENISE WALCOTT, 24 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.72:1.
+Create a 1974 police MISSING PERSON sheet: offset-printed black on cream paper, big condensed MISSING headline, a coarse halftone front-on photo of an invented adult woman of 27 with medium skin and shoulder-length hair against a height chart, typed lines below. Pinned with one red pushpin, slightly faded by window light. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: "MISSING / DENISE WALCOTT, 27 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.72:1.
 ```
 
 ### 120. READY · `int.precinct_wanted_3` · priority 2 · status: **accepted**
