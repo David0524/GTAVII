@@ -166,7 +166,7 @@ function medal(): THREE.Object3D {
     x.lineWidth = 6; x.beginPath(); x.moveTo(84, 60); x.lineTo(78, 208); x.moveTo(104, 112); x.lineTo(82, 120); x.stroke(); x.lineWidth = 4; for (const y of [204, 214]) { x.beginPath(); x.moveTo(48, y); x.quadraticCurveTo(88, y - 8, 128, y); x.quadraticCurveTo(168, y + 8, 208, y - 2); x.stroke(); }
     x.fillStyle = lo; x.font = 'bold 17px Georgia, serif'; x.textAlign = 'center'; [...'ST CHRISTOPHER PROTECT US'].forEach((c, i) => { x.save(); x.translate(128, 128); x.rotate((i - 12) * 0.17); x.fillText(c, 0, -91); x.restore(); });
   });
-  const mat = new THREE.MeshStandardMaterial({ map: draw(false), bumpMap: draw(true), bumpScale: 1.5, roughness: 0.32, metalness: 0.75 }), steel = new THREE.MeshStandardMaterial({ color: 0xb8b4a8, roughness: 0.35, metalness: 0.8 });
+  const mat = new THREE.MeshStandardMaterial({ map: draw(false), bumpMap: draw(true), bumpScale: 1.5, roughness: 0.35, metalness: 0.25 }), steel = new THREE.MeshStandardMaterial({ color: 0xb8b4a8, roughness: 0.35, metalness: 0.3 });
   const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.002, 40), steel); rim.rotation.x = Math.PI / 2; g.add(rim);
   const face = new THREE.Mesh(new THREE.CircleGeometry(0.0132, 40), mat); face.position.z = 0.0012; g.add(face);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.003, 0.0006, 6, 16), steel); ring.position.y = 0.0165; g.add(ring);
