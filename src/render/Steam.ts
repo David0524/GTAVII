@@ -88,9 +88,9 @@ export class SteamNode extends (THREE.Node as any) {
                 const flow: any = vec3(P.x.sub(wind.x.mul(time).mul(0.28)), P.y.sub(time.mul(1.15)), P.z.sub(wind.y.mul(time).mul(0.28)));
                 const f: any = n3(flow.div(3.1)).mul(0.62).add(n3(flow.mul(vec3(1, 0.8, 1)).div(1.05).add(0.37)).mul(0.38));
                 const body: any = exp(d.mul(d).mul(-1.25)).mul(smoothstep(-0.1, 0.3, y)).mul(smoothstep(1, 0.3, u)); // thins as it warms and mixes
-                const tear: any = u.mul(0.95).add(0.05); // whole at the hole, torn to shreds at the top
-                const dens: any = smoothstep(float(0.3).add(tear.mul(0.12)), float(0.8), body.mul(0.8).add(f.sub(0.5).mul(tear.mul(1.7).add(1.1))).add(0.12)).mul(body.sqrt()).mul(s.w).mul(a.w.div(r).mul(0.8).add(0.2))
-                  .mul(mix(float(1.7), float(0.9), smoothstep(0, 2.2, y))).mul(float(1).sub(p4.z.mul(wake).mul(0.75))).toVar();
+                const tear: any = smoothstep(0.12, 0.95, u); // whole at the hole, torn to shreds at the top
+                const dens: any = smoothstep(float(0.3).add(tear.mul(0.12)), float(0.8), body.mul(0.8).add(f.sub(0.5).mul(tear.mul(1.9).add(0.8))).add(0.12)).mul(body.sqrt()).mul(s.w).mul(a.w.div(r).mul(0.8).add(0.2))
+                  .mul(mix(float(1.35), float(0.9), smoothstep(0, 3, y))).mul(float(1).sub(p4.z.mul(wake).mul(0.75))).toVar();
                 // the side of the column towards the light is brighter; thick parts keep some of their own shade
                 const face: any = dot(normalize(vec3(c.x, 0.35, c.y)), L.xyz).mul(0.5).add(0.5), sunFace: any = dot(normalize(vec3(c.x, 0.2, c.y)), sunD as any).mul(0.5).add(0.5), lit: any = g.rgb.mul(mix(float(0.45), float(1.35), face)).add(vec3(sunC as any).mul(mix(sunFoot, sunHead, u)).mul(mix(float(0.25), float(1.2), sunFace))).mul(mix(float(1), float(0.72), dens));
                 const al: any = float(1).sub(exp(dens.mul(step_).mul(-2.6)));
