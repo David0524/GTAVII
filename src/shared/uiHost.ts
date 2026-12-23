@@ -174,6 +174,8 @@ export interface ActorHost {
   props?(): string[];
   /** World position of a joint, for look and IK targets. */
   joint?(id: string, joint: string): [number, number, number] | null;
+  /** The body's skin tone ('#rrggbb'): a cutscene's face light is set for it. */
+  skin?(id: string): string | undefined;
   /** Before the first frame: load the cast's cutscene (hero) detail (characters preloadCine), so the speaking cast draw at
    *  High on every tier (oversight). */
   preload?(castIds: string[]): Promise<void>;

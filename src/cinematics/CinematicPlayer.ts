@@ -22,6 +22,7 @@ import { loadCutscene, lipsync } from './content';
 import { ownProps, placeProps, showPropsFor } from './setDressing';
 import { speakerColour } from '../ui/speakerColour';
 import { kindOf } from './grammar';
+import { faceLights, keyAngle, REACH, skinOf, strongestSource, type Face, type FaceFilm, type Source } from './faceLight';
 import { subtitleCard } from './subtitles';
 import { settings } from '../settings/Settings';
 import { esc } from '../ui/util';
@@ -35,6 +36,10 @@ const WARM_LINKS_OK = 10;
 export interface PlayOptions { onEnd?: (skipped: boolean) => void; /** it could not play at all */ onError?: (e: unknown) => void; startAt?: number; paused?: boolean }
 /** How the player asks the UI for a choice (the UI's Choices overlay: untimed, ≤ 4, large buttons). */
 export type AskChoice = (choices: { id: string; text: string; confirm?: string; disabled?: string }[], resolve: (id: string) => void) => void;
+
+/** ?face=0: no face light (A/B) */
+const FACE = typeof location === 'undefined' || new URLSearchParams(location.search).get('face') !== '0';
+const unit = (x: number, z: number): [number, number] => { const L = Math.hypot(x, z) || 1; return [x / L, z / L]; };
 
 export class CinematicPlayer {
   tl: Timeline | null = null;
@@ -145,7 +150,7 @@ export class CinematicPlayer {
     this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em), plays());
     this.tl = this.rebuild();
     if (!this.tl.shots.length) throw new Error(`cutscene ${id}: no shot plays in this state`);
-    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = ''; this.voicedT = -1;
+    this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = '\u0000' /* not '': a scene that opens in silence kept the last scene's final line on screen */; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
     this.host.freezePlayer?.(true);
     this.host.playerVisible?.(false);
@@ -366,16 +371,48 @@ export class CinematicPlayer {
   private aimAtHead(pose: { pos: V3; look: V3 }, kind: string | null) {
     if (!kind || !['close', 'mcu', 'choice', 'ots'].includes(kind)) return;
     const A = this.host.actors; if (!A?.joint || !this.tl) return;
-    let best: [number, number, number] | null = null, bd = 0.7;
+    let best: [number, number, number] | null = null, bd = 0.7, who = '';
     for (const id of this.tl.actorIds) {
       const h = A.joint(id, 'Head'); if (!h) continue;
       const d = Math.hypot(h[0] - pose.look[0], h[2] - pose.look[2]);
-      if (d < bd) { bd = d; best = h; }
+      if (d < bd) { bd = d; best = h; who = id; }
     }
     if (!best) return;
-    const delta = best[1] + 0.02 - (pose.look[1] + 0.06); // the grammar aims 6 cm under the eyes; the head joint sits ~2 cm under them
+    // the grammar aims 6 cm under the eyes: the eye bones where the body has them (Teddy seated: 7 cm over the head joint)
+    const l = A.joint(who, 'eye_l'), r = A.joint(who, 'eye_r'), real = !!l && !!r && Math.hypot(l[0] - best[0], l[1] - best[1], l[2] - best[2]) < 0.25;
+    const delta = (real ? (l![1] + r![1]) / 2 : best[1] + 0.02) - (pose.look[1] + 0.06);
     if (Math.abs(delta) < 0.02 || Math.abs(delta) > 0.6) return;
     pose.pos = [pose.pos[0], pose.pos[1] + delta, pose.pos[2]]; pose.look = [pose.look[0], pose.look[1] + delta, pose.look[2]];
+  }
+
+  private faceShot = ''; private faceSrc: Source | null = null; private faceAz: { az: number; el: number } | null = null;
+  /**
+   * The face light (faceLight.ts), on the engine's pooled lights: called each frame after their owner has set them, so the
+   * scene's end needs nothing put back. The bearing is chosen once per shot (a lamp doesn't walk with him), the distance holds.
+   */
+  lightFaces(lights: readonly THREE.PointLight[], exposure: number) {
+    const A = this.host.actors, tl = this.tl; if (!FACE || !this.playing || !tl || !lights.length || !A?.joint || !this.cam || !this.host.scene) return;
+    const shot = tl.shots[tl.shotIndexAt(this.t)], kind = kindOf(shot.type), film = (shot.film && !Array.isArray(shot.film) ? shot.film : {}) as ShotFilm, ask: FaceFilm = film.face ?? {};
+    if (ask.off || shot.screen || !this.pose || !kind || !['close', 'mcu', 'choice', 'ots', 'medium'].includes(kind)) return;
+    const look = this.pose.look, seen: { d: number; f: Face }[] = [];
+    for (const id of tl.actorIds) {
+      if (!tl.actor(id, this.t)) continue;
+      const h = A.joint(id, 'Head'), l = A.joint(id, 'eye_l'), r = A.joint(id, 'eye_r'); if (!h || !l || !r) continue;
+      const eye: V3 = [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2, (l[2] + r[2]) / 2], x = -(r[2] - l[2]), z = r[0] - l[0], L = Math.hypot(x, z); if (L < 1e-3) continue;
+      const s = x * (eye[0] - h[0]) + z * (eye[2] - h[2]) < 0 ? -1 : 1; // across the eyes, the way they sit in front of the head joint
+      seen.push({ d: Math.hypot(eye[0] - look[0], eye[1] - look[1], eye[2] - look[2]), f: { eye, fwd: [(s * x) / L, (s * z) / L], skin: skinOf(A.skin?.(id)) } });
+    }
+    seen.sort((a, b) => a.d - b.d);
+    const faces = (kind === 'medium' ? seen.filter((s) => s.d < 1.4).slice(0, 2) : seen.filter((s) => s.d < 0.7).slice(0, 1)).map((s) => s.f); if (!faces.length) return;
+    const c = this.cam.position, lens: V3 = [c.x, c.y, c.z];
+    if (this.faceShot !== shot.id || !this.faceAz) {
+      this.faceShot = shot.id; const f = faces[0];
+      this.faceSrc = ask.from ? { at: ask.from, colour: [1, 1, 1], power: 1 } : strongestSource(this.host.scene, f.eye, lights);
+      if (this.faceSrc && ask.colour) { const k = new THREE.Color(ask.colour); this.faceSrc.colour = [k.r, k.g, k.b]; }
+      this.faceAz = keyAngle(faces.length > 1 ? { ...f, fwd: unit(lens[0] - f.eye[0], lens[2] - f.eye[2]) } : f, lens, this.faceSrc?.at ?? null);
+    }
+    const lit = faceLights(faces, lens, this.faceAz, this.faceSrc?.colour ?? [1, 0.93, 0.84], exposure * 2 ** (film.exposureEV ?? 0), ask.ev ?? 0);
+    [lit.key, lit.fill].forEach((q, i) => { const l = lights[i]; if (!l) return; l.position.set(...q.at); l.color.setRGB(...q.colour); l.intensity = q.candela; l.distance = REACH; l.decay = 2; });
   }
 
   /** Pose the camera, actors and film layer for the current time. */
@@ -517,7 +554,7 @@ export class CinematicPlayer {
       this.host.camera!.release(skipped || !last.camera?.toGameplay ? 0.9 : 0);
       this.cam = null;
     }
-    this.setMono(false);
+    this.setMono(false); this.faceShot = '';
     if (this.projector === false && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setPlaying(true);
     this.projector = undefined;
     if (this.house && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setHouseLights?.(false);

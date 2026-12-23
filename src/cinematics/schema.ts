@@ -26,7 +26,8 @@ export interface ActorKey { t: number; x: number; z: number; heading: number; y?
 /** Per-shot film (the layout's, over the script's notes). Exposure in EV against the engine's metered exposure; bloom and
  *  vignette as multipliers of the time-of-day defaults; grade names a look the engine's grade knows (else time of day). */
 export interface ShotFilm { grain?: number; weave?: number; halation?: number; letterbox?: number; fadeIn?: number; fadeOut?: number;
-  exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: FilmGrade }
+  exposureEV?: number; bloom?: number; vignette?: number; flare?: number; grade?: FilmGrade;
+  /** the face light (faceLight.ts): on by itself in closes, over-the-shoulders and two-shots; this trims it */ face?: import('./faceLight').FaceFilm }
 /** Set dressing a scene places while it plays (engine ff8a7cdf host.cutsceneProps): kind is a vehicle class ('sedan', 'truck',
  *  'delivery_truck', 'van', 'taxi', 'police') or a vehicles model id, placed on the ground as a static car; 'furniture:<id>' and
  *  'prop:<id>' wait on interiors. state e.g. 'flat' (tyres), 'sheeted' (dust sheets). y defaults to the ground. */

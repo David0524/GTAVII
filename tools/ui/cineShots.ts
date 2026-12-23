@@ -59,11 +59,16 @@ await withServer(async (base) => {
   // load round the player; with them at the spawn m01_offer filmed clean while its marks were inside the Corwin's wall
   if (!args.includes('--player') && !args.includes('--far')) {
     const lay = path.join(ROOT, 'content/cutscenes/layout', id + '.layout.json'), L = fs.existsSync(lay) ? JSON.parse(fs.readFileSync(lay, 'utf8')) as { interior?: string; anchor?: { x: number; z: number } } : null;
+    if (L?.interior && L.anchor) { // inside too: the room and its people load round the player
+      const y = Object.values((L as unknown as { shots: Record<string, { actors?: Record<string, { keys?: { y?: number }[] }> }> }).shots).flatMap((q) => Object.values(q.actors ?? {})).flatMap((q) => q.keys ?? []).find((k) => k.y !== undefined)?.y ?? 1;
+      await page.evaluate(([x, yy, z]) => { const P = (window as any).__T74.player; P.teleport(x, yy, z, P.heading); }, [L.anchor.x, y + 0.6, L.anchor.z]); await page.waitForTimeout(12000); log('player in the room', L.anchor.x, y, L.anchor.z);
+    }
     if (L?.anchor && !L.interior) { await page.evaluate(([x, z]) => { const T = (window as any).__T74; T.player.teleport(x + 2, T.player.pos.y + 2, z + 2, 0); }, [L.anchor.x, L.anchor.z]); await page.waitForTimeout(12000); log('player at the scene', L.anchor.x, L.anchor.z); }
   }
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
   log('cutscene loaded');
+  log('state', await page.evaluate(() => { const u = (window as any).__T74.ui, was = u.state; if (was !== 'cutscene') { try { u.state = 'cutscene'; } catch { /* a getter */ } } return `${was} -> ${u.state}`; }));
   if (args.includes('--noglow')) await page.evaluate(() => (window as any).__T74.postfx?.setGlow(false)); // bloom and halation off (with --url '&autoq=0')
   // --warmsim: the sim is frozen while a cutscene plays (main.ts updates it only in play), and it fills interior slots round
   // its focus: in the mission the player walked in and filled the room first; in the rig they stand at the spawn. So pump
