@@ -518,7 +518,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const midPO: XZ = [(prentiss.at[0] + odessa.at[0]) / 2, (prentiss.at[1] + odessa.at[1]) / 2];
     return {
       interior: 'interior.corwin_lobby', anchor: { x: teddy.at[0], z: teddy.at[1] },
-      props: [{ kind: 'prop:business_card', at: { x: r2(ledge[0] + 0.34), y: r2(Y + 1.055), z: r2(ledge[2] - 0.05) }, heading: 0.75, shots: ['s7', 's8a', 's8b', 's9'] }],
+      props: [{ kind: 'prop:business_card', at: { x: -282.744, y: 1.8735, z: -678.323 } /* over interiors' blank card */, heading: 0, shots: ['s7', 's8a', 's8b', 's9'] }],
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, prentiss: { cast: 'char.vic_prentiss', height: 1.8 }, odessa: { cast: 'char.odessa_pruitt', height: 1.75, after: 'ambient' } },
       shots: {
         // from behind the desk glass into the lobby's depth (the script's wide: fan, dead elevator, residents in chairs); the

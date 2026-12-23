@@ -148,12 +148,12 @@ function postcards(): THREE.Object3D {
 }
 /** Vic Prentiss's business card (m02 s7), flat, reading from local +z. */
 function businessCard(): THREE.Object3D {
-  const tex = canvasTex(512, 292, (x) => {
-    x.fillStyle = '#f3ead2'; x.fillRect(0, 0, 512, 292); x.strokeStyle = '#8a2a22'; x.lineWidth = 4; x.strokeRect(14, 14, 484, 264);
+  const tex = canvasTex(512, 344, (x) => {
+    x.fillStyle = '#f3ead2'; x.fillRect(0, 0, 512, 344); x.strokeStyle = '#8a2a22'; x.lineWidth = 4; x.strokeRect(14, 14, 484, 316); x.translate(0, 26);
     x.textAlign = 'center'; x.fillStyle = '#8a2a22'; x.font = 'bold 44px Georgia, serif'; x.fillText('VIC PRENTISS', 256, 104);
     x.fillStyle = '#2a2622'; x.font = 'italic 27px Georgia, serif'; x.fillText('Residential Management', 256, 148); x.font = '23px Georgia, serif'; x.fillText('HOTEL CORWIN  ·  NEW YORK 1', 256, 206); x.fillText('“A friend in the building”', 256, 244);
   });
-  const m = new THREE.Mesh(new THREE.BoxGeometry(0.089, 0.0012, 0.051), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })), g = new THREE.Group(); m.position.y = 0.001; g.add(m); return g;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.122, 0.0012, 0.082), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })), g = new THREE.Group(); m.position.y = 0.001; g.add(m); return g;
 }
 /** Teddy's St. Christopher (opening s4): a worn silver disc on a bead chain, a man with a staff and a child on his shoulder. Faces local +z. */
 function medal(): THREE.Object3D {
