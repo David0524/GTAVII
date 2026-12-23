@@ -825,7 +825,7 @@
        1.98,
        -678.31
       ],
-      "lensMm": 40,
+      "lensMm": 50,
       "focusM": 1.21,
       "fStop": 2.8
      },
@@ -841,7 +841,7 @@
        1.98,
        -678.31
       ],
-      "lensMm": 40,
+      "lensMm": 50,
       "focusM": 1.21,
       "fStop": 2.8,
       "ease": "linear"
