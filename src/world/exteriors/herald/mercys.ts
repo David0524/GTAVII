@@ -18,10 +18,12 @@ import { GLYPHS_SLAB } from '../glyphsSlab';
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 /** heights (m) over the seat, the mean ground of the whole footprint (the survey's zero) */
 const Y = { shop: 6.3, second: 6.9, third: 11.5, cornice1: 16.0, brick: 16.9, b5: 21.9, b6: 26.7, b7: 31.5, cornice2: 36.0, arcade: 37.2, entab: 44.5, balustrade: 46.2, rail: 47.3, attic: 51.0 };
+/** the marble is drawn with the smooth 'sash' set (varnish, half gloss): the ashlar's rough stone read as stucco up close */
+const POLISH: MatKey = 'sash';
 const FOOT = -1.4; // walls run down past the lowest sidewalk (the block falls 2 m from Broadway to Seventh)
 const RING: P2[] = [[-572.99, -983.54], [-540.1, -983.46], [-506, -983.36], [-457.65, -983.24], [-420.74, -983.14], [-397.67, -984], [-391.92, -983.66], [-381.14, -955.9], [-372.27, -933.09], [-385.01, -929.07], [-384.77, -923.15], [-409.69, -923.22], [-483.65, -923.41], [-531.23, -923.54], [-588.88, -923.69], [-590.7, -926.18], [-590.73, -977.13]];
 /** reflectance multipliers on the shared sets (materials.ts): red marble, soot-grey stone, cream stone of the arcade, bronze, landlord's grey paint */
-const MARBLE: V3 = [0.27, 0.115, 0.1], GREY: V3 = [0.8, 0.8, 0.81], CREAM: V3 = [0.86, 0.84, 0.8], BRONZE: V3 = [0.09, 0.066, 0.04], GILT: V3 = [0.42, 0.31, 0.13], GREEN: V3 = [0.055, 0.075, 0.06], RED: V3 = [0.42, 0.025, 0.02];
+const MARBLE: V3 = [0.72, 0.38, 0.46], GREY: V3 = [0.8, 0.8, 0.81], CREAM: V3 = [0.86, 0.84, 0.8], BRONZE: V3 = [0.09, 0.066, 0.04], GILT: V3 = [0.42, 0.31, 0.13], GREEN: V3 = [0.055, 0.075, 0.06], RED: V3 = [0.42, 0.025, 0.02];
 const TINT: BuildingSpec['tint'] = { limestone: GREY, limestone_smooth: CREAM, brick: [0.9, 0.86, 0.86], brick_paint: [2.6, 2.4, 3.1], stone: [1.05, 1.1, 1.2] };
 
 let T: FacadeTools, K: Kit, L: Lod, seedN = 0;
@@ -112,9 +114,9 @@ function canopy(s: number, w: number, y: number, out: number, text?: string) {
   K.rgb = [0.9, w / 2, 0.8]; K.uvMap = (q, _y, d) => [q - s, d]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
 }
 /** four glazed bronze doors under a transom, set back in a marble-lined porch */
-function doors(s: number, w: number, g: number, top: number, clad: V3, d = -1.1) {
+function doors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey, d = -1.1) {
   const n = 4, pw = w / n; paint(clad, 0.8);
-  K.poly('limestone_smooth', [[s - w / 2, g - 0.6, 0], [s - w / 2, g - 0.6, d], [s - w / 2, top, d], [s - w / 2, top, 0]], [1, 0, 0], 0.6); K.poly('limestone_smooth', [[s + w / 2, g - 0.6, d], [s + w / 2, g - 0.6, 0], [s + w / 2, top, 0], [s + w / 2, top, d]], [-1, 0, 0], 0.6);
+  K.poly(m, [[s - w / 2, g - 0.6, 0], [s - w / 2, g - 0.6, d], [s - w / 2, top, d], [s - w / 2, top, 0]], [1, 0, 0], 0.6); K.poly(m, [[s + w / 2, g - 0.6, d], [s + w / 2, g - 0.6, 0], [s + w / 2, top, 0], [s + w / 2, top, d]], [-1, 0, 0], 0.6);
   paint([0.4, 0.38, 0.34], 0.7); K.poly('roofkit', [[s - w / 2, top, 0], [s - w / 2, top, d], [s + w / 2, top, d], [s + w / 2, top, 0]], [0, -1, 0]);
   paint(null, 0.55); K.poly('stone', [[s - w / 2, g + 0.015, d], [s - w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, d]], [0, 1, 0]); K.wall('stone', s - w / 2, s + w / 2, FOOT, g + 0.015, 0.02);
   K.rgb = T.shopRGB(true, 0.37, w / 2, 13, top - g); K.uvMap = (q, y) => [q - s, y - g]; K.wall('shopglass', s - w / 2 - 0.02, s + w / 2 + 0.02, g - 0.02, top + 0.02, d); K.rgb = null; K.uvMap = null;
@@ -131,7 +133,7 @@ function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 
     const e = entrances.get(i), g = ground((a0 + b0) / 2), pier = 0.45, a = a0 + pier, b = b0 - pier, mid = (a + b) / 2; solid(s0, a); s0 = b;
     if (e) {
       const w = Math.min(b - a, 4.6), top = g + (e === 'arch' ? 3.3 : 3.2); solid(a, mid - w / 2); solid(mid + w / 2, b); paint(clad, 0.92); K.wall(m, mid - w / 2, mid + w / 2, top, Y.shop);
-      doors(mid, w, g, top, clad); canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, "MERCY'S · HERALD SQUARE"); return;
+      doors(mid, w, g, top, clad, m); canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, "MERCY'S · HERALD SQUARE"); return;
     }
     const y0 = g + 0.55, y1 = g + 3.5, d = -0.18, kinds = [5, 22, 5, 3, 5, 16];
     paint(clad, 0.92); K.wall(m, a, b, y1, Y.shop); paint([clad[0] * 0.55, clad[1] * 0.55, clad[2] * 0.6], 0.8); K.wall(m, a, b, FOOT, y0, 0, [0.6, 0.6, 0.95, 0.95]);
@@ -144,7 +146,9 @@ function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 
     }
     K.rgb = [1, (b - a) / 2, i % 5 === 1 ? 0.8 : 0]; K.uvMap = (s, _y, q) => [s - mid, q]; T.pavePool(K, a - 1.6, b + 1.6, 0.02, 3.6); K.rgb = null; K.uvMap = null;
   });
-  solid(s0, len); paint(clad, 0.95); band(m, len, Y.shop, Y.second, 0.32, { dent: 0.5 }); paint(null, 1);
+  solid(s0, len);
+  if (L < 2 && m === POLISH) { paint([0.25, 0.12, 0.13], 0.9); const cuts = bays.flatMap(([a0, b0]) => [a0, (a0 + b0) / 2]); for (const y of [4.75]) K.wall(m, 0, len, y, y + 0.014, 0.004); for (const q of cuts) if (q > 0.1) K.wall(m, q - 0.007, q + 0.007, 4.75, Y.shop, 0.004); }
+  paint(clad, 0.95); band(m, len, Y.shop, Y.second, 0.32, { dent: 0.5 }); paint(null, 1);
 }
 /** evenly spaced bays between two pavilions: [start, end] of each */
 const spread = (from: number, to: number, w: number): P2[] => { const n = Math.max(1, Math.round((to - from) / w)), q = (to - from) / n; return Array.from({ length: n }, (_, i) => [from + i * q, from + (i + 1) * q] as P2); };
@@ -159,7 +163,7 @@ function pavilion(p: P2, y: 'stone' | 'brick' | 'arch'): Group[] {
 /** the 1902 front: `pav` the pavilions at its ends, `bays` between them; Broadway carries bay windows and pilasters */
 function front1902(k: Kit, oy: number, lod: Lod, t: FacadeTools, a: P2, b: P2, o: { pav: P2[]; bays: P2[]; entrances: [number, 'arch' | 'plain'][]; broadway?: boolean; seed: number }) {
   begin(k, lod, t, o.seed); const { fr, L: len } = t.frameFor(a, b, oy); k.f = fr;
-  showWindows(fr, len, [...o.pav.filter((p) => p[0] < 1), ...o.bays, ...o.pav.filter((p) => p[0] >= 1)], new Map(o.entrances), MARBLE);
+  showWindows(fr, len, [...o.pav.filter((p) => p[0] < 1), ...o.bays, ...o.pav.filter((p) => p[0] >= 1)], new Map(o.entrances), MARBLE, POLISH);
   const tri = (y0: number, y1: number, w = 0.66): Group[] => o.bays.map((q) => ({ c: mid(q), w: (q[1] - q[0]) * w, n: 3, y0, y1 })), one = (y0: number, y1: number): Group[] => o.pav.map((p) => ({ ...pavilion(p, 'stone')[0], y0, y1 }));
   // two storeys of banded grey stone
   paint(null, 0.95); storey('limestone', len, Y.second, Y.third, [...tri(Y.second + 0.7, Y.third - 0.8), ...one(Y.second + 0.7, Y.third - 0.8)], 0.38, { sill: 'limestone_smooth', mull: 'limestone_smooth' });
@@ -243,8 +247,8 @@ function bayWindow(c: number, w: number, d0: number, d1: number, levels: [number
 }
 /** the 34th St main entrance: red marble columns, a dentilled entablature, the bronze clock between two pairs of robed figures */
 function grandEntrance(s: number, g: number) {
-  if (L === 2) return; const m: MatKey = 'limestone_smooth', top = 6.0;
-  for (const sd of [-1, 1]) { const c = s + sd * 3.35; paint(MARBLE, 0.95); K.box(m, c - 0.62, c + 0.62, FOOT, g + 0.9, 0, 1.15, ['back', 'bottom'], 0.9, 0.7); K.lathe(m, [c, g + 0.9, 0.6], [0, 1, 0], [[0.52, 0], [0.46, 0.18], [0.44, 0.3], [0.4, top - g - 1.55], [0.42, top - g - 1.45]], L ? 12 : 20, [false, false]); paint(CREAM, 0.95); K.box(m, c - 0.58, c + 0.58, top - 0.55, top, 0.02, 1.18, ['back'], 1, 0.5); }
+  if (L === 2) return; const m = POLISH, ST: MatKey = 'limestone_smooth', top = 6.0;
+  for (const sd of [-1, 1]) { const c = s + sd * 3.35; paint(MARBLE, 0.95); K.box(m, c - 0.62, c + 0.62, FOOT, g + 0.9, 0, 1.15, ['back', 'bottom'], 0.9, 0.7); K.lathe(m, [c, g + 0.9, 0.6], [0, 1, 0], [[0.52, 0], [0.46, 0.18], [0.44, 0.3], [0.4, top - g - 1.55], [0.42, top - g - 1.45]], L ? 12 : 20, [false, false]); paint(CREAM, 0.95); K.box(ST, c - 0.58, c + 0.58, top - 0.55, top, 0.02, 1.18, ['back'], 1, 0.5); }
   paint(MARBLE, 1); K.box(m, s - 4.1, s + 4.1, top, top + 1.0, 0, 1.25, ['back', 'bottom'], 1, 0.8); K.poly(m, [[s - 4.1, top, 0], [s + 4.1, top, 0], [s + 4.1, top, 1.25], [s - 4.1, top, 1.25]], [0, -1, 0], 0.4);
   for (let q = s - 3.95; q < s + 3.9; q += L ? 0.6 : 0.34) K.box(m, q, q + (L ? 0.3 : 0.17), top + 1.0, top + 1.18, 0.9, 1.36, ['back', 'top']); K.box(m, s - 4.3, s + 4.3, top + 1.18, top + 1.42, 0, 1.55, ['back'], 1, 0.4);
   paint(GILT, 1); letters(K, 'roofkit', "MERCY'S", s, top + 0.2, 1.26, 0.62, 0.05, L ? 2 : 0, 0.08, GLYPHS_SLAB);
@@ -256,8 +260,8 @@ function grandEntrance(s: number, g: number) {
   // the figures: robed, one arm raised to the clock
   for (const sd of [-1, 1]) for (const [dx, h] of [[1.75, 2.5], [2.75, 2.3]]) {
     const x = s + sd * dx, y = top + 1.42, z = 0.85, q = h / 2.5; paint([0.7, 0.68, 0.64], 0.9);
-    K.lathe(m, [x, y, z], [0, 1, 0], [[0.36 * q, 0], [0.3 * q, 0.5 * q], [0.22 * q, 1.25 * q], [0.27 * q, 1.6 * q], [0.25 * q, 1.85 * q], [0.08 * q, 2.02 * q]], L ? 8 : 14, [false, false]); K.lathe(m, [x, y + 2.0 * q, z], [0, 1, 0], [[0.07 * q, 0], [0.14 * q, 0.12 * q], [0.15 * q, 0.26 * q], [0.08 * q, 0.42 * q], [0, 0.45 * q]], L ? 6 : 12, [false, false]);
-    K.bar(m, [x - sd * 0.22 * q, y + 1.8 * q, z], [x - sd * 0.62 * q, y + 2.1 * q, z + 0.1], 0.11 * q); K.bar(m, [x + sd * 0.24 * q, y + 1.8 * q, z], [x + sd * 0.36 * q, y + 1.1 * q, z + 0.12], 0.1 * q);
+    K.lathe(ST, [x, y, z], [0, 1, 0], [[0.36 * q, 0], [0.3 * q, 0.5 * q], [0.22 * q, 1.25 * q], [0.27 * q, 1.6 * q], [0.25 * q, 1.85 * q], [0.08 * q, 2.02 * q]], L ? 8 : 14, [false, false]); K.lathe(ST, [x, y + 2.0 * q, z], [0, 1, 0], [[0.07 * q, 0], [0.14 * q, 0.12 * q], [0.15 * q, 0.26 * q], [0.08 * q, 0.42 * q], [0, 0.45 * q]], L ? 6 : 12, [false, false]);
+    K.bar(ST, [x - sd * 0.22 * q, y + 1.8 * q, z], [x - sd * 0.62 * q, y + 2.1 * q, z + 0.1], 0.11 * q); K.bar(ST, [x + sd * 0.24 * q, y + 1.8 * q, z], [x + sd * 0.36 * q, y + 1.1 * q, z + 0.12], 0.1 * q);
   }
   paint(null, 1);
 }
@@ -369,7 +373,7 @@ function cornerSign(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     // weather: soot washed down the boards
     if (lod < 2) for (let i = 0; i < 5; i++) { const c = a + ((i + 0.5) * w) / 5; k.rgb = [0.25 + (i % 3) * 0.12, w / 5, (i * 0.37) % 1]; k.uvMap = (x, y) => [(x - c + w / 10) / (w / 5), (y1 - 0.25 - y) / 5]; k.wall('streak', c - w / 10, c + w / 10, y1 - 5.25, y1 - 0.25, D + 0.075); k.rgb = null; k.uvMap = null; }
     // lamps on goosenecks along the foot, thrown up the boards
-    if (lod < 2) for (let i = 0; i < Math.round(w / 2.4); i++) { const c = a + ((i + 0.5) * w) / Math.round(w / 2.4); paint(null, 0.7); k.bar('iron', [c, y0 + 0.1, D], [c, y0 - 0.25, D + 1.1], 0.05); paint([1, 0.86, 0.6], 1); k.lathe('globe', [c, y0 - 0.15, D + 1.1], [0, 1, 0], [[0, -0.1], [0.12, 0], [0.05, 0.1], [0, 0.1]], 8, [false, false]); }
+    if (lod < 2) for (let i = 0; i < Math.round(w / 2.4); i++) { const c = a + ((i + 0.5) * w) / Math.round(w / 2.4); { const hw = w / Math.round(w / 2.4) / 2; k.rgb = [1.1, hw, 0]; k.uvMap = (x, y) => [x - c, (y - y0) * 0.5]; k.wall('pavespill', c - hw * 1.9, c + hw * 1.9, y0 + 0.1, y1 - 0.3, D + 0.09); k.rgb = null; k.uvMap = null; } paint(null, 0.7); k.bar('iron', [c, y0 + 0.1, D], [c, y0 - 0.25, D + 1.1], 0.05); paint([1, 0.86, 0.6], 1); k.lathe('globe', [c, y0 - 0.15, D + 1.1], [0, 1, 0], [[0, -0.1], [0.12, 0], [0.05, 0.1], [0, 0.1]], 8, [false, false]); }
   }
   paint(null, 1);
 }
