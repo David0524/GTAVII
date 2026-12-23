@@ -40,7 +40,7 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Eleni took a message",
+      "text": "Talk to Eleni outside the loft",
       "script": "dlg.m24_message",
       "place": "loc.varelas_loft"
     },
@@ -61,7 +61,7 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "She has an offer. It expires.",
+      "text": "Hear Calloway's offer at the arches",
       "script": "dlg.m24_calloway",
       "seats": {
         "char.nick_varelas": "whisper_a",
@@ -78,14 +78,14 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Augie's selling. To whom?",
+      "text": "Talk to Augie at the dispatch booth",
       "script": "dlg.m24_augie",
       "place": "interior.carriers_garage"
     },
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Villalba, on the radio, too calm",
+      "text": "Listen to Villalba on Augie's radio",
       "script": "dlg.m24_villalba",
       "offstage": [
         "char.hector_villalba"
@@ -103,7 +103,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Villalba's drivers ambush the booth",
+      "text": "Fight off Villalba's drivers",
       "cover": [
         "truck bays",
         "fuel drums"
@@ -130,7 +130,7 @@
     {
       "id": "o7",
       "type": "dialogue",
-      "text": "Eleni's at the street door",
+      "text": "Talk to Eleni at the street door",
       "script": "dlg.m24_eleni",
       "requireNoHeat": true,
       "place": "loc.varelas_loft"

@@ -36,7 +36,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "The right stop, and goodbye",
+      "text": "Say goodbye at her stop",
       "script": "dlg.side_last_train_2",
       "place": "W 34th St & 6th Ave"
     }

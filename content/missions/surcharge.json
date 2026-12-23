@@ -90,7 +90,7 @@
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m04_baek_envelope",
-      "text": "Watch the truck at the Baeks'",
+      "text": "See what's wrong at Mr. Baek's door",
       "note": "A Carriers' driver demands the surcharge from Baek. Choice: step in, or walk on.",
       "place": "loc.baek_wholesale"
     },
@@ -133,7 +133,7 @@
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m04_augie",
-      "text": "Augie Lomax wants a word",
+      "text": "Talk to Augie Lomax, 37th & Seventh",
       "place": "W 37th St & 7th Ave"
     }
   ],

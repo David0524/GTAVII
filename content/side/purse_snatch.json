@@ -69,7 +69,7 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "She doesn't look worried",
+      "text": "Talk to the purse's owner",
       "script": "dlg.side_purse_snatch_1",
       "place": "W 34th St & 7th Ave"
     }

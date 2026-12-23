@@ -51,7 +51,7 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "The collector has a face you know",
+      "text": "Question the collector",
       "script": "dlg.side_cart_racket_2",
       "requireNoHeat": true,
       "place": "W 26th St & 8th Ave"

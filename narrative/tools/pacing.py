@@ -44,7 +44,7 @@ CURVE = {
  ("shoebox", "o7"): {"weapons": ["item.nightstick"], "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only)."},
  ("exposure", "o7b"): {"targets": [{"archetype": "npc.plainclothes", "count": 5}], "weapons": ["item.revolver_service"], "durationSec": 75},
  ("lease", "o2b"): {"targets": [{"character": "char.lonnie_gage"}, {"archetype": "npc.lonnie_crew", "count": 2}],
-    "text": "Lonnie's last try: him and two more", "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
+    "text": "Fight off Lonnie and his two men", "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
  ("flip", "o5b"): {"targets": [{"archetype": "npc.carrier_muscle", "count": 6}]},
  ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: they heard the shooting", "note": "Act 3 curve: the drive home is a getaway."}},
  ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 6}], "waves": [3, 3]},
@@ -136,7 +136,7 @@ def apply_one(m):
         if o.get("type") == "combat":
             o.clear()
             o.update(id="o6b", type="goto", to="W 39th St & 8th Ave", radius=20, passenger="char.tina_mercado",
-                     vehicle="vehicle_role.cab", text="Getaway: Tina out in Delroy's cab",
+                     vehicle="vehicle_role.cab", text="Getaway: drive Tina to 39th & Eighth",
                      getaway={"startHeat": 1, "pursuers": "Lonnie's crew, on foot then in a car",
                               "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Delroy drives, Delphine fights off the door."})
             if "vehicle_role.cab" not in m["vehicles"]: m["vehicles"].append("vehicle_role.cab")

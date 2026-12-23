@@ -40,7 +40,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Wurtz wants the whole club now",
+      "text": "Talk to Wurtz at Rita's bar",
       "script": "dlg.m27_wurtz_club",
       "marker": "interior.arden_lobby"
     },
@@ -55,7 +55,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Wurtz at the showroom, smiling",
+      "text": "Talk to Wurtz by the mink rack",
       "script": "dlg.m27_wurtz_showroom",
       "marker": "interior.varelas_office"
     },
@@ -109,7 +109,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Wurtz's unit corners you at the lockers",
+      "text": "Fight off Wurtz's unit at the lockers",
       "durationSec": 75,
       "note": "Survive until Nick's hired muscle arrives (Payroll); then the Disappear exit through the concourse. Cops among the targets are ordinary killable police (heat only).",
       "weapons": [
@@ -120,7 +120,7 @@
     {
       "id": "o8",
       "type": "photo",
-      "text": "Photograph Lisle's dinner guest",
+      "text": "Photograph Lisle's guest at the hotel",
       "subject": "npc.editor_brother_in_law",
       "with": "char.howard_lisle",
       "minScreenFraction": 0.06,
@@ -145,7 +145,7 @@
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Tina's choice",
+      "text": "Talk to Tina at the bar",
       "script": "dlg.m27_tina",
       "requireNoHeat": true,
       "place": "interior.arden_lobby"

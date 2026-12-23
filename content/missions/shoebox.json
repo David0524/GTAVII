@@ -47,7 +47,7 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Marcus: Ricky talked. They know.",
+      "text": "Talk to Marcus by the back stairs",
       "script": "dlg.m23_marcus",
       "place": "interior.arden_back_stairs"
     },
@@ -60,7 +60,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "A token, a turnstile, and Brannock",
+      "text": "Buy a token at the booth",
       "script": "dlg.m23_token_booth",
       "place": "interior.herald_sq_station"
     },
@@ -136,7 +136,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Brannock catches up on the platform",
+      "text": "Fight Brannock on the platform",
       "hazards": [
         "platform edge",
         "an arriving train (timed, telegraphed)"
@@ -170,7 +170,7 @@
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Mi-sook opens the back room",
+      "text": "Talk to Mi-sook in the back room",
       "script": "dlg.m23_mi_sook",
       "requireNoHeat": true,
       "marker": "interior.hanyang_house"
@@ -185,7 +185,7 @@
     {
       "id": "o12",
       "type": "dialogue",
-      "text": "Tina tells you everything",
+      "text": "Talk to Tina at the end of the bar",
       "script": "dlg.m23_tina",
       "place": "interior.arden_lobby"
     }

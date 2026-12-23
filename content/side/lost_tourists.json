@@ -15,7 +15,7 @@
     {
       "id": "o1",
       "type": "goto",
-      "text": "The Ohio family, W 34th & 7th",
+      "text": "The Ohio couple, W 34th & 7th",
       "to": "W 34th St & 7th Ave",
       "radius": 20
     },
@@ -37,7 +37,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Take their thanks",
+      "text": "Talk to the Ohio couple",
       "script": "dlg.side_lost_tourists_2",
       "place": "here"
     }

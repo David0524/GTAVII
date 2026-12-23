@@ -48,7 +48,7 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Earl keeps books too",
+      "text": "Talk to Earl at his stand",
       "script": "dlg.m13_earl",
       "place": "loc.poole_shine"
     },
@@ -77,7 +77,7 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Ricky wants to talk. Nervously.",
+      "text": "Talk to Ricky by the terrace bench",
       "script": "dlg.m13_ricky",
       "place": "loc.bryant_park"
     },
@@ -107,7 +107,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Brannock's partner grabs your camera",
+      "text": "Fight Brannock's partner off the camera",
       "note": "Cops among the targets are ordinary killable police (heat only).",
       "place": "loc.bryant_park"
     },

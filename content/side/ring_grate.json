@@ -38,7 +38,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "He runs for the elevator",
+      "text": "Give the man his ring",
       "script": "dlg.enc_ring_grate_2",
       "place": "W 34th St & 5th Ave"
     }

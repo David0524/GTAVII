@@ -18,14 +18,14 @@
       "livery": "Have mercy on your wallet"
     },
     {
-      "id": "brand.corsettes",
+      "id": "brand.krumpettes",
       "real": "Korvettes (E. J. Korvette)",
-      "name": "Corsette's",
+      "name": "Krumpette's",
       "category": "discount department store",
       "similarity": 0.7,
-      "joke": "'Corsette's: we squeeze the price.' Six floors of seconds, all sales final, nobody can breathe on a Saturday.",
-      "art": "Tall, narrow navy condensed caps pinched at the waist, on a plain cream band; under them SIX FLOORS OF LESS. Paper sale banners in the windows, orange on white. Never a script or italic logo, a ship or a crown.",
-      "status": "available",
+      "joke": "'Krumpette's: a little stale, half the price.' Six floors of seconds, all sales final.",
+      "art": "Tall, narrow navy condensed caps on a plain cream band; under them SIX FLOORS OF LESS. Paper sale banners in the windows, orange on white. Never a script or italic logo, a ship or a crown.",
+      "status": "available (web check 23 Dec found no store, company or mark of that name; replaced Corsette's, a live trademark application by a bar on W 35th St)",
       "ids": []
     },
     {
@@ -573,12 +573,12 @@
       "ids": []
     },
     {
-      "id": "brand.gambles",
+      "id": "brand.fumbels",
       "real": "Gimbels",
-      "name": "Gambles",
+      "name": "Fumbels",
       "category": "department store",
       "similarity": 0.75,
-      "joke": "'Does Mercy's tell Gambles? Gambles tells everybody.'",
+      "joke": "'Fumbels: we dropped the price.' 'Does Mercy's tell Fumbels? Fumbels dropped it, and everybody heard.'",
       "art": "Blue serif caps, a striped awning.",
       "status": "available",
       "ids": []
@@ -2044,7 +2044,7 @@
     "note": "Pre-ship trademark list (NAMING.md section 3). All parodies, plus originals renamed for clashing with a real mark. Re-check each individually (and USPTO) before ship.",
     "parodies": [
       "Mercy's",
-      "Corsette's",
+      "Krumpette's",
       "Pan Amity World Airways",
       "Chrysalis",
       "Megapolitan Life",
@@ -2080,12 +2080,24 @@
       "Hoarder & Hart Automat",
       "Chock Full o' Nerves",
       "The Manhattan Tomes",
-      "Gambles",
+      "Fumbels",
       "Choose Manhattan Bank",
       "Moribund Oil",
       "Ex-Oh Gas"
     ],
     "renamed3Dec": [
+      {
+        "id": "brand.fumbels",
+        "was": "Gambles",
+        "now": "Fumbels",
+        "why": "real retail chain (Gamble-Skogmo); independent Gambles stores still trade (web check 23 Dec)"
+      },
+      {
+        "id": "brand.krumpettes",
+        "was": "Corsette's",
+        "now": "Krumpette's",
+        "why": "live CORSETTE application by a bar on W 35th St (web check 23 Dec); never painted"
+      },
       {
         "id": "brand.met_lifeline",
         "was": "Metropolitan Lifeline",

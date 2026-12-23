@@ -42,7 +42,7 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Tina wants to tell you something",
+      "text": "Talk to Tina outside the Arden",
       "script": "dlg.m08_tina",
       "place": "loc.arden_hotel"
     },
@@ -66,7 +66,7 @@
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m08_spotted",
-      "text": "Brannock saw the flash",
+      "text": "Talk your way past Brannock",
       "place": "8th Ave & W 38th St"
     },
     {
@@ -79,7 +79,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie blocks your way to the Arden",
+      "text": "Fight past Lonnie, Eighth & 38th",
       "weapons": [
         "item.straight_razor"
       ],
@@ -155,7 +155,7 @@
       "id": "o6",
       "type": "dialogue",
       "script": "dlg.m08_rita",
-      "text": "Let Rita cover for you",
+      "text": "Talk to Rita at her bar",
       "requireNoHeat": true,
       "place": "interior.arden_lobby"
     }

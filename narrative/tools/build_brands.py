@@ -14,8 +14,8 @@ P = [
  # in use
  ("brand.mercys", "Macy's", "Mercy's", "department store", 0.75, "'Mercy's: have mercy on your wallet.' Every Saturday is a sale; every sale is a stampede.",
   "Red, bold slab-serif caps; a red price ticket (arrow end, punched hole), never a star or any radial burst (the starburst read as Macy's star: Images001 fail). Rooftop letters with bulb outlines.", "revised (was Lacy's, a one-letter swap: oversight 2 Dec)"),
- ("brand.corsettes", "Korvettes (E. J. Korvette)", "Corsette's", "discount department store", 0.7, "'Corsette's: we squeeze the price.' Six floors of seconds, all sales final, nobody can breathe on a Saturday.",
-  "Tall, narrow navy condensed caps pinched at the waist, on a plain cream band; under them SIX FLOORS OF LESS. Paper sale banners in the windows, orange on white. Never a script or italic logo, a ship or a crown.", "available"),
+ ("brand.krumpettes", "Korvettes (E. J. Korvette)", "Krumpette's", "discount department store", 0.7, "'Krumpette's: a little stale, half the price.' Six floors of seconds, all sales final.",
+  "Tall, narrow navy condensed caps on a plain cream band; under them SIX FLOORS OF LESS. Paper sale banners in the windows, orange on white. Never a script or italic logo, a ship or a crown.", "available (web check 23 Dec found no store, company or mark of that name; replaced Corsette's, a live trademark application by a bar on W 35th St)"),
  ("brand.pan_amity", "Pan Am (and the Pan Am Building)", "Pan Amity World Airways", "airline", 0.75, "Jet-age goodwill: 'Pan Amity: we're friendly at 30,000 feet.'",
   "Teal and cream; an open teal ring with one swept cream wing through it and an orange star at the tip. Never a globe, sphere or filled blue circle (the meridian globe read as Pan Am's: Images001 fail).", "in use"),
  ("brand.chrysalis", "Chrysler (the Chrysler Building)", "Chrysalis", "carmaker / building", 0.75, "A shell something beautiful hatches from. The motor company makes the 'Butterfly' sedan.",
@@ -87,7 +87,7 @@ P = [
  ("brand.hoarder_hart", "Horn & Hardart", "Hoarder & Hart Automat", "automat chain", 0.8, "'Hoarder & Hart: nickels in, pie out, no questions.'", "Art Deco chrome; a coin-slot window wall.", "available"),
  ("brand.chock_nerves", "Chock full o'Nuts", "Chock Full o' Nerves", "coffee shop chain", 0.8, "'The heavenly coffee for jumpy people.'", "Black and yellow, the city-skyline can feel drawn fresh.", "available"),
  ("brand.ny_tomes", "The New York Times", "The Manhattan Tomes", "newspaper", 0.7, "'All the news that's fit to lift.' (it's heavy)", "Blackletter masthead feel, a fresh face.", "available, revised (was New York Tomes: a one-letter swap; brand pass 3 Dec)"),
- ("brand.gambles", "Gimbels", "Gambles", "department store", 0.75, "'Does Mercy's tell Gambles? Gambles tells everybody.'", "Blue serif caps, a striped awning.", "available"),
+ ("brand.fumbels", "Gimbels", "Fumbels", "department store", 0.75, "'Fumbels: we dropped the price.' 'Does Mercy's tell Fumbels? Fumbels dropped it, and everybody heard.'", "Blue serif caps, a striped awning.", "available"),
  ("brand.choose_manhattan", "Chase Manhattan Bank", "Choose Manhattan Bank", "bank", 0.75, "'You have a friend at Choose. Choose wisely.'", "Never the octagon: a pair of crossed arrows (a choice) in a square.", "available"),
  ("brand.moribund", "Mobil", "Moribund Oil", "gasoline", 0.7, "'Moribund: the gas crisis has never looked better.' (1973-74 shortages)", "Red Pegasus replaced by a tired horse; blue and red.", "available"),
  ("brand.ex_oh", "Esso / Exxon (renamed 1972)", "Ex-Oh Gas", "gasoline", 0.7, "'Ex-Oh: we changed our name, not our prices.'", "Oval sign, fresh type.", "available"),
@@ -179,7 +179,9 @@ def main():
     out["trademarkCheck"] = {
         "note": "Pre-ship trademark list (NAMING.md section 3). All parodies, plus originals renamed for clashing with a real mark. Re-check each individually (and USPTO) before ship.",
         "parodies": [b["name"] for b in out["brands"] if b["similarity"] is not None],
-        "renamed3Dec": [
+        "renamed3Dec": [{"id": "brand.fumbels", "was": "Gambles", "now": "Fumbels", "why": "real retail chain (Gamble-Skogmo); independent Gambles stores still trade (web check 23 Dec)"},
+  {"id": "brand.krumpettes", "was": "Corsette's", "now": "Krumpette's", "why": "live CORSETTE application by a bar on W 35th St (web check 23 Dec); never painted"},
+  
             {"id": "brand.met_lifeline", "was": "Metropolitan Lifeline", "now": "Megapolitan Life", "why": "real name verbatim + suffix"},
             {"id": "brand.ny_lifelong", "was": "New York Lifelong", "now": "New Yawk Life", "why": "real name verbatim + suffix"},
             {"id": "brand.shafter", "was": "Shafter Beer", "now": "Shuffler Beer", "why": "sound-alike of Schaefer"},

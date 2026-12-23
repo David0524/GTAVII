@@ -42,7 +42,7 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "The man on the folding chair",
+      "text": "Talk to the man on the folding chair",
       "script": "dlg.side_rent_day_3",
       "place": "loc.corwin_hotel"
     }

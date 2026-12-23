@@ -40,7 +40,7 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Mayhew has the fur list",
+      "text": "Talk to Mayhew outside the Corwin",
       "script": "dlg.m14_mayhew_list",
       "place": "loc.corwin_hotel"
     },
@@ -53,7 +53,7 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Mr. Kallis pays like a gentleman",
+      "text": "Collect from Mr. Kallis",
       "script": "dlg.m14_kallis",
       "place": "interior.kallis_salon"
     },
@@ -67,7 +67,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Yiannis shows you the cold room",
+      "text": "Talk to Yiannis by the coat racks",
       "script": "dlg.m14_yiannis",
       "place": "interior.varelas_vault"
     },
@@ -82,7 +82,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Stick-up crew hits the fur vault",
+      "text": "Stop the stick-up crew in the vault",
       "weapons": [
         "item.revolver_service"
       ],
@@ -111,7 +111,7 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Say a name and watch Mayhew",
+      "text": "Talk to Mayhew at the kafeneio door",
       "script": "dlg.m14_mayhew",
       "requireNoHeat": true,
       "place": "loc.kafeneio"

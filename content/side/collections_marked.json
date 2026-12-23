@@ -28,7 +28,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "The stop's quiet scene",
+      "text": "Collect from Anna Moretti",
       "script": "dlg.side_collections_marked_2",
       "place": "loc.moretti_flowers"
     },

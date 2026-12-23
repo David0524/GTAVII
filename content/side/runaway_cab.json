@@ -36,7 +36,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "The night mechanic",
+      "text": "Talk to the night mechanic",
       "script": "dlg.enc_runaway_cab_1",
       "place": "W 33rd St & 10th Ave"
     }
