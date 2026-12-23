@@ -5,7 +5,10 @@ import { bootUi } from './ui';
 import type { UiHost, StreetRec } from './shared/uiHost';
 import { Emitter, type UiEvents } from './shared/uiEvents';
 import { installVertexBufferGuard } from './render/vertexBuffers';
-import { createRenderer } from './engine/renderer';
+import { createRenderer, webglForced } from './engine/renderer';
+import { frameStateGuard } from './render/frameState';
+import { applyLoss, type LossPhase } from './engine/graphicsLoss';
+import { pictureOut } from './ui/screens/PictureOut';
 import { installAsyncLinks } from './render/asyncLinks';
 import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
 import { installNodeBuildStats } from './render/nodeBuildStats';
@@ -119,7 +122,7 @@ async function main() {
   // tier selection (engine/tier.ts, plan section 2): ?quality=, then Settings, then auto (Ultra gates + cached benchmark verdict)
   const coarse = matchMedia('(pointer: coarse)').matches, presetSetting = String(settings.get('qualityPreset') ?? 'auto');
   const autoTier = !params.get('quality') && presetSetting === 'auto' && !coarse;
-  const facts = autoTier ? await adapterFacts(params.has('webgl')) : null;
+  const facts = autoTier ? await adapterFacts(webglForced()) : null;
   const buildId = (document.querySelector('script[type="module"][src]') as HTMLScriptElement | null)?.src.split('/').pop() ?? 'dev';
   const tierKey = facts ? cacheKey(facts.info, buildId) : '';
   const tier = pickTier({ url: params.get('quality'), preset: presetSetting, coarse, gatesFail: facts ? ultraGates(facts) : null, cached: facts && params.get('tierbench') !== '1' ? loadVerdict(tierKey) : null });
@@ -139,12 +142,19 @@ async function main() {
   // opaque materials draw depth-only shadow programs (vehicles 9bc7a67e6, renderer-wide; ?shadowcolor: three's own)
   installShadowDepthOnly(renderer);
   const nodeBuilds = installNodeBuildStats(renderer);
+  const frameState = frameStateGuard(renderer);
   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
   const ultraLadder = quality.name === 'ultra' && (backend === 'webgpu' || params.get('ultrapost') === '1');
   const autoqKey = () => `${quality.name}|${backend}|${screen.width}x${screen.height}${ultraLadder ? '|u1' : ''}`;
   const prof = new FrameProfile();
-  const vbGuard = new URLSearchParams(location.search).get('vbguard') === '0' ? { packed: -1, max: 8 } : installVertexBufferGuard(renderer); // WebGPU: meshes over 8 vertex buffers are interleaved (the 'floating heads' bug)
+  const vbGuard = new URLSearchParams(location.search).get('vbguard') === '0' ? { packed: -1, max: 8 } : installVertexBufferGuard(renderer, quality.name === 'ultra'); // WebGPU: meshes over 8 vertex buffers are interleaved (the 'floating heads' bug)
   loadReport.mark('renderer');
+  // a device lost before boot gets as far as the handler further down (which may never happen: boot waits on the device)
+  let lossWired = false;
+  const showLoss = (reason: string) => void pictureOut({ on: () => () => undefined } as unknown as UiHost).show({ reason, saved: null });
+  void (renderer as unknown as { backend?: { device?: { lost?: Promise<{ reason: string }> } } }).backend?.device?.lost?.then((i) => {
+    setTimeout(() => { if (lossWired) return; lossWired = true; if (applyLoss('boot') === 'reload') location.reload(); else showLoss(`webgpu device lost (${i.reason})`); }, 1000);
+  });
   // request 27: the run seed (sim + gameplay), carried on every bug report as __T74.seed; ?seed= to replay one
   const runSeed = Number(params.get('seed') ?? 1974) >>> 0;
   const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
@@ -885,9 +895,21 @@ async function main() {
    *  WebGL backend does not rebuild its GPU resources on a restore, so a restore still ends on the card (with the
    *  restored time noted), never a black or corrupt world. */
   let gpuDead = false, gpuLostSent = false;
+  if (lossWired) return; lossWired = true; // lost already: reloading, or its card is up
+  /** boot: up to the title, nothing started; opening: New Game or Continue pressed, no control yet; play: the player has had control */
+  let lossStage: LossPhase = 'boot';
+  const lossPhase = () => lossStage;
   const graphicsLostCbs: ((i: { reason?: string }) => void)[] = [];
+  let lostAt = 0, lossHandled = false;
   const graphicsLost = (reason: string) => {
     if (gpuLostSent) return; gpuDead = true;
+    if (!lossHandled) {
+      lossHandled = true; lostAt = performance.now();
+      if (applyLoss(lossPhase()) === 'reload') { loadReport.mark('graphics-lost: reloading on WebGL2'); location.reload(); return; }
+      try { audioGlue?.audio.suspend(); } catch { /* the sound is not up yet */ }
+    }
+    // boot stopped before there was a UI to tell: show its card directly
+    if (performance.now() - lostAt > 3000) { try { void ui; } catch { gpuLostSent = true; showLoss(reason); return; } }
     // a loss during boot can come before the UI exists (headless: 1.8 s): retry until it does
     let inControl = false;
     try { inControl = mode === 'onfoot' && player.active && ui.state === 'play'; void uiEvents; } catch { setTimeout(() => graphicsLost(reason), 500); return; }
@@ -1072,7 +1094,7 @@ async function main() {
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
     get drawnFrames() { return drawnFrames; },
     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
@@ -1441,7 +1463,7 @@ async function main() {
     prompts: () => (driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
     newGame: () => {
-      loadReport.mark('new-game');
+      loadReport.mark('new-game'); if (lossStage === 'boot') lossStage = 'opening';
       // M1's named cast (its giver and escort) prebuilt behind the card (?prebuild=0 turns it off, for A/B card times)
       if (params.get('prebuild') !== '0') { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
       // gameplay's first-hour bot: a new game left the clock at the demo's 12:31, and M1 (dusk_on_broadway) needs 20:15-21:45
@@ -1460,7 +1482,7 @@ async function main() {
     castReady,
     continueGame: async () => {
       prebuilt?.disposeAll(); prebuildIds = []; // a loaded save: the opening's prebuilt cast is nobody's
-      loadReport.mark('continue');
+      loadReport.mark('continue'); if (lossStage === 'boot') lossStage = 'opening';
       const last = await saves.latest().catch(() => null);
       if (!last) { host.newGame!(); return true; }
       try { await saves.load(last.slot); mode = camHold ? 'photo' : 'onfoot'; return true; } catch { return false; }
@@ -1752,7 +1774,7 @@ async function main() {
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize, spawnWait ? 0 : 40); syncT = 0.2; }
     physics.pump(spawnWait ? 8 : 4);
     if (!player.active && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) { player.active = true; }
-    if (player.active && ui.state === 'play') loadReport.mark('playable'); // first frame with control (after any intro cutscene)
+    if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
       // paused: world frozen, camera holds
@@ -2007,7 +2029,7 @@ async function main() {
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
       const draw = () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); };
-      try { shadowWarm.begin(); if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); drawnFrames++; }
+      try { shadowWarm.begin(); frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); }); drawnFrames++; }
       finally {
         shadowWarm.end();
         if (w) {

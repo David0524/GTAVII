@@ -10,7 +10,7 @@ import { WALL_T } from '../src/interiors/layout';
 import { setTerrainData, heightAt } from '../src/shared/terrain';
 
 // Oversight 23 Dec: pavement must never show through a shop floor, checked for every enterable unit in the city.
-setTerrainData(fs.readFileSync('public/data/terrain.bin').buffer as ArrayBuffer);
+setTerrainData(new Uint8Array(fs.readFileSync("public/data/terrain.bin")).buffer as ArrayBuffer);
 const S = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8')).chunkSize as number;
 const index = decodeIndex(JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')), () => undefined);
 setOpeningsIndex(index.buildings);
@@ -32,7 +32,7 @@ test('ground is cut along a unit and replaced by two flat panels; an overlapping
 test('no ground above the floor of any enterable unit', () => {
   const bad: string[] = []; let units = 0, points = 0, plainTris = 0, cutTris = 0, plainV = 0, cutV = 0;
   for (const f of fs.readdirSync('public/data/chunks')) {
-    const data = readChunk(fs.readFileSync(`public/data/chunks/${f}`).buffer as ArrayBuffer), ox = (data.i + 0.5) * S, oz = (data.j + 0.5) * S;
+    const data = readChunk(new Uint8Array(fs.readFileSync(`public/data/chunks/${f}`)).buffer as ArrayBuffer), ox = (data.i + 0.5) * S, oz = (data.j + 0.5) * S;
     const floors = unitFloorsIn(ox - S / 2, oz - S / 2, ox + S / 2, oz + S / 2); if (!floors.length) continue;
     const hf = (x: number, z: number) => heightAt(ox + x, oz + z), m = groundMesh(data, S, hf, floors, ox, oz), P = m.position, I = m.index;
     const plain = groundMesh(data, S, hf, [], ox, oz); plainTris += plain.index.length / 3; cutTris += I.length / 3; plainV += plain.position.length / 3; cutV += P.length / 3;
