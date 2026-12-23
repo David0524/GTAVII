@@ -222,7 +222,9 @@ export interface MissionHost {
   stealthBegin?(o: Objective, zone: { id: string; x: number; z: number; r: number } | null, missionId: string): void;
   stealthEnd?(): void;
   /** gameplay's combat-objective driver (d005b28a): spawn the squad at the anchor, poll, tear down on leave */
-  combatBegin?(o: Objective, at: { x: number; z: number } | null): boolean;
+  combatBegin?(o: Objective, at: { x: number; y?: number; z: number } | null): boolean;
+  /** where in a room one man holds it up: open floor by its desk or counter, in the player's sight and a few steps from him; null: no such place */
+  holdUpSpot?(room: string): { x: number; y: number; z: number } | null;
   combatState?(): { done: boolean; failed: string | null } | null;
   combatEnd?(): void;
   /** Systemic objectives (herd; `wait` with `calm`; `escort` of an npc target): the host takes it (true) or not (false,
@@ -646,6 +648,11 @@ export class MissionRuntime {
     if (o?.type === 'combat' && o.protect?.startsWith('char.')) return o.protect; // the one to protect has to be there
     const who = o && (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
     if (who) return who.startsWith('char.') || (who.startsWith('npc.') && !isSystemic(o)) ? who : null;
+    // he walked here with the player and the next scene is with him: he stays at his side (he vanished, and stood on the corner anew)
+    const was = m.objectives[idx - 1]; if (o?.type === 'dialogue' && was?.type === 'escort' && !this.roomHere(m, idx)) {
+      const w = was.who ?? was.target ?? was.character, st = this.host.staging?.(m.id, o.id), here = this.where(o.at ?? o.marker ?? o.place ?? st?.place), end = this.where(was.route?.at(-1) ?? was.to);
+      if (w?.startsWith('char.') && !(o.offstage ?? []).includes(w) && st?.mode !== 'voice' && (!st?.people || st.people.some((q) => q.who === w)) && (!here || !end || Math.hypot(here.x - end.x, here.z - end.z) < 60)) return w;
+    }
     const giver = m.start.type === 'auto' && m.start.who?.startsWith('char.') ? m.start.who : null;
     if (!giver) return null;
     return m.objectives.slice(0, idx).some((x) => x.type === 'escort' || x.type === 'follow') ? null : giver;
@@ -720,13 +727,13 @@ export class MissionRuntime {
     const nx = a.def.objectives[a.idx + 1];
     // where the next scene is; a goto names where he is going, not where he starts
     const to = this.where(o.at ?? (nx && ['dialogue', 'photo', 'combat', 'enter_interior', 'wait'].includes(nx.type) ? nx.marker ?? nx.at ?? nx.to : undefined));
-    a.busy = true;
+    a.busy = true; this.facing = null;
     void this.host.switchLead(lead, to ? { x: to.x, z: to.z } : null, o.cut).catch((e) => { console.error('[mission] switch', e); return false; }).then(() => { if (this.active === a) a.busy = false; });
   }
   private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
     this.facing = (this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who][0] : null) ?? this.heldWho ?? this.companionWho;
     a.busy = true; const idx = a.idx;
-    void this.playScene(script, a, o.id).then(() => { if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
+    void this.playScene(script, a, o.id).then(() => { this.facing = null; if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
   }
 
   private systemPlaces(o: Objective) {
@@ -770,9 +777,9 @@ export class MissionRuntime {
   }
   /** the one just caught or followed, standing there for the scene after it */
   private heldAgent: string | null = null;
-  private speaker: string | null = null; private facing: string | null = null;
+  private facing: string | null = null;
   /** Who a running scene is with: whoever is speaking, or while the lead speaks, whoever spoke last. The camera turns to him. */
-  get scenePartner(): string | null { return this.active?.busy && this.speaker !== null ? this.facing : null; }
+  get scenePartner(): string | null { return this.active?.busy ? this.facing : null; }
   /** The room the running job needs the player in now: its door stays open to him whatever the hour. */
   get roomWanted(): string | null { const a = this.active, o = a ? this.current() : null; if (!a || !o) return null; const e = o.type === 'enter_interior' ? o.marker ?? o.to ?? o.at : null; return e?.startsWith('interior.') ? e : this.roomHere(a.def, a.idx); }
   /**
@@ -1006,7 +1013,8 @@ export class MissionRuntime {
           if (!this.combatLive && a.spawnT === undefined && this.outside(a, o, p, dt)) return; // the fight at the desk is at the desk
           if (!this.combatLive && (a.spawnT === undefined || this.retryDue(a))) {
             a.spawnT ??= a.t + SPAWN_RETRY_S;
-            this.combatLive = this.host.combatBegin(o, this.nudged(a, this.roomHere(a.def, a.idx) ? p : tgt));
+            const room = this.roomHere(a.def, a.idx), spot = room && o.mode === 'takedown' && !a.spawnTries ? this.host.holdUpSpot?.(room) ?? null : null;
+            this.combatLive = this.host.combatBegin(o, spot ?? this.nudged(a, room ? p : tgt));
           }
           const cs = this.combatLive ? this.host.combatState?.() : null;
           if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ? this.host.nameOf?.(o.protect) ?? o.protect : 'They'} went down` : 'Failed'); return; }
@@ -1119,8 +1127,8 @@ export class MissionRuntime {
         const key = `${script}/${l.id}`;
         if (!(this.retrying && this.host.skip?.(key))) { // heard before the fail: skip on the retry (its goto still counts)
           this.host.heard?.(key);
-          this.speaker = l.speaker ?? null; if (l.speaker && l.speaker !== this.host.player().lead) this.facing = l.speaker;
-          await this.host.say(l, script); this.speaker = null;
+          if (l.speaker && l.speaker !== this.host.player().lead) this.facing = l.speaker;
+          await this.host.say(l, script);
           if (!live()) return;
         }
       }

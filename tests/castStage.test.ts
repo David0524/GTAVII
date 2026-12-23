@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { createCastStage, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { createCastStage, holdUpSpot, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
 import { peopleFor } from '../src/mission/staging';
 
 /** a street: roadway for |x| < 6, sidewalks 0.15 m up out to 10, buildings 20 m high beyond */
@@ -64,4 +64,13 @@ test('standing about in a lobby: on the bare floor, not in a chair, clear of the
   const S = roomSpots({ ground: (x, z) => (x < -3 ? null : sofa(x, z) ? 0.45 : 0), clear: (_a, b) => b.x > -3 }, door, door, [chair], 4, false);
   assert.equal(S.length, 4); for (const [i, q] of S.entries()) { assert.ok(!sofa(q.x, q.z), 'in the sofa'); assert.ok(q.x > -3, 'behind the wall'); assert.ok(Math.hypot(q.x, q.z) >= 2.4, 'in the doorway'); assert.ok(Math.hypot(q.x - chair.x, q.z - chair.z) >= 0.8, 'in the chair'); for (const o of S.slice(0, i)) assert.ok(Math.hypot(o.x - q.x, o.z - q.z) >= 1); }
   assert.deepEqual(roomSpots({ ground: () => null, clear: () => true }, door, door, [], 2, false), [], 'not built');
+});
+
+test('a hold-up is at the desk: open floor in his sight, a few steps off, as near the clerk as there is', () => {
+  const pl = { x: 0, y: 0, z: 0 }, d = { ground: (x: number) => (x > 7 ? 1.1 : 0), clear: () => true }, desk = { role: 'staff_desk_clerk', x: 8, y: 0, z: 0, yaw: 0 };
+  const q = holdUpSpot(d, pl, { x: -2, y: 0, z: 0 }, [desk])!; assert.ok(Math.hypot(q.x, q.z) >= 3 && Math.hypot(q.x - 8, q.z) < 2.2, JSON.stringify(q)); assert.equal(holdUpSpot(d, pl, null, [{ ...desk, role: 'resident_lobby' }]), null, 'no desk: as before');
+});
+test('who the scene seats takes the place from whoever the room had there', async () => {
+  const r = rig([{ role: 'odessa_pruitt', x: 52, y: 1, z: 3, yaw: 0, pose: 'sit', seat: 0.4 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
+  r.s.stage([{ who: 'char.odessa_pruitt' }], { x: 50, z: 0 }, 'interior.lobby'); await r.tick(); assert.equal(r.s.takes(52.3, 1, 3), true); assert.equal(r.s.takes(53.2, 1, 3), false);
 });

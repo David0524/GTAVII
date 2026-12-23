@@ -40,7 +40,7 @@ export interface MissionGlueDeps {
   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
   addMoney: (cents: number) => void;
   money?: () => number;
-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
   /** play the cutscene that stands in for a dialogue objective (UI) */
   scene?: MissionHost['scene'];
   waitTo: (hhmm: string) => void;
@@ -147,7 +147,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
     } : undefined,
-    stagedAt: d.staged, inDoorway: d.inDoorway, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
+    stagedAt: d.staged, inDoorway: d.inDoorway, holdUpSpot: d.holdUpSpot, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
     hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),
     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
@@ -164,7 +164,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       if (!g?.beginCombatObjective) return false;
       const p = d.player(), ax = at?.x ?? p.x, az = at?.z ?? p.z;
       const yaw = at ? Math.atan2(-(p.x - ax), -(p.z - az)) : 0; // engine heading: forward = (-sin h, -cos h)
-      return g.beginCombatObjective(o, [ax, d.groundY?.(ax, az) ?? 0, az], yaw) !== null;
+      return g.beginCombatObjective(o, [ax, at?.y ?? d.groundY?.(ax, az) ?? 0, az], yaw) !== null;
     },
     combatState: () => (d.gameplay() as unknown as { combatObjectiveState?(): { done: boolean; failed: string | null } | null } | null)?.combatObjectiveState?.() ?? null,
     combatEnd: () => { (d.gameplay() as unknown as { endCombatObjective?(): void } | null)?.endCombatObjective?.(); },

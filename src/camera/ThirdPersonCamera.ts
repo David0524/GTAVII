@@ -74,6 +74,8 @@ const CEIL = { from: 1.3, gap: 0.06, minAbove: 1.2 };
  *  (UI board 15: M1 opened with a pillar over the left fifth). For `after` s, probes from the lens towards both frame
  *  edges (`edge` of the half-width on screen: 0.75 catches an occluder over the outer 12% of the frame); if exactly one side is blocked within `near` m, the camera turns away (`turn` rad). */
 const LENS = { after: 1.0, edge: 0.75, near: 2.5, turn: 0.35, radius: 0.12 };
+/** how much of the arm a conversation takes away */
+const TALK_IN = 0.42;
 const GAIT = { walk: 5.2, jog: 5.6, sprint: 6.4, sprintFov: 6, rate: 1.5 };
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); // ease-in-out
@@ -91,6 +93,8 @@ export class ThirdPersonCamera {
   shoulder = SHOULDER;
   /** Hold to look behind (pad L3-hold, keyboard B, touch flick down). */
   lookBehind = false;
+  /** In a conversation: the arm shortens so the two of them fill the picture. */
+  talking = false; private talk = 0;
   /** Preferred side: 1 = right shoulder (settings `shoulderDefault`). */
   side: 1 | -1 = 1;
   tune: CamTune = { follow: 0.6, shake: 1, reduceMotion: false, mobile: false };
@@ -213,7 +217,8 @@ export class ThirdPersonCamera {
     const pitchBias = this.climb * CLIMB.pitch + this.ladder * LADDER.pitch + this.fall * FALL.pitch - this.alleyK * ALLEY_PITCH + this.closeBias;
     const pitch = THREE.MathUtils.clamp(this.pitch + pitchBias, -1.2, 0.85);
     const zoom = this.distance / 5.6;
-    let want = THREE.MathUtils.lerp(this.gaitArm * zoom, AIM.arm, this.aim) + this.climb * CLIMB.arm + this.ladder * LADDER.arm + this.fall * FALL.arm;
+    this.talk = approach(this.talk, this.talking && this.lookedT > 2 ? 1 : 0, dt / 1.2);
+    let want = THREE.MathUtils.lerp(this.gaitArm * zoom * (1 - TALK_IN * ease(this.talk)), AIM.arm, this.aim) + this.climb * CLIMB.arm + this.ladder * LADDER.arm + this.fall * FALL.arm;
 
     const { origin, back, right, pos } = this.v;
     const cp = Math.cos(pitch), sp = Math.sin(pitch);

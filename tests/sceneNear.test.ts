@@ -63,3 +63,13 @@ test('out on the sidewalk before the lobby: it waits minutes for him, not one; a
     const r = lobby(); r.p.interior = null; r.p.where = undefined; await r.run(300); assert.equal(r.w.said, 0); assert.equal(r.w.hud.at(-1), 'Go into Hotel Corwin'); await r.run(320); assert.equal(r.w.said, 1); assert.equal(said.filter((x) => x.includes('played outside')).length, 1, 'and says so once');
   } finally { console.warn = warn; }
 });
+
+test('whoever walked here with him is still at his side for the scene, and gone after it; one of its people who did not walk is brought', async () => {
+  const d2 = { id: 'm', title: 'M', start: { type: 'auto', who: 'char.mayhew' }, objectives: [{ id: 'w', type: 'escort', who: 'char.mayhew', to: 'lm.end', text: 'walk' }, { id: 'a', type: 'dialogue', script: 'dlg.x', text: 'Hear him out' }, { id: 'z', type: 'wait', seconds: 99, text: 'z' }] } as unknown as MissionDef;
+  const p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }, log: string[] = [], staged: string[][] = []; let said = 0;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, switchLead: async () => true, companion: (w: string) => { log.push(`+${w}`); return () => log.push(`-${w}`); },
+    loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.mayhew', text: 'So.' }] }), say: async () => { said++; }, stage: (q: { who: string }[]) => { staged.push(q.map((x) => x.who)); return () => {}; }, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.mayhew' }, { who: 'char.other' }] }), stagedAt: () => ({ x: 41, y: 0, z: 0 }) } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map([['lm.end', { x: 40, z: 0, name: 'End' }]])), new Map([['m', d2]]), [], new Map()); rt.begin(d2);
+  const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
+  await run(2); p.x = 40; await run(8); assert.equal(said, 1); assert.deepEqual(log, ['+char.mayhew', '-char.mayhew'], 'one body, from the walk to the end of the scene'); assert.deepEqual(staged.at(-1), ['char.other']);
+});
