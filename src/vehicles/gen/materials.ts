@@ -4,6 +4,7 @@ import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
+import { MAX_PARTS } from './join';
 import { setVehicleEnvironmentNight, prepareVehicleEnvironment } from './reflectEnv';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
@@ -13,8 +14,6 @@ export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 // three.js release, so node expressions here are typed loosely.
 type N = any;
 // ------------------------------------------------------------------ one mesh per car (oneMesh.ts)
-/** The most parts a car joins into one mesh (a dual-wheel truck: 6 body parts, 4 doors, up to 10 wheels). */
-export const MAX_PARTS = 24;
 const isJoined = (b: { geometry?: THREE.BufferGeometry }) => !!b.geometry?.getAttribute('vcar');
 const bodyP: N = varyingProperty('vec3', 'vVehP'), bodyN: N = varyingProperty('vec3', 'vVehN');
 /** Which look a pixel of a joined mesh wears (LOOK), the same over a whole triangle. */

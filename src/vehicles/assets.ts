@@ -1,3 +1,4 @@
+import { VEH_ONE } from './gen/join';
 import * as THREE from 'three/webgpu';
 import { generate, type GeneratedModel } from './gen/body';
 import { addDamageMorphs, damageMorphSteps, stripDamageMorphs, DMG_P, DMG_N } from './gen/morphs';
@@ -260,7 +261,8 @@ function bytesOf(g: GeneratedModel): number {
   if (b === undefined) {
     b = 0;
     for (const x of geosOf(g)) {
-      for (const a of Object.values(x.attributes)) b += (a as THREE.BufferAttribute).array?.byteLength ?? 0;
+      const seen = new Set<unknown>();
+      for (const a of Object.values(x.attributes)) { const arr = (a as THREE.BufferAttribute).array; if (arr && !seen.has(arr)) { seen.add(arr); b += arr.byteLength; } }
       for (const list of Object.values(x.morphAttributes)) for (const a of list) b += (a as THREE.BufferAttribute).array?.byteLength ?? 0;
       b += x.index?.array.byteLength ?? 0;
     }
@@ -330,7 +332,10 @@ export function setHeroDensity(n: 1 | 2) { heroDensity = n; }
 let heroPhoto = false;
 export function setHeroPhoto(on: boolean) { heroPhoto = on; }
 export function heroDensityLevel() { return heroDensity; }
-const heroKey = (spec: ModelSpec, v: TrimKey) => `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}|h${heroDensity}${heroPhoto && spec.photo ? 'p' : ''}`;
+/** Which hero mesh: 'near' the tier's full mesh for the car beside you, 'mid' the same at standard density. */
+export type HeroDetail = 'near' | 'mid';
+const heroBuild = (d: HeroDetail) => ({ heroSub: d === 'near' ? heroDensity : 1, photo: heroPhoto });
+const heroKey = (spec: ModelSpec, v: TrimKey, d: HeroDetail) => { const b = heroBuild(d); return `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}|h${b.heroSub}${b.photo && spec.photo ? 'p' : ''}`; };
 
 // ---- worker pipeline: hero meshes are built off the main thread, never during a frame
 let worker: Worker | null | undefined;
@@ -399,22 +404,22 @@ export function requestAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitew
 }
 
 /** The hero mesh if it has been built, else null (and nothing is generated). */
-export function heroModelIfReady(spec: ModelSpec, v: TrimKey): GeneratedModel | null { return heroCache.get(heroKey(spec, v)) ?? null; }
+export function heroModelIfReady(spec: ModelSpec, v: TrimKey, d: HeroDetail = 'near'): GeneratedModel | null { return heroCache.get(heroKey(spec, v, d)) ?? null; }
 /**
  * Build the hero mesh in the background: in a Web Worker where available, otherwise in an idle
  * callback. Call at spawn / when a car approaches; promote it (setHero) once the promise resolves.
  */
-export function requestHeroModel(spec: ModelSpec, v: TrimKey): Promise<GeneratedModel> {
-  const key = heroKey(spec, v);
+export function requestHeroModel(spec: ModelSpec, v: TrimKey, d: HeroDetail = 'near'): Promise<GeneratedModel> {
+  const key = heroKey(spec, v, d);
   const have = heroCache.get(key);
   if (have) return Promise.resolve(have);
   let p = pending.get(key);
   if (p) return p;
   const w = heroWorker();
   p = new Promise<GeneratedModel>((resolve, reject) => {
-    if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle }, heroSub: heroDensity, photo: heroPhoto }); }
+    if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle }, ...heroBuild(d), join: VEH_ONE }); }
     else {
-      const run = () => { pending.delete(key); try { resolve(getHeroModel(spec, v)); } catch (e) { reject(e); } };
+      const run = () => { pending.delete(key); try { resolve(getHeroModel(spec, v, d)); } catch (e) { reject(e); } };
       const ric = (globalThis as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
       if (ric) ric(run); else setTimeout(run, 0);
     }
@@ -424,11 +429,11 @@ export function requestHeroModel(spec: ModelSpec, v: TrimKey): Promise<Generated
 }
 
 /** Hero LOD0, generated synchronously on this thread (tools / tests; the game uses requestHeroModel). */
-export function getHeroModel(spec: ModelSpec, v: TrimKey): GeneratedModel {
-  const key = heroKey(spec, v);
+export function getHeroModel(spec: ModelSpec, v: TrimKey, d: HeroDetail = 'near'): GeneratedModel {
+  const key = heroKey(spec, v, d);
   let g = heroCache.get(key);
   if (g) return g;
-  g = generate(spec, { lod: 0, hero: true, heroSub: heroDensity, photo: heroPhoto, ...v });
+  g = generate(spec, { lod: 0, hero: true, ...heroBuild(d), ...v });
   addDamageMorphs(g.body, g, strHash(spec.id) % 97);
   if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
   for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);

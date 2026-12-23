@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, float, Fn, normalLocal, positionLocal, varyingProperty, vec4 } from 'three/tsl';
-import { MAX_PARTS, partM } from './gen/materials';
+import { partM } from './gen/materials';
+import { MAX_PARTS } from './gen/join';
 import { objTextureNode, bindTex, boundTex, isLinked } from './gen/objTex';
 import { partMatrix } from './partMatrix';
 
@@ -68,14 +69,15 @@ export class SignSheet {
   private readonly tex: THREE.CanvasTexture;
   private readonly pages: { tex: THREE.Texture; at: Rect; seen: number }[] = [];
 
-  /** Null when there is nothing to gain (no signs, no canvas). Signs past MAX_PARTS keep drawing themselves. */
-  static make(root: THREE.Object3D, level: THREE.Object3D, signs: Sign[]): SignSheet | null {
+  /** `levels`: it draws while one of these is shown (a car's LOD0 and LOD1).
+   * Null when there is nothing to gain (no signs, no canvas). Signs past MAX_PARTS keep drawing themselves. */
+  static make(root: THREE.Object3D, levels: THREE.Object3D[], signs: Sign[]): SignSheet | null {
     if (signs.length < 2 || typeof document === 'undefined') return null;
     const c = document.createElement('canvas'), g = c.getContext?.('2d');
     if (!g || typeof g.drawImage !== 'function') return null;
-    return new SignSheet(root, level, signs.slice(0, MAX_PARTS), c, g);
+    return new SignSheet(root, levels, signs.slice(0, MAX_PARTS), c, g);
   }
-  private constructor(private root: THREE.Object3D, private level: THREE.Object3D, private signs: Sign[], c: HTMLCanvasElement, private g: CanvasRenderingContext2D) {
+  private constructor(private root: THREE.Object3D, private levels: THREE.Object3D[], private signs: Sign[], c: HTMLCanvasElement, private g: CanvasRenderingContext2D) {
     const texs = [...new Set(signs.map((s) => s.tex))];
     const pack = packRects(texs.map((t) => ({ w: (t.image as HTMLCanvasElement).width, h: (t.image as HTMLCanvasElement).height })));
     c.width = pack.w; c.height = pack.h;
@@ -104,7 +106,7 @@ export class SignSheet {
     const sync = () => this.sync();
     this.mesh.updateMatrixWorld = function (force?: boolean) { sync(); THREE.Mesh.prototype.updateMatrixWorld.call(this, force); };
     for (const s of signs) s.mesh.layers.mask = 0;
-    level.add(this.mesh);
+    root.add(this.mesh);
   }
   /** Draw each changed canvas into its place, its edges stretched into the gutter. */
   private paint() {
@@ -120,7 +122,7 @@ export class SignSheet {
     }
   }
   private sync() {
-    if (!this.level.visible) return;
+    this.mesh.visible = this.levels.some((l) => l.visible);
     this.signs.forEach((s, i) => {
       partMatrix(s.mesh, this.root, this.partM, i * 16);
       this.partM[i * 16 + 3] = (s.mesh.userData.objEmis as number | undefined) ?? 0;

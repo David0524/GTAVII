@@ -5,7 +5,7 @@ import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
-import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
+import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, type HeroDetail, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
 import { createMaterialSet, sharesMaterials, DENT_SLOTS, type MaterialSet, type Quality } from './gen/materials';
@@ -176,6 +176,16 @@ function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
 /** Render objects a hero-swap stand-in batch switches on per call (a multi-material mesh counts one per group). */
 const HERO_STAGE_BUDGET = 2;
 export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
+/** `?vehstep=0`: hero meshes at full density out to 30 m, as before the distance steps. */
+const HERO_STEP = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehstep') !== '0'; } catch { return true; } })();
+/**
+ * The hero mesh a car wants at `d` metres from the camera, with hysteresis on what it has. Measured on the reference
+ * taxi (Ultra, 16 px block p99 dE76): full to standard density 2.3 at 6 m; hero to LOD0 4.3 at 14 m.
+ */
+export function heroStep(d: number, has: HeroDetail | null): HeroDetail | null {
+  if (d < (has === 'near' ? 7 : 6)) return 'near';
+  return d < (has ? 17 : 15) ? 'mid' : null;
+}
 /**
  * Give the hero mesh to the player car (priority via isPlayer) and the nearest `n` others within
  * 30 m, with hysteresis (a car leaves the ring past 38 m or when it drops two places).
@@ -185,6 +195,18 @@ export function updateHeroRing(cars: readonly Vehicle[], cam: THREE.Vector3, n: 
   // geometry upload, so promote at most one car per call
   let budget = 1;
   const ranked = cars.filter((c) => !c.isPlayer).map((c) => ({ c, d: c.object.position.distanceTo(cam) })).sort((a, b) => a.d - b.d);
+  if (HERO_STEP) {
+    // the player's car and the nearest n, by distance: full mesh beside the camera, standard density to ~15 m, LOD0 beyond
+    const player = cars.filter((c) => c.isPlayer).map((c) => ({ c, d: c.object.position.distanceTo(cam) }));
+    [...player, ...ranked].forEach(({ c, d }, i) => {
+      const rank = i - player.length;
+      const want = rank >= (c.isHero ? n + 1 : n) ? null : heroStep(d, c.isHero ? c.heroDetail : null);
+      if (!want) { if (c.isHero || c.heroStaging) c.setHero(false); return; }
+      if (c.isHero && c.heroDetail === want) return;
+      if (budget > 0 && (c.setHero(true, false, want) || c.heroStaging)) budget--;
+    });
+    return;
+  }
   for (const c of cars) if (c.isPlayer && !c.isHero && budget > 0 && (c.setHero(true) || c.heroStaging)) budget--;
   ranked.forEach(({ c, d }, i) => {
     if (c.isHero) { if (d > 38 || i >= n + 1) c.setHero(false); }
@@ -235,6 +257,7 @@ export class Vehicle implements Lightable {
   private hoodAngle = 0;
   /** Draws the detailed car's parts as one mesh (null with `?vehone=0`). */
   private one: OneMesh | null = null;
+  private one1: OneMesh | null = null;
   private signs: SignSheet | null = null;
   private wheelObjs: { lod: THREE.LOD; pivot: THREE.Object3D; spin: THREE.Object3D }[] = [];
   private beaconMat: THREE.MeshStandardNodeMaterial | null = null;
@@ -523,7 +546,14 @@ export class Vehicle implements Lightable {
       this.one.setZones(this.dmgW);
       this.one.setModel(g0);
       this.one.setPanel(this.mismatchPart);
-      if (this.sharedOneOffs) this.signs = SignSheet.make(this.object, lod0, signsOf(this.object));
+      if (this.sharedOneOffs) this.signs = SignSheet.make(this.object, [lod0, lod1], signsOf(this.object));
+      if (this.signs) decals1.removeFromParent(); // the sheet serves both levels
+      // LOD1: the same, with its opaque glass
+      const parts1 = new Map<string, THREE.Mesh>([['body', lod1]]);
+      this.wheelObjs.forEach((o, i) => o.lod.levels[1].object.children.forEach((m, k) => parts1.set(`wheel${i}.${k}`, m as THREE.Mesh)));
+      const J = this.mats.joined, gi = SLOTS.indexOf('glass');
+      this.one1 = new OneMesh(this.object, lod1, parts1, { ...J, bins: J.bins.map((b, i) => (SLOTS[i % SLOTS.length].startsWith('glass') ? J.bins[gi] : b)) });
+      this.one1.setModel(g1); this.one1.mesh.name = 'car-lod1';
     }
 
     // ---- effects in world space
@@ -1021,6 +1051,7 @@ export class Vehicle implements Lightable {
     this.dropDentGeo(true);
     this.dentLog.length = 0;
     this.dentJobs.length = 0; deforming.delete(this);
+    this.one?.setModel(this.hero ?? this.asset.lod0);
     this.roofCrushed = 0;
     this.smoke.clear(); this.fire.clear();
     this.pendingDent = null;
@@ -1604,7 +1635,7 @@ export class Vehicle implements Lightable {
     if (j.stage === 1) { j.moved = this.displaceDent(j.op); j.stage = 2; return; }
     this.fixDentNormals(j.moved!);
     this.dentJobs.shift();
-    if (!this.dentJobs.length) deforming.delete(this);
+    if (!this.dentJobs.length) { deforming.delete(this); this.one?.setModel(this.hero ?? this.asset.lod0); } // (a hero swap shows once its dents are on)
   }
   /**
    * Run one stage of the queued dents now, outside the per-frame deform slots (a prepared spawn applies its spawn-time
@@ -1615,7 +1646,7 @@ export class Vehicle implements Lightable {
     if (!j) return false;
     if (j.stage === 0) { this.ensureDentGeo(); j.stage = 1; }
     else if (j.stage === 1) { j.moved = this.displaceDent(j.op); j.stage = 2; }
-    else { this.fixDentNormals(j.moved!); this.dentJobs.shift(); if (!this.dentJobs.length) deforming.delete(this); }
+    else { this.fixDentNormals(j.moved!); this.dentJobs.shift(); if (!this.dentJobs.length) { deforming.delete(this); this.one?.setModel(this.hero ?? this.asset.lod0); } }
     return this.dentJobs.length > 0;
   }
   /** Cars mid-deformation right now (capped by DEFORM_SLOTS). */
@@ -1626,23 +1657,25 @@ export class Vehicle implements Lightable {
   // ============================================================ hero detail (player + near ring)
   private hero: GeneratedModel | null = null;
   get isHero() { return !!this.hero; }
+  /** Which hero mesh it has, when it has one. */
+  heroDetail: HeroDetail = 'near';
   /**
    * Swap LOD0 to the hero mesh (smooth curvature, 48-segment wheels with tread geometry, ~40k
    * tris) or back. Dents are replayed on the new mesh. Use updateHeroRing() rather than calling
    * this directly.
    */
-  setHero(on: boolean, now = false): boolean {
-    if (on === !!this.hero) { if (this.heroStage) this.endHeroStage(); return true; }
+  setHero(on: boolean, now = false, detail: HeroDetail = 'near'): boolean {
+    if (on === !!this.hero && (!on || this.heroDetail === detail)) { if (this.heroStage) this.endHeroStage(); return true; }
     const old = this.hero;
     if (on) {
       // never generate on the frame: use the mesh only once the worker has delivered it
-      const ready = heroModelIfReady(this.asset.spec, this.variant);
-      if (!ready) { void requestHeroModel(this.asset.spec, this.variant).catch(() => undefined); return false; }
+      const ready = heroModelIfReady(this.asset.spec, this.variant, detail);
+      if (!ready) { void requestHeroModel(this.asset.spec, this.variant, detail).catch(() => undefined); return false; }
       // and never build its render objects on the frame either: stand-ins draw it first, a batch per call
       if (!now && !this.stageHero(ready)) return false;
       holdHero(ready);
       this.endHeroStage();
-      this.hero = ready;
+      this.hero = ready; this.heroDetail = detail;
     } else { if (this.heroStage) this.endHeroStage(); this.hero = null; }
     // gap grime and cavity occlusion (physical tiers, hero cars): one field per model, built off the frame
     this.cavUnsub?.(); this.cavUnsub = null;
@@ -1665,10 +1698,10 @@ export class Vehicle implements Lightable {
       const lvl = o.lod.levels[0].object;
       lvl.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).geometry = w.side > 0 ? g.wheelR : g.wheelL; });
     });
-    this.one?.setModel(g);
     // re-apply the dents to the new mesh through the same frame-spread queue (a swap mid-pile-up must not
     // replay every dent in one frame)
     this.dentJobs = this.dentLog.map((op) => ({ op, stage: 0, moved: null }));
+    if (this.one) { if (this.dentJobs.length) this.one.waiting = true; else this.one.setModel(g); }
     if (!this.dentJobs.length) deforming.delete(this);
     this.refreshDamage(true);
     if (old) releaseHero(old); // after the swap: our meshes are off it
@@ -2193,11 +2226,11 @@ export class Vehicle implements Lightable {
     this.object.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
     this.ground.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
     const releaseShared = () => { if (this.hero) { releaseHero(this.hero); this.hero = null; } if (this.holdsAsset) { this.holdsAsset = false; releaseAsset(this.asset); } };
-    if (keepGpu) { this.one?.dispose(); releaseShared(); this.physics.dispose(); this.listeners.clear(); return; }
+    if (keepGpu) { this.one?.dispose(); this.one1?.dispose(); releaseShared(); this.physics.dispose(); this.listeners.clear(); return; }
     this.shadowMesh.geometry.dispose(); this.shadowMat?.dispose();
     this.headPool.geometry.dispose(); this.rearPool.geometry.dispose();
     this.dropDentGeo(false);
-    this.one?.dispose(); this.signs?.dispose();
+    this.one?.dispose(); this.one1?.dispose(); this.signs?.dispose();
     this.smoke.dispose(); this.fire.dispose(); this.sparks.dispose();
     this.decals.dispose();
     this.mats.dispose();
