@@ -3,6 +3,7 @@
  *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop] [--flag flag.ledger_kept=true …] [--choice 1]
  * --choice N picks option N at every choice hold ahead of time (cinema.pick), so that branch's shots are filmed; a choice
  * hold itself is filmed by playing into it until the list is on screen (seeking alone never opens the list).
+ * --low films the Low tier at the desktop size (gameplay's bot plays there).
  * --size phone stands in iPhone 13 landscape safe-area insets (47 px each side, 21 px bottom); --no-safe drops them.
  * --nohide turns the cutscene's occupant hide off (cutsceneSet(null) each frame: judge the crowd itself); --frac F films
  * each shot F of the way in (default 0.55; 0 is its first frame). --player x,y,z stands the player there before the scene
@@ -47,7 +48,7 @@ await withServer(async (base) => {
   // doesn't render: so the scene runs while the rig waits for links.pending() to reach 0, and the still is taken running.
   // (?asynclink=0, --synclinks, turns the tracker off: pending reads 0 at once while one frame blocks for minutes on
   // SwiftShader links, and the screenshot caught the last presented frame, the gameplay camera)
-  await page.goto(`${base}/?title=0&quality=${size === 'phone' ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}${sceneTime ? `&time=${sceneTime}` : ''}${args.includes('--synclinks') ? '&asynclink=0' : ''}${args.includes('--url') ? args[args.indexOf('--url') + 1] : ''}`);
+  await page.goto(`${base}/?title=0&quality=${size === 'phone' || args.includes('--low') ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}${sceneTime ? `&time=${sceneTime}` : ''}${args.includes('--synclinks') ? '&asynclink=0' : ''}${args.includes('--url') ? args[args.indexOf('--url') + 1] : ''}`);
   // start the scene once the real cast can spawn (the characters factory loads after the title; in play it's long ready)
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));

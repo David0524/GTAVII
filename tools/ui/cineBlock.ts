@@ -116,12 +116,15 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s5c: { camera: { keys: over(55, 5.8, 0) },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew', { look: [{ t: 0.8, at: [r2(mayhew.at[0]), r2(g + 1.4), r2(mayhew.at[1])], blend: 0.3 }] }),
             mayhew: { ...actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy', { expr: [{ t: 0, name: 'smile', w: 0.6, blend: 0.3 }] }), ik: [{ t: 1.0, chain: 'hand_r', at: [r2(mayhew.at[0] - esb[0] * 0.18), r2(g + 1.42), r2(mayhew.at[1] - esb[1] * 0.18)], blend: 0.35 }, { t: 2.4, chain: 'hand_r', at: null, blend: 0.4 }] } } },
-        // Mayhew walks off downtown; the camera cranes up looking down W 31st toward the Corwin; hands back to play
-        s6: { camera: { toGameplay: true, keys: [
-          { t: 0, pos: [r2(P[0] + up[0] * 4 - wn[0] * 3), r2(g + 1.6), r2(P[1] + up[1] * 4 - wn[1] * 3)], look: [corwin[0], r2(g + 3), corwin[1]], lensMm: 28, focusM: 12, fStop: 4 },
-          { t: 4.4, pos: [r2(P[0] + up[0] * 4 - wn[0] * 3), r2(g + 5.2), r2(P[1] + up[1] * 4 - wn[1] * 3)], look: [corwin[0], r2(g + 2.2), corwin[1]], lensMm: 28, focusM: 14, fStop: 4, ease: 'inOut' }] },
-          actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', null),
-            mayhew: { keys: [{ t: 0, x: r2(mayhew.at[0]), z: r2(mayhew.at[1]), heading: r2(facing(mayhew.at, add(mayhew.at, up, -10))) }, { t: 6, x: r2(mayhew.at[0] - up[0] * 8), z: r2(mayhew.at[1] - up[1] * 8), heading: r2(facing(mayhew.at, add(mayhew.at, up, -10))) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
+        // Mayhew says it to his face, then walks off downtown past him; the camera cranes up and turns onto W 31st and the
+        // Corwin; hands back to play. (The first cut looked down 31st from the start: Mayhew spoke with neither man in frame)
+        s6: { camera: { toGameplay: true, keys: ((): CamKey[] => { const c = [r2(P[0] + up[0] * 4.5 - wn[0] * 1.2), r2(P[1] + up[1] * 4.5 - wn[1] * 1.2)], two: V3 = [r2(P[0] + 0.5), r2(g + 1.4), r2(P[1] + 0.4)], go: V3 = [r2(P[0] + 0.8), r2(g + 1.3), r2(P[1] + 3)];
+          return [{ t: 0, pos: [c[0], r2(g + 1.6), c[1]], look: two, lensMm: 28, focusM: 4.9, fStop: 4 }, { t: 2.6, pos: [c[0], r2(g + 1.6), c[1]], look: go, lensMm: 28, focusM: 5.5, fStop: 4, ease: 'inOut' },
+            { t: 5.2, pos: [c[0], r2(g + 5.2), c[1]], look: [corwin[0], r2(g + 2.2), corwin[1]], lensMm: 28, focusM: 14, fStop: 4, ease: 'inOut' }]; })() },
+          actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', null, { look: [{ t: 0, at: { actor: 'mayhew' }, blend: 0 }] }),
+            mayhew: (() => { const h0 = r2(facing(mayhew.at, teddy.at)), h1 = r2(facing(mayhew.at, add(mayhew.at, up, -10))), x = r2(mayhew.at[0]), z = r2(mayhew.at[1]);
+              return { keys: [{ t: 0, x, z, heading: h0 }, { t: 1.3, x, z, heading: h0 }, { t: 1.8, x: r2(x - up[0] * 0.5), z: r2(z - up[1] * 0.5), heading: h1 }, { t: 6.6, x: r2(x - up[0] * 7), z: r2(z - up[1] * 7), heading: h1 }],
+                clips: [{ t: 0, clip: 'idle_pockets', loop: true }, { t: 1.3, clip: 'Walk_Loop', loop: true, blend: 0.3 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }, { t: 1.6, at: null, blend: 0.4 }], lips: 'auto' }; })() } },
       },
     };
   },
@@ -621,6 +624,50 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // Lisle, and past his shoulder the one person in the room looking at Nick
         s7: { camera: { toGameplay: true, keys: [{ t: 0, pos: C(4.45, 1.38, 4.9), look: C(5.12, 1.28, 2.1), lensMm: 50, focusM: 2.5, fStop: 5.6 }, { t: 6.8, pos: C(4.48, 1.38, 4.7), look: C(5.14, 1.28, 2.1), lensMm: 50, focusM: 2.3, fStop: 5.6, ease: 'linear' }] },
           actors: cast({ lisle: { look: [{ t: 0, at: { actor: 'wurtz' }, blend: 0 }, { t: 4, at: { actor: 'nick' }, blend: 0.5 }] }, marjorie: at('nick') }) },
+      },
+    };
+  },
+  /**
+   * M29 "The Choice": the boiler room under the Corwin (interiors a47533dd). The work table under its one bulb, Teddy over the
+   * ledger with his back to the door, Bernard in the chair by the firebox. The room: x -278.27 .. -283.97, z -681.92 .. -687.7;
+   * the boiler's front plate at z -684.87, its door swung by the flag cine.m29_open.
+   */
+  m29_the_choice: () => {
+    const Y = -1.98, top = -1.2, teddy: Mark = { at: [-280.62, -686.0], y: Y }, bernard: Mark = { at: [-283.44, -685.52], y: Y, second: true };
+    const book: V3 = [-280.6, top, -685.34], fire: V3 = [-282.82, -1.11, -684.87], table: Mark = { at: [-280.62, -685.2], y: Y };
+    const T = (extra: Record<string, unknown> = {}) => actor(teddy, table, 'idle_relaxed', null, { look: [{ t: 0, at: book, blend: 0 }], ...extra });
+    const B = (extra: Record<string, unknown> = {}) => actor(bernard, teddy, 'Sitting_Idle_Loop', 'teddy', extra);
+    const rest = { t: 0, chain: 'hand_r', at: [-280.86, r2(top + 0.05), -685.48], blend: 0 };
+    const front = (dur: number, push = 0) => fixCam([-279.75, r2(Y + 1.55), -684.78], [-280.55, r2(Y + 1.56), -685.92], 85, dur, [-push * 0.6, 0, -push * 0.8]);
+    const book3 = { t: 0, prop: 'ledger_closed', attach: 'hand_l' };
+    const glow = '#ff8a3c';
+    return {
+      interior: 'interior.corwin_basement', anchor: { x: teddy.at[0], z: teddy.at[1] }, setRadius: 4,
+      cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, bernard: { cast: 'char.bernard_ostrow', height: 1.72 } },
+      props: [{ kind: 'prop:ledger', at: { x: book[0], y: book[1], z: book[2] }, heading: r2(Math.PI), shots: ['s1', 's2', 's3'] }],
+      shots: {
+        // from the corner by the door, over the table to the boiler: one bulb, two men, the iron door between them
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-279.0, r2(Y + 1.95), -687.3], look: [-281.7, r2(Y + 0.95), -685.3], lensMm: 24, focusM: 3, fStop: 5.6 }, { t: 5, pos: [-279.1, r2(Y + 1.9), -687.25], look: [-281.75, r2(Y + 0.97), -685.3], lensMm: 24, focusM: 3, fStop: 5.6, ease: 'linear' }] },
+          actors: { teddy: T({ ik: [rest] }), bernard: B() }, cards: [{ t: 1.1, text: 'The Corwin, basement · 8:15 PM', style: 'lower', seconds: 2.6 }] },
+        // his face over the page, side on, the boiler door soft past him
+        s2: { camera: { keys: fixCam([-279.1, r2(Y + 1.52), -685.93], [-280.7, r2(Y + 1.55), -685.8], 85, 5, [-0.14, 0, 0.01]) },
+          actors: { teddy: T({ ik: [rest], expr: [{ t: 0, name: 'brow_furrow', w: 0.3, blend: 0 }, { t: 3.4, name: 'lip_press', w: 0.4, blend: 0.5 }] }), bernard: B() } },
+        // the choice: page nine under the bulb, the list's room on the left
+        s3: { camera: { free: true, keys: fixCam([-279.6, r2(Y + 1.92), -685.95], [r2(book[0] + 0.07), top, r2(book[2] + 0.1)], 85, 2.4, [-0.01, 0, 0]) }, durationSec: 2.4, actors: { teddy: T({ ik: [rest] }), bernard: B() } },
+        // testimony: he shuts it, and looks up at Bernard
+        s4a: { cross: true, camera: { keys: front(4, 0.08) }, actors: { teddy: T({ ik: [{ t: 0, chain: 'hand_r', at: [-280.55, r2(top + 0.06), -685.42], blend: 0 }], look: [{ t: 0, at: book, blend: 0 }, { t: 0.8, at: [-281.6, r2(Y + 1.45), -684.9], blend: 0.5 }] }), bernard: B() } },
+        // the paper: it goes under his arm
+        s4b: { cross: true, camera: { keys: front(4.2, 0.08) }, actors: { teddy: T({ props: [book3], ik: [{ t: 0, chain: 'hand_l', at: [-280.42, r2(Y + 1.12), -685.7], blend: 0 }, { t: 0.7, chain: 'hand_l', at: [-280.4, r2(Y + 1.27), -685.84], blend: 0.5 }], look: [{ t: 0, at: [-281.2, r2(Y + 1.5), -684.6], blend: 0 }] }), bernard: B() } },
+        // the new pad: he weighs it in one hand
+        s4c: { cross: true, camera: { keys: front(4.6, 0.08) }, actors: { teddy: T({ props: [book3], ik: [{ t: 0, chain: 'hand_l', at: [-280.42, r2(Y + 1.27), -685.6], blend: 0 }, { t: 0.8, chain: 'hand_l', at: [-280.42, r2(Y + 1.2), -685.6], blend: 0.4 }, { t: 1.4, chain: 'hand_l', at: [-280.42, r2(Y + 1.29), -685.6], blend: 0.5 }],
+          look: [{ t: 0, at: [-280.42, r2(Y + 1.32), -685.55], blend: 0 }, { t: 2.2, at: [-281.2, r2(Y + 1.5), -684.6], blend: 0.5 }], expr: [{ t: 2, name: 'smirk', w: 0.2, blend: 0.6 }] }), bernard: B() } },
+        // ashes: both on their feet at the firebox; Bernard swings the door and the fire is on both faces
+        s4d: { cross: true, film: { grade: 'tungsten', face: { from: fire, colour: glow, ev: 0.6 } }, cues: [{ t: 2.8, cue: 'cine.m29_open' }],
+          camera: { keys: fixCam([-281.0, r2(Y + 1.45), -684.98], [-282.6, r2(Y + 1.25), -685.33], 35, 6, [-0.08, 0, -0.01]) },
+          actors: { teddy: actor({ at: [-282.3, -685.6], y: Y }, { at: [fire[0], fire[2]] }, 'idle_relaxed', null, { props: [book3], ik: [{ t: 0, chain: 'hand_l', at: [-282.45, r2(Y + 1.05), -685.35], blend: 0 }], look: [{ t: 0, at: { actor: 'bernard' }, blend: 0 }, { t: 3, at: fire, blend: 0.5 }] }),
+            bernard: actor({ at: [-283.2, -685.4], y: Y }, { at: [fire[0], fire[2]] }, 'idle_relaxed', null, { ik: [{ t: 1.9, chain: 'hand_r', at: [-282.95, r2(fire[1] + 0.03), -684.98], blend: 0.5 }, { t: 3.4, chain: 'hand_r', at: null, blend: 0.6 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }, { t: 1.8, at: fire, blend: 0.4 }] }) } },
+        s5: { film: { fadeOut: 0.8 }, camera: { toGameplay: true /* under the fade */, keys: fixCam([-281.35, r2(Y + 1.3), -685.05], [bernard.at[0], r2(Y + 1.1), bernard.at[1]], 50, 3, [-0.05, 0, -0.01]) },
+          actors: { teddy: T({ look: [{ t: 0, at: { actor: 'bernard' }, blend: 0 }] }), bernard: B() } },
       },
     };
   },

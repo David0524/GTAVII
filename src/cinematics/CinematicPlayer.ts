@@ -129,7 +129,7 @@ export class CinematicPlayer {
     this.choicesOf = choices; this.held.clear(); this.waiting = false; this.skipping = false;
     this.scene = scene; this.opts = opts;
     // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
-    this.host.cutsceneFlags?.([`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]);
+    this.flags = [`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]; this.host.cutsceneFlags?.(this.flags);
     // the cast's cutscene detail (characters preloadCine: High on every tier), at most 15 s, alongside the room below
     const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast).filter((c) => c.startsWith('char.')))];
     const detail = this.host.actors?.preload && castIds.length ? this.host.actors.preload(castIds).catch(() => undefined) : null;
@@ -292,7 +292,7 @@ export class CinematicPlayer {
     }
     for (const e of this.tl.eventsBetween(t0, this.t)) {
       if (e.kind === 'card') this.card(e.cue, e.style ?? 'title', e.seconds ?? 4, e.data as CardExtra);
-      else this.host.commit?.(e.kind === 'audio' ? `audio:${e.cue}` : e.cue, e.data);
+      else this.commit(e.kind === 'audio' ? `audio:${e.cue}` : e.cue, e.data);
     }
     this.apply(dt);
     if (this.t >= this.tl.duration) this.stop(false);
@@ -324,7 +324,7 @@ export class CinematicPlayer {
     if (i < 0) { this.stop(true); return; }
     this.skipping = true; this.held.add(i); this.warmUntil = 0;
     const at = tl.shotStart[i] + Math.max(0, tl.shots[i].durationSec - 1e-3);
-    for (const e of tl.eventsBetween(this.t, at)) if (e.kind === 'cue') this.host.commit?.(e.cue, e.data);
+    for (const e of tl.eventsBetween(this.t, at)) if (e.kind === 'cue') this.commit(e.cue, e.data);
     this.seek(at); void this.ask(tl.shots[i].choices!);
   }
 
@@ -346,6 +346,12 @@ export class CinematicPlayer {
     const cv = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
     if (cv) cv.style.filter = on ? 'grayscale(1) contrast(1.3) brightness(0.95)' : '';
   }
+  /** A set flag thrown mid-scene ('cine.m29_open' opens the firebox) stays with the scene; every other cue is the host's. */
+  private commit(cue: string, data?: unknown) {
+    if (cue.startsWith('cine.')) { if (!this.flags.includes(cue)) this.host.cutsceneFlags?.(this.flags = [...this.flags, cue]); } else this.host.commit?.(cue, data);
+  }
+  private flags: string[] = [];
+
   private unblock(cam: THREE.PerspectiveCamera, look: V3) {
     this.pulledIn = 0;
     const ray = this.host.cameraRay;
@@ -586,7 +592,7 @@ export class CinematicPlayer {
     this.playing = false;
     const tl = this.tl!, last = tl.shots[tl.shots.length - 1];
     // Skipping fires the cues the player would have seen (state must end up the same either way).
-    if (skipped) for (const e of tl.eventsBetween(this.t, tl.duration + 1)) if (e.kind === 'cue') this.host.commit?.(e.cue, e.data);
+    if (skipped) for (const e of tl.eventsBetween(this.t, tl.duration + 1)) if (e.kind === 'cue') this.commit(e.cue, e.data);
     if (this.cam) {
       this.cam.clearViewOffset(); this.cam.fov = this.restoreFov; this.cam.updateProjectionMatrix();
       // landed on the gameplay pose already -> hand back with no blend; otherwise a short blend (never a black frame)
