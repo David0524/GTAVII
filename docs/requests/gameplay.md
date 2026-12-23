@@ -602,3 +602,4 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Patch:** `docs/requests/patches/50_respawn_out_of_car.patch`. One word in `src/main.ts`, and it applies by itself.
 - **Seen in the built game:** after a crash and Retry, Teddy stood waist-deep in the street with his arms at a steering wheel. `respawnAt` asked `tryExit()`, which refuses above walking pace, so he was moved while still driving. It is now `tryExit(true)`. Arrests used the same code.
 - **The fix has not been seen in the browser yet.**
+- `51_test_rooms.patch` goes with it: `tests/storyRooms.test.ts` now holds with and without interiors f26acecf.
