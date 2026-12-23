@@ -731,3 +731,18 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - The end card counts a report by a witness the story names. After Mr. Lefkowitz's call it said "Witnesses: None".
 - **New tool, `tools/gameplay/outdoorCheck.ts`:** the scene check for the street, on the chunks' own meshes, with the furniture and the sim's parked cars. 135 scenes, the lead coming from four sides. With 72, 127 are clean. Seven seat somebody where there is nothing to sit on (narrative told), one has a person mostly out of the picture from one side. Known faults: `docs/scene_check/known_outdoor.json`.
 - **Checked:** 72: 862 tests, 856 pass. 73: 864, 858 pass. 74: 866, 860 pass. No failures; tsc clean. **73 seen in the browser in a trial that began at step o5: he stood on open floor and was beaten in 2 blows. 72 has not been seen in the browser.**
+
+## 2026-12-23: 75. The camera beside a wall
+
+- **`75_camera_beside_a_wall.patch`** (`src/camera/ThirdPersonCamera.ts`):
+  - Cause: the shoulder stops 5 cm short of a wall, but the probe beside the lens reaches further out. It began inside the wall, was always blocked, and the arm fell to 0.6 m with open floor behind him.
+  - The probe now starts on his side of the wall.
+  - Where the arm from the shoulder is under 1.8 m, the camera glides over his head or to the other shoulder if that is at least 0.4 m longer, and back again in the open. Not while aiming or looking back.
+  - The turn away from something at the edge of the frame, in the first second after a placement, no longer turns the lens into a pillar (it leapt 1.67 m in a step).
+- **Measured** with the new `tools/gameplay/cameraCheck.ts`, the real camera in the story's rooms, 1,902 views: jammed (arm under 1.3 m) 14.4% before, 4.1% after. The arm is 4.15 m on average, before 3.69 m.
+- **Checked:** 867 tests, 861 pass, 0 fail; tsc clean. **Not seen in the browser yet**: the run now playing has it.
+
+## 2026-12-23: the bot's unwritten jumps
+
+- `storyRun.cjs` jumped in four places without writing it down: to a mission's start, to its giver, to the mission's car, and to the subject of a photograph. The mission play chat found three of them; the fourth, the start, was in M2 of runs pl10, pl11 and pl12.
+- With BOT_PLAY it now walks. A walk that fails is written as JUMPED and counts against the verdict, a jump at the start too. A clock set by the bot is written down as well.
