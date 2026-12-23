@@ -33,8 +33,10 @@ async function main() {
   const wgpu = arg('webgpu', ''); if (wgpu) await page.addInitScript({ path: path.resolve(wgpu) });
   const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', autoq: '0', time: arg('time', '17:30'), ...(wgpu ? {} : { webgl: '1' }),
     ...(args.includes('--at') ? { at: arg('at', '') } : {}), ...(args.includes('--cam') ? { cam: arg('cam', ''), camrel: '1' } : {}), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
+  if (args.includes('--log')) page.on('console', (m) => console.log(m.type(), m.text().slice(0, 220))), page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 300)));
   const t0 = Date.now(), el = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s';
   await page.goto(`http://localhost:${port}/?${q}`);
+  const watch = args.includes('--log') ? setInterval(() => { void page.evaluate(() => { let c: any = null; (window as any).__T74?.scene.traverse((o: any) => { if (o.userData?.crowd) c = o.userData.crowd; }); return c && { ready: c.stats.templatesReady, toBuild: c.toBuild.length, flight: c.tplInFlight, pool: c.pool?.people.length ?? null, poolWait: c.poolWait, worker: c.workerReady, anims: c.animsReady, failed: c.workerFailed, agents: c.agents.size, frame: c.frameNo, baked: c.stats.bakedReady }; }).then((r) => console.log('crowd', JSON.stringify(r))).catch(() => undefined); }, 8000) : null; void watch;
   await page.waitForFunction(() => { let c: any = null; (window as any).__T74?.scene.traverse((o: any) => { if (o.userData?.crowd) c = o.userData.crowd; }); if (!c) return false; (window as any).__crowd = c; return c.stats.templatesReady > 0; }, null, { polling: 500 });
   console.log(quality, 'first template', el());
   await page.evaluate(() => {

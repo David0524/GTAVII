@@ -30,20 +30,16 @@ export class BakedPool {
   people: BakedPerson[] = [];
   /** one layer a person: colour, and the hair mask in alpha */
   texture: THREE.DataArrayTexture | null = null;
+  private meshes: ArrayBuffer[] = [];
   constructor(private base: string) {}
   async load(count: number): Promise<this> {
-    const j = (await (await fetch(this.base + 'pool.json')).json()) as { w: number; h: number; people: BakedPerson[] };
-    this.people = j.people.slice(0, count);
-    const { w, h } = j, data = new Uint8Array(w * h * 4 * this.people.length), c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true })!;
-    const pic = async (u: string) => { const b = await createImageBitmap(await (await fetch(u)).blob(), { colorSpaceConversion: 'none' }); x.drawImage(b, 0, 0); b.close(); return x.getImageData(0, 0, w, h).data; };
-    // (all pictures before the first upload: a layer at a time would redo every layer's mips. Slicing: to do before it ships)
-    for (let k = 0; k < this.people.length; k++) {
-      const p = this.people[k], rgb = await pic(`${this.base}${p.i}.webp`), m = await pic(`${this.base}${p.i}_m.webp`), L = k * w * h * 4;
-      for (let y = 0; y < h; y++) { const s = (h - 1 - y) * w * 4, d = L + y * w * 4; for (let q = 0; q < w * 4; q += 4) { data[d + q] = rgb[s + q]; data[d + q + 1] = rgb[s + q + 1]; data[d + q + 2] = rgb[s + q + 2]; data[d + q + 3] = m[s + q]; } }
-    }
-    const t = new THREE.DataArrayTexture(data, w, h, this.people.length);
+    const w = new Worker(new URL('./poolWorker.ts', import.meta.url), { type: 'module' });
+    const r = await new Promise<{ w: number; h: number; people: BakedPerson[]; data: Uint8Array; meshes: ArrayBuffer[] }>((res, rej) => { w.onmessage = (e) => (e.data.error ? rej(new Error(e.data.error)) : res(e.data)); w.onerror = (e) => rej(new Error(e.message || 'pool worker')); w.postMessage({ base: new URL(this.base, location.href).href, count }); }).finally(() => w.terminate());
+    this.people = r.people; this.meshes = r.meshes;
+    const t = new THREE.DataArrayTexture(r.data, r.w, r.h, r.people.length);
+    // (one upload for every layer: to be sliced, and compressed, before it ships)
     t.name = 'characters:crowdBaked'; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
     this.texture = t; return this;
   }
-  async mesh(k: number): Promise<BakedMesh> { const p = this.people[k]; return unpackMesh(await (await fetch(`${this.base}${p.i}.bin`)).arrayBuffer(), p.verts); }
+  mesh(k: number): BakedMesh { return unpackMesh(this.meshes[k], this.people[k].verts); }
 }
