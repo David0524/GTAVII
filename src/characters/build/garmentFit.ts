@@ -37,7 +37,7 @@ function rotBetween(a: number[], b: number[]): M3 {
 }
 const norm = (v: number[]) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 
-export interface FitResult { pos: Float32Array; nrm: Float32Array; /** generated folds: (strength 0..1, ring coordinate along the bone, m) per vertex */ crease?: Float32Array; /** per vertex: the fold site's bone axis (xyz) and offset (ring = dot(p, axis) + w) */ creaseAxis?: Float32Array; /** with style.skirt: per-fit skinning (joint indices >= NUM joints are skirt bones) and the skirt pivot (rest, metres) */ skin?: { /** indices from here on are skirt bones */ nj: number; dirs: number[]; sj: Uint16Array; sw: Float32Array; pivot: [number, number, number]; bones: number; /** [sample][bone]: the cloth's radius from the pivot axis at SKIRT_SAMPLES rest heights (heights, m), hips to hem */ radius: Float32Array; heights: Float32Array; /** body surface points under the skirt (rest, fit coords) and the joint carrying each */ pts: Float32Array; ptsJ: Uint8Array }; stats: { ms: number; pushed: number; maxPush: number } }
+export interface FitResult { pos: Float32Array; /** the triangles to draw, where some lie well under another piece (else the garment's own) */ idx?: Uint32Array; nrm: Float32Array; /** generated folds: (strength 0..1, ring coordinate along the bone, m) per vertex */ crease?: Float32Array; /** per vertex: the fold site's bone axis (xyz) and offset (ring = dot(p, axis) + w) */ creaseAxis?: Float32Array; /** with style.skirt: per-fit skinning (joint indices >= NUM joints are skirt bones) and the skirt pivot (rest, metres) */ skin?: { /** indices from here on are skirt bones */ nj: number; dirs: number[]; sj: Uint16Array; sw: Float32Array; pivot: [number, number, number]; bones: number; /** [sample][bone]: the cloth's radius from the pivot axis at SKIRT_SAMPLES rest heights (heights, m), hips to hem */ radius: Float32Array; heights: Float32Array; /** body surface points under the skirt (rest, fit coords) and the joint carrying each */ pts: Float32Array; ptsJ: Uint8Array }; stats: { ms: number; pushed: number; maxPush: number } }
 
 export function fitGarment(g: GarmentAsset, body: FitBody, style: GarmentStyle = {}): FitResult {
   if (g.meta.kind === 'mh') return fitMh(g, body, style);
@@ -450,10 +450,13 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
   tag('fit: normals');
   const N = weldedNormals(Q, g.idx, null);
   if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
+  tag('fit: under');
+  const idx = g.slot && !OLD_UNDER ? yield* hideUnderPieceSteps(Q, N, g, body.joints[JI.spine_02 * 3 + 1]) : null;
+  if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
   tag('fit: crease');
   const cf = creaseField(Q, g, body);
   const skin = style.skirt ? skirtSkin(Q, g, body, style.skirt) : undefined;
-  return { pos: Q, nrm: N, crease: cf.crease, creaseAxis: cf.axis, skin, stats: { ms: performance.now() - t0, pushed, maxPush } };
+  return { pos: Q, nrm: N, crease: cf.crease, creaseAxis: cf.axis, skin, idx: idx ?? undefined, stats: { ms: performance.now() - t0, pushed, maxPush } };
 }
 
 /**
@@ -505,6 +508,55 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
   }
   return { crease: out, axis };
 }
+
+const OLD_UNDER = typeof location !== 'undefined' && location.search.includes('oldunder');
+/** Trousers under an untucked shirt, or a shirt's tail in the waistband: the few millimetres the layer pass leaves hold at rest, but
+ *  the two pieces follow different joints, and a thigh swinging forward brought the trousers' front through the shirt in every
+ *  stride. What lies well under the other piece (covered along its normal, there and COVER to every side of it) is never seen:
+ *  not drawn. Only kits without a jacket: a coat's front moves and opens. ?oldunder */
+const COVER = 0.022, TUCK = 0.015, UNDER_MAX = 0.05;
+function* hideUnderPieceSteps(Q: Float32Array, N: Float32Array, g: GarmentAsset, maxY: number): Generator<void, Uint32Array | null> {
+  const S = g.slot!, n = Q.length / 3, I = g.idx, cell = 0.05; let t0 = performance.now(), coat = 0; for (let v = 0; v < n; v++) if (S[v] === 3) coat++;
+  if (coat > 100) return null;
+  const grid = new Map<number, number[]>(), key = (x: number, y: number, z: number) => (x + 64) * 65536 + (y + 64) * 256 + (z + 64);
+  for (let i = 0; i < I.length; i += 3) {
+    if ((i & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+    const s = S[I[i]]; if ((s !== 1 && s !== 2) || Math.min(Q[I[i] * 3 + 1], Q[I[i + 1] * 3 + 1], Q[I[i + 2] * 3 + 1]) > maxY + 0.05) continue;
+    const lo = [0, 0, 0], hi = [0, 0, 0]; for (let k = 0; k < 3; k++) { const a = Q[I[i] * 3 + k], b = Q[I[i + 1] * 3 + k], c = Q[I[i + 2] * 3 + k]; lo[k] = Math.floor(Math.min(a, b, c) / cell); hi[k] = Math.floor(Math.max(a, b, c) / cell); }
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = key(x, y, z), e = grid.get(k); if (e) e.push(i); else grid.set(k, [i]); }
+  }
+  const over = (s: number, x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
+    let last = -1;
+    for (let t = -0.004; t <= UNDER_MAX + 1e-6; t += 0.018) {
+      const k = key(Math.floor((x + dx * t) / cell), Math.floor((y + dy * t) / cell), Math.floor((z + dz * t) / cell)); if (k === last) continue; last = k;
+      for (const i of grid.get(k) ?? NONE) {
+        if (S[I[i]] === s) continue; const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3; if (N[a] * dx + N[a + 1] * dy + N[a + 2] * dz < 0.1) continue; // (its lining)
+        const e1x = Q[b] - Q[a], e1y = Q[b + 1] - Q[a + 1], e1z = Q[b + 2] - Q[a + 2], e2x = Q[c] - Q[a], e2y = Q[c + 1] - Q[a + 1], e2z = Q[c + 2] - Q[a + 2];
+        const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz; if (Math.abs(det) < 1e-14) continue;
+        const tx = x - Q[a], ty = y - Q[a + 1], tz = z - Q[a + 2], u = (tx * px + ty * py + tz * pz) / det; if (u < 0 || u > 1) continue;
+        const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, w = (dx * qx + dy * qy + dz * qz) / det; if (w < 0 || u + w > 1) continue;
+        const d = (e2x * qx + e2y * qy + e2z * qz) / det; if (d > -0.004 && d < UNDER_MAX) return true;
+      }
+    }
+    return false;
+  };
+  const under = new Uint8Array(n);
+  for (let v = 0; v < n; v++) {
+    if ((v & 63) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+    const s = S[v], x = Q[v * 3], y = Q[v * 3 + 1], z = Q[v * 3 + 2]; if ((s !== 1 && s !== 2) || y > maxY) continue;
+    const dx = N[v * 3], dy = N[v * 3 + 1], dz = N[v * 3 + 2]; if (!over(s, x, y, z, dx, dy, dz)) continue;
+    const h = Math.sqrt(dx * dx + dz * dz), ax = h > 0.1 ? dz / h : 1, az = h > 0.1 ? -dx / h : 0, bx = dy * az, by = dz * ax - dx * az, bz = -dy * ax;
+    let c = 0; if (over(s, x + ax * COVER, y, z + az * COVER, dx, dy, dz)) c++; if (over(s, x - ax * COVER, y, z - az * COVER, dx, dy, dz)) c++;
+    if (over(s, x + bx * COVER, y + by * COVER, z + bz * COVER, dx, dy, dz)) c++; if (over(s, x - bx * COVER, y - by * COVER, z - bz * COVER, dx, dy, dz)) c++;
+    under[v] = c === 4 ? 2 : 1;
+  }
+  const out = new Uint32Array(I.length); let o = 0;
+  for (let i = 0; i < I.length; i += 3) { if (under[I[i]] > 1 && under[I[i + 1]] > 1 && under[I[i + 2]] > 1) continue; out[o++] = I[i]; out[o++] = I[i + 1]; out[o++] = I[i + 2]; }
+  // (what stays drawn under it, by the outer piece's hem, sits further in: a stride opens and closes that gap)
+  for (let v = 0; v < n; v++) if (under[v] && S[v] === 2) for (let k = 0; k < 3; k++) Q[v * 3 + k] -= N[v * 3 + k] * TUCK; // (trousers: the skin under them is not drawn; a tucked top would sink into the belly)
+  return o < I.length ? out.slice(0, o) : null;
+}
+const NONE: number[] = [];
 
 /** Layering across a kit's pieces (waist and hips, below maxY): where a piece was under another in the source (smaller binding offset than the
  *  nearest vertex of a different tint slot within 2.5 cm) but this body's fit put it outside, push it back in along the body

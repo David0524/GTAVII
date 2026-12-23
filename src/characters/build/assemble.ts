@@ -56,6 +56,7 @@ const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.include
  *  factory on the main thread and by its workers' init message */
 let STRAND_LOD = true;
 export function setStrandLod(on: boolean) { STRAND_LOD = on; }
+const OLD_UNDER = typeof location !== 'undefined' && location.search.includes('oldunder');
 export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** card hair on any tier and LOD (cutscene cast on Low) */ cards?: boolean; /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
    *  (null keeps the kit's own colour, e.g. a patterned tie); lod picks the kit's simplified index set */
@@ -101,6 +102,12 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const neckKeepY = shape.joints[JI.neck_01 * 3 + 1] - (typeof location !== 'undefined' && location.search.includes('neckkeep=') ? +new URLSearchParams(location.search).get('neckkeep')! / 100 : 0.07), NECK_KEEP = !(typeof location !== 'undefined' && location.search.includes('hideneck'));
   const keepNeck = (k: number) => NECK_KEEP && shape.pos[k * 3 + 1] > neckKeepY && (F.part[k] === PART.head || F.part[k] === PART.neck || F.part[k] === PART.torso);
   if (opts.mhHide) for (const k of opts.mhHide) if (!keepNeck(k)) covered[k] = 1;
+  // the hide lists leave a patch in at the crotch and the seat, which a stride brings out under a shirt's hem: nobody sees a leg
+  // inside full-length trousers. ?oldunder
+  if (opts.mhHide && (outfit.bottom.kind === 'trousers' || outfit.bottom.kind === 'jeans') && !OLD_UNDER) {
+    const J = shape.joints, y0 = J[JI.calf_l * 3 + 1] * 0.5, y1 = J[JI.pelvis * 3 + 1], LEG = new Set([JI.thigh_l, JI.thigh_r, JI.calf_l, JI.calf_r, JI.pelvis]);
+    for (let k = 0; k < covered.length; k++) { const y = shape.pos[k * 3 + 1]; if (y < y0 || y > y1) continue; let b = 0; for (let c = 1; c < 4; c++) if (model.skinW[k * 4 + c] > model.skinW[k * 4 + b]) b = c; if (LEG.has(model.skinJ[k * 4 + b])) covered[k] = 1; }
+  }
   for (const p of all) {
     if (!p.hides) continue;
     const margin = p.hideMargin ?? 0.012;
@@ -349,7 +356,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   if (opts.kit) {
     const { g, colour } = opts.kit, ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]);
     const fit = fitGarment(g, { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids), skinJ: model.skinJ, skinW: model.skinW }, opts.kit.style ?? {});
-    const idx = (opts.kit.lod >= 3 ? g.idx_l3 : opts.kit.lod >= 2 ? g.idx_l2 : null) ?? g.idx;
+    const idx = (opts.kit.lod >= 3 ? g.idx_l3 : opts.kit.lod >= 2 ? g.idx_l2 : null) ?? fit.idx ?? g.idx;
     const vc = g.vcol, sl = g.slot;
     // the kit's own luminance per slot (folds, seams, buttons) modulates the outfit's fabric colour
     const lum = (v: number) => vc ? (0.2126 * vc[v * 3] + 0.7152 * vc[v * 3 + 1] + 0.0722 * vc[v * 3 + 2]) / 255 : 0.5;

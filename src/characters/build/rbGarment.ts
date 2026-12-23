@@ -237,7 +237,8 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(fit.skin ? fit.skin.sw : new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
   // a kit's tie (slot 5) only when the outfit wears one (colour(5) null and no own colours = no tie)
   const noTie = !!(colour && g.slot && !colour(5));
-  geo.setIndex(new THREE.BufferAttribute(noTie ? (() => { const out: number[] = []; for (let i = 0; i < g.idx.length; i += 3) if (g.slot![g.idx[i]] !== 5 && g.slot![g.idx[i + 1]] !== 5 && g.slot![g.idx[i + 2]] !== 5) out.push(g.idx[i], g.idx[i + 1], g.idx[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : g.idx, 1));
+  const I = fit.idx ?? g.idx;
+  geo.setIndex(new THREE.BufferAttribute(noTie ? (() => { const out: number[] = []; for (let i = 0; i < I.length; i += 3) if (g.slot![I[i]] !== 5 && g.slot![I[i + 1]] !== 5 && g.slot![I[i + 2]] !== 5) out.push(I[i], I[i + 1], I[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : n < 65536 && fit.idx ? Uint16Array.from(I) : I, 1));
   // the lapel reads in close-up: its facing a touch lighter, and its free outer edge darker (the shadow a
   // real lapel's thickness casts on the front). Outer edge = lapel-island boundary not shared with the front.
   if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
