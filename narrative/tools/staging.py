@@ -28,6 +28,7 @@ OFFSTAGE = {
     "dlg.m26_false_alarm": ["char.delphine_moore"],          # on a payphone
     "dlg.m27_locker": ["char.claudette_bijou"],              # on a payphone
     "dlg.m32_call": ["char.teddy_arce"],                     # on the telephone
+    "dlg.side_screening": ["char.pier17_detective", "char.harold_cho"],   # on the movie screen: Harold Cho has been dead for years
     "dlg.enc_hat_wind_3": ["npc.cart_vendor"],               # sim's own hot-dog cart and vendor, W 38th & 6th NW, 10:00-22:00
 }
 FOLLOW_TO = {   # where the person being followed is going

@@ -63,7 +63,11 @@
       "type": "dialogue",
       "text": "Sit with Mrs. Cho",
       "script": "dlg.side_screening",
-      "marker": "interior.velvet_moon_auditorium"
+      "marker": "interior.velvet_moon_auditorium",
+      "offstage": [
+        "char.pier17_detective",
+        "char.harold_cho"
+      ]
     }
   ],
   "fail": [],
