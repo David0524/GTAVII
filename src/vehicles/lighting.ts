@@ -138,9 +138,10 @@ export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMat
 }
 /** Head pool geometry, local to the car: starts at the front bumper (minZ), runs 16 m ahead. */
 export function headPoolGeometry(minZ: number, halfW: number): THREE.BufferGeometry {
-  const L = 16, W = Math.max(5.5, halfW * 2 * 3.2);
-  return groundPlane(W, L, minZ - L / 2 + 0.2);
+  const q = headPoolQuad(minZ, halfW);
+  return groundPlane(q.w, q.l, q.cz);
 }
+export function headPoolQuad(minZ: number, halfW: number) { const l = 16; return { w: Math.max(5.5, halfW * 2 * 3.2), l, cz: minZ - l / 2 + 0.2 }; }
 
 // ------------------------------------------------------------------ real lights
 /** Anything that can borrow a real light from the pool. Positions/dirs in world space. */
