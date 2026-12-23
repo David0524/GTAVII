@@ -44,13 +44,16 @@ export const toWorld = (f: Frame, x: number, z: number): [number, number] => {
 };
 
 // ---------------------------------------------------------------- seating
-export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 0.72) {
+/** Returns false when the seat is torn off its post (nobody can sit there). */
+export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 0.72): boolean {
   k.cyl(x, 0, z, 0.2, 0.03, M.chrome, 10);
   k.cyl(x, 0.03, z, 0.035, h - 0.1, M.chrome, 6, { top: false });
   // derelict/worn: a seat torn off its post; otherwise tape or splits on the vinyl
-  if (k.wr.chance([0.25, 0.07, 0, 0, 0][k.grade])) k.cyl(x, h - 0.1, z, 0.06, 0.02, M.steel, 8);
+  const torn = k.wr.chance([0.25, 0.07, 0, 0, 0][k.grade]);
+  if (torn) k.cyl(x, h - 0.1, z, 0.06, 0.02, M.steel, 8);
   else { k.cyl(x, h - 0.08, z, 0.19, 0.08, mismatch(k, seat), 12); seatWear(k, { x, z, yaw: k.wr.range(0, 6.28) }, -0.12, -0.12, 0.12, 0.12, h); }
   k.collider({ c: [x, h / 2, z], h: [0.18, h / 2, 0.18], yaw: 0 });
+  return !torn;
 }
 export function chair(k: Kit, f: Frame, mat: Mat = M.wood, seat: Mat = mat) {
   recordFrame(k, 'chair', f, -0.21, -0.21, 0.21, 0.21, 0, 0.9);

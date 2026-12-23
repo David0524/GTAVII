@@ -23,7 +23,7 @@ first and update it last.
 - PERF's frame-time A/B was agreed with 80745399 as its B side (board `docs/interiors/slice_hdr_v6.jpg`). This head has fewer vertices on Low and in the bodega, and Corwin's oxblood lower wall band; draws and pages are no higher.
 - Blocked on engine: the sidewalk surface runs under the buildings and shows through shop floors (`docs/interiors/slice_doorways_v1.jpg`). Every street run of a shop now includes a picture from its doorway and one looking back at the door.
 - Asked sim (2026-12-23): its occupant list skips many ordinary roles, so those places are empty in game, among them `counterman` (the bodega's counter) and `beautician`. Slots named after a story character are never filled; they are only marked positions (Nick's booth at the Iron Gate, the Varelas office desks).
-- To fix before sim fills them: `customer_counter` stands at its stool with no pose; `nick_desk` and `eleni_desk` have their roots at seat height.
+- Counter customers now sit on their stools facing the counter (none on a torn seat). Nick's and Eleni's desks at Varelas Co. face the door, with their chairs behind them and seated slots. The Garden's back corridor has an empty `augustus_kitt` slot at the PROMOTER door (it replaces `public_promoter`).
 - To do when engine's ground cut lands: re-shoot the doorways, then oversight takes the branch head.
 - Next, low priority: vary roughness (worn floor paths, glossy tile, reflecting chrome, dust on the pawn's top shelf); round vanity bulbs with a hot center and falloff.
 - Recheck after engine's exposure and lamp white-balance fix, no tuning before it: the dark lower halves of Teddy's room and Arden. Arden keeps its dark wallpaper.
