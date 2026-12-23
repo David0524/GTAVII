@@ -1,0 +1,80 @@
+/**
+ * The row kit: an ordinary 1974 street front from a few facts (footprint faces, height, year; rowFronts.ts), as a
+ * BuildingSpec for the same grammar the named buildings use. Everything that tells one house from the next is geometry
+ * choice or a vertex-colour tint over the shared material set, so a new front adds triangles, never a material, a program
+ * or a texture. Pure and seeded by the building id: the same house every time.
+ *
+ * Types by date and width: the 1850s-70s rowhouse raised over a shop (brownstone or painted brick, hoods, a bracketed
+ * metal cornice), the cast-iron loft front, the 1880s-90s tenement (brick, arched top floor, corbelled cornice, fire escape),
+ * the 1900s loft (paired windows, stone base, piers) and the low taxpayer. By 1974 a third of the cornices are gone.
+ */
+import type { BuildingSpec, FaceSpec, FloorSpec, HeadStyle } from './facade';
+import type { MatKey } from './kit';
+import type { RowFront } from './rowFronts';
+
+type V3 = [number, number, number];
+export type RowType = 'rowhouse' | 'castiron' | 'tenement' | 'loft' | 'taxpayer';
+
+/** 1974 paint over old brick, as multipliers on the painted-brick set (a dull green-grey at 1): cream gone grey, ox-blood, battleship
+ *  grey, ochre, dirty white, landlord's brown */
+const PAINT: V3[] = [[2.6, 1.95, 2.6], [1.5, 0.42, 0.5], [1.25, 1.05, 1.9], [2.2, 1.35, 0.9], [3.1, 2.5, 3.6], [1.15, 0.68, 0.75]];
+/** shopfront, cornice and cast-iron enamel, multipliers on the green shopfront set: green, cream, ox-blood, near-black green, blue-grey, brown */
+const ENAMEL: V3[] = [[1, 1, 1], [3.0, 2.0, 2.2], [1.5, 0.35, 0.4], [0.4, 0.4, 0.42], [0.95, 0.85, 1.5], [1.25, 0.6, 0.55]];
+const BRICKS: V3[] = [[1, 1, 1], [0.82, 0.78, 0.8], [1.12, 1.2, 1.15], [0.95, 0.72, 0.66]];
+
+export function rowType(f: RowFront): RowType {
+  const w = Math.max(...f.faces.map((q) => Math.hypot(q[2] - q[0], q[3] - q[1])));
+  if (f.h < 14 || (f.year >= 1918 && f.h < 18)) return 'taxpayer';
+  if (f.h > 26 || w > 26) return 'loft';
+  if (f.year < 1880) return f.id % 4 === 1 && w > 7 ? 'castiron' : 'rowhouse';
+  return 'tenement';
+}
+
+export function rowSpec(f: RowFront, prev?: { type: RowType; wall: number }): { spec: BuildingSpec; type: RowType; wall: number } {
+  let r = (Math.imul(f.id, 0x9e3779b1) ^ 0x51ed27) >>> 0;
+  const rnd = () => { r = (Math.imul(r ^ (r >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((r ^ (r >>> 13)) >>> 0) / 4294967296; };
+  const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length) % a.length];
+  const type = rowType(f), narrow = type === 'rowhouse' || type === 'castiron' || type === 'tenement';
+  // wall: 0 brownstone, 1 painted brick, 2 red brick, 3 sooty brick, 4 cast iron, 5 limestone, 6 buff terracotta; never the neighbour's
+  const options: Record<RowType, number[]> = { rowhouse: [0, 1, 1, 2, 3], castiron: [4], tenement: [1, 2, 2, 3], loft: [2, 5, 6, 5], taxpayer: [1, 2, 6] };
+  let wall = pick(options[type]); for (let i = 0; i < 6 && prev && wall === prev.wall && type !== 'castiron'; i++) wall = pick(options[type]);
+  const WALL: MatKey = (['brownstone', 'brick_paint', 'brick', 'brick_soot', 'shopfront', 'limestone_smooth', 'terracotta_buff'] as const)[wall];
+  const tint: BuildingSpec['tint'] = { shopfront: pick(type === 'castiron' ? [ENAMEL[1], ENAMEL[4], ENAMEL[2]] : ENAMEL) };
+  if (wall === 1) tint.brick_paint = pick(PAINT); else tint.brick_paint = pick([PAINT[5], PAINT[2], [1, 1, 1] as V3]); // (the shop piers' old paint)
+  if (wall === 2) tint.brick = pick(BRICKS);
+  if (wall === 0) tint.brownstone = pick([[1, 1, 1], [1.2, 1.12, 1.05], [0.85, 0.85, 0.88]] as V3[]);
+  const stoneT = 0.75 + rnd() * 0.5; tint.stone = wall === 0 ? [stoneT * 0.75, stoneT * 0.62, stoneT * 0.55] : [stoneT, stoneT, stoneT];
+
+  const shopH = type === 'taxpayer' ? 4.0 : type === 'loft' ? 4.9 : 4.2 + rnd() * 0.5;
+  const crown = type === 'castiron' ? 'bracket' : type === 'taxpayer' ? 'parapet' : rnd() < 0.33 ? 'parapet' : type === 'rowhouse' || (type === 'tenement' && rnd() < 0.4) ? 'bracket' : 'corbel';
+  const cornice = { h: type === 'loft' ? 1.5 : crown === 'parapet' ? 0.8 : 1.05 + rnd() * 0.3, proj: crown === 'parapet' ? 0.1 : type === 'loft' ? 0.8 : 0.55 + rnd() * 0.25, ...(wall === 5 || wall === 6 ? { frieze: WALL, corbel: WALL, cap: WALL } : { corbel: wall === 2 ? 'brick' as MatKey : WALL }) };
+  const rest = f.h - shopH - cornice.h, nUp = Math.max(1, Math.round(rest / (type === 'loft' ? 3.9 : 3.65)));
+  // storeys shorten going up; the piano nobile keeps its height
+  const w0 = Array.from({ length: nUp }, (_, i) => (type === 'loft' ? 1 : 1.12 - (0.22 * i) / Math.max(1, nUp - 1))), sum = w0.reduce((a, b) => a + b, 0);
+  const heads: HeadStyle = type === 'rowhouse' ? pick(['hood', 'lintel', 'hood']) : type === 'castiron' ? 'lintel' : type === 'loft' ? 'lintel' : pick(['brick', 'lintel', 'frame']);
+  const bay = type === 'castiron' ? 1.95 + rnd() * 0.25 : type === 'loft' ? 3.6 + rnd() * 0.6 : type === 'taxpayer' ? 3.2 : 2.3 + rnd() * 0.55;
+  const ww = type === 'castiron' ? bay - 0.5 : type === 'taxpayer' ? 1.5 : 0.92 + rnd() * 0.2;
+  const topArch = type === 'tenement' && rnd() < 0.55, showroom = narrow && type !== 'castiron' && rnd() < 0.3; // a 1920s showroom window cut into the second floor
+  const floors: FloorSpec[] = [{ kind: 'shop', h: shopH, mat: 'brick_paint', courseAbove: type === 'loft' ? 0.32 : 0.2 }];
+  w0.forEach((q, i) => {
+    const h = +((rest * q) / sum).toFixed(3), top = i === nUp - 1;
+    floors.push({
+      kind: type === 'loft' ? 'paired' : topArch && top ? 'arched' : 'single', h, mat: WALL, trim: wall === 4 ? 'shopfront' : 'stone',
+      w: type === 'loft' ? Math.min(1.35, bay / 2 - 0.5) : showroom && i === 0 ? Math.min(1.75, bay - 0.45) : topArch && top ? Math.min(1.1, ww + 0.1) : ww,
+      sill: type === 'castiron' ? 0.45 : showroom && i === 0 ? 0.5 : 0.72, head: +(h - (type === 'castiron' ? 0.55 : topArch && top ? 0.5 : 0.7)).toFixed(3), surround: wall !== 4 && wall !== 6,
+      courseAbove: type === 'castiron' ? 0.26 : type === 'loft' && (i === 0 || i === nUp - 2) ? 0.3 : undefined,
+    });
+  });
+  const wide = Math.max(...f.faces.map((q) => Math.hypot(q[2] - q[0], q[3] - q[1])));
+  const faces: FaceSpec[] = f.faces.map((q) => {
+    const L = Math.hypot(q[2] - q[0], q[3] - q[1]), margin = Math.min(0.45, L * 0.06), n = Math.max(1, Math.round((L - 2 * margin) / bay));
+    const fe = (type === 'tenement' || (type === 'rowhouse' && rnd() < 0.55)) && n >= 2 && L > wide * 0.6 && L < 16;
+    return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin, shopBay: L < 5 ? L : L < 10 ? Math.max(2.9, (L - 2 * margin) / 2) : 3.7, doors: q[4].map((d) => ({ s: d[0], w: Math.max(0.95, d[1]), kindId: d[2] || undefined })), ...(fe ? { fireEscape: { bays: n >= 3 ? [1] : [0], fromFloor: 1 } } : {}) };
+  });
+  const xs = f.faces.flatMap((q) => [q[0], q[2]]), zs = f.faces.flatMap((q) => [q[1], q[3]]);
+  return { type, wall, spec: {
+    id: `row${f.id}`, name: `${f.address || 'corner'} (${type})`, address: f.address, gameId: f.id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces',
+    floors, cornice, crown, heads, tint, roofH: f.h, reveal: type === 'castiron' ? 0.28 : 0.2, faces, minLod: undefined,
+    ...(type === 'castiron' ? { piers: { fromFloor: 1, toFloor: nUp, mat: 'shopfront' as MatKey, w: 0.34, proj: 0.16 } } : type === 'loft' ? { piers: { fromFloor: 1, toFloor: nUp, mat: WALL, w: 0.55, proj: 0.12 } } : {}),
+  } };
+}

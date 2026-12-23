@@ -4,6 +4,8 @@
  * public-domain sources listed in the plan. Only board 1's building is specified so far.
  */
 import { facesFromRing, type BuildingSpec } from './facade';
+import { ROW_FRONTS } from './rowFronts';
+import { rowSpec, type RowType } from './rowKit';
 
 export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
   /** Western Union Telegraph Building, 186 Fifth Ave (SW corner of 5th Ave and 23rd St), Henry J. Hardenbergh, 1883–84.
@@ -162,10 +164,17 @@ HERO_BUILDINGS.w23_669 = {
   ],
 };
 
+/** Ordinary fronts from the row kit, west along the south side of W 23rd St from No. 14 (rows join as their boards pass) */
+export const ROWS: Record<string, number[]> = { w23s: [1197, 2442, 3587, 1923, 3409] };
+for (const ids of Object.values(ROWS)) {
+  let prev: { type: RowType; wall: number } | undefined;
+  for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id)!; const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
+}
+
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'] };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])) };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
-export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21 }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
+export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21, ...Object.fromEntries(ROW_FRONTS.map((f) => [`row${f.id}`, f.h])) }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
