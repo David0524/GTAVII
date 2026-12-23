@@ -23,7 +23,7 @@ import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './head
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
-import { acquireHead, headLive, releaseHead, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { acquireHead, headLive, releaseHead, neckColour, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
@@ -365,14 +365,14 @@ export class Character {
     this.skirtSeat = rig ? { rig, geo: main.geometry, sit: false, hung: { j: new Uint16Array(rig.seated.j.length), w: new Float32Array(rig.seated.w.length) } } : null;
     let hair = hair0;
     // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
-    // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's measured neck colour
-    // (with its tint) and shed our redness and sheen.
+    // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's neck colour
+    // (neckColour) and shed our redness and sheen.
     if (rb && this.rbFit) {
       const g = main.geometry, P = g.attributes.position, A = g.attributes.cA, B = g.attributes.cB, M1 = g.attributes.m1, M0 = g.attributes.m0;
       // (packed heads: the band also sheds our skin detail, materials.ts neckBand; ?oldneckband: colour only)
-      const band = packedRB && !(typeof location !== 'undefined' && location.search.includes('oldneckband'));
+      const band = !(typeof location !== 'undefined' && location.search.includes('oldneckband'));
       const tint = (this.desc.overrides?.headTint as [number, number, number] | undefined) ?? [1, 1, 1];
-      const nl = rb.meta.neckRGB.map((c, i) => ((c / 255) <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4) * tint[i]);
+      const nl = neckColour(rb, this.appearance.skin.tone, tint);
       const y1 = this.rbFit.neckBottom + this.asm.lift, y0 = y1 - 0.12;
       if (A && B && M1 && nl.every(Number.isFinite)) for (let v = 0; v < P.count; v++) {
         if (M1.getX(v) !== 0) continue; // skin only

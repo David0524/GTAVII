@@ -170,12 +170,14 @@ function finishCast(o: Outfit, seed: number, text: string): Outfit {
   }
   return o;
 }
-/** Head size against the body, so the head as DRAWN is 7.25 to 7.8 to the height (tools/characters/cast-heads.ts). A baked or pool head
+/** Head size against the body, so the head as DRAWN is 7.2 to 8.0 to the height, around 7.6, for those with
+ *  a baked head of their own (a pool head is sized by fitHead) (tools/characters/cast-heads.ts). A baked or pool head
  *  is scaled by the distance between our own hidden eyes, which says little about its height: Claudette stood 9.8 heads tall, Mayhew
  *  8.9, Mei-lin 6.3. A change of head, build or height in a sheet needs the tool run again (tests/cast-heads.test.ts). */
 const OLD_HEAD_SIZE = typeof location !== 'undefined' && location.search.includes('oldheadsize');
+// (Odessa Pruitt keeps 1: in range as she is, and 1.042 opens one edge of her neck seam, tests/neck-seam.test.ts)
 const HEAD_SIZE: Record<string, number> = {
-  carl_mayhew: 1.15, howard_lisle: 1.047, ray_bauer: 1.024, eleni_varelas: 0.96, jung_ho_baek: 1.033, yiannis_doukas: 1.084, gus_wilkie: 1.113, pat_kearney: 1.03, luis_navarro: 1.097, jimmy_brannock: 1.087, vic_prentiss: 0.963, dwayne_little: 1.141, sam_feld: 1.117, mei_lin_chow: 0.863, anna_moretti: 0.968, stavros_kallis: 1.048, lonnie_gage: 1.126, rita_haines: 1.016, claudette_bijou: 1.282, marcus_teague: 0.963, nora_finch: 1.126, delroy_tate: 1.19, earl_poole: 1.128, ricky_vail: 1.025, gordon_whitlock: 1.154, albertine_cho: 1.021, rizo_147: 0.982, janos_tibor: 1.069, augustus_kitt: 1.039, ezekiel_barber: 1.05, otto_krause: 1.042, ignatz_hallisey: 0.945, walter_feeney: 0.963,
+  carl_mayhew: 1.123, howard_lisle: 1.066, ruth_calloway: 1.022, augie_lomax: 1.012, eleni_varelas: 0.964, jung_ho_baek: 1.058, walter_hollis: 0.984, bernard_ostrow: 1.042, gus_wilkie: 1.104, pat_kearney: 1.056, jimmy_brannock: 1.09, marjorie_kell: 1.018, sam_feld: 1.105, mei_lin_chow: 0.867, lonnie_gage: 1.11, rita_haines: 1.047, claudette_bijou: 1.25, nora_finch: 1.111, mi_sook_baek: 1.001, ricky_vail: 1.053, gordon_whitlock: 1.126, albertine_cho: 1.051, harold_cho: 1.022, pier17_detective: 1.022, lou_ferraro: 1.044, myrna_pelletier: 0.996, marty_fence: 1.013, janos_tibor: 1.08, augustus_kitt: 1.061, ezekiel_barber: 1.068, otto_krause: 1.063, ignatz_hallisey: 0.949, walter_feeney: 0.967,
 };
 export function castBuild(e0: CastEntry): CharacterBuild {
   // side-cast sheets give visual as one string ("Small, neat, a good coat in July, a handbag held like a shield"):
