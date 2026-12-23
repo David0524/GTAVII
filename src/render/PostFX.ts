@@ -73,7 +73,7 @@ export class PostFX {
   private aoCtx: any = null;
   /** Ultra passes that are on (the bench turns them off one at a time to price them). */
   readonly ultraOn = { ao: true, traa: true };
-  constructor(renderer: THREE.WebGPURenderer, scene: THREE.Scene, private camera: THREE.Camera, q: QualitySettings, forceUltra = false) {
+  constructor(private renderer: THREE.WebGPURenderer, scene: THREE.Scene, private camera: THREE.Camera, q: QualitySettings, forceUltra = false) {
     this.post = new THREE.PostProcessing(renderer);
     this.scenePass = pass(scene, camera);
     this.q = q;
@@ -144,7 +144,8 @@ export class PostFX {
     if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
     if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
-    const ldr = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
+    let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
+    if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
 
     const grade = Fn(([c0]: any[]) => {
       let c: any = c0.rgb;
@@ -199,6 +200,15 @@ export class PostFX {
   private base = { bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
   private film = { ev: 0, evShown: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' as FilmGrade };
   private lastT = 0;
+  /** contrast (a power on the display value) and saturation after the tone curve: AgX alone reads flat */
+  private punch: { pow: number; sat: number } | null = null;
+  /** the time-of-day bases the film multipliers scale, and the tone curve (render/look.ts). Rebuilds the graph. */
+  setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null) {
+    this.punch = punch;
+    postUniforms.gradeAmount.value = b.grade; Object.assign(this.base, b); this.applyFilm();
+    this.renderer.toneMapping = tone;
+    this.build(this.glow.bloom, this.glow.halation);
+  }
   /** Cutscene film look. Multipliers scale the time-of-day defaults (1 = unchanged); exposureEV is eased over ~0.3 s.
    *  Not yet: DoF (dofFocusM, fStop, focalMm) and flare; weave and letterbox stay with UI (CSS). */
   setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade }) {

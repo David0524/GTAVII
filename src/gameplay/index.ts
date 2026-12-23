@@ -888,7 +888,7 @@ export class Gameplay {
   /** first-need teaching (meta/teach.ts): `teach {verb}` at the first need, `taught {verb}` at the first use */
   readonly teach = new Teach((t, e) => this.emit(t, e));
   private teachT = 0; private heatSeen = false; private playerHits = 0;
-  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean } | null = null;
+  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
   /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
   readonly archetypeCombat = new Map<string, NarrativeCombat>();
   loadArchetypeCombat(m: Record<string, unknown>) { for (const [id, v] of Object.entries(m)) if (v && typeof v === 'object') this.archetypeCombat.set(id, v as NarrativeCombat); }
@@ -901,8 +901,10 @@ export class Gameplay {
   private readonly agentLooks = new Map<string, { archetype?: string; character?: string }>();
   /** What a spawned fighter looks like, for the engine's bodies: narrative's archetype or named character (null: a plain hood). */
   agentLook(id: string): { archetype?: string; character?: string } | null { return this.agentLooks.get(id) ?? (this.brawls.get(id)?.archetype ? { archetype: this.brawls.get(id)!.archetype } : null); }
-  private spawnWave() {
+  /** `force`: over the quality budget if need be (a wave none of whose fighters found room) */
+  private spawnWave(force = false) {
     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
+    C.waveIds = 0; C.waveAt = this.time;
     const spots = C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave);
     w.forEach((t, i) => {
       const base = withNarrative(fighterFor(t, C.o.mode), t.archetype ? this.archetypeCombat.get(t.archetype) : undefined, (it) => this.weaponForItem(it));
@@ -910,8 +912,9 @@ export class Gameplay {
       const ew = C.o.enemyWeapons?.length ? this.weaponForItem(C.o.enemyWeapons[(C.spawned++) % C.o.enemyWeapons.length]) : null;
       const armed = ew ? (ew.melee ? { ...base, melee: ew.id, gun: null } : { ...base, gun: ew.id, ammo: base.ammo ?? 12 }) : base;
       const f = C.o.mode === 'melee' ? { ...armed, gun: null } : armed, id = t.character ?? `${C.squad}.${C.wave}.${i}`;
-      const a = this.spawnCombatant({ id, faction: f.faction, squad: C.squad, pos: spots[i], yaw: C.yaw, weapon: f.gun, melee: f.melee, ammo: f.ammo, hp: f.hp, leader: i === 0 });
+      const a = this.spawnCombatant({ id, faction: f.faction, squad: C.squad, pos: spots[i], yaw: C.yaw, weapon: f.gun, melee: f.melee, ammo: f.ammo, hp: f.hp, leader: i === 0, force });
       if (!a) return; // over the quality budget: the wave is smaller
+      C.waveIds!++;
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
       if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
@@ -1049,6 +1052,16 @@ export class Gameplay {
     const C = this.combatObj; if (!C) return null;
     const out = C.ids.filter((id) => this.fighterOut(id)).length, alive = C.ids.length - out;
     const elapsed = this.time - C.start;
+    // nobody of this wave is here (the budget was full): that is not a win. Try again for a moment, then bring them anyway
+    if (!C.done && !C.failed && C.waveIds === 0 && (C.waves[C.wave]?.length ?? 0) > 0) {
+      if ((C.retryAt ??= C.waveAt! + 1) <= this.time) {
+        const force = this.time - (C.firstTry ??= C.waveAt!) >= 4; this.spawnWave(force); C.retryAt = this.time + 1;
+        if (force) console.warn(`[combat] ${C.squad}: no room in the budget for 4 s, spawned over it (${C.waveIds})`);
+        if (C.waveIds) { C.retryAt = undefined; C.firstTry = undefined; }
+      }
+      if (C.waveIds === 0) return { squad: C.squad, mode: C.o.mode, alive: 0, out: 0, wave: C.wave + 1, waves: C.waves.length, elapsed: +elapsed.toFixed(1), remaining: null, done: false, failed: null };
+      return this.combatObjectiveState();
+    }
     if (!C.done && !C.failed) {
       if (C.o.protect && (this.healthSys.state(C.o.protect)?.dead)) C.failed = 'protect_down';
       else if (alive === 0 && C.wave + 1 < C.waves.length) { C.wave++; this.spawnWave(); }
@@ -1083,9 +1096,9 @@ export class Gameplay {
   }
 
   /** Spawn an NPC combatant (mission enemies, hired muscle). Respects the quality budget. */
-  spawnCombatant(o: { id: string; faction: Faction; squad: string; pos: V3; yaw?: number; weapon?: string | null; melee?: string; ammo?: number; leader?: boolean; hp?: number }) {
+  spawnCombatant(o: { id: string; faction: Faction; squad: string; pos: V3; yaw?: number; weapon?: string | null; melee?: string; ammo?: number; leader?: boolean; hp?: number; /** a mission needs him: the budget does not turn him away */ force?: boolean }) {
     const live = [...this.ai.agents.values()].filter((a) => a.alive).length;
-    if (live >= this.budget.combatants) return null;
+    if (!o.force && live >= this.budget.combatants) return null;
     const gun = o.weapon ? this.reg.weapon(o.weapon) : null;
     const melee = this.reg.weapon(o.melee ?? 'weapon.fists');
     const a = this.ai.spawn({ id: o.id, faction: o.faction, squad: o.squad, pos: o.pos, yaw: o.yaw, gun, melee, ammo: o.ammo, leader: o.leader });
@@ -1102,6 +1115,27 @@ export class Gameplay {
     const p = this.player.position();
     const id = `muscle${this.crimeSeq++}`;
     return this.spawnCombatant({ id, faction: 'muscle', squad: 'player', pos: [p[0] + 1.5, p[1], p[2] + 1.5], weapon: 'weapon.pistol', melee: 'weapon.pipe', ammo: 40, hp: 120 }) ? id : null;
+  }
+  /** story characters in the world (the engine's companions and givers), by cast id */
+  private cast = new Map<string, { pos: () => V3; yaw: () => number }>();
+  /** Twice a passer-by's: he walks beside a player who draws fire, and one stray round must not end the job. */
+  static CAST_HP = 200;
+  /**
+   * A story character's body is in the world: he can be hurt by bullets, cars and fire, and his death is `essentialKilled`.
+   * The player's fists pass over him (melee team 'player'), and lock-on never picks him. In a combat objective that
+   * protects him, the enemy goes for him too. Returns the unbind; binding the same id again replaces the body.
+   */
+  bindCast(id: string, body: { pos: () => V3; yaw: () => number }): () => void {
+    if (this.actors.has(id) && !this.cast.has(id)) return () => {}; // already a fighter here under his own name
+    this.cast.set(id, body);
+    this.healthSys.register(id, { maxHp: Gameplay.CAST_HP });
+    this.actors.set(id, { id, kind: 'npc', team: 'civilian', pos: body.pos, yaw: body.yaw, stance: () => 'stand' });
+    this.melee.add(id, { pos: body.pos(), yaw: body.yaw(), weapon: this.reg.weapon('weapon.fists'), profile: { damage: 0, speed: 1, parryWindow: 0, dodgeIframes: 0, npc: true }, team: 'player' });
+    this.essential.add(id);
+    return () => {
+      if (this.cast.get(id) !== body) return;
+      this.cast.delete(id); this.essential.delete(id); this.actors.delete(id); this.healthSys.remove(id); this.melee.remove(id);
+    };
   }
   private pedPruneT = 1;
   /**
@@ -2357,6 +2391,7 @@ export class Gameplay {
     if (p) this.updatePlayer(dt, p);
     // AI
     this.cover.rebuild();
+    for (const [id, c] of this.cast) { const f = this.melee.fighters.get(id); if (f) { f.pos = c.pos(); f.yaw = c.yaw(); } }
     this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + 0.5), reachable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + REACH_EYE_H) });
     // sync police units that are fighting
     for (const u of this.policeSys.units.values()) { const a = this.ai.agents.get(u.id); if (a && u.state === 'combat') { u.x = a.pos[0]; u.z = a.pos[2]; u.yaw = a.yaw; } }
@@ -2925,6 +2960,8 @@ export class Gameplay {
     const out: CombatTarget[] = [];
     const p = this.player;
     if (p && !this.healthSys.state(p.id)?.dead && !this.pc.surrendered) { const pp = p.position(); out.push({ id: p.id, pos: pp, vel: [0, 0], team: 'player', alive: true, inCover: !!this.pc.cover, stance: this.playerStance(), noise: this.footstepNoise(), light: this.light(pp[0], pp[2]) }); }
+    const ward = this.combatObj?.o.protect, w = ward ? this.cast.get(ward) : undefined;
+    if (w && !this.healthSys.state(ward!)?.dead) out.push({ id: ward!, pos: w.pos(), vel: [0, 0], team: 'player', alive: true, inCover: false, stance: 'stand' });
     for (const a of this.ai.agents.values()) if (a.alive && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee') out.push({ id: a.id, pos: a.pos, vel: a.vel, team: 'enemy', alive: true, inCover: a.state === 'inCover', stance: a.stance });
     return out;
   }

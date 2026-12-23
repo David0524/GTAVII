@@ -36,13 +36,14 @@ import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGl
 const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
-import { castEntries } from './cinematics/content';
+import { castEntries, speakerName } from './cinematics/content';
 import { loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
+import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
 import { doorWalk, findDoor } from './engine/DoorSteer';
@@ -84,6 +85,7 @@ import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
+import { applyLook, isLook, type LookName } from './render/look';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
@@ -163,7 +165,7 @@ async function main() {
   if (params.has('ao')) facadeUniforms.aoStrength.value = Number(params.get('ao'));
   if (params.has('bounce')) atmosphere.bounceK = Number(params.get('bounce')) || 0; // ?bounce=0: the street-bounce fill off, for A/B
   // sky IBL: opt-in until verified against the look target; ?env=<intensity> (the raw sky is ~20x brighter than the fill)
-  if (params.get('sky') !== 'analytic') { atmosphere.enableHdri(`${import.meta.env.BASE_URL}textures/sky/`); if (params.has('skyknee')) atmosphere.hdri!.knee = Number(params.get('skyknee')); } // ?sky=analytic: the old sky, for A/B
+  if (params.get('sky') !== 'analytic') { atmosphere.enableHdri(`${import.meta.env.BASE_URL}textures/sky/`, quality.name === 'low' && params.get('texcap') !== '0' ? 'low/' : ''); if (params.has('skyknee')) atmosphere.hdri!.knee = Number(params.get('skyknee')); } // ?sky=analytic: the old sky, for A/B
   atmosphere.envEnabled = params.has('env') && params.get('env') !== '0';
   if (atmosphere.envEnabled) atmosphere.envIntensity = Number(params.get('env')) || 0.05;
   // sun shadows: cascades with cached far ones (Ultra 4×4096 to 800 m, High 3 to 600 m, Medium 2 to 320 m); ?csm=0 = the old single 160 m map
@@ -243,7 +245,7 @@ async function main() {
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
       // their programs (instanced, per material) in the shared warm passes: one instance of each kit mesh
       registerWarmup('propkits', (g) => {
-        const ms = furniture.kitMeshes().map((m) => { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); c.castShadow = m.castShadow; c.receiveShadow = true; g.add(c); return c; });
+        const ms = furniture.kitMeshes().map((m) => { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; c.layers.mask = m.layers.mask; g.add(c); return c; });
         return () => { for (const c of ms) { c.removeFromParent(); c.dispose(); } };
       });
     }).catch((e) => console.warn('[furniture] prop kits', e));
@@ -314,9 +316,11 @@ async function main() {
   // player driving (engine/Driving.ts): created with the vehicle factory after the title
   let driving: Driving | null = null;
   /** mission companions walking with the player (MissionGlue companion) */
-  const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number; slotH?: number }[] = [];
+  const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number; slotH?: number; cast: CastHandle }[] = [];
+  /** companions and givers, known to gameplay so they can be hurt (essential_died) */
+  const castBodies = createCastBodies(() => (gp?.g ?? null) as never, (id) => missions?.castDied(id, speakerName(id)));
   /** released companions walking away; disposed once > 25 m off and out of frame (or after 30 s) */
-  const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number }[] = [];
+  const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number; down?: boolean }[] = [];
   const leaveV = new THREE.Vector3();
   /** their cast ids, newest first (route call-outs are spoken by the passenger) */
   const companionCast: string[] = [];
@@ -577,6 +581,9 @@ async function main() {
   const fly = new FlyCamera(director.gameplay, input);
   let mode: Mode = 'onfoot';
   const camParam = params.get('cam');
+  // ?cam= holds its view (vehicles 2026-12-17: night boards lost the camera to the follow cam when the game started or a
+  // save loaded under it): placing the player keeps photo mode while a ?cam view is held. ?camhold=0 gives it back
+  const camHold = !!camParam && params.get('camhold') !== '0';
   if (camParam) {
     const [x, y0, z, yaw, pitch] = camParam.split(',').map(Number);
     const y = params.has('camrel') ? y0 + heightAt(x, z) + SIDEWALK_H : y0; // ?camrel=1: y is height above the ground
@@ -592,6 +599,8 @@ async function main() {
   let jumpLatch = false;
 
   // ---------------------------------------------------------------- saves (local profiles; cloud later)
+  /** the act gameplay was last told (random events, the phone): follows missions and loaded saves */
+  let storyAct = 1;
   let narrativeState: SaveData['narrative'] = { act: 1, flags: {}, missions: {}, relationships: {} };
   let streetLabel = '';
   const storeActiveLead = () => { const a = party.active; a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
@@ -697,7 +706,7 @@ async function main() {
         const o = driving?.cars.find((c) => c.v.id === m[1]);
         o?.v.applyHit({ type: 'bullet', point: { x: e.point[0], y: e.point[1], z: e.point[2] }, source: e.shooter ?? null } as never);
       }) as never);
-      for (const [lead, cents] of pendingPay.splice(0)) x.g.inv.addMoney(lead, cents, 'mission');
+      for (const [lead, cents] of pendingPay.splice(0)) if (cents >= 0) x.g.inv.addMoney(lead, cents, 'mission'); else x.g.inv.spend(lead, Math.min(-cents, x.g.inv.ensure(lead).money), 'mission');
       // combat HUD (UI a154c3e8): hits and notices with who's who resolved; the player's actor id is 'player'
       const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
       x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
@@ -933,6 +942,9 @@ async function main() {
   // HDR audit A/B (oversight 2026-12-17): ?lookgrade=0 turns the always-on period grade off (split-tone, rose mids, warm
   // lifted black, the p98~0.9 roll-off), leaving ACES + sRGB. The default is unchanged until the user decides
   if (params.get('lookgrade') === '0') postUniforms.gradeAmount.value = 0;
+  // ?look=hdr (agx tone curve) | hdr-neutral: the whole period look off (render/look.ts); switchable live: __T74.setLook
+  const setLook = (n: LookName) => { if (postfx) applyLook(n, postfx, atmosphere); };
+  if (isLook(params.get('look'))) setLook(params.get('look') as LookName);
   // ?bench=1: on-device A/B of each cost suspect (see engine/debug/Bench.ts); results go into the perf report
   const benchFlags = { noPost: false, noDom: false, noResolve: false };
   let lastGpuMs: number | null = null;
@@ -1060,7 +1072,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && links.pending() === 0 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -1161,7 +1173,7 @@ async function main() {
     const r = (gp?.g as unknown as { restRefusal?(): { line: string; untilS: number | null } | null } | undefined)?.restRefusal?.();
     return r?.line ? (r.untilS ? `${r.line} Give it a few minutes.` : r.line) : CANT_REST[why] ?? 'Not now';
   };
-  const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
+  const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = camHold ? 'photo' : 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
   let cineActors: ReturnType<typeof charactersActors> | null = null;
   let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
   // cutscene set (UI 86ade5ac): ambient peds inside the scene's radius or the camera-to-subject corridor (1.5 m wide)
@@ -1266,6 +1278,11 @@ async function main() {
       return g ? { view: () => g.custodyView() as never, release: (how: string, by?: string) => g.release(how, by) } : undefined;
     },
     // Retry (request 20): gameplay's mid-objective save first (put the player back there), else the scripted checkpoint
+    skipObjective: () => {
+      if (!missions?.canSkip) return;
+      (gp?.g as unknown as { retryCheckpoint?(): boolean } | undefined)?.retryCheckpoint?.();
+      missions.skip();
+    },
     retryCheckpoint: () => {
       const g = gp?.g as unknown as { retryFromMid?(): { objective: string; elapsed: number; player: { x: number; z: number; yaw?: number } } | null; retryCheckpoint?(): boolean } | undefined;
       if (!g) return;
@@ -1452,7 +1469,7 @@ async function main() {
       loadReport.mark('continue');
       const last = await saves.latest().catch(() => null);
       if (!last) { host.newGame!(); return true; }
-      try { await saves.load(last.slot); mode = 'onfoot'; return true; } catch { return false; }
+      try { await saves.load(last.slot); mode = camHold ? 'photo' : 'onfoot'; return true; } catch { return false; }
     },
   };
   // Cutscene-scoped set dressing (UI request): placed while a scene plays, cleared at its end. Vehicles only for now
@@ -1527,6 +1544,11 @@ async function main() {
   const ui = await bootUi(host, { title: !skipTitle }); uiRef.ui = ui;
   if (skipTitle) releaseAfterTitle();
   // ---------------------------------------------------------------- mission runtime (Phase 7; engine/MissionGlue.ts)
+  /** each lead's own wallet; a cost never takes it below nothing (inv.addMoney refuses negative amounts) */
+  const payLead = (lead: string, cents: number, why = 'mission') => {
+    if (!gp) { pendingPay.push([lead, cents]); return; }
+    if (cents >= 0) gp.g.inv.addMoney(lead, cents, why); else gp.g.inv.spend(lead, Math.min(-cents, gp.g.inv.ensure(lead).money), why);
+  };
   void afterTitle.then(() => {
     missions = createMissions({
       streets, heroes: world.manifest.heroes, ui: uiEvents,
@@ -1539,12 +1561,18 @@ async function main() {
         return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model) ?? null;
       },
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
+      missionVehicle: (role) => driving?.roleState(role) ?? null,
       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },
       groundY: (x, z) => heightAt(x, z),
       // one wallet (gameplay request 16): mission pay goes to gameplay's inventory, which every shop/bribe spends
-      addMoney: (cents) => { if (gp) gp.g.inv.addMoney(party.activeId, cents, 'mission'); else pendingPay.push([party.activeId, cents]); },
+      money: () => gp?.g.inv.ensure(party.activeId).money ?? 0,
+      payLead,
+      giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+      setDate: (date) => { worldClock.date = date; },
+      wanted: () => { const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string } } | undefined; const ph = g?.player && g.policeSys?.phase(g.player.id); return !!ph && ph !== 'none' && ph !== 'cooling'; },
+      addMoney: (cents) => payLead(party.activeId, cents),
       waitTo: (t) => setTime(t),
       audioPlay: (script, line) => audioGlue?.audio.dialogue?.play(script, line),
       voiceDuration: (sp, text) => (audioGlue?.audio as unknown as { voiceDuration?(s: string, t: string): number | undefined } | undefined)?.voiceDuration?.(sp, text),
@@ -1576,7 +1604,7 @@ async function main() {
         if (!chars) return null;
         // staged build (spawnAsync); placed AT the follow slot when it lands (1.6 m off the right shoulder, the loop's own
         // formula), so they're in frame from their first frame
-        const ac = new AbortController(); let c: { ch: Spawned; vx: number; vz: number } | null = null;
+        const ac = new AbortController(); let c: { ch: Spawned; vx: number; vz: number; cast: CastHandle } | null = null;
         const rec: (typeof companionLog)[number] = { id: castId, asked: performance.now() }; companionLog.push(rec);
         // a named character must never silently fail to appear: loud if the build hasn't landed in 15 s
         const late = setTimeout(() => { if (!c && !ac.signal.aborted) console.error(`[characters] companion ${castId} not in the scene 15 s after it was asked for`); }, 15_000);
@@ -1585,19 +1613,19 @@ async function main() {
           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
           rec.shown = performance.now();
           const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
-          c = { ch, vx: 0, vz: 0 }; companions.push(c);
+          c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
         // released (fail, abandon, finish): he walks off rather than popping out beside the lead (oversight: below the bar)
-        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0 }); } };
+        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0, down: c.cast.down }); c.cast.release(); } };
       },
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
-        const ac = new AbortController(); let ch: Spawned | null = null, tick = 0;
+        const ac = new AbortController(); let ch: Spawned | null = null, tick = 0, cast: CastHandle | null = null;
         castBody(castId, 7, ac.signal).then((c) => {
           if (ac.signal.aborted) { c.object.removeFromParent(); c.dispose(); return; }
-          ch = c; c.object.position.set(x, y, z); tick = window.setInterval(() => c.update(0.1), 100);
+          ch = c; c.object.position.set(x, y, z); cast = castBodies.add(castId, c); tick = window.setInterval(() => c.update(0.1), 100);
         }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });
-        return () => { ac.abort(); clearInterval(tick); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
+        return () => { ac.abort(); clearInterval(tick); cast?.release(); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
       },
     });
     loadReport.mark('missions');
@@ -1803,7 +1831,8 @@ async function main() {
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
           elevT = 0.2; elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
-          if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); } } // no sleeping through a job
+          if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); }
+            if (storyAct !== narrativeState.act) gp.g.setStory({ act: storyAct = narrativeState.act }); } // no sleeping through a job
           const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;
           const mk = ins ? interiors!.markers(ins.interiorId) : [];
           const home = isHome(ins, party.activeId, HOMES);
@@ -1896,7 +1925,9 @@ async function main() {
       if (key !== keepClearKey) { keepClearKey = key; sim.setKeepClear(pts); }
     }
     if (randomEvents && playing && !frozen && (randomT += dt) >= 1) { const t = randomT; randomT = 0; guard.run('random events', () => randomEvents!.update(t)); }
+    castBodies.update();
     for (const c of companions) guard.run('companions', () => {
+      if (c.cast.down) { c.ch.update(dt); return; } // killed: he lies where he fell
       // 1.6 m off the player's right shoulder, matching the player's pace (engine/companionFollow.ts)
       const o = c.ch.object.position, h = player.heading;
       const f = { x: o.x, z: o.z, vx: c.vx, vz: c.vz, slotH: c.slotH };
@@ -1909,8 +1940,8 @@ async function main() {
     for (let i = leaving.length - 1; i >= 0; i--) guard.run('companions', () => {
       const c = leaving[i], o = c.ch.object.position; c.t += dt;
       if (c.dx === undefined) { const ax = o.x - player.pos.x, az = o.z - player.pos.z, l = Math.hypot(ax, az) || 1; c.dx = ax / l; c.dz = az / l; } // straight away from the lead
-      const sp = 1.4; o.x += c.dx! * sp * dt; o.z += c.dz! * sp * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
-      c.ch.setLocomotion({ velocity: [c.dx! * sp, 0, c.dz! * sp], grounded: true, heading: Math.atan2(c.dx!, c.dz!), mode: 'walk' }); c.ch.update(dt);
+      const sp = c.down ? 0 : 1.4; o.x += c.dx! * sp * dt; o.z += c.dz! * sp * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
+      if (!c.down) c.ch.setLocomotion({ velocity: [c.dx! * sp, 0, c.dz! * sp], grounded: true, heading: Math.atan2(c.dx!, c.dz!), mode: 'walk' }); c.ch.update(dt);
       const far = Math.hypot(o.x - player.pos.x, o.z - player.pos.z) > 25;
       const v = leaveV.set(o.x, o.y + 1, o.z).project(camera), inView = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
       if ((far && !inView) || c.t > 30) { c.ch.object.removeFromParent(); c.ch.dispose(); leaving.splice(i, 1); }

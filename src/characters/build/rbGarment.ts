@@ -77,6 +77,49 @@ export function loadGarment(base: string, id: string, o: { quality?: QualityName
   return p;
 }
 
+/* ---- kits on demand (9.4 textures: every kit's maps were loaded and uploaded at init, ~95 MB compressed on High) ----
+ * The factory sets the loader; a build asks for its kit (requestKit) and draws our pieces until it is loaded, spawnAsync and
+ * ensureCastHeads await it (ensureKits). Builds hold the kits they draw (acquireKit/releaseKit); kits no build holds stay
+ * loaded up to the pool size (tier-sized), least recently released evicted first: maps, materials and cache entry. */
+let kitLoader: ((id: string) => Promise<GarmentAsset>) | null = null, kitPool = 4;
+const kitLoads = new Map<string, Promise<GarmentAsset | null>>(), kitRefs = new Map<string, number>(), kitIdle: string[] = [];
+export const kitStats = { loads: 0, evictions: 0 };
+export function setKitLoader(fn: (id: string) => Promise<GarmentAsset>, pool: number) { kitLoader = fn; kitPool = pool; }
+/** loads these kits' maps (once each); failures warn and resolve */
+export function ensureKits(ids: readonly (string | null | undefined)[]): Promise<void> {
+  return Promise.all(ids.map((id) => {
+    if (!id || READY.has(id) || !kitLoader) return null;
+    let p = kitLoads.get(id);
+    if (!p) {
+      kitStats.loads++;
+      p = kitLoader(id).then((g) => { READY.set(id, g); if (!kitRefs.get(id)) idle(id); return g; }, (e) => { console.warn('characters: kit', id, e); return null; });
+      kitLoads.set(id, p);
+    }
+    return p;
+  })).then(() => undefined);
+}
+/** the kit if loaded; else starts its load (the next build gets it) */
+export function requestKit(id: string): GarmentAsset | undefined {
+  const g = READY.get(id);
+  if (!g) void ensureKits([id]);
+  return g;
+}
+export function acquireKit(id: string) { kitRefs.set(id, (kitRefs.get(id) ?? 0) + 1); const i = kitIdle.indexOf(id); if (i >= 0) kitIdle.splice(i, 1); }
+export function releaseKit(id: string) { const n = (kitRefs.get(id) ?? 0) - 1; if (n > 0) { kitRefs.set(id, n); return; } kitRefs.delete(id); idle(id); }
+function idle(id: string) {
+  if (!kitLoader || !READY.has(id)) return;
+  if (!kitIdle.includes(id)) kitIdle.push(id);
+  while (kitIdle.length > kitPool) evictKit(kitIdle.shift()!);
+}
+function evictKit(id: string) {
+  const g = READY.get(id); if (!g) return;
+  READY.delete(id); kitLoads.delete(id); kitStats.evictions++;
+  for (const k of [...cache.keys()]) if (k.slice(0, k.lastIndexOf(':')).endsWith('/' + id)) cache.delete(k);
+  for (const [k, m] of MAT) if (k.startsWith(id + '|')) { m.dispose(); MAT.delete(k); }
+  for (const t of [g.maps.c, g.maps.n, g.maps.r]) t?.dispose();
+}
+export const kitsLoaded = () => [...READY.keys()].filter((id) => kitLoads.has(id));
+
 let MAT = new Map<string, THREE.Material>();
 /** cached per kit AND its maps: the warm-up draws a kit on 1x1 placeholder maps (same graph, same program); keyed by id
  *  alone, that placeholder material was then handed to every real build of the kit */

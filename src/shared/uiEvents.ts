@@ -48,7 +48,7 @@ export interface UiEvents {
    *  when the player performs it. `text` overrides UI's default copy. */
   teach: { verb: string; text?: string; done?: boolean };
   /** A mission ended: the end card (src/ui/hud/MissionCard.ts). `cash` = the player's cut; `lines` = extra label/value rows. */
-  missionEnd: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[] };
+  missionEnd: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed three times at one objective: offer UiHost.skipObjective() beside Retry */ canSkip?: boolean };
 }
 
 

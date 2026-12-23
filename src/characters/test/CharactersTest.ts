@@ -35,7 +35,7 @@ export async function runCharactersTest() {
   const scene = qp.get('scene') ?? 'lineup';
   const { renderer, backend } = await createRenderer(document.getElementById('app')!, 1);
   testRenderer = renderer;
-  const world = new THREE.Scene();
+  const world = new THREE.Scene(); (window as unknown as { __charScene?: THREE.Scene }).__charScene = world;
   world.background = new THREE.Color(0x2a2522);
   world.fog = new THREE.Fog(0x2a2522, 60, 260);
   const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 400);

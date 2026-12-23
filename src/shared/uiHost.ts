@@ -337,6 +337,8 @@ export interface UiHost {
   custody?: { view(): CustodyView | null; release(how: CustodyRelease, by?: string): boolean };
   /** gameplay retryCheckpoint(): the hospital card's Retry inside a mission. */
   retryCheckpoint?(): void;
+  /** missionEnd's `canSkip`: restore as Retry does, then carry on from the objective after the one that kept failing. */
+  skipObjective?(): void;
   /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
    *  Cinematics pull the camera in front of whatever stands between it and the subject. */
   cameraRay?(o: [number, number, number], dir: [number, number, number], max: number): number | null;
