@@ -26,8 +26,8 @@ export interface ExtMaps { albedo: N; normal: N; orm: N }
  *  value was a mauve (0.2, 0.16, 0.26) matched to faded 1970s slides; the user's direction: content from the photos, colour
  *  from the light (and engine's neutral HDR chain) */
 const SKY_DAY = [0.2, 0.21, 0.235] as const, SKY_NIGHT = [0.018, 0.022, 0.04] as const;
-/** see the 'clear' glass branch: interiors' window displays pending */
-export const CLEAR_HOLDS_ROOM = true;
+/** see the 'clear' glass branch: the stand-in room held over the live units until oversight passed them (2026-12-23) */
+export const CLEAR_HOLDS_ROOM = false;
 /** debug / kill switches (page URL only; absent in workers and Node): ?glasstrace=0 the flat day tint instead of the
  *  street reflection on clear shop glass; ?clearhold=0 the live units behind it; ?lampat=0 the shared lamp term (11a A/B) */
 const urlFlag = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
@@ -270,12 +270,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // most rooms incandescent (~2700 K), some fluorescent (~4000 K), a few lit only by a flickering TV
     const lx: N = hx, ly: N = hy.sub(room.ceil - 0.25), lz: N = hz.sub(room.depth * 0.45);
     const d2: N = lx.mul(lx).add(ly.mul(ly)).add(lz.mul(lz));
-    const kind: N = fract(seed.mul(37.13)), bright: N = fract(seed.mul(91.7)).mul(0.8).add(0.55);
+    const kind: N = fract(seed.mul(37.13)), bright: N = fract(seed.mul(91.7)).pow(2).mul(1.45).add(0.12); // one bulb in the back room, or every lamp on: most windows are dim, a few bright
     const incand: N = K3(def.litEmissive ?? [1, 0.7, 0.4]);
     const fluor: N = vec3(0.86, 0.93, 1.0); // cool-white tubes, not blue: the prow shop read as a cold glowing pillar
     const tvFl: N = sin(T.time.mul(11).add(seed.mul(50))).mul(sin(T.time.mul(2.7).add(seed.mul(9)))).mul(0.4).add(0.6);
-    const tv: N = vec3(0.35, 0.5, 1.0).mul(tvFl).mul(0.45);
-    const isTV: N = isShop ? float(0) : step(0.9, kind), isFl: N = isShop ? step(0.5, kind) : step(0.72, kind).mul(float(1).sub(isTV));
+    const tv: N = vec3(0.35, 0.5, 1.0).mul(tvFl).mul(0.9);
+    const isTV: N = isShop ? float(0) : step(0.86, kind), isFl: N = isShop ? step(0.5, kind) : step(0.64, kind).mul(float(1).sub(isTV));
     const warm: N = mix(mix(incand, fluor, isFl), tv, isTV).mul(bright);
     // by day the room lights read weak against the street (and most are off): scale with the lights wave
     const Ein: N = warm.mul(float(isShop ? 1.2 : 1.3).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.04), float(1), ctx.lightsOn)); // by day a lit room barely shows from the street
@@ -307,7 +307,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const blindBase: N = mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk));
     const blindC: N = blindBase.mul(select(seed.greaterThan(0.6), float(0.85).add(step(0.5, fract(py.mul(20))).mul(0.15)), float(1)));
     const litW: N = lit.mul(mix(float(0.2), float(1), ctx.lightsOn)); // drawn shades and curtains: a lamp behind them hardly shows at noon
-    const blindE: N = blindC.mul(litW.mul(warm).mul(0.55).add(Eamb.mul(4)));
+    const blindE: N = blindC.mul(litW.mul(warm).mul(0.36).add(Eamb.mul(4)));
     const crook: N = px.div(max(halfW, 0.2)).mul(fract(seed.mul(11.3)).sub(0.5).mul(0.16)).mul(step(0.7, fract(seed.mul(4.7))));
     const inBlind: N = step(blindY.add(crook), py);
     // curtains (a plane 8 cm in): none, side drapes, a cafe curtain across the lower pane, sheer nets, or newspaper

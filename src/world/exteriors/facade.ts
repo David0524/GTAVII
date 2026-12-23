@@ -14,6 +14,7 @@ import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
 import { fireEscape } from './fireEscape';
+import { buildFireSite } from './lot';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
 
 export type HeadStyle = 'frame' | 'lintel' | 'hood' | 'brick';
@@ -85,6 +86,8 @@ export interface BuildingSpec {
   /** blade signs: the atlas tiles this building may hang (BLADE_BY_KIND), one blade in all; absent = the named
    *  buildings' density */
   blades?: number[];
+  /** not a building: the fire site's builder (lot.ts) in place of faces and floors */
+  lot?: 'firesite';
   /** shifts which shop bays are lit and which gated (rows: not every house alike) */
   phase?: number;
   /** oriel projection (m), default 0.55 */
@@ -194,13 +197,7 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     k.strip('glass', base, arc);
   }
   k.rgb = null; k.uvMap = null;
-  // window-light spill on the wall round a lit window (additive, night only): a quad 0.7 m beyond the opening, uv from the
-  // window centre, vertex colour r = strength, g/b = half width / half height of the opening
-  if (LOD < 2 && win.lit) {
-    const hw2 = (h.s1 - h.s0) / 2, hh2 = (top - h.y0) / 2, cy = h.y0 + hh2, m2 = 0.75;
-    k.rgb = [0.6 + win.seed * 0.4, hw2, hh2]; k.uvMap = (s2, y) => [s2 - cx, y - cy];
-    k.wall('spill', h.s0 - m2, h.s1 + m2, h.y0 - m2, top + m2 * 0.6, 0.004); k.rgb = null; k.uvMap = null;
-  }
+  // (no glow on the wall round a lit window: a room doesn't light its own outside wall; it read as a frame drawn on the brick)
   // gold-leaf loft lettering (a firm's name and trade) on ~1 in 16 upper-floor windows, floors 2–6; picked from the
   // window seed so the rest of the dressing is unchanged (upperletters atlas, 2 × 4 tiles of 2:1)
   if (LOD < 2 && !h.arch && win.floor !== undefined && win.floor >= 1 && win.floor <= 5 && !ac && fract(win.seed * 97.3) < 0.06) {
@@ -577,6 +574,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   LOD = opts.lod ?? 0;
   const oy = oy0 + (spec.base ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
+  if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);
@@ -691,7 +689,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       }
       topHoles = hs;
       const WM: MatKey = f.mat ?? 'brick'; WALL = WM;
-      const dress = (): WinDress => ({ lit: rand() < 0.16, seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.26, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0, floor: fi });
+      const dress = (): WinDress => ({ lit: rand() < 0.21, seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.26, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0, floor: fi });
       // oriel bays: their openings move out onto the oriel's front; the main wall behind is solid
       const orielBays = f.oriel ? (face.oriels ?? []).filter((b) => b < n) : [];
       const inOriel = (h: Hole) => orielBays.some((b) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);

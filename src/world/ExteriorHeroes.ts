@@ -15,7 +15,9 @@ import * as THREE from 'three/webgpu';
 import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
 import { EXT_MATS, extAtlas } from './exteriors/materials';
 import { buildExtMaterial } from './exteriors/nodes';
+import { mergeHeroes, type MergedHeroes } from './exteriors/heroMerge';
 import type { Arrays, MatKey } from './exteriors/kit';
+import { PLACED_FRONTS, buildPlacedProps } from './exteriors/props';
 import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
 import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
@@ -59,7 +61,14 @@ export function heroCuts(): HeroCut[] {
   return out;
 }
 
-interface Installed { id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
+/** One draw per material across all heroes (exteriors, 9.5); Ultra keeps a mesh per hero, so a view of one building
+ *  doesn't run the others' LOD0 vertices. ?heromerge=0 turns it off (A/B). */
+const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.search).get('heromerge')?.startsWith('0');
+
+/** additive light pools (window glow on the wall, shop light on the pavement): black until dusk, so not drawn by day */
+const POOLS = new Set<string>(['spill', 'pavespill']);
+
+interface Installed { arrays?: Partial<Record<MatKey, Arrays>>; id: string; group: THREE.Group | null; chunks: Set<string>; building: boolean; gone: boolean }
 
 export class ExteriorHeroes {
   readonly heroIds = new Set<string>();
@@ -69,6 +78,11 @@ export class ExteriorHeroes {
   private worker: Worker;
   private mats = new Map<MatKey, Promise<THREE.Material>>();
   private road: THREE.Group | null = null;
+  /** one-off fronts outside the slice (Penn Station's 8th Ave doors), each shown with its chunk's lod0 */
+  private fronts: { group: THREE.Group; key: string }[] = [];
+  private merged: { group: THREE.Group; m: MergedHeroes; shown: string } | null = null;
+  private mergeRun = 0;
+  private rebuilding: Promise<void> = Promise.resolve();
   stats = { built: 0, tris: 0, failed: 0 };
 
   constructor(private host: HeroHost) {
@@ -79,6 +93,15 @@ export class ExteriorHeroes {
     // draws its lod1 shell until the hero is installed (World), so the wait is visible as lower detail
     for (const key of Object.keys(EXT_MATS) as MatKey[]) if (!(host.lod === 2 && key === 'roadgrime')) void this.material(key).catch(() => undefined);
     this.worker.postMessage({ kind: 'road', lod: host.lod, terrainUrl, streetsUrl: new URL(`${host.base}streets.json`, location.href).href, bbox: ROAD_BBOX } satisfies HeroJob);
+    void this.placeFronts().catch((e) => console.warn('exteriors fronts', e));
+  }
+
+  private async placeFronts() {
+    for (const f of PLACED_FRONTS) {
+      const group = await this.meshes(`exteriors_${f.id}`, buildPlacedProps([f], this.host.lod).finish(), false);
+      group.visible = false; this.host.parent.add(group);
+      this.fronts.push({ group, key: `${Math.floor(f.x / 200)}_${Math.floor(f.z / 200)}` }); // CHUNK_SIZE
+    }
   }
 
   /** Warm-up provider (render/warmup): one small quad per exteriors material at this LOD, so a hero coming into view
@@ -128,13 +151,51 @@ export class ExteriorHeroes {
   /** Per frame: a hero shows while one of its chunks draws lod0. */
   update(lod0: (key: string) => boolean) {
     for (const h of this.heroes.values()) if (h.group) h.group.visible = [...h.chunks].some(lod0);
+    for (const f of this.fronts) f.group.visible = lod0(f.key);
+    this.showMerged();
+    // (the mesh, not the material: the warm-up still has to link these programs by day)
+    const lit = (this.host.lightsOn?.value ?? 1) > 0.002;
+    for (const g of [this.merged?.group, ...[...this.heroes.values()].map((h) => h.group)]) if (g?.visible)
+      for (const o of g.children as THREE.Mesh[]) if (POOLS.has(o.userData.key)) o.visible = lit && o.geometry.drawRange.count > 0;
+  }
+
+  private get merging() { return MERGE && this.host.lod > 0; }
+  /** the merged meshes draw the visible heroes' index runs; written only when that set changes */
+  private showMerged() {
+    const M = this.merged; if (!M) return;
+    const ids = new Set<string>(); for (const h of this.heroes.values()) if (h.group?.visible && h.arrays) ids.add(h.id);
+    const key = [...ids].sort().join(); if (key === M.shown) return;
+    M.shown = key;
+    const idx = M.m.indexFor(ids);
+    for (const o of M.group.children as THREE.Mesh[]) {
+      const run = idx[o.userData.key as MatKey]!, a = o.geometry.index!;
+      (a.array as Uint32Array).set(run); a.needsUpdate = true; o.geometry.setDrawRange(0, run.length); o.visible = run.length > 0;
+    }
+  }
+  /** builds the merged meshes from every installed hero (at an install or a removal) */
+  private rebuild(): Promise<void> { return (this.rebuilding = this.buildMerged()); }
+  private async buildMerged(): Promise<void> {
+    const run = ++this.mergeRun, src = new Map<string, Partial<Record<MatKey, Arrays>>>();
+    for (const h of this.heroes.values()) if (h.group && h.arrays) src.set(h.id, h.arrays);
+    const m = mergeHeroes(src, this.host.lod);
+    // (the meshes own the index they rewrite; indexFor reads the full one)
+    const own = Object.fromEntries(Object.entries(m.arrays).map(([k, a]) => [k, { ...a, index: a!.index.slice() }])) as Partial<Record<MatKey, Arrays>>;
+    const group = await this.meshes('exteriors_merged', own, false, false);
+    if (run !== this.mergeRun) { for (const o of group.children as THREE.Mesh[]) o.geometry.dispose(); return this.rebuilding; } // a newer build has this hero too
+    const old = this.merged; this.merged = { group, m, shown: '\0' };
+    this.showMerged(); this.host.parent.add(group);
+    if (old) { this.host.parent.remove(old.group); this.free(old.group); }
+  }
+  private free(g: THREE.Group) {
+    g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); (m as unknown as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' }); });
   }
 
   private remove(h: Installed) {
     const g = h.group!; h.group = null;
-    g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); (m as unknown as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' }); });
+    this.free(g);
     this.host.parent.remove(g);
     this.heroes.delete(h.id);
+    if (h.arrays) { this.showMerged(); void this.rebuild(); }
     if (this.heroIds.delete(h.id)) this.changed();
   }
 
@@ -170,7 +231,7 @@ export class ExteriorHeroes {
     return p;
   }
 
-  private async meshes(name: string, arrays: Partial<Record<MatKey, Arrays>>, road: boolean): Promise<THREE.Group> {
+  private async meshes(name: string, arrays: Partial<Record<MatKey, Arrays>>, road: boolean, casters = true): Promise<THREE.Group> {
     const group = new THREE.Group(); group.name = name;
     for (const [key, a] of Object.entries(arrays) as [MatKey, Arrays][]) {
       const g = new THREE.BufferGeometry();
@@ -180,7 +241,7 @@ export class ExteriorHeroes {
       g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
       g.setIndex(new THREE.BufferAttribute(a.index, 1));
       g.computeBoundingSphere(); g.computeBoundingBox();
-      const mesh = new THREE.Mesh(g, await this.material(key)); mesh.name = `ext_${key}`;
+      const mesh = new THREE.Mesh(g, await this.material(key)); mesh.name = `ext_${key}`; mesh.userData.key = key;
       mesh.receiveShadow = true;
       if (road) mesh.renderOrder = 2;
       else {
@@ -190,7 +251,8 @@ export class ExteriorHeroes {
       }
       group.add(mesh);
     }
-    if (!road) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m))) { c.name = 'ext_caster'; group.add(c); }
+    if (!road && !casters) for (const o of group.children as THREE.Mesh[]) { if (solidCaster(o.material as THREE.Material)) o.castShadow = false; } // the per-hero casters cast
+    if (!road && casters) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m))) { c.name = 'ext_caster'; group.add(c); }
     return group;
   }
 
@@ -208,6 +270,12 @@ export class ExteriorHeroes {
     const group = await this.meshes(`exteriors_${r.id}`, r.arrays, false);
     if (h.gone || this.heroes.get(r.id) !== h) { group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); return; }
     group.visible = false; // update() shows it with its chunks' lod0
+    if (this.merging) {
+      // only the shadow casters stay per hero (each culls on its own in the cascades)
+      for (const o of [...group.children] as THREE.Mesh[]) if (o.name !== 'ext_caster') { group.remove(o); o.geometry.dispose(); }
+      h.arrays = r.arrays; h.group = group; await this.rebuild();
+      if (h.gone || h.group !== group) return;
+    }
     h.group = group; this.host.parent.add(group);
     this.stats.built++; this.stats.tris += r.stats.tris;
     group.userData = { hero: r.id, tris: r.stats.tris, lod: this.host.lod, oy: r.stats.oy };
