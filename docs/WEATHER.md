@@ -56,6 +56,26 @@ whatever is overhead: a point is out of the rain where `roofAt(p.xz) > p.y + 0.3
 
 Never tint, only darken. People and cars dry in a few minutes, not the street's fifteen: ease your own copy down faster.
 
+## Street steam, haze and clouds
+**Steam** (`src/render/Steam.ts`, list in `src/world/steamVents.ts`): Con Edison manholes and orange and white chimney stacks. One pass,
+only while a vent is in view, marched through each plume at reduced size and stopped at the scene's depth, so it is soft where it meets
+walls, cars and the road. Lit by the sun (none in a building's shadow, from the rain shelter's roof map), the sky, lamps, neon and headlights. More of it
+when the air is cool or wet (`steamAmount`). Add a vent to the list and picture and position follow; sound reads its own list for now.
+
+**Haze** (`src/world/air.ts`): only the scene fog's near and far move, by the hour (rush hours, dawn), after rain and in rain. The fog's
+colour stays Atmosphere's.
+
+**Clouds**: each dry day is clear, high thin cloud or broken cumulus by its date, so a reload shows the same sky. They are photographs
+(`content/sky.json` sets `high` and `broken`). **Cloud shadows** (`src/render/cloudShade.ts`) are a pattern on the sun light's own colour:
+no pass, no texture, everything the sun lights gets them. They do not match the photographed clouds one for one.
+
+| parameter | effect |
+|---|---|
+| `?steam=0` | no steam pass and no stacks |
+| `?air=0` | the fog's shipped range |
+| `?clouds=clear`, `high`, `broken` | fix the day's sky |
+| `?cloudshade=0` | no cloud shadows |
+
 ## Boards
 
     npx vite build --outDir <dist>
