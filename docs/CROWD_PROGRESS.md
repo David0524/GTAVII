@@ -254,3 +254,12 @@ Near bodies follow the sim's `lookX` / `lookZ` (sim 799bb54d): up to 69 degrees 
 - **CPU went up in this run** (single frames, noisy: the run before had 0.9 / 0.9 against 1.0 / 2.1). To be measured over many frames.
 - **Open:** a patch of handbag colour on the back of one pale blue dress (the bag in front of it when photographed); vendors, police and workers still old bodies.
 - Old template bodies are freed once the pool is in (`freeOld`; the crowd's template meshes were 49.7 MB). Not in this board's build.
+
+## Processor time, leftover bodies, falls (2026-12-23)
+
+- **CPU:** 510 people, no near bodies, 600 frames each by turns (`probe.ts --cpu`): median 0.3 ms old and new, mean 0.39 / 0.42, p95 1.1 / 1.0. The rise in board 006's table was single-frame noise.
+- **Old random bodies among the new:** 31 of 94 people in view. Ordinary walkers could draw the indoor staff's templates; `templatesOf` leaves those out. To be confirmed in a street picture.
+- **Falls, correction:** the mid ring's fall and get-up were wrong until 94386523: sampled 0.33 s in and looped, so a fall ended standing. `tests/crowd-ground.test.ts` checks both ends. A run ends in a forward fall (`fall_run`, `down_prone`, `get_up_prone`), both rings. Not yet seen in the game.
+- **Held things** have their own picture (the free strip of the sheet) and a mark in the mesh: the body behind them is whole, and they vanish when dropped.
+- **WebGPU:** compressed pictures, High: 0 errors, 0 failed pipelines, camera 2 right; camera 1 read back black, to be repeated with `--limit16`.
+- **Memory:** crowd template meshes 49.7 -> 29.8 MB after `freeOld`.

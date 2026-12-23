@@ -79,11 +79,11 @@ async function main() {
   // --cpu: the crowd's own work a frame, old bodies and new by turns, 6 x 100 frames each. Drawing is stopped (software GL would sit in the
   // same thread's way); the real crowd walks on by itself, full-detail bodies off, so the numbers are the crowd renderer's alone
   if (args.includes('--cpu')) {
-    await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); else c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 50, timeout: 400000 });
+    // (nothing is drawn from the first list of people on: the templates and the pool are brought in from here)
+    await page.waitForFunction(() => { const w = window as any, c = w.__crowd; if (!w.__list) { if (!w.__hook) { w.__hook = 1; const k = c.setAgents; c.setAgents = (l: any[]) => { if (l.length > 50) { w.__list = l.map((a) => ({ ...a })); window.requestAnimationFrame = () => 0; } return k(l); }; } return false; } if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 20, timeout: 400000 });
+    console.log(quality, 'everyone in', el());
     const r = await page.evaluate(async () => {
-      const c = (window as any).__crowd, sa = Object.getPrototypeOf(c).setAgents; let list: any[] = []; const keep = c.setAgents; c.setAgents = (l: any[]) => { list = l.slice(); return keep(l); };
-      for (let k = 0; k < 900 && !list.length; k++) await new Promise((q) => setTimeout(q, 100));
-      window.requestAnimationFrame = () => 0; await new Promise((q) => setTimeout(q, 1500)); c.q = { ...c.q, near: 0 }; list = list.map((a) => ({ ...a }));
+      const c = (window as any).__crowd, sa = Object.getPrototypeOf(c).setAgents, list: any[] = (window as any).__list; c.q = { ...c.q, near: 0 };
       const out: any = { people: list.length }, run = (n: number, into?: any) => { for (let f = 0; f < n; f++) { for (const a of list) if (a.speed > 0) { a.x += Math.sin(a.yaw + c.yawOff) * a.speed / 60; a.z += Math.cos(a.yaw + c.yawOff) * a.speed / 60; } const t = performance.now(); sa.call(c, list); const ms = performance.now() - t; if (into) { into.ms.push(ms); for (const k of ['p1Ms', 'p2Ms', 'p3Ms']) into[k].push(c.stats[k]); into.mid = c.stats.mid; into.far = c.stats.far; } } };
       const R: any = {}; for (const m of ['old', 'new']) R[m] = { ms: [], p1Ms: [], p2Ms: [], p3Ms: [] };
       for (let k = 0; k < 6; k++) for (const m of k % 2 ? ['new', 'old'] : ['old', 'new']) { c.bakedOn = m === 'new'; run(20); run(100, R[m]); await new Promise((q) => setTimeout(q, 50)); }
