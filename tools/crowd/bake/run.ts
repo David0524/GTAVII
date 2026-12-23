@@ -3,16 +3,19 @@ import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { generateAppearance } from '../../../src/characters/body/appearance';
 import { hash2 } from '../../../src/characters/util/rng';
 const args = process.argv.slice(2), arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const ROOT = path.resolve(import.meta.dirname, '../../..'), out = path.resolve(arg('out', 'bake')); fs.mkdirSync(out, { recursive: true });
 /** never in the pool: people oversight or a check rejected (reads young: the first two; hair swept over one eye, not 1974: the rest) */
 const EXCLUDE = new Set([1736347352, 1212455623, 3155682075, 1970335296, 2860465387]);
+/** adults only, with a margin (oversight 2026-12-23): nobody generated younger than this is baked or packed */
+const MIN_AGE = 25;
 const ARCH = ['npc.commuter', 'npc.shopper', 'npc.loiterer', 'npc.gc_commuter'];
 /** --pool <dir>: also the files the game loads (src/characters/crowd/bakedPool.ts). --pack: writes pool.json over what --out and --pool hold */
 const pool = arg('pool', ''); if (pool) fs.mkdirSync(pool, { recursive: true });
 if (args.includes('--pack')) {
-  const people = fs.readdirSync(out).filter((f) => /^\d+\.json$/.test(f)).map((f) => { const i = parseInt(f), r = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')); return { i, seed: r.seed, archetype: r.archetype, headId: r.headId, verts: r.low.verts, tris: r.low.tris, sex: r.sex, age: r.age }; }).filter((p) => !EXCLUDE.has(p.seed) && p.age >= 21).sort((a, b) => a.i - b.i);
+  const people = fs.readdirSync(out).filter((f) => /^\d+\.json$/.test(f)).map((f) => { const i = parseInt(f), r = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')); return { i, seed: r.seed, archetype: r.archetype, headId: r.headId, verts: r.low.verts, tris: r.low.tris, sex: r.sex, age: r.age }; }).filter((p) => !EXCLUDE.has(p.seed) && p.age >= MIN_AGE).sort((a, b) => a.i - b.i);
   fs.writeFileSync(path.join(pool, 'pool.json'), JSON.stringify({ w: 512, h: 384, people })); console.log('pool', people.length); process.exit(0);
 }
 async function main() {
@@ -24,7 +27,7 @@ async function main() {
   await p.goto(`http://localhost:${port}/tools/crowd/bake/index.html?${arg('q', '')}`); await p.waitForFunction(() => (window as any).ready, null, { timeout: 60000 });
   // --skip: people already in --out stay as they are (a stopped run goes on)
   for (let i = +arg('from', '0'); i < +arg('from', '0') + +arg('n', '4'); i++) {
-    const seed = hash2(i * 7 + 1, 0xc0ffee); if (args.includes('--skip') && fs.existsSync(path.join(out, `${i}.json`))) continue; if (EXCLUDE.has(seed)) { console.log(i, 'excluded'); continue; }
+    const seed = hash2(i * 7 + 1, 0xc0ffee); if (args.includes('--skip') && fs.existsSync(path.join(out, `${i}.json`))) continue; if (EXCLUDE.has(seed) || generateAppearance(seed).age < MIN_AGE) { console.log(i, 'excluded'); continue; }
     const r = await p.evaluate(([s, a, d]) => (window as any).bake(s, a, d), [seed, ARCH[i % 4], arg('preview', '').split(',').filter(Boolean).map(Number)] as const) as any;
     if (pool) { fs.writeFileSync(path.join(pool, `${i}.bin`), Buffer.from(r.game.bin, 'base64')); fs.writeFileSync(path.join(pool, `${i}.webp`), Buffer.from(r.game.rgb, 'base64')); fs.writeFileSync(path.join(pool, `${i}_m.webp`), Buffer.from(r.game.mask, 'base64')); }
     delete r.game;
