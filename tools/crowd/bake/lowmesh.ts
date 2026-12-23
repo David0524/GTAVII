@@ -94,7 +94,7 @@ export async function lowMesh(s: Soup, views: View[], AW: number, AH: number, bu
   for (const h of [1, 0, 2]) {
     const ix: number[] = []; for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], d = idx[t + 2]; if (a === b || b === d || a === d) continue; if (group(a) === h) ix.push(a, b, d); }
     if (!ix.length) continue;
-    const [r] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(ix), pos, 3, nrm, 3, [0.4, 0.4, 0.4], h === 1 ? neck : null, [budget.body, budget.head, budget.held][h] * 3, 0.05, h ? [] : ['Prune']); part[h] = r.length / 3; for (const q of r) out.push(q);
+    const [r] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(ix), pos, 3, nrm, 3, [0.4, 0.4, 0.4], h === 1 ? neck : null, Math.min(ix.length, [budget.body, budget.head, budget.held][h] * 3), 0.05, h ? [] : ['Prune']); part[h] = r.length / 3; for (const q of r) out.push(q);
   }
   // hair hull: radius of the outer hair in each direction round the head, where there is hair
   const hull = { pos: [] as number[], nrm: [] as number[], idx: [] as number[] };
