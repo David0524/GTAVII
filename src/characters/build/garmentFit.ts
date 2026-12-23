@@ -10,7 +10,7 @@ export interface GarmentAsset<T = unknown> {
   meta: { id: string; source: string; joints: Record<string, number[]>; tex: number; kind?: 'mh'; /** per piece (kits) or one [a, b, dist] triple per axis (single garments) */ scales?: number[][][] | number[][]; maps?: string[]; lo?: boolean; /** mean texture luminance (display space) per tint slot */ slotLum?: number[] };
   pos: Float32Array; nrm: Int8Array; uv: Uint16Array; sj: Uint8Array; sw: Uint8Array; idx: Uint16Array | Uint32Array;
   /** MakeHuman garments (meta.kind 'mh'): base-mesh binding (3 compact body vertices, weights, scaled offset) and the body vertices hidden */
-  ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array; piece?: Uint8Array; role?: Uint8Array; fab?: Uint8Array; slot?: Uint8Array; vcol?: Uint8Array; idx_l2?: Uint16Array | Uint32Array; idx_l3?: Uint16Array | Uint32Array;
+  ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array; piece?: Uint8Array; /** a kit draped once for its wearer (tools/characters/drape): 2 = hung cloth with its folds in the maps, 1 = fitted beforehand; both keep the shape they are bound with */ hung?: Uint8Array; role?: Uint8Array; fab?: Uint8Array; slot?: Uint8Array; vcol?: Uint8Array; idx_l2?: Uint16Array | Uint32Array; idx_l3?: Uint16Array | Uint32Array;
   maps: { c: T; n: T | null; r: T | null };
 }
 export interface FitBody { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array; skinJ: Uint8Array; skinW: Uint8Array }
@@ -256,6 +256,11 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
     for (let i = 0; i < 3; i++) x += g.w![v * 3 + i] * B[g.ref![v * 3 + i] * 3 + ax];
     Q[v * 3 + ax] = x;
   } }
+  if (g.hung) {
+    const N = weldedNormals(Q, g.idx, null); if (performance.now() - tS > SLICE_MS) yield;
+    const cf = creaseField(Q, g, body); for (let v = 0; v < n; v++) if (g.hung[v] === 2) cf.crease[v * 2] = 0;
+    return { pos: Q, nrm: N, crease: cf.crease, creaseAxis: cf.axis, stats: { ms: performance.now() - t0, pushed: 0, maxPush: 0 } };
+  }
   tag('fit: slots/weights');
   // tint slots from UV rectangles can catch a stray island: the double-breasted suit's trouser rectangle (slot 2) also
   // covers part of the jacket's upper collar, which then took the trousers' colour normalisation (a light flap by the

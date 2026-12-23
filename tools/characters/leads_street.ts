@@ -22,7 +22,7 @@ const spots: [string, number, number, number][] = [['front', 0, 3.1, 0], ['side'
 const [x, y, z] = r.pos;
 // each lead stands on the ground with the clock running, then walks (its own keys); the picture is taken from a free camera
 const lead = arg('lead', 'teddy');
-if (lead !== 'teddy') { await page.evaluate((id) => (window as any).__T74.party.switchTo?.(id), arg('leadId', 'char.nick_varelas')); await page.waitForTimeout(+arg('swap', '20000')); }
+if (lead !== 'teddy') { console.log(JSON.stringify(await page.evaluate((id) => (window as any).__T74.host.act({ kind: 'switchLead', lead: id }), arg('leadId', 'char.nick_varelas')))); await page.waitForTimeout(+arg('swap', '20000')); }
 // (at the spawn he can stand 15 cm inside the pavement until something moves him: set him down on it)
 await page.evaluate(([X, Y, Z]) => { const T = (window as any).__T74; T.player.teleport(X, Y + 0.5, Z); }, r.pos); await page.waitForTimeout(12000);
 for (const [name, a, d] of spots) {
