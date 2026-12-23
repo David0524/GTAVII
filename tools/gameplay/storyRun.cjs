@@ -116,7 +116,11 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         const key = `${s.idx}.${s.leg}`, name = `M${num}.${s.id} ${s.type}: ${s.text}`; tries[key] = (tries[key] ?? 0) + 1;
         if (tries[key] > 2) { await step(name, false, 'twice without getting on; moved past it by the bot (missions.next)'); await ev(() => window.__T74.missions.next()); continue; }
         const room0 = (await target())?.room; if (room0 && s.inCar) { for (let i = 0; i < 4 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(4000); } s = await state(); }
-        const T = await target(); let notes = '', ok = true; const left = async () => { const q = await state(); return q.mission !== id || q.idx !== s.idx || q.leg !== s.leg; };
+        // the step wants its car and he is out of it (after a chase on foot): back to it, by jump, and in with F
+        let back = ''; for (let i = 0; i < 3 && /^Get back in/.test((await state()).hud); i++) {
+          await ev(() => { const T = window.__T74, m = T.missions, a = m.active; let r = null; for (let k = a.idx; k >= 0 && !r; k--) r = a.def.objectives[k].vehicle ?? null; const c = r && m.host.missionVehicle(r); if (c) T.player.teleport(c.x + 1.9, T.player.pos.y + 0.3, c.z, 0); });
+          await sleep(4000); await tap('KeyF'); await sleep(4500); back = 'JUMPED back to the car, in with F; '; } if (back) s = await state();
+        const T = await target(); let notes = back, ok = true; const left = async () => { const q = await state(); return q.mission !== id || q.idx !== s.idx || q.leg !== s.leg; };
         const until = async (sec, each) => { for (const w = Date.now(); Date.now() - w < sec * 1000;) { if (await left()) return true; await modals(); if (each) await each(); await sleep(1500); } return left(); };
         if (s.type === 'dialogue') {
           if (s.held) { const w = await jump(T.at ?? [s.x, s.z], T.room); notes += `HUD "${s.hud}"; into ${T.room} (${w}); `; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
