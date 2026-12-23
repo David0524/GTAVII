@@ -24,6 +24,7 @@ export interface Vehicle {
   cop: CopState | null; owner: number;
   /** which kerb a curb stop pulls to: +1 right (normal), -1 left (one-way streets) */
   kerb: number;
+  /** heading off the lane's own (steering across it), now and the step before: the views' yaw only */ slip: number; pslip: number;
   /** generic destination routing (player cab rides) */
   dest: { x: number; z: number } | null;
   /** player cab ride: pickup -> waiting -> riding -> arrived */
