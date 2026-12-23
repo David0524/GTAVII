@@ -96,7 +96,11 @@ export function createCastStage(d: CastStageDeps) {
       for (const a of s.actors) { const q = slotFor(a.person, slots); if (q) a.at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.pose === 'sit' || a.person.pose === 'sit' ? q.seat : undefined }; else rest.push(a); }
       if (!rest.length) return true;
       if (spot) { halfCircle(spot, spot, rest.length, 0.9).forEach((q, i) => { rest[i].at = { ...q, y: spot.y, yaw: 0 }; }); return true; } // in the room the step names
-      const door = d.streetDoors(s.room)[0], seated = s.actors.find((a) => a.at)?.at; if (!seated && !door && !here) return false;
+      // with whoever is there already (Mr. Feld waits in his loft, and his nephew and Carmen stood nine floors below at the street door), else on the
+      // storey where the room's own places are, else by the door
+      const mate = s.actors.find((a) => a.at)?.at ?? [...actors].find((a) => a.scene.room === s.room && a.at && !a.ending && !s.actors.includes(a))?.at;
+      const own = slots.filter((q) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(q.role)).sort((a, b) => a.y - b.y), street = d.streetDoors(s.room)[0], mid = own[own.length >> 1], up = !mate && street && mid && Math.abs(mid.y - street.y) > 2.5 ? mid : null;
+      const door = mate && street && Math.abs(mate.y - street.y) > 2.5 ? undefined : up ? undefined : street, seated = mate ?? up; if (!seated && !door && !here) return false;
       const c = seated ?? door ?? pl, from = door ?? pl, spots = halfCircle(c, from, rest.length, seated ? 1.4 : 2.6);
       const open = seated || door ? roomSpots(d, c, door ?? null, slots, rest.length, !!seated) : [];
       rest.forEach((a, i) => { a.at = { ...(open[i] ?? spots[i]), y: c.y, yaw: 0 }; });

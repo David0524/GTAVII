@@ -74,3 +74,10 @@ test('who the scene seats takes the place from whoever the room had there', asyn
   const r = rig([{ role: 'odessa_pruitt', x: 52, y: 1, z: 3, yaw: 0, pose: 'sit', seat: 0.4 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
   r.s.stage([{ who: 'char.odessa_pruitt' }], { x: 50, z: 0 }, 'interior.lobby'); await r.tick(); assert.equal(r.s.takes(52.3, 1, 3), true); assert.equal(r.s.takes(53.2, 1, 3), false);
 });
+
+test('a loft on nine: the others stand with the man who is already up there, or where its places are, never at the street door', async () => {
+  const r = rig([{ role: 'sam_feld', x: 51, y: 31, z: 0, yaw: 0 }, { role: 'cutter', x: 55, y: 31, z: 0, yaw: 0 }, { role: 'resident_stoop', x: 50, y: 1, z: 1, yaw: 0 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
+  r.s.stage([{ who: 'char.sam_feld' }], { x: 50, z: 0 }, 'interior.loft'); await r.tick(); r.s.stage([{ who: 'char.dwayne' }, { who: 'char.carmen' }], { x: 50, z: 0 }, 'interior.loft'); await r.tick();
+  for (const w of ['char.dwayne', 'char.carmen']) { const q = r.s.where(w)!; assert.equal(q.y, 31); assert.ok(Math.hypot(q.x - 51, q.z) < 4, `${w} with him`); }
+  const q = rig([{ role: 'cutter', x: 55, y: 31, z: 0, yaw: 0 }]); Object.assign(q.player, { x: 48, z: 2 }); q.w.built = q.w.inside = true; q.s.stage([{ who: 'char.dwayne' }], { x: 50, z: 0 }, 'interior.loft'); await q.tick(); assert.equal(q.s.where('char.dwayne')!.y, 31);
+});
