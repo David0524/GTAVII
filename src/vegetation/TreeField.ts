@@ -216,7 +216,7 @@ export class TreeField {
       this.lawns?.setTrees(this.trees.filter((t) => t[2] >= 13).map((t) => [t[0], t[1]]));
       if (this.lawns) this.ground?.clipToLawn((x: number, z: number) => this.lawns!.lawnAt(x, z)); // decals stay off walks and pavement
       // weeds at the rail bases (High/Ultra, inside the tuft radius): ?novegrailweeds
-      if (this.lawns) await fetch(`${this.dataBase}parks.json`).then((r) => r.json()).then((d) => this.lawns!.setRails(d.rails ?? [])).catch(() => undefined);
+      if (this.lawns) await fetch(`${this.dataBase}parks.json`).then((r) => r.json()).then((d) => { this.lawns!.setRails(d.rails ?? []); this.lawns!.setBenches(d.benches ?? []); }).catch(() => undefined);
       // shrub borders inside the Madison hoop fences (eye-level pass): ?novegshrubs
       if (!new URLSearchParams(location.search).has('novegshrubs') && this.lawns) {
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/leaf_privet_albedo'), lt('vegetation/tex/ground_dirt_albedo')])
