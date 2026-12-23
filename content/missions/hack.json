@@ -76,7 +76,7 @@
       "vehicleAllowed": true,
       "race": {
         "to": "W 34th St & 6th Ave",
-        "rival": "a Checkmate cab after the same fare",
+        "rival": "a Stalemate cab after the same fare",
         "onLose": {
           "note": "No fail. The rival takes the fare; Delroy laughs; no tip on this leg."
         }

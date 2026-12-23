@@ -120,7 +120,7 @@ def apply_one(m):
         o = _o(m, "o4")
         if o["type"] == "goto":
             o.update(type="chase", target="npc.cab_driver", vehicleAllowed=True, text="Beat a rival cab to Herald Square",
-                     race={"to": o.get("to", "W 34th St & 6th Ave"), "rival": "a Checkmate cab after the same fare",
+                     race={"to": o.get("to", "W 34th St & 6th Ave"), "rival": "a Stalemate cab after the same fare",
                            "onLose": {"note": "No fail. The rival takes the fare; Delroy laughs; no tip on this leg."}},
                      note="Act 1 variety (audit): the first race, in Delroy's cab. No timer; the rival rubber-bands.")
     if k == "tax_day":

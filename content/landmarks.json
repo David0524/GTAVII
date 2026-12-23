@@ -1,5 +1,5 @@
 {
-  "note": "Display names for landmarks. Places keep their real names (user, 2 Dec 2026: 'keep iconic places... I'm just more worried about brands'). Company-named buildings and logos use GTA-style parodies from content/brands.json (Pan Amity, Chrysalis, Mercy's, Megapolitan Life, New Yawk Life, Amalgamated). `real` is for dev matching.",
+  "note": "Display names for landmarks. Places keep their real names (user, 2 Dec 2026: 'keep iconic places... I'm just more worried about brands'). Company-named buildings and logos use GTA-style parodies from content/brands.json (Pan Amity, Chrysalis, Mercy's, Megapolitan Life, New Yawk Life, Appalled). `real` is for dev matching.",
   "landmarks": [
     {
       "id": "lm.macys",
@@ -264,8 +264,8 @@
         "Times Tower",
         "One Times Square"
       ],
-      "name": "Amalgamated Chemical Tower",
-      "short": "Amalgamated Tower",
+      "name": "Appalled Chemical Tower",
+      "short": "Appalled Tower",
       "signage": [
         {
           "slot": "zipper",
@@ -278,7 +278,7 @@
         },
         {
           "slot": "crown",
-          "text": "AMALGAMATED",
+          "text": "APPALLED",
           "note": "Plain white letters at the crown.",
           "animate": {
             "night": "lit",

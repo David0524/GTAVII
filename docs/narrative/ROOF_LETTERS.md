@@ -20,18 +20,18 @@ Retired from the image prompt queue on 9 Dec (oversight approved). Engine builds
 
 ## lm.amalgamated_crown
 
-- Use: Amalgamated Chemical Tower crown letters (day, unlit)
+- Use: Appalled Chemical Tower crown letters (day, unlit)
 - file: lm_amalgamated_crown.png
-- prompt: Create plain white illuminated letters at the crown of a narrow office tower, on a dark band. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "AMALGAMATED". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
-- text: AMALGAMATED
+- prompt: Create plain white illuminated letters at the crown of a narrow office tower, on a dark band. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "APPALLED". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
+- text: APPALLED
 - textPolicy: exact
 
 ## lm.amalgamated_crown.night
 
-- Use: Amalgamated Chemical Tower crown letters (night, lit)
+- Use: Appalled Chemical Tower crown letters (night, lit)
 - file: lm_amalgamated_crown_night.png
-- prompt: Create plain white illuminated letters at the crown of a narrow office tower, on a dark band. Manhattan, 1974. Photorealistic texture, flat and frontal, shown at night against a pure black background, the sign letters lit white, no glow bleed beyond the letters' edges, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "AMALGAMATED". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
-- text: AMALGAMATED
+- prompt: Create plain white illuminated letters at the crown of a narrow office tower, on a dark band. Manhattan, 1974. Photorealistic texture, flat and frontal, shown at night against a pure black background, the sign letters lit white, no glow bleed beyond the letters' edges, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. EXACT TEXT: "APPALLED". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 8:1.
+- text: APPALLED
 - textPolicy: exact
 
 ## lm.pan_amity_roof
