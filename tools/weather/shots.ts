@@ -1,7 +1,7 @@
 /** Weather boards in the running game, one page per state. The sim runs; nothing is hidden or moved but the HUD.
  *    npx tsx tools/weather/shots.ts <dist> <out> <state,state…> [--tier=high] [--gpu] [--view=23rd] [--q=extra&params] [--pages=1] [--size=1280x720]
  *  States share a page (the hour and the weather are switched in the running game); --pages=N splits them over N pages.
- *  state = name@HH:MM@weather[@wetness], e.g. after1800@18:00@overcast@0.9
+ *  state = name@HH:MM@weather[@wetness[@view]], e.g. after1800@18:00@overcast@0.9@down
  *  --gpu runs WebGPU (tools/weather/wgpuProbe.js reads the picture back; each frame waits for the GPU). Default: WebGL2.
  *  Draws and passes are three's own counts over one whole drawn frame, written to <out>/<name>.json. */
 import { chromium, type Page } from 'playwright'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
@@ -25,8 +25,9 @@ const srv = http.createServer((q, r) => {
 });
 await new Promise<void>((r) => srv.listen(0, r)); const base = `http://localhost:${(srv.address() as { port: number }).port}`;
 await loadTerrain(`${base}/data/terrain.bin`);
-const v = VIEWS[opt.view ?? '23rd'], [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y;
-const pose = [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)].join(',');
+const poseOf = (name: string) => { const v = VIEWS[name], [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y;
+  return [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)].join(','); };
+const viewOf = (s: string) => s.split('@')[4] || (opt.view ?? '23rd');
 const glArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const gpuArgs = ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist'];
 const b = await chromium.launch({ args: gpu ? gpuArgs : glArgs });
@@ -42,7 +43,7 @@ const run = async (states: string[]) => {
     await p.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf((t) => { const d = (globalThis as never as { __wgpu?: { dev?: { queue: { onSubmittedWorkDone(): Promise<void> } } } }).__wgpu?.dev; if (d) void d.queue.onSubmittedWorkDone().then(() => cb(t), () => cb(t)); else cb(t); }); });
   }
   const [, time0, weather0, wet0] = states[0].split('@');
-  await p.goto(`${base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time0}&weather=${weather0}${wet0 ? `&wetness=${wet0}` : ''}&seed=1974&autoq=0&warm=0&look=hdr&clearhold=0&cam=${pose}${opt.q ? '&' + opt.q : ''}`);
+  await p.goto(`${base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time0}&weather=${weather0}${wet0 ? `&wetness=${wet0}` : ''}&seed=1974&autoq=0&warm=0&look=hdr&clearhold=0&cam=${poseOf(viewOf(states[0]))}${opt.q ? '&' + opt.q : ''}`);
   await p.waitForFunction('window.__T74'); console.log(at(), 'game up');
   await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
   await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`);
@@ -50,7 +51,8 @@ const run = async (states: string[]) => {
   while (!idle) { await p.waitForTimeout(5000); if (opt.v) console.log(at(), await p.evaluate(`(() => { const T = window.__T74; return JSON.stringify({ frames: T.drawnFrames, ...T.world.stats, idle: T.world.idle, mode: T.mode }) })()`)); if (Date.now() - T0 > 400_000) throw new Error('the city never settled'); }
   console.log(at(), 'city in');
   await p.waitForTimeout(+(opt.settle ?? 8000)); // the crowd and the cars are built after the city
-  await p.setViewportSize({ width: W, height: H }); // the city streamed in behind a tiny picture: a software GPU spends the wait on it otherwise
+  // the waits (streaming, the sky easing over) run on a tiny picture, or a software GPU spends them on pixels nobody sees
+  const frames = async (n: number) => { const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames >= ${n0 + n}`); };
   for (const [i, state] of states.entries()) {
     const [name, time, weather, wet] = state.split('@');
     const have = await p.evaluate(({ time, weather, wet, first }) => {
@@ -58,9 +60,10 @@ const run = async (states: string[]) => {
       if (!first) { T.setTime(time); T.worldClock.weather = weather; }
       T.weather.pinRain = weather === 'rain' ? 0.7 : 0; T.weather.pinWet = wet ? +wet : weather === 'rain' ? 1 : 0; return true;
     }, { time, weather, wet, first: i === 0 });
+    if (i && have) await p.evaluate(`window.__T74.setCamera(${poseOf(viewOf(state))})`);
     if (!have && i) { console.log('this build has no weather handle: one state a page'); break; }
     // the sky eases in over ~3 s of game time, at most 0.25 s a frame
-    const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + (i ? 26 : 4)}`);
+    await frames(i ? 26 : 4); await p.setViewportSize({ width: W, height: H }); await p.waitForFunction(`window.__T74.renderer.domElement.width >= ${W}`); await frames(3);
     const info = await p.evaluate(async () => {
       const T = (window as never as { __T74: Dbg }).__T74;
       const be = T.renderer.backend, o = be.beginRender; let passes = 0; const sizes: string[] = [];
@@ -73,7 +76,8 @@ const run = async (states: string[]) => {
     if (gpu) { fs.writeFileSync(`${out}/${name}.png`, Buffer.from(await p.evaluate('window.__wgpu.readCanvas()') as string, 'base64')); (info as Record<string, unknown>).gpu = await p.evaluate('({n: __wgpu.errorCount, e: __wgpu.errors.slice(0,4), failed: __wgpu.failed.map(f=>f.label+": "+f.message).slice(0,4), lost: __wgpu.lost, interStage: __wgpu.interStage})'); }
     else await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 92 });
     const errs = await p.evaluate('window.__T74.guardText ? window.__T74.guardText() : null');
-    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ state, tier, backend: gpu ? 'webgpu' : 'webgl2', view: opt.view ?? '23rd', pose, size: `${W}x${H}`, ...info, errs, log: log.slice(0, 30) }, null, 1));
+    await p.setViewportSize({ width: 192, height: 108 });
+    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ state, tier, backend: gpu ? 'webgpu' : 'webgl2', view: viewOf(state), pose: poseOf(viewOf(state)), size: `${W}x${H}`, ...info, errs, log: log.slice(0, 30) }, null, 1));
     console.log(at(), name, `draws ${info.draws} passes ${info.passes} frame ${info.softwareFrameMs} ms (software)`, log.filter((l) => !/404|deprecat|GPU stall/i.test(l)).slice(0, 4).join(' | ').slice(0, 900)); log = [];
   }
   await p.close();

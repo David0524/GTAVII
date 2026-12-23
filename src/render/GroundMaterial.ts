@@ -106,7 +106,8 @@ export function createGroundMaterial(): GroundMaterial {
   const procRough = select(onRoad, float(0.92).sub(patch.mul(0.12)), float(0.95));
   const dryRough = mix(procRough, clamp(orm.g.mul(1.05), 0.55, 1.0), w.mul(0.85));
   // direct light only (sun, lamp spots, headlights); the mirror image comes from the reflection pass
-  m.roughnessNode = mix(mix(dryRough, float(0.38), water.x.mul(shine)), float(0.12), water.y.mul(shine));
+  // (a lamp spot's highlight is far brighter than the lamp's own bowl on screen: with the pass on it is kept out of the way)
+  m.roughnessNode = mix(mix(dryRough, mix(float(0.45), float(0.85), wetU.ssr), water.x.mul(shine)), mix(float(0.2), float(0.9), wetU.ssr), water.y.mul(shine));
   m.metalnessNode = float(0);
   m.aoNode = mix(float(1), orm.r, w).mul(groundSkyView);
   // tangent space on a horizontal plane: T = +X (u), B = -Z (v runs with -z), N = +Y

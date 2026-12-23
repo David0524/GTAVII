@@ -16,6 +16,7 @@
  */
 import { shopRoomNode } from '../../interiors/windowRooms';
 import type { ExtMat } from './materials';
+import { additiveLight } from '../../render/additive';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type N = any;
@@ -307,7 +308,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   }
   if (def.kind === 'halo') {
     // a caged bulb's glow on the tile round it: additive, inverse-square-ish, after dusk (faint by day)
-    const hm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const hm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(hm);
     hm.polygonOffset = true; hm.polygonOffsetFactor = -3; hm.polygonOffsetUnits = -3;
     const q: N = uv().length();
     const g: N = float(1).div(q.div(0.07).pow(2).add(1)).sub(0.02).max(0).mul(smoothstep(0.45, 0.3, q));
@@ -360,7 +361,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // a lit shop window's light thrown on the pavement (additive, after dusk; no shadowed light): uv = (s from the bay
     // centre, metres out from the glass); vertex colour r = strength, g = half width of the glass, b = cool (fluorescent) mix.
     // The pool widens and fades out from the glass, with a soft dark band for the bulkhead's shadow right at the foot
-    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(sp);
     sp.polygonOffset = true; sp.polygonOffsetFactor = -4; sp.polygonOffsetUnits = -4;
     const u: N = abs(uv().x), dz: N = uv().y.max(0);
     const edge: N = vc.g.add(dz.mul(0.45));
@@ -373,7 +374,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   if (def.kind === 'spill') {
     // window-light spill on the wall round a lit window: an additive warm glow, uv = (s, y) from the window centre in
     // units of its half size (vertex colour g, b), brightest at the reveal and gone ~0.7 m out; only after dusk
-    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(sp);
     sp.polygonOffset = true; sp.polygonOffsetFactor = -2; sp.polygonOffsetUnits = -2;
     const q: N = vec2(abs(uv().x).sub(vc.g).max(0), abs(uv().y).sub(vc.b).max(0)).length();
     sp.colorNode = vec3(1.0, 0.62, 0.3).mul(smoothstep(0.75, 0.0, q)).mul(vc.r).mul(ctx.lightsOn.mul(0.09));
@@ -440,7 +441,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // window neon: additive glass tubes; the alpha is the tube (and its halo), the vertex colour the gas. Faint by day
     // (unlit tube glass and a weak glow against the daylight), full at night with the street lights wave
     const a: N = texture(maps.albedo, uv()).a;
-    const nm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const nm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }); additiveLight(nm);
     nm.colorNode = vc.mul(a).mul(mix(float(0.25), float(2.4), ctx.lightsOn));
     return nm;
   }

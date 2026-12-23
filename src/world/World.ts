@@ -6,6 +6,7 @@ import { heightAt, terrainLoaded } from '../shared/terrain';
 import { CHUNK_SIZE } from '../shared/geo';
 import { createFacadeMaterial } from '../render/FacadeMaterial';
 import { createGroundMaterial } from '../render/GroundMaterial';
+import { additiveLight } from '../render/additive';
 import { loadReport } from '../engine/debug/LoadReport';
 import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
@@ -83,7 +84,7 @@ export class World {
   readonly propMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
   /** Storefront spill on the sidewalk: additive, warm, radial falloff from the door; on with the street lights. */
   readonly spillMat = (() => {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(m);
     const d = length(sub(uv(), vec2(0.5, 0.0)).mul(vec2(1.0, 0.85)));
     m.colorNode = vertexColor().mul(float(1).sub(smoothstep(0.0, 0.9, d)).pow(1.6)).mul(streetLightUniforms.lightsOn).mul(0.55);
     return m;

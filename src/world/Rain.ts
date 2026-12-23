@@ -11,10 +11,11 @@ import * as THREE from 'three/webgpu';
 import { Fn, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cross, dot, float, floor, fract, hash, instanceIndex, max, mix, normalize, positionGeometry, screenSize, smoothstep, step, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { lampScatter } from '../render/lampLight';
 import { wetMapAt, wetU } from '../render/wetness';
+import { roofAt } from '../render/RainShelter';
 import type { QualitySettings } from '../engine/quality';
 
-const DROPS: Record<QualitySettings['name'], number> = { low: 1200, medium: 3500, high: 8000, ultra: 14000 };
-const SPLASHES: Record<QualitySettings['name'], number> = { low: 0, medium: 250, high: 700, ultra: 1200 };
+const DROPS: Record<QualitySettings['name'], number> = { low: 1500, medium: 6000, high: 16000, ultra: 24000 };
+const SPLASHES: Record<QualitySettings['name'], number> = { low: 0, medium: 700, high: 2400, ultra: 4000 };
 const SHUTTER = 1 / 60;
 
 function quads(n: number) {
@@ -58,7 +59,7 @@ export class Rain {
       const w: any = max(r, pixel.mul(0.6));
       const lamps: any = lampScatter(P, normalize(P.sub(cameraPosition)));
       lit.assign(vec3(this.ambient as any).mul(1.15).add(lamps));
-      alpha.assign(r.div(w).mul(0.5).mul(smoothstep(0.45, 1.2, dist)).mul(smoothstep(13, 8, dist)).mul(step(hash(i.add(40503)), wetU.rain)));
+      alpha.assign(r.div(w).mul(0.62).mul(smoothstep(0.45, 1.2, dist)).mul(smoothstep(13, 8, dist)).mul(step(hash(i.add(40503)), wetU.rain)).mul(step(roofAt(P.xz), P.y)));
       at.assign(q.xy);
       return (cameraProjectionMatrix as any).mul((cameraViewMatrix as any).mul(vec4(P.add(side.mul(q.x).mul(w)).add(v.mul(q.y.mul(SHUTTER))), 1)));
     })();
@@ -78,10 +79,10 @@ export class Rain {
       const c: any = floor(cameraPosition.xz.div(4)).mul(4);
       const xz: any = c.add(vec2(a.cos(), a.sin()).mul(rr)).toVar(), y: any = wetMapAt(xz).g.add(wetU.baseY);
       const P: any = vec3(xz.x, y.add(0.004), xz.y).toVar(), to: any = P.sub(cameraPosition).toVar(), dist: any = to.length();
-      const side: any = normalize(cross(vec3(0, 1, 0), to)), size: any = mix(float(0.014), float(0.034), hash(k.add(23)));
+      const side: any = normalize(cross(vec3(0, 1, 0), to)), size: any = mix(float(0.007), float(0.024), hash(k.add(23)).pow(2));
       const q: any = positionGeometry, grow: any = age.sqrt();
       lit.assign(vec3(this.ambient as any).mul(1.3).add(lampScatter(P.add(vec3(0, 0.05, 0)), normalize(to))));
-      alpha.assign(float(1).sub(age).mul(0.55).mul(smoothstep(R, R * 0.6, dist)).mul(smoothstep(0.6, 1.4, dist)).mul(step(hash(k.add(77)), wetU.rain)));
+      alpha.assign(float(1).sub(age).mul(0.42).mul(smoothstep(R, R * 0.6, dist)).mul(smoothstep(0.6, 1.4, dist)).mul(step(hash(k.add(77)), wetU.rain)).mul(step(roofAt(xz), y.add(1.6))));
       at.assign(vec3(q.xy, age));
       return (cameraProjectionMatrix as any).mul((cameraViewMatrix as any).mul(vec4(P.add(side.mul(q.x).mul(size).mul(grow.mul(0.8).add(0.3))).add(vec3(0, 1, 0).mul(q.y.mul(size).mul(1.5))), 1)));
     })();

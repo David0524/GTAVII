@@ -7,14 +7,14 @@
  *   trace      half resolution, wet pixels only: a screen-space march to the ray's exit from the screen (24 steps, 4
  *              bisections). A ray that finds nothing takes the picture where it leaves the frame (sky, or the wall
  *              going on upwards), and the sky's horizon colour if something nearer stands there.
- *   resolve    in the post graph, wet pixels only: a vertical blur that grows with the film's roughness (wet asphalt
+ *   resolve    in the post graph, wet pixels only: a vertical blur (mips) that grows with the film's roughness (wet asphalt
  *              smears lights into streaks towards the viewer), then Fresnel over the shaded ground.
  * Dry: no pass is drawn and the resolve is one uniform compare.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import {
-  Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, interleavedGradientNoise, max, min, mix, normalize, passTexture, reflect,
+  Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, interleavedGradientNoise, max, min, mix, mx_noise_vec3, normalize, passTexture, reflect,
   screenCoordinate, select, smoothstep, uniform, uv, vec2, vec3, vec4,
 } from 'three/tsl';
 import { rippleSlope, waterFresnel, wetU } from './wetness';
@@ -31,7 +31,7 @@ const coverOf = (m: any): any => smoothstep(0.0, FILM_MASK * 0.9, m);
 const Base = THREE.TempNode as any, NodeMaterial = THREE.NodeMaterial as any;
 export class WetReflectionNode extends Base {
   static get type() { return 'WetReflectionNode'; }
-  readonly target = new THREE.RenderTarget(1, 1, { depthBuffer: false, type: THREE.HalfFloatType });
+  readonly target = new THREE.RenderTarget(1, 1, { depthBuffer: false, type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
   scale = 0.5;
   /** passes drawn so far (tests: it must stand still on a dry street) */
   passes = 0;
@@ -75,6 +75,9 @@ export class WetReflectionNode extends Base {
         If(wetU.rain.greaterThan(0.01).and(m.greaterThan(FILM_MASK)).and(dist.lessThan(30)), () => {
           rip.assign(rippleSlope(W.xz, wetU.time, wetU.rain).mul(sharpOf(m)).mul(smoothstep(30, 8, dist)));
         });
+        // no road is flat: a slow roll that bends the picture, and the film riding over the grit (standing water levels both)
+        const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.011).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)));
+        rip.addAssign(roll.mul(float(1).sub(sharpOf(m).mul(0.93))));
         const N: any = normalize(view.mul(vec4(rip.x, 1, rip.y, 0)).xyz), V: any = P.div(dist);
         const R: any = reflect(V, N).toVar();
         // the ray's far end, kept in front of the camera; then its track in clip space, cut where it leaves the screen
@@ -125,11 +128,12 @@ export class WetReflectionNode extends Base {
         If(m.greaterThan(0.02), () => {
           const P: any = getViewPosition(p, depth.sample(p).r, projInv), dir: any = normalize(this.camWorld.mul(vec4(P, 0)).xyz);
           const sharp: any = sharpOf(m), rough: any = mix(float(0.42), float(0.03), sharp);
-          const reach: any = mix(float(0.05), float(0.0012), sharp), n: any = interleavedGradientNoise(screenCoordinate.xy).sub(0.5);
+          // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
+          const reach: any = mix(float(0.05), float(0.0012), sharp), lod: any = mix(float(2.4), float(0), sharp.sqrt());
           const sum: any = vec4(0).toVar();
           for (let i = -TAPS; i <= TAPS; i++) {
-            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(n.mul(reach).mul(0.16 * (i % 2 ? 1 : -1)), float(f).add(n.mul(1 / TAPS)).mul(reach));
-            sum.addAssign(this.out.sample(p.add(o)).mul(g));
+            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(0.1 * Math.sin(i * 2.4)), reach.mul(f));
+            sum.addAssign(this.out.sample(p.add(o)).level(lod).mul(g));
           }
           const refl: any = sum.rgb.div(max(sum.a, 1e-3)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.05, sum.a));
           c.assign(mix(c, refl, F));

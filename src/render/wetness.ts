@@ -9,9 +9,10 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, mix, normalize, positionWorld, pow, select, smoothstep, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, If, abs, cameraPosition, clamp, dot, float, floor, fract, hash, max, mix, normalize, positionWorld, pow, select, smoothstep, step, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { StreetRec } from '../ui/Minimap';
+import { shelterAt } from './RainShelter';
 
 export const WET_N = 512, WET_CELL = 0.5, WET_SPAN = WET_N * WET_CELL;
 /** kerb distance is stored for -4 m (on the sidewalk) .. 8 m (out on the roadway) */
@@ -51,14 +52,16 @@ export function groundWater(o: { n2: any; n3: any; n4: any; fine: any; onRoad: a
       const xz: any = positionWorld.xz, uv: any = xz.sub(wetU.origin).div(WET_SPAN);
       const inside: any = smoothstep(0.5, 0.46, max(abs(uv.x.sub(0.5)), abs(uv.y.sub(0.5))));
       const kerb: any = mix(float(2.5), wetMap.sample(uv).level(0).r.mul(12).sub(4), inside);
-      const bumps: any = o.n2.sub(0.5).mul(0.75).add(o.n4.sub(0.5).mul(0.5)).add(o.n3.sub(0.5).mul(0.16).mul(o.fine));
+      const bumps: any = o.n2.sub(0.5).mul(1.05).add(o.n4.sub(0.5).mul(0.55)).add(o.n3.sub(0.5).mul(0.14).mul(o.fine));
       // roadway: the crown is high and the gutter low; sidewalk: near level, each flag settled a little differently
-      const road: any = float(0.2).add(smoothstep(0.0, 3.2, kerb).mul(0.36)).add(bumps);
+      const road: any = float(0.2).add(smoothstep(0.0, 3.2, kerb).mul(0.32)).add(bumps);
       const walk: any = float(0.55).add(bumps.mul(0.8)).add(o.slab.mul(2.2)).sub(o.joint.mul(0.2));
       const h: any = select(o.onRoad, road, walk).toVar();
       const w: any = wetU.wet;
-      out.x.assign(clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.35), 0, 1));
-      out.y.assign(smoothstep(0.0, 0.05, w.mul(0.75).sub(0.42).sub(h)));
+      // dry under an awning, a marquee, a scaffold; the edge wanders with the drips and the splash
+      const cover: any = shelterAt(xz.add(vec2(o.n4.sub(0.5), o.n2.sub(0.5)).mul(0.9)).add(o.n3.sub(0.5).mul(0.12)), positionWorld.y), open: any = float(1).sub(cover.mul(0.92));
+      out.x.assign(open.mul(clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.35), 0, 1)));
+      out.y.assign(step(cover, 0.5).mul(smoothstep(0.0, 0.05, w.mul(0.8).sub(0.4).sub(h))));
       out.z.assign(kerb);
     });
     return out;
