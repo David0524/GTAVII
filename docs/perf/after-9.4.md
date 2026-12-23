@@ -1,0 +1,25 @@
+# To measure after the 9.4 gate
+
+Working list. Figures here are the owners' own unless marked PERF; nothing below has been re-measured by PERF yet.
+
+## Commits
+- vehicles 42d7f70a2 (idle hero GPU buffers drop; expect heroCache <= ~64 MB / ~400 buffers vs 103 MB / 793) + 771643960 (box truck)
+- exteriors b490613f (KTX2 atlases via extAtlas; needs engine line in ExteriorHeroes.material): measure Low atlas bytes (~48 MB -> ~3.1 MB), names ext:*
+- interiors c91354de (goodsAtlas/streetStrip 512 wide on Low, named interiors.*; card atlas pages named)
+- characters d48852fa6 (garment-kit textures on demand; Mayhew scene 96 -> 16 MB, leads 98.7 -> 29.3 MB compressed)
+- vehicles 6fa13d951 (LOD1 r4), edce5d26d (night glass panorama), 0452dce1f (moving-promotion flash)
+- characters 316642040 (HeadLibrary LRU really evicts + disposes; on top of d48852fa6; main bc68557fa): confirm HeadLibrary <= 20 heads / buffers at 30-min soak
+- interiors b4e1e3bd (intLite branch 1; re-measure diner/Corwin/Penn with ?intLite=0 vs on)
+- vehicles a30358b78 (L2 parked skip, ?parkskip=0: interleaved A/B + abboard, GL uploads/bufferSubData) + b1008008a (hero 64 MB byte cap, ?herocap=0)
+- sim 3da4e6e2 (lever 2: megamorphic peds -> 1 hidden class; Node High 0.72->0.40, Low 0.355->0.19; re-measure in-game 'sim' section + sim.lastUpdateMs)
+- vehicles 71d772c4c (L1a vehmerge; draws 1170->1046 self-measured High; WATCH fragment cost: merged shader evaluates 3 looks/pixel — interleaved ?vehmerge=0 pairs: GL draws, FB binds, total CPU, GPU proxy + abshots --parked board)
+- characters: 1d06e1a95 (supersedes 08c8d5b63, whose foot-IK was wrong) vs parent 08c8d5b63~1 - GC count/ms + crowd ms in x15 crowd+walk, interleaved; abboard foot-IK vs ?oldalign. Owner: ~24 KB per ped-frame still allocated walking (from ~62)
+- exteriors: 164443c1 (street reflection on clear shop glass; replaces f1836e13) - High interleaved A/B ?clearhold=0 vs ?clearhold=0&glasstrace=0 at a storefront; owner claims +17% close-up in own rig, zero in shipping default and on Low
+
+## High/Ultra 15x rerun
+- after the 9.4 gate: High/Ultra 15x breakdown with long windows, interleaved base/variant pairs (oversight 12-17)
+- x15 --views=night --window=90 ; per tier: base, shadows0, base, post0, base, sound0, base, sim0, base, pbr0, base, lampspots0
+
+## Notes for the 9.4 gate
+- 12-23 oversight: judge Low on textures+RTs, limit 94.3 MB (live 75.4 +25%). Rerun Low once on engine's head with vegetation impostor depth freed + 1024x256 Low sky (4496222b kept). Report GPU RSS + what the growth is. Step 2: give spread per build; 9-10 s frames or 28 s links repeating on 9.4 only = FAIL.
+- GPU RSS growth Low live->01247ab1 = +192 MB: textures +57 (RGBA8-equiv 76.0->133.4, IF SwiftShader stores ETC2/ASTC decompressed - unverified), buffers +13.5 (131.2->144.7), rest ~120 unattributed; live programs 98->244 (2.5x), likely shader/JIT memory - inference. Tell oversight in the step 2 report.
