@@ -76,10 +76,11 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
     await draw(true); if (id) await step(`M${missionNum(st0.mission)}.${st0.id ?? 'start'} cutscene: ${id}`, true, `watched to the end, ${got.size} of ${last?.n ?? '?'} shots photographed, ${last?.dur?.toFixed?.(0) ?? '?'} s long`, false);
   };
   const missionNum = (id) => { for (const f of fs.readdirSync(path.join(W, 'content/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(W, 'content/missions', f), 'utf8')); if (m.id === id) return m.number; } return 1; };
+  let opening = Number(FROM) > 1; // M1's film before a run that does not play M1: held Enter, as a player who has seen it
   const modals = async () => { for (let i = 0; i < 8; i++) {
     const s = await ev(() => { const c = document.querySelector('.u-choices'), open = !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; return { screen: window.__T74.screen, open, card: !!document.querySelector('.u-mcard.on') }; });
     if (s?.open >= 0) { await lines(); spoken({ choice: await picked(s.open) }); await tap(String(s.open + 1)); await sleep(500); await tap(String(s.open + 1)); await sleep(900); continue; }
-    if (s?.screen === 'cutscene' && PLAY) { await watch(); continue; }
+    if (s?.screen === 'cutscene' && PLAY && !opening) { await watch(); continue; }
     if (s?.screen === 'cutscene') { await p.keyboard.down('Enter'); await sleep(2500); await p.keyboard.up('Enter'); await sleep(500); continue; }
     if (s?.screen && !['play', 'hud', 'loading'].includes(s.screen)) { await tap('Escape'); await sleep(900); continue; }
     return;
@@ -135,6 +136,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
     await ev(() => { [...document.querySelectorAll('button')].find((x) => /^new game$/i.test(x.textContent.trim()))?.click(); });
     await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {});
     for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals();
+    opening = false;
     // a car set down somewhere: held above the spot, frame by frame, until the ground there exists (it is built a chunk at a time), then
     // put on it. Without the hold it fell through the city (sr4). The street's height is the last one he really stood at
     await ev(() => { let run = 0; window.__carTo = (x, z) => { const T = window.__T74, v = T.driving.car.v, W = T.physics.world, R = T.RAPIER, me = ++run, y0 = window.__carY ?? v.object.position.y, yaw = v.object.rotation.y; let n = 0;
@@ -159,7 +161,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         if (r.lead) { const sw = await ev((l) => window.__T74.missions.host.switchLead(l, null, 'hard').then((v) => v), r.lead); await step(`M${num} play as ${r.lead.slice(5)}`, sw === true && (await state()).lead === r.lead, 'as the lead picker does'); }
         // to its start as a player goes, on foot and in by the door; this was a jump that nobody wrote down
         let talked = r.t0 !== r.t1 ? `CLOCK set by the bot, ${r.t0} to ${r.t1}; ` : '';
-        if (r.at) { if (PLAY) talked += `to its start: ${await travel(r.at, r.room, r.type === 'talk' ? 14 : 0, r.type === 'talk' ? 14 : 6, async () => (await state()).mission === id)}`; else await jump(r.at, r.room, r.type === 'talk' ? 14 : 0); }
+        if (r.at) { if (PLAY) { /* no job is on, so no route is drawn: a cross on the map, as a player pencils it */ const pin = (at) => ev((q) => { const T = window.__T74, P = T.player.pos; T.ui.model.setWaypoint(q ? { x: q[0], z: q[1] } : null, { x: P.x, z: P.z, inVehicle: !!T.driving?.driving }); return !!T.ui.model.route; }, at); talked += `waypoint on the map${await pin(r.at) === true ? '' : ' (no route yet)'}; to its start: ${await travel(r.at, r.room, r.type === 'talk' ? 14 : 0, r.type === 'talk' ? 14 : 6, async () => (await state()).mission === id)}`; await pin(null); } else await jump(r.at, r.room, r.type === 'talk' ? 14 : 0); }
         if (r.type === 'talk') { let g = null; for (let i = 0; i < 60 && !g; i++) { await sleep(1500); const a = await around(60); g = a?.[r.who] !== undefined ? a : null; } talked += g ? `${r.who.slice(5)} stands ${g[r.who]} m off; ` : `${r.who} NOT in the world; `;
           const gv = PLAY ? await ev((mid) => { const g = window.__T74.missions.givers.get(mid); return g ? { x: g.x, z: g.z } : null; }, id) : null, gw = gv && !gv.__err ? await L.walkTo(gv, { radius: 1.8, budget: 60, run: false, route: false }) : null; if (gw) talked += gw.ok ? `WALKED up to him, ${gw.path} m; ` : `(${gw.why}) `;
           if (!gw?.ok) { if (PLAY) talked += 'JUMPED up to him; '; await ev((mid) => { const m = window.__T74.missions, g = m.givers.get(mid); if (g) window.__T74.player.teleport(g.x + 1.4, window.__T74.player.pos.y, g.z, 0); }, id); } await sleep(gw?.ok ? 800 : 3000); const lab = await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null); talked += `context ${lab}; `; if (lab === 'talk') await tap('KeyE'); await sleep(2500); if ((await state()).mission !== id) { await ev((mid) => window.__T74.missions.talk(mid), id); talked += 'begun by missions.talk (bot) ; '; } }
