@@ -94,3 +94,21 @@ So the pictures must ship GPU-compressed (KTX2). My earlier 20 MB for 96 people 
   - small marks at the belt, collar and cuffs at 4 m;
   - no far mesh yet; not tried walking, in the street, with shadows, or on WebGPU;
   - every person still needs an adult check, front and side, before shipping.
+
+## Heads fixed at the source (2026-12-23)
+
+Board: `shots/crowd/004_baked_heads.jpg`. Average brightness (linear), new body divided by the full-detail person, same light, front and 3/4 averaged, first 7 people. Target: within 5%.
+
+| | before (board 003) | now |
+|---|---|---|
+| face | 0.40-0.66 | **0.99-1.00** |
+| hair | 0.88-1.49 | 1.00-1.02, one man 1.10 |
+| top | 0.65-0.71 | 0.97-1.02, one shirt 0.90 |
+| legs | 0.64-0.82 | 0.98-1.02 |
+
+(Hair could not be measured on person 6: the region reads as empty.)
+
+- **Causes:** the picture held shading that was then lit again (up to a third of the loss on cloth); the hair hull wrapped the forehead, temples and ears; skin's own light response, which a plain material lacks; and the plain material's grey sheen on black hair.
+- **Fixes:** colour is read from the materials unlit; the hull is cut by a mask rendered from the hair alone; each head's skin and hair are scaled to the full person's average; almost no sheen on hair. The game's crowd material must do the same with the `cut` attribute.
+- **Open, seen at about 1 m:** scan heads (person 5, 12,000 triangles before) lose shape round the eyes and nose at 700 triangles; ragged collars; the big afro's edge is stringy from the side.
+- The match holds for the test light only. Street light, night and shadow still have to be compared.

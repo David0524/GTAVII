@@ -4,7 +4,7 @@
  * stay, sun direction doesn't.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, float, mix, texture, uv } from 'three/tsl';
+import { attribute, float, mix, normalView, vec3, texture, uv } from 'three/tsl';
 import { collect, lowMesh, type View } from './lowmesh';
 import { createCharacterFactory } from '../../../src/characters/index';
 import { generateAppearance } from '../../../src/characters/body/appearance';
@@ -16,7 +16,9 @@ const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: true, force
 await renderer.init(); renderer.toneMapping = THREE.NoToneMapping;
 const factory = await createCharacterFactory({ quality: 'high', baseUrl: '/', renderer: renderer as never }) as any;
 const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 10);
-const hemi = new THREE.HemisphereLight(0xffffff, 0x9a9a9a, Math.PI); scene.add(hemi);
+const Q = new URLSearchParams(location.search);
+// the same light from everywhere: the picture is the surface's own colour, and the game lights it once (0x9a9a9a from below darkened it, then the game shaded it again: ?softbake)
+const hemi = new THREE.HemisphereLight(0xffffff, Q.has('softbake') ? 0x9a9a9a : 0xffffff, Math.PI); scene.add(hemi);
 export const DIRS: [string, number][] = [['front', 0], ['right', Math.PI / 2], ['back', Math.PI], ['left', -Math.PI / 2]];
 
 async function build(seed: number, archetype: string) {
@@ -61,10 +63,18 @@ function bleed(im: ImageData, r: [number, number, number, number]) {
   const [X, Y, W, H] = r, d = im.data, at = (x: number, y: number) => ((Y + y) * im.width + X + x) * 4, ok = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) ok[y * W + x] = d[at(x, y) + 3] > 127 ? 1 : 0;
   for (let it = 0; it < 24; it++) { const add: number[] = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (ok[y * W + x]) continue; let n = 0; const c = [0, 0, 0]; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H || !ok[b * W + a]) continue; n++; for (let k = 0; k < 3; k++) c[k] += d[at(a, b) + k]; } if (n) { for (let k = 0; k < 3; k++) d[at(x, y) + k] = c[k] / n; add.push(y * W + x); } } if (!add.length) break; for (const a of add) ok[a] = 1; }
 }
-async function atlas(views: View[]) {
+async function atlas(views: View[], root: THREE.Object3D) {
   const c = new OffscreenCanvas(AW, AH), x = c.getContext('2d', { willReadFrequently: true })!, im = new ImageData(AW, AH);
   for (const v of views) { const q = await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]]), s = q.getContext('2d')!.getImageData(0, 0, v.rect[2], v.rect[3]); for (let y = 0; y < v.rect[3]; y++) im.data.set(s.data.subarray(y * v.rect[2] * 4, (y + 1) * v.rect[2] * 4), ((v.rect[1] + y) * AW + v.rect[0]) * 4); bleed(im, v.rect); const o = outline(im, v.rect); for (let y = 0; y < v.rect[3]; y++) for (let k = 0; k < v.rect[2]; k++) { const a = ((v.rect[1] + y) * AW + v.rect[0] + k) * 4 + 3; if (!o[y * v.rect[2] + k]) im.data[a] = 255; } }
-  x.putImageData(im, 0, 0); return { c, im };
+  // head pictures' alpha is the hair alone (what shows of it), which cuts the hull; everything else draws opaque
+  const undo: (() => void)[] = []; root.traverse((q: any) => { if (!q.isMesh) return; if (q.userData.hh) q.geometry.setAttribute('hh', new THREE.BufferAttribute(q.userData.hh, 1)); /* attached now: an unused attribute is emptied with the hair's arrays at its first draw */ const m = q.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, depthWrite: m.depthWrite, map: m.map }); b.colorNode = q.geometry.attributes.hh ? vec3(attribute('hh', 'float') as any) : vec3(0); b.opacityNode = m.opacityNode; q.material = b; undo.push(() => { q.material = m; b.dispose(); }); });
+  for (const v of views) if (v.head) { const q = await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]]), W = v.rect[2], R = v.rect[3], s = q.getContext('2d')!.getImageData(0, 0, W, R).data; const cov = new Float32Array(W * R); for (let k = 0; k < W * R; k++) cov[k] = (s[k * 4] / 255) * (s[k * 4 + 3] / 255);
+    // thin curly hair covers half a texel here and half there: the mask is the local maximum, so it reads as one mass
+    for (let y = 0; y < R; y++) for (let x = 0; x < W; x++) { let m = 0, t = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const c = cov[Math.min(R - 1, Math.max(0, y + j)) * W + Math.min(W - 1, Math.max(0, x + i))]; m = Math.max(m, c); t += c; } im.data[((v.rect[1] + y) * AW + v.rect[0] + x) * 4 + 3] = Math.min(255, 255 * 1.6 * (m + t / 9) / 2); } }
+  undo.forEach((f) => f());
+  // two opaque files: a PNG with alpha drops the colour where the alpha is 0
+  const rgb = new ImageData(new Uint8ClampedArray(im.data), AW, AH), c2 = new OffscreenCanvas(AW, AH), mk = new ImageData(AW, AH); for (let k = 0; k < im.data.length; k += 4) { rgb.data[k + 3] = mk.data[k + 3] = 255; mk.data[k] = mk.data[k + 1] = mk.data[k + 2] = im.data[k + 3]; }
+  x.putImageData(rgb, 0, 0); c2.getContext('2d')!.putImageData(mk, 0, 0); return { c, c2, im };
 }
 const lights = () => { const g = new THREE.Group(); g.add(new THREE.HemisphereLight(0xcfdcf0, 0x6a6258, 1.6)); const s = new THREE.DirectionalLight(0xfff4e6, 2.4); s.position.set(3, 5, 4); g.add(s); return g; };
 async function persp(root: THREE.Object3D, dist: number, yaw: number, H: number) {
@@ -77,24 +87,59 @@ async function persp(root: THREE.Object3D, dist: number, yaw: number, H: number)
   const c = new OffscreenCanvas(cw, ch); c.getContext('2d')!.putImageData(o, 0, 0); return c;
 }
 
+/** draws the person's own surface colour, unlit: each material's colour and opacity nodes on a basic material. Returns the undo. */
+function unlit(root: THREE.Object3D) {
+  const undo: (() => void)[] = [];
+  root.traverse((o: any) => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, alphaToCoverage: m.alphaToCoverage, depthWrite: m.depthWrite, map: m.map, color: m.color, vertexColors: m.vertexColors, opacity: m.opacity }); b.colorNode = m.colorNode; b.opacityNode = m.opacityNode; b.alphaTestNode = m.alphaTestNode; b.positionNode = m.positionNode; b.fog = false; o.material = b; undo.push(() => { o.material = m; b.dispose(); }); });
+  return () => undo.forEach((f) => f());
+}
+
+/** scales the head pictures' linear brightness: skin by one factor, hair (their alpha) by another */
+function calibrate(im: ImageData, views: View[], skin: number, hair: number) {
+  const L = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), S = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+  for (const v of views) if (v.head) for (let y = 0; y < v.rect[3]; y++) for (let x = 0; x < v.rect[2]; x++) { const o = ((v.rect[1] + y) * AW + v.rect[0] + x) * 4, h = im.data[o + 3] / 255, g = skin + (hair - skin) * h; for (let k = 0; k < 3; k++) im.data[o + k] = Math.round(255 * Math.min(1, S(L(im.data[o + k] / 255) * g))); }
+}
+
+/** mean linear luminance of the face, hair, top and trouser regions under the preview light: [front, 3/4] averaged */
+async function lum(hp: THREE.Vector3, H: number) {
+  const L = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), out: Record<string, number> = {};
+  const mean = (c: OffscreenCanvas, x0: number, y0: number, x1: number, y1: number) => { const w = c.width, h = c.height, d = c.getContext('2d')!.getImageData(0, 0, w, h).data; let t = 0, n = 0; for (let y = Math.floor(y0 * h); y < y1 * h; y++) for (let x = Math.floor(x0 * w); x < x1 * w; x++) { const o = (y * w + x) * 4; if (d[o + 3] < 200) continue; n++; t += 0.2126 * L(d[o] / 255) + 0.7152 * L(d[o + 1] / 255) + 0.0722 * L(d[o + 2] / 255); } return n ? t / n : 0; };
+  for (const yaw of [0, 0.8]) {
+    const hd = await view(yaw, [hp.x, hp.y + 0.08, hp.z], [0.19, 0.19], [128, 128]), bd = await view(yaw, [0, H / 2, 0], [0.55, 1.1], [128, 256]);
+    // head view: 0.38 m a side, centre 8 cm over the head joint
+    for (const [k, v] of [['face', mean(hd, 0.36 + (yaw ? 0.12 : 0), 0.45, 0.64 + (yaw ? 0.06 : 0), 0.74)], ['hair', mean(hd, 0.3, 0.12, 0.7, 0.3)], ['top', mean(bd, 0.42, 0.26, 0.58, 0.42)], ['legs', mean(bd, 0.3, 0.55, 0.7, 0.8)]] as const) out[k] = (out[k] ?? 0) + v / 2;
+  }
+  return out;
+}
+
 (window as any).bake = async (seed: number, archetype: string, preview: number[]) => {
   const { ch, g, app, o, headId } = await build(seed, archetype), H = app.stature, hp = ch.jointWorld('Head') as THREE.Vector3;
   ch.object.updateMatrixWorld(true);
-  const soup = collect(ch.object, (ch.jointWorld('pelvis') as THREE.Vector3).y); // before the first draw: the hair's CPU arrays are released after it
+  const soup = collect(ch.object, (ch.jointWorld('pelvis') as THREE.Vector3).y, (ch.jointWorld('eye_l') as THREE.Vector3).clone()); // before the first draw: the hair's CPU arrays are released after it
   await view(0, [0, H / 2, 0], [0.5, 1], [32, 64]); // links the programs
-  const t0 = performance.now(), views = viewsFor(H, hp), { c, im } = await atlas(views), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 700, body: 1500, hull: [20, 14] }), t2 = performance.now();
-  const shots: string[] = [];
-  if (preview.length) {
-    const tex = new THREE.DataTexture(new Uint8Array(im.data), AW, AH); { const d = tex.image.data as Uint8Array, row = AW * 4, q = new Uint8Array(row); for (let y = 0; y < AH / 2; y++) { const a = y * row, b = (AH - 1 - y) * row; q.set(d.subarray(a, a + row)); d.copyWithin(a, b, b + row); d.set(q, b); } }
+  const t0 = performance.now(), views = viewsFor(H, hp), lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 700, body: 1500, hull: [20, 14] }), t2 = performance.now();
+  lit();
+  const heads: string[] = []; const shots: string[] = []; const light: Record<string, Record<string, number>> = {};
+  {
+    const fill = (d: Uint8Array) => { d.set(im.data); const row = AW * 4, q = new Uint8Array(row); for (let y = 0; y < AH / 2; y++) { const a = y * row, b = (AH - 1 - y) * row; q.set(d.subarray(a, a + row)); d.copyWithin(a, b, b + row); d.set(q, b); } }; const tex = new THREE.DataTexture(new Uint8Array(im.data.length), AW, AH); fill(tex.image.data as Uint8Array);
     tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 4; tex.needsUpdate = true;
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(low.pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(low.nrm, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(low.uv, 2)); geo.setAttribute('cut', new THREE.BufferAttribute(low.cut, 1)); geo.setIndex(new THREE.BufferAttribute(low.idx, 1));
-    const m = new THREE.MeshStandardNodeMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide }); m.opacityNode = mix(float(1), texture(tex, uv()).a, attribute('cut', 'float') as any); m.alphaTest = 0.45; const mesh = new THREE.Mesh(geo, m);
+    const m = new THREE.MeshPhysicalNodeMaterial({ roughness: 0.8, side: THREE.DoubleSide }); m.colorNode = texture(tex, uv()).rgb; // not `map`: its alpha (the hair mask) would cut the face too
+    m.opacityNode = mix(float(1), texture(tex, uv()).a, attribute('cut', 'float') as any); m.alphaTest = 0.45; const ct = attribute('cut', 'float') as any; m.roughnessNode = mix(float(0.8), float(1), ct); m.specularIntensityNode = mix(float(1), float(0.15), ct); /* on near-black hair the default 4% reflectance was brighter than the hair */ const mesh = new THREE.Mesh(geo, m);
     const L = lights(); hemi.visible = false; scene.add(L);
-    for (const which of ['full', 'low']) { ch.object.visible = which === 'full'; if (which === 'low') g.add(mesh); for (const d of preview) for (const yaw of d <= 5 ? [0, 0.9] : [0.45]) shots.push(await b64(await persp(g, d, yaw, H))); }
+    for (const which of ['full', 'low']) { ch.object.visible = which === 'full'; if (which === 'low') g.add(mesh); light[which] = await lum(hp, H);
+      if (which === 'low') {
+        // skin and hair answer light in ways the crowd's plain material doesn't (sheen, scattering, strand highlights): their average is matched here
+        light.uncalibrated = light.low; const gain = (k: string) => (light.full[k] > 1e-4 && light.low[k] > 1e-4 ? Math.min(1.5, Math.max(0.6, light.full[k] / light.low[k])) : 1);
+        for (let pass = 0; pass < 2; pass++) { calibrate(im, views, gain('face'), gain('hair')); fill(tex.image.data as Uint8Array); tex.needsUpdate = true; light.low = await lum(hp, H); }
+      }
+      if (Q.has('heads')) { const row = new OffscreenCanvas(1536, 384), rx = row.getContext('2d')!; let k = 0; const hv = async () => { for (const yaw of [0, 0.8]) rx.drawImage(await view(yaw, [hp.x, hp.y + 0.08, hp.z], [0.19, 0.19], [384, 384]), 384 * k++, 0); }; await hv(); const u: (() => void)[] = []; g.traverse((o: any) => { if (o.isMesh && o.visible) { const m = o.material, b = new THREE.MeshBasicNodeMaterial({ side: 2, transparent: m.transparent, alphaTest: m.alphaTest }); b.colorNode = normalView.mul(0.5).add(0.5) as any; b.opacityNode = m.opacityNode; o.material = b; u.push(() => { o.material = m; }); } }); await hv(); u.forEach((f) => f()); heads.push(await b64(row)); }
+      for (const d of preview) for (const yaw of d <= 5 ? [0, 0.9] : [0.45]) shots.push(await b64(await persp(g, d, yaw, H))); }
     hemi.visible = true; L.removeFromParent(); mesh.removeFromParent(); geo.dispose(); m.dispose(); tex.dispose();
   }
   const bytes = low.stats.verts * 24 + low.idx.length * 2; // packed: 16-bit position, 8-bit normal, 16-bit uv, 4 bones + weights, cut
-  const r = { png: await b64(c), idx: Array.from(low.idx), meshKB: +(bytes / 1024).toFixed(1), shots, seed, archetype, age: app.age, sex: app.sex, stature: H, headId, hair: app.hair.style, hairColor: app.hair.color, uniform: o.uniform ?? null, viewsMs: Math.round(t1 - t0), meshMs: Math.round(t2 - t1), low: low.stats };
+  { const px = new ImageData(new Uint8ClampedArray(im.data), AW, AH); for (let k = 3; k < px.data.length; k += 4) px.data[k] = 255; c.getContext('2d')!.putImageData(px, 0, 0); }
+  const r = { png: await b64(c), mask: await b64(c2), idx: Array.from(low.idx), meshKB: +(bytes / 1024).toFixed(1), shots, heads, seed, archetype, age: app.age, sex: app.sex, stature: H, headId, hair: app.hair.style, hairColor: app.hair.color, uniform: o.uniform ?? null, viewsMs: Math.round(t1 - t0), meshMs: Math.round(t2 - t1), low: low.stats, ...Object.fromEntries((['uncalibrated', 'low'] as const).map((w) => [w === 'low' ? 'ratio' : 'ratio0', Object.fromEntries(Object.keys(light.full).map((k) => [k, light.full[k] > 1e-4 ? +(light[w][k] / light.full[k]).toFixed(3) : null]))])) };
   g.removeFromParent(); ch.dispose(); return r;
 };
 (window as any).ready = true;

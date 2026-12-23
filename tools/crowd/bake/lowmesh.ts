@@ -8,25 +8,27 @@ import { CROWD_INDEX } from '../../../src/characters/crowd/bake';
 export interface Soup { pos: Float32Array; nrm: Float32Array; ji: Uint8Array; jw: Float32Array; hair: Uint8Array; head: Uint8Array; idx: Uint32Array }
 export interface View { yaw: number; cx: [number, number, number]; half: [number, number]; rect: [number, number, number, number]; head: boolean }
 const HEAD = new Set(['Head', 'jaw', 'eye_l', 'eye_r']);
-const GLASS = new Set<number>([KIND.lens, KIND.metal]);
+/** at eye height: spectacles, whatever they are made of */
+const NOT_FACE = new Set<number>([KIND.lens, KIND.metal, KIND.rubber, KIND.leather, KIND.cloth]);
 const jIndex = new Map(JOINTS.map((j, i) => [j.name, i]));
 
 const BARY: number[][] = []; for (let a = 0; a <= 5; a++) for (let b = 0; a + b <= 5; b++) BARY.push([(a + 0.1) / 5.3, (b + 0.1) / 5.3, (5 - a - b + 0.1) / 5.3]);
 const PELVIS = jIndex.get('pelvis')!;
 
 /** every drawn triangle in the rest pose (character space), bones mapped to the crowd skeleton */
-export function collect(root: THREE.Object3D, hipY: number): Soup {
-  root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), P: number[] = [], N: number[] = [], J: number[] = [], W: number[] = [], H: number[] = [], HD: number[] = [], I: number[] = [], v = new THREE.Vector3();
+export function collect(root: THREE.Object3D, hipY: number, eye: THREE.Vector3): Soup {
+  root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), P: number[] = [], N: number[] = [], J: number[] = [], W: number[] = [], H: number[] = [], HD: number[] = [], LASH: number[] = [], I: number[] = [], v = new THREE.Vector3();
   root.traverse((o) => {
     const m = o as THREE.SkinnedMesh; if (!m.isMesh || !m.visible) return;
-    const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, m1 = g.attributes.m1, kinds = m1 && !g.attributes.tangent ? m1 : null, base = P.length / 3;
+    const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, m1 = g.attributes.m1, card = g.attributes.hkind, kinds = m1 && !g.attributes.tangent ? m1 : null, base = P.length / 3;
     const merged = !!g.attributes.tangent && !!m1 && m.name !== 'hair'; // head + hair in one draw: the face part is marked (7, 5) in m1
     if (m.name === 'hair') return; // brows, lashes: they are in the picture
     const bones = m.isSkinnedMesh ? m.skeleton.bones.map((b) => jIndex.get(b.name) ?? -1) : null;
     for (let k = 0; k < p.count; k++) {
       v.fromBufferAttribute(p, k); if (m.isSkinnedMesh) m.applyBoneTransform(k, v); v.applyMatrix4(m.matrixWorld).applyMatrix4(inv); P.push(v.x, v.y, v.z);
       N.push(n.getX(k), n.getY(k), n.getZ(k));
-      const isHair = m.name === 'hairMH' || (merged && !(Math.abs(m1.getX(k) - 7) < 0.1 && Math.abs(m1.getY(k) - 5) < 0.1)); H.push(isHair ? 1 : 0);
+      const lash = !!card && card.getX(k) > 0.5 && Math.abs(v.y - eye.y) < 0.022 && v.z > eye.z - 0.02; LASH.push(lash ? 1 : 0);
+      const isHair = (!!card && card.getX(k) > 0.5 && !lash) || m.name === 'hairMH' || (merged && !(Math.abs(m1.getX(k) - 7) < 0.1 && Math.abs(m1.getY(k) - 5) < 0.1)); H.push(isHair ? 1 : 0);
       let hw = 0, loose = 0; const js: number[] = [], ws: number[] = [];
       for (let c = 0; c < 4; c++) { let j = PELVIS, w = c === 0 ? 1 : 0; if (bones && si && sw) { j = bones[(si as any).getComponent(k, c)] ?? -1; w = (sw as any).getComponent(k, c); if (j < 0) { j = PELVIS; loose += w; } } if (HEAD.has(JOINTS[j].name)) hw += w; js.push(j); ws.push(w); }
       // skirts hang on spring bones the crowd has no copy of: pelvis at the waist, the nearer thigh taking over toward the hem
@@ -34,10 +36,13 @@ export function collect(root: THREE.Object3D, hipY: number): Soup {
       for (let c = 0; c < 4; c++) { J.push(CROWD_INDEX[crowdJoint(js[c])]); W.push(ws[c]); }
       HD.push(hw > 0.5 || isHair ? 1 : 0);
     }
+    // for the hair mask picture (page.ts): which corners are hair
+    m.userData.hh = Float32Array.from(H.slice(base));
     const ix = g.index!; for (let k = 0; k < ix.count; k += 3) {
       const a = ix.getX(k), b = ix.getX(k + 1), d = ix.getX(k + 2);
+      if (LASH[a + base]) continue;
       // spectacles are in the picture; as mesh they crumple at this budget
-      if (kinds && HD[a + base] && GLASS.has(Math.round(kinds.getX(a)))) continue;
+      if (kinds && HD[a + base] && Math.abs(P[(a + base) * 3 + 1] - eye.y) < 0.045 && NOT_FACE.has(Math.round(kinds.getX(a)))) continue;
       I.push(a + base, b + base, d + base);
     }
   });
@@ -81,20 +86,23 @@ export async function lowMesh(s: Soup, views: View[], AW: number, AH: number, bu
   }
   for (let k = 0; k < N.length; k += 3) { const l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1; N[k] /= l; N[k + 1] /= l; N[k + 2] /= l; }
   const pos = Float32Array.from(P), nrm = Float32Array.from(N), out: number[] = [], part = [0, 0];
+  // the head's cut edge at the neck stays: it tucks into the collar
+  let low0 = 1e9; for (let v = 0; v < src.length; v++) if (s.head[src[v]]) low0 = Math.min(low0, pos[v * 3 + 1]);
+  const neck = Uint8Array.from(src, (q, v) => (s.head[q] && pos[v * 3 + 1] < low0 + 0.025 ? 1 : 0));
   for (const h of [1, 0]) {
     const ix: number[] = []; for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], d = idx[t + 2]; if (a === b || b === d || a === d) continue; if (s.head[src[a]] === h) ix.push(a, b, d); }
-    const [r] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(ix), pos, 3, nrm, 3, [0.4, 0.4, 0.4], null, (h ? budget.head : budget.body) * 3, 0.05, h ? [] : ['Prune']); part[h] = r.length / 3; for (const q of r) out.push(q);
+    const [r] = MeshoptSimplifier.simplifyWithAttributes(Uint32Array.from(ix), pos, 3, nrm, 3, [0.4, 0.4, 0.4], h ? neck : null, (h ? budget.head : budget.body) * 3, 0.05, h ? [] : ['Prune']); part[h] = r.length / 3; for (const q of r) out.push(q);
   }
   // hair hull: radius of the outer hair in each direction round the head, where there is hair
   const hull = { pos: [] as number[], nrm: [] as number[], idx: [] as number[] };
   if (hairV.length) {
     const hv = views.find((v) => v.head)!, o = new THREE.Vector3(...hv.cx).setY(hv.cx[1] + 0.02), [nu, nv] = budget.hull, bins: number[][] = Array.from({ length: nu * (nv + 1) }, () => []);
     for (const v of hairV) { const x = s.pos[v * 3] - o.x, y = s.pos[v * 3 + 1] - o.y, z = s.pos[v * 3 + 2] - o.z, r = Math.hypot(x, y, z), b = Math.acos(y / r) / Math.PI * nv, a = (Math.atan2(x, z) / (2 * Math.PI) + 1) % 1 * nu; for (const da of [0, 1]) for (const db of [0, 1]) bins[((Math.floor(a) + da) % nu) + nu * Math.min(nv, Math.floor(b) + db)].push(r); }
-    const R = bins.map((b) => (b.length > 2 ? b.sort((x, y) => x - y)[Math.floor(b.length * 0.93)] : 0));
+    const R = bins.map((b) => (b.length > 2 ? b.sort((x, y) => x - y)[Math.floor(b.length * 0.85)] : 0));
     // smooth over filled neighbours; the poles share one radius
     const R2 = R.map((r, i) => { if (!r) return 0; const u = i % nu, v = Math.floor(i / nu); let t = r * 2, w = 2; for (const [du, dv] of [[1, 0], [nu - 1, 0], [0, 1], [0, -1]]) { const vv = v + dv; if (vv < 0 || vv > nv) continue; const q = R[((u + du) % nu) + nu * vv]; if (q) { t += q; w++; } } return t / w; });
     const poleR = R2.slice(0, nu).filter(Boolean); for (let u = 0; u < nu; u++) R2[u] = poleR.length ? poleR.reduce((a, b) => a + b) / poleR.length : 0;
-    for (let v = 0; v <= nv; v++) for (let u = 0; u < nu; u++) { const b = v / nv * Math.PI, a = u / nu * 2 * Math.PI, r = R2[u + nu * v], n = [Math.sin(a) * Math.sin(b), Math.cos(b), Math.cos(a) * Math.sin(b)]; hull.pos.push(o.x + n[0] * r, o.y + n[1] * r, o.z + n[2] * r); hull.nrm.push(...n); }
+    for (let v = 0; v <= nv; v++) for (let u = 0; u < nu; u++) { const b = v / nv * Math.PI, a = u / nu * 2 * Math.PI, r = R2[u + nu * v], n = [Math.sin(a) * Math.sin(b), Math.cos(b), Math.cos(a) * Math.sin(b)]; hull.pos.push(o.x + n[0] * r, o.y + n[1] * r, o.z + n[2] * r); { const ny = Math.max(n[1], -0.05) + 0.3, l = Math.hypot(n[0], ny, n[2]); hull.nrm.push(n[0] / l, ny / l, n[2] / l); } }
     for (let v = 0; v < nv; v++) for (let u = 0; u < nu; u++) { const a = u + nu * v, b = (u + 1) % nu + nu * v, d = u + nu * (v + 1), e = (u + 1) % nu + nu * (v + 1); if (v > 0 && R2[a] && R2[b] && R2[d]) hull.idx.push(a, d, b); if (R2[b] && R2[d] && R2[e]) hull.idx.push(b, d, e); }
   }
   // all triangles together, then each picks a view
