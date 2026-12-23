@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { createCastStage, openSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { createCastStage, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
 import { peopleFor } from '../src/mission/staging';
 
 /** a street: roadway for |x| < 6, sidewalks 0.15 m up out to 10, buildings 20 m high beyond */
@@ -57,4 +57,11 @@ test('who comes: a telephone brings nobody, an ending brings only its own people
   assert.deepEqual(peopleFor(s, [], [], new Set(['char.teddy']), { flags: { 'flag.kept': true } }).map((p) => p.who), ['char.lisle']);
   assert.deepEqual(peopleFor({ ...s, mode: 'voice' }, ['char.x'], [], new Set(), { flags: {} }), []);
   assert.deepEqual(peopleFor(null, ['char.a', 'char.b', 'npc.clerk'], ['char.b'], new Set(), { flags: {} }).map((p) => p.who), ['char.a', 'npc.clerk']);
+});
+
+test('standing about in a lobby: on the bare floor, not in a chair, clear of the street door and of each other', () => {
+  const sofa = (x: number, z: number) => x > 2 && x < 4 && z > -1 && z < 1, door = { x: 0, y: 0, z: 0 }, chair = { x: 0, y: 0, z: 4 };
+  const S = roomSpots({ ground: (x, z) => (x < -3 ? null : sofa(x, z) ? 0.45 : 0), clear: (_a, b) => b.x > -3 }, door, door, [chair], 4, false);
+  assert.equal(S.length, 4); for (const [i, q] of S.entries()) { assert.ok(!sofa(q.x, q.z), 'in the sofa'); assert.ok(q.x > -3, 'behind the wall'); assert.ok(Math.hypot(q.x, q.z) >= 2.4, 'in the doorway'); assert.ok(Math.hypot(q.x - chair.x, q.z - chair.z) >= 0.8, 'in the chair'); for (const o of S.slice(0, i)) assert.ok(Math.hypot(o.x - q.x, o.z - q.z) >= 1); }
+  assert.deepEqual(roomSpots({ ground: () => null, clear: () => true }, door, door, [], 2, false), [], 'not built');
 });

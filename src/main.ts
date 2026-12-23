@@ -596,6 +596,7 @@ async function main() {
   // Gameplay cameras write into director.gameplay; the director owns the real camera (cutscene hand-off).
   const director = new CameraDirector(camera);
   const orbit = new ThirdPersonCamera(director.gameplay, input, physics, player.collider);
+  let lensClose = false; orbit.onPlayerFade = (alpha) => { lensClose = alpha < 0.7; };
   const camTune = () => Object.assign(orbit.tune, { follow: settings.get('onFootFollow'), shake: settings.get('cameraShake'), reduceMotion: settings.get('reduceMotion'), mobile: document.body.classList.contains('touch') });
   camTune(); settings.subscribe(() => camTune());
   orbit.snap({ x: start.x, y: startY, z: start.z }, start.heading);
@@ -1219,7 +1220,8 @@ async function main() {
     spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: 7, archetype: who }, signal)) as unknown as Promise<StageBody>,
     bind: (who, ch) => castBodies.add(who, ch),
     // a room of a bigger building has only its own slots and doors: the street door of the Corwin is not on its 11th floor
-    slots: (room) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => inRoom(room, s)) as never,
+    slots: (room, cell) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => (cell ? interiors?.inside(s.x, s.y + 0.1, s.z)?.cell === cell : inRoom(room, s))) as never,
+    cellSpot: (room, cell) => interiors?.cellSpot(HERO_CHILDREN[room] ?? room, cell) ?? null,
     streetDoors: (room) => (interiors?.streetDoors(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => inRoom(room, s)),
     clear: (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1; return physics.ray(a.x, a.y + 0.9, a.z, dx / L, 0, dz / L, L + 0.35, player.collider) === null && physics.ray(b.x, b.y + 1, b.z, 0, -1, 0, 1.4, player.collider) !== null; },
     // the room he is in, not `units` (every room of the building): Mr. Hollis was put in the lobby, not on eleven
@@ -1637,7 +1639,7 @@ async function main() {
       payLead,
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
-      stage: (people, at, room) => castStage.stage(people, at, room), staged: (who) => castStage.where(who), room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
         hit: () => tackling.hit,
@@ -1728,6 +1730,17 @@ async function main() {
     if (h && h.hp < 0.55 * (h.maxHp ?? h.max ?? 100)) return 'bruised';
     if (performance.now() - drove < 120_000 && drivenHp < 0.7) return 'bad_driving';
     return (g.reg?.outfits.get(g.wardrobe?.wearing(party.activeId) ?? '')?.price ?? 0) >= 6000 ? 'sharp' : null;
+  };
+  /** Whoever the player is talking with is in the picture (oversight, 23 Dec: Bernard and Prentiss were heard and never seen). The lead turns to
+   *  him and the camera comes round, gently, a little to one side so the lead is not in front of him; a hand on the camera, or walking, stops it. */
+  const frameSpeaker = (dt: number) => {
+    const who = missions?.scenePartner; if (!who || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
+    const at = castStage.where(who) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? null; if (!at) return;
+    const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < 0.5 || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
+    const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
+    player.heading = turn(player.heading, to, 3);
+    if (orbit.sinceLooked < 2) return;
+    const off = Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw)); if (Math.abs(off) > 0.42 || Math.abs(off) < 0.12) orbit.yaw = turn(orbit.yaw, to + (off > 0 ? -0.27 : 0.27), 1.5);
   };
   const talkShop = (dt: number) => {
     if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); return; }
@@ -2029,7 +2042,10 @@ async function main() {
       }
     }
     prof.mark('interiors');
-    if (missions && playing && !frozen) guard.run('missions', () => missions!.update(dt));
+    if (missions && playing && !frozen) guard.run('missions', () => {
+      missions!.update(dt); const w = missions!.roomWanted, unit = w ? HERO_CHILDREN[w] ?? w : null; if (interiors) interiors.openFor = unit; if (gp?.g) gp.g.doorHeldOpen = unit;
+      frameSpeaker(dt);
+    });
     if (playing && !frozen && (shopT += dt) >= 0.25) { const t = shopT; shopT = 0; guard.run('shop talk', () => talkShop(t)); }
     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
     if (missions && sim && (keepClearT -= dt) <= 0) {
@@ -2140,7 +2156,11 @@ async function main() {
         // every class drawn in idle slices: finish here (the closing all-classes frame is only drawn behind a veil)
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
-      const draw = () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); };
+      const draw = () => {
+        // the lens within a hand of him (a small room, a wall behind): an arm filled the picture. He is left out of that frame
+        const hide = lensClose && mode === 'onfoot' && uiRef.ui?.state === 'play' && body.object.visible; if (hide) body.object.visible = false;
+        if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); if (hide) body.object.visible = true;
+      };
       try { shadowWarm.begin(); frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); }); drawnFrames++; }
       finally {
         shadowWarm.end();

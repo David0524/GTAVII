@@ -114,6 +114,8 @@ export class ThirdPersonCamera {
   private alleyK = 0;
   /** rotation still to turn (rad), seconds since the last look input */
   private swing = 0; private swingT = 0; private lookedT = 9;
+  /** seconds since the player last moved the camera */
+  get sinceLooked() { return this.lookedT; }
   /** seconds left of the post-handoff lens check */
   private lensT = 0;
   /** the straight arm was short at the last search: recentre waits (it would turn the camera back into the wall) */

@@ -7,7 +7,7 @@ import { chaseOutcome } from '../gameplay/missions/runtime';
 export type Pt = { x: number; z: number };
 /** catch: get hold of him. tail: stay with him, unseen where content says so. shake: get away from him. race: be there first. */
 export type ChaseKind = 'catch' | 'tail' | 'shake' | 'race';
-export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number; /** he drives to win, not carefully */ race?: boolean }
+export interface AgentSpec { who: string; role: 'quarry' | 'tail' | 'pursuer' | 'driver'; body: 'foot' | 'car'; x: number; z: number; route?: Pt[]; /** closer than this he grows suspicious (0: he does not mind) */ noticeM?: number; /** he drives to win, not carefully */ race?: boolean; /** how good he is (sim 23703d97): easy in the first act */ level?: 'easy' | 'normal' | 'hard' }
 export interface AgentState { x: number; z: number; distance: number; visible: boolean; unseenS: number; closeS: number; notice: number; state: string; /** the player has brought him down; undefined: nobody here can be tackled */ tackled?: boolean }
 export interface ChaseObjective {
   type: string; to?: string; target?: string; from?: string | string[]; radius?: number; seconds?: number; vehicleAllowed?: boolean; invert?: boolean;

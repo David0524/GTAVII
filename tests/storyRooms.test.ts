@@ -17,7 +17,7 @@ const doors = new Map<string, { x: number; z: number }>();
 for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) if (u.id.startsWith('interior.')) { const d = unitDoor(u, b); doors.set(u.id, { x: d.x - u.nx * 1.5, z: d.z - u.nz * 1.5 }); }
 const room = (id: string) => { const d = doors.get(HERO_CHILDREN[id] ?? id); return d ? { ...d, exact: true } : null; };
 const rt = new MissionRuntime({ room } as unknown as MissionHost, places, new Map(), interiors, recs);
-const used = new Set<string>(); for (const d of ['missions', 'side']) for (const f of fs.readdirSync(`${C}/${d}`)) for (const m of fs.readFileSync(`${C}/${d}/${f}`, 'utf8').matchAll(/"(interior\.[a-z0-9_]+)"/g)) used.add(m[1]);
+const used = new Set<string>(); for (const d of ['missions', 'side']) for (const f of fs.readdirSync(`${C}/${d}`)) for (const m of fs.readFileSync(`${C}/${d}/${f}`, 'utf8').replace(/"room": "[^"]*"/g, '').matchAll(/"(interior\.[a-z0-9_]+)"/g)) used.add(m[1]);
 
 test('every room the story uses has its marker at a real door', () => {
   let n = 0; for (const id of used) { const w = rt.resolve(id); if (id === 'interior.gc_whispering_gallery' || id === 'interior.gc_lower_level') continue; assert.ok(w, `${id}: nowhere`); assert.ok([...doors.values()].some((d) => d.x === w.x && d.z === w.z), `${id}: no door at its marker`); n++; }
