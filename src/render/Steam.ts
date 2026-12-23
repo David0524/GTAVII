@@ -161,7 +161,7 @@ export class Steam {
   /** what lights a plume: steam scatters nearly everything it gets, evenly, a quarter of a sphere's worth towards the eye */
   private lightAt(x: number, y: number, z: number, w: Parameters<Steam['update']>[2], out: THREE.Color, dir: THREE.Vector3) {
     const c = new THREE.Color(), add = (r: number, g: number, b: number, dx: number, dy: number, dz: number) => { out.r += r; out.g += g; out.b += b; const l = (r + g + b) / 3; dir.x += dx * l; dir.y += dy * l; dir.z += dz * l; };
-    out.copy(w.sky).multiplyScalar(0.62); dir.set(0, 0.25 * (w.sky.r + w.sky.g + w.sky.b), 0);
+    const grey = (w.sky.r + w.sky.g + w.sky.b) / 3; out.copy(w.sky).lerp(c.setRGB(grey, grey, grey), 0.65).multiplyScalar(0.46); // the walls hide half the sky, and what comes off them is grey dir.set(0, 0.25 * (w.sky.r + w.sky.g + w.sky.b), 0);
     if (w.lampsOn > 0) for (const l of this.lamps) {
       const dx = l.x - x, dz = l.z - z; if (dx * dx + dz * dz > 400) continue; const dy = l.y - y, d2 = Math.max(4, dx * dx + dy * dy + dz * dz), d = Math.sqrt(d2), down = Math.max(0, dy / d);
       const e = (lampUniforms.intensity.value as number) * w.lampsOn * (0.05 + 0.95 * down * down) / d2 / (4 * Math.PI) * 0.6 * (1 - (d / 21) ** 4 > 0 ? 1 - (d / 21) ** 4 : 0); c.copy(l.kind === 1 ? SODIUM_RGB : MERCURY_RGB); add(c.r * e, c.g * e, c.b * e, dx / d, dy / d, dz / d);
