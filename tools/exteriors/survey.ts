@@ -1,0 +1,32 @@
+/** The Madison Square finish-line views (docs/exteriors/MADISON_SQ_DONE.md) in the running game, one page load per time of
+ *  day: every camera stands where a player can. No staging: the sim runs, nothing is hidden or moved.
+ *    npx tsx tools/exteriors/survey.ts [high|ultra] [name,name…] [q]   from a built tree; writes shots/exteriors/survey/<name>_<tier>.jpg */
+import { chromium } from 'playwright'; import { spawn } from 'node:child_process'; import fs from 'node:fs';
+import { loadTerrain, heightAt } from '../../src/shared/terrain';
+type View = { at: [number, number, number]; to: [number, number, number] };
+export const GROUPS: { time: string; weather: string; views: Record<string, View> }[] = [
+  { time: '19:20', weather: 'clear', views: { prow: { at: [8, 1.7, -62], to: [6, 24, 0] }, skyline: { at: [-16, 1.7, -135], to: [2, 34, -5] } } },
+  { time: '21:50', weather: 'clear', views: { shops23: { at: [-90, 1.7, -41.8], to: [-104, 2.2, -45.6] } } },
+  { time: '18:00', weather: 'rain', views: { wet: { at: [-22, 1.7, -33], to: [-60, 5, -30] } } },
+  { time: '12:00', weather: 'clear', views: { trees: { at: [62, 1.7, -92], to: [20, 6, -60] }, busy: { at: [-52, 1.7, -42.5], to: [-100, 2.2, -43.5] }, curb: { at: [-58, 1.5, -20.5], to: [-70, 0.9, -28] } } },
+];
+const tier = process.argv[2] ?? 'high', only = process.argv[3]?.split(',') ?? null, extra = process.argv[4] ?? '', PORT = 8798, OUT = 'shots/exteriors/survey';
+fs.mkdirSync(OUT, { recursive: true });
+const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true }); await new Promise((r) => setTimeout(r, 4000));
+await loadTerrain(`http://localhost:${PORT}/data/terrain.bin`);
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try {
+  for (const g of GROUPS) {
+    const vs = Object.entries(g.views).filter(([n]) => !only || only.includes(n)); if (!vs.length) continue;
+    const pose = (v: View) => { const [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y; return [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)]; };
+    const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(1_200_000);
+    await p.goto(`http://localhost:${PORT}/?webgl=1&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
+    await p.waitForFunction('window.__T74');
+    for (const [name, v] of vs) {
+      await p.evaluate(`window.__T74.setCamera(${pose(v).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(15000);
+      const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 5}`);
+      await p.screenshot({ path: `${OUT}/${name}_${tier}.jpg`, type: 'jpeg', quality: 88, timeout: 600_000 }); console.log(name, tier, g.time, g.weather, pose(v).join(','));
+    }
+    await p.close();
+  }
+} finally { await b.close(); process.kill(-srv.pid!); }
