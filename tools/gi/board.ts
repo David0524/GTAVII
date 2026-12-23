@@ -90,7 +90,7 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
   await page.close(); return { tiles, boot, errs };
 }
 let res: Awaited<ReturnType<typeof one>>[] = [];
-try { for (const g of live ? ['1'] : gis) res.push(await one(g)); } finally { await browser.close(); try { process.kill(-server.pid!); } catch { /* gone */ } }
+try { for (const g of live ? [gis.length === 1 ? gis[0] : '1'] : gis) res.push(await one(g)); } finally { await browser.close(); try { process.kill(-server.pid!); } catch { /* gone */ } }
 if (live) process.exit(0);
 const keys = res[0].tiles.map((t) => t.key), sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim(), dirty = execFileSync('git', ['status', '--porcelain', 'src', 'public'], { cwd: ROOT }).toString().trim() ? '+' : '', built = fs.statSync(path.join(ROOT, 'dist/index.html')).mtime.toISOString().slice(0, 16).replace('T', ' ');
 const tiles = keys.flatMap((k) => res.map((r) => { const t = r.tiles.find((x) => x.key === k)!, [s, ...rest] = k.split(' '); return { file: t.file, label: `${SHOTS[s].label}, ${rest.join(' ')}: ${t.gi === '0' ? 'before' : t.gi === '1' ? 'baked light' : `baked light, ${t.gi.split(';').slice(1).join(' ').replace('sun=', 'sun x')}`}` }; }));
