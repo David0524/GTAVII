@@ -30,6 +30,13 @@ test('no generated young adult has a child\'s features: head, cheeks, eyes, fore
   }
 });
 
+test('heads that read too young are out of the street pool', async () => {
+  const { HeadLibrary } = await import('../src/characters/heads/rocketbox');
+  const lib = Object.create(HeadLibrary.prototype) as { index: unknown[]; pool: { id: string }[] };
+  lib.index = ['Female_Adult_01', 'Female_Adult_11', 'Female_Adult_12'].map((id) => ({ id, tag: {} }));
+  assert.deepEqual(lib.pool.map((h) => h.id), ['Female_Adult_01']);
+});
+
 test('cast sheets build adults even with a child age written in', () => {
   for (const age of [6, 12, 16, undefined]) {
     const b = castBuild({ id: `test.cast_${age}`, name: 'Test', age } as never);
