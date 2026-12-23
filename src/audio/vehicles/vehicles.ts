@@ -386,8 +386,8 @@ export class VehicleAudio {
       const rpm = st.v.rpm(), load = st.v.load(); st.h()?.set(rpm, load, sp, env.weather.wet);
       // The player's car: lift-off pops (V8s), and a shift when the revs drop sharply under load (manual boxes clunk).
       const pr = ENGINE_PROFILES[st.prof];
-      // Decaying recent peaks (~0.3 s): a real lift or shift takes 100-300 ms, never one frame.
-      st.prevLoad = Math.max(load, (st.prevLoad ?? load) - dt / 0.3); st.prevRpm = Math.max(rpm, (st.prevRpm ?? rpm) - 1500 * dt); // falls 1,500 rpm/s: a shift drops faster than that
+      // Decaying recent peaks (full load is still "recent" after 0.3 s, at any frame rate): a real lift or shift takes 100-300 ms, never one frame.
+      st.prevLoad = Math.max(load, (st.prevLoad ?? load) - dt / 0.9); st.prevRpm = Math.max(rpm, (st.prevRpm ?? rpm) - 1500 * dt); // falls 1,500 rpm/s: a shift drops faster than that
       if (st.prevLoad > 0.6 && load < 0.12 && rpm > (pr?.idle ?? 700) * 3.4 && /^v8/.test(st.prof) && now - (st.popT ?? -9) > 1.2) { st.popT = now; st.prevLoad = load; this.pops(p, 2 + (this.rng.next() * 4 | 0)); }
       if (!st.shiftEvents && rpm < st.prevRpm * 0.8 && load > 0.3 && now - (st.shiftT ?? -9) > 0.6) { st.shiftT = now; st.prevRpm = rpm; this.shifted(p, st.prof, st.prof === 'diesel_bus'); }
       this.updateBrake(st, dt, load, sp);

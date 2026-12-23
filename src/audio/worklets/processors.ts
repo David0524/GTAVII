@@ -23,6 +23,15 @@ import { MusicEngine } from './music';
 
 const SR = sampleRate;
 
+/** Shape tables, read with linear interpolation (error < 1e-6): the transcendental calls they replace were most of the per-sample cost. */
+const TN = 2048;
+const table = (f: (x: number) => number) => { const t = new Float64Array(TN + 2); for (let i = 0; i <= TN + 1; i++) t[i] = f(Math.min(1, i / TN)); return t; };
+const PULSE = table((x) => Math.sin(Math.PI * x) ** 2 * Math.exp(-3 * x)); // blow-down pulse over its width
+const HANN2 = table((x) => Math.sin(Math.PI * x) ** 2); // a passing car's swell
+const HALF = table((x) => Math.sin(Math.PI * x)); // |sin| over one period
+const TANH = table((x) => Math.tanh(8 * x)); // soft clip, x in 0..8
+const GLOT = table((x) => Math.sin(Math.PI * x) * x); // glottal open phase
+
 // ====================================================================================== engine
 class EngineProcessor extends AudioWorkletProcessor {
   static parameterDescriptors = [
@@ -91,28 +100,32 @@ class EngineProcessor extends AudioWorkletProcessor {
       this.intakeBp.set('bp', 250 + 1400 * r, 1.4, SR);
     }
     const d0 = (2 * p.pipeLen[0] / 343) * SR / pitch, d1 = (2 * p.pipeLen[1] / 343) * SR / pitch;
+    const pl = this.pulses, P0 = this.pipes[0], P1 = this.pipes[1], b0 = P0.buf, b1 = P1.buf, k0 = P0.mask, k1 = P1.mask, i0 = Math.floor(d0), i1 = Math.floor(d1), f0 = d0 - i0, f1 = d1 - i1;
+    const L0 = this.pipeLp[0], L1 = this.pipeLp[1], M1 = this.muf1, M2 = this.muf2, res = this.res, nres = res.length, fb = p.pipeFb, cyl = p.cylinders, incK = pitch / (60 * (p.strokes / 2) * SR), drv = p.drive;
+    let w0 = P0.w, w1 = P1.w, y0l = L0.y, y1l = L1.y, m1 = M1.y, m2 = M2.y;
     for (let i = 0; i < out.length; i++) {
       const rpm = this.rpm.step(tRpm), load = this.load.step(tLoad), g = this.gain.step(tGain);
-      const inc = (rpm / 60) / (p.strokes / 2) / SR * pitch;
-      this.pos += inc;
+      this.pos += rpm * incK;
       if (this.pos >= 1) { this.pos -= 1; this.next = 0; this.newCycle(); }
-      while (this.next < p.cylinders && this.pos >= p.firing[this.next] + this.jit[this.next]) { this.fire(this.next, rpm, load); this.next++; }
+      while (this.next < cyl && this.pos >= p.firing[this.next] + this.jit[this.next]) { this.fire(this.next, rpm, load); this.next++; }
       // Exhaust excitation per pipe.
       let e0 = 0, e1 = 0;
-      for (let s = 0; s < 6; s++) {
-        const o = s * 4; const n = this.pulses[o], W = this.pulses[o + 1];
+      for (let o = 0; o < 24; o += 4) {
+        const n = pl[o], W = pl[o + 1];
         if (n >= W) continue;
-        const x = n / W; const sh = Math.sin(Math.PI * x); const v = this.pulses[o + 2] * (sh * sh * Math.exp(-3 * x) + this.pulses[o + 3] * this.rng.bi() * (1 - x) * 0.6);
-        if (s < 3) e0 += v; else e1 += v;
-        this.pulses[o] = n + 1;
+        const x = n / W, tx = x * TN, ti = tx | 0, sh = PULSE[ti] + (PULSE[ti + 1] - PULSE[ti]) * (tx - ti); const v = pl[o + 2] * (sh + pl[o + 3] * this.rng.bi() * (1 - x) * 0.6);
+        if (o < 12) e0 += v; else e1 += v;
+        pl[o] = n + 1;
       }
-      const y0 = e0 - p.pipeFb * this.pipeLp[0].lp(this.pipes[0].read(d0));
-      const y1 = e1 - p.pipeFb * this.pipeLp[1].lp(this.pipes[1].read(d1));
-      this.pipes[0].push(flush(y0)); this.pipes[1].push(flush(y1));
-      let x = this.muf2.lp(this.muf1.lp(y0 + y1 * 0.92));
-      for (let r = 0; r < this.res.length; r++) x = this.res[r].run(x);
+      const r0 = b0[(w0 - i0 - 1) & k0], z0 = r0 + (b0[(w0 - i0 - 2) & k0] - r0) * f0; y0l = flush(z0 + L0.a * (y0l - z0));
+      const r1 = b1[(w1 - i1 - 1) & k1], z1 = r1 + (b1[(w1 - i1 - 2) & k1] - r1) * f1; y1l = flush(z1 + L1.a * (y1l - z1));
+      const y0 = e0 - fb * y0l, y1 = e1 - fb * y1l;
+      b0[w0] = flush(y0); w0 = (w0 + 1) & k0; b1[w1] = flush(y1); w1 = (w1 + 1) & k1;
+      const mx = y0 + y1 * 0.92; m1 = flush(mx + M1.a * (m1 - mx)); m2 = flush(m1 + M2.a * (m2 - m1));
+      let x = m2;
+      for (let r = 0; r < nres; r++) x = res[r].run(x);
       // Intake roar and mechanical noise.
-      const cyc = Math.abs(Math.sin(this.pos * Math.PI * p.cylinders));
+      const u = this.pos * cyl, cu = (u - Math.floor(u)) * TN, ci = cu | 0, cyc = HALF[ci] + (HALF[ci + 1] - HALF[ci]) * (cu - ci);
       x += this.intakeBp.run(this.pink.next()) * p.intake * load * (rpm / p.redline) * (0.5 + cyc);
       if (this.tickE > 1e-4) { x += this.tickHp.hp(this.rng.bi()) * this.tickE * 0.25; this.tickE *= 0.996; }
       if (this.knockE > 1e-4) { x += this.knockBp.run(this.rng.bi()) * this.knockE * 0.9; this.knockE *= 0.993; }
@@ -122,9 +135,10 @@ class EngineProcessor extends AudioWorkletProcessor {
         x += (Math.sin(TAU * this.blowPh) + 0.4 * Math.sin(2 * TAU * this.blowPh + 0.3) + 0.15 * Math.sin(3 * TAU * this.blowPh)) * p.blower * rr * rr * (0.4 + 0.6 * load) * 0.12;
       }
       x = this.dc.hp(x);
-      const d = p.drive; x = Math.tanh(x * d) / d;
-      out[i] = x * g;
+      const ax = (x < 0 ? -x : x) * drv * (TN / 8), ai = ax | 0, th = ai >= TN ? 1 : TANH[ai] + (TANH[ai + 1] - TANH[ai]) * (ax - ai);
+      out[i] = (x < 0 ? -th : th) / drv * g;
     }
+    P0.w = w0; P1.w = w1; L0.y = y0l; L1.y = y1l; M1.y = m1; M2.y = m2;
     for (let c = 1; c < outputs[0].length; c++) outputs[0][c].set(out);
     return this.alive || this.gain.v > 1e-4;
   }
@@ -155,6 +169,9 @@ class GrainsProcessor extends AudioWorkletProcessor {
   constructor(opts: { processorOptions: { data: Float32Array; marks: Float32Array; seed?: number } }) {
     super(); this.data = opts.processorOptions.data; this.marks = opts.processorOptions.marks; this.rng = new Rng(opts.processorOptions.seed ?? 7); this.rngL = new Rng((opts.processorOptions.seed ?? 7) ^ 0x5bd1e995);
     this.k = 1 + ((this.rng.next() * (this.marks.length - 3)) | 0);
+    // Each car starts at its own point in the firing cycle: started together, this layer and the synthesis kept one fixed
+    // phase, so a whole class was up to 3 dB loud or quiet by however the first block fell.
+    this.acc = this.rngL.next();
     this.port.onmessage = (e) => { if (e.data === 'stop') this.alive = false; };
   }
   process(_in: Float32Array[][], outputs: Float32Array[][], params: Record<string, Float32Array>) {
@@ -197,7 +214,7 @@ const TABLE_CAR = makeTable(false), TABLE_HEAVY = makeTable(true);
 class TrafficProcessor extends AudioWorkletProcessor {
   static parameterDescriptors = ['density', 'speed', 'heavy', 'wet', 'gain'].map((name) => ({ name, defaultValue: name === 'gain' ? 1 : 0, minValue: 0, maxValue: 40, automationRate: 'k-rate' as const }));
   private rng: Rng; private pink: Pink;
-  private g = new Float32Array(10 * 7); // per grain: phase, freq, dfreq, env t, dur, amp, heavy
+  private bus = new Float64Array(128); private g = new Float32Array(10 * 7); // per grain: phase, freq, dfreq, env t, dur, amp, heavy
   private untilNext = 0; private road = new OnePole(); private road2 = new OnePole(); private wetBp = new Biquad(); private engLp = new OnePole(900, SR);
   private sm = { d: new Smooth(0, 300, SR), s: new Smooth(0, 300, SR), w: new Smooth(0, 500, SR), gain: new Smooth(0, 50, SR) };
   private alive = true;
@@ -224,21 +241,23 @@ class TrafficProcessor extends AudioWorkletProcessor {
       }
     }
     const roadAmp = Math.sqrt(D) * Math.pow(clamp(S / 13, 0, 1.6), 1.4) * 0.5;
-    for (let i = 0; i < out.length; i++) {
-      const d = this.sm.d.step(D), wt = this.sm.w.step(Wt), gg = this.sm.gain.step(G);
-      let eng = 0;
-      for (let k = 0; k < 10; k++) {
-        const o = k * 7; const t = this.g[o + 3], dur = this.g[o + 4]; if (t >= dur) continue;
-        const x = t / dur; const env = Math.sin(Math.PI * x); const f = this.g[o + 1] * (1 + this.g[o + 2] * x);
-        let ph = this.g[o] + f / SR; if (ph >= 1) ph -= 1; this.g[o] = ph;
-        const tab = this.g[o + 6] ? TABLE_HEAVY : TABLE_CAR;
-        eng += tab[(ph * 2048) | 0] * env * env * this.g[o + 5];
-        this.g[o + 3] = t + 1 / SR;
+    const N = out.length; if (this.bus.length < N) this.bus = new Float64Array(N); const bus = this.bus; bus.fill(0);
+    for (let k = 0; k < 10; k++) {
+      const o = k * 7, dur = this.g[o + 4]; let t = this.g[o + 3]; if (t >= dur) continue;
+      const tab = this.g[o + 6] ? TABLE_HEAVY : TABLE_CAR, a = this.g[o + 5], f0 = this.g[o + 1] / SR, df = this.g[o + 2], id = 1 / dur, dts = 1 / SR; let ph = this.g[o];
+      for (let i = 0; i < N && t < dur; i++) {
+        const x = t * id, tx = x * TN, ti = tx | 0;
+        ph += f0 * (1 + df * x); if (ph >= 1) ph -= 1;
+        bus[i] += tab[(ph * 2048) | 0] * (HANN2[ti] + (HANN2[ti + 1] - HANN2[ti]) * (tx - ti)) * a; t += dts;
       }
-      const pn = this.pink.next();
-      const road = this.road2.lp(this.road.lp(pn)) * roadAmp * 2.2;
-      const wet = this.wetBp.run(this.rng.bi()) * wt * Math.sqrt(d) * clamp(S / 10, 0, 1.5) * 0.1;
-      out[i] = (this.engLp.lp(eng) * 0.16 * Math.min(1, Math.sqrt(d + 0.05)) + road + wet) * gg;
+      this.g[o] = ph; this.g[o + 3] = t;
+    }
+    const spray = Wt > 0 || this.sm.w.v > 1e-5, sk = clamp(S / 10, 0, 1.5) * 0.1, rk = roadAmp * 2.2;
+    for (let i = 0; i < N; i++) {
+      const d = this.sm.d.step(D), gg = this.sm.gain.step(G);
+      const road = this.road2.lp(this.road.lp(this.pink.next())) * rk;
+      const wet = spray ? this.wetBp.run(this.rng.bi()) * this.sm.w.step(Wt) * Math.sqrt(d) * sk : 0;
+      out[i] = (this.engLp.lp(bus[i]) * 0.16 * Math.min(1, Math.sqrt(d + 0.05)) + road + wet) * gg;
     }
     for (let c = 1; c < outputs[0].length; c++) outputs[0][c].set(out);
     return this.alive || this.sm.gain.v > 1e-4;
@@ -341,7 +360,11 @@ class Talker {
   fr = [new Biquad(), new Biquad(), new Biquad()]; f = [520, 1190, 2390]; ft = [520, 1190, 2390];
   fric = 0; fricBp = new Biquad(); fricF = 4000; scale = 1; breath = 0.08; pan = 0; tilt = new OnePole(2600, SR);
   prev = 0; updateCounter = 0;
-  constructor(public rng: Rng) {}
+  /** `div` 2: runs at half the sample rate (the crowd: nothing it says reaches 12 kHz), same pitch, timing and level. */
+  private kE: number; private kF: number; private kD: number; private kN: number; private sr: number; private every: number;
+  constructor(public rng: Rng, div: 1 | 2 = 1) {
+    this.sr = SR / div; this.every = 32 / div - 1; this.kE = 1 - Math.pow(1 - 0.0025, div); this.kF = Math.pow(0.9985, div); this.kD = 8 / div; this.kN = 1 / Math.sqrt(div); this.tilt = new OnePole(2600, this.sr);
+  }
   /** Adult voices only (the project's no-child rule): f0 88-140 Hz or 165-245 Hz, formant scale 1 or 1.14. */
   voice(female: boolean) {
     const r = this.rng;
@@ -355,42 +378,49 @@ class Talker {
     this.envTarget = 0.5 + 0.5 * stress;
     this.f0Target = this.base * (1 + this.range * (stress - 0.3));
   }
-  sample(): number {
-    // Formant retune every 32 samples (cheap and smooth enough).
-    if ((this.updateCounter++ & 31) === 0) {
-      for (let k = 0; k < 3; k++) { this.f[k] += (this.ft[k] - this.f[k]) * 0.18; this.fr[k].set('bp', this.f[k], k === 0 ? 6 : k === 1 ? 9 : 11, SR); }
-      this.f0 += (this.f0Target - this.f0) * 0.1;
+  /** Adds n samples to l/r at gains gl/gr. State runs in locals: this loop is the crowd's whole cost. */
+  render(l: Float64Array, r: Float64Array, n: number, gl: number, gr: number) {
+    const st = this.rng.st, [A, B, C] = this.fr, tl = this.tilt; let q = st[0], ph = this.ph, env = this.env, prev = this.prev, ty = tl.y, fric = this.fric;
+    const et = this.envTarget, ta = tl.a, br = this.breath * this.kN, K = 2 / 4294967296, sr = this.sr, kE = this.kE, kD = this.kD, kF = this.kF, frk = 0.35 * this.kN;
+    for (let i = 0; i < n; i++) {
+      // Formant retune every 32 samples (cheap and smooth enough).
+      if ((this.updateCounter++ & this.every) === 0) {
+        for (let k = 0; k < 3; k++) { this.f[k] += (this.ft[k] - this.f[k]) * 0.18; this.fr[k].set('bp', this.f[k], k === 0 ? 6 : k === 1 ? 9 : 11, sr); }
+        this.f0 += (this.f0Target - this.f0) * 0.1;
+      }
+      env += (et - env) * kE;
+      q ^= q << 13; q ^= q >>> 17; q ^= q << 5;
+      ph += (this.f0 * (1 + ((q >>> 0) * K - 1) * 0.006)) / sr; if (ph >= 1) ph -= 1;
+      let g = 0; if (ph < 0.6) { const tx = ph / 0.6 * TN, ti = tx | 0; g = GLOT[ti] + (GLOT[ti + 1] - GLOT[ti]) * (tx - ti); } // asymmetric open phase, abrupt closure
+      const d = (g - prev) * kD; prev = g; ty = flush(d + ta * (ty - d));
+      q ^= q << 13; q ^= q >>> 17; q ^= q << 5;
+      const src = ty + ((q >>> 0) * K - 1) * br;
+      let v = (A.run(src) + B.run(src) * 0.55 + C.run(src) * 0.3) * env * 2.2;
+      if (fric > 1e-4) { q ^= q << 13; q ^= q >>> 17; q ^= q << 5; v += this.fricBp.run((q >>> 0) * K - 1) * fric * frk; fric *= kF; }
+      l[i] += v * gl; r[i] += v * gr;
     }
-    this.env += (this.envTarget - this.env) * 0.0025;
-    this.ph += (this.f0 * (1 + this.rng.bi() * 0.006)) / SR;
-    let src = 0;
-    if (this.ph >= 1) { this.ph -= 1; }
-    const oq = 0.6; const x = this.ph;
-    const gl = x < oq ? Math.sin((Math.PI * x) / oq) * (x / oq) : 0; // asymmetric open phase, abrupt closure
-    src = gl - this.prev; this.prev = gl;
-    src = this.tilt.lp(src * 8) + this.rng.bi() * this.breath;
-    const v = this.fr[0].run(src) * 1.0 + this.fr[1].run(src) * 0.55 + this.fr[2].run(src) * 0.3;
-    let fr = 0;
-    if (this.fric > 1e-4) { fr = this.fricBp.run(this.rng.bi()) * this.fric; this.fric *= 0.9985; }
-    return v * this.env * 2.2 + fr * 0.35;
+    st[0] = q; this.ph = ph; this.env = env; this.prev = prev; tl.y = ty; this.fric = fric;
   }
+  private one = new Float64Array(1); private none = new Float64Array(1);
+  sample(): number { this.one[0] = 0; this.render(this.one, this.none, 1, 1, 0); return this.one[0]; }
   consonant(kind: number) {
     this.fricF = kind === 0 ? 5200 : kind === 1 ? 2600 : 7000;
-    this.fricBp.set('bp', this.fricF * (this.scale > 1.2 ? 1.2 : 1), 2, SR); this.fric = kind === 2 ? 0.25 : 0.5;
+    this.fricBp.set('bp', this.fricF * (this.scale > 1.2 ? 1.2 : 1), 2, this.sr); this.fric = kind === 2 ? 0.25 : 0.5;
   }
 }
 
 /** Crowd walla: talkers alternate between phrases and pauses; density sets how many are active. */
 class WallaProcessor extends AudioWorkletProcessor {
   static parameterDescriptors = ['density', 'excite', 'gain'].map((name) => ({ name, defaultValue: name === 'gain' ? 1 : 0, minValue: 0, maxValue: 4, automationRate: 'k-rate' as const }));
-  private rng: Rng; private talkers: Talker[] = []; private state: Float32Array; private lp = [new OnePole(3500, SR), new OnePole(3500, SR)];
-  private sm = new Smooth(0, 300, SR); private alive = true; private max: number; private norm = 2.2;
+  private rng: Rng; private talkers: Talker[] = []; private state: Float32Array; private lp = [new OnePole(3800, SR), new OnePole(3800, SR)]; /* 3500 at the full rate: 3800 gives back the half-rate voices' top octave */
+  private sm = new Smooth(0, 300, SR); private alive = true; private max: number; private norm = 2.2; private hist = new Float64Array(12); private bl = new Float64Array(128); private br = new Float64Array(128);
   constructor(opts: { processorOptions: { seed: number; talkers?: number } }) {
     super(); this.rng = new Rng(opts.processorOptions.seed); this.max = opts.processorOptions.talkers ?? 10;
     // per talker: active(0/1), timeToNextEvent, syllablesLeft
     this.state = new Float32Array(this.max * 3);
-    this.norm = 2.2 * Math.sqrt(10 / this.max); // same crowd level whatever the preset's talker count
-    for (let i = 0; i < this.max; i++) { const t = new Talker(this.rng); t.voice(this.rng.next() < 0.5); t.pan = this.rng.bi() * 0.9; this.talkers.push(t); this.state[i * 3 + 1] = this.rng.range(0, 2); }
+    this.norm = 2.264 * Math.sqrt(10 / this.max); // 2.2 + the 0.25 dB the half-rate voices lose
+    // same crowd level whatever the preset's talker count
+    for (let i = 0; i < this.max; i++) { const t = new Talker(this.rng, 2); t.voice(this.rng.next() < 0.5); t.pan = this.rng.bi() * 0.9; this.talkers.push(t); this.state[i * 3 + 1] = this.rng.range(0, 2); }
     this.port.onmessage = (e) => { if (e.data === 'stop') this.alive = false; };
     // Report every talker's voice (tools/audio/no-child-check.ts asserts they're all adult).
     this.port.postMessage({ talkers: this.talkers.map((t) => ({ f0: t.base, scale: t.scale })) });
@@ -418,11 +448,16 @@ class WallaProcessor extends AudioWorkletProcessor {
         t.envTarget = 0; this.state[o + 1] = this.rng.range(0.4, 2.5);
       }
     }
-    for (let i = 0; i < L.length; i++) {
-      const g = this.sm.step(G);
-      let l = 0, r = 0;
-      for (let k = 0; k < this.max; k++) { const t = this.talkers[k]; if (t.env < 1e-3 && t.envTarget === 0 && t.fric < 1e-4) continue; const v = t.sample(); l += v * (1 - t.pan) * 0.5; r += v * (1 + t.pan) * 0.5; }
-      L[i] = this.lp[0].lp(l) * g * this.norm; R[i] = this.lp[1].lp(r) * g * this.norm;
+    const n = L.length, h = n >> 1; if (this.bl.length < n) { this.bl = new Float64Array(n); this.br = new Float64Array(n); }
+    const bl = this.bl, br = this.br; bl.fill(0); br.fill(0);
+    // Turned right down (nobody around): the talkers keep their timing above, the voices aren't rendered.
+    if (G > 0 || this.sm.v > 1e-5) for (let k = 0; k < this.max; k++) { const t = this.talkers[k]; if (t.env < 1e-3 && t.envTarget === 0 && t.fric < 1e-4) continue; t.render(bl, br, h, (1 - t.pan) * 0.5, (1 + t.pan) * 0.5); }
+    // Back to the full rate: a 6-point halfband midpoint, then the sample (flat to 8 kHz; linear lost 1.4 dB there).
+    const H = this.hist; const a0 = 150 / 256, a1 = -25 / 256, a2 = 3 / 256;
+    for (let j = 0, i = 0; j < h; j++) {
+      for (let c = 0; c < 2; c++) { const o = c * 6; H[o] = H[o + 1]; H[o + 1] = H[o + 2]; H[o + 2] = H[o + 3]; H[o + 3] = H[o + 4]; H[o + 4] = H[o + 5]; H[o + 5] = c ? br[j] : bl[j]; }
+      const g1 = this.sm.step(G) * this.norm; L[i] = this.lp[0].lp((H[2] + H[3]) * a0 + (H[1] + H[4]) * a1 + (H[0] + H[5]) * a2) * g1; R[i++] = this.lp[1].lp((H[8] + H[9]) * a0 + (H[7] + H[10]) * a1 + (H[6] + H[11]) * a2) * g1;
+      const g2 = this.sm.step(G) * this.norm; L[i] = this.lp[0].lp(H[3]) * g2; R[i++] = this.lp[1].lp(H[9]) * g2;
     }
     return this.alive || this.sm.v > 1e-4;
   }
@@ -476,7 +511,7 @@ class FdnProcessor extends AudioWorkletProcessor {
     { name: 'gain', defaultValue: 1, minValue: 0, maxValue: 4, automationRate: 'k-rate' as const },
   ];
   private n: number; private lines: Delay[] = []; private len: Float64Array; private tgtLen: Float64Array; private fb: Float64Array; private lp: OnePole[] = [];
-  private y: Float64Array; private pre: Delay; private ap: Allpass[]; private ph = 0; private g = new Smooth(1, 50, SR); private preS = new Smooth(0.02, 100, SR);
+  private y: Float64Array; private pre: Delay; private ap: Allpass[]; private ph = 0; private g = new Smooth(1, 50, SR); private preS = new Smooth(0.02, 100, SR); private mc = 0; private m0 = 0; private m1 = 0; private dm0 = 0; private dm1 = 0;
   private last = { rt: -1, damp: -1, size: -1 }; private dead = false;
   constructor(opts: { processorOptions: { lines?: number } }) {
     super(); this.n = opts.processorOptions?.lines === 4 ? 4 : 8;
@@ -499,29 +534,32 @@ class FdnProcessor extends AudioWorkletProcessor {
     }
     const G = params.gain[0], P = params.predelay[0];
     const norm = 1 / Math.sqrt(n), house = 2 / n;
+    const len = this.len, tgt = this.tgtLen, fb = this.fb, ys = this.y, lp = this.lp, lines = this.lines, half = n / 2, dphi = 1 / SR;
     for (let i = 0; i < L.length; i++) {
       const x = inL ? (inL[i] + (inR ? inR[i] : inL[i])) * 0.5 : 0;
       this.pre.push(x);
       let d = this.pre.read(Math.max(1, this.preS.step(P) * SR));
       for (let a = 0; a < 4; a++) d = this.ap[a].run(d);
-      // Slow modulation on two lines breaks up metallic ringing.
-      this.ph += 1 / SR; const m0 = Math.sin(TAU * 0.31 * this.ph) * 0.0004 * SR, m1 = Math.sin(TAU * 0.43 * this.ph + 1) * 0.0003 * SR;
+      // Slow modulation on two lines breaks up metallic ringing (0.3 Hz: a value every 16 samples, glided).
+      this.ph += dphi;
+      if ((this.mc++ & 15) === 0) { const p1 = this.ph + 16 * dphi; this.dm0 = (Math.sin(TAU * 0.31 * p1) * 0.0004 * SR - this.m0) / 16; this.dm1 = (Math.sin(TAU * 0.43 * p1 + 1) * 0.0003 * SR - this.m1) / 16; }
+      this.m0 += this.dm0; this.m1 += this.dm1;
       let sum = 0;
       for (let k = 0; k < n; k++) {
-        this.len[k] += (this.tgtLen[k] - this.len[k]) * 0.00005;
-        const mod = k === 0 ? m0 : k === n / 2 ? m1 : 0;
-        const v = this.lp[k].lp(this.lines[k].read(this.len[k] + mod)) * this.fb[k];
-        this.y[k] = v; sum += v;
+        const ln = len[k] += (tgt[k] - len[k]) * 0.00005, dl = lines[k], q = lp[k], buf = dl.buf, mask = dl.mask;
+        const at = k === 0 ? ln + this.m0 : k === half ? ln + this.m1 : ln, f0 = at | 0, w = dl.w - f0 - 1, s0 = buf[w & mask], z = s0 + (buf[(w - 1) & mask] - s0) * (at - f0);
+        q.y = flush(z + q.a * (q.y - z));
+        const v = q.y * fb[k]; ys[k] = v; sum += v;
       }
       sum *= house;
-      let l = 0, r = 0;
+      let l = 0, r = 0; const dn = d * norm;
       for (let k = 0; k < n; k++) {
-        const v = this.y[k];
-        this.lines[k].push(flush(v - sum + (k & 1 ? -d : d) * norm));
+        const v = ys[k], dl = lines[k];
+        dl.buf[dl.w] = flush(v - sum + (k & 1 ? -dn : dn)); dl.w = (dl.w + 1) & dl.mask;
         l += (k & 1 ? -v : v); r += (k & 2 ? -v : v);
       }
-      const g = this.g.step(G);
-      L[i] = l * norm * g; R[i] = r * norm * g;
+      const g = this.g.step(G) * norm;
+      L[i] = l * g; R[i] = r * g;
     }
     return !this.dead;
   }
@@ -560,17 +598,19 @@ class EarlyProcessor extends AudioWorkletProcessor {
     set(7, 4 * W + 2 * dL, fl2 * fl2 * gL * sp(4 * W) * 2, -0.4);
     set(8, 2 * Math.max(1, params.dF[0]), params.gF[0] * sp(2 * params.dF[0]), 0.1);
     set(9, 2 * Math.max(1, params.dB[0]), params.gB[0] * sp(2 * params.dB[0]), -0.1);
-    for (let i = 0; i < L.length; i++) {
-      const x = inL ? (inL[i] + (inR ? inR[i] : inL[i])) * 0.5 : 0;
-      this.buf.push(this.hp.hp(this.abs.lp(x)));
-      let l = 0, r = 0;
-      for (let k = 0; k < TAPS; k++) {
-        this.d[k] += (this.tg[k] - this.d[k]) * 0.0002;
-        this.gl[k] += (this.tgl[k] - this.gl[k]) * 0.001; this.gr[k] += (this.tgr[k] - this.gr[k]) * 0.001;
-        if (this.gl[k] + this.gr[k] < 1e-5) continue;
-        const v = this.buf.read(Math.max(1, this.d[k])); l += v * this.gl[k]; r += v * this.gr[k];
+    // The whole block goes into the line first, then each live tap runs over it.
+    const D = this.buf, N = L.length, w = D.w, buf = D.buf, mask = D.mask;
+    for (let i = 0; i < N; i++) { const x = inL ? (inL[i] + (inR ? inR[i] : inL[i])) * 0.5 : 0; D.push(this.hp.hp(this.abs.lp(x))); }
+    L.fill(0); if (R !== L) R.fill(0);
+    for (let k = 0; k < TAPS; k++) {
+      let d = this.d[k], a = this.gl[k], b = this.gr[k]; const td = this.tg[k], ta = this.tgl[k], tb = this.tgr[k];
+      if (a + b < 1e-5 && ta + tb < 1e-5) { this.gl[k] = ta; this.gr[k] = tb; this.d[k] = td + (d - td) * Math.pow(1 - 0.0002, N); continue; }
+      for (let i = 0; i < N; i++) {
+        d += (td - d) * 0.0002; a += (ta - a) * 0.001; b += (tb - b) * 0.001;
+        const dd = d < 1 ? 1 : d, f = dd | 0, p = w + i - f, s0 = buf[p & mask], v = s0 + (buf[(p - 1) & mask] - s0) * (dd - f);
+        L[i] += v * a; R[i] += v * b;
       }
-      L[i] = l; R[i] = r;
+      this.d[k] = d; this.gl[k] = a; this.gr[k] = b;
     }
     return !this.dead;
   }
@@ -592,13 +632,13 @@ class DuckProcessor extends AudioWorkletProcessor {
     const L = outputs[0][0], R = outputs[0][1] ?? L; if (!L) return !this.dead;
     const depth = params.depth[0], thr = params.threshold[0];
     const ea = Math.exp(-1 / (0.01 * SR));
+    const quiet = Math.pow(10, thr / 10) - 1e-12; // envelope power below which the key does nothing
     const att = Math.exp(-1 / (params.attack[0] * SR)), rel = Math.exp(-1 / (params.release[0] * SR));
     for (let i = 0; i < L.length; i++) {
       const k = kL ? (kL[i] * kL[i] + (kR ? kR[i] * kR[i] : 0)) * 0.5 : 0;
       this.env = flush(k + ea * (this.env - k));
-      const lev = 10 * Math.log10(this.env + 1e-12);
-      const amt = clamp((lev - thr) / 10, 0, 1);
-      const target = depth * amt;
+      if (this.env <= quiet && this.gdb > -1e-4) { this.gdb = 0; L[i] = pL ? pL[i] : 0; R[i] = pR ? pR[i] : 0; continue; }
+      const target = this.env <= quiet ? 0 : depth * clamp((10 * Math.log10(this.env + 1e-12) - thr) / 10, 0, 1);
       const a = target < this.gdb ? att : rel;
       this.gdb = target + a * (this.gdb - target);
       const g = Math.pow(10, this.gdb / 20);
@@ -623,11 +663,20 @@ const POLY: Float64Array = (() => {
   for (let p = 0; p < OS; p++) { let s = 0; for (let k = 0; k < TAPS_PER; k++) s += h[p + k * OS]; for (let k = 0; k < TAPS_PER; k++) out[p * TAPS_PER + k] = h[p + k * OS] / s; }
   return out;
 })();
+/** The interpolator's largest possible gain: samples under ceiling / OS_GAIN can't make an over between them. */
+const OS_GAIN = (() => { let m = 1; for (let p = 0; p < OS; p++) { let s = 0; for (let k = 0; k < TAPS_PER; k++) s += Math.abs(POLY[p * TAPS_PER + k]); m = Math.max(m, s); } return m; })();
 class LimiterProcessor extends AudioWorkletProcessor {
   static parameterDescriptors = [
     { name: 'ceiling', defaultValue: -1.5, minValue: -24, maxValue: 0, automationRate: 'k-rate' as const },
     { name: 'release', defaultValue: 0.25, minValue: 0.01, maxValue: 3, automationRate: 'k-rate' as const },
+    /** Game heartbeat: changes on every frame's audio update. 0 = none yet, or the stall guard is off. */
+    { name: 'beat', defaultValue: 0, minValue: 0, maxValue: 1e6, automationRate: 'k-rate' as const },
+    /** 1 = play, 0 = fade out (before a suspend), 1 again = fade in. */
+    { name: 'open', defaultValue: 1, minValue: 0, maxValue: 1, automationRate: 'k-rate' as const },
   ];
+  // Stall guard: this thread keeps playing while the game's is frozen, and engines, horns and beds held at their last
+  // values are a drone. After a second without a heartbeat the output fades to silence, and comes back when it returns.
+  private beat = 0; private since = 0; private fade = 1; private stalled = false; private stalls = 0;
   private la: number; private hist: Float64Array[] = [new Float64Array(TAPS_PER * 2), new Float64Array(TAPS_PER * 2)]; private hi = 0;
   private audio: Float32Array[]; private aw = 0; private alen: number;
   private req: Float64Array; private dq: Int32Array; private dqH = 0; private dqT = 0; private n = 0;
@@ -643,11 +692,14 @@ class LimiterProcessor extends AudioWorkletProcessor {
     this.req.fill(1);
     this.port.onmessage = (e) => { if (e.data === 'dispose') this.dead = true; };
   }
-  private dead = false;
+  private dead = false; private hot = 0;
   process(inputs: Float32Array[][], outputs: Float32Array[][], params: Record<string, Float32Array>) {
     const iL = inputs[0]?.[0], iR = inputs[0]?.[1] ?? iL; const L = outputs[0][0], R = outputs[0][1] ?? L; if (!L) return !this.dead;
     const ceil = Math.pow(10, params.ceiling[0] / 20); const rel = Math.exp(-1 / (params.release[0] * SR));
-    const la = this.la, delay = la + TAPS_PER / 2;
+    const n = L.length, bt = params.beat[0];
+    if (bt !== this.beat || bt === 0) { this.beat = bt; this.since = 0; this.stalled = false; } else if ((this.since += n) > SR && !this.stalled) { this.stalled = true; this.stalls++; }
+    const open = params.open[0] > 0.5 && !this.stalled, up = 1 / (SR * (this.stalls ? 0.3 : 0.03)), down = -1 / (SR * (this.stalled ? 0.4 : 0.015));
+    const la = this.la, delay = la + TAPS_PER / 2, safe = ceil / OS_GAIN;
     for (let i = 0; i < L.length; i++) {
       let xl = iL ? iL[i] : 0, xr = iR ? iR[i] : 0;
       if (!(xl === xl) || !isFinite(xl)) { xl = 0; this.nans++; }
@@ -656,7 +708,8 @@ class LimiterProcessor extends AudioWorkletProcessor {
       const hi = this.hi; this.hist[0][hi] = xl; this.hist[0][hi + TAPS_PER] = xl; this.hist[1][hi] = xr; this.hist[1][hi + TAPS_PER] = xr;
       this.hi = (hi + 1) % TAPS_PER; const base = hi + TAPS_PER;
       let pk = 0;
-      for (let ch = 0; ch < 2; ch++) {
+      if (xl > safe || xl < -safe || xr > safe || xr < -safe) this.hot = TAPS_PER; else if (this.hot > 0) this.hot--;
+      if (this.hot > 0) for (let ch = 0; ch < 2; ch++) {
         const h = this.hist[ch];
         for (let p = 0; p < OS; p++) {
           let s = 0; const o = p * TAPS_PER;
@@ -687,13 +740,15 @@ class LimiterProcessor extends AudioWorkletProcessor {
       let ol = this.audio[0][rd] * g, or = this.audio[1][rd] * g;
       const cc = ceil * 1.0001;
       if (ol > cc || ol < -cc || or > cc || or < -cc) { this.clips++; ol = clamp(ol, -ceil, ceil); or = clamp(or, -ceil, ceil); }
+      if (open ? this.fade < 1 : this.fade > 0) { const f = this.fade + (open ? up : down); this.fade = f > 1 ? 1 : f < 0 ? 0 : f; }
+      if (this.fade < 1) { const f = this.fade * this.fade * (3 - 2 * this.fade); ol *= f; or *= f; }
       L[i] = ol; R[i] = or;
       if (g < this.minG) this.minG = g;
       if (g < 0.891) { this.gr1++; if (g < 0.708) this.gr3++; } if (g < this.minEver) this.minEver = g; this.total++;
       this.n++;
     }
     if ((this.reportN += L.length) >= SR / 4) {
-      this.port.postMessage({ gr: 20 * Math.log10(this.minG), nans: this.nans, clips: this.clips, peakIn: this.peakIn, over1dB: this.gr1 / this.total, over3dB: this.gr3 / this.total, maxGrDb: 20 * Math.log10(this.minEver) });
+      this.port.postMessage({ gr: 20 * Math.log10(this.minG), nans: this.nans, stalls: this.stalls, clips: this.clips, peakIn: this.peakIn, over1dB: this.gr1 / this.total, over3dB: this.gr3 / this.total, maxGrDb: 20 * Math.log10(this.minEver) });
       this.reportN = 0; this.minG = 1; this.peakIn = 0;
     }
     return !this.dead;

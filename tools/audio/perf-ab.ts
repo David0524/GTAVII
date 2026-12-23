@@ -1,0 +1,17 @@
+/**
+ * CPU work A/B: the same scenes rendered by two checkouts (OLD=<path> against this one). Reports integrated loudness and
+ * octave-band differences and the largest sample step (clicks), and writes labelled clips to shots/audio/perf_ab/.
+ *   OLD=<checkout before the change> npx tsx tools/audio/perf-ab.ts [scene,scene]
+ * The crowd's random draws come in a new order, so scenes match in level and spectrum, not sample by sample.
+ */
+import { createServer } from 'vite'; import { chromium } from 'playwright'; import { mkdirSync, rmSync } from 'node:fs'; import { spawnSync } from 'node:child_process'; import ffmpegPath from 'ffmpeg-static'; import { writeWavFloat } from './wav'; import { measure } from './loudness';
+const SC = (process.argv[2] ?? 'herald_rush,side_3am,eighth_rain,madison_dusk').split(','), SECS = Number(process.env.SECS ?? 20), F = [63, 125, 250, 500, 1000, 2000, 4000, 8000, 14000]; mkdirSync('shots/audio/perf_ab', { recursive: true });
+const b = await chromium.launch(); const out: Record<string, any[]> = {};
+for (const [k, root] of [['old', process.env.OLD!], ['new', process.cwd()]] as const) { const port = k === 'old' ? 5247 : 5248; const s = await createServer({ root, server: { port, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await s.listen(); const p = await b.newPage(); p.on('pageerror', (e) => console.log(k, 'pageerror', e.message)); await p.goto(`http://127.0.0.1:${port}/?audio=offline`); await p.waitForFunction(() => (window as any).__T74AUDIO?.ready);
+  for (const sc of SC) { const r = await p.evaluate(([sc, secs]) => (window as any).__T74AUDIO.render(sc, { seconds: secs, still: true, quality: 'high', ambientBarks: false }), [sc, SECS] as const); const bf = Buffer.from(r.pcm, 'base64'), f = new Float32Array(bf.buffer, bf.byteOffset, bf.byteLength / 4), n = f.length / 2, L = new Float32Array(n), R = new Float32Array(n); let st = 0; for (let i = 0; i < n; i++) { L[i] = f[i * 2]; R[i] = f[i * 2 + 1]; if (i) st = Math.max(st, Math.abs(L[i] - L[i - 1]), Math.abs(R[i] - R[i - 1])); }
+    const bands = F.map((fc) => { const w = 2 * Math.PI * fc / r.sr, al = Math.sin(w) * 0.35, a0 = 1 + al, B = al / a0, A1 = -2 * Math.cos(w) / a0, A2 = (1 - al) / a0; let e = 0; for (const x of [L, R]) { let z1 = 0, z2 = 0; for (let i = 0; i < n; i++) { const y = B * x[i] + z1; z1 = -A1 * y + z2; z2 = -B * x[i] - A2 * y; e += y * y; } } return 10 * Math.log10(e / n / 2 + 1e-14); });
+    (out[sc] ??= []).push({ lufs: measure(L, R, r.sr).integrated, bands, st, clips: r.stats?.mixer?.clips }); const t = `shots/audio/perf_ab/${sc}_${k === 'old' ? 'A_before' : 'B_after'}.wav`; writeWavFloat(t, L, R, r.sr); spawnSync(ffmpegPath as unknown as string, ['-hide_banner', '-loglevel', 'error', '-y', '-i', t, '-c:a', 'libopus', '-b:a', '128k', t.replace('.wav', '.ogg')]); rmSync(t); }
+  await s.close(); }
+console.log('scene           LUFS before -> after   band differences dB at ' + F.join(' ')); let bad = 0;
+for (const sc of SC) { const [a, c] = out[sc]; const d = F.map((_, i) => c.bands[i] - a.bands[i]); const dl = c.lufs - a.lufs; if (Math.abs(dl) > 0.5) bad++; console.log(`${sc.padEnd(15)} ${a.lufs.toFixed(1)} -> ${c.lufs.toFixed(1)} (${dl.toFixed(2)})   ${d.map((x) => x.toFixed(1)).join(' ')}   largest step ${a.st.toFixed(3)} -> ${c.st.toFixed(3)}`); }
+console.log(bad ? `${bad} scene(s) more than 0.5 LU apart` : 'every scene within 0.5 LU'); await b.close(); process.exit(0);
