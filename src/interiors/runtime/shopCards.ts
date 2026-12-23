@@ -89,7 +89,7 @@ const blob = (x: number, y: number, rx: number, ry: number, a: number, c: string
   },
   nails(g, W, H, R, text) {   // a bin of loose nails from above, one size and finish a variant: dark gaps, then lit shanks and heads
     const v = +text.replace(/\D/g, '') || 0, c = [['#6d7173', '#a9adac'], ['#6e5426', '#b8944a'], ['#4c4f52', '#7f8486'], ['#7d827f', '#c6cac6']][v % 4], L = W * [.13, .09, .17, .11][v % 4]; g.fillStyle = '#1c1b19'; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 900; i++) { const x = R() * W, y = R() * H, a = R() * 6.28, d = i / 900, x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L; g.lineCap = 'round'; g.lineWidth = W * .011; g.strokeStyle = `rgba(0,0,0,.45)`; g.beginPath(); g.moveTo(x + 2, y + 2); g.lineTo(x1 + 2, y1 + 2); g.stroke(); g.strokeStyle = R() < .25 + d * .4 ? c[1] : c[0]; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); g.fillStyle = c[1]; g.beginPath(); g.ellipse(x, y, W * .012, W * .008, a, 0, 7); g.fill(); }
+    for (let i = 0; i < 420; i++) { const x = R() * W, y = R() * H, a = R() * 6.28, d = i / 420, x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L; g.lineCap = 'round'; g.lineWidth = W * .011; g.strokeStyle = `rgba(0,0,0,.45)`; g.beginPath(); g.moveTo(x + 2, y + 2); g.lineTo(x1 + 2, y1 + 2); g.stroke(); g.strokeStyle = R() < .25 + d * .4 ? c[1] : c[0]; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); g.fillStyle = c[1]; g.beginPath(); g.ellipse(x, y, W * .012, W * .008, a, 0, 7); g.fill(); }
   },
   board(g, W, H, R, text) {
     const rows = text.split('|'), dark = /^#/.test(rows[0]); const title = rows.shift()!.replace(/^#/, '');

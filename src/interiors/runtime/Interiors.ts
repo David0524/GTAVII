@@ -14,7 +14,7 @@ import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen, CellOut } from '.
 import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
-import { acquireCardTexture, releaseCardTexture, isLitSign } from './artCards';
+import { acquireCardTexture, releaseCardTexture, isLitSign, warmGoods } from './artCards';
 import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial } from './cardAtlas';
 import { goodsTexCap } from '../goodsAtlas';
 import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP, viewAdapt } from './material';
@@ -447,7 +447,7 @@ export class Interiors {
     g.setIndex([0, 1, 2]);
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
     const grp = new THREE.Group(); grp.name = 'interiors_warmup';
-    if (typeof document !== 'undefined') { const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.onBeforeRender = atlasRenderer; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, nearAtlasMaterial()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
+    if (typeof document !== 'undefined') { warmGoods(); const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.onBeforeRender = atlasRenderer; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, nearAtlasMaterial()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
     for (const [m, order, name] of [[this.mat, 0, 'cell_warm'], [this.mat, 0, 'door_warm'], [this.glass, 2, 'glass_warm'], [(this.sunMat ??= createSunMaterial()), 1, 'sun_warm']] as [THREE.Material, number, string][]) {
       const me = new THREE.Mesh(g, m); me.name = name; me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
     }

@@ -404,8 +404,8 @@ function routeMapTexture(text: string, aspect: number): THREE.Texture {
 function goodsRowTexture(row: number, text: string, aspect: number): THREE.Texture {
   const key = `goods:${row}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
   const src = goodsAtlasCanvas() ?? undefined;
-  const H = 256, W = Math.max(32, Math.min(2048, Math.round(H * aspect)));
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const H = 256, W = Math.max(32, Math.min(2048, Math.round(H * aspect))), half = W > 1024 ? 0.5 : 1;   // the card atlas keeps 512 px of a card at most: a long shelf is drawn at half size, at a quarter of the cost
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * half); cv.height = H * half; const g = cv.getContext('2d')!; g.scale(half, half);
   if (row === 11) { g.save(); const sxF = W / (H * aspect); g.scale(sxF, 1); drawFacings(g, H * aspect, H, hashStr(text)); g.restore(); }   // drawn at true aspect, squeezed if the canvas is capped
   else if (src) {
     const bandH = GOODS_RH * (0.5 / 1.2), sw = Math.min(GOODS_W, GOODS_W * (0.5 * aspect) / 4.0), sx = (hashStr(text) % 1000) / 1000 * (GOODS_W - sw);
@@ -462,3 +462,6 @@ function drawFacings(g: CanvasRenderingContext2D, W: number, H: number, seed: nu
     if (rnd() < 0.12) x += H * (0.3 + rnd() * 0.6);   // a gap where stock sold through
   }
 }
+
+/** Paint the shared goods picture now (the title card), so the first shop window met in play does not pay for it (50 ms). */
+export function warmGoods() { const c = goodsAtlasCanvas(); c?.getContext('2d')?.getImageData(0, 0, 1, 1); }
