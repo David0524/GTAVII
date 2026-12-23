@@ -8,6 +8,7 @@
  *          back-lit translucency toward the sun, per-instance hue, alpha kept from thinning in the mips,
  *          wind (trunk bend, limb sway, twig sway, leaf flutter); alpha-tested shadows (maskShadowNode)
  */
+import { wetBark, wetLeaves } from '../render/wetSurfaces';
 import * as THREE from 'three/webgpu';
 import {
   positionLocal, attribute, uniform, vec3, vec4, float, sin, cos, texture, uv, mix, dot, max, pow, normalize,
@@ -188,7 +189,7 @@ export class TreeKit {
       // (was x2.1: sunlit trunks under the canopy read bleached, like dead wood, oversight 2026-12-17)
       barkCol = barkCol.mul(patch).mul(1.6);
     }
-    bark.colorNode = barkCol;
+    bark.colorNode = barkCol; bark.roughnessNode ??= float(0.88); wetBark(bark);
     bark.normalNode = normalMap(texture(bN, uv()), vec2(1.2, 1.2));
     // per-tree girth: widen the trunk (and the limb bases with it) about the axis, fading out up into the crown
     const girth = mix(iVar.z, float(1), smoothstep(0, sp.crownBase * sp.H * 1.2, p.y)).sub(1);
@@ -219,7 +220,7 @@ export class TreeKit {
     // per-tree hue and value (summer: a little yellow/blue variation between trees)
     const hue = mix(vec3(0.92, 1.0, 0.86), vec3(1.06, 1.02, 0.9), tint);
     const albedo = tx.rgb.mul(hue).mul(U.leafTint).mul(ao);
-    leaf.colorNode = albedo;
+    leaf.colorNode = albedo; wetLeaves(leaf);
     // two-sided with bent normals: both faces use the crown-outward normal (no back-face flip, which would turn
     // half the cards inward and black); the leaf normal map is not used on cards (it needs a flip-aware basis)
     leaf.normalNode = normalViewGeometry;

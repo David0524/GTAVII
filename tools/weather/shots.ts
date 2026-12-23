@@ -14,6 +14,9 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   awning: { at: [-128.5, 1.7, -41], to: [-134.6, 0.7, -45.2] },  // the canvas awning on W 23rd, and the sidewalk under it
   lamp: { at: [-27, 1.7, -30], to: [-31, 0, -33] },          // steeply down at the road under the near lamp
   inside: { at: [-100, 1.7, -51], to: [-97, 1.4, -40] },     // in a shop on W 23rd, looking out
+  fronts: { at: [-90, 1.7, -36], to: [-96, 3.2, -16] },      // the row houses on 23rd, across the street
+  wall: { at: [-22, 1.7, -23], to: [-31, 2.2, -16.5] },      // brick, close
+  trees: { at: [62, 1.7, -92], to: [20, 6, -60] },
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));

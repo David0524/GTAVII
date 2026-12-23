@@ -85,6 +85,7 @@ import { groundSkyView } from './render/GroundMaterial';
 import { wetU, WetMap } from './render/wetness';
 import { weather, updateWeather, saveWeather, loadWeather, weatherParams, type WeatherSave } from './world/weather';
 import { Rain } from './world/Rain';
+import { wetWall } from './render/wetSurfaces';
 import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { registerSection } from './save/schema';
@@ -235,6 +236,7 @@ async function main() {
   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object);
   weatherParams(params);
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
+  wetWall(world.buildingMat, { drink: 0.62, gloss: 0.12, runs: false }); // before the lamps: their light on it darkens too
   for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
   // exteriors hero-block hook (oversight 9.4): the slice's hero buildings replace their shells on every tier, at the
   // tier's LOD (Ultra 0, High/Medium 1, Low 2), plus the slice's road dressing; ?heroes=0 keeps the plain shells

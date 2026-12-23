@@ -1,0 +1,62 @@
+/**
+ * Rain on walls and trees (weather, 2026-12-23): wraps a finished node material, so its owner's shader stays as it is.
+ *   walls   the splash zone up to about 2 m, the tops of sills and ledges, thin runs down the front, a little everywhere;
+ *           dry under an awning. Masonry drinks water and darkens, glaze and paint only shine.
+ *   bark    darker all over, darkest in the runs   ·   leaves  a little darker
+ * Only ever darker and smoother: no tint, no draw, no texture. Dry: one compare.
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type * as THREE from 'three/webgpu';
+import { Fn, If, abs, cameraPosition, float, max, mix, mx_noise_float, normalWorld, positionWorld, smoothstep, step, vec3 } from 'three/tsl';
+import { canopyAt } from './RainShelter';
+import { wetMapAt, wetU } from './wetness';
+
+/** `drink`: colour multiplier when soaked; `gloss`: how much smoother (roughness taken off) */
+export interface Soak { drink: number; gloss: number; /** false: no runs (a shell whose windows share the material) */ runs?: boolean; /** the material's glow is its own albedo lit by lamps, so it darkens too */ glow?: boolean }
+
+/** exteriors' kit materials that take water; the rest (glass, neon, lettering, metal) stay as they are */
+export const WALLS: Record<string, Soak> = {
+  brick: { drink: 0.58, gloss: 0.18 }, brick_soot: { drink: 0.6, gloss: 0.18 }, brownstone: { drink: 0.55, gloss: 0.15 }, stone: { drink: 0.68, gloss: 0.15 },
+  limestone: { drink: 0.68, gloss: 0.12 }, limestone_smooth: { drink: 0.68, gloss: 0.14 }, terracotta: { drink: 0.68, gloss: 0.15 }, terracotta_buff: { drink: 0.93, gloss: 0.3 },
+  brick_paint: { drink: 0.8, gloss: 0.2 }, slate: { drink: 0.6, gloss: 0.35 }, shopfront: { drink: 0.9, gloss: 0.25 }, awning: { drink: 0.6, gloss: 0.15 },
+};
+
+/** how wet a point on a wall is, 0..1 */
+const wallWater = (runs: boolean): any => Fn(() => {
+  const k: any = float(0).toVar();
+  If(wetU.wet.greaterThan(0.001), () => {
+    const P: any = positionWorld, n: any = normalWorld, d: any = P.xz.sub(cameraPosition.xz).length(), near: any = smoothstep(110, 80, d);
+    const ground: any = wetMapAt(P.xz.add(n.xz.mul(1.2))).g.add(wetU.baseY), h: any = P.y.sub(ground), along: any = P.x.mul(abs(n.z)).add(P.z.mul(abs(n.x)));
+    const patchy: any = mx_noise_float(vec3(along.mul(0.9), P.y.mul(0.6), 3.1));
+    const splash: any = smoothstep(2.3, 0.1, h.add(patchy.mul(0.9))).mul(step(-1, h)), top: any = smoothstep(0.45, 0.8, n.y);
+    const damp: any = float(0.16).add(patchy.mul(0.1)).toVar();
+    if (runs) damp.assign(max(damp, smoothstep(0.22, 0.5, mx_noise_float(vec3(along.mul(6), P.y.mul(0.2), 9.1))).mul(smoothstep(-0.15, 0.35, mx_noise_float(vec3(along.mul(0.5), P.y.mul(0.12), 5.7)))).mul(0.8)));
+    const covered: any = step(P.y.add(0.4), canopyAt(P.xz.add(n.xz.mul(0.5)))).mul(step(n.y, 0.5));
+    k.assign(max(max(splash, top), damp).mul(smoothstep(0, 0.6, wetU.wet)).mul(near).mul(float(1).sub(covered.mul(0.85))));
+  });
+  return k;
+})();
+
+function soak(m: THREE.MeshStandardNodeMaterial, k: any, o: Soak) {
+  const M = m as any, dark: any = mix(float(1), float(o.drink), k);
+  if (M.colorNode) M.colorNode = vec3(M.colorNode.rgb ?? M.colorNode).mul(dark);
+  if (M.roughnessNode) M.roughnessNode = max(float(M.roughnessNode).sub(k.mul(o.gloss)), 0.08);
+  if (o.glow && M.emissiveNode) M.emissiveNode = vec3(M.emissiveNode).mul(dark);
+  m.needsUpdate = true;
+  return m;
+}
+export const wetWall = <M extends THREE.Material>(m: M, o: Soak): M => soak(m as unknown as THREE.MeshStandardNodeMaterial, wallWater(o.runs !== false).toVar(), o) as unknown as M;
+
+/** trunks and limbs: rain runs down the furrows (call before lamp light is added, or pass glow) */
+export function wetBark<M extends THREE.Material>(m: M, glow = false): M {
+  const k: any = Fn(() => {
+    const w: any = float(0).toVar();
+    If(wetU.wet.greaterThan(0.001), () => { const P: any = positionWorld; w.assign(smoothstep(0, 0.6, wetU.wet).mul(smoothstep(-0.5, 0.3, mx_noise_float(vec3(P.x.mul(7), P.y.mul(0.7), P.z.mul(7)))).mul(0.5).add(0.5))); });
+    return w;
+  })().toVar();
+  return soak(m as unknown as THREE.MeshStandardNodeMaterial, k, { drink: 0.5, gloss: 0.3, glow }) as unknown as M;
+}
+/** leaves shed water: a little darker. (Vegetation's leaves are Lambert, which has no shine to give; a sheen is theirs to add) */
+export function wetLeaves<M extends THREE.Material>(m: M): M {
+  return soak(m as unknown as THREE.MeshStandardNodeMaterial, smoothstep(0, 0.5, wetU.wet), { drink: 0.8, gloss: 0.3 }) as unknown as M;
+}
