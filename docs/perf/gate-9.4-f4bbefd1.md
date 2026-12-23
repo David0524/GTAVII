@@ -28,6 +28,23 @@ f4bbefd1 is 83fe5015 plus 7 commits (no HDR). Compared with local 9.3.4 (ea523d3
 - The boot-lights change did not make shaders larger: the same materials link at 1.003 times the 9.3.4 length (median of 13), and now once instead of two or three times.
 - In the NG_EMU run one play frame took 17.4 s (a pedestrian's shadow program). That shim misreports when links finish, so its frame times are not used.
 
+## Medium: does not pass (two interleaved runs per build)
+
+| | 9.3.4 | f4bbefd1 | means | gate |
+|---|---|---|---|---|
+| play median frame, ms | 750 / 717 | 717 / 733 | -1.1% | pass |
+| play loop CPU median, ms | 30.6 / 31.3 | 32.0 / 33.4 | +5.6% | pass |
+| - walk | 29.2 / 31.2 | 41.3 / 34.6 | +26% | worse, in both runs |
+| draws, dialogue / walk | 587, 567 / 586, 576 | 601, 608 / 651, 608 | +5% / +8% | pass (665, 9.4 only) |
+| card worst frame, s | 5.1 / 4.4 | 6.1 / 6.4 | +31% | **fail** |
+| worst frame in play, s | 1.3 / 1.0 | **8.1** / 1.0 | | **fail** in one run |
+| links in play | 8 / 1 | 19 / 3 | | **fail** in one run (at most 5; 9.3.4 also went over once) |
+| textures + RTs, MB | 318 / 307 | 350 / 354 | +13% | pass |
+| GPU process, MB | 1362 / 1372 | 1745 / 1674 | +25% | at the limit |
+| New Game to play, s | 145 / 143 | 118 / 118 | -18% | |
+
+**The multi-second frames in play are full-detail cars seen for the first time, and not only the Bancroft.** In the bad Medium run `vehicle:tiverton` was built 7 s into the walk (77 material builds up to the end of the run). Its programs then linked one or two at a time and three separate walk frames took 7.7, 8.1 and 7.8 s, with only 40-90 ms of main-loop CPU each. All of the builds in that stretch of the walk were the car's, but the links carry no label, so the match is by time. Across the 9 gate runs without the NG_EMU shim, the two that built a full-detail car in play (Bancroft on High, Tiverton on Medium) had worst frames of 9.6 and 8.1 s; the other seven stayed at 3.4 s or less. The vehicles' warm-up list holds two models (`HERO_WARM = ['butterfly', 'bancroft_cab']`, src/vehicles/index.ts:149 at 6037f1df), so any other model is still built in play.
+
 ## WebGPU profile: 9.3.4, High, one run
 - Of about 400 ms of JS per frame, **295 ms is inside the browser's `writeBuffer`**. The page makes about 1,580 writes a frame (4.9 MB) and 28 submits. The likely reading is that the main thread waits for SwiftShader's slow GPU process to empty the command queue, so **the total is not evidence of desktop lag**.
 - The number of writes is real: about 2.6 per draw. On a real machine each costs far less, but it scales with draws, so merging draws helps here too.
