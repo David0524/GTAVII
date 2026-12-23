@@ -14,12 +14,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; }, has = (k: string) => argv.includes(`--${k}`);
-const ROOT = path.resolve(import.meta.dirname, '../..'), OUT = path.join(ROOT, 'shots/gi'), PORT = Number(arg('port', '4811'));
+const ROOT = path.resolve(import.meta.dirname, '../..'), OUT = path.join(ROOT, 'shots/gi'), PORT = Number(arg('port', String(4800 + (process.pid % 800))));
 /** from, to: world x, height above the ground, z */
 const SHOTS: Record<string, { label: string; from: number[]; to: number[] }> = {
   prow_plaza: { label: 'prow plaza', from: [-14, 1.6, -27], to: [-6, 1.2, -16] },
   well: { label: '23rd St subway well', from: [36.6, 1.75, -43.0], to: [40.6, -1.3, -43.7] },
-  awnings: { label: 'awning row, 23rd St', from: [-93, 1.65, -39.6], to: [-103.5, 1.6, -45.2] },
+  awnings: { label: 'awning row, W 23rd St', from: [-62.5, 1.6, -19.4], to: [-80, 2.4, -17] },
+  shopfronts: { label: '200 Fifth shopfronts, 23rd St', from: [-93, 1.65, -39.6], to: [-103.5, 1.6, -45.2] },
   doorway: { label: 'doorway, 186 Fifth Ave', from: [-28.4, 1.6, -14.6], to: [-33, 1.4, -11.2] },
   wall_base: { label: 'wall base, 186 Fifth Ave', from: [-44, 1.3, -20.2], to: [-47, 0.1, -16.4] },
   corner: { label: 'facade corner, 5th & 23rd', from: [-28.2, 1.6, -20.6], to: [-32.7, 3.2, -16.3] },
@@ -58,7 +59,7 @@ async function one(gi: string): Promise<{ tiles: Tile[]; boot: any; errs: string
   const shoot = async (shots: string[], times: string[], weathers: string[], name: string) => {
   for (const s of shots) for (const time of times) for (const w of weathers) {
     const S = SHOTS[s], d = S.to.map((v, i) => v - S.from[i]);
-    await page.evaluate(({ from, yaw, pitch, m, w }) => { const T = (window as any).__T74; T.setCamera(from[0], from[1] + 0.15 + (T.world.heightAt?.(from[0], from[2]) ?? 0), from[2], yaw, pitch); T.worldClock.minutes = m; T.worldClock.weather = w; T.atmosphere.overcast = w === 'clear' ? 0 : 1; },
+    await page.evaluate(({ from, yaw, pitch, m, w }) => { const T = (window as any).__T74; T.setCamera(from[0], from[1] + 0.15 + (T.world.heightAt?.(from[0], from[2]) ?? 0), from[2], yaw, pitch); T.worldClock.minutes = m; T.worldClock.weather = w; T.atmosphere.overcast = w === 'clear' ? 0 : 1; if (T.gi) T.gi.slices = 9999; },
       { from: S.from, yaw: (Math.atan2(-d[0], -d[2]) * 180) / Math.PI, pitch: (Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180) / Math.PI, m: Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), w });
     // settled: weather eased, light volume uploaded, every program linked, then some more frames (TAA, cascades)
     const tick = setInterval(() => { void page.evaluate(() => { const T = (window as any).__T74; return `overcast ${T.atmosphere.overcast.toFixed(2)}, links ${T.links.pending()}, world ${T.world.idle}, gi ${T.gi ? `${T.gi.stats.ready}/${T.gi.busy}/${T.gi.stats.relights}` : '-'}, frames ${T.drawnFrames}`; }).then((x) => say(`gi=${gi}: waiting: ${x}`)).catch(() => undefined); }, 15_000);

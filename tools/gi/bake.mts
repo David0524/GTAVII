@@ -23,9 +23,11 @@ import { GI_MAGIC, probeCount, type GiGrid, type GiHeader } from '../../src/rend
 const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
 const final = arg('quality', 'final') === 'final', seed = Number(arg('seed', '1974')), threads = Number(arg('threads', String(os.cpus().length))), out = path.resolve(ROOT, arg('out', 'public/data/gi/madison.bin'));
 const REGION: [number, number, number, number] = [-136, 184, -144, 80], SP = 4;
+// --cell 1: a story block. --cell 2: an ordinary one, about an eighth of the probes (the whole-map estimate)
+const cell = Number(arg('cell', '1')), [x0, x1, z0, z1] = REGION, cover = (a: number, b: number, s: number) => Math.ceil((b - a) / s - 1e-6);
 const GRIDS: GiGrid[] = [
-  { origin: [-135.5, -3.5, -143.5], cell: [1, 1, 1], dims: [320, 13, 224] },   // the street: 3 m under it (the subway wells) to 8.5 m
-  { origin: [-134, 6, -142], cell: [4, 4, 4], dims: [80, 23, 56] },            // the walls above, to 94 m
+  { origin: [x0 + cell / 2, -3.5, z0 + cell / 2], cell: [cell, cell, cell], dims: [cover(x0, x1, cell), cover(-4, 9, cell), cover(z0, z1, cell)] }, // the street: 3 m under it (the subway wells) to 8.5 m
+  { origin: [x0 + cell * 2, 6, z0 + cell * 2], cell: [cell * 4, cell * 4, cell * 4], dims: [cover(x0, x1, cell * 4), cover(4, 96, cell * 4), cover(z0, z1, cell * 4)] }, // the walls above, to 94 m
 ];
 const surfelRays = final ? 128 : 48, probeRays = final ? 320 : 96, bounces = 5;
 const t00 = performance.now(), log = (s: string) => console.log(`${((performance.now() - t00) / 1000).toFixed(1).padStart(6)} s  ${s}`);
