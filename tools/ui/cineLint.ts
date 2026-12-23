@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { applyLayout, type Cutscene, type CutsceneLayout } from '../../src/cinematics/schema';
 import { lint, type LintIssue } from '../../src/cinematics/grammar';
+import { buildingAt } from './footprints';
 import { setTerrainData, heightAt } from '../../src/shared/terrain';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -13,6 +14,22 @@ const tb = fs.readFileSync(path.join(ROOT, 'public/data/terrain.bin'));
 setTerrainData(tb.buffer.slice(tb.byteOffset, tb.byteOffset + tb.byteLength) as ArrayBuffer);
 // actors stand on the sidewalk (kerb height above the road surface)
 const ground = (x: number, z: number) => heightAt(x, z) + 0.15;
+/** A street scene's marks, walks and cameras stand outside every building (m01_offer played inside the Corwin's wall for weeks:
+ *  the city's buildings only load round the player, so no capture showed it). */
+function inWalls(scene: Cutscene): LintIssue[] {
+  const out: LintIssue[] = [], say = (shot: string, text: string) => out.push({ level: 'error', shot, rule: 'wall', text } as LintIssue);
+  for (const s of scene.shots) {
+    for (const [who, tr] of Object.entries(s.actors ?? {})) {
+      const keys = Array.isArray(tr) ? tr : tr.keys ?? [];
+      keys.forEach((k, i) => { const n = keys[i + 1] ?? k; for (let u = 0; u < 1; u += 0.1) { const x = k.x + (n.x - k.x) * u, z = k.z + (n.z - k.z) * u, b = buildingAt(x, z, k.y ?? 0); if (b) { say(s.id, `${who} at ${x.toFixed(1)}, ${z.toFixed(1)} (from ${k.t} s) is inside building ${b.id}`); break; } } });
+    }
+    s.camera?.keys?.forEach((k, i, all) => {
+      if ((s.camera!.fromGameplay && i === 0) || (s.camera!.toGameplay && i === all.length - 1 && !k.pos[0] && !k.pos[2])) return; // the gameplay pose stands in here
+      const b = buildingAt(k.pos[0], k.pos[2], k.pos[1] - ground(k.pos[0], k.pos[2])); if (b) say(s.id, `the camera at ${k.t} s is inside building ${b.id} (${Math.round(b.h)} m)`);
+    });
+  }
+  return out;
+}
 export function lintAll(only?: string): Record<string, LintIssue[]> {
   const res: Record<string, LintIssue[]> = {};
   const dir = path.join(ROOT, 'content/cutscenes/layout');
@@ -20,7 +37,8 @@ export function lintAll(only?: string): Record<string, LintIssue[]> {
     const id = f.replace('.layout.json', ''); if (only && id !== only) continue;
     const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', `${id}.json`), 'utf8')) as Cutscene;
     const layout = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as CutsceneLayout;
-    res[id] = lint(applyLayout(script, layout).scene, ground);
+    const scene = applyLayout(script, layout).scene; res[id] = lint(scene, ground);
+    if (!scene.interior) res[id].push(...inWalls(scene));
   }
   return res;
 }

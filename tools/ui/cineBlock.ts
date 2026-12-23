@@ -63,26 +63,24 @@ function actor(m: Mark, toward: Mark, clip: string, lookAt: string | null, more:
 const SCENES: Record<string, () => Record<string, unknown>> = {
   /** M1 "The offer": under a wholesaler's awning, west side of Broadway just north of W 31st; the Empire Estate NE. */
   m01_offer: () => {
-    const I: XZ = [-250, -666], up = norm([-30.9, -79.5]) /* Broadway, uptown */, west: XZ = [-up[1] * -1 * -1, up[0]] ;
+    const up = norm([-30.9, -79.5]) /* Broadway, uptown */, west: XZ = [-up[1] * -1 * -1, up[0]] ;
     const wn = norm([-0.932, 0.362]); void west;
-    const P = add(add(I, up, 22), wn, 13.6); // under the awning, on the sidewalk (the wide and the crane still lose the pair: open, tools/ui/facadeProbe.ts)
+    const P: XZ = [-263.8, -680.5]; // Broadway's west sidewalk against the Corwin's wall (1.8 m clear, tools/ui/footprints.ts). It was 8 m west of this, inside the building
     const esb = norm([-131 - P[0], -861 - P[1]]);
     const teddy: Mark = { at: add(P, esb, -0.62) }, mayhew: Mark = { at: add(P, esb, 0.62), second: true };
     const corwin: XZ = [-290, -680];
     const S = 1 as const; // camera keeps Teddy's left / Mayhew's right of the line
     const g = groundY(teddy);
-    // the pair stand on Broadway's EAST sidewalk: the open street is west of them (footprint data), and this spot has the two of them,
-    // 12 m off, clear at the bottom
-    const col: XZ = [-282.5, -684];
-    const top: V3 = [-285, r2(g + 80), -697], // 13 m uptown of the column: clear across the tower's whole width, not just its centre
-      down: V3 = [col[0], r2(g + 1.7), col[1]];
+    // the crane: over Broadway 40 m uptown, where the whole tower is clear above the roofs, down to the crossing with W 31st,
+    // looking back up at the two of them against the Corwin's wall
+    const top: V3 = [-262, r2(g + 80), -719], down: V3 = [-258.5, r2(g + 1.7), -667.5];
     return {
       anchor: { x: r2(P[0]), z: r2(P[1]) },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, mayhew: { cast: 'char.carl_mayhew', height: 1.86, after: 'despawn' } },
       shots: {
         // the crane down (script: the Empire State lit up above the rooftops). It opens 80 m over
         // Broadway (nearer the corner a 137 m tower hides the Empire State, and from the sidewalk nothing holds both) and comes
-        // down the street to the pair. Opens on a cut with the place card (a blend from play would fly the lens up out of the
+        // down Broadway to the crossing, the pair up the sidewalk ahead. Opens on a cut with the place card (a blend from play would fly the lens up out of the
         // gameplay camera)
         s1: { camera: { keys: [{ t: 0, pos: top, look: [-131, 262, -861], lensMm: 24, focusM: 230, fStop: 8 },
           { t: 0.8, pos: top, look: [-131, 262, -861], lensMm: 24, focusM: 230, fStop: 8, ease: 'linear' },
@@ -227,7 +225,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // opens on a cut (the act card): down the block from the west, the palms walling the sidewalk; Teddy walks in from Sixth
         s1: { camera: { keys: [{ t: 0, pos: [-486, r2(g + 1.6), -424.5], look: [-462, r2(g + 1.3), -418.6], lensMm: 28, focusM: 22, fStop: 4 },
           { t: 6, pos: [-485.2, r2(g + 1.6), -424.3], look: [-463.5, r2(g + 1.3), -418.9], lensMm: 28, focusM: 20, fStop: 4, ease: 'linear' }] },
-          actors: { anna: A(hosing), teddy: { keys: [{ t: 0, x: -446.5, z: -420.2, heading: r2(facing([-446.5, -420.2], teddy.at)) }, { t: 5.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, anna.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 5.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
+          actors: { anna: A(hosing), teddy: { keys: [{ t: 0, x: -447.5, z: -422.3, heading: r2(facing([-447.5, -422.3], [-460.5, -422.3])) }, { t: 4.4, x: -460.5, z: -422.3, heading: r2(facing([-460.5, -422.3], teddy.at)) }, { t: 5.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, anna.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 5.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
           cards: [{ t: 0.4, text: 'MONDAY, JULY 8, 1974 · W 28TH ST · 4:50 A.M.', style: 'lower', seconds: 3.4 }] },
         // Moretti hosing, sleeves rolled, not looking up
         s2: { camera: { keys: shot('medium', anna, teddy, S, 40, 5.5) }, actors: { anna: A(hosing), teddy: T() } },
@@ -491,8 +489,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // the four endings (narrative N3 §4, one flag each); every one ends the game on a held wide, then the fade and credits
         // s6a Testimony: they walk downtown together, away from the camera, which stays
         s6a: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [3.5, r2(g + 1.7), -36], look: [-3, r2(g + 1.4), -20], lensMm: 28, focusM: 16, fStop: 4 }, { t: 9, pos: [3.4, r2(g + 1.8), -35.8], look: [-3.5, r2(g + 1.4), -6], lensMm: 28, focusM: 28, fStop: 4, ease: 'linear' }, { t: 10, pos: [0, 0, 0], look: [0, 0, 0] }] },
-          actors: { teddy: { keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, [-4, 30])) }, { t: 10, x: -3.2, z: -4, heading: r2(facing(teddy.at, [-4, 30])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] },
-            delphine: { keys: [{ t: 0, x: del.at[0], z: del.at[1], heading: r2(facing(del.at, [-5, 30])) }, { t: 10, x: -4.6, z: -5, heading: r2(facing(del.at, [-5, 30])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] }, nick: N() } },
+          actors: { teddy: { keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, [-4.4, -16])) }, { t: 2.1, x: -4.4, z: -16, heading: r2(facing(teddy.at, [-4, 30])) }, { t: 10, x: -4.4, z: -4, heading: r2(facing(teddy.at, [-4, 30])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] },
+            delphine: { keys: [{ t: 0, x: del.at[0], z: del.at[1], heading: r2(facing(del.at, [-5, 30])) }, { t: 10, x: -5.9, z: -5, heading: r2(facing(del.at, [-5, 30])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] }, nick: N() } },
         // s6b Public: Teddy walks uptown, as at the start; the camera stays and he gets small
         s6b: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [-6.5, r2(g + 1.7), -9.5], look: [-2.6, r2(g + 1.4), -24], lensMm: 28, focusM: 14, fStop: 4 }, { t: 9, pos: [-6.4, r2(g + 1.9), -9.3], look: [-3.6, r2(g + 1.6), -34], lensMm: 28, focusM: 24, fStop: 4, ease: 'linear' }, { t: 10, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { nick: N(), delphine: Dl(), teddy: { keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, [-6, -60])) }, { t: 10, x: -5.4, z: -36, heading: r2(facing(teddy.at, [-6, -60])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
@@ -595,14 +593,15 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
 
   /** M3 "The rules": the Penn Station cab line, west side of 7th Ave at W 32nd; 7th runs downtown, cabs face south. */
   m03_the_rules: () => {
-    const kerb: XZ = [-616.2, -744], south: XZ = [0, 1], east: XZ = [1, 0];
+    // the open corner at W 33rd: 24 m uptown of the old marks, where the sidewalk is 3 m wide and half of this was in the wall
+    const kerb: XZ = [-616, -720], south: XZ = [0, 1], east: XZ = [1, 0];
     const delroy: Mark = { at: kerb }, teddy: Mark = { at: add(kerb, east, -1.35), second: true };
     void south;
     const S = 1 as const, g = groundY(delroy);
     const mid: XZ = [(delroy.at[0] + teddy.at[0]) / 2, (delroy.at[1] + teddy.at[1]) / 2];
     // the insert: Delroy's hand tapping out the routes in the air, 0.45 m off his shoulder line toward Teddy (mid-way was past reach)
     const hands: V3 = [r2(delroy.at[0] - 0.45), r2(g + 1.08), r2(delroy.at[1] + 0.12)];
-const drop: V3 = [-616.71, r2(g + 1.1), r2(mid[1] + 0.1)]; // s7: the hand-off point
+const drop: V3 = [r2(kerb[0] - 0.51), r2(g + 1.1), r2(mid[1] + 0.1)]; // s7: the hand-off point
     const near: Mark = { at: add(kerb, east, -1.1), second: true }; // Teddy steps in for the insert: from 1.35 m the wrists stopped 0.44 m apart
     const d = (extra: Record<string, unknown> = {}) => actor(delroy, teddy, 'Idle_Talking_Loop', 'teddy', extra);
     const t = (extra: Record<string, unknown> = {}) => actor(teddy, delroy, 'idle_relaxed', 'delroy', extra);
@@ -610,15 +609,15 @@ const drop: V3 = [-616.71, r2(g + 1.1), r2(mid[1] + 0.1)]; // s7: the hand-off p
       anchor: { x: kerb[0], z: kerb[1] },
       // the cab line along the 7th Ave kerb, noses uptown (script s1: a row of yellow cabs; there were none), Delroy's at his
       // mark (he leans on its roof, Teddy gets into it in s8)
-      props: [-750.5, -744.5, -738.5, -732.5, -726.5].map((z) => ({ kind: 'taxi', at: { x: r2(kerb[0] + 1.3), z }, heading: 0 })),
+      props: [-726.5, -720.5, -714.5, -708.5, -702.5].map((z) => ({ kind: 'taxi', at: { x: r2(kerb[0] + 1.8), z }, heading: 0 })),
       cast: { delroy: { cast: 'char.delroy_tate', height: 1.83, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // in from play; a slow track up the sidewalk along the cab line toward Delroy, arms folded on his roof
         s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] },
           // from over the cab roofs near the kerb, angled across the line: at eye height by the wall half the frame was shuttered
           // wall. The look point stays above roof height (1.5 m), or the unblock's ray hits a cab and pulls the lens into it
-          { t: 1.2, pos: [-617.3, r2(g + 2.4), -722], look: [-613.2, r2(g + 1.9), -738], lensMm: 28, focusM: 22, fStop: 5.6 },
-          { t: 5, pos: [-617.3, r2(g + 2.3), -728.5], look: [-613.6, r2(g + 1.85), -743], lensMm: 28, focusM: 16, fStop: 5.6, ease: 'out' }] },
+          { t: 1.2, pos: [-617.3, r2(g + 2.4), -698], look: [-613.2, r2(g + 1.9), -714], lensMm: 28, focusM: 22, fStop: 5.6 },
+          { t: 5, pos: [-617.3, r2(g + 2.3), -704.5], look: [-613.6, r2(g + 1.85), -719], lensMm: 28, focusM: 16, fStop: 5.6, ease: 'out' }] },
           actors: { delroy: actor(delroy, teddy, 'Idle_FoldArms_Loop', null), teddy: { keys: [{ t: 0, x: r2(teddy.at[0] - 0.3), z: r2(teddy.at[1] + 7), heading: Math.PI }, { t: 4.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, delroy.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 4.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
           cards: [{ t: 1.3, text: 'Penn Station · 7th Ave', style: 'lower', seconds: 2.8 }] },
         s2: { camera: { keys: shot('medium', delroy, teddy, S, 50, 5.2) }, actors: { delroy: d({ expr: [{ t: 0, name: 'smile', w: 0.7, blend: 0 }] }), teddy: t() } },
@@ -637,7 +636,7 @@ const drop: V3 = [-616.71, r2(g + 1.1), r2(mid[1] + 0.1)]; // s7: the hand-off p
           actors: { delroy: d({ ik: [{ t: 0, chain: 'hand_r', at: [drop[0], r2(drop[1] - 0.05), drop[2]], blend: 0 }, { t: 2.1, chain: 'hand_r', at: null, blend: 0.3 }] }),
             teddy: actor(near, delroy, 'idle_relaxed', 'delroy', { ik: [{ t: 0, chain: 'hand_r', at: [drop[0], r2(drop[1] + 0.07), drop[2]], blend: 0 }, { t: 2.1, chain: 'hand_r', at: null, blend: 0.3 }], look: [{ t: 0, at: drop, blend: 0 }] }) } },
         // Delroy walks off toward Eighth (west, down 32nd); Teddy to the driver's door; hands back to play
-        s8: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-621.5, r2(g + 1.65), -736], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }, { t: 4, pos: [-621.5, r2(g + 1.65), -736], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }] },
+        s8: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-621.5, r2(g + 1.65), -712], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }, { t: 4, pos: [-621.5, r2(g + 1.65), -712], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }] },
           actors: { delroy: { keys: [{ t: 0, x: kerb[0], z: kerb[1], heading: r2(facing(kerb, [kerb[0], kerb[1] - 10])) }, { t: 1.2, x: r2(kerb[0] - 1.6), z: r2(kerb[1] - 3), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }, { t: 4, x: r2(kerb[0] - 5), z: r2(kerb[1] - 7), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] },
             teddy: { keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, kerb)) }, { t: 2.2, x: r2(kerb[0] + 0.2), z: r2(kerb[1] + 1.2), heading: r2(facing(teddy.at, kerb)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.2, clip: 'car_enter_l', blend: 0.25, loop: false }] } } },
       },
