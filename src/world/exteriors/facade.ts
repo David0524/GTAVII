@@ -343,7 +343,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null;
     }
     if (LOD === 2) {
-      const lit2 = (i * 7) % 3 === 0;
+      const lit2 = (i * 7) % 3 !== 1; // as the higher tiers: two bays in three open
       k.rgb = shopRGB(lit2, (i * 0.618 + salt) % 1, (b - a) / 2, entries?.[i]?.kindId ?? 0); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
       // 2 cm proud of the wall line: interiors' unit fronts sit on d = 0 and z-fought this glass into white noise
       k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null;
