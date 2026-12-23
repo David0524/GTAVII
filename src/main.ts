@@ -51,6 +51,7 @@ import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, type StageBody } from './engine/CastStage';
+import { streetSpots } from './engine/streetSpot';
 import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
 import { isDimNight } from './mission/activities';
 import { HERO_CHILDREN } from './interiors/heroChildren';
@@ -1217,6 +1218,9 @@ async function main() {
   };
   /** the people of the missions' scenes (engine/CastStage.ts) */
   const inRoom = (room: string, s: { x: number; y: number; z: number }) => !HERO_CHILDREN[room] || HERO_CHILDREN[room] === room || interiors?.inside(s.x, s.y + 0.1, s.z)?.unit === room;
+  /** what a scene's people may not stand in: gathered when the signal heads are up, else with the map's own poles */
+  let sidewalkThings: { x: number; z: number; r: number }[] | null = null;
+  const thingsOnSidewalk = () => { if (sidewalkThings) return sidewalkThings; const heads = signals as SignalHeads | null, list = [...furniture.obstacles(!heads, true), ...(heads?.obstacles() ?? [])]; if (heads) sidewalkThings = list; return list; };
   const castStage = createCastStage({
     ready: () => !!chars,
     spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
@@ -1230,6 +1234,7 @@ async function main() {
     inside: (room) => !!insideWhere?.ids.includes(room),
     player: () => player.pos, road: (x, z) => heightAt(x, z),
     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
+    street: streetSpots((x, y, z, dx, dy, dz, len) => physics.ray(x, y, z, dx, dy, dz, len, player.collider), thingsOnSidewalk),
   });
   /** the man a mission has the player chasing, for gameplay's tackle */
   const tackling: { id: string | null; hit: boolean } = { id: null, hit: false };
