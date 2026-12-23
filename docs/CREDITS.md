@@ -28,7 +28,7 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Used for | Source | Author | Licence |
 |---|---|---|---|
 | London plane leaves | ambientCG "LeafSet010" (ambientcg.com/a/LeafSet010) | ambientCG (Lennart Demes) | CC0 |
-| American elm leaves | ambientCG "LeafSet014" | ambientCG | CC0 |
+| American elm leaves, privet hedges | ambientCG "LeafSet014" | ambientCG | CC0 |
 | Honey locust leaflets | ambientCG "LeafSet002" | ambientCG | CC0 |
 | Pin oak leaves | ambientCG "LeafSet016" | ambientCG | CC0 |
 | London plane bark | ambientCG "Bark009" | ambientCG | CC0 |
