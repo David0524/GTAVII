@@ -337,7 +337,7 @@ ARCH = [
  (LAZ, "Lazlo, fashion photographer (50s): silk scarf, a 35mm camera, contempt for clouds."),
  (AUG, "Augie, sign painter (70s): paint-spattered overalls, a mahl stick, a rope stage."),
  (DOM, "Mrs. Dombrowski, milliner (60s): pins in her lapel, a measuring tape round her neck."),
- (CAR, "Carla, fit model (24): a sample dress, one shoe, a garment-district pace."),
+ (CAR, "Carla, fit model (27): a sample dress, one shoe, a garment-district pace."),
  (FEL, "Felix, magazine cartoonist (50s): ink on his cuffs, a sketch pad, a rye on the bar."),
  (BUT, "Butcher (50s): white coat stained pink, a paper hat, forearms like hams."),
  (PRY, "Mr. Pryce, retired freight conductor (70s): railroad cap, bad knees, a box camera."),

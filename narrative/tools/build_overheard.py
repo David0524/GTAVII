@@ -175,7 +175,7 @@ X2 = [
 ]
 X = [x + ({"weather": ["clear", "overcast"]},) for x in X] + X2
 
-# Voices (Kokoro crowd casting, oversight 2026-12-09): per archetype, voice "man"/"woman" and age "young" (20s),
+# Voices (Kokoro crowd casting, oversight 2026-12-09): per archetype, voice "man"/"woman" and age "young" (25 to 32),
 # "adult" (30-50s) or "older" (60+). Audio alternates A/B voices within an exchange.
 V = {"garment_pushboy": ("man", "young"), "night_watchman": ("man", "older"), "florist_wholesaler": ("man", "adult"),
      "fur_worker": ("man", "adult"), "shopper": ("woman", "adult"), "penn_porter": ("man", "older"),
