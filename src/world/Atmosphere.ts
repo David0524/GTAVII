@@ -88,8 +88,8 @@ export class Atmosphere {
 
   /** photographic sky keyframes over the analytic one (look step 2b); null until enableHdri() */
   hdri: HdriSky | null = null;
-  enableHdri(base: string) {
-    this.hdri = new HdriSky(base);
+  enableHdri(base: string, dir = '') {
+    this.hdri = new HdriSky(base, dir);
     this.scene.add(this.hdri.mesh);
   }
   private analyticMean = [0, 0, 0];

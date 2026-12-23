@@ -52,7 +52,8 @@ export class HdriSky {
   /** soft limit on the sky's exposed mean brightness (?skyknee=) */
   knee = 0.6;
 
-  constructor(private base: string) {
+  /** `dir`: a subfolder of the keyframe images; Low loads the 1024x256 set in low/ (tools/textures/sky_low.py) */
+  constructor(private base: string, private dir = '') {
     const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     blank.needsUpdate = true;
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, fog: false });
@@ -91,8 +92,8 @@ export class HdriSky {
     if (c && c !== 'loading') return c;
     if (!c && this.index) {
       this.cache.set(id, 'loading');
-      this.loader.load(`${this.base}${this.index.keyframes[id].file}`, (tx) => {
-        tx.name = `sky:${id}`; tx.colorSpace = THREE.NoColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
+      this.loader.load(`${this.base}${this.dir}${this.index.keyframes[id].file}`, (tx) => {
+        tx.name = `sky:${this.dir}${id}`; tx.colorSpace = THREE.NoColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
         tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
         this.cache.set(id, tx); this.dirty = true;
       }, undefined, () => this.cache.delete(id));
