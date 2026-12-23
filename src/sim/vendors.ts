@@ -24,6 +24,7 @@ import { despawnPed, spawnPedNear } from './peds';
 
 /** vendors that are always at one place (oversight's Madison Square slice): nearest spot of that kind within r m */
 const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind }[] = [
+  { x: -347, z: -1244, r: 6, spot: SpotKind.Storefront, kind: 'hot_dog' }, // W 38th & 6th, NW corner (gameplay: side_hat_wind's hat lands on it)
   { x: 25, z: -32, r: 45, spot: SpotKind.Subway, kind: 'newsstand' }, // 23rd St BMT, Broadway / 5th Ave / 23rd
   { x: 1.3, z: -17.8, r: 6, spot: SpotKind.Storefront, kind: 'shoeshine' }, // the Flatiron's prow, by the cigar store (regulars.ts: reg.shine_prow)
 ];

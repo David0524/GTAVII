@@ -58,9 +58,11 @@ const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', '
   'counterman', 'beautician', 'waitress', 'desk_clerk', 'salesman', 'cashier', 'concession', 'cobbler', 'tailor', 'attendant', 'rack_man',
   'cigar_stand', 'doorman', 'starter', 'dispatcher', 'mechanic', 'priest', 'speaker', 'trainer',
   // ...and who comes in (named people, nick_desk, eleni_desk, augustus_kitt, stay out: story characters)
-  'customer_counter', 'customer_booth', 'parishioner', 'moviegoer', 'pool_player', 'member', 'guest_lounge', 'boxer', 'lobby_wait']);
+  'customer_counter', 'customer_booth', 'parishioner', 'moviegoer', 'pool_player', 'member', 'guest_lounge', 'boxer', 'lobby_wait',
+  // betting parlour, subway booth, garment shop, stoops and roofs (interiors 9d8b0f4c). (bondsman and the carmen_ slots: story characters)
+  'mutuel_clerk', 'token_clerk', 'lobby_desk', 'cutter', 'receiving_clerk', 'bettor', 'resident_stoop', 'waiting', 'messenger', 'pigeon_keeper', 'sunbather']);
 /** generic roles that are the public (filled by the hour), not staff (always there on shift) */
-const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper|parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait/;
+const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper|parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait|bettor|resident_stoop|waiting|messenger|pigeon_keeper|sunbather/;
 /** never people: vehicles, the ambulance at the kerb (gameplay/sim traffic places those) */
 const NOT_PEOPLE = /^(vehicle_|ambulance)/;
 /** words that would describe a child: such a role is never filled (adults only) */
@@ -83,6 +85,11 @@ const DEFAULT_HOURS: [RegExp, [string, string]][] = [
   [/^(trainer|boxer)$/, ['10:00', '21:00']],
   [/^(rack_man|pool_player)$/, ['11:00', '03:00']],
   [/^(priest|parishioner)$/, ['06:30', '20:00']],
+  [/^(cutter|receiving_clerk)$/, ['08:00', '18:00']],
+  [/^(lobby_desk|messenger)$/, ['07:00', '19:00']],
+  [/^(bettor|mutuel_clerk|resident_stoop)$/, ['10:00', '23:00']],
+  [/^pigeon_keeper$/, ['06:00', '10:00']],
+  [/^sunbather$/, ['11:00', '16:00']], // (and never in the rain: `wet`)
   [/^(speaker|member)$/, ['18:30', '22:00']], // (the local's evening meeting)
 ];
 export const hoursOf = (s: OccSlot): [string, string] | undefined => s.hours ?? DEFAULT_HOURS.find(([re]) => re.test(s.role))?.[1];
@@ -152,6 +159,8 @@ export function fillFraction(role: string, minute: number, weekday: number): num
     case 'boxer': return h >= 16 ? 0.7 : 0.4;
     case 'member': return 0.65;
     case 'parishioner': return weekday === 0 && h >= 8 && h < 12.5 ? 0.7 : 0.12; // (Sunday Mass; otherwise one or two in the pews)
+    case 'pigeon_keeper': return 0.7;
+    case 'resident_stoop': return h >= 17 ? 0.6 : 0.35;
     case 'moviegoer': return h >= 19 ? 0.4 : 0.2;
     case 'guest_lounge': return h >= 7 && h < 23 ? 0.4 : 0.1;
     default: return 0.4;
@@ -182,6 +191,8 @@ export class InteriorOccupancy {
   private heroes = new Map<string, Hero>();
   private t = 0;
   tier: OccTier = 'low';
+  /** it's raining: nobody sunbathes */
+  wet = false;
   readonly views: OccupantView[] = [];
   constructor(private seed: number) {}
 
@@ -230,7 +241,7 @@ export class InteriorOccupancy {
     // staff and generic people first (servers decide whether a line is open)
     for (const s of H.slots) {
       if (!isPersonRole(s.role) || s.line) continue;
-      if (!inHours(hoursOf(s), minute)) continue;
+      if (!inHours(hoursOf(s), minute) || (this.wet && s.role === 'sunbather')) continue;
       if (isStaff(s.role)) { want.set(s.id, hash(sh(s), shift) & 0xffffff); continue; }
       if (s.role === 'public_relative') continue; // (after the beds)
       if (u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
@@ -240,6 +251,10 @@ export class InteriorOccupancy {
       const k = s.id.slice(s.id.lastIndexOf(':') + 1), bed = s.id.replace(/public_relative:\d+$/, `public_patient_bed:${k}`);
       if ((!H.byId.has(bed) || want.has(bed)) && u01(hash(sh(s), hourKey * 7 + 1)) < fillFraction(s.role, minute, weekday)) want.set(s.id, hash(sh(s), hourKey) & 0xffffff);
     }
+    // two slots on one spot (8 rooming houses have the stoop's on the desk clerk's): one person, whoever works there first
+    { const kept: OccSlot[] = [];
+      for (const staff of [true, false]) for (const s of H.slots) { if (!want.has(s.id) || isStaff(s.role) !== staff) continue;
+        if (kept.some((q) => Math.abs(q.y - s.y) < 1 && Math.hypot(q.x - s.x, q.z - s.z) < 0.35)) want.delete(s.id); else kept.push(s); } }
     // queues keep their own people across the hour (they move up and get served): the hour sets how long the line
     // should be, newcomers join at the back out of sight; a line with no server on duty empties
     for (const L of H.lines.values()) {

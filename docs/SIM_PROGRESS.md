@@ -2407,7 +2407,7 @@ mission car is running:
 
 | `tools/sim/agents.ts` with cars | Before | After |
 |---|---|---|
-| Seeds passing | 2 of 5 | 11 of 12 |
+| Seeds passing | 2 of 5 | 11 of 12 (all five of 1974, 7, 23, 5, 11) |
 | Debug driver, 23rd & 7th to 34th & 6th | 306-420 s (one never arrived) | 174-264 s |
 | Fleeing car in 90 s | 324-496 m | 395-510 m |
 
@@ -2416,5 +2416,24 @@ mission car's body reaches into another car: never, on all 12. The fleeing car c
 tests are run by hand, not in the gate. Tried and taken out: overtaking across the centre line (rarely possible, and it cut in
 on other cars).
 
+**The rival cab** (hack o4, `race: true`): a driver racing the player drives harder when behind, through a red when nothing's
+coming, and eases off when well ahead. A scripted player from 23rd & 7th to 34th & 6th, five seeds:
+
+| Player | Player there | Rival before | Rival now |
+|---|---|---|---|
+| Quick (9 m/s, no stops) | 127 s | 175-274 s | 132-179 s |
+| Slow (6 m/s, no stops) | 190 s | 195-207 s | 193-197 s |
+
+So a player who keeps moving wins, with the rival at most 200 m off. One who stops loses.
+
 **vs GTA V / VI / RDR2:** GTA V also thins traffic in missions, and its drivers weave, mount kerbs and ram. Ours obey lights and
 lanes, so a chase is slower and tamer than theirs.
+
+## Eleven more roles, and a hot-dog cart at 38th & 6th
+
+Betting parlour, token booth, garment shop, stoops and roofs get their people (interiors 9d8b0f4c, whose shops now carry
+their own opening hours). Sunbathers stay in when it rains. Story characters' slots, the bondsman's and Carmen's rooms among
+them, stay empty for the real person. If two slots share a spot, only one is filled. A hot-dog cart with its vendor is always
+at the NW corner of W 38th & 6th in its hours (about 10:00-22:00) for gameplay's side_hat_wind.
+
+**vs GTA V / VI / RDR2:** GTA V has few people on roofs and stoops. Ours are there by the hour, but they stand or sit still.

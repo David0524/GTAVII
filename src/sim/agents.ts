@@ -42,6 +42,8 @@ export interface AgentSpec {
   route?: { x: number; z: number }[]; loop?: boolean;
   /** driver: stands in for the player's own car (needs enableDebugDriver) */
   ghost?: boolean;
+  /** driver by car on a route: racing the player there. Drives harder when behind, eases off when well ahead */
+  race?: boolean;
   /** tail: never suspects anything */
   oblivious?: boolean;
   /** top speed, m/s */
@@ -154,7 +156,7 @@ export class MissionAgents {
   /** A car chase in full evening traffic is a queue. While one is on, fewer cars about: fewer come, and those the
    *  camera can't see go, the ones nearest the chase first. */
   private thinTraffic(h: number) {
-    const S = this.S, a = this.list.find((q) => q.v?.alive && !q.held && (q.v.cop!.urgent || q.spec.ghost) && q.view.state !== 'lost' && q.view.state !== 'arrived');
+    const S = this.S, a = this.list.find((q) => q.v?.alive && !q.held && (q.v.cop!.urgent || q.spec.role === 'driver') && q.view.state !== 'lost' && q.view.state !== 'arrived');
     S.thin = a ? THIN : 1;
     if (!a || (this.thinT -= h) > 0) return;
     this.thinT = 0.1;
@@ -305,7 +307,7 @@ export class MissionAgents {
     const S = this.S, w = a.view, c = v.cop!, role = a.spec.role, d = w.distance;
     if (role === 'tail') this.suspect(a, h);
     a.stuckT = v.v < 0.5 ? a.stuckT + h : 0;
-    if (c.urgent && w.state !== 'lost' && (a.jam = v.v < 3 ? a.jam + h : 0) > 5) { a.jam = 3; this.clearAhead(v, true); }
+    if ((c.urgent || role === 'driver') && w.state !== 'lost' && w.state !== 'arrived' && (a.jam = v.v < 3 ? a.jam + h : 0) > 5) { a.jam = 3; this.clearAhead(v, true); }
     if (c.flee) {
       c.flee.x = a.tx; c.flee.z = a.tz; c.flee.vx = a.tvx; c.flee.vz = a.tvz;
       c.pace = !a.hasT ? 0.9 : d < 25 ? 1.35 : d < 60 ? 1.2 : d < 110 ? 1.0 : 0.8; // (a long lead: he eases off and the chase stays a chase)
@@ -349,6 +351,11 @@ export class MissionAgents {
       a.planT = 0; c.x = r[a.leg].x; c.z = r[a.leg].z;
     }
     c.pace = w.state === 'wary' ? 1.15 : 0.95;
+    if (a.spec.race && a.hasT) { // who's nearer the finish, and by how much (along the streets: both ways summed)
+      const e = r[r.length - 1], lead = Math.abs(a.tx - e.x) + Math.abs(a.tz - e.z) - Math.abs(v.x - e.x) - Math.abs(v.z - e.z);
+      c.pace = lead > 120 ? 0.7 : lead > 50 ? 0.85 : lead > -40 ? 1.05 : lead > -120 ? 1.25 : 1.4;
+      c.urgent = c.siren = lead < 20; // (behind: he pushes, through a red too when nothing's coming)
+    }
     // a left turn that never gets its gap: straight on, and round another way
     if (a.stuckT > 25 && v.want >= 0 && S.net.g.links[v.want].turn === Turn.Left && S.net.g.links[v.link].kind === LinkKind.Lane) a.dest = v.link;
     if (a.spec.ghost && a.stuckT > 15) { a.stuckT = 0; this.clearAhead(v, false); } // (debug only: a test bot can't sit out a jam)

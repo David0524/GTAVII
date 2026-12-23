@@ -124,6 +124,16 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     for (; t < 420; t += SIM_DT) { const w = s.agentStates[0]; if (!w || w.state === 'arrived') break; s.setExternalActors(actor({ x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.speed, vz: -Math.cos(w.yaw) * w.speed }, true)); s.update(SIM_DT, w); }
     report.driver = { arrivedAt: Math.round(t), state: s.agentStates[0]?.state }; if (s.agentStates[0]?.state !== 'arrived') problems.push(`debug driver never got there: ${JSON.stringify(report.driver)}`);
   }
+  for (const mps of cars ? [9, 6] : []) { // hack o4: a rival cab races the player from 23rd & 7th to Herald Square; it's in the race, and loses to a player who doesn't dawdle
+    const at = spots[2][1]!, fin = { x: spots[1][1]!.x - 10, z: spots[1][1]!.z - 9 }, s = await make(20); warm(s, at.x, at.z); const way = [{ x: fin.x, z: at.z }, fin], r = { x: at.x, z: at.z, vx: 0, vz: 0 }; let leg = 0, pT = -1, rT = -1, far = 0;
+    s.startAgent({ id: 'r', role: 'driver', body: 'car', x: at.x + 25, z: at.z, vclass: 'taxi', route: [fin], race: true });
+    for (let k = 0; k < 420 / SIM_DT && rT < 0; k++) { const T = k * SIM_DT; r.vx = r.vz = 0;
+      if (leg < 2 && T > 2) { const g = way[leg], d = Math.hypot(g.x - r.x, g.z - r.z); if (d < 3) leg++; else { r.vx = (g.x - r.x) / d * mps; r.vz = (g.z - r.z) / d * mps; r.x += r.vx * SIM_DT; r.z += r.vz * SIM_DT; } }
+      if (pT < 0 && Math.hypot(r.x - fin.x, r.z - fin.z) < 20) pT = T; const p = pT < 0 ? r : { x: r.x + 14, z: r.z + 16, vx: 0, vz: 0 }; // (there: out of the car, on the corner)
+      s.setExternalActors(actor(p, pT < 0)); s.setView(p.x, p.z, r.vx, r.vz || -1); s.update(SIM_DT, p); const w = s.agentStates.find((q) => q.id === 'r'); if (!w) break; bodies(s, w.agentId, `rival ${T.toFixed(1)} s`); if (pT < 0) far = Math.max(far, w.distance); if (w.state === 'arrived') rT = T; }
+    (report.race ??= {})[`player at ${mps} m/s`] = { player: Math.round(pT), rival: Math.round(rT), furthestApart: Math.round(far) };
+    if (rT < 0 || rT > pT + 75) problems.push(`rival cab: player there at ${pT.toFixed(0)} s, rival at ${rT.toFixed(0)}`);
+  }
   if (cars) { report.bodies = dig; if (dig.worst > 0.3) problems.push(`mission car inside another car: ${JSON.stringify(dig)}`); }
   { // CPU: the agents section per agent per step
     report.cpu = {}; for (const [k, spec] of [['quarryFoot', { role: 'quarry', body: 'foot' }], ['quarryCar', { role: 'quarry', body: 'car' }], ['pursuerFoot', { role: 'pursuer', body: 'foot' }]] as const) {

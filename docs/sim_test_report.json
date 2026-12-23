@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T15:41:36.077Z",
+  "generated": "2026-12-23T16:00:03.750Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 0.797,
-      "p95": 1.107,
-      "max": 59.483
+      "avg": 0.833,
+      "p95": 1.251,
+      "max": 61.851
     },
     "failures": {
       "vehOffRoad": 0,
@@ -231,9 +231,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.244,
-      "p95": 0.401,
-      "max": 17.344
+      "avg": 0.241,
+      "p95": 0.429,
+      "max": 23.15
     },
     "failures": {
       "vehOffRoad": 0,
@@ -663,7 +663,7 @@
     "followGap": 2.6
   },
   "wrongWay": {
-    "wallSec": 22.3,
+    "wallSec": 23.7,
     "runs": [
       {
         "run": 0,
@@ -1192,16 +1192,16 @@
     },
     "cpu": {
       "quarryFoot": {
-        "msPerStep": 0.0118,
-        "worst": 0.26
+        "msPerStep": 0.0108,
+        "worst": 0.19
       },
       "quarryCar": {
-        "msPerStep": 0.0091,
-        "worst": 0.18
+        "msPerStep": 0.0081,
+        "worst": 0.22
       },
       "pursuerFoot": {
-        "msPerStep": 0.0042,
-        "worst": 0.08
+        "msPerStep": 0.0037,
+        "worst": 0.1
       }
     }
   },
@@ -1331,8 +1331,8 @@
       "roles": 2
     },
     "corwin_lobby low 12:30": {
-      "shown": 7,
-      "roles": 2
+      "shown": 8,
+      "roles": 3
     },
     "corwin_lobby low 20:30": {
       "shown": 7,
@@ -1343,8 +1343,8 @@
       "roles": 2
     },
     "corwin_lobby high 12:30": {
-      "shown": 7,
-      "roles": 2
+      "shown": 8,
+      "roles": 3
     },
     "corwin_lobby high 20:30": {
       "shown": 7,
@@ -1379,8 +1379,8 @@
       "roles": 1
     },
     "varelas_apartment low 12:30": {
-      "shown": 1,
-      "roles": 1
+      "shown": 2,
+      "roles": 2
     },
     "varelas_apartment low 20:30": {
       "shown": 1,
@@ -1391,8 +1391,8 @@
       "roles": 1
     },
     "varelas_apartment high 12:30": {
-      "shown": 1,
-      "roles": 1
+      "shown": 2,
+      "roles": 2
     },
     "varelas_apartment high 20:30": {
       "shown": 1,
@@ -1404,11 +1404,12 @@
     "velvet audience 10:00 / 21:00 (low)": "0 / 5",
     "carmen 21:00 / 02:00 / 06:45 / 13:00": "sit / lie / stand / out",
     "corwin 20:30": "staff_desk_clerk resident_lobby resident_lobby resident_lobby resident_lobby resident_lobby resident_lobby",
-    "people in 60 ordinary units": {
-      "04:00": 64,
-      "Sun 10:00": 117,
-      "12:30": 133,
-      "20:30": 122
+    "people in 66 ordinary units": {
+      "04:00": 12,
+      "Sun 08:30": 97,
+      "Sun 10:00": 125,
+      "12:30": 148,
+      "20:30": 101
     }
   },
   "pass": true,
