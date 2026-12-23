@@ -1464,6 +1464,29 @@ The target was 0.15 on High at rush hour. It isn't met.
 - **Grand Central lower level:** T30 1.9 s, crowd and steps, the PA through the ramps. Interiors has built only its landing, so the id isn't live yet.
 - **The whispering arches:** T30 1.1 s, nearly empty. A line from more than 4 m away runs along the tile and arrives in front of your face, thin and bright: 22 dB louder than the same line 9 m off in the lower level. Someone beside you sounds normal. The room isn't built yet: retune when it is.
 
+## Voices: who sounds like whom (23 December)
+
+Oversight noticed that Hollis and Teddy shared a Kokoro voice. Checking every pair turned up three faults; the first two
+were in the default eSpeak set as well.
+
+1. **The 14 side-quest characters had lost their pronouns and ages.** Their file moved to `cast/side.json` and
+   `voices.ts` still read the old path. In eSpeak, Lou Ferraro, Ezekiel Barber and Walter Feeney had women's voices.
+   It now reads every file in `cast/`.
+2. **Eight more had pronouns only deep in their entry** (Tina Mercado, Ray Bauer, Vic Prentiss, Marcus Teague, Gordon
+   Whitlock, Maureen Kehoe, the bondsman, Ida Lorne). They got a neutral voice in eSpeak (Whitlock a woman's, Ida a
+   man's) and in Kokoro **a different voice on every line**. They are now listed in `tools/audio/casting.json`
+   `pronouns` with the words in the content that say so; none is taken from a name. Dr. Osei's pronouns are nowhere in
+   the content: one fixed voice for now, and narrative has been asked.
+3. **Pairs sharing a base voice in a scene:** 16 in Kokoro (Nick and Teddy, two leads, in 5 scenes; Tina and Delphine
+   in 12), 7 in eSpeak. Now 0 in both.
+
+Hollis is `am_onyx`, the deepest stock voice (89 Hz median on two of his lines, against 125 for Teddy's `am_michael`).
+Onyx has a lower quality grade from the model's authors than the voices used elsewhere, so it is kept to three men. The
+pitch is measured; how he sounds has not been judged by anyone's ear.
+
+`npx tsx tools/audio/voices.ts [--engine kokoro] --cast` prints every character's voice, unknown pronouns and shared
+pairs, and exits 1 if two people in a scene share a voice.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

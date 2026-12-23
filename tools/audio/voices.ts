@@ -57,18 +57,23 @@ if (!existsSync(CONTENT)) bail(`no narrative content at ${CONTENT}`);
 mkdirSync(OUT, { recursive: true }); mkdirSync(CACHE, { recursive: true });
 
 // ------------------------------------------------------------------ casting
-const castFiles = ['leads', 'principals', 'secondary'].map((f) => join(CONTENT, 'cast', `${f}.json`)).filter(existsSync);
+// Every file in cast/, by listing it: a fixed list of names silently lost the 14 side-quest characters when their file
+// moved from cast_side.json to cast/side.json (women's voices for men, no ages).
+const castFiles = existsSync(join(CONTENT, 'cast')) ? readdirSync(join(CONTENT, 'cast')).filter((f) => f.endsWith('.json')).sort().map((f) => join(CONTENT, 'cast', f)) : [];
 // Side-quest and service casts ({ characters: [...] }) too, so their age and pronouns cast them.
 const castLists = (f: string): any[] => { const d = JSON.parse(readFileSync(f, 'utf8')); return Array.isArray(d) ? d : d.characters ?? []; };
 for (const f of ['cast_side', 'cast_service'].map((x) => join(CONTENT, `${x}.json`))) if (existsSync(f)) castFiles.push(f);
 const cast = new Map<string, { age?: number; pron: 'he' | 'she' | 'they' | null }>();
+// Pronouns, in order: the cast entry's own `pronouns` field; casting.json `pronouns` (read by hand from the content, with
+// the words that say so); a clear majority in the entry's descriptions. Never from a name.
+const PRON: Record<string, { is: 'he' | 'she' | 'they'; because: string }> = existsSync('tools/audio/casting.json') ? JSON.parse(readFileSync('tools/audio/casting.json', 'utf8')).pronouns ?? {} : {};
 for (const f of castFiles) for (const c of castLists(f)) {
   const text = Object.values(c).filter((v) => typeof v === 'string').join(' ').toLowerCase();
   const n = (re: RegExp) => (text.match(re) ?? []).length;
   const he = n(/\b(he|him|his|himself)\b/g), she = n(/\b(she|her|hers|herself)\b/g), they = n(/\b(themself|themselves)\b/g);
   // Only a clear majority counts (descriptions mention other people too); otherwise neutral casting.
   const pron = they > 0 ? 'they' : he > she * 2 && he >= 2 ? 'he' : she > he * 2 && she >= 2 ? 'she' : null;
-  cast.set(c.id, { age: c.age, pron });
+  cast.set(c.id, { age: c.age, pron: (['he', 'she', 'they'].includes(c.pronouns) ? c.pronouns : null) ?? PRON[c.id]?.is ?? pron });
 }
 // NPC archetypes (content/npc_archetypes/*.json, speakers npc.<name>): age from the description ("(71)", "(adult, 50s)");
 // pronouns from the archetype's explicit `pronouns` field (narrative a75e35a6: he / she / mixed = a crowd, neutral spread),
@@ -414,7 +419,9 @@ const KCAST = JSON.parse(readFileSync('tools/audio/kokoro/cast.json', 'utf8'));
 const KPACE: Record<string, number> = JSON.parse(readFileSync('tools/audio/kokoro/pace.json', 'utf8')).pace, KNAMES: Record<string, string> = JSON.parse(readFileSync('tools/audio/kokoro/lexicon_names.json', 'utf8')).words;
 const namesIn = (t: string) => Object.entries(KNAMES).filter(([w]) => new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, 'iu').test(t));
 const kh = (t: string) => { let x = 2166136261; for (let i = 0; i < t.length; i++) x = Math.imul(x ^ t.charCodeAt(i), 16777619) >>> 0; return x; };
-const kUsed = new Set(Object.values(KCAST.characters).map((c: any) => `${c.voice}|${c.pitch}`));
+// Frozen: the voice/pitch pairs kept out of the automatic pools. Taking it from cast.json would re-deal every other
+// character and crowd line whenever a cast entry is added.
+const kUsed = new Set(['am_michael|0', 'am_fenrir|-1', 'af_sarah|-1', 'am_puck|0', 'am_puck|-3']);
 const K_MEN = [['am_michael', 1], ['am_fenrir', 1], ['am_puck', 1], ['am_michael', -2], ['am_fenrir', -2], ['am_puck', 2], ['am_michael', 2], ['am_fenrir', 2], ['am_puck', -2], ['am_michael', -1], ['am_puck', -1]].filter(([v, p]) => !kUsed.has(`${v}|${p}`)) as [string, number][];
 const K_WOMEN = [['af_heart', 0], ['af_bella', 0], ['af_nicole', 0], ['af_kore', 0], ['af_aoede', 0], ['af_heart', -1], ['af_bella', 1], ['af_nicole', -1], ['af_kore', 1], ['af_aoede', -1]].filter(([v, p]) => !kUsed.has(`${v}|${p}`)) as [string, number][];
 /** One fixed stock voice per named character (cast table, else pronouns and age); crowds and bark pools per line. */
@@ -432,10 +439,27 @@ function kokoroCast(j: Job): KVoice {
     const list = pron === 'he' ? K_MEN : K_WOMEN, [voice, pitch] = list[(kh(s) + (j.role === 'b' ? 1 + (kh(s + '#b') % (list.length - 1)) : 0)) % list.length], age = info?.age ?? 40;
     return { voice, pitch: pitch + (age >= 60 ? -1 : 0), speed: age >= 60 ? 0.94 : age <= 25 ? 1.04 : 1, from: `pronouns (${pron}), age ${info?.age ?? '?'}` };
   }
+  // A named person whose pronouns the content does not give still has one voice, not a new one on every line.
+  if (s.startsWith('char.')) { const list = kh(s + '|s') % 2 ? K_WOMEN : K_MEN, [voice, pitch] = list[kh(s) % list.length]; return { voice, pitch, speed: 1, from: 'fixed, pronouns not given in the content' }; }
   const seed = j.role ? `${s}#${j.role}` : j.text, sex = j.sex ?? (kh(seed + '|s') % 2 ? 'woman' : 'man'), list = sex === 'man' ? K_MEN : K_WOMEN;
   let idx = kh(j.role ? s : j.text) % list.length; if (j.role === 'b') { const aSex = j.sex ?? (kh(`${s}#a|s`) % 2 ? 'woman' : 'man'); if (aSex === sex) idx = (idx + 1 + (kh(s + '#b') % (list.length - 1))) % list.length; }
   const [voice, pitch] = list[idx];
   return { voice, pitch, speed: 1, from: `crowd, per line${j.sex ? ' (line hint)' : ''}` };
+}
+// --cast: who has which voice, named characters whose pronouns are unknown, and pairs who share a voice in one scene.
+if (args.includes('--cast')) {
+  const kok = ENGINE === 'kokoro', scenes = new Map<string, Set<string>>(), one = new Map<string, Set<string>>(), shown = new Map<string, string>();
+  for (const j of jobs.values()) { if (!j.speaker.startsWith('char.')) continue; const s = aliases[j.speaker] ?? j.speaker;
+    const k = kok ? kokoroCast(j) : null, e = kok ? null : castOfLine(j.speaker, j.text, j.sex);
+    (one.get(s) ?? one.set(s, new Set()).get(s)!).add(k ? k.voice : e!.variant); shown.set(s, k ? `${k.voice} ${k.pitch} st x${k.speed}` : `${e!.variant} pitch ${e!.pitch} speed ${e!.speed}`);
+    for (const r of j.refs) { const d = r.split('/')[0]; if (d.startsWith('dlg.')) (scenes.get(d) ?? scenes.set(d, new Set()).get(d)!).add(s); } }
+  for (const [s, v] of [...shown].sort()) console.log(`${s.slice(5).padEnd(20)} ${String(cast.get(s)?.pron ?? 'UNKNOWN').padEnd(8)} age ${cast.get(s)?.age ?? '?'}  ${v}`);
+  const pairs = new Map<string, string[]>();
+  for (const [d, set] of scenes) { const l = [...set].sort(); l.forEach((a, i) => l.slice(i + 1).forEach((b) => { if ([...one.get(a)!].some((v) => one.get(b)!.has(v))) { const k = `${a.slice(5)} + ${b.slice(5)}`; (pairs.get(k) ?? pairs.set(k, []).get(k)!).push(d.slice(4)); } })); }
+  const many = [...one].filter(([, v]) => v.size > 1).map(([s]) => s), unknown = [...shown.keys()].filter((s) => !cast.get(s)?.pron);
+  console.log(`\n${shown.size} named characters, ${scenes.size} scenes. More than one voice: ${many.join(', ') || 'none'}. Pronouns unknown: ${unknown.join(', ') || 'none'}.`);
+  console.log(`Pairs sharing a base voice in a scene: ${pairs.size}`); for (const [k, d] of [...pairs].sort((x, y) => y[1].length - x[1].length)) console.log(`  ${k}: ${d.length} (${d.join(', ')})`);
+  process.exit(pairs.size || many.length ? 1 : 0);
 }
 const KWORKER = 'tools/audio/kokoro/worker.mjs';
 const kWorkers: { send: (job: object) => Promise<any> }[] = [];
