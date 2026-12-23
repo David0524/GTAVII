@@ -68,7 +68,8 @@ await withServer(async (base) => {
     if (L?.anchor && !L.interior) { await page.evaluate(([x, z]) => { const T = (window as any).__T74; T.player.teleport(x + 2, T.player.pos.y + 2, z + 2, 0); }, [L.anchor.x, L.anchor.z]); await page.waitForTimeout(12000); log('player at the scene', L.anchor.x, L.anchor.z); }
   }
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
-  await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
+  // this scene, running: the opening's timeline is still there, and a scene that starts after setPaused(false) starts paused
+  await page.waitForFunction((sid) => { const c = (window as any).__T74?.ui?.cinema; return c?.playing && c.tl && c.cam && c.scene?.id === `cut.${sid}`; }, id, { timeout: 240_000, polling: 200 });
   log('cutscene loaded');
   if (args.includes('--noglow')) await page.evaluate(() => (window as any).__T74.postfx?.setGlow(false)); // bloom and halation off (with --url '&autoq=0')
   // --warmsim: the sim is frozen while a cutscene plays (main.ts updates it only in play), and it fills interior slots round

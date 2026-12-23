@@ -448,6 +448,13 @@
       }
      ],
      "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "key_on_string",
+       "attach": "hand_r"
+      }
+     ],
      "ik": [
       {
        "t": 0,
@@ -762,6 +769,18 @@
       }
      ],
      "lips": "auto",
+     "props": [
+      {
+       "t": 0,
+       "prop": "key_on_string",
+       "attach": "hand_r"
+      },
+      {
+       "t": 1.4,
+       "prop": "key_on_string",
+       "attach": null
+      }
+     ],
      "ik": [
       {
        "t": 0,
@@ -809,6 +828,13 @@
       }
      ],
      "lips": "auto",
+     "props": [
+      {
+       "t": 1.4,
+       "prop": "key_on_string",
+       "attach": "hand_r"
+      }
+     ],
      "ik": [
       {
        "t": 0,

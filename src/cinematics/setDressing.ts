@@ -114,7 +114,67 @@ function ghostLight(state?: string): THREE.Object3D {
   const l = new THREE.PointLight(0xffd9a8, Number(state) || 6, 18, 1.6); l.position.y = 1.66; l.castShadow = true; l.shadow.camera.layers.enable(SHADOW_ONLY_LAYER); l.shadow.mapSize.set(1024, 1024); g.add(l);
   return g;
 }
-const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight };
+/** Hollis's postcards (m02 s4): eight ports pinned to the wall, each a little painted view of our own under its name. Faces local +z, centred. */
+const PORTS: [string, string, string, string, 'palms' | 'cranes' | 'rock' | 'domes' | 'volcano' | 'bridge'][] = [
+  ['VALPARAISO', '#8fc4de', '#c8785a', '#2f6f92', 'rock'], ['MANILA', '#f2c27a', '#4c7a4a', '#3a8a98', 'palms'], ['NAPLES', '#a8cfe4', '#7a6a8a', '#2a6a9a', 'volcano'], ['YOKOHAMA', '#e8d8c0', '#8a94a8', '#4a7a8c', 'cranes'],
+  ['ALEXANDRIA', '#f4d49a', '#c89a5a', '#3f8fa8', 'domes'], ['HAVANA 1951', '#78bfe0', '#d8b48a', '#2c82a4', 'palms'], ['OPORTO', '#c4d8e0', '#a8644a', '#4c6a80', 'bridge'], ['CAPE TOWN', '#9cc8e8', '#6a7a6a', '#2a608a', 'rock']];
+function postcards(): THREE.Object3D {
+  const g = new THREE.Group(), CW = 256, CH = 170;
+  const tex = canvasTex(CW * 4, CH * 2, (x) => PORTS.forEach(([name, sky, land, sea, kind], i) => {
+    const ox = (i % 4) * CW, oy = Math.floor(i / 4) * CH; x.save(); x.translate(ox, oy); x.beginPath(); x.rect(0, 0, CW, CH); x.clip();
+    x.fillStyle = '#efe6cf'; x.fillRect(0, 0, CW, CH); x.beginPath(); x.rect(9, 9, CW - 18, CH - 18); x.clip();
+    const sk = x.createLinearGradient(0, 0, 0, 100); sk.addColorStop(0, sky); sk.addColorStop(1, '#f6ead2'); x.fillStyle = sk; x.fillRect(0, 0, CW, 110);
+    x.fillStyle = land; x.beginPath();
+    if (kind === 'volcano') { x.moveTo(0, 104); x.lineTo(70, 88); x.lineTo(128, 44); x.lineTo(150, 46); x.lineTo(210, 90); x.lineTo(256, 100); } else if (kind === 'rock') { x.moveTo(0, 74); x.lineTo(44, 52); x.lineTo(150, 50); x.lineTo(176, 80); x.lineTo(256, 92); } else { x.moveTo(0, 92); x.quadraticCurveTo(90, 74, 256, 90); }
+    x.lineTo(256, 112); x.lineTo(0, 112); x.fill();
+    for (let q = 0; q < 16; q++) { const h = 8 + ((q * 7 + i * 5) % 5) * 5, bx = 14 + q * 14.5; x.fillStyle = ['#f0dcc0', '#d8a88a', '#e8e0d0', '#c88868'][(q + i) % 4]; x.fillRect(bx, 106 - h, 12, h); x.fillStyle = 'rgba(60,50,50,0.5)'; x.fillRect(bx + 3, 108 - h, 2, 3); x.fillRect(bx + 8, 108 - h, 2, 3); if (kind === 'domes' && q % 5 === 2) { x.fillStyle = '#e8d8b0'; x.beginPath(); x.arc(bx + 6, 106 - h, 9, Math.PI, 0); x.fill(); } }
+    x.fillStyle = sea; x.fillRect(0, 104, CW, CH); x.strokeStyle = 'rgba(255,255,255,0.35)'; for (let q = 0; q < 14; q++) { x.beginPath(); x.moveTo((q * 53) % 240, 112 + (q % 6) * 8); x.lineTo(((q * 53) % 240) + 26, 112 + (q % 6) * 8); x.stroke(); }
+    if (kind === 'palms') for (const px of [30, 222]) { x.strokeStyle = '#4a3a22'; x.lineWidth = 4; x.beginPath(); x.moveTo(px, 122); x.quadraticCurveTo(px + 5, 86, px - 3, 50); x.stroke(); x.strokeStyle = '#2f5a30'; x.lineWidth = 3; for (let a = 0; a < 7; a++) { x.beginPath(); x.moveTo(px - 3, 50); x.quadraticCurveTo(px - 3 + Math.cos(a * 0.9) * 16, 40, px - 3 + Math.cos(a * 0.9) * 30, 54 + Math.sin(a) * 9); x.stroke(); } }
+    if (kind === 'cranes') { x.strokeStyle = '#4a4a52'; x.lineWidth = 3; for (const px of [60, 130, 196]) { x.beginPath(); x.moveTo(px, 106); x.lineTo(px, 52); x.lineTo(px + 38, 38); x.moveTo(px, 58); x.lineTo(px - 14, 62); x.stroke(); } }
+    if (kind === 'bridge') { x.strokeStyle = '#4a4038'; x.lineWidth = 4; x.beginPath(); x.moveTo(20, 74); x.lineTo(236, 74); x.stroke(); x.beginPath(); x.arc(128, 116, 74, Math.PI * 1.12, Math.PI * 1.88); x.stroke(); }
+    // a freighter in the roads
+    x.fillStyle = '#7a2e22'; x.beginPath(); x.moveTo(96, 124); x.lineTo(170, 124); x.lineTo(162, 136); x.lineTo(102, 136); x.fill(); x.fillStyle = '#f0ece0'; x.fillRect(142, 112, 18, 12); x.fillStyle = '#2a2a2a'; x.fillRect(148, 102, 6, 11);
+    x.fillStyle = '#f8f0dc'; x.strokeStyle = '#7a2e22'; x.lineWidth = 3; x.font = 'italic bold 19px Georgia, serif'; x.strokeText(name, 16, CH - 18); x.fillText(name, 16, CH - 18); x.restore();
+  }));
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, side: THREE.DoubleSide }), pin = new THREE.MeshStandardMaterial({ color: 0xb03a2a, roughness: 0.4 });
+  // two loose rows, nothing square to anything: he has moved them about for years
+  const at: [number, number, number][] = [[-0.3, 0.09, 0.05], [-0.1, 0.12, -0.04], [0.1, 0.08, 0.03], [0.3, 0.11, -0.06], [-0.28, -0.08, -0.05], [-0.09, -0.06, 0.06], [0.12, -0.09, -0.02], [0.31, -0.07, 0.04]];
+  at.forEach(([x, y, r], i) => {
+    const q = new THREE.PlaneGeometry(0.15, 0.1), uv = q.getAttribute('uv'); for (let k = 0; k < 4; k++) uv.setXY(k, ((i % 4) + uv.getX(k)) / 4, (1 - Math.floor(i / 4) + uv.getY(k)) / 2);
+    const m = new THREE.Mesh(q, mat); m.position.set(x, y, 0.004 + (i % 3) * 0.002); m.rotation.z = r; g.add(m);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.004, 8, 6), pin); p.position.set(x, y + 0.04, 0.012); g.add(p);
+  });
+  return g;
+}
+/** Vic Prentiss's business card (m02 s7), flat, reading from local +z. */
+function businessCard(): THREE.Object3D {
+  const tex = canvasTex(512, 292, (x) => {
+    x.fillStyle = '#f3ead2'; x.fillRect(0, 0, 512, 292); x.strokeStyle = '#8a2a22'; x.lineWidth = 4; x.strokeRect(14, 14, 484, 264);
+    x.textAlign = 'center'; x.fillStyle = '#8a2a22'; x.font = 'bold 44px Georgia, serif'; x.fillText('VIC PRENTISS', 256, 104);
+    x.fillStyle = '#2a2622'; x.font = 'italic 27px Georgia, serif'; x.fillText('Residential Management', 256, 148); x.font = '23px Georgia, serif'; x.fillText('HOTEL CORWIN  ·  NEW YORK 1', 256, 206); x.fillText('“A friend in the building”', 256, 244);
+  });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.089, 0.0012, 0.051), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })), g = new THREE.Group(); m.position.y = 0.001; g.add(m); return g;
+}
+/** Teddy's St. Christopher (opening s4): a worn silver disc on a bead chain, a man with a staff and a child on his shoulder. Faces local +z. */
+function medal(): THREE.Object3D {
+  const g = new THREE.Group(), draw = (bump: boolean) => canvasTex(256, 256, (x) => {
+    x.fillStyle = bump ? '#606060' : '#a8a49a'; x.fillRect(0, 0, 256, 256); const hi = bump ? '#ffffff' : '#d8d4c8', lo = bump ? '#202020' : '#5a564e';
+    x.strokeStyle = hi; x.lineWidth = 9; x.beginPath(); x.arc(128, 128, 116, 0, 7); x.stroke(); x.strokeStyle = lo; x.lineWidth = 3; x.beginPath(); x.arc(128, 128, 108, 0, 7); x.stroke();
+    x.fillStyle = hi; x.strokeStyle = hi; x.lineCap = 'round';
+    x.beginPath(); x.arc(120, 82, 14, 0, 7); x.fill(); x.beginPath(); x.moveTo(104, 98); x.lineTo(142, 98); x.lineTo(150, 168); x.lineTo(98, 168); x.fill(); // the giant
+    x.lineWidth = 11; x.beginPath(); x.moveTo(112, 166); x.lineTo(102, 206); x.moveTo(136, 166); x.lineTo(148, 204); x.stroke(); x.beginPath(); x.arc(152, 62, 9, 0, 7); x.fill(); x.lineWidth = 13; x.beginPath(); x.moveTo(150, 74); x.lineTo(146, 94); x.stroke(); // the child
+    x.lineWidth = 6; x.beginPath(); x.moveTo(84, 60); x.lineTo(78, 208); x.moveTo(104, 112); x.lineTo(82, 120); x.stroke(); x.lineWidth = 4; for (const y of [204, 214]) { x.beginPath(); x.moveTo(48, y); x.quadraticCurveTo(88, y - 8, 128, y); x.quadraticCurveTo(168, y + 8, 208, y - 2); x.stroke(); }
+    x.fillStyle = lo; x.font = 'bold 17px Georgia, serif'; x.textAlign = 'center'; [...'ST CHRISTOPHER PROTECT US'].forEach((c, i) => { x.save(); x.translate(128, 128); x.rotate((i - 12) * 0.17); x.fillText(c, 0, -91); x.restore(); });
+  });
+  const mat = new THREE.MeshStandardMaterial({ map: draw(false), bumpMap: draw(true), bumpScale: 1.5, roughness: 0.32, metalness: 0.75 }), steel = new THREE.MeshStandardMaterial({ color: 0xb8b4a8, roughness: 0.35, metalness: 0.8 });
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.002, 40), steel); rim.rotation.x = Math.PI / 2; g.add(rim);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.0132, 40), mat); face.position.z = 0.0012; g.add(face);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.003, 0.0006, 6, 16), steel); ring.position.y = 0.0165; g.add(ring);
+  const bead = new THREE.SphereGeometry(0.0011, 6, 5), beads = new THREE.InstancedMesh(bead, steel, 80), m4 = new THREE.Matrix4();
+  for (let i = 0; i < 80; i++) { const s = i < 40 ? -1 : 1, u = (i % 40) / 39; beads.setMatrixAt(i, m4.makeTranslation(s * (0.002 + 0.05 * u), 0.019 + 0.105 * u, -0.004 + 0.012 * Math.sin(u * 2))); } g.add(beads);
+  return g;
+}
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal };
 
 /** Split a scene's props: the ones built here, and the rest (for the engine). */
 export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {

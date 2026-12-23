@@ -8,6 +8,23 @@
   "x": -284.42,
   "z": -678.39
  },
+ "props": [
+  {
+   "kind": "prop:business_card",
+   "at": {
+    "x": -283.08,
+    "y": 1.85,
+    "z": -678.15
+   },
+   "heading": 2.2,
+   "shots": [
+    "s7",
+    "s8a",
+    "s8b",
+    "s9"
+   ]
+  }
+ ],
  "cast": {
   "teddy": {
    "cast": "char.teddy_arce",

@@ -20,6 +20,20 @@
    "after": "companion"
   }
  },
+ "props": [
+  {
+   "kind": "prop:medal",
+   "at": {
+    "x": -2.17,
+    "y": 1.8,
+    "z": -19.64
+   },
+   "heading": 2.86,
+   "shots": [
+    "s4"
+   ]
+  }
+ ],
  "shots": {
   "s1": {
    "camera": {
