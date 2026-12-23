@@ -1,6 +1,6 @@
 /**
  * Rooms that moved to another building after saves existed (23 Dec 2026: Penn Station from building 1137 to 4188, Carmen's
- * flat from 2445 to 1137). A save stores the exact spot, so one made in the old room would load inside a sealed building
+ * flat from 2445 to 1137; the Feld loft rebuilt). A save stores the exact spot, so one made in the old room would load inside a sealed building
  * or under the ground. The save migration calls relocateSaved() on every character; it must run ONCE, on saves older than
  * the move: the old spots belong to other rooms now. No imports: the save schema can use it anywhere.
  */
@@ -18,6 +18,8 @@ const MOVED: { id: string; was: Box[]; now: SavedSpot }[] = [
   { id: 'interior.carmen_apartment', now: { x: -916.11, y: -4.75, z: -255.7, heading: Math.PI }, was: [
     [-1297.4, -1282.4, -256.2, -239.8, -7.8, 47],      // lobby, fire stair, hall and flat; the roof is still there
   ] },
+  // rebuilt in place (its stair and halls moved inside the building when the 9th-floor shop was built)
+  { id: 'interior.feld_loft', now: { x: -805.8, y: -1.95, z: -1143.35, heading: Math.PI }, was: [[-811, -800.6, -1140.9, -1122.6, -2.4, 61.5]] },
 ];
 /** The spot to load at: outside the room's new street door for a save made inside its old one, else unchanged. */
 export function relocateSaved(at: SavedSpot): SavedSpot {
