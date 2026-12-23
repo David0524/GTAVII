@@ -694,3 +694,13 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Scene check** on engine 70fa1d27, UI 4c021527 + 174513b7, interiors e0fe3e1d, narrative 3c748339, gameplay 66: 124 indoor scenes, 110 without a fault.
 - **Merging with UI's `claude/ui-cutscene-triggers`** conflicts in one line of `src/main.ts` (the mission host). Keep UI's `scene:` line and my newest `stage:` line.
 - **Checked:** 853 tests, 847 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
+
+## 2026-12-23: 67 and 68. Fights that can be won, and a retry in the right place
+
+- **Seen in the built game (M2 o4b, seed 1974, UI's cutscenes in, gameplay 66):** Prentiss's two movers knocked Teddy out within 6 s of game time. Retry then left him outside the hospital on 9th Ave, and the fight on the 11th floor went on there.
+- **`68_levels_and_retry.patch`:**
+  - Mission fists have the same levels as the chases (easy up to M9, hard from M24). Measured headless, two movers: on easy a man standing still lasts 17 s and one who hits back wins in 9 s; on hard he lasts under 4 s, and loses even when he hits back.
+  - Every step remembers where the player stood when it began, his floor included. Retry and Skip put him back there and hold him until that floor is built.
+  - Whoever was beaten in the last job's fight is gone when the next job begins. M1's stick-up man was in the back of M2's cutscene.
+- **`67_cornered.patch`:** a man running away who gets nowhere for 2 s with the player close by gives up. The stick-up man jogged on the spot in the corner of the lobby.
+- **Checked:** 856 tests, 850 pass, 0 fail; tsc clean. **Not seen in the browser yet.**

@@ -30,7 +30,7 @@ import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type Stor
 import { PhoneDirectory, SlipBox, CallLines, fillSlip, whyNotText, DIME_CENTS, type Slip, type CallContext, type CantCall } from './meta/phoneDirectory';
 import { RandomEvents, NEW_GAME_GRACE_MIN, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
-import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
+import { FIGHT, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
@@ -955,7 +955,7 @@ export class Gameplay {
       if (!a) return; // over the quality budget: the wave is smaller
       C.waveIds!++;
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
-      if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
+      a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
       if (f.noSurrender) a.noSurrender = true;
       C.ids.push(id);
@@ -1121,6 +1121,8 @@ export class Gameplay {
     }
     this.combatObj = null;
   }
+  /** A new job begins: whoever was beaten in the last one's fights is gone (M1's stick-up man stood in the lobby through M2's scene). */
+  sweepFighters() { const live = new Set(this.combatObj?.ids ?? []); for (const id of [...this.ai.agents.keys()]) if (id.startsWith('obj.') && !live.has(id)) { this.ai.remove(id); this.melee.remove(id); this.healthSys.remove(id); this.actors.delete(id); } }
   // ------------------------------------------------------------------ disarm and dropped guns
   /** guns knocked out of hands, lying where they fell (Pick up through the context button) */
   readonly droppedGuns: { id: string; weapon: string; x: number; z: number; faction: Faction }[] = [];
@@ -2332,7 +2334,7 @@ export class Gameplay {
   private missionMark: { id: string; t: number; witnessed: number; money: number } | null = null;
   private witnessedCount = 0;
   /** The mission runtime calls this when a mission or side job starts. */
-  missionBegin(id: string) { this.missionMark = { id, t: this.time, witnessed: this.witnessedCount, money: this.player ? this.inv.ensure(this.player.lead).money : 0 }; }
+  missionBegin(id: string) { this.sweepFighters(); this.missionMark = { id, t: this.time, witnessed: this.witnessedCount, money: this.player ? this.inv.ensure(this.player.lead).money : 0 }; }
   /**
    * Up to three plain stat lines for UI's `missionEnd` card: Time, Witnesses (how many saw something), Heat (what the
    * police have now). The runtime emits the card (title, result, cash) and appends these.
@@ -2687,7 +2689,8 @@ export class Gameplay {
       // a blow on a gunman who has you held up rocks him: the tutorial's 'stagger, then a heavy knocks the gun out'
       // (first-hour bot: a light hit only broke the hold-up, and he put three rounds into Teddy at arm's length)
       const heldUp = !!this.ai.agents.get(h.target)?.holdUp; // read before the damage clears it
-      const res = this.applyDamage(h.target, { amount: h.damage, region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed });
+      const lv = h.target === this.player?.id ? this.ai.agents.get(h.attacker)?.level : undefined;
+      const res = this.applyDamage(h.target, { amount: h.damage * (lv ? FIGHT[lv].damage : 1), region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed });
       { const ag = this.ai.agents.get(h.target), tf = this.melee.fighters.get(h.target); if (heldUp && ag?.gun && tf && h.attacker === this.player?.id && !h.blocked && tf.state !== 'down') this.melee.stagger(tf, HOLDUP_STAGGER); }
       this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed,
         // the blow's direction (the push it gives) and whether it's heavy (a heavy, a kick, or a counter) for characters' hit()
