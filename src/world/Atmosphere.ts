@@ -203,7 +203,7 @@ export class Atmosphere {
     this.state.sunElevation = el; this.state.night = night * late; this.state.lightsOn = smooth(6, -1, el);
     this.state.exposure = 0.6 + 0.5 * golden + 0.6 * night;
     // weather (oversight 9.4, exteriors' High boards: an overcast sky with a hard sun disc and its glare): under
-    // overcast or rain the cloud deck takes the direct sun. The sun light and its street bounce drop to a quarter,
+    // overcast or rain the cloud deck takes the direct sun. The sun light and its street bounce go,
     // the sky fill rises by a third (the deck is a big, even light), and the analytic sun disc goes; the photographed
     // sky's own disc follows below. Eased over ~3 s so a weather change is not a light switch. Every tier.
     const wNow = performance.now(), oTarget = worldClock.weather === 'clear' ? 0 : 1;
@@ -212,9 +212,13 @@ export class Atmosphere {
     this.weatherT = wNow;
     if (Math.abs(oTarget - this.overcast) < 1e-3) this.overcast = oTarget;
     const oc = this.overcast * (moonUp > 0.5 ? 0 : 1);
-    this.sun.intensity *= 1 - 0.75 * oc;
-    this.bounce.intensity *= 1 - 0.75 * oc;
-    this.hemi.intensity *= 1 + 0.33 * oc * day;
+    // full cloud: no direct sun at all (oversight 2026-12-23: crisp sun patches under an overcast sky). The quarter of it
+    // that used to stay goes into the sky fill instead, as the light it gave a level surface.
+    const lumOf = (c: THREE.Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+    const kept = 0.25 * oc * this.sun.intensity * Math.max(0, this.lightDir.y) * lumOf(this.sun.color) / Math.max(0.01, lumOf(this.hemi.color));
+    this.sun.intensity *= 1 - oc;
+    this.bounce.intensity *= 1 - oc;
+    this.hemi.intensity = this.hemi.intensity * (1 + 0.33 * oc * day) + kept;
     const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) : 1;
     this.state.exposure *= cloudEv; // a camera (or an eye) opens up under a cloud deck
     this.sky.showSunDisc.value = 1 - this.overcast;

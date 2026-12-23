@@ -58,9 +58,10 @@ export function createGroundMaterial(): GroundMaterial {
   const slabTone = mx_noise_float(vec3(x.div(1.5).floor(), z.div(1.5).floor(), 5.5)).mul(0.06);
   // stains: soft and low-contrast (hard 3 m blotches read as camouflage from above)
   const n4 = mx_noise_float(vec3(x.mul(0.9), z.mul(0.9), 2.2)).mul(0.5).add(0.5);
-  const stain = smoothstep(0.58, 0.95, n2).mul(0.1).add(smoothstep(0.7, 0.95, n4).mul(0.08));
+  const stain = smoothstep(0.58, 0.95, n2).mul(0.22).add(smoothstep(0.7, 0.95, n4).mul(0.16));
   const gum = smoothstep(0.93, 0.97, n3).mul(fine).mul(0.35);
-  const concrete = vec3(0.2, 0.178, 0.155).mul(float(1).add(slabTone)).mul(float(1).sub(joint.mul(0.45))).mul(float(1).sub(stain)).mul(float(1).sub(gum));
+  // clean city concrete reflects 25-40%, near neutral; the dirt is in the stains, joints and gum, not in the base (2026-12-23)
+  const concrete = vec3(0.33, 0.316, 0.294).mul(float(1).add(slabTone)).mul(float(1).sub(joint.mul(0.45))).mul(float(1).sub(stain)).mul(float(1).sub(gum));
 
   const lot = vec3(0.04, 0.034, 0.03).mul(float(1).sub(smoothstep(0.5, 0.75, n2).mul(0.5))).mul(float(0.9).add(n3.mul(0.15).mul(fine)));
   const park = mix(vec3(0.05, 0.065, 0.022), vec3(0.08, 0.065, 0.04), smoothstep(0.4, 0.7, n1)); // olive grass / worn dirt
