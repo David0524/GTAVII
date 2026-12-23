@@ -71,7 +71,10 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   };
   const target = () => ev(() => { const m = window.__T74.missions, a = m.active; if (!a) return null; const o = a.def.objectives[a.idx], ref = o.route?.length ? o.route[a.leg ?? 0] : o.to ?? o.race?.to ?? o.herd?.to ?? o.at ?? o.marker, w = ref ? m.where(ref) : null; const room = [o.marker, o.to, o.at].find((r) => r?.startsWith?.('interior.')) ?? null; return { ref: ref ?? null, at: w ? [w.x, w.z] : null, room, radius: o.radius ?? 15 }; });
   /** who is in the scene near the player, by the name on the body */
-  const around = (r) => ev((R) => { const T = window.__T74, P = T.player.pos, out = {}; T.scene.traverse((o) => { const m = /^character:([^:]+):/.exec(o.name || ''); if (!m) return; for (let q = o; q; q = q.parent) if (!q.visible) return; const v = new P.constructor(); o.getWorldPosition(v); const d = Math.hypot(v.x - P.x, v.z - P.z); if (d < R && Math.abs(v.y - P.y) < 4) out[m[1]] = Math.min(out[m[1]] ?? 99, +d.toFixed(1)); }); return out; }, r);
+  const around = (r) => ev((R) => { const T = window.__T74, P = T.player.pos, out = {}; T.scene.traverse((o) => { const m = /^character:([^:]+):/.exec(o.name || ''); if (!m) return; for (let q = o; q; q = q.parent) if (!q.visible) return; const v = new T.THREE.Vector3(); o.getWorldPosition(v); const d = Math.hypot(v.x - P.x, v.z - P.z); if (d < R && Math.abs(v.y - P.y) < 4) out[m[1]] = Math.min(out[m[1]] ?? 99, +d.toFixed(1)); }); return out; }, r).then((v) => { if (v?.__err) throw new Error(`people check: ${v.__err}`); return v; });
+  const needs = (id, o, lead) => { if (o?.type !== 'dialogue') return [];
+    const st = staging.get(`${id}#${o.id}`), f = path.join(W, 'content/dialogue', `${o.script?.slice(4)}.json`), lines = o.script && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).lines : [];
+    return st?.mode === 'voice' ? [] : (st?.people?.filter((q) => !q.if).map((q) => q.who) ?? [...new Set(lines.map((l) => l.speaker).filter((q) => /^(char|npc)\./.test(q ?? '')))]).filter((q) => q !== lead && !(st?.offstage ?? []).includes(q)); };
   const face = (x, z) => ev(([X, Z]) => { const T = window.__T74, P = T.player.pos, o = T.orbit; if (!o) return false; o.yaw = Math.atan2(-(X - P.x), -(Z - P.z)); o.pitch = -0.02; return true; }, [x, z]);
 
   try {
@@ -112,11 +115,10 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         const until = async (sec, each) => { for (const w = Date.now(); Date.now() - w < sec * 1000;) { if (await left()) return true; await modals(); if (each) await each(); await sleep(1500); } return left(); };
         if (s.type === 'dialogue') {
           if (s.held) { const w = await jump(T.at ?? [s.x, s.z], T.room); notes += `HUD "${s.hud}"; into ${T.room} (${w}); `; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
-          const st = staging.get(`${id}#${s.id}`), f = path.join(W, 'content/dialogue', `${s.script?.slice(4)}.json`), lines = s.script && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).lines : [];
-          const want = st?.mode === 'voice' ? [] : (st?.people?.filter((q) => !q.if).map((q) => q.who) ?? [...new Set(lines.map((l) => l.speaker).filter((q) => /^(char|npc)\./.test(q ?? '')))]).filter((q) => q !== s.lead && !(st?.offstage ?? []).includes(q));
-          let seen = {}; for (let i = 0; i < 24 && !(await left()); i++) { seen = { ...(await around(14)) }; if (want.every((q) => seen[q] !== undefined)) break; await sleep(1500); }
+          const want = needs(id, s, s.lead);
+          let seen = {}, looks = 0; for (let i = 0; i < 24 && (i === 0 || !(await left())); i++) { const was = !(await left()); seen = { ...(await around(14)) }; if (was) looks++; if (want.every((q) => seen[q] !== undefined)) break; await sleep(1500); }
           const miss = want.filter((q) => seen[q] === undefined), held = await ev(() => window.__T74.missions.heldAgent ?? null), really = miss.filter((q) => q !== held); await shot(`${name} people`);
-          notes += `${want.length ? want.map((q) => `${q} ${seen[q] !== undefined ? `${seen[q]} m` : q === held ? 'is the one caught' : 'MISSING'}`).join(', ') : 'nobody to see'}; `; ok = !really.length;
+          notes += `${want.length ? want.map((q) => `${q} ${seen[q] !== undefined ? `${seen[q]} m` : q === held ? 'is the one caught' : looks ? 'MISSING' : 'not looked for in time'}`).join(', ') : 'nobody to see'}; `; ok = !really.length || !looks;
           const done = await until(240); if (!done) { notes += 'lines did not end; '; ok = false; }
         } else if (s.type === 'photo') {
           await jump(T.at, null, 0); const o = await ev(() => { const m = window.__T74.missions, a = m.active, q = a.def.objectives[a.idx]; return { subject: q.subject, with: q.with ?? null }; }); let took = false, why = '';
@@ -143,7 +145,13 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
           let e = null; for (let i = 0; i < 25 && !e && !(await left()); i++) { await sleep(1500); e = await ev(() => { const c = window.__T74.gameplay.g.combatObjectiveState?.(); return c && c.alive ? c : null; }); } notes = e ? `${e.alive} of them, ${e.mode}; ` : 'NOBODY came; '; ok = !!e || await left();
           if (e) { await shot(`${name} them`); for (let i = 0; i < 12 && !(await left()); i++) { await ev(() => { const g = window.__T74.gameplay.g; for (const a of g.ai.agents.values()) if (a.alive && a.faction !== 'muscle' && !a.knockedOut) g.ai.knockOut(a.id); }); await sleep(3000); } notes += 'put down by the bot (rigged)'; }
         } else {
-          const room = s.type === 'enter_interior' ? T.room : null; if (T?.at) { const w = await jump(T.at, room, room ? 0 : s.inCar ? 0 : 9); notes = `jumped to ${T.ref}${room ? ` (${w})` : ', then walked'}; `; if (!room && !s.inCar && T.at) { await face(T.at[0], T.at[1]); await hold('KeyW', 3, left); } }
+          const room = s.type === 'enter_interior' ? T.room : null; if (T?.at) {
+            // the scene after this step: a player who walks gives its people the time to be there; a jump does not. So: short of it, wait for them, then in
+            const nx = await ev(() => { const a = window.__T74.missions.active, o = a?.def.objectives[a.idx], q = a?.def.objectives[a.idx + 1]; return !o?.route || (a.leg ?? 0) >= o.route.length - 1 ? q ?? null : null; }), want = needs(id, nx, s.lead);
+            if (want.length && !room) { await jump(T.at, null, T.radius + 14); const w0 = Date.now(), g0 = await gameT(); let near = {}; while (Date.now() - w0 < 90000 && !(await left())) { near = await around(70); if (want.every((q) => near[q] !== undefined)) break; await sleep(2000); } notes += `the next scene's people from ${T.radius + 14} m off: ${want.map((q) => `${q} ${near[q] !== undefined ? 'there' : 'NOT there'}`).join(', ')} (${((Date.now() - w0) / 1000).toFixed(0)} s, ${((await gameT()) - g0).toFixed(0)} game s); `; }
+            const w = await jump(T.at, room, room ? 0 : s.inCar ? 0 : 9); notes += `jumped to ${T.ref}${room ? ` (${w})` : ', then walked'}; `; if (!room && !s.inCar && T.at) { await face(T.at[0], T.at[1]); await hold('KeyW', 3, left); } }
+          // a witness on his way to a call box: 40 game seconds, which a slow renderer takes minutes over
+          const wit = s.type === 'chase' ? await gameT() : null; if (wit !== null) { for (const w = Date.now(); Date.now() - w < 600000 && (await gameT()) - wit < 60 && !(await left());) await sleep(3000); notes += `${((await gameT()) - wit).toFixed(0)} game s, nobody stopped him; `; }
           await until(s.type === 'wait' ? 120 : 45, async () => { if (s.type === 'wait') await tap('Enter'); }); const q = await state(); notes += `HUD "${q.hud}"`;
           if (!(await left()) && T?.at) { await jump(T.at, room); await until(30); notes += '; then on the spot'; }
           ok = await left();

@@ -520,3 +520,14 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Mission gate: 5 left,** 4 of them already fixed in narrative's content. The last is hat_wind o2: nothing in the game can be a hat blowing down the street.
 - **UI:** `photo: { ok, reason? }` is in UiEvents. The Practice Chair waits until `MissionHost.rhythmState` exists.
 - **Not done:** `finish: 'tackle'` and `then` (catching is by reach), chasing him in the cab, and gameplay's own line of sight for the agents.
+
+## 2026-12-23: 40. The repeatable jobs, and the nine side pieces that never started
+
+- **Patch:** `docs/requests/patches/40_jobs.patch`, after 31 to 39. Also on `claude/gameplay-74-missions`.
+- **What was wrong:** nothing in the game read `content/activities.json`. The 20 jobs (cab fares, bulldog run, club rounds and so on) and the nine side pieces with start type `system` could never begin.
+- **What it does:** `src/mission/activities.ts` turns each job into a mission, with a new shift drawn each time. A side piece begins where its job does, in the job's place, once the job has been done before.
+- **People:** a giver can stand inside a room, which 12 other side pieces also needed. One without a name is built from his archetype. Two at one door stand side by side.
+- **Also new:** payphones that ring with a job, photographs of landmarks, and brownout nights in July and August, when the signals go dark.
+- **Pay fix (affects patch 35):** a job's dollars were paid a second time as cents, 1% too much on every job with one payout.
+- **Tested headless:** `tests/activities.test.ts` plays all 20 jobs twice and all nine side pieces, on engine's content and on narrative's. Not seen in the built game yet.
+- **Known limits:** on brownout nights the street lamps stay lit. A ringing payphone shows a notice and a prompt but makes no sound. Fares do not get into the cab. The people named for jobs without a giver (`WHO` in activities.ts) are my choice, for narrative to change.
