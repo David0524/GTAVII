@@ -11,8 +11,8 @@ States: **done** = seen in-game and passed by oversight · **seen** = seen in-ga
 1. **The block is dim at noon.** With facade paint at real reflectance (passed), sunlit limestone is still mid-grey where it should be near
    white. That is exposure and sky light: engine and baked lighting have it.
 2. **There is no wet street** in engine's build: `weather=rain` gives a grey sky over a dry road. The weather chat has started it.
-3. **Behind the first row the city is still generic shells.** Flat walls with black rectangles for windows close every long view.
-   The row kit goes there once the block is finished.
+3. **The tall shells over Madison Avenue.** Met Life's block and tower and 41 Madison close the view east and are still flat walls
+   with black windows (about a tenth of all the wall a player on the block sees). The streets behind now have the row kit.
 
 ## Building fronts and shops
 
@@ -49,7 +49,7 @@ States: **done** = seen in-game and passed by oversight · **seen** = seen in-ga
 | People at every distance | seen: good mid-distance; they cross in one packed column while some sidewalks stand empty | characters, crowd |
 | Cars, trucks, the taxi | seen: vans and box trucks are plain white boxes; no close taxi shot yet | vehicles |
 | Newsstand, meters, mailbox, hydrant, phones | seen | exteriors |
-| Trash with variety: cans, boxes, tied newspapers | open | exteriors |
+| Trash with variety: cans, bags, boxes, crates, tied newspapers | seen: 162 pieces the game itself places (the trash on boards before 2026-12-23 was put there by the board tool) | exteriors, engine to merge |
 | Subway stairs | seen | exteriors |
 | PERF's desktop gate, on this block, with everything above in | open | PERF |
 
@@ -63,7 +63,7 @@ Every camera stands on a sidewalk, a crossing or a path. The sim runs; nothing i
 | 23rd St shops at night with neon | -90, -41.8, 21:50 | ready to judge |
 | Wet street after rain | -22, -33, 18:00 rain | no: no wet street exists |
 | Under the plane trees at noon | 62, -92, 12:00 | nearly: the lawn |
-| A doorway looking out | not placed | no |
+| A doorway looking out | -79.0, -13.2, from No. 14 W 23rd's shop, 12:00 | camera placed; waits for the merge |
 | A taxi at the curb | -58, -20.5 | no: no taxi came; needs a spot by a taxi stand |
 | A busy sidewalk at eye level | -27, 48 (Fifth Ave north) works better than -52, -42.5 | nearly |
 | A wide skyline | -16, -135, 19:20 | nearly |
