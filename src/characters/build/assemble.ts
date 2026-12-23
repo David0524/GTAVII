@@ -56,6 +56,7 @@ const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.include
  *  factory on the main thread and by its workers' init message */
 let STRAND_LOD = true;
 export function setStrandLod(on: boolean) { STRAND_LOD = on; }
+const OLD_MID_HEAD = typeof location !== 'undefined' && location.search.includes('oldmidhead');
 const OLD_UNDER = typeof location !== 'undefined' && location.search.includes('oldunder');
 export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** card hair on any tier and LOD (cutscene cast on Low) */ cards?: boolean; /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
@@ -124,16 +125,18 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // base, under collars. ?oldheadlod: one LOD for the whole body
   const bodyIdx = ((): ArrayLike<number> => {
     const coarse = model.indices('body', bodyLod);
-    if (bodyLod === 0 || lod > 1 || opts.headCutY !== undefined || (typeof location !== 'undefined' && location.search.includes('oldheadlod'))) return coarse; // (a substituted head brings its own face; the mix's seam opened edges at its stitch: tests/neck-seam)
-    const fine = model.indices('body', bodyLod - 1), out: number[] = [];
+    if (bodyLod === 0 || lod > (OLD_MID_HEAD ? 1 : 2) || opts.headCutY !== undefined || (typeof location !== 'undefined' && location.search.includes('oldheadlod'))) return coarse; // (a substituted head brings its own face; the mix's seam opened edges at its stitch: tests/neck-seam)
+    // (the crowd's mid ring starts from the 15k body's head, 2.9k triangles, and lodPrep brings it down with the face's colours held:
+    // from the coarse one the eyes and mouth smeared over a few stretched triangles, a dark patch on every jaw)
+    const fine = model.indices('body', lod === 2 ? 1 : bodyLod - 1), out: number[] = [];
     // (the fine/coarse seam's unshared edges open cracks, and a V-neck showed the body's inner back through them at the
     // neck's base as dark spikes: oversight on board 141, the generated column. The fine region now runs down to 25 cm
     // under the neck joint, chest level, under the garment's opening; ?neckseamlod: the seam at the neck's base)
-    const seamY = shape.joints[JI.neck_01 * 3 + 1] - (typeof location !== 'undefined' && location.search.includes('neckseamlod') ? 1 : 0.25);
-    const headish = (s: number) => { const k = model.splitSrc[s], pt = F.part[k]; return pt === PART.head || pt === PART.neck || (pt !== PART.legL && pt !== PART.legR && shape.pos[k * 3 + 1] > seamY); };
-    const maj = (I: ArrayLike<number>, i: number) => (headish(I[i]) ? 1 : 0) + (headish(I[i + 1]) ? 1 : 0) + (headish(I[i + 2]) ? 1 : 0) >= 2;
-    for (let i = 0; i < fine.length; i += 3) if (maj(fine, i)) out.push(fine[i], fine[i + 1], fine[i + 2]);
-    for (let i = 0; i < coarse.length; i += 3) if (!maj(coarse, i)) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);
+    const seamY = shape.joints[JI.neck_01 * 3 + 1] - (typeof location !== 'undefined' && location.search.includes('neckseamlod') ? 1 : lod === 2 ? 0.1 : 0.25);
+    const headish = (s: number) => { const k = model.splitSrc[s], pt = F.part[k]; return pt === PART.head || pt === PART.neck || (pt !== PART.legL && pt !== PART.legR && !(lod === 2 && (pt === PART.armL || pt === PART.armR || pt === PART.torso)) && shape.pos[k * 3 + 1] > seamY); };
+    const maj = (I: ArrayLike<number>, i: number) => (headish(I[i]) ? 1 : 0) + (headish(I[i + 1]) ? 1 : 0) + (headish(I[i + 2]) ? 1 : 0), lapF = lod === 2 ? 1 : 2, lapC = lod === 2 ? 3 : 2; // (mid ring: a row of both across the seam, which there runs over the bare neck)
+    for (let i = 0; i < fine.length; i += 3) if (maj(fine, i) >= lapF) out.push(fine[i], fine[i + 1], fine[i + 2]);
+    for (let i = 0; i < coarse.length; i += 3) if (maj(coarse, i) < lapC) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);
     return out;
   })();
   const used = new Int32Array(model.numSplit).fill(-1);
@@ -398,7 +401,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const main = mb.finish();
   // inner pieces pushed under the outer ones where their local order broke (shirt shards through jacket backs)
   if (!(typeof location !== 'undefined' && location.search.includes('nolayer2'))) if (pieceEnd) layerPieces(main, pieceEnd[0], pieceEnd[1], outfit.top.tucked);
-  if (!OLD_SKIN_HIDE) hideSkinUnder(main, joints);
+  if (!OLD_SKIN_HIDE) hideSkinUnder(main, joints, lod >= 2 && !OLD_MID_HEAD);
   if (hair) for (let i = 1; i < hair.position.length; i += 3) hair.position[i] += lift;
   const fitBody = opts.keepShape ? (() => { const ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]); return { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids) }; })() : undefined;
   return { scalpless: !!opts.noScalpHair && wantHair, fitBody, main, hair, hairNear, joints, lift, face: ff, neckCut: neckCut.length ? Float32Array.from(neckCut) : undefined, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };

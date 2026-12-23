@@ -880,8 +880,8 @@ async function skirts(world: THREE.Scene, camera: THREE.PerspectiveCamera) {
     const colour = (slot: number) => { const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? outfit.tie : null; return f ? lin(f.color) as [number, number, number] : null; };
     if (qp.has('clip')) {
       // the mid ring's template instead (LOD 2), one frame of its baked atlas put on the CPU: &clip=walk|sit...&ph=0..1
-      const [{ computeTemplate }, { CROWD_INDEX, NB }, { crowdJoint }, { toGeometry }, { characterMaterial }] = await Promise.all([import('../crowd/templateBuild'), import('../crowd/bake'), import('../rig'), import('../render/meshes'), import('../render/materials')]);
-      const T = computeTemplate(body, lib, { i: 0, seed, kind: 'general', ctx: {}, police: false, actions: 99, kits: true }, () => g ?? undefined), m = T.lods[0].main, D = T.baked.data;
+      const [{ computeTemplate }, { CROWD_INDEX, NB }, { crowdJoint }, { toGeometry }, { characterMaterial }] = await Promise.all([import('../crowd/templateBuild'), import('../crowd/bake'), import('../rig'), import('../render/meshes'), import('../render/materials')]), { prepareLod } = await import('../crowd/lodPrep');
+      const T = computeTemplate(body, lib, { i: 0, seed, kind: 'general', ctx: {}, police: false, actions: 99, kits: true }, () => g ?? undefined), m = (await prepareLod(T.lods[0].main, T.lods[0].hair, 3000, { mid: 3000, far: 300, err: 0.01 })).g, D = T.baked.data; // (as the street draws it: hair merged, 3000 triangles)
       let f0 = 0; for (const c of T.baked.clips) { if (c.name === qp.get('clip')) { f0 += Math.floor(num('ph', 0) * c.frames); break; } f0 += c.frames; }
       const P = Float32Array.from(m.position), Nn = Float32Array.from(m.normal);
       for (let k = 0; k < m.vertexCount; k++) for (let q = 0; q < 3; q++) { let x = 0, y = 0; for (let c = 0; c < 4; c++) { const w0 = m.skinWeight[k * 4 + c]; if (!w0) continue; const o = (f0 * NB + CROWD_INDEX[crowdJoint(m.skinIndex[k * 4 + c])]) * 12 + q * 4; x += w0 * (D[o] * P[k * 3] + D[o + 1] * P[k * 3 + 1] + D[o + 2] * P[k * 3 + 2] + D[o + 3]); y += w0 * (D[o] * Nn[k * 3] + D[o + 1] * Nn[k * 3 + 1] + D[o + 2] * Nn[k * 3 + 2]); } m.position[k * 3 + q] = x; m.normal[k * 3 + q] = y; }
@@ -893,7 +893,7 @@ async function skirts(world: THREE.Scene, camera: THREE.PerspectiveCamera) {
   }
   if (qp.get('act')) for (const c of list) void c.play(qp.get('act')!).catch(() => {});
   const yaw = qp.has('side') ? Math.PI / 2 : 0.6, w = seeds.length * 0.62;
-  camera.fov = num('fov', 22); camera.position.set(0, 0.85, 3 + w * 2.6); camera.lookAt(0, 0.78, 0); camera.updateProjectionMatrix();
+  camera.fov = num('fov', 22); camera.position.set(0, 0.85, 3 + w * 2.6); camera.lookAt(0, num('look', 0.78), 0); camera.updateProjectionMatrix();
   const N = Math.round(num('t', 3) * 60), h = 1 / 60;
   // planted feet are held to the world: the walk moves on, and the group is brought back for the shot
   for (const c of list) { const dx = Math.sin(yaw) * v * h, dz = Math.cos(yaw) * v * h; c.object.position.x -= dx * N; c.object.position.z -= dz * N; for (let f = 0; f < N; f++) { c.object.position.x += dx; c.object.position.z += dz; c.setLocomotion({ velocity: [dx / h, 0, dz / h], grounded: true, heading: yaw, mode: 'walk' }); c.update(h); } }

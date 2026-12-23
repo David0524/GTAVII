@@ -13,9 +13,11 @@ export const OLD_SKIN_HIDE = typeof location !== 'undefined' && location.search.
 /** cloth this far in front of the skin covers it, or this far behind it (the skin already came through) */
 const OVER = 0.06, BEHIND = 0.05, SIDE = 0.02;
 
-export function hideSkinUnder(main: GeoArrays, joints: Float32Array) { const g = hideSkinUnderSteps(main, joints); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+/** tint: covered skin that stays drawn (a triangle half under) takes the cloth's colour and kind (crowd templates: the shirt's simplified
+ *  shoulder and armpit sink into it here and there, and it read as holes) */
+export function hideSkinUnder(main: GeoArrays, joints: Float32Array, tint = false) { const g = hideSkinUnderSteps(main, joints, undefined, tint); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 /** kit: cloth drawn as a mesh of its own (the leads and the cast), its positions lifted by `lift` to stand with main's */
-export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?: { pos: Float32Array; nrm: Float32Array; idx: ArrayLike<number>; lift: number; /** leave the legs alone below this height: a skirt swings clear of them */ minY?: number }): Generator<void, { dropped: number; tucked: number }> {
+export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?: { pos: Float32Array; nrm: Float32Array; idx: ArrayLike<number>; lift: number; /** leave the legs alone below this height: a skirt swings clear of them */ minY?: number }, tint = false): Generator<void, { dropped: number; tucked: number }> {
   const n = main.vertexCount, I = main.index, cell = 0.05; let P = main.position, N = main.normal, t0 = performance.now();
   if (kit) { const m = kit.pos.length; P = new Float32Array(n * 3 + m); P.set(main.position); P.set(kit.pos, n * 3); for (let i = n * 3 + 1; i < P.length; i += 3) P[i] += kit.lift; N = new Float32Array(n * 3 + m); N.set(main.normal); N.set(kit.nrm, n * 3); }
   const cloth: number[] = [], grid = new Map<number, number[]>();
@@ -29,6 +31,7 @@ export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?:
   for (let i = 0; i < I.length; i += 3) { const v = I[i], s = main.slot[v]; if (main.m1[v * 4] !== KIND.cloth || s < 1 || s > 3) continue; add(I[i], I[i + 1], I[i + 2]); }
   if (kit) for (let i = 0; i < kit.idx.length; i += 3) { if ((i & 1535) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } add(kit.idx[i] + n, kit.idx[i + 1] + n, kit.idx[i + 2] + n); }
   if (!cloth.length) return { dropped: 0, tucked: 0 };
+  let hit = -1; const hits = tint ? new Int32Array(n).fill(-1) : null, cov = tint ? new Uint8Array(n) : null, bare = tint ? new Uint8Array(n) : null;
   // cloth over the point along the skin's normal? (cells along the ray, 5 cm each)
   const over = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
     let last = -1;
@@ -42,7 +45,7 @@ export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?:
         const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz; if (Math.abs(det) < 1e-14) continue;
         const tx = x - P[a], ty = y - P[a + 1], tz = z - P[a + 2], u = (tx * px + ty * py + tz * pz) / det; if (u < 0 || u > 1) continue;
         const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, w = (dx * qx + dy * qy + dz * qz) / det; if (w < 0 || u + w > 1) continue;
-        const d = (e2x * qx + e2y * qy + e2z * qz) / det; if (d > -BEHIND && d < OVER) return true;
+        const d = (e2x * qx + e2y * qy + e2z * qz) / det; if (d > -BEHIND && d < OVER) { hit = cloth[t]; return true; }
       }
     }
     return false;
@@ -54,11 +57,13 @@ export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?:
     if (under[v] >= 0) return under[v] === 1;
     const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2], dx = N[v * 3], dy = N[v * 3 + 1], dz = N[v * 3 + 2]; let ok = false;
     let j = main.skinIndex[v * 4], jw = main.skinWeight[v * 4]; for (let k = 1; k < 4; k++) if (main.skinWeight[v * 4 + k] > jw) { jw = main.skinWeight[v * 4 + k]; j = main.skinIndex[v * 4 + k]; }
-    if (y > minY && (y < neckY || arms.has(j)) && over(x, y, z, dx, dy, dz)) {
+    const low = y < neckY || arms.has(j);
+    if (y > minY && (low || tint) && over(x, y, z, dx, dy, dz)) {
+      const h0 = hit; if (cov) cov[v] = 1;
       // two directions across the normal: level, and the one square to it
       const h = Math.sqrt(dx * dx + dz * dz), ax = h > 0.1 ? dz / h : 1, az = h > 0.1 ? -dx / h : 0, bx = dy * az, by = dz * ax - dx * az, bz = -dy * ax;
 let c = 0; for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz], [-bx, -by, -bz]]) if (over(x + sx * SIDE, y + sy * SIDE, z + sz * SIDE, dx, dy, dz)) c++;
-      ok = c >= 3;
+      ok = low ? c >= 3 : c === 4; if (hits && c === 4) hits[v] = h0; // (coloured only well inside the cloth: by a strap or a neckline it bled onto bare skin)
     }
     under[v] = ok ? 1 : 0; return ok;
   };
@@ -69,11 +74,13 @@ let c = 0; for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz],
     if (main.m1[a * 4] === KIND.skin && main.m1[b * 4] === KIND.skin && main.m1[c * 4] === KIND.skin) {
       const ua = isUnder(a), ub = isUnder(b), uc = isUnder(c);
       if (ua && ub && uc) { dropped++; continue; }
+      if (cov && bare && !(cov[a] && cov[b] && cov[c])) bare[a] = bare[b] = bare[c] = 1; // (reaches bare skin: keeps its colour)
       if (ua) tuck.add(a); if (ub) tuck.add(b); if (uc) tuck.add(c);
     }
     I[o++] = a; I[o++] = b; I[o++] = c;
   }
   if (o < I.length) { main.index = I.slice(0, o); main.triangleCount = o / 3; }
   for (const v of tuck) for (let k = 0; k < 3; k++) main.position[v * 3 + k] -= N[v * 3 + k] * 0.022;
+  if (hits) for (const v of tuck) { const c = hits[v]; if (c < 0 || bare![v]) continue; for (let k = 0; k < 3; k++) { main.cA[v * 3 + k] = main.cA[c * 3 + k]; main.cB[v * 3 + k] = main.cB[c * 3 + k]; } for (let k = 0; k < 4; k++) { main.m0[v * 4 + k] = main.m0[c * 4 + k]; main.m1[v * 4 + k] = main.m1[c * 4 + k]; } }
   return { dropped, tucked: tuck.size };
 }
