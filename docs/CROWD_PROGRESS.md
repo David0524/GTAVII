@@ -289,3 +289,9 @@ So there are fewer changes of state but more draw commands in the shadow passes.
 ## Shared shadow bodies (built 2026-12-23, not yet seen in the game)
 
 `tools/crowd/bake/shadow.ts <pool dir>` groups the pool by outline (three groups in trousers, three in skirts), simplifies the most typical body of each to about 360 triangles, pulls it in by 2.5 cm (soles excepted) and writes `sh<n>.bin` (72 KB for all six). In the game a second batch on the engine's shadow-only layer casts everyone's shadow from these, posed by the person's own walk and scaled to their height; the drawn bodies then cast none. `?crowdshadow=full` for the old way. To check: light spots or dark patches on bodies where a shadow body pokes out, feet meeting their shadow, WebGPU.
+
+## Board 007: falls in the running game
+
+`shots/crowd/007_falls_in_the_game.jpg`, source 9497a772b: a run ends forward onto the front, a walk backward onto the back, both rings, get-ups included; a dropped handbag stays on the ground near the camera; the head of a bystander turned to the camera. **Open:** the clips dip below the ground (feet up to 44 cm, `tools/crowd/ground-depth.ts`; characters is fixing them).
+
+**Night, High:** clean, 629 / 512 -> 607 / 490 scene draws. **Ultra:** first camera looks right, 719 -> 699 draws; to be repeated (cut short, and one unexplained triangle count).
