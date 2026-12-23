@@ -16,6 +16,8 @@ import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
 import { EXT_MATS, extAtlas } from './exteriors/materials';
 import { buildExtMaterial } from './exteriors/nodes';
 import type { Arrays, MatKey } from './exteriors/kit';
+import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
+import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
 import type { HeroJob, HeroResult } from './heroWorker';
 import { loadReport } from '../engine/debug/LoadReport';
@@ -33,6 +35,10 @@ export interface HeroHost {
   parent: THREE.Object3D;
   base: string; // data/ url base
 }
+
+/** hero parts that cast nothing (exteriors 2026-12-23): glass and lettering; printed faces flush on a wall or on a solid
+ *  box that casts (fascia, signs, papers); 12 mm louvres and comb wires under a shadow texel (wire, spikes) */
+const NO_CAST = new Set<string>(['glass', 'shopglass', 'clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
 
 /** The slice's road-dressing box (exteriors' board rig), world x0, x1, z0, z1. */
 export const ROAD_BBOX: [number, number, number, number] = [-130, 175, -135, 75];
@@ -84,8 +90,13 @@ export class ExteriorHeroes {
       const g = new THREE.PlaneGeometry(1, 1);
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.5), 3));
       const mesh = new THREE.Mesh(g, m); mesh.position.x = meshes.length * 1.2; mesh.receiveShadow = true;
-      mesh.castShadow = !['glass', 'shopglass', 'clearglass', 'streak', 'lettering', 'roadgrime', 'roadpatch', 'manhole'].includes(key);
+      mesh.castShadow = !m.transparent && !solidCaster(m) && !NO_CAST.has(key) && !['roadgrime', 'roadpatch', 'manhole'].includes(key);
       group.add(mesh); meshes.push(mesh);
+    }
+    // the merged casters' shadow programs (render/shadowCaster)
+    for (const side of [THREE.FrontSide, THREE.DoubleSide] as const) {
+      const q = new THREE.PlaneGeometry(1, 1), c = new THREE.Mesh(mergePositions([q]), casterMaterial(side)); q.dispose();
+      c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER); group.add(c); meshes.push(c);
     }
     return () => { for (const m of meshes) { m.removeFromParent(); m.geometry.dispose(); } };
   }
@@ -171,11 +182,13 @@ export class ExteriorHeroes {
       mesh.receiveShadow = true;
       if (road) mesh.renderOrder = 2;
       else {
-        mesh.castShadow = !['glass', 'shopglass', 'clearglass', 'streak', 'lettering'].includes(key);
+        // (transparent parts, neon glow and halos among them, cast nothing)
+        mesh.castShadow = !(mesh.material as THREE.Material).transparent && !NO_CAST.has(key);
         if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3;
       }
       group.add(mesh);
     }
+    if (!road) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m))) { c.name = 'ext_caster'; group.add(c); }
     return group;
   }
 

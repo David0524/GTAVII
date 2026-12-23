@@ -17,6 +17,7 @@ import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
 import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
 import { instancedBufferAttribute } from 'three/tsl';
+import { mergeCasters } from '../render/shadowCaster';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
 export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
@@ -49,7 +50,7 @@ export function subwayStairBoxes(): StaticBox[] {
 export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<THREE.Material>; materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> }
 /** One instanced draw: a kit's material slice for (type, lod, seed). `pts` is the type's item list; an instance draws
  *  when its seed and its distance band match. */
-interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute }
+interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
 const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3] };
 /** Beyond this the next coarser kit LOD draws (High/Ultra 0 → 1, Medium 1 → 2; Low draws 2 only). */
@@ -154,7 +155,7 @@ export class StreetFurniture {
             if (type === 'callbox' && key === 'globe') { flash = new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1); flash.setUsage(THREE.DynamicDrawUsage); mat = await mats.materialWith(key, instancedBufferAttribute(flash)); }
             else mat = await mats.material(key);
             const mesh = new THREE.InstancedMesh(g, mat, n); mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
-            mesh.castShadow = !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
+            mesh.castShadow = !mat.transparent && !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
             mesh.name = `${type}.${lod}.${seed}.${key}`;
             if (lod === base && seed === (SEEDS[type]?.[0] ?? 0)) tris += a.index.length / 3;
             draws.push({ type, lod, seed, mesh, flash });
@@ -162,6 +163,15 @@ export class StreetFurniture {
         }
       } catch (e) { console.warn(`[furniture] kit ${type}`, e); for (const d of draws) d.mesh.geometry.dispose(); continue; }
       const old = this.meshes.get(type); if (old) { old.mesh.removeFromParent(); old.mesh.geometry.dispose(); this.meshes.delete(type); }
+      // one shadow caster per (LOD, seed) in place of one per material (render/shadowCaster); it shares the draws' matrices
+      for (const lod of lods) for (const seed of SEEDS[type] ?? [0]) {
+        const set = draws.filter((d) => d.lod === lod && d.seed === seed); if (!set.length) continue;
+        set[0].casters = mergeCasters(set.map((d) => d.mesh), (g, m) => {
+          const c = new THREE.InstancedMesh(g, m, pts.length); c.instanceMatrix = set[0].mesh.instanceMatrix;
+          c.count = 0; c.visible = false; c.frustumCulled = false; c.name = `${type}.${lod}.${seed}.caster`; return c;
+        });
+        this.root.add(...set[0].casters);
+      }
       for (const d of draws) this.root.add(d.mesh);
       this.kitDraws.push(...draws); this.kitTypes.add(type);
       this.kitPts.set(type, pts);
@@ -171,7 +181,7 @@ export class StreetFurniture {
   }
   private kitPts = new Map<string, [number, number, number, number][]>();
   /** Every kit mesh, for the warm pass (one instance each draws its program). */
-  kitMeshes(): THREE.InstancedMesh[] { return this.kitDraws.map((d) => d.mesh); }
+  kitMeshes(): THREE.InstancedMesh[] { return this.kitDraws.flatMap((d) => [d.mesh, ...(d.casters ?? [])]); }
   /** Gameplay witness {kind:'calling', via:'callbox', id:'furn.callbox.<i>', duration}: the box's globe flashes. */
   callboxCall(id: string, seconds: number) {
     const m = /^furn\.callbox\.(\d+)$/.exec(id); if (!m) return false;
@@ -308,6 +318,7 @@ export class StreetFurniture {
         n++;
       }
       mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.needsUpdate = true;
+      for (const c of d.casters ?? []) { c.count = n; c.visible = n > 0; }
       if (d.flash) d.flash.needsUpdate = true;
     }
   }
