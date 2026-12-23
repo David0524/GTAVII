@@ -1526,6 +1526,7 @@ The Kokoro set is complete: 8,241 lines in 53 banks, none missing, 398 audio fil
 are spoken somewhere. Nobody has checked them by ear.
 
 ## Known issues / next
+- When claude/weather-74 reaches engine: read the steam vents' positions and strength from `src/world/steamVents.ts` (7 manholes, 2 stacks; `steamAmount(minutes, wet, rain)`) in place of ambience.ts's own list, the stacks loudest, so hiss and steam match.
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).
 - Real-device checklist not yet run (iOS unlock, interruptions, silent switch, Bluetooth).
