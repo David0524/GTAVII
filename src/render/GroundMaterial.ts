@@ -1,7 +1,7 @@
 /**
  * Street-level ground material (TSL): world-space so patterns run seamlessly across chunk borders.
  * facade.x = surface kind: 0 road, 1 sidewalk, 2 park, 3 lot, 4 plaza, 10 curb face.
- *   road     warm patched asphalt (STYLE_GUIDE asphalt.dry #3a2f2c), large repair patches, aggregate speckle
+ *   road     warm patched asphalt (near neutral), large repair patches, aggregate speckle
  *   sidewalk concrete slabs on 1.5 m grid-aligned joints, stains and gum spots, darker by the curb
  *   lot      darker asphalt with oil stains     park  olive grass/dirt     curb  granite
  * Fine detail fades out by pixel footprint (no shimmer at distance).
@@ -48,8 +48,8 @@ export function createGroundMaterial(): GroundMaterial {
 
   // road: warm asphalt, repair patches (darker newer tar vs grey older), grit
   const patch = smoothstep(0.55, 0.62, n1);
-  // worn 1974 asphalt: oxidised grey-mauve (refs: the roadway reads mid-tone in sun), darker fresh tar patches
-  const asphalt = mix(vec3(0.115, 0.098, 0.092), vec3(0.055, 0.046, 0.043), patch)
+  // worn 1974 asphalt: oxidised grey, a touch warm (red/blue 1.09; same luminance as before), darker fresh tar patches
+  const asphalt = mix(vec3(0.104, 0.1, 0.0955), vec3(0.05, 0.0475, 0.046), patch)
     .mul(float(0.9).add(n2.mul(0.18))).mul(float(1).add(n3.sub(0.5).mul(0.25).mul(fine)));
 
   // sidewalk: slabs on a 1.5 m world grid (streets are grid-aligned), joint lines, stains
