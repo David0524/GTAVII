@@ -167,6 +167,7 @@ export class GameHud {
     const m = this.mode(k);
     return m === 'on' || (m === 'dynamic' && (always || (this.shown.get(name) ?? 0) > 0));
   }
+  private text(sel: string, t: string) { if (this.last[sel] !== t) { this.last[sel] = t; this.q(sel).textContent = t; } }
   private set(sel: string, html: string) { if (this.last[sel] !== html) { this.last[sel] = html; this.q(sel).innerHTML = html; } }
   private show(sel: string, on: boolean) { const e = this.q(sel); if (e.classList.contains('off') === on) e.classList.toggle('off', !on); }
 
@@ -300,9 +301,10 @@ export class GameHud {
     if (this.mode('hudLocation') !== 'off') {
       if ((this.locT -= dt) <= 0) { this.locT = 0.5; this.loc = h.location(); }
       const loc = this.loc;
+      // the words follow the player even when nothing new is announced: a prompt or a help box shows the label too
+      this.text('.u-loc .name', loc.district); this.text('.u-loc .street', loc.crossing);
       if (loc.district && loc.district !== this.last.district) {
         this.last.district = loc.district;
-        this.q('.u-loc .name').textContent = loc.district; this.q('.u-loc .street').textContent = loc.crossing;
         setClass(this.q('.u-loc'), 'show', true); this.shown.set('loc', 5);
       }
       if ((this.shown.get('loc') ?? 0) <= 0) setClass(this.q('.u-loc'), 'show', false);
