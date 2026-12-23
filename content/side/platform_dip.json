@@ -56,8 +56,8 @@
     {
       "id": "o3",
       "type": "deliver",
-      "text": "Wallet back to the commuter, 33rd & 8th",
-      "to": "8th Ave & W 33rd St",
+      "text": "Wallet back to the commuter",
+      "to": "interior.penn_ind_platform",
       "item": "item.lifted_wallet",
       "radius": 15
     },

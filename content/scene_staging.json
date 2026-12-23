@@ -133,7 +133,7 @@
       "people": [
         {
           "who": "char.walter_hollis",
-          "spot": "on the bed in Room 1112",
+          "slot": "hollis_bed",
           "pose": "sit",
           "faces": "player"
         }
@@ -1044,7 +1044,7 @@
       "people": [
         {
           "who": "char.yiannis_doukas",
-          "spot": "between the coat racks",
+          "slot": "vault_racks",
           "pose": "stand",
           "faces": "player"
         }
@@ -1061,7 +1061,7 @@
       "people": [
         {
           "who": "char.yiannis_doukas",
-          "spot": "by the vault door",
+          "slot": "vault_door",
           "pose": "stand",
           "faces": "player"
         }
@@ -1114,7 +1114,7 @@
       "people": [
         {
           "who": "char.yiannis_doukas",
-          "spot": "by the compressors with a thermometer",
+          "slot": "vault_compressor",
           "pose": "stand",
           "faces": "player"
         }
@@ -1421,13 +1421,13 @@
       "people": [
         {
           "who": "char.yiannis_doukas",
-          "spot": "by the racks with a clipboard",
+          "slot": "vault_racks",
           "pose": "stand",
           "faces": "player"
         },
         {
           "who": "char.eleni_varelas",
-          "spot": "at the vault door",
+          "slot": "vault_door",
           "pose": "stand",
           "faces": "player"
         }
