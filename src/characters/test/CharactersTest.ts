@@ -382,7 +382,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
         for (let s = 0; s < 4000; s++) {
           const q = generateAppearance(hash2(7300 + k * 31, s)), cat = /afro/.test(q.hair.style) ? 'curly' : q.hair.style === 'bald' || q.hair.style === 'buzz' ? 'bald' : '';
           // (bald is rare in generation: any short-haired man of the band stands in, styled bald below)
-          const catOk = cat === e.tag.hair || (e.tag.hair === 'bald' && q.hair.style === 'short');
+          const catOk = cat === e.tag.hair || !id.startsWith('ict_') || (e.tag.hair === 'bald' && q.hair.style === 'short');
           if (!catOk) continue;
           // the same gate the crowd uses (sex, age, ancestry, tone after tint): only this head may pass
           const qq = e.tag.hair === 'bald' ? { ...q, hair: { ...q.hair, style: 'bald' as const } } : q;
