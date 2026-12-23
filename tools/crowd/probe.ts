@@ -87,6 +87,8 @@ async function main() {
   if (args.includes('--ab')) {
     // (WebGPU here draws a frame every 10 s or so: the bodies are asked for between frames, not only once a frame)
     if (wgpu) await page.evaluate(() => { const c = (window as any).__crowd, t = setInterval(() => { if (c.toBuild.length) c.buildTemplates(6); else clearInterval(t); }, 100); });
+    // (people of the pool join one a frame, and a frame here takes seconds)
+    await page.evaluate(() => { const c = (window as any).__crowd, t = setInterval(() => { if (c.poolIdx.size && c.stats.bakedReady >= c.poolIdx.size) clearInterval(t); else c.joinPool?.(); }, 100); });
     // the same frozen street twice: old mid bodies, baked ones (needs ?crowdbake=1). The near limit is 0, so everyone is a mid body
     await page.waitForFunction(() => { const c = (window as any).__crowd; return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 1000, timeout: 400000 });
     // WebGPU: every pipeline asked for has been built (an object whose pipeline is pending draws nothing)
