@@ -1742,8 +1742,16 @@ async function main() {
   /** Whoever the player is talking with is in the picture (oversight, 23 Dec: Bernard and Prentiss were heard and never seen). The lead turns to
    *  him and the camera comes round, gently, a little to one side so the lead is not in front of him; a hand on the camera, or walking, stops it. */
   const framed = { who: '', t: 0, k: 0, tight: 0, bad: [] as number[] }; let glance: { x: number; y: number; z: number; /** game seconds: a slow device got half a turn out of 2.5 s of the clock */ left: number } | null = null; // glance: something that has just begun, to turn him to
+  /** On the telephone at the desk, or waiting there: nobody to turn to, and a pillar at his back put the lens in his neck. He stands to the desk,
+   *  and the camera takes the side that has room. */
+  const desk = { key: '', at: null as { x: number; y: number; z: number } | null };
+  const atDesk = () => {
+    const a = missions?.active, o = a?.def.objectives[a.idx], room = o && /\bdesk\b/i.test(o.text ?? '') && (o.type === 'wait' || (o.type === 'dialogue' && a!.busy)) ? missions!.roomWanted : null; if (!room) { desk.key = ''; return null; }
+    const key = `${a!.def.id}#${a!.idx}`; if (desk.key !== key) { desk.key = key; desk.at = castStage.deskAt(room); }
+    return desk.at && Math.hypot(desk.at.x - player.pos.x, desk.at.z - player.pos.z) < 4 ? desk.at : null;
+  };
   const frameSpeaker = (dt: number) => {
-    const who = missions?.scenePartner, seen = !who && glance && (glance.left -= dt) > 0 ? glance : null; orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
+    const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : atDesk(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? castStage.where(who!) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? null; if (!at) return;
     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < 0.5 || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };

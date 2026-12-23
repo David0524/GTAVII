@@ -2328,10 +2328,12 @@ export class Gameplay {
   }
 
   // ------------------------------------------------------------------ mission end card stats (UI missionEnd.lines)
-  private missionMark: { id: string; t: number; witnessed: number; money: number } | null = null;
+  private missionMark: { id: string; t: number; witnessed: number; reported: number; money: number } | null = null;
   private witnessedCount = 0;
+  /** reports on the player handed in: a witness the story names (M1's Mr. Lefkowitz) is not one of the street's, and the card said 'None' */
+  private reportedCount = 0;
   /** The mission runtime calls this when a mission or side job starts. */
-  missionBegin(id: string) { this.sweepFighters(); this.missionMark = { id, t: this.time, witnessed: this.witnessedCount, money: this.player ? this.inv.ensure(this.player.lead).money : 0 }; }
+  missionBegin(id: string) { this.sweepFighters(); this.missionMark = { id, t: this.time, witnessed: this.witnessedCount, reported: this.reportedCount, money: this.player ? this.inv.ensure(this.player.lead).money : 0 }; }
   /**
    * Up to three plain stat lines for UI's `missionEnd` card: Time, Witnesses (how many saw something), Heat (what the
    * police have now). The runtime emits the card (title, result, cash) and appends these.
@@ -2339,7 +2341,7 @@ export class Gameplay {
   missionLines(): { label: string; value: string }[] {
     const m = this.missionMark; if (!m) return [];
     const secs = Math.max(0, this.time - m.t), mm = Math.floor(secs / 60), ss = Math.floor(secs % 60);
-    const w = this.witnessedCount - m.witnessed;
+    const w = Math.max(this.witnessedCount - m.witnessed, this.reportedCount - m.reported);
     const rep = this.player ? this.policeSys.reportFor(this.player.id) : null;
     const heat = !rep ? 'Clean' : rep.heat >= 4.5 ? 'Every precinct' : rep.heat >= 2.5 ? 'Hot' : 'Warm';
     return [{ label: 'Time', value: `${mm}:${String(ss).padStart(2, '0')}` }, { label: 'Witnesses', value: w === 0 ? 'None' : String(w) }, { label: 'Heat', value: heat }];
@@ -2730,6 +2732,7 @@ export class Gameplay {
     this.witnesses.on('calling', (e) => { this.emit('witness', { kind: 'calling', ...e }); this.witnessBark((e as { ped?: string }).ped, 'called'); });
     this.witnesses.on('silenced', (e) => { this.emit('witness', { kind: 'silenced', ...e }); this.teach.did('witness'); });
     this.witnesses.on('panicked', (e) => this.emit('witness', { kind: 'panicked', ...e }));
+    this.policeSys.on('reportFiled', (e) => { if (!e.merged && e.report.perp === this.player?.id) this.reportedCount++; });
     this.policeSys.on('reportFiled', (e) => this.emit('reportFiled', { precinct: e.report.precinct, severity: e.report.heat, description: e.report.description, lastKnown: e.report.lastKnown, via: e.via, merged: e.merged, id: e.report.id }));
     this.policeSys.on('radio', (e) => this.emit('radio', e));
     this.policeSys.on('dispatched', (e) => { this.registerCop(e.unit.id); this.emit('police', { kind: 'dispatched', unit: e.unit.id, unitKind: e.unit.kind, report: e.report.id }); });

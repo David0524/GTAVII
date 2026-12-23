@@ -83,3 +83,11 @@ test('mission end card: Time, Witnesses and Heat lines for UI missionEnd', () =>
   assert.notEqual(lines[1].value, 'None', 'someone saw it');
   assert.notEqual(lines[2].value, 'Clean');
 });
+
+test('mission end card: a report by a witness the story names counts, though the street saw nothing', () => {
+  const r = rig(); r.g.missionBegin('mission.dusk_on_broadway'); r.step(5, 1); assert.equal(r.g.missionLines()[1].value, 'None');
+  const report = { id: 'x', precinct: 'midtown_south', heat: 2, description: {}, lastKnown: [0, 0], perp: (r.g as any).player.id };
+  (r.g.policeSys as any).emit('reportFiled', { report, via: 'callbox', merged: false }); assert.equal(r.g.missionLines()[1].value, '1');
+  (r.g.policeSys as any).emit('reportFiled', { report, via: 'callbox', merged: true }); (r.g.policeSys as any).emit('reportFiled', { report: { ...report, perp: 'ped_9' }, via: 'callbox', merged: false });
+  assert.equal(r.g.missionLines()[1].value, '1', 'the same report again, or one on somebody else, does not');
+});
