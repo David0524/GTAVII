@@ -603,3 +603,12 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Seen in the built game:** after a crash and Retry, Teddy stood waist-deep in the street with his arms at a steering wheel. `respawnAt` asked `tryExit()`, which refuses above walking pace, so he was moved while still driving. It is now `tryExit(true)`. Arrests used the same code.
 - **The fix has not been seen in the browser yet.**
 - `51_test_rooms.patch` goes with it: `tests/storyRooms.test.ts` now holds with and without interiors f26acecf.
+
+## 2026-12-23: 52. What belongs in a room happens in it
+
+- **Patch:** `docs/requests/patches/52_in_the_room.patch`, after 51.
+- **Found by looking at the pictures of M1 and M2,** which the bot had passed: the stick-up "at the desk", the scene after it and the wait at the desk played on the sidewalk. "Back to the desk, lobby" ticked itself off on the 11th floor, because the Corwin's building and its lobby share an id.
+- **Now:** a scene, a fight or a wait that belongs in a room holds until the player is in that room, also where content does not name it (48 steps of the main story). The marker leads there, and the HUD says "Go into ...". A room on another floor is not the lobby.
+- **Givers:** someone who gives a job at an address and tells it in a room there now waits in the room (Mr. Feld).
+- **Closed doors** say "Closed. Opens 8 a.m." instead of "Locked".
+- **Tested headless only.**
