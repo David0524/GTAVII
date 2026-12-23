@@ -21,7 +21,7 @@ export interface CastStageDeps {
   /** the room's places, [] while it isn't built */
   slots(room: string, cell?: string): StageSlot[];
   /** a clear floor point in a cell of the room's building; null: not built, or no such cell */
-  cellSpot?(room: string, cell: string): V3 | null;
+  cellSpot?(room: string, cell: string, near?: V3): V3 | null;
   streetDoors(room: string): V3[];
   inside(room: string): boolean;
   /** nothing solid between two points a person could stand at */
@@ -39,7 +39,7 @@ const KERB: [number, number] = [0.08, 0.4];
 const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms' };
 
 interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number }) | null; ending: boolean; scene: Scene }
-interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; actors: Actor[] }
+interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
 
 /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
 export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: number, z: number): { x: number; y: number; z: number } | null {
@@ -104,7 +104,7 @@ export function createCastStage(d: CastStageDeps) {
   const place = (s: Scene): boolean => {
     const pl = d.player();
     if (s.room) {
-      const spot = s.cell ? d.cellSpot?.(s.room, s.cell) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], taken = new Set<StageSlot>(), here = d.inside(s.room); if (!slots.length && !here) return false;
+      const spot = s.cell ? d.cellSpot?.(s.room, s.cell, s.from) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], taken = new Set<StageSlot>(), here = d.inside(s.room); if (!slots.length && !here) return false;
       for (const a of s.actors) { const q = slotFor(a.person, slots, taken); if (q) { taken.add(q); a.at = into(a, q, slots); } else rest.push(a); }
       // 'at the table', with no place of his own: a free chair of the room, nearest to the others
       for (const a of [...rest]) if (a.person.pose === 'sit') {
@@ -157,9 +157,9 @@ export function createCastStage(d: CastStageDeps) {
       const s: Scene = { at, room, cell, actors: [] };
       for (const person of people) {
         // he is still standing there from the scene before, in the same place: he stays, and belongs to this one
-        const here = [...actors].find((a) => a.who === person.who && a.scene.room === room && Math.hypot(a.scene.at.x - at.x, a.scene.at.z - at.z) < 5);
+        const here = [...actors].find((a) => a.who === person.who && a.scene.room === room && a.scene.cell === cell && Math.hypot(a.scene.at.x - at.x, a.scene.at.z - at.z) < 5);
         if (here) { here.ending = false; here.person = person; here.scene = s; s.actors.push(here); continue; }
-        for (const a of [...actors]) if (a.who === person.who) leave(a);
+        for (const a of [...actors]) if (a.who === person.who) { if (room && a.scene.room === room && a.at) s.from = { x: a.at.x, y: a.at.y, z: a.at.z }; leave(a); }
         const a: Actor = { who: person.who, person, ch: null, cast: null, ac: null, at: null, ending: false, scene: s }; actors.add(a); s.actors.push(a);
       }
       return () => { for (const a of s.actors) if (a.scene === s) { a.ending = true; if (!a.ch) leave(a); } };
