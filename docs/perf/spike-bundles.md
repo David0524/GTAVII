@@ -1,6 +1,6 @@
 # Spike: render bundles and `static` for the city
 
-Asked for by oversight, 12-23. **Not for 9.4.** **The first trial's timings are not valid; see the second trial.** Full runs on both backends are queued.
+Asked for by oversight, 12-23. **Not for 9.4.** **Result: see "Full runs" at the end.** The first trial's timings are not valid.
 
 ## What three r187 does (read in node_modules/three/src, 12-23)
 1. **WebGL2: no effect.** `StandardDrawingPipeline.project` uses bundles only if the backend has `beginBundle`. Only WebGPUBackend has it; on WebGL2 a BundleGroup is a plain group.
@@ -67,3 +67,22 @@ It works in Chromium on SwiftShader with `--enable-unsafe-webgpu --enable-featur
 - **Bundles save more than the patch alone in this trial** (the first suggested they add little), but they lose the glass and reflections on several shop windows (img/spike-bundles-shopfronts.png). Most likely transparent parts are drawn in the wrong order. See-through objects would have to stay out of the bundles.
 - **The patch alone shows no visible fault** in three views (north 20:00, south 20:00, north 13:00), and shadows follow the hour. Two unmodified pictures already differ by 5-8 levels on average because the sky's brightness changes, so small faults could be hidden. Movement, streaming and rain are not tested.
 - **The gate's CPU figures are inflated by the software GPU.** This view costs 9.6 ms with drawing dropped and the sim off, against 34-52 ms per frame in play on WebGL2. How much of the gap is the sim and the crowd, and how much is SwiftShader taking the processor, is not separated.
+
+## Full runs, 6037f1df High, 12-23 (spike-webgl, spike-webgpu: four interleaved rounds of 60 frames each)
+Same view up 5th Ave at 20:00, 640x360, sim off, GPU work dropped, 1041 static city meshes. Median of four rounds, with the rounds in brackets.
+
+| variant | WebGL2 loop CPU, ms | WebGPU loop CPU, ms |
+|---|---|---|
+| base | 11.3 (10.6 10.9 11.3 12.2) | 9.3 (10.2 9.2 9.3 8.3) |
+| city hidden (the most possible) | 4.1 (4.0 3.7 4.1 4.1) | 3.8 (3.8 3.8 4.0 3.3) |
+| `static` + patched refresh check | 9.1 (7.5 9.1 9.2 8.6) | 7.4 (7.4 6.4 7.2 7.4) |
+| same + fixed matrices | 9.1 (7.2 8.0 9.1 9.3) | 7.3 (7.3 7.3 6.9 7.1) |
+| fixed matrices alone | 11.9 (11.3 12.2 11.4 11.9) | 8.9 (9.3 8.8 8.9 8.9) |
+
+- **The city costs about 7 ms a frame on WebGL2 and 5.5 on WebGPU in this view,** for about 350-375 draws: 15-20 microseconds a draw.
+- **The patch saves about 2 ms on both** (20% of the frame's main-thread time, a third of the city's share), in every round. It needs a change inside three.
+- **Fixed matrices save nothing measurable.**
+- **Pictures (WebGL2, three views):** the patch is as close to the unmodified game as two unmodified sets are to each other, or closer (img/spike-patch-webgl2.png: unmodified above, patched below). The shadow and lamp values we feared would go stale did not show at a second pose and hour. Not tested: movement, streaming, rain, lights switching on.
+- **Bundles are WebGPU only and break shop glass** (second trial). With the patch they reached 5.9 of 9.6 ms in one round. Usable only with every see-through object kept out.
+
+**Recommendation:** merging stays the main plan, because only fewer draws can reach the other two thirds, on both backends. Take the patch afterwards as a cheap extra, once it passes movement, streaming, rain and lamp-switching checks. Leave bundles and fixed matrices.
