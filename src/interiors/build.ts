@@ -4,7 +4,7 @@
 import { sunPatches } from './kit/sun';
 import { UNIT_TELLS } from './gen/heroes/foreshadow';
 import { Kit } from './kit/Kit';
-import type { UnitRec } from './indexFormat';
+import { isCoreKind, type UnitRec } from './indexFormat';
 import type { BuiltInterior, MeshArrays } from './spec';
 import { bake, bakeLightmap, lightmapSteps, type Lightmap } from './bake';
 import { makeCtx, type BuildingInfo, type GenCtx } from './gen/common';
@@ -109,6 +109,8 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const t2 = performance.now();
   let verts = 0, tris = 0;
   for (const c of cells) for (const m of [c.opaque, c.glass]) if (m) { verts += m.position.length / 3; tris += m.index.length / 3; }
+  // nobody stands in a shut shop: a slot without hours of its own keeps the shop's (sim fills slots by the hour; the cinema's house staff have sim's showing hours)
+  if (u.kind !== 'hero' && u.kind !== 'cinema_lobby' && !isCoreKind(u.kind)) { const h = KINDS[u.kind].hours; if (h) for (const s of k.slots) s.hours ??= h; }
   let volume = 0; for (const c of cells) if (!c.variant) volume += (c.box[3] - c.box[0]) * (c.box[4] - c.box[1]) * (c.box[5] - c.box[2]);
   return {
     id: u.id, kind: u.kind, buildingId: req.building.id,
