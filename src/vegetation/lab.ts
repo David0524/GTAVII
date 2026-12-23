@@ -9,6 +9,8 @@ import * as THREE from 'three/webgpu';
 import { TreeField, TREE_LOD } from './TreeField';
 import { vegUniforms } from './TreeKit';
 import { SPECIES } from './gen/species';
+import { Shrubs } from './Shrubs';
+import { loadTexture } from '../render/Textures';
 import type { QualityName } from '../render/textureTiers';
 
 const P = new URLSearchParams(location.search);
@@ -61,6 +63,12 @@ else for (let x = -60; x <= 60; x += 11) for (let z = -60; z <= 60; z += 11) { c
 const field = new TreeField({ name: quality }, trees);
 await field.load(import.meta.env.BASE_URL, renderer);
 scene.add(field.root);
+let hedge: Shrubs | null = null; // ?hedge: a run of the park's hedges along z = 0 (the park is far from the lab's origin: shifted here)
+if (P.has('hedge')) {
+  const lt = (p: string) => loadTexture(renderer, p, { quality }); hedge = new Shrubs(quality);
+  hedge.build([[50, -100, 62, -100], [62, -100, 74, -100]], await lt('vegetation/tex/leaf_privet_albedo'), (_x, z) => z > -100, [], await lt('vegetation/tex/ground_dirt_albedo'));
+  hedge.root.position.set(-62, 0, 100); scene.add(hedge.root); field.root.visible = P.get('hedge') === 'trees';
+}
 if (P.get('vegdbg')?.startsWith('atlas') && field.impostors) {
   // debug: show the impostor atlas full-screen (2D overlay camera)
   const a = field.impostors.atlases.albedo!;
@@ -90,6 +98,7 @@ renderer.setAnimationLoop(() => {
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (Number.isFinite(spin)) { spin += dt * 10; placeCam(spin); }
   field.update(dt, camera.position);
+  hedge?.update(dt, camera.position.clone().add(new THREE.Vector3(62, 0, -100)));
   renderer.render(scene, camera);
   frames++; acc += dt; if (acc > 1) { ft = (acc / frames) * 1000; frames = 0; acc = 0; }
   const info = renderer.info.render as unknown as { calls?: number; drawCalls?: number; triangles?: number };

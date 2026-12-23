@@ -275,6 +275,8 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
     // parallel transport frames
     let t0 = norm(sub(nodes[ids[1]].p, nodes[ids[0]].p));
     let nrm = norm(cross(t0, Math.abs(t0[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+    // one repeat count per limb: recounting it at every ring sheared the bark wherever the girth changed (the root flare)
+    const uRep = Math.max(1, Math.round(2 * Math.PI * r0 * sp.barkU * 2)) / 2;
     const ringStart: number[] = [];
     let vAcc = 0;
     // thick limbs rise out of their parent from below: two rings inside it, along ITS axis, then the limb curves away (the
@@ -295,7 +297,6 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
       if (k === ids.length - 1 && n.children.length && ch.level > 0) r *= 0.15;
       if (k > 0) vAcc += len(sub(n.p, nodes[ids[k - 1]].p));
       ringStart.push(bark.pos.length / 3);
-      const circ = 2 * Math.PI * r, uRep = Math.max(1, Math.round(circ * sp.barkU * 2)) / 2;
       for (let s = 0; s <= seg; s++) {
         const a = (s / seg) * Math.PI * 2;
         // trunk buttress lobes near the base and gentle bark lumpiness

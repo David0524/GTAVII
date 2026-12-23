@@ -31,6 +31,8 @@ SPECIES = {
     # London plane: big palmate leaves, few per cluster, alternate on stout twigs (LeafSet010 is maple-like: the
     # plane's leaf is the same palmate 3-5 lobed form)
     'plane': ('LeafSet010', 'Bark009', 'spray', (40, 46), 0.22, (0.62, 0.72, 0.5), (0.42, 0.42, 0.36)),  # Bark009 is a pale scan: NYC planes read grey-buff with cream patches
+    # privet (the 1970s park hedge): 4-5 cm oval leaves packed on upright shoots, for 0.45 m hedge cards; no bark
+    'privet': ('LeafSet014', None, 'spray', (150, 170), 0.115, (0.5, 0.62, 0.42), None),
     # American elm: small doubly serrate oval leaves, many per twig, two-ranked (distichous)
     'elm': ('LeafSet014', 'Bark001', 'distichous', (11, 15), 0.3, (0.55, 0.66, 0.45), (0.9, 0.88, 0.85)),
     # honey locust: pinnately compound leaves (LeafSet002 sprigs read as the locust's leaflet rows)
@@ -242,6 +244,7 @@ for key, (leafset, barkset, arrangement, count, scale_frac, leaf_mul, bark_mul) 
         N.paste(nrm, (x, y))
     A.save(os.path.join(OUT, f'leaf_{key}_albedo.png'))
     N.save(os.path.join(OUT, f'leaf_{key}_normal.png'))
+    if not barkset: continue
     bdir = os.path.join(SRC, barkset)
     bsize = SIZE // 2
     grade(load(find(bdir, '_Color.jpg'), 'RGB').resize((bsize, bsize), Image.LANCZOS), bark_mul).save(os.path.join(OUT, f'bark_{key}_albedo.png'))

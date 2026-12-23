@@ -128,5 +128,10 @@
   "src": "tools/vegetation/masters/ivy_albedo.png",
   "out": "public/vegetation/tex/ivy_albedo",
   "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/leaf_privet_albedo.png",
+  "out": "public/vegetation/tex/leaf_privet_albedo",
+  "kind": "color"
  }
 ]
