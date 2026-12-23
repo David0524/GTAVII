@@ -27,3 +27,11 @@ test('a tackled runner goes down within 0.7 s, never stands in between, breathes
   const y = drop!.skeleton.bones[0].position.y; assert.ok(y > 0 && y < 0.05, `newspaper at ${y.toFixed(3)} m`); assert.ok(Math.abs(drop!.skeleton.bones[0].position.z - z) < 3);
   c.dispose(); assert.equal(world.children.length, 0, 'left behind');
 });
+
+test('falling, lying, getting up: nothing goes through the ground, on small and heavy bodies too (crowd and sim, M4)', async () => {
+  const { groundDepth } = await import('../tools/characters/lib/groundDepth');
+  for (const seed of [101, 33, 5]) { // a heavy man, a short man, a short woman
+    const r = await groundDepth(seed, fs as never), stand = Math.min(...r.clips.filter((c) => c.name === 'fall_down' || c.name === 'fall_run').map((c) => c.along[0])); // (the soles, standing)
+    for (const c of r.clips) assert.ok(c.min > stand - 0.055, `${r.who}: ${c.name} reaches ${((stand - c.min) * 100).toFixed(1)} cm under his soles (${c.joint}, at ${(c.at * 100).toFixed(0)} %)`);
+  }
+});
