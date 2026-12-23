@@ -7,7 +7,7 @@ Crime pays hundreds and thousands. Everyday prices stay real for 1974 (coffee 25
 |---|---|---|
 | M1, M7 Mayhew's offer | $200 a week | $1,000 a week, set against the desk's $120: "This pays that every morning before breakfast." M7 pays $500, now "half the week" |
 | M3 | half the meter, $380 | "Half my week's meter" |
-| M4 | "a day's pay" | Feld pays $400 because his buyers leave at noon; Augie slips $50. Total $450 |
+| M4 | "a day's pay" | Feld pays $400 because his buyers leave that day; Augie slips $50. Total $450 |
 | M5, M8 | nobody said who paid | The Dispatch pays $500 for the picture; the girls pass a hat, $600 |
 | M10 envelopes | $20 | $200 (Moretti, Baek). Mayhew pays $1,500 |
 | M12, M13, M14 | not said | $1,000 expenses; Earl offers $1,200; Mayhew pays $2,000 |

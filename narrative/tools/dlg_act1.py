@@ -107,7 +107,7 @@ S("dlg.m04_feld", "M4 o1. Feld Frocks, 9th floor, W 37th St. Machines roaring. C
   (FEL, "weary", "Arce. Your mother says you can carry. My truck didn't come. Can you carry?"),
   (T, "flat", "Why didn't the truck come?"),
   (FEL, "weary", "Surcharge, tax, fee. My grandfather paid the czar less."),
-  (FEL, "weary", "My buyers leave at noon. I miss them, I lose the season. Two deliveries, four hundred."),
+  (FEL, "weary", "My buyers leave today. I miss them, I lose the season. Two deliveries, four hundred."),
   (DWA, "cocky", "Mister, I push forty racks a day. You ain't fast, you're in my way."),
   (CAR, "proud", "That's my son! Be nice to him, Dwayne, he used to be police."),
   (DWA, "cocky", "Used to be. Okay. Keep up, used-to-be."))

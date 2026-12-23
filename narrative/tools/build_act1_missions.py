@@ -94,8 +94,8 @@ M.append({
 M.append({
  "id": "mission.surcharge", "title": "Surcharge", "number": 4, "act": 1, "chapter": 2,
  "playAs": T, "date": "1974-06-26", "durationMin": 15, "pillars": ["P1", "P3"], "giver": "char.sam_feld",
- "requires": {"flags": [], "notFlags": [], "act": 1, "timeWindow": ["07:00", "15:00"], "weather": ["clear", "overcast"], "dateRange": ["1974-06-25", "1974-07-04"]},
- "start": {"type": "talk", "who": "char.sam_feld", "at": "loc.feld_loft", "note": "Carmen set it up: twenty dollars for a day's carrying."},
+ "requires": {"flags": [], "notFlags": [], "act": 1, "timeWindow": ["08:00", "15:00"], "weather": ["clear", "overcast"], "dateRange": ["1974-06-25", "1974-07-04"]},
+ "start": {"type": "talk", "who": "char.sam_feld", "at": "loc.feld_loft", "note": "Carmen set it up: four hundred dollars, because his buyers leave today."},
  "objectives": [
   {"id": "o1", "type": "dialogue", "script": "dlg.m04_feld", "text": "See Mr. Feld, W 37th St loft"},
   {"id": "o2", "type": "follow", "target": "char.dwayne_little", "keepWithinM": 40, "text": "Follow Dwayne and the racks"},

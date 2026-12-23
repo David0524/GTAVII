@@ -17,7 +17,7 @@
     "notFlags": [],
     "act": 1,
     "timeWindow": [
-      "07:00",
+      "08:00",
       "15:00"
     ],
     "weather": [
@@ -36,7 +36,7 @@
     "type": "talk",
     "who": "char.sam_feld",
     "at": "loc.feld_loft",
-    "note": "Carmen set it up: twenty dollars for a day's carrying."
+    "note": "Carmen set it up: four hundred dollars, because his buyers leave today."
   },
   "objectives": [
     {
