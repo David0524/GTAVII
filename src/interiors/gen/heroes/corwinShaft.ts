@@ -38,8 +38,11 @@ export function buildCorwinShaft(s: ShaftCtx) {
   // ceiling everywhere except over the stair slot, which rises to the lobby door through a boxed stairwell
   k.ceiling(stairX1, zl + 0.1, bx1, bz1, -0.05, tint(M.planksWorn, '#4a4034'));
   k.ceiling(stairX0 - 0.35, zl + 4.3, stairX1, bz1, -0.05, tint(M.planksWorn, '#4a4034'));
-  k.wall(stairX1, zl + 0.1, stairX1, zl + 4.3, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), -1, [], { collide: true });
-  k.wall(stairX0 - 0.35, zl + 4.3, stairX0 - 0.35, zl + 0.1, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), -1, [], { collide: true });
+  k.wall(stairX1, zl + 0.1, stairX1, zl + 4.3, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [], { collide: true });
+  k.wall(stairX0 - 0.35, zl + 4.3, stairX0 - 0.35, zl + 0.1, -0.4, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [], { collide: true });   // (both faced away: the stairwell showed the sky)
+  k.wall(stairX1, zl + 4.3, stairX0 - 0.35, zl + 4.3, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [], { collide: false });
+  k.wall(stairX0 - 0.35, zl + 0.1, stairX1, zl + 0.1, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [{ s0: 0.35, s1: 0.35 + stairX1 - stairX0, y0: -0.05, y1: 2.1 }], { collide: false });
+  k.box(bx1, yb, zl + 0.41, sx0, yb + 2.04, zl + 0.45, M.steel, { occlude: false }); k.box(bx1, yb, zl + 1.25, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false }); k.box(bx1, yb + 2.0, zl + 0.41, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false });   // the pit door's frame
   k.ceiling(stairX0 - 0.35, zl + 0.1, stairX1, zl + 4.3, 2.4, tint(M.ceilingPlaster, '#6a6458'));
   k.stair((stairX0 + stairX1) / 2, zl + 0.15, 0, 1, stairX1 - stairX0, 0, yb, tint(M.concrete, '#6a665e'), { run: 0.25, rail: 'right', railMat: M.steel });
   k.at(yb, () => {

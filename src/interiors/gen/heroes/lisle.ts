@@ -19,6 +19,7 @@ import { type GenCtx, WALL_T, PARTY, coarse } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import * as FS from './foreshadow';
 import { towerLayout } from '../../layout';
+import { dressOfficeHall } from './lobbyDress';
 
 const MARBLE = tint(M.marble, '#d8d0c0');
 const PANEL = tint(M.paneling, '#6a4a30', { wear: 0.1 });
@@ -231,6 +232,7 @@ export function genLisle(c: GenCtx) {
   const zm = (zc + zl) / 2;
   k.at(y0, () => k.patrol('guard', [['corridor east', x0 + 0.9, zm], ['records door', (rooms[0].door![0] + rooms[0].door![1]) / 2, zc + 0.6], ['elevator bank', ex, zl - 0.9]], true));
   k.marker('hide', (xr + xc) / 2 + 0.3, y0, zl - 0.35, 'corridor bench (sit, read a paper)');
+  dressOfficeHall(k, { cell: lobby, x0, x1, zl, H: Hl, door: u.door.t, lift: ex, stair: L.x0 + 0.65 });
   k.use(lobby);
 }
 

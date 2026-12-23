@@ -73,6 +73,8 @@ export function genVarelasCo(c: GenCtx) {
   k.marker('burglary', (vx0 + vx1) / 2, 0, (vz0 + vz1) / 2, 'stored coats (customers\' furs, tagged)');
   k.marker('stash', vx1 - 0.4, 0, vz1 - 0.4, 'the unlisted rack at the back');
   k.marker('hide', vx0 + 0.4, 0, vz1 - 0.4, 'between the coat racks');
+  // places for scenes only (M14, M15, M18): between the racks, inside the door on either side
+  k.slot('vault_racks', vx0 + (vx1 - vx0) * 0.31, 0, vz0 + 4.4, Math.PI); k.slot('vault_door', vx0 + 2.35, 0, vz0 + 1.9, -Math.PI / 2); k.slot('vault_door_second', vx0 + 0.45, 0, vz0 + 1.9, Math.PI / 2);
   // compressor room, beside the vault
   const cx0 = vx1 + 0.15, cx1 = Math.min(ex - 1.2, cx0 + 3.0);
   if (cx1 - cx0 > 1.8) {
@@ -91,6 +93,7 @@ export function genVarelasCo(c: GenCtx) {
     }
     k.box(cx1 - 0.04, 1.2, vz0 + 0.6, cx1 - 0.02, 2.0, vz0 + 1.8, M.black, { occlude: false });
     for (let q = 0; q < 4; q++) k.cyl(cx1 - 0.06, 1.4 + (q % 2) * 0.35, vz0 + 0.9 + Math.floor(q / 2) * 0.5, 0.08, 0.03, M.chrome, 10);
+    k.slot('vault_compressor', cx0 + 0.4, 0, vz0 + 2.2, Math.PI / 2);
     k.marker('prop', cx1 - 0.5, 1.6, vz0 + 1.2, 'compressor gauge board (sabotage: the vault warms)');
     P.bareBulb(k, (cx0 + cx1) / 2, (vz0 + vz1) / 2, 3.0, 1.4);
   }
@@ -127,7 +130,7 @@ export function genVarelasCo(c: GenCtx) {
     }
     D.scraps(k, x0 + 5.0, WALL_T + 5.6, L.x0 - 1.2, pz - 2.2, 0, 30);
   });
-  for (let q = 0; q < 3; q++) P.dressForm(k, x0 + 0.6 + q * 0.6, pz - 1.0);
+  k.at(y0, () => { for (let q = 0; q < 3; q++) P.dressForm(k, x0 + 0.6 + q * 0.6, pz - 1.0); });   // (they stood 17 floors down, black in the vault)
   k.slot('cutter', x0 + 2.4, y0, WALL_T + 2.4, -Math.PI / 2);   // in the aisle between the tables, at the first one k.slot('fur_sewer', x0 + 5.6, y0, WALL_T + 1.5, 0);
   for (let z = WALL_T + 1.5; z < pz; z += 2.6) for (let x = x0 + 1.5; x < L.x0 - 0.5; x += 3) P.fluorescent(k, x, z, y0 + Hp, 1.22, 2.6, 0);
   D.ceilingPipes(k, x0, WALL_T, L.x0 - 0.2, pz, y0 + Hp);

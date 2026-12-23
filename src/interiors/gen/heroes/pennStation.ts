@@ -21,6 +21,7 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T, aroundWell } from '../common';
+import { stairShaft } from './subway';
 import { dressPenn, dressPennV3, pennCopy, graffiti, waterStreaks } from './pennDress';
 
 const TERRAZZO = tint(M.terrazzo, '#948e80', { p: 1 });   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
@@ -390,7 +391,9 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
     for (let x = px0 + 8; x < px1 - 4; x += 15) k.artSlot('poster', x, yp + 1.5, (side < 0 ? tz0 : tz1) - side * 0.04, 1.1, 1.4, 0, -side, undefined, r.pick(S.AMBIENT));
   }
   k.tess = tessT;
-  k.ceiling(px0, isl0 - tw, px1, isl1 + tw, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
+  const well: [number, number, number, number] = [sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0];   // open round the stair, tiled up to the mezzanine
+  aroundWell([px0, isl0 - tw, px1, isl1 + tw], well, (a, b, p, q) => k.ceiling(a, b, p, q, yp + Hp, tint(M.ceilingPlaster, '#8a867a')));
+  stairShaft(k, well, yp + Hp, yC, IND_TILE);
   // v4: tag clusters across both track walls, dim work lights along the beds (rails and ties catch light), a signal head
   // with red and green points at each tunnel mouth; the cell's bounce fill cut so the platform tubes pool
   k.fillOf(plat, 0.65);
@@ -424,6 +427,7 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   }
   for (let x = px0 + 2; x < px1; x += 4) P.fluorescent(k, x, sx, yp + Hp, 1.22, 1.6, 0, r.chance(0.25) ? 1 : 0);
   for (const sz of [isl0 - tw + 0.03, isl1 + tw - 0.03]) k.artSlot('sign', (px0 + px1) / 2, yp + 1.6, sz, 2.4, 0.5, 0, sz < sx ? 1 : -1, undefined, undefined, 'int.penn_ind_tablet');
+  k.slot('platform_one', px1 - 12, yp, sx, -Math.PI / 2); k.slot('platform_two', px1 - 13.4, yp, sx + 0.2, Math.PI / 2);   // two people talking, clear of the stair (scenes only: RIZO, the commuter)
   k.marker('wait', px0 + 6, yp + 0.45, sx, 'IND platform bench');
   k.marker('hide', px0 + 1.0, yp, isl1 - 0.6, 'the dark end of the platform');
   S.transitFloor(k, [px0 + 0.4, yp, isl0 + 0.35, px1 - 0.4, yp + Hp, isl1 - 0.35]);

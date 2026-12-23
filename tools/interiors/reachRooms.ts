@@ -21,7 +21,7 @@ const ids = new Set<string>(only ?? files.flatMap((f) => read(f).match(/interior
 const idx = decodeIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/interiors/index.json'), 'utf8')) as WireIndex, () => undefined);
 const CIRC = /_stair|stair\d|^floor\d+$|bulkhead|^roof|shaft|^passage_|^(home|feld)_hall|_shaft|elevator|machine_room|^back$/;
 
-interface Flood { why(x: number, y: number, z: number): string; near(x: number, y: number, z: number, r?: number): boolean; within(box: number[]): boolean; floorAt(x: number, y: number, z: number): number | null; n: number }
+interface Flood { view(box: number[]): [number, number, number, number] | null; why(x: number, y: number, z: number): string; near(x: number, y: number, z: number, r?: number): boolean; within(box: number[]): boolean; floorAt(x: number, y: number, z: number): number | null; n: number }
 function flood(B: BuiltInterior, start: [number, number, number], openLocked: boolean): Flood {
   const cols: ColliderOut[] = [...B.colliders];
   for (const d of B.doors) if (d.locked && !d.street && !openLocked) { const c = Math.cos(d.yaw), s = Math.sin(d.yaw); cols.push({ c: [d.hinge[0] + c * d.w / 2, d.hinge[1] + d.h / 2, d.hinge[2] - s * d.w / 2], h: [d.w / 2, d.h / 2, 0.06], yaw: d.yaw }); }
@@ -45,9 +45,15 @@ function flood(B: BuiltInterior, start: [number, number, number], openLocked: bo
   const why = (x: number, y: number, z: number) => { let b = Infinity, p: [number, number, number] = [0, 0, 0]; for (const [i, h, j] of Q) { const d = Math.hypot(i * G - x, (h - y) * 2, j * G - z); if (d < b) { b = d; p = [i * G, h, j * G]; } }
     const L: string[] = []; for (let t = 0; t <= 1; t += 0.05) { const X = p[0] + (x - p[0]) * t, Y = p[1], Z = p[2] + (z - p[2]) * t; if (floorAt(X, Y, Z) === null) L.push(`no floor at ${X.toFixed(2)},${Y.toFixed(2)},${Z.toFixed(2)}`); for (const c of at(X, Z)) for (const h of [0.55, 1.1, 1.7]) if (inside(c, X, Y + h, Z)) L.push(`box ${c.c.map((v) => v.toFixed(2)).join()} half ${c.h.map((v) => v.toFixed(2)).join()}`); }
     return `reached ${Q.length} spots, nearest ${p.map((v) => v.toFixed(2)).join()} (${b.toFixed(1)} m off); then ${[...new Set(L)].slice(0, 5).join(' | ')}`; };
-  return { n: Q.length, floorAt, why, within: (b) => Q.filter(([i, y, j]) => i * G > b[0] + 0.1 && i * G < b[3] - 0.1 && j * G > b[2] + 0.1 && j * G < b[5] - 0.1 && y > b[1] - 0.3 && y < b[4] - 1).length > 3, near: (x, y, z, r = 1.1) => { const n = Math.ceil(r / G), ci = Math.round(x / G), cj = Math.round(z / G); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (a * a + b * b <= n * n && (seen.get(`${ci + a},${cj + b}`) ?? []).some((h) => h > y - 1.3 && h < y + 0.8)) return true; return false; } };
+  /** a place to photograph a room from: the reached spot and heading with the longest clear view over a 70 degree fan */
+  const view = (box: number[]): [number, number, number, number] | null => { const P = Q.filter(([i, y, j]) => i * G > box[0] + 0.35 && i * G < box[3] - 0.35 && j * G > box[2] + 0.35 && j * G < box[5] - 0.35 && y > box[1] - 0.3 && y < box[4] - 1), n = Math.max(1, Math.floor(P.length / 90)); let b = 0, r: [number, number, number, number] | null = null;
+    for (let q = 0; q < P.length; q += n) { const x = P[q][0] * G, y = P[q][1], z = P[q][2] * G, ray: number[] = []; for (let a = 0; a < 36; a++) { const w = a * Math.PI / 18, dx = -Math.sin(w), dz = -Math.cos(w); let d = 0.1; for (; d < 11; d += 0.2) { const X = x + dx * d, Z = z + dz * d; if (X < box[0] || X > box[3] || Z < box[2] || Z > box[5] || at(X, Z).some((c) => inside(c, X, y + 1.5, Z))) break; } ray.push(d); }
+      for (let a = 0; a < 36; a++) { let s = 0; for (let k = -3; k <= 3; k++) { const d = ray[(a + k + 36) % 36]; s += d < 1 ? -3 : Math.sqrt(d); } if (s > b) { b = s; r = [x, y + 1.6, z, a * 10]; } } }
+    return r; };
+  return { n: Q.length, floorAt, why, view, within: (b) => Q.filter(([i, y, j]) => i * G > b[0] + 0.1 && i * G < b[3] - 0.1 && j * G > b[2] + 0.1 && j * G < b[5] - 0.1 && y > b[1] - 0.3 && y < b[4] - 1).length > 3, near: (x, y, z, r = 1.1) => { const n = Math.ceil(r / G), ci = Math.round(x / G), cj = Math.round(z / G); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (a * a + b * b <= n * n && (seen.get(`${ci + a},${cj + b}`) ?? []).some((h) => h > y - 1.3 && h < y + 0.8)) return true; return false; } };
 }
 
+const cams = args.includes('--cams') ? args[args.indexOf('--cams') + 1] : null, shots: string[][] = [];   // --cams file.json: a camera for one picture per room
 let bad = 0; const units = new Map<string, string[]>(); for (const id of [...ids].sort()) { const p = HERO_CHILDREN[id] ?? id; (units.get(p) ?? units.set(p, []).get(p)!).push(id); }
 for (const [parent, rooms] of units) {
   const e = idx.buildings.flatMap((b) => b.units.filter((u) => u.id === parent).map((u) => ({ b, u })))[0]; if (!e) { console.log(`${parent}: NOT BUILT`); bad++; continue; }
@@ -63,8 +69,10 @@ for (const [parent, rooms] of units) {
     const inRoom = (x: number, y: number, z: number) => cells.some((c) => x >= c.box[0] - 0.2 && x <= c.box[3] + 0.2 && y >= c.box[1] - 0.4 && y <= c.box[4] && z >= c.box[2] - 0.2 && z <= c.box[5] + 0.2);
     for (const s of B.slots) if (s.z > 0 && !s.booth && inRoom(s.x, s.y, s.z)) { const low = s.pose === 'sit' || s.pose === 'lie' ? 0.9 : 0.25; if (F.floorAt(s.x, s.y, s.z) === null && F.floorAt(s.x, s.y - low, s.z) === null) out.push(`NO FLOOR under ${s.role}`); else if (!F.near(s.x, s.y, s.z, 1.5)) out.push(`${F2.near(s.x, s.y, s.z, 1.5) ? 'past a locked door or turnstile' : 'nobody can get to'}: ${s.role}`); }
     if (/_roof$/.test(id) && B.cells.some((c) => c.outdoor)) out.length = 0;   // a roof is the room
+    if (cams) { const at = (c: (typeof cells)[number]) => (c.name === id ? 100 : /_view$|lobby$/.test(c.name) && real.length > 3 ? -100 : 0) + B.slots.filter((s) => s.x > c.box[0] && s.x < c.box[3] && s.z > c.box[2] && s.z < c.box[5] && s.y > c.box[1] - 0.3 && s.y < c.box[4]).length, roof = /_roof$/.test(id) ? B.cells.filter((c) => c.outdoor) : [], big = [...(roof.length ? roof : real.length ? real : cells)].sort((a, c) => at(c) - at(a) || size(c) - size(a)), v = big.map((c) => F2.view(c.box)).find(Boolean); shots.push([id, parent, v ? v.map((q) => +q.toFixed(2)).join(',') : '']); }
     const uniq = [...new Set(out)], hard = uniq.filter((q) => /HOLLOW|CANNOT(?!.*(_view|ticket_office|elevator_shaft))|NO FLOOR(?! under vehicle)/.test(q)).length; if (hard) bad++;
     console.log(`${hard ? 'BAD ' : uniq.length ? 'note' : 'ok  '} ${id}  [${real.length} rooms, ${Math.round(real.reduce((a, c) => a + size(c), 0))} m2, ${B.slots.filter((s) => inRoom(s.x, s.y, s.z)).length} places]${uniq.length ? '\n       ' + uniq.join('\n       ') : ''}`);
   }
 }
+if (cams) fs.writeFileSync(cams, JSON.stringify(shots));
 console.log(`${ids.size} ids, ${bad} with a hard fault`); process.exitCode = bad ? 1 : 0;
