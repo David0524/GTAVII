@@ -1,7 +1,7 @@
 /**
  * The baked crowd (tools/crowd/bake): a fixed pool of people whose mid-ring body wears pictures of their full-detail self.
  * pool.json lists them (seed, archetype, head: the near ring builds the same person); each has <i>.bin (mesh on the crowd
- * skeleton) and <i>.ktx2 (colour, hair mask in alpha; GPU-compressed: tools/crowd/bake/compress.ts). Behind ?crowdbake=1 until it has been measured.
+ * skeleton) and <i>.ktx2 (colour, hair mask in alpha; GPU-compressed: tools/crowd/bake/compress.ts).
  */
 import * as THREE from 'three/webgpu';
 import { JOINT_INDEX as JI } from '../rig';
@@ -12,6 +12,7 @@ import { CROWD_INDEX } from './bake';
 export interface BakedPerson { i: number; seed: number; archetype: string; headId: string | null; verts: number; tris: number; sex: number; age: number; /** which of the shared shadow bodies stands for them, and their height (tools/crowd/bake/shadow.ts) */ sh?: number; H?: number }
 export interface ShadowBody { verts: number; tris: number; H: number }
 export interface BakedMesh { pos: Float32Array; nrm: Float32Array; uv: Float32Array; ji: Float32Array; jw: Float32Array; cut: Float32Array; /** 1: something in the hands */ held?: Uint8Array; idx: Uint16Array }
+/** ?crowdbake=1 until the last checks are through */
 export const CROWD_BAKE = typeof location !== 'undefined' && /[?&]crowdbake=1/.test(location.search);
 
 /** <i>.bin: position f32x3, normal i8x4 (w: 1 hair hull, 2 held in the hands), uv u16x2, bones u8x4, weights u8x4, then u16 indices */

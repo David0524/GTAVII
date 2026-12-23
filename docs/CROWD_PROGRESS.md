@@ -301,3 +301,7 @@ So there are fewer changes of state but more draw commands in the shadow passes.
 Against full shadows, same frozen moment, camera 1 / 2: no visible difference on people or at their feet; scene triangles 3.78 / 2.95 -> 3.59 / 2.87 M; draws 599 / 486 -> 602 / 488 (WebGL2 counts each batch as one; the gain in draws is on WebGPU: 6 commands a pass in place of one per visible body). Most people stood in a building's shade: to be looked at again in low sun.
 
 The single frames of 821 to 873 draws are not the crowd: the old shadows show them too, one frame in seven at camera 2 (486 -> 821 draws, 2.95 -> 4.76 M triangles).
+
+## Third bake: straight trousers (2026-12-23, characters 792250e2e)
+
+329 baked, **175 kept** (73 women, 64 people of 50 or older; the first 44: 22 women, 20 of 50 or older). Hem width median 0.175 m, widest 0.226 (were 0.245 and 0.30). New ones left out: six women who could be taken for girls from behind, one bald fringe, one face of another colour than the arms. `public/characters/crowd/` holds the first 53 (what Ultra uses; High 44, Medium 30) and the six shadow bodies: 6.4 MB. The rest waits for the bake with the closer tops, so the repository does not carry them twice.

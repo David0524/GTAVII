@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Choose the crowd pool from judge.py's measures and the by-eye list below: choose.py <judge.json> <out: reject.json>
-Numbers are bake indices. Looked at: 0-249 on characters a5d160192, all kept ones and the women of 250-459 on 00948156f (2026-12-23).
-A new bake with other outfits must be judged again. Give both judge.json files, the older first: choose.py <old> <new> <out>"""
+Numbers are bake indices. Looked at: 0-249 on characters a5d160192, kept ones and the women of 250-459 on 00948156f, all kept ones again
+on 792250e2e (straight trousers, 2026-12-23): give that bake's judge.json.
+A new bake with other outfits must be judged again. choose.py <judge.json ...> <out>"""
 import collections, json, sys
 J = {int(k): v for f in sys.argv[1:-1] for k, v in json.load(open(f)).items()}
 EYE = {  # looked at front and side, one by one
  'not clearly adult at a glance': [8, 34, 44, 82, 87, 89, 96, 99, 147, 154, 194, 211, 240, 247,
    # small in a short dress, or with a ponytail or shorts: a girl at a glance, whatever her age
    9, 97, # (seen in the street from behind)
+   104, 116, 335, 374, 380, 435, # (from behind: ponytail and a short skirt, or small in a plain white dress)
    69, 71, 129, 184, 249, 269, 272, 277, 284, 286, 320, 326, 329, 333, 376, 395, 396, 397, 405, 424, 427, 433, 443, 452],
  'all in white (whites are to be rare)': [132],
+ 'face another colour than the arms': [138],
  'stripes swirl': [29, 41, 176, 205],
  'hair silhouette lost (big afro)': [61, 226, 239],
  'light waist band': [57, 63],
- 'bald crown: the fringe reads as a headband': [40, 107, 113, 119, 202],  # seen in the street
+ 'bald crown: the fringe reads as a headband': [40, 107, 113, 119, 142, 202],  # seen in the street
 }
 rej = {i: why for why, ids in EYE.items() for i in ids}
 def no(i, why): rej.setdefault(i, why)
