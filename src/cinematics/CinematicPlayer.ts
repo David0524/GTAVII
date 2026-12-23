@@ -129,10 +129,14 @@ export class CinematicPlayer {
     this.host.cutsceneFlags?.([`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]);
     // the cast's cutscene detail (characters preloadCine: High on every tier), at most 15 s, alongside the room below
     const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))];
-    const castReady = this.host.actors?.preload && castIds.length ? Promise.race([this.host.actors.preload(castIds).catch(() => undefined), new Promise((r) => setTimeout(r, 15000))]) : null;
+    const detail = this.host.actors?.preload && castIds.length ? this.host.actors.preload(castIds).catch(() => undefined) : null;
+    this.recast = false; let timedOut = false;
+    const castReady = detail ? Promise.race([detail, new Promise((r) => setTimeout(r, 15000)).then(() => { timedOut = true; })]) : null;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
     if (castReady) await castReady;
+    // later than that: the bodies are swapped at the next cut, so a slow phone doesn't play the whole scene on crowd detail
+    if (timedOut) void detail!.then(() => { if (this.playing && this.scene === scene) this.recast = true; });
     this.host.cutsceneCast?.(castIds);
     const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
     if (props?.length) {
@@ -165,6 +169,7 @@ export class CinematicPlayer {
     this.apply(0);
   }
 
+  private recast = false; private castShot = -1;
   private spawnActors() {
     this.actors.clear(); this.bodies.clear();
     const lead = this.host.player().lead;
@@ -418,6 +423,7 @@ export class CinematicPlayer {
   /** Pose the camera, actors and film layer for the current time. */
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
+    if (this.castShot !== si) { this.castShot = si; if (this.recast) { this.recast = false; for (const id of Object.keys(this.scene!.cast ?? {})) this.host.actors?.despawn(id); this.spawnActors(); } }
     const pose = tl.camera(this.t, this.gameplayPose()); this.pose = pose;
     this.aimAtHead(pose, kindOf(shot.type));
     const cam = this.cam;

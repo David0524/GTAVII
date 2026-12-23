@@ -264,8 +264,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       lift: () => { el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
       /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
        *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */
-      async hold(card: { day: string; hour: string; place: () => string }) {
-        const ready = () => host.castReady?.() ?? { ready: true };
+      async hold(card: { day: string; hour: string; place: () => string }, also?: Promise<unknown>) {
+        // `also`: the opening's own cast detail; without it the first close-up in the game was a crowd-detail Teddy on Low
+        let more = !also; void also?.then(() => { more = true; });
+        const ready = () => { const q = host.castReady?.() ?? { ready: true }; return q.ready && !more ? { ...q, ready: false } : q; };
         if (ready().ready) return;
         // the card's fade-in and the rule's creep are CSS (compositor) animations, so they run while the main thread is
         // busy loading (P0 live 3a883d02: the card froze); the fade starts after .7 s, so a quick load never shows it
@@ -304,11 +306,12 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       await veil.cover();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
+      const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 90_000))]) : undefined;
       // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
       { const c = host.clock(), d = new Date(Date.parse(`${c.date}T00:00:00Z`)), l = host.location();
         const h = Math.floor(c.minutes / 60) % 24, m = Math.floor(c.minutes % 60);
         await veil.hold({ day: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
-          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: () => { const q = host.location(); return q.crossing || q.district || l.crossing || 'Manhattan'; } }); }
+          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: () => { const q = host.location(); return q.crossing || q.district || l.crossing || 'Manhattan'; } }, prep); }
       savesTab.canSave = true;
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
