@@ -75,13 +75,16 @@ export class PostFX {
   readonly ultraOn = { ao: true, traa: true };
   constructor(renderer: THREE.WebGPURenderer, scene: THREE.Scene, private camera: THREE.Camera, q: QualitySettings, forceUltra = false) {
     this.post = new THREE.PostProcessing(renderer);
-    this.scenePass = pass(scene, camera);
     this.q = q;
     // Ultra is WebGPU-first (docs/plans/ultra_tier.md section 2); forceUltra (?ultrapost=1) builds it on WebGL2 for testing only
     this.ultra = q.name === 'ultra' && (forceUltra || !!(renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend?.isWebGPUBackend);
+    // Ultra's temporal AA replaces MSAA. It keeps last frame's depth by copying it, and WebGPU can't copy a 4-sample depth
+    // into its single-sample history: the copy failed every frame and the history test read nothing (oversight 23 Dec)
+    const ss = this.ultra ? { samples: 0 } : {};
+    this.scenePass = pass(scene, camera, ss);
     if (this.ultra) {
       // pre-pass: view normals + depth for GTAO (half resolution, temporally filtered under TRAA)
-      const pre = pass(scene, camera); pre.setMRT(mrt({ output: normalView }));
+      const pre = pass(scene, camera, ss); pre.setMRT(mrt({ output: normalView }));
       this.aoNode = ao(pre.getTextureNode('depth'), pre.getTextureNode(), camera);
       this.aoNode.resolutionScale = 0.5; this.aoNode.useTemporalFiltering = true;
       this.aoNode.radius.value = 0.6; this.aoNode.distanceExponent.value = 1.2; this.aoNode.thickness.value = 1.5; this.aoNode.samples.value = 12;
