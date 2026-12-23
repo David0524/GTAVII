@@ -4,8 +4,8 @@
  * dark in a cutscene: a light joining the scene relinks every lit program in view (17-19 s on High, vehicles 2026-12-10),
  * moving one that is already there costs nothing. Medium has one (key), Low none.
  *
- * Levels are set for the skin: the darker the face the more light it gets (half the difference in reflectance is made up,
- * so a dark face stays dark and still reads), and by the picture's exposure, so noon and night scenes get the same face.
+ * Levels are set for the skin: the darker the face the more light it gets (over a third of the difference in reflectance is
+ * made up, so a dark face stays dark and still reads), and by the picture's exposure, so noon and night scenes get the same face.
  */
 import * as THREE from 'three/webgpu';
 import type { V3 } from './schema';
@@ -20,8 +20,8 @@ const DEG = Math.PI / 180, clamp = (v: number, a: number, b: number) => Math.max
 export const KEY_M = 1.15, REACH = 2.4;
 /** three's point light: inverse square, windowed to nothing at `REACH` (the wall behind stays the set's) */
 const falloff = (d: number) => { const w = 1 - (d / REACH) ** 4; return (w * w) / (d * d); };
-/** how bright the key side of a face should come out before tone mapping: 0.15 for pale skin, half that lost per 4x darker */
-export const faceTarget = (skin: number) => 0.15 * Math.sqrt(clamp(skin, 0.03, 0.6) / 0.45);
+/** how bright the key side of a face should come out before tone mapping: 0.15 for pale skin, about 0.06 for a tenth of its reflectance */
+export const faceTarget = (skin: number) => 0.15 * (clamp(skin, 0.03, 0.6) / 0.45) ** 0.62;
 const irradiance = (skin: number, exposure: number) => (Math.PI * faceTarget(skin)) / (clamp(skin, 0.03, 0.6) * Math.max(0.05, exposure));
 
 /** Key bearing off the face's own forward: the source's side, 28..58 degrees round and 20..40 up. No source: the side away from the lens. */

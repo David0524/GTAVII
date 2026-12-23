@@ -134,7 +134,7 @@ export class Timeline {
   get actorIds() { return [...this.actorKeys.keys()]; }
 
   /** Camera pose at absolute time t. `gameplay` is the live gameplay pose for from/toGameplay shots. */
-  camera(t: number, gameplay?: { pos: V3; look: V3; fov: number }): CamPose {
+  camera(t: number, gameplay?: { pos: V3; look: V3; fov: number; /** out of the shot's space (another floor, the far side of a wall): cut, don't fly */ apart?: boolean }): CamPose {
     const i = this.shotIndexAt(t), shot = this.shots[i], lt = Math.max(0, Math.min(shot.durationSec, t - this.shotStart[i]));
     const keys = this.keysFor(shot, i, gameplay);
     const pose = evalKeys(keys, lt);
@@ -149,9 +149,12 @@ export class Timeline {
     return pose;
   }
 
-  private keysFor(shot: Shot, i: number, gameplay?: { pos: V3; look: V3; fov: number }): CamKey[] {
+  private keysFor(shot: Shot, i: number, gameplay?: { pos: V3; look: V3; fov: number; /** out of the shot's space (another floor, the far side of a wall): cut, don't fly */ apart?: boolean }): CamKey[] {
     let keys = shot.camera?.keys?.length ? shot.camera.keys.map((k) => ({ ...k })) : this.placeholder(shot);
-    if (gameplay && (shot.camera?.fromGameplay || shot.camera?.toGameplay)) {
+    if (gameplay?.apart && keys.length > 1) {
+      // its own keys only: the gameplay key is a placeholder in the layout (0,0,0)
+      const own = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]); if (own.length) keys = own;
+    } else if (gameplay && (shot.camera?.fromGameplay || shot.camera?.toGameplay)) {
       const gk = (t: number): CamKey => ({ t, pos: gameplay.pos, look: gameplay.look, lensMm: fovLens(gameplay.fov), focusM: 6, fStop: 5.6 });
       if (shot.camera?.fromGameplay) keys = [gk(0), ...keys.filter((k) => k.t > 0)];
       if (shot.camera?.toGameplay) keys = [...keys.filter((k) => k.t < shot.durationSec), { ...gk(shot.durationSec), ease: 'inOut' }];

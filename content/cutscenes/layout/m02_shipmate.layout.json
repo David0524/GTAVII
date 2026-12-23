@@ -12,7 +12,7 @@
   {
    "kind": "prop:postcards",
    "at": {
-    "x": -273.985,
+    "x": -273.955,
     "y": 47.7,
     "z": -678.25
    },
@@ -388,6 +388,11 @@
    }
   },
   "s4": {
+   "film": {
+    "face": {
+     "ev": -0.6
+    }
+   },
    "camera": {
     "keys": [
      {
@@ -500,6 +505,11 @@
   },
   "s5": {
    "cross": true,
+   "film": {
+    "face": {
+     "ev": -0.5
+    }
+   },
    "camera": {
     "keys": [
      {
@@ -565,6 +575,14 @@
       }
      ],
      "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ],
      "expr": [
       {
        "t": 0,
@@ -669,7 +687,15 @@
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     },
     "teddy": {
      "keys": [
@@ -710,6 +736,11 @@
    }
   },
   "s7": {
+   "film": {
+    "face": {
+     "ev": -0.5
+    }
+   },
    "camera": {
     "keys": [
      {
@@ -777,6 +808,14 @@
       }
      ],
      "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ],
      "expr": [
       {
        "t": 0,

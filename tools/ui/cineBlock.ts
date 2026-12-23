@@ -518,7 +518,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const midPO: XZ = [(prentiss.at[0] + odessa.at[0]) / 2, (prentiss.at[1] + odessa.at[1]) / 2];
     return {
       interior: 'interior.corwin_lobby', anchor: { x: teddy.at[0], z: teddy.at[1] },
-      props: [{ kind: 'prop:business_card', at: { x: r2(ledge[0] + 0.12), y: r2(ledge[1] + 0.005), z: r2(ledge[2] + 0.3) }, heading: 2.2, shots: ['s7', 's8a', 's8b', 's9'] }],
+      props: [{ kind: 'prop:business_card', at: { x: r2(ledge[0] + 0.34), y: r2(Y + 1.055), z: r2(ledge[2] - 0.05) }, heading: 0.75, shots: ['s7', 's8a', 's8b', 's9'] }],
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, prentiss: { cast: 'char.vic_prentiss', height: 1.8 }, odessa: { cast: 'char.odessa_pruitt', height: 1.75, after: 'ambient' } },
       shots: {
         // from behind the desk glass into the lobby's depth (the script's wide: fan, dead elevator, residents in chairs); the
@@ -566,10 +566,10 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const Tm = (m: Mark, toward: Mark, extra: Record<string, unknown> = {}) => actor(m, toward, 'idle_relaxed', 'hollis', extra);
     // at his postcards, 0.6 m off the wall; and by the dresser with the radio
     const wall: Mark = { at: [-273.35, -677.75], y: Y }, byRadio: Mark = { at: [-273.2, -676.65], y: Y }, wEye: V3 = [wall.at[0], r2(Y + 1.56), wall.at[1]];
-    const W = (extra: Record<string, unknown> = {}) => actor(wall, { at: [-274, -678.05] }, 'idle_relaxed', null, extra), Wt = (extra: Record<string, unknown> = {}) => actor(wall, windowM, 'idle_relaxed', 'teddy', extra);
+    const W = (extra: Record<string, unknown> = {}) => actor(wall, { at: [-274, -678.05] }, 'idle_relaxed', null, extra), Wt = (extra: Record<string, unknown> = {}) => actor(wall, windowM, 'idle_relaxed', 'teddy', { ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0 }], ...extra });
     return {
       interior: 'interior.corwin_lobby', anchor: { x: hollis.at[0], z: hollis.at[1] },
-      props: [{ kind: 'prop:postcards', at: { x: -273.985, y: r2(Y + 1.5), z: -678.25 }, heading: r2(Math.PI / 2) }],
+      props: [{ kind: 'prop:postcards', at: { x: -273.955, y: r2(Y + 1.5), z: -678.25 }, heading: r2(Math.PI / 2) }],
       cast: { hollis: { cast: 'char.walter_hollis', height: 1.72, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
       shots: {
         // from the doorway: bed, the seaman's chest, postcards round the mirror; Hollis with the radio on his knee
@@ -584,11 +584,11 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
             { t: 5.4, chain: 'hand_l', at: null, blend: 0.5 }, { t: 5.4, chain: 'hand_r', at: null, blend: 0.5 }] }) } },
         // the postcards on the wall by his bed (oversight: no mirror): along the wall past them to Hollis, one hand on a card, the
         // face three-quarter to us. He stays on his feet from here; the closes are at the wall
-        s4: { camera: { keys: fix([-272.62, r2(Y + 1.56), -680.8], [-273.62, r2(Y + 1.5), -678.0], 74, 2.5, [0, 0, 0.12]) }, actors: { hollis: W({ look: [{ t: 0, at: [-273.96, r2(Y + 1.52), -678.4], blend: 0 }], ik: [{ t: 0, chain: 'hand_r', at: [-273.9, r2(Y + 1.44), -678.02], blend: 0 }] }), teddy: Tm(windowM, wall) } },
+        s4: { film: { face: { ev: -0.6 } }, camera: { keys: fix([-272.62, r2(Y + 1.56), -680.8], [-273.62, r2(Y + 1.5), -678.0], 74, 2.5, [0, 0, 0.12]) }, actors: { hollis: W({ look: [{ t: 0, at: [-273.96, r2(Y + 1.52), -678.4], blend: 0 }], ik: [{ t: 0, chain: 'hand_r', at: [-273.9, r2(Y + 1.44), -678.02], blend: 0 }] }), teddy: Tm(windowM, wall) } },
         // (he has crossed to the wall and turned: a new line between them)
-        s5: { cross: true, camera: { keys: fix([-272.72, r2(Y + 1.56), -676.45], wEye, 75, 3, [-0.03, 0, -0.07]) }, actors: { hollis: Wt({ expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, wall) } },
+        s5: { cross: true, film: { face: { ev: -0.5 } }, camera: { keys: fix([-272.72, r2(Y + 1.56), -676.45], wEye, 75, 3, [-0.03, 0, -0.07]) }, actors: { hollis: Wt({ expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, wall) } },
         s6: { camera: { keys: fix([-272.4, r2(Y + 1.6), -677.5], wHead, 75, 3) }, actors: { hollis: Wt(), teddy: Tm(windowM, wall, { expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
-        s7: { camera: { keys: fix([-272.3, r2(Y + 1.5), -676.4], wEye, 50, 4.9) }, actors: { hollis: Wt({ look: [{ t: 0, at: [-272.7, r2(Y + 1.75), -675.6], blend: 0.3 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, wall) } },
+        s7: { film: { face: { ev: -0.5 } }, camera: { keys: fix([-272.3, r2(Y + 1.5), -676.4], wEye, 50, 4.9) }, actors: { hollis: Wt({ look: [{ t: 0, at: [-272.7, r2(Y + 1.75), -675.6], blend: 0.3 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, wall) } },
         // both men down the length of the room: Hollis at his radio, Teddy in the door; he turns it up a notch; back to play
         s8: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [-271.55, r2(Y + 1.6), -676.1], look: [-272.75, r2(Y + 1.35), -678.4], lensMm: 31, focusM: 2, fStop: 5.6 }, { t: 5, pos: [-271.55, r2(Y + 1.6), -676.1], look: [-272.75, r2(Y + 1.35), -678.4], lensMm: 31, focusM: 2, fStop: 5.6 }] },
           actors: { hollis: actor(byRadio, { at: [-273.36, -675.9] }, 'idle_relaxed', 'teddy', { ik: [{ t: 2.2, chain: 'hand_r', at: radio, blend: 0.4 }, { t: 3.6, chain: 'hand_r', at: null, blend: 0.4 }] }), teddy: Tm(door, byRadio) } },

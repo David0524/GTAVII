@@ -224,6 +224,16 @@ export class CinematicPlayer {
     }
   }
 
+  private apartShot = ''; private apart = false;
+  /** Would the blend to or from play cross a wall or a floor? (M2 ended flying out of an 11th-floor window.) Settled once per shot. */
+  private isApart(shot: { id: string; camera?: { fromGameplay?: boolean; toGameplay?: boolean; keys?: { pos: V3 }[] } }, gp: V3): boolean {
+    if (this.apartShot === shot.id) return this.apart;
+    const own = shot.camera?.keys?.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]) ?? [], k = shot.camera?.fromGameplay ? own[0] : own[own.length - 1];
+    this.apartShot = shot.id; if (!k) return (this.apart = false);
+    const d: V3 = [gp[0] - k.pos[0], gp[1] - k.pos[1], gp[2] - k.pos[2]], L = Math.hypot(...d);
+    const hit = L > 0.3 ? this.host.cameraRay?.(k.pos, [d[0] / L, d[1] / L, d[2] / L], L) ?? null : null;
+    return (this.apart = Math.abs(d[1]) > 3 && !!this.scene?.interior || (hit !== null && hit < L - 0.3) || L > (this.scene?.interior ? 12 : 60));
+  }
   private gameplayPose() {
     const gp = this.host.camera?.gameplayPose();
     if (!gp) return undefined;
@@ -402,7 +412,7 @@ export class CinematicPlayer {
   lightFaces(lights: readonly THREE.PointLight[], exposure: number) {
     const A = this.host.actors, tl = this.tl; if (!FACE || !this.playing || !tl || !lights.length || !A?.joint || !this.cam || !this.host.scene) return;
     const shot = tl.shots[tl.shotIndexAt(this.t)], kind = kindOf(shot.type), film = (shot.film && !Array.isArray(shot.film) ? shot.film : {}) as ShotFilm, ask: FaceFilm = film.face ?? {};
-    if (ask.off || shot.screen || !this.pose || !kind || !['close', 'mcu', 'choice', 'ots', 'medium'].includes(kind)) return;
+    if (ask.off || shot.screen || !this.pose || (!film.face && !(kind && ['close', 'mcu', 'choice', 'ots', 'medium'].includes(kind)))) return;
     const look = this.pose.look, seen: { d: number; f: Face }[] = [];
     for (const id of tl.actorIds) {
       if (!tl.actor(id, this.t)) continue;
@@ -412,7 +422,7 @@ export class CinematicPlayer {
       seen.push({ d: Math.hypot(eye[0] - look[0], eye[1] - look[1], eye[2] - look[2]), f: { eye, fwd: [(s * x) / L, (s * z) / L], skin: skinOf(A.skin?.(id)) } });
     }
     seen.sort((a, b) => a.d - b.d);
-    const faces = (kind === 'medium' ? seen.filter((s) => s.d < 1.4).slice(0, 2) : seen.filter((s) => s.d < 0.7).slice(0, 1)).map((s) => s.f); if (!faces.length) return;
+    const faces = (kind === 'medium' ? seen.filter((s) => s.d < 1.4).slice(0, 2) : seen.filter((s) => s.d < (film.face ? 1.4 : 0.7)).slice(0, 1)).map((s) => s.f); if (!faces.length) return;
     const c = this.cam.position, lens: V3 = [c.x, c.y, c.z];
     if (this.faceShot !== shot.id || !this.faceAz) {
       this.faceShot = shot.id; const f = faces[0];
@@ -428,7 +438,8 @@ export class CinematicPlayer {
   private apply(dt: number) {
     const tl = this.tl!, si = tl.shotIndexAt(this.t), shot = tl.shots[si];
     if (this.castShot !== si) { this.castShot = si; if (this.recast) { this.recast = false; for (const id of Object.keys(this.scene!.cast ?? {})) this.host.actors?.despawn(id); this.spawnActors(); } }
-    const pose = tl.camera(this.t, this.gameplayPose()); this.pose = pose;
+    const gp = this.gameplayPose(), joins = !!gp && !!(shot.camera?.fromGameplay || shot.camera?.toGameplay);
+    const pose = tl.camera(this.t, joins ? { ...gp!, apart: this.isApart(shot, gp!.pos) } : gp); this.pose = pose;
     this.aimAtHead(pose, kindOf(shot.type));
     const cam = this.cam;
     if (cam) {
@@ -561,10 +572,10 @@ export class CinematicPlayer {
     if (this.cam) {
       this.cam.clearViewOffset(); this.cam.fov = this.restoreFov; this.cam.updateProjectionMatrix();
       // landed on the gameplay pose already -> hand back with no blend; otherwise a short blend (never a black frame)
-      this.host.camera!.release(skipped || !last.camera?.toGameplay ? 0.9 : 0);
+      this.host.camera!.release(!(last.camera?.toGameplay && this.apart) && (skipped || !last.camera?.toGameplay) ? 0.9 : 0);
       this.cam = null;
     }
-    this.setMono(false); this.faceShot = '';
+    this.setMono(false); this.faceShot = ''; this.apartShot = '';
     if (this.projector === false && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setPlaying(true);
     this.projector = undefined;
     if (this.house && this.scene?.interior) this.host.interiorScreen?.(this.scene.interior)?.setHouseLights?.(false);

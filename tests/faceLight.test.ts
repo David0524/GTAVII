@@ -15,7 +15,7 @@ test('the key comes from the side the source is on, never flat on or behind', ()
 });
 test('dark skin gets more light and still comes out darker; exposure cancels out', () => {
   const c = (skin: number, exp = 1) => faceLights([face(skin)], lens, { az: 0.7, el: 0.5 }, [1, 1, 1], exp).key.candela;
-  assert.ok(c(0.06) > 2 * c(0.4)); assert.ok(faceTarget(0.06) < faceTarget(0.4) && faceTarget(0.06) > 0.3 * faceTarget(0.4));
+  assert.ok(c(0.06) > 1.8 * c(0.4)); assert.ok(faceTarget(0.06) < faceTarget(0.4) && faceTarget(0.06) > 0.28 * faceTarget(0.4));
   assert.ok(Math.abs(c(0.4, 2) * 2 - c(0.4, 1)) < 1e-9); assert.ok(skinOf('#3a2216') < 0.05 && skinOf('#d6b09a') > 0.4);
 });
 test('a two-shot is lit for the darker face, from the lens side', () => {

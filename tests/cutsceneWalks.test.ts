@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lintAll } from '../tools/ui/cineLint';
+import { Timeline } from '../src/cinematics/Timeline';
 import { faceThePath, legs } from '../tools/ui/walks';
 
 test('no laid-out cutscene has a lint error', () => {
@@ -12,4 +13,9 @@ test('a walk faces its path, then turns at the mark; standing keys are untouched
   const k = faceThePath([{ t: 0, x: 0, z: 0, heading: 3 }, { t: 3, x: 0, z: -4, heading: 1.5 }], 6);
   assert.deepEqual(k.map((q) => [q.t, q.heading]), [[0, 0], [3, 0], [3.5, 1.5]].map(([t, h]) => [t, h || k[0].heading])); assert.ok(legs(k).every((l) => l.off < 0.01));
   const still = [{ t: 0, x: 1, z: 1, heading: 1 }, { t: 2, x: 1, z: 1, heading: 2 }]; assert.deepEqual(faceThePath(still, 4), still);
+});
+test('a scene whose blend to play would cross a wall keeps its own camera to the end', () => {
+  const tl = new Timeline({ id: 'cut.x', shots: [{ id: 's1', type: 'wide', durationSec: 4, camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [5, 40, 5], look: [6, 40, 5] }, { t: 4, pos: [5, 40, 6], look: [6, 40, 6] }] } }] } as never, () => null, (s) => s);
+  const gp = { pos: [5, 2, 20] as [number, number, number], look: [5, 2, 10] as [number, number, number], fov: 60 };
+  assert.equal(tl.camera(0, gp).pos[1], 2); assert.equal(tl.camera(0, { ...gp, apart: true }).pos[1], 40);
 });
