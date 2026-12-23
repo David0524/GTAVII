@@ -803,7 +803,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const metK: N = all ? all[0].metK.mul(first) : cu(metallic ? 1 : 0);
     const metalU: N = all ? null : cu(metallic ? (p instanceof THREE.MeshPhysicalNodeMaterial || (q === 'medium' && MEDIUM_FAKE) ? 0.55 : 0.45) : 0);
     p.metalnessNode = all ? all[0].metal.mul(first) : metalU;
-    let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), chipPit: N = float(0), ageN: N = float(0), aboveBox: N = float(0);
+    let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), chipPit: N = float(0), chipF: N | null = null, ageN: N = float(0), aboveBox: N = float(0);
     if (wearOn) {
       const pl0: N = positionLocal;
       // sun fade: up-facing panels (roof, hood, deck) go pale and chalky; blotchy, never uniform
@@ -854,6 +854,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const rs: N = smoothstep(float(0.24), float(0.66), raw.add(n1.sub(0.5).mul(0.7)));
       const chipV: N = tri('rust', 1.7);
       const chipT: N = mix(float(0.78), float(0.12), rs);
+      chipF = chipV;
       chipPit = chipV; // the scan's pitting inside the chips (relief only)
       rustM = max(smoothstep(chipT.sub(0.025), chipT.add(0.025), chipV), smoothstep(float(0.88), float(1), rs)).mul(smoothstep(float(0.02), float(0.12), rs));
       const rustCol: N = mix(color(0x4a2210), color(0x8a4a1e), (noise(pl0.mul(31)) as N).mul(0.5).add(0.5));
@@ -922,7 +923,17 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const curv: N = length(fwidth(normalView)).div(max(length(fwidth(positionView)), float(1e-5))); // 1/m
       const wearAmt: N = clamp((u.age as N).mul(1.3).add(0.08), 0, 1);
       const nE: N = (fractal(pe.mul(14), 3) as N).mul(0.5).add(0.5);
-      rub = (smoothstep(float(9), float(30), curv) as N).mul(smoothstep(float(0.62), float(0.3), nE.sub(wearAmt.mul(0.35)))).mul(wearAmt).mul(near(1.5, 12));
+      const edge: N = smoothstep(float(9), float(30), curv);
+      if (chipF) {
+        // the same chip scan as the rust, by how due an edge is: hard-edged flakes, and a row of them down the shut
+        // lines where door meets door
+        let shut: N = float(9);
+        for (const su of seamU) for (const c of ['x', 'y', 'z', 'w'] as const) shut = min(shut, abs(pe.z.sub((su as N)[c])));
+        const lipK: N = smoothstep(float(0.022), float(0.006), shut).mul(step(pe.y, beltU as N)).mul(smoothstep(float(0.4), float(0.8), abs(normalLocal.x))).mul(0.75);
+        const due: N = max(edge, lipK).mul(smoothstep(float(0.7), float(0.35), nE.sub(wearAmt.mul(0.35)))).mul(wearAmt);
+        const t: N = mix(float(0.95), float(0.38), due);
+        rub = smoothstep(t.sub(0.03), t.add(0.03), chipF).mul(smoothstep(float(0.03), float(0.15), due)).mul(near(1.5, 12));
+      } else rub = edge.mul(smoothstep(float(0.62), float(0.3), nE.sub(wearAmt.mul(0.35)))).mul(wearAmt).mul(near(1.5, 12));
       // scratches: thin wandering lines along the body (iso-lines of stretched noise), in patches
       const sl: N = abs(noise(vec3(pe.z.mul(2.5), pe.y.mul(38), pe.x.mul(2.5))) as N);
       const patch: N = smoothstep(float(0.55), float(0.8), (noise(pe.mul(1.6).add(3.7)) as N).mul(0.5).add(0.5));
@@ -979,6 +990,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const nC: N = (fractal(positionLocal.mul(11), 2) as N).mul(0.5).add(0.5);
       const amt: N = clamp((u.dirt as N).mul(0.9).add((u.age as N).mul(0.7)).add(0.12), 0, 1);
       cavG = (smoothstep(float(0.12), float(0.7), cav.mul(float(0.8).add(nC.mul(0.35)))) as N).mul(amt).mul(float(1).sub(u.burnt as N));
+      if (chipF) {
+        // packed dirt ends in crumbs, not a soft brown cloud: a thin film, and solid grime where the scan says so
+        const t: N = mix(float(0.92), float(0.2), cavG);
+        cavG = cavG.mul(0.3).add(smoothstep(t.sub(0.06), t.add(0.06), chipF).mul(smoothstep(float(0.04), float(0.3), cavG)).mul(0.6));
+      }
     }
     const cavCol: N = mix(color(0x2c251d), color(0x4a3f32), (noise(positionLocal.mul(23)) as N).mul(0.5).add(0.5));
     const col1: N = mix(mix(mix(mix(g0.col, cavCol, cavG.mul(0.85)), primer, rub), lifted, scratch.mul(0.7)), sprayCol, spray.mul(0.85));
@@ -1000,11 +1016,13 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     p.roughnessNode = mix(mix(rough0.sub(flake.mul(0.2)).add(ageN.mul(0.3)), rough0.mul(0.45), wet), float(0.95), clamp(g.mask.mul(float(1).sub(wet.mul(0.5))).add(u.burnt).add(rustM), 0, 1));
     if (physical) {
       const pm = p as THREE.MeshPhysicalNodeMaterial;
-      pm.clearcoatRoughnessNode = mix(float(0.035).add(ageN.mul(0.1)).add(g.mask.mul(0.3)), float(0.02), wet); // old lacquer still mirrors the sky (0.03-0.08)
+      // a thin film of dust still lets the street through; only thick dirt kills the mirror
+      const film: N = smoothstep(float(0.18), float(0.85), g.mask);
+      pm.clearcoatRoughnessNode = mix(float(0.035).add(ageN.mul(0.06)).add(film.mul(0.3)), float(0.02), wet); // old lacquer still mirrors the sky (0.03-0.08)
       // old lacquer is gone in patches (chalky), rust has none
       // the clearcoat carries the sharp sky and city reflection; old lacquer is gone in patches
       // (chalky), rust has none, and road dirt and spray kill it locally
-      pm.clearcoatNode = coat.mul(float(1).sub(clamp(ageN.mul(0.45), 0, 0.55))).mul(float(1).sub(rustM)).mul(float(1).sub(clamp(g.mask.mul(1.3), 0, 0.92)));
+      pm.clearcoatNode = coat.mul(float(1).sub(clamp(ageN.mul(0.45), 0, 0.55))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.92)));
       // orange peel (subtle, only in reflections) + water beads
       const peel: N = (noise(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
       const blister: N = smoothstep(float(0.35), float(0.8), noise(pl.mul(140)) as N);
@@ -1376,7 +1394,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       return {
         // what faces down mirrors the road close under it, in the car's own shade: the dark lower half of a bumper
         col: mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7)).mul(mix(float(0.45), float(1), smoothstep(float(-0.3), float(0.04), (reflectVector as N).y))),
-        rough: float(0.1).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12)).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1)))).add(dirtC.mul(0.35)).add(freck.mul(0.5)).add(buff.mul(0.06)),
+        rough: float(0.1).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12)).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1)))).add(dirtC.mul(0.35)).add(freck.mul(0.5)).add(buff.mul(0.06))
+          .add(float(1).sub(near(7, 22)).mul(0.14)), // farther off a moulding is a pixel wide: a sharp mirror there flickers
         metal: float(1), h: chromeH(pc, freck),
       };
     };
