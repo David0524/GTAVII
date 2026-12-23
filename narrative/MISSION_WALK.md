@@ -2,9 +2,9 @@
 
 23 December. Narrative walked all 32 main missions and 72 side pieces through gameplay's real `MissionRuntime` (first 9d89772e7, then 2c00437c7) with a simulated player who does what each step asks. No browser, graphics, combat, driving or real doors were tested: a "yes" here means the mission logic allows it.
 
-**Update, 13:40:** on gameplay's 2c00437c7 a player who is never late finishes all 32. B1, B3 and the choice locks are fixed there. **B2 is still open:** one missed date ends the story, and nothing reads `missionsDone`. With `runner.patch` (now only the calendar, mission order and night windows) applied, all 32 finish in order for every choice tried, even if the player idles 40 days between missions.
+**Update, 23 Dec, on gameplay's 74d78d50 with this content: all 32 finish in order**, for each of the four endings and with 0, 3 or 40 idle days between missions. Gameplay's own `tests/storyWalk.test.ts` passes on it too. Fixed there: B1, B2, B3, B5 (switches with a `cut` happen by themselves; every `switch_to` now has an `at`), the choice locks and mission order. A date now means "not before". Still open: B3a until engine merges the seeds, B4, B5a, B6. The tables below describe the first runner checked, 9d89772e7; the patch they mention is retired. All of this is simulated, not played in a browser.
 
-To repeat: `narrative/tools/mission_walk/run.sh <runner branch> [patch]`.
+To repeat: `narrative/tools/mission_walk/run.sh <runner branch>`.
 
 ## Blockers
 

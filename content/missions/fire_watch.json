@@ -57,7 +57,8 @@
       "type": "switch_to",
       "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "W 33rd St & 6th Ave, SW corner"
     },
     {
       "id": "o4",
@@ -79,7 +80,8 @@
       "type": "switch_to",
       "text": "Switch to Teddy",
       "character": "char.teddy_arce",
-      "cut": "hard"
+      "cut": "hard",
+      "at": "loc.corwin_hotel"
     },
     {
       "id": "o7",

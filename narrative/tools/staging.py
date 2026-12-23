@@ -69,8 +69,30 @@ DIALOGUE_MARKER = {
     ("exposure", "o3"): "interior.varelas_office", ("the_march", "o1"): _COR, ("the_ledger", "o1"): _COR,
     ("the_ledger", "o2"): _COR, ("closing", "o1"): "interior.varelas_office", ("lease", "o1"): _ARD,
 }
+# Where the new lead stands after a switch (Gameplay, 23 Dec). A step short of the next `goto`, so the walk still happens.
+SWITCH_AT = {
+    ("independence_day", "o5"): "8th Ave & W 40th St, east side",     # across from the cafeteria, watching Teddy leave
+    ("independence_day", "o8"): "8th Ave & W 35th St, SE corner",
+    ("lunch_counter", "o3"): "interior.herald_lunch_counter",
+    ("the_lease", "o5"): "interior.varelas_office",
+    ("cold_storage", "o4"): "loc.varelas_loft",
+    ("cold_storage", "o7"): "loc.varelas_loft",
+    ("cold_storage", "o9"): "interior.varelas_vault",
+    ("carbon_copy", "o4"): "interior.iron_gate",
+    ("carbon_copy", "o6"): "loc.lisle_office",
+    ("the_address", "o4"): "W 40th St & 7th Ave, NE corner",
+    ("the_address", "o7"): "interior.varelas_office",
+    ("fire_watch", "o3"): "W 33rd St & 6th Ave, SW corner",
+    ("fire_watch", "o6"): "loc.corwin_hotel",
+    ("exposure", "o2"): "interior.varelas_office",
+    ("exposure", "o5"): "8th Ave & W 35th St, SE corner",
+    ("the_march", "o3"): "W 34th St & 7th Ave, SE corner",
+    ("the_march", "o5"): "W 32nd St & 6th Ave, NW corner",
+    ("labor_day", "o3"): "interior.penn_station_concourse",           # the fight that follows is in the concourse
+    ("labor_day", "o6"): "5th Ave & W 25th St, SW corner",
+}
 # The runner's objective `if` takes one flag and no "!"; `when` can say "not".
-WHEN = {("lease", "o4"): {"notFlag": "flag.delphine_shop"}}
+WHEN = {("lease", o): {"notFlag": "flag.delphine_shop"} for o in ("o3b", "o4")}
 SHORT = {"char.teddy_arce": "Teddy", "char.delphine_moore": "Delphine", "char.nick_varelas": "Nick"}
 CONTENT = Path(__file__).resolve().parents[2] / "content"
 
@@ -110,6 +132,7 @@ def apply_one(m):
             o["at"] = "loc.bauer_arcade"   # no interior yet
         if o["type"] == "switch_to":
             o["text"] = f"Switch to {SHORT[o['character']]}"
+            o["at"] = SWITCH_AT[k, o["id"]]
         if (k, o["id"]) in WHEN:
             o.pop("if", None)
             o["when"] = WHEN[k, o["id"]]

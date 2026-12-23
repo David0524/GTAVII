@@ -79,6 +79,16 @@
       "requireNoHeat": true
     },
     {
+      "id": "o3b",
+      "type": "goto",
+      "text": "Hanyang House, W 32nd St",
+      "to": "W 32nd St, 5th Ave–Broadway, north side",
+      "radius": 15,
+      "when": {
+        "notFlag": "flag.delphine_shop"
+      }
+    },
+    {
       "id": "o4",
       "type": "dialogue",
       "text": "Hanyang House back room",

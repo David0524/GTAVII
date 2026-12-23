@@ -78,7 +78,8 @@
       "type": "switch_to",
       "text": "Switch to Teddy",
       "character": "char.teddy_arce",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "loc.varelas_loft"
     },
     {
       "id": "o5",
@@ -112,7 +113,8 @@
       "type": "switch_to",
       "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "loc.varelas_loft"
     },
     {
       "id": "o8",
@@ -134,7 +136,8 @@
       "type": "switch_to",
       "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "hard"
+      "cut": "hard",
+      "at": "interior.varelas_vault"
     },
     {
       "id": "o10",

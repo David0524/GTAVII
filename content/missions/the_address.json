@@ -62,7 +62,8 @@
       "type": "switch_to",
       "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "W 40th St & 7th Ave, NE corner"
     },
     {
       "id": "o5",
@@ -96,7 +97,8 @@
       "type": "switch_to",
       "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.varelas_office"
     },
     {
       "id": "o8",

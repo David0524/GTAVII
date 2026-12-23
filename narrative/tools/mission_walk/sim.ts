@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { Places } from './src/mission/places.ts';
-import { MissionRuntime, normalizeSide } from './src/mission/MissionRuntime.ts';
+import { MissionRuntime, legVehicle, normalizeSide } from './src/mission/MissionRuntime.ts';
 import { worldClock, advance, setTime } from './src/world/Clock.ts';
 const C=process.env.CONTENT??'/home/user/GTAVII/content/', J=(f:string)=>JSON.parse(fs.readFileSync(f,'utf8')), D=import.meta.dirname;
 const ROOMS=new Set(fs.readFileSync(D+'/rooms.txt','utf8').trim().split('\n'));
@@ -16,6 +16,7 @@ export function world(o:{act:boolean,choose?:(script:string,c:any[])=>number,def
     loadDialogue:async(id:string)=>{w.script=id;const f=C+'dialogue/'+id.replace(/^dlg\./,'')+'.json';if(!fs.existsSync(f)){w.log.push('missing '+id);return null}return J(f)},
     say:async(l:any,sc:string)=>{w.lines++;w.said.push(sc+'#'+l.id);advance(2.5)},
     choose:async(_:any,c:any[])=>String(o.choose?.(w.script??'',c)??0),objective:(x:any)=>{const a=w.rt?.active;if(x&&a){const id=a.def.objectives[a.idx]?.id;if(id&&w.steps.at(-1)!==id)w.steps.push(id)}},notify:(t:string)=>w.log.push(t),discover:()=>{},missionEnd:(e:any)=>{w.end=e},addMoney:()=>{},
+    switchLead:async(l:string,to:any)=>{w.switches=(w.switches??0)+1;p.lead=l;p.interior=null;p.where=undefined;if(to){p.x=to.x;p.z=to.z}else console.log('SWITCH WITH NO PLACE',l);return true},money:()=>1e7,
     waitTo:(t:string)=>setTime(t),
     placeMissionVehicle:(r:string)=>{w.cars.set(r,r);return r},missionVehicle:(r:string)=>({x:p.x,z:p.z,state:'ok'}),releaseMissionVehicle:()=>{},
     combatBegin:()=>true,combatState:()=>({done:true,failed:null}),
@@ -27,9 +28,10 @@ export function world(o:{act:boolean,choose?:(script:string,c:any[])=>number,def
   /** play the active mission as a player who does what each step asks */
   w.play=async()=>{const a0=rt.active;let last=-1,stuck=0;const id=a0!.def.id;w.end=null;w.steps=[a0!.def.objectives[a0!.idx].id];const steps=w.steps;
     for(let k=0;k<60000&&rt.active;k++){const a=rt.active!,ob:any=a.def.objectives[a.idx];
-      if(a.idx!==last){last=a.idx;stuck=0;
-        if(ob.type==='switch_to')p.lead=ob.character??ob.target;
+      if(a.idx!==last){last=a.idx;stuck=0;const car=legVehicle(a.def,a.idx);if(car&&ob.type!=='enter_vehicle'){p.inCar=true;p.vehicleId=car} // told to get back in, he does
+        if(ob.type==='switch_to'){if(!ob.cut)p.lead=ob.character??ob.target}  // with a cut the runner switches by itself
         else if(ob.type==='enter_vehicle'){p.inCar=true;p.vehicleId=ob.vehicle??'any'}
+        else if(ob.type==='dialogue'&&ob.marker){p.inCar=false;w.enter([ob.marker])}
         else if(ob.type==='enter_interior'){p.inCar=false;w.enter([ob.to,ob.marker,ob.at])}
       }
       const n=ob.route?ob.route[a.leg??0]:(ob.to??ob.at??ob.marker??ob.herd?.to);

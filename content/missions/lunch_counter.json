@@ -58,7 +58,8 @@
       "type": "switch_to",
       "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.herald_lunch_counter"
     },
     {
       "id": "o4",

@@ -67,7 +67,7 @@ S("dlg.m22_mayhew", "M22 o3. The Shamrock Rail. Every cop at the bar staring at 
   L("l2b", T, "cold", "Then everybody knows who to be nice to.", **{"if": "flag.branch_a_burned"}),
   (MAY, "frightened", "He's going down tonight, the President. Everybody's going down. Who's next, kid?"),
   (T, "flat", "Go home, Carl. Park on Thirty-Fifth. See how it feels to wait."))
-S("dlg.m22_crowd", "M22 o6. (Delphine.) W 45th & Seventh. A crowd around a cab with the radio up. Tina at a payphone nearby.",
+S("dlg.m22_crowd", "M22 o6. (Delphine.) W 42nd & Seventh. A crowd around a cab with the radio up. Tina at a payphone nearby.",
   (RIT, "quiet", "Never thought I'd see Times Square this quiet. Listen to that."),
   (D, "noticing", "Tina's on the payphone, back to us. Nine years, Tina never once showed me her back."),
   (TIN, "low", "…I told you, Lonnie, Sunday nights. Leave me alone now. Please."),
