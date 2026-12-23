@@ -573,3 +573,13 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Asked for by characters,** through oversight. On a 36 degree flight the lead now walks up at 0.97 m/s and down at 1.13, and runs up at 2.2. On flat ground nothing changes (1.50). It starts at about 16 degrees and is in full at 20. A kerb or a 10 degree hill does not slow him.
 - **Before,** in the same test: 0.84 up and 1.50 down. The capsule loses speed on a climb by itself, so the patch sets the speed he reaches, not the speed asked for.
 - **Also fixed:** one stray physics contact halved the walking speed for a step, even on flat pavement. It now takes three steps in a row, as a wall gives.
+
+## 2026-12-23: 47. What is said on a fail and on a retry
+
+- **Patch:** `docs/requests/patches/47_fail_lines.patch`, after 46. It does nothing until content has `fails.json` (narrative bb6e3e2f1 or later).
+- **Lines:** a step's own come first, one for the first fail and one for the second, then the lead's pool. No pool line comes again until all have been heard, and the save remembers which. Retrying into a dialogue says nothing extra.
+- **The card** shows narrative's reasons ("You lost them."). `Wasted` and `Arrested` go through unchanged, because the hospital and custody cards tell those.
+- **People without a loaded sheet:** `cast_service.json` and `cast_side.json` were never loaded, so four people in the story had no face or name of their own (the bondsman, Dr. Osei, Maureen Kehoe, Ida Lorne). `tests/castSheets.test.ts` holds this.
+- **Slots:** `bondsman` is now found for `char.bondsman_rizzo`.
+- **Tested headless only.** Shop-role lines are not in this patch.
+- **`docs/ECONOMY_TABLES.md`** lists every price and payment (`tools/gameplay/economyTable.ts` makes it).

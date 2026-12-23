@@ -155,11 +155,11 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         } else if ((s.type === 'chase' || s.type === 'follow' || s.type === 'evade') && !(await ev(() => !!window.__T74.missions.active.def.objectives[window.__T74.missions.active.idx].witness))) {
           let a = null; for (let i = 0; i < 40 && !a && !(await left()); i++) { await sleep(1000); a = await ev(() => { const v = window.__T74.missions.host.agentState?.(); return v && v !== 'failed' ? { d: v.distance, state: v.state, x: v.x, z: v.z } : null; }); }
           const kind = await ev(() => window.__T74.missions.active?.chase?.kind ?? null), g0 = await gameT(); notes = a ? `${kind}: he is there, ${a.d.toFixed(0)} m; ` : 'NOBODY appeared; '; ok = !!a;
-          if (a) { await face(a.x, a.z); await shot(`${name} on`); let far = a.d; for (let i = 0; i < 8 && !(await left()); i++) { await sleep(2500); const v = await ev(() => window.__T74.missions.host.agentState?.()); if (v?.distance) far = Math.max(far, v.distance); } notes += `up to ${far.toFixed(0)} m off after ${((await gameT()) - g0).toFixed(0)} game s; `;
+          const fair = !!process.env.BOT_FAIR && kind === 'catch'; if (a) { if (fair) await draw(true); else { await face(a.x, a.z); await shot(`${name} on`); } let far = a.d; for (let i = 0; i < (fair ? 0 : kind === 'race' ? 40 : 8) && !(await left()); i++) { await sleep(2500); const v = await ev(() => window.__T74.missions.host.agentState?.()); if (v?.distance) far = Math.max(far, v.distance); } notes += `up to ${far.toFixed(0)} m off after ${((await gameT()) - g0).toFixed(0)} game s; `;
             // BOT_FAIR: after him on foot with the player's own keys. The camera turns to the farthest point of his trail in plain sight,
             // once a frame, as a hand on the mouse would; no teleport, no speed but the lead's own
-            if (process.env.BOT_FAIR && kind === 'catch' && !(await left())) {
-              if ((await state()).inCar) { await tap('KeyF'); await sleep(3000); }
+            if (fair && !(await left())) {
+              for (let i = 0; i < 6 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(1500); }
               await ev(() => { const T = window.__T74, trail = []; window.__fair = { on: true, path: 0, min: 1e9 }; let last = null; const f = () => { const F = window.__fair; if (!F.on) return; requestAnimationFrame(f);
                 const v = T.missions.host.agentState?.(), P = T.player.pos; if (!v || v === 'failed') return; const e = trail[trail.length - 1]; if (!e || Math.hypot(e.x - v.x, e.z - v.z) > 1.5) trail.push({ x: v.x, z: v.z });
                 if (last) F.path += Math.hypot(P.x - last.x, P.z - last.z); last = { x: P.x, z: P.z }; F.min = Math.min(F.min, v.distance);
@@ -168,7 +168,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
               const g1 = await gameT(), w1 = Date.now(); await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW');
               while (!(await left()) && (await gameT()) - g1 < 90 && Date.now() - w1 < 1200000) await sleep(1500);
               await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft'); const F = await ev(() => { window.__fair.on = false; return { path: Math.round(window.__fair.path), min: +window.__fair.min.toFixed(1) }; });
-              notes += `RAN after him with W and Shift: ${F?.path} m in ${((await gameT()) - g1).toFixed(0)} game s, nearest ${F?.min} m; ${(await left()) ? 'CAUGHT without a jump' : 'not caught'}; `;
+              notes += `RAN after him with W and Shift: ${F?.path} m in ${((await gameT()) - g1).toFixed(0)} game s, nearest ${F?.min} m; ${(await left()) ? ((await state()).mission === id ? 'CAUGHT without a jump' : 'he GOT AWAY') : 'not caught'}; `;
             }
             if (!(await left())) { notes += 'then JUMPED '; if (kind === 'catch' && (await state()).inCar) { await tap('KeyF'); await sleep(5000); notes += (await state()).inCar ? '(still in the car) ' : '(out of the car) '; } for (let i = 0, g2 = await gameT(); (i < 30 || (kind === 'tail' && (await gameT()) - g2 < 420 && i < 500)) && !(await left()); i++) { await ev((k) => { const T = window.__T74, m = T.missions, c = m.active?.chase, v = m.host.agentState?.(); if (!c || !v || v === 'failed') return; const P = T.player, go = (x, z) => { if (T.driving?.driving) { if (!window.__carHeld) window.__carTo(x, z); } else P.teleport(x, P.pos.y + 0.2, z, 0); };
                 if (k === 'catch') go(v.x + 1.5, v.z); else if (k === 'tail') { if (v.distance > 25) { const L = Math.hypot(P.pos.x - v.x, P.pos.z - v.z) || 1; go(v.x + (P.pos.x - v.x) / L * 17, v.z + (P.pos.z - v.z) / L * 17); } } else if (k === 'race' && c.dest) go(c.dest.x, c.dest.z); else if (k === 'shake') { const q = c.safe[0]; if (q) go(q.x, q.z); else go(P.pos.x + 160, P.pos.z + 90); } }, kind); await sleep(2500); } notes += kind === 'catch' ? 'to him' : kind === 'tail' ? 'along behind him' : kind === 'race' ? 'to the finish' : 'to safety'; } }
@@ -190,7 +190,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         }
         notes += ` [${((await gameT()) - gs0).toFixed(0)} game s]`; const over = await left(); await step(name, ok && over, `${notes}${over ? '' : '; the step did not finish'}`, s.type !== 'dialogue');
         const failed = await ev(() => ({ last: window.__T74.missions.lastFailed ?? null, card: document.querySelector('.u-mcard')?.textContent?.replace(/\s+/g, ' ').slice(0, 120) ?? '' }));
-        if (failed?.last === id && (await state()).mission !== id) { await step(`M${num} failed at ${s.id}`, false, `card "${failed.card}"; retried`); await ev(() => window.__T74.missions.retry()); await sleep(3000); if ((await state()).mission !== id) break; }
+        if (failed?.last === id && (await state()).mission !== id) { await step(`M${num} failed at ${s.id}`, false, `card "${failed.card}"; retried`); for (let i = 0; i < 6 && (await state()).mission !== id; i++) { await draw(true); await tap('Enter'); await sleep(3500); } await step(`M${num} Retry on the card`, (await state()).mission === id, 'Enter on the fail card'); if ((await state()).mission !== id) break; }
       }
       await step(`M${num} ${id.slice(8)} ends`, String(end?.status).startsWith('done'), JSON.stringify(end));
       await sleep(8000); await modals();
