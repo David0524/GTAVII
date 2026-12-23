@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, vehicleSkyNode, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
-import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, rearOpenTexture, REAR_TEX } from './gen/decals';
+import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, rearOpenTexture, REAR_TEX } from './gen/decals';
 import { sMid } from './gen/spec';
 import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
@@ -29,7 +29,7 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
   const idx = g.index!;
   const lampUv: number[] = []; // lamps keep their uv: a radial lens coordinate on the round lenses' caps
   const lampUvs: Partial<Record<'tail' | 'head' | 'sign', number[]>> = {};
-  const out = { paint: [] as number[], fixed: [] as number[], fixedCol: [] as number[], fixedKind: [] as number[], tail: [] as number[], head: [] as number[], sign: [] as number[], vinyl: [] as number[] };
+  const out = { paint: [] as number[], fixed: [] as number[], fixedCol: [] as number[], fixedKind: [] as number[], fixedUv: [] as number[], tail: [] as number[], head: [] as number[], sign: [] as number[], vinyl: [] as number[] };
   const roofFixed = typeof spec.roofColor === 'number' ? spec.roofColor : spec.roofColor === 'paint2' ? spec.paint2 ?? 0xffffff : null;
   const c = new THREE.Color();
   const push = (arr: number[], i: number) => arr.push(pos.getX(i), pos.getY(i), pos.getZ(i), nrm.getX(i), nrm.getY(i), nrm.getZ(i));
@@ -51,7 +51,7 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
     for (let k = grp.start; k < grp.start + grp.count; k++) {
       const i = idx.getX(k);
       push(out[target], i);
-      if (target === 'fixed') { out.fixedCol.push(c.r, c.g, c.b); out.fixedKind.push(kind); }
+      if (target === 'fixed') { out.fixedCol.push(c.r, c.g, c.b); out.fixedKind.push(kind); out.fixedUv.push(uvA && kind === 6 ? uvA.getX(i) : -1, uvA && kind === 6 ? uvA.getY(i) : -1); }
       else if (target === 'tail' || target === 'head' || target === 'sign') (lampUvs[target] ??= []).push(uvA ? uvA.getX(i) : 0.5, uvA ? uvA.getY(i) : 0.5);
     }
   }
@@ -76,6 +76,7 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
   const fixed = mk(out.fixed, out.fixedCol);
   lampUv.push(...(lampUvs.tail ?? []), ...(lampUvs.head ?? []), ...(lampUvs.sign ?? []));
   fixed.setAttribute('kind', new THREE.Float32BufferAttribute(out.fixedKind, 1));
+  fixed.setAttribute('tireUV', new THREE.Float32BufferAttribute(out.fixedUv, 2)); // liveryUV folds it into 'livUV'
   const lamps = merged([out.tail, out.head, out.sign]);
   lamps.setAttribute('uv', new THREE.Float32BufferAttribute(lampUv, 2));
   return { body: merged([out.paint, out.vinyl]), fixed, lamps };
@@ -94,6 +95,7 @@ function bikeGeometry(b: BikeSpec): THREE.BufferGeometry {
   return mergeGrouped(parts);
 }
 
+const TIRE_UV = 10, GLASS_UV = 40; // 'livUV' offsets: a tire's plane, a passenger car's glass (both clear of a livery's 0..1)
 /** Body + wheels merged into one geometry so a whole car is three instanced draws. */
 function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
   // models that come with vinyl roofs carry the vinyl panel; cars without one get it painted (per instance)
@@ -109,6 +111,10 @@ function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
   }
   for (const w of g.wheels) {
     const wg = (w.side > 0 ? g.wheelR : g.wheelL).clone();
+    // the wheel's own plane, for the whitewall ring in the shading: 10 + (y, z) / tire radius
+    const wp = wg.getAttribute('position'), wu = new Float32Array(wp.count * 2);
+    for (let i = 0; i < wp.count; i++) { wu[i * 2] = TIRE_UV + wp.getY(i) / spec.wheelR; wu[i * 2 + 1] = TIRE_UV + wp.getZ(i) / spec.wheelR; }
+    wg.setAttribute('uv', new THREE.BufferAttribute(wu, 2));
     wg.translate(w.x, w.y, w.z);
     if (w.dual) { const w2 = wg.clone(); w2.translate(-w.side * (spec.tireW + 0.04), 0, 0); parts.push(w2); }
     parts.push(wg);
@@ -309,6 +315,7 @@ export class TrafficRenderer {
           return m;
         };
         liveryUV(parts.fixed, spec);
+        if (lodLevel === 1 && spec?.cls === 'taxi') parts.fixed = withCabRoundels(parts.fixed, getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod0.decals);
         boxAttr(parts.body, spec); boxAttr(parts.fixed, spec);
         // PERF 15x L1: one mesh and one draw for body, trim and lamps (vertex 'seg' picks the look); ?vehmerge=0 three
         const merged = this.mats.merged;
@@ -366,7 +373,7 @@ export class TrafficRenderer {
       const v = spec ? variantOf(spec, variant) : null;
       const paint = new THREE.Color(x.paint);
       const boxed = spec?.cls === 'boxtruck' && spec.cargo?.[0]?.kind === 'box';
-      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) : -1 };
+      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) : spec?.cls === 'taxi' ? CAB_ROUNDEL_SLOT : v?.whitewall ? WHITEWALL : -1 };
       byV.set(variant, r);
     }
     return r;
@@ -879,15 +886,36 @@ function rearDoorQuad(spec: ModelSpec): THREE.BufferGeometry | null {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   return g;
 }
+/** 'instLivery' of a car on whitewalls (a livery is >= 0, none is -1). */
+const WHITEWALL = -2;
+/** A cab's door roundels as two 16-sided discs just off the doors, on the trim mesh, textured from the livery atlas. */
+function withCabRoundels(fixed: THREE.BufferGeometry, decals: { kind: string; pos: number[]; normal: number[]; w: number }[]): THREE.BufferGeometry {
+  const P: number[] = [], N: number[] = [], L: number[] = [], S = 16;
+  for (const d of decals) {
+    if (d.kind !== 'knight') continue;
+    const sx = Math.sign(d.normal[0]), r = d.w / 2 * 0.93, x = d.pos[0] + sx * 0.012;
+    const v = (a: number, k: number) => { const y = Math.sin(a) * r * k, z = -sx * Math.cos(a) * r * k; P.push(x, d.pos[1] + y, d.pos[2] + z); N.push(sx, 0, 0); L.push(0.5 + Math.cos(a) * k * 0.93 * 0.125, 0.5 + Math.sin(a) * k * 0.93 * 0.5); };
+    for (let k = 0; k < S; k++) { const a = (k / S) * Math.PI * 2, b = ((k + 1) / S) * Math.PI * 2; v(0, 0); v(a, 1); v(b, 1); }
+  }
+  const n = P.length / 3, out = new THREE.BufferGeometry();
+  const add: Record<string, number[]> = { position: P, normal: N, livUV: L, color: new Array(n * 3).fill(0.01), kind: new Array(n).fill(0) };
+  for (const k in add) { const a = fixed.getAttribute(k), arr = new Float32Array(a.array.length + add[k].length); arr.set(a.array as Float32Array); arr.set(add[k], a.array.length); out.setAttribute(k, new THREE.BufferAttribute(arr, a.itemSize)); }
+  return out;
+}
 let rearMat: THREE.MeshStandardNodeMaterial | null = null;
 function rearOpenMaterial() {
   if (!rearMat) { rearMat = new THREE.MeshStandardNodeMaterial({ map: rearOpenTexture(), roughness: 0.88, metalness: 0 }); rearMat.name = 'traffic-rear-open'; }
   return rearMat;
 }
 
+const PASSENGER = new Set(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   const pos = geo.getAttribute('position'), nrm = geo.getAttribute('normal'), kind = geo.getAttribute('kind');
   const uv = new Float32Array(pos.count * 2).fill(-1);
+  const tire = geo.getAttribute('tireUV');
+  if (tire) { for (let i = 0; i < uv.length; i++) if (tire.array[i] > TIRE_UV - 2) uv[i] = tire.array[i]; geo.deleteAttribute('tireUV'); }
+  // a car's glass: metres behind the driver's hip and above the belt, for the seats seen through it
+  if (spec && kind && PASSENGER.has(spec.cls)) for (let i = 0; i < pos.count; i++) if (kind.getX(i) === 1) { uv[i * 2] = GLASS_UV + pos.getZ(i) - spec.seats.driver[2]; uv[i * 2 + 1] = GLASS_UV + pos.getY(i) - spec.beltY; }
   const c = spec?.cls === 'boxtruck' ? spec.cargo?.[0] : undefined;
   if (c && c.kind === 'box' && nrm && kind) {
     const mid = sMid(spec!), zc = (c.s0 + c.s1) / 2 - mid, w = (c.s1 - c.s0) * 0.8, h = Math.min(w / 4, (c.y1 - c.y0) * 0.6), yc = (c.y0 + c.y1) / 2 + 0.1;
@@ -993,12 +1021,25 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   // (HDR audit) the reflection is painted into the albedo, so the scene's lights light it: at night, with the sky
   // dark, only the street band and a trace of sky stay (else the street lamps lit a day sky in every pane)
   const day: any = vehicleSkyNode();
-  const glassCol: any = mix(vec3(0.018, 0.02, 0.022), mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)));
+  // through the panes of a car: the street beyond, dim, with the seat backs dark against it (a bench from the side,
+  // two headrests over a bench from the front and rear)
+  const cab: any = step(float(GLASS_UV - 10), lu.x), gz: any = lu.x.sub(GLASS_UV), gy: any = lu.y.sub(GLASS_UV);
+  const paneS: any = smoothstep(float(0.35), float(0.65), (normalLocal.x as any).abs());
+  const backAt = (z: number, top: number): any => { const lean: any = gz.sub(z).sub(gy.mul(0.2)); return (smoothstep(float(0.1), float(0.075), lean.abs()) as any).mul(smoothstep(float(top + 0.02), float(top - 0.02), gy)); };
+  const seatS: any = (backAt(0.24, 0.42) as any).max(backAt(1.19, 0.2));
+  const ends: any = smoothstep(float(0.17), float(0.14), (p.x as any).abs().sub(0.38).abs()).mul(smoothstep(float(0.44), float(0.4), gy)).max(smoothstep(float(0.16), float(0.12), gy));
+  const seats: any = clamp(mix(ends, seatS, paneS), 0, 1);
+  const through: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.05, 0.05, 0.05), vec3(0.012, 0.012, 0.012), seats), cab);
+  const glassCol: any = mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
   // tires and the underside stay near black: a trace of dust, not the doors' sandy film (it read as pale discs at night)
   const painted: any = plain.mul(float(1).sub(rubber));
-  const body: any = mix(roadGrime(base.mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
+  // a whitewall: a ring in the shading on the tire's outer side, by its own plane's radius (same band as LOD0's)
+  const tr: any = (vec2(lu.x.sub(TIRE_UV), lu.y.sub(TIRE_UV)) as any).length();
+  const ring: any = (smoothstep(float(0.64), float(0.67), tr) as any).mul(smoothstep(float(0.9), float(0.87), tr)).mul(rubber)
+    .mul(step(float(0.3), (normalLocal.x as any).mul(p.x.sign()))).mul(step(li, float(-1.5)));
+  const body: any = mix(roadGrime(mix(base, vec3(0.62, 0.6, 0.56), ring).mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
   m.colorNode = mix(body, lt.rgb, lt.a.mul(inR)).mul(boxDetail()); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2).add(rubber.mul(0.28));
   m.aoNode = lod1AO();
@@ -1023,7 +1064,7 @@ function lod1Weather(amount: any): any {
   const nv: any = (normalView as any).dot(positionViewDirection).abs().clamp(0, 1);
   const rim: any = (pow(float(1).sub(nv), float(2)) as any).mul(smoothstep(float(0.05), float(0.6), n.y)).mul(0.45)
     .add(smoothstep(float(0.08), float(0.4), n.y).mul(smoothstep(float(0.85), float(0.45), n.y)).mul(0.18));
-  const sideGrad: any = mix(float(-0.2), float(0.1), smoothstep(float(0.45), float(2.4), p.y)).mul(upright);
+  const sideGrad: any = mix(float(0.02), float(0.1), smoothstep(float(0.45), float(2.4), p.y)).mul(upright);
   const sill: any = (smoothstep(float(1.05), float(0.35), p.y) as any).mul(0.45);
   const sf: any = p.z.div(1.15).fract();
   const seam: any = (smoothstep(float(0.012), float(0.0), (sf.min(float(1).sub(sf)) as any)) as any).mul(upright).mul(step(float(0.6), p.y));
@@ -1040,12 +1081,15 @@ function wearTint(m: THREE.MeshStandardNodeMaterial) {
   const grime: any = clamp(low.mul(0.7).add(noise.mul(0.3)).sub(0.25), 0, 1).mul(w.x);
   const rocker: any = (smoothstep(float(0.55), float(0.25), p.y) as any).mul(smoothstep(float(0.4), float(0.8), n.x.abs())).mul(smoothstep(float(0.4), float(0.75), w.y.add(noise.sub(0.5).mul(0.6))));
   const up: any = smoothstep(float(0.3), float(0.85), n.y);
-  let tint: any = mix(vec3(1, 1, 1), vec3(1.22, 1.2, 1.17), up.mul(w.z).mul(0.6)); // sun fade (chalk)
-  tint = mix(tint, vec3(0.6, 0.53, 0.45), grime.mul(0.75));
+  // sun fade: the up-facing panels go pale and chalky, LOD0's own formula (gen/materials), plus its clearcoat's gray sky film
+  const ip: any = at('instPaint', 'vec3'), luma: any = ip.dot(vec3(0.299, 0.587, 0.114));
+  const faded: any = mix(ip, mix(ip, vec3(luma, luma, luma).mul(0.55).add(0.32), float(0.55)), clamp(w.z, 0, 0.85).mul(up));
+  const paint: any = mix(faded, vec3(0.33, 0.32, 0.31), up.mul(0.3)).mul(mix(float(1), float(0.62), up));
+  let tint: any = mix(vec3(1, 1, 1), vec3(0.6, 0.53, 0.45), grime.mul(0.2));
   tint = mix(tint, vec3(0.62, 0.36, 0.2), rocker.mul(0.8));
   // paint and vinyl merged in one mesh (vertex 'part' 1 = vinyl): the vinyl keeps its own colour, no wear tint, and is matte
   const vin: any = at('part', 'float');
-  m.colorNode = mix(roadGrime((at('instPaint', 'vec3') as any).mul(tint).mul(lod1Weather(w.x.mul(0.7).add(0.3))), float(0.6).add(w.x.mul(0.4))), at('instVinyl', 'vec3'), vin).mul(boxDetail()); // a step van's body
+  m.colorNode = mix(roadGrime(paint.mul(tint).mul(lod1Weather(w.x.mul(0.7).add(0.3))), float(0.3).add(w.x.mul(0.4))), at('instVinyl', 'vec3'), vin).mul(boxDetail()); // a step van's body
   m.roughnessNode = mix(mix(float(0.3), float(0.55), w.z.add(w.x.mul(0.5)).min(1)), float(0.78), vin); // glossy, duller with age and dirt
   m.metalnessNode = mix(float(0.1), float(0), vin);
   m.aoNode = lod1AO();

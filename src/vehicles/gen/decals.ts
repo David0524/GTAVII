@@ -283,12 +283,7 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
     case 'makerBadge': return { c: drawBadge('interstellar'), emissive: false };
     case 'knight': {
       // Checkmate Cab (brands.json art note): a single black chess-knight roundel on the door, no checkerboard
-      const c = canvas(256, 256), g = c.getContext('2d')!;
-      g.fillStyle = '#141210'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = '#e8c23a'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 104, 0, Math.PI * 2); g.stroke();
-      knight(g, 128, 120, 1.0, '#e8c23a');
-      g.fillStyle = '#e8c23a'; g.font = `30px ${GOTHIC}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('CHECKMATE', 128, 206);
+      const c = canvas(256, 256); cabRoundel(c.getContext('2d')!);
       return { c, emissive: false };
     }
     case 'tanker': {
@@ -427,6 +422,14 @@ function tiredHorse(g: CanvasRenderingContext2D, x: number, y: number, s: number
 export function fleetLiveryIndex(seed: number): number {
   return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
 }
+/** The Checkmate Cab door roundel, 256 px square, 120 px radius. */
+function cabRoundel(g: CanvasRenderingContext2D) {
+  g.fillStyle = '#141210'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#e8c23a'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 104, 0, Math.PI * 2); g.stroke();
+  knight(g, 128, 120, 1.0, '#e8c23a');
+  g.fillStyle = '#e8c23a'; g.font = `30px ${GOTHIC}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('CHECKMATE', 128, 206);
+}
 let rearOpenTex: THREE.Texture | null = null;
 /** Rows of the rear-open texture (canvas px; v = 1 - row / REAR_TEX_H): the opening, the step tread, the step riser. */
 export const REAR_TEX = { W: 256, H: 320, opening: [0, 256], tread: [256, 300], riser: [300, 320] } as const;
@@ -529,7 +532,9 @@ export function rearOpenTexture(): THREE.Texture {
 }
 const atlases = new Map<number, THREE.CanvasTexture>();
 /** Slots in the fleet atlas, top to bottom in canvas space (one per FLEET_LIVERIES entry). */
-export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length;
+export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length + 1;
+/** The atlas slot after the box trucks' liveries: the cab's door roundel, in the middle quarter of the 4:1 strip. */
+export const CAB_ROUNDEL_SLOT = FLEET_LIVERIES.length;
 /**
  * Every fleet livery in one shared texture for the instanced LOD1 boxes: 512x128 a slot (~3.4 MB with mips),
  * or 256x64 (~0.85 MB) when `half` (Low). Drawn at half or a quarter of the decal's scale, redrawn once the period fonts load.
@@ -542,6 +547,7 @@ export function fleetAtlas(half = false): THREE.CanvasTexture {
   const paint = () => {
     g.clearRect(0, 0, W, H * FLEET_ATLAS_SLOTS);
     FLEET_LIVERIES.forEach((id, k) => { g.save(); g.translate(0, k * H); g.scale(W / 1024, H / 256); fleetLivery(g, id, rng(k * 131 + 17)); g.restore(); });
+    g.save(); g.translate(0, CAB_ROUNDEL_SLOT * H); g.scale(W / 1024, H / 256); g.translate(384, 0); cabRoundel(g); g.restore();
   };
   paint();
   const atlas = new THREE.CanvasTexture(c);
