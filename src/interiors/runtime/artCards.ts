@@ -3,6 +3,7 @@
  * not image-pack art). Engine: for an art slot whose id is in ART_TEXT with kind 'letterboard' (isProceduralArt), use
  * artCardTexture(id, w / h) instead of looking for an image. Main thread (canvas). Cached per id and aspect.
  */
+import { photoTexture, releasePhotos } from './photoCards';
 import { isShopArt, drawShopArt } from './shopCards';
 import { goodsAtlasCanvas, GOODS_W, GOODS_RH } from '../goodsAtlas';
 import * as THREE from 'three/webgpu';
@@ -175,15 +176,15 @@ function shopTexture(art: string, text: string, aspect: number, metres: number):
   }
   return tex;
 }
-export function acquireCardTexture(a: { art?: string; text?: string; w: number; h: number }): THREE.Texture | null {
+export function acquireCardTexture(a: { id?: string; use?: string; art?: string; text?: string; w: number; h: number }): THREE.Texture | null {
   const aspect = a.w / Math.max(0.05, a.h);
-  const t = a.text && isShopArt(a.art ?? '') ? shopTexture(a.art!, a.text, aspect, Math.max(a.w, a.h)) : a.text && a.art ? slatCardTexture(a.art, a.text, aspect) : isProceduralArt(a.art) ? artCardTexture(a.art!, aspect) : null;
+  const t = a.use === 'photo' && !a.art && !a.text ? photoTexture(a.id ?? '', aspect) : a.text && isShopArt(a.art ?? '') ? shopTexture(a.art!, a.text, aspect, Math.max(a.w, a.h)) : a.text && a.art ? slatCardTexture(a.art, a.text, aspect) : isProceduralArt(a.art) ? artCardTexture(a.art!, aspect) : null;
   if (t) refs.set(t, (refs.get(t) ?? 0) + 1);
   return t;
 }
 export function releaseCardTexture(t: THREE.Texture) {
   const n = (refs.get(t) ?? 1) - 1; if (n > 0) { refs.set(t, n); return; }
-  refs.delete(t); for (const [k, v] of cache) if (v === t) cache.delete(k); t.dispose();
+  refs.delete(t); for (const [k, v] of cache) if (v === t) cache.delete(k); releasePhotos(t); t.dispose();
 }
 
 /** Low-tier showcase impostor (oversight reshoot v3: "kids' blocks"): one riser row of period toys painted on a transparent
