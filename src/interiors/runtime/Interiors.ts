@@ -218,6 +218,11 @@ export class Interiors {
     const hy = this.frameYaw(L);
     return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
   }
+  /** The sidewalk just outside a unit's street door, built or not (missions send the player there); null: no such unit. */
+  entrance(unitId: string): { x: number; y: number; z: number } | null {
+    const e = this.units.get(unitId); if (!e) return null;
+    const d = unitDoor(e.u, e.b); return { x: d.x - e.u.nx * 1.5, y: d.y, z: d.z - e.u.nz * 1.5 };
+  }
   /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
    *  walk out and arrivals walk in (sim occupancy). */
   streetDoors(interiorId: string): { id: string; x: number; y: number; z: number }[] {

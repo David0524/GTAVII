@@ -131,6 +131,8 @@ export interface MissionHost {
   clock(): { minutes: number; date: string; weather?: string };
   /** has the active lead got this on him */
   hasItem?(item: string): boolean;
+  /** a room of this build by its id: the sidewalk at its street door, and whether being in it can be told; null: not built */
+  room?(id: string): { x: number; z: number; exact: boolean } | null;
   /** the payphone nearest to a point */
   nearestPhone?(x: number, z: number, r: number): { x: number; z: number } | null;
   state(): NarrativeState;
@@ -388,7 +390,10 @@ export class MissionRuntime {
     const tgt = this.where(ref), near = !tgt || Math.hypot(tgt.x - p.x, tgt.z - p.z) < 60;
     if (!ref || !p.where) return near;
     if (p.where.ids.includes(ref)) return true;
-    if (p.where.units.includes(ref) || p.where.ids.some((id) => this.interiorsById.has(id))) return false;
+    if (p.where.units.includes(ref)) return false;
+    // a room this build has is that room and no other: a diner at Feld's address is not his loft on nine (story run, M4)
+    const room = this.roomOf(ref); if (room) return !room.exact && p.where.ids.includes(room.id);
+    if (p.where.ids.some((id) => this.interiorsById.has(id))) return false;
     return near;
   }
 
@@ -415,7 +420,25 @@ export class MissionRuntime {
 
   private where(ref?: string) {
     if (ref && this.relocated && ref === this.relocated.from) return { x: this.relocated.x, z: this.relocated.z, name: this.places.resolve(ref)?.name ?? ref };
-    return ref ? this.places.resolve(this.interiorsById.get(ref)?.address ?? ref) : null;
+    if (!ref) return null;
+    const p = this.places.resolve(this.interiorsById.get(ref)?.address ?? ref);
+    // the room's own street door, not the middle of the block its address names (up to 120 m apart, and across an avenue)
+    const door = this.roomOf(ref.startsWith('loc.') ? `interior.${ref.slice(4)}` : ref);
+    return door ? { x: door.x, z: door.z, name: p?.name ?? this.interiorsById.get(ref)?.name ?? ref } : p;
+  }
+  private rooms = new Map<string, { x: number; z: number; exact: boolean; id: string }>();
+  /** Where the build has this room: its street door; `exact`: it can tell when the player is in it. A room inside another
+   *  (the Arden's back stairs, the Varelas vault) has the door of the one at the same address. Null: the build has neither. */
+  private roomOf(ref: string) {
+    if (!this.host.room || !ref.startsWith('interior.')) return null;
+    const had = this.rooms.get(ref); if (had) return had;
+    let r = this.host.room(ref), id = ref;
+    if (!r) {
+      const base = (a?: string) => a?.split('(')[0].trim(), mine = base(this.interiorsById.get(ref)?.address); if (!mine) return null;
+      for (const [k, v] of this.interiorsById) if (k !== ref && base(v.address) === mine && (r = this.host.room(k))) { id = k; r = { ...r, exact: false }; break; }
+    }
+    if (!r) return null;
+    const out = { ...r, id }; this.rooms.set(ref, out); return out;
   }
 
   // ---- encounters a trigger starts (gameplay request 25: narrative's content/triggers, run by gameplay's RandomEvents)

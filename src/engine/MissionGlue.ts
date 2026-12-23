@@ -38,7 +38,7 @@ export interface MissionGlueDeps {
   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
   addMoney: (cents: number) => void;
   money?: () => number;
-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
   /** play the cutscene that stands in for a dialogue objective (UI) */
   scene?: MissionHost['scene'];
   waitTo: (hhmm: string) => void;
@@ -145,7 +145,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
     } : undefined,
-    hasItem: d.hasItem, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
+    hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),
     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
     stealthBegin: (o, zone) => {

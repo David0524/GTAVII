@@ -73,3 +73,14 @@ test('the bridge to the sim: a refusal is heard, a late word about the last one 
   a.begin({ who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0 }); cb({ id: 'mission1', what: 'failed' }); assert.equal(a.state(), null); views.push({ id: 'mission2', agentId: 7 }); assert.ok(a.state());
   a.end('hold'); assert.deepEqual(held.at(-1), ['vehicle_role.ice_truck', 7]); assert.deepEqual(calls, ['mission1 npc.x', 'mission1 remove', 'mission2 truck', 'mission2 hold']); assert.equal(createMissionAgents({}, () => ''), undefined, 'a sim without agents');
 });
+
+test('a chase that ends in a tackle: reach is not enough, bringing him down is; without a tackle in the build, reach will do', () => {
+  const o = { type: 'chase', target: 'npc.a', catchDistanceM: 3, loseDistanceM: 120, finish: 'tackle' }, j = (s: Partial<AgentState>, q: object = o) => judgeChase(plan(q), q as never, st(s), O, 5, false);
+  assert.deepEqual([j({ distance: 1, tackled: false }), j({ distance: 1, tackled: true }), j({ distance: 1 }), j({ distance: 130, tackled: false })], [null, 'done', 'done', 'lost']);
+  assert.equal(j({ distance: 5, tackled: true }, { ...o, finish: undefined }), 'done', 'a tackle ends any chase'); assert.equal(plan({ type: 'chase', race: { to: 'E' }, target: 'npc.cab_driver' }).spec.race, true);
+  const calls: (number | null)[] = []; let hit = false, views: object[] = [];
+  const m = createMissionAgents({ startAgent: () => 1, stopAgent: () => true, get agentStates() { return views as never; } }, () => 'sedan', () => {}, { on: (p) => { calls.push(p); hit = false; }, hit: () => hit })!;
+  m.begin(plan(o).spec); assert.equal(m.state(), null); assert.deepEqual(calls, []); views = [{ id: 'mission1', agentId: 77, ...st({}) }];
+  assert.equal((m.state() as AgentState).tackled, false); m.state(); assert.deepEqual(calls, [77], 'marked once'); hit = true; assert.equal((m.state() as AgentState).tackled, true);
+  m.end('hold'); assert.deepEqual(calls, [77, null]); m.begin(plan({ type: 'follow', target: 'char.l' }).spec); views = [{ id: 'mission2', agentId: 5, ...st({}) }]; assert.equal((m.state() as AgentState).tackled, undefined, 'a man to follow is not one to tackle');
+});

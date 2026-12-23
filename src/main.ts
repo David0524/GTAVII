@@ -738,6 +738,7 @@ async function main() {
         x.g.on('wasted', () => M.fail('Wasted')); x.g.on('arrested', () => M.fail('Arrested')); // the respawn itself is below, mission or not
         // stealth objectives: detected → the objective's onSpotted (fail unless it says otherwise); a bluff is
         // offered as a choice (talk your way out / give it up) until narrative scripts bluff dialogue
+        x.g.on('tackle', (e: { target: string | null; hit: boolean }) => { if (e.hit && e.target && e.target === tackling.id) tackling.hit = true; });
         x.g.on('stealth', (e: { kind: string; resolution?: string }) => {
           if (e.kind !== 'spotted') return;
           if (e.resolution === 'detected') M.fail('Spotted');
@@ -1196,6 +1197,8 @@ async function main() {
     player: () => player.pos, road: (x, z) => heightAt(x, z),
     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
   });
+  /** the man a mission has the player chasing, for gameplay's tackle */
+  const tackling: { id: string | null; hit: boolean } = { id: null, hit: false };
   let openChoice: ((id: string | null) => void) | null = null;
   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
@@ -1604,8 +1607,11 @@ async function main() {
       payLead,
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
-      stage: (people, at, room) => castStage.stage(people, at, room), staged: (who) => castStage.where(who), hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
-      agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`)),
+      stage: (people, at, room) => castStage.stage(people, at, room), staged: (who) => castStage.where(who), room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+      agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
+        on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
+        hit: () => tackling.hit,
+      }),
       switchLead: async (lead, to, cut) => {
         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
