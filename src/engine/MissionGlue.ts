@@ -8,6 +8,8 @@
 import * as THREE from 'three/webgpu';
 import { Places, type PlaceRec, type StreetRec } from '../mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState, type DialogueLine } from '../mission/MissionRuntime';
+import type { MissionAgents } from './MissionAgents';
+import type { SceneStaging } from '../mission/staging';
 import { speakerName } from '../cinematics/content';
 import { readingTime } from '../cinematics/Timeline';
 import { settleLine, type LineEnd } from './settleLine';
@@ -34,7 +36,7 @@ export interface MissionGlueDeps {
   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
   addMoney: (cents: number) => void;
   money?: () => number;
-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; wanted?: MissionHost['wanted'];
+  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; agents?: MissionAgents; stage?: MissionHost['stage']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
   /** play the cutscene that stands in for a dialogue objective (UI) */
   scene?: MissionHost['scene'];
   waitTo: (hhmm: string) => void;
@@ -64,6 +66,11 @@ export interface MissionGlueDeps {
   releaseMissionVehicle?: (role: string) => void;
   missionVehicle?: MissionHost['missionVehicle'];
 }
+
+interface PhotoApi { beginPhoto?(o: unknown): boolean; photoState?(): 'pending' | 'taken' | 'spotted' | null; endPhoto?(): void }
+/** who stands where in each dialogue (narrative): "mission#objective" */
+const stagingFile = Object.values(import.meta.glob('/content/scene_staging.json', { eager: true, import: 'default' }))[0] as { scenes?: SceneStaging[] } | undefined;
+const staging = new Map((stagingFile?.scenes ?? []).map((s) => [`${s.mission}#${s.objective}`, s]));
 
 interface HorseApi {
   bindHorse?(at: [number, number] | { id: number }): number | null;
@@ -112,7 +119,10 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', e); },
-    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, wanted: d.wanted,
+    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how),
+    stage: d.stage, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
+    photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
+    wanted: d.wanted, switchLead: d.switchLead,
     sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo,
     missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
     missionLines: () => d.gameplay()?.missionLines() ?? [],

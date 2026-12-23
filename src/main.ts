@@ -34,6 +34,7 @@ import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
 const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
+const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries, speakerName } from './cinematics/content';
@@ -44,6 +45,9 @@ import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
+import { createCastStage, type StageBody } from './engine/CastStage';
+import { HERO_CHILDREN } from './interiors/heroChildren';
+import { createMissionAgents } from './engine/MissionAgents';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
 import { doorWalk, findDoor } from './engine/DoorSteer';
@@ -726,6 +730,7 @@ async function main() {
       });
       x.g.on('notice', (e: { kind: string; target?: string; distance?: number; yaw?: number }) => {
         if (e.kind === 'lunge' && e.distance && e.yaw !== undefined && !driving?.driving) player.lunge(e.yaw, e.distance, 0.2); // melee lock-on step (gameplay adc969d5)
+        if (e.kind === 'photoTaken' || e.kind === 'photoMissed') uiEvents.emit('photo', { ok: e.kind === 'photoTaken', reason: (e as { why?: 'far' | 'frame' | 'blocked' }).why });
         if (e.kind === 'jammed' || e.kind === 'downed' || e.kind === 'spared' || e.kind === 'cleared' || e.kind === 'revived') uiEvents.emit('combatNotice', { kind: e.kind, onPlayer: e.target === undefined || e.target === 'player' });
       });
       x.g.on('shot', (e: { player?: boolean; jammed?: boolean }) => { if (e.player && !e.jammed) (body as Partial<ArmedBody>).fire?.(); }); // recoil on the player's body only
@@ -1172,6 +1177,28 @@ async function main() {
   // gameplay fh24 / oversight P1: UI's Choices.ask keeps only the newest resolver, so a choice menu replaced by another
   // (or closed by a screen opening over it) never answers and its asker waits forever (the elevator stuck in 'choosing').
   // Every resolver here is a Promise's, so answering the superseded one with null is safe (a no-op if it was answered).
+  /** Play as another lead: the one before gets out of his car (it waits for him) and stays where he is. `to`: the next
+   *  scene's place; else wherever the new lead was. UI's lead picker and the missions' switch_to both come here. */
+  const changeLead = (id: string, to: { x: number; z: number } | null): boolean => {
+    if (!party.leads.has(id) || id === party.activeId) return false;
+    driving?.leaveFor(party.activeId); storeActiveLead();
+    if (!party.switchTo(id)) return false;
+    driving?.backTo(id);
+    const at = party.active.at; if (to) Object.assign(at, { x: to.x, z: to.z, y: heightAt(to.x, to.z) + SIDEWALK_H });
+    player.teleport(at.x, at.y, at.z, at.heading); placeAt(); spawnLeadBody(); uiEvents.emit('lead', { id: id as never });
+    return true;
+  };
+  /** the people of the missions' scenes (engine/CastStage.ts) */
+  const castStage = createCastStage({
+    ready: () => !!chars,
+    spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: 7, archetype: who }, signal)) as unknown as Promise<StageBody>,
+    bind: (who, ch) => castBodies.add(who, ch),
+    slots: (room) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []) as never,
+    streetDoors: (room) => interiors?.streetDoors(HERO_CHILDREN[room] ?? room) ?? [],
+    inside: (room) => !!insideWhere && (insideWhere.ids.includes(room) || insideWhere.units.includes(room)),
+    player: () => player.pos, road: (x, z) => heightAt(x, z),
+    ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
+  });
   let openChoice: ((id: string | null) => void) | null = null;
   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
@@ -1337,8 +1364,7 @@ async function main() {
     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
     act: (a) => {
       if (a.kind === 'switchLead') {
-        storeActiveLead(); if (!party.switchTo(a.lead)) return { ok: false, text: 'Not available' };
-        const t = party.active.at; player.teleport(t.x, t.y, t.z, t.heading); placeAt(); spawnLeadBody(); uiEvents.emit('lead', { id: a.lead }); return { ok: true };
+        return changeLead(a.lead, null) ? { ok: true } : { ok: false, text: 'Not available' };
       }
       if (a.kind === 'waypoint') return { ok: true };
       if ((a.kind === 'buy' || a.kind === 'sell') && gp) {
@@ -1420,6 +1446,7 @@ async function main() {
         // base.context() from inside the override recursed: no touch context button at all, board 17)
         const gpContextOf = base.context.bind(base);
         touchHost = Object.assign(base, {
+          photoReady: () => !!gp?.g.photoReady(), takePhoto: () => { gp?.g.takePhoto(); },
           // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
           doContext: ((d: unknown) => {
             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
@@ -1459,6 +1486,8 @@ async function main() {
     prompts: () => (driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
     newGame: () => {
+      // how the leads feel about people when the story opens (narrative's relationship_seeds.json; every trust gate counts from these)
+      narrativeState.relationships = { ...(RELATIONSHIP_SEEDS.seeds ?? {}), ...narrativeState.relationships };
       loadReport.mark('new-game');
       // M1's named cast (its giver and escort) prebuilt behind the card (?prebuild=0 turns it off, for A/B card times)
       if (params.get('prebuild') !== '0') { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
@@ -1584,6 +1613,19 @@ async function main() {
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
+      stage: (people, at, room) => castStage.stage(people, at, room),
+      agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`)),
+      switchLead: async (lead, to, cut) => {
+        const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
+        document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
+        const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+        try {
+          if (cut !== 'hard') await wait(550);
+          const ok = changeLead(lead, to);
+          for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
+          return ok;
+        } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
+      },
       wanted: () => { const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string } } | undefined; const ph = g?.player && g.policeSys?.phase(g.player.id); return !!ph && ph !== 'none' && ph !== 'cooling'; },
       addMoney: (cents) => payLead(party.activeId, cents),
       waitTo: (t) => setTime(t),
@@ -1936,11 +1978,12 @@ async function main() {
     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
     if (missions && sim && (keepClearT -= dt) <= 0) {
       keepClearT = 0.5;
+      worldClock.nextPinnedDate = missions.pinnedDate(); // the calendar waits for the story
       const pts = missions.keepClearPoints(), key = pts.map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(';');
       if (key !== keepClearKey) { keepClearKey = key; sim.setKeepClear(pts); }
     }
     if (randomEvents && playing && !frozen && (randomT += dt) >= 1) { const t = randomT; randomT = 0; guard.run('random events', () => randomEvents!.update(t)); }
-    castBodies.update();
+    castBodies.update(); if (playing) guard.run('cast stage', () => castStage.update(dt));
     for (const c of companions) guard.run('companions', () => {
       if (c.cast.down) { c.ch.update(dt); return; } // killed: he lies where he fell
       // 1.6 m off the player's right shoulder, matching the player's pace (engine/companionFollow.ts)

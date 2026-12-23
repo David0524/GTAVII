@@ -87,3 +87,42 @@ test('a cutscene that stands in for a dialogue: its lines stay unspoken, their e
   r.rt.begin(r.def); for (let i = 0; i < 12; i++) await new Promise((f) => setTimeout(f, 0));
   assert.deepEqual(shown, ['Not yet.', null]); assert.deepEqual([said, asked, r.cur()], [[], 0, 'end']); assert.ok(flags['flag.heard'] && flags['flag.b'] && !flags['flag.a']);
 });
+
+test('switch_to with a cut: the lead changes by itself, at the next scene; without one the player does it', async () => {
+  const flush = async () => { for (let i = 0; i < 6; i++) { r.run(0.5); await new Promise((f) => setTimeout(f, 0)); } };
+  const asked: unknown[] = []; let r = rig([{ id: 's', type: 'switch_to', character: 'b', cut: 'transition' }, { id: 'd', type: 'photo', at: HERE }], { playAs: 'l' }, { switchLead: async (l, to, cut) => { asked.push([l, to && Math.round(to.x), cut]); r.p.lead = l; return true; } });
+  r.rt.begin(r.def); await flush(); assert.deepEqual(asked, [['b', Math.round(at.x), 'transition']]); assert.notEqual(r.cur(), 's');
+  r = rig([{ id: 's', type: 'switch_to', character: 'b' }, END], {}, { switchLead: async () => { throw new Error('not asked for'); } }); r.rt.begin(r.def); await flush(); assert.equal(r.cur(), 's');
+  r.p.lead = 'b'; await flush(); assert.equal(r.cur(), 'end');
+  const w = console.error; console.error = () => {}; r = rig([{ id: 's', type: 'switch_to', character: 'b', cut: 'hard' }, END], {}, { switchLead: async () => { throw new Error('x'); } }); r.rt.begin(r.def); await flush(); console.error = w;
+  assert.equal(r.cur(), 's'); r.p.lead = 'b'; await flush(); assert.equal(r.cur(), 'end', 'a switch that breaks can still be made by hand');
+});
+
+test('a scene set in a room waits until the player is in it, and still plays if the room cannot be entered', async () => {
+  const said: string[] = [], hooks: Partial<MissionHost> = { switchLead: async () => true, loadDialogue: async () => ({ lines: [{ id: 'l', text: 'Hello.' }] }), say: async (l) => { said.push(l.id); } };
+  const mk = () => { const r = rig([{ id: 'd', type: 'dialogue', script: 'dlg.x', marker: 'interior.room', text: 'Talk' }, END], {}, hooks); (r.rt as unknown as { interiorsById: Map<string, unknown> }).interiorsById.set('interior.room', { address: HERE, name: 'The Room' }); said.length = 0; return r; };
+  const flush = async (r: ReturnType<typeof mk>, s: number) => { for (let i = 0; i < s * 2; i++) { r.run(0.5); await new Promise((f) => setTimeout(f, 0)); } };
+  const a = mk(); a.p.x += 300; a.rt.begin(a.def); await flush(a, 70); assert.deepEqual(said, []); assert.equal(a.hud.at(-1), 'Go into The Room');
+  Object.assign(a.p, { x: at.x, interior: 'hero', where: { ids: ['interior.room'], units: [] } }); await flush(a, 3); assert.deepEqual(said, ['l']); assert.equal(a.cur(), 'end');
+  const warn = console.warn; console.warn = () => {}; const b = mk(); b.rt.begin(b.def); await flush(b, 50); assert.deepEqual(said, []); await flush(b, 15); console.warn = warn; assert.deepEqual(said, ['l'], 'at the door for a minute: the story goes on');
+});
+
+test('photo: done by the picture only; being seen fails it; an optional one can be walked away from, and then brings nothing', () => {
+  let state: 'pending' | 'taken' | 'spotted' = 'pending', here = true; const began: unknown[] = [], given: string[] = [];
+  const hooks: Partial<MissionHost> = { photoBegin: (o) => { began.push(o); return here; }, photoState: () => state, giveItem: (i) => { given.push(i); return true; } };
+  const shot: Partial<Objective> = { id: 'p', type: 'photo', at: HERE, subject: 'char.w', avoidSpottedM: 12, onComplete: { items: ['item.print'] } };
+  const a = rig([shot, END], { fail: [{ type: 'spotted', by: 'char.w' }] }, hooks); a.rt.begin(a.def); a.run(120); assert.equal(a.cur(), 'p'); assert.equal((began[0] as { spottedM: number }).spottedM, 12);
+  state = 'taken'; a.run(1); assert.equal(a.cur(), 'end'); assert.deepEqual(given, ['item.print']);
+  state = 'spotted'; const b = rig([shot, END], {}, hooks); b.rt.begin(b.def); b.run(1); assert.equal(b.ends[0].reason, 'Spotted');
+  state = 'pending'; given.length = 0; const c = rig([{ ...shot, optional: true }, END], {}, hooks); c.rt.begin(c.def); c.run(5); c.p.x += 100; c.run(1); assert.equal(c.cur(), 'end'); assert.deepEqual(given, []);
+  const d = rig([shot, END], {}, hooks); d.rt.begin(d.def); d.run(5); d.p.x += 100; d.run(5); assert.equal(d.cur(), 'p', 'not optional: it waits');
+  const warn = console.warn; console.warn = () => {}; here = false; const e = rig([shot, END], {}, hooks); e.p.x += 500; e.rt.begin(e.def); e.run(120); assert.equal(e.ends.length, 0, 'far off: nobody is expected yet'); e.p.x -= 500; e.run(60); console.warn = warn; assert.equal(e.ends[0]?.reason, 'They never showed');
+});
+
+test('the people of the next scene are on their way before the player is, stay through it, and are let go after', async () => {
+  const log: string[] = [], hooks: Partial<MissionHost> = { stage: (p, at2, room) => { const n = p.map((x) => x.who).join(); log.push(`+${n}${room ? ` in ${room}` : ''}`); return () => log.push(`-${n}`); }, loadDialogue: async () => ({ lines: [{ id: 'l', speaker: 'char.a', text: 'Hi.' }, { id: 'm', speaker: 'l', text: 'Hi.' }] }) };
+  const r = rig([{ id: 'go', type: 'goto', to: 'W 23rd St & 7th Ave' }, { id: 'd', type: 'dialogue', script: 'dlg.x' }, { ...END, to: 'W 42nd St & 8th Ave' }], {}, hooks), flush = async () => { for (let i = 0; i < 6; i++) { r.run(0.5); await new Promise((f) => setTimeout(f, 0)); } };
+  r.rt.begin(r.def); await flush(); assert.deepEqual(log, ['+char.a'], 'while he is still walking there');
+  const w = places.resolve('W 23rd St & 7th Ave')!; Object.assign(r.p, { x: w.x, z: w.z }); await flush(); assert.equal(r.cur(), 'end'); assert.deepEqual(log, ['+char.a'], 'one body, not two');
+  r.rt.fail('x'); assert.deepEqual(log, ['+char.a', '-char.a']);
+});
