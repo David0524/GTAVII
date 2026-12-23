@@ -1,0 +1,981 @@
+From d9222e2a0e8f8ad354a83d910aca8fb05f446e9e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 14:10:42 +0000
+Subject: [PATCH] Missions: people are in their scenes, and photographs have to
+ be taken
+
+- Named speakers were never placed. A mission now brings the people of its next scene before the player arrives
+  (engine/CastStage.ts): in the room's seat for them, or on the sidewalk facing him; they leave once he is away. Who and
+  where: narrative's scene_staging.json when content has it, else whoever speaks. A telephone brings nobody. They can be
+  hurt, and a death in the running job fails it.
+- Photo objectives passed after 3 s. They now need the subject in frame, big enough, in plain sight, and the shutter
+  ("Take the picture" on the context button, the camera button on touch). Being noticed fails where content says so.
+- `spotted` is read for photographs. An optional photo can be walked away from, and then brings nothing.
+- The engine tells gameplay the date, so dated payouts arrive.
+- The gate checks that every dialogue has its speakers. 71 entries down to 47; unread fields 45 to 39.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/CastStage.ts          | 118 +++++++++++++++++++++++++++++++
+ src/engine/GameplayGlue.ts       |   3 +-
+ src/engine/MissionGlue.ts        |  12 +++-
+ src/gameplay/index.ts            |  41 ++++++++++-
+ src/gameplay/missions/photo.ts   |  31 ++++++++
+ src/gameplay/tests/photo.test.ts |  35 +++++++++
+ src/main.ts                      |  17 ++++-
+ src/mission/MissionRuntime.ts    |  97 ++++++++++++++++++++++---
+ src/mission/staging.ts           |  30 ++++++++
+ tests/castStage.test.ts          |  52 ++++++++++++++
+ tests/contentFields.test.ts      |   2 +-
+ tests/fixtures/field_debt.json   |   5 --
+ tests/fixtures/mission_debt.json |  24 -------
+ tests/missionGate.test.ts        |  33 +++++++--
+ tests/missionRules.test.ts       |  20 ++++++
+ 15 files changed, 469 insertions(+), 51 deletions(-)
+ create mode 100644 src/engine/CastStage.ts
+ create mode 100644 src/gameplay/missions/photo.ts
+ create mode 100644 src/gameplay/tests/photo.test.ts
+ create mode 100644 src/mission/staging.ts
+ create mode 100644 tests/castStage.test.ts
+
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+new file mode 100644
+index 00000000..56798d89
+--- /dev/null
++++ b/src/engine/CastStage.ts
+@@ -0,0 +1,118 @@
++/**
++ * The people of a mission's scenes: brought before the player gets there, in the seat the room has for them or standing
++ * round the spot, facing whom they should, and gone only when he is out of sight of them.
++ *  - Indoors they wait for the room to be built, then take the slot named for them; without one they stand by the
++ *    street door, or by the player when the room has none (an upstairs floor).
++ *  - Outdoors they stand on a sidewalk: raised ground at kerb height, open sky above, nobody's wall in the way.
++ * Bodies go through CastBodies, so they can be hurt and photographed.
++ */
++import * as THREE from 'three/webgpu';
++import type { CastBody, CastHandle } from './CastBodies';
++import { halfCircle, type StagePerson } from '../mission/staging';
++
++type V3 = { x: number; y: number; z: number };
++export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void }
++export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number }
++export interface CastStageDeps {
++  /** the character factory is up */
++  ready(): boolean;
++  spawn(who: string, signal: AbortSignal): Promise<StageBody>;
++  bind(who: string, ch: CastBody): CastHandle;
++  /** the room's places, [] while it isn't built */
++  slots(room: string): StageSlot[];
++  streetDoors(room: string): V3[];
++  inside(room: string): boolean;
++  player(): V3;
++  /** the first solid thing straight down from y0: its height, or null */
++  ground(x: number, z: number, y0: number): number | null;
++  /** terrain height: the roadway */
++  road(x: number, z: number): number;
++}
++/** outdoors: brought when the player is this near; gone when he is this far from them */
++const NEAR = 150, FAR = 45;
++/** a sidewalk is this much above the roadway (m) */
++const KERB: [number, number] = [0.08, 0.4];
++const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms' };
++
++interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number }) | null; ending: boolean; scene: Scene }
++interface Scene { at: { x: number; z: number }; room: string | null; actors: Actor[] }
++
++/** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
++export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: number, z: number): { x: number; y: number; z: number } | null {
++  for (let r = 0; r <= 26; r += 2) for (let k = 0; k < (r ? 16 : 1); k++) {
++    const a = (k / 16) * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r, road = d.road(px, pz), y = d.ground(px, pz, road + 40);
++    if (y !== null && y - road >= KERB[0] && y - road <= KERB[1]) return { x: px, y, z: pz };
++  }
++  return null;
++}
++
++export function createCastStage(d: CastStageDeps) {
++  const actors = new Set<Actor>();
++  const slotFor = (p: StagePerson, slots: StageSlot[]) => slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === p.who.replace(/^(char|npc)\./, '')) ?? null;
++
++  /** places for a scene's people; null: not yet (the room isn't built, the street isn't loaded) */
++  const place = (s: Scene): boolean => {
++    const pl = d.player();
++    if (s.room) {
++      const slots = d.slots(s.room), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
++      for (const a of s.actors) { const q = slotFor(a.person, slots); if (q) a.at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.pose === 'sit' || a.person.pose === 'sit' ? q.seat : undefined }; else rest.push(a); }
++      if (!rest.length) return true;
++      const door = d.streetDoors(s.room)[0], seated = s.actors.find((a) => a.at)?.at; if (!seated && !door && !here) return false;
++      const c = seated ?? door ?? pl, from = door ?? pl, spots = halfCircle(c, from, rest.length, seated ? 1.4 : 2.6);
++      rest.forEach((a, i) => { a.at = { ...spots[i], y: c.y, yaw: 0 }; });
++      return true;
++    }
++    if (Math.hypot(pl.x - s.at.x, pl.z - s.at.z) > NEAR) return false;
++    const c = sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
++    halfCircle(c, pl, s.actors.length).forEach((q, i) => {
++      const road = d.road(q.x, q.z), y = d.ground(q.x, q.z, road + 40), ok = y !== null && y - road >= KERB[0] && y - road <= KERB[1];
++      s.actors[i].at = ok ? { ...q, y: y!, yaw: 0 } : { x: c.x + (i - (s.actors.length - 1) / 2) * 0.8, y: c.y, z: c.z, yaw: 0 };
++    });
++    return true;
++  };
++  const faceYaw = (a: Actor): number | null => {
++    const f = a.person.faces, other = f && f !== 'player' ? a.scene.actors.find((b) => b !== a && b.who.endsWith(f)) : null;
++    if (f && f !== 'player' && !other) return null; // a thing: as he was placed
++    const t = other?.at ?? d.player(); return Math.atan2(t.x - a.at!.x, t.z - a.at!.z); // bodies face +Z
++  };
++  const enter = (a: Actor) => {
++    const ac = a.ac = new AbortController();
++    void d.spawn(a.who, ac.signal).then((ch) => {
++      if (ac.signal.aborted || !a.at) { ch.object.removeFromParent(); ch.dispose(); return; }
++      a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); ch.object.rotation.y = a.at.seat !== undefined ? a.at.yaw : faceYaw(a) ?? a.at.yaw;
++      if (a.at.seat !== undefined) ch.setSeat(new THREE.Matrix4().makeRotationY(a.at.yaw).setPosition(a.at.x, a.at.y + a.at.seat, a.at.z), { hip: true, clip: 'sit' });
++      else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose]) ch.act(POSE[a.person.pose]);
++      a.cast = d.bind(a.who, ch);
++    }).catch((e) => { a.ac = null; if ((e as Error)?.name !== 'AbortError') { actors.delete(a); console.error(`[stage] ${a.who} failed to build`, e); } });
++  };
++  const leave = (a: Actor) => { a.ac?.abort(); a.cast?.release(); if (a.ch) { a.ch.object.removeFromParent(); a.ch.dispose(); } actors.delete(a); };
++  const look = new THREE.Vector3();
++  return {
++    /** Bring these people to a scene; the return lets them go (they stay until the player is away from them). */
++    stage(people: StagePerson[], at: { x: number; z: number }, room: string | null): () => void {
++      const s: Scene = { at, room, actors: [] };
++      for (const person of people) {
++        // he is still standing there from the scene before, in the same place: he stays, and belongs to this one
++        const here = [...actors].find((a) => a.who === person.who && a.scene.room === room && Math.hypot(a.scene.at.x - at.x, a.scene.at.z - at.z) < 5);
++        if (here) { here.ending = false; here.person = person; here.scene = s; s.actors.push(here); continue; }
++        for (const a of [...actors]) if (a.who === person.who) leave(a);
++        const a: Actor = { who: person.who, person, ch: null, cast: null, ac: null, at: null, ending: false, scene: s }; actors.add(a); s.actors.push(a);
++      }
++      return () => { for (const a of s.actors) if (a.scene === s) { a.ending = true; if (!a.ch) leave(a); } };
++    },
++    update(dt: number) {
++      if (!d.ready()) return;
++      const pl = d.player(), scenes = new Set([...actors].map((a) => a.scene));
++      for (const s of scenes) if (s.actors.some((a) => !a.at) && place(s)) for (const a of s.actors) if (!a.ac) enter(a);
++      for (const a of [...actors]) {
++        if (!a.ch) continue;
++        const p = a.ch.object.position, far = Math.hypot(p.x - pl.x, p.z - pl.z);
++        if (a.ending && (far > FAR || (a.scene.room && !d.inside(a.scene.room)))) { leave(a); continue; }
++        if (!a.cast?.down) a.ch.lookAt((a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + 1.55, pl.z) : null);
++        if (far < 90) a.ch.update(dt);
++      }
++    },
++    /** who is in the world now (tests, __T74) */
++    get present() { return [...actors].filter((a) => a.ch).map((a) => a.who); },
++  };
++}
+diff --git a/src/engine/GameplayGlue.ts b/src/engine/GameplayGlue.ts
+index 7926bae6..1201a041 100644
+--- a/src/engine/GameplayGlue.ts
++++ b/src/engine/GameplayGlue.ts
+@@ -9,6 +9,7 @@
+  * Doors (interiors doorsForChunk), vehicles (player driving) and talkables (mission runtime) bind when
+  * those land in the main game; gameplay's own fallbacks cover them until then.
+  */
++import { worldClock } from '../world/Clock';
+ import * as THREE from 'three/webgpu';
+ import { Gameplay, type Quality } from '../gameplay';
+ import { RapierWorldQuery } from '../gameplay/scene/RapierWorldQuery';
+@@ -85,7 +86,7 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
+     update(dt, ctx) {
+       const t0 = performance.now();
+       if (o.lead() !== boundLead) { boundLead = o.lead(); bind(); }
+-      g.setClock({ minutes: ctx.minutes });
++      g.setClock({ minutes: ctx.minutes, date: worldClock.date }); // the date pays the dated rewards (Vito's at Labor Day)
+       // in a car, Driving sets speed/vehicle itself
+       g.setContext(ctx.inCar ? { raining: ctx.raining, device: ctx.device } : { speed: Math.hypot(o.player.vel.x, o.player.vel.z), sprinting: ctx.sprinting, raining: ctx.raining, device: ctx.device, crouch: o.player.crouched });
+       g.update(dt);
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index b3481cf0..d1953e2d 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -8,6 +8,7 @@
+ import * as THREE from 'three/webgpu';
+ import { Places, type PlaceRec, type StreetRec } from '../mission/places';
+ import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState, type DialogueLine } from '../mission/MissionRuntime';
++import type { SceneStaging } from '../mission/staging';
+ import { speakerName } from '../cinematics/content';
+ import { readingTime } from '../cinematics/Timeline';
+ import { settleLine, type LineEnd } from './settleLine';
+@@ -34,7 +35,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
++  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; stage?: MissionHost['stage']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -65,6 +66,11 @@ export interface MissionGlueDeps {
+   missionVehicle?: MissionHost['missionVehicle'];
+ }
+ 
++interface PhotoApi { beginPhoto?(o: unknown): boolean; photoState?(): 'pending' | 'taken' | 'spotted' | null; endPhoto?(): void }
++/** who stands where in each dialogue (narrative): "mission#objective" */
++const stagingFile = Object.values(import.meta.glob('/content/scene_staging.json', { eager: true, import: 'default' }))[0] as { scenes?: SceneStaging[] } | undefined;
++const staging = new Map((stagingFile?.scenes ?? []).map((s) => [`${s.mission}#${s.objective}`, s]));
++
+ interface HorseApi {
+   bindHorse?(at: [number, number] | { id: number }): number | null;
+   beginHerd?(s: { from: [number, number]; to: [number, number]; radius?: number; wary_m?: number; push_m?: number }): boolean;
+@@ -112,7 +118,9 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
+     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
+     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', e); },
+-    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, wanted: d.wanted, switchLead: d.switchLead,
++    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, stage: d.stage, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
++    photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
++    wanted: d.wanted, switchLead: d.switchLead,
+     sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo,
+     missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
+     missionLines: () => d.gameplay()?.missionLines() ?? [],
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 2a27d888..f4208be2 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -64,6 +64,7 @@ import { Seating, type Guest, type Table } from './economy/seating';
+ import { Tells, type TellSubject } from './economy/tells';
+ import { marketPlan, banquetPlan, roomRound, saboteurScene, specRoom, type MarketSpec, type PerkSpec, type DeferredSpec } from './data/sideAdapter';
+ import { startRace, stepRace, type RaceState } from './missions/race';
++import { judgePhoto, type PhotoObjective } from './missions/photo';
+ import { Take, type ShotList } from './missions/stunt';
+ import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
+ import type { CrimeKind as _CK } from './police/crime';
+@@ -195,7 +196,7 @@ export type InteractKind = 'item' | 'door' | 'vendor' | 'vehicle' | 'person' | '
+ /** Every context verb, what kind of thing it acts on. All of them are on the one `use` key (F / pad Y / touch context button). */
+ export const INTERACT_VERBS: Record<string, InteractKind> = {
+   surrender: 'police', payOff: 'police',
+-  exitVehicle: 'self', holdOn: 'self', dropBody: 'self',
++  exitVehicle: 'self', photo: 'self', holdOn: 'self', dropBody: 'self',
+   restrain: 'person', tackle: 'person', takedown: 'person', talk: 'person', greet: 'person', apologise: 'person', leanOnWitness: 'person', shoveBack: 'person', spare: 'person',
+   loadQuarry: 'vehicle', stowBody: 'vehicle', enterVehicle: 'vehicle',
+   carryBody: 'body',
+@@ -209,7 +210,7 @@ export const INTERACT_VERBS: Record<string, InteractKind> = {
+   cover: 'cover', leaveCover: 'cover',
+ };
+ /** contextAction's priority, highest first (when two are in reach the first wins; the order is the code's, listed for UI and QA). */
+-export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'holdOn', 'restrain', 'loadQuarry', 'tackle', 'stowBody', 'dropBody', 'carryBody', 'pickUp', 'takedown', 'answerPhone', 'enterVehicle', 'usePhone', 'openHydrant', 'talk', 'door', 'grabSpill', 'buy', 'shine', 'monte', 'spare', 'shoveBack', 'sootheHorse', 'takeHalter', 'douse', 'collect', 'leanOnWitness', 'apologise', 'greet', 'leaveCover', 'cover'] as const;
++export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'photo', 'holdOn', 'restrain', 'loadQuarry', 'tackle', 'stowBody', 'dropBody', 'carryBody', 'pickUp', 'takedown', 'answerPhone', 'enterVehicle', 'usePhone', 'openHydrant', 'talk', 'door', 'grabSpill', 'buy', 'shine', 'monte', 'spare', 'shoveBack', 'sootheHorse', 'takeHalter', 'douse', 'collect', 'leanOnWitness', 'apologise', 'greet', 'leaveCover', 'cover'] as const;
+ /**
+  * Fallback glyphs until the engine calls `bindKeyGlyphs` with its live bindings (it owns src/input/Input.ts, and the
+  * player can rebind). These mirror the engine's map as of today: one F 'use' key for everything, cars included.
+@@ -1157,6 +1158,37 @@ export class Gameplay {
+       this.cast.delete(id); this.essential.delete(id); this.actors.delete(id); this.healthSys.remove(id); this.melee.remove(id);
+     };
+   }
++  // ------------------------------------------------------------------ photo objectives (missions/photo.ts)
++  private photo: { o: PhotoObjective & { spottedM?: number }; state: 'pending' | 'taken' | 'spotted'; seenT: number } | null = null;
++  /** seconds a subject has to look at the photographer from too close before he knows */
++  static PHOTO_SPOT_S = 1.2;
++  /** A photo objective begins: true once its people are in the world (bindCast). `spottedM`: closer than this, face to face, he notices. */
++  beginPhoto(o: PhotoObjective & { spottedM?: number }): boolean {
++    if ([o.subject, o.with].some((id) => id && !this.photoFind(id))) return false;
++    this.photo = { o, state: 'pending', seenT: 0 }; return true;
++  }
++  photoState() { return this.photo?.state ?? null; }
++  endPhoto() { this.photo = null; }
++  /** a photo objective is on (UI's camera button) */
++  photoReady() { return this.photo?.state === 'pending' && !this.pc.vehicle; }
++  private photoFind(id: string) { const c = this.cast.get(id); return c && !this.healthSys.state(id)?.dead ? { id, pos: c.pos() } : null; }
++  private photoClear = (a: V3, b: V3) => { const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], hit = this.world.ray(a, norm(d), Math.hypot(...d) - 0.4); return !hit || hit.material === 'glass'; };
++  /** What is wrong with the picture he would take now; null: nothing. */
++  private photoMiss() { return this.photo && this.player ? judgePhoto(this.photo.o, this.player.aim(), (id) => this.photoFind(id), this.photoClear) : 'gone'; }
++  /** The shutter. True: that is the picture. A miss says why (notice photoMissed). */
++  takePhoto(): boolean {
++    if (!this.photo || !this.photoReady()) return false;
++    const why = this.photoMiss(), subject = this.photo.o.subject ?? null;
++    if (why) { this.emit('notice', { kind: 'photoMissed', why, subject }); return false; }
++    this.photo.state = 'taken'; this.emit('notice', { kind: 'photoTaken', subject }); return true;
++  }
++  private updatePhoto(dt: number) {
++    const P = this.photo; if (!P || P.state !== 'pending' || !P.o.spottedM || !P.o.subject || !this.player) return;
++    const s = this.cast.get(P.o.subject), p = this.player.position(); if (!s) return;
++    const q = s.pos(), dx = p[0] - q[0], dz = p[2] - q[2], d = Math.hypot(dx, dz), y = s.yaw();
++    const sees = d < P.o.spottedM && (-Math.sin(y) * dx - Math.cos(y) * dz) / (d || 1) > 0.3 && this.photoClear([q[0], q[1] + 1.6, q[2]], [p[0], p[1] + 1.5, p[2]]);
++    P.seenT = sees ? P.seenT + dt : 0; if (P.seenT >= Gameplay.PHOTO_SPOT_S) P.state = 'spotted';
++  }
+   private pedPruneT = 1;
+   /**
+    * Forget sim peds the sim no longer has (streamed out, despawned). Without this every ped ever seen stayed an actor,
+@@ -2126,12 +2158,13 @@ export class Gameplay {
+     const v = this.contextAction(); this.ctxCache = { key, v }; return v;
+   }
+   private ctxCache: { key: string; v: ReturnType<Gameplay['contextAction']> } | null = null;
+-  contextAction(): { kind: 'douse' | 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
++  contextAction(): { kind: 'photo' | 'douse' | 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+     if (!this.player) return null;
+     const p = this.player.position();
+     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
+     if (enc) return this.inv.ensure(this.player.lead).money >= 1000 && enc.corrupt !== undefined ? { kind: 'payOff', label: 'Pay off', target: enc.id } : { kind: 'surrender', label: 'Hands up', target: enc.id };
+     if (this.pc.vehicle) return this.externalDriving ? null : { kind: 'exitVehicle', label: 'Get out' };
++    if (this.photo && this.photoReady() && !this.photoMiss()) return { kind: 'photo', label: 'Take the picture', target: this.photo.o.subject };
+     if (this.breakFree) return { kind: 'holdOn', label: 'Hold on!', target: this.breakFree.id };
+     for (const q of this.chaseTargets.keys()) { const a = this.ai.agents.get(q); if (a?.knockedOut && !this.restrained.has(q) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 2) return { kind: 'restrain', label: 'Restrain', target: q }; }
+     if ([...this.restrained.values()].some((r) => !r.car)) for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3.5) return { kind: 'loadQuarry', label: 'In the car', target: c.id };
+@@ -2230,6 +2263,7 @@ export class Gameplay {
+     const moveDir = dirOf(dir);
+     const a = this.contextAction(); if (!a || !this.player) return null;
+     switch (a.kind) {
++      case 'photo': this.takePhoto(); break;
+       case 'surrender': this.surrender(true); break;
+       case 'payOff': { const r = this.policeSys.reportFor(this.player.id); this.bribe(a.target!, expectedBribeOf(r?.heat ?? 1)); break; }
+       case 'pickUp': this.loot(); break;
+@@ -2411,6 +2445,7 @@ export class Gameplay {
+     if (p) this.updatePlayer(dt, p);
+     // AI
+     this.cover.rebuild();
++    this.updatePhoto(dt);
+     for (const [id, c] of this.cast) { const f = this.melee.fighters.get(id); if (f) { f.pos = c.pos(); f.yaw = c.yaw(); } }
+     this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + 0.5), reachable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + REACH_EYE_H) });
+     // sync police units that are fighting
+diff --git a/src/gameplay/missions/photo.ts b/src/gameplay/missions/photo.ts
+new file mode 100644
+index 00000000..bde215c9
+--- /dev/null
++++ b/src/gameplay/missions/photo.ts
+@@ -0,0 +1,31 @@
++/**
++ * A photograph of someone (photo objectives): is the subject in the frame, big enough, and in plain sight? Pure.
++ * minScreenFraction is how much of the frame's height a standing person fills: 0.06 is about 25 m through a normal lens.
++ */
++import type { V3 } from '../core/vec';
++
++export interface PhotoCamera { origin: V3; dir: V3; /** vertical field of view, degrees */ fov?: number; aspect?: number }
++export interface PhotoSubject { id: string; /** feet */ pos: V3; height?: number }
++export type PhotoMiss = 'gone' | 'frame' | 'far' | 'blocked';
++export interface PhotoObjective { subject?: string; with?: string; minScreenFraction?: number }
++const HEIGHT = 1.72;
++/** the frame's edge as a share of its half width and height: a subject cut in two is not in the picture */
++const EDGE = 0.92;
++
++/** null: a good picture. Else what is wrong with it, the worst first. */
++export function judgePhoto(o: PhotoObjective, cam: PhotoCamera, find: (id: string) => PhotoSubject | null, clear: (from: V3, to: V3) => boolean): PhotoMiss | null {
++  const ids = [o.subject, o.with].filter((x): x is string => !!x); if (!ids.length) return 'gone';
++  const L = Math.hypot(...cam.dir) || 1, f: V3 = [cam.dir[0] / L, cam.dir[1] / L, cam.dir[2] / L];
++  const rl = Math.hypot(f[0], f[2]) || 1e-6, right: V3 = [-f[2] / rl, 0, f[0] / rl], up: V3 = [right[1] * f[2] - right[2] * f[1], right[2] * f[0] - right[0] * f[2], right[0] * f[1] - right[1] * f[0]];
++  const ty = Math.tan(((cam.fov ?? 60) * Math.PI) / 360), tx = ty * (cam.aspect ?? 16 / 9);
++  let worst: PhotoMiss | null = null;
++  for (const id of ids) {
++    const s = find(id); if (!s) return 'gone';
++    const h = s.height ?? HEIGHT, chest: V3 = [s.pos[0], s.pos[1] + h * 0.75, s.pos[2]], d: V3 = [chest[0] - cam.origin[0], chest[1] - cam.origin[1], chest[2] - cam.origin[2]];
++    const z = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
++    if (z < 0.5 || Math.abs((d[0] * right[0] + d[1] * right[1] + d[2] * right[2]) / (z * tx)) > EDGE || Math.abs((d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) / (z * ty)) > EDGE) return 'frame';
++    if (h / (2 * z * ty) < (o.minScreenFraction ?? 0.05)) worst = 'far';
++    else if (!worst && !clear(cam.origin, chest)) worst = 'blocked';
++  }
++  return worst;
++}
+diff --git a/src/gameplay/tests/photo.test.ts b/src/gameplay/tests/photo.test.ts
+new file mode 100644
+index 00000000..f4cc2b05
+--- /dev/null
++++ b/src/gameplay/tests/photo.test.ts
+@@ -0,0 +1,35 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { rig } from './harness';
++import { judgePhoto } from '../missions/photo';
++
++type V3 = [number, number, number];
++const cam = (dir: V3 = [0, 0, -1]) => ({ origin: [0, 1.5, 0] as V3, dir });
++const at = (m: Record<string, V3>) => (id: string) => (m[id] ? { id, pos: m[id] } : null);
++const open = () => true;
++
++test('a picture: in frame, big enough, in sight; everyone asked for', () => {
++  const o = { subject: 'a', minScreenFraction: 0.06 };
++  assert.equal(judgePhoto(o, cam(), at({ a: [0, 0, -10] }), open), null);
++  assert.equal(judgePhoto(o, cam(), at({}), open), 'gone');
++  assert.equal(judgePhoto(o, cam(), at({ a: [0, 0, 10] }), open), 'frame', 'behind him');
++  assert.equal(judgePhoto(o, cam(), at({ a: [12, 0, -10] }), open), 'frame', 'off to the side');
++  assert.equal(judgePhoto(o, cam(), at({ a: [0, 0, -24] }), open), null); assert.equal(judgePhoto(o, cam(), at({ a: [0, 0, -27] }), open), 'far');
++  assert.equal(judgePhoto(o, cam(), at({ a: [0, 0, -10] }), () => false), 'blocked');
++  assert.equal(judgePhoto({ ...o, with: 'b' }, cam(), at({ a: [0, 0, -10], b: [30, 0, -10] }), open), 'frame', 'both have to be in it');
++  assert.equal(judgePhoto(o, cam([1, 0, 0]), at({ a: [10, 0, 0] }), open), null, 'any way he turns'); assert.equal(judgePhoto(o, cam([0, -0.9, -0.4]), at({ a: [0, 0, -10] }), open), 'frame', 'the camera at his feet');
++});
++
++test('the objective: offered on the context button only when it would work, taken by pressing it', () => {
++  const r = rig(), body = { pos: () => [0, 0, -40] as V3, yaw: () => 0 }; let where: V3 = [0, 0, -40]; body.pos = () => where;
++  assert.equal(r.g.beginPhoto({ subject: 'char.lisle', minScreenFraction: 0.06 }), false, 'not here yet'); r.g.bindCast('char.lisle', body);
++  assert.ok(r.g.beginPhoto({ subject: 'char.lisle', minScreenFraction: 0.06 })); assert.ok(r.g.photoReady()); assert.notEqual(r.g.contextAction()?.kind, 'photo');
++  const said: string[] = []; r.g.on('notice', (e) => { if (/^photo/.test(e.kind)) said.push(e.kind + (e.why ? ` ${e.why}` : '')); });
++  assert.equal(r.g.takePhoto(), false); where = [0, 0, -12]; r.step(0.1); assert.equal(r.g.contextAction()?.kind, 'photo'); r.g.doContextAction();
++  assert.equal(r.g.photoState(), 'taken'); assert.deepEqual(said, ['photoMissed far', 'photoTaken']); assert.ok(!r.g.photoReady());
++});
++
++test('too close, face to face: he notices; behind his back, or from further off, he does not', () => {
++  const run = (yaw: number, z: number) => { const r = rig(); r.g.bindCast('char.wurtz', { pos: () => [0, 0, z], yaw: () => yaw }); r.g.beginPhoto({ subject: 'char.wurtz', spottedM: 8 }); r.step(3); return r.g.photoState(); };
++  assert.equal(run(Math.PI, -5), 'spotted'); assert.equal(run(0, -5), 'pending'); assert.equal(run(Math.PI, -12), 'pending');
++});
+diff --git a/src/main.ts b/src/main.ts
+index 5ab1271d..40fe8483 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -45,6 +45,8 @@ import { materialLibrary } from './render/MaterialLibrary';
+ import { lightPropsByVolume } from './render/irradianceVolume';
+ import { createCombatantBodies } from './engine/CombatantBodies';
+ import { createCastBodies, type CastHandle } from './engine/CastBodies';
++import { createCastStage, type StageBody } from './engine/CastStage';
++import { HERO_CHILDREN } from './interiors/heroChildren';
+ import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
+ import { itemThumb } from './render/itemThumb';
+ import { doorWalk, findDoor } from './engine/DoorSteer';
+@@ -1176,6 +1178,17 @@ async function main() {
+     player.teleport(at.x, at.y, at.z, at.heading); placeAt(); spawnLeadBody(); uiEvents.emit('lead', { id: id as never });
+     return true;
+   };
++  /** the people of the missions' scenes (engine/CastStage.ts) */
++  const castStage = createCastStage({
++    ready: () => !!chars,
++    spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: 7, archetype: who }, signal)) as unknown as Promise<StageBody>,
++    bind: (who, ch) => castBodies.add(who, ch),
++    slots: (room) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []) as never,
++    streetDoors: (room) => interiors?.streetDoors(HERO_CHILDREN[room] ?? room) ?? [],
++    inside: (room) => !!insideWhere && (insideWhere.ids.includes(room) || insideWhere.units.includes(room)),
++    player: () => player.pos, road: (x, z) => heightAt(x, z),
++    ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
++  });
+   let openChoice: ((id: string | null) => void) | null = null;
+   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
+   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
+@@ -1416,6 +1429,7 @@ async function main() {
+         // base.context() from inside the override recursed: no touch context button at all, board 17)
+         const gpContextOf = base.context.bind(base);
+         touchHost = Object.assign(base, {
++          photoReady: () => !!gp?.g.photoReady(), takePhoto: () => { gp?.g.takePhoto(); },
+           // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
+           doContext: ((d: unknown) => {
+             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
+@@ -1581,6 +1595,7 @@ async function main() {
+       payLead,
+       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+       setDate: (date) => { worldClock.date = date; },
++      stage: (people, at, room) => castStage.stage(people, at, room),
+       switchLead: async (lead, to, cut) => {
+         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
+         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
+@@ -1947,7 +1962,7 @@ async function main() {
+       if (key !== keepClearKey) { keepClearKey = key; sim.setKeepClear(pts); }
+     }
+     if (randomEvents && playing && !frozen && (randomT += dt) >= 1) { const t = randomT; randomT = 0; guard.run('random events', () => randomEvents!.update(t)); }
+-    castBodies.update();
++    castBodies.update(); if (playing) guard.run('cast stage', () => castStage.update(dt));
+     for (const c of companions) guard.run('companions', () => {
+       if (c.cast.down) { c.ch.update(dt); return; } // killed: he lies where he fell
+       // 1.6 m off the player's right shoulder, matching the player's pace (engine/companionFollow.ts)
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index b5bb6fb9..7edd3a95 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -17,6 +17,7 @@
+  *    places with notify from the place's content (silent by default) and mission = id.
+  */
+ import { linePlays, lineIf, meets, type Requires, type WalkState } from './dialogueWalk';
++import { peopleFor, speakersOf, type SceneStaging, type StagePerson } from './staging';
+ import type { Places, PlaceRec } from './places';
+ import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
+ import { CarryOnGuard } from '../gameplay/integration/carryOn';
+@@ -31,7 +32,7 @@ export interface MissionDef {
+   objectives: Objective[];
+   checkpoints?: string[];
+   /** how the job can go wrong. timer: `seconds` from the start of `objective` (or of the mission) */
+-  fail?: { type: string; objective?: string; seconds?: number; note?: string }[];
++  fail?: { type: string; objective?: string; seconds?: number; by?: string; withinM?: number; note?: string }[];
+   /** money is dollars. moneyByLead: who earned what (money is then only the total for the card); moneyIf: more or less by flag */
+   rewards?: Effects & { money?: number; moneyByLead?: Record<string, number>; moneyIf?: { flag: string; lead: string; money: number; why?: string }[]; unlock?: string[]; /** the act the story moves on to */ act?: number; relationships?: Record<string, number>; vendorPerks?: unknown[]; deferred?: unknown[]; setDate?: string };
+   locations?: string[];
+@@ -52,6 +53,12 @@ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hin
+   requireNoHeat?: boolean;
+   /** what finishing it brings: flags the story reads later, prints and papers into the lead's pocket */
+   onComplete?: Effects;
++  /** photo: who has to be in the picture, how big, and how close is too close */
++  subject?: string; with?: string; minScreenFraction?: number; avoidSpottedM?: number;
++  /** the job goes on without it: walking away from it is an answer */
++  optional?: boolean;
++  /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
++  offstage?: string[]; seats?: Record<string, string>;
+   /** switch_to: the change of lead happens by itself, as this kind of cut */
+   cut?: string;
+   /** a chase that is a race to a place (gameplay race.ts) */
+@@ -152,6 +159,14 @@ export interface MissionHost {
+   companion?(castId: string): () => void;
+   /** giver standing at a place, talkable; returns a remover */
+   placeGiver?(castId: string, x: number, z: number): () => void;
++  /** the people of a scene, brought before the player gets there; the return lets them go once he is away */
++  stage?(people: StagePerson[], at: { x: number; z: number }, room: string | null): () => void;
++  /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
++  staging?(missionId: string, objectiveId: string): SceneStaging | null;
++  /** a photo objective: true once its people can be photographed; its state; its end */
++  photoBegin?(o: { subject?: string; with?: string; minScreenFraction?: number; spottedM?: number }): boolean;
++  photoState?(): 'pending' | 'taken' | 'spotted' | null;
++  photoEnd?(): void;
+   /** a mission's car (vehicle_role.*) parked at a place: returns its vehicle id (null: none placed); idempotent per role */
+   placeMissionVehicle?(role: string, x: number, z: number): string | null;
+   /** a placed mission car: where it is and whether it can still be driven; null when it no longer exists */
+@@ -208,8 +223,10 @@ const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b =
+ /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
+ const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && !!o.calm) || (o.type === 'escort' && !!o.target?.startsWith('npc.'));
+ /** the `fail` types content declares that something acts on. player_down and busted: main.ts (wasted, arrested);
+- *  vehicle_destroyed: lostCar. essential_died: castDied. timer: outOfTime. tests/missionGate.test.ts holds content to this list. */
++ *  vehicle_destroyed: lostCar. essential_died: castDied. timer: outOfTime. spotted: sneaking (main.ts) and photographs (photograph). tests/missionGate.test.ts holds content to this list. */
+ /** a fight or a scene whose people can't be placed: how often to try again, and for how long before the job is called off */
++/** a body takes a while to build on a slow machine: a photo waits this long for its people */
++const PHOTO_GIVE_UP_S = 45;
+ const SPAWN_RETRY_S = 2, SPAWN_GIVE_UP_S = 14;
+ /** where a refused spawn tries next, round the place it was meant for (m) */
+ const SPAWN_NUDGE: readonly [number, number][] = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [16, 0], [0, 16]];
+@@ -217,11 +234,11 @@ const SPAWN_NUDGE: readonly [number, number][] = [[0, 0], [8, 0], [-8, 0], [0, 8
+ const WAIT_NEAR_M = 25;
+ /** fails at the same objective before the card offers to skip it */
+ export const SKIP_AFTER = 3;
+-export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died', 'timer']);
+-const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
++export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died', 'timer', 'spotted']);
++const PLACEHOLDER = new Set(['combat', 'photo']); // photo is live when the host has photoBegin; combat is live when the host has combatBegin (gameplay d005b28a)
+ 
+ export class MissionRuntime {
+-  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number } | null = null;
++  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; wasNear?: boolean } | null = null;
+   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean }>();
+   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
+   checkT = 0;
+@@ -355,6 +372,7 @@ export class MissionRuntime {
+     this.ended(a.def.id, 'abandoned');
+   }
+   private ended(id: string, how: 'passed' | 'failed' | 'abandoned') {
++    this.letPeopleGo(); this.host.photoEnd?.();
+     this.relocated = null;
+     for (const role of this.roleCars.keys()) this.host.releaseMissionVehicle?.(role);
+     this.roleCars.clear();
+@@ -467,7 +485,9 @@ export class MissionRuntime {
+     if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
+     this.outOfCar = false;
+     a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false; a.spawnT = undefined; a.spawnTries = 0; a.anchor = undefined; a.said = undefined;
++    a.photoLive = false; a.wasNear = false;
+     this.setCompanion(this.companionFor(a.def, a.idx));
++    this.bringPeople(a);
+     if (o.type !== 'dialogue') this.releaseHeldGiver();
+     const tgt = this.where(o.route?.length ? o.route[0] : o.to ?? o.herd?.to ?? o.at ?? o.marker);
+     this.host.objective({ text: o.text ?? '', target: tgt ? { x: tgt.x, z: tgt.z, label: tgt.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach });
+@@ -479,7 +499,7 @@ export class MissionRuntime {
+     if (o.type === 'dialogue' && script) { if (this.notYet(a, o, this.host.player(), 0)) a.held = script; else this.startScene(a, o, script); }
+     if (o.type === 'switch_to') this.autoSwitch(a, o);
+     if (o.type === 'sneak' || o.type === 'disguise') this.host.stealthBegin?.(o, tgt ? { id: o.to ?? o.at ?? 'zone', x: tgt.x, z: tgt.z, r: o.radius ?? 12 } : null, a.def.id);
+-    if (PLACEHOLDER.has(o.type) && !tgt && !(o.type === 'combat' && this.host.combatBegin)) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
++    if (PLACEHOLDER.has(o.type) && !tgt && !(o.type === 'combat' ? this.host.combatBegin : this.host.photoBegin)) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
+     const nx = a.def.objectives[a.idx + 1];
+     if (nx && isSystemic(nx)) this.host.systemPrepare?.(nx, this.systemPlaces(nx));
+   }
+@@ -539,6 +559,63 @@ export class MissionRuntime {
+ 
+   /** seconds a needed car has been reported dead */
+   private deadCarT = 0;
++  // ---- the people of the scenes (staging.ts; the engine's CastStage)
++  /** the scene whose people are here or on their way, and who they are */
++  private staged: { key: string; who: Set<string>; release: () => void } | null = null;
++  /**
++   * Bring the people of the next scene: this objective's, or the first dialogue or photo of the two after it, so they
++   * are standing there when the player arrives. Not past a change of lead: that is another part of town.
++   */
++  private bringPeople(a: NonNullable<MissionRuntime['active']>) {
++    if (!this.host.stage) return;
++    const O = a.def.objectives; let i = a.idx;
++    while (i < Math.min(O.length, a.idx + 3) && O[i].type !== 'dialogue' && O[i].type !== 'photo') { if (O[i].type === 'switch_to' && i > a.idx) return; i++; }
++    const o = O[i]; if (!o || i >= a.idx + 3 || (o.type !== 'dialogue' && o.type !== 'photo')) return;
++    const key = `${a.def.id}#${i}`; if (this.staged?.key === key) return;
++    const st = o.type === 'dialogue' ? this.host.staging?.(a.def.id, o.id) ?? null : null;
++    // content's place, else where the job was before it, else (no place at all) right here
++    const place = [o.at, o.marker, st?.place].find((r) => this.where(r)) ?? this.placeBefore(a.def, i), at = this.where(place) ?? this.host.player();
++    const go = (speakers: string[]) => {
++      if (this.active !== a || this.staged?.key === key) return;
++      const lead = leadAt(a.def, i) ?? this.host.player().lead, who = this.companionFor(a.def, i);
++      const present = new Set([lead, this.heldWho, who].filter((x): x is string => !!x));
++      const list = o.type === 'photo' ? [{ who: o.subject!, faces: o.with ?? 'away' }, ...(o.with ? [{ who: o.with, faces: o.subject }] : [])].filter((p) => p.who && !present.has(p.who))
++        : peopleFor(st, speakers, o.offstage ?? [], present, this.walkState(a)).map((p) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p));
++      this.letPeopleGo();
++      if (list.length) this.staged = { key, who: new Set(list.map((p) => p.who)), release: this.host.stage!(list, { x: at.x, z: at.z }, place?.startsWith('interior.') ? place : null) };
++    };
++    if (o.type === 'photo' || st?.people || !o.script) go([]);
++    else void this.host.loadDialogue(o.script).then((d) => go(d ? speakersOf(d.lines, this.walkState(a)) : []));
++  }
++  private letPeopleGo() { const s = this.staged; this.staged = null; s?.release(); }
++  /** where the job is by objective `i`: the last place an objective before it went to, else its start */
++  private placeBefore(m: MissionDef, i: number): string | undefined {
++    for (let k = i - 1; k >= 0; k--) { const q = m.objectives[k], w = q.type === 'enter_interior' ? q.marker ?? q.to ?? q.at : q.route?.at(-1) ?? q.to ?? q.at ?? q.marker; if (w && this.where(w)) return w; }
++    return [m.start.marker?.startsWith('interior.') ? m.start.marker : undefined, m.start.at, m.start.marker].find((r) => this.where(r));
++  }
++
++  /** A photo objective: done when the picture is taken. Its people can't be brought: called off, as a fight is. An optional
++   *  one the player walks away from is let go, without what the picture would have brought. */
++  private photograph(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number }) {
++    if (!a.photoLive) {
++      if (a.spawnT === undefined || this.retryDue(a)) {
++        a.spawnT ??= a.t + SPAWN_RETRY_S;
++        const spot = a.def.fail?.find((f) => f.type === 'spotted' && (!f.by || f.by === o.subject));
++        a.photoLive = !!this.host.photoBegin!({ subject: o.subject, with: o.with, minScreenFraction: o.minScreenFraction, spottedM: spot ? spot.withinM ?? o.avoidSpottedM : undefined });
++      }
++      const at = this.where(o.at); // his body is still on its way, or the player is: the clock runs only once he is near
++      if (!a.photoLive && at && Math.hypot(at.x - p.x, at.z - p.z) > 120) { a.t = 0; a.spawnT = undefined; }
++      if (!a.photoLive && a.t >= PHOTO_GIVE_UP_S) { console.warn(`[mission] ${a.def.id} ${o.id}: ${o.subject} could not be placed`); this.fail('They never showed'); }
++      return;
++    }
++    const s = this.host.photoState?.();
++    if (s === 'taken') { this.next(); return; }
++    if (s === 'spotted') { this.fail('Spotted'); return; }
++    if (o.optional) {
++      const at = this.where(o.at), d = at ? Math.hypot(at.x - p.x, at.z - p.z) : 0;
++      if (d < 40) a.wasNear = true; else if (a.wasNear && d > 80) { this.host.notify('You let the picture go'); this.next(false); }
++    }
++  }
+   /** the HUD is showing "Get back in the cab" */
+   private outOfCar = false;
+   /** A car this or a later objective needs is lost: the fail reason, else null. A car never placed, or gone, asks nothing. */
+@@ -599,13 +676,14 @@ export class MissionRuntime {
+     return false;
+   }
+ 
+-  private next() {
++  private next(effects = true) {
+     const a = this.active; if (!a) return;
+     const o = this.current(); if (o && (o.type === 'sneak' || o.type === 'disguise')) this.host.stealthEnd?.();
+     if (o?.type === 'combat' && this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
+     this.endSystem(o);
+     if (o?.type === 'goto' && o.pickup) this.host.pickup?.(o.pickup);
+-    if (o?.onComplete) this.apply(`${o.id} done`, o.onComplete);
++    if (o?.type === 'photo') this.host.photoEnd?.();
++    if (o?.onComplete && effects) this.apply(`${o.id} done`, o.onComplete);
+     a.idx++; this.enter();
+   }
+ 
+@@ -647,6 +725,7 @@ export class MissionRuntime {
+       if (done) this.next();
+       return;
+     }
++    if (o.type === 'photo' && this.host.photoBegin && o.subject) { this.photograph(a, o, p); return; }
+     if (!this.inLegCar(a, o, p)) return;
+     switch (o.type) {
+       case 'goto': done = near(o.radius ?? 15); break;
+@@ -795,7 +874,7 @@ export class MissionRuntime {
+    */
+   castDied(id: string, name: string) {
+     for (const g of this.givers.values()) if (g.who === id) g.down = true;
+-    if (this.active && (id === this.companionWho || id === this.heldWho)) this.fail(`${name} died`);
++    if (this.active && (id === this.companionWho || id === this.heldWho || this.staged?.who.has(id))) this.fail(`${name} died`);
+   }
+   /** gameplay events: 'wasted' | 'arrested' */
+   fail(reason: string) {
+diff --git a/src/mission/staging.ts b/src/mission/staging.ts
+new file mode 100644
+index 00000000..197875ed
+--- /dev/null
++++ b/src/mission/staging.ts
+@@ -0,0 +1,30 @@
++/**
++ * Who has to be in a scene, and who of them the engine still has to bring. narrative's content/scene_staging.json says who
++ * stands where; a dialogue it doesn't list falls back to the people who speak in it. Pure.
++ */
++import { lineIf, linePlays, type WalkLine, type WalkState } from './dialogueWalk';
++
++export interface StagePerson { who: string; /** the room's own place for them (interiors' slot role) */ slot?: string; /** where, in words */ spot?: string; pose?: string; /** 'player', someone else in the scene, or a thing */ faces?: string; if?: string }
++export interface SceneStaging { mission: string; objective: string; place?: string; /** voice: a telephone or a radio, nobody to see */ mode?: string; people?: StagePerson[]; offstage?: string[] }
++
++const isPerson = (id: string | undefined): id is string => !!id && (id.startsWith('char.') || id.startsWith('npc.'));
++
++/** Everyone with a line that will play as things stand; a choice could lead to any of its branches, so those all count. */
++export function speakersOf(lines: readonly (WalkLine & { speaker?: string })[], state: WalkState): string[] {
++  return [...new Set(lines.filter((l) => l.text && linePlays(l, state)).map((l) => l.speaker).filter(isPerson))];
++}
++
++/** The people to bring: listed (or speaking), not on the telephone, and not `present` already (the lead, a companion, the giver). */
++export function peopleFor(s: SceneStaging | null, speakers: readonly string[], offstage: readonly string[], present: ReadonlySet<string>, state: WalkState): StagePerson[] {
++  if (s?.mode === 'voice') return [];
++  const off = new Set([...offstage, ...(s?.offstage ?? [])]);
++  const list = s?.people ? s.people.filter((p) => lineIf(p.if, state.flags)) : speakers.map((who): StagePerson => ({ who, faces: 'player' }));
++  const seen = new Set<string>();
++  return list.filter((p) => isPerson(p.who) && !off.has(p.who) && !present.has(p.who) && !seen.has(p.who) && !!seen.add(p.who));
++}
++
++/** Where `n` people stand round a point, facing in: a half circle of `r` m on the far side from `from`, so none has his back to who comes. */
++export function halfCircle(at: { x: number; z: number }, from: { x: number; z: number }, n: number, r = 1.7): { x: number; z: number }[] {
++  const base = Math.atan2(at.x - from.x, at.z - from.z);
++  return Array.from({ length: n }, (_, i) => { const a = base + (n === 1 ? 0 : (i / (n - 1) - 0.5) * Math.PI * 0.8); return { x: at.x + Math.sin(a) * r, z: at.z + Math.cos(a) * r }; });
++}
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+new file mode 100644
+index 00000000..bede2e04
+--- /dev/null
++++ b/tests/castStage.test.ts
+@@ -0,0 +1,52 @@
++/** The people of a scene in the world: when they come, where they stand, when they go. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { createCastStage, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
++import { peopleFor } from '../src/mission/staging';
++
++/** a street: roadway for |x| < 6, sidewalks 0.15 m up out to 10, buildings 20 m high beyond */
++const ground = (x: number) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 20);
++function rig(slots: StageSlot[] = []) {
++  const player = { x: 0, y: 0, z: 100 }, w = { ready: true, inside: false, built: false }, log: string[] = [], bodies = new Map<string, { o: THREE.Object3D; seat: boolean; acts: string[] }>();
++  const s = createCastStage({
++    ready: () => w.ready, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => (w.built ? slots : []), streetDoors: () => (w.built ? [{ x: 50, y: 1, z: 0 }] : []), inside: () => w.inside,
++    spawn: async (who) => { log.push(`+${who}`); const b = { o: new THREE.Object3D(), seat: false, acts: [] as string[] }; bodies.set(who, b); return { object: b.o, setDowned: () => {}, update: () => {}, dispose: () => { log.push(`-${who}`); bodies.delete(who); }, act: (n: string) => b.acts.push(n), lookAt: () => {}, setSeat: () => { b.seat = true; } } as StageBody; },
++    bind: () => ({ down: false, release: () => {} }),
++  });
++  const tick = async (n = 3) => { for (let i = 0; i < n; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
++  return { s, player, w, log, bodies, tick };
++}
++
++test('outdoors: brought within 150 m, on a sidewalk and not in the road, facing the player; gone once he is away', async () => {
++  const r = rig(); r.player.z = 400; const go = r.s.stage([{ who: 'char.a' }, { who: 'char.b', pose: 'lean' }], { x: 0, z: 0 }, null);
++  await r.tick(); assert.deepEqual(r.log, []); r.player.z = 60; await r.tick(); assert.deepEqual(r.s.present, ['char.a', 'char.b']);
++  for (const b of r.bodies.values()) { const p = b.o.position; assert.ok(Math.abs(p.x) >= 6 && Math.abs(p.x) < 10, `x ${p.x}`); assert.equal(p.y, 0.15); const yaw = b.o.rotation.y; assert.ok(Math.sin(yaw) * (r.player.x - p.x) + Math.cos(yaw) * (r.player.z - p.z) > 0, 'faces him'); }
++  assert.deepEqual(r.bodies.get('char.b')!.acts, ['lean_wall']);
++  r.player.z = 5; go(); await r.tick(); assert.equal(r.s.present.length, 2, 'they do not vanish in front of him'); r.player.z = 80; await r.tick(); assert.deepEqual(r.s.present, []);
++});
++
++test('indoors: they wait for the room, take the seat named for them, and leave with it', async () => {
++  const r = rig([{ role: 'nick_guest', x: 52, y: 1, z: 3, yaw: 1, pose: 'sit', seat: 0.45 }, { role: 'howard_lisle', x: 9, y: 1, z: 9, yaw: 0 }]);
++  Object.assign(r.player, { x: 48, z: 2 });
++  const go = r.s.stage([{ who: 'char.howard_lisle', slot: 'nick_guest', pose: 'sit' }, { who: 'char.gus_wilkie' }], { x: 50, z: 0 }, 'interior.iron_gate');
++  await r.tick(); assert.deepEqual(r.log, []); r.w.built = true; r.w.inside = true; await r.tick();
++  const l = r.bodies.get('char.howard_lisle')!, g = r.bodies.get('char.gus_wilkie')!; assert.deepEqual([l.o.position.x, l.o.position.z, l.seat], [52, 3, true]);
++  assert.ok(Math.hypot(g.o.position.x - 52, g.o.position.z - 3) < 2 && !g.seat, 'the other stands by him');
++  go(); await r.tick(); assert.equal(r.s.present.length, 2); r.w.inside = false; await r.tick(); assert.deepEqual(r.s.present, []);
++});
++
++test('two scenes in one place: who is in both stays, one body each', async () => {
++  const r = rig(); r.player.z = 20; const a = r.s.stage([{ who: 'char.a' }, { who: 'char.b' }], { x: 0, z: 0 }, null); await r.tick();
++  a(); r.s.stage([{ who: 'char.b' }, { who: 'char.c' }], { x: 0, z: 0 }, null); await r.tick(); assert.deepEqual(r.log.filter((x) => x.includes('char.b')), ['+char.b']); assert.ok(r.s.present.includes('char.c'));
++  r.player.z = 60; await r.tick(); assert.deepEqual(r.s.present.sort(), ['char.b', 'char.c']);
++});
++
++test('no sidewalk loaded yet: nobody is put in the road', () => { assert.equal(sidewalkNear({ ground: () => 0, road: () => 0 }, 0, 0), null); assert.equal(sidewalkNear({ ground: () => null, road: () => 0 }, 0, 0), null); });
++
++test('who comes: a telephone brings nobody, an ending brings only its own people, the lead is never doubled', () => {
++  const people = [{ who: 'char.lisle', if: 'flag.kept' }, { who: 'char.nora', if: 'flag.press' }, { who: 'char.teddy' }], s = { mission: 'm', objective: 'o', people };
++  assert.deepEqual(peopleFor(s, [], [], new Set(['char.teddy']), { flags: { 'flag.kept': true } }).map((p) => p.who), ['char.lisle']);
++  assert.deepEqual(peopleFor({ ...s, mode: 'voice' }, ['char.x'], [], new Set(), { flags: {} }), []);
++  assert.deepEqual(peopleFor(null, ['char.a', 'char.b', 'npc.clerk'], ['char.b'], new Set(), { flags: {} }).map((p) => p.who), ['char.a', 'npc.clerk']);
++});
+diff --git a/tests/contentFields.test.ts b/tests/contentFields.test.ts
+index 4dcd9af1..38082415 100644
+--- a/tests/contentFields.test.ts
++++ b/tests/contentFields.test.ts
+@@ -13,7 +13,7 @@ const set = (s: string) => new Set(s.trim().split(/\s+/));
+ const READ = {
+   objective: set(`id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
+     enemyWeapons waves requireNoHeat durationSec witness catchDistanceM vehicle vehicleOptional seconds until calm herd pickup item
+-    onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut`),
++    onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut subject with minScreenFraction avoidSpottedM optional offstage seats`),
+   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
+   effects: set('setFlags setRelationships relationships items'),
+   line: set('id speaker emotion text choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice'),
+diff --git a/tests/fixtures/field_debt.json b/tests/fixtures/field_debt.json
+index 27473089..37589126 100644
+--- a/tests/fixtures/field_debt.json
++++ b/tests/fixtures/field_debt.json
+@@ -1,6 +1,5 @@
+ [
+  "choice.bluffOk",
+- "objective.avoidSpottedM",
+  "objective.barks",
+  "objective.bpm",
+  "objective.breakDistanceM",
+@@ -18,11 +17,9 @@
+  "objective.keepWithinM",
+  "objective.lawful",
+  "objective.loseDistanceM",
+- "objective.minScreenFraction",
+  "objective.noFail",
+  "objective.nonLethalAllowed",
+  "objective.onLose",
+- "objective.optional",
+  "objective.overheard",
+  "objective.pace",
+  "objective.passenger",
+@@ -32,7 +29,6 @@
+  "objective.safeZones",
+  "objective.softTimerS",
+  "objective.speed",
+- "objective.subject",
+  "objective.then",
+  "objective.time",
+  "objective.timeLimitSec",
+@@ -41,6 +37,5 @@
+  "objective.waitRadius",
+  "objective.watch",
+  "objective.weekday",
+- "objective.with",
+  "reward.debt"
+ ]
+diff --git a/tests/fixtures/mission_debt.json b/tests/fixtures/mission_debt.json
+index 3d935e54..70bec11c 100644
+--- a/tests/fixtures/mission_debt.json
++++ b/tests/fixtures/mission_debt.json
+@@ -1,71 +1,47 @@
+ [
+- "mission.back_stairs o2 photo: finishes by itself",
+  "mission.back_stairs o4 evade: finishes by itself",
+  "mission.brownout fail target_lost: nothing reads it",
+  "mission.brownout o7 follow: finishes on reaching the marker",
+- "mission.carbon_copy fail spotted: nothing reads it",
+  "mission.cold_storage fail target_lost: nothing reads it",
+- "mission.cold_storage o8 photo: finishes by itself",
+- "mission.contact_prints fail spotted: nothing reads it",
+- "mission.contact_prints o3 photo: finishes by itself",
+- "mission.contact_prints o6 photo: finishes by itself",
+- "mission.contact_sheet fail spotted: nothing reads it",
+  "mission.contact_sheet fail target_lost: nothing reads it",
+  "mission.contact_sheet o3 follow: finishes by itself",
+- "mission.contact_sheet o4 photo: finishes by itself",
+  "mission.contact_sheet o6 follow: finishes by itself",
+- "mission.contact_sheet o7 photo: finishes by itself",
+  "mission.contact_sheet o8 evade: finishes by itself",
+- "mission.exposure o8 photo: finishes by itself",
+  "mission.fire_watch fail target_lost: nothing reads it",
+- "mission.fire_watch o5 photo: finishes by itself",
+  "mission.fire_watch o8 follow: finishes by itself",
+  "mission.fire_watch o8c chase: finishes by itself",
+  "mission.five_am o2c chase: finishes by itself",
+  "mission.hack fail target_lost: nothing reads it",
+  "mission.hack o4 chase: finishes on reaching the marker",
+  "mission.hack o6b chase: finishes by itself",
+- "mission.independence_day fail spotted: nothing reads it",
+  "mission.independence_day fail target_lost: nothing reads it",
+  "mission.independence_day o6 follow: finishes by itself",
+  "mission.independence_day o9 evade: finishes by itself",
+  "mission.lunch_counter fail target_lost: nothing reads it",
+- "mission.lunch_counter o4 photo: finishes by itself",
+  "mission.lunch_counter o5 follow: finishes by itself",
+  "mission.margin_call fail caught: nothing reads it",
+  "mission.margin_call o4b chase: finishes by itself",
+  "mission.partners_meeting fail caught: nothing reads it",
+  "mission.partners_meeting o5b chase: finishes by itself",
+  "mission.shoebox o6 evade: finishes by itself",
+- "mission.side_bench_mirror o2 photo: finishes by itself",
+  "mission.side_brownout_relief o3 deliver: finishes by itself",
+  "mission.side_cart_racket o3 follow: finishes by itself",
+  "mission.side_coop_thief o2 chase: finishes by itself",
+  "mission.side_ev_bike_snatch o1 chase: finishes by itself",
+- "mission.side_ev_light_fingers o1 photo: finishes by itself",
+  "mission.side_ev_light_fingers o2 follow: finishes by itself",
+  "mission.side_ev_light_fingers o3 chase: finishes by itself",
+  "mission.side_ev_no_radio o2 chase: finishes by itself",
+- "mission.side_fire_escape_gardens o3 photo: finishes by itself",
+- "mission.side_fire_escape_gardens o4 photo: finishes by itself",
+  "mission.side_garden_runaway o6 escort: finishes when its spawn is refused",
+  "mission.side_hat_wind o2 follow: finishes by itself",
+- "mission.side_high_line o3 photo: finishes by itself",
+  "mission.side_lost_tourists o3 follow: finishes by itself",
+  "mission.side_numbers_runner o4 evade: finishes by itself",
+  "mission.side_overdue o2 chase: finishes by itself",
+- "mission.side_photo_night_desk o3 photo: finishes by itself",
+- "mission.side_pigeon_bands o3 photo: finishes by itself",
+- "mission.side_pigeon_bands o4 photo: finishes by itself",
+  "mission.side_pigeon_commodore o3 follow: finishes by itself",
+- "mission.side_pigeon_commodore o4 photo: finishes by itself",
+  "mission.side_platform_dip o2 chase: finishes by itself",
+  "mission.side_practice_chair o3 rhythm: finishes by itself",
+  "mission.side_purse_snatch o2 chase: finishes by itself",
+- "mission.side_rizo_147 o4 photo: finishes by itself",
+  "mission.side_runaway_rack o2 follow: finishes by itself",
+  "mission.side_tar_beach o3 chase: finishes by itself",
+- "mission.side_three_am_phone o5 photo: finishes by itself",
+  "mission.surcharge fail target_lost: nothing reads it",
+  "mission.surcharge o2 follow: finishes by itself",
+  "mission.tax_day o4 evade: finishes by itself",
+diff --git a/tests/missionGate.test.ts b/tests/missionGate.test.ts
+index f3cad1fc..9afdc4ba 100644
+--- a/tests/missionGate.test.ts
++++ b/tests/missionGate.test.ts
+@@ -15,7 +15,8 @@ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import { Places, type PlaceRec } from '../src/mission/places';
+-import { FAILS_READ, MissionRuntime, normalizeSide, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++import { speakersOf, type SceneStaging, type StagePerson } from '../src/mission/staging';
++import { FAILS_READ, leadAt, MissionRuntime, normalizeSide, type DialogueLine, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
+ 
+ const DEBT = 'tests/fixtures/mission_debt.json';
+ const EXEMPT: Record<string, string> = {
+@@ -24,12 +25,14 @@ const EXEMPT: Record<string, string> = {
+ /** types whose whole point is something other than reaching the marker */
+ const NOT_BY_ARRIVING = new Set(['photo', 'follow', 'chase', 'evade']);
+ 
++/** STORY_CONTENT=<dir>: hold another checkout's content to the same rules (the lists are for this one's) */
++const C = process.env.STORY_CONTENT ?? 'content';
+ const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
+-const placeRecs = new Map((read('content/places.json').places as PlaceRec[]).map((p) => [p.id, p]));
++const placeRecs = new Map((read(`${C}/places.json`).places as PlaceRec[]).map((p) => [p.id, p]));
+ const places = new Places(read('public/data/streets.json'), placeRecs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
+-const interiors = read('content/interiors.json').interiors as { id: string; address: string; kind?: string }[];
++const interiors = read(`${C}/interiors.json`).interiors as { id: string; address: string; kind?: string }[];
+ type Def = MissionDef;
+-const defs = ['content/missions', 'content/side'].flatMap((dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
++const defs = [`${C}/missions`, `${C}/side`].flatMap((dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
+   .map((f) => read(`${dir}/${f}`) as Def).filter((m) => m.id && Array.isArray(m.objectives) && m.objectives.length));
+ 
+ /** does objective i finish within two minutes? */
+@@ -43,7 +46,7 @@ function finishes(def: Def, i: number, how: 'idle' | 'refused' | 'arrived' | 'ea
+     player: () => p, clock: () => ({ minutes: 240, date: '1974-06-21' }), state: () => st, loadDialogue: () => new Promise(() => {}),
+     say: async () => {}, choose: () => new Promise(() => {}), objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e) => { passed = e.result === 'passed'; }, addMoney: () => {},
+     combatBegin: () => ok, combatState: () => ({ done: false, failed: null }), systemBegin: () => ok, systemState: () => ({ done: false, failed: null }),
+-    witnessBegin: () => ok, witnessOutcome: () => 'pending', witnessInfo: () => ({ timeoutS: 600 }),
++    stage: () => () => {}, photoBegin: () => ok, photoState: () => 'pending', witnessBegin: () => ok, witnessOutcome: () => 'pending', witnessInfo: () => ({ timeoutS: 600 }),
+   };
+   const rt = new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, placeRecs);
+   if (how === 'arrived') { const w = rt.resolve(o.to ?? o.at ?? o.marker ?? ''); if (!w) return false; p.x = w.x; p.z = w.z; }
+@@ -80,3 +83,23 @@ test('every objective needs the player, and every declared fail type is read', (
+   assert.deepEqual(debt.filter((k) => !known.includes(k)), [], 'new silent passes or unread fail types');
+   assert.deepEqual(known.filter((k) => !debt.includes(k)), [], `fixed: take these off ${DEBT}`);
+ });
++
++test('every dialogue has the people who speak in it, there before it begins', async () => {
++  const file = `${C}/scene_staging.json`, staging = new Map(((fs.existsSync(file) ? read(file).scenes : []) as SceneStaging[]).map((x) => [`${x.mission}#${x.objective}`, x])), missing: string[] = [];
++  const warn = console.warn; console.warn = () => {};
++  for (const def of defs) for (const [i, o] of def.objectives.entries()) {
++    const f = `${C}/dialogue/${o.script?.replace(/^dlg\./, '')}.json`; if (o.type !== 'dialogue' || !o.script || !fs.existsSync(f)) continue;
++    const m = normalizeSide({ ...def, objectives: def.objectives.map((x) => ({ ...x, if: undefined, when: undefined })) } as Def), lines = read(f).lines as DialogueLine[], here = new Set<string>();
++    const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }; let anywhere = false;
++    const host: MissionHost = { player: () => ({ x: 1e5, z: 1e5, lead: leadAt(m, i) ?? 'nobody', inCar: false, interior: null }), clock: () => ({ minutes: 240, date: '1974-06-21' }), state: () => st, loadDialogue: async () => ({ lines }), say: async () => {}, choose: () => new Promise(() => {}),
++      objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {}, companion: (w) => { here.add(w); return () => here.delete(w); }, staging: (a, b) => staging.get(`${a}#${b}`) ?? null,
++      stage: (people: StagePerson[]) => { anywhere = true; for (const p of people) here.add(p.who); return () => {}; } };
++    new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, placeRecs).begin(m, i);
++    for (let k = 0; k < 4; k++) await new Promise((r) => setImmediate(r));
++    const s = staging.get(`${m.id}#${o.id}`), off = new Set([...(s?.offstage ?? []), ...(o.offstage ?? [])]); if (s?.mode === 'voice') continue;
++    const lead = leadAt(m, i), need = speakersOf(lines, { flags: {} }).filter((w) => w !== lead && !off.has(w) && !here.has(w));
++    if (need.length) missing.push(`${m.id} ${o.id} dialogue: ${anywhere ? 'without' : 'nowhere to stand for'} ${need.join(', ')}`);
++  }
++  console.warn = warn;
++  assert.deepEqual(missing, []);
++});
+diff --git a/tests/missionRules.test.ts b/tests/missionRules.test.ts
+index 16307f7f..1ee23ce0 100644
+--- a/tests/missionRules.test.ts
++++ b/tests/missionRules.test.ts
+@@ -106,3 +106,23 @@ test('a scene set in a room waits until the player is in it, and still plays if
+   Object.assign(a.p, { x: at.x, interior: 'hero', where: { ids: ['interior.room'], units: [] } }); await flush(a, 3); assert.deepEqual(said, ['l']); assert.equal(a.cur(), 'end');
+   const warn = console.warn; console.warn = () => {}; const b = mk(); b.rt.begin(b.def); await flush(b, 50); assert.deepEqual(said, []); await flush(b, 15); console.warn = warn; assert.deepEqual(said, ['l'], 'at the door for a minute: the story goes on');
+ });
++
++test('photo: done by the picture only; being seen fails it; an optional one can be walked away from, and then brings nothing', () => {
++  let state: 'pending' | 'taken' | 'spotted' = 'pending', here = true; const began: unknown[] = [], given: string[] = [];
++  const hooks: Partial<MissionHost> = { photoBegin: (o) => { began.push(o); return here; }, photoState: () => state, giveItem: (i) => { given.push(i); return true; } };
++  const shot: Partial<Objective> = { id: 'p', type: 'photo', at: HERE, subject: 'char.w', avoidSpottedM: 12, onComplete: { items: ['item.print'] } };
++  const a = rig([shot, END], { fail: [{ type: 'spotted', by: 'char.w' }] }, hooks); a.rt.begin(a.def); a.run(120); assert.equal(a.cur(), 'p'); assert.equal((began[0] as { spottedM: number }).spottedM, 12);
++  state = 'taken'; a.run(1); assert.equal(a.cur(), 'end'); assert.deepEqual(given, ['item.print']);
++  state = 'spotted'; const b = rig([shot, END], {}, hooks); b.rt.begin(b.def); b.run(1); assert.equal(b.ends[0].reason, 'Spotted');
++  state = 'pending'; given.length = 0; const c = rig([{ ...shot, optional: true }, END], {}, hooks); c.rt.begin(c.def); c.run(5); c.p.x += 100; c.run(1); assert.equal(c.cur(), 'end'); assert.deepEqual(given, []);
++  const d = rig([shot, END], {}, hooks); d.rt.begin(d.def); d.run(5); d.p.x += 100; d.run(5); assert.equal(d.cur(), 'p', 'not optional: it waits');
++  const warn = console.warn; console.warn = () => {}; here = false; const e = rig([shot, END], {}, hooks); e.p.x += 500; e.rt.begin(e.def); e.run(120); assert.equal(e.ends.length, 0, 'far off: nobody is expected yet'); e.p.x -= 500; e.run(60); console.warn = warn; assert.equal(e.ends[0]?.reason, 'They never showed');
++});
++
++test('the people of the next scene are on their way before the player is, stay through it, and are let go after', async () => {
++  const log: string[] = [], hooks: Partial<MissionHost> = { stage: (p, at2, room) => { const n = p.map((x) => x.who).join(); log.push(`+${n}${room ? ` in ${room}` : ''}`); return () => log.push(`-${n}`); }, loadDialogue: async () => ({ lines: [{ id: 'l', speaker: 'char.a', text: 'Hi.' }, { id: 'm', speaker: 'l', text: 'Hi.' }] }) };
++  const r = rig([{ id: 'go', type: 'goto', to: 'W 23rd St & 7th Ave' }, { id: 'd', type: 'dialogue', script: 'dlg.x' }, { ...END, to: 'W 42nd St & 8th Ave' }], {}, hooks), flush = async () => { for (let i = 0; i < 6; i++) { r.run(0.5); await new Promise((f) => setTimeout(f, 0)); } };
++  r.rt.begin(r.def); await flush(); assert.deepEqual(log, ['+char.a'], 'while he is still walking there');
++  const w = places.resolve('W 23rd St & 7th Ave')!; Object.assign(r.p, { x: w.x, z: w.z }); await flush(); assert.equal(r.cur(), 'end'); assert.deepEqual(log, ['+char.a'], 'one body, not two');
++  r.rt.fail('x'); assert.deepEqual(log, ['+char.a', '-char.a']);
++});
+-- 
+2.43.0
+

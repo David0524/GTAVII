@@ -500,3 +500,13 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Rooms:** a dialogue with an interior `marker` waits until the player is inside.
 - **When content is merged:** the two gate lists must match content exactly. Rewrite them with `MISSION_DEBT=write` and `FIELD_DEBT=write` (see the tests' headers) and look at the difference.
 - **Not played yet in the built game,** main.ts's `switchLead` in particular.
+
+## 2026-12-23: 37. People in their scenes, and photographs that have to be taken
+
+- **Patch:** `docs/requests/patches/37_people_photos.patch`, after 31 to 36. Also on `claude/gameplay-74-missions`.
+- **People:** `src/engine/CastStage.ts` brings the people of the next dialogue or photo before the player gets there. Indoors they take the slot named for them, or stand by the door. Outdoors they stand on a sidewalk, never in the road. It reads narrative's `scene_staging.json` when content has it.
+- **Photos:** 20 objectives passed by themselves. The subject now has to be in frame, large enough, in plain sight, and the shutter pressed.
+- **The gate** has a second test: every dialogue has its speakers present. It passes on engine's content and on narrative's 3ec3e8c70.
+- **Left on the mission gate: 47.** Chases, tails and escapes 33; fail rules 11 (`target_lost` 8, `caught` 2, the_car's timer); deliver, escort and rhythm 1 each.
+- **Known limits:** without a slot, a person who should sit stands instead. `spot` words ("under the awning") are not read. Talk givers inside rooms still stand at the street address.
+- **Tested headless only.** How people look standing in these scenes has not been seen yet.
