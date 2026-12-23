@@ -6,7 +6,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, float, mix, normalView, vec3, texture, uv } from 'three/tsl';
 import { packMesh } from '../../../src/characters/crowd/bakedPool';
-import { collect, lowMesh, type View } from './lowmesh';
+import { collect, lowMesh, type Soup, type View } from './lowmesh';
 import { createCharacterFactory } from '../../../src/characters/index';
 import { generateAppearance } from '../../../src/characters/body/appearance';
 import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
@@ -64,9 +64,23 @@ function bleed(im: ImageData, r: [number, number, number, number]) {
   const [X, Y, W, H] = r, d = im.data, at = (x: number, y: number) => ((Y + y) * im.width + X + x) * 4, ok = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) ok[y * W + x] = d[at(x, y) + 3] > 127 ? 1 : 0;
   for (let it = 0; it < 24; it++) { const add: number[] = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (ok[y * W + x]) continue; let n = 0; const c = [0, 0, 0]; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H || !ok[b * W + a]) continue; n++; for (let k = 0; k < 3; k++) c[k] += d[at(a, b) + k]; } if (n) { for (let k = 0; k < 3; k++) d[at(x, y) + k] = c[k] / n; add.push(y * W + x); } } if (!add.length) break; for (const a of add) ok[a] = 1; }
 }
-async function atlas(views: View[], root: THREE.Object3D) {
+/** the strip right of the body pictures holds the things in the hands, each photographed alone from its broadest side */
+function heldViews(s: Soup): View[] {
+  const n = Math.max(0, ...s.carry), out: View[] = [], slot = Math.floor(256 / Math.max(1, n));
+  for (let c = 1; c <= n; c++) {
+    const tri: number[] = []; for (let t = 0; t < s.idx.length; t += 3) if (s.carry[s.idx[t]] === c) tri.push(s.idx[t], s.idx[t + 1], s.idx[t + 2]); if (!tri.length) continue;
+    const at = (v: number) => new THREE.Vector3(s.pos[v * 3], s.pos[v * 3 + 1], s.pos[v * 3 + 2]), bb = new THREE.Box3(); for (const v of tri) bb.expandByPoint(at(v));
+    let yaw = 0, best = 0; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, d = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)); let q = 0; for (let t = 0; t < tri.length; t += 3) { const p = at(tri[t]); q += Math.max(0, at(tri[t + 1]).sub(p).cross(at(tri[t + 2]).sub(p)).dot(d)); } if (q > best * 1.01) { best = q; yaw = a; } }
+    const o = bb.getCenter(new THREE.Vector3()); let w = 0, h = 0; for (const v of tri) { const p = at(v).sub(o); w = Math.max(w, Math.abs(p.x * Math.cos(yaw) - p.z * Math.sin(yaw))); h = Math.max(h, Math.abs(p.y)); }
+    const px = Math.min(28 / (2 * w), (slot - 4) / (2 * h), 160), W = Math.min(32, Math.ceil(2 * w * px) + 4), R = Math.min(slot, Math.ceil(2 * h * px) + 4);
+    out.push({ yaw, cx: [o.x, o.y, o.z], half: [W / px / 2, R / px / 2], rect: [480, (c - 1) * slot, W, R], head: false, carry: c });
+  }
+  return out;
+}
+async function atlas(views: View[], root: THREE.Object3D, show: (carry: number) => void) {
   const c = new OffscreenCanvas(AW, AH), x = c.getContext('2d', { willReadFrequently: true })!, im = new ImageData(AW, AH);
-  for (const v of views) { const q = await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]]), s = q.getContext('2d')!.getImageData(0, 0, v.rect[2], v.rect[3]); for (let y = 0; y < v.rect[3]; y++) im.data.set(s.data.subarray(y * v.rect[2] * 4, (y + 1) * v.rect[2] * 4), ((v.rect[1] + y) * AW + v.rect[0]) * 4); bleed(im, v.rect); const o = outline(im, v.rect); for (let y = 0; y < v.rect[3]; y++) for (let k = 0; k < v.rect[2]; k++) { const a = ((v.rect[1] + y) * AW + v.rect[0] + k) * 4 + 3; if (!o[y * v.rect[2] + k]) im.data[a] = 255; } }
+  for (const v of views) { show(v.carry ?? 0); const q = await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]]), s = q.getContext('2d')!.getImageData(0, 0, v.rect[2], v.rect[3]); for (let y = 0; y < v.rect[3]; y++) im.data.set(s.data.subarray(y * v.rect[2] * 4, (y + 1) * v.rect[2] * 4), ((v.rect[1] + y) * AW + v.rect[0]) * 4); bleed(im, v.rect); const o = outline(im, v.rect); for (let y = 0; y < v.rect[3]; y++) for (let k = 0; k < v.rect[2]; k++) { const a = ((v.rect[1] + y) * AW + v.rect[0] + k) * 4 + 3; if (!o[y * v.rect[2] + k]) im.data[a] = 255; } }
+  show(0);
   // head pictures' alpha is the hair alone (what shows of it), which cuts the hull; everything else draws opaque
   const undo: (() => void)[] = []; root.traverse((q: any) => { if (!q.isMesh) return; if (q.userData.hh) q.geometry.setAttribute('hh', new THREE.BufferAttribute(q.userData.hh, 1)); /* attached now: an unused attribute is emptied with the hair's arrays at its first draw */ const m = q.material, b = new THREE.MeshBasicNodeMaterial({ side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, depthWrite: m.depthWrite, map: m.map }); b.colorNode = q.geometry.attributes.hh ? vec3(attribute('hh', 'float') as any) : vec3(0); b.opacityNode = m.opacityNode; q.material = b; undo.push(() => { q.material = m; b.dispose(); }); });
   for (const v of views) if (v.head) { const q = await view(v.yaw, v.cx, v.half, [v.rect[2], v.rect[3]]), W = v.rect[2], R = v.rect[3], s = q.getContext('2d')!.getImageData(0, 0, W, R).data; const cov = new Float32Array(W * R); for (let k = 0; k < W * R; k++) cov[k] = (s[k * 4] / 255) * (s[k * 4 + 3] / 255);
@@ -116,10 +130,17 @@ async function lum(hp: THREE.Vector3, H: number) {
 (window as any).bake = async (seed: number, archetype: string, preview: number[]) => {
   const { ch, g, app, o, headId } = await build(seed, archetype), H = app.stature, hp = ch.jointWorld('Head') as THREE.Vector3;
   ch.object.updateMatrixWorld(true);
-  const soup = collect(ch.object, (ch.jointWorld('pelvis') as THREE.Vector3).y, (ch.jointWorld('eye_l') as THREE.Vector3).clone()); // before the first draw: the hair's CPU arrays are released after it
+  const body = (ch as any).meshes[0] as THREE.Mesh, ranges = ((ch as any).asm.carried ?? []) as { v0: number; v1: number }[], held = { mesh: body, ranges };
+  const soup = collect(ch.object, (ch.jointWorld('pelvis') as THREE.Vector3).y, (ch.jointWorld('eye_l') as THREE.Vector3).clone(), held); // before the first draw: the hair's CPU arrays are released after it
   await view(0, [0, H / 2, 0], [0.5, 1], [32, 64]); // links the programs
-  const t0 = performance.now(), views = viewsFor(H, hp), lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 700, body: 1500, hull: [20, 14] }), t2 = performance.now();
-  lit();
+  // the person with empty hands (0), or one held thing alone
+  const ix = body.geometry.index!, all = Uint32Array.from(ix.array), I = ix.array as Uint32Array, seenM = new Map<THREE.Object3D, boolean>(); ch.object.traverse((o: THREE.Object3D) => { if ((o as THREE.Mesh).isMesh) seenM.set(o, o.visible); });
+  const show = (c: number, whole = false) => {
+    for (let t = 0; t < I.length; t += 3) { const n = ranges.findIndex((r) => all[t] >= r.v0 && all[t] < r.v1) + 1, on = whole || n === c; I[t] = all[t]; I[t + 1] = all[on ? t + 1 : t]; I[t + 2] = all[on ? t + 2 : t]; } ix.needsUpdate = true;
+    for (const [o, v] of seenM) o.visible = v && (!c || o === body);
+  };
+  const t0 = performance.now(), views = [...viewsFor(H, hp), ...heldViews(soup)], lit = Q.has('softbake') || Q.has('evenbake') ? () => {} : unlit(ch.object), { c, c2, im } = await atlas(views, ch.object, show), t1 = performance.now(), low = await lowMesh(soup, views, AW, AH, { head: 700, body: 1500, held: 160, hull: [20, 14] }), t2 = performance.now();
+  lit(); show(0, true);
   const heads: string[] = []; const shots: string[] = []; const light: Record<string, Record<string, number>> = {};
   {
     const fill = (d: Uint8Array) => { d.set(im.data); const row = AW * 4, q = new Uint8Array(row); for (let y = 0; y < AH / 2; y++) { const a = y * row, b = (AH - 1 - y) * row; q.set(d.subarray(a, a + row)); d.copyWithin(a, b, b + row); d.set(q, b); } }; const tex = new THREE.DataTexture(new Uint8Array(im.data.length), AW, AH); fill(tex.image.data as Uint8Array);

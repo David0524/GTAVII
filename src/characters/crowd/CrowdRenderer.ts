@@ -37,7 +37,7 @@ import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
 import { BakedPool, CROWD_BAKE, onSkirtBones, type BakedMesh, type PictureLoader } from './bakedPool';
-import { CrowdBatch, peopleTexture } from './crowdBatch';
+import { CrowdBatch, peopleTexture, EMPTY_HANDS } from './crowdBatch';
 import { pickNear, TurnGate, DWELL_MS, type NearCand } from './nearPick';
 // the far LOD's decimation (meshoptimizer, MIT): ready a moment after load; templates finished before that keep LOD3
 let simplifierReady = false;
@@ -740,10 +740,10 @@ export class CrowdRenderer {
       void ch.animator.play(action, { blendIn: 0.15 }).then(() => { if (p && st.near === ch) ch.holdProp(null); }).catch(() => {});
     }
   }
-  /** Off their feet: forward from a run (onto the front, the near ring only), else as before. What they hold falls */
+  /** Off their feet: forward from a run (onto the front), else as before. What they hold falls: near, onto the ground; further off it is just gone */
   private knockDown(id: number, st: AgentState) {
     st.prone = Math.hypot(st.vx, st.vz) >= RUN_FALL; const ch = st.near;
-    if (ch) { ch.dropCarried([st.vx, 0, st.vz]); st.dropped = true; }
+    ch?.dropCarried([st.vx, 0, st.vz]); st.dropped = true;
     if (!ch || !st.prone) { this.trigger(id, 'fall_down'); return; }
     st.oneShot = { action: 'fall_down', until: this.clock + VENDOR_ONE_SHOTS.fall_down.seconds, start: this.clock };
     st.nearAction = 'down_prone'; // (fall_run goes on into it by itself)
@@ -891,7 +891,7 @@ export class CrowdRenderer {
       const ci = this.pickClip(T, a, st);
       const c = T.clips[ci];
       if (c.speed > 0) st.phase += (dt * (a.speed / c.speed)) / c.cycle; else st.phase += dt / c.cycle;
-      st.phase -= Math.floor(st.phase);
+      st.phase = c.loop ? st.phase - Math.floor(st.phase) : Math.min(1, st.phase); // (once: it stays at its end)
       const isMid = d <= this.q.midR;
       // far: a silhouette stand-in plays the same clip (by name) at the same phase; the palette keeps the variety
       const inBatch = isMid && this.bakedOn && this.batchOn && T.shape !== undefined, own = inBatch || (isMid && this.bakedOn && !!T.baked); // baked: the person's own body, no stand-in
@@ -899,9 +899,9 @@ export class CrowdRenderer {
       const cD = TD === T ? ci : TD.clipIdx.get(c.name) ?? TD.clipIdx.get(c.speed > 0 ? 'walk' : 'idle') ?? 0;
       const cc = TD.clips[cD];
       const off = TD.clipOff[cD];
-      const fp = st.phase * cc.frames, f0 = Math.floor(fp) % cc.frames, f1 = (f0 + 1) % cc.frames;
+      const fp = cc.loop ? st.phase * cc.frames : Math.min(st.phase, 1) * (cc.frames - 1), f0 = Math.floor(fp) % cc.frames, f1 = cc.loop ? (f0 + 1) % cc.frames : Math.min(f0 + 1, cc.frames - 1);
       if (inBatch) {
-        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), 1)) mid++; else { culled++; this.stats.overflow++; }
+        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped ? 1 + EMPTY_HANDS : 1)) mid++; else { culled++; this.stats.overflow++; }
         continue;
       }
       let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
@@ -965,11 +965,11 @@ export class CrowdRenderer {
     let name: string;
     // sim one-shot (vendor events): played once from its start, then back to the state mapping
     if (st.oneShot && this.clock < st.oneShot.until) {
-      const i = idx(VENDOR_ONE_SHOTS[st.oneShot.action].crowd);
+      const i = idx(st.prone && st.oneShot.action === 'fall_down' ? 'fall_run' : VENDOR_ONE_SHOTS[st.oneShot.action].crowd);
       if (i >= 0) { if (i !== st.clip) st.clip = i; st.phase = Math.min(0.999, (this.clock - st.oneShot.start) / T.clips[i].cycle); return i; }
     } else if (st.oneShot) st.oneShot = null;
     const va = st.hold ? { crowd: HOLD_CROWD[st.hold], near: st.hold } : stateAction(T.kind, a);
-    if (va?.crowd && idx(va.crowd) >= 0) name = va.crowd;
+    if (va?.crowd && idx(va.crowd) >= 0) name = onTheirFront(va.crowd, st.prone);
     else if (a.speed > 0.15 && !/sit|lean|cower/.test(s)) {
       name = a.speed < 1.05 ? 'walk_slow' : a.speed < 1.55 ? 'walk' : a.speed < 2.4 ? 'walk_brisk' : a.speed < 4.8 ? 'run' : 'sprint';
       if (T.kind === 'worker' && a.speed < 2.2 && /cart|push|work|deliver/.test(s + a.archetype)) name = 'push';
@@ -981,7 +981,7 @@ export class CrowdRenderer {
     let i = idx(name);
     // an action this template didn't bake (CORE_CLIPS + a share of the rest): the nearest it has
     if (i < 0) { const sub: Record<string, string> = { smoke: 'idle_heat', read: 'idle', sit: 'idle', lean: 'idle', hail: 'talk', rubberneck: 'idle', watch: 'idle', queue: 'idle', wave_off: 'talk', argue: 'talk', shove: 'talk', details: 'talk', cooloff: 'idle_heat' }; i = idx(sub[name] ?? (name.startsWith('walk') ? 'walk_slow' : 'idle')); }
-    if (i !== st.clip) { st.clip = i; if (T.clips[i].speed === 0) st.phase = (hash2(a.id, i) % 100) / 100; }
+    if (i !== st.clip) { st.clip = i; if (!T.clips[i].loop) st.phase = 0; else if (T.clips[i].speed === 0) st.phase = (hash2(a.id, i) % 100) / 100; }
     return i >= 0 ? i : 0;
   }
 

@@ -7,7 +7,7 @@ import * as THREE from 'three/webgpu';
 import { uniformArray, int as tint_int, attribute, Fn, float, vec3, vec4, ivec2, int, textureLoad, mix, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView, texture, uv, batchIndirectIndex } from 'three/tsl';
 import { surfaceNodes } from '../render/materials';
 import { NB } from './bake';
-import { PEOPLE_ROW } from './crowdBatch';
+import { EMPTY_HANDS, PEOPLE_ROW } from './crowdBatch';
 
 export const ATLAS_ROWS = 1024;
 /** Clothing colours of 1974 Manhattan (sRGB; three converts): muted earth tones, navy, denim, greys; the last four are
@@ -50,11 +50,12 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
     }
     // instance transform: scale, yaw about +Y, translate
     const c = cos(iA.w), s = sin(iA.w);
-    const sp = outP.mul(iB.w);
+    const gone = opts.people ? iB.w.greaterThan(1.99) : null, sp = outP.mul(gone ? gone.select(iB.w.sub(EMPTY_HANDS), iB.w) : iB.w);
     const world = vec3(sp.x.mul(c).add(sp.z.mul(s)), sp.y, sp.z.mul(c).sub(sp.x.mul(s))).add(iA.xyz);
     const nr = vec3(outN.x.mul(c).add(outN.z.mul(s)), outN.y, outN.z.mul(c).sub(outN.x.mul(s)));
     vNormal.assign(nr);
-    return world;
+    // empty hands: what they held folds into one point, so it draws nothing
+    return gone ? gone.and((attribute('cl', 'vec4') as any).z.greaterThan(0.5)).select(iA.xyz, world) : world;
   });
   m.positionNode = skinned();
   m.normalNode = transformNormalToView(vNormal.normalize());

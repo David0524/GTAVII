@@ -15,7 +15,7 @@ export function peopleTexture(max: number): THREE.DataTexture {
   const h = Math.ceil(max / ROW), t = new THREE.DataTexture(new Float32Array(ROW * 2 * h * 4), ROW * 2, h, THREE.RGBAFormat, THREE.FloatType);
   t.minFilter = t.magFilter = THREE.NearestFilter; t.name = 'characters:crowdPeople'; t.needsUpdate = true; return t;
 }
-export const PEOPLE_ROW = ROW;
+export const PEOPLE_ROW = ROW, EMPTY_HANDS = 2;
 
 /** weights as bytes that add up to 255: the largest takes the rounding (2/255 over would lift a head 14 mm) */
 export function byteWeights(w: Float32Array): Uint8Array {
@@ -36,10 +36,10 @@ export class CrowdBatch extends THREE.BatchedMesh {
     this.shape = new Int32Array(max); this.rec = new Float32Array(max * 8);
   }
   /** returns the shape's id. 32 bytes a vertex: position f32x3, normal i8x4, uv u16x2, bones u8x4, weights u8x4, and cl u8x4:
-   *  hair hull flag, picture layer (so at most 256 people) */
+   *  hair hull flag, picture layer (so at most 256 people), held in the hands */
   addShape(m: BakedMesh, layer: number): number {
     const g = new THREE.BufferGeometry(), n = m.pos.length / 3, nrm = new Int8Array(n * 4), cl = new Uint8Array(n * 4), jw = byteWeights(m.jw);
-    for (let v = 0; v < n; v++) { for (let c = 0; c < 3; c++) nrm[v * 4 + c] = Math.round(m.nrm[v * 3 + c] * 127); cl[v * 4] = m.cut[v] > 0.5 ? 255 : 0; cl[v * 4 + 1] = layer; }
+    for (let v = 0; v < n; v++) { for (let c = 0; c < 3; c++) nrm[v * 4 + c] = Math.round(m.nrm[v * 3 + c] * 127); cl[v * 4] = m.cut[v] > 0.5 ? 255 : 0; cl[v * 4 + 1] = layer; cl[v * 4 + 2] = m.held?.[v] ? 255 : 0; }
     for (const [k, a, c] of [['position', m.pos, 3], ['normal', nrm, 4], ['uv', Uint16Array.from(m.uv, (v) => Math.round(v * 65535)), 2], ['cj', Uint8Array.from(m.ji), 4], ['cw', jw, 4], ['cl', cl, 4]] as [string, Float32Array, number][]) g.setAttribute(k, new THREE.BufferAttribute(a, c, k !== 'position'));
     g.setIndex(new THREE.BufferAttribute(m.idx, 1));
     const id = this.addGeometry(g), r = this.getGeometryRangeAt(id)! as unknown as { start: number; count: number }; this.ranges[id] = { start: r.start, count: r.count }; g.dispose();
@@ -54,7 +54,7 @@ export class CrowdBatch extends THREE.BatchedMesh {
    *  class of mesh, hidden ones too) links its programs behind the loading screen and not when the first person is drawn */
   warm() { const z = (n: number) => new Float32Array(3 * n); this.addShape({ pos: z(3), nrm: z(3), uv: z(2), ji: z(4), jw: z(4), cut: z(1), idx: Uint16Array.of(0, 1, 2) }, 0); }
   begin() { this.n = 0; }
-  /** false: the batch is full */
+  /** scale + 2: what they held is gone (EMPTY_HANDS). false: the batch is full */
   push(shape: number, x: number, y: number, z: number, yaw: number, f0: number, f1: number, t: number, scale: number): boolean {
     if (this.n >= this.max) return false;
     const o = this.n * 8, r = this.rec; r[o] = x; r[o + 1] = y; r[o + 2] = z; r[o + 3] = yaw; r[o + 4] = f0; r[o + 5] = f1; r[o + 6] = t; r[o + 7] = scale; this.shape[this.n++] = shape; return true;

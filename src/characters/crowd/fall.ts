@@ -6,7 +6,7 @@ export function knockedDown(before: string | undefined, now: string, pose?: stri
 
 /** m/s: from here on someone knocked down pitches forward and ends face down (characters: fall_run) */
 export const RUN_FALL = 2.5;
-/** The near ring's action for someone who fell forward: they lie and get up face down (the plain ones are on the back). */
+/** The action or baked clip for someone who fell forward: they lie and get up face down (the plain ones are on the back). */
 export function onTheirFront(action: string, prone?: boolean): string {
   return prone && (action === 'down' || action === 'get_up') ? `${action}_prone` : action;
 }
