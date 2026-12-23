@@ -27,7 +27,7 @@ import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
-import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
+import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
@@ -82,6 +82,7 @@ export const FOOT_IK_MAX_STEP = 0.45;
 const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.includes('hairout=') ? +new URLSearchParams(location.search).get('hairout')! : 3) / 1000;
 /** our neck's reach above a baked (ICT) head's seam ring, tucked under its neck (m; ?ictband= mm) */
 const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : 22) / 1000;
+const OLD_MARKS = typeof location !== 'undefined' && location.search.includes('oldmarks');
 export class Character {
   readonly object = new THREE.Group();
   readonly desc: CharacterDesc;
@@ -476,6 +477,21 @@ export class Character {
 
   /** Engine controller input. heading: yaw about +Y (radians); the rest pose faces +Z. */
   setLocomotion(s: LocoInput) { this.loco = s; }
+  private markV: [number, number, number] = [0, 0, 0]; private markP: THREE.Vector3 | null = null;
+  /** An actor carried along marks (cutscenes: the root is placed each frame, velocity 0, a walk clip looping) walks at the
+   * speed it really moves: its steps cover the ground, start and stop with it, and it has the gameplay walk. Played as a
+   * clip the feet skated and it kept marching in place on its last mark. ?oldmarks */
+  private markVelocity(dt: number): [number, number, number] {
+    const l = this.loco.velocity, full = this.animator.playing('full'), p = this.object.position;
+    if (OLD_MARKS || !full || !GAIT_CLIP.test(full) || l[0] || l[1] || l[2]) { this.animator.marks = false; this.markP = null; return l; }
+    if (!this.markP) { this.markP = p.clone(); this.markV[0] = this.markV[2] = 0; return this.markV; }
+    const dx = p.x - this.markP.x, dz = p.z - this.markP.z; this.markP.copy(p);
+    if (dt <= 0) return this.markV;
+    const v = Math.sqrt(dx * dx + dz * dz) / dt, cut = v > 9; // faster than a sprint: a cut to another mark
+    this.markV[0] = cut ? 0 : dx / dt; this.markV[2] = cut ? 0 : dz / dt;
+    if (!cut && v > 0.05) this.animator.marks = true; // (a walk clip on a root that never moved, a viewer's treadmill, plays as is)
+    return this.markV;
+  }
 
   // --- firearms (weaponRig.ts) ------------------------------------------------------------------
   private wrig: WeaponRig | null = null;
@@ -788,7 +804,7 @@ export class Character {
 
   update(dt: number) {
     const t0 = performance.now();
-    dt = Math.min(dt, 0.1);
+    const rawDt = dt; dt = Math.min(dt, 0.1);
     if (this.ride) {
       this.animator.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: this.yaw, mode: 'walk' }, dt);
     } else if (this.seat) {
@@ -808,7 +824,7 @@ export class Character {
       this.object.rotation.set(0, this.yaw, 0);
       // low cover: crouched behind it until aiming (then up over it)
       const mode = this.wrig?.wantsCrouch() ? 'crouch' as const : this.wrig?.cover?.height === 'low' && this.loco.mode === 'crouch' && this.wrig.state === 'drawn' && this.animator.gun.aim ? 'walk' as const : this.loco.mode;
-      this.animator.setLocomotion({ ...this.loco, mode, heading: this.yaw }, dt);
+      this.animator.setLocomotion({ ...this.loco, velocity: this.markVelocity(rawDt), mode, heading: this.yaw }, dt);
     }
     // steps (kerbs, stoops, stairs): the controller snaps the capsule up or down up to 0.4 m in
     // one frame. Keep the body where it was and let a critically damped spring (about 0.25 s)

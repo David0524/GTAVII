@@ -11,12 +11,13 @@
  *    bus-stop poles: simple period forms, vertex-coloured, no brands.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, float, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
+import { attribute, float, mix, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
 import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
 import { instancedBufferAttribute } from 'three/tsl';
+import { twoColourMask } from './twoColourMask';
 import { mergeCasters } from '../render/shadowCaster';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
@@ -256,7 +257,11 @@ export class StreetFurniture {
       while (g.measureText(nm).width > cw - 40 && size > 30) { size -= 4; g.font = `700 ${size}px "T74 Heros", Helvetica, Arial, sans-serif`; }
       g.fillText(nm, cx + cw / 2, cy + ch / 2 + 2);
     });
-    const tex = new THREE.CanvasTexture(cv); tex.name = 'streetSigns:names'; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    // two colours only, so one channel holds how yellow a texel is, in linear light (a quarter of RGBA's 22 MB; mips and
+    // filtering average light as the sRGB atlas did). Rows are flipped bottom-up to match a flipped canvas.
+    const W = cv.width, H = cv.height, r8 = twoColourMask(g.getImageData(0, 0, W, H).data, W, H, 0x11, 0xe3);
+    const tex = new THREE.DataTexture(r8, W, H, THREE.RedFormat, THREE.UnsignedByteType); tex.name = 'streetSigns:names'; tex.anisotropy = 4;
+    tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
     const index = new Map(names.map((n, i) => [n, i]));
     // pole
     const poleGeo = merge([[cyl(0.04, 0.05, 3.3, 0, 1.65, 0, 6), POLE_GREEN]]);
@@ -270,7 +275,8 @@ export class StreetFurniture {
     // the back face of a double-sided quad samples u mirrored: flip it there so a blade reads right from both sides
     // (oversight, Herald board: "TS ɛ W")
     const bu = vec2(select(frontFacing, uv().x, float(1).sub(uv().x)), uv().y);
-    bm.colorNode = texture(tex, bu.div(vec2(cols, Math.max(1, rows))).add(cell)).rgb;
+    const ink = new THREE.Color('#111'), sheet = new THREE.Color('#e3b72a');
+    bm.colorNode = mix(vec3(ink.r, ink.g, ink.b), vec3(sheet.r, sheet.g, sheet.b), texture(tex, bu.div(vec2(cols, Math.max(1, rows))).add(cell)).r);
     const blades = new THREE.InstancedMesh(blade, bm, n2);
     S.forEach(([x, z, yaw, a, b], i) => {
       const y = heightAt(x, z) + CURB_HEIGHT;
