@@ -422,7 +422,12 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         head.push([x, h.y, hz - 0.03]);
         if (lod === 1) { // round lamps stay round (a 12-sided lens) so the face reads the same across the swap
           if (h.kind === 'quadRound' || h.kind === 'dualRound') b.add('headlamp', new THREE.CylinderGeometry(h.size / 2, h.size / 2, 0.03, 12, 1, false).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.02));
-          else b.box('headlamp', x, h.y, hz - 0.02, h.size, h.size, 0.03);
+          else {
+            // the lens uv drawn in toward the centre: a rectangular lamp's glow reaches its corners (LOD1 lamp shader)
+            const bx = new THREE.BoxGeometry(h.size, h.size, 0.03), u = bx.getAttribute('uv');
+            for (let i = 0; i < u.count; i++) u.setXY(i, 0.5 + (u.getX(i) - 0.5) * 0.7, 0.5 + (u.getY(i) - 0.5) * 0.7);
+            b.add('headlamp', bx, new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.02));
+          }
           continue;
         }
         if ((h.kind === 'quadRound' || h.kind === 'dualRound') && lod === 0) {

@@ -116,12 +116,12 @@ function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
 }
 /** Merge indexed geometries keeping material groups (same slot indices). */
 function mergeGrouped(gs: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const pos: number[] = [], nrm: number[] = [];
+  const pos: number[] = [], nrm: number[] = [], uvs: number[] = []; // uv: the lamps' lens coordinate
   const bySlot = new Map<number, number[]>();
   let base = 0;
   for (const g of gs) {
-    const p = g.getAttribute('position'), n = g.getAttribute('normal');
-    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nrm.push(n.getX(i), n.getY(i), n.getZ(i)); }
+    const p = g.getAttribute('position'), n = g.getAttribute('normal'), u = g.getAttribute('uv');
+    for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nrm.push(n.getX(i), n.getY(i), n.getZ(i)); uvs.push(u ? u.getX(i) : 0.5, u ? u.getY(i) : 0.5); }
     for (const grp of g.groups) {
       let l = bySlot.get(grp.materialIndex!); if (!l) bySlot.set(grp.materialIndex!, (l = []));
       for (let k = grp.start; k < grp.start + grp.count; k++) l.push(base + g.index!.getX(k));
@@ -131,6 +131,7 @@ function mergeGrouped(gs: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   const all: number[] = [];
   for (const [mi, l] of [...bySlot.entries()].sort((a, b) => a[0] - b[0])) { out.addGroup(all.length, l.length, mi); all.push(...l); }
   out.setIndex(all);
@@ -166,7 +167,8 @@ export class TrafficRenderer {
   private shadowMats: THREE.Material[] = [];
   private resolveCache = new Map<string, { modelId: string; paint: THREE.Color; vinyl: THREE.Color; wear: [number, number, number]; livery: number }>();
   private lampCols = {
-    brake: new THREE.Color(0xff2a10).multiplyScalar(2.2), tailRun: new THREE.Color(0xc01808), tailOff: new THREE.Color(0x4a0806),
+    // brake, running tail and headlamp match the LOD0 lenses' measured radiance (test lot, 9 m: 2.4, 0.31, 2.2 mean)
+    brake: new THREE.Color(0xff1a0a).multiplyScalar(2.75), tailRun: new THREE.Color(0xff1a0a).multiplyScalar(0.35), tailOff: new THREE.Color(0x4a0806),
     reverse: new THREE.Color(0xffffff).multiplyScalar(1.6), amber: new THREE.Color(0xff9a20).multiplyScalar(2),
     headOn: new THREE.Color(0xfff0cc).multiplyScalar(2), headOff: new THREE.Color(0x8a8780),
     signOn: new THREE.Color(0xfff2d0).multiplyScalar(1.8), signOff: new THREE.Color(0xc8c4b8),
@@ -749,8 +751,12 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   // radial lens coordinate (the round lenses' cap uv; boxes give a soft vignette): a hot core, a bright reflector ring
   const r: any = ((at('uv', 'vec2') as any).sub(0.5) as any).length().mul(2);
   const radial: any = mix(float(1.2), float(0.55), smoothstep(float(0.15), float(0.95), r)).add(smoothstep(float(0.6), float(0.75), r).mul(smoothstep(float(0.95), float(0.8), r)).mul(0.35));
-  const core: any = float(0.55).add(facing.pow(3).mul(0.25)).mul(radial); // <1 at the rim: a near-white lens keeps its gradient
   const head: any = step(float(0.5), part).mul(step(part, float(1.5)));
+  // a lit headlamp: the LOD0 lens's hot core (about 4x the paper white) falling to about 1x at the rim, not a flat disc
+  const litHead: any = head.mul(step(float(1), (at('instHead', 'vec3') as any).x));
+  const beam: any = mix(float(2.05), float(0.5), smoothstep(float(0.1), float(1.1), r));
+  // tail lenses are evenly lit, as LOD0's (radial only on the headlamps)
+  const core: any = mix(float(0.55).add(facing.pow(3).mul(0.25)).mul(mix(float(1.2), radial, head)), beam, litHead); // <1 at the rim: a near-white lens keeps its gradient
   const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (mx_noise_float(p.mul(160)) as any).mul(0.14).add(0.97), head);
   // a coach's roll sign (the only 'sign' part above 2.4 m; taxi signs and beacons sit lower): a plain lit amber bar
   // at LOD1, a touch dimmer than the lamp colour so it reads as a backlit blind rather than a cream panel (the
