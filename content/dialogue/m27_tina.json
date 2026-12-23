@@ -30,6 +30,36 @@
       "if": "flag.delphine_forgave_tina"
     },
     {
+      "id": "l0p",
+      "speaker": "char.tina_mercado",
+      "emotion": "sad",
+      "text": "You paid my eleven hundred, Del. I can't sit across from that every Sunday.",
+      "requires": {
+        "none": [
+          "flag.delphine_forgave_tina"
+        ],
+        "all": [
+          "flag.club_count_settled"
+        ]
+      },
+      "if": "flag.club_count_settled && !flag.delphine_forgave_tina"
+    },
+    {
+      "id": "l0t",
+      "speaker": "char.tina_mercado",
+      "emotion": "sad",
+      "text": "I told the table, like you said. They were nice about it. That was worse.",
+      "requires": {
+        "none": [
+          "flag.delphine_forgave_tina"
+        ],
+        "all": [
+          "flag.tina_told_table"
+        ]
+      },
+      "if": "flag.tina_told_table && !flag.delphine_forgave_tina"
+    },
+    {
       "id": "l1g",
       "speaker": "char.tina_mercado",
       "emotion": "sad",

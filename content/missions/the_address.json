@@ -55,7 +55,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Mayhew knows. He's sweating.",
-      "script": "dlg.m22_mayhew"
+      "script": "dlg.m22_mayhew",
+      "place": "interior.shamrock_rail"
     },
     {
       "id": "o4",
@@ -76,7 +77,8 @@
       "id": "o6",
       "type": "dialogue",
       "text": "42nd Street listens to a cab radio",
-      "script": "dlg.m22_crowd"
+      "script": "dlg.m22_crowd",
+      "place": "W 42nd St & 7th Ave"
     },
     {
       "id": "o6b",
@@ -108,7 +110,8 @@
       "requireNoHeat": true,
       "offstage": [
         "char.howard_lisle"
-      ]
+      ],
+      "place": "interior.varelas_office"
     },
     {
       "id": "o9",
@@ -121,7 +124,8 @@
       "id": "o10",
       "type": "dialogue",
       "text": "Everyone's selling everyone",
-      "script": "dlg.m22_lobby_deals"
+      "script": "dlg.m22_lobby_deals",
+      "place": "loc.hotel_pennsylvania"
     }
   ],
   "fail": [
@@ -158,7 +162,7 @@
       "char.delphine_moore": 1500,
       "char.nick_varelas": 3000
     },
-    "payNote": "Resignation night panic: Mayhew's grab bag, the club's emergency fee, Nick's liquidated furs."
+    "payNote": "Resignation night panic: Mayhew's hush money, the club's rainy-day jar for getting Tina away, Bauer buying a fur for cash."
   },
   "npcs": [
     "char.odessa_pruitt",

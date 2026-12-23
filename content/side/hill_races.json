@@ -17,13 +17,15 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The cabbies' bet",
-      "script": "dlg.side_hill_races_1"
+      "script": "dlg.side_hill_races_1",
+      "place": "loc.steakhouse"
     },
     {
       "id": "o2",
       "type": "enter_vehicle",
       "text": "Into Nick's sedan",
-      "vehicle": "vehicle_role.sedan"
+      "vehicle": "vehicle_role.sedan",
+      "place": "loc.steakhouse"
     },
     {
       "id": "o3",
@@ -43,7 +45,8 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Collect the stakes",
-      "script": "dlg.side_hill_races_2"
+      "script": "dlg.side_hill_races_2",
+      "place": "E 30th St & 5th Ave"
     }
   ],
   "fail": [],

@@ -54,7 +54,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Tina's late with her dues",
-      "script": "dlg.m11_tina"
+      "script": "dlg.m11_tina",
+      "place": "interior.royal_cafeteria"
     },
     {
       "id": "o4",
@@ -71,7 +72,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "W 42nd St & 8th Ave"
-      }
+      },
+      "place": "interior.royal_cafeteria"
     },
     {
       "id": "o5",
@@ -96,6 +98,14 @@
         "pursuers": "Lonnie's crew in a two-tone Valmonde",
         "note": "Act 2 variety (audit): the arcade brawl is traded for a getaway with the club's money. Lose them, then the boiler room."
       }
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Hide it with Marcus",
+      "script": "dlg.m11_marcus",
+      "requireNoHeat": true,
+      "marker": "interior.arden_back_stairs"
     }
   ],
   "fail": [

@@ -69,14 +69,16 @@
       "weapons": [
         "item.straight_razor"
       ],
-      "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."
+      "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only).",
+      "place": "loc.beauty_shop"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "text": "Keys, or no keys",
       "script": "dlg.m31_lease",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.beauty_shop"
     },
     {
       "id": "o3b",
@@ -95,7 +97,8 @@
       "script": "dlg.m31_kye",
       "when": {
         "notFlag": "flag.delphine_shop"
-      }
+      },
+      "marker": "interior.hanyang_house"
     }
   ],
   "fail": [

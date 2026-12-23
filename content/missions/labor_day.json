@@ -42,10 +42,21 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Answer the phone",
+      "script": "dlg.m32_call",
+      "marker": "interior.varelas_office",
+      "offstage": [
+        "char.teddy_arce"
+      ]
+    },
+    {
       "id": "o1",
       "type": "enter_vehicle",
       "text": "Your car, 37th & Seventh",
-      "vehicle": "vehicle_role.nick_sedan"
+      "vehicle": "vehicle_role.nick_sedan",
+      "place": "W 37th St & 7th Ave"
     },
     {
       "id": "o2",
@@ -79,7 +90,8 @@
       "nonLethalAllowed": true,
       "text": "Brannock's men in the Penn concourse",
       "durationSec": 75,
-      "note": "Converted from the evade (20-min cap): fight through, then out on Seventh. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Converted from the evade (20-min cap): fight through, then out on Seventh. Cops among the targets are ordinary killable police (heat only).",
+      "place": "interior.penn_station_concourse"
     },
     {
       "id": "o5",
@@ -108,7 +120,8 @@
       "type": "dialogue",
       "text": "Where you started",
       "script": "dlg.m32_prow",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.flatiron_prow"
     }
   ],
   "fail": [
@@ -148,7 +161,7 @@
       "char.delphine_moore": 6000,
       "char.nick_varelas": 6000
     },
-    "payNote": "THE FINALE. The last load: an even split, as promised at the prow."
+    "payNote": "THE FINALE. The $18,000 left from July, split three ways at the prow."
   },
   "npcs": [
     "char.teddy_arce",

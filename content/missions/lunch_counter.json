@@ -51,7 +51,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "The woman from the parked car",
-      "script": "dlg.m12_calloway"
+      "script": "dlg.m12_calloway",
+      "place": "interior.herald_lunch_counter"
     },
     {
       "id": "o3",
@@ -78,7 +79,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "Fifth Ave & W 35th St"
-      }
+      },
+      "to": "loc.calloway_car"
     },
     {
       "id": "o5b",
@@ -93,14 +95,16 @@
       "nonLethalAllowed": true,
       "text": "Two of Wurtz's men jump Calloway",
       "protect": "char.ruth_calloway",
-      "note": "Plainclothes cops: ordinary killable police (heat only). Calloway is essential. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Plainclothes cops: ordinary killable police (heat only). Calloway is essential. Cops among the targets are ordinary killable police (heat only).",
+      "place": "loc.calloway_car"
     },
     {
       "id": "o6",
       "type": "dialogue",
       "text": "Ask her what she wants with him",
       "script": "dlg.m12_delphine_calloway",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.calloway_car"
     }
   ],
   "fail": [

@@ -77,13 +77,15 @@
       "lensMm": 40,
       "move": "static",
       "framing": "Profile two-shot; the awning edge cuts the frame",
-      "blocking": "Mayhew counts on his fingers for 'two hundred'",
+      "blocking": "Mayhew rubs thumb and finger together on 'a thousand'",
       "beats": [
-        "l4–l5"
+        "l4–l5",
+        "l4b"
       ],
-      "durationSec": 9.4,
+      "durationSec": 13.4,
       "dialogue": [
         "dlg.m01_offer#l4",
+        "dlg.m01_offer#l4b",
         "dlg.m01_offer#l5"
       ],
       "cutOn": "lineEnd",
@@ -92,7 +94,7 @@
           "who": "char.carl_mayhew",
           "face": "selling now; eyebrows up on 'favor'",
           "eyes": "on Teddy",
-          "body": "counts 'two hundred' on his fingers",
+          "body": "rubs thumb and finger together on 'a thousand'",
           "lipSync": "full"
         },
         {
@@ -284,12 +286,12 @@
       "A bagman."
     ],
     "dlg.m01_offer#l4": [
-      "A courier. Two hundred a week,",
+      "A courier. A thousand a week,",
       "cash. Bagman's an ugly word, Teddy."
     ],
     "dlg.m01_offer#l5": [
       "And kid? Your hotel just got sold.",
-      "Ask who's buying. Then call me."
+      "Ask yourself who's buying."
     ],
     "dlg.m01_offer#l_hard": [
       "No. I stopped carrying for you",
@@ -316,6 +318,10 @@
     "dlg.m01_offer#l_end": [
       "Go on. Your old men are waiting.",
       "I'll find you."
+    ],
+    "dlg.m01_offer#l4b": [
+      "The desk pays you one-twenty. This pays",
+      "that every morning before breakfast."
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

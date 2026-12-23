@@ -6,7 +6,15 @@
       "id": "l1",
       "speaker": "char.augie_lomax",
       "emotion": "gruff",
-      "text": "You're the guy leaned on my driver on Twenty-Ninth. Hold on. I know you."
+      "text": "You're the guy leaned on my boys on Twenty-Ninth. Hold on. I know you.",
+      "if": "flag.teddy_stepped_in_baek"
+    },
+    {
+      "id": "l1w",
+      "speaker": "char.augie_lomax",
+      "emotion": "gruff",
+      "text": "You're pushing Feld's racks. They say you mind your business. Hold on. I know you.",
+      "if": "!flag.teddy_stepped_in_baek"
     },
     {
       "id": "l2",
@@ -31,6 +39,12 @@
       "speaker": "char.augie_lomax",
       "emotion": "warning",
       "text": "You carry for Feld, fine. You carry opinions, you carry 'em someplace else."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.augie_lomax",
+      "emotion": "gruff",
+      "text": "Here's fifty. For your eyesight. You didn't see any envelopes on any trucks."
     }
   ]
 }

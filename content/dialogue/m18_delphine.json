@@ -1,0 +1,24 @@
+{
+  "id": "dlg.m18_delphine",
+  "context": "M18 o7b. (Delphine.) Across the dark street from the Varelas dock, camera out. Her inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "I followed the green sedan to see who feeds Wurtz. I figured a pimp. I figured a bookie."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "It's Nick Varelas. The man who's holding my lease, holding out an envelope."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Rule eleven. I knew there was a reason for rule eleven."
+    }
+  ]
+}

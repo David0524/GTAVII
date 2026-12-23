@@ -200,6 +200,7 @@
         "mission.flip"
       ],
       "readBy": [
+        "mission.flip",
         "mission.the_ledger"
       ],
       "world": "Calloway's car outside the Varelas loft.",
@@ -226,6 +227,18 @@
       ],
       "world": "None.",
       "notes": ""
+    },
+    {
+      "id": "flag.tina_told_table",
+      "setBy": [
+        "mission.shoebox"
+      ],
+      "readBy": [
+        "mission.exposure",
+        "mission.lease"
+      ],
+      "world": "None.",
+      "notes": "Delphine made Tina tell the club about the missing $1,100. The count stays short, so the shop is out of reach in M31."
     },
     {
       "id": "flag.have_wurtz_locker",
@@ -406,10 +419,11 @@
         "mission.lease"
       ],
       "readBy": [
+        "mission.exposure",
         "mission.lease"
       ],
       "world": "None.",
-      "notes": ""
+      "notes": "Set in M23 if Delphine pays the $1,100 back, or in M31 when Tina, forgiven, promises to pay it back."
     },
     {
       "id": "flag.delphine_shop",
@@ -593,6 +607,17 @@
       ],
       "world": "",
       "notes": "Set when the Carriers' truck wins the dawn race (o2c race.onLose); gates the o2d brawl to take Moretti's envelope back."
+    },
+    {
+      "id": "flag.moretti_let_slide",
+      "setBy": [
+        "mission.five_am"
+      ],
+      "readBy": [
+        "mission.five_am"
+      ],
+      "world": "None. Mayhew asks where the flower money is when Teddy brings him the round.",
+      "notes": "Teddy let Moretti's $200 go for the week."
     },
     {
       "id": "flag.m01_witness_called",

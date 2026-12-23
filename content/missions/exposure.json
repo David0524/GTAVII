@@ -60,10 +60,18 @@
       "marker": "interior.varelas_office"
     },
     {
+      "id": "o3b",
+      "type": "goto",
+      "text": "Down to the loading dock",
+      "to": "loc.varelas_loft",
+      "radius": 15
+    },
+    {
       "id": "o4",
       "type": "dialogue",
       "text": "Buy a locker key from Brannock",
-      "script": "dlg.m27_brannock_key"
+      "script": "dlg.m27_brannock_key",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o5",
@@ -87,7 +95,8 @@
       "script": "dlg.m27_locker",
       "offstage": [
         "char.claudette_bijou"
-      ]
+      ],
+      "place": "loc.penn_station_lockers"
     },
     {
       "id": "o7b",
@@ -105,7 +114,8 @@
       "note": "Survive until Nick's hired muscle arrives (Payroll); then the Disappear exit through the concourse. Cops among the targets are ordinary killable police (heat only).",
       "weapons": [
         "item.mercer_38_pocketbook"
-      ]
+      ],
+      "place": "loc.penn_station_lockers"
     },
     {
       "id": "o8",
@@ -137,7 +147,8 @@
       "type": "dialogue",
       "text": "Tina's choice",
       "script": "dlg.m27_tina",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "interior.arden_lobby"
     }
   ],
   "fail": [
@@ -177,7 +188,7 @@
       "char.delphine_moore": 6500,
       "char.nick_varelas": 3000
     },
-    "payNote": "Wurtz's locker cash. Delphine found it, so she takes the larger share."
+    "payNote": "Wurtz's locker cash. Delphine found it, so she takes the larger share; Nick bought the key."
   },
   "npcs": [
     "char.dennis_wurtz",

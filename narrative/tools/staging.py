@@ -27,6 +27,18 @@ OFFSTAGE = {
     "dlg.m24_villalba": ["char.hector_villalba"],
     "dlg.m26_false_alarm": ["char.delphine_moore"],          # on a payphone
     "dlg.m27_locker": ["char.claudette_bijou"],              # on a payphone
+    "dlg.m32_call": ["char.teddy_arce"],                     # on the telephone
+    "dlg.enc_hat_wind_3": ["npc.cart_vendor"],               # sim's own hot-dog cart and vendor, W 38th & 6th NW, 10:00-22:00
+}
+FOLLOW_TO = {   # where the person being followed is going
+    ("surcharge", "o2"): "W 36th St & 7th Ave",
+    ("contact_sheet", "o3"): "loc.lisle_luncheonette",
+    ("contact_sheet", "o6"): "W 34th St & 6th Ave",          # he takes a cab from here (o6b); on foot to 33rd & Seventh was too long
+    ("independence_day", "o6"): "8th Ave & W 35th St",
+    ("lunch_counter", "o5"): "loc.calloway_car",
+    ("fire_watch", "o8"): "W 31st St & 5th Ave",             # Prentiss's parked car (o9)
+    ("cart_racket", "o3"): "W 26th St & 8th Ave",
+    ("runaway_rack", "o2"): "W 37th St & 9th Ave",
 }
 PHOTO_AT = {
     ("back_stairs", "o2"): "8th Ave & W 38th St, SE corner",
@@ -56,7 +68,8 @@ ROOM_FALLBACK = {
     "interior.gc_whispering_gallery": "interior.grand_central_concourse",
 }
 # Dialogues with no step before them that takes the player into the room (scene_staging `placeNotEntered`): the runner
-# holds the lines until the player is inside. Only rooms that are built: not Feld's loft, Hanyang House or Bauer's arcade.
+# holds the lines until the player is inside, or plays them after a minute at the door. Bauer's arcade has no interior.
+# The two whispering-gallery scenes follow an enter_interior that the concourse can complete (ROOM_FALLBACK).
 _COR, _ARD = "interior.corwin_lobby", "interior.arden_lobby"
 DIALOGUE_MARKER = {
     ("night_desk", "o1"): _COR, ("night_desk", "o2"): _COR, ("the_club", "o1"): _ARD, ("yes", "o1"): _COR,
@@ -68,10 +81,45 @@ DIALOGUE_MARKER = {
     ("the_address", "o1"): _COR, ("fire_watch", "o1"): _COR, ("exposure", "o1"): _ARD,
     ("exposure", "o3"): "interior.varelas_office", ("the_march", "o1"): _COR, ("the_ledger", "o1"): _COR,
     ("the_ledger", "o2"): _COR, ("closing", "o1"): "interior.varelas_office", ("lease", "o1"): _ARD,
+    ("yes", "o2b"): "interior.carmen_apartment", ("yes", "o3"): "interior.carmen_apartment",
+    ("surcharge", "o1"): "interior.feld_loft",
+    ("lease", "o4"): "interior.hanyang_house", ("shoebox", "o10"): "interior.hanyang_house",
+    ("flip", "o2"): "interior.gc_whispering_gallery", ("whispering_corner", "o6"): "interior.gc_whispering_gallery",
+}
+# Scenes added in the player read-through (23 Dec): (mission, before this objective) -> objective.
+INSERT = {
+    ("contact_sheet", "o1"): {"id": "o0", "type": "dialogue", "text": "Bernard has a plan. And a camera.", "script": "dlg.m05_bernard"},
+    ("contact_sheet", "o7"): {"id": "o6b", "type": "goto", "text": "He hailed a cab: the Pennsylvania, 33rd", "to": "loc.hotel_pennsylvania", "radius": 30},
+    ("contact_sheet", "o8"): {"id": "o7b", "type": "dialogue", "text": "Carl. With Lisle.", "script": "dlg.m05_mayhew"},
+    ("five_am", "o1"): {"id": "o0", "type": "dialogue", "text": "Mayhew brought coffee", "script": "dlg.m10_mayhew"},
+    ("cold_room", "o1"): {"id": "o0", "type": "dialogue", "text": "Mayhew has the fur list", "script": "dlg.m14_mayhew_list"},
+    ("cold_room", "o5"): {"id": "o4c", "type": "dialogue", "text": "See if Yiannis is all right", "script": "dlg.m14_after", "requireNoHeat": True},
+    ("margin_call", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni has added it up", "script": "dlg.m16_eleni"},
+    ("the_lease", "o1"): {"id": "o0", "type": "dialogue", "text": "Tell Tina where you're going", "script": "dlg.m17_tina"},
+    ("cold_storage", "o7"): {"id": "o6b", "type": "dialogue", "text": "Yiannis has something to say", "script": "dlg.m18_after", "requireNoHeat": True},
+    ("cold_storage", "o8"): {"id": "o7b", "type": "dialogue", "text": "See who's feeding Wurtz", "script": "dlg.m18_delphine"},
+    ("partners_meeting", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni has a note from Lisle", "script": "dlg.m20_eleni_note"},
+    ("cold_storage", None): {"id": "o10b", "type": "dialogue", "text": "Somebody's waiting on the dock", "script": "dlg.m18_negatives", "requireNoHeat": True},
+    ("cold_storage", "o10b"): {"id": "o10a", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
+    ("exposure", "o4"): {"id": "o3b", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
+    ("flip", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni took a message", "script": "dlg.m24_message"},
+    ("flip", None): {"id": "o7", "type": "dialogue", "text": "Eleni's at the street door", "script": "dlg.m24_eleni", "requireNoHeat": True},
+    ("labor_day", "o1"): {"id": "o0", "type": "dialogue", "text": "Answer the phone", "script": "dlg.m32_call", "marker": "interior.varelas_office", "offstage": ["char.teddy_arce"]},
+    ("tax_day", None): {"id": "o7", "type": "dialogue", "text": "Hide it with Marcus", "script": "dlg.m11_marcus", "requireNoHeat": True, "marker": "interior.arden_back_stairs"},
+    ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Tina wants to tell you something", "script": "dlg.m08_tina"},
+}
+TEXT = {
+    ("contact_sheet", "o6"): "Tail Lisle down to Herald Square",
+    ("the_club", "o3"): "Hand Claudette her turn",
+    ("the_club", "o5b"): "Lonnie's boys want what's left",
+    ("five_am", "o2c"): "Beat the Carriers to Sixth Avenue",
+    ("five_am", "o2d"): "Take Moretti's cash box back",
+    ("yes", "o1"): "Prentiss is in the lobby with notices",
+    ("yes", "o8"): "Mayhew kept something of yours",
 }
 # Where the new lead stands after a switch (Gameplay, 23 Dec). A step short of the next `goto`, so the walk still happens.
 SWITCH_AT = {
-    ("independence_day", "o5"): "8th Ave & W 40th St, east side",     # across from the cafeteria, watching Teddy leave
+    ("independence_day", "o5"): "8th Ave & W 41st St, east side",     # across from the cafeteria, watching Teddy leave
     ("independence_day", "o8"): "8th Ave & W 35th St, SE corner",
     ("lunch_counter", "o3"): "interior.herald_lunch_counter",
     ("the_lease", "o5"): "interior.varelas_office",
@@ -118,12 +166,19 @@ def apply_one(m):
     k = m["id"].split(".", 1)[1].removeprefix("side_")
     if k in BLOCKED_ON:
         m["blockedOn"] = BLOCKED_ON[k]
+    ids = [o["id"] for o in m["objectives"]]
+    for (mk, before), new in INSERT.items():
+        if mk == k and new["id"] not in ids:
+            m["objectives"].insert([o["id"] for o in m["objectives"]].index(before) if before else len(m["objectives"]), dict(new))
     for o in m["objectives"]:
+        o["text"] = TEXT.get((k, o["id"]), o["text"])
         for key, table in (("seats", SEATS), ("offstage", OFFSTAGE)):
             if o.get("script") in table:
                 o[key] = table[o["script"]]
         if o["type"] == "photo" and (k, o["id"]) in PHOTO_AT:
             o["at"] = PHOTO_AT[k, o["id"]]
+        if o["type"] == "follow" and (k, o["id"]) in FOLLOW_TO:
+            o["to"] = FOLLOW_TO[k, o["id"]]
         if o["type"] == "enter_interior" and o.get("marker") in ROOM_FALLBACK:
             o["at"] = ROOM_FALLBACK[o["marker"]]
         if o["type"] == "dialogue" and (k, o["id"]) in DIALOGUE_MARKER:

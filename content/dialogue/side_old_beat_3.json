@@ -1,0 +1,18 @@
+{
+  "id": "dlg.side_old_beat_3",
+  "context": "Kearney at the station-house desk, a complaint form in his hand (Teddy).",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.pat_kearney",
+      "emotion": "gruff",
+      "text": "Got a complaint about Eddie. From a cabbie. He wants to know when he's coming back."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.pat_kearney",
+      "emotion": "wry",
+      "text": "Two hours, and Eighth Avenue never moved so good. We'll have to stop him again."
+    }
+  ]
+}

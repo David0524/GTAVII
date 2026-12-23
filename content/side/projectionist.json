@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The projectionist's lost reels",
-      "script": "dlg.side_projectionist_1"
+      "script": "dlg.side_projectionist_1",
+      "place": "interior.velvet_moon_auditorium"
     },
     {
       "id": "o2",
@@ -44,7 +45,8 @@
       "id": "o5",
       "type": "wait",
       "until": "00:00",
-      "text": "Lou runs it at midnight"
+      "text": "Lou runs it at midnight",
+      "place": "interior.velvet_moon_auditorium"
     },
     {
       "id": "o6",

@@ -370,6 +370,11 @@ def main():
             if cp not in oids: E(f"{sw}: checkpoint {cp} not an objective")
         if not sp.get("mobile"): E(f"{sw}: missing mobile note")
 
+    # one id per line in a script (audio and goto both key on it)
+    for f_ in sorted((C / "dialogue").glob("*.json")):
+        ids_ = [l.get("id") for l in jl(f_)["lines"]]
+        for i_ in {x for x in ids_ if ids_.count(x) > 1}: E(f"dlg.{f_.stem}: line id {i_} used twice")
+
     # collectibles (Hollis's postcards, density pass)
     hp = C / "collectibles" / "hollis_postcards.json"
     if hp.exists():
@@ -454,6 +459,8 @@ def main():
         for _r in sorted(set(re.findall(r"vehicle_role\.[a-z_]+", _f.read_text()))):
             if _r not in _vr: E(f"{_f.relative_to(C)}: {_r} has no row in vehicle_roles.json")
 
+    import step_places
+    for e in step_places.build()[0]: E(f"step_places: {e} (run narrative/tools/step_places.py)")
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)
     import scene_staging

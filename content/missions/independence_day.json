@@ -55,19 +55,21 @@
       "id": "o2",
       "type": "dialogue",
       "script": "dlg.m09_earl",
-      "text": "Collect from Earl Poole"
+      "text": "Collect from Earl Poole",
+      "place": "loc.poole_shine"
     },
     {
       "id": "o3",
       "type": "enter_interior",
       "marker": "interior.royal_cafeteria",
-      "text": "Next: Royal Cafeteria, Eighth & 40th"
+      "text": "Next: Royal Cafeteria, Eighth & 41st"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "script": "dlg.m09_envelope",
-      "text": "Collect from the woman in oxblood"
+      "text": "Collect from the woman in oxblood",
+      "place": "interior.royal_cafeteria"
     },
     {
       "id": "o5",
@@ -75,7 +77,7 @@
       "character": "char.delphine_moore",
       "cut": "transition",
       "text": "Switch to Delphine",
-      "at": "8th Ave & W 40th St, east side"
+      "at": "8th Ave & W 41st St, east side"
     },
     {
       "id": "o6",
@@ -92,13 +94,15 @@
         "graceSpots": 1,
         "first": "Teddy half-turns; Delphine ducks into a doorway (a warning, the meter resets).",
         "second": "spotted fail: Teddy sees her. Retry from the mid-checkpoint."
-      }
+      },
+      "to": "8th Ave & W 35th St"
     },
     {
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m09_ambush",
-      "text": "Lonnie's men, 35th & Eighth"
+      "text": "Lonnie's men, 35th & Eighth",
+      "place": "8th Ave & W 35th St"
     },
     {
       "id": "o8",
@@ -132,7 +136,8 @@
       "teach": [
         "lock_on",
         "cover"
-      ]
+      ],
+      "place": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o9",
@@ -176,7 +181,8 @@
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
-      "checkpointAfterMarker": "tv.8th_33_newsstand"
+      "checkpointAfterMarker": "tv.8th_33_newsstand",
+      "place": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o10",
@@ -235,7 +241,7 @@
       "char.teddy_arce": 2000,
       "char.delphine_moore": 600
     },
-    "payNote": "Teddy's cut of the holiday envelopes; Delphine keeps what Lonnie's crew dropped."
+    "payNote": "Mayhew's holiday rate; Delphine keeps the roll one of Lonnie's boys dropped."
   },
   "npcs": [
     "char.earl_poole",

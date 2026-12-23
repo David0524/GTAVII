@@ -66,7 +66,8 @@
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m06_claudette",
-      "text": "Hand Claudette her month"
+      "text": "Hand Claudette her turn",
+      "place": "loc.hotel_pennsylvania"
     },
     {
       "id": "o4",
@@ -79,7 +80,8 @@
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m06_the_tax",
-      "text": "Brannock's waiting at 38th St"
+      "text": "Brannock's waiting at 38th St",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o5b",
@@ -92,19 +94,21 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's boys want the payout",
+      "text": "Lonnie's boys want what's left",
       "weapons": [
         "item.straight_razor"
       ],
       "tutorial": "Delphine: fast strikes, dodges, the razor; break away into the crowd",
-      "note": "Cops among the targets are ordinary killable police (heat only)."
+      "note": "Cops among the targets are ordinary killable police (heat only).",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o5c",
       "type": "dialogue",
       "script": "dlg.m06_after_fight",
       "text": "Count the money. Still all there.",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o6",
@@ -117,7 +121,8 @@
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m06_marcus_stairs",
-      "text": "Marcus has something to show you"
+      "text": "Marcus has something to show you",
+      "place": "interior.arden_lobby"
     }
   ],
   "fail": [
@@ -155,7 +160,7 @@
     "moneyByLead": {
       "char.delphine_moore": 450
     },
-    "payNote": "Delphine's own week. The club's pot isn't hers and is never counted as income."
+    "payNote": "Delphine's own week, after Brannock's fifty. The club's pot isn't hers and is never counted as income."
   },
   "npcs": [
     "char.rita_haines",

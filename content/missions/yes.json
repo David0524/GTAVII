@@ -43,7 +43,7 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m07_notices",
-      "text": "Find out who's sliding the notices",
+      "text": "Prentiss is in the lobby with notices",
       "marker": "interior.corwin_lobby"
     },
     {
@@ -58,13 +58,15 @@
       "type": "dialogue",
       "script": "dlg.m07_dinner_sideways",
       "text": "Ma's dinner, Penn South. Company.",
-      "note": "Comedy beat: a set-up, a burnt roast, cousins in fur in July. Then the serious talk (o3)."
+      "note": "Comedy beat: a set-up, a burnt roast, cousins in fur in July. Then the serious talk (o3).",
+      "marker": "interior.carmen_apartment"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m07_carmen",
-      "text": "Sit down. Eat. Talk to Ma"
+      "text": "Sit down. Eat. Talk to Ma",
+      "marker": "interior.carmen_apartment"
     },
     {
       "id": "o4",
@@ -76,7 +78,8 @@
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m07_kearney",
-      "text": "Ask Kearney at the front desk"
+      "text": "Ask Kearney at the front desk",
+      "place": "interior.station_house_desk"
     },
     {
       "id": "o6",
@@ -88,13 +91,15 @@
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m07_yes",
-      "text": "Tell Mayhew yes"
+      "text": "Tell Mayhew yes",
+      "place": "interior.shamrock_rail"
     },
     {
       "id": "o8",
       "type": "dialogue",
       "script": "dlg.m07_revolver",
-      "text": "Mayhew's gift: your old revolver"
+      "text": "Mayhew kept something of yours",
+      "place": "interior.shamrock_rail"
     }
   ],
   "fail": [
@@ -145,7 +150,7 @@
         "why": "Mayhew pays more to make the photograph go away"
       }
     ],
-    "payNote": "Mayhew's first week and the start-up cash for the round. The dialogue's '$200 a week' is the salary; the rest is float to keep."
+    "payNote": "Half of Mayhew's first $1,000 week, in advance."
   },
   "npcs": [
     "char.vic_prentiss",

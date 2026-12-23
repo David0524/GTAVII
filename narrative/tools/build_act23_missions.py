@@ -228,14 +228,14 @@ M.append(mission(20, "mission.partners_meeting", "Partners' Meeting", 2, 7, N, "
   rels=rel((N, "char.marjorie_kell", 1), (N, "char.howard_lisle", -2)),
   npcs=["char.howard_lisle", "char.marjorie_kell", "char.augie_lomax", "char.dennis_wurtz", "char.eleni_varelas", "char.hector_villalba"],
   arch=["npc.office_lunch_crowd"], veh=["vehicle_role.nick_sedan"], locs=["loc.lisle_office", "loc.steakhouse"],
-  start={"type": "talk", "who": "char.howard_lisle", "at": "loc.varelas_loft", "note": "A telegram-style note from Lisle's office: 'Partners, 11 a.m.'"},
+  start={"type": "talk", "who": "char.eleni_varelas", "at": "loc.varelas_loft", "note": "Eleni hands Nick the note from Lisle's office: 'Partners' meeting, eleven o'clock.'"},
   mobile="Driving is optional (it's five blocks). The meeting is one dialogue with two untimed choices. No timers.",
   design="Nick sees the ledger: his name on every hotel, every surcharge and every 'consideration'. The oldest page is dated autumn 1971, initialled C.M. (Mayhew, N3 §6). Marjorie leaves it open on purpose. That's the first crack in Lisle's office."))
 M.append(mission(21, "mission.carbon_copy", "Carbon Copy", 2, 7, T, "1974-08-06", ("19:00", "23:00"), ["any"], 18, ["P1", "P2"],
   "char.bernard_ostrow", [
    O("o1", "dialogue", "Bernard has a plan. And a stopwatch.", script="dlg.m21_plan"),
    O("o2", "goto", "Lisle's building, Fifth & 36th", to="loc.lisle_office", radius=20),
-   O("o3", "dialogue", "Marjorie, in the lobby, with keys", script="dlg.m21_marjorie", **{"if": "flag.branch_a_wire"}),
+   O("o3", "dialogue", "Marjorie, at the door, with keys", script="dlg.m21_marjorie", **{"if": "flag.branch_a_wire"}),
    O("o3b", "dialogue", "Delroy knows the night man's habits", script="dlg.m21_delroy", **{"if": "flag.branch_a_burned"}),
    O("o4", "switch_to", "(Nick)", character=N, cut="transition"),
    O("o5", "dialogue", "Keep Lisle at dinner. Order dessert.", script="dlg.m21_dinner"),
@@ -305,7 +305,7 @@ M.append(mission(24, "mission.flip", "Flip", 3, 8, N, "1974-08-14", ("11:00", "1
   npcs=["char.ruth_calloway", "char.augie_lomax", "char.hector_villalba", "char.eleni_varelas"],
   arch=["npc.truck_driver", "npc.lunch_counter_regular"], veh=["vehicle_role.nick_sedan"],
   locs=["loc.herald_sq_store", "loc.carriers_garage", "loc.varelas_loft"],
-  start={"type": "talk", "who": "char.ruth_calloway", "at": "loc.herald_sq_store"},
+  start={"type": "talk", "who": "char.eleni_varelas", "at": "loc.varelas_loft"},
   mobile="Calm dialogue plus one cross-town drive (west on 37th, then up Ninth to the garage; back east on 38th, then down Seventh). No timers.",
   design="Calloway's deal: testify against Lisle for immunity on the insurance fraud. Accepting sets flag.nick_flipped (in dialogue), which opens B1 even if Teddy burned the wire. Augie, sick, admits the sale. If Nick's relationship with Villalba is −3, Villalba tips Lisle about Nick's visit."))
 M.append(mission(25, "mission.the_car", "The Car", 3, 8, T, "1974-08-16", ("22:00", "01:00"), ["rain"], 14, ["P4", "P2"],

@@ -31,7 +31,7 @@
       "choices": [
         {
           "text": "Go easy on him.",
-          "goto": "l5",
+          "goto": "l_easy",
           "setRelationships": {
             "char.teddy_arce/char.gus_wilkie": 1
           }
@@ -46,7 +46,20 @@
       "id": "l5",
       "speaker": "char.teddy_arce",
       "emotion": "cold",
-      "text": "Then turn it the other way. Ahora, Gus."
+      "text": "Then turn it the other way. Ahora, Gus. And I'll remember this.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_easy",
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "You didn't know, Gus. Now you do. Turn it back."
+    },
+    {
+      "id": "l_end",
+      "speaker": "char.gus_wilkie",
+      "emotion": "breaking",
+      "text": "I'm turning it. I'm turning it. Go up and see to them."
     }
   ]
 }

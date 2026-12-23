@@ -24,13 +24,19 @@
       "id": "l4",
       "speaker": "char.carl_mayhew",
       "emotion": "warm",
-      "text": "A courier. Two hundred a week, cash. Bagman's an ugly word, Teddy."
+      "text": "A courier. A thousand a week, cash. Bagman's an ugly word, Teddy."
+    },
+    {
+      "id": "l4b",
+      "speaker": "char.carl_mayhew",
+      "emotion": "wry",
+      "text": "The desk pays you one-twenty. This pays that every morning before breakfast."
     },
     {
       "id": "l5",
       "speaker": "char.carl_mayhew",
       "emotion": "wry",
-      "text": "And kid? Your hotel just got sold. Ask who's buying. Then call me."
+      "text": "And kid? Your hotel just got sold. Ask yourself who's buying."
     },
     {
       "id": "c1",

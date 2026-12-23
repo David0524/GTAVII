@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The night editor's rates",
-      "script": "dlg.side_ticker_1"
+      "script": "dlg.side_ticker_1",
+      "place": "interior.ticker_bureau"
     },
     {
       "id": "o2",

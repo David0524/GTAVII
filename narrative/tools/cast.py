@@ -23,6 +23,34 @@ ACTIVITIES = {"sleep", "home", "work", "eat", "drink", "errand", "socialize", "c
 APPEARANCE = ["build", "heightCm", "skinTone", "skinHex", "hair", "hairHex", "face", "posture",
               "mannerisms", "gait", "wardrobeByAct"]
 TIER_LIMITS = {"lead": (3, 3), "principal": (8, 14), "secondary": (20, 40)}
+MIN_AGE = 25   # everyone with a role (oversight, 23 Dec)
+
+
+def too_young():
+    """Any age under MIN_AGE in the content: an `age` field, or "(24)", "24-year-old", "teenager" in a description of a person."""
+    out = []
+    root = Path(__file__).resolve().parents[2]
+
+    def walk(x, who, f):
+        if isinstance(x, dict):
+            who = x.get("id") or x.get("name") or who
+            if isinstance(x.get("age"), int) and x["age"] < MIN_AGE:
+                out.append(f"{f} {who}: age {x['age']} is under {MIN_AGE}")
+            for k, v in x.items():
+                if isinstance(v, str) and k != "text":   # spoken lines may say "kid"; descriptions may not make anyone young
+                    m = re.search(r"\((1[0-9]|2[0-4])(, adult)?\)|\b(1[0-9]|2[0-4])[- ]years?[- ]old|\bteen(s|ager?s?)?\b|\bschool(boy|girl)s?\b", v, re.I)
+                    if m:
+                        out.append(f"{f} {who}.{k}: {m[0]!r} makes someone under {MIN_AGE}")
+                walk(v, who, f)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v, who, f)
+
+    for f in [*sorted((root / "content").glob("cast*/*.json")), *sorted((root / "content").glob("cast_*.json")), *sorted((root / "content" / "npc_archetypes").glob("*.json"))]:
+        walk(json.loads(f.read_text()), "", f.name)
+    return out
+
+
 REQUIRED = ["id", "tier", "name", "age", "born", "origin", "occupation", "want", "need", "secret",
             "speech", "home", "haunts", "schedule", "edges", "arc", "visual", "missions"]
 
@@ -72,6 +100,7 @@ def validate(chars, places):
         n = len(by_tier.get(tier, []))
         if not lo <= n <= hi:
             errs.append(f"tier '{tier}' has {n} characters; brief asks for {lo}-{hi}")
+    errs += too_young()
     for c in chars:
         cid = c["id"]
         if c.get("seenIn", STORY_YEAR) - c["born"] not in (c["age"], c["age"] + 1):   # seenIn: on film only (side cast)
@@ -245,6 +274,9 @@ def render(chars, places):
 def main():
     chars, places = load()
     errs, warns = validate(chars, places)
+    service = json.loads((ROOT / "content/cast_service.json").read_text())
+    everyone = chars + next(v for v in service.values() if isinstance(v, list)) if isinstance(service, dict) else chars + service
+    errs += [f"{c['id']}: no `pronouns` (casting and writing read it)" for c in everyone if c.get("pronouns") not in ("he", "she", "they")]
     for x in warns:
         print("WARN ", x)
     for x in errs:

@@ -54,7 +54,8 @@
       "id": "o2",
       "type": "enter_vehicle",
       "text": "Bring the truck around, W 30th St",
-      "vehicle": "vehicle_role.box_truck"
+      "vehicle": "vehicle_role.box_truck",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o3",
@@ -85,7 +86,8 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Collection night. Something's wrong.",
-      "script": "dlg.m18_teddy"
+      "script": "dlg.m18_teddy",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o6",
@@ -106,7 +108,16 @@
         "box trucks",
         "loading dock"
       ],
-      "note": "Converted from the tail (20-min cap). Teddy defends the truck he was sent to collect from. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Converted from the tail (20-min cap). Teddy defends the truck he was sent to collect from. Cops among the targets are ordinary killable police (heat only).",
+      "place": "loc.varelas_loft"
+    },
+    {
+      "id": "o6b",
+      "type": "dialogue",
+      "text": "Yiannis has something to say",
+      "script": "dlg.m18_after",
+      "requireNoHeat": true,
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o7",
@@ -115,6 +126,13 @@
       "character": "char.delphine_moore",
       "cut": "transition",
       "at": "loc.varelas_loft"
+    },
+    {
+      "id": "o7b",
+      "type": "dialogue",
+      "text": "See who's feeding Wurtz",
+      "script": "dlg.m18_delphine",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o8",
@@ -146,6 +164,21 @@
       "script": "dlg.m18_count",
       "requireNoHeat": true,
       "marker": "interior.varelas_vault"
+    },
+    {
+      "id": "o10a",
+      "type": "goto",
+      "text": "Down to the loading dock",
+      "to": "loc.varelas_loft",
+      "radius": 15
+    },
+    {
+      "id": "o10b",
+      "type": "dialogue",
+      "text": "Somebody's waiting on the dock",
+      "script": "dlg.m18_negatives",
+      "requireNoHeat": true,
+      "place": "loc.varelas_loft"
     }
   ],
   "fail": [
@@ -196,7 +229,7 @@
       "char.teddy_arce": 5000,
       "char.delphine_moore": 3500
     },
-    "payNote": "THE HEIST. Nick's $25,000 insurance claim on the 'missing' coats, less the $6,000 he owes from M15; Teddy's cut as the collector who saw it; Delphine's price for the negatives."
+    "payNote": "THE HEIST. Nick's $25,000 insurance claim on the 'missing' coats, less the $6,000 he owes from M15; Teddy's cut as the collector who saw it; Nick buys Delphine's negatives. She keeps the prints."
   },
   "npcs": [
     "char.eleni_varelas",

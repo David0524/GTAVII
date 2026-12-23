@@ -3,6 +3,12 @@
   "context": "M21 o1. Corwin lobby table. Bernard with a stopwatch and a floor plan he drew from memory.",
   "lines": [
     {
+      "id": "l0",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "grave",
+      "text": "A switch killed Mr. Hollis. A signature threw the switch. Signatures are filed."
+    },
+    {
       "id": "l1",
       "speaker": "char.bernard_ostrow",
       "emotion": "precise",
@@ -31,6 +37,18 @@
       "speaker": "char.teddy_arce",
       "emotion": "quiet",
       "text": "Varelas."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "dry",
+      "text": "The man whose name is on our eviction. You'd ask him?"
+    },
+    {
+      "id": "l7",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "I asked. He said he'd like to know what he signed. Carl's last envelope pays the cab."
     }
   ]
 }

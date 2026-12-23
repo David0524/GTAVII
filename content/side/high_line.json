@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The old conductor",
-      "script": "dlg.enc_high_line_1"
+      "script": "dlg.enc_high_line_1",
+      "place": "W 30th St & 10th Ave"
     },
     {
       "id": "o2",
@@ -45,7 +46,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Show Mr. Pryce",
-      "script": "dlg.enc_high_line_2"
+      "script": "dlg.enc_high_line_2",
+      "place": "W 30th St & 10th Ave"
     }
   ],
   "fail": [],

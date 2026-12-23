@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Hear Mrs. Cho out",
-      "script": "dlg.side_the_lost_husband_1"
+      "script": "dlg.side_the_lost_husband_1",
+      "place": "interior.velvet_moon_lobby"
     },
     {
       "id": "o2",
@@ -35,7 +36,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Ask the projectionist about the reel",
-      "script": "dlg.side_the_lost_husband_2"
+      "script": "dlg.side_the_lost_husband_2",
+      "place": "interior.velvet_moon_auditorium"
     },
     {
       "id": "o5",
@@ -53,7 +55,8 @@
       "id": "o6",
       "type": "wait",
       "until": "00:00",
-      "text": "Lou runs the reel at midnight"
+      "text": "Lou runs the reel at midnight",
+      "place": "interior.velvet_moon_auditorium"
     },
     {
       "id": "o7",

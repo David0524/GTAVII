@@ -401,7 +401,7 @@ HELLS_KITCHEN = ("barks.hells_kitchen", "Hell's Kitchen west of 8th Ave, W 34thâ
   ("player_vehicle", "angry", "Slow down! This street's got old ladies and long memories!")])
 
 CHELSEA = ("barks.chelsea", "Chelsea, W 22ndâ€“29th between 7th and 9th: brownstones and ivy, London Terrace, the hotel "
- "on 23rd, the seminary, retired seamen, Puerto Rican families from the Ninth Ave projects, painters. Genteel and nosy.", [
+ "on 23rd, the seminary, retired seamen, Puerto Rican neighbors from the Ninth Ave projects, painters. Genteel and nosy.", [
   ("greet", "warm", "Afternoon. Lovely stoop weather. Every weather is stoop weather."),
   ("greet", "friendly", "Mind the ivy. The ivy's in charge on this block."),
   ("greet", "wry", "The hotel on Twenty-Third had a poet throw a typewriter out again."),

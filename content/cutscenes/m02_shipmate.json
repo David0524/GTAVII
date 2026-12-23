@@ -176,11 +176,13 @@
       "blocking": "Teddy at the door",
       "beats": [
         "l7",
-        "Breath shot: Hollis turns the radio up a notch"
+        "Breath shot: Hollis turns the radio up a notch, looks past Teddy",
+        "l8"
       ],
-      "durationSec": 5,
+      "durationSec": 9,
       "dialogue": [
-        "dlg.m02_hollis#l7"
+        "dlg.m02_hollis#l7",
+        "dlg.m02_hollis#l8"
       ],
       "notes": "film: hold 1.0 s after l7",
       "cutOn": "beat",
@@ -229,6 +231,10 @@
     "dlg.m02_hollis#l7": [
       "I'll bring a fan up from the basement.",
       "Gus owes me."
+    ],
+    "dlg.m02_hollis#l8": [
+      "Say, shipmate. Who are those two",
+      "fellas carrying off my chair?"
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

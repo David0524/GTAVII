@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Teddy remembers '71",
-      "script": "dlg.side_wanted_1971_1"
+      "script": "dlg.side_wanted_1971_1",
+      "place": "interior.station_house_desk"
     },
     {
       "id": "o2",
@@ -28,7 +29,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Read the first poster",
-      "script": "dlg.side_wanted_1971_2"
+      "script": "dlg.side_wanted_1971_2",
+      "place": "interior.station_house_desk"
     },
     {
       "id": "o4",

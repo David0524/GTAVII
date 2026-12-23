@@ -39,7 +39,7 @@ To repeat: `narrative/tools/mission_walk/run.sh <runner branch>`.
 
 "Passes by itself or on arrival" comes from gameplay's own debt list: the step doesn't yet ask the player to do anything.
 
-"No step takes the player into the room": where the room is built, that dialogue now has a `marker`, and gameplay will hold the lines until the player is inside. Three rooms aren't built, so their scenes have none: Feld's loft (M4 o1), Hanyang House (M23 o10, M31 o4) and Bauer's arcade (M11 o5).
+"No step takes the player into the room": where the room is built, that dialogue now has a `marker`, and gameplay will hold the lines until the player is inside. Bauer's arcade (M11 o5) has no interior, so that scene has none.
 
 | Mission | Can it start? | Can every step finish? | Can it fail as written? | Does it end and open the next? | Who or what is missing |
 |---|---|---|---|---|---|

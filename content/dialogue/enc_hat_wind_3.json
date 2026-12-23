@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_hat_wind_3",
+  "context": "W 38th & 6th Ave, a food cart. The hat sits on the bread rolls.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cart_vendor",
+      "emotion": "deadpan",
+      "text": "Lady's hat? Came in like a pigeon. Landed on the rolls."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "deadpan",
+      "text": "Take it. I was about to put mustard on it."
+    }
+  ]
+}

@@ -126,12 +126,14 @@
       "framing": "Mayhew's hand on the ignition key; it turns",
       "blocking": "Teddy looks straight ahead",
       "beats": [
-        "Branch: driving to Calloway"
+        "Branch: driving to Calloway",
+        "l_cal3"
       ],
-      "durationSec": 8,
+      "durationSec": 12,
       "dialogue": [
         "dlg.m25_the_car#l_cal",
-        "dlg.m25_the_car#l_cal2"
+        "dlg.m25_the_car#l_cal2",
+        "dlg.m25_the_car#l_cal3"
       ],
       "showIf": {
         "choice": "dlg.m25_the_car#c1",

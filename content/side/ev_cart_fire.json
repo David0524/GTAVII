@@ -34,13 +34,15 @@
       "type": "wait",
       "text": "Put out the fire",
       "seconds": 8,
-      "note": "Hold the extinguisher on the base of the flames. If it takes more than 40 s from the start, the umbrella goes up and the cart is a loss (no fail; the vendor just sits down on the curb)."
+      "note": "Hold the extinguisher on the base of the flames. If it takes more than 40 s from the start, the umbrella goes up and the cart is a loss (no fail; the vendor just sits down on the curb).",
+      "place": "here"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "The vendor's thanks",
-      "script": "dlg.ev_cart_fire_after"
+      "script": "dlg.ev_cart_fire_after",
+      "place": "here"
     }
   ],
   "fail": [],
