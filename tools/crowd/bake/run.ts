@@ -10,7 +10,7 @@ const ROOT = path.resolve(import.meta.dirname, '../../..'), out = path.resolve(a
 /** never in the pool: people oversight or a check rejected (reads young: the first two; hair swept over one eye, not 1974: the rest) */
 const EXCLUDE = new Set([1736347352, 1212455623, 3155682075, 1970335296, 2860465387,
   // front and side check, 2026-12-23: not clearly adult at a glance
-  3191247479, 2142367040, 1829462396]);
+  866882170, /* 36, but a short dotted dress, white socks and a ponytail: a girl in the street */ 3191247479, 2142367040, 1829462396]);
 /** adults only, with a margin (oversight 2026-12-23): nobody generated younger than this is baked or packed */
 const MIN_AGE = 25;
 const ARCH = ['npc.commuter', 'npc.shopper', 'npc.loiterer', 'npc.gc_commuter'];

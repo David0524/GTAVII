@@ -358,6 +358,8 @@ export class CrowdRenderer {
   private materialBaked: THREE.MeshStandardNodeMaterial | null = null;
   /** draw the baked mid bodies (off: the old ones, same people and places: boards) */
   bakedOn = true;
+  /** holds every walk cycle where it is (boards: the same frame twice) */
+  frozen = false;
   /** the baked ring as one object; ?crowdbatch=0: one instanced draw per body (both exist with ?crowdbatch=both, for boards) */
   private batch: CrowdBatch | null = null;
   batchOn = !(typeof location !== 'undefined' && location.search.includes('crowdbatch=0'));
@@ -689,7 +691,7 @@ export class CrowdRenderer {
   setAgents(list: readonly AgentView[]) {
     const t0 = performance.now();
     if (this.warmMeshes.length && this.realDrawn) { for (const m of this.warmMeshes) releaseMesh(m); this.warmMeshes = []; }
-    const now = t0, dt = Math.min(0.1, (now - this.lastT) / 1000); this.lastT = now;
+    const now = t0, dt = this.frozen ? 0 : Math.min(0.1, (now - this.lastT) / 1000); this.lastT = now;
     this.clock += dt;
     if (this.toBuild.length) this.buildTemplates(this.templates.length ? 6 : 1e9);
     // release the atlas's CPU copy a few frames after the pool is complete (its last needsUpdate has been drawn by then)

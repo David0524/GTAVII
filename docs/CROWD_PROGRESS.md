@@ -152,3 +152,23 @@ Board: `shots/crowd/004_baked_heads.jpg`. Average brightness (linear), new body 
 - **Fixed:** identical twins walked side by side. Someone new now gets a person with no copy within 60 m, else the one whose nearest copy is furthest away (`farthestCopy`). Not yet seen in the game.
 - **Fixed:** the pool loads in a worker; on the main thread it held up the whole crowd for minutes here.
 - **Open:** coloured specks at some necks; ballooning hems (the source garments); one suit baked at 61-71% brightness (seed 3880791422).
+
+## The baked ring as one object, measured (2026-12-23)
+
+Same frozen street, High, WebGL2 software renderer, one run; every person is a mid body (near limit 0). 107 people in the mid ring, 43 different baked bodies among them.
+
+| | old bodies | baked, one draw each | baked, batched |
+|---|---|---|---|
+| scene draws | 684 | 746 | **662** |
+| crowd draws, colour pass | 65 | 96 | **54** |
+| crowd draws, one shadow pass | 36 | 67 | **24** |
+| mid triangles | 321,254 | 282,772 | 282,772 |
+| scene triangles | 3,874,802 | 3,797,838 | 3,797,838 |
+
+- **Fewer draws than the old crowd**, with everyone in their own body. The far ring (still old) and police, vendors and workers are most of what is left.
+- **On WebGPU** the batch is one render object holding one indexed draw per visible body (43 here), without changes of material or buffers in between. That is from reading three's source; it has not been run on WebGPU yet.
+- The batched picture looks the same as the one-by-one picture; walk cycles moved on between the two shots, so it isn't pixel-checked.
+- CPU: 4.3 / 1.1 / 1.3 ms, single samples, too noisy to compare. Not measured: GPU time, cascades one by one, memory.
+- **Copies:** 20 of the baked people were on screen more than once within 45 m, at most 3 times (68 people wearing 44 bodies).
+
+**Adult check, second lesson:** person 49 (36 years) passed front and side on the sheet, and read as a girl in the street: a short dotted dress, white socks, flat white shoes, a ponytail, 1.57 m. She is out of the pool and that picture is not published. Everyone has to be judged in the scene as well.
