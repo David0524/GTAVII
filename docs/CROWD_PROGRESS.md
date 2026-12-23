@@ -132,3 +132,22 @@ Board: `shots/crowd/004_baked_heads.jpg`. Average brightness (linear), new body 
 - **Not measured:** memory of the kept bodies; frame hitches when a body arrives; a walking crowd; Ultra and Medium.
 - `docs/crowd/step1b-in-view-first-on-top-of-step1.patch`: goes on after the first patch. Oversight: first batch after 9.4, once PERF has measured memory and hitches.
 - Merged `claude/characters-74` (201fedc96: interim mid-ring faces, straight trousers). Their mid faces stay until the baked body replaces them.
+
+## Baked people in the real street, first run (2026-12-23)
+
+`?crowdbake=1`, High, WebGL2 software renderer. The bodies walk on the existing animation atlas, cast and receive shadows, and are cut correctly at the hair. **No picture is published from this run:** its pool was baked before the adult body-shape fix (e9da5e2d6) and holds a person who reads young. A new pool from the fixed source, 25 and over, is baking.
+
+| same frozen frame, everyone a mid body | old | new |
+|---|---|---|
+| people within 45 m wearing a baked body | 0 of 102 | 80 of 102 (police, vendors and workers have none yet) |
+| crowd draws, colour pass (mid + far) | 50 | **71** |
+| crowd draws, one shadow pass | 27 | **48** |
+| mid triangles | 321,234 | 277,738 |
+| scene triangles | 3,855,198 | 3,768,206 |
+| scene draws | 658 | 700 |
+| crowd CPU, one sample | 0.80 ms | 0.70 ms |
+
+- **Draws went up.** Every person now has their own body, and each body is still its own draw. The brief says no added draws, so this can't ship before the ring is merged into one render object (next).
+- **Fixed:** identical twins walked side by side. Someone new now gets a person with no copy within 60 m, else the one whose nearest copy is furthest away (`farthestCopy`). Not yet seen in the game.
+- **Fixed:** the pool loads in a worker; on the main thread it held up the whole crowd for minutes here.
+- **Open:** coloured specks at some necks; ballooning hems (the source garments); one suit baked at 61-71% brightness (seed 3880791422).

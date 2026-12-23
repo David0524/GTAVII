@@ -178,6 +178,8 @@ const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', -1);
 const NEAR_LOD0_R = qn('nearlod0r', 4);
 /** ?nearbydist: full-detail bodies by distance alone, as before nearPick.ts; ?nearspare= bodies kept hidden beyond the tier's count */
 const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes('nearbydist'), NEAR_SPARE = qn('nearspare', -1);
+/** two copies of one baked person are kept this far apart when the pool allows (m) */
+const COPY_R = 60;
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
 const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter|delivery/.test(arch) && !/night_worker|strip_worker/.test(arch) ? 'worker' : 'general'); // (a cab fare's night worker and a strip worker are not garment workers: sim)
@@ -344,7 +346,8 @@ export class CrowdRenderer {
       if (!ids.length) ids = this.plan.map((p, i) => (p.kind === 'general' ? i : -1)).filter((i) => i >= 0);
       this.planCache.set(a.archetype, ids);
     }
-    return ids[hash2(a.variant, 0x51) % ids.length];
+    const k0 = hash2(a.variant, 0x51) % ids.length;
+    return this.pool && ids.some((i) => this.poolIdx.has(i)) ? this.farthestCopy(a, ids, k0) : ids[k0];
   }
 
   /** ?crowdbake=1: the baked people, one per general template; null until pool.json and the pictures are in */
@@ -370,6 +373,16 @@ export class CrowdRenderer {
     const attrs = ['iA', 'iB', 'iC', 'iD'].map((k) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); at.setUsage(THREE.DynamicDrawUsage); if (k < 'iC') geo.setAttribute(k, at); return at; });
     geo.instanceCount = 0; const mesh = new THREE.Mesh(geo, this.materialBaked!); mesh.name = 'crowdBaked'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.visible = false;
     return { mesh, geo, attrs, count: 0, tris: m.idx.length / 3 };
+  }
+
+  /** Pool people have one look each: someone new takes the first person (from their own hash on) with no copy within COPY_R,
+   *  else the one whose nearest copy is furthest away. Once per agent, when the renderer first sees it. */
+  private farthestCopy(a: AgentView, ids: number[], k0: number): number {
+    const near = new Map<number, number>();
+    for (const [id, s] of this.agents) { if (s.want === undefined) continue; const p = this.lastPos.get(id); if (!p) continue; const d = Math.hypot(p[0] - a.x, p[1] - a.z), q = near.get(s.want); if (q === undefined || d < q) near.set(s.want, d); }
+    let best = ids[k0], bd = -1;
+    for (let k = 0; k < ids.length; k++) { const i = ids[(k0 + k) % ids.length], d = near.get(i) ?? Infinity; if (d > COPY_R) return i; if (d > bd) { bd = d; best = i; } }
+    return best;
   }
 
   /** The template plan entry: seed, archetype, outfit context (main thread: the archetype registry lives here). */
