@@ -71,17 +71,18 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const corwin: XZ = [-290, -680];
     const S = 1 as const; // camera keeps Teddy's left / Mayhew's right of the line
     const g = groundY(teddy);
-    // the pair stand on Broadway's EAST sidewalk: the open street is west of them (footprint data), and this column sees both
-    // the whole tower from 80 m up and the two of them, 12 m off, at the bottom
+    // the pair stand on Broadway's EAST sidewalk: the open street is west of them (footprint data), and this spot has the two of them,
+    // 12 m off, clear at the bottom
     const col: XZ = [-282.5, -684];
-    const top: V3 = [col[0], r2(g + 80), col[1]], down: V3 = [col[0], r2(g + 1.7), col[1]];
+    const top: V3 = [-285, r2(g + 80), -697], // 13 m uptown of the column: clear across the tower's whole width, not just its centre
+      down: V3 = [col[0], r2(g + 1.7), col[1]];
     return {
       anchor: { x: r2(P[0]), z: r2(P[1]) },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, mayhew: { cast: 'char.carl_mayhew', height: 1.86, after: 'despawn' } },
       shots: {
         // the crane down (script: the Empire State lit up above the rooftops). It opens 80 m over
         // Broadway (nearer the corner a 137 m tower hides the Empire State, and from the sidewalk nothing holds both) and comes
-        // straight down to the pair. Opens on a cut with the place card (a blend from play would fly the lens up out of the
+        // down the street to the pair. Opens on a cut with the place card (a blend from play would fly the lens up out of the
         // gameplay camera)
         s1: { camera: { keys: [{ t: 0, pos: top, look: [-131, 262, -861], lensMm: 24, focusM: 230, fStop: 8 },
           { t: 0.8, pos: top, look: [-131, 262, -861], lensMm: 24, focusM: 230, fStop: 8, ease: 'linear' },
