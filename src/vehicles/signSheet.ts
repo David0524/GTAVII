@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute, float, Fn, normalLocal, positionLocal, varyingProperty, vec4 } from 'three/tsl';
+import { attribute, float, Fn, normalLocal, positionLocal, positionPrevious, varyingProperty, vec4 } from 'three/tsl';
 import { partM } from './gen/materials';
 import { MAX_PARTS } from './gen/join';
 import { objTextureNode, bindTex, boundTex, isLinked } from './gen/objTex';
@@ -18,13 +18,15 @@ export interface Sign { mesh: THREE.Mesh; tex: THREE.Texture; rough: number; met
 
 const GUTTER = 8; // texels each sign's edge is stretched outward, so mips never mix two signs
 const signE: N = varyingProperty('float', 'vSignE');
-const place: N = Fn(() => {
+const place: N = (Fn((builder: { needsPreviousData?(): boolean }) => {
   const c: N = attribute('vsign', 'vec3'); // part, roughness, metalness
   const m: N = (partM as N).element((c.x as N).add(0.5).toInt()).toVar();
   signE.assign(m.element(0).w); // the sign's own light rides in the matrix's unused corner
   (normalLocal as N).assign(m.mul(vec4(normalLocal as N, 0)).xyz);
-  return m.mul(vec4(positionLocal as N, 1)).xyz;
-})();
+  const at: N = m.mul(vec4(positionLocal as N, 1)).xyz.toVar();
+  if (builder.needsPreviousData?.()) (positionPrevious as N).assign(at);
+  return at;
+}) as N)();
 let mats: THREE.Material[] | null = null;
 export function signMaterials(): THREE.Material[] {
   return (mats ??= [false, true].map((blend) => {

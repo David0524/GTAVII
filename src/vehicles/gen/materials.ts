@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
+import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow } from 'three/tsl';
@@ -233,7 +233,7 @@ const dmgW: N = uniform(new THREE.Vector4()).onObjectUpdate(({ object }) => (obj
  * Panel crumple: position + sum(zone delta x weight), normals likewise. One node for every car material: a geometry
  * without the zone attributes builds the plain position, so the same material serves panels and fixed parts.
  */
-const damagePosition: N = Fn((builder: { geometry?: THREE.BufferGeometry }) => {
+const damagePosition: N = (Fn((builder: { geometry?: THREE.BufferGeometry; needsPreviousData?(): boolean }) => {
   const zones = !!builder.geometry?.getAttribute(DMG_P[0]);
   if (isJoined(builder)) {
     let p: N = meshPosition, n: N = meshNormal;
@@ -247,7 +247,10 @@ const damagePosition: N = Fn((builder: { geometry?: THREE.BufferGeometry }) => {
     lookV.assign(select((c.x as N).sub(misPart).abs().lessThan(0.5).and((c.y as N).lessThan(0.5)), float(LOOK.mismatch), c.y));
     const m: N = partM.element((c.x as N).add(0.5).toInt()).toVar();
     (meshNormal as N).assign(m.mul(vec4(n, 0)).xyz);
-    return m.mul(vec4(p, 1)).xyz;
+    const at: N = m.mul(vec4(p, 1)).xyz.toVar();
+    // motion vectors: the part where it sits on the car (unset, a wheel's came from the car's middle)
+    if (builder.needsPreviousData?.()) (positionPrevious as N).assign(at);
+    return at;
   }
   if (!zones) return meshPosition;
   const c = ['x', 'y', 'z', 'w'] as const;
@@ -259,7 +262,7 @@ const damagePosition: N = Fn((builder: { geometry?: THREE.BufferGeometry }) => {
   });
   (meshNormal as N).addAssign(dn);
   return (meshPosition as N).add(dp);
-})() as N;
+}) as N)();
 /** Car materials draw the damage zones (see damagePosition). */
 export function withDamage<T extends THREE.Material>(m: T): T {
   const x = m as unknown as { positionNode: N | null; isNodeMaterial?: boolean };
