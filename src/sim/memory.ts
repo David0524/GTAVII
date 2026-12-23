@@ -13,6 +13,8 @@
  *    (narrative's barks.*), `context` one of greet | greet_known | antagonize | fear | complain |
  *    player_running | forgiven | last_straw; `grudge` 0..3 (insults to their face raise it, 5 min or a tip/favour
  *    lower it; at 3 they shove: `pedConfronts`). `recallTag` (helped | robbed | violence) picks narrative's matching `recall` line variant.
+ *  - The look of the player (`Simulation.setPlayerLook`): now and then someone close by and facing them says something about the police
+ *    after them, bad driving, a beating or good clothes (`pedGreets` with context wanted | bad_driving | bruised | sharp, `look: true`).
  *  - Sources: the sim records player bumps, gunfire, kills and robbed vendors itself; gameplay reports the rest
  *    with `Simulation.remember(kind, x, z, opts)`.
  */
@@ -27,6 +29,14 @@ export const MEM_KINDS = Object.keys(WEIGHT) as MemKind[];
 const HALF_LIFE = 900; // s
 const PERSONAL = 600; // s
 const GRUDGE_WEAR = 300; // s per grudge level
+
+export type PlayerLook = 'wanted' | 'bad_driving' | 'bruised' | 'sharp';
+/** Seconds between two people remarking on it, whoever they are. */
+const LOOK_GAP: Record<PlayerLook, number> = { wanted: 12, bad_driving: 30, bruised: 45, sharp: 120 }; // (clothes last all day, and the pools are three lines each)
+const LOOK_R = 5, LOOK_CHANCE = 0.25;
+/** The pools with lines for it (narrative); everyone else says a passer-by's. Police on the beat don't gossip about a wanted man. */
+const LOOK_POOLS = new Set(['beat_cop', 'cab_driver', 'chelsea', 'commuter', 'deuce', 'garment', 'hells_kitchen', 'neighbor', 'office', 'park', 'passerby', 'plainclothes', 'shopper', 'sro', 'street_tough', 'strip', 'truck_driver', 'wholesaler'].map((n) => `barks.${n}`));
+const POLICE_POOLS = new Set(['barks.beat_cop', 'barks.plainclothes']);
 
 interface BlockMem { score: number; t: number; last: MemKind; lastT: number }
 
@@ -121,7 +131,31 @@ export class Memory {
     const h = S.minute / 60;
     const context = dark ? 'brownout' : S.weather === 'rain' ? 'rain' : this.tempF() >= 90 && h > 10 && h < 20 ? 'heat' : h >= 22 || h < 5 ? 'night' : 'idle';
     p.greetCd = S.t + 45; this.ambient++;
-    S.emit('pedGreets', { id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood: 'ambient', recall: null, archetype: p.arch.def.id, x: p.x, z: p.z, ambient: true });
+    p.eyesT = S.t + 2.5; S.emit('pedGreets', { id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood: 'ambient', recall: null, archetype: p.arch.def.id, x: p.x, z: p.z, ambient: true });
+  }
+
+  private look: PlayerLook | null = null; private quiet = false; remarks = 0;
+  setLook(look: PlayerLook | null, quiet: boolean) { if (look !== this.look) this.nextLook = Math.min(this.nextLook, this.S.t + 12); this.look = look; this.quiet = quiet; }
+  private nextLook = 0;
+  /** One person near the player, facing them, remarks on how they look. Each gets one chance in four as they pass. (No draw from S.rng: the street is
+   *  the same whatever the player looks like.) */
+  private remark(pl: { x: number; z: number; radius: number }) {
+    const S = this.S, look = this.look; if (!look || S.t < this.nextLook || pl.radius > 1.2) return; // (1.2: in a car)
+    let best: Ped | null = null, bd = LOOK_R;
+    S.pGrid.query(pl.x, pl.z, LOOK_R, (i) => {
+      const p = S.peds[i]; if (!p || !p.alive || p.cop2 || (p.greetCd ?? 0) > S.t || !['walk', 'loiter', 'vendor', 'waitCross', 'waitBus', 'queue'].includes(p.state)) return;
+      const dx = pl.x - p.x, dz = pl.z - p.z, d = hyp(dx, dz); if (d > bd || d < 0.3) return;
+      if ((-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d < 0.5) return; // within 60 degrees of straight ahead of them
+      if (this.grudgeOf(p) > 0 || p.forgive || (p.memKind && S.t - (p.memT ?? -1e9) < PERSONAL)) return; // (they have something of their own to say)
+      if (look === 'wanted' && POLICE_POOLS.has(p.arch.def.barks ?? '')) return;
+      best = p; bd = d;
+    });
+    const p = best as Ped | null; if (!p) return;
+    const u = Math.sin(p.id * 12.9898 + Math.floor(S.t) * 78.233) * 43758.5453; p.greetCd = S.t + 45;
+    if (u - Math.floor(u) >= LOOK_CHANCE) return;
+    this.nextLook = S.t + LOOK_GAP[look]; this.remarks++;
+    const own = p.arch.def.barks ?? '';
+    p.eyesT = S.t + 2.5; S.emit('pedGreets', { id: p.id, pool: LOOK_POOLS.has(own) ? own : 'barks.passerby', context: look, mood: look === 'wanted' ? 'wary' : 'neutral', recall: null, archetype: p.arch.def.id, x: p.x, z: p.z, look: true });
   }
 
   step(dt: number) {
@@ -129,6 +163,8 @@ export class Memory {
     if (S.t < this.nextGreet) return;
     this.nextGreet = S.t + 0.5;
     const pl = S.actors.find((a) => a.kind === 'player'); if (!pl) return;
+    if (this.quiet) return; // (a scene is playing: nobody talks over it)
+    this.remark(pl);
     this.ambientLine(pl);
     const sp = hyp(pl.vx, pl.vz);
     S.pGrid.query(pl.x, pl.z, 4, (i) => {
@@ -164,7 +200,7 @@ export class Memory {
         S.emit('pedConfronts', { id: p.id, act: 'shove', target: 'player', x: p.x, z: p.z, archetype: p.arch.def.id });
         this.setGrudge(p, 2); // got it off his chest, for now
       }
-      S.emit('pedGreets', { grudge, recallTag, id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
+      p.eyesT = S.t + 2.5; S.emit('pedGreets', { grudge, recallTag, id: p.id, pool: p.arch.def.barks ?? `barks.${p.arch.def.id.replace(/^npc\./, '')}`, context, mood, recall: personal, archetype: p.arch.def.id, x: p.x, z: p.z });
     });
     void dt;
   }
