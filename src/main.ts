@@ -1514,6 +1514,7 @@ async function main() {
     commit: (cue, data) => {
       // Phase 7's mission runtime takes these over; until then the objective cue sets the HUD line.
       const d = data as { text?: string } | undefined;
+      if (cue === 'door.open') interiors?.openDoor((data as { id: string }).id); // a cutscene opens a room's door (held 8 s)
       if (cue === 'mission.objective' && d?.text) { objective = { text: d.text }; uiEvents.emit('objective', objective); }
       if (cue === 'audio:route_call') {
         const r = data as { voice?: string; text?: string; passenger?: string } | undefined;

@@ -120,7 +120,7 @@ export class CinematicPlayer {
   async prepare(id: string) {
     try {
       const { scene } = await loadCutscene(id); if (this.playing) return;
-      await this.host.actors?.preload?.([...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))]);
+      await this.host.actors?.preload?.([...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast).filter((c) => c.startsWith('char.')))]);
     } catch (e) { console.warn(`cutscene ${id}: could not be prepared`, e); }
   }
   private async start(id: string, opts: PlayOptions, mine: () => void) {
@@ -131,7 +131,7 @@ export class CinematicPlayer {
     // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
     this.host.cutsceneFlags?.([`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]);
     // the cast's cutscene detail (characters preloadCine: High on every tier), at most 15 s, alongside the room below
-    const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))];
+    const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast).filter((c) => c.startsWith('char.')))];
     const detail = this.host.actors?.preload && castIds.length ? this.host.actors.preload(castIds).catch(() => undefined) : null;
     this.recast = false; let timedOut = false;
     const castReady = detail ? Promise.race([detail, new Promise((r) => setTimeout(r, 15000)).then(() => { timedOut = true; })]) : null;

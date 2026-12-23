@@ -594,9 +594,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
   },
   m02_shipmate: () => {
     const Y = 46.2;
-    const door: Mark = { at: [-272.52, -680.6], y: Y, second: true }, hollis: Mark = { at: [-271.7, -677.4], y: Y }, windowM: Mark = { at: [-272.7, -676.05], y: Y, second: true }; // half a metre in from the window wall (at -675.5 he stood in it)
+    // (probed: room 1112 x -273.96..-271.08, z -679.42..-675.62; its passage x -273.53..-272.52 runs to the corridor door at z -686.15)
+    const door: Mark = { at: [-273.0, -681.8], y: Y, second: true }, hollis: Mark = { at: [-271.94, -676.92], y: r2(Y + 0.03) } /* the edge of his bed (interiors' hollis_bed) */, windowM: Mark = { at: [-272.7, -676.05], y: Y, second: true }; // half a metre in from the window wall (at -675.5 he stood in it)
     const teddy: Mark = { at: [-272.5, -679.4], y: Y, second: true };
-    const radio: V3 = [-273.36, r2(Y + 1), -675.92];
     // Room 1112 is 3 m wide (x -274..-271) and 6 m deep (door z -681, window -675): the solver's side angles put the lens
     // through the walls, so the coverage is hand-placed down the long axis (RDR2 shoots its boarding-house rooms the same way)
     const fix = (pos: V3, look: V3, lens: number, dur: number, drift: V3 = [0, 0, 0]) => [
@@ -605,15 +605,16 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     // Teddy at the window is behind Hollis on the bed: he talks to the room, toward the door end where the closes are; the
     // look lifts his face (the seated talking clip drops the head ~32°, characters 2026-12-02)
     const hHead: V3 = [hollis.at[0], r2(Y + 1.1), hollis.at[1]] /* seated eyes ≈ 0.64 × stature (characters) */, wHead: V3 = [windowM.at[0], r2(Y + 1.62), windowM.at[1]];
-    const H = (extra: Record<string, unknown> = {}) => actor(hollis, teddy, 'Sitting_Talking_Loop', 'teddy', extra);
+    const H = (extra: Record<string, unknown> = {}) => actor(hollis, { at: [-274, -677.4] }, 'Sitting_Idle_Loop', 'teddy', extra); // (the seated talking clip hides his face behind his hands)
     const Tm = (m: Mark, toward: Mark, extra: Record<string, unknown> = {}) => actor(m, toward, 'idle_relaxed', 'hollis', extra);
-    // at his postcards, 0.6 m off the wall; and by the dresser with the radio
-    const wall: Mark = { at: [-273.35, -677.75], y: Y }, byRadio: Mark = { at: [-273.2, -676.65], y: Y }, wEye: V3 = [wall.at[0], r2(Y + 1.56), wall.at[1]];
+    const mover = (at: XZ, chair: XZ, side: number) => actor({ at, y: Y }, { at: chair }, 'idle_relaxed', null, { look: [{ t: 0, at: [chair[0], r2(Y + 0.6), chair[1]], blend: 0 }], ik: [{ t: 0, chain: 'hand_r', at: [r2(chair[0] - side), r2(Y + 0.72), r2(chair[1] - side)], blend: 0 }, { t: 0, chain: 'hand_l', at: [r2(chair[0] - side), r2(Y + 0.72), r2(chair[1] + side)], blend: 0 }], lips: 'off' });
+    // at his postcards, 0.6 m off the wall
+    const wall: Mark = { at: [-273.35, -677.75], y: Y }, wEye: V3 = [wall.at[0], r2(Y + 1.56), wall.at[1]];
     const W = (extra: Record<string, unknown> = {}) => actor(wall, { at: [-274, -678.05] }, 'idle_relaxed', null, extra), Wt = (extra: Record<string, unknown> = {}) => actor(wall, windowM, 'idle_relaxed', 'teddy', { ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0 }], ...extra });
     return {
       interior: 'interior.corwin_lobby', anchor: { x: hollis.at[0], z: hollis.at[1] },
       props: [{ kind: 'prop:postcards', at: { x: -273.955, y: r2(Y + 1.5), z: -678.25 }, heading: r2(Math.PI / 2) }],
-      cast: { hollis: { cast: 'char.walter_hollis', height: 1.72, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
+      cast: { hollis: { cast: 'char.walter_hollis', height: 1.72, after: 'ambient' }, teddy: { cast: 'char.teddy_arce', height: 1.78 }, mover1: { cast: 'npc.prentiss_mover', height: 1.85 }, mover2: { cast: 'npc.prentiss_mover', height: 1.8 } },
       shots: {
         // from the doorway: bed, the seaman's chest, postcards round the mirror; Hollis with the radio on his knee
         s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-272.6, r2(Y + 1.55), -680.9], look: [hollis.at[0], r2(Y + 1.0), hollis.at[1]], lensMm: 24, focusM: 3.5, fStop: 4 }, { t: 4, pos: [-272.6, r2(Y + 1.55), -680.9], look: [hollis.at[0], r2(Y + 1.0), r2(hollis.at[1] - 0.2)], lensMm: 24, focusM: 3.5, fStop: 4, ease: 'linear' }] },
@@ -632,10 +633,14 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s5: { cross: true, film: { face: { ev: -0.5 } }, camera: { keys: fix([-272.72, r2(Y + 1.56), -676.45], wEye, 75, 3, [-0.03, 0, -0.07]) }, actors: { hollis: Wt({ expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, wall) } },
         s6: { camera: { keys: fix([-272.4, r2(Y + 1.6), -677.5], wHead, 75, 3) }, actors: { hollis: Wt(), teddy: Tm(windowM, wall, { expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
         s7: { film: { face: { ev: -0.5 } }, camera: { keys: fix([-272.3, r2(Y + 1.5), -676.4], wEye, 50, 4.9) }, actors: { hollis: Wt({ look: [{ t: 0, at: [-272.7, r2(Y + 1.75), -675.6], blend: 0.3 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, wall) } },
-        // both men down the length of the room, from beside the door: Teddy on his way out near the lens, Hollis at his radio
-        // under the window; he turns it up a notch; back to play
-        s8: { cross: true, film: { face: { ev: -0.5 } }, camera: { toGameplay: true, keys: [{ t: 0, pos: [-271.4, r2(Y + 1.6), -679.6], look: [-272.76, r2(Y + 1.38), -677.5], lensMm: 31, focusM: 3, fStop: 5.6 }, { t: 5, pos: [-271.4, r2(Y + 1.6), -679.6], look: [-272.76, r2(Y + 1.38), -677.5], lensMm: 31, focusM: 3, fStop: 5.6 }] },
-          actors: { hollis: actor(byRadio, { at: [-272.3, -677.4] }, 'idle_relaxed', 'teddy', { ik: [{ t: 2.2, chain: 'hand_r', at: radio, blend: 0.4 }, { t: 3.6, chain: 'hand_r', at: null, blend: 0.4 }] }), teddy: Tm({ at: [-272.55, -678.6], y: Y, second: true }, byRadio) } },
+        // from the window down the room and its passage: Hollis left by his radio, Teddy going out on the right, and through the
+        // open door the two movers at his armchair in the corridor. Hollis sees them past Teddy (l8); the door stays open: the
+        // fight is out there
+        s8: { cross: true, film: { face: { ev: -0.5 } }, cues: [{ t: 0.1, cue: 'door.open', data: { id: 'interior.corwin_lobby:room1112' } }, { t: 6, cue: 'door.open', data: { id: 'interior.corwin_lobby:room1112' } }],
+          camera: { toGameplay: true, keys: [{ t: 0, pos: [-272.7, r2(Y + 1.62), -675.98], look: [-273.17, r2(Y + 1.42), -678.9], lensMm: 31, focusM: 2.5, fStop: 5.6 }, { t: 7.8, pos: [-272.72, r2(Y + 1.6), -676.2], look: [-273.17, r2(Y + 1.42), -678.9], lensMm: 31, focusM: 3, fStop: 5.6, ease: 'linear' }] },
+          actors: { hollis: actor({ at: [-273.45, -677.6], y: Y }, { at: [-272.6, -679.4] }, 'idle_relaxed', 'teddy', { look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }, { t: 4, at: [-272.8, r2(Y + 1.3), -686.6], blend: 0.5 }], ik: [{ t: 0, chain: 'hand_r', at: null, blend: 0 }] }),
+            teddy: { keys: [{ t: 0, x: -272.45, y: Y, z: -678.4, heading: 0 }, { t: 1.2, x: -272.5, y: Y, z: -679.0, heading: 0 }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 1.1, clip: 'idle_relaxed', blend: 0.3, loop: true }], look: [{ t: 0, at: { actor: 'hollis' }, blend: 0 }, { t: 6.2, at: [-272.8, r2(Y + 1.3), -686.6], blend: 0.5 }], lips: 'auto' },
+            mover1: mover([-272.72, -686.62], [-272.01, -686.62], 0.3), mover2: mover([-271.32, -686.62], [-272.01, -686.62], -0.3) } },
       },
     };
   },

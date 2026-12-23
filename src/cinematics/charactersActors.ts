@@ -26,7 +26,7 @@ export interface CharacterLike {
   dispose(): void;
 }
 export interface CharacterFactoryLike {
-  spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string; cine?: boolean }): CharacterLike;
+  spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string; archetype?: string; cine?: boolean }): CharacterLike;
   /** characters bbf68d16: the cutscene (hero) detail for these cast, on every tier; releaseCine drops it after the scene */
   preloadCine?(castIds: readonly string[]): Promise<void>;
   releaseCine?(): void;
@@ -46,7 +46,8 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
   return {
     spawn(id, cast, pose) {
       if (live.has(id)) return;
-      const ch = chars.spawn(scene, { seed: seedOf(cast), hero: cast, cine: true });
+      // an extra with no sheet of his own ('npc.prentiss_mover'): a body of that kind, a different one for each part
+      const ch = chars.spawn(scene, cast.startsWith('npc.') ? { seed: seedOf(cast + id), archetype: cast } : { seed: seedOf(cast), hero: cast, cine: true });
       const a: Live = { ch, cast, full: '', upper: '' }; live.set(id, a); place(a, pose);
     },
     pose(id, pose, anim) {
