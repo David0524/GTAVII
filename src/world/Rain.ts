@@ -85,11 +85,11 @@ export class Rain {
       const edge: any = step(ground.add(1.8), top).mul(step(top, ground.add(8.5))).mul(step(low, top.sub(1)));
       const fall: any = fract(phase).mul(1.6), v: any = fall.mul(9.8), y: any = top.sub(fall.mul(fall).mul(4.9)).toVar(); // free fall, then a pause
       const P: any = vec3(xz.x, y, xz.y).toVar(), to: any = P.sub(cameraPosition).toVar(), dist: any = to.length().toVar(), q: any = positionGeometry;
-      const side: any = normalize(cross(vec3(0, 1, 0), to)), pixel: any = dist.div((cameraProjectionMatrix as any).element(1).y).mul(2).div(screenSize.y), r = 0.0022, w: any = max(float(r), pixel.mul(0.7));
-      lit.assign(vec3(this.ambient as any).mul(1.5).add(lampScatter(P, normalize(to)).mul(0.4)));
+      const side: any = normalize(cross(vec3(0, 1, 0), to)), pixel: any = dist.div((cameraProjectionMatrix as any).element(1).y).mul(2).div(screenSize.y), r = 0.004, w: any = max(float(r), pixel.mul(0.7));
+      lit.assign(vec3(this.ambient as any).mul(2).add(lampScatter(P, normalize(to)).mul(0.5)));
       alpha.assign(float(r).div(w).mul(0.85).mul(edge).mul(step(ground, y)).mul(smoothstep(0.5, 1.0, dist)).mul(smoothstep(R, R * 0.7, dist)).mul(smoothstep(0.75, 0.95, wetU.wet)));
       at.assign(q.xy);
-      return (cameraProjectionMatrix as any).mul((cameraViewMatrix as any).mul(vec4(P.add(side.mul(q.x).mul(w)).add(vec3(0, 1, 0).mul(q.y.mul(max(v.mul(SHUTTER), 0.006)))), 1)));
+      return (cameraProjectionMatrix as any).mul((cameraViewMatrix as any).mul(vec4(P.add(side.mul(q.x).mul(w)).add(vec3(0, 1, 0).mul(q.y.mul(max(v.mul(1 / 30), 0.012)))), 1)));
     })();
     m.colorNode = lit;
     m.opacityNode = alpha.mul(float(1).sub(at.x.mul(at.x))).mul(smoothstep(0, 0.2, at.y)).mul(smoothstep(1, 0.6, at.y));
