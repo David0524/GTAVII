@@ -14,7 +14,8 @@
       },
       "setFlags": [
         "flag.tina_stays"
-      ]
+      ],
+      "if": "flag.delphine_forgave_tina"
     },
     {
       "id": "l2s",
@@ -25,7 +26,8 @@
         "all": [
           "flag.delphine_forgave_tina"
         ]
-      }
+      },
+      "if": "flag.delphine_forgave_tina"
     },
     {
       "id": "l1g",
@@ -39,7 +41,8 @@
       },
       "setFlags": [
         "flag.tina_gone"
-      ]
+      ],
+      "if": "!flag.delphine_forgave_tina"
     },
     {
       "id": "l2g",
@@ -50,7 +53,8 @@
         "none": [
           "flag.delphine_forgave_tina"
         ]
-      }
+      },
+      "if": "!flag.delphine_forgave_tina"
     },
     {
       "id": "l1",

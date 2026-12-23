@@ -17,7 +17,8 @@
         "all": [
           "flag.club_count_settled"
         ]
-      }
+      },
+      "if": "flag.club_count_settled"
     },
     {
       "id": "l2b",
@@ -28,7 +29,8 @@
         "none": [
           "flag.club_count_settled"
         ]
-      }
+      },
+      "if": "!flag.club_count_settled"
     },
     {
       "id": "l3b",
@@ -42,7 +44,8 @@
         "none": [
           "flag.club_count_settled"
         ]
-      }
+      },
+      "if": "flag.tina_stays && !flag.club_count_settled"
     },
     {
       "id": "l2",

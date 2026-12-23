@@ -201,7 +201,11 @@ def main():
             if sp.startswith("char.") and sp not in cast: E(f"{lw}: speaker {sp} unknown")
             elif not (sp.startswith("char.") or sp.startswith("npc.")): E(f"{lw}: speaker must be char.* or npc.*")
             if l.get("goto") and l["goto"] not in lids: E(f"{lw}: goto {l['goto']} missing")
-            if l.get("if") and l["if"].lstrip("!") not in flags: E(f"{lw}: condition flag {l['if']} undocumented")
+            for t in (l.get("if") or "").split("&&"):
+                if t.strip() and t.strip().lstrip("!") not in flags: E(f"{lw}: condition flag {t.strip()} undocumented")
+            if "requires" in l:  # the runtime reads `if` only (line_gates.py)
+                from line_gates import expr as _gate
+                if l.get("if") != _gate(l["requires"]): E(f"{lw}: `if` doesn't match `requires`; run narrative/tools/line_gates.py")
             req_ok(lw, l.get("requires"))
             for f in l.get("setFlags", []): flag_ok(lw, f)
         # branch paths: walking from one choice's target (following gotos, else the next line) must not run into a
