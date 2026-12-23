@@ -60,21 +60,26 @@ Never tint, only darken. People and cars dry in a few minutes, not the street's 
 **Steam** (`src/render/Steam.ts`, list in `src/world/steamVents.ts`): Con Edison manholes and orange and white chimney stacks. One pass,
 only while a vent is in view, marched through each plume at reduced size and stopped at the scene's depth, so it is soft where it meets
 walls, cars and the road. Lit by the sun (none in a building's shadow: two physics rays a plume, 8 times a second), the sky, lamps, neon and headlights. More of it
-when the air is cool or wet (`steamAmount`). Add a vent to the list and picture and position follow; sound reads its own list for now.
+when the air is cool or wet (`steamAmount`). By day a third thinner. The wind leans and tears it; a car driving through drags the low part along (traffic and the player's).
+Add a vent to the list and picture and position follow; sound reads its own list for now. The wet street mirrors the sky photograph along
+the true mirrored ray (`mirrorSky` in `src/render/WetReflections.ts`).
 
-**Haze** (`src/world/air.ts`): only the scene fog's near and far move, by the hour (rush hours, dawn), after rain and in rain. The fog's
-colour stays Atmosphere's.
+**Haze** (`src/render/haze.ts`, amounts in `src/world/air.ts`): replaces three's linear fog in every fogged material (`scene.fogNode`), exponential
+with distance. A third of the contrast is gone at 500 m in the rush hours (peaks 8:24 and 17:48); rain washes the air, so it is crisp afterwards,
+with a knee-high mist over warm wet asphalt for the first minutes. The colour is Atmosphere's `scene.fog.color`, warmer towards a low sun.
+Glows made with `additiveLight()` lose light in the haze and add none.
 
 **Clouds**: each dry day is clear, high thin cloud or broken cumulus by its date, so a reload shows the same sky. They are photographs
-(`content/sky.json` sets `high` and `broken`). **Cloud shadows** (`src/render/cloudShade.ts`) are a pattern on the sun light's own colour:
+(`content/sky.json` sets `high` and `broken`; the game reads the copy in `public/textures/sky/index.json`, written by `tools/textures/hdri.py`). **Cloud shadows** (`src/render/cloudShade.ts`) are a pattern on the sun light's own colour:
 no pass, no texture, everything the sun lights gets them. They do not match the photographed clouds one for one.
 
 | parameter | effect |
 |---|---|
 | `?steam=0` | no steam pass and no stacks |
-| `?air=0` | the fog's shipped range |
+| `?air=0` | three's linear fog, as shipped |
 | `?clouds=clear`, `high`, `broken` | fix the day's sky |
 | `?cloudshade=0` | no cloud shadows |
+| `?lampint=` | another street lamp strength (170 is agreed, engine sets it) |
 
 ## Boards
 

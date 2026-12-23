@@ -15,5 +15,10 @@ light's `daylook` line:
 ## Clouds and the baked bounce (added later)
 - `atmosphere.cloudCover` is written each frame in main.ts after `atmosphere.update()`; on baked lighting's branch the field exists, so the cast there can go.
 - Add before `gi.update(renderer)`: `if (gi) gi.sunShade = blockShade.value;` (`blockShade` from `src/render/cloudShade.ts`, an ~8 s average, 0 to 0.8). The volume is remixed for every 2 % of change.
-- Weather sets `fog.near` and `fog.far` after `atmosphere.update()`; the fog's colour stays Atmosphere's.
-- Neither input has been seen in a picture of the two branches together.
+- Weather owns the fog's thickness through `scene.fogNode` (`src/render/haze.ts`), updated after `atmosphere.update()`; its colour stays Atmosphere's.
+
+Tried again with `claude/baked-light-74` at af370214 (a scratch worktree, not pushed). Five files conflict:
+- `src/main.ts`: the debug handle. Keep weather's line and baked light's `get chars() ...` line.
+- `src/render/GroundMaterial.ts`, `src/render/PostFX.ts`: as above.
+- `src/vegetation/Lawn.ts`, `src/vegetation/TreeKit.ts`: keep baked light's side, then put weather's calls back: `wetFloor(mat, { drink: 0.72, gloss: 0 })`
+  after the turf's `opacityNode`, `bark.roughnessNode ??= float(0.88); wetBark(bark)` after the bark's `colorNode`, `wetLeaves(leaf)` after the leaf's.
