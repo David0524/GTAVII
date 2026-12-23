@@ -872,7 +872,8 @@ export class CrowdRenderer {
           st.near.setLocomotion({ velocity: [st.vx, 0, st.vz], grounded: true, heading: a.yaw + this.yawOff, mode: a.speed > 4 ? 'sprint' : a.speed > 2.2 ? 'run' : 'walk' });
           // continuous vendor/customer states (one-shots are started by trigger())
           // falling: the fall plays out before the lying pose takes over
-          const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until ? st.nearAction ?? '' : onTheirFront(st.hold ?? stateAction(T.kind, a)?.near ?? '', st.prone);
+          // (it hands over to lying a moment before it ends: a clip fades back to standing over its last 0.2 s)
+          const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until - 0.25 ? st.nearAction ?? '' : onTheirFront(st.hold ?? stateAction(T.kind, a)?.near ?? '', st.prone);
           if (want !== (st.nearAction ?? '')) {
             if (st.nearAction) st.near.animator.stop();
             if (want) void st.near.animator.play(want, { loop: !want.startsWith('get_up'), blendIn: want === 'get_up_prone' ? 0.2 : 0.3 }).catch(() => {});
