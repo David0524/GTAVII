@@ -14,6 +14,7 @@ import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
 import { fireEscape } from './fireEscape';
+import { buildFireSite } from './lot';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
 
 export type HeadStyle = 'frame' | 'lintel' | 'hood' | 'brick';
@@ -85,6 +86,8 @@ export interface BuildingSpec {
   /** blade signs: the atlas tiles this building may hang (BLADE_BY_KIND), one blade in all; absent = the named
    *  buildings' density */
   blades?: number[];
+  /** not a building: the fire site's builder (lot.ts) in place of faces and floors */
+  lot?: 'firesite';
   /** shifts which shop bays are lit and which gated (rows: not every house alike) */
   phase?: number;
   /** oriel projection (m), default 0.55 */
@@ -577,6 +580,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   LOD = opts.lod ?? 0;
   const oy = oy0 + (spec.base ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
+  if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);

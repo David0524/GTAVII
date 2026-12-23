@@ -6,6 +6,7 @@
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
 import { rowSpec, type RowPrev } from './rowKit';
+import { LOT_RING } from './lot';
 
 export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
   /** Western Union Telegraph Building, 186 Fifth Ave (SW corner of 5th Ave and 23rd St), Henry J. Hardenbergh, 1883–84.
@@ -180,10 +181,13 @@ for (const ids of Object.values(ROWS)) {
   for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id)!; const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
 }
 
+/** The 1966 fire site: an empty lot in 1974 (lot.ts). The stand-in building's drawn shell is cut by its footprint box */
+HERO_BUILDINGS.lot2814 = { id: 'lot2814', name: 'E 23rd St fire site', address: '', gameId: 2814, bbox: [47.1, 95.2, -15.1, 15.36], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 0.1, reveal: 0, faces: [], roof: LOT_RING.slice(0, -1), lot: 'firesite' };
+
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])) };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'], lot2814: ['lot2814'], ...Object.fromEntries(Object.entries(ROWS).map(([k, ids]) => [k, ids.map((id) => `row${id}`)])) };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
-export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21, ...Object.fromEntries(ROW_FRONTS.map((f) => [`row${f.id}`, f.h])) }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
+export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21, lot2814: 15.2, ...Object.fromEntries(ROW_FRONTS.map((f) => [`row${f.id}`, f.h])) }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
