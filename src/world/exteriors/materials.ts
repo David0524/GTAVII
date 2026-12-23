@@ -40,7 +40,7 @@ export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: s
  *  as streaks and patches (nodes.ts weather, the streak decals). Too dark on screen is exposure's or the light's business, not paint's. */
 export const EXT_MATS: Record<MatKey, ExtMat> = {
   brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.86, 2.49, 2.62], normalScale: 1.2, weather: 1 },
-  brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 0.7 },
+  brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1 },
   stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05 },
   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
   slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.379, 0.43, 0.481] },
@@ -71,7 +71,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   walkgrime: { set: null, tile: 1, color: [0.03, 0.028, 0.026], kind: 'walkgrime' },
   vault: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.3, 1.25, 1.2], roughMul: 0.7, metalness: 0.5, kind: 'gate' },
   signs: { set: null, tile: 1, png: 'textures/exteriors/signs/signs2.png', roughness: 0.6 },
-  ghostad: { set: null, tile: 1, png: 'textures/exteriors/signs/signs2.png', roughness: 0.9, kind: 'lettering' },
+  ghostad: { set: null, tile: 1, png: 'textures/exteriors/signs/wallads.png', roughness: 0.9, kind: 'lettering' },
   /** shadow proxy: never drawn in colour; casts in the shadow cascades in place of the detailed hero meshes */
   shadow: { set: null, tile: 1, color: [0, 0, 0] },
   spikes: { set: null, tile: 1, color: [0.22, 0.22, 0.21], roughness: 0.35, metalness: 0.8, kind: 'spikes', doubleSide: true },
@@ -100,7 +100,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
 const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow', 'roofkit'];
 const NOT_AT: Record<0 | 1 | 2, readonly MatKey[]> = {
   0: ['spill'], 1: ['spikes', 'spill'],
-  2: ['sash', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'ghostad', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
+  2: ['sash', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
 };
 /** The materials a tier really draws (heroes, street and park props, road dressing), for warming only those: Ultra 48,
  *  High and Medium 47, Low 33. Listed from the builders' output (2026-12-23); a new part must be checked against it. */
