@@ -8,7 +8,7 @@
  */
 module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
   /** the pilot in the page: picks the way each frame and turns the camera to it; the keys are pressed from outside */
-  const install = () => ev(() => {
+  const install = async () => { await ev((src) => { window.__sidewalk ??= (0, eval)(`(${src})`); }, require('./sidewalk.cjs').toString()); return ev(() => {
     if (window.__pilot) return true;
     const T = window.__T74, A = (window.__pilot = { on: false, target: null, radius: 2, path: 0, d: 1e9, done: false, turn: 0, turnUntil: 0, moved: 0 });
     const clear = (P, a, L) => { const dx = -Math.sin(a), dz = -Math.cos(a), c = T.player.collider; for (const h of [0.45, 1.2]) if (T.physics.ray(P.x, P.y + h, P.z, dx, 0, dz, L, c) !== null) return false; return true; };
@@ -18,11 +18,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
       let left = m; for (let i = bi, t = bt; i + 3 < pts.length; i += 2, t = 0) { const dx = pts[i + 2] - pts[i], dz = pts[i + 3] - pts[i + 1], L = Math.hypot(dx, dz), rest = L * (1 - t); if (rest >= left) { const u = t + left / (L || 1e-9); return [pts[i] + dx * u, pts[i + 1] + dz * u]; } left -= rest; }
       return [pts[pts.length - 2], pts[pts.length - 1]];
     };
-    // the drawn route is the middle of the street; a person takes the sidewalk beside it (right first, then left, then the one he is on)
-    const up = (P, x, z) => { const d = T.physics.ray(x, P.y + 3, z, 0, -1, 0, 6, T.player.collider); return d === null ? null : P.y + 3 - d; };
-    const kerb = (P, a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.5) return a; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, mid = up(P, a[0], a[1]); if (mid === null) return a;
-      for (const s of A.walk ? [A.walk, -A.walk] : [1, -1]) for (let r = 4; r < 17; r += 0.8) { const x = a[0] + nx * s * r, z = a[1] + nz * s * r, y = up(P, x, z); if (y !== null && y - mid > 0.08 && y - mid < 0.45) { const y2 = up(P, x + nx * s * 1.6, z + nz * s * 1.6); A.walk = s; return y2 !== null && Math.abs(y2 - y) < 0.1 ? [x + nx * s * 1.4, z + nz * s * 1.4] : [x, z]; } if (y !== null && y - mid > 2) break; }
-      return A.walk ? [a[0] + nx * A.walk * (A.off ?? 9), a[1] + nz * A.walk * (A.off ?? 9)] : a; }; // over a crossing: straight on, on the same side
+    const up = (x, z) => { const y = T.player.pos.y, d = T.physics.ray(x, y + 3, z, 0, -1, 0, 6, T.player.collider); return d === null ? null : y + 3 - d; };
     /** indoors: round the furniture, as anybody would. A search over the floor, 0.35 m apart, on what the physics world says is bare floor;
      *  the points to walk by, or null when there is no way (a shut door) */
     A.way = (t, R = 1) => {
@@ -42,26 +38,26 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
       const P = T.player.pos, t = typeof A.target === 'function' ? A.target() : A.target; if (!t) return;
       if (last) { const m = Math.hypot(P.x - last.x, P.z - last.z); if (m < 5) { A.path += m; A.moved += m; } } last = { x: P.x, z: P.z };
       A.d = Math.hypot(t.x - P.x, t.z - P.z); if (A.d < A.radius && (t.y === undefined || Math.abs(t.y - P.y) < 2)) { A.done = true; return; }
-      const r = T.ui?.model?.route?.pts, routed = A.useRoute && r && r.length >= 4 && A.d > 14 && Math.hypot(r[r.length - 2] - t.x, r[r.length - 1] - t.z) < 60, q = A.pts ? ahead(A.pts, P.x, P.z, 0.9) : routed ? kerb(P, ahead(r, P.x, P.z, 6), ahead(r, P.x, P.z, 9)) : [t.x, t.z];
-      const want = Math.atan2(-(q[0] - P.x), -(q[1] - P.z)), now = T.gameplay?.g?.time ?? 0; let yaw = want;
+      const r = T.ui?.model?.route?.pts, routed = A.useRoute && r && r.length >= 4 && A.d > 14 && Math.hypot(r[r.length - 2] - t.x, r[r.length - 1] - t.z) < 60, q = A.pts ? ahead(A.pts, P.x, P.z, 0.9) : routed ? window.__sidewalk(A.street ??= {}, P, r, up) : [t.x, t.z];
+      A.q = q; const want = Math.atan2(-(q[0] - P.x), -(q[1] - P.z)), now = T.gameplay?.g?.time ?? 0; let yaw = want;
       if (now < A.turnUntil) yaw = want + A.turn; // backing out of a corner
       else if (!A.pts) for (const o of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.45, -1.45, 1.9, -1.9]) { const a = want + (A.side < 0 ? -o : o); if (clear(P, a, Math.min(1.7, Math.max(0.6, A.d)))) { yaw = a; if (o) A.side = Math.sign(o) * (A.side < 0 ? -1 : 1); break; } }
       T.orbit.yaw += Math.max(-0.5, Math.min(0.5, wrap(yaw - T.orbit.yaw))); T.orbit.pitch = -0.05;
     }; step(); return true;
-  });
+  }); };
   const where = () => ev(() => { const T = window.__T74, P = T.player.pos, n = T.interiors?.inside(P.x, P.y, P.z); return { x: P.x, y: P.y, z: P.z, in: n ? { id: n.interiorId, unit: n.unit, cell: n.cell } : null, car: !!T.driving?.driving, active: T.player.active }; });
 
   /** On foot to a point. `stop`: over early (the step went on by itself). */
   const walkTo = async (t, { radius = 2, budget = 420, run = true, stop = null, route = true } = {}) => {
     await install(); await draw(false); const g0 = await gameT(), w0 = Date.now();
-    await ev(([q, r, u]) => { const A = window.__pilot, P = window.__T74.player.pos; Object.assign(A, { on: true, target: q, radius: r, path: 0, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: u, pts: null }); if (window.__T74.interiors?.inside(P.x, P.y, P.z)) A.pts = A.way(q, r); }, [t, radius, route]);
-    await p.keyboard.down('KeyW'); let shift = false, tG = g0, stuck = 0, S = null;
+    await ev(([q, r, u]) => { const A = window.__pilot, P = window.__T74.player.pos; Object.assign(A, { on: true, target: q, radius: r, path: 0, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: u, pts: null, street: null }); if (window.__T74.interiors?.inside(P.x, P.y, P.z)) A.pts = A.way(q, r); }, [t, radius, route]);
+    await p.keyboard.down('KeyW'); let tr = 0, shift = false, tG = g0, stuck = 0, S = null;
     try {
       while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 4000) {
         await sleep(400); if (stop && await stop()) return { ok: true, early: true, path: Math.round((await ev(() => window.__pilot.path)) ?? 0), s: Math.round((await gameT()) - g0) };
-        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved }; }); if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
+        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved }; }); if (process.env.BOT_TRACE && Date.now() - tr > 5000) { tr = Date.now(); console.log('  trace', JSON.stringify(await ev(() => { const A = window.__pilot, P = window.__T74.player.pos; return [+P.x.toFixed(0), +P.y.toFixed(1), +P.z.toFixed(0), 'to', +A.d.toFixed(0), 'path', +A.path.toFixed(0), 'side', A.street?.walk ?? 0, 'piece', A.street?.at ?? '-', A.pts ? 'way' : '', 'aim', (A.q ?? []).map((v) => +v.toFixed(0)), 'route', (window.__T74.ui?.model?.route?.pts ?? []).slice(0, 14).map((v) => +v.toFixed(0))]; }))); } if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
         const far = run && S.d > 18; if (far !== shift) { shift = far; await p.keyboard[far ? 'down' : 'up']('ShiftLeft'); }
-        const g = await gameT(); if (g - tG > 3) { if (S.moved < 0.8) { stuck++; await ev((k) => { const A = window.__pilot; A.turn = (k % 2 ? 1 : -1) * (1.7 + 0.3 * (k % 4)); A.turnUntil = window.__T74.gameplay.g.time + 1 + 0.5 * (k % 4); A.side = k % 2 ? 1 : -1; if (A.pts) A.pts = A.way(A.target, A.radius); }, stuck); await tap('Space'); if (stuck > 14) return { ok: false, why: `stuck ${S.d.toFixed(1)} m short`, path: Math.round(S.path) }; } await ev(() => { window.__pilot.moved = 0; }); tG = g; }
+        const g = await gameT(); if (g - tG > 3) { if (S.moved < 0.8) { stuck++; await ev((k) => { const A = window.__pilot; A.turn = (k % 2 ? 1 : -1) * (1.7 + 0.3 * (k % 4)); A.turnUntil = window.__T74.gameplay.g.time + 1 + 0.5 * (k % 4); A.side = k % 2 ? 1 : -1; if (A.pts) A.pts = A.way(A.target, A.radius); else A.street = null; }, stuck); await tap('Space'); if (stuck > 14) return { ok: false, why: `stuck ${S.d.toFixed(1)} m short`, path: Math.round(S.path) }; } await ev(() => { window.__pilot.moved = 0; }); tG = g; }
       }
       return { ok: false, why: `${S?.d?.toFixed(0)} m short after ${budget} game s`, path: Math.round(S?.path ?? 0) };
     } finally { await p.keyboard.up('KeyW'); if (shift) await p.keyboard.up('ShiftLeft'); await ev(() => { window.__pilot.on = false; }); }
