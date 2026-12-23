@@ -130,6 +130,21 @@ export const BOARDS: Record<string, Board> = {
     title: 'Walk strip c: along 200 Fifth 23rd St, 3 m out, camera x -87.6', building: 'f200', from: [-87.6, 1.65, -43], to: [-92.6, 1.45, -46.3],
     times: ['15:00'], weather: { '15:00': 'overcast' }, extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
+  /** interiors' room from its doorway (just inside the shopfront plane, so no glass): the mid-room dressing */
+  live_s5_door: {
+    title: 'Live unit b4914s5 (beauty) from its doorway, no glass', building: 'f200', from: [-102.36, 1.6, -46.7], to: [-101.16, 1.25, -52],
+    times: ['15:00'], weather: { '15:00': 'overcast' }, extra: { camrel: '1', seed: '1974', camfree: '1' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** interiors' room from its doorway (just inside the shopfront plane, so no glass): the mid-room dressing */
+  live_s6_door: {
+    title: 'Live unit b4914s6 (pawn) from its doorway, no glass', building: 'f200', from: [-91.17, 1.6, -46.7], to: [-89.97, 1.25, -52],
+    times: ['15:00'], weather: { '15:00': 'overcast' }, extra: { camrel: '1', seed: '1974', camfree: '1' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** interiors' room from its doorway (just inside the shopfront plane, so no glass): the mid-room dressing */
+  live_s8_door: {
+    title: 'Live unit b4914s8 (bodega) from its doorway, no glass', building: 'f200', from: [-76.25, 1.6, -46.7], to: [-75.05, 1.25, -52],
+    times: ['15:00'], weather: { '15:00': 'overcast' }, extra: { camrel: '1', seed: '1974', camfree: '1' }, alsoInstall: ['wu186', 'flatiron'],
+  },
   storefronts_close: {
     title: 'Board 5d: 200 Fifth shopfronts, west end of 23rd St: cards, cans and bags, standpipe, blades, painted signs. LOW | HIGH | ULTRA',
     building: 'f200', from: [-93, 1.65, -39.6], to: [-103.5, 1.6, -45.2], times: ['15:00', '21:50', '23:00'], weather: { '15:00': 'overcast' },
