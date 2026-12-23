@@ -285,3 +285,7 @@ Near bodies follow the sim's `lookX` / `lookZ` (sim 799bb54d): up to 69 degrees 
 So there are fewer changes of state but more draw commands in the shadow passes. What that costs on a real graphics card is not measured (PERF).
 
 **WebGPU at 16 inter-stage values:** clean, both cameras drawn, 0 errors, 0 failed pipelines (build 45196e92-era, pool of 155). People in view who are not from the pool: 31 -> 7 (police, vendors, a porter).
+
+## Shared shadow bodies (built 2026-12-23, not yet seen in the game)
+
+`tools/crowd/bake/shadow.ts <pool dir>` groups the pool by outline (three groups in trousers, three in skirts), simplifies the most typical body of each to about 360 triangles, pulls it in by 2.5 cm (soles excepted) and writes `sh<n>.bin` (72 KB for all six). In the game a second batch on the engine's shadow-only layer casts everyone's shadow from these, posed by the person's own walk and scaled to their height; the drawn bodies then cast none. `?crowdshadow=full` for the old way. To check: light spots or dark patches on bodies where a shadow body pokes out, feet meeting their shadow, WebGPU.

@@ -53,6 +53,7 @@ const MID_ERR = typeof location !== 'undefined' && location.search.includes('mid
 const FAR_TRIS = typeof location !== 'undefined' && location.search.includes('fartris=') ? +new URLSearchParams(location.search).get('fartris')! : 300;
 import { CROWD_KITS } from '../wardrobe/kits';
 import { shadowWarm } from '../render/shadowWarm';
+import { SHADOW_ONLY_LAYER } from '../../render/warmup';
 import { readyGarmentData } from '../build/rbGarment';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
 import { type ArchetypeRegistry } from '../archetypes';
@@ -71,7 +72,7 @@ export interface AgentView {
   lookX?: number; lookZ?: number;
 }
 
-const GAZE = new THREE.Vector3(), NO_GEO = new THREE.InstancedBufferGeometry(), KEEP_OLD = typeof location !== 'undefined' && location.search.includes('crowdkeep=1');
+const GAZE = new THREE.Vector3(), NO_GEO = new THREE.InstancedBufferGeometry(), FULL_SHADOWS = typeof location !== 'undefined' && location.search.includes('crowdshadow=full'), KEEP_OLD = typeof location !== 'undefined' && location.search.includes('crowdkeep=1');
 
 /**
  * Street vendors and their customers (sim: docs/SIM_PROGRESS.md "Street vendors"). One mapping for
@@ -139,7 +140,7 @@ function stateAction(kind: string, a: AgentView): { crowd: string; near: string 
 }
 
 interface Template {
-  /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number;
+  /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number; /** its body in the shadow batch, and how much taller or shorter it is */ shadow?: number; shadowScale?: number;
   archetype?: string;
   index: number; appearance: Appearance; outfit: Outfit; kind: string;
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
@@ -263,7 +264,7 @@ export class CrowdRenderer {
    *  'crowd:agents' (near/mid/far per agent, near-ring Character updates included: their share is stats.nearMs) and
    *  'crowd:upload' (instance buffers). Mark the frame's previous section just before setAgents. */
   profMark: ((name: string) => void) | null = null;
-  readonly stats = { finishMaxMs: 0, poolJoinMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { finishMaxMs: 0, poolJoinMaxMs: 0, shadowShapes: 0, shadowTris: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** three's KTX2 loader, for the baked pool's pictures */ pictures?: Promise<PictureLoader | null>; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
@@ -386,10 +387,16 @@ export class CrowdRenderer {
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! });
       if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); this.batch = new CrowdBatch(this.max, 3 + sum('verts'), 3 + sum('tris') * 3, crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); this.object.add(this.batch); shadowWarm(this.batch); }
+      // everyone's shadow comes from a few simple bodies on the engine's shadow-only layer: a sixth of the triangles, six draws a pass
+      if (this.batch && pool.shadows.length && !FULL_SHADOWS) {
+        const people = peopleTexture(this.max), S = pool.shadows, b = (this.shadowBatch = new CrowdBatch(this.max, 3 + S.reduce((t, s) => t + s.body.verts, 0), 3 + S.reduce((t, s) => t + s.body.tris * 3, 0), crowdMaterial(this.atlas, { people, shadow: true }), people));
+        b.name = 'crowdShadows'; b.receiveShadow = false; b.warm(); this.shadowShapes = S.map((s) => b.addShape(s.mesh, 0)); b.visible = false; b.layers.set(SHADOW_ONLY_LAYER); this.object.add(b); shadowWarm(b); this.batch.castShadow = false;
+      }
       this.poolOpen = true;
     } catch (e) { console.warn('characters: baked crowd pool', e); }
     this.poolWait = false;
   }
+  private shadowBatch: CrowdBatch | null = null; private shadowShapes: number[] = [];
   private poolOpen = false;
   private poolTpl: number[] = [];
   private poolHave: number[] = [];
@@ -406,6 +413,7 @@ export class CrowdRenderer {
       const k = this.poolHave.splice(n, 1)[0], i = this.poolTpl[k], T = this.templates[i], m = pool.mesh(k), skirt = this.skirts.get(i);
       if (skirt) onSkirtBones(m, skirt); this.skirts.delete(i);
       if (this.batch) T.shape = this.batch.addShape(m, k);
+      { const w = pool.people[k], s = pool.shadows[w.sh ?? -1]; if (s) { T.shadow = this.shadowShapes[w.sh!]; T.shadowScale = (w.H ?? s.body.H) / s.body.H; } }
       if (!this.batch || (typeof location !== 'undefined' && location.search.includes('crowdbatch=both'))) { const l = this.bakedLod(m, k); T.lods.push(l); T.baked = l; this.object.add(l.mesh); shadowWarm(l.mesh); }
       this.stats.bakedReady++;
     }
@@ -790,7 +798,7 @@ export class CrowdRenderer {
     const cp = this.cp, frustum = this.frustum;
     if (cam) { cam.getWorldPosition(cp); cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
     for (const t of ready) for (const l of t.lods) l.count = 0;
-    this.batch?.begin();
+    this.batch?.begin(); this.shadowBatch?.begin();
     let near = 0, shown = 0, kept = 0, mid = 0, far = 0, culled = 0, carts = 0, nearMs = 0;
     const frame = ++this.frameNo;
     // nearest agents get full characters
@@ -907,7 +915,7 @@ export class CrowdRenderer {
       const off = TD.clipOff[cD];
       const fp = cc.loop ? st.phase * cc.frames : Math.min(st.phase, 1) * (cc.frames - 1), f0 = Math.floor(fp) % cc.frames, f1 = cc.loop ? (f0 + 1) % cc.frames : Math.min(f0 + 1, cc.frames - 1);
       if (inBatch) {
-        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped ? 1 + EMPTY_HANDS : 1)) mid++; else { culled++; this.stats.overflow++; }
+        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped ? 1 + EMPTY_HANDS : 1)) { mid++; if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
         continue;
       }
       let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
@@ -948,6 +956,7 @@ export class CrowdRenderer {
       if (l.count) { draws++; tris += l.tris * l.count; if (l === t.lods[0] || l === t.baked) midTris += l.tris * l.count; else farTris += l.tris * l.count; for (const at of l.attrs) { at.needsUpdate = true; at.clearUpdateRanges(); at.addUpdateRange(0, l.count * 4); } }
     }
     if (this.batch) { this.batch.commit(); const b = this.batch.drawn; if (b.people) { draws++; tris += b.tris; midTris += b.tris; } this.stats.batchShapes = b.shapes; }
+    if (this.shadowBatch) { this.shadowBatch.commit(); this.stats.shadowShapes = this.shadowBatch.drawn.shapes; this.stats.shadowTris = this.shadowBatch.drawn.tris; }
     for (const [id, st] of this.agents) if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); }
     const instDraws = draws; let nearDraws = 0, nearTris = 0, shadowDraws = 0;
     for (const t of ready) for (const l of t.lods) if (l.count && l.mesh.castShadow) shadowDraws++;

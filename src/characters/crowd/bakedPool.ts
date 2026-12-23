@@ -9,7 +9,8 @@ import { CROWD, CROWD_DIRS } from '../build/skirtRig';
 import { skirtCoord } from '../build/garmentFit';
 import { CROWD_INDEX } from './bake';
 
-export interface BakedPerson { i: number; seed: number; archetype: string; headId: string | null; verts: number; tris: number; sex: number; age: number }
+export interface BakedPerson { i: number; seed: number; archetype: string; headId: string | null; verts: number; tris: number; sex: number; age: number; /** which of the shared shadow bodies stands for them, and their height (tools/crowd/bake/shadow.ts) */ sh?: number; H?: number }
+export interface ShadowBody { verts: number; tris: number; H: number }
 export interface BakedMesh { pos: Float32Array; nrm: Float32Array; uv: Float32Array; ji: Float32Array; jw: Float32Array; cut: Float32Array; /** 1: something in the hands */ held?: Uint8Array; idx: Uint16Array }
 export const CROWD_BAKE = typeof location !== 'undefined' && /[?&]crowdbake=1/.test(location.search);
 
@@ -58,9 +59,10 @@ const LANES = 2;
  */
 export class BakedPool {
   people: BakedPerson[] = [];
+  shadows: { body: ShadowBody; mesh: BakedMesh }[] = [];
   /** one layer a person: colour, and the hair mask in alpha */
   texture: THREE.CompressedArrayTexture | null = null;
-  private meshes: (ArrayBuffer | null)[] = []; private arrived: { k: number; pic: THREE.CompressedTexture }[] = []; private streaming = false;
+  private meshes: (ArrayBuffer | null)[] = []; private arrived: { k: number; pic: THREE.CompressedTexture }[] = []; private streaming = false; private shadowList: ShadowBody[] = [];
   constructor(private base: string, private loader: PictureLoader) {}
   private async fetchPerson(k: number) {
     const p = this.people[k], [pic, bin] = await Promise.all([this.loader.loadAsync(`${this.base}${p.i}.ktx2`), fetch(`${this.base}${p.i}.bin`).then((r) => { if (!r.ok) throw new Error(`${p.i}.bin: ${r.status}`); return r.arrayBuffer(); })]);
@@ -68,9 +70,10 @@ export class BakedPool {
   }
   async list(count: number): Promise<this> {
     const r = await fetch(this.base + 'pool.json'); if (!r.ok || /text\/html/.test(r.headers.get('content-type') ?? '')) throw new Error(`pool.json: ${r.status}`);
-    this.people = ((await r.json()) as { people: BakedPerson[] }).people.slice(0, count); this.meshes = this.people.map(() => null); return this;
+    const j = (await r.json()) as { people: BakedPerson[]; shadows?: ShadowBody[] }; this.people = j.people.slice(0, count); this.shadowList = j.shadows ?? []; this.meshes = this.people.map(() => null); return this;
   }
   async open(): Promise<this> {
+    this.shadows = await Promise.all(this.shadowList.map(async (body, k) => { const r = await fetch(`${this.base}sh${k}.bin`); if (!r.ok) throw new Error(`sh${k}.bin: ${r.status}`); return { body, mesh: unpackMesh(await r.arrayBuffer(), body.verts) }; }));
     const first = await this.fetchPerson(0), m = first.pic.mipmaps as { data: Uint8Array; width: number; height: number }[], n = this.people.length;
     const t = new THREE.CompressedArrayTexture(m.map((l) => ({ data: new Uint8Array(l.data.byteLength * n), width: l.width, height: l.height })) as never, m[0].width, m[0].height, n, first.pic.format as THREE.CompressedPixelFormat, first.pic.type);
     t.name = 'characters:crowdBaked'; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; this.texture = t;

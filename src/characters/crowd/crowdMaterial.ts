@@ -18,7 +18,7 @@ export const PALETTE_ACCENTS = 4;
 
 /** far: the animation LOD (sim's profile: every LOD fetched 24 texels per vertex): the two strongest bone influences
  *  (renormalised) and the nearest frame instead of a 4-bone, 2-frame blend: 6 fetches. */
-export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /** the baked pool's pictures (bakedPool.ts): colour from the person's layer, no procedural surface */ baked?: THREE.CompressedArrayTexture; /** crowdBatch.ts: where each person is, by their index in the batch, in place of the per-instance attributes */ people?: THREE.DataTexture } = {}): THREE.MeshStandardNodeMaterial {
+export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /** the baked pool's pictures (bakedPool.ts): colour from the person's layer, no procedural surface */ baked?: THREE.CompressedArrayTexture; /** crowdBatch.ts: where each person is, by their index in the batch, in place of the per-instance attributes */ people?: THREE.DataTexture; /** the shared shadow bodies: scaled to the person before they are posed, nothing but a position */ shadow?: boolean } = {}): THREE.MeshStandardNodeMaterial {
   const m = opts.baked ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) : new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
   const pid = opts.people ? int(batchIndirectIndex as any) : null, prow = (k: number) => textureLoad(opts.people!, ivec2(pid!.mod(PEOPLE_ROW).mul(2).add(k), pid!.div(PEOPLE_ROW)));
   const iA = (pid ? prow(0) : attribute('iA', 'vec4')) as any; // x, y, z, yaw
@@ -35,7 +35,7 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
   };
   const vNormal = varying(vec3(0, 1, 0), 'vCrowdNormal');
   const skinned = Fn(() => {
-    const p = vec4(positionLocal, 1);
+    const p = vec4(opts.shadow ? positionLocal.mul(iB.w) : positionLocal, 1);
     const n = normalLocal;
     const outP = vec3(0).toVar(), outN = vec3(0).toVar();
     const nInf = opts.far ? 2 : 4, wSum = opts.far ? cw.x.add(cw.y).max(1e-4) : float(1);
@@ -50,7 +50,7 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
     }
     // instance transform: scale, yaw about +Y, translate
     const c = cos(iA.w), s = sin(iA.w);
-    const gone = opts.people ? iB.w.greaterThan(1.99) : null, sp = outP.mul(gone ? gone.select(iB.w.sub(EMPTY_HANDS), iB.w) : iB.w);
+    const gone = opts.people && !opts.shadow ? iB.w.greaterThan(1.99) : null, sp = opts.shadow ? outP : outP.mul(gone ? gone.select(iB.w.sub(EMPTY_HANDS), iB.w) : iB.w);
     const world = vec3(sp.x.mul(c).add(sp.z.mul(s)), sp.y, sp.z.mul(c).sub(sp.x.mul(s))).add(iA.xyz);
     const nr = vec3(outN.x.mul(c).add(outN.z.mul(s)), outN.y, outN.z.mul(c).sub(outN.x.mul(s)));
     vNormal.assign(nr);
@@ -58,6 +58,7 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
     return gone ? gone.and((attribute('cl', 'vec4') as any).z.greaterThan(0.5)).select(iA.xyz, world) : world;
   });
   m.positionNode = skinned();
+  if (opts.shadow) return m;
   m.normalNode = transformNormalToView(vNormal.normalize());
   if (opts.baked) {
     // as the bake's own preview (tools/crowd/bake/page.ts), which is matched to the full-detail person: the hull exists where
