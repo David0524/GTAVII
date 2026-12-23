@@ -16,6 +16,8 @@ import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
 import { EXT_MATS, extAtlas } from './exteriors/materials';
 import { buildExtMaterial } from './exteriors/nodes';
 import type { Arrays, MatKey } from './exteriors/kit';
+import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
+import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
 import type { HeroJob, HeroResult } from './heroWorker';
 import { loadReport } from '../engine/debug/LoadReport';
@@ -84,8 +86,13 @@ export class ExteriorHeroes {
       const g = new THREE.PlaneGeometry(1, 1);
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.5), 3));
       const mesh = new THREE.Mesh(g, m); mesh.position.x = meshes.length * 1.2; mesh.receiveShadow = true;
-      mesh.castShadow = !['glass', 'shopglass', 'clearglass', 'streak', 'lettering', 'roadgrime', 'roadpatch', 'manhole'].includes(key);
+      mesh.castShadow = !m.transparent && !solidCaster(m) && !['glass', 'shopglass', 'clearglass', 'streak', 'lettering', 'roadgrime', 'roadpatch', 'manhole'].includes(key);
       group.add(mesh); meshes.push(mesh);
+    }
+    // the merged casters' shadow programs (render/shadowCaster)
+    for (const side of [THREE.FrontSide, THREE.DoubleSide] as const) {
+      const q = new THREE.PlaneGeometry(1, 1), c = new THREE.Mesh(mergePositions([q]), casterMaterial(side)); q.dispose();
+      c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER); group.add(c); meshes.push(c);
     }
     return () => { for (const m of meshes) { m.removeFromParent(); m.geometry.dispose(); } };
   }
@@ -171,11 +178,13 @@ export class ExteriorHeroes {
       mesh.receiveShadow = true;
       if (road) mesh.renderOrder = 2;
       else {
-        mesh.castShadow = !['glass', 'shopglass', 'clearglass', 'streak', 'lettering'].includes(key);
+        // (transparent parts, neon glow and halos among them, cast nothing)
+        mesh.castShadow = !(mesh.material as THREE.Material).transparent && !['glass', 'shopglass', 'clearglass', 'streak', 'lettering'].includes(key);
         if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3;
       }
       group.add(mesh);
     }
+    if (!road) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m))) { c.name = 'ext_caster'; group.add(c); }
     return group;
   }
 

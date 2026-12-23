@@ -76,8 +76,10 @@ export function registerWarmup(id: string, provider: WarmProvider) { warmProvide
  *
  * Here a queued mesh casts into the real shadow pass for one frame, and into nothing else: it goes on layer
  * SHADOW_WARM_LAYER, which the cascade cameras see and the main camera doesn't. Its siblings under the root go on no
- * layer for that frame. Up to `perFrame` meshes go each frame, and on those frames every cascade is drawn (the cached
- * far ones too), so all cascades' variants are built. The cost is spread over frames at prepare time, not on the
+ * layer for that frame. Up to `perFrame` meshes go each frame, into the near cascade only: it is drawn every frame anyway,
+ * and solid casters share one builder state and program across cascades (shadowDepthOnly). The cached far cascades are
+ * NOT refreshed for it: that redrew the whole world into every cascade on each frame with a queue (PERF 5c1504a4: High
+ * 146 -> 831 shadow draws). The cost is spread over frames at prepare time, not on the
  * frame the object first shows.
  *
  * Streams call `queueShadowWarm(root)` once the root exists (in the scene or not: one that isn't is parented to the
@@ -147,7 +149,8 @@ export class ShadowWarmer {
     const host = this.cascades(); const lights = host?.lights; if (!lights?.length) return; // the CSM builds its cascades on the first shadowed frame
     const job = this.next(); if (!job) return;
     const root = job.root.deref()!;
-    for (const l of lights) { const cl = l.shadow.camera.layers; if (!cl.isEnabled(SHADOW_WARM_LAYER)) { cl.enable(0); cl.enable(SHADOW_WARM_LAYER); } l.shadow.needsUpdate = true; }
+    for (const l of lights) { const cl = l.shadow.camera.layers; if (!cl.isEnabled(SHADOW_WARM_LAYER)) { cl.enable(0); cl.enable(SHADOW_WARM_LAYER); } }
+    lights[0].shadow.needsUpdate = true; // the near cascade, drawn every frame anyway
     let top: THREE.Object3D = root, shown = true;
     for (let o: THREE.Object3D | null = root.parent; o; o = o.parent) { top = o; if (!o.visible) shown = false; }
     // PERF a5b2c0c8: at 4 a frame the High car-enter queue (262 meshes) hadn't drained; a long queue takes more a frame

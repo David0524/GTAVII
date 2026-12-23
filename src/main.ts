@@ -243,7 +243,7 @@ async function main() {
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
       // their programs (instanced, per material) in the shared warm passes: one instance of each kit mesh
       registerWarmup('propkits', (g) => {
-        const ms = furniture.kitMeshes().map((m) => { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); c.castShadow = m.castShadow; c.receiveShadow = true; g.add(c); return c; });
+        const ms = furniture.kitMeshes().map((m) => { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; c.layers.mask = m.layers.mask; g.add(c); return c; });
         return () => { for (const c of ms) { c.removeFromParent(); c.dispose(); } };
       });
     }).catch((e) => console.warn('[furniture] prop kits', e));
