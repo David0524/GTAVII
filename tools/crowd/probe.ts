@@ -77,9 +77,13 @@ async function main() {
   }
   console.log(quality, 'street drawn', el());
   await page.evaluate(() => { const r = (window as any).__rec; r.t0 = performance.now(); r.updates = 0; r.by = {}; r.bad = []; r.cpu = []; });
+  const snap = async (f: string) => { if (wgpu) fs.writeFileSync(f, Buffer.from(await page.evaluate(() => (window as any).__wgpu.readCanvas()), 'base64')); else await page.screenshot({ path: f }); };
+  const gpuReport = async () => { if (!wgpu) return; const r = await page.evaluate(() => { const w = (window as any).__wgpu; return { errors: w.errorCount, first: w.errors.slice(0, 4), failed: w.failed.map((f: any) => `${f.label}: ${f.message.slice(0, 260)}`), lost: w.lost, stage: w.interStage }; }); console.log('WEBGPU', JSON.stringify(r)); };
   if (args.includes('--ab')) {
     // the same frozen street twice: old mid bodies, baked ones (needs ?crowdbake=1). The near limit is 0, so everyone is a mid body
     await page.waitForFunction(() => { const c = (window as any).__crowd; return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 1000, timeout: 400000 });
+    // WebGPU: every pipeline asked for has been built (an object whose pipeline is pending draws nothing)
+    if (wgpu) await page.waitForFunction(() => { const w = (window as any).__wgpu; return performance.now() > 60000 && w.async.every((a: any) => a[2] !== -1); }, null, { polling: 1000, timeout: 240000 }).catch(() => console.log('pipelines still pending'));
     await page.evaluate(() => { const T = (window as any).__T74, c = (window as any).__crowd; T.freeze(true); c.frozen = true; c.q = { ...c.q, near: +(new URLSearchParams(location.search).get('abnear') ?? 0) }; for (const e of document.body.querySelectorAll('*')) if (!e.querySelector('canvas') && e.tagName !== 'CANVAS' && e.tagName !== 'SCRIPT') (e as HTMLElement).style.visibility = 'hidden'; });
     const frames = async (n: number) => { const f0 = await page.evaluate(() => (window as any).__T74.drawnFrames); await page.waitForFunction((k) => (window as any).__T74.drawnFrames >= k, f0 + n, { polling: 200, timeout: 200000 }); };
     const info: any = {};
@@ -89,11 +93,12 @@ async function main() {
     for (const cm of cams) { if (cm) { await page.evaluate((v) => { const c = (window as any).__crowd, [x, z, yaw] = v.split(',').map(Number); (window as any).__T74.setCamera(x, c.cp.y, z, yaw, -3); }, arg('cam2', '')); await frames(6); }
     for (const which of args.includes('--ab3') ? ['old', 'each', 'new'] : ['old', 'new']) {
       await page.evaluate((w) => { const c = (window as any).__crowd; c.bakedOn = w !== 'old'; c.batchOn = w === 'new'; }, which); await frames(8);
-      await page.screenshot({ path: path.join(out, `${quality}_${which}${cm}.png`) });
+      await snap(path.join(out, `${quality}_${which}${cm}.png`));
       info[which + cm] = await page.evaluate(() => { const c = (window as any).__crowd, i = (window as any).__T74.renderer.info.render, P: any[] = []; for (const [id, s] of c.agents) { if (!(s.d <= 45)) continue; const T = c.templates[s.tpl], a = c.lastPos.get(id); c.sphere.center.set(a[0], (s.y ?? 0) + 0.9, a[1]); if (!c.frustum.intersectsSphere(c.sphere)) continue; const top = c.sphere.center.clone().setY((s.y ?? 0) + 1.85).project(c.camera), bot = c.sphere.center.clone().setY(s.y ?? 0).project(c.camera); P.push({ id, d: +s.d.toFixed(1), x: (top.x + 1) / 2, y0: (1 - top.y) / 2, y1: (1 - bot.y) / 2, baked: !!T?.baked, seed: c.personOf(s.tpl)?.seed ?? null, state: s.kState, speed: s.kBand }); } return { people: P.sort((a, b) => a.d - b.d), draws: i.drawCalls, tris: i.triangles, crowd: { ...c.stats }, pool: c.poolIdx.size }; });
       console.log(quality, which + cm, 'draws', info[which + cm].draws, 'tris', info[which + cm].tris, 'crowd mid', info[which + cm].crowd.mid, 'instDraws', info[which + cm].crowd.instDraws, 'midTris', info[which + cm].crowd.midTris, 'shadowDraws', info[which + cm].crowd.shadowDraws, 'shapes', info[which + cm].crowd.batchShapes, 'cpu', info[which + cm].crowd.cpuMs.toFixed(2));
     }
     }
+    await gpuReport();
     fs.writeFileSync(path.join(out, `${quality}_ab.json`), JSON.stringify({ url: q.toString(), info, logs: logs.slice(0, 60) })); console.log(logs.filter((l) => !/GL Driver|deprec|renamed|removed/.test(l)).slice(0, 10).join('\n')); await browser.close(); process.exit(0);
   }
   const shots = arg('shots', '0,20,60').split(',').map(Number), base = Date.now(), res: any[] = [];
