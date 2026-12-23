@@ -8,7 +8,7 @@ Owner: the street crowd chat (`claude/crowd-74`). Scope: mid ring, far ring, the
 - **Cause:** `requestNear` waits for the head to load, then read `a.id`. The sim reuses its `PedView` objects, so by then `a` was another ped. The build went out under that ped's id (logged: 154 sent as 155, 282 as 284), the reply was dropped, and the right person stayed `pending` for good. It needs a head that isn't cached yet; it doesn't depend on machine speed.
 - **Fix:** the id and archetype are taken when the request is made (`?oldnearid`: before). The worker answers every request (`buildFailed`, retried after 5 s), and a request unanswered for 20 s is asked again (`?neartimeout=` s). `crowdStats.nearFailed` / `nearRetries` count them.
 - **Checked:** engine head 1ac827927 plus this change, High, WebGL2 on SwiftShader, 23rd & 5th, one run: nobody left waiting at +20 s, 0 failures, 0 retries (the timeout never fired, so the id fix alone did it). Before: 2 stuck in each of two runs.
-- **For engine:** now part of `docs/crowd/step1-full-on-1ac827927.patch`.
+- **For engine:** `docs/crowd/step1-stuck-builds-on-1ac827927.patch` (in 9.4).
 
 ## Baseline: who is at low detail within 15 m
 
@@ -130,5 +130,5 @@ Board: `shots/crowd/004_baked_heads.jpg`. Average brightness (linear), new body 
 
 - What is left facing north is the limit itself: 16 people in view, 10 bodies. The baked body is the answer to that.
 - **Not measured:** memory of the kept bodies; frame hitches when a body arrives; a walking crowd; Ultra and Medium.
-- `docs/crowd/step1-full-on-1ac827927.patch`: step 1a and 1b together, for engine. It replaces the first patch.
+- `docs/crowd/step1b-in-view-first-on-top-of-step1.patch`: goes on after the first patch. Oversight: first batch after 9.4, once PERF has measured memory and hitches.
 - Merged `claude/characters-74` (201fedc96: interim mid-ring faces, straight trousers). Their mid faces stay until the baked body replaces them.
