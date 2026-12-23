@@ -8,6 +8,7 @@
  * distances impostors run (>= 60 m on desktop) the view elevation to a crown stays under ~20 degrees.
  */
 import * as THREE from 'three/webgpu';
+import { mixSig } from './view';
 import {
   attribute, vec2, vec3, vec4, float, texture, cameraPosition, normalize, atan, fract, floor, mod, hash,
   screenCoordinate, varying, mix, select, cos, sin, cameraViewMatrix, max, length, dFdx, dFdy, log2, dot, pow,
@@ -209,21 +210,24 @@ export class Impostors {
     const nw = normalize(vec3(nl.x.mul(cy).add(nl.z.mul(sy)), nl.y, nl.x.negate().mul(sy).add(nl.z.mul(cy))));
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(nw, 0)).xyz);
     const V = normalize(positionWorld.sub(cameraPosition)), L = normalize(U.sunDir);
-    mat.emissiveNode = (albedo.mul(LEAF_OLD ? vec3(1) : vec3(1.05, 1.12, 0.5)).mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.4).add(0.04)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))))
+    mat.emissiveNode = (albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.78, 1.15, 0.42)).mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.4).add(0.04)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))))
       .add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4)))).mul(isLeaf);
     this.mesh.material = mat;
   }
 
   /** start writing instances for this frame's re-sort */
-  begin() { this.count = 0; }
+  begin() { this.count = 0; this.sig = 7; }
+  private sig = 0; private sent = 0;
   add(variant: number, x: number, y: number, z: number, yaw: number, s: number, sw: number, tint: number) {
     const r = this.rows.get(variant); if (!r || this.count >= this.iPos.count) return;
-    const i = this.count++;
+    const i = this.count++; this.sig = mixSig(mixSig(this.sig, x * 100), z * 100 + variant);
     this.iPos.setXYZW(i, x, y - 0.3 * s, z, yaw); // frames start 0.3 m below the tree's base
     this.iSize.setXYZW(i, r.size * sw, r.size * s, r.row, tint);
   }
   end() {
     this.geo.instanceCount = this.count; this.mesh.visible = this.count > 0;
+    if (this.sig === this.sent) return; // the same cards in the same order: nothing to send
+    this.sent = this.sig;
     this.iPos.needsUpdate = true; this.iSize.needsUpdate = true;
     this.iPos.clearUpdateRanges(); this.iPos.addUpdateRange(0, this.count * 4);
     this.iSize.clearUpdateRanges(); this.iSize.addUpdateRange(0, this.count * 4);

@@ -11,6 +11,7 @@
  * ?novegshrubs turns it off.
  */
 import * as THREE from 'three/webgpu';
+import { perPass, setCounts, type ViewSet } from './view';
 import { abs, cross, dFdx, dFdy, normalize, positionView, uniform, texture, uv, vec2, fract, dot, length, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
@@ -185,19 +186,22 @@ export class Shrubs {
     return { core, cards };
   }
 
-  update(dt: number, cam: THREE.Vector3) {
-    if ((this.t -= dt) > 0 || !this.meshes.length) return;
+  private hooked = false;
+  update(dt: number, cam: THREE.Vector3, view: ViewSet, turned = false) {
+    if (((this.t -= dt) > 0 && !turned) || !this.meshes.length) return;
+    if (!this.hooked) { this.hooked = true; for (const ms of this.meshes) { perPass(ms.core, view); perPass(ms.cards, view); } if (this.mulch) perPass(this.mulch, view); }
     this.t = 0.5;
-    const R = RADIUS[this.quality], up = new THREE.Vector3(0, 1, 0), n = this.meshes.map(() => 0); let nm = 0;
-    for (const it of this.items) {
-      const d = Math.hypot(it.x - cam.x, it.z - cam.z); if (d > R) continue;
+    const R = RADIUS[this.quality], up = new THREE.Vector3(0, 1, 0), n = this.meshes.map(() => 0), seen = this.meshes.map(() => 0); let nm = 0, sm = 0;
+    // seen first, the rest after (view.ts)
+    for (const pass of [true, false]) for (const it of this.items) {
+      const d = Math.hypot(it.x - cam.x, it.z - cam.z); if (d > R || view.sees(it.x, it.y + it.sy / 2, it.z, Math.max(it.sx, it.sy) * 0.9 + 0.3) !== pass) continue;
       this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.s.set(it.sx, it.sy, it.sz));
       const i = this.meshes.findIndex((ms) => ms.v === it.v && (ms.near === null || ms.near === d < NEAR_M)), ms = this.meshes[i];
-      ms.core.setMatrixAt(n[i], this.m); ms.cards.setMatrixAt(n[i], this.m); n[i]++;
+      ms.core.setMatrixAt(n[i], this.m); ms.cards.setMatrixAt(n[i], this.m); n[i]++; if (pass) { seen[i]++; sm++; }
       if (this.mulch) { this.m.compose(this.p, this.q, this.s.set(it.sx * 1.05, 1, it.sz * 1.35)); this.mulch.setMatrixAt(nm++, this.m); }
     }
-    if (this.mulch) { this.mulch.count = nm; this.mulch.visible = nm > 0; this.mulch.instanceMatrix.needsUpdate = true; }
-    this.meshes.forEach((ms, i) => { for (const im of [ms.core, ms.cards]) { im.count = n[i]; im.visible = n[i] > 0; im.instanceMatrix.needsUpdate = true; } });
+    if (this.mulch) { setCounts(this.mulch, sm, nm); this.mulch.instanceMatrix.needsUpdate = true; }
+    this.meshes.forEach((ms, i) => { for (const im of [ms.core, ms.cards]) { setCounts(im, seen[i], n[i], im === ms.core ? n[i] : 0); /* far cascades: the solid core is the shadow */ im.instanceMatrix.needsUpdate = true; } });
   }
   get draws() { return this.meshes.reduce((a, ms) => a + (ms.core.count ? 2 : 0), 0) + (this.mulch?.count ? 1 : 0); }
   get count() { return this.items.length; }

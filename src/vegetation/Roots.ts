@@ -7,6 +7,7 @@
  *   draws    2 InstancedMeshes, refilled within the tier's radius on a 0.5 s tick. ?novegroots turns them off.
  */
 import * as THREE from 'three/webgpu';
+import { perPass, setCounts, type ViewSet } from './view';
 import { texture, uv, vec3, dot, mix, smoothstep, attribute, positionWorld, mx_noise_float } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
@@ -110,17 +111,21 @@ export class SurfaceRoots {
     return { g, pts };
   }
 
-  update(dt: number, cam: THREE.Vector3) {
-    if ((this.t -= dt) > 0 || !this.meshes.length) return;
+  update(dt: number, cam: THREE.Vector3, view: ViewSet, turned = false) {
+    if (((this.t -= dt) > 0 && !turned) || !this.meshes.length) return;
     this.t = 0.5;
-    const R = RADIUS[this.quality], up = new THREE.Vector3(0, 1, 0), n = [0, 0];
-    for (const it of this.items) {
-      if (Math.hypot(it.x - cam.x, it.z - cam.z) > R) continue;
+    const R = RADIUS[this.quality], up = new THREE.Vector3(0, 1, 0), n = [0, 0], seen = [0, 0];
+    if (!this.hooked) { this.hooked = true; for (const im of this.meshes) perPass(im, view); }
+    // seen first, the rest after (view.ts)
+    for (const pass of [true, false]) for (const it of this.items) {
+      if (Math.hypot(it.x - cam.x, it.z - cam.z) > R || view.sees(it.x, it.y, it.z, 2.2 * it.s) !== pass) continue;
+      if (pass) seen[it.v]++;
       this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.sc.set(it.s, it.s, it.s));
       this.meshes[it.v].setMatrixAt(n[it.v]++, this.m);
     }
-    this.meshes.forEach((im, v) => { im.count = n[v]; im.visible = n[v] > 0; im.instanceMatrix.needsUpdate = true; });
+    this.meshes.forEach((im, v) => { setCounts(im, seen[v], n[v], 0); /* 0.2 m high: nothing a far cascade could show */ im.instanceMatrix.needsUpdate = true; });
   }
+  private hooked = false;
   get draws() { return this.meshes.reduce((a, im) => a + (im.count ? 1 : 0), 0); }
   get count() { return this.items.length; }
 }

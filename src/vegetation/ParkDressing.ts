@@ -13,6 +13,7 @@
  * (ENGINE_REQUESTS "From vegetation: 3").
  */
 import * as THREE from 'three/webgpu';
+import { mainCount, perPass, setCounts, type ViewSet } from './view';
 import { float } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
@@ -114,24 +115,27 @@ export class ParkDressing {
   }
 
   /** re-fill the instanced props within the tier's radius (0.5 s tick) */
-  update(dt: number, cam: THREE.Vector3) {
-    if ((this.t -= dt) > 0 || !this.protos.length) return;
+  private hooked = false;
+  update(dt: number, cam: THREE.Vector3, view: ViewSet, turned = false) {
+    if (((this.t -= dt) > 0 && !turned) || !this.protos.length) return;
+    if (!this.hooked) { this.hooked = true; for (const pr of this.protos) for (const im of pr.meshes) perPass(im, view); }
     this.t = 0.5;
     const R = this.radius, up = new THREE.Vector3(0, 1, 0);
     for (const pr of this.protos) {
-      let n = 0;
-      for (const it of pr.items) {
+      let n = 0, seen = 0;
+      for (const pass of [true, false]) for (const it of pr.items) { // seen first, the rest after (view.ts)
         const d = Math.hypot(it.x - cam.x, it.z - cam.z);
-        if (d > R || (pr.band === 'near' && d > NEAR_M) || (pr.band === 'far' && d <= NEAR_M)) continue;
+        if (d > R || (pr.band === 'near' && d > NEAR_M) || (pr.band === 'far' && d <= NEAR_M) || view.sees(it.x, it.y + 2, it.z, 3.6) !== pass) continue;
+        if (pass) seen++;
         this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.sc.set(it.sx, 1, 1));
         for (const im of pr.meshes) im.setMatrixAt(n, this.m);
         n++;
       }
-      for (const im of pr.meshes) { im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = true; }
+      for (const im of pr.meshes) { setCounts(im, seen, n, im.name.includes(':parklamp:') ? n : 0); /* far cascades (13 cm a texel and up): only the lamp posts show */ im.instanceMatrix.needsUpdate = true; }
     }
   }
 
   /** visible instanced tris plus the merged card fences */
-  get tris() { return this.protos.reduce((s, p) => s + p.tris * (p.meshes[0]?.count ?? 0), 0) + this.cardTris; }
+  get tris() { return this.protos.reduce((s, p) => s + p.tris * (p.meshes[0] ? mainCount(p.meshes[0]) : 0), 0) + this.cardTris; }
   get draws() { return this.root.children.filter((c) => c.visible && (!(c as THREE.InstancedMesh).isInstancedMesh || (c as THREE.InstancedMesh).count > 0)).length; }
 }
