@@ -98,6 +98,8 @@ try {
   const shot = async (name: string) => { const b64 = await ev(async () => { const g = window as any, T = g.__T74, raf = () => new Promise((r) => requestAnimationFrame(r)); for (let k = 0; k < 4; k++) await raf(); g.__step = 'frames drawn';
       if (g.__wgpu?.readCanvas) return g.__wgpu.readCanvas(); await raf(); return T.renderer.domElement.toDataURL('image/png').split(',')[1]; }, undefined, 180, `picture ${name}`); fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(b64 as string, 'base64')); prog(`picture ${name}`); };
   const set = (p: string, h: number) => ev(async ([p, h]: any) => { const T = (window as any).__T74; T.worldClock.minutes = h * 60; T.worldClock.scale = 1; await new Promise((r) => setTimeout(r, 1500)); T.worldClock.scale = 0; T.setCamera(...p); }, [POSES[p], h], 180, `pose ${p} ${h}`);
+  // --noon=<seconds>: only the 13:00 view, given that long to draw, then a second picture as long again
+  const NOON = +arg('noon', '0'); if (NOON) { for (const n of [1, 2]) { await set('north', 13); await page.waitForTimeout(NOON * 1000); await shot(`noon${n}`); console.log(`noon${n} frames drawn ${await ev(() => (window as any).__T74.drawnFrames)}`); } throw new Error('noon pictures done'); }
   // before measuring, so dropped GPU work cannot affect them; a failure here must not lose the measurements
   if (!process.argv.includes('--no-shots')) try { for (const v of ['base', 'base', ...vs.filter((x) => x !== 'base' && x !== 'hidden')]) {
     const tag = v + (v === 'base' && fs.existsSync(path.join(OUT, 'base-north20.png')) ? '2' : ''); await set('north', 20); await page.waitForTimeout(5000);
