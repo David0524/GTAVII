@@ -15,12 +15,15 @@ error is massing: the department store is one 98 m block over its whole site.
 | # | Building (game id) | Share | What it needs |
 |---|---|---|---|
 | 1 | Mercy's (1948) and the corner holdout (2519) | 13.6% | The 1978 National Register form gives 10 storeys on about 400 ft at the Broadway end; 20 storeys to the west, stepping back above the 13th. Grey stone base, red brick, a stone band of arched windows, hexagonal bays over Broadway, marble 34th St entrance with clock and figures, metal canopies. 35th St is plain brick and freight doors. The holdout carries the big store sign |
-| 2 | The old Saks store, SW corner of 34th (4380) | 5.3% | A discount store by 1974, nine storeys, refaced in marble strips and glass in 1967. Needs a parody name |
+| 2 | The old Saks store, SW corner of 34th (4380) | 5.3% | A discount store by 1974, nine storeys, refaced in marble strips and glass in 1967. Name: Corsette's |
 | 3 | Hotel McAlpin (5652, 5661 and the parts above) | 5.3%+ | Base, brick shaft, light courts, arcaded top; shops along Broadway |
 | 4 | Penn Plaza, the Garden, station doors (5588, 5589, 4187 to 4198) | 5.7% | The office slab, the round precast drum, marquee and entrances; the 8th Ave canopy exists already |
 | 5 | One Penn Plaza (4199 to 4202) | 4.7% | Dark 1972 slab on a low retail base |
 | 6 | Hotel Pennsylvania (4138) | 3.8% | Four-storey limestone base, six-column portico, four brick wings open to the south, roof sign |
 | 7 | Gambles (402) | 1.6% | Full-block store on Sixth, 32nd to 33rd |
+
+Heights are now measured, not inferred: see `herald_massing.json` and `ENGINE_REQUEST_MASSING.md`. The 10-storey half of Mercy's reaches
+x = -506, 61% of the 34th St front (the 400 ft in the Register form is the first land purchase).
 
 ## Row kit
 
@@ -57,7 +60,7 @@ street face (One Penn, the Penn Plaza slab, most of the New Yorker) are missing,
 1. **Engine:** merge `exteriors_heroes.patch` first; then the store's lower Broadway half in the shell and collision.
 2. **Interiors:** which doors open. Known rooms: Mercy's lunch counter, the Garden lobby, the hotel ballroom, the telegraph office on W 34th,
    the license bureau on W 33rd, both stations.
-3. **Narrative:** a name for the discount store; whether "Hotel McAlpin" stays real.
+3. **Narrative:** done. Corsette's; Hotel McAlpin stays; Mercy's emblem is a red price ticket, never a star or burst.
 4. **First exteriors chat:** the border, one merge point for a second data file, and the tower, slab and swap patches.
 
 ## Order
