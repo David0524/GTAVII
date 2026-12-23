@@ -108,7 +108,9 @@ S("dlg.m11_bauer", "M11 o5. Bauer's office above the arcade. Fluorescent hum. Ba
   (BAU, "nervous", "Legit. That's the word. I'm gonna be so legit you'll be bored."))
 S("dlg.m11_marcus", "M11 o7. The Arden's boiler room. Marcus holds a lamp while Delphine hides the box.",
   ("char.marcus_teague", "formal", "Behind the old coal door, Miss Moore. Nobody's opened it since they went to oil."),
-  (D, "brisk", "Good. Don't tell Rita where. Don't tell Tina."),
+  (D, "low", "It's eleven hundred light. Lonnie got to it first. I'll tell the women I can't count."),
+  ("char.marcus_teague", "gentle", "Nobody will believe that, Miss Moore."),
+  (D, "brisk", "They'll be polite about it. Don't tell Rita where it is. Don't tell Tina."),
   ("char.marcus_teague", "gentle", "That's everybody you trust."),
   (D, "quiet", "Lonnie knew what day we'd move it, Marcus. He heard it from somebody I trust."))
 # ---------------- M12 Lunch Counter
@@ -341,6 +343,12 @@ S("dlg.m19_wake", "M19 o7. Lobby, evening. Folding chairs. Hollis's radio on the
   (ODE, "cold", "Take your flowers outside, Mr. Prentiss. This room is full."),
   (T, "quiet", "Hollis's radio stays on the desk. Nobody turns it off."))
 # ---------------- M20 Partners' Meeting
+S("dlg.m18_negatives", "M18 o10b. (Nick.) The Varelas dock before dawn. Delphine is waiting by the door with her bag.",
+  (D, "cool", "You pay your cops in the street, Mr. Varelas. The light's bad, but I manage."),
+  (N, "tired", "How much for the negatives?"),
+  (D, "cool", "Thirty-five hundred. You're buying film. You're not buying me."),
+  (N, "wry", "Naturally. And that's everything? The whole business?"),
+  (D, "dry", "You didn't ask about prints."))
 S("dlg.m20_eleni_note", "M20 o0. The Varelas loft, morning. Eleni reads a note off cream paper, holding it by one corner.",
   (ELE, "dry", "From Mr. Lisle. 'Partners' meeting, eleven o'clock.' You have partners, Nikos?"),
   (N, "evasive", "Investors. It's a word. Howard likes words."),
@@ -378,11 +386,14 @@ S("dlg.m20_eleni_call", "M20 o6. A street phone booth, after the tail is lost. N
   (ELE, "cold", "Read, for once. Then decide what kind of man owns a building with people in it."))
 # ---------------- M21 Carbon Copy
 S("dlg.m21_plan", "M21 o1. Corwin lobby table. Bernard with a stopwatch and a floor plan he drew from memory.",
+  L("l0", BER, "grave", "A switch killed Mr. Hollis. A signature threw the switch. Signatures are filed."),
   (BER, "precise", "Mr. Lisle dines at seven-fifteen. He returns for his briefcase at nine-forty. Always."),
   (BER, "dry", "That gives us two hours and twenty-five minutes. Comma. Then disaster. Period."),
   (T, "flat", "And if he doesn't go to dinner?"),
   (BER, "dry", "Then someone must take him to dinner. Someone he can't refuse."),
-  (T, "quiet", "Varelas."))
+  (T, "quiet", "Varelas."),
+  L("l6", BER, "dry", "The man whose name is on our eviction. You'd ask him?"),
+  L("l7", T, "flat", "I asked. He said he'd like to know what he signed. Carl's last envelope pays the cab."))
 S("dlg.m21_marjorie", "M21 o3 (wire branch). Lisle's building lobby. Marjorie Kell, coat on, keys in hand.",
   (MAR, "low", "Mr. Arce. Miss Calloway said you'd come. Nobody asks the typist. She asked."),
   (MAR, "low", "Office key. Cabinet key. Put everything back exactly. He measures the gaps."),
@@ -400,7 +411,9 @@ S("dlg.m21_dinner", "M21 o5. (Nick.) The Iron Gate. Lisle checks his watch. Nick
   (LIS, "soft", "Nicholas, I have a briefcase waiting. And principles about dessert."),
   (N, "charming", "Principles. Let me tell you about my first shop. Under a table. Nineteen forty-nine…"),
   (LIS, "patient", "You've told me. Twice."),
-  (N, "charming", "Then I'll tell it better. Waiter! Two coffees. Greek. It takes a long time."))
+  (N, "charming", "Then I'll tell it better. Waiter! Two coffees. Greek. It takes a long time."),
+  L("l6", LIS, "patient", "August's fee, Nicholas. Fifteen hundred. Now may I stand?"),
+  L("l7", N, "charming", "With this? Now I'm buying. Waiter! The cheesecake!"))
 S("dlg.m21_copy", "M21 o8 (wire branch). Lisle's office in lamplight. The ledger on a photocopier in the hall.",
   (T, "inner", "Forty pages. The machine is slow. Every page sounds like a gunshot."),
   (T, "inner", "First page. October, seventy-one. 'C.M.' …The radio was on. I remember the song."),

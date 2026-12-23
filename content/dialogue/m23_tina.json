@@ -18,7 +18,7 @@
       "id": "l3",
       "speaker": "char.delphine_moore",
       "emotion": "quiet",
-      "text": "I covered for that eleven hundred, Tina. Out of my own pocket. Nobody knows."
+      "text": "I told the women I miscounted, Tina. Eleven hundred dollars. Me. I let them think it."
     },
     {
       "id": "l4",
@@ -42,6 +42,9 @@
         {
           "text": "Make her tell the club.",
           "goto": "l_confront",
+          "setFlags": [
+            "flag.tina_told_table"
+          ],
           "setRelationships": {
             "char.delphine_moore/char.tina_mercado": -1
           }

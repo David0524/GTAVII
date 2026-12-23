@@ -15,6 +15,12 @@
       "text": "Lonnie wants your job, Brannock wants you weak. Two men, one of you. Congratulations."
     },
     {
+      "id": "l2b",
+      "speaker": "char.delphine_moore",
+      "emotion": "wry",
+      "text": "One of his boys dropped a roll. Six hundred. He's welcome to come and ask me for it."
+    },
+    {
       "id": "l3",
       "speaker": "char.delphine_moore",
       "emotion": "dry",
@@ -25,6 +31,12 @@
       "speaker": "char.teddy_arce",
       "emotion": "dry",
       "text": "Now you know. Thirty-First and Eighth, in a sergeant's glove box."
+    },
+    {
+      "id": "l4b",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "He's paying two thousand for tonight. I should've asked why so much."
     },
     {
       "id": "c1",

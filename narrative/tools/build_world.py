@@ -179,7 +179,7 @@ week(8, "1974-08-09", "1974-08-15", TK, "PRESIDENT RESIGNS", "Historic noon hand
 week(9, "1974-08-16", "1974-08-22", DS, "FALSE ALARM EMPTIES 31ST ST HOTEL", "Tenants walked out by neighbours; 'someone wanted us out', says committee",
      ["Fur insurance claim questioned", "Plainclothes unit 'reviewing procedures'", "Rain at last"])
 week(10, "1974-08-23", "1974-08-29", TK, "TENANTS MARCH ON HERALD SQ", "Hotel residents, garment workers and florists fill Broadway",
-     ["'Who owns the Tenderloin?' signs everywhere", "Store owners close for an hour 'in sympathy'", "Owner of Corwin seen walking with marchers"])
+     ["'Who owns the Tenderloin?' signs everywhere", "Store owners close for an hour 'in sympathy'", "Owner of Corwin seen at Herald Square"])
 week(11, "1974-08-30", "1974-09-02", DS, "PROSECUTOR WIDENS HOTEL PROBE", "Witness to testify; lawyer's office sealed",
      ["Lieutenant suspended pending inquiry", "Hotel tenants: 'We'll believe it in court'", "Labor Day traffic"], requires={"all": ["flag.ledger_to_prosecutor"]})
 week(11, "1974-08-30", "1974-09-02", DS, "THE LEDGER", "Twenty hotels, a lieutenant's boat and a lawyer who never touched cash",
@@ -195,7 +195,7 @@ COMBAT_NEWS = {1: "Night clerk foils stick-up at W 31st St hotel (M1)", 2: "Shot
                3: "Dawn brawl among the palms on 28th St (M10)", 4: "Robbers routed at a fur vault on 30th St (M14)",
                5: "Looters rush ice truck in brownout (M15)", 6: "Gunfire as furrier's truck is hijacked (M18)",
                7: "Freight-stair scuffle at Fifth Ave law office (M21)", 8: "Chase beneath Herald Square: woman escapes through old passage (M23)",
-               9: "Shootout on W 35th St; ex-sergeant unhurt (M25)", 10: "March scuffle: hired men routed by tenants (M28)", 11: "Labor Day: running fight ends at the Flatiron (M32)"}
+               9: "Ex-sergeant misses his own pension hearing (M25)", 10: "March scuffle: hired men routed by tenants (M28)", 11: "Labor Day: running fight ends at the Flatiron (M32)"}
 import random
 rng = random.Random(1974)
 FIGHTERS = ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]

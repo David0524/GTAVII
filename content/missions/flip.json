@@ -33,10 +33,16 @@
   },
   "start": {
     "type": "talk",
-    "who": "char.ruth_calloway",
-    "at": "loc.herald_sq_store"
+    "who": "char.eleni_varelas",
+    "at": "loc.varelas_loft"
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Eleni took a message",
+      "script": "dlg.m24_message"
+    },
     {
       "id": "o1",
       "type": "enter_interior",
@@ -106,6 +112,13 @@
       }
     },
     {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Eleni's at the street door",
+      "script": "dlg.m24_eleni",
+      "requireNoHeat": true
+    },
+    {
       "id": "o6",
       "type": "goto",
       "text": "Back to the loft before Lisle calls",
@@ -147,7 +160,7 @@
     "moneyByLead": {
       "char.nick_varelas": 8000
     },
-    "payNote": "Calloway's deal and Augie's buy-out of the trucking contract."
+    "payNote": "Augie gives back what he skimmed off Nick's coats."
   },
   "npcs": [
     "char.ruth_calloway",

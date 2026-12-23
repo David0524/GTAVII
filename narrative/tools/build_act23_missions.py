@@ -305,7 +305,7 @@ M.append(mission(24, "mission.flip", "Flip", 3, 8, N, "1974-08-14", ("11:00", "1
   npcs=["char.ruth_calloway", "char.augie_lomax", "char.hector_villalba", "char.eleni_varelas"],
   arch=["npc.truck_driver", "npc.lunch_counter_regular"], veh=["vehicle_role.nick_sedan"],
   locs=["loc.herald_sq_store", "loc.carriers_garage", "loc.varelas_loft"],
-  start={"type": "talk", "who": "char.ruth_calloway", "at": "loc.herald_sq_store"},
+  start={"type": "talk", "who": "char.eleni_varelas", "at": "loc.varelas_loft"},
   mobile="Calm dialogue plus one cross-town drive (west on 37th, then up Ninth to the garage; back east on 38th, then down Seventh). No timers.",
   design="Calloway's deal: testify against Lisle for immunity on the insurance fraud. Accepting sets flag.nick_flipped (in dialogue), which opens B1 even if Teddy burned the wire. Augie, sick, admits the sale. If Nick's relationship with Villalba is −3, Villalba tips Lisle about Nick's visit."))
 M.append(mission(25, "mission.the_car", "The Car", 3, 8, T, "1974-08-16", ("22:00", "01:00"), ["rain"], 14, ["P4", "P2"],

@@ -159,6 +159,13 @@
       "script": "dlg.m18_count",
       "requireNoHeat": true,
       "marker": "interior.varelas_vault"
+    },
+    {
+      "id": "o10b",
+      "type": "dialogue",
+      "text": "Somebody's waiting on the dock",
+      "script": "dlg.m18_negatives",
+      "requireNoHeat": true
     }
   ],
   "fail": [
@@ -209,7 +216,7 @@
       "char.teddy_arce": 5000,
       "char.delphine_moore": 3500
     },
-    "payNote": "THE HEIST. Nick's $25,000 insurance claim on the 'missing' coats, less the $6,000 he owes from M15; Teddy's cut as the collector who saw it; Delphine's price for the negatives."
+    "payNote": "THE HEIST. Nick's $25,000 insurance claim on the 'missing' coats, less the $6,000 he owes from M15; Teddy's cut as the collector who saw it; Nick buys Delphine's negatives. She keeps the prints."
   },
   "npcs": [
     "char.eleni_varelas",

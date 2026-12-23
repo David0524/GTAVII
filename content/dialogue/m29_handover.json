@@ -27,6 +27,31 @@
       "if": "flag.ledger_to_prosecutor"
     },
     {
+      "id": "l3a",
+      "speaker": "char.ruth_calloway",
+      "emotion": "dry",
+      "text": "Mr. Varelas is upstairs already. He's on his second reading.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor",
+          "flag.nick_flipped"
+        ]
+      },
+      "if": "flag.ledger_to_prosecutor && flag.nick_flipped"
+    },
+    {
+      "id": "l4a",
+      "speaker": "char.ruth_calloway",
+      "emotion": "crisp",
+      "text": "Seventy-five hundred, to live somewhere else till the trial. Pack light.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor"
+        ]
+      },
+      "if": "flag.ledger_to_prosecutor"
+    },
+    {
       "id": "l1b",
       "speaker": "char.nora_finch",
       "emotion": "rapid",
@@ -51,6 +76,30 @@
       "if": "flag.ledger_to_press"
     },
     {
+      "id": "l3b",
+      "speaker": "char.nora_finch",
+      "emotion": "rapid",
+      "text": "My editor said no. Then he saw Miss Moore's picture of his brother-in-law.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_press"
+        ]
+      },
+      "if": "flag.ledger_to_press"
+    },
+    {
+      "id": "l4b",
+      "speaker": "char.nora_finch",
+      "emotion": "rapid",
+      "text": "Now he says yes, and ten thousand dollars. Which one of you spells for a living?",
+      "requires": {
+        "all": [
+          "flag.ledger_to_press"
+        ]
+      },
+      "if": "flag.ledger_to_press"
+    },
+    {
       "id": "l1c",
       "speaker": "char.howard_lisle",
       "emotion": "soft",
@@ -67,6 +116,18 @@
       "speaker": "char.teddy_arce",
       "emotion": "cold",
       "text": "Arce. And the Corwin stays open. Forever, counsel. Notwithstanding.",
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.ledger_kept"
+    },
+    {
+      "id": "l3c",
+      "speaker": "char.howard_lisle",
+      "emotion": "soft",
+      "text": "Thirty-five thousand. The first month feels heavy, Mr. Arce. Only the first.",
       "requires": {
         "all": [
           "flag.ledger_kept"

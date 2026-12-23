@@ -1,0 +1,36 @@
+{
+  "id": "dlg.m18_negatives",
+  "context": "M18 o10b. (Nick.) The Varelas dock before dawn. Delphine is waiting by the door with her bag.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "cool",
+      "text": "You pay your cops in the street, Mr. Varelas. The light's bad, but I manage."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nick_varelas",
+      "emotion": "tired",
+      "text": "How much for the negatives?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.delphine_moore",
+      "emotion": "cool",
+      "text": "Thirty-five hundred. You're buying film. You're not buying me."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.nick_varelas",
+      "emotion": "wry",
+      "text": "Naturally. And that's everything? The whole business?"
+    },
+    {
+      "id": "l5",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "You didn't ask about prints."
+    }
+  ]
+}

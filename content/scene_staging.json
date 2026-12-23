@@ -1436,6 +1436,24 @@
       "cutscene": "cut.m18_the_count"
     },
     {
+      "mission": "mission.cold_storage",
+      "number": 18,
+      "objective": "o10b",
+      "script": "dlg.m18_negatives",
+      "lead": "char.nick_varelas",
+      "place": "loc.varelas_loft",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.delphine_moore",
+          "spot": "by the dock door with her bag",
+          "pose": "lean",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
       "mission": "mission.rewiring",
       "number": 19,
       "objective": "o1",
@@ -1931,6 +1949,24 @@
     {
       "mission": "mission.flip",
       "number": 24,
+      "objective": "o0",
+      "script": "dlg.m24_message",
+      "lead": "char.nick_varelas",
+      "place": "loc.varelas_loft",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.eleni_varelas",
+          "spot": "by the street door with a message slip",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.flip",
+      "number": 24,
       "objective": "o2",
       "script": "dlg.m24_calloway",
       "lead": "char.nick_varelas",
@@ -1981,6 +2017,24 @@
       "offstage": [
         "char.hector_villalba"
       ]
+    },
+    {
+      "mission": "mission.flip",
+      "number": 24,
+      "objective": "o7",
+      "script": "dlg.m24_eleni",
+      "lead": "char.nick_varelas",
+      "place": "loc.varelas_loft",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.eleni_varelas",
+          "spot": "at the street door",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
     },
     {
       "mission": "mission.the_car",
@@ -2312,8 +2366,7 @@
           "who": "char.ruth_calloway",
           "spot": "driver's seat of her car at Fifth & 36th",
           "pose": "sit",
-          "faces": "player",
-          "if": "flag.ledger_to_prosecutor"
+          "faces": "player"
         },
         {
           "who": "char.nora_finch",
@@ -2466,6 +2519,27 @@
         }
       ],
       "placeNotEntered": true
+    },
+    {
+      "mission": "mission.labor_day",
+      "number": 32,
+      "objective": "o0",
+      "script": "dlg.m32_call",
+      "lead": "char.nick_varelas",
+      "place": "interior.varelas_office",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.eleni_varelas",
+          "spot": "in the office doorway",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true,
+      "offstage": [
+        "char.teddy_arce"
+      ]
     },
     {
       "mission": "mission.labor_day",

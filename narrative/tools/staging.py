@@ -27,6 +27,7 @@ OFFSTAGE = {
     "dlg.m24_villalba": ["char.hector_villalba"],
     "dlg.m26_false_alarm": ["char.delphine_moore"],          # on a payphone
     "dlg.m27_locker": ["char.claudette_bijou"],              # on a payphone
+    "dlg.m32_call": ["char.teddy_arce"],                     # on the telephone
     "dlg.enc_hat_wind_3": ["npc.cart_vendor"],               # sim's own hot-dog cart and vendor, W 38th & 6th NW, 10:00-22:00
 }
 PHOTO_AT = {
@@ -87,6 +88,10 @@ INSERT = {
     ("cold_storage", "o7"): {"id": "o6b", "type": "dialogue", "text": "Yiannis has something to say", "script": "dlg.m18_after", "requireNoHeat": True},
     ("cold_storage", "o8"): {"id": "o7b", "type": "dialogue", "text": "See who's feeding Wurtz", "script": "dlg.m18_delphine"},
     ("partners_meeting", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni has a note from Lisle", "script": "dlg.m20_eleni_note"},
+    ("cold_storage", None): {"id": "o10b", "type": "dialogue", "text": "Somebody's waiting on the dock", "script": "dlg.m18_negatives", "requireNoHeat": True},
+    ("flip", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni took a message", "script": "dlg.m24_message"},
+    ("flip", None): {"id": "o7", "type": "dialogue", "text": "Eleni's at the street door", "script": "dlg.m24_eleni", "requireNoHeat": True},
+    ("labor_day", "o1"): {"id": "o0", "type": "dialogue", "text": "Answer the phone", "script": "dlg.m32_call", "marker": "interior.varelas_office", "offstage": ["char.teddy_arce"]},
     ("tax_day", None): {"id": "o7", "type": "dialogue", "text": "Hide it with Marcus", "script": "dlg.m11_marcus", "requireNoHeat": True, "marker": "interior.arden_back_stairs"},
     ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Tina wants to tell you something", "script": "dlg.m08_tina"},
 }

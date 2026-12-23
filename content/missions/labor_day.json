@@ -42,6 +42,16 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Answer the phone",
+      "script": "dlg.m32_call",
+      "marker": "interior.varelas_office",
+      "offstage": [
+        "char.teddy_arce"
+      ]
+    },
+    {
       "id": "o1",
       "type": "enter_vehicle",
       "text": "Your car, 37th & Seventh",
@@ -148,7 +158,7 @@
       "char.delphine_moore": 6000,
       "char.nick_varelas": 6000
     },
-    "payNote": "THE FINALE. The last load: an even split, as promised at the prow."
+    "payNote": "THE FINALE. The $18,000 left from July, split three ways at the prow."
   },
   "npcs": [
     "char.teddy_arce",
