@@ -266,7 +266,7 @@ function menOutfit(rng: Rng, age: number, warm: boolean): Outfit {
   const tb = trouserBase(rng, age);
   let bottom: BottomDesc = { kind: 'trousers', ...tb, fabric: fabric(rng, C(rng.weighted<ClothKey>([['charcoal', 2], ['navy', 2], ['suitBrown', 2], ['khaki', 2], ['suitGrey', 1.5], ['cream', 0.8], ['olive', 0.6], ['black', 0.8], ['plaidBrown', 0.3]]))), belt: fabric(rng, rng.pick([LEATHER.black, LEATHER.brown]), { rough: 0.5, sheen: 0.2 }) };
   if (kind === 'work' || kind === 'tee' || (age < 35 && rng.chance(0.25))) bottom = { kind: 'jeans', ...tb, fabric: fabric(rng, rng.chance(0.85) ? C('denim70') : C('denimMid'), { pattern: 'denim', scale: 0.0035, rough: 0.9 }), belt: fabric(rng, LEATHER.brown) };
-  if (warm && age < 30 && rng.chance(0.04)) { bottom.kind = 'shorts'; bottom.length = rng.range(0.45, 0.6); bottom.flare = 0.02; }
+  if (warm && age < 30 && rng.chance(0.04)) rng.range(0.45, 0.6); // (hot pants on men, once: dropped by oversight on board 174; the draws stay)
 
   let outer: OuterDesc | null = null;
   let tie: Outfit['tie'] = null;

@@ -30,6 +30,10 @@ const isFemale = (e: CastEntry) => {
   const g = `${e.gender ?? ''} ${e.pronouns ?? ''}`.toLowerCase();
   if (/female|she|woman/.test(g)) return true;
   if (/male|he\b|man/.test(g)) return false;
+  // how the sheet itself speaks of them, when it is all one way (Jung-ho, 'his pride', was built as a woman: his note names a
+  // woman of the family)
+  const own = JSON.stringify([e.appearance, e.visual]).toLowerCase(), sheHere = /\b(she|her|hers|herself)\b/.test(own), heHere = /\b(he|his|him|himself)\b/.test(own);
+  if (sheHere !== heHere) return sheHere;
   // decisive role words in who-they-are fields (not the speech samples: Albertine's lines about her late husband
   // — "he", "him", "Harold" — outvoted "Widow" and she was built as a man)
   const who = `${e.name ?? ''} ${(e as { role?: string }).role ?? ''} ${(e as { occupation?: string }).occupation ?? ''} ${(e as { note?: string }).note ?? ''}`.toLowerCase();
