@@ -7,6 +7,7 @@
  *   lens    from most of the spots where the lead would stand, the camera (engine/sceneFrame) has no side from which the speaker is in the
  *           picture with nothing before him
  *   nobody  somebody staged never gets a place
+ * The walls of the neighbouring units that reach into a story room stand in it here too, as they do in play (tools/interiors/neighbors.ts).
  * What it does not see: scenes out of doors, crowds and moving people, what a body looks like, light. A pass here is no picture.
  *   run from a tree with the rooms and the content:  node --import tsx tools/gameplay/sceneCheck.ts [main|side|all] [json file] [known faults json]
  * With the known faults given (docs/scene_check/known.json) it ends with an error as soon as a scene that was clean has one: the standing check
@@ -27,12 +28,32 @@ interface Room { cells: Cell[]; slots: Slot[]; doors: V[]; ray(x: number, y: num
 const idx = decodeIndex(read('public/data/interiors/index.json'), () => undefined), units = new Map<string, { b: unknown; u: { id: string } }>();
 for (const b of idx.buildings) for (const u of b.units) if (u.id.startsWith('interior.')) units.set(u.id, { b, u });
 
+const hasNear = fs.existsSync(path.join(W, 'tools/interiors/neighbors.ts')), standIn = hasNear ? (await imp('tools/interiors/neighbors.ts')).standIn : null, { readChunk } = await imp('src/shared/chunkFormat.ts');
+type Box = { c: number[]; h: number[]; yaw: number; pitch?: number };
+interface Unit { b: { i: number; j: number; id: unknown }; u: { id: string; ox: number; oz: number } }
+const every = (idx.buildings as { units: Unit['u'][] }[]).flatMap((b) => b.units.map((u) => ({ b, u }) as unknown as Unit)), rings = new Map<string, { id: unknown; rings: ArrayLike<number>[] }[]>(), made = new Map<string, Box[]>();
+/** the building's own outline, as the game gives it to the builder */
+function ringOf(b: Unit['b']): number[] | null {
+  const k = `${b.i}_${b.j}`, f = path.join(W, `public/data/chunks/${k}.bin`);
+  if (!rings.has(k)) { const q = fs.existsSync(f) ? fs.readFileSync(f) : null; rings.set(k, q ? readChunk(q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength) as ArrayBuffer).buildings : []); }
+  const rec = rings.get(k)!.find((x) => x.id === b.id); return rec ? Array.from(rec.rings[0], (v, q) => v + ((q % 2 ? b.j : b.i) + 0.5) * 200) : null;
+}
+const raw = (e: Unit) => buildInterior({ unit: e.u, building: e.b, quality: 'low', ring: ringOf(e.b), street: '', noBake: true });
+let intruding = 0;
+/** what the units round it put into this one's rooms, in its own frame */
+function neighbours(e: Unit, B: { cells: Cell[]; colliders: Box[] }): Box[] {
+  if (!standIn) return [];
+  const reach = Math.max(...B.cells.filter((c) => !c.variant && !c.outdoor).map((c) => Math.hypot(Math.max(Math.abs(c.box[0]), Math.abs(c.box[3])), Math.max(Math.abs(c.box[2]), Math.abs(c.box[5]))))), out: Box[] = [];
+  for (const o of every) { if (o.u.id === e.u.id || Math.hypot(o.u.ox - e.u.ox, o.u.oz - e.u.oz) > reach + 40) continue; const cols = made.get(o.u.id) ?? raw(o).colliders as Box[]; made.set(o.u.id, cols); const hit = standIn(e.u, B, o.u, cols) as { c: Box; cell: string }[]; if (hit.length) say(`${e.u.id}: ${hit.length} boxes of ${o.u.id} stand in ${[...new Set(hit.map((h) => h.cell))].join(', ')}`); out.push(...hit.map((h) => h.c)); }
+  intruding += out.length; return out;
+}
+const say = console.error;
 const rooms = new Map<string, Room | null>();
 function build(id: string): Room | null {
   const had = rooms.get(id); if (had !== undefined) return had;
   const e = units.get(id); if (!e) { rooms.set(id, null); return null; }
-  const B = buildInterior({ unit: e.u, building: e.b, quality: 'low', ring: null, street: '' }), G = 2, grid = new Map<string, number[]>();
-  const box = (B.colliders as { c: number[]; h: number[]; yaw: number; pitch?: number }[]).map((c) => { const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-(c.pitch ?? 0), c.yaw, 0, 'YXZ')).setPosition(c.c[0], c.c[1], c.c[2]); return { inv: m.invert().elements.slice(), h: c.h, c: c.c, r: Math.hypot(c.h[0], c.h[2], c.pitch ? c.h[1] : 0) }; });
+  const B = raw(e as unknown as Unit), G = 2, grid = new Map<string, number[]>();
+  const box = [...(B.colliders as Box[]), ...neighbours(e as unknown as Unit, B)].map((c) => { const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-(c.pitch ?? 0), c.yaw, 0, 'YXZ')).setPosition(c.c[0], c.c[1], c.c[2]); return { inv: m.invert().elements.slice(), h: c.h, c: c.c, r: Math.hypot(c.h[0], c.h[2], c.pitch ? c.h[1] : 0) }; });
   box.forEach((q, i) => { for (let x = Math.floor((q.c[0] - q.r) / G); x <= Math.floor((q.c[0] + q.r) / G); x++) for (let z = Math.floor((q.c[2] - q.r) / G); z <= Math.floor((q.c[2] + q.r) / G); z++) { const k = `${x},${z}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(i); } });
   const ray: Room['ray'] = (x, y, z, dx, dy, dz, len) => {
     let best: number | null = null; const seen = new Set<number>(), x1 = x + dx * len, z1 = z + dz * len;
@@ -50,7 +71,7 @@ function build(id: string): Room | null {
 const cellAt = (R: Room, q: V) => R.cells.filter((c) => !c.variant && q.x >= c.box[0] - 0.1 && q.x <= c.box[3] + 0.1 && q.z >= c.box[2] - 0.1 && q.z <= c.box[5] + 0.1 && q.y >= c.box[1] - 0.6 && q.y <= c.box[4]).sort((a, b) => (a.box[3] - a.box[0]) * (a.box[5] - a.box[2]) - (b.box[3] - b.box[0]) * (b.box[5] - b.box[2]))[0] ?? null;
 
 interface Fault { mission: string; step: string; text: string; room: string; kind: string; what: string }
-const faults: Fault[] = [], say = console.error; let scenes = 0, clean = 0;
+const faults: Fault[] = []; let scenes = 0, clean = 0;
 interface Obj { id: string; type: string; text?: string; script?: string; marker?: string; at?: string; to?: string; place?: string; room?: string; offstage?: string[]; seats?: Record<string, string>; voice?: string }
 
 async function check(m: { id: string; number?: number; start: { type: string; who?: string }; objectives: Obj[] }, o: Obj, i: number, st: { place?: string; mode?: string; people?: { who: string; slot?: string; pose?: string; faces?: string }[] } | null, lead: string) {
@@ -109,6 +130,7 @@ for (const m of [...(what !== 'side' ? list('missions') : []), ...(what !== 'mai
 for (const f of faults) console.log(`${f.mission} ${f.step} [${f.kind}] ${f.room.replace(/interior\./g, '')}: ${f.what}`);
 const kinds = new Map<string, number>(); for (const f of faults) kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1);
 console.log(`\n${scenes} indoor scenes with people, ${clean} without a fault, ${scenes - clean} with one. Faults: ${[...kinds].map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
+console.log(standIn ? `with the neighbours' walls: ${intruding} of their boxes stand in the ${rooms.size} story rooms` : 'WITHOUT the neighbours: this tree has no tools/interiors/neighbors.ts');
 if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify(faults, null, 1));
 if (process.argv[4]) {
   const key = (f: Fault) => `${f.mission} ${f.step}`, known = new Set((JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) as Fault[]).map(key)), now = new Set(faults.map(key)), worse = [...now].filter((k) => !known.has(k)), better = [...known].filter((k) => !now.has(k));
