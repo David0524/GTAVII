@@ -21,12 +21,14 @@ const bin = async (p: string) => { const b = fs.readFileSync(path.join('public/d
 const has = typeof (Simulation.prototype as unknown as { startAgent?: unknown }).startAgent === 'function';
 const TAILS = fs.readdirSync(`${C}/missions`).filter((f) => f.endsWith('.json')).map((f) => read(`${C}/missions/${f}`) as MissionDef).sort((a, b) => a.number! - b.number!).flatMap((m) => m.objectives.map((o, idx) => ({ m, o, idx })).filter(({ o }) => o.type === 'follow' && /^(char|npc)\./.test(o.target ?? '')));
 
+/** TAIL_TRACE=1 (with TAIL="M26 o8"): what he was sent off with, and where he is every ten seconds, for the sim */
+const TRACE = !!process.env.TAIL_TRACE;
 async function follow({ m, o, idx }: (typeof TAILS)[number], seed: number) {
   const sim = new Simulation({ seed, maxVehicles: 120, maxPeds: 350, fetchBinary: bin }); await sim.load(); sim.setClock(13 * 60);
   const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }, ends: (string | undefined)[] = [], agents = createMissionAgents(sim as never, () => 'sedan')!;
   const p = { x: 0, z: 0, lead: o.character ?? m.playAs ?? 'char.teddy_arce', inCar: false, vehicleId: null, interior: null };
   const host = { player: () => p, clock: () => ({ minutes: 780, date: '1974-06-26' }), state: () => st, loadDialogue: () => new Promise(() => {}), say: async () => {}, choose: async () => '0', objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e: { reason?: string }) => ends.push(e.reason), addMoney: () => {},
-    room: (id: string) => { const d = doors.get(HERO_CHILDREN[id] ?? id); return d ? { ...d, exact: true } : null; }, agentBegin: (s: never) => agents.begin(s), agentState: () => agents.state(), agentEnd: (h: never) => agents.end(h) } as unknown as MissionHost;
+    room: (id: string) => { const d = doors.get(HERO_CHILDREN[id] ?? id); return d ? { ...d, exact: true } : null; }, agentBegin: (s: never) => { if (TRACE) console.log(`# trace begin ${JSON.stringify(s)}`); agents.begin(s); }, agentState: () => agents.state(), agentEnd: (h: never) => agents.end(h) } as unknown as MissionHost;
   const rt = new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, recs);
   let at: { x: number; z: number } | null = null; for (let k = idx - 1; k >= 0 && !at; k--) { const q = m.objectives[k]; at = rt.resolve(q.route?.at(-1) ?? q.to ?? q.at ?? q.marker ?? ''); } at ??= rt.resolve(m.start.at ?? m.start.marker ?? ''); Object.assign(p, { x: at!.x, z: at!.z });
   let vx = 0, vz = 0; const step = () => { sim.setExternalActors([{ id: 'player', x: p.x, z: p.z, vx, vz, radius: 0.4, kind: 'player' }]); sim.setView(p.x, p.z, 0, 1); sim.update(SIM_DT, { x: p.x, z: p.z }); };
@@ -34,6 +36,7 @@ async function follow({ m, o, idx }: (typeof TAILS)[number], seed: number) {
   rt.begin(m, idx); let t = 0, walked = 0, last: { x: number; z: number } | null = null, still = 0, stood = 0, far = 0; const track: [number, number][] = [];
   for (; t < 900 && rt.active?.idx === idx; t += SIM_DT) {
     const a = agents.state(), q = a && a !== 'failed' ? a : null; vx = vz = 0;
+    if (TRACE && Math.floor(t / 10) !== Math.floor((t - SIM_DT) / 10)) console.log(`# trace ${t.toFixed(0)} s ${q ? `${q.x.toFixed(1)},${q.z.toFixed(1)} ${(q as { state?: string }).state}` : String(a)}; player ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
     if (q) {
       if (last) { const d = Math.hypot(q.x - last.x, q.z - last.z); walked += d; still = d < 0.004 ? still + SIM_DT : 0; stood = Math.max(stood, still); } last = { x: q.x, z: q.z }; far = Math.max(far, q.distance);
       const l = track.at(-1); if (!l || Math.hypot(l[0] - q.x, l[1] - q.z) > 1) track.push([q.x, q.z]); while (track.length > 1 && Math.hypot(track[0][0] - p.x, track[0][1] - p.z) < 1.2) track.shift();
