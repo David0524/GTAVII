@@ -21,7 +21,8 @@ export const SCAN_MEAN = {
 /** targets, linear: around the measured foliage patch (0.095, 0.150, 0.056), species kept apart by hue and value */
 export const TARGET = {
   plane: [0.09, 0.143, 0.05], elm: [0.083, 0.138, 0.05], locust: [0.11, 0.16, 0.056], pinoak: [0.082, 0.132, 0.048],
-  lawn: [0.09, 0.135, 0.044], tuft: [0.09, 0.138, 0.044],
+  // a worn 1974 city lawn (oversight 2026-12-23): olive with straw in it, a third less chroma than fresh turf
+  lawn: [0.108, 0.126, 0.058], tuft: [0.104, 0.127, 0.054],
 } as const satisfies Record<keyof typeof SCAN_MEAN, V3>;
 
 /** shared: the gain is a uniform, so materials that differ only in the scan compile to one program */
