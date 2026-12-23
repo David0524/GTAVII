@@ -720,7 +720,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const base = cu(new THREE.Color(hex));
     // metallic is a per-car value, not a graph switch: metallic and solid paints share one program
     const metK: N = cu(metallic ? 1 : 0);
-    p.metalnessNode = cu(metallic ? (p instanceof THREE.MeshPhysicalNodeMaterial ? 0.55 : 0.45) : 0);
+    p.metalnessNode = cu(metallic ? (p instanceof THREE.MeshPhysicalNodeMaterial || (q === 'medium' && MEDIUM_FAKE) ? 0.55 : 0.45) : 0);
     let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), chipPit: N = float(0), ageN: N = float(0), aboveBox: N = float(0);
     if (wearOn) {
       const pl0: N = positionLocal;
@@ -948,7 +948,13 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     }
     if (q === 'medium' && MEDIUM_FAKE) {
       const pm = p as THREE.MeshPhysicalNodeMaterial; // the clearcoat nodes were built above (unused by Standard)
-      const lobe = pm.clearcoatNode ? lacquerLobe(pm.clearcoatNode as N, pm.clearcoatRoughnessNode as N) : null;
+      // the real coat's own reflection (1) plus the extra sky gain the physical paint adds below
+      const lobe = pm.clearcoatNode ? lacquerLobe((pm.clearcoatNode as N).mul(1 + LACQUER_GAIN), pm.clearcoatRoughnessNode as N) : null;
+      // the coat takes its Fresnel share from the base under it
+      if (pm.clearcoatNode) {
+        const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
+        p.colorNode = (p.colorNode as N).mul(float(1).sub((pm.clearcoatNode as N).mul(float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5))))));
+      }
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     } else if (physical && LACQUER_GAIN > 0) {
       // day sky in the lacquer: the panorama's sky is held near a lit wall's level because it also fills the
