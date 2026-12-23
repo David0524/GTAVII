@@ -29,7 +29,9 @@ States: **done** = seen in-game and passed by oversight · **seen** = seen in-ga
 | No pavement in shops | seen | engine |
 | Shop light on the sidewalk (`survey/shoplight.jpg`) | seen: one soft pool per window, mullion shadows, follows the slope | exteriors |
 | Lit windows at night: varied, no glow on the wall (`survey/night_186fifth.jpg`) | seen | exteriors |
-| A mid-distance version of the new fronts for Ultra | open | exteriors, engine |
+| Distance versions of the fronts (`survey/ultra_swap.jpg`) | seen: full detail under 45 m, High's version to 110 m, flat windows beyond; 333 k to 485 k triangles a view on Ultra with 54 fronts, 878 k without | engine to merge |
+| The streets behind (`survey/streets_behind.jpg`) | seen: 25 more fronts from the row kit | engine to merge |
+| Lot-line walls over the low roofs | open: still engine's plain shell with black windows | exteriors |
 
 ## Light and sky
 
