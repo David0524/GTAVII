@@ -54,3 +54,16 @@ Neck-seam test on this branch: 10 tests, 0 fail, 2 known todos.
 - `claude/characters-74` (5d113a00, slacks and pelvis) is merged in.
 
 Next: low mesh with each triangle mapped to its best view, a hair hull, then the runtime (one draw per ring), then near builds from the same identity.
+
+## Vertex cost of the single draw (not settled)
+
+`tools/crowd/bench/strips.mts`: 12 of today's mid bodies (mean 2,983 triangles), vertex shades per triangle with a simulated 16-entry FIFO cache. Every strip was checked to hold exactly the mesh's own triangles.
+
+| layout | shades per triangle | one draw for all shapes? |
+|---|---|---|
+| unrolled corners (the benchmark's) | 3.00 | yes |
+| one strip per body, one shared index pattern | 2.12 | yes |
+| each body's own index buffer | 1.28 | no |
+| lower bound (unique vertices) | 0.71 | - |
+
+(The earlier "about 6 times" was shades per unique vertex on the test spheres; this table is per triangle.) Clothing seams split today's meshes, so strips stay short. To measure again on the baked mesh, against one topology shared by all bodies. The choice waits for that, with skinning, shadows and every cascade counted.
