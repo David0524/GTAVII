@@ -618,3 +618,15 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **The stack now contains engine 66a9ef85** (merge 184e0a00; one conflict in `newGame`, both sides kept). Patches 31 to 52 were made on d75fddfd, so take the branch rather than the files.
 - **Patch:** `docs/requests/patches/53_right_floor.patch`, on top of that merge. Some story rooms are whole buildings (Feld's loft, Varelas & Co., Lisle's office), so standing in the street hall counted as being in them. A scene now waits until the player is within 2.5 m of its people's height, and the HUD says "Go up to ...". After ten minutes it plays anyway.
 - **`tools/gameplay/roomCheck.ts`** checks every indoor story step against the room the build really has, headless. With interiors f26acecf and narrative ba679f275, 167 of 178 are right; interiors has the other 11.
+
+## 2026-12-23: 54. In the room, up to somebody, and in the picture
+
+- **Patch:** `docs/requests/patches/54_named_rooms.patch`, after 53 (staging branch 16ca48be).
+- **Found by looking at the pictures of the first run that really played M1 and M2:** the lobby scenes started while Teddy was still in the street doorway, with Mrs. Pruitt, Bernard and Prentiss behind the glass. The wait for 11 p.m. was played on the sidewalk after a minute there. People stood in armchairs. An arm filled the picture when the camera was close.
+- **Rooms by name:** `place` and `room` on an objective are read (narrative ead7e1e1). A step that names a room inside a floor, such as Mr. Hollis's 1112, waits for that room and not its corridor.
+- **When an indoor scene begins:** once the player is past the street door and within 4.2 m of one of its people, with the marker on that person. After 45 s in the room it plays anyway. A fight only waits until he is past the door.
+- **Outside the door:** the "played outside" fallback now takes ten minutes where the build has the room, one minute where it does not, and warns once.
+- **People without a place of their own** stand on bare floor, clear of furniture, the street door and each other.
+- **The speaker is in view:** the lead turns to whoever he talks with and the camera comes round gently. Moving the camera or walking stops it. The player's body is left out of the picture when the lens is within about 0.8 m of him (the camera reported that, but nothing used it).
+- **Doors** the story needs are open whatever the hour. Chases are easy up to M9 and hard from M24.
+- **Checked:** 840 tests, 834 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
