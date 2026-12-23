@@ -25,7 +25,7 @@ import type { CopState, Ped, SimCore, Vehicle } from './state';
 import { hyp, projectOnPoly, sampleAt } from './geom';
 import { LinkKind, Turn, WalkKind } from './laneFormat';
 import type { VehicleClass } from '../shared/traffic';
-import { agentRunAt, agentWalk, despawnPed, setPedGoal, spawnPedNear } from './peds';
+import { agentRunAt, agentWalk, dashClear, despawnPed, setPedGoal, spawnPedNear } from './peds';
 import { despawnVehicle, honk, makeVehicle } from './traffic';
 import { fleeConnector, freeLaneSpot, ownLaneConnector, routeConnectorTo } from './police';
 
@@ -41,6 +41,8 @@ export interface AgentSpec {
   route?: { x: number; z: number }[]; loop?: boolean;
   /** driver: stands in for the player's own car (needs enableDebugDriver) */
   ghost?: boolean;
+  /** tail: never suspects anything */
+  oblivious?: boolean;
   /** top speed, m/s */
   speed?: number;
   /** tail: how close is too close (default 9 m on foot, 14 m by car) */
@@ -71,7 +73,8 @@ interface Agent {
   spec: AgentSpec; v: Vehicle | null; p: Ped | null; view: MissionAgentView;
   tx: number; tz: number; tvx: number; tvz: number; hasT: boolean;
   lastX: number; lastZ: number; seeT: number; planT: number; wind: number; stuckT: number; leg: number;
-  banned: number; bannedT: number; sight: boolean | null; glanceT: number; glance: number; jam: number; run: number; salt: number; held: boolean; dest: number;
+  /** crossings he's given up on for now: edge -> seconds left */
+  banned: Map<number, number>; sight: boolean | null; glanceT: number; glance: number; jam: number; run: number; salt: number; held: boolean; dest: number;
 }
 
 export class MissionAgents {
@@ -120,7 +123,7 @@ export class MissionAgents {
     const view: MissionAgentView = { id: spec.id, role: spec.role, body: spec.body, agentId: id, x: spec.x, z: spec.z, yaw: 0, speed: 0, distance: 9999, visible: false, unseenS: 0, closeS: 0, cornered: false, notice: 0,
       state: spec.role === 'quarry' ? 'flee' : spec.role === 'tail' ? 'walk' : spec.role === 'pursuer' ? 'chase' : 'drive' };
     const a: Agent = { spec, p, v, view, tx: spec.x, tz: spec.z, tvx: 0, tvz: 0, hasT: false, lastX: spec.x, lastZ: spec.z, seeT: 0, planT: 0, wind: WIND_S, stuckT: 0, leg: 0,
-      banned: -1, bannedT: 0, sight: null, glanceT: 6, glance: 0, jam: 0, run: 0, salt: (id * 2654435761) >>> 0, held: false, dest: -1 };
+      banned: new Map(), sight: null, glanceT: 6, glance: 0, jam: 0, run: 0, salt: (id * 2654435761) >>> 0, held: false, dest: -1 };
     this.list.push(a); this.views.push(view);
     this.measure(a, 0);
     a.lastX = a.tx; a.lastZ = a.tz; // (a pursuer starts out knowing where you are)
@@ -182,7 +185,7 @@ export class MissionAgents {
 
   /** a tail's suspicion: too close (more so in front of him, or when he looks round), or stared at */
   private suspect(a: Agent, h: number) {
-    const w = a.view; if (!a.hasT || w.state === 'made') return;
+    const w = a.view; if (!a.hasT || w.state === 'made' || a.spec.oblivious) return;
     const S = this.S, b = a.p ?? a.v!, R = a.spec.noticeM ?? (a.p ? 9 : 14), d = w.distance;
     let rate = -0.075;
     if (w.visible) {
@@ -221,7 +224,7 @@ export class MissionAgents {
       else if (a.spec.loop) { a.leg = 0; a.planT = 0; }
       else { w.state = 'arrived'; setPedGoal(this.S, p, { kind: 'act', name: 'idle' }); this.say(a, 'arrived'); return; }
     }
-    if ((a.planT -= h) <= 0 && p.state !== 'free') { a.planT = 8; a.dest = a.leg; const q = a.spec.route![a.leg]; planTo(this.S, p, q.x, q.z, 1.4, -1); }
+    if ((a.planT -= h) <= 0 && p.state !== 'free') { a.planT = 8; a.dest = a.leg; const q = a.spec.route![a.leg]; planTo(this.S, p, q.x, q.z, 1.4); }
   }
 
   private fleeFoot(a: Agent, p: Ped, h: number) {
@@ -239,8 +242,12 @@ export class MissionAgents {
       if (d > 12) { w.cornered = false; if (w.state === 'cornered') w.state = 'flee'; a.planT = 0; } else return;
     }
     a.stuckT = p.v < 0.5 && p.state !== 'free' ? a.stuckT + h : 0;
-    if (a.bannedT > 0 && (a.bannedT -= h) <= 0) a.banned = -1;
-    if (p.state === 'waitCross' && a.stuckT > 0.6 && a.banned !== p.toEdge) { a.banned = p.toEdge; a.bannedT = 4; a.planT = 0; } // (traffic: another way)
+    for (const [e, t] of a.banned) if (t <= h) a.banned.delete(e); else a.banned.set(e, t - h);
+    if (p.state === 'waitCross' && a.stuckT > 0.4 && !a.banned.has(p.toEdge)) { a.banned.set(p.toEdge, 4); a.planT = 0; } // (traffic: another way)
+    if (p.state === 'walk' && p.path.length && d < 45) { // a few strides short of the kerb he looks: cars coming, and he turns without stopping
+      const nx = p.path[0], g = S.net.g, left = p.dir > 0 ? S.net.walkLen[p.edge] - p.s : p.s;
+      if (left < 1 + p.v * 0.7 && g.walkEdges[nx].kind === WalkKind.Crosswalk && !a.banned.has(nx) && !dashClear(S, nx)) { a.banned.set(nx, 2.5); a.planT = 0; }
+    }
     if (((a.planT -= h) > 0 && (p.path.length || p.state === 'free')) || p.state === 'free' || !a.hasT || p.state === 'bumped' || p.state === 'down') return;
     a.planT = d < 25 ? 0.6 : 1.2;
     if (!planAway(S, p, a, pace)) {
@@ -260,7 +267,7 @@ export class MissionAgents {
     if (p.goal) p.goal.speed = w.state === 'search' ? 3 : top;
     if ((a.planT -= h) > 0 || p.state === 'free') return;
     a.planT = d < 40 ? 0.8 : 1.5;
-    planTo(S, p, a.lastX, a.lastZ, top, -1);
+    planTo(S, p, a.lastX, a.lastZ, top);
   }
 
   // ---------------------------------------------------------------- by car
@@ -391,7 +398,7 @@ function pop(): number {
 }
 function relax(n: number, c: number, e: number) { if (c < cost[n]) { if (cost[n] === Infinity) touched.push(n); cost[n] = c; via[n] = e; push(n, c); } }
 /** fills cost/via/order; `ok(node, cost)` false: can't go through that corner; stop(node) true: found */
-function search(S: SimCore, p: Ped, max: number, banned: number, ok: ((n: number, c: number) => boolean) | null, stop: ((n: number) => boolean) | null) {
+function search(S: SimCore, p: Ped, max: number, banned: Map<number, number> | null, ok: ((n: number, c: number) => boolean) | null, stop: ((n: number) => boolean) | null) {
   const net = S.net, g = net.g, N = g.walkNodes.length;
   if (cost.length < N) { cost = new Float64Array(N).fill(Infinity); via = new Int32Array(N).fill(-1); done = new Uint8Array(N); touched.length = 0; }
   for (const n of touched) { cost[n] = Infinity; via[n] = -1; done[n] = 0; }
@@ -405,7 +412,7 @@ function search(S: SimCore, p: Ped, max: number, banned: number, ok: ((n: number
     if (ok && !ok(u, c)) continue;
     order.push(u);
     if (stop && stop(u)) break;
-    for (const [e, o] of net.walkAdj[u]) if (e !== banned && e !== p.edge && !done[o]) relax(o, c + net.walkLen[e] + (g.walkEdges[e].kind === WalkKind.Crosswalk ? 6 : 0), e);
+    for (const [e, o] of net.walkAdj[u]) if (!banned?.has(e) && e !== p.edge && !done[o]) relax(o, c + net.walkLen[e] + (g.walkEdges[e].kind === WalkKind.Crosswalk ? 6 : 0), e);
   }
 }
 /** walk p to a node the last search reached; `tail`: then along this edge to s */
@@ -416,10 +423,10 @@ function follow(S: SimCore, p: Ped, node: number, speed: number, tail = -1, s = 
   const E = g.walkEdges[p.edge];
   agentWalk(S, p, path, n === E.b ? 1 : -1, speed, tail >= 0 ? s : undefined);
 }
-function planTo(S: SimCore, p: Ped, x: number, z: number, speed: number, banned: number) {
+function planTo(S: SimCore, p: Ped, x: number, z: number, speed: number) {
   const [e, s] = nearEdge(S, x, z, p.edge), E = S.net.g.walkEdges[e];
   if (e === p.edge) { agentWalk(S, p, [], s >= p.s ? 1 : -1, speed, s); return; }
-  search(S, p, 3000, banned, null, (n) => n === E.a || n === E.b);
+  search(S, p, 3000, null, null, (n) => n === E.a || n === E.b);
   const n = order[order.length - 1];
   if (n === E.a || n === E.b) follow(S, p, n, speed, e, s);
 }

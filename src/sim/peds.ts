@@ -726,7 +726,7 @@ function trafficClearForCrosswalk(S: SimCore, walkEdge: number, walkPhase = fals
 
 /** Running for it: over the crosswalk if every car that could reach it can still stop (reaction 0.75 s, 7 m/s² braking,
  *  2 m to spare), or is standing. */
-function dashClear(S: SimCore, walkEdge: number): boolean {
+export function dashClear(S: SimCore, walkEdge: number): boolean {
   const net = S.net, e = net.g.walkEdges[walkEdge];
   for (const c of S.crossConns.get(walkEdge) ?? NO_IDS) {
     const cr = net.g.links[c].crossings.find((q) => q.walkEdge === walkEdge); if (!cr) continue;
