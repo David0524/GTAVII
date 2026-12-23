@@ -112,6 +112,8 @@ export function createCastStage(d: CastStageDeps) {
         if (far < 90) a.ch.update(dt);
       }
     },
+    /** where one of them stands; null: not in the world (yet) */
+    where(who: string) { for (const a of actors) if (a.who === who && a.ch && !a.ending) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
     /** who is in the world now (tests, __T74) */
     get present() { return [...actors].filter((a) => a.ch).map((a) => a.who); },
   };

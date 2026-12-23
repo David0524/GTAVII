@@ -46,6 +46,7 @@ import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, type StageBody } from './engine/CastStage';
+import { isDimNight } from './mission/activities';
 import { HERO_CHILDREN } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
@@ -536,7 +537,7 @@ async function main() {
     prebuilt.start(castId);
   };
   /** a prebuilt body for castId (taken: the next ask builds anew), else a staged build */
-  const castBody = (castId: string, seed: number, signal: AbortSignal): Promise<Spawned> => prebuilt?.take(castId, signal) ?? spawnStaged({ seed, hero: castId }, signal);
+  const castBody = (castId: string, seed: number, signal: AbortSignal): Promise<Spawned> => prebuilt?.take(castId, signal) ?? spawnStaged(castId.startsWith('npc.') ? { seed, archetype: castId } : { seed, hero: castId }, signal);
   // (prebuilt exists only once castReady has run, which needs the UI: uiRef is set by then; ?. skips the arguments before)
   setInterval(() => prebuilt?.sweep(5000, uiRef.ui?.state === 'play'), 5000);
   let leadBuild: AbortController | null = null;
@@ -1588,7 +1589,7 @@ async function main() {
       },
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
       missionVehicle: (role) => driving?.roleState(role) ?? null,
-      clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
+      clock: () => ({ minutes: worldClock.minutes, date: worldClock.date, weather: worldClock.weather }),
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },
       groundY: (x, z) => heightAt(x, z),
@@ -1597,7 +1598,7 @@ async function main() {
       payLead,
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
-      stage: (people, at, room) => castStage.stage(people, at, room),
+      stage: (people, at, room) => castStage.stage(people, at, room), staged: (who) => castStage.where(who), hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`)),
       switchLead: async (lead, to, cut) => {
         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
@@ -1673,6 +1674,7 @@ async function main() {
   // title-screen camera: slow drift past the Flatiron at dusk
   const flat = world.manifest.heroes.find((h) => h.id === 'lm.flatiron') ?? { x: 0, z: 0 };
   let titleT = 0;
+  let dimT = 0, dimNow = false;
   let lastRenderT = -1e9;
   const TITLE_RADIUS = 300; // m around the title camera's target
   let shaderWarm: Promise<void> | null = null, shadersReady = false;
@@ -1805,6 +1807,12 @@ async function main() {
     // parks player.active, which had it pumping 24 ms a frame for the whole drive), 8 ms while a spawn waits on them.
     // While it waits, the readyAround gate holds the player, so sync builds nothing at once (nowR 0): no 110 ms task
     const spawnWait = !player.active && !driving?.driving;
+    // brownout nights (mission/activities.ts isDimNight): the signals go dark, every crossing an all-way stop. A mission's own
+    // brownout is the mission's: nothing is touched while one is running
+    if ((dimT -= dt) <= 0) {
+      dimT = 1; const dim = String(narrativeState.missions['mission.brownout'] ?? '').startsWith('done') && isDimNight(worldClock.date, worldClock.minutes);
+      if (dim !== dimNow && sim && (!missions?.active || missions.active.def.kind === 'side')) { dimNow = dim; sim.setSignalsDark(dim); }
+    }
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize, spawnWait ? 0 : 40); syncT = 0.2; }
     physics.pump(spawnWait ? 8 : 4);
     if (!player.active && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) { player.active = true; }

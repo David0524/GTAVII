@@ -21,12 +21,18 @@ import { peopleFor, speakersOf, type SceneStaging, type StagePerson } from './st
 import { judgeChase, planChase, type AgentSpec, type AgentState, type Chase } from './chase';
 import type { Places, PlaceRec } from './places';
 import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
+import { buildShift, isDimNight, LATE_SHARE, specialEditions, type ActivityDef } from './activities';
 import { CarryOnGuard } from '../gameplay/integration/carryOn';
 
 export interface MissionDef {
   id: string; title: string; number?: number; act?: number; playAs?: string; giver?: string;
-  requires?: { missionsDone?: string[]; flags?: string[]; notFlags?: string[]; act?: number; timeWindow?: [string, string]; dateRange?: [string, string] };
-  start: { type: 'talk' | 'auto' | 'enter_interior'; who?: string; at?: string; marker?: string };
+  requires?: { missionsDone?: string[]; flags?: string[]; notFlags?: string[]; act?: number; timeWindow?: [string, string]; dateRange?: [string, string]; /** any of these */ weather?: string[]; /** in the lead's pockets */ items?: string[]; /** a brownout night */ dim?: boolean; /** a job done at least this often */ visits?: { id: string; n: number } };
+  /** phone: a payphone rings as the player goes by. system: begun with the job `by` (mission/activities.ts gives it that job's start) */
+  start: { type: 'talk' | 'auto' | 'enter_interior' | 'phone' | 'system'; who?: string; at?: string; marker?: string; by?: string };
+  /** one shift of a repeatable job (mission/activities.ts) */
+  activity?: { cooldownMin: number; shift: number; /** done later than this, it pays less */ lateAfterS?: number };
+  /** a special edition of this job: offered in its place */
+  editionOf?: string;
   /** side pieces (content/side): no `start`; they begin on walking up to `where` (normalized by normalizeSide) */
   kind?: string; where?: string; leads?: string[]; acts?: number[];
   /** something it needs that the game does not have yet: not offered until this is gone from content */
@@ -44,7 +50,7 @@ export interface MissionDef {
 export interface Effects { setFlags?: string[]; setRelationships?: Record<string, number>; /** the same, as objectives and rewards write it */ relationships?: Record<string, number>; items?: string[] }
 /** A chase whose quarry is a witness heading to report (M1 o7b): it resolves to exactly one outcome. */
 export interface WitnessSpec { name?: string; from?: string; to?: string; resolve?: string[]; timeoutS?: number; onStopped?: { setFlags?: string[] }; onCalled?: { setFlags?: string[]; heat?: number } }
-export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
+export interface Objective { witness?: WitnessSpec; /** a thing carried, handed over at the end of it */ item?: string; /** jobs: the clock it is paid by */ timeLimitSec?: number; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
   /** systemic objectives run by a host system (gameplay's horse: herd, a `wait` with `calm`, an `escort` of an npc) */
   herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
   fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string;
@@ -62,6 +68,8 @@ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hin
   optional?: boolean;
   /** dialogue: speakers on a telephone or a radio (never brought), and where the others sit */
   offstage?: string[]; seats?: Record<string, string>;
+  /** dialogue: all of it on the telephone */
+  voice?: boolean;
   /** switch_to: the change of lead happens by itself, as this kind of cut */
   cut?: string;
   /** a chase that is a race to a place (gameplay race.ts) */
@@ -80,6 +88,8 @@ export interface NarrativeState {
   choices?: Record<string, string>;
   /** completed visits of repeatable side pieces (rotate) */
   visits?: Record<string, number>;
+  /** repeatable jobs: when each was last finished, in minutes since 1970 */
+  jobsAt?: Record<string, number>;
 }
 
 /** Side pieces carry `where` instead of `start`: they begin when the player walks up (auto, 40 m). */
@@ -118,7 +128,11 @@ export interface MissionHost {
   /** interior: the kind (null outdoors). where: the ids the point is in (hero id, tagged child unit, cell) and the child
    *  units tagged anywhere in that build, so 'interior.corwin_floor11' only counts on the 11th floor, not on 9F or the lobby */
   player(): { x: number; z: number; lead: string; inCar: boolean; interior: string | null; where?: { ids: string[]; units: string[] }; /** the car being driven (enter_vehicle with a role) */ vehicleId?: string | null };
-  clock(): { minutes: number; date: string };
+  clock(): { minutes: number; date: string; weather?: string };
+  /** has the active lead got this on him */
+  hasItem?(item: string): boolean;
+  /** the payphone nearest to a point */
+  nearestPhone?(x: number, z: number, r: number): { x: number; z: number } | null;
   state(): NarrativeState;
   loadDialogue(id: string): Promise<{ lines: DialogueLine[] } | null>;
   /** play one line (audio + subtitle); resolves when heard and readable */
@@ -163,7 +177,8 @@ export interface MissionHost {
   /** a cast character walking with the player (escort/follow); returns a release */
   companion?(castId: string): () => void;
   /** giver standing at a place, talkable; returns a remover */
-  placeGiver?(castId: string, x: number, z: number): () => void;
+  /** `room`: he waits inside it. The return lets him go; its `at` says where he stands (null: not there yet) */
+  placeGiver?(castId: string, x: number, z: number, room?: string): (() => void) & { at?: () => { x: number; y: number; z: number } | null };
   /** Someone to chase, tail, shake off or race (the sim's mission agents). One at a time; begin again replaces him. */
   agentBegin?(spec: AgentSpec): void;
   /** where he is and how it stands; 'failed': he could not be placed; null: on his way */
@@ -177,7 +192,7 @@ export interface MissionHost {
   /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
   staging?(missionId: string, objectiveId: string): SceneStaging | null;
   /** a photo objective: true once its people can be photographed; its state; its end */
-  photoBegin?(o: { subject?: string; with?: string; minScreenFraction?: number; spottedM?: number }): boolean;
+  photoBegin?(o: { subject?: string; with?: string; minScreenFraction?: number; spottedM?: number; /** the subject is a place, not a person */ place?: { x: number; z: number } }): boolean;
   photoState?(): 'pending' | 'taken' | 'spotted' | null;
   photoEnd?(): void;
   /** a mission's car (vehicle_role.*) parked at a place: returns its vehicle id (null: none placed); idempotent per role */
@@ -253,8 +268,8 @@ export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted',
 const PLACEHOLDER = new Set(['combat', 'photo']); // photo is live when the host has photoBegin; combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
-  private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean }>();
+  active: { def: MissionDef; idx: number; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
+  private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean; at?: () => { x: number; y: number; z: number } | null }>();
   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
   checkT = 0;
   private releaseCompanion: (() => void) | null = null;
@@ -273,12 +288,35 @@ export class MissionRuntime {
   /** missions already reported as offered (story missionOpen fires once per session per mission) */
   private opened = new Set<string>();
 
+  /** The repeatable jobs and the side pieces that come with them. */
+  addActivities(jobs: readonly ActivityDef[], pieces: readonly MissionDef[]) {
+    this.jobs = new Map(jobs.map((j) => [j.id, j]));
+    for (const m of specialEditions(pieces, this.jobs)) this.missions.set(m.id, m);
+    for (const j of jobs) { const d = buildShift(j, this.host.state().visits?.[j.id] ?? 0, (r) => !!this.where(r)); if (d) this.missions.set(j.id, d); }
+    for (const m of this.missions.values()) if (m.editionOf) (this.editions.get(m.editionOf) ?? this.editions.set(m.editionOf, []).get(m.editionOf)!).push(m.id);
+  }
+  private jobs: ReadonlyMap<string, ActivityDef> = new Map();
+  private editions = new Map<string, string[]>();
+  private rangAt = -Infinity;
+  /** a job's next shift, once the last is done (or a save with other shifts behind it was loaded) */
+  private freshShift(m: MissionDef): MissionDef {
+    const n = this.host.state().visits?.[m.id] ?? 0; if (!m.activity || m.activity.shift === n || this.active?.def === m) return m;
+    const d = buildShift(this.jobs.get(m.id)!, n, (r) => !!this.where(r)); if (!d) return m;
+    this.missions.set(m.id, d); return d;
+  }
+
   /** Resolve a narrative place reference (loc.*, interior.*, intersection, address) to world x/z. */
   resolve(ref: string) { return this.where(ref); }
 
   status(id: string): Status {
     const s = this.host.state().missions[id] as Status | undefined, m = this.missions.get(id);
     if (!m) return s === 'done' ? 'done' : 'locked'; // an id this build doesn't have (UI asks by id): never throw
+    // a repeatable job: never done for good, never failed for good; its special edition goes first
+    if (m.activity) {
+      if (this.active?.def.id === id) return 'active';
+      if (this.absMinute() - (this.host.state().jobsAt?.[id] ?? -Infinity) < m.activity.cooldownMin) return 'done';
+      return this.requirementsMet(m) && !(this.editions.get(id) ?? []).some((e) => this.status(e) === 'available') ? 'available' : 'locked';
+    }
     // repeatable side pieces: 'done@<date>' — available again on a later day that meets the requirements
     if (s?.startsWith('done@')) return s.slice(5) !== this.host.clock().date && this.requirementsMet(m) ? 'available' : 'done';
     if (s === 'done' || s === 'active' || s === 'failed') return s;
@@ -297,6 +335,10 @@ export class MissionRuntime {
     // the story's dates say "not before": a job of the main story then waits until it is played (26 of 32 have one day only)
     if (r.dateRange && (day < r.dateRange[0] || (!isMain(m) && day > r.dateRange[1]))) return false;
     if (r.timeWindow && !inWindow(c.minutes, r.timeWindow)) return false;
+    if (r.weather && c.weather && !r.weather.includes(c.weather)) return false;
+    if (r.dim && !isDimNight(c.date, c.minutes)) return false;
+    if (r.items?.some((i) => !this.host.hasItem?.(i))) return false;
+    if (r.visits && (st.visits?.[r.visits.id] ?? 0) < r.visits.n) return false;
     if (m.acts?.length && !m.acts.includes(st.act)) return false;
     if (m.blockedOn?.length || (!this.host.rhythmState && m.objectives.some((o) => o.type === 'rhythm'))) return false;
     if (m.repeatable?.weekday && WEEKDAYS[new Date(c.date + 'T12:00:00Z').getUTCDay()] !== m.repeatable.weekday) return false;
@@ -410,7 +452,11 @@ export class MissionRuntime {
   /** Givers to show and talk to (gameplay.bindTalk). */
   nearestTalkable(x: number, z: number, r: number) {
     let best: { id: string; name: string; x: number; z: number } | null = null, bd = r;
-    for (const [id, g] of this.givers) { if (g.down) continue; const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; best = { id, name: this.missions.get(id)?.title ?? id, x: g.x, z: g.z }; } }
+    for (const [id, g] of this.givers) {
+      if (g.down) continue;
+      if (g.at) { const w = g.at(); if (!w) continue; g.x = w.x; g.z = w.z; } // in a room: where he really stands
+      const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; best = { id, name: this.missions.get(id)?.title ?? id, x: g.x, z: g.z }; }
+    }
     return best;
   }
   talk(missionId: string) { const m = this.missions.get(missionId); if (m && !this.active && this.status(m.id) === 'available') this.begin(m); }
@@ -443,20 +489,35 @@ export class MissionRuntime {
     if (this.active) { this.tick(dt, p); return; }
     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
     this.syncAct();
-    for (const m of this.missions.values()) {
-      const st = this.status(m.id);
+    for (const was of [...this.missions.values()]) {
+      const m = this.freshShift(was), st = this.status(m.id);
       if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
-      const at = this.where(m.start.at ?? m.start.marker);
+      const at = m.start.type === 'phone' ? (st === 'available' ? this.host.nearestPhone?.(p.x, p.z, 25) ?? null : null) : this.where(m.start.at ?? m.start.marker);
       const giver = this.givers.get(m.id);
       if (st !== 'available' || !at) { if (giver) { giver.remove(); this.givers.delete(m.id); } continue; }
       const d = Math.hypot(at.x - p.x, at.z - p.z);
-      if (m.kind === 'side' && d < 150 && !this.discovered.has(m.id)) { this.discovered.add(m.id); this.host.questState?.(m.id, 'discovered'); this.host.story?.('sideFound', m.id); }
+      if (m.kind === 'side' && !m.activity && d < 150 && !this.discovered.has(m.id)) { this.discovered.add(m.id); this.host.questState?.(m.id, 'discovered'); this.host.story?.('sideFound', m.id); }
       if (m.playAs && m.playAs !== p.lead) continue;
       if (this.triggered.has(m.id)) continue;
       const held = this.carryOn.blocks(m.id, p.x, p.z, this.absMinute()); // asked every scan: it notices the walk away
       if (m.start.type === 'talk') {
-        if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z, who: m.start.who });
+        const room = [m.start.marker, m.start.at].find((r) => r?.startsWith('interior.')), who = m.start.who;
+        // nobody is in two places: he offers one job at a time, and the story comes before any of them
+        const other = who && !giver && d < 150 ? [...this.givers].find(([, g]) => g.who === who) : undefined;
+        if (other && isMain(m) && this.missions.get(other[0])?.kind === 'side') { other[1].remove(); this.givers.delete(other[0]); }
+        const taken = !!other && this.givers.has(other[0]);
+        if (d < 150 && !giver && !taken && this.host.placeGiver && who) { 
+          // two people with something to offer at one door stand side by side, not in each other
+          let x = at.x, z = at.z; if (!room) while ([...this.givers.values()].some((g) => Math.hypot(g.x - x, g.z - z) < 2)) { x += 1.6; z += 1.6; }
+          const h = this.host.placeGiver(who, x, z, room); this.givers.set(m.id, { remove: h, x, z, who, at: h.at });
+        }
         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
+      } else if (m.start.type === 'phone') {
+        if (!giver && !held) {
+          this.givers.set(m.id, { remove: () => {}, x: at.x, z: at.z, who: '' });
+          const now = this.absMinute(); if (now - this.rangAt >= 30) { this.rangAt = now; this.host.notify('A payphone is ringing'); }
+        }
+        else if (giver && d > 2) { giver.x = at.x; giver.z = at.z; }
       } else if (m.start.type === 'auto' && d < 40) { if (!held && !(m.kind === 'side' && this.mainTalkNear(at, 40))) { this.begin(m); return; } }
       else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held) { this.begin(m); return; } }
     }
@@ -529,7 +590,7 @@ export class MissionRuntime {
     const o = m.objectives[idx];
     if (o?.type === 'combat' && o.protect?.startsWith('char.')) return o.protect; // the one to protect has to be there
     const who = o && (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
-    if (who) return who.startsWith('char.') ? who : null;
+    if (who) return who.startsWith('char.') || (who.startsWith('npc.') && !isSystemic(o)) ? who : null;
     const giver = m.start.type === 'auto' && m.start.who?.startsWith('char.') ? m.start.who : null;
     if (!giver) return null;
     return m.objectives.slice(0, idx).some((x) => x.type === 'escort' || x.type === 'follow') ? null : giver;
@@ -588,6 +649,7 @@ export class MissionRuntime {
     while (i < Math.min(O.length, a.idx + 3) && O[i].type !== 'dialogue' && O[i].type !== 'photo') { if (O[i].type === 'switch_to' && i > a.idx) return; i++; }
     const o = O[i]; if (!o || i >= a.idx + 3 || (o.type !== 'dialogue' && o.type !== 'photo')) return;
     const key = `${a.def.id}#${i}`; if (this.staged?.key === key) return;
+    if (o.voice || (o.type === 'photo' && !/^(char|npc)\./.test(o.subject ?? ''))) return; // on the telephone; a building
     const st = o.type === 'dialogue' ? this.host.staging?.(a.def.id, o.id) ?? null : null;
     // content's place, else where the job was before it, else (no place at all) right here
     const place = [o.at, o.marker, st?.place].find((r) => this.where(r)) ?? this.placeBefore(a.def, i), at = this.where(place) ?? this.host.player();
@@ -629,7 +691,7 @@ export class MissionRuntime {
     a.chaseT = (a.chaseT ?? 0) + dt;
     if ((a.hudT = (a.hudT ?? 0) - dt) <= 0) { a.hudT = 1; const mark = c.kind === 'race' || c.kind === 'shake' ? c.dest ?? c.safe[0] : s; this.host.objective({ text: o.text ?? '', target: mark ? { x: mark.x, z: mark.z } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }); }
     const end = judgeChase(c, o, s, p, a.chaseT, minds);
-    if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); } }
+    if (end === 'rivalFirst') { if (!this.applied.has(`${a.def.id}|${o.id} race`)) { this.apply(`${o.id} race`, { ...o.race?.onLose, items: [] }); this.applied.set(`${a.def.id}|${o.id} race`, { flags: o.race?.onLose?.setFlags ?? [], rel: {}, items: [], money: 0, at: a.idx }); this.host.notify('They got there first'); a.lostRace = true; } }
     else if (end === 'done') {
       const nx = a.def.objectives[a.idx + 1], stays = c.kind !== 'race' && c.kind !== 'shake' && c.spec.body === 'foot' && (nx?.type === 'dialogue' || nx?.type === 'photo');
       this.host.agentEnd?.(stays ? 'hold' : c.kind === 'catch' ? 'remove' : 'ambient'); this.heldAgent = stays ? c.spec.who : null; a.chase = undefined; this.next();
@@ -655,7 +717,8 @@ export class MissionRuntime {
       if (a.spawnT === undefined || this.retryDue(a)) {
         a.spawnT ??= a.t + SPAWN_RETRY_S;
         const spot = a.def.fail?.find((f) => f.type === 'spotted' && (!f.by || f.by === o.subject));
-        a.photoLive = !!this.host.photoBegin!({ subject: o.subject, with: o.with, minScreenFraction: o.minScreenFraction, spottedM: spot ? spot.withinM ?? o.avoidSpottedM : undefined });
+        const place = /^(char|npc)\./.test(o.subject!) ? undefined : this.where(o.subject) ?? undefined;
+        a.photoLive = !!this.host.photoBegin!({ ...(place ? { place: { x: place.x, z: place.z } } : {}), subject: o.subject, with: o.with, minScreenFraction: o.minScreenFraction, spottedM: spot ? spot.withinM ?? o.avoidSpottedM : undefined });
       }
       const at = this.where(o.at); // his body is still on its way, or the player is: the clock runs only once he is near
       if (!a.photoLive && at && Math.hypot(at.x - p.x, at.z - p.z) > 120) { a.t = 0; a.spawnT = undefined; }
@@ -995,7 +1058,7 @@ export class MissionRuntime {
 
   /** A job's rewards. Each lead is paid into his own wallet; the return is what the card shows (cents): this job's whole take. */
   private payOut(r: NonNullable<MissionDef['rewards']>): number {
-    this.apply('rewards', r);
+    this.apply('rewards', { ...r, money: 0 }); // a choice's money is cents, a job's is dollars: paid below, once
     // without this the story stopped at Act 1: the 23 missions of Acts 2 and 3 could never start
     const st = this.host.state(); if (r.act !== undefined && r.act > st.act) { st.act = r.act; }
     const flags = st.flags, parts = Object.entries(r.moneyByLead ?? {}).map(([lead, money]) => ({ lead, money, why: 'mission' as string | undefined }));
@@ -1010,18 +1073,24 @@ export class MissionRuntime {
     this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
     const a = this.active!, r = a.def.rewards ?? {}, st = this.host.state();
     st.missions[a.def.id] = a.def.repeatable ? `done@${this.host.clock().date}` : 'done';
+    if (a.def.activity) (st.jobsAt ??= {})[a.def.id] = this.absMinute();
     if (r.setDate) this.host.setDate?.(r.setDate);
     for (const k of this.applied.keys()) if (k.startsWith(`${a.def.id}|`)) this.applied.delete(k);
     this.host.clearCheckpoint?.(); this.retrying = false; this.failsAt = null; this.skipTo = null;
     if (a.def.repeatable) (st.visits ??= {})[a.def.id] = (st.visits[a.def.id] ?? 0) + 1;
-    if (a.def.kind === 'side') this.host.questState?.(a.def.id, 'after');
+    if (a.def.kind === 'side' && !a.def.activity) this.host.questState?.(a.def.id, 'after');
     if (passed) this.host.story?.('missionDone', a.def.id);
-    const cash = this.payOut(r);
+    const late = !!a.def.activity?.lateAfterS && a.total > a.def.activity.lateAfterS;
+    const bet = a.def.activity && a.lostRace ? r.money ?? 0 : 0; // a race for money, lost: the stake goes the other way
+    const cash = this.payOut(bet ? { ...r, money: 0 } : late && r.money ? { ...r, money: Math.round(r.money * LATE_SHARE) } : r);
     const lines = [...(this.host.missionLines?.() ?? [])];
+    if (late) lines.push({ label: 'Late', value: 'short pay' });
+    if (bet) { const lead = this.host.player().lead; if (this.host.payLead) this.host.payLead(lead, -bet * 100, 'bet'); lines.push({ label: 'The bet', value: `lost $${bet}` }); }
     if (a.skipped) lines.push({ label: 'Not yet playable', value: `${a.skipped} scene${a.skipped > 1 ? 's' : ''} skipped` });
     this.host.missionEnd({ result: passed ? 'passed' : 'failed', title: a.def.title, cash: cash || undefined, lines });
     this.host.objective(null);
     this.active = null;
     this.ended(a.def.id, passed ? 'passed' : 'failed');
+    this.freshShift(a.def);
   }
 }
