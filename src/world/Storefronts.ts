@@ -72,7 +72,7 @@ export class Storefronts {
     // single-channel atlas (a quarter of RGBA's memory), rows flipped bottom-up so cell v offsets match a flipped canvas
     const rgba = g.getImageData(0, 0, W, Hh).data, r8 = new Uint8Array(W * Hh);
     for (let y = 0; y < Hh; y++) { const src = (Hh - 1 - y) * W * 4, dst = y * W; for (let x = 0; x < W; x++) r8[dst + x] = rgba[src + x * 4 + 3]; }
-    const tex = new THREE.DataTexture(r8, W, Hh, THREE.RedFormat, THREE.UnsignedByteType);
+    const tex = new THREE.DataTexture(r8, W, Hh, THREE.RedFormat, THREE.UnsignedByteType); tex.name = 'storefronts:lettering';
     tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
     const index = new Map(texts.map((t, i) => [t, i]));
 

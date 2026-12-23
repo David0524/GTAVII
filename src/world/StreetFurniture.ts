@@ -246,7 +246,7 @@ export class StreetFurniture {
       while (g.measureText(nm).width > cw - 40 && size > 30) { size -= 4; g.font = `700 ${size}px "T74 Heros", Helvetica, Arial, sans-serif`; }
       g.fillText(nm, cx + cw / 2, cy + ch / 2 + 2);
     });
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const tex = new THREE.CanvasTexture(cv); tex.name = 'streetSigns:names'; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const index = new Map(names.map((n, i) => [n, i]));
     // pole
     const poleGeo = merge([[cyl(0.04, 0.05, 3.3, 0, 1.65, 0, 6), POLE_GREEN]]);

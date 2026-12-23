@@ -92,7 +92,7 @@ export class HdriSky {
     if (!c && this.index) {
       this.cache.set(id, 'loading');
       this.loader.load(`${this.base}${this.index.keyframes[id].file}`, (tx) => {
-        tx.colorSpace = THREE.NoColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
+        tx.name = `sky:${id}`; tx.colorSpace = THREE.NoColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
         tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
         this.cache.set(id, tx); this.dirty = true;
       }, undefined, () => this.cache.delete(id));
