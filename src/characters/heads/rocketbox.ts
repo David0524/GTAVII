@@ -279,9 +279,19 @@ function neckRingOf(neck: number[], pos: Float32Array, kind: Float32Array, idx: 
   return [...fill(sum), ...fill(rsum)];
 }
 
+/** The colour (linear) our own neck takes under a drawn head. A pool head's neck fades to the person's skin tone at its lower
+ *  edge (headMaterial seamC), so ours is that tone too. It used to take the head texture's neck sample, which lands on hair
+ *  or shadow (Female_Adult_01: 138,96,60 under a face of 178,129,98): a brown neck with a ragged edge under a paler one.
+ *  Packed (ICT) heads carry an exact neck colour of their own. (?oldneckrgb) */
+export function neckColour(h: HeadAsset, tone: string, tint: readonly number[]): number[] {
+  const own = !!(h.meta as { packed?: boolean }).packed || (typeof location !== 'undefined' && location.search.includes('oldneckrgb'));
+  return own ? h.meta.neckRGB.map((c, i) => toLin(c) * tint[i]) : hexRGB(tone).map(toLin);
+}
 /** Fit (uniform scale by interocular distance, eye midpoints coincide) and the seam height (pre-lift). */
-/** heads to the height a street person's drawn head is brought within (adults: 7 to 8) */
-const HEADS_LO = 7.2, HEADS_HI = 7.8, OLD_HEAD_FIT = typeof location !== 'undefined' && location.search.includes('oldheadfit');
+/** Heads to the height for a drawn head that came out at `heads` (`mid`: the median it came from): around 7.6, 7.2 to 8.0, a small head
+ *  staying a rather small one. (Clamped to a range, most of the cast stood at exactly its limit: oversight on board 178) */
+export const naturalHeads = (heads: number, mid: number) => 7.6 + Math.max(-0.38, Math.min(0.38, (heads - mid) * 0.4));
+const OLD_HEAD_FIT = typeof location !== 'undefined' && location.search.includes('oldheadfit');
 export function fitHead(h: { meta: Pick<HeadAsset['meta'], 'landmarks' | 'neckMinY' | 'neckRing' | 'face'> }, joints: Float32Array) {
   const our = (j: number) => [joints[j * 3], joints[j * 3 + 1], joints[j * 3 + 2]];
   const oL = our(JI.eye_l), oR = our(JI.eye_r);
@@ -292,8 +302,8 @@ export function fitHead(h: { meta: Pick<HeadAsset['meta'], 'landmarks' | 'neckMi
   // (the eyes' distance says little about a head's height: pool heads came out at a median of 8.35 heads to the height, up to 9.7,
   // small heads on wide shoulders: oversight on board 174. Brought within an adult's range about our head joint. ?oldheadfit)
   if (h.meta.face?.tall && !OLD_HEAD_FIT) {
-    const heads = oMid[1] / 0.936 / (h.meta.face.tall * s), k = heads / Math.min(HEADS_HI, Math.max(HEADS_LO, heads));
-    if (k !== 1) { const p = our(JI.Head); s *= k; for (let c = 0; c < 3; c++) oMid[c] = p[c] + (oMid[c] - p[c]) * k; }
+    const heads = oMid[1] / 0.936 / (h.meta.face.tall * s), k = heads / naturalHeads(heads, 8.35);
+    { const p = our(JI.Head); s *= k; for (let c = 0; c < 3; c++) oMid[c] = p[c] + (oMid[c] - p[c]) * k; }
   }
   const map = (x: number, y: number, z: number): [number, number, number] => [(x - rMid[0]) * s + oMid[0], (y - rMid[1]) * s + oMid[1], (z - rMid[2]) * s + oMid[2]];
   const neckBottom = map(0, h.meta.neckMinY, 0)[1];
