@@ -136,8 +136,8 @@ Draws per frame, with owner attribution from renderer.info around each renderObj
 |---|---|---|---|---|
 | play start: shadow + main = total draws | 146 + 457 = 604 | 831 + 468 = 1299 | 250 + 474 = 725 | **+20%** |
 | walk: shadow + main = total | 165 + 457 = 622 | 743 + 646 = 1389 | 250 + 645 = 895 | **+44%** |
-| play median frame, ms | 1017 | 1475 | **1425** | **+40%** |
-| main-loop CPU median, ms | 46.8 | 68.5 | 70.1 | **+50%** |
+| play median frame, ms | 1017 | 1475 | **1425** | **+40%** (superseded, see "Warmer off, profiled") |
+| main-loop CPU median, ms | 46.8 | 68.5 | 70.1 | **+50%** (superseded, see "Warmer off, profiled") |
 
 - **The warmer explains the shadow draws** (831 -> 250) and is confirmed as the cause. It does **not** explain the slower frames or the CPU.
 - **Drain:** from the first cutscene the queue stayed busy for 132 frames (242 s here), peak 83 meshes. Then, over the 6-min soak (walking): 1, 1, 13, 4, 1, 13, 1 and 19 frames. At 60 fps 132 frames is 2.2 s and 19 frames 0.3 s, if meshes arrive at the same rate per frame; they arrive by game time, so this is an estimate. Each busy frame costs about 580 extra draws.
@@ -183,3 +183,45 @@ A variant is a separately linked program. Standard and Lambert materials only (b
 3. **One material per prop part:** furniture (subway rail / well / nosing / graffiti / globe, newsstand paint / papers / signs, call box, bin, hydrant), and parks (lawn, walks, tufts, wear, pits, bench wood and paint, lamp paint and globe, litter, plus trees per species and LOD in both Lambert and Standard).
 
 **World shadow casters, draws per frame, warmer off, play start: 145.** Five hero facades cast every material separately: wu186 22, flatiron 20, f200 19, w23_669 19, b1107 18 = **98**. City chunks: 47. In 9.3.4 only chunks cast (54). With one merged caster per facade the total would go from 725 to about 632 at play start, under the 664 limit; that is arithmetic, not a measurement. The walk would still be over (895 to about 802, limit 685).
+
+### Warmer off, profiled: two runs per build (12-23)
+Local 9.3.4 (ea523d31) against 83fe5015 with the shadow warmer patched out (local copy, not pushed). High, seed as in the other runs, dialogue + walk, order new / old / new / old. SwiftShader: frame times are proxies.
+
+**Correction.** The table above gives +40% frame and +50% CPU with the warmer off. That was one run per build with per-draw logging on, which itself costs time per draw. These pairs do not have that logging and replace it.
+
+| | 9.3.4 | 83fe5015, warmer off | change of means |
+|---|---|---|---|
+| median frame, ms | 1083, 917 | 1183, 1025 | +10% (runs overlap) |
+| of which dialogue | 1067, 967 | 1317, 1050 | +16% |
+| of which walk | 1133, 867 | 1025, 950 | -1% |
+| main-loop CPU median, ms | 41.4, 36.5 | 57.1, 49.7 | **+37%** |
+| JS self time, ms/frame | 37.4, 30.1 | 47.9, 40.1 | +30% |
+| draws | 601, 582 | 881, 891 | +50% |
+| render submit, ms/frame | 29.4, 25.3 | 44.8, 39.1 | +53% |
+| node updates per frame | 41.7k, 39.8k | 58.6k, 57.6k | +43% |
+| skinned draws per frame | 31.9, 18.6 | 45.5, 28.2 | +46% |
+| skeletons per frame | 6.0, 2.7 | 6.3, 3.5 | about the same |
+| live people / cars | 349, 344 / 105 | 406, 402 / 105 | +17% / 0 |
+
+- JS growth is +10.2 ms per frame: three uniforms/nodes +5.5, three draw path +3.6, node build +0.9, culling +0.3 (together 10.3); characters +1.5; sim -1.0; audio -0.7; matrices -0.6.
+- Top 10 functions by growth: uniform `update` +1.7, `get value` +1.0, `updateForRender` +0.7, node `build` +0.7, an anonymous three render function +0.6, `draw` +0.5, `addUniformUpdateRange` +0.5, `updateNode` +0.4, characters `fitMhSteps` +0.3 (one run only), sim `crowdAround` +0.3.
+- **Can CPU reach +10%?** Render submit grew 14.6 ms for 295 more draws, about 0.05 ms per draw. The limit is 42.8 ms, so 10.6 ms must go, about 214 draws. Merged facade casters (-93), street-light poles back to 9.3.4 (-80) and street furniture back to 9.3.4 (-34) give -207, or about +11%. In the walk they take 895 draws to about 688 (limit 685, plus up to 30 for near people). Arithmetic that assumes the removed draws cost the average; not measured, and with no margin.
+
+### GPU ranking by scene group (hide one group at a time)
+Frozen view: Madison Square, north pose, 20:00, 640x360, High, warmer off. Two runs per build, each group hidden 3 times. Values are ms saved when hidden, on SwiftShader, so a **ranking, not hardware timing**. Steps are 16.7 ms and hiding nothing varies by 100 ms or more: treat anything under about 70 ms as noise.
+
+| group | 9.3.4 ms | 83fe5015 ms | 9.3.4 draws | 83fe5015 draws |
+|---|---|---|---|---|
+| whole view | 1000, 1050 | 1100, 1083 | 584, 590 | 870, 871 |
+| city chunks | 300, 283 | 183, 200 | 197, 215 | 199, 204 |
+| crowd | 200, 250 | 267, 250 | 57, 68 | 74, 67 |
+| street lights | 117, 100 | 117, 133 | 3, 0 | 91, 99 |
+| parks/vegetation | not a separate group | 83, 100 | - | 28, 26 |
+| hero exteriors | none | 50, 50 | none | 147, 153 |
+| traffic | 100, 133 | 67, -17 | 219, 220 | 205, 204 |
+| player | 33, 150 | 84, 83 | -4, 7 | 16, 0 |
+| street furniture | 33, 33 | 50, -33 | 19, 12 | 54, 51 |
+
+- The view as a whole is only about 7% slower with 48% more draws. The added draws cost CPU, not pixels.
+- Chunks plus hero exteriors together: about 292 -> 242 ms, so the new facades are not a pixel cost here.
+- Vegetation is the only new group above the noise, about 8% of the frame, in a view that faces the park.
