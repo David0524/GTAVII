@@ -191,8 +191,9 @@ const DRESS: Record<string, Dress> = {
     k.slot('kallis', b[3] - 1.2, b[1], b[5] - 0.8, Math.PI);
     k.marker('prop', b[3] - 1.2, b[1] + 0.8, b[5] - 1.4, "Kallis's desk");
   },
-  // Iron Gate diner: corner booths, Nick's table
-  'interior.iron_gate': (k, b) => { k.marker('wait', b[0] + 1.0, b[1] + 0.5, b[5] - 1.0, "Nick's table (the corner booth)"); k.slot('nick_varelas', b[0] + 1.0, b[1], b[5] - 1.0, Math.PI); /* standing: no booth is built in this corner yet */ },
+  // Iron Gate: Nick's table is the last booth of the row (gen/food.ts booth row: 1.85 m booths from 1.9 m inside the front),
+  // he sits on its far side, facing the street door. M20 has him in a booth here on the house phone
+  'interior.iron_gate': (k, b) => { let z = b[2] + 1.9; while (z + 1.85 * 2 < b[5] - 0.5) z += 1.85; const x = b[3] - 0.6; k.marker('wait', x, b[1] + 0.5, z + 0.36, "Nick's table (the corner booth)"); k.slot('nick_varelas', x, b[1], z + 1.85 - 0.36, Math.PI, { pose: 'sit', seat: 0.5 }); },
   // Herald Square lunch counter (U-shaped counter: the diner kind's counter run)
   'interior.herald_lunch_counter': (k, b) => { k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.0, (b[2] + b[5]) / 2, 'U-shaped counter (the fur salon is one floor up)'); },
   // Hanyang House: dining room and the back room for the kye meetings

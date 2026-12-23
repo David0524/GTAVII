@@ -352,10 +352,10 @@ function loftFloor(c: GenCtx, rc: [number, number, number, number], y0: number, 
     const ss = { x, z, yaw: Math.PI };
     k.box(x - 0.55, y0, z - 0.3, x + 0.55, y0 + 0.74, z + 0.3, M.woodLight, { collide: 'cover', faces: 0b111000 | 0b000011, occlude: false });
     void ss; k.at(y0, () => P.sewingMachine(k, { x, z, yaw: Math.PI }));
-    if (r.chance(0.35)) k.slot('garment_worker', x, y0, z + 0.65, 0);
+    if (r.chance(0.35)) k.slot('garment_worker', x, y0, z + 0.65, Math.PI);
     k.light(x, y0 + 1.15, z, [1, 0.85, 0.65], 0.25, 'bulb');
   }
-  if (mode !== 'sewing') { const len = Math.min(D - 3, 9); k.at(y0, () => P.cuttingTable(k, { x: rc[0] + W * (mode === 'mixed' ? 0.62 : 0.3), z: rc[1] + 1.5, yaw: -Math.PI / 2 }, len)); k.slot('cutter', rc[0] + W * 0.62 + 1.0, y0, rc[1] + 3, Math.PI / 2); }
+  if (mode !== 'sewing') { const len = Math.min(D - 3, 9); k.at(y0, () => P.cuttingTable(k, { x: rc[0] + W * (mode === 'mixed' ? 0.62 : 0.3), z: rc[1] + 1.5, yaw: -Math.PI / 2 }, len)); k.slot('cutter', rc[0] + W * 0.62 + 1.0, y0, rc[1] + 3, -Math.PI / 2); }
   for (let q = 0; q < r.int(2, 6); q++) { const f2 = { x: rc[0] + r.range(1, W - 2.5), z: rc[3] - r.range(0.8, 2.5), yaw: r.pick([0, Math.PI / 2]) }; k.at(y0, () => P.rollingRack(k, f2, 1.5)); }
   k.at(y0, () => P.payphone(k, { x: wallX + (side === 'x0' ? -0.02 : 0.02), z: dz + 1.6, yaw: side === 'x0' ? Math.PI / 2 : -Math.PI / 2 }));
   // freight elevator gate (decorative) and a time clock by the door
@@ -377,7 +377,7 @@ export function genApartmentLobby(c: GenCtx) {
   P.elevatorDoors(k, { x: (L.x0 + L.x1) / 2, z: L.ze - 0.02, yaw: 0 }, Math.min(1.1, L.x1 - L.x0 - 1));
   P.mailboxes(k, { x: L.x1 - 0.02, z: WALL_T + 1.2, yaw: Math.PI / 2 }, 6, 4);
   P.mirror(k, { x: L.x0 + 0.02, z: (WALL_T + L.ze) / 2, yaw: -Math.PI / 2 }, 1.2, 1.4, 0.8);
-  if (u.w > 4) { P.armchair(k, { x: L.x0 + 0.6, z: L.ze - 2.2, yaw: -Math.PI / 2 }, r.pick([M.vinylGreen, M.fabricCamel])); k.slot('doorman', L.x1 - 0.7, 0, WALL_T + 1.8, Math.PI / 2); }
+  if (u.w > 4) { P.armchair(k, { x: L.x0 + 0.6, z: L.ze - 2.2, yaw: -Math.PI / 2 }, r.pick([M.vinylGreen, M.fabricCamel])); k.slot('doorman', L.x1 - 0.7, 0, WALL_T + 1.8, -Math.PI / 2); }
   for (let z = WALL_T + 1.5; z < L.ze - 1; z += 2.5) P.globeLight(k, (L.x0 + L.x1) / 2, z, H, 1.8);
   k.marker('hide', L.x0 + 0.4, 0, L.ze - 0.5, 'stair door alcove');
 }

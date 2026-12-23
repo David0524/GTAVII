@@ -44,12 +44,12 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   // stools start behind the street door's path when their row stands in it (doorway rule)
   for (let z = inDoorPath(s, stoolX - 0.22, stoolX + 0.22) ? Math.max(zStart + 0.45, doorPath(s).z + 0.22) : zStart + 0.45; z < zEnd - 0.3; z += isBar ? 0.66 : 0.6) {
     P.stool(k, stoolX, z, o.seat, isBar ? 0.78 : 0.72);
-    if (r.chance(0.35)) k.slot('customer_counter', stoolX, 0, z, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
+    if (r.chance(0.35)) k.slot('customer_counter', stoolX, 0, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2);
   }
   if (isBar) k.box(counterFrontX + sx * 0.18 - 0.025, 0.18, zStart, counterFrontX + sx * 0.18 + 0.025, 0.23, zEnd, tint(M.chrome, '#b08a4a'), { occlude: false });
   // staff slot behind the counter, facing the room
   const staffX = wallX + sx * (backD + aisle / 2);
-  k.slot(isBar ? 'bartender' : 'counterman', staffX, 0, (zStart + zEnd) / 2, side === 'x1' ? Math.PI / 2 : -Math.PI / 2);
+  k.slot(isBar ? 'bartender' : 'counterman', staffX, 0, (zStart + zEnd) / 2, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
   k.marker('shop', counterFrontX + sx * 0.6, 0, (zStart + zEnd) / 2, isBar ? 'bar' : 'counter');
   k.marker('wait', stoolX, 0.72, zStart + 0.45, isBar ? 'bar stool' : 'counter stool');
   // register at the door end of the counter
@@ -108,7 +108,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     const sf = wallFrame(s, side, along0 + 0.2, 0.3);
     P.pbox(k, sf, 0, 1.45, 0, len - 0.4, 1.48, 0.3, M.steel, { occlude: false });
     for (let q = 0.1; q < len - 0.5; q += 0.12) { const [wx, wz] = P.toWorld(sf, q, 0.15); k.cyl(wx, 1.48, wz, 0.04, 0.08, M.porcelain, 6); }
-    k.slot('cook', staffX, 0, zStart + len * 0.75, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
+    k.slot('cook', staffX, 0, zStart + len * 0.75, side === 'x1' ? Math.PI / 2 : -Math.PI / 2);
   } else if (o.backBar === 'bar') {
     // mirror, tiered bottle shelves, cash register, TV on a high shelf
     const mf = wallFrame(s, side, along0 + 0.3, 0.02);
@@ -151,7 +151,7 @@ export function genDiner(c: GenCtx, coffee = false) {
     const len = 1.85; const along = side === 'x1' ? 1 : -1;
     for (let z = s.z0 + 1.6; z + len < s.z1 - 0.5; z += len) {
       P.booth(k, { x: bx + along * 0.6, z, yaw: 0 }, len, seat, top);
-      if (r.chance(0.4)) k.slot('customer_booth', bx + along * 0.6, 0, z + 0.3, Math.PI);
+      if (r.chance(0.4)) k.slot('customer_booth', bx + along * 0.6, 0, z + 0.36, 0, { pose: 'sit', seat: 0.5 });
       if (r.chance(0.5)) P.pendant(k, bx + along * 0.6, z + len / 2, s.H, Math.min(1.4, s.H - 2.0), 0.9, M.enamelCream);
     }
     if (freeW >= 4.4) for (let z = s.z0 + 2.2; z < s.z1 - 1.5; z += 2.2) { const x = bx + along * 2.3; P.table(k, { x, z, yaw: 0 }, 0.7, 0.7, top); P.chromeChair(k, { x, z: z - 0.55, yaw: Math.PI }, seat); P.chromeChair(k, { x, z: z + 0.55, yaw: 0 }, seat); }
@@ -272,7 +272,7 @@ export function genDeli(c: GenCtx, bodega = false) {
     const len = Math.min(D - 3, 6);
     P.displayCase(k, wallFrame(s, side, side === 'x1' ? D - 1.5 - len : 1.5, 1.6), len, { goods: 'deli' });
     P.counter(k, wallFrame(s, side, side === 'x1' ? D - 1.5 - len : 1.5, 0.62), len, { top: M.steel, front: M.steel, h: 0.92, overhang: 0.02 });
-    k.slot('counterman', side === 'x1' ? s.x1 - 1.1 : s.x0 + 1.1, 0, s.z0 + 1.5 + len / 2, side === 'x1' ? Math.PI / 2 : -Math.PI / 2);
+    k.slot('counterman', side === 'x1' ? s.x1 - 1.1 : s.x0 + 1.1, 0, s.z0 + 1.5 + len / 2, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
     k.marker('shop', side === 'x1' ? s.x1 - 2.4 : s.x0 + 2.4, 0, s.z0 + 1.5 + len / 2, 'deli counter');
     // hanging salamis over the case
     for (let z = s.z0 + 1.8; z < s.z0 + 1.5 + len; z += 0.25) k.cyl(side === 'x1' ? s.x1 - 0.95 : s.x0 + 0.95, s.H - 1.3 - r.range(0, 0.3), z, 0.04, 0.45, tint(M.paper, '#7a3a2a'), 6);
@@ -286,7 +286,7 @@ export function genDeli(c: GenCtx, bodega = false) {
     // candy rack on the counter front, cigarette rack behind, lottery-free (no state lottery terminals in 1974)
     P.shelves(k, wallFrame(s, side, side === 'x1' ? D - 2.6 : 0.4, 0.35), 2.2, { h: 2.0, d: 0.3, goods: 'boxes', levels: 6, fill: bodega ? 0.1 : undefined });
     if (bodega) goodsStrips(k, wallFrame(s, side, side === 'x1' ? D - 2.6 : 0.4, 0.35), 2.2, { h: 2.0, d: 0.3, levels: 6, row: 11, seed: `${c.unit.id}c` });   // oversight: strips, not tiny cubes
-    k.slot('counterman', side === 'x1' ? s.x1 - 0.6 : s.x0 + 0.6, 0, s.z0 + 1.6, side === 'x1' ? Math.PI / 2 : -Math.PI / 2);
+    k.slot('counterman', side === 'x1' ? s.x1 - 0.6 : s.x0 + 0.6, 0, s.z0 + 1.6, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
     k.marker('shop', side === 'x1' ? s.x1 - 2.0 : s.x0 + 2.0, 0, s.z0 + 1.6, 'counter');
     P.cooler(k, wallFrame(s, side, side === 'x1' ? 0.3 : D - 0.3 - Math.min(3, D - 3.5), 0.72), Math.min(3, D - 3.5), { goods: 'beer' });
   }
