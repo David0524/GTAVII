@@ -1,6 +1,6 @@
 # Spike: render bundles and `static` for the city
 
-Asked for by oversight, 12-23. **Order: after the next 9.4 head passes High and Medium. Not for 9.4.** Only the reading below is done; nothing has been measured yet.
+Asked for by oversight, 12-23. **Not for 9.4.** First trial run is in; the pictures that show what each variant breaks are not.
 
 ## What three r187 does (read in node_modules/three/src, 12-23)
 1. **WebGL2: no effect.** `StandardDrawingPipeline.project` uses bundles only if the backend has `beginBundle`. Only WebGPUBackend has it; on WebGL2 a BundleGroup is a plain group.
@@ -28,3 +28,22 @@ It works in Chromium on SwiftShader with `--enable-unsafe-webgpu --enable-featur
 4. `matrixAutoUpdate = false` separately: matrices are about 2.4 ms per frame on High.
 5. Ultra last, since its velocity pass forces full refreshes.
 6. Read about, not build: compute culling with `setIndirect`, and three-virtual-geometry.
+
+## Trial run, f4bbefd1 High, WebGPU, 12-23 (spike-smoke: ONE round of 20 frames, 640x360, sim off, one view up 5th Ave at 20:00)
+`tools/perf/bundlespike.ts`, unmodified build, switched at run time, GPU work dropped so only main-thread time is counted. 1041 static city meshes in 147 groups. **Not a result yet:** one round, and no pictures (the picture step hung and hit the 80-minute limit), so nothing here shows that a variant still draws correctly.
+
+| variant | loop CPU ms | refresh none / shared / full per frame | writeBuffer per frame |
+|---|---|---|---|
+| base | 36.1 | 7 / 4 / 480 | 256 |
+| city hidden (the most any of this could save) | 2.8 | 1 / 0 / 95 | 50 |
+| `static` alone | 48.8 | 7 / 4 / 473 | 255 |
+| `static` + patched refresh check | **6.7** | 300 / 83 / 94 | 102 |
+| bundles alone | 72.1 | 10 / 4 / 711 | 339 |
+| bundles + patch | 6.0 | 542 / 89 / 102 | 115 |
+| bundles + patch + fixed matrices | 5.3 | 549 / 89 / 102 | 116 |
+| fixed matrices alone | 79.0 | 7 / 4 / 480 | 257 |
+
+- The reading holds: `static` and bundles alone leave the full refreshes in place and save nothing. Fixed matrices and bundles alone coming out slower than base is not explained; with one round it may be noise or recompiling.
+- Nearly all of the city's cost in this view is the full refresh of every object. Skipping it saves about 29 of 36 ms, and bundles add little on top. The patch does not need bundles, so it could work on WebGL2 too (to be measured).
+- The risk is stale values. The skipped nodes include per-object shadow and light values (`_cascades`, `camera.near`, shadow bias and map size, light colour), so shadows and lamps may be wrong when the camera or the hour changes. The pictures from a second pose and a second hour are there to show that.
+- The tool now takes the pictures first, with a time limit on each step. Queued as spike-smoke2.

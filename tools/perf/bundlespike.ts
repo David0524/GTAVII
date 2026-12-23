@@ -55,7 +55,8 @@ await page.addInitScript(() => { // __nogpu: drop GPU work
   if (g.GPUQueue) { const o = GPUQueue.prototype.submit; GPUQueue.prototype.submit = function (c: any) { return g.__nogpu ? undefined : o.call(this, c); }; }
   for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const o = (WebGL2RenderingContext.prototype as any)[m]; (WebGL2RenderingContext.prototype as any)[m] = function (...a: any[]) { return g.__nogpu ? undefined : o.apply(this, a); }; }
 });
-const ev = <T, A = unknown>(fn: (a: A) => T | Promise<T>, a?: A) => page.evaluate(fn as never, a as never) as Promise<T>;
+// page.evaluate has no timeout of its own: a promise that never settles in the page would hang the run
+const ev = <T, A = unknown>(fn: (a: A) => T | Promise<T>, a?: A, sec = 420, what = '') => { let t: NodeJS.Timeout; return Promise.race([page.evaluate(fn as never, a as never) as Promise<T>, new Promise<T>((_, no) => { t = setTimeout(() => no(new Error(`no answer in ${sec} s: ${what || String(fn).slice(0, 80)}`)), sec * 1000); })]).finally(() => clearTimeout(t)); };
 const meta: Record<string, unknown> = { build: buildInfo, quality: QUALITY, qs: QS, webgl: WEBGL, size: [W, H], when: new Date().toISOString() };
 const errs: string[] = []; page.on('console', (m) => { if (m.type() === 'error' && errs.length < 40) errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERROR ' + String(e).slice(0, 300)));
 try {
@@ -92,6 +93,17 @@ try {
     S.V = V; return { roots: roots.length, groups: groups.length, meshes: meshes.length, skipped, variants: Object.keys(V) };
   });
   console.log('setup ' + JSON.stringify(meta.setup));
+  const vs = (meta.setup as { variants: string[] }).variants.filter((v) => !WEBGL || !v.startsWith('bundle')), res: Record<string, any[]> = {};
+  // what breaks: same view, another pose, another hour; base twice for the noise floor
+  const shot = async (name: string) => { const b64 = await ev(async () => { const g = window as any, T = g.__T74, raf = () => new Promise((r) => requestAnimationFrame(r)); for (let k = 0; k < 4; k++) await raf(); g.__step = 'frames drawn';
+      if (g.__wgpu?.readCanvas) return g.__wgpu.readCanvas(); await raf(); return T.renderer.domElement.toDataURL('image/png').split(',')[1]; }, undefined, 180, `picture ${name}`); fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(b64 as string, 'base64')); prog(`picture ${name}`); };
+  const set = (p: string, h: number) => ev(async ([p, h]: any) => { const T = (window as any).__T74; T.worldClock.minutes = h * 60; T.worldClock.scale = 1; await new Promise((r) => setTimeout(r, 1500)); T.worldClock.scale = 0; T.setCamera(...p); }, [POSES[p], h], 180, `pose ${p} ${h}`);
+  // before measuring, so dropped GPU work cannot affect them; a failure here must not lose the measurements
+  if (!process.argv.includes('--no-shots')) try { for (const v of ['base', 'base', ...vs.filter((x) => x !== 'base' && x !== 'hidden')]) {
+    const tag = v + (v === 'base' && fs.existsSync(path.join(OUT, 'base-north20.png')) ? '2' : ''); await set('north', 20); await page.waitForTimeout(5000);
+    await ev((v: string) => { (window as any).__spike.V[v](true); }, v); await shot(`${tag}-north20`); await set('south', 20); await page.waitForTimeout(8000); await shot(`${tag}-south20`); await set('north', 13); await page.waitForTimeout(8000); await shot(`${tag}-north13`);
+    await ev((v: string) => { (window as any).__spike.V[v](false); }, v); prog(`shots ${tag}`);
+  } } catch (e) { meta.shotError = String(e); console.log('PICTURES FAILED ' + e + ' step ' + await ev(() => (window as any).__step ?? 'no frames', undefined, 20).catch(() => 'page not answering') + ' wgpu ' + JSON.stringify(await ev(() => { const w = (window as any).__wgpu; return w && { lost: w.lost, n: w.errorCount, e: w.errors.slice(0, 3) }; }, undefined, 20).catch(() => null))); }
   const measure = (v: string) => ev(async ({ v, n }: { v: string; n: number }) => {
     const g = window as any, S = g.__spike, P = g.__perf, T = g.__T74, raf = () => new Promise((r) => requestAnimationFrame(r)); S.V[v](true); g.__nogpu = true;
     for (let k = 0; k < 12; k++) await raf(); // re-record, settle
@@ -101,21 +113,11 @@ try {
     g.__nogpu = false; S.V[v](false); for (let k = 0; k < 2; k++) await raf();
     return { cpu: med(F.map((f: number[]) => f[2])), frame: med(F.map((f: number[]) => f[1])), render: med(sec), draws: med(d), refresh: S.refresh.map((x: number) => Math.round(x / n)), writes: w0 && w1 ? Math.round((w1.writeN - w0.writeN) / n) : null };
   }, { v, n: FRAMES });
-  const vs = (meta.setup as { variants: string[] }).variants.filter((v) => !WEBGL || !v.startsWith('bundle')), res: Record<string, any[]> = {};
   for (let r = 0; r < ROUNDS; r++) { for (const v of r % 2 ? [...vs].reverse() : vs) (res[v] ??= []).push(await measure(v)); prog(`round ${r}`); }
   meta.res = res; const med = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1];
   for (const v of vs) { const x = res[v]; console.log(`${v.padEnd(22)} loop cpu ${med(x.map((z) => z.cpu)).toFixed(1).padStart(6)} ms (${x.map((z) => z.cpu.toFixed(1)).join(' ')})  render ${med(x.map((z) => z.render)).toFixed(1).padStart(6)}  draws ${med(x.map((z) => z.draws))}  refresh none/shared/full ${x[0].refresh.join('/')}  writeBuffer ${x[0].writes}`); }
   meta.nodeTypes = await ev(async () => { const S = (window as any).__spike, raf = () => new Promise((r) => requestAnimationFrame(r)); const end = S.scan(); await raf(); await raf(); end(); return S.nodeTypes; });
   console.log('per-object nodes on static objects (2 frames): ' + JSON.stringify(Object.fromEntries(Object.entries(meta.nodeTypes as Record<string, number>).sort((a, b) => b[1] - a[1]).slice(0, 24))));
-  // what breaks: same view, another pose, another hour; base twice for the noise floor
-  const shot = async (name: string) => { const b64 = await ev(async () => { const g = window as any, T = g.__T74, raf = () => new Promise((r) => requestAnimationFrame(r)); for (let k = 0; k < 4; k++) await raf();
-      if (g.__wgpu?.readCanvas) return g.__wgpu.readCanvas(); await raf(); return T.renderer.domElement.toDataURL('image/png').split(',')[1]; }); fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(b64 as string, 'base64')); };
-  const set = (p: string, h: number) => ev(async ([p, h]: any) => { const T = (window as any).__T74; T.worldClock.minutes = h * 60; T.worldClock.scale = 1; await new Promise((r) => setTimeout(r, 1500)); T.worldClock.scale = 0; T.setCamera(...p); }, [POSES[p], h]);
-  if (!process.argv.includes('--no-shots')) for (const v of ['base', 'base', ...vs.filter((x) => x !== 'base' && x !== 'hidden')]) {
-    const tag = v + (v === 'base' && fs.existsSync(path.join(OUT, 'base-north20.png')) ? '2' : ''); await set('north', 20); await page.waitForTimeout(5000);
-    await ev((v: string) => { (window as any).__spike.V[v](true); }, v); await shot(`${tag}-north20`); await set('south', 20); await page.waitForTimeout(8000); await shot(`${tag}-south20`); await set('north', 13); await page.waitForTimeout(8000); await shot(`${tag}-north13`);
-    await ev((v: string) => { (window as any).__spike.V[v](false); }, v); prog(`shots ${tag}`);
-  }
   const w = await ev(() => { const w = (window as any).__wgpu; return w ? { lost: w.lost, errorCount: w.errorCount, errors: w.errors.slice(0, 6), failed: w.failed.map((f: any) => [f.label, f.message.slice(0, 160)]), bundles: w.bundles, executed: w.executed } : null; }); meta.wgpu = w; console.log('wgpu ' + JSON.stringify(w)?.slice(0, 1500));
 } catch (e) { meta.error = String(e); prog(`ERROR ${e}`); console.log('ERROR ' + e); }
 meta.errs = errs; console.log('console errors ' + errs.length + ' ' + JSON.stringify(errs.slice(0, 5)));
