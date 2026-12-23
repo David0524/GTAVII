@@ -69,14 +69,31 @@ test('with no budget at all, everyone is complete or absent in every frame, and 
   assert.equal(whole, crowd.length);
 });
 test('what is put off is served by nearness and size, people and cars first, not in drawing order', () => {
-  const f = fake(10), eye = new THREE.Vector3(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
+  const f = fake(10), eye = new THREE.PerspectiveCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
   const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };
   const box = (n: string, x: number, size = 1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size)); m.name = n; return at(m, x); };
   const ped = new THREE.Group(); ped.name = 'character:ped:1'; const pb = obj({ name: 'ped body' }), ph = obj({ name: 'ped head' }); ped.add(pb, ph); at(ped, 12);
   const list = [box('far detail', 90), box('near detail', 10), box('building', 30, 40), pb, ph, obj({ name: 'player' })], order: string[] = [];
-  for (let n = 0; n < 8; n++) { const was = new Set(f.drawn); f.drawn.length = 0; b.frame(0, () => { for (const o of list) (f.r._handleObjectFunction as (o: unknown) => void)(o); }); for (const d of f.drawn) if (!was.has(d) && !order.includes(d)) order.push(d); if (n === 0) assert.ok(f.drawn.includes('player')); }
+  for (let n = 0; n < 8; n++) { const was = new Set(f.drawn); f.drawn.length = 0; b.frame(0, () => { for (const o of list) (f.r._handleObjectFunction as (...a: unknown[]) => void)(o, 0, 0, eye); }); for (const d of f.drawn) if (!was.has(d) && !order.includes(d)) order.push(d); if (n === 0) assert.ok(f.drawn.includes('player')); }
   // the first frame knows no better than drawing order; after that the building's shell and the person beat the near detail
   assert.deepEqual(order, ['far detail', 'player', 'building', 'ped body', 'ped head', 'near detail']);
+});
+test('shadow passes cannot starve the picture, and nothing casts a shadow before it is drawn itself', () => {
+  const f = fake(10), eye = new THREE.PerspectiveCamera(), sun = new THREE.OrthographicCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, undefined, eye);
+  const mk = (n: string) => { const m = new THREE.Mesh(new THREE.BoxGeometry()); m.name = n; return m; }, h = f.r as { _handleObjectFunction: unknown };
+  const names = ['a', 'b', 'c', 'd', 'e'], pics = names.map(mk);
+  // the caster and the picture are one object with two materials: two names in the fake, one key in the budget
+  const draw = (o: THREE.Object3D, n: string, cam: THREE.Camera) => { const was = o.name; o.name = n; (h._handleObjectFunction as (...a: unknown[]) => void)(o, 0, 0, cam); o.name = was; };
+  let frames = 0;
+  for (; frames < 40; frames++) {
+    f.drawn.length = 0;
+    b.frame(0, () => { for (const o of pics) draw(o, `shadow ${o.name}`, sun); for (const o of pics) draw(o, o.name, eye); });
+    if (frames > 0) for (const d of f.drawn) if (d.startsWith('shadow ')) assert.ok(f.drawn.includes(d.slice(7)), `frame ${frames}: ${d} without its body`);
+    if (names.every((n) => f.drawn.includes(n))) break;
+  }
+  assert.ok(frames <= 6, `the picture was complete after ${frames} frames`);
+  for (let n = 0; n < 40; n++) { f.drawn.length = 0; b.frame(0, () => { for (const o of pics) draw(o, `shadow ${o.name}`, sun); for (const o of pics) draw(o, o.name, eye); }); }
+  assert.equal(f.drawn.length, 10); // and the shadows all arrive
 });
 test('an object disposed before it was ever built does not release bindings it never took', () => {
   const f = fake(1), released: object[] = [], dropped: object[] = [], done = {}, never = {}, data = new Map<object, object>([[done, { initialized: true }]]);

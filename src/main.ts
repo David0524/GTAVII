@@ -143,9 +143,6 @@ async function main() {
   installShadowDepthOnly(renderer);
   const nodeBuilds = installNodeBuildStats(renderer);
   const frameState = frameStateGuard(renderer);
-  const buildEye = new THREE.Vector3(); let leadRoot: THREE.Object3D | null = null; // set each frame: the budget serves the nearest first, and never puts the player off
-  const isLead = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (o === leadRoot) return true; return false; };
-  const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => (o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) || (!!leadRoot && isLead(o)), buildEye); // new shaders built per frame
   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
   const ultraLadder = quality.name === 'ultra' && (backend === 'webgpu' || params.get('ultrapost') === '1');
   const autoqKey = () => `${quality.name}|${backend}|${screen.width}x${screen.height}${ultraLadder ? '|u1' : ''}`;
@@ -165,6 +162,9 @@ async function main() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.15, 30000);
+  let leadRoot: THREE.Object3D | null = null; // set each frame: the budget never puts the player off
+  const isLead = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (o === leadRoot) return true; return false; };
+  const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => (o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) || (!!leadRoot && isLead(o)), camera); // new shaders built per frame
   links.setFocus(camera.position); // queued links go nearest-first from the main camera
   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
   const atmosphere = new Atmosphere(scene);
@@ -2042,8 +2042,9 @@ async function main() {
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
       const draw = () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); };
-      leadRoot = body.object; buildEye.setFromMatrixPosition(camera.matrixWorld);
-      try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : 4, () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
+      leadRoot = body.object;
+      // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames
+      try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
       finally {
         shadowWarm.end();
         if (w) {

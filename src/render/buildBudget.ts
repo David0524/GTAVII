@@ -15,7 +15,8 @@
  * objects `drawNow` names are never put off (the crowd's mesh drops its instance atlas once onBeforeRender has run). Whoever waits is served by importance, not by where the frame meets
  * them: shadows are drawn before the picture and used the allowance up, and the player stayed away for minutes (WebGPU
  * Ultra 23 Dec). What was put off is ranked by nearness and size, people and cars first, and the next frame's first build
- * is kept for the top one. `watchedSkipped` tells the warm pass that a slice isn't done.
+ * is kept for the top one. Shadow passes come after the picture: what the picture still waits for casts no shadow either (a
+ * shadow without a body looks worse than neither), and while anything waits, shadows get one build every fourth frame. `watchedSkipped` tells the warm pass that a slice isn't done.
  */
 import type * as THREE from 'three/webgpu';
 import { Object3D as THREE_Object3D } from 'three/webgpu';
@@ -31,7 +32,7 @@ type R = {
 };
 export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number } }
 
-export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, eye?: THREE.Vector3): BuildBudget {
+export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, view?: THREE.Camera): BuildBudget {
   const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 } };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
   // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
@@ -45,15 +46,17 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   const personOf = (o: THREE.Object3D) => { for (let n: THREE.Object3D | null = o; n; n = n.parent) if (n.name.startsWith('character:')) return n; return null; };
   /** who gets the next frame's first build (a person's root, or the object), and the best of those put off this frame */
   let next: object | null = null, served = false, best: object | null = null, bestScore = Infinity;
+  /** what the picture put off last frame, and is putting off in this one */
+  let waiting = new Set<object>(), waits = new Set<object>(), frameNo = 0, shadowBuilt = false;
   const score = (o: Hooked, who: THREE.Object3D | null) => {
-    const m = (who ?? o).matrixWorld.elements, e = eye!; let x = m[12], y = m[13], z = m[14], R = 1;
+    const m = (who ?? o).matrixWorld.elements, e = view!.matrixWorld.elements; let x = m[12], y = m[13], z = m[14], R = 1;
     if (!who && o.geometry) {
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
       const c = o.geometry.boundingSphere!.center; R = o.geometry.boundingSphere!.radius * o.matrixWorld.getMaxScaleOnAxis();
       x = m[0] * c.x + m[4] * c.y + m[8] * c.z + m[12]; y = m[1] * c.x + m[5] * c.y + m[9] * c.z + m[13]; z = m[2] * c.x + m[6] * c.y + m[10] * c.z + m[14];
     }
     let live = !!who; for (let n: THREE.Object3D | null = o; n && !live; n = n.parent) live = n.name.startsWith('vehicle');
-    const d = Math.max(0.5, Math.hypot(x - e.x, y - e.y, z - e.z) - R);
+    const d = Math.max(0.5, Math.hypot(x - e[12], y - e[13], z - e[14]) - R);
     return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (live ? 4 : 1) : 1e9;
   };
   const direct = r._renderObjectDirect;
@@ -74,13 +77,17 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     // the arguments three itself passes on (object, material, scene, camera, lights, context, clipping, pass id)
     const ro = r._objects.get(a[0], a[1], a[2], a[3], a[4], r._currentRenderContext, a[6], a[7]);
     const ready = r._nodes.get(ro).nodeBuilderState !== undefined || r._nodes.nodeBuilderCache.has(r._nodes.getForRenderCacheKey(ro)), spent = built > 0 && left <= 0;
-    const who = personOf(o), key = who ?? o; let go = ready || (!spent && (!next || served || key === next));
+    const who = personOf(o), key = who ?? o, shadow = !!view && a[3] !== view;
+    if (shadow && waiting.has(key)) return;
+    const own = shadow && waiting.size > 0, turn = !next || served || key === next; // `own`: the shadows' own share, not taken from the picture's
+    let go = ready || (own ? frameNo % 4 === 0 && !shadowBuilt : !spent && turn);
     if (who) {
       let m = people.get(r._currentRenderContext); if (!m) people.set(r._currentRenderContext, (m = new Map()));
       const had = m.get(who); if (had === undefined) m.set(who, go); else go = had;
     }
-    if (!go) { if (!ready) { api.skipped++; if (api.watch?.has(o)) api.watchedSkipped++; api.stats.deferred++; if (eye) { const v = score(o, who); if (v < bestScore) { bestScore = v; best = key; } } } return; }
+    if (!go) { if (!ready) { api.skipped++; if (api.watch?.has(o)) api.watchedSkipped++; api.stats.deferred++; if (view) { if (!shadow) waits.add(key); const v = score(o, who) + (shadow ? 1e6 : 0); if (v < bestScore) { bestScore = v; best = key; } } } return; }
     if (ready) return direct.apply(r, a);
+    if (own) { shadowBuilt = true; api.stats.builds++; return direct.apply(r, a); }
     if (key === next) served = true;
     const t = now();
     try { return direct.apply(r, a); } finally { left -= now() - t; built++; api.stats.builds++; }
@@ -89,6 +96,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   api.frame = (ms, f) => {
     if (active) return f();
     active = true; left = ms; built = 0; people.clear(); api.skipped = 0; api.watchedSkipped = 0; next = best; served = false; best = null; bestScore = Infinity;
+    [waiting, waits] = [waits, waiting]; waits.clear(); frameNo++; shadowBuilt = false;
     try { return f(); } finally { active = false; }
   };
   return api;
