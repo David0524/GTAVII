@@ -65,22 +65,22 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
   m01_offer: () => {
     const up = norm([-30.9, -79.5]) /* Broadway, uptown */, west: XZ = [-up[1] * -1 * -1, up[0]] ;
     const wn = norm([-0.932, 0.362]); void west;
-    const P: XZ = [-263.8, -680.5]; // Broadway's west sidewalk against the Corwin's wall (1.8 m clear, tools/ui/footprints.ts). It was 8 m west of this, inside the building
+    const P: XZ = [-270.87, -695.75]; // under SANTOS LUNCHEONETTE's awning on Broadway, on the sidewalk (exteriors 1f8e12bd). The old marks were inside the Corwin's building
     const esb = norm([-131 - P[0], -861 - P[1]]);
     const teddy: Mark = { at: add(P, esb, -0.62) }, mayhew: Mark = { at: add(P, esb, 0.62), second: true };
     const corwin: XZ = [-290, -680];
     const S = 1 as const; // camera keeps Teddy's left / Mayhew's right of the line
     const g = groundY(teddy);
-    // the crane: over Broadway 40 m uptown, where the whole tower is clear above the roofs, down to the crossing with W 31st,
-    // looking back up at the two of them against the Corwin's wall
-    const top: V3 = [-262, r2(g + 80), -719], down: V3 = [-258.5, r2(g + 1.7), -667.5];
+    // the crane: over Broadway a little uptown, where the whole tower is clear above the roofs, down to the roadway, looking up
+    // the sidewalk to the two of them in the luncheonette's light
+    const top: V3 = [-262, r2(g + 80), -719], down: V3 = [-261.8, r2(g + 1.7), -686];
     return {
       anchor: { x: r2(P[0]), z: r2(P[1]) },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, mayhew: { cast: 'char.carl_mayhew', height: 1.86, after: 'despawn' } },
       shots: {
         // the crane down (script: the Empire State lit up above the rooftops). It opens 80 m over
         // Broadway (nearer the corner a 137 m tower hides the Empire State, and from the sidewalk nothing holds both) and comes
-        // down Broadway to the crossing, the pair up the sidewalk ahead. Opens on a cut with the place card (a blend from play would fly the lens up out of the
+        // down Broadway to street level, the pair under the awning ahead. Opens on a cut with the place card (a blend from play would fly the lens up out of the
         // gameplay camera)
         s1: { camera: { keys: [{ t: 0, pos: top, look: [-131, 262, -861], lensMm: 24, focusM: 230, fStop: 8 },
           { t: 0.8, pos: top, look: [-131, 262, -861], lensMm: 24, focusM: 230, fStop: 8, ease: 'linear' },

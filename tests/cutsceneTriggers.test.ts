@@ -10,9 +10,9 @@ import { walkDialogue, type Requires, type WalkState } from '../src/mission/dial
 
 const J = <T>(p: string) => JSON.parse(fs.readFileSync(p, 'utf8')) as T;
 const table = J<{ triggers: SceneTrigger[] }>('content/cutscene_triggers.json').triggers;
-const missions = new Map(fs.readdirSync('content/missions', { recursive: true }).map(String).filter((f) => f.endsWith('.json')).map((f) => J<{ id: string; objectives?: { id: string; type: string; script?: string }[] }>(`content/missions/${f}`)).filter((m) => m?.id).map((m) => [m.id, m]));
-/** scripts nobody has placed in a mission yet (asked of narrative); take a line out when its trigger lands */
-const UNPLACED = new Set(['side_screening']);
+const missions = new Map(['content/missions', 'content/side'].flatMap((dir) => fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.json')).map((f) => J<{ id: string; objectives?: { id: string; type: string; script?: string }[] }>(`${dir}/${f}`))).filter((m) => m?.id).map((m) => [m.id, m]));
+/** the screening ends either of two side stories */
+const TWICE = new Set(['side_screening']);
 /** written, not staged yet: these stay spoken dialogue (index.ts isBlocked); take one out when its layout lands */
 const UNBLOCKED = ['m06_payout_table', 'm07_yes', 'm12_lunch_counter', 'm15_vault_door', 'm18_the_count', 'm20_the_meeting', 'm25_the_car', 'm29_the_choice'];
 const load = (id: string) => {
@@ -21,9 +21,9 @@ const load = (id: string) => {
 };
 const doc = (script: string) => J<{ id: string; lines: (SceneLine & { speaker: string })[] }>(`content/dialogue/${script.replace(/^dlg\./, '')}.json`);
 
-test('every cutscene has exactly one trigger, and every trigger a script and its own dialogue objective', () => {
+test('every cutscene has its trigger, and every trigger a script and its own dialogue objective', () => {
   const ids = fs.readdirSync('content/cutscenes').filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-  for (const id of ids) assert.equal(table.filter((t) => t.cutscene === `cut.${id}`).length, UNPLACED.has(id) ? 0 : 1, `triggers for ${id}`);
+  for (const id of ids) assert.equal(table.filter((t) => t.cutscene === `cut.${id}`).length, TWICE.has(id) ? 2 : 1, `triggers for ${id}`);
   for (const t of table) {
     assert.ok(ids.includes(t.cutscene.slice(4)), `${t.cutscene} has no script`);
     const o = missions.get(t.mission)?.objectives?.find((x) => x.id === t.objective);

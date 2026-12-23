@@ -49,7 +49,7 @@ export class Timeline {
     this.shots = this.shots.flatMap((s) => {
       if (s.waitFor === 'choice' && s.choices && !plays(s.choices)) return []; // a choice this path never asks
       const all = (s.dialogue ?? []).filter((d) => !(s.waitFor === 'choice' && refOf(d) === s.choices)), kept = all.filter((d) => plays(refOf(d)));
-      if (kept.length === all.length) return [s];
+      if (kept.length === all.length) return [{ ...s }]; // a copy: durations stretch to the voices here, and the scene is built again after every choice
       if (!kept.length && s.waitFor !== 'choice') return [];
       // the rest closes up: authored times were laid out round the lines that are gone
       const c: Shot = { ...s, dialogue: kept.map(refOf) }; trimmed.add(c); return [c];

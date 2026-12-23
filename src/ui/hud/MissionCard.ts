@@ -16,6 +16,7 @@ export interface MissionEnd { result: 'passed' | 'failed'; /** a side job (the c
 
 /** The runtime's fail codes in a sentence (anything else is narrative's own line, kept). */
 const WHY: Record<string, string> = {
+  caught: 'They caught up with you.',
   wasted: 'You went down.', died: 'You went down.', arrested: 'They took you in.', spotted: 'You were seen.', failed: 'It came apart.',
   timeout: 'You ran out of time.', time: 'You ran out of time.', lost: 'You lost them.', abandoned: 'You walked away from it.', left: 'You walked away from it.',
 };

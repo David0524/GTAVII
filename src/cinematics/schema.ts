@@ -248,7 +248,7 @@ export function extractLayout(scene: Cutscene, script: Cutscene): CutsceneLayout
     const au = (s.audio ?? []).filter((a): a is { t: number; cue: string } => typeof a === 'object'); if (au.length) L.audio = au;
     if (s.film && !Array.isArray(s.film)) L.film = { ...s.film };
     const tm: Record<string, { t?: number; seconds?: number }> = {};
-    for (const d of s.dialogue ?? []) if (typeof d === 'object' && (d.t !== undefined || d.seconds !== undefined)) tm[d.ref] = { ...(d.t !== undefined && { t: d.t }), ...(d.seconds !== undefined && { seconds: d.seconds }) };
+    for (const d of s.dialogue ?? []) if (typeof d === 'object' && (d.t !== undefined || d.seconds !== undefined || d.overlap !== undefined)) tm[d.ref] = { ...(d.overlap !== undefined && { overlap: d.overlap }), ...(d.t !== undefined && { t: d.t }), ...(d.seconds !== undefined && { seconds: d.seconds }) };
     if (Object.keys(tm).length) L.dialogueTiming = tm;
     const ln = s.notes?.match(/layout: (.*)$/); if (ln) L.notes = ln[1];
     out.shots[s.id] = L;
