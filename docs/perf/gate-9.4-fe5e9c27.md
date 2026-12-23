@@ -44,6 +44,16 @@ The textures-only limit is live + 25% = **83.8 MB**. The earlier "~97 MB" came f
 
 RTs grew by 14 MB, all from those atlases: 8 MB colour plus 6 MB depth. Both targets keep a depth buffer that only the one-time bake uses; dropping it after the bake would return 6 MB.
 
+**Oversight's rule, 12-23: Low is judged on textures + RTs.** Limit 94.3 MB (live 75.4 + 25%). 01247ab1 is at 104.0 MB: **FAIL by about 10 MB**, so the textures-only PASS above no longer decides step 1. Rerun once the impostor depth buffers and the Low sky cap are in.
+
+Owners of the large uncompressed buckets (engine, matched by size, not traced):
+- 2048×2128: street-name signs (engine)
+- 1725×1024 half-float: crowd bone atlas (characters)
+- 2048×512: sky keyframes (engine)
+- 1024×512 float32: reflectEnv (vehicles)
+- 1024×1536 R8: storefront lettering (engine)
+- 2 × 1024×768: tree impostors (vegetation), confirmed in source
+
 ## 2. New Game on fe5e9c27, one run per build: NOT SETTLED, repeats running
 Method: run.ts `--notime --gl --phases=boot,intro,dialogue,walk`, without KHR_parallel_shader_compile, SwiftShader. Each cell is 9.3.4 → fe5e9c27.
 
