@@ -17,8 +17,18 @@ const ARCH = ['npc.commuter', 'npc.shopper', 'npc.loiterer', 'npc.gc_commuter'];
 /** --pool <dir>: also the files the game loads (src/characters/crowd/bakedPool.ts). --pack: writes pool.json over what --out and --pool hold */
 const pool = arg('pool', ''); if (pool) fs.mkdirSync(pool, { recursive: true });
 if (args.includes('--pack')) {
-  const people = fs.readdirSync(out).filter((f) => /^\d+\.json$/.test(f)).map((f) => { const i = parseInt(f), r = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')); return { i, seed: r.seed, archetype: r.archetype, headId: r.headId, verts: r.low.verts, tris: r.low.tris, sex: r.sex, age: r.age }; }).filter((p) => !EXCLUDE.has(p.seed) && p.age >= MIN_AGE).sort((a, b) => a.i - b.i);
-  fs.writeFileSync(path.join(pool, 'pool.json'), JSON.stringify({ w: 512, h: 384, people })); console.log('pool', people.length); process.exit(0);
+  // reject.json: choose.py's list (seed -> reason). Rejected people are left out of the pool, and their files are never copied to the game
+  const reject = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/crowd/bake/reject.json'), 'utf8')) as Record<string, string>;
+  const all = fs.readdirSync(out).filter((f) => /^\d+\.json$/.test(f)).map((f) => { const i = parseInt(f), r = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')); return { i, seed: r.seed, archetype: r.archetype, headId: r.headId, verts: r.low.verts, tris: r.low.tris, sex: r.sex, age: r.age }; }).filter((p) => !EXCLUDE.has(p.seed) && !reject[p.seed] && p.age >= MIN_AGE).sort((a, b) => a.i - b.i);
+  // the game takes the first N (44 on High): 45% women as long as they last, and the scanned face used least so far next
+  const people: typeof all = [], used = new Map<string, number>(); let w = 0;
+  while (all.length) {
+    const wantW = w < 0.45 * (people.length + 1), of = all.filter((p) => (p.sex < 0.5) === wantW), from = of.length ? of : all, n = (p: (typeof all)[0]) => (p.headId ? used.get(p.headId) ?? 0 : 0);
+    const p = from.reduce((a, b) => (n(b) < n(a) ? b : a)); all.splice(all.indexOf(p), 1); people.push(p); if (p.sex < 0.5) w++; if (p.headId) used.set(p.headId, n(p) + 1);
+  }
+  const dest = arg('copy', ''); if (dest) { fs.mkdirSync(dest, { recursive: true }); for (const p of people) for (const f of [`${p.i}.bin`, `${p.i}.webp`, `${p.i}_m.webp`]) fs.copyFileSync(path.join(pool, f), path.join(dest, f)); }
+  console.log('women in the first 44:', people.slice(0, 44).filter((p) => p.sex < 0.5).length);
+  fs.writeFileSync(path.join(dest || pool, 'pool.json'), JSON.stringify({ w: 512, h: 384, people })); console.log('pool', people.length); process.exit(0);
 }
 async function main() {
   const port = 7000 + Math.floor(Math.random() * 900), sv = spawn('npx', ['vite', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'pipe', detached: true });
