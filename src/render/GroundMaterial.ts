@@ -101,7 +101,7 @@ export function createGroundMaterial(): GroundMaterial {
   const ratioL: any = dot(ratioC, vec3(0.2126, 0.7152, 0.0722));
   const water: any = groundWater({ n2, n3, n4, fine, onRoad, joint, slab: slabTone }).toVar();
   const isPark = k.greaterThan(1.5).and(k.lessThan(2.5)), isPaint = k.greaterThan(19.5), isCurb = k.greaterThan(9.5).and(k.lessThan(19.5));
-  const drunk: any = select(isPaint, float(0.82), select(isCurb, float(0.68), select(isPark, float(0.62), select(onRoad, float(0.3) /* STYLE_GUIDE asphalt.wet / asphalt.dry */, float(0.45)))));
+  const drunk: any = select(isPaint, float(0.82), select(isCurb, float(0.68), select(isPark, float(0.62), select(onRoad, (wetU.dark as any).x, (wetU.dark as any).y))));
   const shine: any = select(isPark, float(0), select(isCurb, float(0.5), float(1)));
   m.colorNode = col.mul(mix(vec3(1), ratio, w.mul(albK))).mul(mix(float(1), drunk, water.x)).mul(float(1).sub(water.y.mul(0.2)))
     .mul(mix(float(1), clamp(ratioL.mul(1.5).sub(0.5), 0.25, 1.35), w.mul(water.x).mul(select(onRoad, float(0.8), float(0.35))))); // wet stone: the gaps between the stones go near black, the stones keep their tone

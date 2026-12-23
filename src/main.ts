@@ -235,6 +235,7 @@ async function main() {
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object);
   weatherParams(params);
+  { const d = params.get('wetdark')?.split(',').map(Number); if (d && d.length === 2 && d.every((v) => v > 0 && v <= 1)) wetU.dark.value.set(d[0], d[1]); }
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   wetWall(world.buildingMat, { drink: 0.62, gloss: 0.12, runs: false }); // before the lamps: their light on it darkens too
   for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
