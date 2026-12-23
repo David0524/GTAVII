@@ -1475,8 +1475,8 @@ were in the default eSpeak set as well.
 2. **Eight more had pronouns only deep in their entry** (Tina Mercado, Ray Bauer, Vic Prentiss, Marcus Teague, Gordon
    Whitlock, Maureen Kehoe, the bondsman, Ida Lorne). They got a neutral voice in eSpeak (Whitlock a woman's, Ida a
    man's) and in Kokoro **a different voice on every line**. They are now listed in `tools/audio/casting.json`
-   `pronouns` with the words in the content that say so; none is taken from a name. Dr. Osei's pronouns are nowhere in
-   the content: one fixed voice for now, and narrative has been asked.
+   `pronouns` with the words in the content that say so; none is taken from a name. Narrative confirmed all eight
+   and gave Dr. Osei's (288167365), which the content had nowhere; their cast check now requires the field.
 3. **Pairs sharing a base voice in a scene:** 16 in Kokoro (Nick and Teddy, two leads, in 5 scenes; Tina and Delphine
    in 12), 7 in eSpeak. Now 0 in both.
 

@@ -124,6 +124,38 @@
   "char.ida_lorne": {
    "is": "she",
    "because": "a cane she resents"
+  },
+  "char.dr_osei": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.sgt_bauman": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.det_fisk": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.albert_pruss": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.cas_wojcik": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.dutch_galloway": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.sully_garage": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.sgt_greer": {
+   "is": "she",
+   "because": "pronouns field, narrative 288167365"
   }
  }
 }
