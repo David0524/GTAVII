@@ -34,6 +34,7 @@ import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
 const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
+const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries, speakerName } from './cinematics/content';
@@ -1164,6 +1165,17 @@ async function main() {
   // gameplay fh24 / oversight P1: UI's Choices.ask keeps only the newest resolver, so a choice menu replaced by another
   // (or closed by a screen opening over it) never answers and its asker waits forever (the elevator stuck in 'choosing').
   // Every resolver here is a Promise's, so answering the superseded one with null is safe (a no-op if it was answered).
+  /** Play as another lead: the one before gets out of his car (it waits for him) and stays where he is. `to`: the next
+   *  scene's place; else wherever the new lead was. UI's lead picker and the missions' switch_to both come here. */
+  const changeLead = (id: string, to: { x: number; z: number } | null): boolean => {
+    if (!party.leads.has(id) || id === party.activeId) return false;
+    driving?.leaveFor(party.activeId); storeActiveLead();
+    if (!party.switchTo(id)) return false;
+    driving?.backTo(id);
+    const at = party.active.at; if (to) Object.assign(at, { x: to.x, z: to.z, y: heightAt(to.x, to.z) + SIDEWALK_H });
+    player.teleport(at.x, at.y, at.z, at.heading); placeAt(); spawnLeadBody(); uiEvents.emit('lead', { id: id as never });
+    return true;
+  };
   let openChoice: ((id: string | null) => void) | null = null;
   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
@@ -1322,8 +1334,7 @@ async function main() {
     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
     act: (a) => {
       if (a.kind === 'switchLead') {
-        storeActiveLead(); if (!party.switchTo(a.lead)) return { ok: false, text: 'Not available' };
-        const t = party.active.at; player.teleport(t.x, t.y, t.z, t.heading); placeAt(); spawnLeadBody(); uiEvents.emit('lead', { id: a.lead }); return { ok: true };
+        return changeLead(a.lead, null) ? { ok: true } : { ok: false, text: 'Not available' };
       }
       if (a.kind === 'waypoint') return { ok: true };
       if ((a.kind === 'buy' || a.kind === 'sell') && gp) {
@@ -1444,6 +1455,8 @@ async function main() {
     prompts: () => (driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
     newGame: () => {
+      // how the leads feel about people when the story opens (narrative's relationship_seeds.json; every trust gate counts from these)
+      narrativeState.relationships = { ...(RELATIONSHIP_SEEDS.seeds ?? {}), ...narrativeState.relationships };
       loadReport.mark('new-game');
       // M1's named cast (its giver and escort) prebuilt behind the card (?prebuild=0 turns it off, for A/B card times)
       if (params.get('prebuild') !== '0') { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
@@ -1568,6 +1581,17 @@ async function main() {
       payLead,
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
+      switchLead: async (lead, to, cut) => {
+        const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
+        document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
+        const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+        try {
+          if (cut !== 'hard') await wait(550);
+          const ok = changeLead(lead, to);
+          for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
+          return ok;
+        } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
+      },
       wanted: () => { const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string } } | undefined; const ph = g?.player && g.policeSys?.phase(g.player.id); return !!ph && ph !== 'none' && ph !== 'cooling'; },
       addMoney: (cents) => payLead(party.activeId, cents),
       waitTo: (t) => setTime(t),
@@ -1918,6 +1942,7 @@ async function main() {
     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
     if (missions && sim && (keepClearT -= dt) <= 0) {
       keepClearT = 0.5;
+      worldClock.nextPinnedDate = missions.pinnedDate(); // the calendar waits for the story
       const pts = missions.keepClearPoints(), key = pts.map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(';');
       if (key !== keepClearKey) { keepClearKey = key; sim.setKeepClear(pts); }
     }

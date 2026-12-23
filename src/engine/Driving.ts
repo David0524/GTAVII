@@ -28,7 +28,7 @@ export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + 
 
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface ParkedRef { id: number; vclass: string; variant: number; x: number; z: number; yaw: number }
-interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void }
+interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string }
 
 export interface DrivingDeps {
   quality: Quality; physics: Physics; scene: THREE.Object3D; input: Input; player: PlayerController;
@@ -263,6 +263,14 @@ export class Driving {
   }
   private roleOf = new Map<Owned, string>();
   private roleSlot = new Map<Owned, number[]>();
+  /** The story goes over to another lead: this one gets out, and his car waits for him (one each). */
+  leaveFor(lead: string) {
+    const o = this.car; if (!o) return;
+    for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined;
+    this.tryExit(true); o.keptFor = lead;
+  }
+  /** This lead is being played again: his car is an ordinary one from here on. */
+  backTo(lead: string) { for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined; }
   /** The mission ended: its car goes unless the player is driving it (then it stays an ordinary owned car). */
   releaseRole(role: string) {
     const o = this.roleCars.get(role); if (!o) return;
@@ -378,7 +386,7 @@ export class Driving {
     // cars left far behind go back to the pool
     for (let k = this.cars.length - 1; k >= 0; k--) {
       const c = this.cars[k]; if (c === this.car) continue;
-      if (!this.roleOf.has(c) && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
+      if (!this.roleOf.has(c) && !c.keptFor && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
     }
   }
 

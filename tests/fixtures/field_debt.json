@@ -8,7 +8,6 @@
  "objective.checkpointAfterMarker",
  "objective.collect",
  "objective.cover",
- "objective.cut",
  "objective.fallback",
  "objective.fallbackType",
  "objective.finish",

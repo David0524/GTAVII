@@ -13,9 +13,9 @@ const set = (s: string) => new Set(s.trim().split(/\s+/));
 const READ = {
   objective: set(`id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
     enemyWeapons waves requireNoHeat durationSec witness catchDistanceM vehicle vehicleOptional seconds until calm herd pickup item
-    onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint`),
+    onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut`),
   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
-  effects: set('setFlags setRelationships items'),
+  effects: set('setFlags setRelationships relationships items'),
   line: set('id speaker emotion text choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice'),
   choice: set('id text goto confirm if requires disabledText setFlags setRelationships money'),
   requires: set('all any none atLeast relationship money'),

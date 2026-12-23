@@ -373,6 +373,8 @@ export class Gameplay {
   // ------------------------------------------------------------------ contract: bindings
   bindPlayer(p: PlayerBinding) {
     const prev = this.player;
+    if (this.stateLead && this.stateLead !== p.lead) this.swapLead(this.stateLead, p.lead, p.id);
+    this.stateLead = p.lead;
     if (prev && prev.id !== p.id) { this.healthSys.remove(prev.id); this.melee.remove(prev.id); this.actors.delete(prev.id); }
     this.player = p;
     { const L = this.reg.leads.get(p.lead); if (L?.home && L.homeAt) this.noteAddress({ id: L.home, name: `${L.name}'s place`, x: L.homeAt[0], z: L.homeAt[1], note: 'home' }); } // the first line in his notebook
@@ -384,6 +386,24 @@ export class Gameplay {
     this.actors.set(p.id, { id: p.id, kind: 'player', team: 'player', pos: () => p.position(), yaw: () => yawOf(p.aim().dir), stance: () => this.playerStance() });
     this.melee.remove(p.id);
     this.melee.add(p.id, { pos: p.position(), yaw: 0, weapon: this.meleeWeapon(), profile: this.profileOf(p.lead, false), team: 'player' });
+  }
+  /** whose health and trouble the player's id carries now, and the health of the leads who are not being played */
+  private stateLead: string | null = null;
+  private awayHealth: Record<string, unknown> = {};
+  /**
+   * Another lead takes over the player's body: injuries, and what the police have on him, stay with the one who earned
+   * them. The police go on looking for someone who is not on the street, lose him, and still know him when he is back.
+   */
+  private swapLead(from: string, to: string, id: string) {
+    const h = this.healthSys.serialize(id); if (h) this.awayHealth[from] = h;
+    this.healthSys.remove(id);
+    const prof = this.reg.lead(to); this.healthSys.register(id, { maxHp: prof.maxHp, regenCeiling: prof.regenCeiling, isPlayer: true, armor: this.inv.ensure(to).armor });
+    const back = this.awayHealth[to]; if (back) { this.healthSys.deserialize(id, back as never); delete this.awayHealth[to]; }
+    for (const [a, b] of [[id, `${id}@${from}`], [`${id}@${to}`, id]]) {
+      for (const r of this.policeSys.reports) if (r.perp === a) r.perp = b;
+      for (const f of this.policeSys.onFile) if (f.perp === a) f.perp = b;
+      for (const w of this.witnesses.list.values()) if (w.perp === a) w.perp = b;
+    }
   }
   bindSim(sim: SimBinding) {
     this.sim = sim;
@@ -4112,8 +4132,9 @@ export class Gameplay {
   // ------------------------------------------------------------------ save
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
+    Object.assign(health, this.awayHealth);
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), storyDone: this.storyMissionsDone, phone: { dir: this.phoneDir.serialize(), slips: this.slips.serialize(), cage: [...this.cage], bags: this.callLines.serialize() }, notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { stateLead: this.stateLead ?? undefined, teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), storyDone: this.storyMissionsDone, phone: { dir: this.phoneDir.serialize(), slips: this.slips.serialize(), cage: [...this.cage], bags: this.callLines.serialize() }, notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -4157,7 +4178,10 @@ export class Gameplay {
     this.questStates.clear(); for (const [k, v] of Object.entries(((s as any).questStates ?? {}) as Record<string, 'discovered' | 'after'>)) this.questStates.set(k, v);
     if ((s as any).bodies) this.bodies.restore(((s as any).bodies as any[]).map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : this.time + b.discoverAt })));
     if (this.player) {
-      const h = (s.health as any)?.[this.player.lead]; if (h) this.healthSys.deserialize(this.player.id, h);
+      const all = { ...((s.health as Record<string, unknown>) ?? {}) }, mine = this.player.lead, was = (s as { stateLead?: string }).stateLead ?? mine;
+      const h = all[was]; if (h) this.healthSys.deserialize(this.player.id, h as never); delete all[was]; this.awayHealth = all;
+      if (was !== mine) this.swapLead(was, mine, this.player.id); // a checkpoint or a save of another lead
+      this.stateLead = mine;
       this.pc.weapon = this.inv.ensure(this.player.lead).equipped; this.guns.clear();
     }
   }

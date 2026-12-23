@@ -23,7 +23,7 @@ import { CarryOnGuard } from '../gameplay/integration/carryOn';
 
 export interface MissionDef {
   id: string; title: string; number?: number; act?: number; playAs?: string; giver?: string;
-  requires?: { flags?: string[]; notFlags?: string[]; act?: number; timeWindow?: [string, string]; dateRange?: [string, string] };
+  requires?: { missionsDone?: string[]; flags?: string[]; notFlags?: string[]; act?: number; timeWindow?: [string, string]; dateRange?: [string, string] };
   start: { type: 'talk' | 'auto' | 'enter_interior'; who?: string; at?: string; marker?: string };
   /** side pieces (content/side): no `start`; they begin on walking up to `where` (normalized by normalizeSide) */
   kind?: string; where?: string; leads?: string[]; acts?: number[];
@@ -37,7 +37,7 @@ export interface MissionDef {
   locations?: string[];
 }
 /** What a line, a choice, an objective or a job brings about. One shape and one function (MissionRuntime.apply) for all of them. */
-export interface Effects { setFlags?: string[]; setRelationships?: Record<string, number>; items?: string[] }
+export interface Effects { setFlags?: string[]; setRelationships?: Record<string, number>; /** the same, as objectives and rewards write it */ relationships?: Record<string, number>; items?: string[] }
 /** A chase whose quarry is a witness heading to report (M1 o7b): it resolves to exactly one outcome. */
 export interface WitnessSpec { name?: string; from?: string; to?: string; resolve?: string[]; timeoutS?: number; onStopped?: { setFlags?: string[] }; onCalled?: { setFlags?: string[]; heat?: number } }
 export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
@@ -52,6 +52,8 @@ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hin
   requireNoHeat?: boolean;
   /** what finishing it brings: flags the story reads later, prints and papers into the lead's pocket */
   onComplete?: Effects;
+  /** switch_to: the change of lead happens by itself, as this kind of cut */
+  cut?: string;
   /** a chase that is a race to a place (gameplay race.ts) */
   race?: { to?: string; [k: string]: unknown } }
 export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
@@ -124,6 +126,11 @@ export interface MissionHost {
   sideRewards?(r: { vendorPerks?: unknown[]; deferred?: unknown[] }): void;
   /** the police are after the player, or still searching */
   wanted?(): boolean;
+  /**
+   * The story goes on as another lead: change over, at `to` when content names a place (his own whereabouts otherwise),
+   * and resolve when the player has control. False: not possible now (the player changes over by hand).
+   */
+  switchLead?(lead: string, to: { x: number; z: number } | null, cut: string): Promise<boolean>;
   /** the story moves on to this date (YYYY-MM-DD) */
   setDate?(date: string): void;
   /**
@@ -186,6 +193,16 @@ export interface MissionHost {
   skip?(lineKey: string): boolean;
 }
 
+const isDone = (s: unknown) => typeof s === 'string' && s.startsWith('done');
+/** a job of the main story (side pieces repeat, come and go) */
+const isMain = (m: MissionDef) => m.number !== undefined && m.kind !== 'side';
+/** how anyone feels about anyone, from hate to trust */
+const FEELING = 5;
+/** the lead objective `idx` is played by: the last switch before it, else the job's own; undefined when content doesn't say */
+export function leadAt(m: MissionDef, idx: number): string | undefined {
+  for (let i = Math.min(idx, m.objectives.length) - 1; i >= 0; i--) if (m.objectives[i].type === 'switch_to') return m.objectives[i].character ?? m.objectives[i].target;
+  return m.playAs;
+}
 const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + (m || 0); };
 const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b = hm(w[1]); return a <= b ? min >= a && min < b : min >= a || min < b; };
 /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
@@ -204,9 +221,9 @@ export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted',
 const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting for the police to give up */ held?: string } | null = null;
+  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean }>();
-  private interiorsById: Map<string, { address: string; kind?: string }>;
+  private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
   checkT = 0;
   private releaseCompanion: (() => void) | null = null;
   /** a talk start's giver, kept from begin() until the first non-dialogue objective (or the mission ends) */
@@ -216,7 +233,7 @@ export class MissionRuntime {
   /** cast id of the companion now walking with the player (kept across objectives when the same) */
   private companionWho: string | null = null;
 
-  constructor(private host: MissionHost, private places: Places, readonly missions: Map<string, MissionDef>, interiors: { id: string; address: string; kind?: string }[], private placeRecs: Map<string, PlaceRec>) {
+  constructor(private host: MissionHost, private places: Places, readonly missions: Map<string, MissionDef>, interiors: { id: string; address: string; kind?: string; name?: string }[], private placeRecs: Map<string, PlaceRec>) {
     this.interiorsById = new Map(interiors.map((i) => [i.id, i]));
     for (const [id, m] of missions) if (!m.start) missions.set(id, normalizeSide(m));
   }
@@ -241,13 +258,29 @@ export class MissionRuntime {
     if ((r.flags ?? []).some((f) => !st.flags[f])) return false;
     if ((r.notFlags ?? []).some((f) => st.flags[f])) return false;
     if (r.act !== undefined && st.act < r.act) return false;
-    if (r.dateRange && (c.date < r.dateRange[0] || c.date > r.dateRange[1])) return false;
+    if ((r.missionsDone ?? []).some((id) => !isDone(st.missions[id]))) return false;
+    // a night job (21:00-01:00): the hour after midnight belongs to the evening before
+    const w = r.timeWindow, late = !!w && hm(w[0]) > hm(w[1]) && c.minutes < hm(w[1]);
+    const day = late ? new Date(Date.parse(c.date + 'T12:00:00Z') - 86_400_000).toISOString().slice(0, 10) : c.date;
+    // the story's dates say "not before": a job of the main story then waits until it is played (26 of 32 have one day only)
+    if (r.dateRange && (day < r.dateRange[0] || (!isMain(m) && day > r.dateRange[1]))) return false;
     if (r.timeWindow && !inWindow(c.minutes, r.timeWindow)) return false;
     if (m.acts?.length && !m.acts.includes(st.act)) return false;
     if (m.repeatable?.weekday && WEEKDAYS[new Date(c.date + 'T12:00:00Z').getUTCDay()] !== m.repeatable.weekday) return false;
     return true;
   }
 
+  /** The date the calendar may not pass (worldClock.nextPinnedDate): the earliest last day of a story job still to do. */
+  pinnedDate(): string | null {
+    const st = this.host.state(); let d: string | null = null;
+    for (const m of this.missions.values()) { const end = isMain(m) ? m.requires?.dateRange?.[1] : undefined; if (end && !isDone(st.missions[m.id]) && (!d || end < d)) d = end; }
+    return d;
+  }
+  /** Saves from before `rewards.act` was read finished Act 1's last job and stayed in Act 1: the act follows what is done. */
+  private syncAct() {
+    const st = this.host.state();
+    for (const m of this.missions.values()) if (m.rewards?.act !== undefined && m.rewards.act > st.act && isDone(st.missions[m.id])) st.act = m.rewards.act;
+  }
   /** gameplay fh23: night_desk starts {marker:'interior.corwin_lobby', at:'loc.corwin_hotel'}. Asking only `at` (a loc,
    *  never in where.ids) said no inside the lobby, so any of the refs given counts. */
   inAnyInterior(refs: (string | undefined)[], p: ReturnType<MissionHost['player']>) {
@@ -375,6 +408,7 @@ export class MissionRuntime {
     const p = this.host.player();
     if (this.active) { this.tick(dt, p); return; }
     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
+    this.syncAct();
     for (const m of this.missions.values()) {
       const st = this.status(m.id);
       if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
@@ -408,6 +442,9 @@ export class MissionRuntime {
     this.host.state().missions[m.id] = 'active';
     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0, total: 0 };
     this.host.missionBegin?.(m.id);
+    // a retry from before a change of lead: back to the one who plays that part
+    const lead = fromObjective > 0 ? leadAt(m, fromObjective) : undefined;
+    if (lead && this.host.switchLead && this.host.player().lead !== lead && m.objectives[fromObjective]?.type !== 'switch_to') void this.host.switchLead(lead, null, 'hard').catch(() => false);
     this.deadCarT = 0; this.outOfCar = false;
     this.placeRoles(m, fromObjective);
     for (const loc of m.locations ?? []) {
@@ -438,10 +475,11 @@ export class MissionRuntime {
     let script = o.script;
     const pool = a.def.repeatable?.rotate;
     if (o.type === 'dialogue' && pool?.length && a.def.objectives.find((x) => x.type === 'dialogue') === o) script = rotate(pool, st.visits?.[a.def.id] ?? 0)?.item ?? script;
-    a.held = undefined;
-    if (o.type === 'dialogue' && script) { if (o.requireNoHeat && this.host.wanted?.()) { a.held = script; this.shakeThem(a); } else this.startScene(a, o, script); }
+    a.held = undefined; a.heldT = 0;
+    if (o.type === 'dialogue' && script) { if (this.notYet(a, o, this.host.player(), 0)) a.held = script; else this.startScene(a, o, script); }
+    if (o.type === 'switch_to') this.autoSwitch(a, o);
     if (o.type === 'sneak' || o.type === 'disguise') this.host.stealthBegin?.(o, tgt ? { id: o.to ?? o.at ?? 'zone', x: tgt.x, z: tgt.z, r: o.radius ?? 12 } : null, a.def.id);
-    if (PLACEHOLDER.has(o.type) && !tgt) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
+    if (PLACEHOLDER.has(o.type) && !tgt && !(o.type === 'combat' && this.host.combatBegin)) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
     const nx = a.def.objectives[a.idx + 1];
     if (nx && isSystemic(nx)) this.host.systemPrepare?.(nx, this.systemPlaces(nx));
   }
@@ -468,6 +506,26 @@ export class MissionRuntime {
     if (who && this.host.companion) { this.releaseCompanion = this.host.companion(who); this.companionWho = who; }
   }
 
+  /** What a dialogue waits for before it begins: the police off his back, and the player in the room it is set in. */
+  private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
+    if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
+    const room = o.marker?.startsWith('interior.') ? o.marker : null;
+    if (!room || !this.host.switchLead || this.inInterior(room, p)) return false; // (a host without leads and rooms: tests, tools)
+    const at = this.where(room); if (!at) return false;
+    // at its door for a good while and still not in: this build may not have the room. The scene plays; the story never stops here
+    if (Math.hypot(at.x - p.x, at.z - p.z) < 30 && (a.heldT = (a.heldT ?? 0) + dt) > 60) { console.warn(`[mission] ${a.def.id} ${o.id}: could not get into ${room}; played outside`); return false; }
+    if (a.said !== room) { a.said = room; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: name ? `Go into ${name}` : 'Go in', target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
+    return true;
+  }
+  /** content's `cut` on a switch_to: the change happens by itself. Without one, or refused, the player does it. */
+  private autoSwitch(a: NonNullable<MissionRuntime['active']>, o: Objective) {
+    const lead = o.character ?? o.target; if (!o.cut || !lead || !this.host.switchLead || this.host.player().lead === lead) return;
+    const nx = a.def.objectives[a.idx + 1];
+    // where the next scene is; a goto names where he is going, not where he starts
+    const to = this.where(o.at ?? (nx && ['dialogue', 'photo', 'combat', 'enter_interior', 'wait'].includes(nx.type) ? nx.marker ?? nx.at ?? nx.to : undefined));
+    a.busy = true;
+    void this.host.switchLead(lead, to ? { x: to.x, z: to.z } : null, o.cut).catch((e) => { console.error('[mission] switch', e); return false; }).then(() => { if (this.active === a) a.busy = false; });
+  }
   private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
     a.busy = true; const idx = a.idx;
     void this.playScene(script, a, o.id).then(() => { if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
@@ -556,8 +614,8 @@ export class MissionRuntime {
     const lost = this.lostCar(a, dt); if (lost) { this.fail(lost); return; }
     a.total += dt;
     if (a.busy) return;
-    if (a.held) { // nobody talks with the police at the door
-      if (this.host.wanted?.()) return;
+    if (a.held) {
+      if (this.notYet(a, o, p, dt)) return;
       const script = a.held; a.held = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id }); this.startScene(a, o, script); return;
     }
     a.t += dt;
@@ -678,9 +736,12 @@ export class MissionRuntime {
       for (const f of was.flags) delete st.flags[f];
       for (const [k, d] of Object.entries(was.rel)) st.relationships[k] = (st.relationships[k] ?? 0) - d;
     }
-    const flags = (c.setFlags ?? []).filter((f) => !st.flags[f]), rel = c.setRelationships ?? {}, money = c.money ?? 0;
+    const flags = (c.setFlags ?? []).filter((f) => !st.flags[f]), rel: Record<string, number> = {}, money = c.money ?? 0;
     for (const f of flags) st.flags[f] = true;
-    for (const [k, d] of Object.entries(rel)) st.relationships[k] = (st.relationships[k] ?? 0) + d;
+    for (const src of [c.relationships, c.setRelationships]) for (const [k, d] of Object.entries(src ?? {})) {
+      const v = st.relationships[k] ?? 0, to = Math.max(-FEELING, Math.min(FEELING, v + d));
+      st.relationships[k] = to; rel[k] = (rel[k] ?? 0) + to - v; // what really changed, so taking it back is exact
+    }
     if (money) this.host.addMoney(money);
     const items = c.items ?? [];
     for (const it of items) if (this.host.giveItem && !this.host.giveItem(it)) console.warn(`[mission] ${key}: no such item ${it}`);
@@ -796,7 +857,7 @@ export class MissionRuntime {
 
   /** A job's rewards. Each lead is paid into his own wallet; the return is what the card shows (cents): this job's whole take. */
   private payOut(r: NonNullable<MissionDef['rewards']>): number {
-    this.apply('rewards', { ...r, setRelationships: { ...r.relationships, ...r.setRelationships } });
+    this.apply('rewards', r);
     // without this the story stopped at Act 1: the 23 missions of Acts 2 and 3 could never start
     const st = this.host.state(); if (r.act !== undefined && r.act > st.act) { st.act = r.act; }
     const flags = st.flags, parts = Object.entries(r.moneyByLead ?? {}).map(([lead, money]) => ({ lead, money, why: 'mission' as string | undefined }));
