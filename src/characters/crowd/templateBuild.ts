@@ -12,9 +12,15 @@ import { kitFor } from '../wardrobe/kits';
 import { lin } from '../build/garments';
 import { armGirth } from '../Character';
 import { bakeTemplate } from './bake';
+import { JOINT_INDEX as JI } from '../rig';
+import { rigSkirt, OLD_SKIRT } from '../build/skirtRig';
 import type { GarmentAsset } from '../build/garmentFit';
 
 export interface TemplateSpec { i: number; seed: number; kind: string; ctx: Record<string, unknown>; police: boolean; actions: number; kits: boolean }
+
+/** The stock walk swings the arms wide: a gait swing over ~1.1 carried the hands to 70% of the body's height at a stroll, an arm
+ *  out into the next person (oversight, board 005). Hands stay about waist high. Character.ts maps the near ring and the cast the same way: change both. */
+export const crowdSwing = (swing: number) => Math.min(0.85, 0.3 + 0.42 * swing);
 
 export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSpec, kitData: (id: string) => GarmentAsset | undefined) {
   const app0 = generateAppearance(s.seed, s.police ? { minAge: 24, maxAge: 55 } : {});
@@ -28,7 +34,12 @@ export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSp
   const kit = (lod: number) => (kc && kg ? { kit: { g: kg, lod, keep: kc.keep, style: kc.style, colour: fabricOf } } : {});
   const lod2 = assemble(body, shape, appearance, outfit, 2, false, kit(2));
   const lod3 = assemble(body, shape, appearance, outfit, 3, false, kit(3));
-  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: appearance.gait.swing, bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, s.kind, { index: s.i, extra: s.actions });
-  return { appearance, outfit, kit: !!(kc && kg), lods: [{ main: lod2.main, hair: lod2.hair }, { main: lod3.main, hair: lod3.hair }], baked };
+  // skirts on baked skirt bones: the leg weights let every stepping knee through the cloth
+  const rig = outfit.bottom.kind === 'skirt' && !OLD_SKIRT ? rigSkirt(lod2.main, lod2.joints, 'crowd') : null;
+  if (rig) rigSkirt(lod3.main, lod3.joints, 'crowd');
+  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, s.kind, { index: s.i, extra: s.actions }, rig);
+  return { appearance, outfit, kit: !!(kc && kg),
+    /** the walk atlas's skirt bones are in use (rigSkirt): hip height and waist centre, for the baked body's own skirt */
+    skirt: rig ? { hipY: (lod2.joints[JI.thigh_l * 3 + 1] + lod2.joints[JI.thigh_r * 3 + 1]) / 2, x: lod2.joints[JI.pelvis * 3], z: lod2.joints[JI.pelvis * 3 + 2] } : null, lods: [{ main: lod2.main, hair: lod2.hair }, { main: lod3.main, hair: lod3.hair }], baked };
 }
 export type TemplateResult = ReturnType<typeof computeTemplate>;
