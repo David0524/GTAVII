@@ -1911,7 +1911,7 @@ async function main() {
     prof.mark('world streaming');
     if (sim && simReady && !simPaused && (playing || ui.state === 'title' || (cineSim && ui.state === 'cutscene'))) {
       const f = mode === 'onfoot' ? body.object.position : camera.position;
-      sim.setClock(worldClock.minutes); sim.setWeather(worldClock.weather);
+      sim.setClock(worldClock.minutes); sim.setWeather(worldClock.weather); (sim as unknown as { setRain?(x: number): void }).setRain?.(weather.rain); // 0..1, eased
       sim.setCameraHeight(camera.position.y); // multi-storey heroes: occupants on the camera's floor
       if (worldClock.date !== simCalDate) { simCalDate = worldClock.date; const d = new Date(worldClock.date + 'T12:00:00Z'); sim.setCalendar(Math.max(0, Math.round((d.getTime() - Date.UTC(1974, 5, 21, 12)) / 864e5)), d.getUTCDay()); } // day count since the story's first day, weekday (paydays, weekends)
       camera.getWorldDirection(simFwd); sim.setView(camera.position.x, camera.position.z, simFwd.x, simFwd.z, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect)), simFade);
