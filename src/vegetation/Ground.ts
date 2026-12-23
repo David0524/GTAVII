@@ -9,6 +9,7 @@
  * Park vs street tree: the pipeline makes park trees 15 m and taller and street trees 7-11 m (tools/pipeline/build.ts).
  */
 import * as THREE from 'three/webgpu';
+import { perPass, setCounts, type ViewSet } from './view';
 import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute, dot, cameraPosition, abs, sin, max, cos, floor, step, mx_cell_noise_float } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
@@ -46,7 +47,7 @@ export class TreeGround {
   }
   clipped = 0;
 
-  build(tex: { wear: THREE.Texture; wearN?: THREE.Texture; dirt: THREE.Texture }) {
+  build(tex: { wear: THREE.Texture; wearN?: THREE.Texture; dirt: THREE.Texture }, view: ViewSet) {
     const park = this.trees.filter((t) => !isStreetTree(t[2])), street = this.trees.filter((t) => isStreetTree(t[2]));
     for (const t of [tex.wear, tex.dirt]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
@@ -140,7 +141,8 @@ export class TreeGround {
         dirt.setMatrixAt(i, m);
         if (flag) edgeGuard.setMatrixAt(ig++, m); else edgePlain.setMatrixAt(ip++, m);
       });
-      for (const im of [dirt, edgePlain, edgeGuard]) { im.receiveShadow = true; im.castShadow = im !== dirt; im.computeBoundingSphere(); }
+      for (const im of [dirt, edgePlain, edgeGuard]) { im.receiveShadow = true; im.castShadow = im === edgeGuard; im.computeBoundingSphere(); } // the 5 cm stone edge casts nothing one could see
+      perPass(edgeGuard, view); setCounts(edgeGuard, guarded.length, guarded.length, 0); // iron hoops: near cascade only
       dirt.name = 'vegetation:pits'; edgePlain.name = 'vegetation:pit-edges'; edgeGuard.name = 'vegetation:pit-guards';
       this.root.add(dirt, edgePlain, edgeGuard);
     }

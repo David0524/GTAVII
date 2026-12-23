@@ -5,6 +5,7 @@
  *   ?sun=<elevation deg>  ?az=<deg>  ?view=close|mid|far|<orbit deg>  ?wind=<0..3>  ?lod=0|1 (single: force a LOD)
  * window.__veg = { ready, stats } for the capture tool (tools/vegetation/boards.ts).
  */
+import { ViewSet } from './view';
 import * as THREE from 'three/webgpu';
 import { TreeField, TREE_LOD } from './TreeField';
 import { vegUniforms } from './TreeKit';
@@ -98,7 +99,7 @@ renderer.setAnimationLoop(() => {
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (Number.isFinite(spin)) { spin += dt * 10; placeCam(spin); }
   field.update(dt, camera.position);
-  hedge?.update(dt, camera.position.clone().add(new THREE.Vector3(62, 0, -100)));
+  hedge?.update(dt, camera.position.clone().add(new THREE.Vector3(62, 0, -100)), new ViewSet());
   renderer.render(scene, camera);
   frames++; acc += dt; if (acc > 1) { ft = (acc / frames) * 1000; frames = 0; acc = 0; }
   const info = renderer.info.render as unknown as { calls?: number; drawCalls?: number; triangles?: number };
