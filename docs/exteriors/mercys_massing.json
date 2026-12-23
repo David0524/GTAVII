@@ -1,0 +1,11 @@
+{
+  "building": 1948,
+  "note": "Mercy's: two heights in place of one 97.7 m block. World x, z in metres, taken from the game's own footprint. Split at the footprint's wall joints x = -493.02 (W 35th) and -496.14 (W 34th), about 400 ft from the Broadway corner, the length the 1978 National Register form gives for the original store.",
+  "source": "National Register form 78001873: 9 storeys 1901-02, one added 1910; 20 storeys 1922-24, uniform for 13 floors, 'recessed irregularly through the next 7'",
+  "parts": [
+    { "id": "east", "storeys": 10, "height": 48, "heightBasis": "ESTIMATE: 10 storeys at about 4.8 m; no measured height for this half",
+      "ring": [[-493.02,-983.33],[-457.65,-983.24],[-420.74,-983.14],[-397.67,-984],[-396.8,-981.77],[-391.92,-983.66],[-381.14,-955.9],[-372.27,-933.09],[-385.01,-929.07],[-384.77,-923.15],[-387.35,-923.16],[-402.15,-923.2],[-409.69,-923.22],[-483.65,-923.41],[-496.14,-923.45]] },
+    { "id": "west", "storeys": 20, "height": 97.7, "heightBasis": "the footprint data's height for the whole block; walls rise straight for 13 storeys, about 63 m (ESTIMATE), then step back",
+      "ring": [[-572.99,-983.54],[-540.1,-983.46],[-531.58,-983.43],[-493.02,-983.33],[-496.14,-923.45],[-531.23,-923.54],[-575.56,-923.65],[-588.88,-923.69],[-590.7,-926.18],[-590.7,-934.67],[-590.73,-977.13],[-572.97,-976.99]] }
+  ]
+}
