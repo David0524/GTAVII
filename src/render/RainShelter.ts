@@ -1,65 +1,90 @@
 /**
- * What is over your head (weather, 2026-12-23): the height of the topmost static surface around the camera, seen from
- * straight above. The ground stays dry under awnings, marquees and scaffolds, and no drop falls below a roof (so none in
- * a shop seen through its window). Drawn only while it is wet, and only when the camera has moved 16 m or the city round
- * it has changed: ~96 m at 0.25 m, one plain material, no cost on the other frames. Two maps: `roofs` (everything, for the
- * drops) and `canopies` (cut off 9 m up, for the ground: a cornice twenty metres overhead keeps no sidewalk dry, and it must
- * not hide the awning below it either).
+ * What is over your head (weather, 2026-12-23): the height of the topmost static surface, seen from straight above. The
+ * ground stays dry under awnings, marquees and scaffolds, and no drop falls below a roof (so none in a shop seen through
+ * its window). Two maps: `roofs` (everything, for the drops) and `canopies` (cut off 9 m up, for the ground: a cornice
+ * twenty metres overhead keeps no sidewalk dry, and it must not hide the awning below it either).
+ *
+ * The maps are 3 x 3 tiles of 64 m that stay put in the world: a tile is drawn once, when the camera first comes near, and
+ * again only if the city under it changed. One tile, one map, every few frames at most, so driving fast never
+ * redraws the neighbourhood in one go. Nothing is drawn while it is dry.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, float, fract, floor, mix, positionWorld, step, texture, uniform, vec2, vec4 } from 'three/tsl';
+import { Fn, abs, float, fract, floor, int, mix, positionWorld, step, texture, uniform, uniformArray, vec2, vec4 } from 'three/tsl';
 
-const N = 384, SPAN = 96, TOP = 420;
-const CUT = 9;
-const heightMap = (name: string) => { const t = new THREE.RenderTarget(N, N, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); t.texture.name = name; return t; };
-const roofs = heightMap('rainRoofs'), canopies = heightMap('rainCanopies');
-const origin = uniform(new THREE.Vector2(1e6, 1e6)), baseY = uniform(0), roofMap: any = texture(roofs.texture), canopyMap: any = texture(canopies.texture);
+const TILE = 64, RES = 256, SIDE = 3, SPAN = TILE * SIDE, N = RES * SIDE, TOP = 420, CUT = 9;
+/** frames between two tiles: a car at 20 m/s needs six every ~190 frames */
+const PACE = 6;
+const target = (name: string, n: number, depthBuffer: boolean) => { const t = new THREE.RenderTarget(n, n, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer }); t.texture.name = name; return t; };
+const roofs = target('rainRoofs', N, false), canopies = target('rainCanopies', N, false);
+const roofMap: any = texture(roofs.texture), canopyMap: any = texture(canopies.texture);
+/** which tile each slot holds: x, z tile index, y its base height, w 1 once drawn */
+const slots = Array.from({ length: SIDE * SIDE }, () => new THREE.Vector4(1e6, 0, 1e6, 0)), slotU: any = uniformArray(slots, 'vec4');
+const baseY = uniform(0);
 
-/** the topmost surface over world xz (absolute height); far below everything outside the map */
+/** the topmost surface over world xz (absolute height); far below everything where no tile is ready */
 const topAt = (map: any, xz: any): any => {
-  const uv: any = xz.sub(origin).div(SPAN), inside: any = step(0, uv.x).mul(step(uv.x, 1)).mul(step(0, uv.y)).mul(step(uv.y, 1));
-  return mix(float(-1e3), map.sample(uv).level(0).r.add(baseY), inside);
+  const t: any = floor(xz.div(TILE)), m: any = t.sub(floor(t.div(SIDE)).mul(SIDE)), s: any = slotU.element(int(m.x.add(m.y.mul(SIDE)).add(0.5)));
+  const ok: any = step(abs(s.x.sub(t.x)).add(abs(s.z.sub(t.y))), 0.5).mul(s.w);
+  return mix(float(-1e3), map.sample(fract(xz.div(SPAN))).level(0).r.add(s.y), ok);
 };
 export const roofAt = (xz: any): any => topAt(roofMap, xz);
 /** the topmost surface below 9 m: awnings, marquees, scaffolds */
 export const canopyAt = (xz: any): any => topAt(canopyMap, xz);
 /** 0 open sky .. 1 covered, for a point on the ground; soft over one texel */
 export const shelterAt = Fn(([xz, y]: any[]) => {
-  const q: any = xz.sub(origin).div(SPAN / N).sub(0.5), f: any = fract(q), c: any = floor(q).add(0.5);
-  const at = (dx: number, dz: number): any => step(y.add(1.6), topAt(canopyMap, c.add(vec2(dx, dz)).mul(SPAN / N).add(origin)));
+  const T = TILE / RES, q: any = xz.div(T).sub(0.5), f: any = fract(q), c: any = floor(q).add(0.5);
+  const at = (dx: number, dz: number): any => step(y.add(1.6), topAt(canopyMap, c.add(vec2(dx, dz)).mul(T)));
   return mix(mix(at(0, 0), at(1, 0), f.x), mix(at(0, 1), at(1, 1), f.x), f.y);
 });
 
 export class RainShelter {
-  readonly stats = { refreshes: 0, draws: 0 };
-  private cam = new THREE.OrthographicCamera(-SPAN / 2, SPAN / 2, SPAN / 2, -SPAN / 2, 0, TOP + 60);
+  readonly stats = { tiles: 0, lastDraws: 0, maxDraws: 0 };
+  private cam = new THREE.OrthographicCamera(-TILE / 2, TILE / 2, TILE / 2, -TILE / 2, 0, TOP + 60);
   private scene = new THREE.Scene();
-  private at = new THREE.Vector3(1e9, 0, 0); private seen = ''; private again = 0;
-  constructor(private city: THREE.Object3D) {
+  private tile = target('rainTile', RES, true);
+  private wait = 0; private half: { slot: number; tx: number; tz: number; y: number } | null = null;
+  private drawn = slots.map(() => ''); private ready = false;
+  constructor(private city: THREE.Object3D, private groundY: (x: number, z: number) => number) {
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, fog: false, blending: THREE.NoBlending });
     m.fragmentNode = vec4((positionWorld as any).y.sub(baseY), 0, 0, 1) as any;
     this.scene.overrideMaterial = m; this.scene.matrixWorldAutoUpdate = false;
     this.cam.up.set(0, 0, -1);
   }
-  /** `version` changes when the city round the camera does (chunks in, a hero building installed) */
-  update(renderer: THREE.WebGPURenderer, p: THREE.Vector3, groundY: number, version: string) {
-    const still = Math.max(Math.abs(p.x - this.at.x), Math.abs(p.z - this.at.z)) < 16 && version === this.seen;
-    // once more a second after a change: a new building's program may not have been linked the first time
-    if (still && (this.again === 0 || --this.again > 0)) return;
-    if (!still) this.again = 60;
-    const t = SPAN / N, x = Math.round(p.x / t) * t, z = Math.round(p.z / t) * t;
-    this.at.set(x, 0, z); this.seen = version;
-    origin.value.set(x - SPAN / 2, z - SPAN / 2); baseY.value = groundY;
+  /** Per frame while it is wet. `stamp`: what is drawn of the city round a point (World.stamp); a tile is redrawn when its own changes */
+  update(renderer: THREE.WebGPURenderer, p: THREE.Vector3, stamp: (x: number, z: number, r: number) => string) {
+    if (--this.wait > 0) return;
+    if (this.half) { const h = this.half; this.half = null; this.draw(renderer, h.slot, h.tx, h.tz, h.y, canopies, CUT); slots[h.slot].set(h.tx, h.y, h.tz, 1); this.wait = PACE; return; }
+    // the nearest tile round the camera that is missing or older than the city
+    const cx = Math.floor(p.x / TILE), cz = Math.floor(p.z / TILE), mod = (n: number) => ((n % SIDE) + SIDE) % SIDE;
+    let best: { slot: number; tx: number; tz: number; seen: string } | null = null, bd = Infinity;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const tx = cx + dx, tz = cz + dz, slot = mod(tx) + mod(tz) * SIDE, s = slots[slot], here = s.x === tx && s.z === tz && s.w === 1;
+      const seen = stamp((tx + 0.5) * TILE, (tz + 0.5) * TILE, TILE / 2);
+      if (here && this.drawn[slot] === seen) continue;
+      const d = Math.hypot((tx + 0.5) * TILE - p.x, (tz + 0.5) * TILE - p.z) + (here ? 1000 : 0); // missing ones before stale ones
+      if (d < bd) { bd = d; best = { slot, tx, tz, seen }; }
+    }
+    if (!best) { this.wait = PACE; return; }
+    const s = slots[best.slot], same = s.x === best.tx && s.z === best.tz && s.w === 1;
+    const y = same ? s.y : this.groundY((best.tx + 0.5) * TILE, (best.tz + 0.5) * TILE);
+    if (!same) s.w = 0; // open sky until both halves are in
+    this.draw(renderer, best.slot, best.tx, best.tz, y, roofs, TOP);
+    this.drawn[best.slot] = best.seen; this.half = { ...best, y }; this.wait = PACE;
+  }
+  private draw(renderer: THREE.WebGPURenderer, slot: number, tx: number, tz: number, y: number, into: THREE.RenderTarget, up: number) {
+    const x = (tx + 0.5) * TILE, z = (tz + 0.5) * TILE; baseY.value = y;
+    if (!this.ready) { this.ready = true; for (const t of [roofs, canopies]) renderer.initRenderTarget(t); }
+    this.cam.position.set(x, y + up, z); this.cam.lookAt(x, y, z); this.cam.updateMatrixWorld();
     (this.scene as { children: THREE.Object3D[] }).children = [this.city]; // borrowed: the city keeps its own parent
-    const rt = renderer.getRenderTarget(), clear = renderer.getClearColor(new THREE.Color() as never) as unknown as THREE.Color, alpha = renderer.getClearAlpha(), glass = renderer.transparent, d0 = renderer.info.render.drawCalls;
+    const rt = renderer.getRenderTarget(), clear = renderer.getClearColor(new THREE.Color() as never) as unknown as THREE.Color, alpha = renderer.getClearAlpha(), glass = renderer.transparent;
     try {
       renderer.transparent = false; // glass, light pools and halos keep nobody dry
-      renderer.setClearColor(0x000000, 1);       for (const [t, up] of [[roofs, TOP], [canopies, CUT]] as const) {
-        this.cam.position.set(x, groundY + up, z); this.cam.lookAt(x, groundY, z); this.cam.updateMatrixWorld();
-        renderer.setRenderTarget(t); renderer.render(this.scene, this.cam);
-      }
+      renderer.setClearColor(0x000000, 1); renderer.setRenderTarget(this.tile); renderer.render(this.scene, this.cam);
+      this.stats.lastDraws = renderer.info.render.drawCalls;
     } finally { renderer.transparent = glass; renderer.setRenderTarget(rt); renderer.setClearColor(clear, alpha); (this.scene as { children: THREE.Object3D[] }).children = []; }
-    this.stats.refreshes++; this.stats.draws = renderer.info.render.drawCalls - d0;
+    const gl = !(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend; // WebGL keeps render targets bottom-up
+    renderer.copyTextureToTexture(this.tile.texture, into.texture, null, new THREE.Vector2((slot % SIDE) * RES, (gl ? SIDE - 1 - Math.floor(slot / SIDE) : Math.floor(slot / SIDE)) * RES) as never);
+    this.stats.tiles++;
   }
 }

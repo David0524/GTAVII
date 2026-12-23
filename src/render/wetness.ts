@@ -51,7 +51,7 @@ export function groundWater(o: { n2: any; n3: any; n4: any; fine: any; onRoad: a
       const xz: any = positionWorld.xz, uv: any = xz.sub(wetU.origin).div(WET_SPAN);
       const inside: any = smoothstep(0.5, 0.46, max(abs(uv.x.sub(0.5)), abs(uv.y.sub(0.5))));
       const kerb: any = mix(float(2.5), wetMap.sample(uv).level(0).r.mul(12).sub(4), inside);
-      const bumps: any = o.n2.sub(0.5).mul(1.05).add(o.n4.sub(0.5).mul(0.55)).add(o.n3.sub(0.5).mul(0.14).mul(o.fine));
+      const bumps: any = o.n2.sub(0.5).mul(1.05).add(o.n4.sub(0.5).mul(0.55)).add(o.n3.sub(0.5).mul(0.3).mul(o.fine));
       // roadway: the crown is high and the gutter low; sidewalk: near level, each flag settled a little differently
       const road: any = float(0.2).add(smoothstep(0.0, 3.2, kerb).mul(0.32)).add(bumps);
       const walk: any = float(0.55).add(bumps.mul(0.8)).add(o.slab.mul(2.2)).sub(o.joint.mul(0.2));

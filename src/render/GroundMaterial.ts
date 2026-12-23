@@ -8,10 +8,11 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, step, normalWorld, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView, uniform, output, vec4, specularColor, specularColorBlended, specularF90 } from 'three/tsl';
+import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, step, normalWorld, cameraPosition, Fn, If, hash, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView, uniform, output, vec4, specularColor, specularColorBlended, specularF90 } from 'three/tsl';
 import { pbrArrayLayer } from './MaterialLibrary';
 import { FILM_MASK } from './WetReflections';
 import { groundWater, skySheen, wetU } from './wetness';
+import { lampGlint, lampUniforms } from './lampLight';
 
 /** Material-library layers the ground samples (PBR step 2): 0 road asphalt, 1 sidewalk concrete. */
 export const GROUND_SETS = ['asphalt_road', 'sidewalk'];
@@ -101,7 +102,8 @@ export function createGroundMaterial(): GroundMaterial {
   const isPark = k.greaterThan(1.5).and(k.lessThan(2.5)), isPaint = k.greaterThan(19.5), isCurb = k.greaterThan(9.5).and(k.lessThan(19.5));
   const drunk: any = select(isPaint, float(0.82), select(isCurb, float(0.68), select(isPark, float(0.62), select(onRoad, float(0.42), float(0.5)))));
   const shine: any = select(isPark, float(0), select(isCurb, float(0.5), float(1)));
-  m.colorNode = col.mul(mix(vec3(1), ratio, w.mul(albK))).mul(mix(float(1), drunk, water.x)).mul(float(1).sub(water.y.mul(0.2)));
+  m.colorNode = col.mul(mix(vec3(1), ratio, w.mul(albK))).mul(mix(float(1), drunk, water.x)).mul(float(1).sub(water.y.mul(0.2)))
+    .mul(float(1).sub(smoothstep(0.62, 0.3, n3).mul(fine).mul(water.x).mul(select(onRoad, float(0.45), float(0.2))))); // the pits between the stones hold water: near black
   const orm = pbr.sample('orm', tuv, layer);
   const procRough = select(onRoad, float(0.92).sub(patch.mul(0.12)), float(0.95));
   const dryRough = mix(procRough, clamp(orm.g.mul(1.05), 0.55, 1.0), w.mul(0.85));
@@ -109,7 +111,7 @@ export function createGroundMaterial(): GroundMaterial {
   // where the pass draws the mirror image there is no direct highlight as well: a water film has a sharp one (the lamp's own
   // picture), and a broad one only greys the asphalt back to its dry tone
   m.roughnessNode = mix(mix(dryRough, float(0.45), water.x.mul(shine)), float(0.2), water.y.mul(shine));
-  const direct: any = float(1).sub(max(water.x, water.y).mul(shine).mul(wetU.ssr)).toVar(), specular = (m as any).setupSpecular;
+  const direct: any = float(1).sub(max(water.x, water.y).mul(shine).mul(max(wetU.ssr, lampUniforms.on))).toVar(), specular = (m as any).setupSpecular;
   (m as any).setupSpecular = function (this: unknown, b: unknown) {
     specular.call(this, b);
     for (const p of [specularColor, specularColorBlended, specularF90] as any[]) p.assign(p.mul(direct));
@@ -124,7 +126,18 @@ export function createGroundMaterial(): GroundMaterial {
   // what the reflection pass reads back: 1 dry .. 1 - FILM_MASK a shiny film .. 0 standing water
   const mask: any = max(water.x.mul(water.z).mul(FILM_MASK), water.y).mul(shine).mul(step(0.5, normalWorld.y)).mul(wetU.ssr);
   m.outputNode = vec4((output as any).rgb, float(1).sub(mask));
-  m.emissiveNode = skySheen(water).mul(shine) as any;
+  // the lamps' own highlight, broken by the grit standing out of the film; a puddle leaves it to the mirror image
+  const glint: any = Fn(() => {
+    const g: any = vec3(0).toVar();
+    If(wetU.wet.greaterThan(0.001).and(lampUniforms.on.greaterThan(0.01)).and(water.x.greaterThan(0.01)), () => {
+      const cell: any = vec2(x, z).mul(70), a: any = hash(cell.x.floor().add(cell.y.floor().mul(311)).add(20000)).mul(6.2832), k: any = hash(cell.y.floor().add(cell.x.floor().mul(173)).add(9000)).mul(0.24).mul(smoothstep(0.03, 0.008, px));
+      const bumps: any = vec2(nt.x, nt.y.negate()).mul(w).mul(0.7).add(vec2(a.cos(), a.sin()).mul(k)).add(vec2(n2.sub(0.5), n4.sub(0.5)).mul(0.05));
+      const V: any = normalize(cameraPosition.sub(p)), n: any = normalize(vec3(bumps.x, 1, bumps.y));
+      g.assign(min(lampGlint(n, V, mix(float(0.46), float(0.36), water.z)), vec3(4)).mul(water.x).mul(water.z).mul(float(1).sub(water.y.mul(mix(float(0.5), float(1), wetU.ssr)))));
+    });
+    return g;
+  })();
+  m.emissiveNode = skySheen(water).add(glint).mul(shine) as any;
   void max;
   return m;
 }

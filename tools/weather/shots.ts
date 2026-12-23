@@ -12,6 +12,7 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   shops: { at: [-90, 1.7, -41.8], to: [-104, 2.2, -45.6] },
   down: { at: [-22, 1.7, -33], to: [-30, 0, -31] },         // the road a few metres ahead
   awning: { at: [-128.5, 1.7, -41], to: [-134.6, 0.7, -45.2] },  // the canvas awning on W 23rd, and the sidewalk under it
+  lamp: { at: [-27, 1.7, -30], to: [-31, 0, -33] },          // steeply down at the road under the near lamp
   inside: { at: [-100, 1.7, -51], to: [-97, 1.4, -40] },     // in a shop on W 23rd, looking out
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
@@ -75,7 +76,8 @@ const run = async (states: string[]) => {
       const names: Record<string, number> = {}, bd = be as unknown as { draw(ro: { object: { name: string; type: string; parent?: { name: string } }; material: { name: string; type: string } }, i: unknown): unknown }, d = bd.draw;
       bd.draw = function (ro, i) { const k = `${ro.object.name || ro.object.parent?.name || ro.object.type}|${ro.material.name || ro.material.type}`; names[k] = (names[k] ?? 0) + 1; return d.call(this, ro, i); };
       const n = T.drawnFrames; await until(n + 1); for (const k of Object.keys(names)) delete names[k]; passes = 0; sizes.length = 0; const d0 = performance.now(); await until(n + 2);
-      const res = { draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles, passes, sizes: sizes.slice(), softwareFrameMs: Math.round(performance.now() - d0), weather: T.weather ? { rain: T.weather.rain, wet: T.weather.wet } : null };
+      const sh = (T as unknown as { shelter?: { stats: unknown } }).shelter?.stats ?? null;
+      const res = { shelter: sh ? { ...(sh as object) } : null, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles, passes, sizes: sizes.slice(), softwareFrameMs: Math.round(performance.now() - d0), weather: T.weather ? { rain: T.weather.rain, wet: T.weather.wet } : null };
       be.beginRender = o; bd.draw = d; return { ...res, names };
     });
     if (gpu) { fs.writeFileSync(`${out}/${name}.png`, Buffer.from(await p.evaluate('window.__wgpu.readCanvas()') as string, 'base64')); (info as Record<string, unknown>).gpu = await p.evaluate('({n: __wgpu.errorCount, e: __wgpu.errors.slice(0,4), failed: __wgpu.failed.map(f=>f.label+": "+f.message).slice(0,4), lost: __wgpu.lost, interStage: __wgpu.interStage})'); }

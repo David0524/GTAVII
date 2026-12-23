@@ -79,7 +79,7 @@ export class WetReflectionNode extends Base {
         });
         // no road is flat: a slow roll that bends the picture, and the film riding over the grit (standing water levels both)
         const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.008).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)));
-        rip.addAssign(roll.mul(float(1).sub(sharpOf(m).mul(0.93))));
+        rip.addAssign(roll.mul(float(1).sub(sharpOf(m).mul(0.8))));
         const N: any = normalize(view.mul(vec4(rip.x, 1, rip.y, 0)).xyz), V: any = P.div(dist);
         const R: any = reflect(V, N).toVar();
         // the ray's far end, kept in front of the camera; then its track in clip space, cut where it leaves the screen
@@ -136,9 +136,9 @@ export class WetReflectionNode extends Base {
           const P: any = getViewPosition(p, depth.sample(p).r, projInv), dir: any = normalize(this.camWorld.mul(vec4(P, 0)).xyz);
           const sharp: any = sharpOf(m), rough: any = mix(float(0.42), float(0.03), sharp);
           // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
-          const reach: any = mix(float(0.12), float(0.0012), sharp), lod: any = mix(float(2.2), float(0), sharp.sqrt());
+          const reach: any = mix(float(0.16), float(0.0012), sharp), lod: any = mix(float(2.6), float(0), sharp.sqrt());
           // looking down the smear is round, along the street it is a thin vertical streak
-          const wide: any = clamp(dir.y.mul(dir.y).mul(1.2), 0.03, 0.8);
+          const wide: any = clamp(dir.y.mul(dir.y).mul(1.6), 0.07, 0.9);
           const sum: any = vec4(0).toVar();
           for (let i = -TAPS; i <= TAPS; i++) {
             // (the smear runs further towards the viewer than away: these taps look up the street more than down)

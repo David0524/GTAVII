@@ -245,6 +245,13 @@ export class World {
     }
   }
 
+  /** What is drawn of the city within r of (x, z): changes when a chunk there streams, changes detail or gets its hero building */
+  stamp(x: number, z: number, r: number): string {
+    const S = this.manifest.chunkSize; let k = '';
+    for (const c of this.chunks.values()) if (Math.abs(x - c.cx) < S / 2 + r && Math.abs(z - c.cz) < S / 2 + r) k += `${c.key}${c.status === 'ready' ? c.lod : '-'}${c.full ? 'f' : ''}${c.heroCut?.filter((id) => this.heroes?.heroIds.has(id)).length ?? ''};`;
+    return k;
+  }
+
   /** True once every chunk the current camera wants is resident. */
   get idle() { return this.queue.length === 0 && this.pendingCount === 0; }
 
