@@ -4,6 +4,7 @@
  *   wait      the same, but each frame first waits until the GPU has finished the last one (onSubmittedWorkDone)
  *   nocrowd   the same view with the crowd hidden
  *   move      the camera travels up and down 5th Ave, so streaming works
+ *   move+wait both
  * A backlog of unfinished GPU work grows memory in stand and not in wait. A leak grows it in both.
  *   npx tsx tools/perf/wgpumem.ts --quality=high --dist=<dist> --out=perf-out/<name> [--segs=stand,wait,stand,nocrowd,move] [--sec=120] [--qs=post=0]
  *   --control: a plain three.js scene instead of the game (tools/perf/wgpuControl.ts), same probe and segments (stand, wait)
@@ -65,8 +66,8 @@ try {
   prog('ready ' + JSON.stringify(await sample('ready')));
   const rows: unknown[] = []; meta.rows = rows; let over = false;
   for (const [i, seg] of SEGS.entries()) {
-    meta[`hid${i}`] = await ev((seg: string) => { const g = window as any, T = g.__T74; g.__mem.wait = seg === 'wait'; const names: string[] = []; if (T) for (const c of T.scene.children) if (/crowd|ped/i.test(c.name)) { names.push(c.name); if (seg === 'nocrowd') { c.__v ??= c.visible; c.visible = false; } else if (c.__v !== undefined) { c.visible = c.__v; delete c.__v; } }
-      clearInterval(g.__mv); if (seg === 'move' && T) { const t0 = performance.now(); g.__mv = setInterval(() => { const s = (performance.now() - t0) / 1000 * 3, z = -16.5 - (s % 400 < 200 ? s % 400 : 400 - s % 400); T.setCamera(-1.7, 1.75, z, -5, -4); }, 200); } return names; }, seg);
+    meta[`hid${i}`] = await ev((seg: string) => { const g = window as any, T = g.__T74; g.__mem.wait = seg.includes('wait'); const names: string[] = []; if (T) for (const c of T.scene.children) if (/crowd|ped/i.test(c.name)) { names.push(c.name); if (seg === 'nocrowd') { c.__v ??= c.visible; c.visible = false; } else if (c.__v !== undefined) { c.visible = c.__v; delete c.__v; } }
+      clearInterval(g.__mv); if (seg.includes('move') && T) { const t0 = performance.now(); g.__mv = setInterval(() => { const s = (performance.now() - t0) / 1000 * 3, z = -16.5 - (s % 400 < 200 ? s % 400 : 400 - s % 400); T.setCamera(-1.7, 1.75, z, -5, -4); }, 200); } return names; }, seg);
     const l0 = await live(), a = samples.length; const end = Date.now() + SEC * 1000;
     while (Date.now() < end) { await page.waitForTimeout(5000); const s = await sample(seg); if (s.gpu > MAXGB * 1024) { over = true; prog(`GPU process over ${MAXGB} GB: stopping`); break; } }
     const l1 = await live(), z = samples.slice(a), grown = Object.entries(l1).map(([k, v]) => [k, v[0] - (l0[k]?.[0] ?? 0), +(v[1] - (l0[k]?.[1] ?? 0)).toFixed(1)] as [string, number, number]).filter((x) => x[1] || x[2]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 12);
