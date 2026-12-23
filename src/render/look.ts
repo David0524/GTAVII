@@ -29,7 +29,8 @@ export const isLook = (n: string | null): n is LookName => !!n && Object.hasOwn(
 
 export function applyLook(name: LookName, postfx: PostFX, atmosphere: Atmosphere) {
   const l = LOOKS[name], film = name === 'film';
-  postfx.setBase(l.post, l.tone, l.punch);
+  const pow = Number(new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('contrast')) || 0; // ?contrast=1..1.2: boards of the curve after AgX
+  postfx.setBase(l.post, l.tone, l.punch && pow ? { ...l.punch, pow } : l.punch);
   atmosphere.neutralFill = !film;
   if (atmosphere.hdri) { atmosphere.hdri.saturation.value = film ? 1.3 : 1; atmosphere.hdri.hazeK.value = film ? 0 : 1; }
   MERCURY_RGB.copy(film ? MERCURY_FILM : MERCURY_TRUE);

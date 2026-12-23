@@ -2008,8 +2008,7 @@ async function main() {
     { const P = mode === 'onfoot' ? player.pos : camera.position; guard.run('power', () => power.update(playing && !frozen ? dt : 0, P.x, P.z)); }
     renderer.toneMappingExposure = light.exposure * expMul * 2 ** (1.5 * power.adapted * light.lightsOn);
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
-    postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
-    postfx?.setTimeOfDay(light.night, light.blueHour);
+    postfx?.setTimeOfDay(light.night, light.blueHour, light.lightsOn);
     prof.mark('atmosphere+env');
 
     // physics colliders stream around the player; the player waits until the ground under it exists
