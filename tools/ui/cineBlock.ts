@@ -570,7 +570,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         pic, { kind: 'prop:pay_envelope', at: { x: -857.06, y: top, z: -648.27 }, heading: r2(-Math.PI / 2 + 0.15), shots: ['s6'] }],
       shots: {
         // the walk is the decision: from just inside the door down the length of the bar, Mayhew at the far end
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-854.7, r2(Y + 1.72), -656.2], look: [-856.05, r2(Y + 1.25), -649.5], lensMm: 28, focusM: 7, fStop: 4 }, { t: 5, pos: [-854.8, r2(Y + 1.7), -655.7], look: [-856.05, r2(Y + 1.25), -649.5], lensMm: 28, focusM: 6.5, fStop: 4, ease: 'linear' }] },
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-855.0, r2(Y + 1.75), -656.1], look: [-856.2, r2(Y + 1.55) /* over the bottles on the tables */, -649.2], lensMm: 28, focusM: 7, fStop: 4 }, { t: 5, pos: [-855.05, r2(Y + 1.73), -655.6], look: [-856.2, r2(Y + 1.52), -649.2], lensMm: 28, focusM: 6.5, fStop: 4, ease: 'linear' }] },
           actors: { mayhew: M(), teddy: { keys: [{ t: 0, x: -855.45, y: Y, z: -655.4, heading: Math.PI }, { t: 4.7, x: stand.at[0], y: Y, z: stand.at[1], heading: r2(facing(stand.at, mayhew.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 4.5, clip: 'idle_relaxed', blend: 0.4, loop: true }], lips: 'auto' } },
           cards: [{ t: 1.1, text: 'The Shamrock Rail · 8:30 PM', style: 'lower', seconds: 2.6 }] },
         s2: { camera: { keys: shot('ots', { ...mayhew, y: Y }, stand, 1, 50, 3.6, { subjectH: 1.56 }) },
@@ -584,7 +584,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
             mayhew: M({ look: [{ t: 0, at: photo, blend: 0 }, { t: 5.4, at: mirror(-648.6), blend: 0.4 }, { t: 9.4, at: { actor: 'teddy' }, blend: 0.3 }], expr: [{ t: 3, name: 'brow_furrow', w: 0.5, blend: 0.3 }, { t: 3, name: 'jaw_clench', w: 0.4, blend: 0.3 }], ik: [{ t: 3.1, chain: 'hand_l', at: [r2(photo[0] + 0.1), r2(top + 0.06), r2(photo[2] + 0.06)], blend: 0.25 }, { t: 7.5, chain: 'hand_l', at: null, blend: 0.5 }] }) } },
         s5b: { camera: { keys: fixCam(behind(-648.36), [-856.45, r2(Y + 1.5), -648.62], 85, 3) }, actors: { mayhew: M(), teddy: T({ expr: [{ t: 0, name: 'jaw_clench', w: 0.25, blend: 0.3 }] }) } },
         s5c: { camera: { keys: fixCam([-857.75, r2(Y + 1.58), -647.55], [-856.45, r2(Y + 1.5), -648.6], 85, 3.3) }, actors: { mayhew: M({ look: [{ t: 0, at: { actor: 'teddy' }, blend: 0.4 }] }), teddy: actor(teddy, { at: [-857.4, -648.0] }, 'Sitting_Idle_Loop', 'mayhew') } },
-        s6: { film: { fadeOut: 1.2 }, camera: { toGameplay: true /* under the cut to black */, keys: [{ t: 0, pos: [-857.95, r2(Y + 1.78), -648.62], look: [-857.08, r2(top + 0.03), -648.28], lensMm: 74, focusM: 1.15, fStop: 4 }, { t: 5.2, pos: [-857.9, r2(Y + 1.74), -648.6], look: [-857.08, r2(top + 0.03), -648.28], lensMm: 74, focusM: 1.1, fStop: 4, ease: 'linear' }] },
+        s6: { film: { fadeOut: 1.2, exposureEV: 0.8 }, camera: { toGameplay: true /* under the cut to black */, keys: [{ t: 0, pos: [-857.95, r2(Y + 1.78), -648.62], look: [-857.08, r2(top + 0.03), -648.28], lensMm: 74, focusM: 1.15, fStop: 4 }, { t: 5.2, pos: [-857.9, r2(Y + 1.74), -648.6], look: [-857.08, r2(top + 0.03), -648.28], lensMm: 74, focusM: 1.1, fStop: 4, ease: 'linear' }] },
           actors: { mayhew: M(), teddy: T() } },
       },
     };
