@@ -60,6 +60,13 @@
   wrap(D, 'createBindGroup', () => { T.bind++; }); wrap(D, 'createBindGroupLayout', () => { T.layout++; }); wrap(GPUTexture.prototype, 'createView', () => { T.view++; });
   wrap(GPUQueue.prototype, 'submit', () => { T.submit++; }); wrap(GPUQueue.prototype, 'writeBuffer', (r, a) => { T.writeN++; T.writeMB += (a[4] !== undefined ? a[4] * (a[2].BYTES_PER_ELEMENT ?? 1) : a[2].byteLength) / 1048576; });
   W.totalsNow = () => ({ ...T });
+  // textures by format: [live, MB as asked for, MB if the driver keeps them as plain pixels], and render passes by target.
+  // SwiftShader may unpack compressed textures, so the last figure is an upper guess, not a measurement
+  const TF = (W.texByFormat = {}), tf = new WeakMap(); W.passBy = {};
+  wrap(D, 'createTexture', (r, [d]) => { const mb = bytes.get(r) ?? 0, c = bpp(d.format) < 2 && /^(bc|etc2|eac|astc)/.test(d.format), k = `${d.format}${d.sampleCount > 1 ? ' x' + d.sampleCount : ''}`, raw = c ? mb / bpp(d.format) * 4 : mb, e = (TF[k] ??= [0, 0, 0]); e[0]++; e[1] += mb; e[2] += raw; tf.set(r, [k, mb, raw]); });
+  wrap(GPUTexture.prototype, 'destroy', (r, a, o) => { const x = tf.get(o); if (x) { tf.delete(o); const e = TF[x[0]]; e[0]--; e[1] -= x[1]; e[2] -= x[2]; } });
+  const vt = new WeakMap(); wrap(GPUTexture.prototype, 'createView', (r, a, o) => { vt.set(r, o); });
+  wrap(GPUCommandEncoder.prototype, 'beginRenderPass', (r, [d]) => { const c = [...(d.colorAttachments ?? [])].filter(Boolean), v = c[0]?.view ?? d.depthStencilAttachment?.view, t = v instanceof GPUTexture ? v : vt.get(v), k = t ? `${t.label || d.label || ''} ${t.width}x${t.height} ${c.map((x) => (x.view instanceof GPUTexture ? x.view : vt.get(x.view))?.format).join('+') || 'depth only'}` : `? ${d.label}`; W.passBy[k] = (W.passBy[k] ?? 0) + 1; });
   // the stand-in canvas as a base64 PNG
   W.readCanvas = async () => {
     const t = W.canvasTex, d = W.dev, w = t.width, h = t.height, row = Math.ceil(w * 4 / 256) * 256, b = d.createBuffer({ size: row * h, usage: 9 }), e = d.createCommandEncoder();

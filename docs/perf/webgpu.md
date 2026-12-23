@@ -47,7 +47,18 @@ The stand-in canvas never presents, so nothing makes the page wait. Control: a p
 - Buffers, textures and their sizes did not change in any step. The free-running slope fell within each step (about 75 MB per 10 s at first, about 20 at the end).
 - It also explains read-backs that never return (engine's, and the bundle spike's first pictures): `mapAsync` waits for the queue.
 - `wgpuProbe.js` now holds each frame until the GPU has finished all but the last one, so every `--webgpu` run waits. `W.wait = false` runs free.
-- Whether the game has a leak of its own on top of this is being measured on 6037f1df (mem-6037-high).
+
+**The game itself: no leak found (6037f1df, 320x180, camera moving up and down 200 m of 5th Ave at 3 m/s, wait on, one run each).**
+
+| tier | time | frames drawn | GPU process MB | game's own buffers MB | textures MB (estimated) | submits unfinished |
+|---|---|---|---|---|---|---|
+| Low | 602 s | 245 | 530 -> 637 | 52 -> 144 | 54 -> 54 | 6 -> 6 |
+| High | 1200 s | about 110 | 2180 -> 2250 | 135 -> 206 | 415 -> 422 | 57 -> 57 |
+
+- The GPU process grew by about as much as the game's own buffers (Low +107 against +92 MB, High +70 against +71). The buffers slow down as the street fills in; whether they settle was not reached here.
+- No device loss, no errors, no refused pipelines, frame state all 0. High at 960x540 drew only about 5 frames per 2 minutes, which is why the canvas is tiny.
+- Read-back works with the wait on: 2 s on Low, 20 s on High.
+- **High holds 2.2 GB in the GPU process, of which about 0.6 GB is buffers and textures by my count.** The plain control scene needs about 0.34 GB. The remaining 1.2 GB or so is not explained: nearly all of it is anonymous memory in 1 to 64 MB blocks, not compiled code (96 MB). SwiftShader keeping compressed textures unpacked is one candidate, being checked (mem-6037-passes).
 
 ## Clothing fix from characters (12-23)
 `claude/characters-74-varyings` @ bfb69c3d8, one commit on f4bbefd1: garmentMaterial goes from 16 to 14 inputs plus front_facing. Owner's figures, not re-measured: failed pipelines 4 -> 0 on WebGPU High with the default device limit, the highest of 123 fragment layouts is 14, pixel-identical on WebGL2 in two test shots. The opening cutscene was not run. `tools/characters/varyings.ts` (on characters' main) fails above 15.
