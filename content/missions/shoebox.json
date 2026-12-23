@@ -168,7 +168,8 @@
       "type": "dialogue",
       "text": "Mi-sook opens the back room",
       "script": "dlg.m23_mi_sook",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.hanyang_house"
     },
     {
       "id": "o11",

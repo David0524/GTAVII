@@ -59,7 +59,8 @@
       "seats": {
         "char.nick_varelas": "whisper_a",
         "char.ruth_calloway": "whisper_b"
-      }
+      },
+      "marker": "interior.gc_whispering_gallery"
     },
     {
       "id": "o3",

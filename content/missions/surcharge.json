@@ -43,7 +43,8 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m04_feld",
-      "text": "See Mr. Feld, W 37th St loft"
+      "text": "See Mr. Feld, W 37th St loft",
+      "marker": "interior.feld_loft"
     },
     {
       "id": "o2",

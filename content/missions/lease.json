@@ -95,7 +95,8 @@
       "script": "dlg.m31_kye",
       "when": {
         "notFlag": "flag.delphine_shop"
-      }
+      },
+      "marker": "interior.hanyang_house"
     }
   ],
   "fail": [

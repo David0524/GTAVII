@@ -56,7 +56,8 @@ ROOM_FALLBACK = {
     "interior.gc_whispering_gallery": "interior.grand_central_concourse",
 }
 # Dialogues with no step before them that takes the player into the room (scene_staging `placeNotEntered`): the runner
-# holds the lines until the player is inside. Only rooms that are built: not Feld's loft, Hanyang House or Bauer's arcade.
+# holds the lines until the player is inside, or plays them after a minute at the door. Bauer's arcade has no interior.
+# The two whispering-gallery scenes follow an enter_interior that the concourse can complete (ROOM_FALLBACK).
 _COR, _ARD = "interior.corwin_lobby", "interior.arden_lobby"
 DIALOGUE_MARKER = {
     ("night_desk", "o1"): _COR, ("night_desk", "o2"): _COR, ("the_club", "o1"): _ARD, ("yes", "o1"): _COR,
@@ -68,6 +69,9 @@ DIALOGUE_MARKER = {
     ("the_address", "o1"): _COR, ("fire_watch", "o1"): _COR, ("exposure", "o1"): _ARD,
     ("exposure", "o3"): "interior.varelas_office", ("the_march", "o1"): _COR, ("the_ledger", "o1"): _COR,
     ("the_ledger", "o2"): _COR, ("closing", "o1"): "interior.varelas_office", ("lease", "o1"): _ARD,
+    ("surcharge", "o1"): "interior.feld_loft",
+    ("lease", "o4"): "interior.hanyang_house", ("shoebox", "o10"): "interior.hanyang_house",
+    ("flip", "o2"): "interior.gc_whispering_gallery", ("whispering_corner", "o6"): "interior.gc_whispering_gallery",
 }
 # Where the new lead stands after a switch (Gameplay, 23 Dec). A step short of the next `goto`, so the walk still happens.
 SWITCH_AT = {
