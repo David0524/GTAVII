@@ -184,7 +184,7 @@ export class BakedLight {
   }
   private ev = 0; private evT = 0;
   /**
-   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most a stop, over ~3 s): 1 in the open,
+   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most a stop over ~3 s, 1.6 under cloud, where no sunlit ground can burn out: the park was near black): 1 in the open,
    * outside the block, at night and when `on` is false (indoors, cutscenes). Read from the volume's CPU copy: no pass, no readback.
    */
   adaptation(cam: THREE.Camera, on: boolean, dt: number): number {
@@ -193,7 +193,7 @@ export class BakedLight {
       const inside = Math.min(p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z) > EDGE;
       // where one stands, and up to 12 m along the view
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, Math.max(1.2, p.y - e[9] * d), p.z - e[10] * d]);
-      this.evWant = on && inside && L && this.stats.ready ? adaptStops(this.header, this.atlas, this.tex.image.data as Uint8Array, this.masks, pts, L) * (1 - this.atmosphere.state.lightsOn) : 0;
+      this.evWant = on && inside && L && this.stats.ready ? adaptStops(this.header, this.atlas, this.tex.image.data as Uint8Array, this.masks, pts, L, 1 + 0.6 * this.atmosphere.overcast * (1 - this.atmosphere.state.lightsOn)) * (1 - this.atmosphere.state.lightsOn) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
     return 2 ** this.ev;

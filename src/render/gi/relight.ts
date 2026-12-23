@@ -81,10 +81,10 @@ export function sampleAtlas(h: GiHeader, at: GiAtlas, tex: Uint8Array, level: nu
 }
 
 /**
- * Eye adaptation from the bake (stops, 0..1): how far the light round (x, y, z), averaged over all directions, lies under an
- * open square's. The street floor in the middle of an avenue gets next to nothing; deep shade under tall fronts up to a stop.
+ * Eye adaptation from the bake (stops, 0..max): how far the light round (x, y, z), averaged over all directions, lies under an
+ * open square's. The street floor in the middle of an avenue gets next to nothing; deep shade under tall fronts up to `max` (a stop).
  */
-export function adaptStops(h: GiHeader, at: GiAtlas, tex: Uint8Array, masks: Uint8Array[], points: number[][], L: GiLight): number {
+export function adaptStops(h: GiHeader, at: GiAtlas, tex: Uint8Array, masks: Uint8Array[], points: number[][], L: GiLight, max = 1): number {
   const Y = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, open = Y(L.sky) / 2 + Y(L.sun) * 0.03;
   let a = 0, n = 0;
   for (const p of points) {
@@ -92,5 +92,5 @@ export function adaptStops(h: GiHeader, at: GiAtlas, tex: Uint8Array, masks: Uin
     const q = (k * g.dims[1] + j) * g.dims[0] + i; if (!((masks[v][q >> 3] >> (q & 7)) & 1)) break; // the view has gone into a building, where the volume holds indoor light
     a += Y(sampleAtlas(h, at, tex, v, p, [0, 0, 0])); n++;
   }
-  return n && open > 1e-4 ? Math.min(1, Math.max(0, 1.2 * Math.log2((0.75 * open) / Math.max(a / n, 1e-4)))) : 0;
+  return n && open > 1e-4 ? Math.min(max, Math.max(0, 1.2 * Math.log2((0.75 * open) / Math.max(a / n, 1e-4)))) : 0;
 }

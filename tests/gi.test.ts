@@ -72,6 +72,7 @@ test('eye adaptation: nothing in the open, never more than a stop in the dark', 
   // a view that runs into a building stops at the wall: the bright indoor fill behind it does not count as open street
   const m = dark.map((x) => ({ ...x, mask: x.mask.slice() })), q = (3 * 3 + 1) * 5 + 4; m[0].mask[q >> 3] &= ~(1 << (q & 7));
   const l = L({ fill: [9, 9, 9], ground: [9, 9, 9] }), t = new Uint8Array(at.width * at.height * at.depth * 4); relight(h, m, at, l, t); assert.equal(adaptStops(h, at, t, m.map((x) => x.mask), [[1, 1, 1], [4, 1, 3]], l), 1);
+  assert.equal(adaptStops(h, at, t, m.map((x) => x.mask), [[1, 1, 1], [4, 1, 3]], l, 1.6), 1.6);
 });
 test('contact shade: a turned car covers its own outline, far movers are left out, count follows', async () => {
   const T = await import('three/webgpu'), { ContactShade } = await import('../src/render/gi/ContactShade'), c = new ContactShade(), cam = new T.PerspectiveCamera(), m = new T.Matrix4();
