@@ -4,7 +4,7 @@
  * for every crowd draw.
  */
 import * as THREE from 'three/webgpu';
-import { uniformArray, int as tint_int, attribute, Fn, float, vec3, vec4, ivec2, int, textureLoad, mix, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView } from 'three/tsl';
+import { uniformArray, int as tint_int, attribute, Fn, float, vec3, vec4, ivec2, int, textureLoad, mix, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView, texture, uv } from 'three/tsl';
 import { surfaceNodes } from '../render/materials';
 import { NB } from './bake';
 
@@ -17,8 +17,8 @@ export const PALETTE_ACCENTS = 4;
 
 /** far: the animation LOD (sim's profile: every LOD fetched 24 texels per vertex): the two strongest bone influences
  *  (renormalised) and the nearest frame instead of a 4-bone, 2-frame blend: 6 fetches. */
-export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean } = {}): THREE.MeshStandardNodeMaterial {
-  const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
+export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /** the baked pool's pictures (bakedPool.ts): colour from the person's layer, no procedural surface */ baked?: THREE.DataArrayTexture } = {}): THREE.MeshStandardNodeMaterial {
+  const m = opts.baked ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) : new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
   const iA = attribute('iA', 'vec4'); // x, y, z, yaw
   const iB = attribute('iB', 'vec4'); // frame0, frame1, t, scale
   const iC = attribute('iC', 'vec4'); // hue/val for slots 1 (top) and 2 (bottom)
@@ -55,6 +55,14 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean } 
   });
   m.positionNode = skinned();
   m.normalNode = transformNormalToView(vNormal.normalize());
+  if (opts.baked) {
+    // as the bake's own preview (tools/crowd/bake/page.ts), which is matched to the full-detail person: the hull exists where
+    // the hair mask says so, and hair has next to no sheen (the default 4% outshines near-black hair)
+    const cut = attribute('cut', 'float') as any, px = texture(opts.baked, uv()).depth(int((attribute('layer', 'float') as any).add(0.5)));
+    m.colorNode = px.rgb; m.opacityNode = mix(float(1), px.a, cut); m.alphaTest = 0.45;
+    m.roughnessNode = mix(float(0.8), float(1), cut); (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
+    return m;
+  }
   // per-instance colour per garment slot (1 top, 2 bottom, 3 coat): a 1974 palette colour (CROWD_PALETTE, picked by
   // variant hash on the CPU: CrowdRenderer) times a value jitter, over the template's own luminance (desaturated: a
   // little of its fold/kit shading survives). Index < 0: keep the template's colour (uniforms). Skin: a tone shift.

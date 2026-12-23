@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { attribute, float, mix, normalView, vec3, texture, uv } from 'three/tsl';
+import { packMesh } from '../../../src/characters/crowd/bakedPool';
 import { collect, lowMesh, type View } from './lowmesh';
 import { createCharacterFactory } from '../../../src/characters/index';
 import { generateAppearance } from '../../../src/characters/body/appearance';
@@ -30,8 +31,8 @@ async function build(seed: number, archetype: string) {
   return { ch, g, app, o, headId: id };
 }
 
-async function view(yaw: number, cx: [number, number, number], half: [number, number], px: [number, number]) {
-  const S = 3, rt = new THREE.RenderTarget(px[0] * S, px[1] * S, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace });
+async function view(yaw: number, cx: [number, number, number], half: [number, number], px: [number, number], S = 3) {
+  const rt = new THREE.RenderTarget(px[0] * S, px[1] * S, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace });
   Object.assign(cam, { left: -half[0], right: half[0], top: half[1], bottom: -half[1] }); cam.updateProjectionMatrix();
   cam.position.set(cx[0] + Math.sin(yaw) * 3, cx[1], cx[2] + Math.cos(yaw) * 3); cam.lookAt(...cx);
   renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); await renderer.renderAsync(scene, cam);
@@ -105,7 +106,7 @@ async function lum(hp: THREE.Vector3, H: number) {
   const L = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), out: Record<string, number> = {};
   const mean = (c: OffscreenCanvas, x0: number, y0: number, x1: number, y1: number) => { const w = c.width, h = c.height, d = c.getContext('2d')!.getImageData(0, 0, w, h).data; let t = 0, n = 0; for (let y = Math.floor(y0 * h); y < y1 * h; y++) for (let x = Math.floor(x0 * w); x < x1 * w; x++) { const o = (y * w + x) * 4; if (d[o + 3] < 200) continue; n++; t += 0.2126 * L(d[o] / 255) + 0.7152 * L(d[o + 1] / 255) + 0.0722 * L(d[o + 2] / 255); } return n ? t / n : 0; };
   for (const yaw of [0, 0.8]) {
-    const hd = await view(yaw, [hp.x, hp.y + 0.08, hp.z], [0.19, 0.19], [128, 128]), bd = await view(yaw, [0, H / 2, 0], [0.55, 1.1], [128, 256]);
+    const hd = await view(yaw, [hp.x, hp.y + 0.08, hp.z], [0.19, 0.19], [128, 128], 1), bd = await view(yaw, [0, H / 2, 0], [0.55, 1.1], [128, 256], 1);
     // head view: 0.38 m a side, centre 8 cm over the head joint
     for (const [k, v] of [['face', mean(hd, 0.36 + (yaw ? 0.12 : 0), 0.45, 0.64 + (yaw ? 0.06 : 0), 0.74)], ['hair', mean(hd, 0.3, 0.12, 0.7, 0.3)], ['top', mean(bd, 0.42, 0.26, 0.58, 0.42)], ['legs', mean(bd, 0.3, 0.55, 0.7, 0.8)]] as const) out[k] = (out[k] ?? 0) + v / 2;
   }
@@ -139,7 +140,9 @@ async function lum(hp: THREE.Vector3, H: number) {
   }
   const bytes = low.stats.verts * 24 + low.idx.length * 2; // packed: 16-bit position, 8-bit normal, 16-bit uv, 4 bones + weights, cut
   { const px = new ImageData(new Uint8ClampedArray(im.data), AW, AH); for (let k = 3; k < px.data.length; k += 4) px.data[k] = 255; c.getContext('2d')!.putImageData(px, 0, 0); }
-  const r = { png: await b64(c), mask: await b64(c2), idx: Array.from(low.idx), meshKB: +(bytes / 1024).toFixed(1), shots, heads, seed, archetype, age: app.age, sex: app.sex, stature: H, headId, hair: app.hair.style, hairColor: app.hair.color, uniform: o.uniform ?? null, viewsMs: Math.round(t1 - t0), meshMs: Math.round(t2 - t1), low: low.stats, ...Object.fromEntries((['uncalibrated', 'low'] as const).map((w) => [w === 'low' ? 'ratio' : 'ratio0', Object.fromEntries(Object.keys(light.full).map((k) => [k, light.full[k] > 1e-4 ? +(light[w][k] / light.full[k]).toFixed(3) : null]))])) };
+  const webp = async (q: OffscreenCanvas, quality: number) => { const u = new Uint8Array(await (await q.convertToBlob({ type: 'image/webp', quality })).arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); };
+  const bin = packMesh(low); let bs = ''; for (let i = 0; i < bin.length; i += 8192) bs += String.fromCharCode(...bin.subarray(i, i + 8192));
+  const r = { game: { bin: btoa(bs), rgb: await webp(c, 0.85), mask: await webp(c2, 0.8) }, png: await b64(c), mask: await b64(c2), idx: Array.from(low.idx), meshKB: +(bytes / 1024).toFixed(1), shots, heads, seed, archetype, age: app.age, sex: app.sex, stature: H, headId, hair: app.hair.style, hairColor: app.hair.color, uniform: o.uniform ?? null, viewsMs: Math.round(t1 - t0), meshMs: Math.round(t2 - t1), low: low.stats, ...Object.fromEntries((['uncalibrated', 'low'] as const).map((w) => [w === 'low' ? 'ratio' : 'ratio0', Object.fromEntries(Object.keys(light.full).map((k) => [k, light.full[k] > 1e-4 ? +(light[w][k] / light.full[k]).toFixed(3) : null]))])) };
   g.removeFromParent(); ch.dispose(); return r;
 };
 (window as any).ready = true;
