@@ -80,12 +80,16 @@ export function roomSpots(d: Pick<CastStageDeps, 'ground' | 'clear'>, c: V3, doo
   return out;
 }
 
-/** One man holding up a room: open floor 3 to 6 m from the player and in his sight, as near the desk (or counter, or till) as there is. */
+/** One man holding up a room: open floor 3 to 6 m from the player and in his sight, as near the desk (or counter, or till) as there is; behind a
+ *  pillar or in a corner a little nearer to him, before he gets none (then he stood in the Corwin's counter, and no blow reached him). */
 export function holdUpSpot(d: Pick<CastStageDeps, 'ground' | 'clear'>, pl: V3, door: V3 | null, slots: StageSlot[]): V3 | null {
   const desk = slots.filter((s) => Math.abs(s.y - pl.y) < 1.5 && /desk|counter|clerk|cashier|bartender|shopkeeper/.test(s.role)).sort((a, b) => Math.hypot(a.x - pl.x, a.z - pl.z) - Math.hypot(b.x - pl.x, b.z - pl.z))[0]; if (!desk) return null;
-  let best: V3 | null = null, bd = 1e9;
-  for (const r of [3, 3.8, 4.6, 5.4, 6.2]) for (const q of roomSpots(d, pl, door, slots, 16, false, [r])) { const e = Math.hypot(q.x - desk.x, q.z - desk.z); if (e < bd) { bd = e; best = q; } }
-  return bd < 5 ? best : null;
+  for (const [rings, most, byDoor] of [[[3, 3.8, 4.6, 5.4, 6.2], 5, door], [[3, 3.8, 4.6, 5.4, 6.2], 9, door], [[2.6, 2.2, 1.9], 9, door], [[3.8, 3, 2.6, 2.2, 1.9], 12, null]] as [number[], number, V3 | null][]) {
+    let best: V3 | null = null, bd = most;
+    for (const r of rings) for (const q of roomSpots(d, pl, byDoor, slots, 16, false, [r])) { const e = Math.hypot(q.x - desk.x, q.z - desk.z); if (e < bd) { bd = e; best = q; } }
+    if (best) return best;
+  }
+  return null;
 }
 
 export function createCastStage(d: CastStageDeps) {
