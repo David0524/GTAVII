@@ -41,7 +41,7 @@ function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: 
     K.poly(wall, [[h.s1, h.y0, -depth], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -depth]], [-1, 0, 0], [g0 * 0.4, g0 * 0.8, g0 * 0.8, g0 * 0.4]);
     K.poly(wall, [[h.s0, h.y0, -depth], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, -depth]], [0, 1, 0], g0 * 0.75);
     if (!g.arch) K.poly(wall, [[h.s0, h.y1, 0], [h.s0, h.y1, -depth], [h.s1, h.y1, -depth], [h.s1, h.y1, 0]], [0, -1, 0], g0 * 0.4);
-    else { const N = L ? 8 : 14, f: V3[] = [], b: V3[] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N), p: P2 = [g.c + r * Math.cos(t), h.y1 + r * Math.sin(t)]; f.push([p[0], p[1], 0]); b.push([p[0], p[1], -depth]); } K.grime = g0 * 0.5; K.strip(wall, f, b, true); K.grime = g0; }
+    else { const N = 10, f: V3[] = [], b: V3[] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N), p: P2 = [g.c + r * Math.cos(t), h.y1 + r * Math.sin(t)]; f.push([p[0], p[1], 0]); b.push([p[0], p[1], -depth]); } K.grime = g0 * 0.5; K.strip(wall, f, b, true); K.grime = g0; }
   }
   const tall = g.y1 - g.y0;
   for (let i = 0; i < g.n; i++) {
@@ -49,7 +49,7 @@ function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: 
     K.rgb = T.glassRGB(lit, rnd(), pw / 2, blind, h.y1 - h.y0); K.uvMap = (s, y) => [s - m, y - g.y0]; K.wall('glass', a - 0.01, b + 0.01, h.y0, h.y1 + (g.arch ? 0.02 : 0), -back + 0.005); K.rgb = null; K.uvMap = null;
   }
   if (g.arch) { // the lunette: one pane under the arch, a transom bar at the springing
-    const N = L ? 8 : 14, arc: V3[] = [], base: V3[] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([g.c + r * Math.cos(t), h.y1 + r * Math.sin(t), -back + 0.005]); base.push([g.c + r * Math.cos(t), h.y1, -back + 0.005]); }
+    const N = 10, arc: V3[] = [], base: V3[] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([g.c + r * Math.cos(t), h.y1 + r * Math.sin(t), -back + 0.005]); base.push([g.c + r * Math.cos(t), h.y1, -back + 0.005]); }
     K.rgb = T.glassRGB(rnd() < 0.3, rnd(), r, 99, r); K.uvMap = (s, y) => [s - g.c, y - h.y1]; K.strip('glass', base, arc); K.rgb = null; K.uvMap = null;
   }
   if (L < 2) {
@@ -376,7 +376,7 @@ function cornerSign(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
 
 const bbox = (qs: [P2, P2][]): BuildingSpec['bbox'] => { const p = qs.flat(); return [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))]; };
 const part = (id: string, qs: [P2, P2][], build: NonNullable<BuildingSpec['build']>, gameId = 1948): BuildingSpec => ({
-  id, name: `Mercy's: ${id}`, address: '151 West 34th Street', gameId, bbox: bbox(qs), collapse: 'faces', floors: [{ kind: 'single', h: 47 }], cornice: { h: 0, proj: 0 }, roofH: 47, reveal: 0.3, tint: TINT,
+  id, name: `Mercy's: ${id}`, address: '151 West 34th Street', gameId, bbox: bbox(qs), collapse: 'faces', floors: [{ kind: 'single', h: 46.1 }], cornice: { h: 0, proj: 0 }, roofH: 47, reveal: 0.3, tint: TINT,
   seat: RING, faces: qs.map(([a, b]) => ({ a, b, kind: 'street' as const })), build,
 });
 const stepFaces = STEPS.flatMap(([x0, x1, z0, z1]): [P2, P2][] => [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]]);

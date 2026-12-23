@@ -65,6 +65,9 @@ export interface BuildingSpec {
   reveal: number;
   /** a rooftop billboard on a street face (s along the face, width w), set back 3 m behind the cornice */
   billboard?: { face: number; s: number; w: number };
+  /** bare lot-line walls over the neighbours' roofs, and the front's own short returns (`fill`): not faces, so no index moves. They stand
+   *  5 cm off engine's shell, which keeps the roof and closes the back */
+  lots?: { a: [number, number]; b: [number, number]; from: number; fill?: boolean }[];
   /** a painted wall ad on a party wall (face index) */
   wallAd?: { face: number };
   /** the whole building never builds finer than this LOD (massing passes outside the eight) */
@@ -578,6 +581,40 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
 export interface FacadeTools { wallWithHoles: typeof wallWithHoles; glassRGB: typeof glassRGB; shopRGB: typeof shopRGB; pavePool: typeof pavePool; groundAt: typeof groundAt; frameFor: (a: [number, number], b: [number, number], oy: number) => { fr: Frame; L: number } }
 const TOOLS: FacadeTools = { wallWithHoles, glassRGB, shopRGB, pavePool, groundAt, frameFor: (a, b, oy) => frameFor({ a, b, kind: 'street' }, oy) };
 
+/** A lot-line wall as New York leaves them: common brick, a coping, a few odd windows, a soil pipe, a firm's old sign. */
+function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec['lots']>[number], n: number) {
+  const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), top = spec.roofH, y0 = w.from > 0 ? w.from - 0.6 : -0.5, H = top - w.from;
+  const h = (q: number) => fract(Math.sin((spec.gameId ?? 1) * 0.731 + n * 17.17 + q * 3.137) * 43758.5);
+  k.resetState();
+  if (w.fill) { const F = spec.floors, s = F[0]; k.grime = 0.8; k.wall(s.mat ?? 'brick_paint', 0, L, -0.5, s.h); k.grime = 0.92; k.wall(F[1]?.mat ?? s.mat ?? 'brick', 0, L, s.h, top); return; }
+  k.f = { ...k.f, ox: k.f.ox + k.f.nx * 0.05, oz: k.f.oz + k.f.nz * 0.05 };
+  // most are plain red-brown common brick, a third sooted black-brown; one tone a wall (k.col), so a row of them doesn't read as one
+  const soot = (spec.gameId ?? 0) % 3 === 0, M: MatKey = soot ? 'brick_soot' : 'brick', tone = 0.75 + h(8) * 0.4, C: [number, number, number] = soot ? [tone * 1.2, tone * 1.15, tone * 1.1] : [tone, tone * 0.97, tone * 0.92];
+  k.col = C; k.wall(M, 0, L, y0, top, 0, [0.92, 0.92, 0.8, 0.8]); k.col = null;
+  k.grime = 0.75; k.box(h(1) < 0.5 ? 'stone' : 'terracotta', -0.05, L + 0.05, top, top + 0.16, -0.3, 0.05, ['back'], 0.9, 0.5);
+  if (L < 4 || H < 3.5) return;
+  // the painted sign first: windows keep off it
+  const ad = L > 9 && H > 7 && h(2) < (w.from > 0 ? 0.6 : 0.2), aw = Math.min(L - 1.6, 13, (H - 2) * 1.9), ah = aw / 2, a0 = h(3) < 0.5 ? 0.8 : L - 0.8 - aw, ay = top - 1.1 - ah;
+  if (ad) { const e = Math.floor(h(4) * 8); k.rgb = [1, 1, 1]; k.uvMap = (s, y) => [((e % 2) + (s - a0) / aw) / 2, 1 - (Math.floor(e / 2) + 1 - (y - ay) / ah) / 4]; k.wall('ghostad', a0, a0 + aw, ay, ay + ah, 0.012); k.rgb = null; k.uvMap = null; }
+  // odd windows in columns that line up with nothing: many on a court, a few over a neighbour's roof (the city could brick them up)
+  const court = w.from <= 0, step = court ? 3.4 : 5.5, cols = Math.max(1, Math.floor((L - 1.5) / step)), m0 = (L - (cols - 1) * step) / 2;
+  for (let c = 0; c < cols; c++) {
+    if (h(10 + c) > (court ? 0.85 : 0.5)) continue;
+    const s = m0 + c * step + (h(30 + c) - 0.5) * 0.9, ww = 0.7 + h(50 + c) * 0.3;
+    for (let y = Math.max(w.from + 1.6, 1.6), f = 0; y + 1.6 < top - 0.7; y += 3.65, f++) {
+      const q = h(70 + c * 31 + f); if (q > 0.88 || (ad && s + ww > a0 - 0.3 && s < a0 + aw + 0.3 && y + 1.6 > ay - 0.2)) continue;
+      const wh = 1.45; k.col = null;
+      if (q > 0.76) { k.grime = 0.62; k.col = C; k.wall(M, s, s + ww, y, y + wh, 0.015); k.col = null; } // bricked up, the infill darker
+      else { k.rgb = glassRGB(fract(q * 13.7) < 0.16, fract(q * 57.1), ww / 2, fract(q * 7.3) < 0.4 ? wh * 0.55 : 99, wh); k.uvMap = (s2, yy) => [s2 - s - ww / 2, yy - y]; k.wall('glass', s, s + ww, y, y + wh, 0.012); k.rgb = null; k.uvMap = null; }
+      if (LOD < 2) { k.grime = 0.6; k.box('stone', s - 0.08, s + ww + 0.08, y - 0.1, y, 0, 0.08, ['back'], 0.9, 0.5); k.box('stone', s - 0.1, s + ww + 0.1, y + wh, y + wh + 0.16, 0, 0.03, ['back'], 0.7, 0.4); }
+    }
+  }
+  if (LOD < 2) {
+    if (h(5) < 0.7) { const s = 0.5 + h(6) * (L - 1); if (!ad || s < a0 - 0.2 || s > a0 + aw + 0.2) { k.col = [0.05, 0.05, 0.052]; k.grime = 0.9; k.cyl('paint', s, 0.12, y0, top + 1.1, 0.07, 0.07, 6); k.col = null; } }
+    k.rgb = [0.8, L, h(7)]; k.uvMap = (s, y) => [s / L, (top - y) / 3]; k.wall('streak', 0, L, Math.max(y0, top - 3), top, 0.008); k.rgb = null; k.uvMap = null;
+  }
+}
+
 export interface BuildResult { kit: Kit; holes: number }
 
 /** Build a hero building. `oy` is the sidewalk height at the facade (world y); `seed` varies lit windows. */
@@ -627,8 +664,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       k.grime = 0.9; k.wall('brick_soot', 0, L, (face.from ?? 0) - 0.3, spec.roofH, 0, [0.95, 0.95, 0.75, 0.75]);
       k.grime = 0.8; k.box('stone', 0, L, spec.roofH, spec.roofH + 0.25, -0.35, 0.04, ['back']);
       if (spec.wallAd && spec.wallAd.face === spec.faces.indexOf(face) && LOD < 2) {
-        const aw = Math.min(L - 0.6, 9), ah = aw / 4, a0 = (L - aw) / 2, y0a = Math.max((face.from ?? 0) + 1.2, spec.roofH - ah - 2.5);
-        k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a0) / aw, 0.5 + ((y - y0a) / ah) * 0.25];
+        const aw = Math.min(L - 0.6, 9), ah = aw / 2, a0 = (L - aw) / 2, y0a = Math.max((face.from ?? 0) + 1.2, spec.roofH - ah - 2.5);
+        k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [((s2 - a0) / aw) * 0.5, 0.75 + ((y - y0a) / ah) * 0.25];
         k.wall('ghostad', a0, a0 + aw, y0a, y0a + ah, 0.01); k.rgb = null; k.uvMap = null;
       }
       continue;
@@ -858,8 +895,9 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       if (LOD < 2) for (const b of face.fireEscape.bays) if (b < centers.length) fireEscape(k, centers[b], bw * 0.95, levels, spec.floors[0].h, LOD === 1);
     }
   }
-  LOD = lod0;
   k.heightGrime = null;
+  (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState();
+  LOD = lod0;
   // flat roof (tar) inside the mansard
   if (spec.mansard) {
     const [x0, x1, z0, z1] = spec.bbox, ins = spec.mansard.inset, yt = oy + yc + spec.mansard.h;

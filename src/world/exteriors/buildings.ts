@@ -64,6 +64,7 @@ const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
  *  penthouse is not modelled yet (the roof stops at the cornice, ~82 m; LiDAR 91.5 m). */
 HERO_BUILDINGS.flatiron = {
   id: 'flatiron', name: 'Flatiron Building', address: '175 Fifth Avenue', gameId: 436,
+  tint: { limestone: [0.8, 0.83, 0.88] }, // the base a step darker and cooler than the glazed shaft: rough stone holds more soot
   bbox: [-4.6, 25.5, -17.0, 46.3],
   floors: [
     { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: 'limestone' },
