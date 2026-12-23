@@ -199,5 +199,9 @@ export function fixedMeshes(g: GeneratedModel, set: JoinedSet, dualGap: number) 
   mesh.receiveShadow = true; shadow.castShadow = true; shadow.layers.set(SHADOW_ONLY_LAYER);
   mesh.name = 'car'; shadow.name = 'car-shadow';
   mesh.userData.partM = shadow.userData.partM = partM;
-  return { mesh, shadow, dispose: () => release(g, j) };
+  // the front wheels turn about their own upright; no upload: the matrices go up with the car's draw anyway
+  const names = modelParts(g), front: number[] = []; let wi = 0;
+  names.forEach(([, , wheel], i) => { if (wheel) { const w = at[wi++]; if (g.wheels.some((q) => q.front && q.x === w[0] && q.z === w[2])) front.push(i); } });
+  const steer = (a: number) => { const c = Math.cos(a), s = Math.sin(a); for (const i of front) { const o = i * 16; partM[o] = c; partM[o + 2] = -s; partM[o + 8] = s; partM[o + 10] = c; } };
+  return { mesh, shadow, steer, dispose: () => release(g, j) };
 }

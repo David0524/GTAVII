@@ -993,7 +993,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       if (chipF) {
         // packed dirt ends in crumbs, not a soft brown cloud: a thin film, and solid grime where the scan says so
         const t: N = mix(float(0.92), float(0.2), cavG);
-        cavG = cavG.mul(0.3).add(smoothstep(t.sub(0.06), t.add(0.06), chipF).mul(smoothstep(float(0.04), float(0.3), cavG)).mul(0.6));
+        cavG = cavG.mul(0.3).add(smoothstep(t.sub(0.06), t.add(0.06), chipF).mul(smoothstep(float(0.22), float(0.5), cavG)).mul(0.6)); // (a faint trace stays film: crumbs of it peppered a clean hood)
       }
     }
     const cavCol: N = mix(color(0x2c251d), color(0x4a3f32), (noise(positionLocal.mul(23)) as N).mul(0.5).add(0.5));

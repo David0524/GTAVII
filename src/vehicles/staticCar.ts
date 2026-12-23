@@ -77,7 +77,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   if (o.merged && VEH_ONE) { // the detailed cars' own mesh and shaders (oneMesh.ts)
     const f = fixedMeshes(g, mats.joined, spec.tireW + 0.04);
     car.add(f.mesh, f.shadow); own.push(f);
-    return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+    return { ...finish(scene, root, car, spec, g, v, pose, o, mats, own), steer: f.steer };
   }
   if (o.merged) {
     const panels = [g.body, g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, g.hood, ...g.doors.map((d) => d.geo)]
@@ -158,6 +158,8 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
   root.rotation.y = pose.yaw;
   scene.add(root);
   return {
+    /** Turns the front wheels (merged cars only). */
+    steer: undefined as ((angle: number) => void) | undefined,
     object: root,
     /** For the interiors' own bookkeeping: the generated local extents. */
     extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside, wheels: g.wheels.map((w, i) => ({ index: i, x: w.x, z: w.z, side: w.side, front: w.z < 0 })) },

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute, cos, Fn, normalLocal, positionLocal, positionPrevious, sin, varyingProperty, vec3 } from 'three/tsl';
+import { abs, attribute, cos, floor, Fn, If, normalLocal, positionLocal, positionPrevious, sign, sin, varyingProperty, vec3 } from 'three/tsl';
 
 /**
  * Traffic and parked cars drawn as copies of one mesh, without three's InstancedMesh.
@@ -24,7 +24,18 @@ const turned = (v: N, yaw: N): N => { const s: N = sin(yaw), c: N = cos(yaw); re
 export const carPosition: N = (Fn((builder: { needsPreviousData?(): boolean; hasGeometryAttribute(n: string): boolean }) => {
   const at: N = attribute('instAt', 'vec4'), p: N = (positionLocal as N).toVar();
   carP.assign(p);
-  if (builder.hasGeometryAttribute('normal')) { carN.assign(normalLocal); (normalLocal as N).assign(turned(carN, at.w)); }
+  const nrm = builder.hasGeometryAttribute('normal');
+  if (nrm) carN.assign(normalLocal);
+  // front wheels turn about their kingpin (steer.ts): the paint's patterns above stay with the unturned car
+  if (builder.hasGeometryAttribute('kps') && builder.hasGeometryAttribute('instHead')) {
+    const code: N = (attribute('kps', 'vec4') as N).w, a: N = (attribute('instHead', 'vec4') as N).w;
+    If(code.greaterThan(0.5).and(abs(a).greaterThan(0.001)), () => {
+      const k: N = floor(code.div(10000)), piv: N = vec3(code.sub(k.mul(10000)).div(1000).mul(sign(p.x)), 0, k.div(100).sub(8));
+      p.assign(turned(p.sub(piv), a).add(piv));
+      if (nrm) (normalLocal as N).assign(turned(normalLocal, a));
+    });
+  }
+  if (nrm) (normalLocal as N).assign(turned(normalLocal, at.w));
   if (builder.needsPreviousData?.()) { const was: N = attribute('instWas', 'vec4'); (positionPrevious as N).assign(turned(p, was.w).add(was.xyz)); }
   return turned(p, at.w).add(at.xyz);
 }) as any)();

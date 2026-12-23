@@ -10,6 +10,7 @@ import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
 import { createStaticCar } from './staticCar';
+import { steerCode, steerOf, type Roll } from './steer';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
@@ -99,6 +100,7 @@ function bikeGeometry(b: BikeSpec): THREE.BufferGeometry {
 }
 
 const TIRE_UV = 10, GLASS_UV = 40; // 'livUV' offsets: a tire's plane, a passenger car's glass (both clear of a livery's 0..1)
+const posKey = (p: { getX(i: number): number; getY(i: number): number; getZ(i: number): number }, i: number) => `${p.getX(i)},${p.getY(i)},${p.getZ(i)}`;
 /** Body + wheels merged into one geometry so a whole car is three instanced draws. */
 function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
   // models that come with vinyl roofs carry the vinyl panel; cars without one get it painted (per instance)
@@ -106,7 +108,7 @@ function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
   const a = getAsset(spec, { vinyl, whitewall: false, wheelStyle: spec.wheelStyle });
   if (lod === 2) return a.lod2;
   const g = a.lod1;
-  const parts: THREE.BufferGeometry[] = [g.body.clone()];
+  const parts: THREE.BufferGeometry[] = [g.body.clone()], steer = new Map<string, number>();
   if (g.beacon) { // police roof beacon: route its red lens to the 'sign' part (via the otherwise unused white slot)
     const bc = g.beacon.clone();
     for (const grp of bc.groups) if (SLOTS[grp.materialIndex!] === 'taillamp') grp.materialIndex = SLOTS.indexOf('white');
@@ -120,9 +122,11 @@ function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
     wg.setAttribute('uv', new THREE.BufferAttribute(wu, 2));
     wg.translate(w.x, w.y, w.z);
     if (w.dual) { const w2 = wg.clone(); w2.translate(-w.side * (spec.tireW + 0.04), 0, 0); parts.push(w2); }
+    if (w.front) { const p = wg.getAttribute('position'), code = steerCode(w.x, w.z); for (let i = 0; i < p.count; i++) steer.set(posKey(p, i), code); }
     parts.push(wg);
   }
-  return mergeGrouped(parts);
+  const out = mergeGrouped(parts); out.userData.steer = steer;
+  return out;
 }
 /** Merge indexed geometries keeping material groups (same slot indices). */
 function mergeGrouped(gs: THREE.BufferGeometry[]): THREE.BufferGeometry {
@@ -195,7 +199,7 @@ export class TrafficRenderer {
   private _m = new THREE.Matrix4(); private _q = new THREE.Quaternion(); private _p = new THREE.Vector3(); private _s = new THREE.Vector3(1, 1, 1); private _y = new THREE.Vector3(0, 1, 0);
   /** Seconds to dither a car in when it first appears (and out when it goes). */
   fadeTime = 0.4;
-  private fades = new Map<string, { t: number; seen: number; gone: boolean; last: TrafficInstance; /** Its place last frame: x, y, z, yaw. */ was: Float64Array }>();
+  private fades = new Map<string, { t: number; seen: number; gone: boolean; last: TrafficInstance; /** Its place last frame: x, y, z, yaw. */ was: Float64Array; roll: Roll }>();
   private frame = 0;
   private lastT = -1;
   /** Distance (m) beyond which the box impostor is used. */
@@ -306,8 +310,9 @@ export class TrafficRenderer {
       const quad: ModelBatch['quad'] = this.decals ? { shadow: shadowSlot('traffic:' + modelId, bake, MODEL_BY_ID.size + BIKE_BY_ID.size), pool: headPoolQuad(fp.minZ, fp.halfW), glow: glowQ } : null;
       const door = spec ? rearDoorQuad(spec) : null;
       const mk = (lodLevel: 1 | 2, far?: ModelBatch): ModelBatch => {
+        const whole = spec ? withWheels(spec, lodLevel) : null, steer = whole?.userData.steer as Map<string, number> | undefined;
         const parts = spec
-          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
+          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, whole!)
           : splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
         liveryUV(parts.fixed, spec);
         if (lodLevel === 1 && spec?.cls === 'taxi') parts.fixed = withCabDecals(parts.fixed, getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod0.decals);
@@ -315,8 +320,8 @@ export class TrafficRenderer {
         if (INST) {
           boxAttr(parts.lamps, spec);
           const add = (m: CarInstances, name: string) => { m.name = name; m.castShadow = false; this.object.add(m); return m; };
-          const body = add(new CarInstances(mergeSegs(parts.body, parts.fixed, parts.lamps), this.mats.merged!, this.maxInstances,
-            [['instPaint', 4], ['instVinyl', 4], ['instWear', 4], ['instTail', 4], ['instHead', 3], ['instFade', 1]]), 'traffic-paint');
+          const body = add(new CarInstances(mergeSegs(parts.body, parts.fixed, parts.lamps, steer), this.mats.merged!, this.maxInstances,
+            [['instPaint', 4], ['instVinyl', 4], ['instWear', 4], ['instTail', 4], ['instHead', 4], ['instFade', 1]]), 'traffic-paint');
           body.castShadow = lodLevel === 1; body.receiveShadow = false;
           const A = { paint: body.value('instPaint'), vinyl: body.value('instVinyl'), wear: body.value('instWear'), tail: body.value('instTail'), head: body.value('instHead') };
           const att = { ...A, liv: { setX: (i: number, v: number) => A.wear.setW(i, v) }, sign: { setXYZ: (i: number, x: number, y: number, z: number) => { A.paint.setW(i, x); A.vinyl.setW(i, y); A.tail.setW(i, z); } } };
@@ -413,7 +418,7 @@ export class TrafficRenderer {
     const blink = Math.floor(t0 / 380) % 2 === 0;
     const L = this.lampCols;
     const step = this.fadeTime > 0 ? dt / this.fadeTime : 1e9;
-    const draw = (it: TrafficInstance, idx: number, fade: number, was?: Float64Array) => {
+    const draw = (it: TrafficInstance, idx: number, fade: number, was?: Float64Array, steer = 0) => {
       const r = this.resolved(it.vclass, it.variant);
       if (!this.ready(r.modelId)) { S.dirty = true; return; }
       // at most one new model batch per frame (two LODs of meshes, geometry clones, bakes): a street of models
@@ -465,7 +470,7 @@ export class TrafficRenderer {
       const hc = lt & VehicleLights.Head ? L.headOn : L.headOff;
       const cls = MODEL_BY_ID.get(r.modelId)?.cls, police = cls !== 'taxi' && cls !== 'bus'; // emergency beacons (cars and police bikes) follow the Siren bit
       const sc = cls === 'bus' ? (lt & VehicleLights.Head ? L.destNight : L.destDay) : police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
-      A.tail.setXYZ(i, tc.r, tc.g, tc.b); A.head.setXYZ(i, hc.r, hc.g, hc.b); A.sign.setXYZ(i, sc.r, sc.g, sc.b);
+      A.tail.setXYZ(i, tc.r, tc.g, tc.b); A.head.setXYZ(i, hc.r, hc.g, hc.b); if (isInst(b.body)) A.head.setW(i, steer); A.sign.setXYZ(i, sc.r, sc.g, sc.b);
     };
     if (this.lod0Near > 0 && camera) this.promote(list, camera);
     else if (this.promo.size) this.unpromoteAll();
@@ -477,13 +482,15 @@ export class TrafficRenderer {
     list.forEach((it, idx) => {
       const key = keyOf(it);
       let f = this.fades.get(key);
-      if (!f) { f = { t: first ? 1 : 0, seen: 0, gone: false, last: it, was: Float64Array.of(it.x, it.y, it.z, it.yaw) }; this.fades.set(key, f); }
+      if (!f) { f = { t: first ? 1 : 0, seen: 0, gone: false, last: it, was: Float64Array.of(it.x, it.y, it.z, it.yaw), roll: { x: it.x, z: it.z, yaw: it.yaw, to: 0, at: 0 } }; this.fades.set(key, f); }
       f.gone = false; f.seen = this.frame; f.last = it;
       f.t = Math.min(1, f.t + step);
       // a car drawn as LOD0 keeps only its contact shadow here (fade 0 masks the instance's body, trim and lamps)
       const pr = this.promo.get(key);
       if (pr?.live && this.moving) { pr.car.object.position.set(it.x, it.y, it.z); pr.car.object.rotation.y = it.yaw; }
-      draw(it, idx, pr?.live ? -f.t : f.t, f.was);
+      const spec = this.moving ? MODEL_BY_ID.get(this.resolved(it.vclass, it.variant).modelId) : undefined, steer = spec ? steerOf(f.roll, it, spec.wheelbase, dt) : 0;
+      if (pr?.live && this.moving) pr.car.steer?.(steer);
+      draw(it, idx, pr?.live ? -f.t : f.t, f.was, steer);
       f.was[0] = it.x; f.was[1] = it.y; f.was[2] = it.z; f.was[3] = it.yaw;
     });
     // instances that left: dither out where they were last seen
@@ -492,7 +499,7 @@ export class TrafficRenderer {
       f.gone = true;
       f.t -= step;
       if (f.t <= 0) { this.fades.delete(key); continue; }
-      draw(f.last, -1, f.t);
+      draw(f.last, -1, f.t, undefined, f.roll.at);
     }
     for (const pair of this.batches.values()) for (const b of pair) {
       for (const m of b.meshes as Copies[]) {
@@ -758,6 +765,7 @@ function at(name: string, type: 'float' | 'vec2' | 'vec3'): any {
   switch (name) {
     case 'kind': return v4('kps').x; case 'part': return v4('kps').y; case 'seg': return v4('kps').z;
     case 'livUV': return v4('lvb').xy; case 'vbox': return v4('lvb').zw;
+    case 'instHead': return INST ? v4('instHead').xyz : attribute(name, 'vec3');
     case 'uv': return attribute('color', 'vec3').xy;
     case 'instLivery': return v4('instWear').w;
     case 'instWear': case 'instPaint': case 'instVinyl': case 'instTail': return v4(name).xyz;
@@ -794,7 +802,7 @@ function mergedLook(halfAtlas: boolean, movingU: any): THREE.Material {
   return m;
 }
 /** Concatenates the split parts (non-indexed) into one geometry with a per-vertex 'seg', filling missing attributes. */
-function mergeSegs(body: THREE.BufferGeometry, fixed: THREE.BufferGeometry, lamps: THREE.BufferGeometry): THREE.BufferGeometry {
+function mergeSegs(body: THREE.BufferGeometry, fixed: THREE.BufferGeometry, lamps: THREE.BufferGeometry, steer?: Map<string, number>): THREE.BufferGeometry {
   const gs = [body, fixed, lamps], out = new THREE.BufferGeometry();
   const pos: number[] = [], nrm: number[] = [], col: number[] = [], kps: number[] = [], lvb: number[] = [];
   gs.forEach((g, seg) => {
@@ -803,7 +811,7 @@ function mergeSegs(body: THREE.BufferGeometry, fixed: THREE.BufferGeometry, lamp
     for (let i = 0; i < P.count; i++) {
       pos.push(P.getX(i), P.getY(i), P.getZ(i)); nrm.push(N.getX(i), N.getY(i), N.getZ(i));
       if (C) col.push(C.getX(i), C.getY(i), C.getZ(i)); else if (U) col.push(U.getX(i), U.getY(i), 0); else col.push(1, 1, 1);
-      kps.push(K ? K.getX(i) : -1, R ? R.getX(i) : 0, seg, 0);
+      kps.push(K ? K.getX(i) : -1, R ? R.getX(i) : 0, seg, steer?.get(posKey(P, i)) ?? 0); // w: a front wheel's kingpin (carInstances steerCode)
       lvb.push(L ? L.getX(i) : -1, L ? L.getY(i) : -1, V ? V.getX(i) : 0, V ? V.getY(i) : 0);
     }
   });
