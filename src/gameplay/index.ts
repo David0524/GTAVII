@@ -609,6 +609,63 @@ export class Gameplay {
     }
     return out;
   }
+  /** room for a body at (x, z) on a floor about as high as y (a stair, not a sofa): that floor's height, else null */
+  private bodyRoom(x: number, y: number, z: number): number | null {
+    const down = this.world.ray([x, y + 1, z], [0, -1, 0], 1.34); if (!down || down.t < 0.66) return null; const f = y + 1 - down.t;
+    for (const h of [0.5, 1.2]) for (let k = 0; k < 8; k++) if (this.world.ray([x, f + h, z], [Math.sin(k * Math.PI / 4), 0, Math.cos(k * Math.PI / 4)], 0.3, this.player!.id)) return null;
+    return f;
+  }
+  /** the floor he can walk to from where he stands, out to `reach` m, half a metre apart, with the way to each */
+  private floorRound(reach: number): { x: number; y: number; z: number; way: number }[] {
+    const p = this.player!.position(), N = 0.5, seen = new Set<string>(['0,0']), out: { x: number; y: number; z: number; way: number }[] = [], q: { i: number; j: number; y: number; way: number }[] = [{ i: 0, j: 0, y: p[1], way: 0 }];
+    for (let n = 0; n < q.length; n++) { const c = q[n];
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const i = c.i + a, j = c.j + b, k = `${i},${j}`; if (seen.has(k) || Math.hypot(i, j) * N > reach) continue;
+        const x0 = p[0] + c.i * N, z0 = p[2] + c.j * N; if ([0.5, 1.2].some((h) => this.world.ray([x0, c.y + h, z0], [a, 0, b], N, this.player!.id))) continue; // (from another side perhaps)
+        seen.add(k); const x = p[0] + i * N, z = p[2] + j * N, y = this.bodyRoom(x, c.y, z); if (y === null) continue;
+        const e = { i, j, y, way: c.way + N }; q.push(e); out.push({ x, y, z, way: e.way });
+      } }
+    return out;
+  }
+  /**
+   * Whoever starts within 8 m of the player starts on floor he can walk to, clear of walls, furniture, him and each other. A place that is not
+   * is changed for the nearest that is (tools/gameplay/fightCheck.ts: in M2's corridor two starts in three had a mover in the wall).
+   */
+  private onOpenFloor(spots: V3[]): V3[] {
+    const p = this.player!.position(), out: V3[] = []; let floor: ReturnType<Gameplay['floorRound']> | null = null;
+    for (const s of spots) {
+      const dx = s[0] - p[0], dz = s[2] - p[2], d = Math.hypot(dx, dz), apart = (x: number, z: number, m: number) => out.every((o) => Math.hypot(o[0] - x, o[2] - z) >= m);
+      if (d > 8 || Math.abs(s[1] - p[1]) > 3) { out.push(s); continue; }
+      const y = d >= 1.2 && apart(s[0], s[2], 0.8) && ![0.5, 1.2].some((h) => this.world.ray([p[0], p[1] + h, p[2]], [dx / d, 0, dz / d], d, this.player!.id)) ? this.bodyRoom(s[0], p[1], s[2]) : null;
+      if (y !== null) { out.push([s[0], y, s[2]]); continue; }
+      floor ??= this.floorRound(7); let best: V3 | null = null;
+      for (const [gap, near] of [[0.9, 2], [0.8, 1.2], [0.55, 0.9]]) { let bd = Infinity; for (const f of floor) { const r = Math.hypot(f.x - p[0], f.z - p[2]); if (r < near || !apart(f.x, f.z, gap)) continue; const e = Math.hypot(f.x - s[0], f.z - s[2]) + (f.way - r) * 0.5; if (e < bd) { bd = e; best = [f.x, f.y, f.z]; } } if (best) break; }
+      out.push(best ?? s);
+    }
+    return out;
+  }
+  /** the player's blows thrown, and per opponent of the story's fight: his health, blows thrown at him since it last fell, where he last got on */
+  private swings = 0; private stuckT = 0; private stuck = new Map<string, { hp: number; from: number; since: number; x: number; z: number; still: number }>();
+  /**
+   * The net under a fight of the story: an opponent who has taken nothing from the player's blows for 20 s, or has been after him with his fists
+   * for 20 s without getting anywhere, is set on open floor the player can walk to, out of his sight where there is any.
+   */
+  private freeStuck(dt: number) {
+    const C = this.combatObj; if (!C || C.done || !this.player) { if (this.stuck.size) this.stuck.clear(); return; }
+    if ((this.stuckT += dt) < 0.5) return; const step = this.stuckT; this.stuckT = 0; const p = this.player.position(), aim = this.player.aim().dir;
+    for (const id of C.ids) {
+      const a = this.ai.agents.get(id), hp = this.healthSys.state(id)?.hp ?? 0; if (!a || !a.alive || a.knockedOut || a.wounded || a.state === 'surrender' || a.state === 'flee') { this.stuck.delete(id); continue; }
+      const d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]), s = this.stuck.get(id); if (!s || hp < s.hp - 0.01) { this.stuck.set(id, { hp, from: this.swings, since: 0, x: a.pos[0], z: a.pos[2], still: 0 }); continue; }
+      s.hp = hp; if (d > 3.5) s.from = this.swings; // blows thrown at somebody else
+      s.since = this.swings > s.from ? s.since + step : 0;
+      const after = (a.state === 'charge' || a.state === 'melee') && d > 1.9; if (!after || Math.hypot(a.pos[0] - s.x, a.pos[2] - s.z) > 0.6) { s.x = a.pos[0]; s.z = a.pos[2]; s.still = 0; } else s.still += step;
+      if (!(s.since > 20 && this.swings - s.from >= 6) && s.still <= 20) continue;
+      const floor = this.floorRound(7).filter((f) => Math.hypot(f.x - p[0], f.z - p[2]) >= 1.6 && Math.hypot(f.x - a.pos[0], f.z - a.pos[2]) > 1); if (!floor.length) { this.stuck.delete(id); continue; }
+      const L = Math.hypot(aim[0], aim[2]) || 1, hidden = (f: { x: number; y: number; z: number }) => { const dx = f.x - p[0], dz = f.z - p[2], r = Math.hypot(dx, dz); return (dx * aim[0] + dz * aim[2]) / (r * L) < 0.2 || !!this.world.ray([p[0], p[1] + 1.5, p[2]], [dx / r, 0, dz / r], r, this.player!.id); };
+      const to = (floor.some(hidden) ? floor.filter(hidden) : floor).sort((u, v) => u.way - v.way).find((f) => f.way >= 3) ?? floor[floor.length - 1];
+      a.pos[0] = to.x; a.pos[1] = to.y; a.pos[2] = to.z; a.vel = [0, 0]; a.goal = null; this.stuck.delete(id); this.emit('notice', { kind: 'fighterFreed', id });
+    }
+  }
   /**
    * A fight anchored on the player: the anchor and yaw for spawnRing so the fight starts in front of him, at his own
    * floor height. Takedown: the gunman stands `reach` m ahead, pulled in to 0.8 m short of the first thing the world's
@@ -941,7 +998,7 @@ export class Gameplay {
   private spawnWave(force = false) {
     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
     C.waveIds = 0; C.waveAt = this.time;
-    const spots = C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave);
+    const spots = this.onOpenFloor(C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave));
     w.forEach((t, i) => {
       const base = withNarrative(fighterFor(t, C.o.mode), t.archetype ? this.archetypeCombat.get(t.archetype) : undefined, (it) => this.weaponForItem(it));
       // the objective's enemyWeapons win over the archetype's (in turn across the fighters)
@@ -953,6 +1010,8 @@ export class Gameplay {
       C.waveIds!++;
       this.agentLooks.set(id, { ...(t.archetype ? { archetype: t.archetype } : {}), ...(t.character ? { character: t.character } : {}) });
       a.level = C.o.level; if (C.o.mode === 'takedown' && a.gun) a.holdUp = true;
+      // they have come for him: they face him and know he is there (M2's movers stood with their backs to him, and let him stand)
+      { const p = this.player!.position(), dx = p[0] - a.pos[0], dz = p[2] - a.pos[2]; if (Math.hypot(dx, dz) < 9 && Math.abs(a.pos[1] - p[1]) < 3) { a.yaw = Math.atan2(-dx, -dz); a.lastKnown = [p[0], p[2]]; if (a.state === 'idle') a.state = 'alert'; } }
       if (f.nerve !== undefined) { a.bravery = f.nerve; a.morale = Math.min(a.morale, 0.4 + f.nerve * 0.6); }
       if (f.noSurrender) a.noSurrender = true;
       C.ids.push(id);
@@ -1291,7 +1350,7 @@ export class Gameplay {
   private meleeAssist: string | null = null;
   meleeAttack(kind: AttackKind) {
     if (!this.player || !this.canMove('melee').ok) return false;
-    this.syncPlayerFighter();
+    this.swings++; this.syncPlayerFighter();
     const f = this.melee.fighters.get(this.player.id);
     if (f) {
       const A = Gameplay.MELEE_ASSIST; let best: { id: string; yaw: number; score: number } | null = null;
@@ -2475,7 +2534,7 @@ export class Gameplay {
     this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + 0.5), reachable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + REACH_EYE_H) });
     // sync police units that are fighting
     for (const u of this.policeSys.units.values()) { const a = this.ai.agents.get(u.id); if (a && u.state === 'combat') { u.x = a.pos[0]; u.z = a.pos[2]; u.yaw = a.yaw; } }
-    this.melee.update(dt);
+    this.melee.update(dt); this.freeStuck(dt);
     // shots: resolve the whole frame's batch
     const bt = now();
     this.lastShots = this.pendingShots.length ? resolveShots(this.pendingShots, this.hitboxes(), this.world, this.tyres, (s) => this.vehicleOfShooter(s)) : [];
