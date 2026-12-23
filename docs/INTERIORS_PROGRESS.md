@@ -24,10 +24,14 @@ first and update it last.
 - Blocked on engine: the sidewalk surface runs under the buildings and shows through shop floors (`docs/interiors/slice_doorways_v1.jpg`). Every street run of a shop now includes a picture from its doorway and one looking back at the door.
 - Asked sim (2026-12-23): its occupant list skips many ordinary roles, so those places are empty in game, among them `counterman` (the bodega's counter) and `beautician`. Slots named after a story character are never filled; they are only marked positions (Nick's booth at the Iron Gate, the Varelas office desks).
 - To fix before sim fills them: `customer_counter` stands at its stool with no pose; `nick_desk` and `eleni_desk` have their roots at seat height.
-- Not built, though content lists them (3 of 48 on narrative's branch): `interior.gc_whispering_gallery` (needed by M24, `mission.flip`), `interior.grand_central_lower` (a trigger; only a stair landing exists) and `interior.garden_lobby` (side stories). Asked oversight when to build the first.
 - To do when engine's ground cut lands: re-shoot the doorways, then oversight takes the branch head.
 - Next, low priority: vary roughness (worn floor paths, glossy tile, reflecting chrome, dust on the pawn's top shelf); round vanity bulbs with a hot center and falloff.
 - Recheck after engine's exposure and lamp white-balance fix, no tuning before it: the dark lower halves of Teddy's room and Arden. Arden keeps its dark wallpaper.
+
+## Story rooms
+- Head: **97df644c**. All 48 interiors listed in narrative's content resolve to a built room: `npx tsx tools/interiors/contentRooms.ts <ref>` (exit 1 on a missing one).
+- New: `interior.gc_whispering_gallery`, `interior.grand_central_lower` (both inside the Grand Central hero) and `interior.garden_lobby`. Board `docs/interiors/gc_whispering_v1.jpg`; dimensions, sources and what is unverified in `docs/interiors/GC_WHISPERING_GALLERY.md`.
+- **Penn Station stands in the wrong place.** It is pinned to building 1137, a 1963 apartment slab at 8th Ave and about W 26th St; its address is 8th Ave and W 33rd St. The building ids were renumbered after the pin. The right building is 4188 (the arena's 8th Ave front). Not moved: other teams may have built around it. Waiting for oversight.
 
 ## Coverage (measured, `docs/interiors/coverage.json`; playable bounds from `src/shared/bounds.ts` after the shrink)
 | Metric | Value | Target |
