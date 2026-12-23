@@ -17,7 +17,8 @@ import type * as THREE from 'three/webgpu';
  */
 type Rep = { o: THREE.Object3D; vis: boolean; cull: boolean };
 
-export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: number, to?: number): void; restore(): void; count: number; classes: string[]; reps(): THREE.Object3D[] } {
+/** `first`: a subtree whose classes go to the front (the pass can be cut short by its budget) */
+export function warmClasses(scene: THREE.Scene, max = 400, first: THREE.Object3D | null = null): { apply(from?: number, to?: number): THREE.Object3D[]; restore(): void; count: number; classes: string[]; reps(): THREE.Object3D[] } {
   const seen = new Map<string, THREE.Object3D>();
   const visit = (o: THREE.Object3D, ancestorsVisible: boolean) => {
     const m = o as THREE.Mesh & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
@@ -34,7 +35,8 @@ export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: numbe
     // visibility is often per-frame culling, which apply() overrides)
     for (const c of o.children) visit(c, ancestorsVisible && o.visible);
   };
-  for (const c of scene.children) visit(c, true);
+  if (first) visit(first, true);
+  for (const c of scene.children) if (c !== first) visit(c, true);
   const reps: Rep[] = [...seen.values()].map((o) => ({ o, vis: o.visible, cull: o.frustumCulled }));
   let applied: Rep[] = [];
   return {
@@ -43,7 +45,7 @@ export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: numbe
     reps: () => reps.map((r) => r.o),
     // a slice [from, to) of the representatives (9.3: the High arrival pass was one 205-class frame, a frozen card on
     // hardware); restore() undoes only what the last apply() touched
-    apply(from = 0, to = reps.length) { applied = reps.slice(from, to); for (const r of applied) { r.vis = r.o.visible; r.cull = r.o.frustumCulled; r.o.visible = true; r.o.frustumCulled = false; } },
+    apply(from = 0, to = reps.length) { applied = reps.slice(from, to); for (const r of applied) { r.vis = r.o.visible; r.cull = r.o.frustumCulled; r.o.visible = true; r.o.frustumCulled = false; } return applied.map((r) => r.o); },
     restore() { for (const r of applied) { r.o.visible = r.vis; r.o.frustumCulled = r.cull; } applied = []; },
   };
 }

@@ -7,6 +7,7 @@ import { Emitter, type UiEvents } from './shared/uiEvents';
 import { installVertexBufferGuard } from './render/vertexBuffers';
 import { createRenderer, webglForced } from './engine/renderer';
 import { frameStateGuard } from './render/frameState';
+import { installBuildBudget } from './render/buildBudget';
 import { applyLoss, type LossPhase } from './engine/graphicsLoss';
 import { pictureOut } from './ui/screens/PictureOut';
 import { installAsyncLinks } from './render/asyncLinks';
@@ -142,6 +143,7 @@ async function main() {
   installShadowDepthOnly(renderer);
   const nodeBuilds = installNodeBuildStats(renderer);
   const frameState = frameStateGuard(renderer);
+  const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh); // new shaders built per frame
   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
   const ultraLadder = quality.name === 'ultra' && (backend === 'webgpu' || params.get('ultrapost') === '1');
   const autoqKey = () => `${quality.name}|${backend}|${screen.width}x${screen.height}${ultraLadder ? '|u1' : ''}`;
@@ -1090,7 +1092,7 @@ async function main() {
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    frameState: frameState.stats, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, builds, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
     get drawnFrames() { return drawnFrames; },
     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
@@ -1150,9 +1152,12 @@ async function main() {
         loadReport.mark(`warm-${tag} capped at 6 s: ${[...pend].join(', ')} still working (aborted${again.length ? `; ${again.join(', ')} resume behind the next veil` : ''})`);
       }
       ac.abort(); // the pass is drawing now: a provider still busy stops (its continuation must not run on play frames)
+      // the providers' own classes first: they are what play is sure to show (the player's car, near people, their hair),
+      // and a slow device's card lifts after a few dozen classes. The people come before the rest of the group
+      g.children.sort((a, b) => +/^character:|^characters/.test(b.name) - +/^character:|^characters/.test(a.name));
       // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
       g.visible = true; // the class walk skips hidden subtrees
-      const set = pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene);
+      const set = pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene, 400, g);
       // PERF 9.3.1: with the group shown, every provider instance in it drew (~10k draws on High), not just the slice's
       // representatives: an idle play slice cost a whole warm frame (CPU p95 73 -> 421 ms). Hide every renderable in the
       // group; apply() shows a slice's reps (restore() hides them again). A rep's renderable ancestors stay shown so the
@@ -1719,6 +1724,8 @@ async function main() {
     prof.mark('input+ui');
     // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
     if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && warmHidden() && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    // the player is reading the menu: warm the opening's classes now, and the card has that much less to do
+    else if (!warmedArrival && titleReady && ui.state === 'title' && castHeads && vehiclesWarmRegistered && gp && interiors && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     // a late pass runs only behind the card (title state), never on a visible play or cutscene frame (PERF 7dd141c1:
     // 0 warm-late links in play); a provider registered in play waits for the next card
     else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
@@ -2014,9 +2021,9 @@ async function main() {
       // cheaper than the arrival scene with the 9.4 heroes, so every slice read as expensive: 243 classes in 207 slices):
       // a plain frame (group hidden) before the first slice and after every 8th
       const baseFrame = !!warm && warm.frames > 0 && warmHidden() && warm.next < warm.set.count && (warm.baseMs === undefined || warm.sinceBase >= 8);
-      const w = warm && warm.frames > 0 && !baseFrame && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
+      const w = warm && warm.frames > 0 && !baseFrame && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, linksBefore = links.pending(), r0 = performance.now();
       if (w && idleSlice) w.n = 1;
-      if (w) { w.group.visible = true; if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
+      if (w) { w.group.visible = true; builds.watch = new Set(slice ? w.set.apply(w.next, w.next + w.n) : w.set.apply()); } else builds.watch = null;
       // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once.
       // A pass held with no veil goes on in idle slices (above) instead of being dropped (9.3.1)
       if (warm && warm.frames > 0 && !w && !baseFrame) {
@@ -2025,7 +2032,7 @@ async function main() {
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
       const draw = () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); };
-      try { shadowWarm.begin(); frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); }); drawnFrames++; }
+      try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : 4, () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
       finally {
         shadowWarm.end();
         if (w) {
@@ -2033,9 +2040,11 @@ async function main() {
           if (slice) {
             // sized by what the slice ADDS to a normal frame's render (a slow device's baseline is not the slice's cost:
             // SwiftShader renders take ~1 s, which held every slice at one class, ~200 slices on Low after vehicles 9adfd983)
-            const ms = performance.now() - r0 - (w.baseMs ?? renderBaseMs); w.next += w.n; w.slices++; w.sinceBase++;
-            w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n;
-          } else if (links.pending() > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
+            const ms = performance.now() - r0 - (w.baseMs ?? renderBaseMs); w.sinceBase++;
+            // the slice is done once nothing of it was put off and its links are in and drawn. Moving on earlier left programs
+            // linked but never drawn: their first draw (when the driver really compiles) came later, many at once
+            if (!builds.watchedSkipped && linksBefore === 0 && links.pending() === 0) { w.next += w.n; w.slices++; w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n; }
+          } else if (links.pending() > 0 || builds.watchedSkipped > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
           else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices (${links.stats.started} links off the main thread)`); w.done(); warm = null; }
         } else {
           const ms = performance.now() - r0;

@@ -1,0 +1,57 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three/webgpu';
+import { installBuildBudget } from '../src/render/buildBudget';
+import { warmClasses } from '../src/render/warmup';
+
+const obj = <T extends object>(p: T) => Object.assign(new THREE.Object3D(), p);
+function fake(costMs: number) {
+  let t = 0; const cache = new Map<unknown, unknown>(), drawn: string[] = [];
+  const r = {
+    _currentRenderContext: {}, _objects: { get: (o: { name: string }) => o as never },
+    _nodes: { nodeBuilderCache: cache, get: () => ({}), getForRenderCacheKey: (o: { name: string }) => o.name },
+    _renderObjectDirect: (o: { name: string }) => { if (!cache.has(o.name)) { t += costMs; cache.set(o.name, 1); } drawn.push(o.name); }, _handleObjectFunction: null as unknown,
+  };
+  r._handleObjectFunction = r._renderObjectDirect;
+  return { r, drawn, now: () => t, draw: (names: string[], quad = false) => { for (const n of names) (r._handleObjectFunction as (o: unknown) => void)(obj({ name: n, isQuadMesh: quad })); } };
+}
+test('new shaders are spread over frames; built ones always draw', () => {
+  const f = fake(10), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now), names = ['a', 'b', 'c', 'd'];
+  const per: number[] = [];
+  for (let k = 0; k < 4; k++) { f.drawn.length = 0; b.frame(4, () => f.draw(names)); per.push(f.drawn.length); }
+  assert.deepEqual(per, [1, 2, 3, 4]); assert.equal(b.skipped, 0);
+});
+test('cheap builds share a frame, and full-screen passes and renders outside a frame are never put off', () => {
+  const f = fake(1), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now);
+  b.frame(3, () => f.draw(['a', 'b', 'c', 'd', 'e'])); assert.equal(b.skipped, 2);
+  b.frame(0, () => { f.draw(['x']); f.draw(['quad'], true); }); assert.ok(f.drawn.includes('quad'));
+  f.drawn.length = 0; f.draw(['p', 'q', 'r']); assert.equal(f.drawn.length, 3);
+});
+test("only the warm slice's own put-off builds hold the slice", () => {
+  const f = fake(10), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now), o = (name: string) => obj({ name }), mine = o('mine'), h = (x: unknown) => (f.r._handleObjectFunction as (o: unknown) => void)(x);
+  b.watch = new Set([mine]);
+  b.frame(4, () => { h(mine); h(o('street')); }); assert.equal(b.skipped, 1); assert.equal(b.watchedSkipped, 0);
+  const late = o('late'); b.watch = new Set([late]);
+  b.frame(4, () => { h(o('street')); h(late); }); assert.equal(b.watchedSkipped, 1);
+});
+test('a put-off mesh that frees its arrays after drawing is uploaded whole first; one named by drawNow is not put off', () => {
+  const f = fake(10), up: [number, number][] = [], has = new Set<object>();
+  (f.r as unknown as { _attributes: unknown })._attributes = { has: (a: object) => has.has(a), update: (a: THREE.BufferAttribute, t: number) => { has.add(a); up.push([a.array.length, t]); }, delete: () => 0 };
+  const b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'hooked'), h = (x: unknown) => (f.r._handleObjectFunction as (o: unknown) => void)(x);
+  const m = new THREE.Mesh(new THREE.BoxGeometry()); m.name = 'cell'; m.onAfterRender = () => undefined;
+  const hooked = obj({ name: 'hooked' });
+  b.frame(0, () => { h(obj({ name: 'first' })); h(m); h(hooked); });
+  assert.equal(b.skipped, 1); assert.deepEqual(f.drawn, ['first', 'hooked']);
+  const il = new THREE.InterleavedBuffer(new Float32Array(12), 4), g2 = new THREE.BufferGeometry(), before = up.length;
+  g2.setAttribute('position', new THREE.InterleavedBufferAttribute(il, 3, 0)); g2.setAttribute('w', new THREE.InterleavedBufferAttribute(il, 1, 3));
+  const m2 = new THREE.Mesh(g2); m2.onAfterRender = () => undefined; b.frame(0, () => h(m2)); assert.equal(up.length, before + 1, 'one upload per shared buffer'); up.pop();
+  assert.equal(up.length, 4); assert.ok(up.every(([n]) => n > 0)); assert.equal(up.filter(([, t]) => t === 2).length, 1);
+});
+test("three still has the internals the budget relies on", () => {
+  assert.equal(typeof (THREE.WebGPURenderer.prototype as unknown as Record<string, unknown>)._renderObjectDirect, 'function');
+});
+test("the warm pass draws its providers' classes first", () => {
+  const s = new THREE.Scene(), g = new THREE.Group(), geo = new THREE.BoxGeometry(), mk = (n: string) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial()); m.name = n; return m; };
+  s.add(mk('world')); g.add(mk('car')); s.add(g);
+  assert.match(warmClasses(s, 400, g).classes[0], /car/); assert.equal(warmClasses(s, 400, g).count, 2);
+});
