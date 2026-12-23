@@ -1,6 +1,7 @@
 /**
  * Vegetation lab (veglab.html): species turntables and groves under a sun/sky rig, for boards and budgets.
  *   ?species=plane|elm|locust|pinoak|all  ?mode=single|grove  ?quality=low|medium|high|ultra  ?webgl=1
+ *   ?eye=<m from the axis>,<pitch deg>[,<azimuth deg>[,<eye height>]]: standing at the tree  ?tone=agx (the HDR look's curve)
  *   ?sun=<elevation deg>  ?az=<deg>  ?view=close|mid|far|<orbit deg>  ?wind=<0..3>  ?lod=0|1 (single: force a LOD)
  * window.__veg = { ready, stats } for the capture tool (tools/vegetation/boards.ts).
  */
@@ -24,7 +25,7 @@ if (P.get('lod') === 'imp') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0,
 const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: P.has('webgl') });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.toneMapping = P.get('tone') === 'agx' ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = quality !== 'low'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 await renderer.init();
@@ -77,6 +78,7 @@ const camH = view === 'close' ? 1.7 : view === 'far' ? 3 : mode === 'grove' ? 1.
 const look = new THREE.Vector3(0, view === 'close' ? H * 0.55 : view === 'far' ? H * 0.4 : H * 0.5, 0);
 const placeCam = (a: number) => { const r = THREE.MathUtils.degToRad(a); camera.position.set(Math.sin(r) * dist, camH, Math.cos(r) * dist); camera.lookAt(look); };
 placeCam(orbit);
+if (P.has('eye')) { const [d, pt = 0, az2 = 0, h = 1.65] = P.get('eye')!.split(',').map(Number), a = THREE.MathUtils.degToRad(az2); camera.position.set(Math.sin(a) * d, h, Math.cos(a) * d); camera.rotation.set(THREE.MathUtils.degToRad(pt), a, 0, 'YXZ'); }
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
 const hud = document.getElementById('hud')!;

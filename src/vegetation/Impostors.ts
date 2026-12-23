@@ -14,7 +14,7 @@ import {
   positionWorld, smoothstep, abs, uniformArray, int,
 } from 'three/tsl';
 import type { TreeKit } from './TreeKit';
-import { vegUniforms, treeHue } from './TreeKit';
+import { vegUniforms, treeHue, SKY_THRU } from './TreeKit';
 import { LEAF_OLD } from './foliage';
 import type { QualityName } from '../render/textureTiers';
 
@@ -205,7 +205,8 @@ export class Impostors {
     const nw = normalize(vec3(nl.x.mul(cy).add(nl.z.mul(sy)), nl.y, nl.x.negate().mul(sy).add(nl.z.mul(cy))));
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(nw, 0)).xyz);
     const V = normalize(positionWorld.sub(cameraPosition)), L = normalize(U.sunDir);
-    mat.emissiveNode = albedo.mul(LEAF_OLD ? vec3(1) : vec3(1.05, 1.12, 0.5)).mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.4).add(0.04)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))));
+    mat.emissiveNode = albedo.mul(LEAF_OLD ? vec3(1) : vec3(1.05, 1.12, 0.5)).mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.4).add(0.04)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))))
+      .add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(SKY_THRU));
     this.mesh.material = mat;
   }
 
