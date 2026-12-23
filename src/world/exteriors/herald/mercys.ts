@@ -378,6 +378,16 @@ function cornerSign(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   paint(null, 1);
 }
 
+/** Shadow stand-ins. Per wall: the depth it stands at (behind the deepest glass), its foot and top, cornice slabs [y0, y1, projection], and how far its
+ *  ends run past (+) or stop short (-): short of the neighbour's face at an outer corner, past it at an inner one */
+interface Wall { q: [P2, P2]; d: number; from: number; to: number; slabs?: V3[]; e?: P2 }
+function standIn(walls: Wall[]) {
+  return (k: Kit, oy: number, t: FacadeTools) => { for (const w of walls) {
+    const { fr, L: len } = t.frameFor(w.q[0], w.q[1], oy), [a, b] = w.e ?? [-0.25, -0.25]; k.f = fr; k.wall('shadow', -a, len + b, w.from, w.to, -w.d);
+    for (const [y0, y1, p] of w.slabs ?? []) k.box('shadow', 0, len, y0, y1, -w.d, p, []);
+  } };
+}
+const SLABS: V3[] = [[Y.cornice1, Y.brick, 0.95], [Y.cornice2, Y.arcade, 1.15], [Y.entab, Y.balustrade, 1.0]], RAILS: V3 = [Y.balustrade, Y.rail, 0.55];
 const bbox = (qs: [P2, P2][]): BuildingSpec['bbox'] => { const p = qs.flat(); return [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))]; };
 /** `h`: the height the closed-facade test walks up from the sidewalk; the steps, the attic and the corner sign start in the air and have their own (tests/heraldClosed.test.ts) */
 const part = (id: string, qs: [P2, P2][], build: NonNullable<BuildingSpec['build']>, gameId = 1948, h = 46.1): BuildingSpec => ({
@@ -404,4 +414,17 @@ export const MERCYS: Record<string, BuildingSpec> = Object.fromEntries([
   },
 ].map((s) => [s.id, s as BuildingSpec]));
 /** one group per front: each swaps detail by the camera's distance to its own wall */
+const PROXY: Record<string, Wall[]> = {
+  mercys_bway: [{ q: PB, d: 1.3, from: FOOT, to: Y.balustrade, slabs: [...SLABS, RAILS] }],
+  mercys_corner: [{ q: PCH, d: 0.7, from: FOOT, to: Y.balustrade, slabs: [...SLABS.slice(1), RAILS], e: [0.8, -0.25] }, { q: PRET, d: 0.7, from: FOOT, to: Y.balustrade, slabs: [...SLABS.slice(1), RAILS], e: [-0.25, 0.8] }],
+  mercys_34e: [{ q: P34E, d: 1.2, from: FOOT, to: Y.balustrade, slabs: [...SLABS, RAILS], e: [0, -0.25] }],
+  mercys_34w: [{ q: P34W, d: 1.2, from: FOOT, to: 61.5, e: [-0.1, 0] }, { q: P7C, d: 0.5, from: FOOT, to: 61.5, e: [-0.1, -0.1] }],
+  mercys_7th: [{ q: P7, d: 1.2, from: FOOT, to: 61.5, e: [-0.25, -0.1] }],
+  mercys_35e: PN.map((q, i): Wall => ({ q, d: 0.6, from: FOOT, to: Y.rail, slabs: [[Y.entab, Y.balustrade, 0.8]], e: i ? [-0.1, 0] : [-0.25, -0.1] })),
+  mercys_35w: [{ q: P35W, d: 0.6, from: FOOT, to: 61.5, e: [0, -0.25] }, { q: PNOTCH[0], d: 0.6, from: FOOT, to: 61.5, e: [-0.25, 0.7] }, { q: PNOTCH[1], d: 0.6, from: FOOT, to: 61.5, e: [0.7, -0.25] }],
+  mercys_steps: STEPS.flatMap(([x0, x1, z0, z1, from, to]): Wall[] => ([[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]] as [P2, P2][]).map((q) => ({ q, d: 0.35, from: from - 0.3, to }))),
+  mercys_attic: ATTIC.slice(0, -1).map((a, i): Wall => ({ q: [a, ATTIC[i + 1]], d: 0.35, from: Y.balustrade - 0.3, to: Y.attic, e: i === 1 ? [-0.25, 0.4] : i === 2 ? [0.4, -0.25] : [-0.2, -0.2] })),
+  mercys_sign: [HB, H34].map((q): Wall => ({ q, d: 0.3, from: 7.6, to: 22.5, slabs: [[8.4, 21.6, 0.7]], e: [-0.1, -0.1] })),
+};
+for (const [id, w] of Object.entries(PROXY)) MERCYS[id].proxy = standIn(w);
 export const MERCYS_GROUPS: Record<string, string[]> = { ...Object.fromEntries(['bway', 'corner', '34e', '34w', '7th', '35e', '35w', 'steps', 'attic'].map((n) => [`mercys_${n}`, [`mercys_${n}`]])), corner2519: ['corner2519', 'mercys_sign'] };

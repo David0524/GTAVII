@@ -94,6 +94,9 @@ export interface BuildingSpec {
   /** a landmark front the grammar can't say: its own builder draws everything, with the kit's walls, openings and glass (FacadeTools).
    *  `faces` still lists the street walls: the shell's cut and its distance box come from them */
   build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => void;
+  /** its stand-in for the far shadow cascades ('shadow' buffer, with opts.shadowProxy): behind the deepest lit surface, closed at the corners,
+   *  the true outline at the cornices. The roof and the back are the shell's, which goes on casting */
+  proxy?: (k: Kit, oy: number, t: FacadeTools) => void;
   /** points (world x, z) whose mean ground height seats this part, when it is one of several fronts of a building on a slope */
   seat?: [number, number][];
   /** shifts which shop bays are lit and which gated (rows: not every house alike) */
@@ -649,7 +652,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   const oy = oy0 + (spec.base ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
-  if (spec.build) { spec.build(k, oy, LOD, TOOLS); k.resetState(); return { kit: k, holes: 0 }; }
+  if (spec.build) { spec.build(k, oy, LOD, TOOLS); k.resetState(); if (opts.shadowProxy) spec.proxy?.(k, oy, TOOLS); return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);
