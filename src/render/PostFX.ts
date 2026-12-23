@@ -102,7 +102,7 @@ export class PostFX {
     }
     if (q.ssr) this.wet = new WetReflectionNode(this.scenePass.getTextureNode('output'), this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera);
     wetU.ssr.value = this.wet ? 1 : 0;
-    this.steam = new SteamNode(this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera, q.name === 'low' ? 0.25 : 0.5, q.name === 'low' ? 7 : q.name === 'medium' ? 10 : 16);
+    this.steam = new SteamNode(this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera, q.name === 'low' ? 0.25 : 0.5, q.name === 'low' ? 16 : q.name === 'medium' ? 12 : 16);
     this.build(q.bloom, q.halation);
   }
 

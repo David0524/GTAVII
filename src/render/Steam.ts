@@ -64,8 +64,8 @@ export class SteamNode extends (THREE.Node as any) {
     const n3 = (p: any): any => (texture3D as any)(vol, p).level(0).r;
     this.mat.fragmentNode = Fn(() => {
       const p: any = uv(), V: any = getViewPosition(p, depth.sample(p).r, projInv), far: any = V.length().toVar(), D: any = normalize(world.mul(vec4(V, 0)).xyz).toVar(), out: any = vec4(0).toVar();
-      // a 4 x 4 pattern of start offsets, coarse steps between pairs of texels and fine ones inside them: over()'s 4 x 4 blur averages it away, so no grain is left
-      const cell: any = ivec2(screenCoordinate.xy as any), order = (b: any): any => b.x.mul(2).add(b.y.mul(3)).bitAnd(3), jitter: any = float(order(cell.shiftRight(ivec2(1)).bitAnd(ivec2(1))).mul(4).add(order(cell.bitAnd(ivec2(1))))).add(0.5).div(16);
+      // four start offsets, one per 2 x 2 texels in a 4 x 4 pattern: over()'s blur always weighs the four alike, so no grain is left
+      const cell: any = (ivec2(screenCoordinate.xy as any) as any).shiftRight(ivec2(1)).bitAnd(ivec2(1)), jitter: any = float(cell.x.mul(2).add(cell.y.mul(3)).bitAnd(3)).add(0.5).div(4);
       (Loop as any)({ start: int(0), end: steamCount, type: 'int', condition: '<', name: 'plume' }, ({ plume: i }: any) => { // nearest first (named: a nested loop's own `i` would index these arrays)
         const a: any = U.at.element(i).toVar(), s: any = U.shape.element(i).toVar(), H: any = s.z, wind: any = s.xy;
         // bounds: a ball round the leaning column
