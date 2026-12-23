@@ -52,6 +52,8 @@ await withServer(async (base) => {
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));
   if (Object.keys(flags).length) await page.evaluate(`(() => { const h = window.__T74.ui.cinema.host, f = ${JSON.stringify(flags)}, o = h.flag?.bind(h); h.flag = (n) => (n in f ? f[n] : o?.(n)); const sc = h.sideComplete?.bind(h); h.sideComplete = (m) => (m in f ? !!f[m] : !!sc?.(m)); })()`);
+  // the game starts M1 by itself, opening and all (the mission triggers): let it take the screen, then end it, or the two scenes collide
+  await page.waitForFunction(() => { const c = (window as any).__T74.ui.cinema; return c.playing && /opening/.test(c.scene?.id ?? ''); }, null, { timeout: 90_000 }).then(async () => { await page.evaluate(() => (window as any).__T74.ui.cinema.stop(true)); await page.waitForFunction(() => (window as any).__T74.ui.state === 'play', null, { timeout: 60_000 }); log('the game\'s own opening ended'); }, () => log('no opening of its own'));
   // --player x,y,z: stand the player there first (the sim fills interior occupant slots round the player: in the mission
   // the player is already in the room, in the rig they'd be at the spawn and the room stays empty)
   if (args.includes('--player')) { const [px, py, pz] = args[args.indexOf('--player') + 1].split(',').map(Number); await page.evaluate(([x, y, z]) => { const P = (window as any).__T74.player; P.teleport(x, y, z, P.heading); }, [px, py, pz]); await page.waitForTimeout(8000); log('player at', px, py, pz); }
@@ -68,7 +70,6 @@ await withServer(async (base) => {
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
   log('cutscene loaded');
-  log('state', await page.evaluate(() => { const u = (window as any).__T74.ui, was = u.state; if (was !== 'cutscene') { try { u.state = 'cutscene'; } catch { /* a getter */ } } return `${was} -> ${u.state}`; }));
   if (args.includes('--noglow')) await page.evaluate(() => (window as any).__T74.postfx?.setGlow(false)); // bloom and halation off (with --url '&autoq=0')
   // --warmsim: the sim is frozen while a cutscene plays (main.ts updates it only in play), and it fills interior slots round
   // its focus: in the mission the player walked in and filled the room first; in the rig they stand at the spawn. So pump

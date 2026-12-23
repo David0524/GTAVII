@@ -103,7 +103,9 @@ export class CinematicPlayer {
 
   /** Resolves once the scene is running; rejects, with the world put back, when it can't be (the caller speaks the lines instead). */
   async play(id: string, opts: PlayOptions = {}) {
-    try { await this.start(id, opts); } catch (e) {
+    const run = ++this.run; if (this.playing) this.stop(true); // one scene at a time: the newer one takes the screen
+    try { await this.start(id, opts, () => { if (run !== this.run) throw Object.assign(new Error(`cutscene ${id}: another scene took its place`), { superseded: true }); }); } catch (e) {
+      if (run !== this.run) throw e; // the world belongs to the scene that took over
       this.playing = false; this.host.cutsceneCast?.(null); this.host.cutsceneFlags?.(null); this.host.clearCutsceneProps?.();
       if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
       if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; }
@@ -113,6 +115,7 @@ export class CinematicPlayer {
       throw e;
     }
   }
+  private run = 0;
   /** Ahead of time (the objective before): the scene's files and its cast's cutscene detail. Never throws. */
   async prepare(id: string) {
     try {
@@ -120,9 +123,9 @@ export class CinematicPlayer {
       await this.host.actors?.preload?.([...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))]);
     } catch (e) { console.warn(`cutscene ${id}: could not be prepared`, e); }
   }
-  private async start(id: string, opts: PlayOptions) {
+  private async start(id: string, opts: PlayOptions, mine: () => void) {
     this.scene = null;
-    const { scene, dialogue, choices, speaker, docs } = await loadCutscene(id);
+    const { scene, dialogue, choices, speaker, docs } = await loadCutscene(id); mine();
     this.choicesOf = choices; this.held.clear(); this.waiting = false; this.skipping = false;
     this.scene = scene; this.opts = opts;
     // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
@@ -135,6 +138,7 @@ export class CinematicPlayer {
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
     if (castReady) await castReady;
+    mine();
     // later than that: the bodies are swapped at the next cut, so a slow phone doesn't play the whole scene on crowd detail
     if (timedOut) void detail!.then(() => { if (this.playing && this.scene === scene) this.recast = true; });
     this.host.cutsceneCast?.(castIds);
@@ -239,7 +243,7 @@ export class CinematicPlayer {
   }
 
   update(dt: number) {
-    if (!this.playing || !this.tl) return;
+    if (!this.playing || !this.tl || !this.scene) return;
     const inp = this.host.input;
     if (inp.pressed('pause')) this.setPaused(!this.paused);
     if (this.scene!.skippable !== false && !this.paused && !this.waiting) {

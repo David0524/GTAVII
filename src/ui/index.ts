@@ -202,7 +202,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         const prev = root.state === 'cutscene' ? 'play' : root.state;
         root.state = 'cutscene'; hub.hide(); hud.setVisible(false);
         void cinema.play(id, { ...opts, onEnd: (skipped) => { extras.cutscenesSeen.add(id); root.state = prev === 'title' ? 'play' : prev; opts.onEnd?.(skipped); res(skipped); } })
-          .catch((e) => { console.error(e); root.state = prev === 'title' ? 'play' : prev; opts.onError?.(e); res(true); });
+          .catch((e) => { console.error(e); if (!(e as { superseded?: boolean }).superseded) root.state = prev === 'title' ? 'play' : prev; opts.onError?.(e); res(true); });
+        root.state = 'cutscene'; // a scene it cut short has just handed the screen back
       });
     },
     async missionScene(mission, objective, script) {
