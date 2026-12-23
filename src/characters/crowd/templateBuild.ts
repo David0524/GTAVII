@@ -19,7 +19,7 @@ import type { GarmentAsset } from '../build/garmentFit';
 export interface TemplateSpec { i: number; seed: number; kind: string; ctx: Record<string, unknown>; police: boolean; actions: number; kits: boolean }
 
 /** The stock walk swings the arms wide: a gait swing over ~1.1 carried the hands to 70% of the body's height at a stroll, an arm
- *  out into the next person (oversight, board 005). Hands stay about waist high. Goes once the Animator does this for every ring. */
+ *  out into the next person (oversight, board 005). Hands stay about waist high. Character.ts maps the near ring and the cast the same way: change both. */
 export const crowdSwing = (swing: number) => Math.min(0.85, 0.3 + 0.42 * swing);
 
 export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSpec, kitData: (id: string) => GarmentAsset | undefined) {
