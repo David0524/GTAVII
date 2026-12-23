@@ -1781,7 +1781,7 @@ async function main() {
       rainOutside += ((insideKind ? 0 : 1) - rainOutside) * Math.min(1, dt * 6);
       if (atmosphere.hdri?.mesh.visible) (wetU.sky.value as THREE.Color).copy(atmosphere.hdri.horizon); else (wetU.sky.value as THREE.Color).copy(fog.color);
       if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; wetMap.update(camera.position.x, camera.position.z, frameCount < 2); }
-      if (wet > 0 && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));
+      if ((wet > 0 || steam.stats.inView > 0) && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));
       if (wet > 0 && wetU.ssr.value > 0) streetGlow.update(dt, camera, storefronts.list, lightsOnLevel, light.lightsOn);
       rain.update(rainOutside, wetU.sky.value as THREE.Color, 0.8);
       if (steam.enabled && rainOutside > 0.5) {
