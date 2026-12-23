@@ -1,6 +1,7 @@
 /**
  * Vegetation lab (veglab.html): species turntables and groves under a sun/sky rig, for boards and budgets.
  *   ?species=plane|elm|locust|pinoak|all  ?mode=single|grove  ?quality=low|medium|high|ultra  ?webgl=1
+ *   ?eye=<m from the axis>,<pitch deg>[,<azimuth deg>[,<eye height>]]: standing at the tree  ?tone=agx (the HDR look's curve)
  *   ?sun=<elevation deg>  ?az=<deg>  ?view=close|mid|far|<orbit deg>  ?wind=<0..3>  ?lod=0|1 (single: force a LOD)
  * window.__veg = { ready, stats } for the capture tool (tools/vegetation/boards.ts).
  */
@@ -21,10 +22,11 @@ if (P.get('lod') === '1') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0, l
 if (P.get('lod') === '0') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 5000 };
 if (P.get('lod') === 'imp') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0, lod1: 0 }; // impostors only (tone checks)
 
+let links = 0; { const G = WebGL2RenderingContext.prototype, l = G.linkProgram; G.linkProgram = function (p) { links++; l.call(this, p); }; } // programs ever compiled (the bake's are freed again)
 const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: P.has('webgl') });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.toneMapping = P.get('tone') === 'agx' ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = quality !== 'low'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 await renderer.init();
@@ -77,6 +79,7 @@ const camH = view === 'close' ? 1.7 : view === 'far' ? 3 : mode === 'grove' ? 1.
 const look = new THREE.Vector3(0, view === 'close' ? H * 0.55 : view === 'far' ? H * 0.4 : H * 0.5, 0);
 const placeCam = (a: number) => { const r = THREE.MathUtils.degToRad(a); camera.position.set(Math.sin(r) * dist, camH, Math.cos(r) * dist); camera.lookAt(look); };
 placeCam(orbit);
+if (P.has('eye')) { const [d, pt = 0, az2 = 0, h = 1.65] = P.get('eye')!.split(',').map(Number), a = THREE.MathUtils.degToRad(az2); camera.position.set(Math.sin(a) * d, h, Math.cos(a) * d); camera.rotation.set(THREE.MathUtils.degToRad(pt), a, 0, 'YXZ'); }
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
 const hud = document.getElementById('hud')!;
@@ -90,7 +93,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   frames++; acc += dt; if (acc > 1) { ft = (acc / frames) * 1000; frames = 0; acc = 0; }
   const info = renderer.info.render as unknown as { calls?: number; drawCalls?: number; triangles?: number };
-  const st = { ...field.stats, frameMs: +ft.toFixed(1), rendererCalls: info.drawCalls ?? info.calls, rendererTris: info.triangles };
+  const st = { ...field.stats, frameMs: +ft.toFixed(1), rendererCalls: info.drawCalls ?? info.calls, rendererTris: info.triangles, programs: (renderer.info as unknown as { memory: { programs?: number } }).memory.programs, links };
   w.__veg.stats = st; w.__veg.ms = ft;
   if (frames > 3 && !w.__veg.ready) w.__veg.ready = true;
   if (!P.has('nohud')) hud.textContent = `${quality} ${renderer.backend.constructor.name}\n${JSON.stringify(st, null, 1)}`;

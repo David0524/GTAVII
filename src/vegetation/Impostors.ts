@@ -14,13 +14,19 @@ import {
   positionWorld, smoothstep, abs, uniformArray, int,
 } from 'three/tsl';
 import type { TreeKit } from './TreeKit';
-import { vegUniforms } from './TreeKit';
+import { vegUniforms, treeHue, SKY_THRU } from './TreeKit';
+import { LEAF_OLD } from './foliage';
+import { whereBaked } from './gi';
 import type { QualityName } from '../render/textureTiers';
 
 export const FRAMES = 8;
 /** silhouette card: K height bands; per variant, K+1 half-widths + the card's top (uniform array, K+2 floats) */
 const K = 6;
 export const IMPOSTOR_PX: Record<QualityName, number> = { ultra: 256, high: 256, medium: 192, low: 128 };
+
+/** leaf gain per tier so the cards match Ultra's trees at equal building brightness (street view, HDR look, overcast, after
+ *  engine's exposure fix c24bc65a: tools/vegetation/foliagelook.ts). Low: 128 px cells and clustered crowns read darker */
+const TIER_GAIN: Record<QualityName, number> = { ultra: 1, high: 1, medium: 1, low: 1.1 };
 
 export interface ImpostorRow { variant: number; row: number; size: number }
 
@@ -187,12 +193,15 @@ export class Impostors {
     // keep holes in far crowns: weaker mip boost and a higher cut than the 0.5 alpha test (sky shows through the silhouette)
     mat.opacityNode = ta.a.mul(float(1).add(mip.mul(0.12))).sub(0.08);
     mat.maskShadowNode = ta.a.greaterThan(0.5);
-    const hue = mix(vec3(0.92, 1.0, 0.86), vec3(1.06, 1.02, 0.9), tint);
+    const hue = treeHue(tint);
     // tone match to LOD1 at the switch distance (vegUniforms.impTone, fitted with tools/vegetation/deltae.py)
     // saturation + gain (vegUniforms.impTone = (saturation, gain, unused)): the bake is leaf albedo lit flat, while LOD1 at
     // the switch distance mixes in dark bark and shadowed crown interior, so it reads greyer and darker
     const raw = ta.rgb.mul(hue).mul(U.leafTint), lum = dot(raw, vec3(0.2126, 0.7152, 0.0722));
-    const albedo = mix(vec3(lum), raw, U.impTone.x).mul(U.impTone.y);
+    const leafAlb = mix(vec3(lum), raw, U.impTone.x).mul(U.impTone.y).mul(LEAF_OLD ? 1 : TIER_GAIN[this.quality]);
+    // the leaf tone, tint and glow are for leaves: bark (red as strong as green) keeps its own colour
+    const isLeaf = LEAF_OLD ? float(1) : smoothstep(1.06, 1.25, ta.g.div(ta.r.max(0.004)));
+    const albedo = mix(ta.rgb, leafAlb, isLeaf);
     mat.colorNode = albedo;
     // tree-space normal -> world (yaw about Y) -> view
     const nl = tn.xyz.mul(2).sub(1);
@@ -200,7 +209,8 @@ export class Impostors {
     const nw = normalize(vec3(nl.x.mul(cy).add(nl.z.mul(sy)), nl.y, nl.x.negate().mul(sy).add(nl.z.mul(cy))));
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(nw, 0)).xyz);
     const V = normalize(positionWorld.sub(cameraPosition)), L = normalize(U.sunDir);
-    mat.emissiveNode = albedo.mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.4).add(0.04)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))));
+    mat.emissiveNode = (albedo.mul(LEAF_OLD ? vec3(1) : vec3(1.05, 1.12, 0.5)).mul(U.sunColor).mul(pow(max(dot(V, L), 0), 3).mul(0.4).add(0.04)).mul(smoothstep(0.0, 0.6, abs(nl.x).add(abs(nl.z))))
+      .add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4)))).mul(isLeaf);
     this.mesh.material = mat;
   }
 

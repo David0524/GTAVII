@@ -21,13 +21,16 @@ type Arrays = { position: Float32Array | number[]; normal: Float32Array | number
 const SLICE = { minX: -20, maxX: 140, minZ: -280, maxZ: -30 }; // Madison Square
 
 interface Placed { x: number; y: number; z: number; yaw: number; sx: number }
-interface Proto { meshes: THREE.InstancedMesh[]; items: Placed[]; tris: number }
+interface Proto { meshes: THREE.InstancedMesh[]; items: Placed[]; tris: number; band: 'near' | 'far' | 'all' }
 
 /**
  * Instanced: each prop is built once through the kit (one bench, one lamp, one 3 m fence unit) and drawn as one
  * InstancedMesh per kit material, re-filled around the camera on a 0.5 s tick (radius per tier: Low 40 m). Geometry
  * and materials are shared by every instance. Card fences (2 tris per run) stay merged in one static mesh.
  */
+/** full-detail furniture radius (m); ?vegdressold: one detail level to the edge of the radius, all casting (A/B) */
+const NEAR_M = 25, DRESS_OLD = typeof location !== 'undefined' && location.search.includes('vegdressold');
+
 export class ParkDressing {
   readonly root = new THREE.Group();
   dressed = false;
@@ -83,15 +86,19 @@ export class ParkDressing {
         for (let k = 0; k < n; k++) { const t = k / n, px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t; units.push({ x: px, y: y(px, pz), z: pz, yaw, sx: piece / 3 }); }
       } else cards.push({ id: 'hoopfence_card', x: x0, y: y(x0, z0), z: z0, yaw, len: L });
     }
+    const cap = Math.max(1, benches.length, lamps.length, units.length); // one capacity: the count is part of the shader (see TreeField)
+    // past NEAR_M every tier but Low draws the kit's lightest version, and distant fences cast no shadow: 14 mm rods were 800
+    // triangles per 3 m out to 200 m on Ultra (225k drawn, 218k more in the shadow passes; 2026-12-23)
+    const bands: ['near' | 'far' | 'all', number][] = lod < 2 && !DRESS_OLD ? [['near', lod], ['far', 2]] : [['all', lod]];
     // prototypes: one of each, at the origin, as InstancedMeshes per kit material
-    for (const [item, list] of [[{ id: 'bench', seed: 7 }, benches], [{ id: 'parklamp' }, lamps], [{ id: 'hoopfence', len: 3, seed: 3 }, units]] as const) {
+    for (const [band, lv] of bands) for (const [item, list] of [[{ id: 'bench', seed: 7 }, benches], [{ id: 'parklamp' }, lamps], [{ id: 'hoopfence', len: 3, seed: 3 }, units]] as const) {
       if (!list.length) continue;
-      const proto: Proto = { meshes: [], items: list, tris: 0 };
-      for (const [key, a] of Object.entries(P.buildPlacedProps([{ x: 0, y: 0, z: 0, yaw: 0, ...item }], lod).finish() as Record<string, Arrays>)) {
+      const proto: Proto = { meshes: [], items: list, tris: 0, band };
+      for (const [key, a] of Object.entries(P.buildPlacedProps([{ x: 0, y: 0, z: 0, yaw: 0, ...item }], lv).finish() as Record<string, Arrays>)) {
         if (!a?.position || !(a.position as ArrayLike<number>).length) continue;
         const mat = await material(key); if (!mat) continue;
-        const im = new THREE.InstancedMesh(geom(a), mat, list.length);
-        im.count = 0; im.frustumCulled = false; im.castShadow = key !== 'globe'; im.receiveShadow = true; im.name = `vegetation:dress:${item.id}:${key}`;
+        const im = new THREE.InstancedMesh(geom(a), mat, cap);
+        im.count = 0; im.frustumCulled = false; im.castShadow = key !== 'globe' && !(band === 'far' && item.id === 'hoopfence'); im.receiveShadow = true; im.name = `vegetation:dress:${item.id}:${band}:${key}`;
         proto.meshes.push(im); proto.tris += (a.index as ArrayLike<number>).length / 3; this.root.add(im);
       }
       this.protos.push(proto);
@@ -114,7 +121,8 @@ export class ParkDressing {
     for (const pr of this.protos) {
       let n = 0;
       for (const it of pr.items) {
-        if (Math.hypot(it.x - cam.x, it.z - cam.z) > R) continue;
+        const d = Math.hypot(it.x - cam.x, it.z - cam.z);
+        if (d > R || (pr.band === 'near' && d > NEAR_M) || (pr.band === 'far' && d <= NEAR_M)) continue;
         this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.sc.set(it.sx, 1, 1));
         for (const im of pr.meshes) im.setMatrixAt(n, this.m);
         n++;

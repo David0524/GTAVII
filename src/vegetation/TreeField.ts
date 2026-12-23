@@ -19,6 +19,10 @@ import { TreeGround } from './Ground';
 import { Lawns } from './Lawn';
 import { ParkDressing } from './ParkDressing';
 import { LitterDrift } from './Litter';
+import { Shrubs } from './Shrubs';
+import { SurfaceRoots } from './Roots';
+import { FlowerBeds } from './Flowers';
+import { Ivy } from './Ivy';
 import { streetLightUniforms } from '../world/StreetLights';
 import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
@@ -52,6 +56,7 @@ export class TreeField {
   private t = 0;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
   private lod: (typeof TREE_LOD)[QualityName];
+  private hemiLight: THREE.HemisphereLight | null = null;
   private sunLight: THREE.DirectionalLight | null | undefined;
   impostors: Impostors | null = null;
   private shadows: Impostors | null = null;
@@ -62,6 +67,10 @@ export class TreeField {
   lawns: Lawns | null = null;
   dressing: ParkDressing | null = null;
   litter: LitterDrift | null = null;
+  shrubs: Shrubs | null = null;
+  roots: SurfaceRoots | null = null;
+  flowers: FlowerBeds | null = null;
+  ivy: Ivy | null = null;
   /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
   get dressesPark() { return !!this.dressing?.dressed; }
   private dataBase = '';
@@ -73,6 +82,8 @@ export class TreeField {
     this.kit = new TreeKit(quality.name);
     const l1 = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('veglod1') : null;
     this.lod = typeof location !== 'undefined' && location.search.includes('veglodold') ? { ...TREE_LOD[quality.name], ...TREE_LOD_OLD[quality.name] } : TREE_LOD[quality.name];
+    const l01 = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('veglods')?.split(',').map(Number) : null;
+    if (l01?.length === 2) this.lod = { ...this.lod, lod0: l01[0], lod1: l01[1] }; // ?veglods=<lod0>,<lod1> (m): force one LOD for tone fitting
     if (l1) this.lod = { ...this.lod, lod1: Number(l1) }; // ?veglod1=<m>: LOD1 radius override (tuning)
     // share the engine's park wind/time uniforms when given (one clock for every swaying thing)
     if (opts?.time) { (vegUniforms as { time: unknown }).time = opts.time; this.sharedTime = true; }
@@ -158,7 +169,10 @@ export class TreeField {
     }
     if (this.quality.name === 'low' && !(typeof location !== 'undefined' && location.search.includes('vegcluster=0'))) this.cluster();
     const lods: LodName[] = this.lod.lod0 > 0 ? ['lod0', 'lod1'] : ['lod1'];
-    for (const [vk, n] of count) {
+    // one capacity for every bucket: three writes an instanced mesh's matrix count into its shader (a uniform array below
+    // ~256-1024 instances), so per-variant counts compiled every variant's bark and leaves separately, on first sight
+    const n = Math.max(1, ...count.values());
+    for (const vk of count.keys()) {
       const variant = Number(vk), kind = this.kit.variants[variant].kind, mats = this.kit.materials(kind);
       for (const lod of lods) {
         const g = this.kit.geometry(variant, lod);
@@ -199,6 +213,34 @@ export class TreeField {
         .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo'), lt('vegetation/tex/paver_albedo'), lt('vegetation/tex/paver_normal')]))
         .then(([lawn, wear, tuft, paver, paverN]) => { lawns.build({ lawn, wear, tuft, paver, paverN }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
         .catch((e) => console.warn('[vegetation] lawns', e));
+      this.lawns?.setTrees(this.trees.filter((t) => t[2] >= 13).map((t) => [t[0], t[1]]));
+      if (this.lawns) this.ground?.clipToLawn((x: number, z: number) => this.lawns!.lawnAt(x, z)); // decals stay off walks and pavement
+      // weeds at the rail bases (High/Ultra, inside the tuft radius): ?novegrailweeds
+      if (this.lawns) await fetch(`${this.dataBase}parks.json`).then((r) => r.json()).then((d) => this.lawns!.setRails(d.rails ?? [])).catch(() => undefined);
+      // shrub borders inside the Madison hoop fences (eye-level pass): ?novegshrubs
+      if (!new URLSearchParams(location.search).has('novegshrubs') && this.lawns) {
+        await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/leaf_elm_albedo')])
+          .then(([d, leaf]) => { const sh = new Shrubs(this.quality.name); sh.build(d.rails ?? [], leaf, (x: number, z: number) => this.lawns!.lawnAt(x, z), this.trees.map((t) => [t[0], t[1]])); this.shrubs = sh; this.root.add(sh.root); })
+          .catch((e) => console.warn('[vegetation] shrubs', e));
+      }
+      // surface roots at the park trunks, as geometry (eye-level pass): ?novegroots
+      if (!new URLSearchParams(location.search).has('novegroots')) {
+        await lt('vegetation/tex/bark_plane_albedo')
+          .then((bark) => { const rs = new SurfaceRoots(this.quality.name); rs.build(this.trees, bark, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined); this.roots = rs; this.root.add(rs.root); })
+          .catch((e) => console.warn('[vegetation] roots', e));
+      }
+      // ivy on shaded hoops and lamp bases (eye-level pass): ?novegivy
+      if (!new URLSearchParams(location.search).has('novegivy')) {
+        await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/ivy_albedo')])
+          .then(([d, tex]) => { const iv = new Ivy(this.quality.name); iv.build(d.rails ?? [], d.lamps ?? [], this.trees, tex); this.ivy = iv; this.root.add(iv.root); })
+          .catch((e) => console.warn('[vegetation] ivy', e));
+      }
+      // flower beds by the Madison walk mouths (eye-level pass): ?novegflowers
+      if (!new URLSearchParams(location.search).has('novegflowers') && this.lawns) {
+        await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/flowers_albedo')])
+          .then(([d, tex]) => { const f = new FlowerBeds(this.quality.name); f.build(d.rails ?? [], tex, (x: number, z: number) => this.lawns!.lawnAt(x, z)); this.flowers = f; this.root.add(f.root); })
+          .catch((e) => console.warn('[vegetation] flowers', e));
+      }
       // litter and leaf drift along the park fences (one draw, every tier)
       if (!new URLSearchParams(location.search).has('noveglitter')) {
         const sides = fetch(`${import.meta.env.BASE_URL}vegetation/railsides.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
@@ -247,6 +289,10 @@ export class TreeField {
     this.lawns?.update(cam);
     this.dressing?.update(dt, cam);
     this.litter?.update(dt, cam);
+    this.shrubs?.update(dt, cam);
+    this.roots?.update(dt, cam);
+    this.flowers?.update(cam);
+    this.ivy?.update(cam);
     if ((this.t -= dt) > 0 || !this.buckets.length) return;
     this.t = 0.5;
     for (const b of this.buckets) b.n = 0;
@@ -285,7 +331,15 @@ export class TreeField {
       let best: THREE.DirectionalLight | null = null;
       scene.traverse((o) => { const l = o as THREE.DirectionalLight; if (l.isDirectionalLight && (!best || (l.castShadow && !best.castShadow))) best = l; });
       this.sunLight = best;
+      let hemi: THREE.HemisphereLight | null = null;
+      scene.traverse((o) => { if ((o as THREE.HemisphereLight).isHemisphereLight && !hemi) hemi = o as THREE.HemisphereLight; });
+      // the baked light takes the hemisphere light out of the scene; Atmosphere still drives it (sky colour and level)
+      if (!hemi) scene.traverse((o) => { const h = (o as unknown as { gi?: { atmosphere?: { hemi?: THREE.HemisphereLight } } }).gi?.atmosphere?.hemi; if (h && !hemi) hemi = h; });
+      this.hemiLight = hemi;
     }
+    // sky level for the under-canopy fill: the engine's hemisphere sky colour x intensity (rises under overcast, unlike the sun)
+    const h = this.hemiLight;
+    if (h) (vegUniforms.skyColor.value as THREE.Color).copy(h.color).multiplyScalar(h.intensity / 1.7);
     const l = this.sunLight; if (!l) return;
     const dir = vegUniforms.sunDir.value as THREE.Vector3;
     dir.copy(l.position).sub(l.target.position).normalize();
@@ -304,6 +358,10 @@ export class TreeField {
     if (this.shadows?.count) per.shadowProxies = this.shadows.count;
     draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0); // dressing meshes are culled per 300 m cell: counted apart
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
+    if (this.ivy) { per.ivyPatches = this.ivy.patches; per.ivyTris = this.ivy.tris; }
+    if (this.flowers) { per.flowerBeds = this.flowers.beds; per.flowerPlants = this.flowers.plants; per.flowerTris = this.flowers.tris; }
+    if (this.roots) { per.rootTrees = this.roots.count; per.rootSkipped = this.roots.skipped; if (this.ground) per.decalsClipped = this.ground.clipped; per.rootTris = this.roots.tris; per.rootDraws = this.roots.draws; }
+    if (this.shrubs) { per.shrubs = this.shrubs.count; per.shrubTris = this.shrubs.tris; per.shrubDraws = this.shrubs.draws; }
     if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; per.litterDraws = this.litter.draws; per.litterCells = this.litter.cellCount; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;
     return { trees: this.inst.length, draws, tris: Math.round(tris), ...per, geometryMB: +(this.kit.geometryBytes / 1048576).toFixed(1), textureMB: +((this.kit.textureBytes + (this.impostors?.textureBytes ?? 0)) / 1048576).toFixed(1) };
