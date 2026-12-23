@@ -5,7 +5,7 @@
  */
 import { facesFromRing, type BuildingSpec } from './facade';
 import { ROW_FRONTS } from './rowFronts';
-import { rowSpec, type RowType } from './rowKit';
+import { rowSpec, type RowPrev } from './rowKit';
 
 export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
   /** Western Union Telegraph Building, 186 Fifth Ave (SW corner of 5th Ave and 23rd St), Henry J. Hardenbergh, 1883–84.
@@ -167,7 +167,7 @@ HERO_BUILDINGS.w23_669 = {
 /** Ordinary fronts from the row kit, west along the south side of W 23rd St from No. 14 (rows join as their boards pass) */
 export const ROWS: Record<string, number[]> = { w23s: [1197, 2442, 3587, 1923, 3409] };
 for (const ids of Object.values(ROWS)) {
-  let prev: { type: RowType; wall: number } | undefined;
+  let prev: RowPrev | undefined;
   for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id)!; const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
 }
 

@@ -25,6 +25,12 @@ const ENAMEL: V3[] = [[1, 1, 1], [2.4, 1.6, 1.75], [1.3, 0.35, 0.4], [0.4, 0.4, 
 const METAL: V3[] = [[0.42, 0.37, 0.28], [0.5, 0.48, 0.43], [0.2, 0.21, 0.215], [0.07, 0.11, 0.085], [0.17, 0.05, 0.04], [0.13, 0.085, 0.06]];
 const BRICKS: V3[] = [[1, 1, 1], [0.82, 0.78, 0.8], [1.12, 1.2, 1.15], [0.95, 0.72, 0.66]];
 
+/** one shop per narrow house and a stair door to the lofts at one end (interiors' plan for the first five, 2026-12-23): shop kind
+ *  (interiors' SHOP_KIND_ID) and the end the stair stands at */
+const SHOPS: Record<number, { kind: number; stair: 'a' | 'b' }> = { 1197: { kind: 21, stair: 'a' }, 2442: { kind: 16, stair: 'b' }, 3587: { kind: 6, stair: 'a' }, 1923: { kind: 5, stair: 'b' }, 3409: { kind: 2, stair: 'a' } };
+const LOBBY = 13;
+
+export interface RowPrev { type: RowType; wall: number; pieces: string }
 export function rowType(f: RowFront): RowType {
   const w = Math.max(...f.faces.map((q) => Math.hypot(q[2] - q[0], q[3] - q[1])));
   if (f.h < 14 || (f.year >= 1918 && f.h < 18)) return 'taxpayer';
@@ -33,7 +39,7 @@ export function rowType(f: RowFront): RowType {
   return 'tenement';
 }
 
-export function rowSpec(f: RowFront, prev?: { type: RowType; wall: number }): { spec: BuildingSpec; type: RowType; wall: number } {
+export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: BuildingSpec } {
   let r = (Math.imul(f.id, 0x9e3779b1) ^ 0x51ed27) >>> 0;
   const rnd = () => { r = (Math.imul(r ^ (r >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((r ^ (r >>> 13)) >>> 0) / 4294967296; };
   const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length) % a.length];
@@ -49,12 +55,15 @@ export function rowSpec(f: RowFront, prev?: { type: RowType; wall: number }): { 
   const stoneT = 0.75 + rnd() * 0.5; tint.stone = wall === 0 ? [stoneT * 0.75, stoneT * 0.62, stoneT * 0.55] : [stoneT, stoneT, stoneT];
 
   const shopH = type === 'taxpayer' ? 4.0 : type === 'loft' ? 4.9 : 4.2 + rnd() * 0.5;
-  const crown = type === 'castiron' ? 'bracket' : type === 'taxpayer' ? 'parapet' : rnd() < 0.33 ? 'parapet' : type === 'rowhouse' || (type === 'tenement' && rnd() < 0.4) ? 'bracket' : 'corbel';
+  let crown: NonNullable<BuildingSpec['crown']> = type === 'castiron' ? 'bracket' : type === 'taxpayer' ? 'parapet' : rnd() < 0.33 ? 'parapet' : type === 'rowhouse' || (type === 'tenement' && rnd() < 0.4) ? 'bracket' : 'corbel';
+  const headsFor = (): HeadStyle => (type === 'rowhouse' ? pick(['hood', 'lintel', 'hood', 'brick']) : type === 'castiron' || type === 'loft' ? 'lintel' : pick(['brick', 'lintel', 'frame']));
+  // never the neighbour's window heads and cornice both (oversight): the wall already differs
+  let heads = headsFor(); for (let i = 0; i < 12 && prev?.pieces === `${heads}+${crown}`; i++) heads = headsFor();
+  if (prev?.pieces === `${heads}+${crown}`) crown = crown === 'bracket' ? 'parapet' : 'bracket';
   const cornice = { h: type === 'loft' ? 1.5 : crown === 'parapet' ? 0.8 : 1.05 + rnd() * 0.3, proj: crown === 'parapet' ? 0.1 : type === 'loft' ? 0.8 : 0.55 + rnd() * 0.25, ...(wall === 5 || wall === 6 ? { frieze: WALL, corbel: WALL, cap: WALL } : { corbel: wall === 2 ? 'brick' as MatKey : WALL }) };
   const rest = f.h - shopH - cornice.h, nUp = Math.max(1, Math.round(rest / (type === 'loft' ? 3.9 : 3.65)));
   // storeys shorten going up; the piano nobile keeps its height
   const w0 = Array.from({ length: nUp }, (_, i) => (type === 'loft' ? 1 : 1.12 - (0.22 * i) / Math.max(1, nUp - 1))), sum = w0.reduce((a, b) => a + b, 0);
-  const heads: HeadStyle = type === 'rowhouse' ? pick(['hood', 'lintel', 'hood']) : type === 'castiron' ? 'lintel' : type === 'loft' ? 'lintel' : pick(['brick', 'lintel', 'frame']);
   const bay = type === 'castiron' ? 1.95 + rnd() * 0.25 : type === 'loft' ? 3.6 + rnd() * 0.6 : type === 'taxpayer' ? 3.2 : 2.3 + rnd() * 0.55;
   const ww = type === 'castiron' ? bay - 0.5 : type === 'taxpayer' ? 1.5 : 0.92 + rnd() * 0.2;
   const topArch = type === 'tenement' && rnd() < 0.55, showroom = narrow && type !== 'castiron' && rnd() < 0.3; // a 1920s showroom window cut into the second floor
@@ -72,11 +81,16 @@ export function rowSpec(f: RowFront, prev?: { type: RowType; wall: number }): { 
   const faces: FaceSpec[] = f.faces.map((q) => {
     const L = Math.hypot(q[2] - q[0], q[3] - q[1]), margin = Math.min(0.45, L * 0.06), n = Math.max(1, Math.round((L - 2 * margin) / bay));
     const fe = (type === 'tenement' || (type === 'rowhouse' && rnd() < 0.55)) && n >= 2 && L > wide * 0.6 && L < 16;
+    // a narrow house: one shop the width of the front beside a stair door
+    const own = SHOPS[f.id], one = narrow && L > 5 && L < 10, stairA = own ? own.stair === 'a' : f.id % 2 === 0, pe = 0.3, st = 1.65;
+    const kind = own?.kind ?? (q[4].find((d) => d[2] && d[2] !== LOBBY)?.[2] || undefined), sEdges = stairA ? [pe, pe + st, L - pe] : [pe, L - pe - st, L - pe], mid = stairA ? pe + st / 2 : L - pe - st / 2;
+    const c0 = stairA ? sEdges[1] : sEdges[0], c1 = stairA ? sEdges[2] : sEdges[1], shopS = L > 7.5 ? (c0 + c1) / 2 : stairA ? c0 + 0.95 : c1 - 0.95; // a central door in a wide front, else beside the stair
+    if (one) return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin, shopEdges: sEdges.map((v) => +v.toFixed(3)), doors: [{ s: +mid.toFixed(3), w: 1.0, kindId: LOBBY }, { s: +shopS.toFixed(3), w: 1.0, kindId: kind }], ...(fe ? { fireEscape: { bays: n >= 3 ? [1] : [0], fromFloor: 1 } } : {}) };
     return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin, shopBay: L < 5 ? L : L < 10 ? Math.max(2.9, (L - 2 * margin) / 2) : 3.7, doors: q[4].map((d) => ({ s: d[0], w: Math.max(0.95, d[1]), kindId: d[2] || undefined })), ...(fe ? { fireEscape: { bays: n >= 3 ? [1] : [0], fromFloor: 1 } } : {}) };
   });
-  const kinds = f.faces.flatMap((q) => q[4].map((d) => d[2])), blades = kinds.includes(1) ? [0] : kinds.includes(14) ? [2] : kinds.includes(16) ? [3] : f.id % 6 === 1 ? [1] : [];
+  const kinds = SHOPS[f.id] ? [SHOPS[f.id].kind] : f.faces.flatMap((q) => q[4].map((d) => d[2])), blades = kinds.includes(1) ? [0] : kinds.includes(14) ? [2] : kinds.includes(16) ? [3] : f.id % 6 === 1 ? [1] : [];
   const xs = f.faces.flatMap((q) => [q[0], q[2]]), zs = f.faces.flatMap((q) => [q[1], q[3]]);
-  return { type, wall, spec: {
+  return { type, wall, pieces: `${heads}+${crown}`, spec: {
     id: `row${f.id}`, name: `${f.address || 'corner'} (${type})`, address: f.address, gameId: f.id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces',
     floors, cornice, crown, heads, tint, roofH: f.h, reveal: type === 'castiron' ? 0.28 : 0.2, faces, blades, phase: f.id % 6,
     ...(type === 'castiron' ? { piers: { fromFloor: 1, toFloor: nUp, mat: 'paint' as MatKey, w: 0.34, proj: 0.16 } } : type === 'loft' ? { piers: { fromFloor: 1, toFloor: nUp, mat: WALL, w: 0.55, proj: 0.12 } } : {}),

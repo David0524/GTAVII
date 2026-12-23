@@ -33,6 +33,8 @@ export interface FaceSpec {
   bay?: number; margin?: number;
   /** shop storey: its own bay width (a narrow walk-up has two or three windows over one shop window and a door) */
   shopBay?: number;
+  /** shop storey: pier centres (m from a) when its bays aren't even, e.g. a stair door beside one wide shop; wins over shopBay */
+  shopEdges?: number[];
   /** shop storey: doors at these places along the face (m from a), e.g. the interiors index's street doors */
   doors?: { s: number; w: number; kindId?: number }[];
   /** mansard hips at the start / end corner (street corner) */
@@ -632,13 +634,13 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         // shop kind per bay for interiors' shopRoomNode: from engine's entries when it passes kindId, else from
         // interiors' slice_bays.json by id hero:face:bay
         const fI = spec.faces.indexOf(face), ents0 = opts.bays?.(fI) ?? null;
-        const nS = face.shopBay ? Math.max(1, Math.round((L - 2 * margin) / face.shopBay)) : n, bS = (L - 2 * margin) / nS, edgesS = face.shopBay ? Array.from({ length: nS + 1 }, (_, i) => margin + i * bS) : edges;
+        const edgesS = shopEdges(face, L), nS = edgesS.length - 1;
         const salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
         // bays with no slice kind get interiors' neighbour-aware fallback (never the previous bay's display category)
         let prevKind = 0;
         const ents = Array.from({ length: nS }, (_, b) => {
           // a door from the spec (the interiors index's street door), clear of the piers
-          const D = ents0?.[b] ? null : face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1]), dl = edgesS[b] + 0.4 + (D?.w ?? 0) / 2, dr = edgesS[b + 1] - 0.4 - (D?.w ?? 0) / 2;
+          const D = ents0?.[b] ? null : face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1]), dl = edgesS[b] + 0.32 + (D?.w ?? 0) / 2, dr = edgesS[b + 1] - 0.32 - (D?.w ?? 0) / 2;
           const door = D && dl <= dr ? { s: Math.min(dr, Math.max(dl, D.s)), w: D.w, h: 2.25 } : null;
           const known = ents0?.[b]?.kindId ?? D?.kindId ?? SLICE_KIND.get(`${spec.id}:${fI}:${b}`) ?? 0;
           const kindId = known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind); prevKind = kindId;
@@ -857,6 +859,13 @@ export function facesFromRing(ring: [number, number][], o: { minStreet?: number;
   return out;
 }
 
+/** Pier centres of a face's shop storey (m from its a end): the one place the build, the sign slots and interiors read them. */
+export function shopEdges(face: FaceSpec, L: number): number[] {
+  if (face.shopEdges) return face.shopEdges;
+  const margin = face.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * margin) / (face.shopBay ?? face.bay ?? 3.7)));
+  return Array.from({ length: n + 1 }, (_, i) => margin + (i * (L - 2 * margin)) / n);
+}
+
 /** Sign slots for engine's Storefronts inside a hero footprint: one per shop bay, centred on the fascia band, so signs
  *  sit within the bays instead of straddling piers. World x/z of the slot centre, y (world) of its centre, width/height
  *  (m) of the clear fascia between piers, yaw = atan2(nx, nz) of the outward normal, and the face index. */
@@ -865,9 +874,10 @@ export function heroSignSlots(spec: BuildingSpec, oy: number) {
   const shop = spec.floors[0]; if (shop.kind !== 'shop') return out;
   spec.faces.forEach((face, fi) => {
     if (face.kind !== 'street') return;
-    const { fr, L } = frameFor(face, oy), margin = face.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * margin) / (face.shopBay ?? face.bay ?? 3.7))), bw = (L - 2 * margin) / n;
-    for (let i = 0; i < n; i++) {
-      const s = margin + (i + 0.5) * bw, d = 0.17;
+    const { fr, L } = frameFor(face, oy), e = shopEdges(face, L);
+    for (let i = 0; i + 1 < e.length; i++) {
+      const s = (e[i] + e[i + 1]) / 2, bw = e[i + 1] - e[i], d = 0.17;
+      if (bw < 2) continue; // a stair door, not a shop
       out.push({ x: fr.ox + fr.tx * s + fr.nx * d, y: oy + shop.h - 0.54, z: fr.oz + fr.tz * s + fr.nz * d, yaw: Math.atan2(fr.nx, fr.nz), width: bw - 0.55 - 0.1, height: 0.8, face: fi });
     }
   });
@@ -879,8 +889,8 @@ export function heroSignSlots(spec: BuildingSpec, oy: number) {
 export function heroBays(spec: BuildingSpec, oy: number) {
   return spec.faces.map((face, fi) => {
     if (face.kind !== 'street') return { face: fi, kind: face.kind, piers: [] as [number, number][], normal: [0, 0] as [number, number], shopH: 0, y: oy };
-    const { fr, L } = frameFor(face, oy), margin = face.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * margin) / (face.shopBay ?? face.bay ?? 3.7))), bw = (L - 2 * margin) / n;
-    const piers = Array.from({ length: n + 1 }, (_, i) => { const s = margin + i * bw; return [+(fr.ox + fr.tx * s).toFixed(3), +(fr.oz + fr.tz * s).toFixed(3)] as [number, number]; });
+    const { fr, L } = frameFor(face, oy);
+    const piers = shopEdges(face, L).map((s) => { return [+(fr.ox + fr.tx * s).toFixed(3), +(fr.oz + fr.tz * s).toFixed(3)] as [number, number]; });
     return { face: fi, kind: face.kind, piers, normal: [fr.nx, fr.nz] as [number, number], shopH: spec.floors[0].kind === 'shop' ? spec.floors[0].h : 0, y: oy + (spec.base ?? 0) };
   });
 }
