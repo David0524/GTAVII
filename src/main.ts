@@ -33,6 +33,7 @@ import { SignalHeads } from './world/SignalHeads';
 import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
+import { npcSeed } from './engine/npcSeed';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
@@ -553,7 +554,7 @@ async function main() {
     prebuilt.start(castId);
   };
   /** a prebuilt body for castId (taken: the next ask builds anew), else a staged build */
-  const castBody = (castId: string, seed: number, signal: AbortSignal): Promise<Spawned> => prebuilt?.take(castId, signal) ?? spawnStaged(castId.startsWith('npc.') ? { seed, archetype: castId } : { seed, hero: castId }, signal);
+  const castBody = (castId: string, seed: number, signal: AbortSignal): Promise<Spawned> => prebuilt?.take(castId, signal) ?? spawnStaged(castId.startsWith('npc.') ? { seed: npcSeed(castId, seed), archetype: castId } : { seed, hero: castId }, signal);
   // (prebuilt exists only once castReady has run, which needs the UI: uiRef is set by then; ?. skips the arguments before)
   setInterval(() => prebuilt?.sweep(5000, uiRef.ui?.state === 'play'), 5000);
   let leadBuild: AbortController | null = null;
@@ -1217,7 +1218,7 @@ async function main() {
   const inRoom = (room: string, s: { x: number; y: number; z: number }) => !HERO_CHILDREN[room] || HERO_CHILDREN[room] === room || interiors?.inside(s.x, s.y + 0.1, s.z)?.unit === room;
   const castStage = createCastStage({
     ready: () => !!chars,
-    spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: 7, archetype: who }, signal)) as unknown as Promise<StageBody>,
+    spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
     bind: (who, ch) => castBodies.add(who, ch),
     // a room of a bigger building has only its own slots and doors: the street door of the Corwin is not on its 11th floor
     slots: (room, cell) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => (cell ? interiors?.inside(s.x, s.y + 0.1, s.z)?.cell === cell : inRoom(room, s))) as never,

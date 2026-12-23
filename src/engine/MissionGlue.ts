@@ -160,11 +160,11 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     stealthEnd: () => d.gameplay()?.endStealth?.(),
     // combat objectives (gameplay d005b28a): anchor = the objective's place, else the player; heading toward the player
     combatBegin: (o, at) => {
-      const g = d.gameplay() as unknown as { beginCombatObjective?(o: unknown, a: [number, number, number], yaw?: number): string | null } | null;
+      const g = d.gameplay() as unknown as { beginCombatObjective?(o: unknown, a: [number, number, number], yaw?: number, exact?: boolean): string | null } | null;
       if (!g?.beginCombatObjective) return false;
       const p = d.player(), ax = at?.x ?? p.x, az = at?.z ?? p.z;
       const yaw = at ? Math.atan2(-(p.x - ax), -(p.z - az)) : 0; // engine heading: forward = (-sin h, -cos h)
-      return g.beginCombatObjective(o, [ax, at?.y ?? d.groundY?.(ax, az) ?? 0, az], yaw) !== null;
+      return g.beginCombatObjective(o, [ax, at?.y ?? d.groundY?.(ax, az) ?? 0, az], yaw, at?.y !== undefined) !== null;
     },
     combatState: () => (d.gameplay() as unknown as { combatObjectiveState?(): { done: boolean; failed: string | null } | null } | null)?.combatObjectiveState?.() ?? null,
     combatEnd: () => { (d.gameplay() as unknown as { endCombatObjective?(): void } | null)?.endCombatObjective?.(); },
