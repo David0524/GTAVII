@@ -288,3 +288,10 @@ test('beaten and giving up: he backs off a step or two and goes down on the floo
   const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; a.pos[0] = p[0] + 0.3; a.pos[2] = p[2]; a.holdUp = false; a.state = 'surrender'; for (let i = 0; i < 60; i++) r.step(0.1);
   assert.equal(a.state, 'surrender'); const d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]); assert.ok(d > 1.4 && d < 2.5, `${d} m`); assert.equal(a.stance, 'crouch'); assert.deepEqual(a.vel, [0, 0]);
 });
+
+test('running into a dead end: he gives up there instead of jogging on the spot', () => {
+  const r = rig(), g = r.g as unknown as { player: { position(): [number, number, number] }; ai: { update(dt: number, ctx: { walkable: (...n: number[]) => boolean }): void } }, p = g.player.position(); r.g.beginCombatObjective(M1_STICKUP, [p[0] + 3, p[1], p[2]], 0, true);
+  const real = g.ai.update.bind(g.ai); g.ai.update = (dt, ctx) => real(dt, { ...ctx, walkable: (_x, _z, x, z) => x < p[0] + 5 && Math.abs(z - p[2]) < 1 }); // a blind alley, its end 5 m off
+  const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; a.holdUp = false; a.state = 'flee'; for (let i = 0; i < 80; i++) r.step(0.1);
+  assert.equal(a.state, 'surrender'); assert.ok(a.pos[0] < p[0] + 5.5); assert.equal(a.stance, 'crouch'); assert.deepEqual(a.vel, [0, 0]);
+});

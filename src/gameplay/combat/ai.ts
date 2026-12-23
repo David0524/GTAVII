@@ -54,6 +54,8 @@ export interface Agent {
   wounded?: boolean; spared?: boolean;
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
+  /** where he was, up to 2 s ago, while running away */
+  fleeBox?: { t: number; x: number; z: number };
   /** seconds since he gave up */
   gaveUpFor?: number;
   /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
@@ -353,6 +355,8 @@ export class CombatAI extends Emitter<AiEvents> {
         break;
       }
       case 'flee': {
+        // in a dead end: two seconds without getting anywhere, with whoever he runs from close by, and he gives up (the stick-up man jogged in the corner by the mailboxes)
+        const box = (a.fleeBox ??= { t: 0, x: a.pos[0], z: a.pos[2] }); if ((box.t += dt) >= 2) { const near = ctx.targets.some((t) => t.team === 'player' && Math.hypot(t.pos[0] - a.pos[0], t.pos[2] - a.pos[2]) < 20); if (near && Math.hypot(a.pos[0] - box.x, a.pos[2] - box.z) < 1.2) { this.setState(a, 'surrender'); a.gaveUpFor = 2; a.gun = null; a.firing = false; a.vel = [0, 0]; this.emit('surrendered', { id: a.id }); break; } a.fleeBox = { t: 0, x: a.pos[0], z: a.pos[2] }; }
         const from = tgt ?? ctx.targets.find((t) => t.team === 'player'); a.vel = [0, 0]; // (nobody after him any more: he does not run on the spot)
         if (from) { const dx = a.pos[0] - from.pos[0], dz = a.pos[2] - from.pos[2], L = Math.hypot(dx, dz) || 1; if (tgt || L < 30) this.moveTo(a, [a.pos[0] + (dx / L) * 10, a.pos[2] + (dz / L) * 10], 5.5 * legMul, dt, ctx); }
         break;
