@@ -1171,7 +1171,13 @@ export class Gameplay {
   endPhoto() { this.photo = null; }
   /** a photo objective is on (UI's camera button) */
   photoReady() { return this.photo?.state === 'pending' && !this.pc.vehicle; }
-  private photoFind(id: string) { const c = this.cast.get(id); return c && !this.healthSys.state(id)?.dead ? { id, pos: c.pos() } : null; }
+  /** a story character who is one of the sim's people now (caught, or followed here): he can be photographed all the same */
+  private castAlias = new Map<string, string>();
+  aliasCast(id: string, actor: string | null) { if (actor) this.castAlias.set(id, actor); else this.castAlias.delete(id); }
+  private photoFind(id: string) {
+    const al = this.castAlias.get(id), who = al ? this.actors.get(al) : undefined; if (who && !this.healthSys.state(who.id)?.dead) return { id, pos: who.pos() };
+    const c = this.cast.get(id); return c && !this.healthSys.state(id)?.dead ? { id, pos: c.pos() } : null;
+  }
   private photoClear = (a: V3, b: V3) => { const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], hit = this.world.ray(a, norm(d), Math.hypot(...d) - 0.4); return !hit || hit.material === 'glass'; };
   /** What is wrong with the picture he would take now; null: nothing. */
   private photoMiss() { return this.photo && this.player ? judgePhoto(this.photo.o, this.player.aim(), (id) => this.photoFind(id), this.photoClear) : 'gone'; }

@@ -33,20 +33,21 @@ const places = new Places(read('public/data/streets.json'), placeRecs, new Map(r
 const interiors = read(`${C}/interiors.json`).interiors as { id: string; address: string; kind?: string }[];
 type Def = MissionDef;
 const defs = [`${C}/missions`, `${C}/side`].flatMap((dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
-  .map((f) => read(`${dir}/${f}`) as Def).filter((m) => m.id && Array.isArray(m.objectives) && m.objectives.length));
+  .map((f) => read(`${dir}/${f}`) as Def).filter((m) => m.id && Array.isArray(m.objectives) && m.objectives.length && !m.blockedOn?.length)); // blockedOn: not offered to anyone yet
 
 /** does objective i finish within two minutes? */
 function finishes(def: Def, i: number, how: 'idle' | 'refused' | 'arrived' | 'early' | 'walkedOff'): boolean {
   // conditions off: every branch has to be playable, whichever flags lead to it
   const m = normalizeSide({ ...def, objectives: def.objectives.map((o) => ({ ...o, if: undefined, when: undefined })) } as Def), ok = how !== 'refused', o = m.objectives[i];
-  let passed = false;
+  let passed = false, role = '', since = 0;
   const p = { x: 1e5, z: 1e5, lead: 'nobody', inCar: false, vehicleId: null, interior: null };
   const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
   const host: MissionHost = {
     player: () => p, clock: () => ({ minutes: 240, date: '1974-06-21' }), state: () => st, loadDialogue: () => new Promise(() => {}),
     say: async () => {}, choose: () => new Promise(() => {}), objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e) => { passed = e.result === 'passed'; }, addMoney: () => {},
     combatBegin: () => ok, combatState: () => ({ done: false, failed: null }), systemBegin: () => ok, systemState: () => ({ done: false, failed: null }),
-    stage: () => () => {}, photoBegin: () => ok, photoState: () => 'pending', witnessBegin: () => ok, witnessOutcome: () => 'pending', witnessInfo: () => ({ timeoutS: 600 }),
+    // someone who does not wait for a player who does nothing: he is off at a walk, or, if he is the one after him, on him
+    agentBegin: (a) => { role = a.role; since = 0; }, agentState: () => { since += 0.5; const on = role === 'pursuer'; return ok ? { x: 5e4, z: 5e4, distance: on ? Math.max(1, 18 - since * 3) : 18 + since * 1.4, visible: true, unseenS: 0, closeS: on ? Math.max(0, since - 5) : 0, notice: 0, state: 'walk' } : 'failed'; }, stage: () => () => {}, photoBegin: () => ok, photoState: () => 'pending', witnessBegin: () => ok, witnessOutcome: () => 'pending', witnessInfo: () => ({ timeoutS: 600 }),
   };
   const rt = new MissionRuntime(host, places, new Map([[m.id, m]]), interiors, placeRecs);
   if (how === 'arrived') { const w = rt.resolve(o.to ?? o.at ?? o.marker ?? ''); if (!w) return false; p.x = w.x; p.z = w.z; }
@@ -69,7 +70,7 @@ test('every objective needs the player, and every declared fail type is read', (
           if (finishes(m, i, 'walkedOff')) found.push(key('finishes with the player gone'));
         } else if (finishes(m, i, 'idle')) found.push(key('finishes by itself'));
         else if (finishes(m, i, 'refused')) found.push(key('finishes when its spawn is refused'));
-        else if (NOT_BY_ARRIVING.has(o.type) && !o.witness && finishes(m, i, 'arrived')) found.push(key('finishes on reaching the marker'));
+        else if (NOT_BY_ARRIVING.has(o.type) && !o.witness && !o.race && finishes(m, i, 'arrived')) found.push(key('finishes on reaching the marker'));
       });
       for (const f of m.fail ?? []) {
         if (f.type === 'timer' ? !f.seconds : !FAILS_READ.has(f.type)) found.push(`${m.id} fail ${f.type}: ${f.type === 'timer' ? 'has no seconds' : 'nothing reads it'}`);

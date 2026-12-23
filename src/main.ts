@@ -47,6 +47,7 @@ import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, type StageBody } from './engine/CastStage';
 import { HERO_CHILDREN } from './interiors/heroChildren';
+import { createMissionAgents } from './engine/MissionAgents';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
 import { doorWalk, findDoor } from './engine/DoorSteer';
@@ -721,6 +722,7 @@ async function main() {
       });
       x.g.on('notice', (e: { kind: string; target?: string; distance?: number; yaw?: number }) => {
         if (e.kind === 'lunge' && e.distance && e.yaw !== undefined && !driving?.driving) player.lunge(e.yaw, e.distance, 0.2); // melee lock-on step (gameplay adc969d5)
+        if (e.kind === 'photoTaken' || e.kind === 'photoMissed') uiEvents.emit('photo', { ok: e.kind === 'photoTaken', reason: (e as { why?: 'far' | 'frame' | 'blocked' }).why });
         if (e.kind === 'jammed' || e.kind === 'downed' || e.kind === 'spared' || e.kind === 'cleared' || e.kind === 'revived') uiEvents.emit('combatNotice', { kind: e.kind, onPlayer: e.target === undefined || e.target === 'player' });
       });
       x.g.on('shot', (e: { player?: boolean; jammed?: boolean }) => { if (e.player && !e.jammed) (body as Partial<ArmedBody>).fire?.(); }); // recoil on the player's body only
@@ -1596,6 +1598,7 @@ async function main() {
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
       stage: (people, at, room) => castStage.stage(people, at, room),
+      agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`)),
       switchLead: async (lead, to, cut) => {
         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
