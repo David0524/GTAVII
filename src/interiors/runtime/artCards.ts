@@ -166,8 +166,8 @@ function drawCover(g: CanvasRenderingContext2D, W: number, H: number, title: str
 const refs = new Map<THREE.Texture, number>();
 /** a hero-shop panel (shopCards.ts), painted at ~420 px a metre so a 30 cm row of jars doesn't take a wall panel's atlas space */
 function shopTexture(art: string, text: string, aspect: number, metres: number): THREE.Texture {
-  const px = Math.round(Math.max(96, Math.min(512, metres * 420)) / 32) * 32, key = `shop:${art}:${text}:${aspect.toFixed(2)}:${px}`, hit = cache.get(key); if (hit) return hit;
-  const tex = new THREE.CanvasTexture(drawShopArt(art, text, aspect, px)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
+  const px = /shop_pack/.test(art) ? Math.round(metres * 900 / 16) * 16 : Math.round(Math.max(96, Math.min(512, metres * 420)) / 32) * 32, key = `shop:${art}:${text}:${aspect.toFixed(2)}:${px}`, hit = cache.get(key); if (hit) return hit;
+  const tex = new THREE.CanvasTexture(drawShopArt(art, text, aspect, px)); if (/shop_pack/.test(art)) tex.userData.lowScale = 0.45; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
 }
 export function acquireCardTexture(a: { art?: string; text?: string; w: number; h: number }): THREE.Texture | null {
   const aspect = a.w / Math.max(0.05, a.h);

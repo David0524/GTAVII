@@ -51,7 +51,7 @@ export function atlasCard(tex: THREE.Texture, lit = false): { mat: THREE.MeshBas
   let e = entries.get(tex);
   if (!e) {
     const img = tex.image as { width: number; height: number } | undefined; if (!img?.width) return null;
-    const s = Math.min(1, (SIZE / 4) / Math.max(img.width, img.height));   // a single card never takes more than a quarter page
+    const s = Math.min(1, (SIZE / 4) / Math.max(img.width, img.height)) * (SIZE <= 512 ? (tex.userData.lowScale as number | undefined) ?? 1 : 1);   // (lowScale: pack fronts at half size on Low; the near page has them whole) a single card never takes more than a quarter page
     const w = Math.max(4, Math.round(img.width * s)), h = Math.max(4, Math.round(img.height * s));
     let page: Page | null = null, rect: Rect | null = null;
     for (const p of pages) { if (p.lit !== lit) continue; if (p.live === 0 && (p.x || p.y)) { p.g.clearRect(0, 0, SIZE, SIZE); p.x = p.y = p.row = 0; } rect = place(p, w, h); if (rect) { page = p; break; } }
@@ -128,3 +128,23 @@ export function nearAtlasStep(budgetMs: number): NearMap | null {
 export function nearAtlasBegin(texs: THREE.Texture[]): NearMap { nearAtlasStart(texs); return nearAtlasStep(Infinity)!; }
 /** Shrink the near page back to 4x4 (frees its GPU memory). */
 export function nearAtlasEnd() { nearJob = null; if (!nearPg || nearPg.cv.width === 4) return; nearPg.cv.width = nearPg.cv.height = 4; nearPg.tex.dispose(); nearPg.tex.needsUpdate = true; }
+
+/**
+ * A card's triangles in the unit's frame, for the merged card mesh: a flat plane, or (ArtSlotOut.curve) a label wrapped
+ * round the front of a can or bottle. Vertex colour r = lamp shade, g = daylight (createCardMaterial).
+ */
+export function cardVerts(a: { x: number; y: number; z: number; w: number; h: number; nx: number; nz: number; ny?: number; yaw?: number; shade?: number; sky?: number; curve?: number }, uv: [number, number, number, number], out: { pos: number[]; uv: number[]; nrm: number[]; col: number[] }) {
+  const [u0, v0, u1, v1] = uv, sh = a.shade ?? 1, sky = a.sky ?? 0;
+  const push = (p: number[], n: number[], u: number, v: number, k = 1) => { out.pos.push(p[0], p[1], p[2]); out.nrm.push(n[0], n[1], n[2]); out.uv.push(u, v); out.col.push(sh * k, sky * k, 0); };
+  const quad = (c: number[][], n: number[][], us: number[], ks: number[]) => { for (const q of [0, 1, 2, 0, 2, 3]) push(c[q], n[q], us[q], q < 2 ? v0 : v1, ks[q]); };
+  if (a.curve) {
+    const r = a.curve + 0.0012, th = Math.min(1.45, a.w / a.curve / 2), base = Math.atan2(a.nx, a.nz), S = 6;
+    for (let s = 0; s < S; s++) { const t0 = -th + 2 * th * s / S, t1 = -th + 2 * th * (s + 1) / S, P = (t: number, y: number) => [a.x + Math.sin(base + t) * r, a.y + y, a.z + Math.cos(base + t) * r], Nn = (t: number) => [Math.sin(base + t), 0, Math.cos(base + t)], K = (t: number) => 0.45 + 0.6 * Math.max(0, Math.cos(t + 0.35));   // the round of the can: lit from the left, falling off
+      const ua = u0 + (u1 - u0) * s / S, ub = u0 + (u1 - u0) * (s + 1) / S; quad([P(t0, -a.h / 2), P(t1, -a.h / 2), P(t1, a.h / 2), P(t0, a.h / 2)], [Nn(t0), Nn(t1), Nn(t1), Nn(t0)], [ua, ub, ub, ua], [K(t0), K(t1), K(t1), K(t0)]); }
+    return;
+  }
+  const m = new THREE.Object3D(); m.scale.set(a.w, a.h, 1);
+  if (a.ny) { m.rotation.x = -Math.PI / 2; m.rotation.z = a.yaw ?? 0; m.position.set(a.x, a.y + 0.004, a.z); } else { m.rotation.y = Math.atan2(a.nx, a.nz); m.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
+  m.updateMatrix(); const v = new THREE.Vector3(), n = v.set(0, 0, 1).transformDirection(m.matrix).toArray(), c = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([x, y]) => v.set(x, y, 0).applyMatrix4(m.matrix).toArray());
+  quad(c, [n, n, n, n], [u0, u1, u1, u0], [1, 1, 1, 1]);
+}

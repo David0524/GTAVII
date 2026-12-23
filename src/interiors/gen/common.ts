@@ -64,16 +64,16 @@ export function wallMatFor(c: GenCtx, kind: InteriorKind): Mat {
 /** Goods strips on a run of shelves (oversight, slice sidewalk review: "untextured boxes"): on each level a card cut from
  *  the painted, labelled goods atlas (row `row`) stands at the back of the shelf facing the aisle, at true scale, and a
  *  row of paper price tags along the shelf edge. Local hash only (no shared-stream rolls). Levels as P.shelves draws them. */
-export function goodsStrips(k: Kit, f: { x: number; z: number; yaw: number }, len: number, o: { h: number; d: number; levels: number; row: number; seed: string }) {
+export function goodsStrips(k: Kit, f: { x: number; z: number; yaw: number }, len: number, o: { h: number; d: number; levels: number; row: number; seed: string; /** no cards nearer the front than this z: real goods stand there (sliceHero.ts realGoods) */ from?: number }) {
   const nx = -Math.sin(f.yaw), nz = -Math.cos(f.yaw), lv = o.levels, step = (o.h - 0.25) / lv;
   for (let l = 0; l < lv; l++) {
     const y = 0.12 + l * step, ch = Math.min(0.5, step - 0.04);
     if (ch < 0.12) continue;
     // in runs of at most 2.5 m: one card per run keeps its texels (a 13 m strip was squeezed into a quarter atlas page)
-    const nSeg = Math.max(1, Math.ceil((len - 0.04) / 2.5)), segW = (len - 0.04) / nSeg;
+    const nSeg = Math.max(1, Math.ceil((len - 0.04) / (o.from !== undefined ? 1.25 : 2.5))), segW = (len - 0.04) / nSeg;
     for (let sg = 0; sg < nSeg; sg++) {
-      const [cx, cz] = P.toWorld(f, 0.02 + segW * (sg + 0.5), o.d * 0.82);
-      k.artSlot('packaging', cx, y + ch / 2, cz, segW - 0.01, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = `${o.seed}:${l}:${sg}`; }
+      const [cx, cz] = P.toWorld(f, 0.02 + segW * (sg + 0.5), o.d * 0.82); if (o.from !== undefined && cz < o.from) continue;
+      k.artSlot('packaging', cx, y + ch / 2, cz, segW - 0.01, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = /^b\d+s\d+/.test(o.seed) ? `v${(l * 5 + sg * 3) % 7}` : `${o.seed}:${l}:${sg}`; }   // slice shops share seven paintings a row (atlas space)
     }
     for (let x = 0.15; x < len - 0.1; x += 0.36) {
       const [tx, tz] = P.toWorld(f, x, -0.004), hv = Math.sin(x * 31.7 + l * 7.3 + f.x) * 43758.5; const v = hv - Math.floor(hv);
@@ -133,11 +133,12 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // adapts to the room, so contrast has to come from albedo: walls a good shade darker, floors a little, as decades of smoke
   // and mopping leave them (the lamps then pool and the corners fall away)
   let ceilS = ceil;
+  if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'bodega') wall = tint(M.plasterCream, '#cfc09a', { wear: 0.9 });   // painted plaster, decades of grime (the room's reference finish)
   if (/^b\d+s\d+$/.test(c.unit.id)) {
     // hero slice shops (oversight, live boards: "flat untextured colour; scuffed lino, pressed tin"): a period floor per kind and
     // a pressed-tin ceiling, the walls and floors a shade down as before
-    if (!o.floor) floor = kind === 'beauty' || kind === 'barber' ? M.checkerBW : kind === 'pawn' ? M.planksWorn : kind === 'bodega' || kind === 'deli' ? M.lino : floor;
-    if (!o.ceil) ceilS = tint(M.tin, '#c8bea4');
+    if (!o.floor) floor = kind === 'beauty' || kind === 'barber' ? M.checkerBW : kind === 'pawn' ? M.planksWorn : kind === 'bodega' || kind === 'deli' ? tint(M.lino, '#a3907a', { wear: 0.8 }) : floor;
+    if (!o.ceil) ceilS = tint(M.tin, '#c8bea4', kind === 'bodega' ? { wear: 0.85 } : {});
     wall = { ...wall, c: [wall.c[0] * 0.72, wall.c[1] * 0.68, wall.c[2] * 0.6] }; floor = { ...floor, c: [floor.c[0] * 0.85, floor.c[1] * 0.82, floor.c[2] * 0.78] };
   }
   const backDepth = o.back === false ? 0 : (o.back ?? (D > 9 ? Math.min(4.5, D * 0.28) : 0));
