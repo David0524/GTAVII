@@ -451,9 +451,13 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
   }
   if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
   tag('fit: drape');
-  if (style.drape) { const r = drapeFront(Q, body, style.drape); pushed += r; }
+  if (g.slot && !OLD_TOP) looseTop(Q, g, body);
+  if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
+  if (style.drape) { const r = OLD_TOP ? drapeFront(Q, body, style.drape) : drapeSpan(Q, g, body); pushed += r; }
   tag('fit: layer');
   if (g.slot && g.off && g.ref && !(globalThis as { __noLayer?: boolean }).__noLayer) { const r = yield* layerPassSteps(Q, g, body.joints[JI.spine_02 * 3 + 1], [body.joints[JI.pelvis * 3], body.joints[JI.pelvis * 3 + 2]]); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
+  if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
+  if (g.slot && !OLD_TOP) levelHem(Q, g, body);
   if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
   tag('fit: normals');
   const N = weldedNormals(Q, g.idx, null);
@@ -775,6 +779,116 @@ function weldedNormals(Q: Float32Array, idx: ArrayLike<number>, src: Int8Array |
   return N;
 }
 
+/** ?oldtop: kit tops as they were (body-tight, the bust's own shape under them) */
+const OLD_TOP = typeof location !== 'undefined' && location.search.includes('oldtop');
+/**
+ * A top worn on its own (no jacket over it) hangs loose: the kit's cloth lay 2-4 mm off the skin all over, so knits and tees read
+ * as body paint (oversight on the first street view). The cloth moves out along its own normals, which keeps its smoothness:
+ * about 9 mm round the chest and back, blousing to about 16 mm just above the waist, 5 mm on the sleeves; nothing at the neckline
+ * and the hem, which stay on the neck and in or over the waistband.
+ */
+function looseTop(Q: Float32Array, g: GarmentAsset, body: FitBody) {
+  const n = Q.length / 3, sl = g.slot!, J = body.joints, ny = J[JI.neck_01 * 3 + 1];
+  let top = false, hem = Infinity; let coat = 0; for (let v = 0; v < n; v++) { if (sl[v] === 3) coat++; if (sl[v] === 1) top = true; }
+  if (!top || coat > 100) return; // (a few faces there are a wristwatch)
+  const arm = (v: number) => { let w = 0; for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c]; if (j === JI.upperarm_l || j === JI.upperarm_r || j === JI.lowerarm_l || j === JI.lowerarm_r) w += g.sw[v * 4 + c] / 255; } return w; };
+  const A = new Float32Array(n); for (let v = 0; v < n; v++) if (sl[v] === 1) { A[v] = arm(v); if (A[v] < 0.2) hem = Math.min(hem, Q[v * 3 + 1]); }
+  const N = weldedNormals(Q, g.idx, null), sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // (only a tucked or waist-length top blouses: a tee worn out hangs straight past the waist to its hem, and a dress runs on into its skirt)
+  const waist = J[JI.spine_01 * 3 + 1] + 0.02, short = hem > waist - 0.1, blouse = short || hem > J[JI.thigh_l * 3 + 1] - 0.15 ? hem : waist;
+  const jp = (j: number) => [J[j * 3], J[j * 3 + 1], J[j * 3 + 2]], tx = J[JI.spine_02 * 3], tz = J[JI.spine_02 * 3 + 2];
+  const SEG = (['l', 'r'] as const).flatMap((s) => [[jp(JI[`upperarm_${s}`]), jp(JI[`lowerarm_${s}`])], [jp(JI[`lowerarm_${s}`]), jp(JI[`hand_${s}`])]]);
+  for (let v = 0; v < n; v++) {
+    if (sl[v] !== 1 || (g.role && g.role[v])) continue;
+    const y = Q[v * 3 + 1], a = A[v];
+    const torso = 0.009 * sm(ny - 0.02, ny - 0.12, y) * sm(blouse, blouse + 0.04, y) + (short ? 0.006 : 0) * Math.exp(-(((y - blouse - 0.06) / 0.035) ** 2));
+    const e = torso * (1 - a) + 0.005 * a;
+    // outward from the trunk or the arm, whichever way the cloth faces: a turned cuff's lining went into the arm
+    let ox = Q[v * 3] - tx, oy = 0, oz = Q[v * 3 + 2] - tz;
+    if (a > 0.5) { let bd = Infinity; const sd = Q[v * 3] > tx ? 0 : 2; for (let s = sd; s < sd + 2; s++) { const [p, q] = SEG[s], ax = q[0] - p[0], ay = q[1] - p[1], az = q[2] - p[2], wx = Q[v * 3] - p[0], wy = y - p[1], wz = Q[v * 3 + 2] - p[2], t = Math.min(1, Math.max(0, (wx * ax + wy * ay + wz * az) / (ax * ax + ay * ay + az * az))), dx = wx - ax * t, dy = wy - ay * t, dz = wz - az * t, d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; ox = dx; oy = dy; oz = dz; } } }
+    const k = N[v * 3] * ox + N[v * 3 + 1] * oy + N[v * 3 + 2] * oz < 0 ? -e : e;
+    for (let c = 0; c < 3; c++) Q[v * 3 + c] += N[v * 3 + c] * k;
+  }
+}
+
+/**
+ * A top's cut edges round the hips (the hem, and the rib sewn over it) run level and smooth: each hem vertex rides its own
+ * triangle of the body, and on a fuller body they came out as scallops 1 cm deep. The edge loops are relaxed along themselves and
+ * the cloth within 4 cm goes with them.
+ */
+function levelHem(Q: Float32Array, g: GarmentAsset, body: FitBody) {
+  const n = Q.length / 3, sl = g.slot!, maxY = body.joints[JI.spine_01 * 3 + 1] + 0.04, px = body.joints[JI.pelvis * 3];
+  let coat = 0; for (let v = 0; v < n; v++) if (sl[v] === 3) coat++; if (coat > 100) return;
+  const near = (v: number) => sl[v] === 1 && Q[v * 3 + 1] < maxY && (TORSO.has(g.sj[v * 4]) || g.sj[v * 4] === JI.thigh_l || g.sj[v * 4] === JI.thigh_r) && Math.abs(Q[v * 3] - px) < 0.3, weld = new Map<string, number>(), id = new Int32Array(n).fill(-1), V: number[][] = [];
+  for (let v = 0; v < n; v++) if (near(v)) { const s = `${Math.round(Q[v * 3] * 5e3)},${Math.round(Q[v * 3 + 1] * 5e3)},${Math.round(Q[v * 3 + 2] * 5e3)}`; let w = weld.get(s); if (w === undefined) { w = V.length; V.push([]); weld.set(s, w); } id[v] = w; V[w].push(v); }
+  if (!V.length) return;
+  const cut = new Map<number, [number, number] | null>(), M = V.length;
+  for (let i = 0; i < g.idx.length; i += 3) for (let c = 0; c < 3; c++) { const a = id[g.idx[i + c]], b = id[g.idx[i + (c + 1) % 3]]; if (a < 0 || b < 0 || a === b) continue; const k = a < b ? a * M + b : b * M + a; cut.set(k, cut.has(k) ? null : [a, b]); }
+  const nb = new Map<number, number[]>(); for (const e of cut.values()) if (e) { (nb.get(e[0]) ?? nb.set(e[0], []).get(e[0])!).push(e[1]); (nb.get(e[1]) ?? nb.set(e[1], []).get(e[1])!).push(e[0]); }
+  // (only where both neighbours are on the loop: the loop's ends at the region's rim stay)
+  const P = V.map((vs) => [Q[vs[0] * 3], Q[vs[0] * 3 + 1], Q[vs[0] * 3 + 2]]), P0 = P.map((p) => p.slice());
+  for (let it = 0; it < 24; it++) { const f = it % 2 ? -0.52 : 0.5, mv: [number, number, number, number][] = []; for (const [w, ns] of nb) if (ns.length === 2) { const a = P[ns[0]], b = P[ns[1]], p = P[w]; mv.push([w, ((a[0] + b[0]) / 2 - p[0]) * f, ((a[1] + b[1]) / 2 - p[1]) * f, ((a[2] + b[2]) / 2 - p[2]) * f]); } for (const [w, x, y, z] of mv) { P[w][0] += x; P[w][1] += y; P[w][2] += z; } }
+  const E = [...nb.keys()].map((w) => ({ w, d: [0, 1, 2].map((c) => Math.max(-0.015, Math.min(0.015, P[w][c] - P0[w][c]))) }));
+  for (let w = 0; w < M; w++) {
+    const p = P0[w]; let sw = 0, bd = 0.04; const d = [0, 0, 0];
+    if (nb.has(w)) { const e = E.find((x) => x.w === w)!; for (let c = 0; c < 3; c++) d[c] = e.d[c]; sw = 1; bd = 0; }
+    else for (const e of E) { const q = P0[e.w], r = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); if (r > 0.04) continue; const k = 1 / (r * r + 1e-6); for (let c = 0; c < 3; c++) d[c] += e.d[c] * k; sw += k; bd = Math.min(bd, r); }
+    if (!sw) continue; const f = (1 - bd / 0.04) / sw; for (const v of V[w]) for (let c = 0; c < 3; c++) Q[v * 3 + c] += d[c] * f;
+  }
+}
+
+/**
+ * The front of a woman's top (style.drape): cloth over a 1974 soft-cup bra. The kit printed the bare body's bust, two points with
+ * a tuck under each. The front's depth is read as a height field (cloth and body, whichever is further out), low-passed so no
+ * point survives, bridged across between the breasts, and below the fullest line it falls almost straight. The cloth then takes
+ * that surface: out where it hung in, in by up to 14 mm where a point stood proud (the skin under it is hidden).
+ */
+function drapeSpan(Q: Float32Array, g: GarmentAsset, body: FitBody): number {
+  const J = body.joints, B = body.pos, cx = J[JI.spine_02 * 3], cz = J[JI.spine_02 * 3 + 2], n = Q.length / 3;
+  // the cloth's distance from the spine by angle and height (cells of about 1 cm)
+  const y0 = J[JI.spine_01 * 3 + 1] - 0.02, y1 = J[JI.spine_03 * 3 + 1] + 0.1, C = 0.01, DA = 0.07, AW = 1.47;
+  const nx = Math.round((2 * AW) / DA) + 1, nyy = Math.round((y1 - y0) / C) + 1, NO = -1e3, mid = (nx - 1) / 2;
+  let H = new Float32Array(nx * nyy).fill(NO);
+  // (everything that is not torso: the arms, and the hands hanging beside the hips)
+  const armW = (sj: ArrayLike<number>, sw: ArrayLike<number>, v: number) => { let w = 0, all = 0; for (let c = 0; c < 4; c++) { const j = sj[v * 4 + c], x = sw[v * 4 + c]; all += x; if (!TORSO.has(j) && j !== JI.thigh_l && j !== JI.thigh_r && j !== JI.neck_01) w += x; } return w / (all || 1); };
+  const isTop = (v: number) => !g.slot || g.slot[v] === 1, put = (x: number, y: number, z: number, add: number) => {
+    const i = Math.round((Math.atan2(x - cx, z - cz) + AW) / DA), j = Math.round((y - y0) / C); if (i < 0 || j < 0 || i >= nx || j >= nyy) return;
+    const r = Math.hypot(x - cx, z - cz) + add; if (r > H[j * nx + i]) H[j * nx + i] = r; };
+  for (let v = 0; v < n; v++) if (isTop(v) && armW(g.sj, g.sw, v) < 0.25) put(Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2], 0);
+  for (const k of body.ids) if (B[k * 3 + 1] > y0 - C && B[k * 3 + 1] < y1 + C && armW(body.skinJ, body.skinW, k) < 0.1) put(B[k * 3], B[k * 3 + 1], B[k * 3 + 2], 0.006);
+  const blur = (s: number) => { // separable, over the filled cells only (which also fills the empty ones)
+    const R = Math.ceil((s * 2.5) / C), K = Array.from({ length: 2 * R + 1 }, (_, i) => Math.exp(-(((i - R) * C) ** 2) / (2 * s * s)));
+    for (const [dx, dy] of [[1, 0], [0, 1]]) { const O = new Float32Array(H.length).fill(NO);
+      for (let j = 0; j < nyy; j++) for (let i = 0; i < nx; i++) { let a = 0, w = 0; for (let r = -R; r <= R; r++) { const x = i + r * dx, y = j + r * dy; if (x < 0 || y < 0 || x >= nx || y >= nyy) continue; const h = H[y * nx + x]; if (h === NO) continue; a += h * K[r + R]; w += K[r + R]; } if (w > 0) O[j * nx + i] = a / w; }
+      H = O; } };
+  const peak = () => { let m = NO; for (let j = 0; j < nyy; j++) for (let i = 0; i < nx; i++) if (Math.abs(i - mid) * DA < 1) m = Math.max(m, H[j * nx + i]); return m; };
+  const p0 = peak(); blur(0.03);
+  for (let j = 0; j < nyy; j++) { // across: most of the way to the line between the two fullest points
+    const row = (i: number) => H[j * nx + i], z = (i: number) => row(i) * Math.cos((i - mid) * DA); let l = -1, r = -1;
+    for (let i = Math.round(mid - 0.95 / DA); i < mid - 1; i++) if (row(i) !== NO && (l < 0 || z(i) > z(l))) l = i;
+    for (let i = Math.round(mid + 0.95 / DA); i > mid + 1; i--) if (row(i) !== NO && (r < 0 || z(i) > z(r))) r = i;
+    if (l < 0 || r < 0) continue;
+    const zl = z(l), zr = z(r); for (let i = l + 1; i < r; i++) { const ch = (zl + ((zr - zl) * (i - l)) / (r - l)) / Math.cos((i - mid) * DA); if (row(i) !== NO && ch > row(i)) H[j * nx + i] += (ch - row(i)) * 0.8; }
+  }
+  for (let i = 0; i < nx; i++) for (let j = nyy - 2; j >= 0; j--) { const up = H[(j + 1) * nx + i]; if (up !== NO) H[j * nx + i] = Math.max(H[j * nx + i], up - 0.13 * C); }
+  blur(0.016);
+  const lift = Math.min(0.012, Math.max(0, p0 - peak()) * 0.6), sm = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  // (not the last 7 cm above the hem: the hem's rib is a second layer over the body of the top, and both took the one surface)
+  let hem = Infinity; for (let v = 0; v < n; v++) if (isTop(v) && armW(g.sj, g.sw, v) < 0.25) hem = Math.min(hem, Q[v * 3 + 1]);
+  const yb = Math.max(y0, hem + 0.07);
+  let moved = 0;
+  for (let v = 0; v < n; v++) {
+    if (!isTop(v)) continue;
+    const x = Q[v * 3] - cx, y = Q[v * 3 + 1], z = Q[v * 3 + 2] - cz, az = Math.atan2(x, z), aa = Math.abs(az); if (aa > 1.4 || y <= y0 || y >= y1) continue;
+    const aw = armW(g.sj, g.sw, v); if (aw > 0.25) continue;
+    const fi = Math.min(nx - 1.001, (az + AW) / DA), fj = Math.min(nyy - 1.001, (y - y0) / C), i = Math.floor(fi), j = Math.floor(fj), u = fi - i, t = fj - j;
+    const h = [H[j * nx + i], H[j * nx + i + 1], H[(j + 1) * nx + i], H[(j + 1) * nx + i + 1]]; if (h.includes(NO)) continue;
+    const T = (h[0] * (1 - u) + h[1] * u) * (1 - t) + (h[2] * (1 - u) + h[3] * u) * t + lift, r = Math.hypot(x, z);
+    const w = sm((1.4 - aa) / 0.45) * sm((y - yb) / 0.05) * sm((y1 - y) / 0.07) * (1 - aw * 4), f = 1 + (Math.max(-0.014, T - r) * w) / Math.max(r, 0.02);
+    Q[v * 3] = cx + x * f; Q[v * 3 + 2] = cz + z * f; moved++;
+  }
+  return moved;
+}
 
 /**
  * Drape over the front torso (style.drape): fitted kits follow the body under the bust and between the breasts, which

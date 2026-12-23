@@ -96,6 +96,21 @@ export function matureFace(l: Record<string, number>) {
 const FACE_AGE = 33, MATURE_TO = 36;
 export interface AppearanceOpts { sex?: number; age?: number; minAge?: number; maxAge?: number; overrides?: Partial<Appearance> }
 
+const OLD_HEAVY = typeof location !== 'undefined' && location.search.includes('oldheavy');
+/**
+ * Where a heavier body carries it. MakeHuman's weight target swells everything alike: ballooning thighs, puffed upper arms and
+ * wide padded shoulders under an ordinary waist (oversight on the first street view). Above a weight of 0.5 it moves to where
+ * people do carry it: men to the belly and the depth of the trunk, women to the belly and hips, less of it on the arms and legs.
+ */
+function carryWeight(locals: Record<string, number>, weight: number, male: boolean) {
+  const h = Math.min(1, Math.max(0, (weight - 0.5) / 0.35)); if (!h) return;
+  const add = (k: string, v: number) => { locals[k] = Math.max(-1, Math.min(1, (locals[k] ?? 0) + v * h)); };
+  add('armslegs/lr-upperarm-fat-incr', male ? -0.7 : -0.5); add('measure/measure-upperarm-circ-incr', -0.3); add('armslegs/lr-upperarm-shoulder-muscle-incr', -0.5);
+  add('armslegs/lr-upperleg-fat-incr', male ? -0.8 : -0.45); add('measure/measure-thigh-circ-incr', male ? -0.5 : -0.3);
+  add('measure/measure-shoulder-dist-incr', -0.25);
+  add('stomach/stomach-tone-incr', male ? -0.7 : -0.4); add('measure/measure-waist-circ-incr', male ? 0.3 : 0.15); add('torso/torso-scale-depth-incr', male ? 0.25 : 0.1);
+  if (male) { add('measure/measure-hips-circ-incr', -0.35); add('buttocks/buttocks-volume-incr', -0.3); }
+}
 export function generateAppearance(seed: number, opts: AppearanceOpts = {}): Appearance {
   const rng = new Rng(seed);
   const r = { body: rng.fork(1), face: rng.fork(2), skin: rng.fork(3), hair: rng.fork(4) };
@@ -160,6 +175,8 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
     locals['breast/breast-volume-vert-up'] = 0.6; locals['breast/breast-trans-up'] = 0.4;
     locals['torso/torso-muscle-pectoral-incr'] = -Math.max(0, 0.4 - muscle * 0.3);
   }
+  // street people only (the cast's bodies are approved as they are: they pass a sex)
+  if (opts.sex === undefined && !OLD_HEAVY) carryWeight(locals, weight, male);
   if (clampAge > 55) { locals['head/head-age-incr'] = (clampAge - 55) / 35 * 0.8; locals['neck/neck-double-incr'] = weight > 0.55 ? r.body.range(0, 0.5) : 0; }
 
   // --- skin ---

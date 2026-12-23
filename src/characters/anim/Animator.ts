@@ -29,6 +29,7 @@ export const WALK_LIFT = { walk: 0.032, jog: 0.012 };
 export const SWING = { thigh: 0.36, knee: 0.9, ease: 0.82, /** the straight leg reaching for the ground */ reach: 0.56 };
 const SPINE = new Float32Array(8);
 /** gait clips an actor plays while something else moves its root (cutscene marks): Character walks it by its real speed instead */
+const OLD_STANCE = typeof location !== 'undefined' && location.search.includes('oldstance');
 export const GAIT_CLIP = /^(Walk|Walk_Formal|Walk_Carry|Jog_Fwd|Sprint)_Loop$/;
 const OLD_GAIT = typeof location !== 'undefined' && location.search.includes('oldgait');
 
@@ -274,6 +275,9 @@ export class Animator {
       this.stepEvents(ci, this.lastPhase, this.phase, v);
       const cc = lib.clips[ci].info.contacts;
       this.planted.l = inContact(cc.l, this.phase); this.planted.r = inContact(cc.r, this.phase);
+      // mostly sideways (jostled in a crowd): the sidestep's own contacts. By the walk's, a foot was held to the ground while the
+      // sidestep swung it, and the legs crossed through each other. ?oldstance
+      if (!OLD_STANCE && !crouch && Math.abs(side) > Math.abs(fwd)) { const sc = lib.clips[this.c.strafe_l].info.contacts, m = side < 0; this.planted.l = inContact(m ? sc.r : sc.l, this.strafePhase); this.planted.r = inContact(m ? sc.l : sc.r, this.strafePhase); }
     } else { this.planted.l = this.planted.r = true; }
     this.lastPhase = this.phase;
     // airborne
