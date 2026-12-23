@@ -138,7 +138,9 @@ export interface CopState {
   route: number[]; arrived: boolean; stuckT: number; blockIds: number;
   /** mission cars (agents.ts), role 'mission': quiet = the siren's junction manners without the siren (no lights, nobody
    *  pulls over, no wrong-way runs); flee = who to get away from; pace = x the limit; ghost = the actor it stands in for */
-  quiet?: boolean; flee?: { x: number; z: number; vx: number; vz: number } | null; pace?: number; ghost?: string;
+  quiet?: boolean;
+  /** mission pursuer close behind its target on the same road: keeps to its lane */
+  hold?: boolean; flee?: { x: number; z: number; vx: number; vz: number } | null; pace?: number; ghost?: string;
   /** seconds left of squeezing past a standing queue (down the gutter side, as a siren would) */
   jamT?: number;
   /** passed the scene at speed with no room on that block: pull in on the next one */
@@ -201,6 +203,8 @@ export interface SimCore {
   cut?: { marks: { x: number; z: number; r: number }[]; lens: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null;
   /** places gameplay keeps traffic business away from (active mission markers, role cars): Simulation.setKeepClear */
   keepClear?: { x: number; z: number }[];
+  /** share of the usual traffic on the streets: 1, less while a car chase is on (agents.ts) */
+  thin: number;
   /** the kerb hydrants near a point (Parking's, the same ones the kerb rules use): delivery stops keep clear of them */
   hydrantsNear?: (x: number, z: number, r: number) => { x: number; z: number }[];
   /** deliveries.ts: a delivery driver reached a way point */

@@ -2391,9 +2391,30 @@ further out than the sim keeps vehicles. Six seeds, 6 minutes each at Madison Sq
 | Before | 35 | 19 |
 | After | 22 | 21 (the other was in a fender-bender) |
 
-**Mission cars on the merged data (not in the gate):** the car part of `tools/sim/agents.ts` passes on seeds 1974 and 11 and
-fails on 7, 23 and 5. The car quarry covered 324 m in 90 s (wanted 350), the pursuing car got no nearer than 26.8 m (wanted
-20), and the debug driver didn't finish its route in 420 s. All on-foot checks pass. Not fixed yet.
-
 **vs GTA V / VI / RDR2:** GTA V's vans mostly just drive about. Ours stop at a shop, and a driver carries the boxes in. RDR2's
 wagon loading is still better animated than our carton on the shoulder.
+
+## Mission cars: a chase, not a queue
+
+On the merged data the car tests passed on 2 of 5 seeds. The cars spent the chase in 8 pm traffic. Changes, all only while a
+mission car is running:
+
+- **Half the usual traffic** while a car chase (or the debug driver) is on. Cars the camera can't see go first, nearest the
+  chase; none go in view, and no buses, cabs with a fare or service trucks. Back to normal when it ends.
+- **A pursuer stays in the lane of the car it's behind** and turns where it turns. It used to plan its own way and change lanes
+  just as the player turned off.
+- **No crossing to another lane** for a street its own lane already leads to.
+
+| `tools/sim/agents.ts` with cars | Before | After |
+|---|---|---|
+| Seeds passing | 2 of 5 | 11 of 12 |
+| Debug driver, 23rd & 7th to 34th & 6th | 306-420 s (one never arrived) | 174-264 s |
+| Fleeing car in 90 s | 324-496 m | 395-510 m |
+
+The failure (seed 99): the pursuer waits at a crosswalk for people and the player gets away. A new check measures whether a
+mission car's body reaches into another car: never, on all 12. The fleeing car can still stand up to 16 s at lights. These car
+tests are run by hand, not in the gate. Tried and taken out: overtaking across the centre line (rarely possible, and it cut in
+on other cars).
+
+**vs GTA V / VI / RDR2:** GTA V also thins traffic in missions, and its drivers weave, mount kerbs and ram. Ours obey lights and
+lanes, so a chase is slower and tamer than theirs.

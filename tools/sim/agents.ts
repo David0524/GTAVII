@@ -38,6 +38,15 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     for (const j of net.g.junctions) { const n = j.arms.map((m: any) => net.roadName(m.road)); if (n.some((q: string) => a.test(q)) && n.some((q: string) => b.test(q))) return { x: j.x + 10, z: j.z + 9 }; } return null; };
   const spots = [['hack o6b: W 42nd & 8th', corner(/^West 42nd/, /^(8th|Eighth) Avenue/)], ['W 34th & 6th', corner(/^West 34th/, /^(6th|Sixth) Avenue|Avenue of the Americas/)], ['23rd & 7th', corner(/^West 23rd/, /^(7th|Seventh) Avenue/)]] as const;
   report.foot = [];
+  // bodies: how far a mission car's box reaches into any other car's (separating axes)
+  const dig = { worst: 0, steps: 0, at: '' };
+  const bodies = (s: Simulation, id: number, what: string) => {
+    const V = s.debugAgents().vehicles as any[], v = V.find((q) => q.id === id); if (!v) return;
+    for (const w of V) { if (w === v || !w.alive || Math.hypot(w.x - v.x, w.z - v.z) > 14) continue;
+      const dx = w.x - v.x, dz = w.z - v.z; let pen = Infinity;
+      for (const y of [v.yaw, v.yaw + Math.PI / 2, w.yaw, w.yaw + Math.PI / 2]) { const ax = -Math.sin(y), az = -Math.cos(y), half = (q: any) => Math.abs(-Math.sin(q.yaw) * ax - Math.cos(q.yaw) * az) * q.len / 2 + Math.abs(Math.cos(q.yaw) * ax - Math.sin(q.yaw) * az) * q.wid / 2; pen = Math.min(pen, half(v) + half(w) - Math.abs(dx * ax + dz * az)); }
+      if (pen > 0.15) { dig.steps++; if (pen > dig.worst) { dig.worst = +pen.toFixed(2); dig.at = `${what} ${v.state} into ${w.vclass} ${w.state} at ${v.x.toFixed(0)},${v.z.toFixed(0)}`; } } }
+  };
   const hash = (s: Simulation) => { let h = 7; for (const p of s.debugAgents().peds) h = (Math.imul(h, 31) + ((p.x * 100) | 0) + ((p.z * 100) | 0) * 7) | 0; return h >>> 0; };
   const footChase = async (at: { x: number; z: number }, chase: boolean, T: number, spec: Partial<AgentSpec> = {}) => {
     const s = await make(20); warm(s, at.x, at.z);
@@ -80,7 +89,7 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
       const q = s.agentStates[0]; if (!q) { off = true; break; } if (k * SIM_DT > 3 && q.distance > 9) r.step(SIM_DT, q, 15, 15); else r.vx = r.vz = 0;
       s.setExternalActors(actor(r, true)); s.setView(r.x, r.z, q.x - r.x, q.z - r.z); s.update(SIM_DT, { x: r.x, z: r.z });
       const w = s.agentStates[0]; if (!w) { off = true; break; } far = Math.max(far, w.distance); dist += w.speed * SIM_DT; if (w.speed < 0.3) { stuck += SIM_DT; stuckMax = Math.max(stuckMax, stuck); } else stuck = 0; if (k % 150 === 0) seen.push(Math.round(w.distance));
-      const v = s.debugAgents().vehicles.find((q2) => q2.id === id); if (v) links.add(v.link); if (caught < 0 && w.distance < 6 && k * SIM_DT > 8) caught = k * SIM_DT;
+      const v = s.debugAgents().vehicles.find((q2) => q2.id === id); if (v) links.add(v.link); bodies(s, id, `quarry ${(k * SIM_DT).toFixed(1)} s`); if (caught < 0 && w.distance < 6 && k * SIM_DT > 8) caught = k * SIM_DT;
     }
     const st = s.debugAgents().core.stats;
     report.car = { id, ran: Math.round(dist), far: Math.round(far), stuckMax: +stuckMax.toFixed(1), blocks: links.size, reached: +caught.toFixed(1), d5s: seen.join(' '), collisions: st.vehCollisions - h0, pedHits: st.pedHits - ph0 };
@@ -96,7 +105,7 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     for (let k = 0; k < (T1 + 60) / SIM_DT; k++) { const T = k * SIM_DT, me = s.agentStates.find((w) => w.id === 'me');
       if (me && T < T1) { r.x = me.x; r.z = me.z; r.vx = -Math.sin(me.yaw) * me.speed; r.vz = -Math.cos(me.yaw) * me.speed; } else if (Math.abs(T - T1) < SIM_DT / 2) { r.vx = r.vz = 0; r.x -= 60; r.z += 50; if (me) s.stopAgent('me'); s.setAgentSight('p', false); } // (gone: into a building mid-block)
       s.setExternalActors([...actor(r, !!me), { id: 'far', x: at.x - 100, z: at.z - 1400, vx: 0, vz: 0, radius: 0.4, kind: 'vehicle' as const }]); s.setView(r.x, r.z, 1, 0); s.update(SIM_DT, { x: r.x, z: r.z });
-      const w = s.agentStates.find((q) => q.id === 'p'); if (!w) break; if (T < T1) { min = Math.min(min, w.distance); if (T > 15) { sum += w.distance; n++; } } if (w.state === 'lost' && lost < 0) lost = T; }
+      const w = s.agentStates.find((q) => q.id === 'p'); if (!w) break; if (body === 'car') bodies(s, w.agentId, `pursuer ${T.toFixed(1)} s`); if (T < T1) { min = Math.min(min, w.distance); if (T > 15) { sum += w.distance; n++; } } if (w.state === 'lost' && lost < 0) lost = T; }
     (report.pursuer ??= {})[body] = { closest: +min.toFixed(1), meanAfter15s: Math.round(sum / n), lostAt: +lost.toFixed(1), ev };
     if (min > (body === 'foot' ? 2.5 : 20)) problems.push(`pursuer (${body}) never got near: ${min.toFixed(1)} m`); if (lost < T1) problems.push(`pursuer (${body}) never lost a player out of sight (or too soon): ${lost}`);
   }
@@ -115,6 +124,7 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     for (; t < 420; t += SIM_DT) { const w = s.agentStates[0]; if (!w || w.state === 'arrived') break; s.setExternalActors(actor({ x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.speed, vz: -Math.cos(w.yaw) * w.speed }, true)); s.update(SIM_DT, w); }
     report.driver = { arrivedAt: Math.round(t), state: s.agentStates[0]?.state }; if (s.agentStates[0]?.state !== 'arrived') problems.push(`debug driver never got there: ${JSON.stringify(report.driver)}`);
   }
+  if (cars) { report.bodies = dig; if (dig.worst > 0.3) problems.push(`mission car inside another car: ${JSON.stringify(dig)}`); }
   { // CPU: the agents section per agent per step
     report.cpu = {}; for (const [k, spec] of [['quarryFoot', { role: 'quarry', body: 'foot' }], ['quarryCar', { role: 'quarry', body: 'car' }], ['pursuerFoot', { role: 'pursuer', body: 'foot' }]] as const) {
       const at = spots[0][1]!, s = await make(20); warm(s, at.x, at.z); s.startAgent({ id: 'q', x: at.x + 30, z: at.z, ...spec } as AgentSpec); const r = new Runner(at.x, at.z); let mx = 0, tot = 0, n = 0;

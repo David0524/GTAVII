@@ -27,7 +27,8 @@ import { LinkKind, Turn, WalkKind } from './laneFormat';
 import type { VehicleClass } from '../shared/traffic';
 import { agentRunAt, agentWalk, dashClear, despawnPed, setPedGoal, spawnPedNear } from './peds';
 import { despawnVehicle, honk, makeVehicle } from './traffic';
-import { fleeConnector, freeLaneSpot, ownLaneConnector, routeConnectorTo } from './police';
+import { vehDensity } from './state';
+import { fleeConnector, freeLaneSpot, nearestLane, ownLaneConnector, routeConnectorTo } from './police';
 
 export type AgentRole = 'quarry' | 'tail' | 'pursuer' | 'driver';
 export interface AgentSpec {
@@ -64,6 +65,7 @@ export interface MissionAgentView {
   state: AgentState;
 }
 
+const THIN = 0.5; // share of the usual traffic while a car chase is on
 const CLOSE_M = 6, SEE_FOOT = 120, SEE_CAR = 170;
 /** quarry on foot: the sprint he starts with and how long he has of it; then runs of STINT_S with BREATH_S between, slower
  *  than the player's run (3.4), so a player with no sprint left still gains on him now and then */
@@ -148,7 +150,24 @@ export class MissionAgents {
   private release(p: Ped) { p.roadLeg = false; p.speed = 1.35; }
   setSight(id: string, visible: boolean | null) { const a = this.list.find((q) => q.spec.id === id); if (a) a.sight = visible; }
 
+  private thinT = 0;
+  /** A car chase in full evening traffic is a queue. While one is on, fewer cars about: fewer come, and those the
+   *  camera can't see go, the ones nearest the chase first. */
+  private thinTraffic(h: number) {
+    const S = this.S, a = this.list.find((q) => q.v?.alive && !q.held && (q.v.cop!.urgent || q.spec.ghost) && q.view.state !== 'lost' && q.view.state !== 'arrived');
+    S.thin = a ? THIN : 1;
+    if (!a || (this.thinT -= h) > 0) return;
+    this.thinT = 0.1;
+    if (S.vehicles.length <= S.maxVehicles * vehDensity(S.minute) * THIN) return;
+    const v = a.v!; let best: Vehicle | null = null, bd = Infinity;
+    for (const w of S.vehicles) {
+      if (!w.alive || w.state !== 'drive' || w.cop || w.ride || w.dest || w.hail || w.kind === 'bus' || w.kind === 'service' || w.stopLink >= 0) continue;
+      const d = hyp(w.x - v.x, w.z - v.z); if (d < bd && !this.seen(w)) { bd = d; best = w; }
+    }
+    if (best) { despawnVehicle(S, best); S.stats.despawnedV++; }
+  }
   step(h: number) {
+    this.thinTraffic(h);
     for (let i = this.list.length - 1; i >= 0; i--) {
       const a = this.list[i];
       if (!(a.p ? a.p.alive && a.p.state !== 'dead' && a.p.state !== 'external' : a.v!.alive)) {
@@ -311,7 +330,14 @@ export class MissionAgents {
         const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), ahead = (a.tx - v.x) * fx + (a.tz - v.z) * fz, tv = Math.max(0, a.tvx * fx + a.tvz * fz), lim = Math.max(1, S.net.g.links[v.link].speed);
         if (Math.abs((a.tx - v.x) * fz - (a.tz - v.z) * fx) < 8 && S.net.g.links[v.link].kind === LinkKind.Lane) c.pace = Math.min(1.4, (ahead < 0 ? Math.min(2, tv * 0.5) : Math.max(0, tv + (ahead - 9) * 0.5)) / lim);
       }
-      if ((a.planT -= h) <= 0) { a.planT = 0.5; reroute(S, v, c.x, c.z); }
+      if ((a.planT -= h) <= 0) { // (they're up ahead on this same road: get in behind them, whatever the map says about the next corner)
+        a.planT = 0.5;
+        const L = S.net.g.links[v.link], tl = seen && L.kind === LinkKind.Lane && d < 120 ? nearestLane(S, a.tx, a.tz) : null, G = tl && tl.lane >= 0 ? S.net.g.links[tl.lane] : null;
+        c.hold = false;
+        const f = (a.tx - v.x) * -Math.sin(v.yaw) + (a.tz - v.z) * -Math.cos(v.yaw);
+        if (G && G.group === L.group && f > 0 && G.next.length && tl!.d < 5) { c.hold = tl!.lane === v.link && d < 60; const cn = G.next.find((n) => S.net.g.links[n].turn === Turn.Straight) ?? G.next[0]; if (v.lcT >= 1 && S.net.len[v.link] - v.s > 14) { v.want = cn; if (S.srcLane[cn] === v.link) v.next = cn; } }
+        else reroute(S, v, c.x, c.z);
+      }
       return;
     }
     // tail / driver on a route
@@ -334,8 +360,11 @@ export class MissionAgents {
 const tmp = [0, 0, 0, 0];
 
 function reroute(S: SimCore, v: Vehicle, x: number, z: number) {
-  if (S.net.g.links[v.link].kind !== LinkKind.Lane || v.lcT < 1 || S.net.len[v.link] - v.s < 14) return;
-  let cn = routeConnectorTo(S, v, x, z).conn;
+  const L = S.net.g.links[v.link]; if (L.kind !== LinkKind.Lane || v.lcT < 1) return;
+  // (its own lane leads to the same street: no crossing over to another lane for it)
+  const same = (c: number) => { if (c < 0 || S.srcLane[c] === v.link) return c; const g = S.net.g.links[S.net.g.links[c].next[0]]?.group; return L.next.find((n) => S.net.g.links[S.net.g.links[n].next[0]]?.group === g) ?? c; };
+  if (S.net.len[v.link] - v.s < 14) { const c = same(v.want); if (c !== v.want) v.want = v.next = c; return; }
+  let cn = same(routeConnectorTo(S, v, x, z).conn);
   if (cn >= 0 && S.srcLane[cn] !== v.link && S.net.len[v.link] - v.s < 35 && (v.cop!.jamT! > 0 || v.laneWaitT > 6)) cn = ownLaneConnector(S, v, x, z);
   steer(S, v, cn);
 }

@@ -221,7 +221,7 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
   const { net } = S;
   const F = vehicleField(S), R = F.R;
   S.ringV[0] = R * 0.55; S.ringV[1] = R;
-  const dens = vehDensity(S.minute) * (S.weather === 'rain' ? 0.85 : 1);
+  const dens = vehDensity(S.minute) * S.thin * (S.weather === 'rain' ? 0.85 : 1);
   const target = Math.round(S.maxVehicles * dens);
   let n = S.vehicles.length;
   if (n >= target || !F.lanes.length) return;
@@ -288,9 +288,9 @@ export function feedEdgeLanes(S: SimCore, dt: number) {
     for (const l of net.laneIds) { const p = net.g.links[l].pts; if (net.len[l] >= 20 && edgeDistance(p[0], p[1]) < 70 && !straightIn.has(l)) lanes.push(l); }
     edgeLanes = { net, lanes };
   }
-  const target = Math.round(S.maxVehicles * vehDensity(S.minute) * (S.weather === 'rain' ? 0.85 : 1));
+  const target = Math.round(S.maxVehicles * vehDensity(S.minute) * S.thin * (S.weather === 'rain' ? 0.85 : 1));
   if (S.vehicles.length >= target) return;
-  const R = S.ringV[1], rho = 0.065 * vehDensity(S.minute);
+  const R = S.ringV[1], rho = 0.065 * vehDensity(S.minute) * S.thin;
   for (const l of edgeLanes.lanes) {
     const L = net.g.links[l];
     sampleAt(L.pts, net.cum[l], 8, tmp);
@@ -316,7 +316,7 @@ export function feedEdgeLanes(S: SimCore, dt: number) {
  */
 export function cullBehindView(S: SimCore, dt: number) {
   const view = S.view; if (!view || !S.vehicles.length) return;
-  const target = Math.round(S.maxVehicles * vehDensity(S.minute));
+  const target = Math.round(S.maxVehicles * vehDensity(S.minute) * S.thin);
   if (S.vehicles.length < target * 0.95 || !S.rng.chance(dt * 2)) return;
   const v = S.vehicles[S.rng.int(S.vehicles.length)];
   if (!v.alive || v.state !== 'drive' || v.cop || v.ride || v.dest || v.kind === 'bus' || v.lcT < 1) return;
@@ -865,6 +865,7 @@ function laneChangeLogic(S: SimCore, v: Vehicle, obs: Obs) {
     && obs.gap < 30 && obs.vl < Math.max(v.cop?.quiet && v.cop.urgent ? 6 : 2, v.v * 0.6) && dEnd > (v.cop?.flee ? 14 : 30);
   if (!blocked && !(v.cop?.quiet && (obs.why === 'player' || obs.why === 'incident') && obs.gap < 30 && dEnd > 15)) return; // (a mission car goes round someone standing in its way)
   if (v.cop?.quiet && !v.cop.flee && obs.why === 'queue' && v.want >= 0 && S.srcLane[v.want] === v.link && dEnd < (net.g.links[v.want].turn !== Turn.Straight ? 150 : v.cop.urgent ? 45 : 110)) return; // (in its turn lane: stay there)
+  if (v.cop?.hold) return; // (right behind the car it's after: not out of its lane)
   const myGap = obs.gap;
   for (const cand of [L.left, L.right]) {
     if (cand < 0) continue;
