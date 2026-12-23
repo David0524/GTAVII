@@ -4,10 +4,13 @@
  *   floor   somebody stands on another storey than the scene's place, or outside it
  *   inside  somebody stands in another person, in a wall or on the furniture
  *   apart   no spot on the floor from which everybody in the scene is within 3 m of the lead
- *   lens    from the spots where the lead would stand, the camera (engine/sceneFrame) has no room, or something stands before the speaker
+ *   lens    from most of the spots where the lead would stand, the camera (engine/sceneFrame) has no side from which the speaker is in the
+ *           picture with nothing before him
  *   nobody  somebody staged never gets a place
  * What it does not see: scenes out of doors, crowds and moving people, what a body looks like, light. A pass here is no picture.
- *   run from a tree with the rooms and the content:  node --import tsx tools/gameplay/sceneCheck.ts [main|side|all] [json file]
+ *   run from a tree with the rooms and the content:  node --import tsx tools/gameplay/sceneCheck.ts [main|side|all] [json file] [known faults json]
+ * With the known faults given (docs/scene_check/known.json) it ends with an error as soon as a scene that was clean has one: the standing check
+ * for every story set.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -87,13 +90,14 @@ async function check(m: { id: string; number?: number; start: { type: string; wh
     for (const b of there) if (a.who < b.who && Math.hypot(a.q.x - b.q.x, a.q.z - b.q.z) < 0.55 && Math.abs(a.q.y - b.q.y) < 1.5) bad('inside', `${n(a.who)} and ${n(b.who)} are ${Math.hypot(a.q.x - b.q.x, a.q.z - b.q.z).toFixed(1)} m apart`);
   }
   // the spots the lead could talk from: bare floor, in the room, 0.9 to 3 m from the nearest of them and with him in sight
-  const floorY = there.length ? there.map((a) => a.q.y).sort((a, b) => a - b)[there.length >> 1] : target.box[1], spots: { q: V; far: number; near: (typeof there)[number] }[] = [];
+  const floorY = there.length ? Math.min(...there.map((a) => a.q.y)) : target.box[1], spots: { q: V; far: number; near: (typeof there)[number] }[] = [];
   if (there.length) { const cx = there.reduce((s, a) => s + a.q.x, 0) / there.length, cz = there.reduce((s, a) => s + a.q.z, 0) / there.length;
     for (let x = -5; x <= 5; x += 0.5) for (let z = -5; z <= 5; z += 0.5) { const p = { x: cx + x, y: floorY, z: cz + z }, d = there.map((a) => Math.hypot(a.q.x - p.x, a.q.z - p.z)), lo = Math.min(...d); if (lo < 0.9 || lo > 3) continue; const y = free(p); if (y === null || !inRoom({ ...p, y })) continue; const near = there[d.indexOf(lo)], L = lo || 1; if (R.ray(p.x, y + 1.5, p.z, (near.q.x - p.x) / L, 0, (near.q.z - p.z) / L, Math.max(0.1, L - 0.45)) !== null && !booth(near.q)) continue; spots.push({ q: { ...p, y }, far: Math.max(...d), near }); } }
   if (there.length && !spots.length) bad('apart', `nowhere to stand within 3 m of ${n(there[0].who)}`);
   else if (spots.length) {
     const best = Math.min(...spots.map((s) => s.far)); if (best > 3.25) { const s = spots.find((q) => q.far === best)!; const w = there.reduce((a, b) => (Math.hypot(b.q.x - s.q.x, b.q.z - s.q.z) > Math.hypot(a.q.x - s.q.x, a.q.z - s.q.z) ? b : a)); bad('apart', `at best ${best.toFixed(1)} m from ${n(w.who)}`); }
-    for (const a of there) { if (booth(a.q)) continue; const from = spots.filter((s) => Math.hypot(a.q.x - s.q.x, a.q.z - s.q.z) <= Math.max(3, best)); if (!from.length) continue; const ok = from.filter((s) => { const g = frameSide(R.ray, s.q, a.q, 0); return g.clear && g.arm >= 1.3; }).length; if (ok / from.length < 0.5) bad('lens', `${n(a.who)} is well in the picture from ${ok} of ${from.length} spots`); }
+    // (a short arm is a close-up of him, the lead left out of it: the camera's own shortest is 0.6 m)
+    for (const a of there) { if (booth(a.q)) continue; const from = spots.filter((s) => Math.hypot(a.q.x - s.q.x, a.q.z - s.q.z) <= Math.max(3, best)); if (!from.length) continue; const ok = from.filter((s) => { const g = frameSide(R.ray, s.q, a.q, 0); return g.clear && g.arm >= 0.6; }).length; if (ok / from.length < 0.5) bad('lens', `${n(a.who)} is well in the picture from ${ok} of ${from.length} spots`); }
   }
   done();
 }
@@ -106,3 +110,7 @@ for (const f of faults) console.log(`${f.mission} ${f.step} [${f.kind}] ${f.room
 const kinds = new Map<string, number>(); for (const f of faults) kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1);
 console.log(`\n${scenes} indoor scenes with people, ${clean} without a fault, ${scenes - clean} with one. Faults: ${[...kinds].map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
 if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify(faults, null, 1));
+if (process.argv[4]) {
+  const key = (f: Fault) => `${f.mission} ${f.step}`, known = new Set((JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) as Fault[]).map(key)), now = new Set(faults.map(key)), worse = [...now].filter((k) => !known.has(k)), better = [...known].filter((k) => !now.has(k));
+  if (better.length) console.log(`clean now, take them off the list: ${better.join(', ')}`); if (worse.length) { console.log(`WORSE: these were clean: ${worse.join(', ')}`); process.exit(1); } console.log('nothing that was clean went bad');
+}

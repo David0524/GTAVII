@@ -704,3 +704,11 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - Whoever was beaten in the last job's fight is gone when the next job begins. M1's stick-up man was in the back of M2's cutscene.
 - **`67_cornered.patch`:** a man running away who gets nowhere for 2 s with the player close by gives up. The stick-up man jogged on the spot in the corner of the lobby.
 - **Checked:** 856 tests, 850 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
+
+## 2026-12-23: 69, and the scene check as a standing check
+
+- **`69_pause.patch`:** a dialogue line's `pause` (seconds) is kept as silence after it where no voice was heard, before the next line, the mission's end or its card. Narrative uses it on M7's "That's not the gun, kid."
+- **Standing check for every story set:** `node --import tsx tools/gameplay/sceneCheck.ts all out.json docs/scene_check/known.json` ends with an error if a scene that was clean has a fault.
+- **Two rules corrected:** a close-up with the lead left out of the picture counts as good (the camera's shortest arm is 0.6 m), and the floor is taken from the lowest of the people, not from a bar stool.
+- **Result** on engine 70fa1d27, interiors 6c7fa941, narrative bca2e07d, gameplay 68: 120 of 124 indoor scenes clean. The other four are in the Velvet Moon and wait for narrative to use interiors' new places.
+- **Checked:** 856 tests, 850 pass, 0 fail; tsc clean.

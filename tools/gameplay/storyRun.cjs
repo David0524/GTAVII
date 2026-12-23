@@ -43,10 +43,13 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
       const out = { cell: n.cell, lens: +T.orbit.debug.arm.toFixed(2), staged: [], occupants: [] }; T.scene.traverse((o) => { const m = /^character:([^:]+):/.exec(o.name || ''); if (!m) return; const v = new T.THREE.Vector3(); o.getWorldPosition(v); if (near(v.x, v.y, v.z)) out.staged.push([m[1], +(v.x - P.x).toFixed(1), +(v.y - P.y).toFixed(2), +(v.z - P.z).toFixed(1), floor(v.x, v.y, v.z), o.visible]); });
       for (const a of T.sim?.occupants ?? []) if (near(a.x, a.y, a.z)) out.occupants.push([a.role ?? a.slot ?? a.id, a.pose ?? a.state ?? null, +(a.x - P.x).toFixed(1), +(a.y - P.y).toFixed(2), +(a.z - P.z).toFixed(1), floor(a.x, a.y, a.z)]); return out; });
     if (who) fs.appendFileSync(path.join(OUT, 'people.jsonl'), JSON.stringify({ f, ...who }) + '\n'); await draw(false); return f; };
+  /** what was said and what was picked, in order (narrative reads it): spoken.jsonl */
+  const spoken = (o) => fs.appendFileSync(path.join(OUT, 'spoken.jsonl'), JSON.stringify({ t: el(), ...o }) + '\n');
+  const lines = async () => { const L = await ev(() => { const a = window.__T74?.lines ?? [], out = a.filter((x) => !x.__told); out.forEach((x) => { x.__told = true; }); return out.map((x) => ({ script: x.script, line: x.line, how: x.how })); }).catch(() => null); if (Array.isArray(L)) for (const l of L) spoken(l); };
   /** what the police were told since the last step, and why: a search nobody can explain is a fault */
   const crimes = () => ev(() => { const g = window.__T74?.gameplay?.g; if (!g?.policeSys) return ''; if (!window.__crimes) { window.__crimes = []; g.policeSys.on('reportFiled', (e) => window.__crimes.push(`${e.report.kinds.join('+')} (${e.via})`)); } const c = window.__crimes.splice(0); return c.length ? `; REPORTED to the police: ${c.join(', ')}` : ''; }).catch(() => '');
   const step = async (name, ok, notes, pic = true) => {
-    const told = await crimes(); if (typeof told === 'string') notes += told;
+    await lines(); const told = await crimes(); if (typeof told === 'string') notes += told;
     const file = pic ? await shot(name) : null, e = errs.splice(0), row = { t: el(), step: name, ok: !!ok, notes, shot: file, errors: e, mb: memory() };
     rows.push(row); console.log(`[${row.t}s] ${ok ? 'PASS' : 'FAIL'} ${name} | ${notes}${e.length ? ` | ${e.length} errors: ${e.slice(0, 3).join(' // ')}` : ''}`);
     fs.writeFileSync(path.join(OUT, 'story.json'), JSON.stringify(rows, null, 1));
@@ -57,14 +60,16 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   const hold = async (k, gs, until) => { const g = await gameT(), w = Date.now(); await p.keyboard.down(k); try { while ((await gameT()) - g < gs && Date.now() - w < gs * 12000 + 20000) { await sleep(300); if (until && await until()) break; } } finally { await p.keyboard.up(k); } };
   /** choices: the first open one, twice for a weighty one; a scene: Enter held; any other screen: Escape */
   const PLAY = !!process.env.BOT_PLAY;
+  const picked = (i) => ev((k) => { const b = [...document.querySelectorAll('.u-choices .ch-btn')]; return { of: b.map((x) => x.textContent.trim().replace(/^\d+\s*/, '')), took: b[k]?.textContent.trim().replace(/^\d+\s*/, '') ?? null }; }, i);
   /** a cutscene, watched to its end as a player would: one picture of every shot (the film stands still while it is taken), and a row of its own */
   const watch = async () => {
-    const see = () => ev(() => { const T = window.__T74, c = T.ui?.cinema; if (T.screen !== 'cutscene' || !c) return null; const sh = c.tl?.shots ?? [], t = c.t ?? 0, at = c.tl?.shotStart ?? []; let i = -1; for (let k = 0; k < sh.length; k++) if ((at[k] ?? 0) <= t + 1e-3) i = k; const n = at[i + 1] ?? c.tl?.duration ?? t; return { id: c.playingId, t: +t.toFixed(1), i, n: sh.length, sid: sh[i]?.id ?? String(i), from: at[i] ?? 0, to: n, dur: c.tl?.duration ?? 0, line: document.querySelector('.cine-sub, .u-subs, .u-sub')?.textContent?.trim() ?? '' }; });
-    const st0 = (await state()) ?? {}, w0 = Date.now(), got = new Set(); let v = null, last = null, id = null;
+    const see = () => ev(() => { const T = window.__T74, c = T.ui?.cinema; if (T.screen !== 'cutscene' || !c) return null; const sh = c.tl?.shots ?? [], t = c.t ?? 0, at = c.tl?.shotStart ?? []; let i = -1; for (let k = 0; k < sh.length; k++) if ((at[k] ?? 0) <= t + 1e-3) i = k; const n = at[i + 1] ?? c.tl?.duration ?? t; return { id: c.playingId, t: +t.toFixed(1), i, n: sh.length, sid: sh[i]?.id ?? String(i), from: at[i] ?? 0, to: n, dur: c.tl?.duration ?? 0, line: String(c.lastLine ?? '').replace(/^\u0000$/, '').trim() }; });
+    const st0 = (await state()) ?? {}, w0 = Date.now(), got = new Set(); let v = null, last = null, id = null, said = '';
     await draw(false);
     while (Date.now() - w0 < 1500000) {
       v = await see(); if (!v || v.__err) break; last = v; id = v.id ?? id;
-      { const open = await ev(() => { const c = document.querySelector('.u-choices'); return !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; }); if (open >= 0) { await tap(String(open + 1)); await sleep(500); await tap(String(open + 1)); await sleep(700); continue; } }
+      { const open = await ev(() => { const c = document.querySelector('.u-choices'); return !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; }); if (open >= 0) { spoken({ film: v.id, choice: await picked(open) }); await tap(String(open + 1)); await sleep(500); await tap(String(open + 1)); await sleep(700); continue; } }
+      if (v.line && v.line !== said) { said = v.line; spoken({ film: v.id, shot: v.sid, text: v.line }); }
       if (v.id && v.i >= 0 && !got.has(v.sid) && v.t > v.from + Math.min(2.2, (v.to - v.from) * 0.45)) { got.add(v.sid); await ev(() => { window.__T74.ui.cinema.paused = true; }); await shot(`M${missionNum(st0.mission)} ${st0.id ?? ''} scene ${v.id} ${v.sid}`); await ev(() => { window.__T74.ui.cinema.paused = false; }); await draw(false); }
       await sleep(150);
     }
@@ -73,7 +78,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   const missionNum = (id) => { for (const f of fs.readdirSync(path.join(W, 'content/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(W, 'content/missions', f), 'utf8')); if (m.id === id) return m.number; } return 1; };
   const modals = async () => { for (let i = 0; i < 8; i++) {
     const s = await ev(() => { const c = document.querySelector('.u-choices'), open = !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; return { screen: window.__T74.screen, open, card: !!document.querySelector('.u-mcard.on') }; });
-    if (s?.open >= 0) { await tap(String(s.open + 1)); await sleep(500); await tap(String(s.open + 1)); await sleep(900); continue; }
+    if (s?.open >= 0) { await lines(); spoken({ choice: await picked(s.open) }); await tap(String(s.open + 1)); await sleep(500); await tap(String(s.open + 1)); await sleep(900); continue; }
     if (s?.screen === 'cutscene' && PLAY) { await watch(); continue; }
     if (s?.screen === 'cutscene') { await p.keyboard.down('Enter'); await sleep(2500); await p.keyboard.up('Enter'); await sleep(500); continue; }
     if (s?.screen && !['play', 'hud', 'loading'].includes(s.screen)) { await tap('Escape'); await sleep(900); continue; }
