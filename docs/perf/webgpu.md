@@ -72,3 +72,13 @@ The stand-in canvas never presents, so nothing makes the page wait. Control: a p
 ## Clothing fix from characters (12-23)
 `claude/characters-74-varyings` @ bfb69c3d8, one commit on f4bbefd1: garmentMaterial goes from 16 to 14 inputs plus front_facing. Owner's figures, not re-measured: failed pipelines 4 -> 0 on WebGPU High with the default device limit, the highest of 123 fragment layouts is 14, pixel-identical on WebGL2 in two test shots. The opening cutscene was not run. `tools/characters/varyings.ts` (on characters' main) fails above 15.
 - PERF check on the next 9.4 head, if it includes this: 0 failed pipelines and 0 validation errors on WebGPU, title through play, **without** `--wgpu-limits`.
+
+## Textures on a desktop card: BC only (6037f1df, 12-23)
+ETC2 and ASTC hidden from the game (`wgpumem.ts --bc-only`), WebGPU, start view, one run each on High and Ultra. BC support stays on, as on nearly every desktop card.
+- **No compressed texture falls back to plain pixels.** All 96 come out as BC7. None use BC5 or BC1.
+- **They take 281 MB, against 217 MB with ETC2 and ASTC.** The 28 opaque colour textures double, 65 -> 129 MB: BC7 is 1 byte a pixel, ETC2 RGB half a byte. `gpuBytes` in src/render/textureTiers.ts assumes half a byte for them, so it reads low on desktop.
+- **No texture ships as ASTC or ETC2 only.** All 847 .ktx2 files in the build are universal (381 ETC1S, 466 UASTC), with sides that are multiples of 4.
+- BC1 would give the 65 MB back. three never picks it on WebGPU: the loader asks for `texture-compression-s3tc`, which is not a WebGPU feature name, and prefers BC7 anyway.
+- WebGL2 was not run this way. The loader has the same order there, so BC7 is expected where the card offers BPTC.
+
+**What is not compressed is what the game draws or bakes itself, or loads from other formats: 142 MB on High and 135 MB on Ultra, without shadow maps and screen targets.** It does not come from missing ETC2 and ASTC: the plain formats totalled about the same with them on (the difference is how many heads were near). Largest on High, MB: the crowd's animation atlas 34.5 (half float, 39 on Ultra), two unnamed 2048x1536 textures 32, character heads 22, characters:skins_hi 13.5, interiors.goodsAtlas 9.1, storefronts:lettering 8, streetSigns:names 5.5, an unnamed 512x1664 4.3, sky 4. Shadow maps are separate: 60 MB on High, 320 MB on Ultra (4 cascades at 4096).
