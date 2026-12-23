@@ -464,35 +464,6 @@
    "source": "https://polyhaven.com/a/kloppenheim_06_puresky",
    "licence": "CC0 1.0"
   },
-  "table_mountain_2_puresky": {
-   "id": "table_mountain_2_puresky",
-   "file": "table_mountain_2_puresky.jpg",
-   "scale": 1.87355,
-   "mean": [
-    0.17785,
-    0.1982,
-    0.24759
-   ],
-   "zenith": [
-    0.07535,
-    0.08913,
-    0.12502
-   ],
-   "horizon": [
-    0.61613,
-    0.6861,
-    0.55005
-   ],
-   "sun": {
-    "found": true,
-    "el": 7.29,
-    "u": 0.63818,
-    "az": 229.83,
-    "peakOverRing": 13727.6
-   },
-   "source": "https://polyhaven.com/a/table_mountain_2_puresky",
-   "licence": "CC0 1.0"
-  },
   "sunflowers_puresky": {
    "id": "sunflowers_puresky",
    "file": "sunflowers_puresky.jpg",
@@ -637,6 +608,64 @@
    },
    "source": "https://polyhaven.com/a/evening_road_01_puresky",
    "licence": "CC0 1.0"
+  },
+  "table_mountain_1_puresky": {
+   "id": "table_mountain_1_puresky",
+   "file": "table_mountain_1_puresky.jpg",
+   "scale": 1.53853,
+   "mean": [
+    0.14454,
+    0.16454,
+    0.22186
+   ],
+   "zenith": [
+    0.0665,
+    0.0768,
+    0.10912
+   ],
+   "horizon": [
+    0.43039,
+    0.49862,
+    0.48434
+   ],
+   "sun": {
+    "found": true,
+    "el": 12.74,
+    "u": 0.6377,
+    "az": 229.66,
+    "peakOverRing": 15398.9
+   },
+   "source": "https://polyhaven.com/a/table_mountain_1_puresky",
+   "licence": "CC0 1.0"
+  },
+  "kloofendal_38d_partly_cloudy_puresky": {
+   "id": "kloofendal_38d_partly_cloudy_puresky",
+   "file": "kloofendal_38d_partly_cloudy_puresky.jpg",
+   "scale": 2.95471,
+   "mean": [
+    0.35474,
+    0.39623,
+    0.46828
+   ],
+   "zenith": [
+    0.07605,
+    0.10932,
+    0.17453
+   ],
+   "horizon": [
+    0.36727,
+    0.39977,
+    0.4227
+   ],
+   "sun": {
+    "found": true,
+    "el": 37.88,
+    "u": 0.6001,
+    "az": 216.12,
+    "peakOverRing": 4940.0
+   },
+   "source": "https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky",
+   "licence": "CC0 1.0"
   }
  },
  "sets": {
@@ -731,8 +760,8 @@
     "side": "any"
    },
    {
-    "id": "table_mountain_2_puresky",
-    "el": 10,
+    "id": "table_mountain_1_puresky",
+    "el": 12,
     "side": "any"
    },
    {
@@ -773,8 +802,8 @@
     "side": "any"
    },
    {
-    "id": "qwantani_noon_puresky",
-    "el": 85,
+    "id": "kloofendal_38d_partly_cloudy_puresky",
+    "el": 52,
     "side": "any"
    }
   ]

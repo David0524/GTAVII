@@ -52,7 +52,8 @@ Files: `public/textures/sky/<id>.jpg` (2048x512) and `public/textures/sky/index.
 | kloofendal_overcast_puresky | overcast | 45 (any) | https://polyhaven.com/a/kloofendal_overcast_puresky |
 | belfast_sunset_puresky | broken | -5 (any) | https://polyhaven.com/a/belfast_sunset_puresky |
 | kloppenheim_06_puresky | broken | 3 (any) | https://polyhaven.com/a/kloppenheim_06_puresky |
-| table_mountain_2_puresky | broken | 10 (any) | https://polyhaven.com/a/table_mountain_2_puresky |
+| table_mountain_1_puresky | broken | 12 (any) | https://polyhaven.com/a/table_mountain_1_puresky |
+| kloofendal_38d_partly_cloudy_puresky | high | 52 (any) | https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky |
 | sunflowers_puresky | broken | 28 (any) | https://polyhaven.com/a/sunflowers_puresky |
 | kloofendal_48d_partly_cloudy_puresky | broken | 62 (any) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
 | hilly_terrain_01_puresky | high | 5 (any) | https://polyhaven.com/a/hilly_terrain_01_puresky |

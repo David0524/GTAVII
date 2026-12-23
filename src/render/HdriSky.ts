@@ -14,6 +14,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { uniform, texture, positionLocal, normalize, vec2, vec3, float, atan, acos, clamp, mix, smoothstep, max, dot, pow, PI } from 'three/tsl';
+import { hazeTint } from './haze';
 
 interface Keyframe { id: string; file: string; scale: number; mean: number[]; horizon: number[]; sun: { found: boolean; u: number } }
 interface SetEntry { id: string; el: number; side: 'am' | 'pm' | 'any' }
@@ -63,34 +64,40 @@ export class HdriSky {
     const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     blank.needsUpdate = true;
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, fog: false });
-    const d = normalize(positionLocal);
+    this.nodeA = texture(blank); this.nodeB = texture(blank);
+    const { rgb, band } = this.radiance(normalize(positionLocal), true);
+    m.colorNode = rgb;
+    m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);
+    this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+    void fetch(`${base}index.json`).then((r) => r.json()).then((j: Index) => { this.index = j; }).catch((e) => console.warn('[sky] index', e));
+  }
+  /** the sky's light along `d` (world, unit). `seen`: as it is drawn, with the disc and the chroma put back for the film grade;
+   *  without, for a mirror (the wet street): the photograph's own colour. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  radiance(d: any, seen: boolean): { rgb: any; band: any } {
     const up = max(d.y, 0.0);
     // row 0 of the image is the zenith, its last row the horizon; textures load flipY, so v = 1 at the zenith
     const v = clamp(float(1).sub(acos(up).div(PI.mul(0.5))), 0.002, 0.998);
     const phi = atan(d.z, d.x).div(PI.mul(2)); // the bake's own convention: column u <-> atan2(z, x) / 2pi
-    this.nodeA = texture(blank); this.nodeB = texture(blank);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sA = pow((this.nodeA as any).sample(vec2(phi.add(this.offA), v)).level(0).rgb, vec3(2.2)).mul(this.gainA);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sB = pow((this.nodeB as any).sample(vec2(phi.add(this.offB), v)).level(0).rgb, vec3(2.2)).mul(this.gainB);
     const mixed = mix(sA, sB, this.t);
     // the film grade (warm, slightly desaturated) greys a photographed sky; give the chroma back before it
-    const skyCol = mix(vec3(dot(mixed, vec3(0.2126, 0.7152, 0.0722))), mixed, this.saturation);
+    const skyCol = seen ? mix(vec3(dot(mixed, vec3(0.2126, 0.7152, 0.0722))), mixed, this.saturation) : mixed;
     // below the horizon: the horizon colour fading to a warm street bounce over ~6 deg (only the IBL capture sees it)
     const below = smoothstep(0.0, -0.1, d.y);
     // fogged towers reach ~5 deg at the fog's far end; e-fold 3.4 deg. Below the horizon it is all haze
     const band: any = max(d.y, 0.0).div(-0.06).exp().mul(this.hazeK as any);
-    const col = mix(mix(skyCol, vec3(this.ground as any), below), vec3(this.haze as any), band);
+    const col = mix(mix(skyCol, vec3(this.ground as any), below), vec3(this.haze as any).mul(hazeTint(d)), band);
     // our sun disc (0.27 deg radius, soft 0.05 deg edge) and a tight glow for bloom to pick up
     const cosT = dot(d, normalize(vec3(this.sunDir)));
     const disc = smoothstep(0.99998, 0.999992, cosT);
     const glow = pow(max(cosT, 0.0), 2000.0).mul(0.04);
-    m.colorNode = col.add(vec3(this.sunDisc as any).mul(disc.add(glow)));
-    m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);
-    this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
-    this.mesh.visible = false;
-    void fetch(`${base}index.json`).then((r) => r.json()).then((j: Index) => { this.index = j; }).catch((e) => console.warn('[sky] index', e));
+    return { rgb: seen ? col.add(vec3(this.sunDisc as any).mul(disc.add(glow))) : col, band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private nodeA: any; private nodeB: any;

@@ -18,8 +18,8 @@ import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from './lampLight';
 
 const MAX = 4, RANGE = 95, N = 40;
 const arr = () => Array.from({ length: MAX }, () => new THREE.Vector4());
-const at = arr(), shape = arr(), glow = arr(), side = arr();
-const U = { at: uniformArray(at, 'vec4'), shape: uniformArray(shape, 'vec4'), glow: uniformArray(glow, 'vec4'), side: uniformArray(side, 'vec4') } as any;
+const at = arr(), shape = arr(), glow = arr(), side = arr(), push = arr();
+const U = { at: uniformArray(at, 'vec4'), shape: uniformArray(shape, 'vec4'), glow: uniformArray(glow, 'vec4'), side: uniformArray(side, 'vec4'), push: uniformArray(push, 'vec4') } as any;
 /** plumes in view this frame; 0: no pass, one compare in the post graph */
 export const steamCount = uniform(0, 'int');
 /** the sun (or moon) on its own: a plume in a building's shadow gets none of it */
@@ -74,17 +74,23 @@ export class SteamNode extends (THREE.Node as any) {
         If(q.greaterThan(0), () => {
           const h: any = sqrt(q), t0: any = max(b.negate().sub(h), 0.05), t1: any = min(b.negate().add(h), far);
           If(t1.greaterThan(t0), () => {
-            const dt: any = t1.sub(t0).div(steps), g: any = U.glow.element(i).toVar(), L: any = U.side.element(i).toVar(), sunHead: any = g.a, sunFoot: any = L.w, from: any = t0.toVar(), step_: any = dt.toVar();
+            const dt: any = t1.sub(t0).div(steps), g: any = U.glow.element(i).toVar(), L: any = U.side.element(i).toVar(), sunHead: any = g.a, sunFoot: any = L.w, p4: any = U.push.element(i).toVar(), W2: any = wind.div(max(wind.length(), 0.05)).toVar(), stretch: any = wind.length().mul(0.45).min(1.6), from: any = t0.toVar(), step_: any = dt.toVar();
             (Loop as any)({ start: int(0), end: int(steps), type: 'int', condition: '<', name: 'march' }, ({ march: k }: any) => {
               const P: any = eye.add(D.mul(from.add(float(k).add(jitter).mul(step_)))), y: any = P.y.sub(a.y), u: any = clamp(y.div(H), 0, 1);
               const roll: any = vec3(P.x.div(4.6), P.y.sub(time.mul(0.8)).div(5.2), P.z.div(4.6)), // the whole column tumbles, more the higher it gets
-                  sway: any = vec2(n3(roll), n3(roll.add(0.5))).sub(0.5).mul(u.mul(3.4).add(0.25));
-                const c: any = P.xz.sub(a.xz).sub(wind.mul(pow(u, 1.4))).sub(sway).toVar(), r: any = a.w.add(y.max(0).mul(0.3)), d: any = c.length().div(r).toVar();
+                  sway: any = vec2(n3(roll), n3(roll.add(0.5))).sub(0.5).mul(u.mul(3.2).add(0.15));
+              // a passing car drags the low steam after it and leaves a gap; the wind carries the top away and stretches it
+              const wake: any = exp(y.sub(0.7).mul(y.sub(0.7)).mul(-0.35)), lean: any = pow(u, 1.25);
+              const c: any = P.xz.sub(a.xz).sub(wind.mul(lean)).sub(sway).sub(p4.xy.mul(wake)).toVar();
+              const along: any = dot(c, W2), across: any = dot(c, vec2(W2.y.negate(), W2.x)), r: any = a.w.add(y.max(0).mul(0.21)).toVar(), long: any = float(1).add(u.mul(stretch));
+              const d: any = vec2(along.div(long), across).length().div(r).toVar();
               If(d.lessThan(1.7).and(y.greaterThan(-0.15)), () => {
                 const flow: any = vec3(P.x.sub(wind.x.mul(time).mul(0.28)), P.y.sub(time.mul(1.15)), P.z.sub(wind.y.mul(time).mul(0.28)));
                 const f: any = n3(flow.div(3.1)).mul(0.62).add(n3(flow.mul(vec3(1, 0.8, 1)).div(1.05).add(0.37)).mul(0.38));
-                const body: any = exp(d.mul(d).mul(-1.25)).mul(smoothstep(-0.1, 0.55, y)).mul(smoothstep(1, 0.25, u)); // thins as it warms and mixes
-                const dens: any = smoothstep(0.34, 0.82, body.mul(0.8).add(f.sub(0.5).mul(2.1)).add(0.1)).mul(body.sqrt()).mul(s.w).mul(a.w.div(r).mul(0.8).add(0.22));
+                const body: any = exp(d.mul(d).mul(-1.25)).mul(smoothstep(-0.1, 0.3, y)).mul(smoothstep(1, 0.3, u)); // thins as it warms and mixes
+                const tear: any = u.mul(0.95).add(0.05); // whole at the hole, torn to shreds at the top
+                const dens: any = smoothstep(float(0.3).add(tear.mul(0.12)), float(0.8), body.mul(0.8).add(f.sub(0.5).mul(tear.mul(1.7).add(1.1))).add(0.12)).mul(body.sqrt()).mul(s.w).mul(a.w.div(r).mul(0.8).add(0.2))
+                  .mul(mix(float(2.1), float(0.85), smoothstep(0.15, 1.1, y))).mul(float(1).sub(p4.z.mul(wake).mul(0.75))).toVar();
                 // the side of the column towards the light is brighter; thick parts keep some of their own shade
                 const face: any = dot(normalize(vec3(c.x, 0.35, c.y)), L.xyz).mul(0.5).add(0.5), sunFace: any = dot(normalize(vec3(c.x, 0.2, c.y)), sunD as any).mul(0.5).add(0.5), lit: any = g.rgb.mul(mix(float(0.45), float(1.35), face)).add(vec3(sunC as any).mul(mix(sunFoot, sunHead, u)).mul(mix(float(0.25), float(1.2), sunFace))).mul(mix(float(1), float(0.72), dens));
                 const al: any = float(1).sub(exp(dens.mul(step_).mul(-2.6)));
@@ -121,7 +127,7 @@ export class Steam {
   readonly object: THREE.Mesh;
   readonly stats = { inView: 0 };
   enabled = true;
-  private ground = STEAM_VENTS.map((v) => heightAt(v.x, v.z)); private light = STEAM_VENTS.map(() => ({ c: new THREE.Color(), d: new THREE.Vector3(0, 1, 0), t: -1, foot: -1, head: 0 }));
+  private ground = STEAM_VENTS.map((v) => heightAt(v.x, v.z)); private light = STEAM_VENTS.map(() => ({ c: new THREE.Color(), d: new THREE.Vector3(0, 1, 0), t: -1, foot: -1, head: 0 })); private wakes = STEAM_VENTS.map(() => new THREE.Vector3());
   private frustum = new THREE.Frustum(); private m = new THREE.Matrix4(); private ball = new THREE.Sphere(); private gust = 0;
   constructor(private lamps: Lamp[], private max: number) {
     const parts: THREE.BufferGeometry[] = [], paint = (g: THREE.BufferGeometry, r: number, gr: number, b: number) => { const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set([r, gr, b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv'); return g; };
@@ -139,7 +145,7 @@ export class Steam {
   /** solid cylinders for physics */
   static posts() { return STEAM_VENTS.filter((v) => v.kind === 'stack').map((v) => ({ x: v.x, y: heightAt(v.x, v.z), z: v.z, r: 0.34, h: STACK_H })); }
 
-  update(dt: number, cam: THREE.PerspectiveCamera, w: { minutes: number; wet: number; rain: number; wind: THREE.Vector2; lampsOn: number; sun: THREE.DirectionalLight; sunDir: THREE.Vector3; sky: THREE.Color; fog: THREE.Fog; signs: readonly PlannedSign[]; cars: readonly { x: number; y: number; z: number; yaw: number }[]; /** does a building stand between this point and the sun? */ sunBlocked: (x: number, y: number, z: number) => boolean }) {
+  update(dt: number, cam: THREE.PerspectiveCamera, w: { minutes: number; wet: number; rain: number; wind: THREE.Vector2; lampsOn: number; sun: THREE.DirectionalLight; sunDir: THREE.Vector3; sky: THREE.Color; fog: THREE.Fog; signs: readonly PlannedSign[]; cars: readonly { x: number; y: number; z: number; yaw: number; speed: number }[]; /** does a building stand between this point and the sun? */ sunBlocked: (x: number, y: number, z: number) => boolean }) {
     time.value = (time.value + dt) % 3600; this.gust += dt;
     this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const seen: { v: SteamVent; i: number; d: number }[] = [];
@@ -151,10 +157,17 @@ export class Steam {
     (sunC.value as THREE.Color).copy(w.sun.color).multiplyScalar(w.sun.intensity * 0.2); (sunD.value as THREE.Vector3).copy(w.sunDir);
     seen.forEach(({ v, i, d }, k) => {
       const stack = v.kind === 'stack', H = (stack ? 8 : 7) * (0.7 + 0.45 * amount) * (0.8 + 0.2 * v.strength), y = this.ground[i] + (stack ? STACK_H - 0.1 : 0);
-      at[k].set(v.x, y, v.z, 0.34); shape[k].set(w.wind.x * breeze * 2.1, w.wind.y * breeze * 2.1, H, amount * amount * v.strength * (stack ? 3 : 2.7) * Math.min(1, (RANGE - d) / 15));
+      at[k].set(v.x, y, v.z, 0.34); shape[k].set(w.wind.x * breeze * 4.2, w.wind.y * breeze * 4.2, H, amount * amount * v.strength * (stack ? 3 : 2.7) * Math.min(1, (RANGE - d) / 15));
       const L = this.light[i]; if (L.t < 0 || time.value - L.t > 0.12 || time.value < L.t) { L.t = time.value; this.lightAt(v.x, y + 1.6, v.z, w, L.c, L.d);
         const up = w.sunDir.y > 0.02 && w.sun.intensity > 0, foot = up && !w.sunBlocked(v.x, y + 1.2, v.z) ? 1 : 0, head = up && !w.sunBlocked(v.x + w.wind.x * 1.6, y + H * 0.75, v.z + w.wind.y * 1.6) ? 1 : 0;
         if (L.foot < 0) { L.foot = foot; L.head = head; } else { L.foot += (foot - L.foot) * 0.15; L.head += (head - L.head) * 0.15; } }
+      const q = this.wakes[i], fade = Math.exp(-dt / 0.9); q.multiplyScalar(fade); // the last car's pull, x z and how much it tore away
+      for (const c of w.cars) {
+        if (Math.abs(c.speed) < 1.5) continue; const fx = -Math.sin(c.yaw) * Math.sign(c.speed), fz = -Math.cos(c.yaw) * Math.sign(c.speed), dx = v.x - c.x, dz = v.z - c.z, ahead = dx * fx + dz * fz, off = Math.abs(dx * fz - dz * fx);
+        if (ahead > 2.6 || ahead < -4 || off > 2.2) continue; const g = (1 - Math.max(0, off - 0.9) / 1.3) * Math.min(1, dt * 9), pull = Math.min(2.8, Math.abs(c.speed) * 0.28);
+        q.x += (fx * pull - q.x) * g; q.y += (fz * pull - q.y) * g; q.z += (1 - q.z) * g;
+      }
+      push[k].set(q.x, q.y, q.z, 0);
       glow[k].set(L.c.r, L.c.g, L.c.b, L.head); side[k].set(L.d.x, L.d.y, L.d.z, L.foot);
     });
   }

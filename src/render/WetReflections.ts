@@ -30,6 +30,8 @@ export const FILM_MASK = 0.35;
 const sharpOf = (m: any): any => smoothstep(FILM_MASK, 0.95, m);
 const coverOf = (m: any): any => smoothstep(0.0, FILM_MASK * 0.9, m);
 
+/** the sky along a world direction, as rgb and how much of it is up: set by main before the post graph is built */
+export const mirrorSky: { at: ((d: any) => { rgb: any; amount: any }) | null } = { at: null };
 const Base = THREE.Node as any, NodeMaterial = THREE.NodeMaterial as any;
 export class WetReflectionNode extends Base {
   static get type() { return 'WetReflectionNode'; }
@@ -111,9 +113,12 @@ export class WetReflectionNode extends Base {
         const q: any = clamp(a.add(dUv.mul(t)), 0.001, 0.999).toVar();
         const behind: any = hit.greaterThan(0.5).or(isSky(q)).or(zAt(q).lessThan(rayZ(t).add(4)));
         const c: any = select(behind, color.sample(q).rgb, vec3(wetU.sky as any).mul(0.45)).toVar();
+        // open sky: looked up along the mirrored ray, not taken from the frame's edge, so the street has the clouds that are really there
+        const dirW: any = normalize(this.camWorld.mul(vec4(R, 0)).xyz).toVar();
+        if (mirrorSky.at) { const s = mirrorSky.at(dirW); If(hit.lessThan(0.5).and(isSky(q)), () => { c.assign(mix(c, s.rgb, s.amount)); }); }
         // left the screen: the shops and lamps it would have met out there
         If(hit.lessThan(0.5), () => {
-          const g: any = offscreenGlow(W, normalize(this.camWorld.mul(vec4(R, 0)).xyz)).toVar();
+          const g: any = offscreenGlow(W, dirW).toVar();
           c.assign(select(behind, c, mix(c, vec3(wetU.sky as any).mul(0.1), g.a))); // a wall there, not sky
           c.assign(max(c, g.rgb));
         });
