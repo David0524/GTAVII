@@ -172,3 +172,18 @@ Same frozen street, High, WebGL2 software renderer, one run; every person is a m
 - **Copies:** 20 of the baked people were on screen more than once within 45 m, at most 3 times (68 people wearing 44 bodies).
 
 **Adult check, second lesson:** person 49 (36 years) passed front and side on the sheet, and read as a girl in the street: a short dotted dress, white socks, flat white shoes, a ponytail, 1.57 m. She is out of the pool and that picture is not published. Everyone has to be judged in the scene as well.
+
+## Street board: old against new (2026-12-23)
+
+`shots/crowd/005_street_old_vs_new_high.jpg`: one frozen moment, two cameras, everyone a mid body. Everyone in the new frames was checked in the scene and reads as an adult.
+
+| one run, High, WebGL2 software renderer | old | new |
+|---|---|---|
+| scene draws, camera 1 / camera 2 | 687 / 542 | 663 / 522 |
+| crowd draws, colour pass | 65 / 44 | 54 / 34 |
+| crowd draws, one shadow pass | 36 / 27 | 24 / 16 |
+| mid triangles | 321,086 / 141,097 | 284,032 / 125,507 |
+
+- **Skirts:** the walk atlas uses the toe, root and lower-spine slots as skirt bones; baked bodies now do too (`onSkirtBones`). Before, shoes of people in skirts stretched from 0.28 to 0.82 m.
+- **Open:** very long hair hangs as a stiff slab; ballooning hems and a white band at one waist (the source garments, before ae1b1fa1b); briefcase picture streaked at 3 m; police, vendors, workers and the far ring still old.
+- `claude/characters-74` ae1b1fa1b (new garments) is merged. The full pool is baking from it: 250 candidates, so about 200 people after the age limit and checks.
