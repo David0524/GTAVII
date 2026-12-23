@@ -57,7 +57,7 @@ export class Rain {
       // a 2 mm drop: from ~2 m on it is under a pixel, so the ribbon stays about a pixel wide and gets fainter instead
       const pixel: any = dist.div((cameraProjectionMatrix as any).element(1).y).mul(2).div(screenSize.y), r: any = mix(float(0.0007), float(0.0012), big);
       const w: any = max(r, pixel.mul(0.6));
-      const lamps: any = lampScatter(P, normalize(P.sub(cameraPosition)));
+      const lamps: any = lampScatter(P, normalize(P.sub(cameraPosition))).mul(0.3);
       lit.assign(vec3(this.ambient as any).mul(1.15).add(lamps));
       alpha.assign(r.div(w).mul(0.62).mul(smoothstep(0.45, 1.2, dist)).mul(smoothstep(13, 8, dist)).mul(step(hash(i.add(40503)), wetU.rain)).mul(step(roofAt(P.xz), P.y)));
       at.assign(q.xy);
@@ -81,7 +81,7 @@ export class Rain {
       const P: any = vec3(xz.x, y.add(0.004), xz.y).toVar(), to: any = P.sub(cameraPosition).toVar(), dist: any = to.length();
       const side: any = normalize(cross(vec3(0, 1, 0), to)), size: any = mix(float(0.007), float(0.024), hash(k.add(23)).pow(2));
       const q: any = positionGeometry, grow: any = age.sqrt();
-      lit.assign(vec3(this.ambient as any).mul(1.3).add(lampScatter(P.add(vec3(0, 0.05, 0)), normalize(to))));
+      lit.assign(vec3(this.ambient as any).mul(1.3).add(lampScatter(P.add(vec3(0, 0.05, 0)), normalize(to)).mul(0.3)));
       alpha.assign(float(1).sub(age).mul(0.42).mul(smoothstep(R, R * 0.6, dist)).mul(smoothstep(0.6, 1.4, dist)).mul(step(hash(k.add(77)), wetU.rain)).mul(step(roofAt(xz), y.add(1.6))));
       at.assign(vec3(q.xy, age));
       return (cameraProjectionMatrix as any).mul((cameraViewMatrix as any).mul(vec4(P.add(side.mul(q.x).mul(size).mul(grow.mul(0.8).add(0.3))).add(vec3(0, 1, 0).mul(q.y.mul(size).mul(1.5))), 1)));

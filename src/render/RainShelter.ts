@@ -29,25 +29,29 @@ export class RainShelter {
   readonly stats = { refreshes: 0, draws: 0 };
   private cam = new THREE.OrthographicCamera(-SPAN / 2, SPAN / 2, SPAN / 2, -SPAN / 2, 1, TOP + 60);
   private scene = new THREE.Scene();
-  private at = new THREE.Vector3(1e9, 0, 0); private seen = '';
+  private at = new THREE.Vector3(1e9, 0, 0); private seen = ''; private again = 0;
   constructor(private city: THREE.Object3D) {
-    const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, fog: false });
+    const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, fog: false, blending: THREE.NoBlending });
     m.fragmentNode = vec4((positionWorld as any).y.sub(baseY), 0, 0, 1) as any;
     this.scene.overrideMaterial = m; this.scene.matrixWorldAutoUpdate = false;
     this.cam.up.set(0, 0, -1);
   }
   /** `version` changes when the city round the camera does (chunks in, a hero building installed) */
   update(renderer: THREE.WebGPURenderer, p: THREE.Vector3, groundY: number, version: string) {
-    if (Math.max(Math.abs(p.x - this.at.x), Math.abs(p.z - this.at.z)) < 16 && version === this.seen) return;
+    const still = Math.max(Math.abs(p.x - this.at.x), Math.abs(p.z - this.at.z)) < 16 && version === this.seen;
+    // once more a second after a change: a new building's program may not have been linked the first time
+    if (still && (this.again === 0 || --this.again > 0)) return;
+    if (!still) this.again = 60;
     const t = SPAN / N, x = Math.round(p.x / t) * t, z = Math.round(p.z / t) * t;
     this.at.set(x, 0, z); this.seen = version;
     origin.value.set(x - SPAN / 2, z - SPAN / 2); baseY.value = groundY;
     this.cam.position.set(x, groundY + TOP, z); this.cam.lookAt(x, groundY, z); this.cam.updateMatrixWorld();
     (this.scene as { children: THREE.Object3D[] }).children = [this.city]; // borrowed: the city keeps its own parent
-    const rt = renderer.getRenderTarget(), clear = renderer.getClearColor(new THREE.Color() as never) as unknown as THREE.Color, alpha = renderer.getClearAlpha(), d0 = renderer.info.render.drawCalls;
+    const rt = renderer.getRenderTarget(), clear = renderer.getClearColor(new THREE.Color() as never) as unknown as THREE.Color, alpha = renderer.getClearAlpha(), glass = renderer.transparent, d0 = renderer.info.render.drawCalls;
     try {
+      renderer.transparent = false; // glass, light pools and halos keep nobody dry
       renderer.setClearColor(0x000000, 1); renderer.setRenderTarget(target); renderer.render(this.scene, this.cam);
-    } finally { renderer.setRenderTarget(rt); renderer.setClearColor(clear, alpha); (this.scene as { children: THREE.Object3D[] }).children = []; }
+    } finally { renderer.transparent = glass; renderer.setRenderTarget(rt); renderer.setClearColor(clear, alpha); (this.scene as { children: THREE.Object3D[] }).children = []; }
     this.stats.refreshes++; this.stats.draws = renderer.info.render.drawCalls - d0;
   }
 }

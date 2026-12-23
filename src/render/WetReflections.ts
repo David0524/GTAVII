@@ -14,8 +14,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
 import {
-  Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, interleavedGradientNoise, max, min, mix, mx_noise_vec3, normalize, passTexture, reflect,
-  screenCoordinate, select, smoothstep, uniform, uv, vec2, vec3, vec4,
+  Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, max, min, mix, mx_noise_vec3, normalize, passTexture, reflect,
+  select, smoothstep, uniform, uv, vec2, vec3, vec4,
 } from 'three/tsl';
 import { rippleSlope, waterFresnel, wetU } from './wetness';
 
@@ -90,13 +90,12 @@ export class WetReflectionNode extends Base {
         const tEnd: any = clamp(min(lim(a.x, dUv.x), lim(a.y, dUv.y)), 0, 1).mul(0.998).toVar();
         const k0: any = float(1).div(P.z), k1: any = float(1).div(E.z);
         const rayZ = (t: any): any => float(1).div(mix(k0, k1, t));
-        const jitter: any = interleavedGradientNoise(screenCoordinate.xy);
         const prev: any = float(0).toVar(), t: any = float(0).toVar(), hit: any = float(0).toVar(), prevZ: any = P.z.toVar();
         Loop({ start: int(0), end: int(STEPS), type: 'int', condition: '<' }, ({ i }: any) => {
           // finer near the foot of the reflection, where cars and people meet the ground
-          const s: any = float(i).add(jitter).add(0.35).div(STEPS); t.assign(tEnd.mul(min(s.mul(s).mul(0.5).add(s.mul(0.5)), 1)));
+          const s: any = float(i).add(0.85).div(STEPS); t.assign(tEnd.mul(min(s.mul(s).mul(0.5).add(s.mul(0.5)), 1)));
           const q: any = a.add(dUv.mul(t)), rz: any = rayZ(t).toVar(), sz: any = zAt(q).toVar();
-          If(sz.greaterThan(rz).and(sz.sub(rz).lessThan(max(abs(rz.sub(prevZ)).mul(1.5), 0.5).add(abs(rz).mul(0.02)))), () => { hit.assign(1); Break(); });
+          If(sz.greaterThan(rz).and(sz.sub(rz).lessThan(max(abs(rz.sub(prevZ)).mul(1.5), 0.9).add(abs(rz).mul(0.02)))), () => { hit.assign(1); Break(); });
           prev.assign(t); prevZ.assign(rz);
         });
         If(hit.greaterThan(0.5), () => {
