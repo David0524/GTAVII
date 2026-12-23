@@ -81,3 +81,14 @@ test('a loft on nine: the others stand with the man who is already up there, or 
   for (const w of ['char.dwayne', 'char.carmen']) { const q = r.s.where(w)!; assert.equal(q.y, 31); assert.ok(Math.hypot(q.x - 51, q.z) < 4, `${w} with him`); }
   const q = rig([{ role: 'cutter', x: 55, y: 31, z: 0, yaw: 0 }]); Object.assign(q.player, { x: 48, z: 2 }); q.w.built = q.w.inside = true; q.s.stage([{ who: 'char.dwayne' }], { x: 50, z: 0 }, 'interior.loft'); await q.tick(); assert.equal(q.s.where('char.dwayne')!.y, 31);
 });
+
+test('places on furniture: who is to sit sits on that chair, who is to stand steps beside it, and nobody shares a seat', async () => {
+  const chair = (x: number, z: number) => Math.abs(z) < 0.3 && [52, 54, 56].some((c) => Math.abs(x - c) < 0.3), slots = [52, 54, 56].map((x) => ({ role: x === 56 ? 'marjorie' : 'lobby', x, y: 1, z: 0, yaw: 0, ...(x === 56 ? {} : { pose: 'sit', seat: 0.45 }) }));
+  const seat = new Map<string, boolean>(), at = new Map<string, THREE.Object3D>(), make = (people: { who: string; slot?: string; pose?: string }[]) => {
+    const s = createCastStage({ ready: () => true, player: () => ({ x: 53, y: 1, z: 4 }), road: () => -99, ground: (x, z) => (chair(x, z) ? 1.5 : 1), slots: () => slots, streetDoors: () => [{ x: 50, y: 1, z: 5 }], inside: () => true, clear: () => true, spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, update() {}, dispose() {}, act() {}, lookAt() {}, setSeat: (m) => { seat.set(who, !!m); } } as StageBody; }, bind: () => ({ down: false, release() {} }) });
+    seat.clear(); s.stage(people, { x: 53, z: 0 }, 'interior.lobby'); return s; }, run = async (s: ReturnType<typeof make>) => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  await run(make([{ who: 'char.odessa', slot: 'lobby', pose: 'sit' }, { who: 'char.inez', slot: 'lobby', pose: 'sit' }])); assert.notEqual(at.get('char.odessa')!.position.x, at.get('char.inez')!.position.x); assert.ok(seat.get('char.odessa') && seat.get('char.inez'));
+  await run(make([{ who: 'char.marjorie', pose: 'sit' }])); assert.equal(at.get('char.marjorie')!.position.x, 56); assert.ok(seat.get('char.marjorie'), 'the room does not say it is a chair');
+  await run(make([{ who: 'char.marjorie', pose: 'stand' }])); { const p = at.get('char.marjorie')!.position; assert.ok(!chair(p.x, p.z) && Math.hypot(p.x - 56, p.z) < 1.7, `${p.x} ${p.z}`); assert.ok(!seat.get('char.marjorie')); }
+  await run(make([{ who: 'char.marjorie', pose: 'sit' }, { who: 'char.wurtz', pose: 'sit' }])); assert.equal(at.get('char.wurtz')!.position.x, 54, 'the free chair next to her'); assert.ok(seat.get('char.wurtz'));
+});

@@ -12,7 +12,7 @@ import { halfCircle, type StagePerson } from '../mission/staging';
 
 type V3 = { x: number; y: number; z: number };
 export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void }
-export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number }
+export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number; /** inside a kiosk whose solid part covers it */ booth?: boolean }
 export interface CastStageDeps {
   /** the character factory is up */
   ready(): boolean;
@@ -86,16 +86,35 @@ export function holdUpSpot(d: Pick<CastStageDeps, 'ground' | 'clear'>, pl: V3, d
 
 export function createCastStage(d: CastStageDeps) {
   const actors = new Set<Actor>();
-  const slotFor = (p: StagePerson, slots: StageSlot[]) => { const name = p.who.replace(/^(char|npc)\./, ''); return slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === name) ?? slots.find((s) => s.role.length > 3 && name.split('_').includes(s.role)) ?? null; }; // 'bondsman' is the place of char.bondsman_rizzo
+  /** the place named for him, else the one with his name on it; never one that somebody of the scene has already (both ladies had one lobby seat) */
+  const slotFor = (p: StagePerson, slots: StageSlot[], taken: ReadonlySet<StageSlot>) => {
+    const name = p.who.replace(/^(char|npc)\./, ''), free = slots.filter((s) => !taken.has(s));
+    return free.find((s) => s.role === p.slot) ?? free.find((s) => s.role === name) ?? free.find((s) => s.role.length > 3 && name.split('_').includes(s.role)) ?? null; // 'bondsman' is the place of char.bondsman_rizzo
+  };
+  /** him in that place: on its chair if he is to sit, whether or not the room says it is one; beside the furniture if he is to stand */
+  const into = (a: Actor, q: StageSlot, slots: StageSlot[]): NonNullable<Actor['at']> => {
+    const y = d.ground(q.x, q.z, q.y + 1.7), h = y === null ? 0 : y - q.y, sits = q.pose === 'sit' || a.person.pose === 'sit', at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw };
+    if (q.booth) return at;
+    if (sits && (q.seat !== undefined || (h > 0.25 && h < 0.65))) return { ...at, seat: q.seat ?? h };
+    if (h <= 0.15) return at;
+    const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.5, 0.7, 0.9, 1.2, 1.6])[0]; return by ? { ...at, ...by } : at;
+  };
 
   /** places for a scene's people; null: not yet (the room isn't built, the street isn't loaded) */
   const place = (s: Scene): boolean => {
     const pl = d.player();
     if (s.room) {
-      const spot = s.cell ? d.cellSpot?.(s.room, s.cell) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
-      for (const a of s.actors) { const q = slotFor(a.person, slots); if (q) a.at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.pose === 'sit' || a.person.pose === 'sit' ? q.seat : undefined }; else rest.push(a); }
+      const spot = s.cell ? d.cellSpot?.(s.room, s.cell) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], taken = new Set<StageSlot>(), here = d.inside(s.room); if (!slots.length && !here) return false;
+      for (const a of s.actors) { const q = slotFor(a.person, slots, taken); if (q) { taken.add(q); a.at = into(a, q, slots); } else rest.push(a); }
+      // 'at the table', with no place of his own: a free chair of the room, nearest to the others
+      for (const a of [...rest]) if (a.person.pose === 'sit') {
+        const by = s.actors.find((b) => b.at)?.at ?? spot, q = slots.filter((c) => c.pose === 'sit' && !taken.has(c)).sort((u, v) => (by ? Math.hypot(u.x - by.x, u.z - by.z) - Math.hypot(v.x - by.x, v.z - by.z) : 0))[0];
+        if (q && (!by || (Math.hypot(q.x - by.x, q.z - by.z) < 4 && Math.abs(q.y - by.y) < 1))) { taken.add(q); a.at = into(a, q, slots); rest.splice(rest.indexOf(a), 1); }
+      }
       if (!rest.length) return true;
-      if (spot) { halfCircle(spot, spot, rest.length, 0.9).forEach((q, i) => { rest[i].at = { ...q, y: spot.y, yaw: 0 }; }); return true; } // in the room the step names
+      if (spot) { // in the room the step names, on its bare floor
+        const by = s.actors.find((a) => a.at)?.at, c = by ?? spot, open = roomSpots(d, c, null, slots, rest.length, true, by ? undefined : [0, 0.6, 1.1, 1.6, 2.2, 3, 4]), old = halfCircle(spot, spot, rest.length, 0.9); rest.forEach((a, i) => { a.at = { ...(open[i] ?? old[i]), y: c.y, yaw: 0 }; }); return true;
+      }
       // with whoever is there already (Mr. Feld waits in his loft, and his nephew and Carmen stood nine floors below at the street door), else on the
       // storey where the room's own places are, else by the door
       const mate = s.actors.find((a) => a.at)?.at ?? [...actors].find((a) => a.scene.room === s.room && a.at && !a.ending && !s.actors.includes(a))?.at;
