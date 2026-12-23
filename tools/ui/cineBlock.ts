@@ -589,9 +589,10 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s5: { cross: true, film: { face: { ev: -0.5 } }, camera: { keys: fix([-272.72, r2(Y + 1.56), -676.45], wEye, 75, 3, [-0.03, 0, -0.07]) }, actors: { hollis: Wt({ expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, wall) } },
         s6: { camera: { keys: fix([-272.4, r2(Y + 1.6), -677.5], wHead, 75, 3) }, actors: { hollis: Wt(), teddy: Tm(windowM, wall, { expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
         s7: { film: { face: { ev: -0.5 } }, camera: { keys: fix([-272.3, r2(Y + 1.5), -676.4], wEye, 50, 4.9) }, actors: { hollis: Wt({ look: [{ t: 0, at: [-272.7, r2(Y + 1.75), -675.6], blend: 0.3 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, wall) } },
-        // both men down the length of the room: Hollis at his radio, Teddy in the door; he turns it up a notch; back to play
-        s8: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [-271.55, r2(Y + 1.6), -676.1], look: [-272.75, r2(Y + 1.35), -678.4], lensMm: 31, focusM: 2, fStop: 5.6 }, { t: 5, pos: [-271.55, r2(Y + 1.6), -676.1], look: [-272.75, r2(Y + 1.35), -678.4], lensMm: 31, focusM: 2, fStop: 5.6 }] },
-          actors: { hollis: actor(byRadio, { at: [-273.36, -675.9] }, 'idle_relaxed', 'teddy', { ik: [{ t: 2.2, chain: 'hand_r', at: radio, blend: 0.4 }, { t: 3.6, chain: 'hand_r', at: null, blend: 0.4 }] }), teddy: Tm(door, byRadio) } },
+        // both men down the length of the room, from beside the door: Teddy on his way out near the lens, Hollis at his radio
+        // under the window; he turns it up a notch; back to play
+        s8: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [-271.35, r2(Y + 1.6), -680.7], look: [-272.95, r2(Y + 1.35), -677.9], lensMm: 35, focusM: 4, fStop: 5.6 }, { t: 5, pos: [-271.35, r2(Y + 1.6), -680.7], look: [-272.95, r2(Y + 1.35), -677.9], lensMm: 35, focusM: 4, fStop: 5.6 }] },
+          actors: { hollis: actor(byRadio, { at: [-273.36, -675.9] }, 'idle_relaxed', 'teddy', { ik: [{ t: 2.2, chain: 'hand_r', at: radio, blend: 0.4 }, { t: 3.6, chain: 'hand_r', at: null, blend: 0.4 }] }), teddy: Tm({ at: [-272.7, -679.4], y: Y, second: true }, byRadio) } },
       },
     };
   },
