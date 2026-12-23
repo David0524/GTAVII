@@ -26,6 +26,7 @@ import { kitchenRun, type KitchenStyle } from '../../kit/kitchen';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
+import { dressCoopLobby, dressPrewarLobby } from './lobbyDress';
 import { paperLitter, wornLane } from './pennDress';
 import * as SG from '../../kit/soft';
 
@@ -342,6 +343,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   if (s.v4) livedInV4(k, plan, s.v4);
   flatWear(k, plan);
   residentSlots(k, plan, s.resident ?? (s.v4 ? s.v4.calendar.replace(/^int\./, '').split('_')[0] : 'tenant'));
+  (coop ? dressCoopLobby : dressPrewarLobby)(k, { cell: lobby, x0, x1: u.w - PARTY, zl, H: Hl, door: u.door.t, lift: ex, stair: L.x0 + 0.65 });
   k.use(lobby);
 }
 

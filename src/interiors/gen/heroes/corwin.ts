@@ -577,6 +577,7 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
   k.marker('burglary', x1 - 0.55, y0, z0 + 0.6, `${who}'s dresser`);
   k.slot(`resident_${who.toLowerCase()}`, x0 + 1.8, y0, z1 - 1.2, Math.PI);
   if (who === 'Hollis') {
+    k.slot('hollis_bed', x0 + 0.86, y0, z0 + 1.3, Math.PI / 2, { pose: 'sit', seat: 0.5 });   // on the edge of his bed, facing the room (M2 o4); empty unless a scene fills it
     P.tableRadio(k, x1 - 0.62, y0 + 0.95, z0 + 0.3, Math.PI); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio");
     // UI M2 s4 (narrative: "a seaman's chest, postcards pinned round the mirror"): a mirror over the dresser, a ring of
     // postcards from ports tucked into its frame (pictures on the faces), one fallen to the dresser top

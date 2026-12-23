@@ -62,6 +62,12 @@ function tileRoom(k: Kit, x0: number, z0: number, x1: number, z1: number, y0: nu
   aroundWell([x0, z0, x1, z1], well ?? [x0, z0, x0, z0], (a, b, p, q) => k.box(a, y0 - 0.3, b, p, y0, q, M.concrete, { collide: true, faces: 0b001000 }));
 }
 
+/** the four tiled sides of a stair opening between a ceiling and the floor above it, facing in */
+export function stairShaft(k: Kit, w: [number, number, number, number], y0: number, y1: number, mat = TILE) {
+  k.wall(w[0], w[1], w[2], w[1], y0, y1, mat, 1, [], { collide: false }); k.wall(w[2], w[1], w[2], w[3], y0, y1, mat, 1, [], { collide: false });
+  k.wall(w[2], w[3], w[0], w[3], y0, y1, mat, 1, [], { collide: false }); k.wall(w[0], w[3], w[0], w[1], y0, y1, mat, 1, [], { collide: false });
+}
+
 export function genHeraldSquare(c: GenCtx) {
   const { k, unit: u, r } = c;
   const x0 = PARTY, W = Math.max(8, u.w - 2 * PARTY);
@@ -174,7 +180,10 @@ export function genHeraldSquare(c: GenCtx) {
         k.cyl(sx, yy - 0.04, ez + dir * 0.081, 0.035, 0.08, tint(M.bulb, c, { e: 2.0 }), 8);
         k.light(sx, yy, ez + dir * 0.2, e as [number, number, number], 0.18, 'bulb'); }
     } }
-  k.ceiling(px0 - 3.0, pz0 - 5, px1 + 3.0, pz0 + pLen, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
+  // the ceiling opens round the stair, with tiled shaft walls up to the mezzanine floor (from the stair it was open sky)
+  const well: [number, number, number, number] = [px0 + 1.0, mzE - 4.6, px1 - 1.0, mzE + 1.0];
+  aroundWell([px0 - 3.0, pz0 - 5, px1 + 3.0, pz0 + pLen], well, (a, b, p, q) => k.ceiling(a, b, p, q, yp + Hp, tint(M.ceilingPlaster, '#8a867a')));
+  stairShaft(k, well, yp + Hp, ym); k.ceiling(well[0], mzE - 0.05, well[2], well[3], ym, tint(M.ceilingPlaster, '#8a867a'));   // the last metre runs on past the mezzanine's end wall
   // platform ends: tiled end walls over the platform, black tunnel mouths over each track (no sky at the ends)
   const TUNNEL = { c: [0.02, 0.02, 0.02], pat: 0, p: 0, wear: 0 } as never;
   for (const [ez, side] of [[pz0 - 5, 1], [pz0 + pLen, -1]] as [number, 1 | -1][]) {
@@ -234,6 +243,19 @@ export function genHeraldSquare(c: GenCtx) {
   k.box(dip0, ym - 0.06, pasz0 + 0.01, dip0 + 4, ym - 0.05, pasz1 - 0.01, { c: [0.15, 0.17, 0.16], pat: 17, p: 0, wear: 0.1 } as never, { occlude: false }); // standing water
   k.marker('prop', dip0 + 2, ym - 0.05, (pasz0 + pasz1) / 2, 'flooded dip (splash: noisy)');
   for (let q = 0; q < 4; q++) k.marker('prop', pasx0 + r.range(2, pLen2 - 2), ym, pasz0 + r.range(0.3, 2.7), 'rats');
+  // the shoeshine stand left behind when the passage closed (its price list still up), a dust sheet over one chair
+  { const sx = pasx0 + 27.5, z0 = pasz0, OAK = tint(M.wood, '#5a3c24'), HIDE = tint(M.vinylBrown, '#5a241a'), BR = tint(M.chrome, '#8a7440');
+    k.at(ym, () => {
+      k.box(sx - 1.15, 0, z0, sx + 1.15, 0.42, z0 + 0.8, OAK, { collide: true }); k.box(sx - 1.15, 0, z0 + 0.8, sx + 1.15, 0.2, z0 + 1.08, tint(M.woodDark, '#34200f'), { collide: true }); k.box(sx - 1.15, 0.4, z0 + 0.79, sx + 1.15, 0.42, z0 + 0.81, BR, { occlude: false });
+      for (const dx of [-0.55, 0.55]) { const cx = sx + dx;
+        k.cyl(cx, 0.42, z0 + 0.42, 0.1, 0.42, OAK, 10); G.bb(k, { x: cx, z: z0 + 0.42, yaw: 0 }, -0.28, 0.84, -0.26, 0.28, 0.95, 0.28, HIDE, 0.03); G.bb(k, { x: cx, z: z0 + 0.14, yaw: 0 }, -0.27, 0.95, -0.06, 0.27, 1.62, 0.06, HIDE, 0.03);
+        for (const s of [-1, 1]) { k.tube([cx + s * 0.31, 1.18, z0 + 0.12], [cx + s * 0.31, 1.18, z0 + 0.62], 0.022, OAK, 6); k.tube([cx + s * 0.31, 0.9, z0 + 0.6], [cx + s * 0.31, 1.18, z0 + 0.6], 0.016, OAK, 6); k.cyl(cx + s * 0.13, 0.42, z0 + 0.72, 0.014, 0.2, BR, 6); k.box(cx + s * 0.13 - 0.045, 0.62, z0 + 0.6, cx + s * 0.13 + 0.045, 0.64, z0 + 0.86, BR, { occlude: false }); } }
+      G.bb(k, { x: sx + 0.55, z: z0 + 0.38, yaw: 0 }, -0.36, 0.8, -0.34, 0.36, 1.0, 0.36, tint(M.fabricCamel, '#9a9282'), 0.05); G.bb(k, { x: sx + 0.55, z: z0 + 0.16, yaw: 0 }, -0.35, 0.95, -0.13, 0.35, 1.67, 0.11, tint(M.fabricCamel, '#a29a88'), 0.05);   // the sheet
+      k.box(sx - 1.0, 0.42, z0 + 0.5, sx - 0.88, 0.52, z0 + 0.72, OAK, { occlude: false }); for (let q = 0; q < 3; q++) k.cyl(sx + 0.02 + q * 0.09, 0.42, z0 + 0.65, 0.035, 0.03, M.black, 10);   // the brush box, polish tins
+    });
+    k.box(sx - 0.34, ym + 1.72, z0, sx + 0.34, ym + 2.36, z0 + 0.025, M.woodDark, { occlude: false }); k.artSlot('notice', sx, ym + 2.04, z0 + 0.03, 0.6, 0.56, 0, 1); { const a = k.art[k.art.length - 1]; if (a) a.text = 'SHOE SHINE|REGULAR 35|WITH DYE 75|BOOTS 60|LADIES 35'; }
+    k.light(sx + 0.2, ym + 2.45, z0 + 1.1, [1, 0.8, 0.52], 0.5, 'bulb'); k.cyl(sx + 0.2, ym + 2.5, z0 + 1.1, 0.03, 0.08, tint(M.bulb, '#ffd9a0', { e: 0.9 }), 8); k.tube([sx + 0.2, ym + 2.56, z0 + 1.1], [sx + 0.2, ym + 2.8, z0 + 1.1], 0.006, M.black, 4);
+    k.slot('passage_stand', sx - 0.3, ym, z0 + 1.75, Math.PI); k.slot('passage_gate', pasx1 - 2.2, ym, z0 + 1.5, Math.PI / 2); }   // scenes only
   k.marker('hide', pasx0 + 1.0, ym, pasz1 - 0.6, 'dead end by the far shutters');
   // art pass v2 (9 Dec, Penn's grammar): litter at the walls and column feet, newspapers, gum, worn lanes, puddles, a sleeper
   { const mez = k.cells.findIndex((cc) => cc.name === 'subway_mezzanine'), plat = k.cells.findIndex((cc) => cc.name === 'subway_platform');
