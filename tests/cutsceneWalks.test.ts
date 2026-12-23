@@ -19,3 +19,8 @@ test('a scene whose blend to play would cross a wall keeps its own camera to the
   const gp = { pos: [5, 2, 20] as [number, number, number], look: [5, 2, 10] as [number, number, number], fov: 60 };
   assert.equal(tl.camera(0, gp).pos[1], 2); assert.equal(tl.camera(0, { ...gp, apart: true }).pos[1], 40);
 });
+test('a last shot holds its framing and moves into play only at its end', () => {
+  const k = { pos: [5, 2, 5], look: [6, 2, 5] }, tl = new Timeline({ id: 'cut.x', shots: [{ id: 's1', type: 'wide', durationSec: 5, camera: { toGameplay: true, keys: [{ t: 0, ...k }, { t: 5, ...k }] } }] } as never, () => null, (s) => s);
+  const gp = { pos: [5, 2, 9] as [number, number, number], look: [5, 2, 0] as [number, number, number], fov: 60 };
+  assert.equal(tl.camera(3.7, gp).pos[2], 5); assert.ok(tl.camera(4.6, gp).pos[2] > 5); assert.ok(Math.abs(tl.camera(4.999, gp).pos[2] - 9) < 0.05);
+});
