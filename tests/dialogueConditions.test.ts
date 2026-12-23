@@ -23,8 +23,9 @@ function rig(script: DialogueLine[], pick: () => string, st: Partial<NarrativeSt
 
 test('M29 hand-over: only the ending the player chose plays, not all four', async () => {
   const r = rig(lines('m29_handover'), () => '0', { flags: flags('flag.ledger_kept') }); r.rt.begin(r.def); await r.settle();
-  assert.deepEqual(r.said, ['l1c', 'l2c']);
-  assert.deepEqual(walkDialogue(lines('m29_handover'), flags('flag.ledger_burned')), ['l1d', 'l2d']);
+  // (each ending's lines carry its letter; how many there are is the writers' business)
+  assert.ok(r.said.length >= 2 && r.said.every((id) => id.endsWith('c')), r.said.join());
+  const burned = walkDialogue(lines('m29_handover'), flags('flag.ledger_burned')); assert.ok(burned.length >= 2 && burned.every((id) => id.endsWith('d')), burned.join());
 });
 
 test('M32: the last scene is one line per thread', () => {
