@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { paintStreet, scanStreet, EYE, type StreetRay, type StreetScan, type Vec } from './streetScan';
 
 /**
  * Vehicle reflection environment: a static, prefiltered street-canyon panorama that every car
@@ -92,13 +93,13 @@ function panoramaData(night: number): { f: Float32Array; W: number; H: number } 
  * car's roofline) every 30 m down the street, sodium with an odd mercury head, as HDR discs sized to the
  * head's angular size; plus the pools they throw on the asphalt.
  */
-function streetLamps(f: Float32Array, W: number, H: number) {
+function streetLamps(f: Float32Array, W: number, H: number, at: Vec | null = lampCenter, along = 0) {
   const add = lampSplat(f, W, H);
   const SODIUM: [number, number, number] = [1, 0.55, 0.22], MERCURY: [number, number, number] = [0.78, 0.86, 1];
-  if (worldLamps && lampCenter) {
+  if (worldLamps && at) {
     // the city's real heads near the player (engine: StreetLights lampsOf), world-aligned like the env map:
     // three's equirect u = atan2(z, x) / 2pi + 0.5, so the splat's azimuth is atan2(dz, dx) + pi
-    const c = lampCenter, near: { d: number; l: VehLamp }[] = [];
+    const c = at, near: { d: number; l: VehLamp }[] = [];
     for (const l of worldLamps) { const d = Math.hypot(l.x - c.x, l.z - c.z); if (d < LAMP_R) near.push({ d, l }); }
     near.sort((a, b) => a.d - b.d);
     for (const { d, l } of near.slice(0, 64)) {
@@ -113,7 +114,7 @@ function streetLamps(f: Float32Array, W: number, H: number) {
     }
     return;
   }
-  procLamps(add, SODIUM, MERCURY);
+  procLamps(add, SODIUM, MERCURY, along);
 }
 type Splat = (az: number, elev: number, rad: number, c: [number, number, number], k: number) => void;
 function lampSplat(f: Float32Array, W: number, H: number): Splat {
@@ -136,11 +137,11 @@ function lampSplat(f: Float32Array, W: number, H: number): Splat {
   };
 }
 /** The test lot (no city): a generic street's heads, both kerbs every 30 m. */
-function procLamps(add: Splat, SODIUM: [number, number, number], MERCURY: [number, number, number]) {
+function procLamps(add: Splat, SODIUM: [number, number, number], MERCURY: [number, number, number], along0: number) {
   let i = 0;
   for (const side of [1, -1]) for (let s = -165; s <= 165; s += 30) {
     const along = s + (side > 0 ? 0 : 15), lat = 3 * side, up = 7, d = Math.hypot(along, lat);
-    const az = Math.atan2(lat, along), elev = Math.atan2(up, d), dist = Math.hypot(d, up);
+    const az = Math.atan2(lat, along) + along0, elev = Math.atan2(up, d), dist = Math.hypot(d, up);
     const col = (i++ % 5 === 2) ? MERCURY : SODIUM;
     add(az, elev, 0.35 / dist, col, 700); // the lamp head (0.7 m lens), hot
     add(az, elev, 2.2 / dist, col, 4); // its glow in the haze
@@ -171,7 +172,7 @@ export function setVehicleEnvironmentLamps(lamps: VehLamp[] | null) {
  * has moved REBAKE_M (idle-time build of the floats, then one PMREM filter into the same target; never per frame).
  */
 export function updateVehicleEnvironmentCenter(x: number, y: number, z: number) {
-  if (!worldLamps) return;
+  if (!worldLamps || street.scan) return; // (the street's own panorama draws the lamps)
   if (lampCenter && Math.hypot(x - lampCenter.x, z - lampCenter.z) < REBAKE_M) return;
   if (rebakePending) return;
   lampCenter = { x, y: y + 1.0, z }; // a car's body height
@@ -195,16 +196,18 @@ export function prepareVehicleEnvironment(night: number) {
   const ric = (globalThis as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
   if (ric) ric(run, { timeout: 4000 }); else setTimeout(run, 0);
 }
-function toPmrem(renderer: THREE.Renderer, night: number, rt: THREE.RenderTarget | null): THREE.RenderTarget {
+let generator: { r: THREE.Renderer; pm: THREE.PMREMGenerator } | null = null;
+function toPmrem(renderer: THREE.Renderer, night: number, rt: THREE.RenderTarget | null, given?: { f: Float32Array; W: number; H: number }): THREE.RenderTarget {
   const key = night > 0.5 ? 1 : 0;
-  const { f, W, H } = dataCache.get(key) ?? panoramaData(key);
-  dataCache.delete(key); // the floats are uploaded below; rebuilt (idle) if the light changes back
+  const { f, W, H } = given ?? dataCache.get(key) ?? panoramaData(key);
+  if (!given) dataCache.delete(key); // the floats are uploaded below; rebuilt (idle) if the light changes back
   const tex = new THREE.DataTexture(f, W, H, THREE.RGBAFormat, THREE.FloatType);
   tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.LinearSRGBColorSpace;
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
-  const pm = new THREE.PMREMGenerator(renderer as THREE.WebGPURenderer);
-  const out = pm.fromEquirectangular(tex, rt as never) as unknown as THREE.RenderTarget;
-  tex.dispose(); pm.dispose();
+  // one generator for good: a new one builds its blur materials again, and the street's panorama is redone as you drive
+  if (generator?.r !== renderer) generator = { r: renderer, pm: new THREE.PMREMGenerator(renderer as THREE.WebGPURenderer) };
+  const { pm } = generator, out = pm.fromEquirectangular(tex, rt as never) as unknown as THREE.RenderTarget;
+  tex.dispose();
   return out;
 }
 export function vehicleEnvironmentTexture(renderer: THREE.Renderer, night = 0): THREE.Texture {
@@ -219,5 +222,51 @@ export function vehicleEnvironmentTexture(renderer: THREE.Renderer, night = 0): 
 export function setVehicleEnvironmentNight(on: boolean) {
   if (!envState || envState.night === on) return;
   envState.night = on;
+  if (street.scan) { street.dirty = true; return; } // followStreet repaints it over the next frames
   try { toPmrem(envState.renderer, on ? 1 : 0, envState.rt); } catch (e) { console.warn('[vehicles] night panorama', e); }
 }
+
+// ------------------------------------------------------------------ the street the player is in
+/** `?vehstreet=0`: every car reflects the one made-up street, as before. */
+const STREET = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehstreet') !== '0'; } catch { return true; } })();
+/** Redone after the camera has moved this far, or the sun has turned this much; a slice per frame of at most this long. */
+const STREET_M = 35, SUN_COS = Math.cos(0.2), SLICE_MS = 1;
+const street = { scan: null as StreetScan | null, job: null as Generator<void, void> | null, dirty: false, sun: new THREE.Vector3(), sunK: 0, tried: null as THREE.Vector3 | null };
+const _to = new THREE.Vector3(), _sun = new THREE.Vector3();
+
+function* streetJob(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null, rescan: boolean): Generator<void, void> {
+  const st = envState!;
+  if (rescan || !street.scan) {
+    const down = ray(cam.x, cam.y, cam.z, 0, -1, 0, 60);
+    if (!down) return;
+    const c = { x: cam.x, y: cam.y - down.d + EYE, z: cam.z };
+    if (ray(c.x, c.y, c.z, 0, 1, 0, 25)) return; // indoors, under a deck or an awning: keep what there is
+    street.sun.copy(_sun); street.sunK = sun ? Math.min(1, sun.intensity / 2) : 0;
+    street.scan = yield* scanStreet(ray, c, sun ? street.sun : null);
+  }
+  street.dirty = false;
+  const night = st.night ? 1 : 0, W = 1024, H = 512, f = yield* paintStreet(street.scan, night, street.sunK, W, H);
+  if (night) streetLamps(f, W, H, street.scan.center, street.scan.along);
+  yield;
+  if (envState === st && (st.night ? 1 : 0) === night) toPmrem(st.renderer, night, st.rt, { f, W, H }); else street.dirty = true;
+}
+
+/**
+ * Per frame: the cars' reflections follow the street the camera is in (High and Ultra). `ray` asks the static city;
+ * `sun` is the scene's sun light. Costs at most SLICE_MS on the frames that rebuild it, then one PMREM filter.
+ */
+export function followStreet(ray: StreetRay, cam: Vec, sun: THREE.DirectionalLight | null) {
+  if (!STREET || !envState) return;
+  if (!street.job) {
+    if (sun) { sun.getWorldPosition(_sun); sun.target.getWorldPosition(_to); _sun.sub(_to).normalize(); }
+    const moved = !street.tried || (cam.x - street.tried.x) ** 2 + (cam.z - street.tried.z) ** 2 > STREET_M ** 2;
+    const turned = !!street.scan && !!sun && !envState.night && (_sun.dot(street.sun) < SUN_COS || Math.abs(Math.min(1, sun.intensity / 2) - street.sunK) > 0.25);
+    if (!moved && !turned && !street.dirty) return;
+    (street.tried ??= new THREE.Vector3()).copy(cam as THREE.Vector3);
+    street.job = streetJob(ray, { x: cam.x, y: cam.y, z: cam.z }, sun, moved || turned);
+  }
+  const t0 = performance.now();
+  try { while (performance.now() - t0 < SLICE_MS) if (street.job.next().done) { street.job = null; break; } } catch (e) { street.job = null; street.dirty = false; console.warn('[vehicles] street reflections', e); }
+}
+/** Tests and the lot: whether the street's own panorama is in use and settled. */
+export const streetReady = () => !!street.scan && !street.job && !street.dirty;

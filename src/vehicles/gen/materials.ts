@@ -1118,13 +1118,16 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     glass.colorNode = mix(mix(lit, color(0x6a6356), clamp(film.mul(0.85), 0, 0.8)), color(0x050404), br);
     glass.roughnessNode = mix(mix(float(0.05), float(0.5), crazed.add(burnt).add(film.mul(0.6))), float(1), br);
     glass.clearcoatNode = float(1).sub(br).mul(physical ? 1 : 0);
+    // the pane's surface is the clearcoat; the base under it is dust and tint, which hardly shine. With a full specular
+    // of its own at the film's roughness, a street lamp laid a broad white band down a dirty back window at night
+    if (physical) glass.specularIntensityNode = mix(float(0.12), float(0.6), crazed);
     glass.metalnessNode = mix(float(0.1), float(0), br);
     if (seeThrough) {
       // tinted, partly transparent so the cabin reads; cracked glass goes milky, shattered is open
       glass.transparent = true; glass.depthWrite = false;
       glass.opacityNode = mix(mix(mix(mix(float(0.58), float(0.9), (u.tint as N).mul(mix(float(1), float(0.3), lam))), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
     }
-    withLodMask(glass); reflective(glass, 1.15);
+    withLodMask(glass); reflective(glass, physical ? 1.9 : 1.15); // (two surfaces' worth of reflection from the one lobe)
     owned.push(glass);
     return glass;
   };

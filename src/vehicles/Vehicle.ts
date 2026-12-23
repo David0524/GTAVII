@@ -5,6 +5,7 @@ import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
+import { followStreet } from './gen/reflectEnv';
 import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, type HeroDetail, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
@@ -13,7 +14,7 @@ import { buildDecals, drawPlate, drawHornBadge } from './gen/decals';
 import { bindTex, bindNum, linkObj, sharedBadgeMaterial, sharedPlateMaterial, sharedHolesMaterial, sharedShadowMaterial, sharedBeaconMaterial } from './gen/objTex';
 import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
-import { ZONES, type Zone } from './gen/morphs';
+import { ZONES, type Zone, DMG_P } from './gen/morphs';
 import { SLOTS, partialNormals, pw } from './gen/builder';
 import { TRUCK_CAB } from './gen/body';
 import { FadeLOD } from './fadeLod';
@@ -176,6 +177,21 @@ function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
 /** Render objects a hero-swap stand-in batch switches on per call (a multi-material mesh counts one per group). */
 const HERO_STAGE_BUDGET = 2;
 export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
+const streetSun = new WeakMap<THREE.Object3D, THREE.DirectionalLight>();
+const STREET_RAYS = groups(0xffff, G.WORLD);
+let streetRay: RAPIER.Ray | null = null;
+/** The reflections follow the street the camera is in (gen/reflectEnv followStreet), read off the city's collision. */
+function streetReflections(car: Vehicle, cam: THREE.Vector3) {
+  if (car.quality !== 'high' && car.quality !== 'ultra') return;
+  const world = car.physics.world, ray = (streetRay ??= new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }));
+  let sun = streetSun.get(car.scene) ?? null;
+  if (!sun) { car.scene.traverse((o) => { const l = o as THREE.DirectionalLight; if (l.isDirectionalLight && l.intensity > (sun?.intensity ?? 0)) sun = l; }); if (sun) streetSun.set(car.scene, sun); }
+  followStreet((ox, oy, oz, dx, dy, dz, max) => {
+    ray.origin.x = ox; ray.origin.y = oy; ray.origin.z = oz; ray.dir.x = dx; ray.dir.y = dy; ray.dir.z = dz;
+    const h = world.castRayAndGetNormal(ray, max, false, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, STREET_RAYS);
+    return h ? { d: h.timeOfImpact, nx: h.normal.x, ny: h.normal.y, nz: h.normal.z } : null;
+  }, cam, sun);
+}
 /** `?vehstep=0`: hero meshes at full density out to 30 m, as before the distance steps. */
 const HERO_STEP = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehstep') !== '0'; } catch { return true; } })();
 /**
@@ -191,6 +207,7 @@ export function heroStep(d: number, has: HeroDetail | null): HeroDetail | null {
  * 30 m, with hysteresis (a car leaves the ring past 38 m or when it drops two places).
  */
 export function updateHeroRing(cars: readonly Vehicle[], cam: THREE.Vector3, n: number) {
+  if (cars.length) streetReflections(cars[0], cam);
   // hero meshes come from a worker (setHero returns false until ready); swapping one costs a
   // geometry upload, so promote at most one car per call
   let budget = 1;
@@ -471,7 +488,8 @@ export class Vehicle implements Lightable {
         m.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]);
         m.name = 'plate';
         if (this.sharedOneOffs) bindTex(m, this.plateTex);
-        lod0.add(m); this.plateMeshes.push(m);
+        (p.pos[2] < 0 && this.parts.bumperF ? this.parts.bumperF.holder : lod0).add(m); this.plateMeshes.push(m); // the front one is bolted to the bumper
+        m.userData.rest = m.position.clone();
       }
     }
     // bullet holes (instanced dark discs in body space)
@@ -1059,12 +1077,31 @@ export class Vehicle implements Lightable {
     this.refreshDamage();
   }
 
+  /** Plates go where the metal behind them has gone: crumple zones and dents both. */
+  private placePlates() {
+    const g = this.hero ?? this.asset.lod0;
+    for (const pm of this.plateMeshes) {
+      const front = pm.position.z < 0 && !!g.bumperF, src = front ? g.bumperF! : g.body, mesh = front ? this.parts.bumperF?.mesh : this.bodyMesh, r = pm.userData.rest as THREE.Vector3;
+      if (!mesh) continue;
+      const rest = src.getAttribute('position');
+      if (pm.userData.on !== src) {
+        let best = Infinity;
+        for (let i = 0; i < rest.count; i++) { const d = (rest.getX(i) - r.x) ** 2 + (rest.getY(i) - r.y) ** 2 + (rest.getZ(i) - r.z) ** 2; if (d < best) { best = d; pm.userData.at = i; } }
+        pm.userData.on = src;
+      }
+      const i = pm.userData.at as number, now = mesh.geometry.getAttribute('position'), w = this.dmgW;
+      pm.position.set(now.getX(i) - rest.getX(i), now.getY(i) - rest.getY(i), now.getZ(i) - rest.getZ(i)).add(r);
+      DMG_P.forEach((n, k) => { const a = src.getAttribute(n), q = w.getComponent(k); if (a && q) pm.position.add(_v.set(a.getX(i), a.getY(i), a.getZ(i)).multiplyScalar(q)); });
+    }
+  }
+  private dentsDone() { deforming.delete(this); this.one?.setModel(this.hero ?? this.asset.lod0); this.placePlates(); } // (a hero swap shows once its dents are on)
   private refreshDamage(silent = false) {
     // zone weights, read per mesh by the materials' damage node (gen/materials damagePosition); one vector, every panel
     const look = (z: Zone) => Math.max(0, this.zones[z] - this.poleRelief[z]);
     this.dmgW.set(look(ZONES[0]), look(ZONES[1]), look(ZONES[2]), look(ZONES[3]));
     const hood = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
     for (const m of [this.bodyMesh, hood, ...['bumperF', 'bumperR', 'trunk', ...this.doors.map((d) => d.name)].map((n) => this.parts[n]?.mesh)]) if (m) m.userData.dmgW = this.dmgW;
+    this.placePlates();
     this.physics.wheels.forEach((w, i) => { w.flat = this.components.tyresFlat[i]; });
     const prev = this.stage;
     if (this.stage !== 'destroyed') {
@@ -1635,7 +1672,7 @@ export class Vehicle implements Lightable {
     if (j.stage === 1) { j.moved = this.displaceDent(j.op); j.stage = 2; return; }
     this.fixDentNormals(j.moved!);
     this.dentJobs.shift();
-    if (!this.dentJobs.length) { deforming.delete(this); this.one?.setModel(this.hero ?? this.asset.lod0); } // (a hero swap shows once its dents are on)
+    if (!this.dentJobs.length) this.dentsDone();
   }
   /**
    * Run one stage of the queued dents now, outside the per-frame deform slots (a prepared spawn applies its spawn-time
@@ -1646,7 +1683,7 @@ export class Vehicle implements Lightable {
     if (!j) return false;
     if (j.stage === 0) { this.ensureDentGeo(); j.stage = 1; }
     else if (j.stage === 1) { j.moved = this.displaceDent(j.op); j.stage = 2; }
-    else { this.fixDentNormals(j.moved!); this.dentJobs.shift(); if (!this.dentJobs.length) { deforming.delete(this); this.one?.setModel(this.hero ?? this.asset.lod0); } }
+    else { this.fixDentNormals(j.moved!); this.dentJobs.shift(); if (!this.dentJobs.length) this.dentsDone(); }
     return this.dentJobs.length > 0;
   }
   /** Cars mid-deformation right now (capped by DEFORM_SLOTS). */

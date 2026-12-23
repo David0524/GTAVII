@@ -1279,18 +1279,18 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       b.box('chrome', mx, my - 0.03, mz + 0.061, 0.17, 0.008, 0.002);
       b.box('chrome', mx + 0.09, my + 0.075, mz, 0.01, 0.05, 0.01);    // flag arm
       b.box('indicator', mx + 0.09, my + 0.105, mz, 0.05, 0.032, 0.005); // the flag
-      // partition: a chrome-framed clear panel from the front seat back up to the headliner, a
+      // partition: an aluminium-framed (chrome mirrored the open sky from inside the dark cabin: a white outline in the back window) clear panel from the front seat back up to the headliner, a
       // sliding money tray at the centre
       const pz = hip + 0.22 + 0.12, py0 = belt + 0.22, py1 = g.roofY - 0.07;
       if (py1 > py0 + 0.15) {
         b.box('glass', 0, (py0 + py1) / 2, pz, hw * 1.7, py1 - py0, 0.006); // plain glass slot: it doesn't craze with the back window
-        for (const x of [-hw * 0.85, 0, hw * 0.85]) b.box('chrome', x, (py0 + py1) / 2, pz, 0.02, py1 - py0, 0.02);
-        for (const y of [py0, py1]) b.box('chrome', 0, y, pz, hw * 1.7, 0.02, 0.02);
+        for (const x of [-hw * 0.85, 0, hw * 0.85]) b.box('satin', x, (py0 + py1) / 2, pz, 0.02, py1 - py0, 0.02);
+        for (const y of [py0, py1]) b.box('satin', 0, y, pz, hw * 1.7, 0.02, 0.02);
         b.box('interior', 0, belt + 0.12, pz, hw * 1.8, 0.2, 0.03);      // painted steel lower panel above the seat back (interior colour, so the cabin fill reaches it)
-        for (const y of [belt + 0.02, belt + 0.22]) b.box('chrome', 0, y, pz + 0.017, hw * 1.8, 0.012, 0.006); // bright metal edges on the panel
-        b.box('chrome', 0, belt + 0.2, pz + 0.03, 0.22, 0.015, 0.12);    // money tray
-        b.box('chrome', 0, belt + 0.215, pz + 0.088, 0.22, 0.016, 0.004); // tray lip
-        for (const sx of [-1, 1]) b.box('chrome', sx * 0.108, belt + 0.215, pz + 0.03, 0.004, 0.016, 0.12);
+        for (const y of [belt + 0.02, belt + 0.22]) b.box('satin', 0, y, pz + 0.017, hw * 1.8, 0.012, 0.006); // bright metal edges on the panel
+        b.box('satin', 0, belt + 0.2, pz + 0.03, 0.22, 0.015, 0.12);    // money tray
+        b.box('satin', 0, belt + 0.215, pz + 0.088, 0.22, 0.016, 0.004); // tray lip
+        for (const sx of [-1, 1]) b.box('satin', sx * 0.108, belt + 0.215, pz + 0.03, 0.004, 0.016, 0.12);
       }
     }
     b.box('interior', 0, sill, (front + rearLimit) / 2, hw * 2 + 0.1, 0.03, len);

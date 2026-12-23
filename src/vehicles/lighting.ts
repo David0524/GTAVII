@@ -23,20 +23,23 @@ export function shadowBake(key: string, f: Footprint): ShadowBake {
   if (b) return b;
   const len = f.maxZ - f.minZ;
   const w = f.halfW * 2 + 0.9, l = len + 1.0, cz = (f.minZ + f.maxZ) / 2;
-  const W = 48, H = Math.min(256, Math.max(64, Math.round((l / w) * W)));
+  // (traffic's bakes share an array of 48-wide layers: trafficDecals.ts)
+  const W = key.startsWith('traffic:') ? 48 : 96, H = Math.min((W * 16) / 3, Math.max(64, Math.round((l / w) * W)));
   const data = new Uint8Array(W * H * 4);
-  // rounded-rect footprint, slightly inset (the body overhangs the sills), with a wide soft edge
-  const hx = f.halfW * 0.86, hz = len * 0.47, rr = Math.min(0.5, f.halfW * 0.5);
+  // rounded-rect footprint to the sills: near black under the car, a quick edge where the sill hangs 20 cm over the
+  // road, then a faint wide skirt
+  const hx = f.halfW * 0.94, hz = len * 0.47, rr = Math.min(0.5, f.halfW * 0.5);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const x = ((i + 0.5) / W - 0.5) * w, z = cz + (0.5 - (j + 0.5) / H) * l;
     const qx = Math.abs(x) - (hx - rr), qz = Math.abs(z - cz) - (hz - rr);
     const d = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rr;
-    let a = 0.78 * (1 - sstep(-0.45, 0.45, d));
-    // tyres: tight dark contact patches with a short soft halo
+    let a = Math.max(0.95 * (1 - sstep(-0.3, 0.14, d)), 0.42 * (1 - sstep(-0.2, 0.44, d)));
+    // tyres: black where the tread meets the road, the edge a couple of centimetres wide, then a short halo
     for (const wh of f.wheels) {
       const dx = (x - wh.x) / (wh.w * 0.5 + 0.12), dz = (z - wh.z) / (wh.r * 0.55 + 0.1);
       const e = Math.hypot(dx, dz);
-      a = Math.max(a, 1 - sstep(0.4, 1.4, e));
+      const core = Math.max(Math.abs(x - wh.x) - wh.w * 0.5, Math.abs(z - wh.z) - wh.r * 0.42);
+      a = Math.max(a, 0.75 * (1 - sstep(0.4, 1.4, e)), 1 - sstep(-0.01, 0.07, core));
     }
     const k = (j * W + i) * 4;
     data[k] = data[k + 1] = data[k + 2] = 255; data[k + 3] = Math.round(a * 255);
