@@ -1,0 +1,75 @@
+/**
+ * The street crowd in the real game: who is drawn near the camera without a full-detail body, and why; plus shots.
+ * Serves a built dist (--root <checkout>, run its build first) and needs CrowdRenderer's userData.crowd debug handle.
+ *   npx tsx tools/crowd/probe.ts --root <checkout> --quality high --out <dir> [--time 17:30] [--at x,z,deg] [--cam x,y,z,yaw,pitch]
+ *     [--shots 0,15,40] [--extra k=v&...] [--w 1600 --h 900] [--webgpu wgpuProbe.js]
+ * --shots: seconds after the crowd's first template drew. Per crowd update it logs every on-screen person within 15 m:
+ *   near | mid:pending (being built) | mid:cap (over the tier's near count) | mid:range (outside nearR) | mid:idle
+ */
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const args = process.argv.slice(2);
+const arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
+const ROOT = path.resolve(arg('root', '.')), out = path.resolve(arg('out', 'probe')), quality = arg('quality', 'high');
+fs.mkdirSync(out, { recursive: true });
+
+async function main() {
+  const port = 6000 + Math.floor(Math.random() * 900);
+  const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'pipe', detached: true });
+  const kill = () => { try { process.kill(-server.pid!, 'SIGKILL'); } catch { /* gone */ } };
+  process.on('exit', kill); process.on('SIGINT', () => process.exit(1)); process.on('SIGTERM', () => process.exit(1));
+  let sErr = '';
+  await new Promise<void>((res, rej) => { const t = setTimeout(() => rej(new Error('preview did not start: ' + sErr)), 60000); server.stderr!.on('data', (d) => { sErr += d; }); server.stdout!.on('data', (d) => { if (/Local/i.test(String(d))) { clearTimeout(t); res(); } }); });
+  const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
+  const page = await browser.newPage({ viewport: { width: +arg('w', '1600'), height: +arg('h', '900') }, deviceScaleFactor: 1 });
+  page.setDefaultTimeout(900000);
+  const logs: string[] = [];
+  page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`[${m.type()}] ${m.text().slice(0, 300)}`); });
+  const wgpu = arg('webgpu', ''); if (wgpu) await page.addInitScript({ path: path.resolve(wgpu) });
+  const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', autoq: '0', time: arg('time', '17:30'), ...(wgpu ? {} : { webgl: '1' }),
+    ...(args.includes('--at') ? { at: arg('at', '') } : {}), ...(args.includes('--cam') ? { cam: arg('cam', ''), camrel: '1' } : {}), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
+  const t0 = Date.now(), el = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s';
+  await page.goto(`http://localhost:${port}/?${q}`);
+  await page.waitForFunction(() => { let c: any = null; (window as any).__T74?.scene.traverse((o: any) => { if (o.userData?.crowd) c = o.userData.crowd; }); if (!c) return false; (window as any).__crowd = c; return c.stats.templatesReady > 0; }, null, { polling: 500 });
+  console.log(quality, 'first template', el());
+  await page.evaluate(() => {
+    const c = (window as any).__crowd, rec: any = ((window as any).__rec = { t0: performance.now(), updates: 0, by: {}, bad: [], cpu: [], clones: 0 }), orig = c.setAgents.bind(c), last = new Map(); rec.worker = []; c.worker?.addEventListener('error', (e: any) => rec.worker.push(String(e.message)));
+    { const pm = c.worker?.postMessage.bind(c.worker); if (pm) c.worker.postMessage = (m: any, ...r: any[]) => { if (m.type === 'build') rec.worker.push(`post ${m.id} head ${!!m.head} lod ${m.lod} @${Math.round(performance.now() - rec.t0)}`); return pm(m, ...r); }; c.worker?.addEventListener('message', (e: any) => { if (e.data.type === 'built') rec.worker.push(`built ${e.data.id} @${Math.round(performance.now() - rec.t0)}`); }); }
+    c.setAgents = (list: any[]) => {
+      orig(list); rec.updates++; rec.cpu.push(c.stats.cpuMs);
+      const t = Math.round(performance.now() - rec.t0);
+      for (const a of list) {
+        const st = c.agents.get(a.id); if (!st || !(st.d <= 15)) continue;
+        c.sphere.center.set(a.x, a.y + 0.9, a.z); if (!c.frustum.intersectsSphere(c.sphere)) continue;
+        const k = st.near ? 'near' : st.d > c.q.nearR ? 'mid:range' : st.pending ? 'mid:pending' : st.nearFrame !== c.frameNo ? 'mid:cap' : 'mid:idle';
+        rec.by[k] = (rec.by[k] ?? 0) + 1;
+        if (k !== 'near') { const p = last.get(a.id); if (!p || p.k !== k || t - p.t > 1000) { last.set(a.id, { k, t }); if (rec.bad.length < 4000) rec.bad.push([t, a.id, +st.d.toFixed(1), k, a.archetype]); } }
+      }
+    };
+  });
+  const shots = arg('shots', '0,20,60').split(',').map(Number), base = Date.now(), res: any[] = [];
+  for (const s of shots) {
+    await page.waitForTimeout(Math.max(0, base + s * 1000 - Date.now()));
+    const st = await page.evaluate(() => {
+      const c = (window as any).__crowd, T = (window as any).__T74, i = T.renderer.info, V = T.camera ?? null; void V;
+      const cam = c.camera; const people: any[] = [];
+      for (const [id, s] of c.agents) if (s.d <= 60) { const p = c.lastPos.get(id); c.sphere.center.set(p[0], c.cp.y - 0.7, p[1]); if (!c.frustum.intersectsSphere(c.sphere)) continue; const v = c.sphere.center.clone().project(cam); people.push({ id, d: +s.d.toFixed(1), x: +((v.x + 1) / 2).toFixed(3), y: +((1 - v.y) / 2).toFixed(3), near: !!s.near, lod: s.nearLod, pending: s.pending, tpl: s.tpl }); }
+      people.sort((a, b) => a.d - b.d);
+      const stuck = [...c.agents].filter(([, s]: any) => s.pending).map(([id, s]: any) => ({ id, headId: s.headId ?? null, headLoaded: !!s.head, seed: s.seed, lod: s.nearLod }));
+      return { stuck, stats: { ...c.stats }, nearPending: c.pendingBuilds, planned: c.plan.length, cam: cam.position.toArray(), draws: i.render.drawCalls, tris: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, heapMB: Math.round((performance as any).memory?.usedJSHeapSize / 1048576), backend: T.backend, veil: !!document.querySelector('.t74-veil.on'), top: document.elementsFromPoint(800, 600).slice(0, 5).map((e) => `${e.tagName}.${e.className}|${getComputedStyle(e).backgroundColor}|${getComputedStyle(e).opacity}`), screen: T.screen, mode: T.mode, exposure: T.renderer.toneMappingExposure, people };
+    });
+    const f = path.join(out, `${quality}_${s}s.png`);
+    if (wgpu) { const b = await page.evaluate(() => (window as any).__wgpu.readCanvas()); fs.writeFileSync(f, Buffer.from(b, 'base64')); } else await page.screenshot({ path: f });
+    res.push({ s, ...st }); console.log(quality, `+${s}s`, el(), `templates ${st.stats.templatesReady}/${st.planned} near ${st.stats.near} pending ${st.nearPending} mid ${st.stats.mid} far ${st.stats.far} instDraws ${st.stats.instDraws} nearDraws ${st.stats.nearDraws} draws ${st.draws} veil ${st.veil} ${st.screen} ${st.mode}`); if (args.includes('--diag')) console.log(JSON.stringify(st.top), st.exposure, logs.slice(0, 12).join('\n'));
+  }
+  const rec = await page.evaluate(() => (window as any).__rec);
+  const cpu = rec.cpu.sort((a: number, b: number) => a - b); rec.cpu = { median: cpu[cpu.length >> 1], p95: cpu[Math.floor(cpu.length * 0.95)], n: cpu.length };
+  fs.writeFileSync(path.join(out, `${quality}.json`), JSON.stringify({ quality, url: q.toString(), shots: res, rec, wgpu: wgpu ? await page.evaluate(() => { const w = (window as any).__wgpu; return { errorCount: w.errorCount, errors: w.errors, failed: w.failed.map((f: any) => f.label + ' ' + f.message.slice(0, 200)), lost: w.lost }; }) : null, logs: logs.slice(0, 60) }, null, 1));
+  console.log(quality, 'updates', rec.updates, JSON.stringify(rec.by), 'cpu', JSON.stringify(rec.cpu), 'errors', logs.length);
+  await browser.close(); process.exit(0);
+}
+main().catch((e) => { console.error(e); process.exit(1); });
