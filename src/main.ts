@@ -36,13 +36,14 @@ import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGl
 const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
-import { castEntries } from './cinematics/content';
+import { castEntries, speakerName } from './cinematics/content';
 import { loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
+import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
 import { doorWalk, findDoor } from './engine/DoorSteer';
@@ -315,9 +316,11 @@ async function main() {
   // player driving (engine/Driving.ts): created with the vehicle factory after the title
   let driving: Driving | null = null;
   /** mission companions walking with the player (MissionGlue companion) */
-  const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number; slotH?: number }[] = [];
+  const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number; slotH?: number; cast: CastHandle }[] = [];
+  /** companions and givers, known to gameplay so they can be hurt (essential_died) */
+  const castBodies = createCastBodies(() => (gp?.g ?? null) as never, (id) => missions?.castDied(id, speakerName(id)));
   /** released companions walking away; disposed once > 25 m off and out of frame (or after 30 s) */
-  const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number }[] = [];
+  const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number; down?: boolean }[] = [];
   const leaveV = new THREE.Vector3();
   /** their cast ids, newest first (route call-outs are spoken by the passenger) */
   const companionCast: string[] = [];
@@ -1581,7 +1584,7 @@ async function main() {
         if (!chars) return null;
         // staged build (spawnAsync); placed AT the follow slot when it lands (1.6 m off the right shoulder, the loop's own
         // formula), so they're in frame from their first frame
-        const ac = new AbortController(); let c: { ch: Spawned; vx: number; vz: number } | null = null;
+        const ac = new AbortController(); let c: { ch: Spawned; vx: number; vz: number; cast: CastHandle } | null = null;
         const rec: (typeof companionLog)[number] = { id: castId, asked: performance.now() }; companionLog.push(rec);
         // a named character must never silently fail to appear: loud if the build hasn't landed in 15 s
         const late = setTimeout(() => { if (!c && !ac.signal.aborted) console.error(`[characters] companion ${castId} not in the scene 15 s after it was asked for`); }, 15_000);
@@ -1590,19 +1593,19 @@ async function main() {
           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
           rec.shown = performance.now();
           const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
-          c = { ch, vx: 0, vz: 0 }; companions.push(c);
+          c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
         // released (fail, abandon, finish): he walks off rather than popping out beside the lead (oversight: below the bar)
-        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0 }); } };
+        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0, down: c.cast.down }); c.cast.release(); } };
       },
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
-        const ac = new AbortController(); let ch: Spawned | null = null, tick = 0;
+        const ac = new AbortController(); let ch: Spawned | null = null, tick = 0, cast: CastHandle | null = null;
         castBody(castId, 7, ac.signal).then((c) => {
           if (ac.signal.aborted) { c.object.removeFromParent(); c.dispose(); return; }
-          ch = c; c.object.position.set(x, y, z); tick = window.setInterval(() => c.update(0.1), 100);
+          ch = c; c.object.position.set(x, y, z); cast = castBodies.add(castId, c); tick = window.setInterval(() => c.update(0.1), 100);
         }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });
-        return () => { ac.abort(); clearInterval(tick); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
+        return () => { ac.abort(); clearInterval(tick); cast?.release(); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
       },
     });
     loadReport.mark('missions');
@@ -1901,7 +1904,9 @@ async function main() {
       if (key !== keepClearKey) { keepClearKey = key; sim.setKeepClear(pts); }
     }
     if (randomEvents && playing && !frozen && (randomT += dt) >= 1) { const t = randomT; randomT = 0; guard.run('random events', () => randomEvents!.update(t)); }
+    castBodies.update();
     for (const c of companions) guard.run('companions', () => {
+      if (c.cast.down) { c.ch.update(dt); return; } // killed: he lies where he fell
       // 1.6 m off the player's right shoulder, matching the player's pace (engine/companionFollow.ts)
       const o = c.ch.object.position, h = player.heading;
       const f = { x: o.x, z: o.z, vx: c.vx, vz: c.vz, slotH: c.slotH };
@@ -1914,8 +1919,8 @@ async function main() {
     for (let i = leaving.length - 1; i >= 0; i--) guard.run('companions', () => {
       const c = leaving[i], o = c.ch.object.position; c.t += dt;
       if (c.dx === undefined) { const ax = o.x - player.pos.x, az = o.z - player.pos.z, l = Math.hypot(ax, az) || 1; c.dx = ax / l; c.dz = az / l; } // straight away from the lead
-      const sp = 1.4; o.x += c.dx! * sp * dt; o.z += c.dz! * sp * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
-      c.ch.setLocomotion({ velocity: [c.dx! * sp, 0, c.dz! * sp], grounded: true, heading: Math.atan2(c.dx!, c.dz!), mode: 'walk' }); c.ch.update(dt);
+      const sp = c.down ? 0 : 1.4; o.x += c.dx! * sp * dt; o.z += c.dz! * sp * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
+      if (!c.down) c.ch.setLocomotion({ velocity: [c.dx! * sp, 0, c.dz! * sp], grounded: true, heading: Math.atan2(c.dx!, c.dz!), mode: 'walk' }); c.ch.update(dt);
       const far = Math.hypot(o.x - player.pos.x, o.z - player.pos.z) > 25;
       const v = leaveV.set(o.x, o.y + 1, o.z).project(camera), inView = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
       if ((far && !inView) || c.t > 30) { c.ch.object.removeFromParent(); c.ch.dispose(); leaving.splice(i, 1); }

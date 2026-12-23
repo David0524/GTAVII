@@ -158,17 +158,21 @@ const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h %
 const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b = hm(w[1]); return a <= b ? min >= a && min < b : min >= a || min < b; };
 /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
 const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && !!o.calm) || (o.type === 'escort' && !!o.target?.startsWith('npc.'));
+/** the `fail` types content declares that something acts on. player_down and busted: main.ts (wasted, arrested);
+ *  vehicle_destroyed: lostCar. essential_died: castDied. tests/missionGate.test.ts holds content to this list. */
+export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died']);
 const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
   active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean } | null = null;
-  private givers = new Map<string, { remove: () => void; x: number; z: number }>();
+  private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean }>();
   private interiorsById: Map<string, { address: string; kind?: string }>;
   checkT = 0;
   private releaseCompanion: (() => void) | null = null;
   /** a talk start's giver, kept from begin() until the first non-dialogue objective (or the mission ends) */
   private heldGiver: (() => void) | null = null;
-  private releaseHeldGiver() { const r = this.heldGiver; this.heldGiver = null; r?.(); }
+  private releaseHeldGiver() { const r = this.heldGiver; this.heldGiver = null; this.heldWho = null; r?.(); }
+  private heldWho: string | null = null;
   /** cast id of the companion now walking with the player (kept across objectives when the same) */
   private companionWho: string | null = null;
 
@@ -296,7 +300,7 @@ export class MissionRuntime {
   /** Givers to show and talk to (gameplay.bindTalk). */
   nearestTalkable(x: number, z: number, r: number) {
     let best: { id: string; name: string; x: number; z: number } | null = null, bd = r;
-    for (const [id, g] of this.givers) { const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; best = { id, name: this.missions.get(id)?.title ?? id, x: g.x, z: g.z }; } }
+    for (const [id, g] of this.givers) { if (g.down) continue; const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; best = { id, name: this.missions.get(id)?.title ?? id, x: g.x, z: g.z }; } }
     return best;
   }
   talk(missionId: string) { const m = this.missions.get(missionId); if (m && !this.active && this.status(m.id) === 'available') this.begin(m); }
@@ -340,7 +344,7 @@ export class MissionRuntime {
       if (this.triggered.has(m.id)) continue;
       const held = this.carryOn.blocks(m.id, p.x, p.z, this.absMinute()); // asked every scan: it notices the walk away
       if (m.start.type === 'talk') {
-        if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z });
+        if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z, who: m.start.who });
         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
       } else if (m.start.type === 'auto' && d < 40) { if (!held && !(m.kind === 'side' && this.mainTalkNear(at, 40))) { this.begin(m); return; } }
       else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held) { this.begin(m); return; } }
@@ -357,7 +361,7 @@ export class MissionRuntime {
     if (fromObjective === 0 && !this.retrying) this.host.checkpoint?.();
     // gameplay dr4: a talk start's giver stays in the world through the opening dialogue objectives (M3: "Talk to Delroy"
     // played to an empty kerb); enter() lets them go at the first objective that isn't a dialogue
-    const g = this.givers.get(m.id); if (g) { this.givers.delete(m.id); this.releaseHeldGiver(); this.heldGiver = g.remove; }
+    const g = this.givers.get(m.id); if (g) { this.givers.delete(m.id); this.releaseHeldGiver(); this.heldGiver = g.remove; this.heldWho = g.who; }
     this.host.state().missions[m.id] = 'active';
     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0 };
     this.host.missionBegin?.(m.id);
@@ -405,6 +409,7 @@ export class MissionRuntime {
    */
   private companionFor(m: MissionDef, idx: number): string | null {
     const o = m.objectives[idx];
+    if (o?.type === 'combat' && o.protect?.startsWith('char.')) return o.protect; // the one to protect has to be there
     const who = o && (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : undefined;
     if (who) return who.startsWith('char.') ? who : null;
     const giver = m.start.type === 'auto' && m.start.who?.startsWith('char.') ? m.start.who : null;
@@ -563,6 +568,14 @@ export class MissionRuntime {
     }
   }
 
+  /**
+   * A story character was killed (gameplay essentialKilled). One who is in the running mission's scene fails it. A giver
+   * killed at his mark before the job starts can't be talked to; he is back once the player has left and come again.
+   */
+  castDied(id: string, name: string) {
+    for (const g of this.givers.values()) if (g.who === id) g.down = true;
+    if (this.active && (id === this.companionWho || id === this.heldWho)) this.fail(`${name} died`);
+  }
   /** gameplay events: 'wasted' | 'arrested' */
   fail(reason: string) {
     const a = this.active; if (!a) return;
