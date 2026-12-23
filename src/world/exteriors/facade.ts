@@ -157,20 +157,20 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     if (h.arch) { const N = 6, arc: [number, number, number][] = [], base: [number, number, number][] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([c2 + r2 * Math.cos(t), h.y1 + r2 * Math.sin(t), 0.015]); base.push([c2 + r2 * Math.cos(t), h.y1, 0.015]); } k.strip('glass', base, arc); }
     k.rgb = null; k.uvMap = null; return;
   }
-  const inset = depth; // glass plane
+  const inset = depth, back = inset + 0.05; // glass plane; the reveal runs 1 cm past the glass (it stopped 4 cm short of it: slits of sky beside every window)
   // jambs: darker toward the back (contact occlusion the GTAO pass refines)
-  k.poly(wallMat, [[h.s0, h.y0, 0], [h.s0, h.y0, -inset], [h.s0, h.y1, -inset], [h.s0, h.y1, 0]], [1, 0, 0], [g0 * 0.8, g0 * 0.35, g0 * 0.35, g0 * 0.8]);
-  k.poly(wallMat, [[h.s1, h.y0, -inset], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -inset]], [-1, 0, 0], [g0 * 0.35, g0 * 0.8, g0 * 0.8, g0 * 0.35]);
+  k.poly(wallMat, [[h.s0, h.y0, 0], [h.s0, h.y0, -back], [h.s0, h.y1, -back], [h.s0, h.y1, 0]], [1, 0, 0], [g0 * 0.8, g0 * 0.35, g0 * 0.35, g0 * 0.8]);
+  k.poly(wallMat, [[h.s1, h.y0, -back], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -back]], [-1, 0, 0], [g0 * 0.35, g0 * 0.8, g0 * 0.8, g0 * 0.35]);
   const r = (h.s1 - h.s0) / 2, cx = h.s0 + r;
   if (!h.arch) {
-    k.poly(wallMat, [[h.s0, h.y1, 0], [h.s0, h.y1, -inset], [h.s1, h.y1, -inset], [h.s1, h.y1, 0]], [0, -1, 0], [g0 * 0.45, g0 * 0.25, g0 * 0.25, g0 * 0.45]);
+    k.poly(wallMat, [[h.s0, h.y1, 0], [h.s0, h.y1, -back], [h.s1, h.y1, -back], [h.s1, h.y1, 0]], [0, -1, 0], [g0 * 0.45, g0 * 0.25, g0 * 0.25, g0 * 0.45]);
   } else {
-    const N = 10, front: [number, number, number][] = [], back: [number, number, number][] = [];
-    for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); const p = [cx + r * Math.cos(t), h.y1 + r * Math.sin(t)]; front.push([p[0], p[1], 0]); back.push([p[0], p[1], -inset]); }
-    k.grime = g0 * 0.6; k.strip(wallMat, front, back, true); k.grime = g0;
+    const N = 10, front: [number, number, number][] = [], rear: [number, number, number][] = [];
+    for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); const p = [cx + r * Math.cos(t), h.y1 + r * Math.sin(t)]; front.push([p[0], p[1], 0]); rear.push([p[0], p[1], -back]); }
+    k.grime = g0 * 0.6; k.strip(wallMat, front, rear, true); k.grime = g0;
   }
   // sill bed (the stone sill sits on top, outside)
-  k.poly('stone', [[h.s0, h.y0, -inset], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, -inset]], [0, 1, 0], g0 * 0.8);
+  k.poly('stone', [[h.s0, h.y0, -back], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, -back]], [0, 1, 0], g0 * 0.8);
   // sash: outer frame, meeting rail (1-over-1 double hung, 1880s), glass behind
   const fd = -inset + 0.02, ft = 0.07, fz = 0.05;
   const top = h.y1;
@@ -190,13 +190,14 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   // LOD1 builds no sash boxes: the glass then runs to the reveal (no 7 cm gap round it, where the sky showed through
   // as a white rim at High; 0 extra tris, where a flat frame cost 10 a window)
   const fo = G === 0 ? ft : 0;
-  const halfW = r - fo, gy0 = ac ? mid + 0.035 : h.y0 + fo;
+  const halfW = r - fo, gy0 = ac && G === 0 ? mid + 0.035 : h.y0 + fo; // (past the near tier the pane runs down behind the cabinet, which has no side panels there)
   const blindBottom = win.blind > 0 ? (top - fo - gy0) * (1 - win.blind) : 99;
   k.rgb = glassRGB(win.lit, win.seed, halfW, blindBottom, G === 1 ? h.y1 - h.y0 + (h.arch ? halfW : 0) : 0); k.uvMap = (s, y) => [s - cx, y - gy0];
-  k.wall('glass', h.s0 + fo, h.s1 - fo, gy0, top - fo, fd - fz - 0.01);
+  const tuck = fo ? 0.03 : 0; // the pane's edge sits behind its frame, or the 1 cm between them opens at a slant
+  k.wall('glass', h.s0 + fo - tuck, h.s1 - fo + tuck, gy0 - tuck, top - fo + (h.arch ? 0 : tuck), fd - fz - 0.01);
   if (h.arch) {
     const N = 10, arc: [number, number, number][] = [], base: [number, number, number][] = [];
-    for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([cx + (r - fo) * Math.cos(t), h.y1 + (r - fo) * Math.sin(t), fd - fz - 0.01]); base.push([cx + (r - fo) * Math.cos(t), h.y1 - fo, fd - fz - 0.01]); }
+    for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([cx + (r - fo + tuck) * Math.cos(t), h.y1 + (r - fo + tuck) * Math.sin(t), fd - fz - 0.01]); base.push([cx + (r - fo) * Math.cos(t), h.y1 - fo, fd - fz - 0.01]); }
     k.strip('glass', base, arc);
   }
   k.rgb = null; k.uvMap = null;
@@ -220,11 +221,11 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   if (h.arch && G === 0) k.box('sash', h.s0, h.s1, h.y1 - ft, h.y1, fd - fz, fd, []); // fanlight bar
   if (ac) {
     // window AC unit (1974: everywhere): cabinet through the opening, out past the wall face, a louvred front, side curtains
-    const a0 = cx - 0.33, a1 = cx + 0.33, y0 = h.y0 + 0.04, y1 = mid - 0.04;
+    const a0 = cx - 0.33, a1 = cx + 0.33, y0 = h.y0 + 0.04, y1 = mid - 0.03;
     k.grime = 0.8; k.box('acunit', a0, a1, y0, y1, fd - 0.05, 0.32, G === 0 ? ['back'] : ['back', 'top'], 0.9, 0.6); // (its top is never seen from the street above ~11 m)
     if (G === 0) {
       k.grime = 0.45; for (let yy = y0 + 0.06; yy < y1 - 0.05; yy += 0.13) k.box('acunit', a0 + 0.04, a1 - 0.04, yy, yy + 0.016, 0.32, 0.335, ['back', 'bottom', 'left', 'right']); // louvres: front and top faces only (hero budget)
-      k.grime = 0.7; k.wall('acunit', h.s0 + ft, a0, y0, y1, fd - fz); k.wall('acunit', a1, h.s1 - ft, y0, y1, fd - fz); // side panels: front faces only
+      k.grime = 0.7; k.wall('acunit', h.s0 + ft - 0.02, a0 + 0.02, y0 - 0.02, y1 + 0.03, fd - fz); k.wall('acunit', a1 - 0.02, h.s1 - ft + 0.02, y0 - 0.02, y1 + 0.03, fd - fz); // side panels: front faces only
     } else { k.grime = 0.35; k.wall('acunit', a0 + 0.04, a1 - 0.04, y0 + 0.05, y1 - 0.05, 0.322); } // LOD1: one dark grille panel
     if (G === 0) k.bar('iron', [cx, y0 - 0.02, 0.3], [cx, h.y0 - 0.35, 0.0], 0.03); // bracket to the wall below the sill
     // condensate drip: a dark wet run down the wall from under the cabinet (rust-brown, narrow)
@@ -431,7 +432,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       const lit2 = ((i + phase) * 7) % 3 !== 1; // as the higher tiers: two bays in three open
       k.rgb = shopRGB(lit2, (i * 0.618 + salt) % 1, (b - a) / 2, entries?.[i]?.kindId ?? 0, h - 1.05 - 0.55); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55]; // (the glass's real top: with the default the room's ceiling cut across it, white and black)
       // 2 cm proud of the wall line: interiors' unit fronts sit on d = 0 and z-fought this glass into white noise
-      k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.05, 0.02); k.rgb = null; k.uvMap = null;
+      k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null;
       if (lit2 || entries?.[i]?.unit) { // the pavement light pool on Low too (2 tris)
         const m2 = (a + b) / 2; k.rgb = [0.7 + ((i * 0.618) % 1) * 0.5, (b - a) / 2 - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - m2, d2 - 0.02];
         pavePool(k, a - 2.2, b + 2.2, 0.02, 3.4); k.rgb = null; k.uvMap = null;
@@ -447,6 +448,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.poly('shopfront', [[a, -0.5, 0], [a, -0.5, glassD], [a, h - 1.0, glassD], [a, h - 1.0, 0]], [1, 0, 0], 0.5);
     k.poly('shopfront', [[b, -0.5, glassD], [b, -0.5, 0], [b, h - 1.0, 0], [b, h - 1.0, glassD]], [-1, 0, 0], 0.5);
     k.poly('shopfront', [[a, h - 1.0, 0], [a, h - 1.0, glassD], [b, h - 1.0, glassD], [b, h - 1.0, 0]], [0, -1, 0], 0.4);
+    k.grime = 0.5; k.wall('shopfront', a - 0.1, b + 0.1, h - 1.08, h - 0.8, glassD - 0.03); k.grime = 0.6; // the head above the glass (it stops 5 cm under the soffit)
     // the recess floor: a stone threshold at the level of the shop's own floor (one front, but each shop on its own ground: engine
     // cuts the pavement to that floor, and its bright panel stood up in front of the bulkheads), its riser down past the pavement
     const thr = Math.max(-0.45, Math.min(0.5, floors?.[i] ?? 0)) + 0.015;
