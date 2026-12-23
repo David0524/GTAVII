@@ -55,10 +55,28 @@
       try { const gt = T.gameplay && T.gameplay.g && T.gameplay.g.timings; if (gt) for (const k of ['frameMs', 'preMs', 'pedsMs', 'aiMs', 'worldMs', 'tailMs', 'policeMs']) if (typeof gt[k] === 'number') sec['(gp.' + k + ')'] = +gt[k].toFixed(3); } catch { /* */ } P.sections.push(sec); cur = { cpu: +(t - t0).toFixed(3) }; } sec = null; en(); };
     // which object/material is drawing when the GL backend blocks on a program link (shader compile on first sight)
     const R = T.renderer, ro = R.renderObject;
+    let dStack = null;
+    const drawWin = () => { const ph = P.phase, t = performance.now(), a = P.phaseAt[P.phaseAt.length - 1][1]; const w = ph === 'dialogue' ? (t - a < 25000 ? 'start' : null) : ph === 'walk' ? 'walk' : null; if (!w) return null;
+      const W = ((P.drawBy = P.drawBy || {})[w] = P.drawBy[w] || { frames: 0, last: -1, by: {} }); if (W.last !== P.frames.length) { W.last = P.frames.length; W.frames++; } return W; };
+    if (globalThis.__perfDrawBy && R.backend) { // names on links: fragment program -> the object and material queued with it
+      const B = R.backend, fl = new WeakMap(), cr = B.createRenderPipeline, gt = B.get;
+      B.createRenderPipeline = function (r, ...a) { try { const f = r.pipeline && r.pipeline.fragmentProgram; if (f && !fl.has(f)) fl.set(f, `${path(r.object)} [${r.material.name || r.material.type}]`); } catch { /* */ } return cr.call(this, r, ...a); };
+      B.get = function (o) { if (o && o.stage === 'fragment') P.lastFrag = [fl.get(o) || '?', o.name || '?', (o.code || '').length]; return gt.call(this, o); };
+    }
     if (typeof ro === 'function') R.renderObject = function (object, scene, camera, geometry, material, ...rest) {
       const prev = P.cur; P.cur = { object, material: material || object.material };
-      if (globalThis.__perfDrawBy && phaseIdx() >= 2) { const k = `${scene?.name || ''}|` + path(object).split('/').slice(0, 3).join('/').replace(/\d{2,}/g, '#'); (P.drawBy = P.drawBy || {})[k] = (P.drawBy[k] || 0) + 1; if (P.drawByF !== P.frames.length) { P.drawByF = P.frames.length; P.drawByN = (P.drawByN || 0) + 1; } }
+      const win = globalThis.__perfDrawBy ? drawWin() : null; if (!win) {
       try { return ro.call(this, object, scene, camera, geometry, material, ...rest); } finally { P.cur = prev; }
+      }
+      // --drawby: draw calls, triangles and own CPU ms per owner and pass, nested renders (PostFX, shadows) taken out
+      const I = R.info.render, d0 = I.drawCalls, k0 = I.triangles, q0 = performance.now(), up = dStack; dStack = { d: 0, k: 0, ms: 0 };
+      try { return ro.call(this, object, scene, camera, geometry, material, ...rest); } finally {
+        const d = I.drawCalls - d0, k = I.triangles - k0, ms = performance.now() - q0, me = dStack; dStack = up; P.cur = prev;
+        if (up) { up.d += d; up.k += k; up.ms += ms; }
+        const sn = scene && scene.name || 'Scene', pass = /^Shadow Map/.test(sn) ? 'shadow' : 'main', mt = material || object.material;
+        const seg = path(object).split('/'), ix = Math.max(0, seg.findIndex((x) => /^(Scene|Shadow Map)/.test(x)) + 1), key = `${pass}|${seg.slice(ix, ix + 3).join('/').replace(/\d+/g, '#')}|${(mt && (mt.name || mt.type)) || '?'}`;
+        const e = (win.by[key] = win.by[key] || [0, 0, 0, 0]); e[0] += d - me.d; e[1] += k - me.k; e[2] += ms - me.ms; e[3]++;
+      }
     };
     // node-material setup calls in play (a material rebuilding its node graph after the first frame): which ones
     P.setups = []; // [t, phase, what]
@@ -132,6 +150,7 @@
   WebGL2RenderingContext.prototype.linkProgram = function (prog) {
     try { const c = P.cur, m = c && c.material; if (c) linkOf.set(prog, `${path(c.object)} [${m ? (m.name || m.type) : '?'}]`);
       const k = m ? (m.name || m.type) : '(no drawing object)'; (P.linkLabels = P.linkLabels || {})[k] = (P.linkLabels[k] || 0) + 1; } catch { /* */ }
+    if (globalThis.__perfDrawBy) { const l = P.lastFrag || ['?', '?', 0]; (P.linkLog = P.linkLog || []).push([performance.now(), P.phase, ...l]); if (!linkOf.has(prog)) linkOf.set(prog, l[0]); P.lastFrag = null; }
     P.linksIssued = (P.linksIssued || 0) + 1; return lpo.call(this, prog);
   };
   // audio starts (AudioBufferSourceNode / media elements): does sound begin before the picture? [t, kind]

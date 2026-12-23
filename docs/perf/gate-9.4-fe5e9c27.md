@@ -107,3 +107,9 @@ NG_EMU (High twice per build, Medium once):
 - **The long link repeats at the same point**, about 2 s after the walk phase ends, following a burst of 17 links as it ends. By oversight's rule that is a fail.
 - **Caveat: its length is not a hardware prediction.** The shim reports a link complete after 3 frames, finished or not, and three then blocks on it. In the 9.4 runs without the extension no link took longer than 60 ms. What does carry over is that 9.4 issues many more links during play.
 - Cast is correct in every 9.4 run at play start and +30 s; Mayhew is present from play start.
+
+## Gates for the next 9.4 head (oversight, 12-23)
+The FAIL stands; 83fe5015 will not ship. Its High soak was stopped unfinished, so there is no soak result.
+- Textures + RTs: at most live 3a883d02 + 25%, on Low, Medium and High. RSS is reported beside it; a rise over 25% needs an explanation but is not an automatic fail.
+- Against 9.3.4, same view and route, every tier: draws at most +10%, main-loop CPU at most +10%, play median frame at most +10%, card worst frame within run-to-run spread, at most 5 links during play.
+- The 30-min soak runs only on a head that passes everything else.
