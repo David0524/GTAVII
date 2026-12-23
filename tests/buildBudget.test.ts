@@ -56,6 +56,18 @@ test('a person is drawn whole or not at all', () => {
   const hat = obj({ name: 'x hat' }); x[0].parent!.add(hat); x.push(hat); // a new part of someone already in the picture
   f.drawn.length = 0; b.frame(0, () => { h(obj({ name: 'new' })); for (const p of x) h(p); }); assert.ok(f.drawn.includes('x hat'));
 });
+test('with no budget at all, everyone is complete or absent in every frame, and all of them arrive', () => {
+  const f = fake(10), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now), PARTS = ['body', 'head', 'hands', 'hair', 'shoes'];
+  const crowd = Array.from({ length: 6 }, (_, i) => { const g = new THREE.Group(); g.name = `character:ped:${i}`; g.add(...PARTS.map((p) => obj({ name: `${i} ${p}` }))); return g; });
+  // three draws by depth and material, not person by person: parts of different people interleave, another way each frame
+  const all = crowd.flatMap((g) => g.children); let whole = 0;
+  for (let n = 0; n < 200 && whole < crowd.length; n++) {
+    f.drawn.length = 0; const order = all.map((o, i) => [((i * 7 + n * 11) % 31) + i / 100, o] as const).sort((x, y) => x[0] - y[0]);
+    b.frame(0, () => { for (const [, o] of order) (f.r._handleObjectFunction as (o: unknown) => void)(o); });
+    whole = 0; for (let i = 0; i < crowd.length; i++) { const k = f.drawn.filter((d) => d.startsWith(`${i} `)).length; assert.ok(k === 0 || k === PARTS.length, `frame ${n}, person ${i}: ${k} of ${PARTS.length} parts`); if (k) whole++; }
+  }
+  assert.equal(whole, crowd.length);
+});
 test('an object disposed before it was ever built does not release bindings it never took', () => {
   const f = fake(1), released: object[] = [], dropped: object[] = [], done = {}, never = {}, data = new Map<object, object>([[done, { initialized: true }]]);
   const B = { get: (o: object) => data.get(o) ?? {}, delete: (o: object) => { dropped.push(o); }, deleteForRender: (o: object) => { released.push(o); } };
