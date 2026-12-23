@@ -5,17 +5,14 @@ import collections, json, sys
 J = {int(k): v for k, v in json.load(open(sys.argv[1])).items()}
 EYE = {  # looked at front and side, one by one
  'not clearly adult at a glance': [8, 34, 44, 82, 87, 89, 96, 99, 147, 154, 194, 211, 240, 247],
- 'neck another colour than the face': [210, 215, 235, 138],
  'stripes swirl': [29, 41, 176, 205],
  'hair silhouette lost (big afro)': [61, 226, 239],
  'light waist band': [57, 63],
  'bald crown: the fringe reads as a headband': [40, 107, 113, 119, 202],  # seen in the street
 }
-SEAM = 'Female_Adult_01'  # brown patch under the chin on the full-detail person too: characters to fix, then bake again
 rej = {i: why for why, ids in EYE.items() for i in ids}
 def no(i, why): rej.setdefault(i, why)
 for i, o in J.items():
-    if o['head'] == SEAM: no(i, 'neck patch on this head')
     if o['hem'] >= .27: no(i, 'ballooning hems')
     if o['band'] > 40: no(i, 'light waist band')
     if o['hair'] < .78: no(i, 'hair slab')
