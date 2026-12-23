@@ -56,8 +56,8 @@ export function genPawn(c: GenCtx) {
   if (clearOfDoor(s, s.x0 + 0.5, s.x0 + 0.5 + Math.max(1, s.x1 - s.x0 - 2), s.z1 - 1.4)) P.displayCase(k, wallFrame(s, 'z1', 0.5, 1.4), Math.max(1, s.x1 - s.x0 - 2), { goods: 'watches' });   // a shallow pawnshop has no room for the back L
   const of = wallFrame(s, opp(side), 0.8, 0.4);
   P.shelves(k, of, D - 1.6, { goods: 'hardware', h: 2.4, levels: 4, d: 0.4, fill: SLICE_ID.test(c.unit.id) ? 0 : 0.08 });
-  goodsStrips(k, of, D - 1.6, { h: 2.4, d: 0.4, levels: 4, row: 7, seed: `${c.unit.id}p`, from: SLICE_ID.test(c.unit.id) ? (k.low ? nearZ(k, s) + 1 : s.z1) : undefined });
-  if (SLICE_ID.test(c.unit.id)) k.variant('goods', { lod: 'near' }, () => pledges(k, of, D - 1.6, { h: 2.4, d: 0.4, levels: 4 }, (k.low ? nearZ(k, s) + 1 : s.z1), `${c.unit.id}p`));   // slice review: radios, cameras and TVs from the goods atlas, not grey cubes
+  goodsStrips(k, of, D - 1.6, { h: 2.4, d: 0.4, levels: 4, row: 7, seed: `${c.unit.id}p`, from: SLICE_ID.test(c.unit.id) ? (k.low ? nearZ(k, s) + 1.8 : s.z1) : undefined });
+  if (SLICE_ID.test(c.unit.id)) k.variant('goods', { lod: 'near' }, () => pledges(k, of, D - 1.6, { h: 2.4, d: 0.4, levels: 4 }, (k.low ? nearZ(k, s) + 1.8 : s.z1), `${c.unit.id}p`));   // slice review: radios, cameras and TVs from the goods atlas, not grey cubes
   if (!SLICE_ID.test(c.unit.id)) for (let a = 0.6; a < D - 1; a += 0.55) {   // guitars hung by the neck (slice sidewalk review: they were flat boards): lower and upper bouts, waist, sound hole, neck, headstock
     const [wx, wz] = P.toWorld(wallFrame(s, opp(side), a, 0.06), 0, 0), gm = r.pick([M.wood, M.woodLight, M.paintRed, M.black]), cy = Math.min(2.4, c.H - 1.0);
     k.obox(wx, cy, wz, 0.19, 0.19, 0.05, of.yaw, gm); k.obox(wx, cy + 0.27, wz, 0.14, 0.13, 0.05, of.yaw, gm); k.obox(wx, cy + 0.15, wz, 0.12, 0.06, 0.05, of.yaw, gm);

@@ -99,10 +99,10 @@ export function genCorwin(c: GenCtx) {
     k.cyl(bx, 1.05, bz, 0.055, 0.014, tint(M.black, '#181410'), 16); k.cyl(bx, 1.064, bz, 0.048, 0.036, tint(M.chrome, '#c8b890'), 16, { r1: 0.014 });
     k.cyl(bx, 1.1, bz, 0.005, 0.015, tint(M.chrome, '#c8b890'), 6); k.cyl(bx, 1.115, bz, 0.01, 0.005, tint(M.chrome, '#c8b890'), 8); }
   // photoreal pass v2 (oversight: walls were "large flat planes with blotchy procedural smudges"): on each long lobby wall
-  // a dark stained wainscot to 1.1 m (panels between stiles, a real chair rail and skirting, proud of the plaster), the
+  // an oxblood-painted wainscot to 1.1 m, its rails still dark stained (oversight, HDR review: cream above, the oxblood kept as the lower band; panels between stiles, a real chair rail and skirting, proud of the plaster), the
   // nicotine gradient darkening toward the ceiling, and peeling paint high up where the steam pipes sweat. Local hashes only
   const wainscotX = (wx: number, nx: number, za: number, zb: number, skips: [number, number][]) => {
-    const PAN = tint(M.woodDark, '#3a2014'), RAIL = tint(M.woodDark, '#2a170e'), at = (d: number) => wx + nx * d;
+    const PAN = tint(M.paintBrown, '#5c3026'), RAIL = tint(M.woodDark, '#2a170e'), at = (d: number) => wx + nx * d;
     const bx = (d0: number, d1: number, y0: number, y1: number, z0: number, z1: number, m: typeof PAN) => k.box(Math.min(at(d0), at(d1)), y0, z0, Math.max(at(d0), at(d1)), y1, z1, m, { occlude: false });
     const runs: [number, number][] = []; let z = za;
     for (const [s0, s1] of [...skips].sort((p, q) => p[0] - q[0])) { if (s0 > z) runs.push([z, s0]); z = Math.max(z, s1); }
@@ -186,7 +186,7 @@ export function genCorwin(c: GenCtx) {
       { const xa = colX + sx * 0.278, xb = colX + sx * 0.283, za = z + sz * 0.266, zb = z + sz * 0.283; k.box(Math.min(xa, xb), y, Math.min(za, zb), Math.max(xa, xb), y + hh * 0.6, Math.max(za, zb), tint(M.plasterCream, '#8e7656'), { occlude: false }); } }
     for (const [ax, az] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const xa = colX + (ax ? ax * 0.283 : -0.27), xb = colX + (ax ? ax * 0.287 : 0.27), za = z + (az ? az * 0.283 : -0.27), zb = z + (az ? az * 0.287 : 0.27);
       k.box(Math.min(xa, xb), 0.2, Math.min(za, zb), Math.max(xa, xb), 0.42, Math.max(za, zb), tint(LOBBY_WALL, '#8d8067'), { occlude: false }); }
-    k.box(colX - 0.28, 0, z - 0.28, colX + 0.28, H, z + 0.28, LOBBY_WALL, { collide: 'cover' }); k.box(colX - 0.3, 0, z - 0.3, colX + 0.3, 0.2, z + 0.3, M.woodDark, { occlude: false }); }
+    k.box(colX - 0.28, 0, z - 0.28, colX + 0.28, H, z + 0.28, LOBBY_WALL, { collide: 'cover' }); k.box(colX - 0.3, 0, z - 0.3, colX + 0.3, 0.2, z + 0.3, M.woodDark, { occlude: false }); k.box(colX - 0.2845, 0.2, z - 0.2845, colX + 0.2845, 1.1, z + 0.2845, tint(M.paintBrown, '#5c3026'), { occlude: false }); k.box(colX - 0.292, 1.1, z - 0.292, colX + 0.292, 1.125, z + 0.292, tint(M.woodDark, '#2a170e'), { occlude: false }); }
   // sofas + lamp tables along the left wall, framed pictures above (art slots), one empty hook
   for (let q = 0; q < 2; q++) {
     const z = WALL_T + 2.4 + q * 2.6; if (z > zl - 1.4) break;

@@ -57,15 +57,16 @@ function stocked(k: Kit, x0: number, z: number, len: number, h: number, lv: numb
 }
 
 /** real goods stand on the shelves up to this z (the first metres the player walks past), painted cards beyond it */
-export const nearZ = (k: Kit, s: ShopShell) => s.z0 + (k.low ? 2.9 : 4.4);
+export const nearZ = (k: Kit, s: ShopShell) => s.z0 + (k.low ? 2.1 : 3.4);
 /** Modelled groceries on a P.shelves run, in front of z = `to`: runs of one product, two ranks deep, each item a little
  *  turned, some sold through, one now and then on its side. Bodies are solids; fronts and labels are 'shop_pack' paintings
  *  (label cards wrap the can). A pale back panel shows through the gaps. Call inside k.variant(.., { lod: 'near' }, ..): one
  *  merged mesh a shop, swapped for the painted strips when the player is further off. */
 export function realGoods(k: Kit, f: { x: number; z: number; yaw: number }, len: number, o: { h: number; d: number; levels: number }, to: number, seed: string) {
-  const R = rng(seed + 'goods'), step = (o.h - 0.25) / o.levels, seg = k.low ? 6 : 10;
-  const zAt = (x: number) => P.toWorld(f, x, 0)[1];
-  let a = 0, b = len; if (zAt(0) > zAt(len)) { while (a < len && zAt(a) >= to) a += 0.05; } else while (b > 0 && zAt(b) >= to) b -= 0.05;
+  const R = rng(seed + 'goods'), step = (o.h - 0.25) / o.levels, seg = k.low ? 6 : 8;
+  // whole segments, the same ones goodsStrips (common.ts) hides near the front: no bare shelf between goods and cards
+  const nSeg = Math.max(1, Math.ceil((len - 0.04) / 1.25)), segW = (len - 0.04) / nSeg; let a = len, b = 0;
+  for (let q = 0; q < nSeg; q++) if (P.toWorld(f, 0.02 + segW * (q + 0.5), o.d * 0.82)[1] < to) { a = Math.min(a, 0.02 + segW * q); b = Math.max(b, 0.02 + segW * (q + 1)); }
   if (b - a < 0.3) return;
   P.pbox(k, f, a, 0.02, o.d - 0.02, b, o.h - 0.02, o.d - 0.01, tint(M.enamelCream, k.low ? '#6e6852' : '#b9b092'), { occlude: false });
   let last = -1, prev = -1;
@@ -77,7 +78,7 @@ export function realGoods(k: Kit, f: { x: number; z: number; yaw: number }, len:
       const run = 3 + Math.floor(R() * 3.99), stack = p.h * 2 < room && p.k !== 'bottle' ? 2 : 1;
       for (let q = 0; q < run && x < b - p.w; q++, x += p.w + 0.006 + R() * 0.01) for (const rank of [0, 1]) {
         if (rank === 0 && R() < 0.2) continue;                                      // sold: the next one back shows
-        if (rank === 1 && R() < 0.35) continue;
+        if (rank === 1 && (R() < 0.52 || k.low)) continue;
         const depth = p.k === 'box' ? Math.min(0.09, p.w * 0.45) : p.w, lz = 0.045 + rank * (Math.max(0.11, depth + 0.03)) + R() * 0.02 + depth / 2, [wx, wz] = P.toWorld(f, x + p.w / 2, lz), yw = f.yaw + (R() - 0.5) * (p.k === 'box' ? 0.22 : 0.9);
         for (let u = 0; u < (rank === 0 ? (R() < 0.7 ? stack : 1) : stack); u++) { const y0 = y + u * p.h;
           packItem(k, pi, wx, y0, wz, yw, seg, depth);
@@ -148,12 +149,12 @@ export function useWear(k: Kit, s: ShopShell, seed: string, o: { tiles?: Mat; le
     const a = x + n * 0.037;
     for (let q = 0; q < 2; q++) grime(k, [a + n * 0.001 * q, q ? 0.36 : 0.95, s.z0 + 0.05], [0, 0, L], [0, q ? -0.36 : -0.95, 0], [n, 0, 0]);   // up from the floor, twice: soft, then thick at the foot
     grime(k, [x + n * 0.75, 0.0045, s.z0 + 0.05], [0, 0, L], [-n * 0.72, 0, 0], [0, 1, 0]); grime(k, [x + n * 0.9, s.H - 0.004, s.z0 + 0.05], [0, 0, L], [-n * 0.88, 0, 0], [0, -1, 0]);
-    for (let q = 0; q < (k.low ? 14 : 44); q++) { const z = s.z0 + 0.3 + R() * (L - 0.6), y = R() < 0.6 ? 0.18 + R() * 0.4 : 1.2 + R() * 0.45, w = 0.03 + R() * R() * 0.3, d = y > 1.16 ? 0.0015 : 0.0225; k.box(Math.min(x + n * d, x + n * (d + 0.001)), y, z, Math.max(x + n * d, x + n * (d + 0.001)), y + 0.003 + R() * 0.007, z + w, R() < 0.75 ? DK : tint(M.paper, '#8a7a60'), { occlude: false }); }   // scuffs
+    for (let q = 0; q < (k.low ? 8 : 44); q++) { const z = s.z0 + 0.3 + R() * (L - 0.6), y = R() < 0.6 ? 0.18 + R() * 0.4 : 1.2 + R() * 0.45, w = 0.03 + R() * R() * 0.3, d = y > 1.16 ? 0.0015 : 0.0225; k.box(Math.min(x + n * d, x + n * (d + 0.001)), y, z, Math.max(x + n * d, x + n * (d + 0.001)), y + 0.003 + R() * 0.007, z + w, R() < 0.75 ? DK : tint(M.paper, '#8a7a60'), { occlude: false }); }   // scuffs
     for (let q = 0; q < (k.low ? 3 : 8); q++) k.wallBlob(x + n * 0.002, n, s.z0 + 0.6 + R() * (L - 1.2), 1.35 + R() * 1.3, 0.04 + R() * 0.13, 0.03 + R() * 0.1, tint(M.concrete, R() < 0.5 ? '#a89f88' : '#8f8468'), 0.55, 11);   // paint knocked off to the plaster
     if (o.tiles) for (let q = 0; q < (k.low ? 5 : 16); q++) { const z = s.z0 + 0.3 + Math.floor(R() * (L - 0.6) / 0.15) * 0.15, y = 0.225 + Math.floor(R() * 10) * 0.075; k.box(Math.min(x + n * 0.0205, x + n * 0.0222), y + 0.003, z + 0.003, Math.max(x + n * 0.0205, x + n * 0.0222), y + 0.072, z + 0.147, R() < 0.35 ? tint(M.concrete, '#5a5044') : tint(o.tiles, ['#a89a78', '#d2caaf', '#97907e'][Math.floor(R() * 3)]), { occlude: false }); }
   }
   const W = s.x1 - s.x0;
-  for (let q = 0; q < (k.low ? 14 : 46); q++) { const z = s.z0 + 0.3 + R() * R() * L, x = s.x0 + 0.5 + R() * (W - 1); k.cyl(x, 0.0008, z, 0.008 + R() * 0.012, 0.0012, DK, 6); }   // gum
+  for (let q = 0; q < (k.low ? 8 : 46); q++) { const z = s.z0 + 0.3 + R() * R() * L, x = s.x0 + 0.5 + R() * (W - 1); k.cyl(x, 0.0008, z, 0.008 + R() * 0.012, 0.0012, DK, 6); }   // gum
   for (let q = 0; q < 3; q++) { const x = s.x0 + 0.7 + R() * (W - 2.2), z = s.z0 + 1.4 + R() * (L - 3), w = 0.45 + R() * 0.5, tone = R() < 0.5 ? 0.74 : 1.18; k.box(x, 0, z, x + w, 0.0011 + q * 0.0002, z + w * (0.7 + R() * 0.6), { ...s.floor, c: s.floor.c.map((v) => v * tone) as [number, number, number] }, { occlude: false }); }   // patched lino
   for (let q = 0; q < (k.low ? 2 : 5); q++) paperLitter(k, s.x0 + 0.6 + R() * (W - 1.2), 0.001, s.z0 + 1.6 + R() * (L - 2.4));
   for (const [x0, y, z0, x1, z1] of o.ledges ?? []) k.box(x0, y, z0, x1, y + 0.0015, z1, tint(M.concrete, '#a29884', { wear: 0.9 }), { occlude: false });   // dust
@@ -169,7 +170,8 @@ function loop(k: Kit, f: Fr, cx: number, cz: number, hw: number, hd: number, r: 
 /** an upholstered pad: a plump, smooth-shaded slab w x d, y0..y1, leaning back by `lean` a metre, a welt of piping round it at `pipe` (0..1 of its height) */
 function pad(k: Kit, f: Fr, cx: number, cz: number, w: number, d: number, y0: number, y1: number, m: Mat, o: { lean?: number; pipe?: number; r?: number } = {}) {
   const h = y1 - y0, L = o.lean ?? 0, r = o.r ?? 0.05, at = (t: number, inset: number) => loop(k, f, cx, cz + L * h * t, w / 2 - inset, d / 2 - inset, r, y0 + h * t), e = Math.min(0.03, d * 0.2, h * 0.45), te = e / h;
-  k.loft([at(0, e * 0.7), at(te * 0.5, e * 0.12), at(te * 1.2, 0), at(1 - te * 1.2, 0), at(1 - te * 0.4, e * 0.3), at(1, e * 1.1), at(1.0 + 0.004 / h, Math.min(w, d) / 2 - 0.004)], m);   // closed by a last small ring: the crown shades smoothly
+  const shut = at(1.0 + 0.004 / h, Math.min(w, d) / 2 - 0.004);
+  if (k.low) k.loft([at(0, e * 0.3), at(1 - te, 0), at(1, e), shut], m); else k.loft([at(0, e * 0.7), at(te * 0.5, e * 0.12), at(te * 1.2, 0), at(1 - te * 1.2, 0), at(1 - te * 0.4, e * 0.3), at(1, e * 1.1), shut], m);   // closed by a last small ring: the crown shades smoothly
   if (o.pipe !== undefined && !k.low) { const y = o.pipe; k.loft([at(y - 0.006 / h, -0.001), at(y, -0.007), at(y + 0.006 / h, -0.001)], tint(M.enamelCream, '#d8ccb0')); }
 }
 /** pressed seams and folds across a pad: thin dark lines in frame f from local a to b */
@@ -177,8 +179,10 @@ const seam = (k: Kit, f: Fr, a: [number, number, number], b: [number, number, nu
 const darker = (m: Mat, t: number): Mat => ({ ...m, c: m.c.map((v) => v * t) as [number, number, number] });
 /** a turned shape: rings of [radius, y] round (x, z), smooth */
 function turned(k: Kit, x: number, z: number, prof: [number, number][], m: Mat, seg = 16, cap = true) {
-  const n = k.low ? Math.max(6, seg >> 1) : seg; if (cap) prof = [...prof, [0.001, prof[prof.length - 1][1]]]; k.loft(prof.map(([r, y]) => Array.from({ length: n }, (_, j) => { const a = j / n * Math.PI * 2; return [x + Math.cos(a) * r, y, z - Math.sin(a) * r] as [number, number, number]; })), m);
+  const n = k.low ? Math.max(6, seg >> 1) : seg; if (k.low && prof.length > 5) prof = prof.filter((_, i) => i % 2 === 0 || i === prof.length - 1); if (cap) prof = [...prof, [0.001, prof[prof.length - 1][1]]]; k.loft(prof.map(([r, y]) => Array.from({ length: n }, (_, j) => { const a = j / n * Math.PI * 2; return [x + Math.cos(a) * r, y, z - Math.sin(a) * r] as [number, number, number]; })), m);
 }
+/** Low: arm pads are plain blocks and chair tubes have three sides (45k / 20k vertices a shop, oversight) */
+const armPad = (k: Kit, f: Fr, X: number, z: number, w: number, d: number, y0: number, y1: number, m: Mat, r: number) => { if (k.low) P.pbox(k, f, X - w / 2, y0, z - d / 2, X + w / 2, y1, z + d / 2, m, { occlude: false, faces: 63 & ~4 }); else pad(k, f, X, z, w, d, y0, y1, m, { r }); };
 /** a hydraulic styling chair facing local -z: domed chrome base and column, piped vinyl seat and channelled back, bent chrome arms, a footrest */
 function stylingChair(k: Kit, x: number, z: number, yaw: number, m: Mat) {
   const f = { x, z, yaw }, dk = darker(m, 0.45);
@@ -187,16 +191,21 @@ function stylingChair(k: Kit, x: number, z: number, yaw: number, m: Mat) {
   pad(k, f, 0, -0.02, 0.5, 0.5, 0.415, 0.535, m, { pipe: 0.72, r: 0.07 }); pad(k, f, 0, 0.23, 0.47, 0.1, 0.56, 0.99, m, { lean: 0.16, pipe: undefined, r: 0.045 });
   for (const q of k.low ? [0] : [-0.14, -0.045, 0.045, 0.14]) seam(k, f, [q, 0.6, 0.183], [q, 0.95, 0.24], dk);   // the back's channels
   if (!k.low) { seam(k, f, [-0.17, 0.5365, -0.05], [0.13, 0.5365, -0.09], dk, 0.002); seam(k, f, [-0.02, 0.5365, 0.03], [0.17, 0.5365, 0.07], dk, 0.002); }   // creases sat into the seat
-  for (const a of [-1, 1]) { const X = a * 0.285, p = (y: number, lz: number) => { const [wx, wz] = P.toWorld(f, X, lz); return [wx, y, wz] as [number, number, number]; }; k.tube(p(0.45, -0.12), p(0.67, -0.17), 0.011, M.chrome, 6); k.tube(p(0.67, -0.17), p(0.69, 0.23), 0.011, M.chrome, 6); k.tube(p(0.45, 0.16), p(0.69, 0.23), 0.011, M.chrome, 6); pad(k, f, X, 0.01, 0.055, 0.34, 0.683, 0.718, M.black, { r: 0.025 }); }
-  const [lx, lz] = P.toWorld(f, 0, -0.18), [gx, gz] = P.toWorld(f, 0, -0.38); k.tube([lx, 0.4, lz], [gx, 0.17, gz], 0.012, M.chrome, 6); P.pbox(k, f, -0.17, 0.155, -0.45, 0.17, 0.172, -0.35, M.chrome, { occlude: false }); if (!k.low) for (const q of [-0.42, -0.4, -0.38]) P.pbox(k, f, -0.15, 0.172, q - 0.005, 0.15, 0.175, q + 0.005, M.black, { occlude: false });
+  for (const a of [-1, 1]) { const X = a * 0.285, p = (y: number, lz: number) => { const [wx, wz] = P.toWorld(f, X, lz); return [wx, y, wz] as [number, number, number]; }; k.tube(p(0.45, -0.12), p(0.67, -0.17), 0.011, M.chrome, k.low ? 3 : 6); k.tube(p(0.67, -0.17), p(0.69, 0.23), 0.011, M.chrome, k.low ? 3 : 6); k.tube(p(0.45, 0.16), p(0.69, 0.23), 0.011, M.chrome, k.low ? 3 : 6); armPad(k, f, X, 0.01, 0.055, 0.34, 0.683, 0.718, M.black, 0.025); }
+  const [lx, lz] = P.toWorld(f, 0, -0.18), [gx, gz] = P.toWorld(f, 0, -0.38); k.tube([lx, 0.4, lz], [gx, 0.17, gz], 0.012, M.chrome, k.low ? 3 : 6); P.pbox(k, f, -0.17, 0.155, -0.45, 0.17, 0.172, -0.35, M.chrome, { occlude: false }); if (!k.low) for (const q of [-0.42, -0.4, -0.38]) P.pbox(k, f, -0.15, 0.172, q - 0.005, 0.15, 0.175, q + 0.005, M.black, { occlude: false });
 }
 /** a hood dryer: a deep piped armchair on chrome legs, pedestal and arm, a smooth dome with its chrome lip and control box; back = direction to the wall in x */
-function hoodDryer(k: Kit, x: number, z: number, back: number, m: Mat) {
+function hoodDryer(k: Kit, x: number, z: number, back: number, m: Mat, plain = false) {
   const f = { x, z, yaw: back * Math.PI / 2 }, hx = x + back * 0.05, cream = tint(M.enamelCream, '#d6cbb0'), dk = darker(m, 0.45);
+  if (plain) {   // the back of the row on Low
+    P.pbox(k, f, -0.24, 0.3, -0.28, 0.24, 0.47, 0.24, m, { collide: 'cover' }); P.pbox(k, f, -0.24, 0.47, 0.2, 0.24, 1.0, 0.3, m); for (const a of [-0.285, 0.285]) { P.pbox(k, f, a - 0.03, 0.61, -0.2, a + 0.03, 0.655, 0.22, darker(m, 0.8), { occlude: false }); P.pbox(k, f, a - 0.012, 0, -0.2, a + 0.012, 0.61, -0.176, M.chrome, { occlude: false }); }
+    turned(k, hx, z, [[0.205, 1.11], [0.236, 1.2], [0.2, 1.38], [0.08, 1.465]], cream, 20); k.box(x + back * 0.4 - 0.02, 0, z - 0.02, x + back * 0.4 + 0.02, 1.36, z + 0.02, M.chrome, { occlude: false }); k.box(Math.min(hx + back * 0.2, x + back * 0.42), 1.3, z - 0.02, Math.max(hx + back * 0.2, x + back * 0.42), 1.36, z + 0.02, M.chrome, { occlude: false });
+    return;
+  }
   pad(k, f, 0, -0.02, 0.48, 0.52, 0.3, 0.47, m, { pipe: 0.8, r: 0.07 }); pad(k, f, 0, 0.25, 0.48, 0.11, 0.45, 1.0, m, { lean: 0.12, r: 0.05 }); k.obox(x, 0.36, z, 0.22, 0.05, 0.22, 0, M.black, { occlude: false, collide: 'cover' });
   for (const q of k.low ? [0] : [-0.13, 0, 0.13]) seam(k, f, [q, 0.52, 0.2], [q, 0.96, 0.252], dk);
   if (!k.low) seam(k, f, [-0.16, 0.4715, -0.1], [0.12, 0.4715, -0.04], dk, 0.002);
-  for (const a of [-1, 1]) { const X = a * 0.285, p = (y: number, lz: number) => { const [wx, wz] = P.toWorld(f, X, lz); return [wx, y, wz] as [number, number, number]; }; k.tube(p(0, -0.22), p(0.62, -0.2), 0.012, M.chrome, 6); k.tube(p(0.62, -0.2), p(0.62, 0.22), 0.012, M.chrome, 6); k.tube(p(0, 0.24), p(0.62, 0.22), 0.012, M.chrome, 6); k.tube(p(0.3, -0.21), p(0.3, 0.23), 0.009, M.chrome, 5); pad(k, f, X, 0, 0.06, 0.38, 0.615, 0.655, darker(m, 0.8), { r: 0.028 }); }
+  for (const a of [-1, 1]) { const X = a * 0.285, p = (y: number, lz: number) => { const [wx, wz] = P.toWorld(f, X, lz); return [wx, y, wz] as [number, number, number]; }; k.tube(p(0, -0.22), p(0.62, -0.2), 0.012, M.chrome, k.low ? 3 : 6); k.tube(p(0.62, -0.2), p(0.62, 0.22), 0.012, M.chrome, k.low ? 3 : 6); k.tube(p(0, 0.24), p(0.62, 0.22), 0.012, M.chrome, k.low ? 3 : 6); if (!k.low) k.tube(p(0.3, -0.21), p(0.3, 0.23), 0.009, M.chrome, 5); armPad(k, f, X, 0, 0.06, 0.38, 0.615, 0.655, darker(m, 0.8), 0.028); }
   const px = x + back * 0.4; turned(k, px, z, [[0.15, 0], [0.15, 0.015], [0.06, 0.045], [0.023, 0.07], [0.023, 1.4]], M.chrome, 12, false); k.tube([px, 1.36, z], [hx + back * 0.2, 1.31, z], 0.018, M.chrome, 8);
   turned(k, hx, z, [[0.205, 1.11], [0.228, 1.12], [0.236, 1.19], [0.232, 1.28], [0.205, 1.37], [0.15, 1.435], [0.08, 1.465], [0.02, 1.472]], cream, 20); turned(k, hx, z, [[0.231, 1.128], [0.243, 1.14], [0.243, 1.16], [0.236, 1.172]], M.chrome, 20, false); k.cyl(hx, 1.118, z, 0.205, 0.003, M.black, 16);
   k.box(Math.min(hx + back * 0.2, hx + back * 0.28), 1.2, z - 0.07, Math.max(hx + back * 0.2, hx + back * 0.28), 1.34, z + 0.07, cream, { occlude: false }); k.tube([hx - back * 0.05, 1.468, z], [hx - back * 0.05, 1.49, z], 0.02, M.chrome, 8);   // motor box, the vent knob
@@ -217,8 +226,8 @@ function vanity(k: Kit, x: number, z: number, nx: number, nz: number, view: numb
   b(0, 0.03, 0.98, 2.04, -0.52, 0.52, tint(M.enamelWhite, '#cfc4ae')); const [cx, cz] = W(0.031, 0); card(k, cx, 1.5, cz, 0.76, 0.96, nx, nz, 'shop_mirror', seed); k.art[k.art.length - 1].text = `v${view}`;
   for (const t of [-0.39, 0.39]) b(0.03, 0.045, 1.01, 1.99, t - 0.009, t + 0.009, M.chrome); for (const y of [1.01, 1.99]) b(0.03, 0.045, y - 0.009, y + 0.009, -0.399, 0.399, M.chrome);
   b(0, 0.34, 0.905, 0.94, -0.54, 0.54, tint(M.formicaCream, '#d9a0a4')); b(0.34, 0.347, 0.905, 0.94, -0.54, 0.54, M.chrome); b(0, 0.3, 0.62, 0.905, -0.5, 0.5, tint(M.enamelWhite, '#c4b9a2')); for (const t of [-0.25, 0.25]) { b(0.3, 0.308, 0.65, 0.88, t - 0.23, t + 0.23, tint(M.enamelWhite, '#d2c8b2')); b(0.308, 0.322, 0.76, 0.775, t - 0.07, t + 0.07, M.chrome); }
-  for (const t of [-0.455, 0.455]) for (let q = 0; q < 4; q++) { const [px, pz] = W(0.062, t), y = 1.18 + q * 0.23; turned(k, px, pz, [[0.012, y - 0.034], [0.034, y - 0.012], [0.034, y + 0.012], [0.012, y + 0.034]], M.bulb, k.low ? 8 : 7); }
-  k.variant('salon', { lod: 'near' }, () => { for (let t = -0.4; t < 0.42;) { const pi = SALON + Math.floor(R() * 6), w = PACKS[pi].w; if (R() < 0.3) { t += 0.07; continue; } const [px, pz] = W(0.08 + R() * 0.12, t + w / 2); packItem(k, pi, px, 0.941, pz, yaw + (R() - 0.5) * 0.9, k.low ? 6 : 10); t += w + 0.015 + R() * 0.03; } });
+  for (const t of [-0.455, 0.455]) for (let q = 0; q < 4; q++) { const [px, pz] = W(0.062, t), y = 1.18 + q * 0.23; turned(k, px, pz, k.low ? [[0.02, y - 0.03], [0.035, y], [0.02, y + 0.03]] : [[0.012, y - 0.034], [0.034, y - 0.012], [0.034, y + 0.012], [0.012, y + 0.034]], M.bulb, k.low ? 12 : 7); }
+  k.variant('salon', { lod: 'near' }, () => { for (let t = -0.4; t < 0.42;) { const pi = SALON + Math.floor(R() * 6), w = PACKS[pi].w; if (R() < (k.low ? 0.55 : 0.3)) { t += 0.07; continue; } const [px, pz] = W(0.08 + R() * 0.12, t + w / 2); packItem(k, pi, px, 0.941, pz, yaw + (R() - 0.5) * 0.9, k.low ? 6 : 10); t += w + 0.015 + R() * 0.03; } });
   { const [px, pz] = W(0.06, 0); card(k, px, 0.941 + 0.11, pz, 1.0, 0.22, nx, nz, 'shop_salon', seed); k.art[k.art.length - 1].when = { lod: 'far' }; }
   { const [px, pz] = W(0.2, -0.47); k.cyl(px, 0.94, pz, 0.04, 0.17, tint(M.glass, '#2f7a94'), 10); for (let q = 0; q < 3; q++) { const [ex, ez] = W(0.19 + q * 0.01, -0.49 + q * 0.018); k.cyl(ex, 1.05, ez, 0.005, 0.13, M.black, 4); } }   // combs in blue disinfectant
   { const [px, pz] = W(0.22, 0.46); k.cyl(px, 0.94, pz, 0.055, 0.03, M.chrome, 10); } if (R() < 0.6) { const [px, pz] = W(0.24, 0.3); k.cyl(px, 0.94, pz, 0.035, 0.08, M.porcelain, 8); }
@@ -233,7 +242,7 @@ export function beautyHero(c: GenCtx, s: ShopShell, side: Side) {
   for (let q = 0; q < st; q++) { const z = side === 'x1' ? s.z1 - 1.4 - q * 1.6 - 0.8 : s.z0 + 1.4 + q * 1.6 + 0.8; vanity(k, mx, z, n, 0, q, `${id}v${q}`, R); stylingChair(k, mx + n * 1.0, z, yw + (q % 2 ? -0.22 : 0.16), q % 2 ? pink : teal); }
   // the other wall: a bank of hood dryers, framed salon photographs above, the price board among them
   const nd = Math.min(7, Math.floor((L - 2.4) / 0.95));
-  for (let q = 0; q < nd; q++) { const z = s.z0 + 1.7 + q * 0.95, x = ox + n * -0.62; if (clear(s, x - 0.45, x + 0.45, z - 0.4, z + 0.4) && z < s.z1 - 0.6) hoodDryer(k, x, z, n, q % 3 === 2 ? pink : teal); }
+  for (let q = 0; q < nd; q++) { const z = s.z0 + 1.7 + q * 0.95, x = ox + n * -0.62; if (clear(s, x - 0.45, x + 0.45, z - 0.4, z + 0.4) && z < s.z1 - 0.6) hoodDryer(k, x, z, n, q % 3 === 2 ? pink : teal, k.low && q > 3); }
   for (let z = s.z0 + 1.0, q = 0; z < s.z1 - 0.5; z += 0.62, q++) { const w = q % 3 === 1 ? 0.5 : 0.4, h = q % 3 === 1 ? 0.66 : 0.52; card(k, ox - n * 0.012, 1.98 + (q % 2) * 0.07, z, w, h, -n, 0, 'shop_hair', `${id}h${q}`); }
   // the middle: a back-to-back vanity island (its long side seen from the street), and a manicure table by the window
   const cx = (s.x0 + s.x1) / 2 + n * -0.05, cz = s.z0 + Math.min(4.6, L * 0.5);
