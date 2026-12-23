@@ -112,3 +112,13 @@ test('a dent, a repair and a mesh swap all reach the drawn mesh', async () => {
   car.repair(); assert.equal(look().off, 0, 'repaired');
   car.dispose();
 });
+
+test('from the second distance step on, every model is one draw', () => {
+  for (const q of ['medium', 'high', 'ultra'] as const) for (const spec of MODELS) {
+    const v = variantOf(spec, 3), g = getAsset(spec, v).lod1, set = createMaterialSet(q, staticSetOptions(spec, v, g)).joinedFar;
+    assert.ok(set, q);
+    const j = dress(slotJoin(modelParts(g), false), set!, g.body);
+    assert.deepEqual(j.geo.groups.map((x) => x.materialIndex), [0], `${spec.id} ${q}: ${j.geo.groups.map((x) => set!.mats[x.materialIndex!].name)}`);
+    assert.equal((set!.mats[0] as THREE.Material).transparent, false);
+  }
+});

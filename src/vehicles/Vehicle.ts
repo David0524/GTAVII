@@ -570,7 +570,7 @@ export class Vehicle implements Lightable {
       const parts1 = new Map<string, THREE.Mesh>([['body', lod1]]);
       this.wheelObjs.forEach((o, i) => o.lod.levels[1].object.children.forEach((m, k) => parts1.set(`wheel${i}.${k}`, m as THREE.Mesh)));
       const J = this.mats.joined, gi = SLOTS.indexOf('glass');
-      this.one1 = new OneMesh(this.object, lod1, parts1, { ...J, bins: J.bins.map((b, i) => (SLOTS[i % SLOTS.length].startsWith('glass') ? J.bins[gi] : b)) });
+      this.one1 = new OneMesh(this.object, lod1, parts1, this.mats.joinedFar ?? { ...J, bins: J.bins.map((b, i) => (SLOTS[i % SLOTS.length].startsWith('glass') ? J.bins[gi] : b)) });
       this.one1.setModel(g1); this.one1.mesh.name = 'car-lod1';
     }
 

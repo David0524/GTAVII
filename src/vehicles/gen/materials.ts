@@ -180,6 +180,8 @@ export interface CabinWear { driver: [number, number, number]; belt: number; flo
 
 /** What a joined mesh draws with: slot i of the body, or i + SLOTS.length of a wheel, is look looks[i] of mats[bins[i]]. */
 export interface JoinedSet { mats: THREE.Material[]; bins: number[]; looks: number[] }
+/** The far version of a joined car as one material and one draw (`?vehfar=0`: one per kind of surface, as up close). */
+const VEH_FAR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehfar') !== '0'; } catch { return true; } })();
 
 export interface MaterialSet {
   /** Indexed by SLOTS order (matches geometry group materialIndex). */
@@ -190,6 +192,8 @@ export interface MaterialSet {
   u: MatUniforms;
   /** The materials of a joined mesh (oneMesh.ts). */
   joined: JoinedSet;
+  /** The same for its far version (LOD1): one material for every surface, glass opaque. Null: use `joined`. */
+  joinedFar: JoinedSet | null;
   /** Per-pane glass state uniforms (0/1). */
   panes: Record<'front' | 'rear' | 'left' | 'right', { cracked: FloatUniform; broken: FloatUniform; hit: ReturnType<typeof v3u> }>;
   setPaint(hex: number): void;
@@ -1421,6 +1425,45 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   // shared sets: the replacement-panel paint (wear mismatch, extraPaint) is part of the set, its colour a per-car
   // value; made after extraPaint's time it was one material per car with a mismatched door (perf Low car-enter)
   /** One material per kind of surface for a joined mesh (oneMesh.ts); a slot whose material fits none keeps it. */
+  let joinedFar: JoinedSet | null = null;
+  /**
+   * Every look in one material for LOD1: the joined paint, with the trims, chrome, opaque glass and lamps mixed in over
+   * it. Fine relief is left out (it has faded by this distance). Mixed, not branched: the paint's outputs share
+   * temporaries, which a branch would declare out of the others' reach.
+   */
+  const farSet = (vals: PaintVals[], outs: [THREE.Material, () => UberOut][], own: (m: THREE.Material, tag: string) => THREE.Material): JoinedSet => {
+    const p = makePaint(o.paint, o.metallic, vals) as THREE.MeshPhysicalNodeMaterial, fullSpec = !!p.isMeshPhysicalNodeMaterial;
+    const glassFar = (): UberOut => {
+      const crazed: N = u.cracked as N, film: N = clamp((u.dirt as N).mul(0.5), 0, 0.5), rough: N = mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1));
+      const mirror = physical ? lacquerLobe(float(fullSpec ? 1.9 : 0.9), rough) : null; // (the panorama in the base's own specular too, unless that is turned down below)
+      return { col: mix(mix(color(0x0b0e10), color(0x6e675a), film.mul(0.25)), vec3(0.3, 0.32, 0.33), crazed.mul(0.5)), rough, metal: float(0), emis: mirror ?? undefined };
+    };
+    const headFar = (): UberOut => {
+      const intact: N = smoothstep(float(0.1), float(0.3), (headCol as N).r), core: N = smoothstep(float(0.93), float(0.999), (normalLocal.z as N).negate());
+      return { col: mix(color(0x141312), color(0x9ea2a4), intact), rough: mix(float(0.6), float(0.04), intact), metal: float(0), emis: (color(0xfff0cc) as N).mul(lampK.get(headlamp)).mul(float(0.1).add(core.mul(core).mul(2.4))) };
+    };
+    const list: [THREE.Material[], () => UberOut][] = outs.map(([m, f]) => [[m], f]);
+    if (reflOuts) [chrome, wheelChrome!, wheelTrim!].forEach((m, i) => list.push([[m], reflOuts![i]]));
+    list.push([[glass, glassF, glassB, glassL, glassR], glassFar], [[headlamp], headFar]);
+    const t = uberMaterials(list.map(([, f]) => f), { emissive: true, look: lookV.sub(LOOK.trim - 1) })[0];
+    const k: N = step(float(LOOK.trim - 0.5), lookV);
+    p.colorNode = mix((p.colorNode as N).rgb, t.colorNode as N, k); p.roughnessNode = mix(p.roughnessNode as N, t.roughnessNode as N, k); p.metalnessNode = mix(p.metalnessNode as N, t.metalnessNode as N, k);
+    p.emissiveNode = mix((p.emissiveNode as N) ?? vec3(0, 0, 0), t.emissiveNode as N, k);
+    p.normalNode = null;
+    if (p.isMeshPhysicalNodeMaterial) { p.clearcoatNormalNode = null; if (p.clearcoatNode) p.clearcoatNode = (p.clearcoatNode as N).mul(float(1).sub(k));
+      const gl: N = float(LOOK.trim + list.length - 2); // glass: its mirror is the lobe above, as up close
+      p.specularIntensityNode = select((lookV as N).sub(gl).abs().lessThan(0.5), float(0.12), float(1)); }
+    own(p, 'jfar');
+    const look = new Map<THREE.Material, number>();
+    list.forEach(([ms, ], i) => ms.forEach((m) => look.set(m, LOOK.trim + i)));
+    look.set(roof, LOOK.roof); look.set(paint2, LOOK.paint2); look.set(paint, LOOK.paint);
+    const mats: THREE.Material[] = [p], bins: number[] = [], looks: number[] = [];
+    for (const m of [...array, ...wheelArray]) {
+      const l = look.get(m);
+      if (l === undefined) { let b = mats.indexOf(m); if (b < 0) b = mats.push(m) - 1; bins.push(b); looks.push(99); } else { bins.push(0); looks.push(l); }
+    }
+    return { mats, bins, looks };
+  };
   const joinSet = (): JoinedSet => {
     const at = new Map<THREE.Material, [THREE.Material, number]>();
     if (q !== 'low') {
@@ -1447,6 +1490,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
         const rj = own(reflective(withLodMask(uberMaterials(reflOuts, { look: lookV.sub(LOOK.refl - 1) })[0])), 'jchrome');
         [chrome, wheelChrome!, wheelTrim!].forEach((m, i) => at.set(m, [rj, LOOK.refl + i]));
       }
+      if (VEH_FAR) joinedFar = farSet([vals(paint), vals(paint2), vals(roof), vals(mismatch ?? paint)], outs, own);
       const by = (f: N, b: N, l: N, r: N): N => select(lookV.lessThan(LOOK.glass + 0.5), f, select(lookV.lessThan(LOOK.glass + 1.5), b, select(lookV.lessThan(LOOK.glass + 2.5), l, r)));
       const P = panes, gj = own(makeGlass(by(P.front.cracked, P.rear.cracked, P.left.cracked, P.right.cracked), by(P.front.broken, P.rear.broken, P.left.broken, P.right.broken), see,
         { hit: by(P.front.hit, P.rear.hit, P.left.hit, P.right.hit), laminated: by(float(1), float(1), float(0), float(0)) }, by(float(1), float(0), float(0), float(0))), 'jglass');
@@ -1464,7 +1508,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   named(mismatch, 'mismatch');
   const joined = joinSet();
   return {
-    array, bySlot, u, panes, mismatch, joined,
+    array, bySlot, u, panes, mismatch, joined, joinedFar,
     wheelArray,
     setCavity(f: CavityField | null) {
       if (f) { (cavTex as unknown as { value: THREE.Texture }).value = f.tex; cavMin.value.copy(f.min); cavSize.value.copy(f.size); cavOff.value = f.offset; cavOn.value = 1; }
@@ -1550,7 +1594,7 @@ function carView(base: { set: BuiltSet; slot: Map<N, number> }, vals: Vals, fres
   const mis = b.mismatch ? h<THREE.Color>((b.mismatch.userData as { base: N }).base) : null;
   if (discardFresh) fresh.dispose(); // this car's rebuild only supplied its values (and its extraPaint)
   return {
-    array: b.array, wheelArray: b.wheelArray, joined: b.joined, bySlot: b.bySlot, u: mu, panes, lamps, headColor: h<THREE.Color>(b.headColor),
+    array: b.array, wheelArray: b.wheelArray, joined: b.joined, joinedFar: b.joinedFar, bySlot: b.bySlot, u: mu, panes, lamps, headColor: h<THREE.Color>(b.headColor),
     setPaint(hex: number) { paint.value.setHex(hex); },
     // the car's own field, bound per drawn object (cuTex3D): shared graphs, per-car textures
     setCavity(f: CavityField | null) {

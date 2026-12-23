@@ -67,6 +67,8 @@ export class SignSheet {
   readonly mesh: THREE.Mesh;
   private readonly partM = new Float32Array(MAX_PARTS * 16);
   private readonly tex: THREE.CanvasTexture;
+  /** Solid and see-through signs both. */
+  private readonly mixed: boolean;
   private readonly pages: { tex: THREE.Texture; at: Rect; seen: number }[] = [];
 
   /** `levels`: it draws while one of these is shown (a car's LOD0 and LOD1).
@@ -100,6 +102,7 @@ export class SignSheet {
     geo.setIndex([...idx[0], ...idx[1]]);
     if (idx[0].length) geo.addGroup(0, idx[0].length, 0);
     if (idx[1].length) geo.addGroup(idx[0].length, idx[1].length, 1);
+    this.mixed = geo.groups.length > 1;
     this.mesh = new THREE.Mesh(geo, signMaterials());
     this.mesh.name = 'signs'; this.mesh.renderOrder = 2; this.mesh.frustumCulled = false; // (drawn whenever the car's detail is)
     this.mesh.userData.partM = this.partM; bindTex(this.mesh, this.tex);
@@ -123,6 +126,8 @@ export class SignSheet {
   }
   private sync() {
     this.mesh.visible = this.levels.some((l) => l.visible);
+    // far off, one draw for all: the see-through kind draws the solid signs too
+    const m = signMaterials(); this.mesh.material = this.mixed && this.levels.length > 1 && !this.levels[0].visible ? m[1] : m;
     this.signs.forEach((s, i) => {
       partMatrix(s.mesh, this.root, this.partM, i * 16);
       this.partM[i * 16 + 3] = (s.mesh.userData.objEmis as number | undefined) ?? 0;
