@@ -6,7 +6,7 @@
  * makes the main thread wait: what is left is JS plus encoding, the part that carries over to real machines. Pictures are
  * taken with the GPU work back on, at a second pose and a second hour too, to see what each variant breaks.
  *
- *   npx tsx tools/perf/bundlespike.ts --quality=high --dist=<dist> --out=perf-out/<name> [--webgl] [--rounds=4] [--frames=60] [--qs=...]
+ *   npx tsx tools/perf/bundlespike.ts --quality=high --dist=<dist> --out=perf-out/<name> [--webgl] [--variants=base,static+patch] [--rounds=4] [--frames=60] [--qs=...]
  */
 import { chromium } from 'playwright';
 import { spawn, execSync } from 'node:child_process';
@@ -89,11 +89,11 @@ try {
     const stat = (on: boolean) => { for (const x of meshes) x.static = on; };
     const mat = (on: boolean) => { for (const g of roots) { g.matrixWorldAutoUpdate = !on; g.traverse((x: any) => { if (on) { x.__a ??= x.matrixAutoUpdate; x.matrixAutoUpdate = false; } else if (x.__a !== undefined) { x.matrixAutoUpdate = x.__a; delete x.__a; } }); } };
     const bun = (on: boolean) => { for (const g of groups) { g.isBundleGroup = on; g.static = on; g.version = (g.version ?? 0) + 1; } };
-    const V: Record<string, (on: boolean) => void> = { base: () => {}, hidden: hide, matrix: mat, static: stat, 'static+patch': (o) => { stat(o); patch = o; }, bundle: bun, 'bundle+patch': (o) => { bun(o); patch = o; }, 'bundle+patch+matrix': (o) => { bun(o); mat(o); patch = o; } };
+    const V: Record<string, (on: boolean) => void> = { base: () => {}, hidden: hide, matrix: mat, static: stat, 'static+patch': (o) => { stat(o); patch = o; }, 'static+patch+matrix': (o) => { stat(o); mat(o); patch = o; }, bundle: bun, 'bundle+patch': (o) => { bun(o); patch = o; }, 'bundle+patch+matrix': (o) => { bun(o); mat(o); patch = o; } };
     S.V = V; return { roots: roots.length, groups: groups.length, meshes: meshes.length, skipped, variants: Object.keys(V) };
   });
   console.log('setup ' + JSON.stringify(meta.setup));
-  const vs = (meta.setup as { variants: string[] }).variants.filter((v) => !WEBGL || !v.startsWith('bundle')), res: Record<string, any[]> = {};
+  const vs = (meta.setup as { variants: string[] }).variants.filter((v) => (!WEBGL || !v.startsWith('bundle')) && (!arg('variants', '') || arg('variants', '').split(',').includes(v))), res: Record<string, any[]> = {};
   // what breaks: same view, another pose, another hour; base twice for the noise floor
   const shot = async (name: string) => { const b64 = await ev(async () => { const g = window as any, T = g.__T74, raf = () => new Promise((r) => requestAnimationFrame(r)); for (let k = 0; k < 4; k++) await raf(); g.__step = 'frames drawn';
       if (g.__wgpu?.readCanvas) return g.__wgpu.readCanvas(); await raf(); return T.renderer.domElement.toDataURL('image/png').split(',')[1]; }, undefined, 180, `picture ${name}`); fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(b64 as string, 'base64')); prog(`picture ${name}`); };
