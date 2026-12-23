@@ -137,7 +137,8 @@ await withServer(async (base) => {
     if (holds.has(name.replace(/^(?:prime_)?\d+_/, ''))) {
       // a choice hold: play into it from its start until the list is up, then film the frozen frame with the list
       const st = fresh ? fresh[0] : info.starts[info.ids.indexOf(name.replace(/^\d+_/, ''))];
-      await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); }, st + 0.05);
+      // playing, not paused, while the links drain: a paused scene doesn't render, so they never would
+      await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.setPaused(false); c.seek(tt); }, st + 0.05);
       log('seek', name, '(hold)'); await page.evaluate((tt) => new Promise<void>((res) => { const T = (window as any).__T74, c = T.ui.cinema; const iv = setInterval(() => c.seek(tt), 400); (window as any).__idleWhy = ''; let ok = 0; const poll = setInterval(() => { if (T.world?.idle && (T.links?.pending?.() ?? 0) === 0) ok++; else ok = 0; if (ok >= 5) { clearInterval(poll); clearInterval(iv); (window as any).__idleWhy ||= 'drawn'; res(); } }, 200); setTimeout(() => { clearInterval(poll); clearInterval(iv); (window as any).__idleWhy ||= `timeout, ${T.links?.pending?.() ?? '?'} programs pending`; res(); }, 900_000); }), st + 0.05);
       await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); c.setPaused(false); }, st + 0.05);
       const up = await page.waitForFunction(() => (window as any).__T74.ui.cinema.awaitingChoice && !!document.querySelector('.u-choices .ch-btn'), null, { timeout: 120_000, polling: 250 }).then(() => true, () => false);
