@@ -26,7 +26,7 @@ def pull(d):
                 pool = d["id"][6:]
                 who = LEADS.get(x["context"]) or ("npc.occupant." + x["context"].split(".")[0] if pool == "shops" else f"npc.{pool}")
             if not who and "patter" in at and "patter" not in x:
-                who = "dj." + x.get("station", at.split("#")[1].split(".patter")[0].removeprefix("radio."))
+                who = "dj." + x.get("station", at.split("#")[1].split(".patter")[0])
             if isinstance(x.get("text"), str) and isinstance(who, str):
                 out[who, x["text"]] = {"id": x.get("id") or at, "at": at, "context": x.get("context"), "emotion": x.get("emotion")}
             for k, v in x.items():
