@@ -34,6 +34,8 @@ if (CONTROL) {
 const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: W, height: H } });
 await page.addInitScript('globalThis.__name = (f) => f;');
+// --bc-only: hide ETC2 and ASTC, as nearly every desktop card does, so the loader has to use BC (or plain pixels)
+if (process.argv.includes('--bc-only')) await page.addInitScript(() => { const P = (globalThis as any).GPUSupportedFeatures.prototype, h = P.has, no = (f: string) => /etc2|astc/.test(f); P.has = function (f: string) { return !no(f) && h.call(this, f); }; for (const m of ['values', 'keys', Symbol.iterator]) { const o = P[m]; P[m] = function* () { for (const f of o.call(this)) if (!no(f)) yield f; }; } });
 await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
 await page.addInitScript(() => {
   const g = globalThis as any, M = (g.__mem = { frames: 0, submits: 0, done: 0, live: {} as Record<string, [number, number]>, dev: null as any });
@@ -79,6 +81,8 @@ try {
   meta.live = Object.fromEntries(Object.entries(await live()).filter((x) => x[1][0]).sort((a, b) => b[1][0] - a[1][0]).slice(0, 80));
   { const g0 = await ev(() => { const g = window as any; return { p: { ...g.__wgpu.passBy }, n: g.__T74?.drawnFrames ?? g.__drawn ?? 0, s: g.__mem.submits }; }) as any; await page.waitForTimeout(+arg('passsec', '60') * 1000); const g1 = await ev(() => { const g = window as any; return { p: { ...g.__wgpu.passBy }, n: g.__T74?.drawnFrames ?? g.__drawn ?? 0, s: g.__mem.submits, tex: g.__wgpu.texByFormat }; }) as any, n = Math.max(1, g1.n - g0.n);
     meta.passes = Object.entries(g1.p).map(([k, v]) => [k, +(((v as number) - (g0.p[k] ?? 0)) / n).toFixed(2)]).filter((x) => x[1]).sort((a, b) => (b[1] as number) - (a[1] as number)); meta.texByFormat = g1.tex; prog(`per frame over ${n} frames: submits ${((g1.s - g0.s) / n).toFixed(1)}, passes ${JSON.stringify(meta.passes)}`); prog('textures by format [live, MB, MB unpacked] ' + JSON.stringify(Object.fromEntries(Object.entries(g1.tex).map(([k, v]) => [k, (v as number[]).map(Math.round)])))); }
+  meta.features = await ev(() => { const f = (window as any).__wgpu.dev0?.features; return f ? ['bc', 'etc2', 'astc'].map((x) => `${x} ${f.has('texture-compression-' + x)}`) : null; }); prog('compression features ' + JSON.stringify(meta.features));
+  meta.plain = await ev(() => (window as any).__wgpu.plainTextures()); prog('textures not compressed, by label [n, MB]: ' + JSON.stringify((meta.plain as any[]).slice(0, 60)));
   meta.frameState = await ev(() => JSON.stringify((window as any).__T74?.frameState ?? null)); prog(`frameState ${meta.frameState}`);
   const w = await ev(() => { const w = (window as any).__wgpu; return { lost: w.lost, errorCount: w.errorCount, errors: w.errors.slice(0, 5), failed: w.failed.map((f: any) => f.label) }; }); meta.wgpu = w; prog('wgpu ' + JSON.stringify(w).slice(0, 900));
   // can the picture be read back once the page waits for the GPU?
