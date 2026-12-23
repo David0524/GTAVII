@@ -14,6 +14,7 @@ import { genFifthAveTower } from './fifthAveTower';
 import { genBank } from './bank';
 import { genPigeonRoof } from './pigeonRoof';
 import { genGrandCentral } from './grandCentral';
+import { genGardenLobby } from './garden';
 import { genTelegraph, genToyCenter, genProwCigar } from './madison';
 import { CONTENT_HEROES, genContentHero } from './content';
 
@@ -34,13 +35,14 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.varelas_office': genVarelasCo,
   'interior.herald_sq_station': genHeraldSquare,
   'interior.grand_central_concourse': genGrandCentral,
+  'interior.garden_lobby': genGardenLobby,
   'interior.mad_telegraph': genTelegraph,
   'interior.mad_toy_center': genToyCenter,
   'interior.mad_prow_cigar': genProwCigar,
   ...Object.fromEntries(Object.keys(CONTENT_HEROES).map((id) => [id, genContentHero])),
 };
 /** Hero placement preferences for the address resolver. */
-export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_prewar' | 'lowrise' | 'any'; minFloors?: number; minDepth?: number; minFront?: number; uses?: number[]; /** pin to a building id when the footprint does not front both named streets */ building?: number; /** e.g. Penn South (1962): skip older buildings */ minYear?: number; /** pinned buildings: the street face the door goes on (a slab's long side) */ face?: string; /** walk-ups: skip taller buildings */ maxFloors?: number }> = {
+export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_prewar' | 'lowrise' | 'any'; minFloors?: number; minDepth?: number; minFront?: number; uses?: number[]; /** a pinned building set back from every street: use its longest wall facing this way (outward, world x, z) */ toward?: [number, number]; /** pin to a building id when the footprint does not front both named streets */ building?: number; /** e.g. Penn South (1962): skip older buildings */ minYear?: number; /** pinned buildings: the street face the door goes on (a slab's long side) */ face?: string; /** walk-ups: skip taller buildings */ maxFloors?: number }> = {
   'interior.corwin_lobby': { width: 8, prefer: 'tallest_prewar', minFloors: 10 },
   'interior.lisle_office': { width: 15, prefer: 'tallest_prewar', minFloors: 12, minFront: 14, minDepth: 16 }, // 5th Ave & W 36th: pre-war office tower, the suite on 11
   'interior.station_house_desk': { width: 12, prefer: 'lowrise', minFloors: 3, minDepth: 18 }, // 1900s precinct house: 3-5 floors
@@ -50,6 +52,7 @@ export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_pr
   'interior.herald_sq_station': { width: 10, prefer: 'any', minFloors: 1, minFront: 10 },  // street entrance in the corner building; station below grade (engine request 12)
   'interior.arden_lobby': { width: 9, prefer: 'any', minFloors: 5, minFront: 9 },          // Hotel Arden, 8th & W 39th NE corner, door on 39th
   'interior.penn_station_concourse': { width: 12, prefer: 'any', minFloors: 1, minFront: 12, building: 1137, face: '8th Ave' },   // the Garden (1968), east side of 8th Ave between W 31st and W 33rd   // 8th Ave doors of the 1968 station under the Garden; concourse below grade
+  'interior.garden_lobby': { width: 24, prefer: 'any', minFloors: 1, building: 5588, face: 'W 33rd St', toward: [0, -1] },   // the Garden's doors by 7th Ave (side.fight_door), through the 1968 tower beside the arena; set back, so placed by its north wall
   'interior.pennsylvania_ballroom': { width: 24, prefer: 'any', minFloors: 15, minFront: 24 },   // Hotel Pennsylvania, 401 7th Ave (1919): lobby and the Café Rouge ballroom
   'interior.fifth_ave_tower': { width: 9, prefer: 'tallest_prewar', minFloors: 12, minFront: 9 },   // side.stuck_elevator: lobby, stair tower, roof machine room
   'interior.bank_branch': { width: 16, prefer: 'any', minFloors: 3, minFront: 16 },   // Ashgrove Trust, 34th St branch (M16 margin_call)

@@ -137,7 +137,7 @@ function oddment(k: Kit, kind: number, x: number, y: number, z: number, yaw: num
   else { const bk = tint(M.black, '#191817'); P.pbox(k, f, -0.17, y, -0.08, 0.17, y + 0.045, 0.08, M.wood, { occlude: false }); P.pbox(k, f, 0.07, y + 0.045, -0.035, 0.13, y + 0.25, 0.035, bk, { occlude: false }); P.pbox(k, f, -0.15, y + 0.19, -0.03, 0.08, y + 0.25, 0.03, bk, { occlude: false }); P.pbox(k, f, -0.15, y + 0.1, -0.026, -0.1, y + 0.19, 0.026, bk, { occlude: false }); k.tube(at(-0.125, 0.05, 0), at(-0.125, 0.1, 0), 0.005, M.chrome, 4); k.tube(at(0.13, 0.19, 0), at(0.15, 0.19, 0), 0.055, M.chrome, 12); P.pbox(k, f, -0.12, y + 0.215, -0.0315, 0.04, y + 0.225, -0.03, tint(M.chrome, '#b8944a'), { occlude: false }); }   // gilt line on the arm
 }
 /** a soft grime gradient (Pat.Smoke), heaviest along the far edge of `rise`: skirtings, shelf feet, ceiling edges */
-function grime(k: Kit, at: [number, number, number], along: [number, number, number], rise: [number, number, number], n: [number, number, number]) {
+export function grime(k: Kit, at: [number, number, number], along: [number, number, number], rise: [number, number, number], n: [number, number, number]) {
   k.quad(at, along, rise, n, { c: [1, 1, 1], pat: Pat.Smoke, p: Math.hypot(...rise), wear: 0, e: Math.hypot(...along) } as Mat, { glass: true, tess: 99 });
 }
 /** Years of use (oversight: "clean plaster and floor are the main giveaway"): dirt rising from the skirting and spreading from

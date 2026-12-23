@@ -216,7 +216,7 @@ export function genArden(c: GenCtx) {
   stairTower(c, L, lobby, [], WALLPAPER);   // v4: the lobby face in the same oxblood paper, not the kit's marble
   // ------------------------------------------------ service corridor -> back stairs down -> boiler room
   const sx0 = x0 + 0.3, sx1 = x0 + 2.6, sz0 = zl, sz1 = Math.min(L.ze, zl + 4.2);
-  const svc = k.cell('arden_service', [sx0, 0, sz0, sx1, H, sz1], 0);
+  const svc = k.cell('arden_service', [sx0, 0, sz0, sx1, H, sz1], 0); k.unitOf(svc, 'interior.arden_back_stairs');
   k.portalRect(lobby, svc, x0 + 1.0, zl, x0 + 1.9, zl, 0, 2.05);
   k.door(`${u.id}:service`, x0 + 1.0, 0, zl + 0.05, 0.9, 2.05, 0, 1, { cellA: lobby, cellB: svc, mat: tint(M.paintBrown, '#3a2a1a'), locked: false });
   k.room(sx0, sz0, sx1, sz1, 0, H, { floor: M.concrete, wall: tint(M.paintGrey, '#7a766a'), ceiling: M.ceilingPlaster }, {}, { skip: ['z0'] });
@@ -231,7 +231,7 @@ export function genArden(c: GenCtx) {
   k.marker('hide', sx0 + 0.4, 0, sz1 - 0.5, 'under the back stairs');
   // boiler room at grade behind the corridor (door in the corridor's x1 wall)
   const bx0 = sx1 + 0.12, bx1 = Math.max(bx0 + 2.6, L.x0 - 0.25), rz0 = sz0, rz1 = sz1;
-  const boil = k.cell('arden_boiler', [bx0, 0, rz0, bx1, H, rz1], 0);
+  const boil = k.cell('arden_boiler', [bx0, 0, rz0, bx1, H, rz1], 0); k.unitOf(boil, 'interior.arden_back_stairs');
   k.portalRect(svc, boil, sx1, sz0 + 0.3, sx1, sz0 + 1.1, 0, 2.05);
   k.door(`${u.id}:boiler`, sx1 + 0.05, 0, sz0 + 0.3, 0.8, 2.05, -Math.PI / 2, 1, { cellA: svc, cellB: boil, mat: tint(M.steel, '#4a4a44') });
   k.room(bx0, rz0, bx1, rz1, 0, H, { floor: M.concrete, wall: tint(M.brickPainted, '#8a7a62'), ceiling: tint(M.concrete, '#5a5650') }, { x0: [{ s0: (rz1 - rz0) - 1.1, s1: (rz1 - rz0) - 0.3, y0: 0, y1: 2.05 }] });

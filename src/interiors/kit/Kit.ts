@@ -298,6 +298,30 @@ export class Kit {
     if (this.oy) p = [p[0], p[1] + this.oy, p[2]];
     (opts?.glass ? this.g : this.m).quad(p, a, b, n, mat, opts?.tess ?? this.tess, opts?.uv0, opts?.shade);
   }
+  /** a gridded surface: at(i, j) -> position; smooth normals turned toward `toward`; uv = distance along each direction from
+   *  the middle row and column, so tiles keep their size as the surface curves */
+  surface(nu: number, nv: number, at: (i: number, j: number) => V3, toward: V3, mat: Mat, shade?: (i: number, j: number) => number) {
+    this.countProp();
+    const p: V3[][] = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, j) => at(i, j)));
+    const d = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), mu = nu >> 1, mv = nv >> 1;
+    const U = p.map((r) => r.map(() => 0)), W = p.map((r) => r.map(() => 0));
+    for (let j = 0; j <= nv; j++) { for (let i = mu + 1; i <= nu; i++) U[i][j] = U[i - 1][j] + d(p[i][j], p[i - 1][j]); for (let i = mu - 1; i >= 0; i--) U[i][j] = U[i + 1][j] - d(p[i][j], p[i + 1][j]); }
+    for (let i = 0; i <= nu; i++) { for (let j = mv + 1; j <= nv; j++) W[i][j] = W[i][j - 1] + d(p[i][j], p[i][j - 1]); for (let j = mv - 1; j >= 0; j--) W[i][j] = W[i][j + 1] - d(p[i][j], p[i][j + 1]); }
+    const base = this.m.vcount, nrm = (i: number, j: number): V3 => {
+      const a = p[Math.min(nu, i + 1)][j], b = p[Math.max(0, i - 1)][j], c = p[i][Math.min(nv, j + 1)], e = p[i][Math.max(0, j - 1)];
+      let n: V3 = [(a[1] - b[1]) * (c[2] - e[2]) - (a[2] - b[2]) * (c[1] - e[1]), (a[2] - b[2]) * (c[0] - e[0]) - (a[0] - b[0]) * (c[2] - e[2]), (a[0] - b[0]) * (c[1] - e[1]) - (a[1] - b[1]) * (c[0] - e[0])];
+      const q = p[i][j], to: V3 = [toward[0] - q[0], toward[1] - q[1], toward[2] - q[2]], l = Math.hypot(...n);
+      if (l < 1e-9) { n = to; } else if (n[0] * to[0] + n[1] * to[1] + n[2] * to[2] < 0) n = [-n[0], -n[1], -n[2]];
+      const m = Math.hypot(...n) || 1; return [n[0] / m, n[1] / m, n[2] / m];
+    };
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const q = p[i][j], n = nrm(i, j); this.m.v(q[0], q[1], q[2], n[0], n[1], n[2], U[i][j], W[i][j], mat, shade ? shade(i, j) : 1); }
+    const vid = (i: number, j: number) => base + i * (nv + 1) + j;
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const a = p[i][j], b = p[i + 1][j], c = p[i][j + 1], n = nrm(i, j), f: V3 = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])];
+      if (f[0] * n[0] + f[1] * n[1] + f[2] * n[2] >= 0) { this.m.tri(vid(i, j), vid(i + 1, j), vid(i, j + 1)); this.m.tri(vid(i + 1, j), vid(i + 1, j + 1), vid(i, j + 1)); }
+      else { this.m.tri(vid(i, j), vid(i, j + 1), vid(i + 1, j)); this.m.tri(vid(i + 1, j), vid(i, j + 1), vid(i + 1, j + 1)); }
+    }
+  }
   floor(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
     this.glassContacts.push([Math.min(x0, x1), y - 0.02, Math.min(z0, z1), Math.max(x0, x1), y, Math.max(z0, z1)]);   // a slab props stand on (validator)
     // gameplay P0 (10 Dec, Teddy fell 36 m through the 9th floor): every drawn floor is also a physics slab, 0.2 m thick under

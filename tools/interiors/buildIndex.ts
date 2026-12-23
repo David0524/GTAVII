@@ -478,7 +478,7 @@ for (const h of heroContent) {
   const pinned = place.building !== undefined ? out.find((b) => b.id === place.building) : undefined;
   if (pinned && corner) {
     const fronts = (n: string) => pinned.frontage.some((e) => e[4] === streetNames.indexOf(normaliseStreet(n.trim())));
-    const face = place.face && fronts(place.face) ? place.face : fronts(corner[1]) ? corner[1].trim() : fronts(corner[2]) ? corner[2].trim() : streetNames[pinned.frontage[0][4]];
+    const face = place.toward && place.face ? place.face : place.face && fronts(place.face) ? place.face : fronts(corner[1]) ? corner[1].trim() : fronts(corner[2]) ? corner[2].trim() : streetNames[pinned.frontage[0][4]];
     m = [h.address, face, '', '', ''] as unknown as RegExpExecArray; (h as { _corner?: BuildingIdx })._corner = pinned;
   }
   else if (!m && corner) {
@@ -542,6 +542,10 @@ for (const h of heroContent) {
       const ux2 = (ex[2] - ex[0]) / bl, uz2 = (ex[3] - ex[1]) / bl;
       pick = { b: t.q, e: ex, inward: ccw ? [-uz2, ux2] : [uz2, -ux2] };
     }
+  }
+  if (!pick && cornerB && place.toward) {   // a pinned, set-back building: its longest wall within 30 degrees of the given facing
+    const r = byIdB.get(cornerB.id)!.ring, n = r.length / 2, ccw = signedArea(r) > 0; let bl = 0;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = r[2 * j] - r[2 * i], dz = r[2 * j + 1] - r[2 * i + 1], L2 = Math.hypot(dx, dz), inw: [number, number] = ccw ? [-dz / L2, dx / L2] : [dz / L2, -dx / L2]; if (L2 > bl && -(inw[0] * place.toward[0] + inw[1] * place.toward[1]) > 0.86) { bl = L2; pick = { b: cornerB, e: [r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1], sIdx], inward: inw }; } }
   }
   if (process.env.DBG_HERO === h.id) {
     const all = out.filter((b) => b.frontage.some((e) => e[4] === sIdx)).map((b) => { const e = b.frontage.find((q) => q[4] === sIdx)!; const mx = (e[0] + e[2]) / 2, mz = (e[1] + e[3]) / 2; return `${b.id} fl${b.floors} y${b.year} mx${mx.toFixed(0)} xa${avenueXAt(m[2], mz).toFixed(0)} xb${avenueXAt(m[3], mz).toFixed(0)} nz${(b.units[0]?.nz ?? 0).toFixed(2)}`; });
