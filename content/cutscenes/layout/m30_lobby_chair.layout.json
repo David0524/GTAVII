@@ -885,7 +885,19 @@
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_l",
+       "at": [
+        -278.75,
+        1.67,
+        -677.55
+       ],
+       "blend": 0
+      }
+     ]
     },
     "nick": {
      "keys": [

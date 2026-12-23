@@ -736,6 +736,14 @@ const body = SCENES[id]();
     const dur = sh.durationSec ?? script.shots.find((q) => q.id === sid)?.durationSec ?? 5;
     for (const a of Object.values(sh.actors ?? {})) if (a.keys) a.keys = faceThePath(a.keys, dur);
   }
+  // a hand let go of at the cut, unless the next shot keys it itself; held on for a touch the wide still shows
+  type IK = { t: number; chain: string; at: unknown; blend?: number };
+  const shots = (body as { shots: Record<string, { actors?: Record<string, { ik?: IK[] }> }> }).shots, held = new Map<string, unknown>(), KEEP = ['m30_lobby_chair:odessa'];
+  for (const { id: sid } of script.shots) for (const [who, a] of Object.entries(shots[sid]?.actors ?? {})) for (const chain of ['hand_l', 'hand_r']) {
+    const k = `${who}.${chain}`, mine = (a.ik ?? []).filter((q) => q.chain === chain).sort((x, y) => x.t - y.t);
+    if (held.has(k) && !mine.length) { const at = KEEP.includes(`${id}:${who}`) ? held.get(k) : null; a.ik = [{ t: 0, chain, at, blend: 0 }, ...(a.ik ?? [])]; if (!at) held.delete(k); }
+    const last = mine[mine.length - 1]; if (last) { if (last.at) held.set(k, last.at); else held.delete(k); }
+  }
 }
 const out = { id: `cut.${id}`, format: 't74-cutscene-layout', version: 1, _about: `Layout layer for content/cutscenes/${id}.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.`, ...body };
 const file = path.join(ROOT, 'content/cutscenes/layout', `${id}.layout.json`);

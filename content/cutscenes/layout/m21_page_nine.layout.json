@@ -414,6 +414,14 @@
        "w": 0.35,
        "blend": 0.4
       }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
      ]
     },
     "odessa": {

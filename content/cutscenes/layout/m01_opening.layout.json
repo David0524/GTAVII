@@ -503,6 +503,14 @@
        "w": 0.3,
        "blend": 0.5
       }
+     ],
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
      ]
     },
     "mayhew": {

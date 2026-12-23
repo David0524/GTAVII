@@ -48,6 +48,19 @@ function walking(scene: Cutscene): LintIssue[] {
   }
   return out;
 }
+/** A hand target holds until a key lets go of it, over cuts too: the next shot's body kept the last one's arm in the air (opening s6). */
+function heldHands(scene: Cutscene): LintIssue[] {
+  const out: LintIssue[] = [], held = new Map<string, { shot: string; key: string }>();
+  for (const s of scene.shots) for (const [who, tr] of Object.entries(s.actors ?? {})) {
+    if (Array.isArray(tr)) continue; const ik = [...(tr.ik ?? [])].sort((a, b) => a.t - b.t);
+    for (const chain of ['hand_l', 'hand_r']) {
+      const id = `${who}.${chain}`, mine = ik.filter((k) => k.chain === chain), h = held.get(id);
+      if (h && !mine.length) { out.push({ level: 'error', shot: s.id, rule: 'hand', text: `${who}'s ${chain} is still held where ${h.shot} left it` } as LintIssue); held.delete(id); }
+      const last = mine[mine.length - 1]; if (last) { if (last.at) held.set(id, { shot: s.id, key: chain }); else held.delete(id); }
+    }
+  }
+  return out;
+}
 export function lintAll(only?: string): Record<string, LintIssue[]> {
   const res: Record<string, LintIssue[]> = {};
   const dir = path.join(ROOT, 'content/cutscenes/layout');
@@ -55,7 +68,7 @@ export function lintAll(only?: string): Record<string, LintIssue[]> {
     const id = f.replace('.layout.json', ''); if (only && id !== only) continue;
     const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', `${id}.json`), 'utf8')) as Cutscene;
     const layout = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as CutsceneLayout;
-    const scene = applyLayout(script, layout).scene; res[id] = lint(scene, ground);
+    const scene = applyLayout(script, layout).scene; res[id] = lint(scene, ground); res[id].push(...heldHands(scene));
     if (!scene.interior) res[id].push(...inWalls(scene));
     res[id].push(...walking(scene));
   }
