@@ -41,7 +41,8 @@
       "id": "o0",
       "type": "dialogue",
       "text": "Mayhew has the fur list",
-      "script": "dlg.m14_mayhew_list"
+      "script": "dlg.m14_mayhew_list",
+      "place": "loc.corwin_hotel"
     },
     {
       "id": "o1",
@@ -53,7 +54,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Mr. Kallis pays like a gentleman",
-      "script": "dlg.m14_kallis"
+      "script": "dlg.m14_kallis",
+      "place": "interior.kallis_salon"
     },
     {
       "id": "o3",
@@ -66,7 +68,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Yiannis shows you the cold room",
-      "script": "dlg.m14_yiannis"
+      "script": "dlg.m14_yiannis",
+      "place": "interior.varelas_vault"
     },
     {
       "id": "o4b",
@@ -87,14 +90,16 @@
         "garment racks",
         "vault door"
       ],
-      "note": "Midday fur-vault robbery. Yiannis's crew hides; Teddy holds the door. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Midday fur-vault robbery. Yiannis's crew hides; Teddy holds the door. Cops among the targets are ordinary killable police (heat only).",
+      "place": "interior.varelas_vault"
     },
     {
       "id": "o4c",
       "type": "dialogue",
       "text": "See if Yiannis is all right",
       "script": "dlg.m14_after",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "interior.varelas_vault"
     },
     {
       "id": "o5",
@@ -108,7 +113,8 @@
       "type": "dialogue",
       "text": "Say a name and watch Mayhew",
       "script": "dlg.m14_mayhew",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.kafeneio"
     }
   ],
   "fail": [

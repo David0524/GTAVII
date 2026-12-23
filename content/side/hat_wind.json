@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "A milliner's shriek",
-      "script": "dlg.enc_hat_wind_1"
+      "script": "dlg.enc_hat_wind_1",
+      "place": "W 39th St & 6th Ave"
     },
     {
       "id": "o2",
@@ -38,7 +39,8 @@
       },
       "offstage": [
         "npc.cart_vendor"
-      ]
+      ],
+      "place": "W 38th St & 6th Ave, NW corner"
     },
     {
       "id": "o3",
@@ -52,7 +54,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Not a crease",
-      "script": "dlg.enc_hat_wind_2"
+      "script": "dlg.enc_hat_wind_2",
+      "place": "W 39th St & 6th Ave"
     }
   ],
   "fail": [],

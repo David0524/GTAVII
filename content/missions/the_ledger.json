@@ -74,7 +74,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "half of Wurtz's men down"
-      }
+      },
+      "place": "interior.corwin_lobby"
     },
     {
       "id": "o3a",
@@ -115,7 +116,8 @@
       "seats": {
         "char.howard_lisle": "nick_varelas",
         "char.teddy_arce": "nick_guest"
-      }
+      },
+      "place": "here"
     }
   ],
   "fail": [

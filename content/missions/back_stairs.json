@@ -43,7 +43,8 @@
       "id": "o0",
       "type": "dialogue",
       "text": "Tina wants to tell you something",
-      "script": "dlg.m08_tina"
+      "script": "dlg.m08_tina",
+      "place": "loc.arden_hotel"
     },
     {
       "id": "o1",
@@ -65,7 +66,8 @@
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m08_spotted",
-      "text": "Brannock saw the flash"
+      "text": "Brannock saw the flash",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o3b",
@@ -81,7 +83,8 @@
       "weapons": [
         "item.straight_razor"
       ],
-      "note": "Lonnie is essential here (he has an Act 3 arc); the mission fails if he dies. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Lonnie is essential here (he has an Act 3 arc); the mission fails if he dies. Cops among the targets are ordinary killable police (heat only).",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o4",
@@ -138,7 +141,8 @@
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
-      "checkpointAfterMarker": "tv.arden_fe_stairs"
+      "checkpointAfterMarker": "tv.arden_fe_stairs",
+      "place": "8th Ave & W 38th St"
     },
     {
       "id": "o5",
@@ -152,7 +156,8 @@
       "type": "dialogue",
       "script": "dlg.m08_rita",
       "text": "Let Rita cover for you",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "interior.arden_lobby"
     }
   ],
   "fail": [

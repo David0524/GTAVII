@@ -90,7 +90,8 @@
       "script": "dlg.m26_false_alarm",
       "offstage": [
         "char.delphine_moore"
-      ]
+      ],
+      "place": "loc.corwin_hotel"
     },
     {
       "id": "o8",
@@ -101,7 +102,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "W 31st St & 7th Ave"
-      }
+      },
+      "place": "loc.corwin_hotel"
     },
     {
       "id": "o8b",
@@ -122,7 +124,8 @@
       "weapons": [
         "item.revolver_service"
       ],
-      "note": "In the alley off W 31st; no fire is ever lit (content rule). Cops among the targets are ordinary killable police (heat only)."
+      "note": "In the alley off W 31st; no fire is ever lit (content rule). Cops among the targets are ordinary killable police (heat only).",
+      "place": "here"
     },
     {
       "id": "o8c",
@@ -174,14 +177,16 @@
         }
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
-      "checkpointAfterMarker": "tv.w31_fe_stairs"
+      "checkpointAfterMarker": "tv.w31_fe_stairs",
+      "place": "here"
     },
     {
       "id": "o9",
       "type": "dialogue",
       "text": "Prentiss, in his car, with the money",
       "script": "dlg.m26_prentiss",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "W 31st St & 5th Ave"
     }
   ],
   "fail": [

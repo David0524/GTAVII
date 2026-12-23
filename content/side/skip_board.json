@@ -22,7 +22,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Pick a skip from the wall",
-      "script": "dlg.side_skip_board_1"
+      "script": "dlg.side_skip_board_1",
+      "place": "interior.abend_bail"
     },
     {
       "id": "o3",
@@ -35,7 +36,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Ask the skip's regulars",
-      "script": "dlg.side_skip_board_2"
+      "script": "dlg.side_skip_board_2",
+      "place": "W 41st St & 8th Ave"
     },
     {
       "id": "o5",
@@ -80,7 +82,8 @@
         "restrain": true,
         "loadIntoCar": true,
         "doneOn": "notice quarryLoaded (Gameplay 67724f1)"
-      }
+      },
+      "place": "W 41st St & 8th Ave"
     },
     {
       "id": "o6",

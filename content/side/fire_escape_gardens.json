@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Moretti's tomato wager",
-      "script": "dlg.side_fire_escape_gardens_1"
+      "script": "dlg.side_fire_escape_gardens_1",
+      "place": "loc.moretti_flowers"
     },
     {
       "id": "o2",
@@ -44,7 +45,8 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Show Moretti the shots",
-      "script": "dlg.side_fire_escape_gardens_2"
+      "script": "dlg.side_fire_escape_gardens_2",
+      "place": "loc.moretti_flowers"
     }
   ],
   "fail": [],

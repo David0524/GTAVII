@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Nick's rent list",
-      "script": "dlg.side_rent_day_1"
+      "script": "dlg.side_rent_day_1",
+      "place": "interior.varelas_office"
     },
     {
       "id": "o2",
@@ -28,7 +29,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Handle the burst pipe",
-      "script": "dlg.side_rent_day_2"
+      "script": "dlg.side_rent_day_2",
+      "place": "W 29th St & 9th Ave"
     },
     {
       "id": "o5",
@@ -41,7 +43,8 @@
       "id": "o6",
       "type": "dialogue",
       "text": "The man on the folding chair",
-      "script": "dlg.side_rent_day_3"
+      "script": "dlg.side_rent_day_3",
+      "place": "loc.corwin_hotel"
     }
   ],
   "fail": [],

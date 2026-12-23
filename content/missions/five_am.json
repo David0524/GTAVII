@@ -42,7 +42,8 @@
       "id": "o0",
       "type": "dialogue",
       "text": "Mayhew brought coffee",
-      "script": "dlg.m10_mayhew"
+      "script": "dlg.m10_mayhew",
+      "place": "loc.corwin_hotel"
     },
     {
       "id": "o1",
@@ -55,7 +56,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Collect from Anna Moretti",
-      "script": "dlg.m10_moretti"
+      "script": "dlg.m10_moretti",
+      "place": "loc.moretti_flowers"
     },
     {
       "id": "o2c",
@@ -77,7 +79,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "W 28th St & 7th Ave"
-      }
+      },
+      "place": "loc.moretti_flowers"
     },
     {
       "id": "o2d",
@@ -95,7 +98,8 @@
       "note": "Only if the race was lost (the brawl five_am's note promised). Cops among the targets are ordinary killable police (heat only).",
       "enemyWeapons": [
         "item.tire_iron"
-      ]
+      ],
+      "place": "here"
     },
     {
       "id": "o3",
@@ -108,7 +112,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Collect from Mr. Baek. Again.",
-      "script": "dlg.m10_baek"
+      "script": "dlg.m10_baek",
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o5",
@@ -120,7 +125,8 @@
       "id": "o6",
       "type": "dialogue",
       "text": "Watch Mayhew count",
-      "script": "dlg.m10_count"
+      "script": "dlg.m10_count",
+      "place": "interior.shamrock_rail"
     }
   ],
   "fail": [

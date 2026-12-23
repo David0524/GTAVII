@@ -55,7 +55,8 @@
       "id": "o2",
       "type": "dialogue",
       "script": "dlg.m09_earl",
-      "text": "Collect from Earl Poole"
+      "text": "Collect from Earl Poole",
+      "place": "loc.poole_shine"
     },
     {
       "id": "o3",
@@ -67,7 +68,8 @@
       "id": "o4",
       "type": "dialogue",
       "script": "dlg.m09_envelope",
-      "text": "Collect from the woman in oxblood"
+      "text": "Collect from the woman in oxblood",
+      "place": "interior.royal_cafeteria"
     },
     {
       "id": "o5",
@@ -92,13 +94,15 @@
         "graceSpots": 1,
         "first": "Teddy half-turns; Delphine ducks into a doorway (a warning, the meter resets).",
         "second": "spotted fail: Teddy sees her. Retry from the mid-checkpoint."
-      }
+      },
+      "place": "8th Ave & W 41st St, east side"
     },
     {
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m09_ambush",
-      "text": "Lonnie's men, 35th & Eighth"
+      "text": "Lonnie's men, 35th & Eighth",
+      "place": "8th Ave & W 35th St"
     },
     {
       "id": "o8",
@@ -132,7 +136,8 @@
       "teach": [
         "lock_on",
         "cover"
-      ]
+      ],
+      "place": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o9",
@@ -176,7 +181,8 @@
       ],
       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
       "barks": "barks.traversal",
-      "checkpointAfterMarker": "tv.8th_33_newsstand"
+      "checkpointAfterMarker": "tv.8th_33_newsstand",
+      "place": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o10",

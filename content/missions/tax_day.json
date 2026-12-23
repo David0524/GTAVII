@@ -54,7 +54,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Tina's late with her dues",
-      "script": "dlg.m11_tina"
+      "script": "dlg.m11_tina",
+      "place": "interior.royal_cafeteria"
     },
     {
       "id": "o4",
@@ -71,7 +72,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "W 42nd St & 8th Ave"
-      }
+      },
+      "place": "interior.royal_cafeteria"
     },
     {
       "id": "o5",

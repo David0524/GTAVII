@@ -235,7 +235,7 @@ M.append(mission(21, "mission.carbon_copy", "Carbon Copy", 2, 7, T, "1974-08-06"
   "char.bernard_ostrow", [
    O("o1", "dialogue", "Bernard has a plan. And a stopwatch.", script="dlg.m21_plan"),
    O("o2", "goto", "Lisle's building, Fifth & 36th", to="loc.lisle_office", radius=20),
-   O("o3", "dialogue", "Marjorie, in the lobby, with keys", script="dlg.m21_marjorie", **{"if": "flag.branch_a_wire"}),
+   O("o3", "dialogue", "Marjorie, at the door, with keys", script="dlg.m21_marjorie", **{"if": "flag.branch_a_wire"}),
    O("o3b", "dialogue", "Delroy knows the night man's habits", script="dlg.m21_delroy", **{"if": "flag.branch_a_burned"}),
    O("o4", "switch_to", "(Nick)", character=N, cut="transition"),
    O("o5", "dialogue", "Keep Lisle at dinner. Order dessert.", script="dlg.m21_dinner"),

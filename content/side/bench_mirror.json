@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The old man at the chess table",
-      "script": "dlg.enc_bench_mirror_1"
+      "script": "dlg.enc_bench_mirror_1",
+      "place": "E 24th St & Madison Ave"
     },
     {
       "id": "o2",
@@ -31,7 +32,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Show Sol the picture",
-      "script": "dlg.enc_bench_mirror_2"
+      "script": "dlg.enc_bench_mirror_2",
+      "place": "E 24th St & Madison Ave, west side"
     }
   ],
   "fail": [],

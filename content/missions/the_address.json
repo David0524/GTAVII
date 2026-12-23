@@ -55,7 +55,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Mayhew knows. He's sweating.",
-      "script": "dlg.m22_mayhew"
+      "script": "dlg.m22_mayhew",
+      "place": "interior.shamrock_rail"
     },
     {
       "id": "o4",
@@ -76,7 +77,8 @@
       "id": "o6",
       "type": "dialogue",
       "text": "42nd Street listens to a cab radio",
-      "script": "dlg.m22_crowd"
+      "script": "dlg.m22_crowd",
+      "place": "W 42nd St & 7th Ave"
     },
     {
       "id": "o6b",
@@ -108,7 +110,8 @@
       "requireNoHeat": true,
       "offstage": [
         "char.howard_lisle"
-      ]
+      ],
+      "place": "interior.varelas_office"
     },
     {
       "id": "o9",
@@ -121,7 +124,8 @@
       "id": "o10",
       "type": "dialogue",
       "text": "Everyone's selling everyone",
-      "script": "dlg.m22_lobby_deals"
+      "script": "dlg.m22_lobby_deals",
+      "place": "loc.hotel_pennsylvania"
     }
   ],
   "fail": [

@@ -41,7 +41,8 @@
       "id": "o0",
       "type": "dialogue",
       "text": "Eleni has added it up",
-      "script": "dlg.m16_eleni"
+      "script": "dlg.m16_eleni",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o1",
@@ -53,7 +54,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Whitlock loves you less in July",
-      "script": "dlg.m16_whitlock"
+      "script": "dlg.m16_whitlock",
+      "place": "interior.bank_branch"
     },
     {
       "id": "o3",
@@ -65,7 +67,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Hear Kallis's 'fair' price",
-      "script": "dlg.m16_kallis"
+      "script": "dlg.m16_kallis",
+      "place": "interior.kallis_salon"
     },
     {
       "id": "o4b",
@@ -81,7 +84,8 @@
       },
       "breakDistanceM": 120,
       "caughtDistanceM": 6,
-      "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if they box you in (6 m, car stopped 3 s)."
+      "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if they box you in (6 m, car stopped 3 s).",
+      "place": "loc.kallis_furs"
     },
     {
       "id": "o5",
@@ -94,7 +98,8 @@
       "id": "o6",
       "type": "dialogue",
       "text": "The Baeks want to buy your building",
-      "script": "dlg.m16_baeks"
+      "script": "dlg.m16_baeks",
+      "place": "loc.baek_wholesale"
     },
     {
       "id": "o7",
@@ -107,7 +112,8 @@
       "id": "o8",
       "type": "dialogue",
       "text": "Lisle has paper for you to sign",
-      "script": "dlg.m16_lisle"
+      "script": "dlg.m16_lisle",
+      "place": "interior.lisle_office"
     }
   ],
   "fail": [

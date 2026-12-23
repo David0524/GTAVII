@@ -14,7 +14,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Seven forms, says the clerk",
-      "script": "dlg.side_hack_license_1"
+      "script": "dlg.side_hack_license_1",
+      "place": "interior.taxi_bureau"
     },
     {
       "id": "o2",
@@ -41,7 +42,8 @@
       "id": "o5",
       "type": "dialogue",
       "text": "File the forms with Kehoe",
-      "script": "dlg.side_hack_license_2"
+      "script": "dlg.side_hack_license_2",
+      "place": "W 34th St & 6th Ave"
     }
   ],
   "fail": [],

@@ -78,7 +78,8 @@
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m07_kearney",
-      "text": "Ask Kearney at the front desk"
+      "text": "Ask Kearney at the front desk",
+      "place": "interior.station_house_desk"
     },
     {
       "id": "o6",
@@ -90,13 +91,15 @@
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m07_yes",
-      "text": "Tell Mayhew yes"
+      "text": "Tell Mayhew yes",
+      "place": "interior.shamrock_rail"
     },
     {
       "id": "o8",
       "type": "dialogue",
       "script": "dlg.m07_revolver",
-      "text": "Mayhew kept something of yours"
+      "text": "Mayhew kept something of yours",
+      "place": "interior.shamrock_rail"
     }
   ],
   "fail": [

@@ -41,7 +41,8 @@
       "id": "o0",
       "type": "dialogue",
       "text": "Eleni took a message",
-      "script": "dlg.m24_message"
+      "script": "dlg.m24_message",
+      "place": "loc.varelas_loft"
     },
     {
       "id": "o1",
@@ -78,7 +79,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Augie's selling. To whom?",
-      "script": "dlg.m24_augie"
+      "script": "dlg.m24_augie",
+      "place": "interior.carriers_garage"
     },
     {
       "id": "o5",
@@ -87,7 +89,8 @@
       "script": "dlg.m24_villalba",
       "offstage": [
         "char.hector_villalba"
-      ]
+      ],
+      "place": "interior.carriers_garage"
     },
     {
       "id": "o5b",
@@ -109,7 +112,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "half of Villalba's drivers down"
-      }
+      },
+      "place": "interior.carriers_garage"
     },
     {
       "id": "o6",
@@ -128,7 +132,8 @@
       "type": "dialogue",
       "text": "Eleni's at the street door",
       "script": "dlg.m24_eleni",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "loc.varelas_loft"
     }
   ],
   "fail": [

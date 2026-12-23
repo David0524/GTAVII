@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The sunbather's loss",
-      "script": "dlg.side_tar_beach_1"
+      "script": "dlg.side_tar_beach_1",
+      "place": "W 35th St & 9th Ave"
     },
     {
       "id": "o2",
@@ -65,7 +66,8 @@
         }
       ],
       "finish": "tackle",
-      "lawful": true
+      "lawful": true,
+      "place": "W 35th St & 9th Ave"
     },
     {
       "id": "o4",
@@ -78,7 +80,8 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Return the radio",
-      "script": "dlg.side_tar_beach_2"
+      "script": "dlg.side_tar_beach_2",
+      "place": "interior.arden_back_stairs"
     }
   ],
   "fail": [],

@@ -459,6 +459,8 @@ def main():
         for _r in sorted(set(re.findall(r"vehicle_role\.[a-z_]+", _f.read_text()))):
             if _r not in _vr: E(f"{_f.relative_to(C)}: {_r} has no row in vehicle_roles.json")
 
+    import step_places
+    for e in step_places.build()[0]: E(f"step_places: {e} (run narrative/tools/step_places.py)")
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)
     import scene_staging

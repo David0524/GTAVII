@@ -27,7 +27,8 @@
       "text": "Tail him to his partner",
       "target": "npc.pickpocket",
       "keepWithinM": 40,
-      "note": "He passes the wallet to a partner within 60 s. Getting within 5 m early spooks him into a run (becomes a chase, still fine)."
+      "note": "He passes the wallet to a partner within 60 s. Getting within 5 m early spooks him into a run (becomes a chase, still fine).",
+      "place": "here"
     },
     {
       "id": "o3",
@@ -38,7 +39,8 @@
       "finish": "tackle",
       "lawful": true,
       "traversalMobile": "One context button (climb/vault/tackle), auto-aligned. No precise timing. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
-      "barks": "barks.chase_bystander"
+      "barks": "barks.chase_bystander",
+      "place": "here"
     },
     {
       "id": "o4",

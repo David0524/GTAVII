@@ -50,7 +50,8 @@
         }
       ],
       "traversalMobile": "One context button (climb/vault/tackle), auto-aligned. No precise timing. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
-      "barks": "barks.chase_bystander"
+      "barks": "barks.chase_bystander",
+      "place": "interior.penn_ind_platform"
     },
     {
       "id": "o3",
@@ -64,7 +65,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "The commuter checks the wallet",
-      "script": "dlg.side_platform_dip_1"
+      "script": "dlg.side_platform_dip_1",
+      "place": "interior.penn_ind_platform"
     }
   ],
   "fail": [],

@@ -29,7 +29,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "The stop's quiet scene",
-      "script": "dlg.side_collections_marked_2"
+      "script": "dlg.side_collections_marked_2",
+      "place": "loc.moretti_flowers"
     },
     {
       "id": "o4",
@@ -49,7 +50,8 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Report to Calloway",
-      "script": "dlg.side_collections_marked_3"
+      "script": "dlg.side_collections_marked_3",
+      "place": "loc.calloway_car"
     }
   ],
   "fail": [],
