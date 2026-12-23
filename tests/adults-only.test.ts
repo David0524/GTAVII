@@ -12,7 +12,7 @@ import { generateOutfit } from '../src/characters/wardrobe/outfit';
 test('every generated body is 25 or older, whatever is asked for', () => {
   for (let s = 1; s <= 5000; s++) {
     const a = generateAppearance(s * 2654435761 >>> 0);
-    assert.ok(a.age >= MIN_ADULT_AGE && a.body.macro.age >= MIN_ADULT_AGE, `seed ${s}: age ${a.age}`);
+    assert.ok(a.age >= MIN_ADULT_AGE && a.body.macro.age >= MIN_ADULT_AGE, `seed ${s}: age ${a.age}`); assert.ok(a.stature >= 1.52, `seed ${s}: ${a.stature} m`);
   }
   assert.ok(MIN_ADULT_AGE >= 25);
   for (const age of [-5, 0, 8, 11, 15, 17, 17.9, NaN]) {
