@@ -5,7 +5,7 @@
  * and the 1974 period behaviours: double-parked trucks, cabs cutting to the curb for fares,
  * buses at stops, horns.
  */
-import { projectOnPolyQ, sampleAt, hyp, empty } from './geom';
+import { projectOnPoly, projectOnPolyQ, sampleAt, hyp, empty } from './geom';
 import { LinkFlag, LinkKind, RoadFlag, Turn, type Link } from './laneFormat';
 import { Sig, GQ } from './network';
 import type { SimCore, Vehicle, Hail } from './state';
@@ -134,6 +134,7 @@ export function placeVehicle(S: SimCore, v: Vehicle) {
     sampleAt(net.g.links[v.link].pts, net.cum[v.link], v.s, tmp);
     const e = v.lcT * v.lcT * (3 - 2 * v.lcT);
     x = tmp2[0] + (tmp[0] - tmp2[0]) * e; z = tmp2[1] + (tmp[1] - tmp2[1]) * e;
+    const over = v.s - net.len[v.link]; if (over > 0) { x += dx * over; z += dz * over; } // (an exit lane, on past its end to the map's edge)
   }
   v.x = x; v.z = z; v.yaw = Math.atan2(-dx, -dz) + (v.state === 'roadblock' ? Math.PI / 2 : 0);
 }
@@ -338,7 +339,7 @@ export function makeVehicle(S: SimCore, kind: VehicleKind, vclass: VehicleClass,
     T: kind === 'cab' ? 0.9 : kind === 'bus' ? 1.6 : 1.3 - 0.4 * ag, aMax: kind === 'bus' || kind === 'truck' ? 1.1 : 1.8 + ag * 0.6,
     bComf: 2.4, s0: kind === 'cab' ? 1.5 : 2.0,
     state: 'drive', dwell: 0, lat: 0, latTarget: 0, passable: false, lcFrom: -1, lcT: 1, lcCd: S.rng.range(0, 1),
-    stopT: 0, waitT: 0, honkCd: S.rng.range(0, 4), greenWait: 0, force: false, pullT: 0, atLine: false, hailFrom: -1, laneWaitT: 0, cop: null, owner: -1, kerb: 1, dest: null, ride: null, svcT: S.rng.range(10, 40), svcRole: '',
+    stopT: 0, waitT: 0, honkCd: S.rng.range(0, 4), greenWait: 0, force: false, pullT: 0, atLine: false, hailFrom: -1, laneWaitT: 0, slip: 0, pslip: 0, cop: null, owner: -1, kerb: 1, dest: null, ride: null, svcT: S.rng.range(10, 40), svcRole: '',
     x: 0, z: 0, yaw: 0, px: 0, pz: 0, pyaw: 0,
     fare: kind === 'cab' && S.rng.chance(0.5), fareT: S.rng.range(30, 160), hail: null, stopAt: -1, stopLink: -1, stopKind: '',
     dpDone: kind !== 'truck' || !S.rng.chance(0.45), dvDone: false, busServed: -1, blockedBy: '', why: '', edgeD: 0, edgeT: -1, lodN: 0, lodT: 0, chase: undefined, scaredT: 0, _chain: undefined, // (every field up front: one shape)
@@ -667,10 +668,10 @@ export function lookAhead(S: SimCore, v: Vehicle, out: Obs) {
   if (v.lcT < 0.8 && v.lcFrom >= 0) {
     const ms = mapS(S, v.link, v.s, v.lcFrom);
     const lf = S.occ[v.lcFrom];
-    for (let k = 0; k < lf.length; k++) { const w = lf[k]; if (w.s > ms) { consider(out, w.s - ms - (w.len + v.len) / 2, w.v, 'queue'); out.hard = Math.min(out.hard, mapS(S, v.lcFrom, Math.max(0, w.s - (w.len + v.len) / 2 - 0.3), v.link)); break; } }
+    for (let k = 0; k < lf.length; k++) { const w = lf[k]; if (w.s > ms) { const past = w.v < 0.5 ? 1.2 + 5 * Math.max(0, (v.lcT - 0.4) / 0.3) : 0; /* (nosing out round someone standing: right up to them, and by once it's far enough over) */ consider(out, w.s - ms - (w.len + v.len) / 2 + past, w.v, 'queue'); if (v.lcT < 0.66) out.hard = Math.min(out.hard, mapS(S, v.lcFrom, Math.max(0, w.s - (w.len + v.len) / 2 - 0.3), v.link)); break; } }
   }
   // vehicles still blending out of this lane (lane change in progress) remain obstacles here
-  for (let k = 0; k < S.lcList.length; k++) { const w = S.lcList[k]; if (!(w !== v && w.lcFrom === v.link && w.lcT < 0.8)) continue;
+  for (let k = 0; k < S.lcList.length; k++) { const w = S.lcList[k]; if (!(w !== v && w.lcT < 0.8 && (w.lcFrom === v.link || (v.lcT < 0.8 && w.lcFrom >= 0 && w.lcFrom === v.lcFrom)))) continue; // (or out of the lane I'm leaving too, to its other side)
     const ws = mapS(S, w.link, w.s, v.link);
     if (ws > v.s) { consider(out, ws - v.s - (w.len + v.len) / 2, w.v, 'queue'); out.hard = Math.min(out.hard, ws - (w.len + v.len) / 2 - 0.3); }
   }
@@ -815,7 +816,7 @@ function tryLaneChange(S: SimCore, v: Vehicle, toLane: number, aggressive: boole
   for (const b of S.blocks) if (b.link === toLane && Math.abs(b.s - s2) < 10) return false;
   if (!v.cop?.siren) for (const sr of S.sirens) if (sr.id !== v.id && (sr.x - v.x) ** 2 + (sr.z - v.z) ** 2 < 2025) return false; // (a siren close by: hold your lane, it's working round you)
   for (const a of S.contraActors) if ((a.x - v.x) ** 2 + (a.z - v.z) ** 2 < 196) return false; // (nor beside a wrong-way unit or a chase car)
-  let [ahead, behind, , foll] = gapsOn(S, toLane, s2, v);
+  let [ahead, behind, lead, foll] = gapsOn(S, toLane, s2, v);
   // vehicles still in the junction, about to enter the target lane from behind
   if (s2 < 45) for (const c of S.preds[toLane]) for (const w of S.occ[c]) {
     const g = s2 + (net.len[c] - w.s) - (w.len + v.len) / 2;
@@ -824,6 +825,7 @@ function tryLaneChange(S: SimCore, v: Vehicle, toLane: number, aggressive: boole
   const needA = aggressive ? Math.max(2.0, v.v * 0.6) : 3 + v.v * 0.4; // a pushy merge still needs room to stop
   const needB = aggressive ? Math.max(2.0, (foll?.v ?? 0) * 0.35) : Math.max(3, (foll?.v ?? 0) * 0.9);
   if (ahead < needA || behind < needB) return false;
+  if (!v.dest && !v.cop && v.stopT < 6 && ahead < (lead && lead.v < 3 ? 14 : 9)) return false; // no room to roll across: it'd stand over two lanes (held up a while: it noses out)
   // vehicles in the lane we leave that are alongside or just ahead would overlap during the blend
   for (const w of S.occ[v.link]) if (w !== v && Math.abs(w.s - v.s) < (w.len + v.len) / 2 + 1) return false;
   for (const w of S.lcList) if (w !== v && w.lcFrom === toLane && Math.abs(w.s - s2) < (w.len + v.len) / 2 + 2) return false;
@@ -850,6 +852,7 @@ function laneChangeLogic(S: SimCore, v: Vehicle, obs: Obs) {
   const dEnd = net.len[v.link] - v.s;
   const routed = !!(v.dest || v.cop);
   if (Math.abs(v.lat) > 0.2) return; // still pulling out from the kerb (or passing): finish that first
+  if (!routed && v.v < 2 && v.stopT < 6 && obs.gap < 6) return; // no room to roll across: it'd stand across two lanes (held up for a while: noses out)
   // no lane changes into the stop-line queue / junction mouth; routed vehicles (ride cabs, police,
   // responders) may still squeeze over slowly right up to the line rather than miss their turn
   if (dEnd < (routed && v.v < 3 ? 4 : 12)) { if (!(routed && dEnd >= 4 && v.v < 3)) return; }
@@ -951,9 +954,10 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
       else v.busServed = lane0;
     }
   }
+  if (v.stopLink === v.link && v.state === 'drive' && v.stopKind !== 'delivery' && v.stopKind !== 'bus' && L.kind === LinkKind.Lane) pullIn(S, v, L);
   // reached a curb stop?
   if (v.stopLink === v.link && v.state === 'drive' && v.s >= v.stopAt - 3 && v.v < 1.0
-    && stopTaken(S, v)) {
+    && (stopTaken(S, v) || (v.lcT < 1 && v.stopKind !== 'bus' && v.stopKind !== 'delivery'))) { // (or still halfway across from the next lane: the next place along)
     if (v.hail) { v.hail.claimedBy = -1; v.hail = null; }
     v.stopLink = -1; v.stopAt = -1; if (v.kind === 'bus') v.busServed = v.link;
   } else if (v.stopLink === v.link && v.state === 'drive' && v.s >= v.stopAt - 3 && v.v < 1.0) {
@@ -961,9 +965,7 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
     else if (v.stopKind === 'bus') { v.state = 'busStop'; v.dwell = S.rng.range(10, 18); v.latTarget = Math.min(1.6, (L.width - v.wid) / 2 + 1.0); S.stats.busStops++; v.busServed = v.link; S.onBusStop(S.busStopOf.get(v.link)!.spot, v); S.emit('busStop', { id: v.id, x: v.x, z: v.z, stop: S.busStopOf.get(v.link)?.spot }); }
     else {
       v.state = 'curb'; v.dwell = v.stopKind === 'pickup' ? S.rng.range(5, 9) : S.rng.range(4, 7);
-      // into a gap at the kerb; parked solid: stop at the lane edge beside them (double-parked, 1974-style)
-      const parked = !!S.parked?.occupied(v.link, v.s - v.len / 2 - 1, v.s + v.len / 2 + 1, v.kerb > 0 ? 1 : -1);
-      v.latTarget = v.kerb * (parked ? Math.max(0, (L.width - v.wid) / 2 - 0.1) : (L.width - v.wid) / 2 + 1.5);
+      v.latTarget = v.lat; // (it came in on the way, pullIn: a standing car doesn't slide sideways)
       if (v.ride) rideStopStarted(S, v);
       else if (v.kind === 'service') serviceStopStarted(S, v);
       else S.emit(v.stopKind, { id: v.id, x: v.x, z: v.z, kerb: v.kerb });
@@ -1009,6 +1011,20 @@ function cabHails(S: SimCore, v: Vehicle, L: Link) {
     S.emit('hailAnswered', { cab: v.id, ped: h.ped, x: h.x, z: h.z });
     break;
   }
+}
+/** how far from its lane's middle a car stands with its wheels by the kerb (0.35 m off it), from the road's own width */
+const kerbRoom = new WeakMap<object, Float32Array>();
+function kerbLatOf(S: SimCore, v: Vehicle, L: Link): number {
+  let m = kerbRoom.get(S.net); if (!m) { m = new Float32Array(S.net.g.links.length); kerbRoom.set(S.net, m); }
+  let k = m[v.link];
+  if (!k) { sampleAt(L.pts, S.net.cum[v.link], S.net.len[v.link] / 2, tmp); const R = S.net.g.roads[L.owner]; k = m[v.link] = Math.max(0.1, R.width / 2 - projectOnPoly(R.pts, tmp[0], tmp[1]).d); }
+  const edge = (L.width - v.wid) / 2; return Math.max(edge + 0.6, Math.min(edge + 2.4, k - v.wid / 2 - 0.35));
+}
+/** on the way to a stop at the kerb: over towards it while still rolling; beside the parked cars where the way in isn't clear */
+function pullIn(S: SimCore, v: Vehicle, L: Link) {
+  const run = v.stopAt - v.s; if (run > 26 || run < -3 || v.lcT < 1) return;
+  const clear = !S.parked?.occupied(v.link, v.s - v.len / 2 - 0.5, v.stopAt + v.len / 2 + 1, v.kerb > 0 ? 1 : -1) && !stopTaken(S, v);
+  v.latTarget = v.kerb * (clear ? kerbLatOf(S, v, L) : Math.max(0, (L.width - v.wid) / 2 - 0.1));
 }
 /** stop for hail h from lane group grp, if there's kerb room ahead: claims it */
 function stopHere(S: SimCore, v: Vehicle, L: Link, grp: number[], h: Hail): boolean {
@@ -1163,18 +1179,27 @@ export function stepVehicles(S: SimCore, dt0: number) {
     const every = lodV(S, v);
     if (every > 1 && ((v.id + tick) % every)) continue;
     v.lodN = every; v.lodT = S.t;
-    stepVehicle(S, v, every);
+    stepVehicle(S, v, every); steerSlip(S, v, every);
   }
 }
 
 /** scratch: rain factor for this step; the acceleration handed to and from sirenYield (numbers passed are boxed) */
 const RAIN = new Float64Array(1), YA = new Float64Array(1);
+/** the body points where it's going, not only along its lane (a lane change, pulling in and out of the kerb): the angle between the two, for the views */
+function steerSlip(S: SimCore, v: Vehicle, every: number) {
+  v.pslip = v.slip; const dx = v.x - v.px, dz = v.z - v.pz, d2 = dx * dx + dz * dz, dt = VDT[every]; let to = 0;
+  if (S.net.g.links[v.link].kind === LinkKind.Lane && !v.chase && v.state !== 'ramming') {
+    if (d2 < 1e-4) return; // (standing: as it stopped)
+    const a = Math.atan2(-dx, -dz) - v.yaw, w = a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI; if (Math.abs(w) < 0.6) to = Math.max(-0.3, Math.min(0.3, w));
+  }
+  v.slip += (to - v.slip) * Math.min(1, dt * 6);
+}
 /** One vehicle's step (its own function: a rare branch deopting here costs one small function, re-optimized within a frame or two, not the whole loop) */
 function stepVehicle(S: SimCore, v: Vehicle, every: number) {
   const net = S.net, t = S.t, dt = VDT[every], rainF = RAIN[0];
   v.px = v.x; v.pz = v.z; v.pyaw = v.yaw;
   v.honkCd -= dt; v.lcCd -= dt;
-  if (v.lcT < 1 && !(S.contraActors.length && chaseBeside(S, v))) v.lcT = Math.min(1, v.lcT + dt / 2.2);
+  if (v.lcT < 1 && !(S.contraActors.length && chaseBeside(S, v))) v.lcT = Math.min(1, v.lcT + (v.cop ? dt / 2.2 * (v.cop.siren ? 1 : Math.max(0.4, Math.min(1, v.v / 7))) : v.v < 0.05 && v.stopT < 8 ? 0 : Math.max(dt / 3 * Math.max(0.2, Math.min(1, v.v / 9)), (1 - v.lcT) * Math.min(1, v.v * dt / Math.max(0.1, S.net.len[v.link] - v.s - 1))))); // (across as it rolls: a car crawling in a queue eases over in 15 m or so, it doesn't slide across)
   const L = net.g.links[v.link];
   // siren units snap back from the gutter quickly once in the junction
   // nobody out at the kerb or in the gutter swings back into the lane while someone is alongside them
@@ -1193,7 +1218,7 @@ function stepVehicle(S: SimCore, v: Vehicle, every: number) {
     const side = v.lat > 0 ? 1 : -1, maxLat = Math.max(0, (L.width - v.wid) / 2 + 0.2);
     if (S.parked.occupied(v.link, v.s - v.len / 2, v.s + v.len / 2, side)) { v.lat = side * Math.min(Math.abs(v.lat), maxLat); if (Math.abs(v.latTarget) > maxLat && Math.sign(v.latTarget) === side) v.latTarget = side * maxLat; }
   } // and don't carry on along the kerb into the parked cars
-  if (!holdLat) v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * (v.cop?.siren && L.kind !== LinkKind.Lane ? Math.max(1.4, Math.min(3.5, v.v * 0.3)) : 1.4)); // (a siren unit out of the gutter swings across over the first ~6 m of the turn, as pathObstructed checked it: faster cut in past a truck's nose at the line)
+  if (!holdLat) v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * (v.cop?.siren && L.kind !== LinkKind.Lane ? Math.max(1.4, Math.min(3.5, v.v * 0.3)) : v.state === 'drive' && !v.cop && !(v.pullT > -0.1) && !v.passable ? Math.min(1.4, 0.1 + v.v * 0.3) : 1.4)); // (steering across as it rolls; out of a siren's way it's a matter of moments) (a siren unit out of the gutter swings across over the first ~6 m of the turn, as pathObstructed checked it: faster cut in past a truck's nose at the line)
 
   if (v.chase) { stepChase(S, v, dt); updateLights(S, v); return; }
   if (v.state === 'contraflow') { stepContraflow(S, v, dt); updateLights(S, v); return; }
@@ -1226,7 +1251,7 @@ function stepVehicle(S: SimCore, v: Vehicle, every: number) {
   // (otherwise a stuck police car would freeze everyone around it).
   YA[0] = a; const kerbPull = sirenYield(S, v, L, every); a = YA[0];
   // a kerb offset with no live reason (the siren went by, the stop was cancelled): back to the lane
-  if (v.state === 'drive' && !v.cop && !kerbPull && !v.passable && !(v.stopLink === v.link && v.stopAt - v.s < 3) && L.kind === LinkKind.Lane && Math.abs(v.latTarget) > L.width / 2) v.latTarget = 0;
+  if (v.state === 'drive' && !v.cop && !kerbPull && !v.passable && !(v.stopLink === v.link && v.stopAt - v.s < 26) && L.kind === LinkKind.Lane && Math.abs(v.latTarget) > L.width / 2) v.latTarget = 0;
   a = Math.max(-B_MAX, Math.min(v.aMax, a));
   let nv = Math.max(0, v.v + a * dt);
   let ds = v.v * dt + 0.5 * a * dt * dt;

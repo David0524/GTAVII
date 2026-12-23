@@ -835,6 +835,22 @@ async function main() {
     if (rep.score >= -3 || report.memory.helpedRep <= 0) problems.push(`memory: reputation ${JSON.stringify(report.memory)}`);
     if (badPool) problems.push(`memory: ${badPool} greetings without a bark pool`);
   }
+  { // cars point where they go (lane changes, pulling in and out), nothing slides sideways while it stands, and cabs stop by the kerb
+    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 300, fetchBinary }); await sim.load(); sim.setClock(14 * 60); const g = sim.debugAgents().core.net.g, at = { x: -92, z: -30 }, prev = new Map<number, { x: number; z: number; yaw: number; still: number }>(), stops = new Set<string>(); let moving = 0, crab = 0, slides = 0, spins = 0, cabs = 0, near = 0, beside = 0;
+    for (let k = 0; k < 300 / SIM_DT; k++) {
+      sim.setView(at.x + 25, at.z, -1, 0, 60); sim.update(SIM_DT, at); if (k * SIM_DT < 40) continue;
+      const D = new Map(sim.debugAgents().vehicles.map((v) => [v.id, v]));
+      for (const o of sim.vehicles) { const p = prev.get(o.id), v = D.get(o.id); if (!v || v.cop) continue;
+        if (p) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz), fx = -Math.sin(o.yaw), fz = -Math.cos(o.yaw), side = Math.abs(dx * -fz + dz * fx);
+          p.still = v.v === 0 && v.state === 'curb' ? p.still + 1 : 0; if (p.still > 3 && side > 0.004 && d < 0.5) slides++;
+          if (p.still > 3 && Math.abs(Math.sin(o.yaw - p.yaw)) > 0.01) spins++;
+          if (g.links[v.link].kind === 0 && o.speed > 2 && d > 0.03 && d < 2) { moving++; if (Math.asin(Math.min(1, side / d)) > 0.09) crab++; } }
+        if (p) { p.x = o.x; p.z = o.z; p.yaw = o.yaw; } else prev.set(o.id, { x: o.x, z: o.z, yaw: o.yaw, still: 0 });
+        if (v.kind === 'cab' && v.state === 'curb' && !stops.has(`${v.id}/${v.stopAt}`)) { stops.add(`${v.id}/${v.stopAt}`); cabs++; if (sim.debugAgents().core.parked?.occupied(v.link, v.s - v.len / 2 - 1, v.s + v.len / 2 + 1, v.kerb > 0 ? 1 : -1)) beside++; /* (parked solid there: it stops beside them) */ else if (Math.abs(v.lat) > (g.links[v.link].width - v.wid) / 2 + 0.5) near++; } }
+    }
+    report.steering = { sidewaysPct: +((100 * crab) / moving).toFixed(2), slidesStanding: slides, spinsStanding: spins, cabStops: cabs, byTheKerb: near, besideParkedCars: beside };
+    if (crab / moving > 0.02 || slides || spins || cabs < 5 || near < (cabs - beside) * 0.7) problems.push(`steering: ${JSON.stringify(report.steering)}`);
+  }
   { // room between people at a busy corner (23rd & 5th, 500 people): walkers 0.6 m apart but for couples and a moment's squeeze, no crush at the corners
     const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 80, maxPeds: 500, fetchBinary }); await sim.load(); sim.setClock(14 * 60); const at = { x: 2, z: -14 }; let n = 0, close = 0, knot = 0, speed = 0, on = 0, wn = 0; const over = new Map<string, number>(); // pairs of bodies overlapping (under 0.45 m) and for how long
     for (let k = 0; k < 180 / SIM_DT; k++) {

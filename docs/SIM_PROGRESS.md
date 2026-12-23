@@ -2619,8 +2619,7 @@ crosswalks people use the full width and 64-73% keep right. The gate now checks 
 **vs GTA V / RDR2:** neither has corners this busy. Ours still bunch at the lights, as real ones do, and a knot of 20 or more still happens at times.
 
 A row of people waiting could now hold up someone chasing the player on foot (seed 99: he hung back at 2.7 m), so he shoulders through them. The mission checks pass
-on eight of nine seeds. On seed 2024 the cab-chase runner is caught after 5 s, because he turns across the player's path at the first corner; it was
-already so before this change, and is still open.
+on eight of nine seeds. On seed 2024 the cab-chase runner was caught after 5 s, because he turned across the player's path at the first corner (fixed below).
 
 The gate also caught an older flaw: someone stepping round the back of a truck stopped on the crosswalk could be put back on the crosswalk in a single step, under the
 truck as it moved off. They now walk back.
@@ -2633,3 +2632,37 @@ tackles nobody left the pavement; two ended up overlapping a stopped or creeping
 
 **vs GTA V / RDR2:** both use a physics ragdoll, which reacts to everything it hits. Ours is one filmed fall with the right momentum: good for a clean tackle on a sidewalk,
 plainer when someone is knocked into something.
+
+## The runner doesn't cut across you
+
+On some seeds the cab-chase runner was caught within 3-8 s of the player jumping out: he turned across their path at the first corner. Now:
+
+- **He looks along the first 45 m of each way out** and works out how near someone running straight at him would get. A way that swings back in front of them loses to any
+  that doesn't; if every way is bad, he takes the widest gap.
+- **Boxed in, he also considers the long crosstown blocks.** He used to see only the next 170 m, so with traffic on the crossing ahead his one idea was to turn back.
+- **People give way to someone sprinting.** He used to share every shove equally with those waiting at the corner, and it held him to about 2 m/s.
+
+Caught after, on 69 seeds: 63 s at the soonest, 80 s at the latest (before, three of the first 30 seeds were under 8 s). The gate's limit is now 30 s (was 8). The test's player runs straight at him; one who
+reads the street and cuts corners will do better.
+
+**vs GTA V / RDR2:** their runners mostly follow a set route. Ours picks his way by where you are, so it differs every time.
+
+## Cars steer
+
+Cars used to slide sideways with the nose straight ahead, both changing lanes and at the kerb.
+
+- **The body points where it's going**, in the views only; the sim's own heading is still the lane's.
+- **A lane change takes about 27 m of driving** (it was a fixed 2.2 s, even standing still), and is finished by the stop line. A car starts one only with room to roll across.
+- **Cabs come in to the kerb while still rolling** and stop with the wheels by it, or beside the parked cars where there's no gap. They used to stop in the lane, then slide 2 m.
+- Two older flaws came up and are fixed: cars leaving the same lane to opposite sides didn't see each other, and a car changing lanes at the edge of the map stood still for a moment.
+
+| | before | now |
+|---|---|---|
+| Moving more than 5 degrees off the nose (cars above 2 m/s) | 13-15% of the time | about 1% |
+| Sideways slides while stopped at the kerb (5 minutes) | about 1,100 steps | 0 |
+| Steepest angle in a lane change, typical | 0 | 11 degrees |
+
+Still open: in thick traffic a car can be caught halfway across by the queue and stand over two lanes. After 8 s held like that it still eases over without rolling.
+
+**vs GTA V:** its cars have real front-wheel steering and suspension. Ours follow the path and turn the body to match, which looks right from the sidewalk; the front wheels
+themselves don't turn yet.
