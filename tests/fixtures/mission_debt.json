@@ -1,0 +1,7 @@
+[
+ "mission.side_brownout_relief o3 deliver: finishes by itself",
+ "mission.side_garden_runaway o6 escort: finishes when its spawn is refused",
+ "mission.side_hat_wind o2 follow: finishes by itself",
+ "mission.side_pigeon_commodore o3 follow: finishes by itself",
+ "mission.the_car fail timer: has no seconds"
+]

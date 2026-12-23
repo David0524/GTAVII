@@ -21,13 +21,14 @@ import type { Gameplay } from '../gameplay';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, updateHeroRing, HERO_RING, type Vehicle, type VehicleFactory, type VehicleClass } from '../vehicles';
 import { heightAt } from '../shared/terrain';
 import { MODEL_BY_ID } from '../vehicles/models';
+import type { MissionCar } from '../mission/MissionRuntime';
 
 /** the id main.ts gives a parked car (renderer list, takenParked): from its kerb position */
 export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + Math.round(z * 10);
 
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface ParkedRef { id: number; vclass: string; variant: number; x: number; z: number; yaw: number }
-interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void }
+interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string }
 
 export interface DrivingDeps {
   quality: Quality; physics: Physics; scene: THREE.Object3D; input: Input; player: PlayerController;
@@ -47,6 +48,17 @@ const ENTER_R = 3.2, GET_OUT_SPEED = 3;
 /** prepare range (vehicles request 24): PERF's walk-up stands ~8 m from the car it takes */
 const PREP_R = 8;
 type Cand = { kind: 'own'; o: Owned } | { kind: 'traffic'; id: number; vclass: string; variant: number; x: number; z: number; yaw: number } | { kind: 'parked'; p: ParkedRef };
+
+const UP = new THREE.Vector3();
+/** Can this car still be driven? A cold parked car is ok; dead means no fuel, no battery or no engine left, or on its roof. */
+export function carState(v: Vehicle): MissionCar['state'] {
+  if (v.stage === 'destroyed') return 'destroyed';
+  if (UP.set(0, 1, 0).applyQuaternion(v.object.quaternion).y < 0.2 && Math.abs(v.speed) < 0.5) return 'dead';
+  const e = v.engine;
+  if (v.components.engine <= 0.02) return 'dead'; // starts, stalls at once, starts again: never drivable
+  if (e.running) return 'ok';
+  return (e.fuelEnabled && e.fuel <= 0.05) || (e.batteryCharge <= 0.15 && Math.abs(v.speed) < 3) ? 'dead' : 'ok'; // rolling faster, it push-starts
+}
 
 export class Driving {
   /** the car being driven, or null on foot */
@@ -88,7 +100,12 @@ export class Driving {
     return { kind: c.kind, label: c.kind === 'traffic' ? 'Take the car' : 'Get in' };
   }
 
-  private candidate(): Cand | null { return this.candidates(ENTER_R, 1)[0] ?? null; }
+  /** the car `use` takes: a mission's own car when it is in reach (dr15: a cab beside Delroy's was nearer and got carjacked),
+   *  else the nearest */
+  private candidate(): Cand | null {
+    const all = this.candidates(ENTER_R, Infinity);
+    return all.find((c) => c.kind === 'own' && this.roleOf.has(c.o)) ?? all[0] ?? null;
+  }
   /** Takeable cars within `r` (edge distance), nearest first, at most `n` (vehicles request 24). */
   private candidates(r: number, n: number): Cand[] {
     const p = this.d.player.pos, out: { c: Cand; d: number }[] = [];
@@ -246,15 +263,30 @@ export class Driving {
   }
   private roleOf = new Map<Owned, string>();
   private roleSlot = new Map<Owned, number[]>();
+  /** The story goes over to another lead: this one gets out, and his car waits for him (one each). */
+  leaveFor(lead: string) {
+    const o = this.car; if (!o) return;
+    for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined;
+    this.tryExit(true); o.keptFor = lead;
+  }
+  /** This lead is being played again: his car is an ordinary one from here on. */
+  backTo(lead: string) { for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined; }
   /** The mission ended: its car goes unless the player is driving it (then it stays an ordinary owned car). */
   releaseRole(role: string) {
     const o = this.roleCars.get(role); if (!o) return;
     this.roleCars.delete(role); this.roleOf.delete(o);
     const slot = this.roleSlot.get(o); this.roleSlot.delete(o);
-    if (this.car === o) return;
+    // a wreck lets the player out beside it (a retry moves them to the checkpoint; the car would drag them back)
+    if (this.car === o) { if (carState(o.v) !== 'ok') this.tryExit(true); return; }
     const k = this.cars.indexOf(o);
     // never driven away: the parked car that stood in that spot comes back
     if (k >= 0) { o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1); for (const id of slot ?? []) this.takenParked.delete(id); }
+  }
+  /** A mission car's place and state (MissionRuntime.missionVehicle); null when it no longer exists. */
+  roleState(role: string): MissionCar | null {
+    const o = this.roleCars.get(role); if (!o || !this.cars.includes(o)) return null;
+    const p = o.v.object.position;
+    return { x: p.x, z: p.z, state: carState(o.v) };
   }
   /** the id of the car being driven */
   get drivingId(): string | null { return this.car?.v.id ?? null; }
@@ -304,8 +336,8 @@ export class Driving {
   }
 
   /** `use` while driving: get out when slow enough. Returns the door point, or null if still moving. */
-  tryExit(): THREE.Vector3 | null {
-    const o = this.car; if (!o || o.v.speed > GET_OUT_SPEED) return null;
+  tryExit(force = false): THREE.Vector3 | null {
+    const o = this.car; if (!o || (!force && o.v.speed > GET_OUT_SPEED)) return null;
     const door = o.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? o.v.object.position.clone();
     o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); o.v.ignition(false); o.v.setParked(true);
     o.v.isPlayer = false;
@@ -354,7 +386,7 @@ export class Driving {
     // cars left far behind go back to the pool
     for (let k = this.cars.length - 1; k >= 0; k--) {
       const c = this.cars[k]; if (c === this.car) continue;
-      if (!this.roleOf.has(c) && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
+      if (!this.roleOf.has(c) && !c.keptFor && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
     }
   }
 

@@ -15,6 +15,7 @@
  * Heading: gameplay yaw is the engine convention (forward = (-sin h, -cos h)); a Character's rest pose faces +Z, so its
  * heading is yaw + π (main.ts faceOffset).
  */
+import { npcSeed } from './npcSeed';
 import * as THREE from 'three/webgpu';
 import type { Character, CharacterDesc } from '../characters/Character';
 import { applyHit, applyPose, type GameplayHit } from '../characters/gameplayHooks';
@@ -84,7 +85,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
     if (C && a.squad === C.squad) {
       const m = /\.(\d+)\.(\d+)$/.exec(a.id), t = m ? C.waves[+m[1]]?.[+m[2]] : C.waves.flat().find((w) => w.character === a.id);
       if (t?.character) return { seed: hashSeed(a.id), hero: t.character };
-      if (t?.archetype) return { seed: hashSeed(a.id), archetype: t.archetype };
+      if (t?.archetype) return { seed: npcSeed(t.archetype, hashSeed(a.id)), archetype: t.archetype };
     }
     if (a.faction === 'police' || a.faction === 'corrupt_cop') return { seed: hashSeed(a.id), archetype: 'npc.beat_cop' };
     return { seed: hashSeed(a.id) };

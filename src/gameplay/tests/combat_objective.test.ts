@@ -275,3 +275,10 @@ test('upstairs fights stay upstairs: movers on the Corwin 11th floor keep its he
   r.g.meleeAttack('light'); r.step(0.6);
   assert.ok(hits >= 1, 'and a punch lands on the same floor');
 });
+
+test('a hold-up with a spot of its own: the man stands on it, facing the player, not on top of him', () => {
+  for (const at of [[3, 0, 0], [0, 0, -3.8], [-2.5, 0, 2.5]] as [number, number, number][]) {
+    const r = rig(); const p = (r.g as unknown as { player: { position(): [number, number, number] } }).player.position(), spot: [number, number, number] = [p[0] + at[0], p[1], p[2] + at[2]]; r.g.beginCombatObjective(M1_STICKUP, spot, 0, true);
+    const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; assert.ok(Math.hypot(a.pos[0] - spot[0], a.pos[2] - spot[2]) < 0.05, `${a.pos} for ${spot}`);
+  }
+});

@@ -13,6 +13,9 @@ import { GROUPS } from '../shared/physicsGroups';
  */
 export const CAPSULE = { radius: 0.32, halfHeight: 0.6 } as const; // total height 1.84 m
 const FOOT_TO_CENTER = CAPSULE.halfHeight + CAPSULE.radius;
+/** Stairs and steep ramps (characters, 23 Dec): about 1 m/s walking up and 1.1 down, running in proportion; from about 16
+ *  degrees, in full at 20, eased in over 0.3 s. `over`: the distance (m) the steepness is measured on */
+export const STAIR = { up: 0.65, down: 0.75, from: 0.29, full: 0.364, ease: 0.12, over: 0.6 } as const;
 export const SPEED = { walk: 1.5, run: 3.4, sprint: 6.0 } as const;
 const JUMP_V = 4.6, GRAVITY = 9.81, COYOTE = 0.12;
 
@@ -38,6 +41,14 @@ export class PlayerController {
   /** When false the body holds still (e.g. until colliders around the spawn exist). */
   active = false;
   stats = { climbs: 0, jumps: 0, lunges: 0 };
+  /** rise and run over about the last half metre walked: a stair is a climb, a kerb is not */
+  private rise = 0; private run = 1e-3;
+  /** steps in a row that something has stopped him, by axis */
+  private held = { x: 0, z: 0 };
+  /** how much of the step asked for the collider gives on a climb (it slides the step along the ramp and shortens it) */
+  private gives = 1;
+  /** share of the usual speed on a stair or a steep ramp (1 on the flat), eased */
+  pace = 1;
   /** a melee lock-on step in progress (gameplay notice {kind:'lunge'}): planar velocity and time left */
   private step: { vx: number; vz: number; t: number } | null = null;
 
@@ -57,7 +68,7 @@ export class PlayerController {
 
   teleport(x: number, y: number, z: number, heading = this.heading) {
     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
-    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null; this.grounded = true; this.airTime = 0;
+    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1; this.grounded = true; this.airTime = 0;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
     this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
   }
@@ -111,7 +122,10 @@ export class PlayerController {
     const sprint = !this.guide && input.isHeld('sprint') && mag > 0.3;
     if (sprint) this.crouched = false;
     this.mode = sprint ? 'sprint' : this.crouched ? 'crouch' : mag > 0.6 ? 'run' : 'walk';
-    const speed = mag < 1e-3 ? 0 : sprint ? SPEED.sprint : this.crouched ? SPEED.walk * 0.6 * Math.max(0.5, mag) : mag > 0.6 ? SPEED.run : SPEED.walk * Math.max(0.4, mag / 0.6);
+    let speed = mag < 1e-3 ? 0 : sprint ? SPEED.sprint : this.crouched ? SPEED.walk * 0.6 * Math.max(0.5, mag) : mag > 0.6 ? SPEED.run : SPEED.walk * Math.max(0.4, mag / 0.6);
+    const slope = this.rise / this.run, steep = Math.min(1, Math.max(0, (Math.abs(slope) - STAIR.from) / (STAIR.full - STAIR.from)));
+    this.pace += ((this.grounded ? 1 + ((slope > 0 ? STAIR.up : STAIR.down) - 1) * steep : 1) - this.pace) * Math.min(1, h / STAIR.ease);
+    speed *= this.pace;
     const accel = this.grounded ? (speed > Math.hypot(this.vel.x, this.vel.z) ? 14 : 18) : 3;
     const tx = dx * speed, tz = dz * speed;
     const k = Math.min(1, accel * h / Math.max(0.001, Math.hypot(tx - this.vel.x, tz - this.vel.z)));
@@ -125,7 +139,8 @@ export class PlayerController {
     this.vel.y = this.grounded && this.vel.y <= 0 ? -0.3 : this.vel.y - GRAVITY * h; // small: snap-to-ground holds the feet; -1.5 projected onto a 36° stair ramp cancelled a walk up it
 
     // move with collision
-    const want = { x: this.vel.x * h, y: this.vel.y * h, z: this.vel.z * h };
+    const climb = slope > 0 && this.grounded ? 1 + (1 / this.gives - 1) * steep : 1; // so that the pace above is the one he walks
+    const want = { x: this.vel.x * h * climb, y: this.vel.y * h, z: this.vel.z * h * climb };
     let sx = 0, sz = 0;
     if (this.step) { const k = Math.min(h, this.step.t); sx = this.step.vx * k; sz = this.step.vz * k; if ((this.step.t -= h) <= 0) this.step = null; }
     this.kcc.computeColliderMovement(this.collider, { x: want.x + sx, y: want.y, z: want.z + sz });
@@ -145,9 +160,12 @@ export class PlayerController {
     if (this.vel.y > 0 && m.y < want.y * 0.5) this.vel.y = 0; // bumped head
     if (this.grounded) this.airTime = 0; else this.airTime += h;
     // wall stop: kill velocity into obstacles so we don't keep pushing
-    if (Math.abs(want.x) > 1e-5 && Math.abs(m.x) < Math.abs(want.x) * 0.3) this.vel.x *= 0.5;
-    if (Math.abs(want.z) > 1e-5 && Math.abs(m.z) < Math.abs(want.z) * 0.3) this.vel.z *= 0.5;
+    // (a wall holds him for more than a step or two; one stray contact on open pavement halved his speed for a blink)
+    this.held.x = Math.abs(want.x) > 1e-5 && Math.abs(m.x) < Math.abs(want.x) * 0.3 ? this.held.x + 1 : 0; if (this.held.x > 2) this.vel.x *= 0.5;
+    this.held.z = Math.abs(want.z) > 1e-5 && Math.abs(m.z) < Math.abs(want.z) * 0.3 ? this.held.z + 1 : 0; if (this.held.z > 2) this.vel.z *= 0.5;
     this.pos.x += m.x; this.pos.y += m.y; this.pos.z += m.z;
+    const asked = Math.hypot(want.x + sx, want.z + sz); if (asked > 0.004) this.gives += (Math.min(1, Math.max(0.5, steep > 0 ? Math.hypot(m.x, m.z) / asked : 1)) - this.gives) * Math.min(1, h * 6);
+    if (this.grounded) { const dh = Math.hypot(m.x, m.z), w = Math.exp(-dh / STAIR.over); this.run = Math.max(1e-3, this.run * w + dh); this.rise = this.rise * w + m.y; } else if (this.airTime > 0.2) { this.rise = 0; this.run = 1e-3; }
 
     // safety: never fall through the world
     const g = heightAt(this.pos.x, this.pos.z);

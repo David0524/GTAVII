@@ -218,6 +218,18 @@ export class Interiors {
     const hy = this.frameYaw(L);
     return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
   }
+  /** a unit whose street door is open whatever the hour: the story sends the player there now (missions) */
+  openFor: string | null = null;
+  /** The middle of a cell's floor by the cell's name, in the world; null: not built, or no such cell. */
+  cellSpot(interiorId: string, cell: string): { x: number; y: number; z: number } | null {
+    const L = this.live.get(interiorId), c = L?.built.cells.find((q) => !q.variant && q.name === cell); if (!L || !c) return null;
+    const v = new THREE.Vector3((c.box[0] + c.box[3]) / 2, c.box[1], (c.box[2] + c.box[5]) / 2).applyMatrix4(L.matrix); return { x: v.x, y: v.y, z: v.z };
+  }
+  /** The sidewalk just outside a unit's street door, built or not (missions send the player there); null: no such unit. */
+  entrance(unitId: string): { x: number; y: number; z: number } | null {
+    const e = this.units.get(unitId); if (!e) return null;
+    const d = unitDoor(e.u, e.b); return { x: d.x - e.u.nx * 1.5, y: d.y, z: d.z - e.u.nz * 1.5 };
+  }
   /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
    *  walk out and arrivals walk in (sim occupancy). */
   streetDoors(interiorId: string): { id: string; x: number; y: number; z: number }[] {
@@ -644,7 +656,7 @@ export class Interiors {
       const was = L.group.userData.propsOn !== false, on = this.insideBox(L, player) || d < (was ? PROP_NEAR + 2 : PROP_NEAR);
       if (on !== was || L.group.userData.propsDirty) { L.group.userData.propsOn = on; L.group.userData.propsDirty = false; L.group.traverse((o) => { if (o.userData.prop) o.visible = on; }); } }
     const pw = this.powerAt(L.b, L.unit);
-    const open = isOpen(L.unit.hours, this.clockMin);
+    const open = L.id === this.openFor || isOpen(L.unit.hours, this.clockMin);
     const shop = !isCoreKind(L.unit.kind);
     const m = this.clockMin;
     const day = Math.max(0, Math.min(1, (Math.min(m - 5 * 60, 20 * 60 - m)) / 90)); // 0 night .. 1 day (dawn ~05-06:30, dusk ~18:30-20)
