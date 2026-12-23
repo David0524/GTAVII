@@ -373,7 +373,7 @@ function cornerSign(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     // weather: soot washed down the boards
     if (lod < 2) for (let i = 0; i < 5; i++) { const c = a + ((i + 0.5) * w) / 5; k.rgb = [0.25 + (i % 3) * 0.12, w / 5, (i * 0.37) % 1]; k.uvMap = (x, y) => [(x - c + w / 10) / (w / 5), (y1 - 0.25 - y) / 5]; k.wall('streak', c - w / 10, c + w / 10, y1 - 5.25, y1 - 0.25, D + 0.075); k.rgb = null; k.uvMap = null; }
     // lamps on goosenecks along the foot, thrown up the boards
-    if (lod < 2) for (let i = 0; i < Math.round(w / 2.4); i++) { const c = a + ((i + 0.5) * w) / Math.round(w / 2.4); { const hw = w / Math.round(w / 2.4) / 2; k.rgb = [1.1, hw, 0]; k.uvMap = (x, y) => [x - c, (y - y0) * 0.5]; k.wall('pavespill', c - hw * 1.9, c + hw * 1.9, y0 + 0.1, y1 - 0.3, D + 0.09); k.rgb = null; k.uvMap = null; } paint(null, 0.7); k.bar('iron', [c, y0 + 0.1, D], [c, y0 - 0.25, D + 1.1], 0.05); paint([1, 0.86, 0.6], 1); k.lathe('globe', [c, y0 - 0.15, D + 1.1], [0, 1, 0], [[0, -0.1], [0.12, 0], [0.05, 0.1], [0, 0.1]], 8, [false, false]); }
+    if (lod < 2) for (let i = 0; i < Math.round(w / 2.4); i++) { const c = a + ((i + 0.5) * w) / Math.round(w / 2.4); { const hw = w / Math.round(w / 2.4) / 2; k.rgb = [0.5, hw, 0]; k.uvMap = (x, y) => [x - c, (y - y0) * 0.5]; k.wall('pavespill', c - hw * 1.9, c + hw * 1.9, y0 + 0.26, y1 - 0.3, D + 0.004); k.rgb = null; k.uvMap = null; } paint(null, 0.7); k.bar('iron', [c, y0 + 0.1, D], [c, y0 - 0.25, D + 1.1], 0.05); paint([1, 0.86, 0.6], 1); k.lathe('globe', [c, y0 - 0.15, D + 1.1], [0, 1, 0], [[0, -0.1], [0.12, 0], [0.05, 0.1], [0, 0.1]], 8, [false, false]); }
   }
   paint(null, 1);
 }
