@@ -40,7 +40,7 @@ export class DialogueSystem {
   private handlers: { subtitle: ((e: SubtitleEvent) => void)[]; subtitleEnd: ((e: SubtitleEndEvent) => void)[] } = { subtitle: [], subtitleEnd: [] };
   private overheard: { at: Vec3; radius: number; cancel: () => void; voice: Voice | null; cutReq: boolean; ducked: boolean }[] = [];
   speakers: Record<string, Partial<SpeakerVoice>> = {};
-  stats = { lines: 0, cut: 0, placeholder: 0, rendered: 0, subtitleOnly: 0, barks: 0, settledBy: {} as Record<string, number>, overheardHeld: 0, overheardDucked: 0, overheardCut: 0 };
+  stats = { /** lines that crossed the whispering arches */ archCarried: 0, lines: 0, cut: 0, placeholder: 0, rendered: 0, subtitleOnly: 0, barks: 0, settledBy: {} as Record<string, number>, overheardHeld: 0, overheardDucked: 0, overheardCut: 0 };
   /** Rendered speech; null = placeholder voice only. */
   lib: VoiceLibrary | null = null;
   /** false = never fetch content/ (hermetic tests); registered scripts still work. */
@@ -70,7 +70,12 @@ export class DialogueSystem {
     const ph = syllableScript(line.text ?? '', line.emotion, sv); const script = ph.script;
     const duration = buf ? buf.duration : ph.duration;
     if (buf) this.stats.rendered++; else this.stats.placeholder++;
-    const filter = o.filter; const env = this.env;
+    const env = this.env;
+    // Under the whispering arches a voice from the far corner runs along the tile and arrives at yours: heard close, in
+    // front of the face you have to the wall, thin and bright, with the vault's comb on it, however softly it was said.
+    const far = o.at && !o.filter && env.whisperingArch?.() ? (typeof o.at === 'function' ? o.at() : o.at) : null, L = env.vm.listener;
+    const arch = !!far && hyp(far[0] - L.position[0], far[2] - L.position[2]) > ARCH_NEAR; if (arch) { this.stats.archCarried++; o = { ...o, at: () => { const l = env.vm.listener; return [l.position[0] + l.forward[0] * 0.9, l.position[1] + 0.5, l.position[2] + l.forward[2] * 0.9]; } }; }
+    const filter = arch ? 'arch' as const : o.filter;
     // Inner thoughts (Teddy's) are dry and in the head: no room, no position.
     const dry = line.emotion === 'inner';
     const voice = env.vm.play({ name: `dlg.${line.id}`, bus: 'dialogue', category: 'voice', priority: o.unkeyed ? 6 : 9, duration: duration + 0.3, gain: o.gain ?? 1, at: dry ? undefined : o.at, occlude: !dry && !!o.at, ...(dry ? { wet: 0 } : {}), unkeyed: o.unkeyed, pinned: !o.at,
@@ -258,8 +263,16 @@ const waiters: { until: number; res: () => void; ctx: BaseAudioContext }[] = [];
 export function runAudioSleepers(ctx: BaseAudioContext) { for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].ctx === ctx && ctx.currentTime >= waiters[i].until) { const w = waiters[i]; waiters.splice(i, 1); w.res(); } }
 
 /** Speaker treatment: none, a 1974 telephone (carbon mic, 300-3400 Hz, grit) or a radio speaker. */
-function speakerChain(ctx: BaseAudioContext, filter: 'phone' | 'radio' | 'pa' | 'pa_far' | undefined, nodes: AudioNode[]): AudioNode[] {
+/** Beyond this (m) a line under the whispering arches came across the vault, not from beside you. */
+const ARCH_NEAR = 4;
+function speakerChain(ctx: BaseAudioContext, filter: 'phone' | 'radio' | 'pa' | 'pa_far' | 'arch' | undefined, nodes: AudioNode[]): AudioNode[] {
   if (!filter) return [];
+  if (filter === 'arch') {
+    // Sound hugging a tiled vault: the low end radiates away, the presence band carries; three grazing paths 3-8 ms late.
+    const g = (v: number) => { const x = ctx.createGain(); x.gain.value = v; nodes.push(x); return x; }; const b = (type: BiquadFilterType, hz: number, q = 0.7, gain = 0) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = hz; x.Q.value = q; x.gain.value = gain; nodes.push(x); return x; };
+    const hp = b('highpass', 260, 0.7), pk = b('peaking', 2800, 0.8, 5), out = g(1), into = g(1); into.connect(out); for (const [d, v] of [[0.0031, 0.45], [0.0053, 0.35], [0.0082, 0.28]]) { const dl = ctx.createDelay(0.02); dl.delayTime.value = d; nodes.push(dl); const k = g(v); into.connect(dl).connect(k).connect(out); }
+    return [hp, pk, into, out];
+  }
   const f = (type: BiquadFilterType, hz: number, q = 0.7, g = 0) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = hz; b.Q.value = q; b.gain.value = g; nodes.push(b); return b; };
   const sh = ctx.createWaveShaper(); const c = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 3) / Math.tanh(3); } sh.curve = c; nodes.push(sh);
   // 'pa': a 1970s re-entrant horn loudspeaker high in a hall (narrow band, a 2 kHz horn peak, driven a little hard);

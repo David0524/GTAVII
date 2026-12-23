@@ -471,6 +471,16 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Why:** a call waits at most 0.8 s for its voice fragments, then plays the placeholder voice. A voice whose bank isn't resident yet missed that window on its first call; route-check B had one placeholder call out of five. With the preload, all five are stitched and audible.
 - **Fallback:** without it, a voice's first call can be the placeholder; the later calls are stitched.
 
+## From audio: 26. A camera's click, and landlords who speak
+- **Camera:** when a character takes a picture on screen, call `audio.camera('slr', [x, y, z])` (Rita's 35 mm: mirror, shutter, film wound on) or `audio.camera('instant', at)`. Gameplay's `notice` kinds `evidencePhoto` and `photoNothing` already play the instant camera; nothing to do for those. The missions that need the call are Rita's: M05 Contact Sheet, M13 Contact Prints, M08.
+- **Landlords:** gameplay's `bark` with `bark: 'landlord'` carries `speaker` and `text`, and nothing speaks it. Call `audio.say(e.speaker, e.text, <listener position>, { subtitle: false })`. All 24 lines are rendered under exactly that speaker string.
+- **Fallback:** without these, the photos are silent and the landlord is a caption.
+
+## From audio: 27. The stall guard needs the audio update every frame
+- **What:** keep calling `audio.update()` every frame while the game is live (main.ts does), and `audio.suspend()` when a menu holds it (AudioGlue does).
+- **Why:** if a second passes with no update, the audio thread takes it as a freeze and fades to silence. It fades back as soon as updates return. A new game mode that skips the call would go quiet after a second.
+- **Kill switch:** `audio.setStallGuard(false)`.
+
 ## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
 - **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
 - **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):

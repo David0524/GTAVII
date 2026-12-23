@@ -169,11 +169,21 @@ if (existsSync(join(CONTENT, 'side'))) for (const f of readdirSync(join(CONTENT,
       const pair = (x: any, ref: string) => { if (Array.isArray(x) && x.length >= 2 && typeof x[0] === 'string' && typeof x[1] === 'string' && /^(npc|char)\./.test(x[0])) add(x[0], undefined, x[1], ref); };
       if (k === 'lines' && v && typeof v === 'object' && !Array.isArray(v)) for (const [kk, x] of Object.entries(v)) pair(x, `side/${f}${path}.${kk}`);
       else if ((k === 'overheard' || k === 'barks') && Array.isArray(v)) v.forEach((x, i) => pair(x, `side/${f}${path}.${k}[${i}]`));
+      // street events key their shouts by moment: barks: { start: [speaker, text], caught: ... }
+      else if (k === 'barks' && v && typeof v === 'object') for (const [kk, x] of Object.entries(v)) pair(x, `side/${f}${path}.barks.${kk}`);
       else walk(v, `${path}.${k}`);
     }
   };
   walk(JSON.parse(readFileSync(join(CONTENT, 'side', f), 'utf8')), '');
 }
+// Blocked streets (content/boundaries.json barks: the film crew, a barricade cop, a block party...): pools like content/barks/.
+{ const bf = join(CONTENT, 'boundaries.json'); if (existsSync(bf)) for (const [pool, ls] of Object.entries(JSON.parse(readFileSync(bf, 'utf8')).barks ?? {})) if (Array.isArray(ls)) for (const l of ls) if (l?.text) add(`npc.${pool.replace(/^barks\./, '')}`, l.emotion, l.text, `boundaries:${pool}`); }
+// Landlords (content/luxury.json landlordLines): gameplay's 'landlord' bark carries the speaker's description, which is
+// the key. A title in it (Mrs./Mr./landlady) casts the voice, as for shop keepers.
+{ const lf = join(CONTENT, 'luxury.json'); if (existsSync(lf)) for (const [home, l] of Object.entries(JSON.parse(readFileSync(lf, 'utf8')).landlordLines ?? {}) as [string, { speaker?: string; lines?: Record<string, string> }][]) {
+  if (!l.speaker) continue; const pron = /\b(Mrs|Miss|Ms)\.?\s|landlady/i.test(l.speaker) ? 'she' : /\bMr\.?\s/.test(l.speaker) ? 'he' : null; if (pron && !cast.has(l.speaker)) cast.set(l.speaker, { pron });
+  for (const [k, t] of Object.entries(l.lines ?? {})) add(l.speaker, undefined, t, `landlord:${home}.${k}`);
+} }
 // Hollis's postcards (voice-over in his voice, warm: an old cook remembering).
 { const pf = join(CONTENT, 'collectibles', 'hollis_postcards.json'); if (existsSync(pf)) for (const c of JSON.parse(readFileSync(pf, 'utf8')).spots ?? []) if (c.line && c.speaker) add(c.speaker, 'warm', c.line, c.id); }
 // Route call-outs (src/audio/dialogue/routeCalls.ts): per speaker, each template's text around its slot and every
@@ -272,7 +282,7 @@ function film1949(x: Float32Array, sr: number, seed: string): Float32Array {
 }
 
 // ------------------------------------------------------------------ render
-const EMO: Record<string, [number, number, string]> = { // rate %, pitch %, volume
+const EMO: Record<string, [number, number, string]> = { neutral: [0, 0, 'medium'], whisper: [-12, 0, 'soft'], // rate %, pitch %, volume
   flat: [0, -4, 'medium'], wry: [-3, 2, 'medium'], warm: [-5, 3, 'medium'], dry: [0, -3, 'medium'], inner: [-10, -4, 'soft'], low: [-10, -10, 'soft'],
   cold: [-5, -8, 'medium'], tired: [-15, -10, 'soft'], friendly: [5, 8, 'medium'], annoyed: [8, 5, 'loud'], weary: [-12, -8, 'soft'], quiet: [-8, -5, 'soft'],
   angry: [12, 12, 'loud'], brisk: [15, 2, 'medium'], proud: [0, 5, 'loud'], worried: [8, 10, 'medium'], gruff: [-5, -12, 'loud'], formal: [-5, 0, 'medium'],
@@ -280,6 +290,51 @@ const EMO: Record<string, [number, number, string]> = { // rate %, pitch %, volu
   alarmed: [15, 15, 'loud'], crisp: [10, 2, 'medium'], soft: [-10, -2, 'soft'], serious: [-5, -6, 'medium'], grave: [-12, -10, 'medium'], startled: [15, 15, 'loud'],
   alert: [10, 5, 'medium'], panicked: [25, 20, 'loud'], sad: [-15, -8, 'soft'], cheerful: [10, 12, 'medium'], impatient: [15, 6, 'loud'], radio: [5, 4, 'loud'],
 };
+/** Narrative's finer emotions, each rendered as the closest delivery above (they used to come out neutral). */
+const EMO_LIKE: Record<string, string> = Object.fromEntries(Object.entries({
+  sad: 'wistful ashamed bitter hollow broken breaking grieving weeping stricken rueful nostalgic lost deflating resigned moved hurt miserable gloomy despairing lonely',
+  worried: 'shaken nervous uneasy strained jittery frightened doubtful uncertain wary suspicious awkward stuck sweating aghast awed pleading apologetic caught unsure puzzled tense',
+  panicked: 'desperate frantic shrieking scared',
+  urgent: 'breathless rapid fast warning excited winded hurried busy',
+  soft: 'gentle kind softer softening tender careful relenting fond grateful humble patient serene muffled weak hopeful',
+  quiet: 'conspiratorial confiding sly cagey evasive',
+  warm: 'pleased relieved glowing charmed wise grinning teaching',
+  cheerful: 'delighted bright laughing giddy happy joking triumphant booming expansive applauding interested elated',
+  friendly: 'chatty breezy helpful polite teasing curious tipsy funny amused innocent sunburned',
+  dry: 'deadpan steady calm noticing practical considering probing certain unconvincing grudging deflecting fair sheepish forced sarcastic cynical mocking shrewd slick focused',
+  serious: 'firm honest earnest decided decisive deciding determined slow direct intense brave dawning',
+  cold: 'cutting contempt hard disgusted imperious grim contemptuous haughty dismissive menacing stern',
+  crisp: 'precise blunt sharp',
+  formal: 'courtly stiff',
+  charming: 'smooth',
+  annoyed: 'sour indignant scolding fed_up exasperated complaining grumbling grumpy defensive stubborn aggrieved impressed incredulous irritated defiant pushy',
+  angry: 'outraged furious loud shouting bullhorn offscreen provoking',
+  startled: 'surprised stunned shocked',
+  weary: 'exhausted drunk groggy pained groaning bored',
+  gruff: 'rasping',
+  proud: 'satisfied calling patter'
+}).flatMap(([k, v]) => v.split(' ').map((w) => [w.replace('_', ' '), k])));
+const emoOf = (e: string) => (EMO[e] ? e : EMO_LIKE[e] ?? 'neutral');
+/**
+ * A whisper in the speaker's own mouth: 18-pole linear prediction per 25 ms frame, the voiced excitation replaced by
+ * noise of the same energy (the formants, timing and words stay, the pitch goes), tilted up as breath is.
+ */
+function whisperize(x: Float32Array, sr: number, seed: string): Float32Array {
+  const P = Math.round(sr / 1000) + 2, N = Math.round(sr * 0.025), H = N >> 1, y = new Float32Array(x.length + N), win = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * (i + 0.5) / N));
+  let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const rnd = () => ((h ^= h << 13, h ^= h >>> 17, h ^= h << 5, h >>> 0) / 4294967296) * 2 - 1;
+  let p1 = 0; const pre = x.map((v) => { const o = v - 0.9 * p1; p1 = v; return o; });
+  const f = new Float64Array(N), R = new Float64Array(P + 1), out = new Float64Array(N);
+  for (let o = 0; o < x.length; o += H) {
+    let e0 = 0; for (let i = 0; i < N; i++) { f[i] = (pre[o + i] ?? 0) * win[i]; e0 += f[i] * f[i]; } if (e0 < 1e-7) continue;
+    for (let k = 0; k <= P; k++) { let a = 0; for (let i = k; i < N; i++) a += f[i] * f[i - k]; R[k] = a; } R[0] *= 1.0001;
+    const a = new Float64Array(P + 1); a[0] = 1; let E = R[0]; for (let i = 1; i <= P; i++) { let k = R[i]; for (let j = 1; j < i; j++) k += a[j] * R[i - j]; k = -k / E; const b = a.slice(); for (let j = 1; j < i; j++) a[j] = b[j] + k * b[i - j]; a[i] = k; E *= 1 - k * k; }
+    let e1 = 0; for (let i = 0; i < N; i++) { let v = rnd() * win[i]; for (let j = 1; j <= P; j++) if (i >= j) v -= a[j] * out[i - j]; out[i] = v; e1 += v * v; }
+    const g = Math.sqrt(e0 / Math.max(e1, 1e-12)); for (let i = 0; i < N; i++) y[o + i] += out[i] * g * win[i];
+  }
+  let d = 0; for (let i = 0; i < y.length; i++) { d = y[i] + 0.35 * d; y[i] = d; } // a third of the de-emphasis: whispers are bright
+  return y.subarray(0, x.length) as Float32Array;
+}
+const WHISPER = (e: string) => e === 'whisper';
 function run(cmd: string, a: string[]): Promise<void> {
   return new Promise((res, rej) => { const p = spawn(cmd, a, { stdio: ['ignore', 'ignore', 'pipe'] }); let e = ''; p.stderr.on('data', (d) => (e += d)); p.on('close', (c) => (c === 0 ? res() : rej(new Error(`${cmd} ${c}: ${e.slice(0, 300)}`)))); });
 }
@@ -288,6 +343,12 @@ function writeWav(path: string, x: Float32Array, sr: number) {
   for (let i = 0; i < x.length; i++) b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767))), 44 + i * 2); writeFileSync(path, b);
 }
 
+// --list: every line the content speaks, and which of them this set's last render doesn't have (nothing is rendered).
+if (args.includes('--list')) {
+  const have = existsSync(join(OUT, 'manifest.json')) ? JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')).files : {}; const miss = [...jobs.values()].filter((j) => !have[j.key]);
+  const g = new Map<string, number>(); for (const j of miss) { const k = j.refs[0].replace(/[/:.[].*$/, (m) => (/^(barks|route|dlg|side)/.test(j.refs[0]) ? m.replace(/[/:[].*$/, '') : '')); g.set(k, (g.get(k) ?? 0) + 1); }
+  console.log(`${ENGINE}: ${jobs.size} lines in the content, ${miss.length} not rendered yet`); for (const [k, n] of [...g].sort()) console.log(`  ${String(n).padStart(4)}  ${k}`); process.exit(0);
+}
 const manifestPath = join(OUT, 'manifest.json'), cacheIndex = join(CACHE, 'index.json');
 let old: { files: Record<string, any> } = { files: {} };
 try { if (existsSync(cacheIndex)) old = JSON.parse(readFileSync(cacheIndex, 'utf8')); } catch { /* cold cache */ }
@@ -300,9 +361,9 @@ async function render(j: Job) {
 async function renderOne(j: Job) {
   const flac = join(CACHE, `${j.key}.flac`); const c = j.ageTag || (j.role && j.sex) ? castTagged(j) : j.role === 'b' ? castOfB(j) : j.role === 'a' ? castOfLine(j.speaker, `${j.speaker}#a`, j.sex) : castOfLine(j.speaker, j.text, j.sex); const film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
   const runs = langRuns(j.text), mixed = runs.some((r) => r.lang === 'es');
-  const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}${film ? ' +film1949' : ''}${RESPELL.some(([re]) => re.test(j.text)) ? ' +respell1' : ''}`;
+  const voiceStr = `wasm en-us+${c.variant} p${c.pitch} s${c.speed}${mixed ? ' +es runs' : ''}${film ? ' +film1949' : ''}${RESPELL.some(([re]) => re.test(j.text)) ? ' +respell1' : ''}${EMO[j.emotion] && !WHISPER(j.emotion) && j.emotion !== 'neutral' || emoOf(j.emotion) === 'neutral' ? '' : ` ~${emoOf(j.emotion)}`}`;
   if (old.files[j.key]?.voice === voiceStr && existsSync(flac)) { files[j.key] = { dur: old.files[j.key].dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr }; skipped++; return; }
-  const [rate, pitch, vol] = EMO[j.emotion] ?? [0, 0, 'medium'];
+  const [rate, pitch, vol] = EMO[emoOf(j.emotion)];
   const tmp2 = join(tmpdir(), `t74v-${j.key}-n.wav`);
   // Emotion as rate/pitch offsets (synthesis is synchronous; ffmpeg encodes run in parallel below).
   const parts: Int16Array[] = [];
@@ -316,6 +377,7 @@ async function renderOne(j: Job) {
   let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < 0.004) a++; while (b > a && Math.abs(x[b]) < 0.004) b--;
   const pad = Math.round(sr * 0.04); let y: Float32Array = x.slice(Math.max(0, a - pad), Math.min(x.length, b + pad));
   let hp = 0, prev = 0; const k = Math.exp(-2 * Math.PI * 90 / sr); for (let i = 0; i < y.length; i++) { const v = y[i]; hp = k * (hp + v - prev); prev = v; y[i] = hp; }
+  if (WHISPER(j.emotion)) y = whisperize(y, sr, j.key);
   if (film) { const z = film1949(y, sr, j.key); y = z; }
   const m = measure(resampleTo48(y, sr), resampleTo48(y, sr), 48000); const g = isFinite(m.integrated) ? Math.pow(10, (TARGET_LUFS + (VOL_DB[vol] ?? 0) - m.integrated) / 20) : 1;
   let peak = 0; for (let i = 0; i < y.length; i++) { y[i] *= g; peak = Math.max(peak, Math.abs(y[i])); } if (peak > 0.9) for (let i = 0; i < y.length; i++) y[i] *= 0.9 / peak;
@@ -390,11 +452,11 @@ async function peak16(flac: string): Promise<boolean> {
 }
 let peakFixed = 0;
 async function renderKokoro(j: Job) {
-  const flac = join(CACHE, `${j.key}.flac`), c = kokoroCast(j), emo = KCAST.emotion[j.emotion] ?? {}, film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
+  const flac = join(CACHE, `${j.key}.flac`), c = kokoroCast(j), emo = KCAST.emotion[j.emotion] ?? KCAST.emotion[emoOf(j.emotion)] ?? {}, film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
   // Level per emotion as eSpeak has it (soft -3, loud +2: voice-level-check found tired +3 dB, panicked/gruff -2 dB vs
   // eSpeak), unless the Kokoro emotion table sets its own.
-  const speed = +(c.speed * (emo.speed ?? 1)).toFixed(3), st = +(c.pitch + (emo.st ?? 0)).toFixed(2), db = emo.db ?? (VOL_DB[EMO[j.emotion]?.[2] ?? 'medium'] ?? 0);
-  const voiceStr = `kokoro ${c.voice} s${speed} p${st} g${db}${emo.dry ? ' dry' : ''}${film ? ' +film1949' : ''} lex${kh(readFileSync('tools/audio/kokoro/lexicon.json', 'utf8')).toString(16)} v1`;
+  const speed = +(c.speed * (emo.speed ?? 1)).toFixed(3), st = +(c.pitch + (emo.st ?? 0)).toFixed(2), db = emo.db ?? (VOL_DB[EMO[emoOf(j.emotion)][2]] ?? 0);
+  const voiceStr = `kokoro ${c.voice} s${speed} p${st} g${db}${emo.dry ? ' dry' : ''}${film ? ' +film1949' : ''}${WHISPER(j.emotion) ? ' whisper1' : ''} lex${kh(readFileSync('tools/audio/kokoro/lexicon.json', 'utf8')).toString(16)} v1`;
   // Resumable: a sidecar next to each finished line records what it was rendered with (a killed run loses no work).
   const side = join(CACHE, `${j.key}.json`); const prev = old.files[j.key] ?? (existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : null);
   if (prev?.voice === voiceStr && existsSync(flac)) {
@@ -407,6 +469,7 @@ async function renderKokoro(j: Job) {
     await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', a, '-af', `asetrate=${Math.round(sr * k)},aresample=${sr},atempo=${(1 / k).toFixed(5)}`, '-f', 'f32le', '-ac', '1', '-ar', String(sr), b]);
     const bb = readFileSync(b); y = new Float32Array(bb.buffer, bb.byteOffset, bb.byteLength / 4).slice(); rmSync(a); rmSync(b); }
   { let hp = 0, prev = 0; const k = Math.exp(-2 * Math.PI * 90 / sr); for (let i = 0; i < y.length; i++) { const v = y[i]; hp = k * (hp + v - prev); prev = v; y[i] = hp; } }
+  if (WHISPER(j.emotion)) y = whisperize(y, sr, j.key);
   if (film) y = film1949(y, sr, j.key);
   const m = measure(resampleTo48(y, sr), resampleTo48(y, sr), 48000); const g = isFinite(m.integrated) ? 10 ** ((TARGET_LUFS + db - m.integrated) / 20) : 1; for (let i = 0; i < y.length; i++) y[i] *= g;
   y = tpLimit(y, sr, -1);

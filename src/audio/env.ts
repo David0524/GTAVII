@@ -40,6 +40,8 @@ export interface Env {
   recordings: boolean;
   /** The player is holding an open umbrella (rain on its canopy, heard from under it). */
   umbrella: boolean;
+  /** The listener is under Grand Central's whispering arches (dialogue from the far corner carries). */
+  whisperingArch?: () => boolean;
   /** 0..1 how much the listener is in a park (set by the ambience mix). */
   parkWeight?: number;
 }

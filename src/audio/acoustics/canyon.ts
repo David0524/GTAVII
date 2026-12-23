@@ -144,6 +144,12 @@ export const INTERIORS: Record<string, { rt60: number; damp: number; size: numbe
   /** Its main waiting room (60 x 15.7 m under a 14 m coffered ceiling, marble wainscot, oak benches): the coffers and
    *  benches break it up; a long hall's slow flutter between the side walls. Measured mid-band T20 2.8 s. */
   gc_waiting: { rt60: 4.8, damp: 0.38, size: 1.7, predelay: 0.035, wet: 0.5, walls: 8, flutter: 0.15 },
+  /** Penn, 1968: wide and low (about 60 x 30 m under 4 m), terrazzo and glazed tile against an eggcrate ceiling. */
+  penn: { rt60: 1.9, damp: 0.42, size: 1.5, predelay: 0.014, wet: 0.42, walls: 11, flutter: 0.3 },
+  /** Grand Central's lower level: tile and terrazzo ramps under low vaults. */
+  gc_lower: { rt60: 2.4, damp: 0.33, size: 1.4, predelay: 0.014, wet: 0.45, walls: 8, flutter: 0.3 },
+  /** The whispering arches: a ~9 m square of low Guastavino-style tile, hard and small: short, bright, fluttering. */
+  gc_whisper: { rt60: 1.5, damp: 0.22, size: 0.8, predelay: 0.008, wet: 0.36, walls: 4.5, flutter: 0.5 },
   /** Not an interior acoustically: open air above the canyons (no muffling; see OUTDOOR_KINDS). */
   rooftop: { rt60: 0.6, damp: 0.5, size: 1.8, predelay: 0.05, wet: 0.08, walls: 30, flutter: 0 },
 };

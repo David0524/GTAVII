@@ -35,6 +35,7 @@ import { stationsFromNarrative } from './radio/narrative';
 import { DialogueSystem, runAudioSleepers, type Script } from './dialogue/dialogue';
 import { VoiceLibrary } from './dialogue/voiceLibrary';
 import { GrandCentral } from './world/grandCentral';
+import { FootChase } from './world/chase';
 import { Dogs } from './world/dogs';
 import { Rng } from './worklets/dsp';
 import { readChunk, type ChunkData } from '../shared/chunkFormat';
@@ -95,6 +96,7 @@ export class AudioSystem {
   private useContent = true;
   private voiceLib: VoiceLibrary | null = null;
   private grandCentral: GrandCentral | null = null;
+  private chase: FootChase | null = null;
   private dogs: Dogs | null = null;
   /** Which rendered speech set plays (eSpeak by default; Kokoro behind the flag until the user approves it). */
   readonly voiceSet: 'espeak' | 'kokoro';
@@ -140,7 +142,9 @@ export class AudioSystem {
     this.engineGrains = new EngineGrains(ctx, this.baseUrl); this.vehicles.grains = this.engineGrains;
     const radio = new RadioSystem(env, stations);
     const dlg = new DialogueSystem(env, this.baseUrl); dlg.contentEnabled = this.useContent;
-    this.grandCentral = new GrandCentral(env, (c, at, far) => dlg.barkFrom('pa_grand_central', c, at, 'pa.grand_central', false, undefined, far ? 'pa_far' : 'pa'),
+    env.whisperingArch = () => !!this.grandCentral?.whispering;
+    this.chase = new FootChase(env, () => dlg.sceneHold(0.3)); if (this.gpBound) this.bindChase(this.gpBound);
+    this.grandCentral = new GrandCentral(env, (pool, c, at, far) => dlg.barkFrom(pool, c, at, 'pa.grand_central', false, undefined, far ? 'pa_far' : 'pa'),
       (text, at, far) => dlg.bark(text, at, 'pa.grand_central', false, 'flat', null, far ? 'pa_far' : 'pa'), () => { void this.voiceLib?.preloadSpeakers(['pa.grand_central']); });
     this.vehicles.lineHold = () => dlg.sceneHold(0.5);
     this.voiceLib = new VoiceLibrary(ctx, this.baseUrl, undefined, undefined, this.voiceSet === 'kokoro' ? 'audio/voice_kokoro/' : 'audio/voice/'); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
@@ -250,7 +254,7 @@ export class AudioSystem {
     this.radio.system.update(dt); lap('radio');
     this.ambience?.update(dt); lap('ambience');
     this.vehicles.update(dt); lap('vehicles');
-    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.dogs?.update(dt); this.vendors.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
+    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.chase?.update(dt); this.dogs?.update(dt); this.vendors.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
     this.vm.update(listener, dt); lap('voices');
     const ms = performance.now() - t0;
     this.timing.updateMs = ms; this.timing.updateMaxMs = Math.max(this.timing.updateMaxMs, ms); this.timing.frames++; this.timing.sumMs += ms;
@@ -481,7 +485,7 @@ export class AudioSystem {
    * and the scanner runs itself. `dispatchSay` queues a line directly. Subtitles arrive as on('dispatch').
    */
   bindGameplay(gp: { on(type: string, cb: (e: any) => void): void; bindAudioQuests?(fn: (id: string, state: 'discovered' | 'after') => void): void }) {
-    this.dispatch.bindGameplay(gp); this.gpBound = gp; if (this.gunfire) this.gunfire.bindGameplay(gp);
+    this.dispatch.bindGameplay(gp); this.gpBound = gp; this.bindChase(gp); if (this.gunfire) this.gunfire.bindGameplay(gp);
     // Side-quest states for foreshadowing; gameplay replays the current states on bind, so a loaded save is right at once.
     gp.bindAudioQuests?.((id, state) => this.questState(id, state));
     // Gameplay's barks that carry a position: combat AI (barks.combat by context), vendors (their pool), anything with a pool.
@@ -516,7 +520,22 @@ export class AudioSystem {
   }
 
   /** Footstep from the characters' animation events (player or NPC). */
-  footstep(e: Parameters<Footsteps['footstep']>[0]) { this.footsteps?.footstep(e); }
+  footstep(e: Parameters<Footsteps['footstep']>[0]) { this.footsteps?.footstep(e); if (e.who === 'player') this.chase?.step(!!e.run); }
+  private chaseBound = false;
+  private bindChase(gp: { on(type: string, cb: (e: any) => void): void }) {
+    if (!this.chase || this.chaseBound) return; this.chaseBound = true; this.chase.bindGameplay(gp);
+    // Delphine's instant camera on a cop (gameplay's notice): the click and the print coming out.
+    gp.on('notice', (e: { kind?: string }) => { if (e?.kind === 'evidencePhoto' || e?.kind === 'photoNothing') this.camera('instant'); });
+  }
+  /**
+   * A camera taking a picture: 'slr' (Rita's 35 mm: mirror and shutter, then the film wound on unless `wind` is false)
+   * or 'instant' (the print motors out). `at`: whoever holds it; without it, the player.
+   */
+  camera(kind: 'slr' | 'instant' = 'slr', at?: Vec3, opts: { wind?: boolean } = {}) {
+    if (!this.env) return; const l = this.vm.listener, p: Vec3 = at ?? [l.position[0] + l.forward[0] * 0.8, l.position[1] - 0.1, l.position[2] + l.forward[2] * 0.8];
+    if (kind === 'instant') { this.oneShot('camera.instant', { category: 'emitter', at: p, gain: 0.32, priority: 7 }); return; }
+    this.oneShot('camera.shutter', { category: 'emitter', at: p, gain: 0.38, priority: 7 }); if (opts.wind !== false) this.oneShot('camera.wind', { category: 'emitter', at: p, gain: 0.24, priority: 6, delay: 0.45 });
+  }
 
   /**
    * Traversal foley (docs/briefs/MOVEMENT.md): 'vault' | 'climb' | 'land' | 'roll' | 'ragdoll' | 'cloth' | 'fence'.
@@ -604,7 +623,7 @@ export class AudioSystem {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
       canyon: this.canyon?.state, hooves: this.hoofCount, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
-      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, dogs: this.dogs ? { ...this.dogs.stats } : null, roomTone: this.roomTone ? { ...this.roomTone.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
+      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, dogs: this.dogs ? { ...this.dogs.stats } : null, chase: this.chase ? { ...this.chase.stats } : null, roomTone: this.roomTone ? { ...this.roomTone.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };
   }

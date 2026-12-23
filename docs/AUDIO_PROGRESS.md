@@ -1444,6 +1444,20 @@ The target was 0.15 on High at rush hour. It isn't met.
 - **`tools/audio/stall-check.ts`**, main thread blocked for real: 1 s, untouched; 5 s and 30 s, silent (-120 dBFS) from 1.7 s in and back at level; 50 suspend/resume cycles, no click above the scene's own.
 - **Limits.** A story line playing when a freeze starts runs on unheard and isn't repeated. What froze the screen is the engine's to find.
 
+## Voices for the story (narrative fc5e99247, 2026-12-23)
+- **Coverage.** `npx tsx tools/audio/voices.ts --list` prints every spoken line in the content that has no render, by script. Of 7,331 lines, 125 had none and none of those were in missions 1-9; 4 were new dialogue lines. The other 121 sat where the renderer didn't look: blocked-street barks (78), landlords (24), street-event shouts (19). All are rendered now. The deploy build renders the eSpeak set itself from the content, so a new line needs no hand-off.
+- **Delivery.** About 200 of narrative's finer emotions (steady, shaken, breathless, pleading...) weren't in the table and came out neutral. Each now takes the closest delivery (`EMO_LIKE`); 1,254 lines re-rendered.
+- **Whisper** is a real one: the speaker's own render with the voiced excitation replaced by breath noise (linear prediction per 25 ms frame). 0% voiced frames against 79% for the same speaker's normal line. In both voice sets.
+- **Subtitle-only by narrative's choice:** the seven `call_*` phone scripts (29 lines).
+
+## Story sounds (2026-12-23)
+`tools/audio/story-sounds-check.ts`; listen: shots/audio/story_sounds.ogg (+ key).
+- **Foot chase** (`world/chase.ts`): the player's breath after about 4 s of running, in and out, deeper to 15 s, got back over 6 s; never over a scene line. Tackles from gameplay's `tackle` event: two bodies on the pavement, or a sprawl and a skid.
+- **Cameras:** `audio.camera('slr' | 'instant', at)`. The instant camera already plays on gameplay's evidence photo. Rita's needs a call (ENGINE_REQUESTS 26).
+- **Penn Station, 1974:** its own low hall (T30 1.4 s), crowd by Penn's hours (6 dB down at 3 a.m., never closed), the board, tube hum, trains under the floor. No announcer: Grand Central's copy names Grand Central's trains. Narrative would write `barks/pa_penn_station.json`.
+- **Grand Central lower level:** T30 1.9 s, crowd and steps, the PA through the ramps. Interiors has built only its landing, so the id isn't live yet.
+- **The whispering arches:** T30 1.1 s, nearly empty. A line from more than 4 m away runs along the tile and arrives in front of your face, thin and bright: 22 dB louder than the same line 9 m off in the lower level. Someone beside you sounds normal. The room isn't built yet: retune when it is.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

@@ -16,6 +16,12 @@ const env = (t: number, a: number, d: number) => (t < a ? t / a : Math.exp(-(t -
 function normalize(x: Float32Array, peak = 0.9) { let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i])); if (m > 0) { const k = peak / m; for (let i = 0; i < x.length; i++) x[i] *= k; } return x; }
 function fadeOut(x: Float32Array, sr: number, s = 0.01) { const n = Math.min(x.length, Math.round(s * sr)); for (let i = 0; i < n; i++) x[x.length - 1 - i] *= i / n; return x; }
 
+function breath(s: number, sr: number, out: boolean) {
+  const r = new Rng(s), d = out ? r.range(0.38, 0.48) : r.range(0.26, 0.34), o = new Float32Array(Math.round((out ? 0.55 : 0.4) * sr)), k = r.range(0.92, 1.08);
+  const a = new Biquad().set('bp', (out ? 620 : 1050) * k, 1.6, sr), b = new Biquad().set('bp', (out ? 1500 : 2300) * k, 2, sr), hp = new OnePole(250, sr);
+  for (let i = 0; i < d * sr; i++) { const u = i / (d * sr), e = out ? Math.min(1, u * 9) * (1 - u) ** 1.3 : Math.sin(Math.PI * Math.pow(u, 0.75)) ** 1.2, n = r.bi(); o[i] = hp.hp(a.run(n) + b.run(n) * 0.6 + n * 0.05) * e; }
+  return fadeOut(normalize(o, 0.6), sr);
+}
 /** Sum of decaying modes excited by a short noise/impulse burst. */
 function modal(out: Float32Array, sr: number, r: Rng, at: number, modes: [number, number, number][], strike = 0.002) {
   const ms = modes.map(([f, dec, a]) => { const m = new Mode(); m.start(f * (1 + r.bi() * 0.01), dec, a, sr); return m; });
@@ -374,6 +380,41 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     const r = new Rng(s), o = len(1.3, sr); for (const [t, a] of [[0, 0.8], [0.22, 0.6], [0.45, 0.5], [0.7, 0.7]] as [number, number][]) body(o, sr, r, t + r.range(-0.02, 0.02), a);
     const hp = new OnePole(1800, sr); for (let i = 0; i < sr * 0.9; i++) o[i] += hp.hp(r.bi()) * 0.12 * Math.sin(Math.PI * i / (sr * 0.9));
     cloth(r, o, sr, 0, 1.1, 1.2); return fadeOut(normalize(o, 0.8), sr);
+  } },
+  /** Foot-chase tackle: the shoulder going in (cloth and a dull chest thump), then two bodies on the pavement with a
+   *  scrape of shoes and coats. No voices: gameplay's grunts and barks are theirs. */
+  'foley.tackle': { variants: 4, dur: 1.5, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.5, sr); body(o, sr, r, 0, 0.8); cloth(r, o, sr, 0, 0.3, 1.3);
+    const t1 = r.range(0.24, 0.34); body(o, sr, r, t1, 1.25); hit(o, sr, r, t1 + 0.012, 0.35, 1100); body(o, sr, r, t1 + r.range(0.1, 0.17), 0.8); hit(o, sr, r, t1 + r.range(0.2, 0.28), 0.4, 1500);
+    const bp = new Biquad().set('bp', 1500, 0.8, sr), lp = new OnePole(3500, sr); for (let i = Math.round((t1 + 0.05) * sr); i < Math.round((t1 + 0.75) * sr) && i < o.length; i++) { const u = (i / sr - t1 - 0.05) / 0.7; o[i] += lp.lp(bp.run(r.bi())) * 0.3 * (1 - u) ** 1.6 * (0.7 + 0.3 * Math.sin(u * 40)); }
+    cloth(r, o, sr, t1, 0.8, 1); return fadeOut(normalize(o, 0.88), sr);
+  } },
+  /** A tackle that misses: hands and knees down, shoes skidding. */
+  'foley.sprawl': { variants: 3, dur: 1.0, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.0, sr); cloth(r, o, sr, 0, 0.4, 0.9); hit(o, sr, r, 0.1, 0.6, 1700); hit(o, sr, r, r.range(0.13, 0.17), 0.55, 1600); body(o, sr, r, 0.2, 0.75);
+    const bp = new Biquad().set('bp', 2100, 0.9, sr); for (let i = Math.round(0.18 * sr); i < Math.round(0.75 * sr); i++) { const u = (i / sr - 0.18) / 0.57; o[i] += bp.run(r.bi()) * 0.3 * (1 - u) ** 1.4; }
+    return fadeOut(normalize(o, 0.75), sr);
+  } },
+  /** Hard breath while sprinting: in (short, bright) and out (longer, darker). Noise through mouth-and-throat bands, no voicing. */
+  'foley.breath.in': { variants: 4, dur: 0.4, bake: (s, sr) => breath(s, sr, false) },
+  'foley.breath.out': { variants: 4, dur: 0.55, bake: (s, sr) => breath(s, sr, true) },
+  /** A 1970s 35 mm SLR: the mirror slaps up, the focal-plane curtains run, the mirror drops back. */
+  'camera.shutter': { variants: 4, dur: 0.3, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.3, sr); const slap = (t: number, a: number) => modal(o, sr, r, t, [[r.range(420, 560), 0.018, 0.7 * a], [r.range(1500, 1900), 0.01, 0.6 * a], [r.range(3300, 4200), 0.006, 0.5 * a], [r.range(6200, 7600), 0.003, 0.3 * a]], 0.0008);
+    slap(0, 0.8); const t1 = r.range(0.034, 0.042); modal(o, sr, r, t1, [[r.range(4800, 6200), 0.004, 0.45], [r.range(2400, 3000), 0.006, 0.4]], 0.0004); modal(o, sr, r, t1 + 0.016, [[r.range(4200, 5600), 0.004, 0.4]], 0.0004); slap(t1 + r.range(0.03, 0.04), 1);
+    return fadeOut(normalize(o, 0.75), sr);
+  } },
+  /** Thumbing the film on: the lever's ratchet, the sprockets, the lever springing home. */
+  'camera.wind': { variants: 3, dur: 0.75, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.75, sr); const n = 13; for (let k = 0; k < n; k++) { const u = k / n, t = 0.03 + 0.34 * Math.pow(u, 0.85) + r.range(0, 0.004); modal(o, sr, r, t, [[r.range(2300, 2900), 0.004, 0.35], [r.range(5200, 6400), 0.002, 0.22], [r.range(700, 900), 0.006, 0.2]], 0.0004); }
+    const bp = new Biquad().set('bp', 1800, 1, sr); for (let i = Math.round(0.03 * sr); i < 0.38 * sr; i++) o[i] += bp.run(r.bi()) * 0.05;
+    modal(o, sr, r, r.range(0.5, 0.56), [[r.range(1100, 1400), 0.012, 0.6], [r.range(3000, 3600), 0.005, 0.4]], 0.0008); return fadeOut(normalize(o, 0.5), sr);
+  } },
+  /** An instant camera: a flat click, then the little motor pushing the print out through the rollers. */
+  'camera.instant': { variants: 2, dur: 1.9, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.9, sr); modal(o, sr, r, 0, [[r.range(900, 1200), 0.008, 0.7], [r.range(2800, 3400), 0.005, 0.5]], 0.0006); modal(o, sr, r, 0.09, [[r.range(700, 900), 0.01, 0.5]], 0.0006);
+    const bp = new Biquad().set('bp', 1300, 1.4, sr), f0 = r.range(148, 162); let ph = 0; for (let i = Math.round(0.16 * sr); i < 1.6 * sr; i++) { const u = (i / sr - 0.16) / 1.44, e = Math.min(1, u * 14, (1 - u) * 18), f = f0 * (0.8 + 0.2 * Math.min(1, u * 10) - (u > 0.35 && u < 0.8 ? 0.07 : 0)); ph += f / sr; const saw = 2 * (ph % 1) - 1; o[i] += (Math.tanh(saw * 2) * 0.16 + Math.sin(TAU * ph * 9.3) * 0.05 + bp.run(r.bi()) * 0.28 * (0.7 + 0.3 * Math.sin(TAU * ph / 4))) * e; }
+    modal(o, sr, r, 1.61, [[r.range(1100, 1500), 0.008, 0.45]], 0.0006); return fadeOut(normalize(o, 0.6), sr);
   } },
   /** Ragdoll body impact (hit by a car, fall): dull, heavy, no bones-snap gore. */
   'foley.ragdoll': { dur: 0.8, bake: (s, sr) => { const r = new Rng(s), o = len(0.8, sr); body(o, sr, r, 0, 1.2); body(o, sr, r, r.range(0.12, 0.25), 0.6); cloth(r, o, sr, 0, 0.6, 0.9); return fadeOut(normalize(o, 0.85), sr); } },
