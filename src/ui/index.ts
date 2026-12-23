@@ -47,7 +47,8 @@ import './a-screens.css';
 import './cine-a.css';
 import './gta.css'; // last: the HUD in GTA's language (playtest 2026-12-03)
 import { CinematicPlayer, type PlayOptions } from '../cinematics/CinematicPlayer';
-import { hasCutscene } from '../cinematics/content';
+import { hasCutscene, isBlocked, sceneTriggers } from '../cinematics/content';
+import { sceneFor } from '../cinematics/triggers';
 
 export type UiState = 'title' | 'play' | 'paused' | 'cutscene';
 export interface UiOptions { model: MapModel; heroes?: { name: string; x: number; z: number }[]; lab?: boolean; title?: boolean }
@@ -68,6 +69,11 @@ export interface UiRoot {
   titleReady(continueLabel: string | null): void;
   /** Play an in-engine cutscene (content/cutscenes/<id>.json); resolves when it ends or is skipped. */
   playCutscene(id: string, opts?: PlayOptions): Promise<boolean>;
+  /** MissionHost.scene: the cutscene that stands in for this dialogue objective. True once it has been shown (now, or before
+   *  a retry); false when there is none or it can't play, and the runner speaks the lines instead. Always resolves. */
+  missionScene(mission: string, objective: string, script: string): Promise<boolean>;
+  /** The objective before a scene: load its files and its cast's cutscene detail, so the cut has nothing left to wait for. */
+  prepareScene(mission: string, objective: string, script: string): void;
   readonly cinema: CinematicPlayer;
   /** Touch controls (null on non-touch devices). */
   readonly touch: TouchLayout | null;
@@ -196,8 +202,24 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         const prev = root.state === 'cutscene' ? 'play' : root.state;
         root.state = 'cutscene'; hub.hide(); hud.setVisible(false);
         void cinema.play(id, { ...opts, onEnd: (skipped) => { extras.cutscenesSeen.add(id); root.state = prev === 'title' ? 'play' : prev; opts.onEnd?.(skipped); res(skipped); } })
-          .catch((e) => { console.error(e); root.state = prev; res(true); });
+          .catch((e) => { console.error(e); root.state = prev === 'title' ? 'play' : prev; opts.onError?.(e); res(true); });
       });
+    },
+    async missionScene(mission, objective, script) {
+      const id = sceneFor(sceneTriggers, mission, objective, script); if (!id) return false;
+      // the scene may be on screen already (New Game opens on M1's), or another may still be running out
+      while (cinema.playing || root.state === 'cutscene') await new Promise((r) => setTimeout(r, 100));
+      if (extras.cutscenesSeen.has(id)) return true; // a retry goes on from it: its effects still count, the scene isn't shown again
+      if (!hasCutscene(id)) { console.warn(`[mission] ${mission} ${objective}: no cutscene ${id}; its lines are spoken instead`); return false; }
+      if (!isBlocked(id)) return false; // written but not staged yet
+      let failed = false;
+      await root.playCutscene(id, { onError: () => { failed = true; } });
+      if (failed) console.warn(`[mission] ${mission} ${objective}: cutscene ${id} could not play; its lines are spoken instead`);
+      return !failed;
+    },
+    prepareScene(mission, objective, script) {
+      const id = sceneFor(sceneTriggers, mission, objective, script);
+      if (id && hasCutscene(id) && isBlocked(id) && !extras.cutscenesSeen.has(id)) void cinema.prepare(id);
     },
     state: o.title ? 'title' : 'play',
     register: (n, f) => { screens.set(n, f); },
@@ -281,7 +303,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       try {
       await veil.cover();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
-      else await host.newGame?.();
+      else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
       // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
       { const c = host.clock(), d = new Date(Date.parse(`${c.date}T00:00:00Z`)), l = host.location();
         const h = Math.floor(c.minutes / 60) % 24, m = Math.floor(c.minutes % 60);

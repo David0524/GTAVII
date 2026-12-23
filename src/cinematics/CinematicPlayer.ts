@@ -15,6 +15,7 @@
  */
 import * as THREE from 'three/webgpu';
 import type { UiHost } from '../shared/uiHost';
+import { playedLines } from './playedLines';
 import { Timeline } from './Timeline';
 import type { Cutscene, ShotFilm, V3 } from './schema';
 import { loadCutscene, lipsync } from './content';
@@ -31,9 +32,9 @@ const PERIOD_GRADE = typeof location !== 'undefined' && new URLSearchParams(loca
 /** The warm-up hold lets go once the shader backlog is down to this many programs (the picture came in at ~28 on High). */
 const WARM_LINKS_OK = 10;
 
-export interface PlayOptions { onEnd?: (skipped: boolean) => void; startAt?: number; paused?: boolean }
+export interface PlayOptions { onEnd?: (skipped: boolean) => void; /** it could not play at all */ onError?: (e: unknown) => void; startAt?: number; paused?: boolean }
 /** How the player asks the UI for a choice (the UI's Choices overlay: untimed, ≤ 4, large buttons). */
-export type AskChoice = (choices: { id: string; text: string }[], resolve: (id: string) => void) => void;
+export type AskChoice = (choices: { id: string; text: string; confirm?: string; disabled?: string }[], resolve: (id: string) => void) => void;
 
 export class CinematicPlayer {
   tl: Timeline | null = null;
@@ -89,15 +90,35 @@ export class CinematicPlayer {
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) skipBtn.addEventListener(ev, () => { touchHold = false; });
     this.touchHold = () => touchHold;
     this.fx.querySelector('.cine-pause')!.addEventListener('click', () => this.setPaused(true));
-    this.fx.querySelectorAll<HTMLElement>('.cine-menu button').forEach((b) => b.addEventListener('click', () => (b.dataset.a === 'skip' ? this.stop(true) : this.setPaused(false))));
+    this.fx.querySelectorAll<HTMLElement>('.cine-menu button').forEach((b) => b.addEventListener('click', () => (b.dataset.a === 'skip' ? this.skip() : this.setPaused(false))));
   }
   private touchHold: () => boolean = () => false;
 
   private setProps: THREE.Group | null = null;
 
+  /** Resolves once the scene is running; rejects, with the world put back, when it can't be (the caller speaks the lines instead). */
   async play(id: string, opts: PlayOptions = {}) {
-    const { scene, dialogue, choices, speaker } = await loadCutscene(id);
-    this.choicesOf = choices; this.held.clear(); this.waiting = false;
+    try { await this.start(id, opts); } catch (e) {
+      this.playing = false; this.host.cutsceneCast?.(null); this.host.cutsceneFlags?.(null); this.host.clearCutsceneProps?.();
+      if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
+      if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; }
+      if (this.cam) { this.cam.fov = this.restoreFov; this.cam.updateProjectionMatrix(); this.host.camera!.release(0); this.cam = null; }
+      for (const a of Object.keys(this.scene?.cast ?? {})) this.host.actors?.despawn(a);
+      this.host.actors?.release?.(); this.host.playerVisible?.(true); this.host.freezePlayer?.(false); this.fx.style.display = 'none';
+      throw e;
+    }
+  }
+  /** Ahead of time (the objective before): the scene's files and its cast's cutscene detail. Never throws. */
+  async prepare(id: string) {
+    try {
+      const { scene } = await loadCutscene(id); if (this.playing) return;
+      await this.host.actors?.preload?.([...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))]);
+    } catch (e) { console.warn(`cutscene ${id}: could not be prepared`, e); }
+  }
+  private async start(id: string, opts: PlayOptions) {
+    this.scene = null;
+    const { scene, dialogue, choices, speaker, docs } = await loadCutscene(id);
+    this.choicesOf = choices; this.held.clear(); this.waiting = false; this.skipping = false;
     this.scene = scene; this.opts = opts;
     // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
     this.host.cutsceneFlags?.([`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]);
@@ -107,14 +128,23 @@ export class CinematicPlayer {
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
     if (castReady) await castReady;
+    this.host.cutsceneCast?.(castIds);
     const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
     if (props?.length) {
       const { mine, engine } = ownProps(props);
       if (engine.length) this.host.cutsceneProps?.(engine);
       if (mine.length && this.host.scene) { this.setProps = placeProps(mine); this.host.scene.add(this.setProps); }
     }
-    this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em));
+    // the state as the scene starts; picks made in it are walked on top, so what came before a choice never changes
+    const state = this.host.dialogueState ? structuredClone(this.host.dialogueState()) : null;
+    const plays = () => {
+      if (!state) return undefined;
+      const on = new Set<string>(); for (const [script, lines] of docs) for (const r of playedLines(script, lines, state, this.picks)) on.add(r);
+      return (ref: string) => on.has(ref) || !docs.has(ref.split('#')[0]);
+    };
+    this.picks = new Map(); this.rebuild = () => new Timeline(scene, dialogue, speaker, this.picks, lipsync, (n) => this.host.flag?.(n), (m) => !!this.host.sideComplete?.(m), (sp, tx, em) => this.host.voiceDuration?.(sp, tx, em), plays());
     this.tl = this.rebuild();
+    if (!this.tl.shots.length) throw new Error(`cutscene ${id}: no shot plays in this state`);
     this.t = opts.startAt ?? 0; this.playing = true; this.paused = !!opts.paused; this.skipHeld = 0; this.lastLine = ''; this.voicedT = -1;
     if (this.host.camera) { this.cam = this.host.camera.acquire('cinematics'); this.restoreFov = this.cam.fov; }
     this.host.freezePlayer?.(true);
@@ -202,13 +232,13 @@ export class CinematicPlayer {
     if (!this.playing || !this.tl) return;
     const inp = this.host.input;
     if (inp.pressed('pause')) this.setPaused(!this.paused);
-    if (this.scene!.skippable !== false && !this.paused) {
+    if (this.scene!.skippable !== false && !this.paused && !this.waiting) {
       // wall-clock, not frame dt: dt is clamped, so on a slow device a dt-based hold would take longer than a second
       const holding = inp.isHeld('skip') || this.touchHold(), now = performance.now() / 1000, real = this.lastSkipT ? now - this.lastSkipT : 0; this.lastSkipT = now;
       this.skipHeld = holding ? this.skipHeld + real : Math.max(0, this.skipHeld - real * 2);
       (this.fx.querySelector('.cine-skip i') as HTMLElement).style.width = `${Math.min(1, this.skipHeld / 1) * 100}%`;
       this.fx.classList.toggle('skipping', this.skipHeld > 0.05);
-      if (this.skipHeld >= 1) { this.stop(true); return; }
+      if (this.skipHeld >= 1) { this.skip(); return; }
     }
     if (this.paused || this.waiting) return;
     if (this.warmUntil) {
@@ -231,17 +261,7 @@ export class CinematicPlayer {
       if (sh.waitFor === 'choice' && !this.held.has(i) && this.tl.shotStart[i] + sh.durationSec <= this.t + 1e-6) {
         // freeze just inside the hold: its end time is the next shot's start, and shotIndexAt gives that shot
         this.held.add(i); this.t = this.tl.shotStart[i] + Math.max(0, sh.durationSec - 1e-3); this.apply(0);
-        const set = this.choicesOf(sh.choices ?? '');
-        if (set && this.askChoice) {
-          this.waiting = true;
-          const ids = set.choices.map((c, k) => c.goto ?? String(k));
-          this.askChoice(set.choices.map((c, k) => ({ id: ids[k], text: c.text })), (cid) => {
-            this.waiting = false; this.host.commit?.('dialogue.choice', { ref: sh.choices, choice: cid });
-            // the pick selects the branch shots that follow; everything up to this hold keeps its timing
-            if (sh.choices) { this.picks.set(sh.choices, Math.max(0, ids.indexOf(cid))); this.tl = this.rebuild(); }
-          });
-          return;
-        }
+        if (sh.choices && this.askChoice) { void this.ask(sh.choices); return; }
       }
     }
     for (const e of this.tl.eventsBetween(t0, this.t)) {
@@ -250,6 +270,36 @@ export class CinematicPlayer {
     }
     this.apply(dt);
     if (this.t >= this.tl.duration) this.stop(false);
+  }
+
+  /** Ask a hold's choice: through the mission runner (locks, effects), or the script's own options where there is none (labs). */
+  private async ask(ref: string) {
+    this.waiting = true;
+    const scene = this.scene, own = this.choicesOf(ref);
+    const set = await this.host.choiceSet?.(ref).catch((e) => { console.error(e); return null; }) ?? (own ? { choices: own.choices.map((c, k) => ({ id: String(k), text: c.text, confirm: c.confirm })), pick: (k: number) => k } : null);
+    if (!this.playing || this.scene !== scene) return;
+    if (!set) { this.waiting = false; console.warn(`cutscene ${scene?.id}: no choice ${ref}`); if (this.skipping) this.skip(); return; }
+    this.askChoice!(set.choices, (cid) => {
+      const k = set.pick(Math.max(0, set.choices.findIndex((c) => c.id === cid))); // the option really taken: a locked one falls to an open one
+      this.waiting = false; this.host.commit?.('dialogue.choice', { ref, choice: own?.choices[k]?.goto ?? String(k) });
+      // the pick selects the branch shots that follow; everything up to this hold keeps its timing
+      this.picks.set(ref, k); this.tl = this.rebuild();
+      if (this.skipping) this.skip();
+    });
+  }
+  private skipping = false;
+  /** the scene on screen (`m01_offer`), or null */
+  get playingId() { return this.playing && this.scene ? this.scene.id.replace(/^cut\./, '') : null; }
+  /** Skip: to the next choice still to be made (a skipped scene asks it all the same), else to the end. */
+  private skip() {
+    if (!this.playing || !this.tl || this.waiting || this.scene?.skippable === false) return;
+    this.setPaused(false); this.skipHeld = 0;
+    const tl = this.tl, i = this.askChoice ? tl.shots.findIndex((s, k) => s.waitFor === 'choice' && !!s.choices && !this.held.has(k)) : -1;
+    if (i < 0) { this.stop(true); return; }
+    this.skipping = true; this.held.add(i); this.warmUntil = 0;
+    const at = tl.shotStart[i] + Math.max(0, tl.shots[i].durationSec - 1e-3);
+    for (const e of tl.eventsBetween(this.t, at)) if (e.kind === 'cue') this.host.commit?.(e.cue, e.data);
+    this.seek(at); void this.ask(tl.shots[i].choices!);
   }
 
   /** Last pull-in (m) applied to keep a wall or pillar out from between the lens and the subject (the tool shows it). */
@@ -475,6 +525,7 @@ export class CinematicPlayer {
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
     this.host.cutsceneFlags?.(null);
+    this.host.cutsceneCast?.(null);
     this.host.post?.reset?.();
     this.host.clearCutsceneProps?.();
     if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; } this.propShot = '';

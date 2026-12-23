@@ -1231,6 +1231,10 @@ async function main() {
           return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, ...weap }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
     cutsceneFlags: (f) => { cineFlags = new Set(f ?? []); },
+    // mission cutscenes (UI): the runner's own conditions, locks and effects, and nobody on screen twice
+    get dialogueState() { return missions ? () => missions!.dialogueState() : undefined; },
+    choiceSet: async (ref) => (missions?.active ? missions.choiceSet(ref) : null),
+    cutsceneCast: (ids) => castBodies.hide(ids),
     // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
     sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
     pendingLinks: () => links.pending(),
@@ -1571,6 +1575,7 @@ async function main() {
       payLead,
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
+      scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
       wanted: () => { const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string } } | undefined; const ph = g?.player && g.policeSys?.phase(g.player.id); return !!ph && ph !== 'none' && ph !== 'cooling'; },
       addMoney: (cents) => payLead(party.activeId, cents),
       waitTo: (t) => setTime(t),
@@ -1628,6 +1633,8 @@ async function main() {
         return () => { ac.abort(); clearInterval(tick); cast?.release(); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
       },
     });
+    // the objective before a scene gets it ready (UI prepareScene), so the cut has nothing left to load
+    uiEvents.on('objective', () => { const a = missions?.active, n = a?.def.objectives[a.idx + 1]; if (a && n?.type === 'dialogue' && n.script) ui.prepareScene(a.def.id, n.id, n.script); });
     loadReport.mark('missions');
   });
   if (!skipTitle) mode = 'photo';

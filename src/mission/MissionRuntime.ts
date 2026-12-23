@@ -663,6 +663,8 @@ export class MissionRuntime {
   private regrant(id: string, idx: number) {
     for (const [k, e] of this.applied) if (k.startsWith(`${id}|`) && e.at < idx) { for (const it of e.items) this.host.giveItem?.(it); if (e.money) this.host.addMoney(e.money); }
   }
+  /** what a cutscene's lines read: the same state the walk in the world uses (UI) */
+  dialogueState(): WalkState { return this.walkState(this.active); }
   private walkState(run: MissionRuntime['active']): WalkState {
     const st = this.host.state(), id = run?.def.id;
     return { flags: st.flags, relationships: st.relationships, money: this.host.money?.(), grade: this.host.rhythmGrade?.(), repeat: !!id && (st.visits?.[id] ?? 0) > 0 };

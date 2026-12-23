@@ -37,12 +37,23 @@ export class Timeline {
   constructor(readonly scene: Cutscene, dialogue: (ref: string) => DialogueLine | null = () => null, speakerName: (id: string) => string = (s) => s,
     picks: ReadonlyMap<string, number> | 'all' = new Map(), lipsync: (ref: string) => [number, string, number][] | null = () => null,
     flag: (name: string) => unknown = () => undefined, sideComplete: (missionId: string) => boolean = () => false,
-    voiceDur: (speakerId: string, text: string, emotion?: string) => number | undefined = () => undefined) {
+    voiceDur: (speakerId: string, text: string, emotion?: string) => number | undefined = () => undefined,
+    /** does this dialogue ref play (playedLines)? A line that doesn't is left out, and a shot left with none is cut */
+    plays: (ref: string) => boolean = () => true) {
     normaliseCutscene(scene);
     // Unresolved branches are left out, so a scene plays straight to its choice hold; the player rebuilds
     // the timeline with the pick, which leaves every shot before the hold where it was.
     // flag branches (the finale's ending) are known up front; choice branches follow the picks
     this.shots = scene.shots.filter((s) => !s.showIf || picks === 'all' || ('choice' in s.showIf ? picks.get(s.showIf.choice) === s.showIf.option : 'sideComplete' in s.showIf ? sideComplete(s.showIf.sideComplete) === s.showIf.value : flag(s.showIf.flag) === s.showIf.value));
+    const refOf = (d: NonNullable<Shot['dialogue']>[number]) => (typeof d === 'string' ? d : d.ref), trimmed = new Set<Shot>();
+    this.shots = this.shots.flatMap((s) => {
+      if (s.waitFor === 'choice' && s.choices && !plays(s.choices)) return []; // a choice this path never asks
+      const all = (s.dialogue ?? []).filter((d) => !(s.waitFor === 'choice' && refOf(d) === s.choices)), kept = all.filter((d) => plays(refOf(d)));
+      if (kept.length === all.length) return [s];
+      if (!kept.length && s.waitFor !== 'choice') return [];
+      // the rest closes up: authored times were laid out round the lines that are gone
+      const c: Shot = { ...s, dialogue: kept.map(refOf) }; trimmed.add(c); return [c];
+    });
     // shots start where the last one ended; a shot whose voiced lines (audio's rendered speech) run past its end is held
     // until they finish, so the scene is timed to the voices, not to the script's estimate
     let T = 0;
@@ -79,9 +90,12 @@ export class Timeline {
         this.lines.push({ t0: st + t0, t1: st + Math.min(s.durationSec + 0.6, t0 + dur), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
         cursor = t0 + dur + 0.25;
       }
-      for (const a of s.audio ?? []) if (typeof a === 'object') this.events.push({ t: st + a.t, kind: 'audio', cue: a.cue, shot: s.id });
-      for (const c of s.cues ?? []) this.events.push({ t: st + c.t, kind: 'cue', cue: c.cue, data: c.data, shot: s.id });
-      for (const c of s.cards ?? []) this.events.push({ t: st + c.t, kind: 'card', cue: c.text, seconds: c.seconds ?? 4, style: c.style ?? 'title', shot: s.id, data: c.label || c.sub ? { label: c.label, sub: c.sub } : undefined });
+      const mine = this.lines.filter((l) => l.shot === s.id && l.t0 >= st);
+      if (trimmed.has(s) && s.waitFor !== 'choice' && mine.length) s.durationSec = Math.min(s.durationSec, Math.max(1.5, Math.round((mine[mine.length - 1].t1 - st + 0.6) * 100) / 100));
+      const at = (t: number) => st + (trimmed.has(s) ? Math.min(t, s.durationSec - 0.05) : t); // a shortened shot still fires its cues
+      for (const a of s.audio ?? []) if (typeof a === 'object') this.events.push({ t: at(a.t), kind: 'audio', cue: a.cue, shot: s.id });
+      for (const c of s.cues ?? []) this.events.push({ t: at(c.t), kind: 'cue', cue: c.cue, data: c.data, shot: s.id });
+      for (const c of s.cards ?? []) this.events.push({ t: at(c.t), kind: 'card', cue: c.text, seconds: c.seconds ?? 4, style: c.style ?? 'title', shot: s.id, data: c.label || c.sub ? { label: c.label, sub: c.sub } : undefined });
       for (const [id, ks] of Object.entries(s.actors ?? {})) {
         const arr = this.actorKeys.get(id) ?? [];
         for (const k of keysOf(ks)) arr.push({ ...k, abs: st + k.t });

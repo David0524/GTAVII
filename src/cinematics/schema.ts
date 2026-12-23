@@ -102,7 +102,7 @@ export interface Cutscene {
 }
 
 export interface DialogueLine { id: string; speaker: string; text: string; emotion?: string }
-export interface DialogueChoiceSet { id: string; choices: { text: string; goto?: string; setFlags?: string[] }[] }
+export interface DialogueChoiceSet { id: string; choices: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
 
 export class CutsceneError extends Error {}
 

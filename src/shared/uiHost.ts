@@ -337,6 +337,14 @@ export interface UiHost {
   custody?: { view(): CustodyView | null; release(how: CustodyRelease, by?: string): boolean };
   /** gameplay retryCheckpoint(): the hospital card's Retry inside a mission. */
   retryCheckpoint?(): void;
+  /** what a dialogue's conditions read right now (gameplay's MissionRuntime.dialogueState): a cutscene speaks only the lines
+   *  the runner would. Absent: every line of the scene plays (labs, the cutscene tool). */
+  dialogueState?(): import('../mission/dialogueWalk').WalkState;
+  /** a dialogue choice asked by a cutscene (`dlg.x#c1`): the options with their locks, and pick(index), which applies the
+   *  effects once and returns the option really taken (MissionRuntime.choiceSet) */
+  choiceSet?(ref: string): Promise<{ choices: { id: string; text: string; confirm?: string; disabled?: string }[]; pick(index: number): number } | null>;
+  /** the cast a cutscene plays: their live bodies (a companion, a giver at his mark) are hidden while it runs; null shows them */
+  cutsceneCast?(castIds: string[] | null): void;
   /** missionEnd's `canSkip`: restore as Retry does, then carry on from the objective after the one that kept failing. */
   skipObjective?(): void;
   /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.

@@ -17,7 +17,7 @@ interface Entry { id: string; ch: CastBody; down: boolean; unbind: (() => void) 
 
 /** onDeath runs after the body is down, so whoever lets go of it then (the mission failing) knows he is dead */
 export function createCastBodies(gameplay: () => GameplayLike | null, onDeath: (id: string) => void, hit: (ch: CastBody, e: GameplayHit) => void = (ch, e) => applyHit(ch as never, e)) {
-  const live = new Set<Entry>(); let wired: GameplayLike | null = null;
+  let away: Set<string> | null = null; const live = new Set<Entry>(); let wired: GameplayLike | null = null;
   const bind = (en: Entry) => {
     const g = gameplay(); if (!g?.bindCast || en.unbind) return;
     if (wired !== g) {
@@ -37,7 +37,13 @@ export function createCastBodies(gameplay: () => GameplayLike | null, onDeath: (
       const en: Entry = { id, ch, down: false, unbind: null }; live.add(en); bind(en);
       return { get down() { return en.down; }, release() { live.delete(en); en.unbind?.(); en.unbind = null; } };
     },
-    /** each frame: bodies that landed before gameplay had loaded */
-    update() { for (const en of live) if (!en.unbind) bind(en); },
+    /** each frame: bodies that landed before gameplay had loaded, and those a cutscene plays kept out of sight */
+    update() { for (const en of live) { if (!en.unbind) bind(en); if (away?.has(en.id)) en.ch.object.visible = false; } },
+    /** A cutscene plays these people itself: their live bodies are hidden until it ends (null), so nobody is there twice. */
+    hide(ids: string[] | null) {
+      if (!ids && away) for (const en of live) if (away.has(en.id)) en.ch.object.visible = true;
+      away = ids ? new Set(ids) : null;
+      if (away) for (const en of live) if (away.has(en.id)) en.ch.object.visible = false;
+    },
   };
 }
