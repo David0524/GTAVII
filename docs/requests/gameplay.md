@@ -671,3 +671,11 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **From street crowd:** 74e01d4e on `claude/crowd-74` makes `sit` a core clip. With that line and patch 55, everybody in the Corwin lobby sits.
 - **Seen in the browser:** 59, 60 and the crowd line, in a debugging run that began at M1 o4 (seed 1974). 61 has not been seen yet.
 - **Checked:** 848 tests, 842 pass, 0 fail; tsc clean.
+
+## 2026-12-23: 62 and 63. A clear lens
+
+- **`62_clear_lens.patch`:** if the scene camera is still jammed after it has turned (a pillar, an open door), it tries the other side. Somebody of the street who stands within 0.8 m of the lens is left out of that frame.
+- **`63_line_of_sight.patch`:** the camera prefers a side from which nothing stands between it and the person it shows.
+- **Seen in the browser:** 61 and 62 in a full run of M1 (seed 1974), played without a skipped step or a jump. 63 is being played now.
+- **Checked:** 848 tests, 842 pass, 0 fail; tsc clean.
+- **On the combined set** (engine b24863fa, interiors 5af3a4cc, sim 56bc8efe, narrative 12e1a61a) four tests still fail: the two debt lists, which shrink when the content is merged, and two cutscene tests that UI has been asked about.
