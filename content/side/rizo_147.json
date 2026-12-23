@@ -74,5 +74,8 @@
     "type": "talk",
     "at": "interior.herald_sq_station",
     "who": "char.rizo_147"
-  }
+  },
+  "blockedOn": [
+    "prop.rizo_painted_car"
+  ]
 }

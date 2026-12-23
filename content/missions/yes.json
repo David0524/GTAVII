@@ -43,7 +43,8 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m07_notices",
-      "text": "Find out who's sliding the notices"
+      "text": "Find out who's sliding the notices",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",

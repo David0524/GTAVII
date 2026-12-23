@@ -46,7 +46,8 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m06_payout_table",
-      "text": "Run the club meeting, Rita's bar"
+      "text": "Run the club meeting, Rita's bar",
+      "marker": "interior.arden_lobby"
     },
     {
       "id": "o2",

@@ -42,7 +42,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Odessa's in her white hat",
-      "script": "dlg.m28_lobby"
+      "script": "dlg.m28_lobby",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
@@ -89,7 +90,8 @@
       "type": "switch_to",
       "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "W 34th St & 7th Ave, SE corner"
     },
     {
       "id": "o4",
@@ -103,7 +105,8 @@
       "type": "switch_to",
       "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "W 32nd St & 6th Ave, NW corner"
     },
     {
       "id": "o6",

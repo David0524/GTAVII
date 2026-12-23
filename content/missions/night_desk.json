@@ -41,13 +41,15 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m02_notice",
-      "text": "Read the notice on the mailboxes"
+      "text": "Read the notice on the mailboxes",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
       "type": "dialogue",
       "script": "dlg.m02_prentiss",
-      "text": "Meet the 'new management'"
+      "text": "Meet the 'new management'",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o3",

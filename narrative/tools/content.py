@@ -390,7 +390,7 @@ def main():
                 walk(v)
         elif isinstance(x, list):
             for v in x: walk(v)
-    walk([list(missions.values()), list(dialogue.values())])
+    walk([list(missions.values()), list(dialogue.values()), [json.loads(f.read_text()) for f in (C / "side").glob("*.json")]])
     for f in flags:
         if f not in set_somewhere: W(f"{f}: documented but never set by any mission or dialogue")
 

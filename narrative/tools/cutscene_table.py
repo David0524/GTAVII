@@ -43,14 +43,34 @@ def build():
         rows.append({"cutscene": c["id"], "mission": m["id"], "number": m["number"], "objective": o["id"], "when": "instead",
                      "replaces": o["script"], "choices": [l["id"] for l in lines if l.get("choices")],
                      "skippable": c.get("skippable", True), "uncovered": left})
+    # a side cutscene stands in for its dialogue in every piece that ends on it (`mission` and `alsoFor`)
+    sides = {m["id"]: m for m in (J(f) for f in (C / "side").glob("*.json")) if m.get("id")}
+    for f in (C / "cutscenes").glob("*.json"):
+        c = J(f)
+        if c.get("mission") not in sides:
+            continue
+        used = refs(c["shots"], set())
+        for mid in [c["mission"], *c.get("alsoFor", [])]:
+            o = next((o for o in sides[mid]["objectives"] if any(r.startswith(f"{o.get('script')}#") for r in used)), None)
+            if not o:
+                errs.append(f"{c['id']}: no step of {mid} plays its dialogue")
+                continue
+            lines = J(C / "dialogue" / f"{o['script'][4:]}.json")["lines"]
+            rows.append({"cutscene": c["id"], "mission": mid, "number": 99, "objective": o["id"], "when": "instead", "replaces": o["script"],
+                         "choices": [l["id"] for l in lines if l.get("choices")], "skippable": c.get("skippable", True),
+                         "uncovered": [l["id"] for l in lines if f"{o['script']}#{l['id']}" not in used]})
+    ms.update(sides)
     rows.sort(key=lambda r: (r["number"], [o["id"] for o in ms[r["mission"]]["objectives"]].index(r["objective"])))
+    for r in rows:
+        if r["number"] == 99:
+            r["number"] = None
     return errs, rows
 
 
 if __name__ == "__main__":
     errs, rows = build()
     print("\n".join(errs))
-    print(f"{len(rows)} cutscenes; {len(errs)} errors")
+    print(f"{len(rows)} rows; {len(errs)} errors")
     for r in rows:
         if r["uncovered"]:
             print("  uncovered", r["cutscene"], r["uncovered"])

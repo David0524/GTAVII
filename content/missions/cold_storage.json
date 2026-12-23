@@ -47,7 +47,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The plan, in the dark office",
-      "script": "dlg.m18_plan"
+      "script": "dlg.m18_plan",
+      "marker": "interior.varelas_office"
     },
     {
       "id": "o2",
@@ -77,7 +78,8 @@
       "type": "switch_to",
       "text": "Switch to Teddy",
       "character": "char.teddy_arce",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "loc.varelas_loft"
     },
     {
       "id": "o5",
@@ -111,7 +113,8 @@
       "type": "switch_to",
       "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "loc.varelas_loft"
     },
     {
       "id": "o8",
@@ -133,14 +136,16 @@
       "type": "switch_to",
       "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "hard"
+      "cut": "hard",
+      "at": "interior.varelas_vault"
     },
     {
       "id": "o10",
       "type": "dialogue",
       "text": "Yiannis has counted the vault",
       "script": "dlg.m18_count",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.varelas_vault"
     }
   ],
   "fail": [
@@ -174,7 +179,7 @@
     "o10"
   ],
   "rewards": {
-    "money": 33500,
+    "money": 27500,
     "setFlags": [
       "flag.vault_claim_paid"
     ],
@@ -187,11 +192,11 @@
       "char.delphine_moore/char.nick_varelas": 0
     },
     "moneyByLead": {
-      "char.nick_varelas": 25000,
+      "char.nick_varelas": 19000,
       "char.teddy_arce": 5000,
       "char.delphine_moore": 3500
     },
-    "payNote": "THE HEIST. Nick's insurance claim on the 'missing' coats; Teddy's cut as the collector who saw it; Delphine's price for the negatives."
+    "payNote": "THE HEIST. Nick's $25,000 insurance claim on the 'missing' coats, less the $6,000 he owes from M15; Teddy's cut as the collector who saw it; Delphine's price for the negatives."
   },
   "npcs": [
     "char.eleni_varelas",

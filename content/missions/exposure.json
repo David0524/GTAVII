@@ -41,20 +41,23 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Wurtz wants the whole club now",
-      "script": "dlg.m27_wurtz_club"
+      "script": "dlg.m27_wurtz_club",
+      "marker": "interior.arden_lobby"
     },
     {
       "id": "o2",
       "type": "switch_to",
       "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.varelas_office"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "text": "Wurtz at the showroom, smiling",
-      "script": "dlg.m27_wurtz_showroom"
+      "script": "dlg.m27_wurtz_showroom",
+      "marker": "interior.varelas_office"
     },
     {
       "id": "o4",
@@ -67,7 +70,8 @@
       "type": "switch_to",
       "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o6",

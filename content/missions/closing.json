@@ -41,7 +41,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Eleni, packed or not",
-      "script": "dlg.m30_eleni"
+      "script": "dlg.m30_eleni",
+      "marker": "interior.varelas_office"
     },
     {
       "id": "o2",

@@ -88,7 +88,8 @@
       "type": "switch_to",
       "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.varelas_office"
     },
     {
       "id": "o6",

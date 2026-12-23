@@ -182,19 +182,20 @@ s("dlg.side_the_lost_husband_2", "The projectionist's booth.", (LOU, "gentle", "
 # Lou's lost picture and Harold's film are one and the same: 'Pier Seventeen' (Harrowgate Pictures, 1949). Film lines play
 # from the screen (period mono, light hiss); Mrs. Cho says Harold's last line with him (l8 overlaps l7).
 s("dlg.side_screening", "The Velvet Moon at midnight. The house is empty but for the lead and, if her story is done, Mrs. Cho.",
-  (LOU, "warm", "Midnight, Mrs. Cho. Four hundred and fifty seats, and every one of them's yours."),
-  (CHO, "soft", "Harold sat on the aisle. In case he had to leave early. He never left early."),
-  (LOU, "wry", "I spliced the opening onto reel seven. Purists can sue me. Lights."),
-  (DET, "hard", "Seen this man?"),
-  (HAROLD, "bright", "Mister, on Ninth Avenue everybody's seen everybody."),
-  (DET, "hard", "Coffee."),
-  (HAROLD, "bright", "That I can do."),
-  (CHO, "whisper", "That I can do."),
-  (CHO, "fond", "He came home and did that line at supper for a month. Every night. I let him."),
-  (LOU, "gentle", "Same time next year, Mrs. Cho?"),
-  (CHO, "steady", "Save the aisle seat, Mr. Ferraro."),
-  {"id": "l_solo1", "speaker": LOU, "emotion": "wistful", "text": "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run."},
-  {"id": "l_solo2", "speaker": LOU, "emotion": "gentle", "text": "That waiter. Cho. Nice fella. Two lines. Good lines. His widow still comes in."})
+  {"id": "l1", "speaker": "char.lou_ferraro", "emotion": "warm", "text": "Midnight, Mrs. Cho. Four hundred and fifty seats, and every one of them's yours.", "if": "flag.harold_on_screen"},
+  {"id": "l2", "speaker": "char.albertine_cho", "emotion": "soft", "text": "Harold sat on the aisle. In case he had to leave early. He never left early.", "if": "flag.harold_on_screen"},
+  {"id": "l_solo0", "speaker": "char.lou_ferraro", "emotion": "warm", "text": "Coffee. It's from Tuesday. Sit anywhere, they're all bad.", "if": "!flag.harold_on_screen"},
+  {"id": "l3", "speaker": "char.lou_ferraro", "emotion": "wry", "text": "I spliced the opening onto reel seven. Purists can sue me. Lights."},
+  {"id": "l4", "speaker": "char.pier17_detective", "emotion": "hard", "text": "Seen this man?"},
+  {"id": "l5", "speaker": "char.harold_cho", "emotion": "bright", "text": "Mister, on Ninth Avenue everybody's seen everybody."},
+  {"id": "l6", "speaker": "char.pier17_detective", "emotion": "hard", "text": "Coffee."},
+  {"id": "l7", "speaker": "char.harold_cho", "emotion": "bright", "text": "That I can do."},
+  {"id": "l8", "speaker": "char.albertine_cho", "emotion": "whisper", "text": "That I can do.", "if": "flag.harold_on_screen"},
+  {"id": "l9", "speaker": "char.albertine_cho", "emotion": "fond", "text": "He came home and did that line at supper for a month. Every night. I let him.", "if": "flag.harold_on_screen"},
+  {"id": "l10", "speaker": "char.lou_ferraro", "emotion": "gentle", "text": "Same time next year, Mrs. Cho?", "if": "flag.harold_on_screen"},
+  {"id": "l11", "speaker": "char.albertine_cho", "emotion": "steady", "text": "Save the aisle seat, Mr. Ferraro.", "if": "flag.harold_on_screen"},
+  {"id": "l_solo1", "speaker": "char.lou_ferraro", "emotion": "wistful", "text": "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run.", "if": "!flag.harold_on_screen"},
+  {"id": "l_solo2", "speaker": "char.lou_ferraro", "emotion": "gentle", "text": "That waiter. Cho. Nice fella. Two lines. Good lines. His widow still comes in.", "if": "!flag.harold_on_screen"})
 s("dlg.side_three_am_phone_1", "The payphone at W 33rd & 8th rings at 3 a.m.", ("npc.office_cleaner", "whisper", "(Payphone) Thirty-Sixth and Ninth. A gray truck. Look at the dashboard. Don't call back."))
 s("dlg.side_wanted_1971_1", "A faded poster in a station-house corridor (Teddy).", (T, "inner", "Nineteen seventy-one. I remember these faces. I remember the week they went up."))
 s("dlg.side_wanted_1971_2", "The first poster (Teddy).", (T, "inner", "'Wanted: assault, W 35th St, October.' The trucker. The case Lisle made go away."))

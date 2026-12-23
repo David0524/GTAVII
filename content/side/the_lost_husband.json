@@ -42,7 +42,25 @@
       "type": "goto",
       "text": "Back to Mrs. Cho, W 38th & 9th",
       "to": "W 38th St & 9th Ave",
-      "radius": 20
+      "radius": 20,
+      "onComplete": {
+        "setFlags": [
+          "flag.harold_on_screen"
+        ]
+      }
+    },
+    {
+      "id": "o6",
+      "type": "wait",
+      "until": "00:00",
+      "text": "Lou runs the reel at midnight"
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Sit with Mrs. Cho",
+      "script": "dlg.side_screening",
+      "marker": "interior.velvet_moon_auditorium"
     }
   ],
   "fail": [],
@@ -63,10 +81,9 @@
   "mobile": "No timers; marquees are readable from the sidewalk.",
   "rank": 6,
   "slice": false,
-  "parts": 3,
+  "parts": 2,
   "laterParts": [
-    "Part 2: Match marquees to reels across the Deuce cinemas and persuade the projectionist to run the scene.",
-    "Part 3: Give Mrs. Cho one more evening watching him on screen; the Velvet Moon midnight screening opens."
+    "Part 2: Match marquees to reels across the Deuce cinemas and persuade the projectionist to run the scene."
   ],
   "durationMin": 30,
   "heat": 0,

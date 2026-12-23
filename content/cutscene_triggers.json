@@ -251,6 +251,28 @@
       "choices": [],
       "skippable": false,
       "uncovered": []
+    },
+    {
+      "cutscene": "cut.side_screening",
+      "mission": "mission.side_projectionist",
+      "number": null,
+      "objective": "o6",
+      "when": "instead",
+      "replaces": "dlg.side_screening",
+      "choices": [],
+      "skippable": true,
+      "uncovered": []
+    },
+    {
+      "cutscene": "cut.side_screening",
+      "mission": "mission.side_the_lost_husband",
+      "number": null,
+      "objective": "o7",
+      "when": "instead",
+      "replaces": "dlg.side_screening",
+      "choices": [],
+      "skippable": true,
+      "uncovered": []
     }
   ]
 }

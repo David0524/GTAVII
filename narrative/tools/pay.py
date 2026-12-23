@@ -26,11 +26,11 @@ PAY = {
                            "No pay unless Teddy wears the wire (Branch A)."),
  "mission.contact_prints": ({D: 1200}, [], "Ricky's leak is paid for; Earl's ledger copies are sold to the Dispatch's morgue."),
  "mission.cold_room": ({T: 2000}, [], "Fur District collections: the biggest week of the round."),
- "mission.brownout": ({}, [], "Exception: Nick runs up a $6,000 debt for the ice trucks, the favours and Teddy's envelope. He is asset-rich and cash-poor (that's M16's squeeze). The debt is repaid automatically from his next income (M18)."),
+ "mission.brownout": ({}, [], "Exception: Nick runs up a $6,000 debt for the ice trucks, the favours and Teddy's envelope. He is asset-rich and cash-poor (that's M16's squeeze). The debt comes out of his M18 pay."),
  "mission.margin_call": ({N: 4000}, [], "Kallis's bridge money, with strings that M24 pulls."),
  "mission.the_lease": ({D: 1500}, [], "Nick's agent's goodwill deposit for the W 37th St shop, if Delphine signs."),
- "mission.cold_storage": ({N: 25000, T: 5000, D: 3500}, [],
-                          "THE HEIST. Nick's insurance claim on the 'missing' coats; Teddy's cut as the collector who saw it; Delphine's price for the negatives."),
+ "mission.cold_storage": ({N: 19000, T: 5000, D: 3500}, [],
+                          "THE HEIST. Nick's $25,000 insurance claim on the 'missing' coats, less the $6,000 he owes from M15; Teddy's cut as the collector who saw it; Delphine's price for the negatives."),
  "mission.rewiring": ({}, [], "Exception: grief. Nothing is paid."),
  "mission.partners_meeting": ({N: 6000}, [], "Lisle's 'fee' for Nick's name on every hotel: the dirtiest money in the game."),
  "mission.carbon_copy": ({T: 2500, N: 1500}, [{"flag": "flag.branch_a_burned", "lead": T, "money": 2500, "why": "the stolen ledger's cash drawer"}],
@@ -59,7 +59,6 @@ PAY = {
 }
 
 
-DEBT = {"mission.brownout": {"lead": N, "amount": 6000, "owedTo": "the ice-house men and Wurtz's unit", "repay": "automatic from the lead's next income; loan model per Gameplay"}}
 
 
 def apply_one(m):
@@ -73,8 +72,7 @@ def apply_one(m):
     if cond: r["moneyIf"] = cond
     else: r.pop("moneyIf", None)
     r["payNote"] = note
-    if m["id"] in DEBT: r["debt"] = DEBT[m["id"]]
-    else: r.pop("debt", None)
+    r.pop("debt", None)   # M15's $6,000 is taken out of Nick's M18 pay; there is no lender (Gameplay, 23 Dec)
 
 
 def totals():

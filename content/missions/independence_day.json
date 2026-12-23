@@ -74,7 +74,8 @@
       "type": "switch_to",
       "character": "char.delphine_moore",
       "cut": "transition",
-      "text": "Switch to Delphine"
+      "text": "Switch to Delphine",
+      "at": "8th Ave & W 40th St, east side"
     },
     {
       "id": "o6",
@@ -104,7 +105,8 @@
       "type": "switch_to",
       "character": "char.teddy_arce",
       "cut": "hard",
-      "text": "Switch to Teddy"
+      "text": "Switch to Teddy",
+      "at": "8th Ave & W 35th St, SE corner"
     },
     {
       "id": "o8b",
@@ -181,7 +183,8 @@
       "type": "dialogue",
       "script": "dlg.m09_concourse",
       "text": "Catch your breath with Delphine",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.penn_station_concourse"
     }
   ],
   "fail": [

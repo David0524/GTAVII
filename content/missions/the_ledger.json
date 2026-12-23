@@ -41,13 +41,15 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Bernard lays out what you have",
-      "script": "dlg.m29_inventory"
+      "script": "dlg.m29_inventory",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
       "type": "dialogue",
       "text": "Decide who gets the ledger",
-      "script": "dlg.m29_choice"
+      "script": "dlg.m29_choice",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2b",

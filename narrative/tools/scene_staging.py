@@ -92,7 +92,7 @@ ROWS = """
 21 o10 | interior.corwin_lobby | bernard_ostrow: at the lobby table with a magnifying glass, sit; odessa_pruitt: slot:resident_lobby, sit
 22 o1 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit, faces the radio; bernard_ostrow: by the desk, stand, faces the radio; manny_soto: slot:staff_desk_clerk, stand, faces the radio; npc.radio_crowd: around the desk, stand, faces the radio
 22 o3 | interior.shamrock_rail | carl_mayhew: at the bar, stand
-22 o6 | W 45th St & 7th Ave | rita_haines: beside the player, stand; tina_mercado: at a payphone 10 m off, stand, faces the phone
+22 o6 | W 42nd St & 7th Ave | rita_haines: beside the player, stand; tina_mercado: at a payphone 10 m off, stand, faces the phone
 22 o8 | interior.varelas_office | -
 22 o10 | loc.hotel_pennsylvania | augie_lomax: in the lobby, stand; ray_bauer: in the lobby, stand; nora_finch: in the lobby with a notebook, stand
 23 o2 | interior.arden_back_stairs | marcus_teague: slot:marcus, sit
