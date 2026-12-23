@@ -64,7 +64,7 @@ try {
     g.__hide(sys); g.__nogpu = true; for (let k = 0; k < 15; k++) await raf(); const a = P.frames.length, s0 = P.sections.length, dr: number[] = [], tr: number[] = [];
     for (let k = 0; k < n; k++) { await raf(); if (k % 10 === 0 && sys) g.__hide(sys); dr.push(T.renderer.info.render.drawCalls); tr.push(T.renderer.info.render.triangles); }
     const F = P.frames.slice(a + 1).filter((f: number[]) => f[2] >= 0), S = P.sections.slice(s0), sec: Record<string, number> = {}; for (const k of new Set(S.flatMap((s: any) => Object.keys(s))) as Set<string>) sec[k] = med(S.map((s: any) => s[k] ?? 0));
-    g.__nogpu = false; g.__hide(null); await raf(); await raf(); return { sys, cpu: med(F.map((f: number[]) => f[2])), p95: [...F.map((f: number[]) => f[2])].sort((x: number, y: number) => x - y)[Math.floor(F.length * 0.95)], frame: med(F.map((f: number[]) => f[1])), sec, draws: med(dr), tris: med(tr) };
+    g.__hide(null); await raf(); await raf(); return { sys, cpu: med(F.map((f: number[]) => f[2])), p95: [...F.map((f: number[]) => f[2])].sort((x: number, y: number) => x - y)[Math.floor(F.length * 0.95)], frame: med(F.map((f: number[]) => f[1])), sec, draws: med(dr), tris: med(tr) };
   }, { sys, n: FRAMES }, 900, `measure ${sys}`);
   const clock = async (hh: number) => { await ev((m: number) => { const C = (window as any).__T74.worldClock; C.minutes = m; C.scale = 1; }, hh * 60 - 2); await page.waitForTimeout(2500); await ev(() => { (window as any).__T74.worldClock.scale = 0; }); await page.waitForTimeout(15_000); };
   const views: Record<string, unknown> = (meta.views = {}) as Record<string, unknown>;
@@ -99,6 +99,7 @@ try {
     const groups = await ev(() => (window as any).__groups()) as Record<string, number>, minor = Object.entries(groups).sort((a, b) => b[1] - a[1]).filter((x) => x[1] >= 3 || !x[0].startsWith('other')).map((x) => x[0]).slice(0, 14);
     const list: (string | null)[] = [null, 'city:', 'everything', ...minor.filter((x) => !x.startsWith('city:'))], res: Record<string, any[]> = {};
     for (let r = 0; r < ROUNDS; r++) { for (const s of r % 2 ? [...list].reverse() : list) (res[s ?? 'full scene'] ??= []).push(await measure(s)); prog(`${view} round ${r}`); }
+    await ev(() => { (window as any).__nogpu = false; }); // on WebGPU here a drawn frame takes about 10 s, so draw only between views
     views[view] = { groups, res }; const med = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1], B = res['full scene'], m = (x: any[], f: (z: any) => number) => med(x.map(f)), rs = (z: any) => z.sec['render submit'] ?? 0;
     console.log(`\n## ${view}: loop ${m(B, (z) => z.cpu).toFixed(1)} ms (${B.map((z) => z.cpu.toFixed(1)).join(' ')}), p95 ${m(B, (z) => z.p95).toFixed(1)}, draws ${m(B, (z) => z.draws)}, triangles ${(m(B, (z) => z.tris) / 1e6).toFixed(2)} M`);
     console.log('sections ' + Object.entries(B[0].sec).filter((x) => !x[0].startsWith('(')).map(([k]) => [k, m(B, (z) => z.sec[k] ?? 0)] as [string, number]).sort((a, b) => b[1] - a[1]).map((x) => `${x[0]} ${x[1].toFixed(2)}`).join(' | '));
