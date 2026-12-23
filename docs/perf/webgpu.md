@@ -58,7 +58,16 @@ The stand-in canvas never presents, so nothing makes the page wait. Control: a p
 - The GPU process grew by about as much as the game's own buffers (Low +107 against +92 MB, High +70 against +71). The buffers slow down as the street fills in; whether they settle was not reached here.
 - No device loss, no errors, no refused pipelines, frame state all 0. High at 960x540 drew only about 5 frames per 2 minutes, which is why the canvas is tiny.
 - Read-back works with the wait on: 2 s on Low, 20 s on High.
-- **High holds 2.2 GB in the GPU process, of which about 0.6 GB is buffers and textures by my count.** The plain control scene needs about 0.34 GB. The remaining 1.2 GB or so is not explained: nearly all of it is anonymous memory in 1 to 64 MB blocks, not compiled code (96 MB). SwiftShader keeping compressed textures unpacked is one candidate, being checked (mem-6037-passes).
+- **High holds 2.1-2.2 GB in the GPU process, and about 0.9 GB of that is probably this container's.** By my count buffers are 0.14 GB and textures 0.42 GB; the plain control scene needs about 0.34 GB. Of the textures, 217 MB are compressed (ETC2, ASTC). Kept as plain pixels they would take 1,123 MB, 906 MB more. That SwiftShader unpacks them is a likely reading, not proven. It would leave about 0.3 GB unexplained. A real card that supports these formats keeps them compressed; what the browser does where a card lacks them was not looked at.
+
+**What the 29 submits per frame are (6037f1df High, 5 frames, three submits once per render call):**
+- 22 are blur passes: the bloom pyramid's 11 passes, twice a frame. The second set is most likely halation (engine's commit names both).
+- the rest: scene, shadow map, output, plus vehicle shadow layers and head textures made while loading
+- One shared pyramid for both effects would save 11. What these cost on the main thread is not measured.
+
+**Ultra, 640x360, standing, 90 s (about 8 frames):** GPU process 3.03 -> 3.05 GB, buffers 195 -> 202 MB, textures 708 MB, no errors, no refused pipelines.
+
+**Pictures at 14:00, start view, 640x360:** img/webgpu-6037f1df-high-14h.png and img/webgpu-6037f1df-ultra-14h.png. Building and tree shade falls across the street in both. The near people stand in or at the edge of that shade, so these do not show whether people cast shadows. The same man (tan shirt, brown trousers) stands with his arms straight out in both.
 
 ## Clothing fix from characters (12-23)
 `claude/characters-74-varyings` @ bfb69c3d8, one commit on f4bbefd1: garmentMaterial goes from 16 to 14 inputs plus front_facing. Owner's figures, not re-measured: failed pipelines 4 -> 0 on WebGPU High with the default device limit, the highest of 123 fragment layouts is 14, pixel-identical on WebGL2 in two test shots. The opening cutscene was not run. `tools/characters/varyings.ts` (on characters' main) fails above 15.
