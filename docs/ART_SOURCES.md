@@ -53,7 +53,7 @@ Files: `public/textures/sky/<id>.jpg` (2048x512) and `public/textures/sky/index.
 | belfast_sunset_puresky | broken | -5 (any) | https://polyhaven.com/a/belfast_sunset_puresky |
 | kloppenheim_06_puresky | broken | 3 (any) | https://polyhaven.com/a/kloppenheim_06_puresky |
 | table_mountain_2_puresky | broken | 10 (any) | https://polyhaven.com/a/table_mountain_2_puresky |
-| sunflowers_puresky | broken | 42 (any) | https://polyhaven.com/a/sunflowers_puresky |
+| sunflowers_puresky | broken | 28 (any) | https://polyhaven.com/a/sunflowers_puresky |
 | kloofendal_48d_partly_cloudy_puresky | broken | 62 (any) | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
 | hilly_terrain_01_puresky | high | 5 (any) | https://polyhaven.com/a/hilly_terrain_01_puresky |
 | quarry_04_puresky | high | 14 (any) | https://polyhaven.com/a/quarry_04_puresky |

@@ -20,6 +20,7 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   steam: { at: [-34, 1.7, -36.5], to: [-52, 2.4, -28.5] },  // W 23rd: a manhole and a stack
   herald: { at: [-331, 1.7, -912], to: [-331, 3, -945] },
   sky: { at: [-16, 1.7, -135], to: [2, 34, -5] },            // down Fifth to the Flatiron, open sky
+  above: { at: [30, 170, 60], to: [70, 0, -330] },            // over Madison Square, for cloud shadows
   avenue: { at: [-20, 1.7, -70], to: [-14, 13, -230] },       // up Fifth
   sunset: { at: [-16, 1.7, -31], to: [-90, 12, -31] },        // west down 23rd
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
