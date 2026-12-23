@@ -385,7 +385,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     const OLD_KIT_HEM = typeof location !== 'undefined' && location.search.includes('oldkithem');
     const noTie = !!(sl && !colour(5)); // the kit's tie only when the outfit wears one
     // near ring: the cloth turned in at every cut edge (cuffs, hems, neckline), so an edge shows a thickness, not a sheet of paper
-    if (lod <= 1 && !OLD_KIT_HEM) {
+    // (not a tailored suit: its collars, lapels and pockets are doubled already, and their edges came out as jagged dark lines)
+    if (lod <= 1 && !OLD_KIT_HEM && outerN < 100) {
       const weld = new Map<string, number>(), id = new Int32Array(fit.pos.length / 3).fill(-1);
       const wid = (v: number) => { if (id[v] < 0) { const s = `${Math.round(fit.pos[v * 3] * 5e3)},${Math.round(fit.pos[v * 3 + 1] * 5e3)},${Math.round(fit.pos[v * 3 + 2] * 5e3)}`; let w = weld.get(s); if (w === undefined) { w = weld.size; weld.set(s, w); } id[v] = w; } return id[v]; };
       for (const v of idx) wid(v);

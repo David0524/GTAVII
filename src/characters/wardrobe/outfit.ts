@@ -218,6 +218,13 @@ function shoesWomen(rng: Rng, age: number): ShoesDesc {
     shaft: k === 'boot' ? (col === LEATHER.white || col === CLOTH.cream ? 1.6 : 1.18) : undefined, strap: k === 'platform' && heel > 0.095,
   };
 }
+/** With a skirt, a dress or shorts a woman under 60 wears a pump, a platform or a sandal: a pale high boot read as knee socks and, with
+ *  flat shoes and a short dress, a woman of 36 as a girl (the street crowd's seed 866882170). No extra draws. */
+function grownShoes(s: ShoesDesc, bottom: BottomDesc, age: number): ShoesDesc {
+  if ((bottom.kind !== 'skirt' && bottom.kind !== 'shorts') || age >= 60 || s.kind === 'pump' || s.kind === 'platform' || s.kind === 'sandal') return s;
+  const pale = s.color === LEATHER.white || s.color === CLOTH.cream;
+  return { ...s, kind: 'pump', color: pale ? LEATHER.tan : s.color, sole: 0.01, heel: 0.055, shaft: undefined, strap: false };
+}
 function glasses(rng: Rng, age: number, male: boolean, warm: boolean): GlassesDesc | null {
   const p = age >= 40 ? 0.45 : 0.2;
   if (rng.chance(p)) {
@@ -341,7 +348,7 @@ function womenOutfit(rng: Rng, age: number, warm: boolean, modest = false): Outf
   if (rng.chance(0.2)) props.push('shoppingBag');
   if (rng.chance(0.05)) props.push('cigarette');
   return {
-    top, bottom, dress, outer, tie: null, shoes: shoesWomen(rng, age), socks: null,
+    top, bottom, dress, outer, tie: null, shoes: grownShoes(shoesWomen(rng, age), bottom, age), socks: null,
     hosiery: bottom.kind === 'skirt' ? (old ? rng.range(0.35, 0.6) : rng.chance(0.6) ? rng.range(0.2, 0.45) : 0) : 0,
     hat, glasses: glasses(rng, age, false, warm), props, uniform: null, sweat: 1,
   };
