@@ -929,6 +929,63 @@ export function conformHairTo<T extends { position: Float32Array; vertexCount: n
   return runToEnd(conformHairToSteps(hair, headPos, h, fit, lift, tight));
 }
 /** conformHairTo sliced for the staged build (slice.ts) */
+/**
+ * Lift authored hair clear of the head it sits on: the conform moves its vertices by direction bins, but its coarse triangles
+ * cut chords through the skull, and the inner cap (and scalp) showed through as smooth flat patches (Mayhew's temple). Each
+ * haired scalp vertex casts out from the skull's centre; where the outermost hair triangle there is less than `gap` above the
+ * scalp, that triangle's vertices (welded by position) move out by the shortfall. In place. ?oldhairlift
+ */
+export function* liftHairOffScalpSteps(hair: Float32Array, idx: ArrayLike<number>, headPos: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, gap = 0.0045): Generator<void, number> {
+  if (!h.hair || (typeof location !== 'undefined' && location.search.includes('oldhairlift'))) return 0;
+  let t0 = performance.now(), lifted = 0;
+  const lm = h.meta.landmarks.Head, c0 = fit.map(lm[0], lm[1], lm[2]), c = [c0[0], c0[1] + lift - 0.02, c0[2]];
+  const n = hair.length / 3, weld = new Map<string, number>(), id = new Int32Array(n);
+  for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const k = `${Math.round(hair[v * 3] * 2e4)},${Math.round(hair[v * 3 + 1] * 2e4)},${Math.round(hair[v * 3 + 2] * 2e4)}`; let w = weld.get(k); if (w === undefined) { w = v; weld.set(k, w); } id[v] = w; }
+  const total = new Float32Array(n);
+  // triangles by direction (a cube map, 16x16 a face, every cell their corners' box touches on the faces they span)
+  const RES = 16, cells = new Map<number, number[]>();
+  const face = (x: number, y: number, z: number, out: number[]) => { const ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z); const f = ax >= ay && ax >= az ? (x > 0 ? 0 : 1) : ay >= az ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5, m = Math.max(ax, ay, az) || 1; out[0] = f; out[1] = (f < 2 ? y : x) / m; out[2] = (f < 4 && f > 1 ? z : f < 2 ? z : y) / m; };
+  const q = (x: number) => Math.min(RES - 1, Math.max(0, Math.floor((x + 1) * 0.5 * RES))), o = [0, 0, 0];
+  for (let pass = 0; pass < 3; pass++) {
+    cells.clear();
+    for (let i = 0; i < idx.length; i += 3) {
+      if ((i & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+      const f: number[] = [], u: number[] = [], w: number[] = [];
+      for (let e = 0; e < 3; e++) { const v = idx[i + e]; face(hair[v * 3] - c[0], hair[v * 3 + 1] - c[1], hair[v * 3 + 2] - c[2], o); f.push(o[0]); u.push(o[1]); w.push(o[2]); }
+      if (f[0] === f[1] && f[1] === f[2]) { for (let a = q(Math.min(...u)); a <= q(Math.max(...u)); a++) for (let b = q(Math.min(...w)); b <= q(Math.max(...w)); b++) { const k = (f[0] * RES + a) * RES + b; (cells.get(k) ?? cells.set(k, []).get(k)!).push(i); } }
+      else for (const ff of new Set(f)) { const k = -1 - ff; (cells.get(k) ?? cells.set(k, []).get(k)!).push(i); } // (across a cube edge: tested for the whole face)
+    }
+    const need = new Float32Array(n); let any = 0;
+    for (let v = 0; v < headPos.length / 3; v++) {
+      if ((v & 63) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+      if (h.kind[v] || h.hair[v] < 96) continue;
+      const dx = headPos[v * 3] - c[0], dy = headPos[v * 3 + 1] - c[1], dz = headPos[v * 3 + 2] - c[2], r = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1, X = dx / r, Y = dy / r, Z = dz / r;
+      face(dx, dy, dz, o);
+      let best = -1, bt = 0;
+      for (const k of [(o[0] * RES + q(o[1])) * RES + q(o[2]), -1 - o[0]]) for (const i of cells.get(k) ?? []) {
+        const A = idx[i] * 3, B = idx[i + 1] * 3, C = idx[i + 2] * 3;
+        const e1x = hair[B] - hair[A], e1y = hair[B + 1] - hair[A + 1], e1z = hair[B + 2] - hair[A + 2], e2x = hair[C] - hair[A], e2y = hair[C + 1] - hair[A + 1], e2z = hair[C + 2] - hair[A + 2];
+        const px = Y * e2z - Z * e2y, py = Z * e2x - X * e2z, pz = X * e2y - Y * e2x, det = e1x * px + e1y * py + e1z * pz; if (Math.abs(det) < 1e-12) continue;
+        const tx = c[0] - hair[A], ty = c[1] - hair[A + 1], tz = c[2] - hair[A + 2], a = (tx * px + ty * py + tz * pz) / det; if (a < 0 || a > 1) continue;
+        const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, b = (X * qx + Y * qy + Z * qz) / det; if (b < 0 || a + b > 1) continue;
+        const t = (e2x * qx + e2y * qy + e2z * qz) / det; if (t > bt) { bt = t; best = i; }
+      }
+      // (hair far inside, or none here: not a chord across the skull)
+      const d = r + gap - bt; if (best < 0 || d <= 0 || d > 0.01) continue;
+      any++; for (let e = 0; e < 3; e++) { const w = id[idx[best + e]]; need[w] = Math.max(need[w], d); }
+    }
+    if (!any) break;
+    // eased out over the neighbours (0.3 of the distance), at most 6 mm in all: unbounded it stood out over the ears
+    for (let it = 0; it < 4; it++) for (let i = 0; i < idx.length; i += 3) { if ((i & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } for (let e = 0; e < 3; e++) {
+      const a = id[idx[i + e]], b = id[idx[i + (e + 1) % 3]]; if (!need[a] && !need[b]) continue;
+      const l = 0.3 * Math.sqrt((hair[a * 3] - hair[b * 3]) ** 2 + (hair[a * 3 + 1] - hair[b * 3 + 1]) ** 2 + (hair[a * 3 + 2] - hair[b * 3 + 2]) ** 2);
+      if (need[a] - l > need[b]) need[b] = need[a] - l; else if (need[b] - l > need[a]) need[a] = need[b] - l;
+    } }
+    for (let v = 0; v < n; v++) if (id[v] === v) { need[v] = Math.min(need[v], 0.006 - total[v]); total[v] += need[v]; }
+    for (let v = 0; v < n; v++) { const d = need[id[v]]; if (!(d > 0)) continue; const dx = hair[v * 3] - c[0], dy = hair[v * 3 + 1] - c[1], dz = hair[v * 3 + 2] - c[2], k = d / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 1); hair[v * 3] += dx * k; hair[v * 3 + 1] += dy * k; hair[v * 3 + 2] += dz * k; lifted++; }
+  }
+  return lifted;
+}
 export function* conformHairToSteps<T extends { position: Float32Array; vertexCount: number }>(hair: T, headPos: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, tight = 0): Generator<void, T> {
   // (without the scalp coverage: only the leads' merged head + hair draw paints it)
   return { ...hair, position: (yield* conformHairSteps(hair.position, hair.vertexCount, headPos, h, fit, lift, tight, false)).pos };

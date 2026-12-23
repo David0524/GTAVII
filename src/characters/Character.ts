@@ -22,7 +22,7 @@ import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './head
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
-import { acquireHead, headLive, releaseHead, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { acquireHead, headLive, releaseHead, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
@@ -441,6 +441,7 @@ export class Character {
           const lp = Float32Array.from(fit.pos); for (let v = 0; v < lp.length / 3; v++) lp[v * 3 + 1] += this.asm.lift;
           tag('hair conform');
           const conf = (yield* conformHairToSteps({ position: lp, vertexCount: lp.length / 3 }, hp, rb, this.rbFit, this.asm.lift, MH_HAIR_OUT)).position; // a few mm proud: the forehead poked through the hairline
+          tag('hair lift'); yield* liftHairOffScalpSteps(conf, mg2.idx, hp, rb, this.rbFit, this.asm.lift);
           yield; // (mh hair conform)
           if (this.outfit.hat && !(typeof location !== 'undefined' && location.search.includes('nohatpress'))) pressUnderHat(conf, this.asm.main, JI.Head, KIND.cloth);
           tag('hair mesh');

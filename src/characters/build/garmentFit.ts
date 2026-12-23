@@ -487,7 +487,10 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
       const d = [Q[v * 3] - a[0], Q[v * 3 + 1] - a[1], Q[v * 3 + 2] - a[2]], t = d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2];
       const w0 = Math.exp(-((t / reach) ** 2) * 2); if (w0 < 0.05) continue;
       let sideW = 1;
-      if (side) { const r = norm([d[0] - ax[0] * t, d[1] - ax[1] * t, d[2] - ax[2] * t]); sideW = Math.max(0, r[0] * side[0] + r[1] * side[1] + r[2] * side[2]) * 0.8 + 0.2; }
+      if (side) { const r = norm([d[0] - ax[0] * t, d[1] - ax[1] * t, d[2] - ax[2] * t]); const f = Math.max(0, r[0] * side[0] + r[1] * side[1] + r[2] * side[2]); sideW = j === JI.calf_l || j === JI.calf_r ? (OLD_FOLDS ? f * 0.8 + 0.2 : f * f) : f * 0.8 + 0.2; }
+      // (the knee's folds stay behind it: on the front of a straight leg they read as worms on the cloth. An untucked shirt
+      // hangs free of the hip joint: none on its hem. ?oldfolds)
+      if (!OLD_FOLDS && g.slot?.[v] === 1 && (j === JI.thigh_l || j === JI.thigh_r)) continue;
       // outerwear (slot 3: coats, jackets) is heavier cloth: no front-of-hip or waist bands across its body (they read
       // as corrugation on the trench and the camel jacket), a gentler share elsewhere
       const outer = g.slot?.[v] === 3, bodySite = j === JI.spine_01 || j === JI.thigh_l || j === JI.thigh_r;
@@ -505,7 +508,12 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
 
 /** Layering across a kit's pieces (waist and hips, below maxY): where a piece was under another in the source (smaller binding offset than the
  *  nearest vertex of a different tint slot within 2.5 cm) but this body's fit put it outside, push it back in along the body
- *  normal to 4 mm under. (Teddy's trouser fly poked through his shirt front at the belly.) */
+ *  normal to 4 mm under. (Teddy's trouser fly poked through his shirt front at the belly.) Then by majority: where a piece
+ *  lies under another at 75% or more of their shared area, the rest of it goes under too, easing out over the
+ *  vertices round it (past the outer piece's hem) so it leaves no step (the source offsets are ambiguous at the seat: Teddy's trousers showed through his shirt's
+ *  back as a dark notch). ?oldlayer */
+const OLD_FOLDS = typeof location !== 'undefined' && location.search.includes('oldfolds');
+const OLD_LAYER = typeof location !== 'undefined' && location.search.includes('oldlayer');
 function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number): Generator<void, { pushed: number; maxPush: number }> {
   let t0 = performance.now();
   const n = Q.length / 3, cell = 0.04, grid = new Map<string, number[]>();
@@ -523,6 +531,12 @@ function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number): Genera
   if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   const GN = weldedNormals(Q, g.idx, null);
   if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
+  // sweep -1: the vote; 0: by the source offsets, never an outer piece under its inner one (the shirt hem's lining was pushed
+  // out through the hem as pale flaps); 1, 2: the rest of an inner piece under its outer one
+  const votes = new Map<number, [number, number]>();
+  const under = (a: number, b: number) => { const x = votes.get(a * 256 + b); return !!x && x[0] + x[1] >= 40 && x[0] >= 0.75 * (x[0] + x[1]); };
+  for (let sweep = OLD_LAYER ? 0 : -1; sweep < (OLD_LAYER ? 1 : 3); sweep++) {
+  const need = new Float32Array(sweep > 0 ? n : 0);
   for (let v = 0; v < n; v++) {
     if ((v & 63) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     // waist and hips only: around the collar the pieces fold over each other by design (collar stand, undercollar,
@@ -532,7 +546,7 @@ function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number): Genera
     const O = [Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]];
     const k = `${Math.floor(O[0] / cell)},${Math.floor(O[1] / cell)},${Math.floor(O[2] / cell)}`;
     // signed distance along v's normal to the nearest other piece's surface (+: that piece is outside v)
-    let du = Infinity, uOff = 0;
+    let du = Infinity, uOff = 0, uSlot = -1;
     for (const i of grid.get(k) ?? []) {
       const A = g.idx[i], Bv = g.idx[i + 1], C = g.idx[i + 2]; if (g.slot![A] === g.slot![v]) continue;
       for (let q = 0; q < 3; q++) { e1[q] = Q[Bv * 3 + q] - Q[A * 3 + q]; e2[q] = Q[C * 3 + q] - Q[A * 3 + q]; }
@@ -542,12 +556,33 @@ function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number): Genera
       const qv = [tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]], vv = (N[0] * qv[0] + N[1] * qv[1] + N[2] * qv[2]) / det; if (vv < 0 || uu + vv > 1) continue;
       const t = (e2[0] * qv[0] + e2[1] * qv[1] + e2[2] * qv[2]) / det;
       if (Math.abs(t) > 0.03 || Math.abs(t) >= Math.abs(du)) continue;
-      du = t; uOff = (1 - uu - vv) * offL(A) + uu * offL(Bv) + vv * offL(C);
+      du = t; uSlot = g.slot![A]; uOff = (1 - uu - vv) * offL(A) + uu * offL(Bv) + vv * offL(C);
     }
-    if (du === Infinity || offL(v) >= uOff - 0.002) continue; // no other piece here, or v wasn't under it in the source
+    if (du === Infinity) continue; // no other piece here
+    const s = g.slot![v];
+    if (sweep < 0) { const k2 = s * 256 + uSlot, x = votes.get(k2) ?? [0, 0]; x[du > 0 ? 0 : 1]++; votes.set(k2, x); continue; }
+    if (sweep) { if (du < 0.007 && under(s, uSlot)) need[v] = 0.007 - du; continue; }
+    if (offL(v) >= uOff - 0.002 || under(uSlot, s)) continue; // v wasn't under it in the source
     const over = 0.004 - du; if (over <= 0) continue;
     Q[v * 3] -= N[0] * over; Q[v * 3 + 1] -= N[1] * over; Q[v * 3 + 2] -= N[2] * over;
     pushed++; maxPush = Math.max(maxPush, over);
+  }
+  if (sweep > 0) {
+    // welded (UV splits move together), each push falling off by 0.3 of the distance along the piece's edges
+    const at = new Map<string, number>(), id = new Int32Array(n);
+    for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const k = `${g.slot![v]},${Math.round(Q[v * 3] * 2e4)},${Math.round(Q[v * 3 + 1] * 2e4)},${Math.round(Q[v * 3 + 2] * 2e4)}`; let w = at.get(k); if (w === undefined) { w = v; at.set(k, w); } id[v] = w; if (need[v] > need[w]) need[w] = need[v]; }
+    if (!need.some((x) => x > 0)) break;
+    for (let it = 0; it < 6; it++) {
+      if (performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+      for (let i = 0; i < g.idx.length; i += 3) for (let e = 0; e < 3; e++) {
+        const a = id[g.idx[i + e]], b = id[g.idx[i + (e + 1) % 3]]; if (!need[a] && !need[b]) continue;
+        const d = 0.3 * Math.sqrt((Q[a * 3] - Q[b * 3]) ** 2 + (Q[a * 3 + 1] - Q[b * 3 + 1]) ** 2 + (Q[a * 3 + 2] - Q[b * 3 + 2]) ** 2);
+        if (need[a] - d > need[b]) need[b] = need[a] - d; else if (need[b] - d > need[a]) need[a] = need[b] - d;
+      }
+    }
+    const P0 = Float32Array.from(Q);
+    for (let v = 0; v < n; v++) { const w = id[v], d = need[w]; if (!d) continue; for (let k = 0; k < 3; k++) Q[v * 3 + k] = P0[v * 3 + k] - GN[w * 3 + k] * d; pushed++; maxPush = Math.max(maxPush, d); }
+  }
   }
   return { pushed, maxPush };
 }
