@@ -6,8 +6,8 @@ import path from 'node:path';
 import { hash2 } from '../../../src/characters/util/rng';
 const args = process.argv.slice(2), arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const ROOT = path.resolve(import.meta.dirname, '../../..'), out = path.resolve(arg('out', 'bake')); fs.mkdirSync(out, { recursive: true });
-/** never in the pool: people oversight or a check rejected (reads young) */
-const EXCLUDE = new Set([1736347352]);
+/** never in the pool: people oversight or a check rejected (reads young: the first two; hair swept over one eye, not 1974: the rest) */
+const EXCLUDE = new Set([1736347352, 1212455623, 3155682075, 1970335296, 2860465387]);
 const ARCH = ['npc.commuter', 'npc.shopper', 'npc.loiterer', 'npc.gc_commuter'];
 /** --pool <dir>: also the files the game loads (src/characters/crowd/bakedPool.ts). --pack: writes pool.json over what --out and --pool hold */
 const pool = arg('pool', ''); if (pool) fs.mkdirSync(pool, { recursive: true });
