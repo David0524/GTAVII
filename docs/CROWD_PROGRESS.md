@@ -295,3 +295,9 @@ So there are fewer changes of state but more draw commands in the shadow passes.
 `shots/crowd/007_falls_in_the_game.jpg`, source 9497a772b: a run ends forward onto the front, a walk backward onto the back, both rings, get-ups included; a dropped handbag stays on the ground near the camera; the head of a bystander turned to the camera. **Open:** the clips dip below the ground (feet up to 44 cm, `tools/crowd/ground-depth.ts`; characters is fixing them).
 
 **Night, High:** clean, 629 / 512 -> 607 / 490 scene draws. **Ultra:** first camera looks right, 719 -> 699 draws; to be repeated (cut short, and one unexplained triangle count).
+
+## Shared shadow bodies seen in the game (High, WebGL2, 14:00)
+
+Against full shadows, same frozen moment, camera 1 / 2: no visible difference on people or at their feet; scene triangles 3.78 / 2.95 -> 3.59 / 2.87 M; draws 599 / 486 -> 602 / 488 (WebGL2 counts each batch as one; the gain in draws is on WebGPU: 6 commands a pass in place of one per visible body). Most people stood in a building's shade: to be looked at again in low sun.
+
+The single frames of 821 to 873 draws are not the crowd: the old shadows show them too, one frame in seven at camera 2 (486 -> 821 draws, 2.95 -> 4.76 M triangles).
