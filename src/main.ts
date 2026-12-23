@@ -85,7 +85,8 @@ import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, isLook, type LookName } from './render/look';
-import { BakedLight } from './render/gi/BakedLight';
+import { BakedLight, bakedWeight } from './render/gi/BakedLight';
+import { setBakedWeight } from './vegetation/gi';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
@@ -185,7 +186,7 @@ async function main() {
   // world's materials are made. ?gi=0, Low (unless ?gi=1) or a missing bake: the old lights stay
   const giWanted = params.get('gi') !== '0' && (quality.name !== 'low' || params.get('gi') === '1');
   const [physics, , gi] = await Promise.all([Physics.create(), loadTerrain(), giWanted ? BakedLight.load(`${import.meta.env.BASE_URL}data/gi/madison.bin`, atmosphere) : null]);
-  if (gi) { atmosphere.useBaked(gi.light); loadReport.mark(`baked light: ${gi.stats.downloadMB.toFixed(1)} MB, ${gi.stats.gpuMB.toFixed(0)} MB on the GPU, unpacked in ${gi.stats.unpackMs.toFixed(0)} ms`); }
+  if (gi) { atmosphere.useBaked(gi.light); setBakedWeight(bakedWeight); /* vegetation drops its own stand-ins for sky light inside the block */ loadReport.mark(`baked light: ${gi.stats.downloadMB.toFixed(1)} MB, ${gi.stats.gpuMB.toFixed(0)} MB on the GPU, unpacked in ${gi.stats.unpackMs.toFixed(0)} ms`); }
   loadReport.mark('physics+terrain');
   const world = new World(quality);
   // interiors hookup: facades cut at doors and storefronts, plugs fill them until an interior streams in; ?cuts=0 off
