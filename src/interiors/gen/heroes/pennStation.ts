@@ -80,8 +80,8 @@ function genPennStationBody(c: GenCtx) {
   const vx0 = -12.4, vx1 = Math.min(12, u.w), vz0 = WALL_T, vz1 = 2.9;
   const ent = k.cell('penn_8th_ave_entrance', [vx0, yC - 0.2, vz0, vx1, 3.2, vz1], 0);
   const door = { s0: u.door.t - 1.6, s1: u.door.t + 1.6 };     // a double pair of doors
-  k.room(-0.2, vz0, vx1, vz1, 0, 3.2, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 0, y1: 2.3 }] }, { collide: true, skip: ['x0'] });
-  k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 0, 2.3);
+  k.room(-0.2, vz0, vx1, vz1, 0, 3.2, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 0, y1: 2.3 }, { s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 2.68, y1: 3.1 }] }, { collide: true, skip: ['x0'] });
+  k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 0, 2.3); k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 2.68, 3.1); k.box(door.s0, 2.68, vz0 - 0.03, door.s1, 3.1, vz0 - 0.015, M.glass, { glass: true, occlude: false });   // the transom
   k.door(`${u.id}:street_a`, door.s0, 0, vz0 + 0.05, 1.6, 2.3, 0, -1, { street: true, glazed: true, cellA: ent, cellB: -1, mat: tint(M.steel, '#8a8a82') });
   k.door(`${u.id}:street_b`, door.s1, 0, vz0 + 0.05, 1.6, 2.3, Math.PI, 1, { cellA: ent, cellB: -1, glazed: true, mat: tint(M.steel, '#8a8a82') });
   k.artSlot('sign', u.door.t, 2.65, vz1 - 0.02, 2.4, 0.4, 0, -1, undefined, undefined, 'int.penn_station_sign');   // PENNSYLVANIA STATION · TRAINS · SUBWAY ▼
