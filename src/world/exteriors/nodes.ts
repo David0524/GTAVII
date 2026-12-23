@@ -98,10 +98,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const fy: N = h.add(R.y.mul(tF)), along: N = dot(positionWorld.add(R.mul(tF)), vec3(Nh.z, 0, Nh.x.negate()));
       const px: N = dist.add(tF).mul(0.0012 * 17).log2().add(1 + Math.log2(streetStripWidth() / 2048)).max(0);
       // drawn plate glass is never flat: each pane bends the image its own slow way, so the windows across don't line up
-      const pane: N = floor(dot(positionWorld, vec3(Nh.z, 0, Nh.x.negate())).div(1.9));
+      const pane: N = step(0, uv().x); // either side of the centre mullion (glass uv x = metres from the bay's middle)
       const bend: N = sin(h.mul(2.7).add(pane.mul(1.7)).add(sin(along.mul(0.31)).mul(1.3))), bendY: N = sin(along.mul(0.55).add(pane.mul(2.3)));
       const tone: N = sin(along.mul(0.23)).mul(sin(along.mul(0.071).add(1.3))).mul(0.3).add(0.8); // one front in sun, the next in shade
-      const far22: N = texture(strip, vec2(along.add(bend.mul(0.55)).div(120), fy.add(bendY.mul(0.45)).div(30).clamp(0.002, 0.998))).level(px).rgb.mul(tone);
+      const far22: N = texture(strip, vec2(along.add(bend.mul(0.2)).div(120), fy.add(bendY.mul(0.13)).div(30).clamp(0.002, 0.998))).level(px).rgb.mul(tone);
       const gx: N = h.div(max(R.y.negate(), 0.02)).mul(front);             // metres out where a falling ray lands
       const ground: N = mix(vec3(0.07, 0.068, 0.064), vec3(0.035, 0.035, 0.037), smoothstep(4.5, 6.5, gx)); // pavement in the building's own shade, road: dark enough that the window goods show through
       reflD = mix(mix(ground, far22, smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(15, 21, fy));

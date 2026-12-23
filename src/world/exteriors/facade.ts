@@ -326,6 +326,10 @@ const LETTER_ROW: Record<number, number> = { 6: 0, 8: 0, 16: 1, 23: 2, 17: 3 };
 /** window cards (winsigns atlas v2, tools/exteriors/winsigns.py: 0 OPEN 1 SALE 2 HELP WANTED 3 CLOSING OUT! 4 PERMANENT
  *  WAVES 5 WALK-INS WELCOME 6 WE BUY GOLD 7 LOANS ON ANYTHING 8 COLD BEER 9 LOTTERY TICKETS 10 HOT COFFEE 11 BREAKFAST
  *  SPECIAL 12 SHOE SHINE 13 KEYS MADE 14 WASH/DRY 15 ALTERATIONS) by interiors' SHOP_KIND_ID; other kinds the generic four */
+/** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
+ *  4 Krause Hardware 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
+ *  green frieze shows; engine's shop sign names it): Krause Hardware hung over the live beauty salon. Kind 0: any board */
+const FASCIA_BY_KIND: Record<number, number[]> = { 6: [1, 3], 7: [3], 8: [3, 1, 2], 11: [6], 21: [4], 23: [5] };
 const CARDS_BY_KIND: Record<number, number[]> = { 1: [8, 0], 2: [5, 0], 3: [4, 5], 4: [8, 9], 5: [15, 1], 6: [10, 11], 7: [8, 10], 8: [11, 10], 9: [0, 1], 10: [14, 2], 11: [8, 9], 12: [9, 0], 14: [6, 7], 16: [12, 13], 17: [15, 2], 21: [13, 1], 22: [6, 1], 23: [1, 2] };
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0) {
@@ -337,8 +341,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     if (i + 1 >= edges.length) break;
     const a = s + pier / 2, b = edges[i + 1] - pier / 2;
     // a painted fascia board over most bays (sign-writer's enamel: fascia atlas, 8 boards; every tier, it reads far)
-    if ((i * 5 + Math.round(L * 7)) % 4 !== 3) {
-      const row = (i * 3 + Math.round(L * 13)) % 8, fy0 = h - 0.93, fy1 = h - 0.15;
+    const fk = entries?.[i]?.kindId ?? 0, fRows = fk ? FASCIA_BY_KIND[fk] ?? [] : [0, 1, 2, 3, 4, 5, 6, 7];
+    if (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3) {
+      const row = fRows[(i * 3 + Math.round(L * 13)) % fRows.length], fy0 = h - 0.93, fy1 = h - 0.15;
       k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
       k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null;
     }
