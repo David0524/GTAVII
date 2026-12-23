@@ -12,7 +12,7 @@
  * ?gi=0, or no bake file: none of this is made and the old lights stay in the scene.
  */
 import * as THREE from 'three/webgpu';
-import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
+import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import { lampUniforms } from '../lampLight';
@@ -61,13 +61,15 @@ const viewWorld = (): N => (cameraWorldMatrix as N).mul(vec4(positionView, 1)).x
 /** the lamp intensity (render/lampLight.ts) the bake was made with: its bounce follows when that changes */
 const LAMP_BAKED = 520;
 const LUM: [number, number, number] = [0.2126, 0.7152, 0.0722];
-const u3 = () => uniform(new THREE.Vector3());
+/** Shared per-frame uniforms, like three's own lights: three does not refresh a plain material's own uniforms while its mesh
+ *  stands still, and the far skyline kept the noon light all night. */
+const perFrame = (v: unknown): N => (uniform as N)(v).setGroup(renderGroup);
 
 export class BakedLight {
   readonly light: GiLightSource;
   readonly stats = { downloadMB: 0, gpuMB: 0, unpackMs: 0, relights: 0, relightMs: 0, slices: 0, uploadMs: 0, ready: false };
-  private on = uniform(0);
-  private sky = uniform(new THREE.Color()); private ground = uniform(new THREE.Color()); private bounce = uniform(new THREE.Color()); private bounceDir = u3();
+  private on: N = perFrame(0);
+  private sky: N = perFrame(new THREE.Color()); private ground: N = perFrame(new THREE.Color()); private bounce: N = perFrame(new THREE.Color()); private bounceDir: N = perFrame(new THREE.Vector3());
   private tex!: THREE.Data3DTexture; private worker!: Worker;
   private spare: ArrayBuffer | null = null; private pending: Uint8Array | null = null; private z = 0;
   private busy = false; private last: GiLight | null = null;
@@ -82,10 +84,9 @@ export class BakedLight {
    * in open shade, where 5 to 8 is real: the shade was black from materials and a weak sun, not a weak sky.)
    */
   skyGain = 1;
-  /** how much of the night sky fill goes: it was set for streets without lamp bounce, and lit tower tops evenly with no source
-   *  (oversight, m3b). Down in the street the bake's lamp bounce takes its place, and fades upward by itself. */
-  nightDim = 0.55;
-  /** and how much of what is left goes by 60 m up: the glow over the city comes from its streets (oversight, m3a/m3b) */
+  /** how much of the night sky fill goes everywhere (0.55 until the lamps came down from 520 to 170: brick fell to 4/255) */
+  nightDim = 0;
+  /** how much of the night sky fill is gone by 60 m up: the glow over the city comes from its streets (oversight, m3a/m3b) */
   nightFade = 0.9;
 
   /** share of the direct sun a passing cloud takes from the block, 0..1, slowly averaged (weather's blockShade): the bounce dims with it */
