@@ -145,7 +145,7 @@ CUTS += [
    shot("s4", "medium close", 50, "static", "Lisle", "", ["l3"], 4, dlg=["dlg.m20_meeting#l3"]),
    shot("s5", "close", 85, "slow push", "Nick", "", ["l4"], 2, dlg=["dlg.m20_meeting#l4"]),
    shot("s6", "medium", 40, "static", "Wurtz, tie loosened, enjoying himself", "", ["l5"], 4, dlg=["dlg.m20_meeting#l5"]),
-   shot("s7", "two-shot", 50, "static", "Lisle and, behind him, Marjorie looking straight at Nick", "", ["l6; Marjorie's look sets up o4"], 4, dlg=["dlg.m20_meeting#l6"])]},
+   shot("s7", "two-shot", 50, "static", "Lisle and, behind him, Marjorie looking straight at Nick", "", ["l6; Marjorie's look sets up o4"], 4, dlg=["dlg.m20_meeting#l6", "dlg.m20_meeting#l7"])]},
  {"id": "cut.m29_the_choice", "mission": "mission.the_ledger", "before": "o2", "time": "20:15", "date": "1974-08-28", "skippable": False,
   "logline": "Branch B. The Corwin boiler room. One ledger, four hands that want it, and a man who has to choose whose.",
   "shots": [
@@ -222,7 +222,7 @@ CUTS += [
    shot("s6", "choice hold", 85, "static", "Teddy frame-right, the palms behind him; room frame-left for the choice list", "", ["c1 (untimed)"], 0, dlg=["dlg.m10_moretti#c1"]),
    dict(shot("s7a", "two-shot", 40, "static", "Teddy holds out his hand; Moretti slaps the bills into it", "She turns the hose back on, at his shoes", ["Branch: press"], 6, dlg=["dlg.m10_moretti#l_press", "dlg.m10_moretti#l_press2"]), showIf=br("dlg.m10_moretti#c1", 0)),
    dict(shot("s7b", "two-shot", 40, "static", "Moretti pushes a potted palm into Teddy's arms", "He holds it like a parcel he didn't sign for", ["Branch: slide"], 6, dlg=["dlg.m10_moretti#l_slide", "dlg.m10_moretti#l_slide2"]), showIf=br("dlg.m10_moretti#c1", 1)),
-   shot("s8", "close", 85, "static", "Moretti, low, eyes up the street toward Ninth Ave", "", ["l_end: seeds the Carriers and Villalba", "Out: toGameplay behind Teddy, facing west"], 4, dlg=["dlg.m10_moretti#l_end"], film=["hold 1.0 s after the line"])]},
+   shot("s8", "close", 85, "static", "Moretti, low, eyes up the street toward Ninth Ave", "", ["l_end: seeds the Carriers and Villalba", "Out: toGameplay behind Teddy, facing west"], 4, dlg=["dlg.m10_moretti#l_end", "dlg.m10_moretti#l_end2"], film=["hold 1.0 s after the line"])]},
  {"id": "cut.m21_page_nine", "mission": "mission.carbon_copy", "before": "o10", "time": "00:10", "date": "1974-08-07", "skippable": True,
   "logline": "Act 2 closes in the Corwin lobby at midnight. A retired court stenographer reads Lisle's ledger with a magnifying glass, and the first page is Teddy's.",
   "shots": [

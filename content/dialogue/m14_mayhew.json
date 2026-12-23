@@ -40,7 +40,13 @@
       "id": "l5",
       "speaker": "char.carl_mayhew",
       "emotion": "forced",
-      "text": "Drink your coffee. Greeks make it like mud. Good mud."
+      "text": "Here's your two thousand. Drink your coffee. Greeks make it like mud. Good mud."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Two thousand dollars and he can't look at me. H. Lisle. That's a name worth money."
     }
   ]
 }

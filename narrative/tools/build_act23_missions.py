@@ -228,7 +228,7 @@ M.append(mission(20, "mission.partners_meeting", "Partners' Meeting", 2, 7, N, "
   rels=rel((N, "char.marjorie_kell", 1), (N, "char.howard_lisle", -2)),
   npcs=["char.howard_lisle", "char.marjorie_kell", "char.augie_lomax", "char.dennis_wurtz", "char.eleni_varelas", "char.hector_villalba"],
   arch=["npc.office_lunch_crowd"], veh=["vehicle_role.nick_sedan"], locs=["loc.lisle_office", "loc.steakhouse"],
-  start={"type": "talk", "who": "char.howard_lisle", "at": "loc.varelas_loft", "note": "A telegram-style note from Lisle's office: 'Partners, 11 a.m.'"},
+  start={"type": "talk", "who": "char.eleni_varelas", "at": "loc.varelas_loft", "note": "Eleni hands Nick the note from Lisle's office: 'Partners' meeting, eleven o'clock.'"},
   mobile="Driving is optional (it's five blocks). The meeting is one dialogue with two untimed choices. No timers.",
   design="Nick sees the ledger: his name on every hotel, every surcharge and every 'consideration'. The oldest page is dated autumn 1971, initialled C.M. (Mayhew, N3 §6). Marjorie leaves it open on purpose. That's the first crack in Lisle's office."))
 M.append(mission(21, "mission.carbon_copy", "Carbon Copy", 2, 7, T, "1974-08-06", ("19:00", "23:00"), ["any"], 18, ["P1", "P2"],

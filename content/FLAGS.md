@@ -56,6 +56,7 @@
 | `flag.corner_cyrus` | dlg.side_permit_fight_1 (permit or seniority) | gameplay vendorPerks | Big Cyrus keeps the Herald Square corner; free franks at his cart. | 2 Dec 2026. |
 | `flag.corner_dominick` | dlg.side_permit_fight_1 (the $5 choice) | gameplay vendorPerks | Dominick buys the corner; free franks at his cart. | 2 Dec 2026. |
 | `flag.five_am_race_lost` | mission.five_am | mission.five_am |  | Set when the Carriers' truck wins the dawn race (o2c race.onLose); gates the o2d brawl to take Moretti's envelope back. |
+| `flag.moretti_let_slide` | mission.five_am | mission.five_am | None. Mayhew asks where the flower money is when Teddy brings him the round. | Teddy let Moretti's $200 go for the week. |
 | `flag.m01_witness_called` | mission.dusk_on_broadway | dlg.m01_stickup_after | Lefkowitz reached the Broadway call box: a precinct report describes the Corwin's night clerk; a radio car rolled by. | Onboarding audit (2 Dec): M1 o7b. |
 | `flag.m01_witness_stopped` | mission.dusk_on_broadway | dlg.m01_stickup_after | Teddy stopped Lefkowitz before the call box: no report. | Onboarding audit (2 Dec): M1 o7b. |
 | `flag.harold_on_screen` | mission.side_the_lost_husband | dlg.side_screening | None. The midnight screening plays with Mrs. Cho in the house. | Without it, Lou and the lead watch alone. |

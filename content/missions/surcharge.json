@@ -172,7 +172,7 @@
     "moneyByLead": {
       "char.teddy_arce": 450
     },
-    "payNote": "Feld's day rate, plus what Augie slips him to keep quiet."
+    "payNote": "Feld pays $400 for the two deliveries; Augie slips him $50 to see nothing."
   },
   "npcs": [
     "char.sam_feld",

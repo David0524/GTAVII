@@ -50,39 +50,48 @@ ROWS = """
 9 o4 | interior.royal_cafeteria | delphine_moore: at a window table with coffee and pie, sit
 9 o7 | 8th Ave & W 35th St | teddy_arce: on the sidewalk 15 m ahead, stand, faces uptown; lonnie_gage: in a doorway behind teddy_arce, stand, faces teddy_arce
 9 o10 | interior.penn_station_concourse | delphine_moore: against a column, lean
+10 o0 | loc.corwin_hotel | carl_mayhew: by the street door with two coffees, stand
 10 o2 | loc.moretti_flowers | anna_moretti: on the sidewalk with a hose, stand
 10 o4 | loc.baek_wholesale | jung_ho_baek: behind the counter, stand; mi_sook_baek: at the stockroom door, stand
 10 o6 | interior.shamrock_rail | carl_mayhew: at the bar with the envelopes, stand
 11 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
 11 o3 | interior.royal_cafeteria | tina_mercado: at a table, sit; lonnie_gage: at the window, then the table, stand
 11 o5 | loc.bauer_arcade | ray_bauer: behind his desk over the arcade, sit
+11 o7 | interior.arden_back_stairs | marcus_teague: by the old coal door with a lamp, stand
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
 12 o6 | loc.calloway_car | ruth_calloway: driver's seat of her parked sedan, sit
 13 o2 | loc.poole_shine | earl_poole: under the awning, sit
 13 o5 | loc.bryant_park | ricky_vail: on a west terrace bench, sit
 13 o8 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
+14 o0 | loc.corwin_hotel | carl_mayhew: by the street door, lean
 14 o2 | interior.kallis_salon | stavros_kallis: slot:kallis, stand
 14 o4 | interior.varelas_vault | yiannis_doukas: between the coat racks, stand
+14 o4c | interior.varelas_vault | yiannis_doukas: by the vault door, stand
 14 o6 | loc.kafeneio | carl_mayhew: at a table with a coffee, sit
 15 o1 | interior.pennsylvania_ballroom | stavros_kallis: beside the player at the head table, sit
 15 o4 | interior.varelas_vault | yiannis_doukas: by the compressors with a thermometer, stand
-15 o6 | W 37th St & 10th Ave | -
+15 o6 | W 37th St & 9th Ave | -
 15 o8 | loc.varelas_loft | teddy_arce: at the dock door, stand
+16 o0 | loc.varelas_loft | eleni_varelas: by the street door with a roll of adding-machine tape, stand
 16 o2 | interior.bank_branch | gordon_whitlock: slot:whitlock, sit
 16 o4 | interior.kallis_salon | stavros_kallis: slot:kallis, stand
 16 o6 | loc.baek_wholesale | jung_ho_baek: behind the counter, stand; mi_sook_baek: behind the counter with an envelope, stand
 16 o8 | interior.lisle_office | howard_lisle: slot:lisle, sit; marjorie_kell: beside the desk with papers, stand, faces howard_lisle
+17 o0 | loc.arden_hotel | tina_mercado: by the door with a coffee, lean
 17 o2 | loc.beauty_shop | npc.rental_agent: at the shop door, stand
 17 o4 | interior.varelas_office | nick_varelas: slot:nick_desk, sit
 17 o6 | interior.varelas_office | eleni_varelas: at her glass office door, stand
 17 o8 | loc.beauty_shop | delphine_moore: between the two old chairs, stand
 18 o1 | interior.varelas_office | eleni_varelas: across the desk, sit; yiannis_doukas: beside her with the lantern, stand
 18 o5 | loc.varelas_loft | jimmy_brannock: at the dock, stand
+18 o6b | loc.varelas_loft | yiannis_doukas: at the dock with a lantern, stand
+18 o7b | loc.varelas_loft | -
 18 o10 | interior.varelas_vault | yiannis_doukas: by the racks with a clipboard, stand; eleni_varelas: at the vault door, stand
 19 o1 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; inez_rivera: slot:resident_lobby, sit; manny_soto: slot:staff_desk_clerk, stand
 19 o3 | interior.corwin_basement | gus_wilkie: beside the main panel, stand
 19 o5 | interior.corwin_floor11 | odessa_pruitt: behind the player at the door of 1112, stand, faces the room
 19 o7 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; carmen_arce: by the desk with a covered dish, stand; mei_lin_chow: beside carmen_arce, stand; vic_prentiss: inside the street door with flowers, stand, faces odessa_pruitt
+20 o0 | loc.varelas_loft | eleni_varelas: by the street door with a note, stand
 20 o3 | interior.lisle_office | howard_lisle: head of the conference table, sit; augie_lomax: at the table, sit, faces howard_lisle; dennis_wurtz: at the table, sit, faces howard_lisle
 20 o4 | interior.lisle_office | marjorie_kell: slot:marjorie, sit
 20 o6 | W 36th St & 7th Ave | -

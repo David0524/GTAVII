@@ -79,11 +79,22 @@ DIALOGUE_MARKER = {
 INSERT = {
     ("contact_sheet", "o1"): {"id": "o0", "type": "dialogue", "text": "Bernard has a plan. And a camera.", "script": "dlg.m05_bernard"},
     ("contact_sheet", "o8"): {"id": "o7b", "type": "dialogue", "text": "Carl. With Lisle.", "script": "dlg.m05_mayhew"},
+    ("five_am", "o1"): {"id": "o0", "type": "dialogue", "text": "Mayhew brought coffee", "script": "dlg.m10_mayhew"},
+    ("cold_room", "o1"): {"id": "o0", "type": "dialogue", "text": "Mayhew has the fur list", "script": "dlg.m14_mayhew_list"},
+    ("cold_room", "o5"): {"id": "o4c", "type": "dialogue", "text": "See if Yiannis is all right", "script": "dlg.m14_after", "requireNoHeat": True},
+    ("margin_call", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni has added it up", "script": "dlg.m16_eleni"},
+    ("the_lease", "o1"): {"id": "o0", "type": "dialogue", "text": "Tell Tina where you're going", "script": "dlg.m17_tina"},
+    ("cold_storage", "o7"): {"id": "o6b", "type": "dialogue", "text": "Yiannis has something to say", "script": "dlg.m18_after", "requireNoHeat": True},
+    ("cold_storage", "o8"): {"id": "o7b", "type": "dialogue", "text": "See who's feeding Wurtz", "script": "dlg.m18_delphine"},
+    ("partners_meeting", "o1"): {"id": "o0", "type": "dialogue", "text": "Eleni has a note from Lisle", "script": "dlg.m20_eleni_note"},
+    ("tax_day", None): {"id": "o7", "type": "dialogue", "text": "Hide it with Marcus", "script": "dlg.m11_marcus", "requireNoHeat": True, "marker": "interior.arden_back_stairs"},
     ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Tina wants to tell you something", "script": "dlg.m08_tina"},
 }
 TEXT = {
     ("the_club", "o3"): "Hand Claudette her turn",
     ("the_club", "o5b"): "Lonnie's boys want what's left",
+    ("five_am", "o2c"): "Beat the Carriers to Sixth Avenue",
+    ("five_am", "o2d"): "Take Moretti's cash box back",
     ("yes", "o1"): "Prentiss is in the lobby with notices",
     ("yes", "o8"): "Mayhew kept something of yours",
 }
@@ -139,7 +150,7 @@ def apply_one(m):
     ids = [o["id"] for o in m["objectives"]]
     for (mk, before), new in INSERT.items():
         if mk == k and new["id"] not in ids:
-            m["objectives"].insert([o["id"] for o in m["objectives"]].index(before), dict(new))
+            m["objectives"].insert([o["id"] for o in m["objectives"]].index(before) if before else len(ids), dict(new))
     for o in m["objectives"]:
         o["text"] = TEXT.get((k, o["id"]), o["text"])
         for key, table in (("seats", SEATS), ("offstage", OFFSTAGE)):

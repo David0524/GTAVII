@@ -39,6 +39,12 @@
       "speaker": "char.augie_lomax",
       "emotion": "warning",
       "text": "You carry for Feld, fine. You carry opinions, you carry 'em someplace else."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.augie_lomax",
+      "emotion": "gruff",
+      "text": "Here's fifty. For your eyesight. You didn't see any envelopes on any trucks."
     }
   ]
 }

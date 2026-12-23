@@ -33,11 +33,17 @@
   },
   "start": {
     "type": "talk",
-    "who": "char.howard_lisle",
+    "who": "char.eleni_varelas",
     "at": "loc.varelas_loft",
-    "note": "A telegram-style note from Lisle's office: 'Partners, 11 a.m.'"
+    "note": "Eleni hands Nick the note from Lisle's office: 'Partners' meeting, eleven o'clock.'"
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Eleni has a note from Lisle",
+      "script": "dlg.m20_eleni_note"
+    },
     {
       "id": "o1",
       "type": "goto",

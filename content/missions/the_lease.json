@@ -40,6 +40,12 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Tell Tina where you're going",
+      "script": "dlg.m17_tina"
+    },
+    {
       "id": "o1",
       "type": "goto",
       "text": "The empty shop, W 37th St",
@@ -145,7 +151,7 @@
     "moneyByLead": {
       "char.delphine_moore": 1500
     },
-    "payNote": "Nick's agent's goodwill deposit for the W 37th St shop, if Delphine signs."
+    "payNote": "Nick pays for what Lonnie's boys did to the shop."
   },
   "npcs": [
     "char.nick_varelas",

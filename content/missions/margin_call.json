@@ -38,6 +38,12 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Eleni has added it up",
+      "script": "dlg.m16_eleni"
+    },
+    {
       "id": "o1",
       "type": "enter_interior",
       "text": "Ashgrove Trust, 34th St branch",
@@ -142,7 +148,7 @@
     "moneyByLead": {
       "char.nick_varelas": 4000
     },
-    "payNote": "Kallis's bridge money, with strings that M24 pulls."
+    "payNote": "The first of Lisle's bridge loan."
   },
   "npcs": [
     "char.gordon_whitlock",

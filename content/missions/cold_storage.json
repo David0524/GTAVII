@@ -109,12 +109,25 @@
       "note": "Converted from the tail (20-min cap). Teddy defends the truck he was sent to collect from. Cops among the targets are ordinary killable police (heat only)."
     },
     {
+      "id": "o6b",
+      "type": "dialogue",
+      "text": "Yiannis has something to say",
+      "script": "dlg.m18_after",
+      "requireNoHeat": true
+    },
+    {
       "id": "o7",
       "type": "switch_to",
       "text": "Switch to Delphine",
       "character": "char.delphine_moore",
       "cut": "transition",
       "at": "loc.varelas_loft"
+    },
+    {
+      "id": "o7b",
+      "type": "dialogue",
+      "text": "See who's feeding Wurtz",
+      "script": "dlg.m18_delphine"
     },
     {
       "id": "o8",

@@ -30,7 +30,7 @@ F t rueful: He's got my fare, my corner and my parking spot.
 R t focused: Seventh comes down. Thirty-Fourth's two-way. I know this town.
 hack o6b
 F t winded: Delroy's cash box just did a four-minute mile.
-F t tired: Gone. Fourteen dollars, and I'd have paid it to sit down.
+F t tired: Gone. Half of Delroy's week, and I'd have paid it to sit down.
 R t flat: He's younger. But I know where Forty-First goes.
 surcharge o2
 F npc.garment_pushboy cocky: Used-to-be! You lost a rack with sixty dresses on it?
@@ -165,7 +165,7 @@ F d breathless: Dark as a landlord's heart, and I still got seen.
 F char.jimmy_brannock flat: I can hear your heels, sweetheart.
 R d focused: Shoes off. Hand on the wall. Count the doors.
 shoebox o7
-F char.jimmy_brannock flat: All those twenties. That's what you were worth.
+F char.jimmy_brannock flat: All those fifties. That's what you were worth.
 F char.jimmy_brannock tired: Should've paid the fifty, sweetheart.
 R d cold: You wanted to count, Jimmy? Let's count.
 flip o5b

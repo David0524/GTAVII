@@ -38,6 +38,12 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Mayhew has the fur list",
+      "script": "dlg.m14_mayhew_list"
+    },
+    {
       "id": "o1",
       "type": "enter_interior",
       "text": "Collect at Kallis Furs, 29th & 7th",
@@ -82,6 +88,13 @@
         "vault door"
       ],
       "note": "Midday fur-vault robbery. Yiannis's crew hides; Teddy holds the door. Cops among the targets are ordinary killable police (heat only)."
+    },
+    {
+      "id": "o4c",
+      "type": "dialogue",
+      "text": "See if Yiannis is all right",
+      "script": "dlg.m14_after",
+      "requireNoHeat": true
     },
     {
       "id": "o5",

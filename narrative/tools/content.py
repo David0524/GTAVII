@@ -370,6 +370,11 @@ def main():
             if cp not in oids: E(f"{sw}: checkpoint {cp} not an objective")
         if not sp.get("mobile"): E(f"{sw}: missing mobile note")
 
+    # one id per line in a script (audio and goto both key on it)
+    for f_ in sorted((C / "dialogue").glob("*.json")):
+        ids_ = [l.get("id") for l in jl(f_)["lines"]]
+        for i_ in {x for x in ids_ if ids_.count(x) > 1}: E(f"dlg.{f_.stem}: line id {i_} used twice")
+
     # collectibles (Hollis's postcards, density pass)
     hp = C / "collectibles" / "hollis_postcards.json"
     if hp.exists():

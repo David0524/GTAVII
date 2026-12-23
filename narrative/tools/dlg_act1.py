@@ -99,7 +99,7 @@ S("dlg.m03_navarro", "M3 o5. Herald Square. Ptl. Navarro steps off the curb and 
   (NAV, "earnest", "Go. And get a license. I'm serious. I'll check."))
 S("dlg.m03_payout", "M3 o8. Back at the cab line. Delroy counts the meter money on the fender.",
   (DEL, "easy", "Three fares, no dents, and the lady from Chelsea tipped a dollar? You're hired."),
-  (DEL, "easy", "Here's your half. Come back any night. The cab don't sleep and neither do you."),
+  (DEL, "easy", "That's half my week's meter. I ate ribs, you earned it. Cab don't sleep, neither do you."),
   (T, "warm", "Thanks, Delroy."),
   (DEL, "wry", "Hey. Saw Carl Mayhew at the stand Friday. Asking who drives nights. Funny, huh?"))
 # ------------------------------------------------------------------ M4 Surcharge
@@ -107,13 +107,13 @@ S("dlg.m04_feld", "M4 o1. Feld Frocks, 9th floor, W 37th St. Machines roaring. C
   (FEL, "weary", "Arce. Your mother says you can carry. My truck didn't come. Can you carry?"),
   (T, "flat", "Why didn't the truck come?"),
   (FEL, "weary", "Surcharge, tax, fee. My grandfather paid the czar less."),
-  (FEL, "weary", "A day's pay, two deliveries. Dwayne knows the way. Don't let him show off."),
+  (FEL, "weary", "My buyers leave at noon. I miss them, I lose the season. Two deliveries, four hundred."),
   (DWA, "cocky", "Mister, I push forty racks a day. You ain't fast, you're in my way."),
   (CAR, "proud", "That's my son! Be nice to him, Dwayne, he used to be police."),
   (DWA, "cocky", "Used to be. Okay. Keep up, used-to-be."))
 S("dlg.m04_baek_envelope", "M4 o5. W 29th St. A Carriers' truck idles outside Seoul Star Imports. The driver waits.",
   (VIL, "radio", "Unit four. Collect at twenty-nine and Broadway. Don't take no for an answer."),
-  (BAE, "calm", "You want twenty dollars for protection. From what? Please, show me."),
+  (BAE, "calm", "You want twenty dollars a truck. For protection. From what? Please, show me."),
   (BAE, "calm", "I pay for delivery. I pay rent. I pay tax. What is this, the weather?"),
   C(ch("Step in.", "l_in", setFlags=["flag.teddy_stepped_in_baek"], setRelationships={f"{T}/{BAE}": 1, f"{T}/{AUG}": -1}),
     ch("Walk on.", "l_on", setRelationships=rel(T, BAE, -1))),
@@ -127,7 +127,8 @@ S("dlg.m04_augie", "M4 o7. 37th & Seventh, the morning jam. Augie Lomax steps ou
   (AUG, "gruff", "Arce. Christmas list, Midtown. You took a turkey and a fifty. Sixty-nine.", {"id": "l2"}),
   (T, "flat", "Seventy. And it was a ham.", {"id": "l3"}),
   (AUG, "gruff", "Thirty-Seventh's a parking lot seven to ten. That's not traffic. That's my office.", {"id": "l4"}),
-  (AUG, "warning", "You carry for Feld, fine. You carry opinions, you carry 'em someplace else.", {"id": "l5"}))
+  (AUG, "warning", "You carry for Feld, fine. You carry opinions, you carry 'em someplace else.", {"id": "l5"}),
+  {"id": "l6", "speaker": AUG, "emotion": "gruff", "text": "Here's fifty. For your eyesight. You didn't see any envelopes on any trucks."})
 # ------------------------------------------------------------------ M5 Contact Sheet
 S("dlg.m05_recognition", "M5 o5. Through the luncheonette window, telephoto, Lisle at the counter. Teddy's inner voice.",
   (T, "inner", "Tall. Gray suit. Eats like he's being graded."),
@@ -186,8 +187,8 @@ S("dlg.m07_carmen", "M7 o3. Carmen's table, Penn South. Rice, beans, the fan on 
   (T, "tired", "Notices under the doors, Ma. Thirty days. To viejitos."),
   (CAR, "firm", "The union built this building. Nobody sells it while I live in it."),
   (CAR, "probing", "Your hotel has no union. So who are you going to ask? Carl?"),
-  (T, "quiet", "Carl's offering work. Two hundred a week. Carrying."),
-  (CAR, "quiet", "Carrying what, Teodoro?"),
+  (T, "quiet", "Carl's offering work. A thousand a week. Carrying."),
+  (CAR, "quiet", "For a thousand a week? Carrying what, Teodoro?"),
   (T, "quiet", "Paper, Ma. Just paper."),
   (CAR, "sad", "In nineteen seventy-one you also told me paper. Eat. You'll do what you do."))
 S("dlg.m07_kearney", "M7 o5. Midtown Central front desk. Sgt. Kearney behind the blotter.",
@@ -201,15 +202,15 @@ S("dlg.m07_yes", "M7 o7. The Shamrock Rail, end of the bar. Mayhew alone with a 
   (T, "flat", "The Corwin. They're giving old men thirty days."),
   (MAY, "serious", "So say yes, and I make a call, and the Corwin stays open through Labor Day."),
   C(ch("Yes. The Corwin stays open.", "l_yes"),
-    ch("Yes. For two hundred a week.", "l_money"),
+    ch("Yes. For the thousand a week.", "l_money"),
     ch("Show him the photograph.", "l_photo", **{"if": "flag.saw_lisle_mayhew"}, setFlags=["flag.mayhew_saw_photo"])),
   {"id": "l_photo", "speaker": T, "emotion": "cold", "text": "Before I say anything. You and H. Lisle, counsel. The Pennsylvania. Lunchtime."},
   {"id": "l_photo2", "speaker": MAY, "emotion": "shaken", "text": "Where'd you get a camera? Put that away. Put it away, Teddy."},
   {"id": "l_photo3", "speaker": MAY, "emotion": "shaken", "text": "He's a lawyer. I know lawyers. Everybody knows lawyers. Yes or no?"},
   {"id": "l_photo4", "speaker": T, "emotion": "flat", "text": "Yes. And the Corwin stays open.", "goto": "l_end"},
   {"id": "l_yes", "speaker": T, "emotion": "flat", "text": "Yes. And the Corwin stays open. Every room.", "goto": "l_end"},
-  {"id": "l_money", "speaker": T, "emotion": "flat", "text": "Yes. Two hundred. In advance, Carl. Cash, not coffee.", "goto": "l_end"},
-  {"id": "l_end", "speaker": MAY, "emotion": "relieved", "text": "Here's the first week and the list. Collect Thursday. Fourth of July, nice and quiet."})
+  {"id": "l_money", "speaker": T, "emotion": "flat", "text": "Yes. A thousand. Half of it now, Carl. Cash, not coffee.", "goto": "l_end"},
+  {"id": "l_end", "speaker": MAY, "emotion": "relieved", "text": "Here's half the week, and the list. Collect Thursday. Fourth of July, nice and quiet."})
 # ------------------------------------------------------------------ M8 Back Stairs
 S("dlg.m08_spotted", "M8 o3. 8th & W 38th. The flash goes off. Brannock turns.",
   (BRA, "angry", "Hey! Hey, you with the bag! What was that?"),
@@ -223,7 +224,8 @@ S("dlg.m08_rita", "M8 o6. Rita's bar. Delphine slides onto a stool, breathing ha
   (RIT, "dry", "Officer, every woman in here is tall in the right light. You drinking or leaving?"),
   (BRA, "flat", "I'll find the camera, Delphine. I'll find the film."),
   (D, "cold", "Film? Honey, I can't work a toaster."),
-  (RIT, "low", "Ten years behind this bar, sugar. I don't see a thing till you show me."))
+  (RIT, "low", "Ten years behind this bar, sugar. I don't see a thing till you show me."),
+  (RIT, "warm", "The girls passed a hat. Six hundred, for film. Don't stop at one picture."))
 # ------------------------------------------------------------------ M9 Independence Day
 S("dlg.m09_earl", "M9 o2. 42nd & Seventh, July 4th night, the street nearly empty. Earl closes up his shine stand.",
   (EAR, "slow", "Shine's a dollar. Advice is free. The number today is seven-four-one."),
@@ -304,7 +306,7 @@ S("dlg.m05_bernard", "M5 o0. Outside the Corwin, noon. Bernard has a camera arou
   (BER, "dry", "H. Lisle, counsel, has an office at Fifth and Thirty-Sixth. He eats at twelve-forty."),
   (T, "flat", "How do you know when he eats?"),
   (BER, "wry", "I called and asked. Nobody suspects a man with manners."),
-  (BER, "dry", "My brother's camera. He shot weddings. They're all divorced, but the pictures hold up."),
+  (BER, "dry", "My brother's wedding camera. The Dispatch pays five hundred for the right two faces."),
   (BER, "grave", "We know who bought us. Go see who he eats with."))
 S("dlg.m05_mayhew", "M5 o7b. Hotel Pennsylvania, through the lens. Teddy's inner voice.",
   (T, "inner", "Carl. Buying lunch for the man who bought my hotel."),

@@ -595,6 +595,17 @@
       "notes": "Set when the Carriers' truck wins the dawn race (o2c race.onLose); gates the o2d brawl to take Moretti's envelope back."
     },
     {
+      "id": "flag.moretti_let_slide",
+      "setBy": [
+        "mission.five_am"
+      ],
+      "readBy": [
+        "mission.five_am"
+      ],
+      "world": "None. Mayhew asks where the flower money is when Teddy brings him the round.",
+      "notes": "Teddy let Moretti's $200 go for the week."
+    },
+    {
       "id": "flag.m01_witness_called",
       "setBy": [
         "mission.dusk_on_broadway"

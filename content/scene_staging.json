@@ -757,6 +757,24 @@
     {
       "mission": "mission.five_am",
       "number": 10,
+      "objective": "o0",
+      "script": "dlg.m10_mayhew",
+      "lead": "char.teddy_arce",
+      "place": "loc.corwin_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.carl_mayhew",
+          "spot": "by the street door with two coffees",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.five_am",
+      "number": 10,
       "objective": "o2",
       "script": "dlg.m10_moretti",
       "lead": "char.teddy_arce",
@@ -874,6 +892,24 @@
       "placeNotEntered": true
     },
     {
+      "mission": "mission.tax_day",
+      "number": 11,
+      "objective": "o7",
+      "script": "dlg.m11_marcus",
+      "lead": "char.delphine_moore",
+      "place": "interior.arden_back_stairs",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.marcus_teague",
+          "spot": "by the old coal door with a lamp",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
       "mission": "mission.lunch_counter",
       "number": 12,
       "objective": "o2",
@@ -965,6 +1001,24 @@
     {
       "mission": "mission.cold_room",
       "number": 14,
+      "objective": "o0",
+      "script": "dlg.m14_mayhew_list",
+      "lead": "char.teddy_arce",
+      "place": "loc.corwin_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.carl_mayhew",
+          "spot": "by the street door",
+          "pose": "lean",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.cold_room",
+      "number": 14,
       "objective": "o2",
       "script": "dlg.m14_kallis",
       "lead": "char.teddy_arce",
@@ -991,6 +1045,23 @@
         {
           "who": "char.yiannis_doukas",
           "spot": "between the coat racks",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.cold_room",
+      "number": 14,
+      "objective": "o4c",
+      "script": "dlg.m14_after",
+      "lead": "char.teddy_arce",
+      "place": "interior.varelas_vault",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.yiannis_doukas",
+          "spot": "by the vault door",
           "pose": "stand",
           "faces": "player"
         }
@@ -1056,7 +1127,7 @@
       "objective": "o6",
       "script": "dlg.m15_ice_house",
       "lead": "char.nick_varelas",
-      "place": "W 37th St & 10th Ave",
+      "place": "W 37th St & 9th Ave",
       "mode": "voice",
       "people": [],
       "placeNotEntered": true
@@ -1079,6 +1150,24 @@
       ],
       "placeNotEntered": true,
       "cutscene": "cut.m15_vault_door"
+    },
+    {
+      "mission": "mission.margin_call",
+      "number": 16,
+      "objective": "o0",
+      "script": "dlg.m16_eleni",
+      "lead": "char.nick_varelas",
+      "place": "loc.varelas_loft",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.eleni_varelas",
+          "spot": "by the street door with a roll of adding-machine tape",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
     },
     {
       "mission": "mission.margin_call",
@@ -1160,6 +1249,24 @@
           "faces": "howard_lisle"
         }
       ]
+    },
+    {
+      "mission": "mission.the_lease",
+      "number": 17,
+      "objective": "o0",
+      "script": "dlg.m17_tina",
+      "lead": "char.delphine_moore",
+      "place": "loc.arden_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.tina_mercado",
+          "spot": "by the door with a coffee",
+          "pose": "lean",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
     },
     {
       "mission": "mission.the_lease",
@@ -1272,6 +1379,35 @@
           "faces": "player"
         }
       ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.cold_storage",
+      "number": 18,
+      "objective": "o6b",
+      "script": "dlg.m18_after",
+      "lead": "char.teddy_arce",
+      "place": "loc.varelas_loft",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.yiannis_doukas",
+          "spot": "at the dock with a lantern",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.cold_storage",
+      "number": 18,
+      "objective": "o7b",
+      "script": "dlg.m18_delphine",
+      "lead": "char.delphine_moore",
+      "place": "loc.varelas_loft",
+      "mode": "voice",
+      "people": [],
       "placeNotEntered": true
     },
     {
@@ -1398,6 +1534,24 @@
           "faces": "odessa_pruitt"
         }
       ]
+    },
+    {
+      "mission": "mission.partners_meeting",
+      "number": 20,
+      "objective": "o0",
+      "script": "dlg.m20_eleni_note",
+      "lead": "char.nick_varelas",
+      "place": "loc.varelas_loft",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.eleni_varelas",
+          "spot": "by the street door with a note",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
     },
     {
       "mission": "mission.partners_meeting",
