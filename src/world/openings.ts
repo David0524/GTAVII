@@ -6,6 +6,7 @@
  */
 import { decodeIndex, type BuildingIdx, type WireIndex } from '../interiors/indexFormat';
 import { facadeOpenings } from '../interiors/facade';
+import type { UnitFloor } from './groundSink';
 
 export interface Span { s0: number; s1: number; y0: number; y1: number; kind: 'door' | 'alcove' | 'window' | 'transom'; unit: string }
 export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number, z1: number) => Span[];
@@ -29,6 +30,18 @@ export function loadOpenings(url: string): Promise<void> {
 export function unitDoorNear(id: number, x: number, z: number, r: number): boolean {
   const b = byId?.get(id); if (!b) return false;
   return b.units.some((u) => Math.hypot(u.ox + u.ux * u.door.t - x, u.oz + u.uz * u.door.t - z) < r);
+}
+
+/** Ground-floor rectangles of the units that touch a box (world): the ground mesh is kept below their floors. */
+export function unitFloorsIn(x0: number, z0: number, x1: number, z1: number): UnitFloor[] {
+  const out: UnitFloor[] = [];
+  for (const b of byId?.values() ?? []) for (const u of b.units) {
+    const ax = u.ux * u.w, az = u.uz * u.w, bx = u.nx * u.d, bz = u.nz * u.d;
+    const loX = u.ox + Math.min(0, ax) + Math.min(0, bx), hiX = u.ox + Math.max(0, ax) + Math.max(0, bx);
+    const loZ = u.oz + Math.min(0, az) + Math.min(0, bz), hiZ = u.oz + Math.max(0, az) + Math.max(0, bz);
+    if (hiX > x0 && loX < x1 && hiZ > z0 && loZ < z1) out.push(u);
+  }
+  return out;
 }
 
 /** Test hook: install an index directly. */
