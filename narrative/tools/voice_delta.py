@@ -2,6 +2,7 @@
 """narrative/VOICE_DELTA.json: the one list of spoken lines to voice, and lines to drop, since a base commit.
 Run with a new base commit when audio has caught up: python3 narrative/tools/voice_delta.py [base]"""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -32,6 +33,17 @@ def pull(d):
     return out
 
 
+ORDER = ["M1 to M9", "fail and retry lines", "the endings, M29 to M32", "M10 to M28", "side pieces and calls", "shops", "crowd"]
+
+
+def priority(f):
+    m = re.search(r"/m(\d\d)_", f)
+    if m:
+        n = int(m[1])
+        return 1 if n <= 9 else 3 if n >= 29 else 4
+    return 2 if f.endswith("fails.json") else 5 if "/dialogue/" in f else 6 if f.endswith("shops.json") else 7
+
+
 def main():
     base = sys.argv[1] if len(sys.argv) > 1 else json.loads(P.read_text())["base"]
     paths = ["content/dialogue", "content/barks", "content/fails.json"]
@@ -43,7 +55,21 @@ def main():
         b = pull(json.loads((R / f).read_text())) if (R / f).exists() else {}
         say += [{"file": f, **{k: v for k, v in b[x].items() if v and not (k == "at" and v == b[x]["id"])}, "speaker": x[0], "text": x[1]} for x in b if x not in a]
         drop += [{"file": f, "id": a[x]["id"], "speaker": x[0], "text": x[1]} for x in a if x not in b]
-    P.write_text(json.dumps({"base": git("rev-parse", "--short=9", base).stdout.strip(), "voice": say, "drop": drop}, ensure_ascii=False, indent=1) + "\n")
+    N = json.loads((R / "narrative" / "voice_notes.json").read_text())
+    pace = {e: float(v) for v, es in N["pace"].items() for e in es}
+    used = set()
+    for r in say:
+        k = f"{Path(r['file']).stem}#{r['id']}"
+        r["priority"] = priority(r["file"])
+        if r.get("emotion") in pace:
+            r["pace"] = pace[r["emotion"]]
+        if k in N["notes"]:
+            r["note"] = N["notes"][k]
+            used.add(k)
+    say.sort(key=lambda r: r["priority"])   # stable: script order holds inside each group
+    print("notes for lines not in the list:", sorted(set(N["notes"]) - used) or "none")
+    print({ORDER[p - 1]: sum(r["priority"] == p for r in say) for p in range(1, 8)})
+    P.write_text(json.dumps({"base": git("rev-parse", "--short=9", base).stdout.strip(), "order": ORDER, "voice": say, "drop": drop}, ensure_ascii=False, indent=1) + "\n")
     print(f"{len(say)} to voice, {len(drop)} to drop, since {base}")
 
 
