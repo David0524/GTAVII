@@ -72,10 +72,13 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const u1 = attribute('uv1', 'vec3');
   // tiles are stacked top to bottom; Low's 6 tiles are ancestry-averaged (layer / 3)
   const L = skinMaps.layers;
-  const layer = (L < 18 ? floor(u1.z.sub(1).div(3)) : floor(u1.z.sub(1))).max(0);
+  // (TILE_EPS: with the T-zone mask at 0, all of the body and the hands, u1.z is a whole number, and interpolation left it a hair
+  // under for some pixels: those read the neighbouring tile, a blocky weave over the skin in close-ups. ?oldtile)
+  const TILE_EPS = typeof location !== 'undefined' && location.search.includes('oldtile') ? 0 : 0.04, uz = u1.z.add(TILE_EPS);
+  const layer = (L < 18 ? floor(uz.sub(1).div(3)) : floor(uz.sub(1))).max(0);
   // u1.z's fraction: the T-zone mask x 0.9 (build/assemble.ts, face.ts faceMasks); skin's m0.w: the eyelid mask. (Two masks
   // packed in one fraction decoded wrong between vertices: triangular patches on the forehead)
-  const tZone = fract(u1.z).div(0.9).clamp(0, 1), lidM = m0.w.max(0);
+  const tZone = fract(uz).sub(TILE_EPS).div(0.9).clamp(0, 1), lidM = m0.w.max(0);
   // skin's negative m0.w: the neck band under a baked (ICT) head (Character.ts, 0 far below → 1 at the stitch). There our
   // skin takes the head's seam colour flat: no strip detail, no tone noise, half the pores. The head's own band fades to
   // that same flat colour from above, so the two meet at one colour and one texture (the light band at the stitch, boards
