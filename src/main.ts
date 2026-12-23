@@ -599,6 +599,8 @@ async function main() {
   let jumpLatch = false;
 
   // ---------------------------------------------------------------- saves (local profiles; cloud later)
+  /** the act gameplay was last told (random events, the phone): follows missions and loaded saves */
+  let storyAct = 1;
   let narrativeState: SaveData['narrative'] = { act: 1, flags: {}, missions: {}, relationships: {} };
   let streetLabel = '';
   const storeActiveLead = () => { const a = party.active; a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
@@ -704,7 +706,7 @@ async function main() {
         const o = driving?.cars.find((c) => c.v.id === m[1]);
         o?.v.applyHit({ type: 'bullet', point: { x: e.point[0], y: e.point[1], z: e.point[2] }, source: e.shooter ?? null } as never);
       }) as never);
-      for (const [lead, cents] of pendingPay.splice(0)) x.g.inv.addMoney(lead, cents, 'mission');
+      for (const [lead, cents] of pendingPay.splice(0)) if (cents >= 0) x.g.inv.addMoney(lead, cents, 'mission'); else x.g.inv.spend(lead, Math.min(-cents, x.g.inv.ensure(lead).money), 'mission');
       // combat HUD (UI a154c3e8): hits and notices with who's who resolved; the player's actor id is 'player'
       const actorPos = (id: string) => { const a = (x.g as unknown as { actors: Map<string, { pos(): [number, number, number] }> }).actors.get(id)?.pos(); return a ? { x: a[0], z: a[2] } : undefined; };
       x.g.on('hit', (e: { target: string; region: string; damage: number; killed?: boolean; downed?: boolean; shooter?: string; from?: [number, number, number] | null; dir?: [number, number, number]; heavy?: boolean }) => {
@@ -1539,6 +1541,11 @@ async function main() {
   const ui = await bootUi(host, { title: !skipTitle }); uiRef.ui = ui;
   if (skipTitle) releaseAfterTitle();
   // ---------------------------------------------------------------- mission runtime (Phase 7; engine/MissionGlue.ts)
+  /** each lead's own wallet; a cost never takes it below nothing (inv.addMoney refuses negative amounts) */
+  const payLead = (lead: string, cents: number, why = 'mission') => {
+    if (!gp) { pendingPay.push([lead, cents]); return; }
+    if (cents >= 0) gp.g.inv.addMoney(lead, cents, why); else gp.g.inv.spend(lead, Math.min(-cents, gp.g.inv.ensure(lead).money), why);
+  };
   void afterTitle.then(() => {
     missions = createMissions({
       streets, heroes: world.manifest.heroes, ui: uiEvents,
@@ -1558,7 +1565,11 @@ async function main() {
       groundY: (x, z) => heightAt(x, z),
       // one wallet (gameplay request 16): mission pay goes to gameplay's inventory, which every shop/bribe spends
       money: () => gp?.g.inv.ensure(party.activeId).money ?? 0,
-      addMoney: (cents) => { if (gp) gp.g.inv.addMoney(party.activeId, cents, 'mission'); else pendingPay.push([party.activeId, cents]); },
+      payLead,
+      giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+      setDate: (date) => { worldClock.date = date; },
+      wanted: () => { const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string } } | undefined; const ph = g?.player && g.policeSys?.phase(g.player.id); return !!ph && ph !== 'none' && ph !== 'cooling'; },
+      addMoney: (cents) => payLead(party.activeId, cents),
       waitTo: (t) => setTime(t),
       audioPlay: (script, line) => audioGlue?.audio.dialogue?.play(script, line),
       voiceDuration: (sp, text) => (audioGlue?.audio as unknown as { voiceDuration?(s: string, t: string): number | undefined } | undefined)?.voiceDuration?.(sp, text),
@@ -1817,7 +1828,8 @@ async function main() {
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
           elevT = 0.2; elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
-          if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); } } // no sleeping through a job
+          if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); }
+            if (storyAct !== narrativeState.act) gp.g.setStory({ act: storyAct = narrativeState.act }); } // no sleeping through a job
           const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;
           const mk = ins ? interiors!.markers(ins.interiorId) : [];
           const home = isHome(ins, party.activeId, HOMES);

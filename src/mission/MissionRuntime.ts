@@ -32,9 +32,12 @@ export interface MissionDef {
   checkpoints?: string[];
   /** how the job can go wrong. timer: `seconds` from the start of `objective` (or of the mission) */
   fail?: { type: string; objective?: string; seconds?: number; note?: string }[];
-  rewards?: { money?: number; setFlags?: string[]; unlock?: string[] };
+  /** money is dollars. moneyByLead: who earned what (money is then only the total for the card); moneyIf: more or less by flag */
+  rewards?: Effects & { money?: number; moneyByLead?: Record<string, number>; moneyIf?: { flag: string; lead: string; money: number; why?: string }[]; unlock?: string[]; /** the act the story moves on to */ act?: number; relationships?: Record<string, number>; vendorPerks?: unknown[]; deferred?: unknown[]; setDate?: string };
   locations?: string[];
 }
+/** What a line, a choice, an objective or a job brings about. One shape and one function (MissionRuntime.apply) for all of them. */
+export interface Effects { setFlags?: string[]; setRelationships?: Record<string, number>; items?: string[] }
 /** A chase whose quarry is a witness heading to report (M1 o7b): it resolves to exactly one outcome. */
 export interface WitnessSpec { name?: string; from?: string; to?: string; resolve?: string[]; timeoutS?: number; onStopped?: { setFlags?: string[] }; onCalled?: { setFlags?: string[]; heat?: number } }
 export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
@@ -45,6 +48,10 @@ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hin
   vehicle?: string;
   /** a drive leg after enter_vehicle that may also be done on foot or in another car */
   vehicleOptional?: boolean;
+  /** it does not count while the police are after the player */
+  requireNoHeat?: boolean;
+  /** what finishing it brings: flags the story reads later, prints and papers into the lead's pocket */
+  onComplete?: Effects;
   /** a chase that is a race to a place (gameplay race.ts) */
   race?: { to?: string; [k: string]: unknown } }
 export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
@@ -109,6 +116,21 @@ export interface MissionHost {
   discover(placeId: string, notify: 'silent' | 'toast', mission: string): void;
   missionEnd(e: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed often enough here: offer skip() */ canSkip?: boolean }): void;
   addMoney(cents: number): void;
+  /** pay (or charge, negative) one lead's own wallet, whoever is being played */
+  payLead?(lead: string, cents: number, why?: string): void;
+  /** an item into the active lead's pockets; false when the game has no such item */
+  giveItem?(item: string): boolean;
+  /** a side piece's vendor perks and dated payouts (gameplay sideRewards) */
+  sideRewards?(r: { vendorPerks?: unknown[]; deferred?: unknown[] }): void;
+  /** the police are after the player, or still searching */
+  wanted?(): boolean;
+  /** the story moves on to this date (YYYY-MM-DD) */
+  setDate?(date: string): void;
+  /**
+   * A cutscene stands in for this dialogue: play it and resolve true, or false to have the lines spoken in the world.
+   * Its choices go through choiceSet(), so a lock or an effect works the same in both.
+   */
+  scene?(missionId: string, objectiveId: string, script: string): Promise<boolean>;
   /** cents in the lead's pocket (choices that need or cost money) */
   money?(): number;
   /** the grade of the rhythm game just played, for lines with ifGrade */
@@ -182,7 +204,7 @@ export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted',
 const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string } | null = null;
+  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting for the police to give up */ held?: string } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean }>();
   private interiorsById: Map<string, { address: string; kind?: string }>;
   checkT = 0;
@@ -416,7 +438,8 @@ export class MissionRuntime {
     let script = o.script;
     const pool = a.def.repeatable?.rotate;
     if (o.type === 'dialogue' && pool?.length && a.def.objectives.find((x) => x.type === 'dialogue') === o) script = rotate(pool, st.visits?.[a.def.id] ?? 0)?.item ?? script;
-    if (o.type === 'dialogue' && script) { a.busy = true; const idx = a.idx; void this.runDialogue(script, a).then(() => { if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); }); }
+    a.held = undefined;
+    if (o.type === 'dialogue' && script) { if (o.requireNoHeat && this.host.wanted?.()) { a.held = script; this.shakeThem(a); } else this.startScene(a, o, script); }
     if (o.type === 'sneak' || o.type === 'disguise') this.host.stealthBegin?.(o, tgt ? { id: o.to ?? o.at ?? 'zone', x: tgt.x, z: tgt.z, r: o.radius ?? 12 } : null, a.def.id);
     if (PLACEHOLDER.has(o.type) && !tgt) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
     const nx = a.def.objectives[a.idx + 1];
@@ -443,6 +466,11 @@ export class MissionRuntime {
     if (who === this.companionWho && (who === null || this.releaseCompanion)) return;
     this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null;
     if (who && this.host.companion) { this.releaseCompanion = this.host.companion(who); this.companionWho = who; }
+  }
+
+  private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
+    a.busy = true; const idx = a.idx;
+    void this.playScene(script, a, o.id).then(() => { if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
   }
 
   private systemPlaces(o: Objective) {
@@ -519,6 +547,7 @@ export class MissionRuntime {
     if (o?.type === 'combat' && this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
     this.endSystem(o);
     if (o?.type === 'goto' && o.pickup) this.host.pickup?.(o.pickup);
+    if (o?.onComplete) this.apply(`${o.id} done`, o.onComplete);
     a.idx++; this.enter();
   }
 
@@ -527,6 +556,10 @@ export class MissionRuntime {
     const lost = this.lostCar(a, dt); if (lost) { this.fail(lost); return; }
     a.total += dt;
     if (a.busy) return;
+    if (a.held) { // nobody talks with the police at the door
+      if (this.host.wanted?.()) return;
+      const script = a.held; a.held = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id }); this.startScene(a, o, script); return;
+    }
     a.t += dt;
     if (this.outOfTime(a)) { this.fail('timeout'); return; }
     this.host.midCheckpoint?.(o, a.t);
@@ -593,19 +626,53 @@ export class MissionRuntime {
         if (PLACEHOLDER.has(o.type)) { done = tgt ? near(o.radius ?? 25) : a.t > 3; if (done) a.skipped++; }
         else done = a.t > 3; // unknown type: never hard-block a mission
     }
+    if (done && o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return; }
     if (done) this.next();
   }
+  /** there, but with the police still looking: not done until they have given up */
+  private shakeThem(a: NonNullable<MissionRuntime['active']>) {
+    if (a.said === 'heat') return; a.said = 'heat';
+    this.host.objective({ text: 'Lose the police first', mission: a.def.id });
+  }
 
+  /** An option list as the player sees it: closed ones greyed with their reason, never all of them closed. */
+  private options(l: DialogueLine, now: WalkState, where: string) {
+    const all = l.choices!, open = all.map((c) => lineIf(c.if, now.flags) && meets(c.requires, now));
+    if (!open.includes(true)) { console.warn(`[mission] ${where}: every choice is closed; the last one is offered`); open[open.length - 1] = true; }
+    return { open, view: all.map((c, k) => ({ id: String(k), text: c.text, confirm: c.confirm, ...(open[k] ? {} : { disabled: c.disabledText ?? 'Not now.' }) })) };
+  }
+  private take(script: string, l: DialogueLine, k: number) {
+    const st = this.host.state(), c = l.choices![k];
+    (st.choices ??= {})[script] = c.id ?? `${l.id}.${k}`;
+    this.apply(`${script}/${l.id}`, c); return c;
+  }
+  /** picks a cutscene made in the running dialogue objective (script/line → option), so absorb() doesn't ask again */
+  private scenePicks = new Map<string, number>();
+  /**
+   * For a cutscene's choice (`dlg.x#c1`): what to show, and pick(index) to answer. The same locks, reasons and effects as
+   * a choice in the world. Null when there is no such choice.
+   */
+  async choiceSet(ref: string) {
+    const [script, id] = ref.split('#'), d = await this.host.loadDialogue(script), l = d?.lines.find((x) => x.id === id);
+    if (!l?.choices?.length) return null;
+    const { open, view } = this.options(l, this.walkState(this.active), ref);
+    return { choices: view, pick: (k: number) => { const n = open[k] ? k : open.indexOf(true); this.scenePicks.set(`${script}/${id}`, n); this.take(script, l, n); return n; } };
+  }
+  /** Going on from objective `idx` with the pockets as they were at the start of the job: hand back what the objectives
+   *  before it had brought (they are not played again). */
+  private regrant(id: string, idx: number) {
+    for (const [k, e] of this.applied) if (k.startsWith(`${id}|`) && e.at < idx) { for (const it of e.items) this.host.giveItem?.(it); if (e.money) this.host.addMoney(e.money); }
+  }
   private walkState(run: MissionRuntime['active']): WalkState {
     const st = this.host.state(), id = run?.def.id;
     return { flags: st.flags, relationships: st.relationships, money: this.host.money?.(), grade: this.host.rhythmGrade?.(), repeat: !!id && (st.visits?.[id] ?? 0) > 0 };
   }
   /** what each line or choice of a job has changed (job, script, line), until the job is done: a second go at it never counts twice */
-  private applied = new Map<string, { flags: string[]; rel: Record<string, number> }>();
+  private applied = new Map<string, { flags: string[]; rel: Record<string, number>; items: string[]; money: number; at: number }>();
   /** Flags, feelings and money a line or choice brings. Met again on a retry, what it did before is taken back first:
-   *  a different answer replaces the old one (two endings can't both be set), the same one changes nothing. Money is the
-   *  exception: gameplay's retry has already put the pocket back to the start of the job, so it is paid again. */
-  private apply(line: string, c: { setFlags?: string[]; setRelationships?: Record<string, number>; money?: number }) {
+   *  a different answer replaces the old one (two endings can't both be set), the same one changes nothing. Money and
+   *  things are the exception: gameplay's retry has already put the pockets back to the start of the job. */
+  private apply(line: string, c: Effects & { money?: number }) {
     const st = this.host.state(), key = `${this.active?.def.id}|${line}`, was = this.applied.get(key);
     if (was) {
       for (const f of was.flags) delete st.flags[f];
@@ -615,14 +682,23 @@ export class MissionRuntime {
     for (const f of flags) st.flags[f] = true;
     for (const [k, d] of Object.entries(rel)) st.relationships[k] = (st.relationships[k] ?? 0) + d;
     if (money) this.host.addMoney(money);
-    if (was || flags.length || Object.keys(rel).length) this.applied.set(key, { flags, rel });
+    const items = c.items ?? [];
+    for (const it of items) if (this.host.giveItem && !this.host.giveItem(it)) console.warn(`[mission] ${key}: no such item ${it}`);
+    if (was || flags.length || items.length || money || Object.keys(rel).length) this.applied.set(key, { flags, rel, items, money, at: this.active?.idx ?? 0 });
   }
 
+  /** A dialogue objective: its cutscene if the host has one, then the same walk through the lines without a word spoken, so
+   *  every flag and feeling they bring still counts; otherwise the lines spoken in the world. */
+  private async playScene(script: string, run: NonNullable<MissionRuntime['active']>, objective: string) {
+    this.scenePicks.clear();
+    const shown = !!(await this.host.scene?.(run.def.id, objective, script)); if (this.active !== run) return;
+    await this.runDialogue(script, run, shown); this.scenePicks.clear();
+  }
   /** `run`: the mission run that started this dialogue; once it ends (fail, retry, another mission) the rest is dropped */
-  private async runDialogue(script: string, run: MissionRuntime['active'] = this.active) {
+  private async runDialogue(script: string, run: MissionRuntime['active'] = this.active, silent = false) {
     const live = () => this.active === run;
     const d = await this.host.loadDialogue(script); if (!live()) return; if (!d) { this.host.notify(`(missing dialogue ${script})`); return; }
-    const st = this.host.state(), byId = new Map(d.lines.map((l, i) => [l.id, i]));
+    const byId = new Map(d.lines.map((l, i) => [l.id, i]));
     let steps = d.lines.length * 4; // content loops (a goto back up) can't hang the runner
     for (let i = 0; i < d.lines.length && steps-- > 0; i++) {
       if (!live()) return;
@@ -631,17 +707,14 @@ export class MissionRuntime {
       if (!linePlays(l, now)) continue; // "flag.x", "!flag.x", "a && !b" (a skipped line's goto is not taken)
       if (l.choices?.length) {
         const prev = d.lines.slice(0, i).reverse().find((x) => x.text && !x.choices);
-        const open = l.choices.map((c) => lineIf(c.if, now.flags) && meets(c.requires, now));
-        if (!open.includes(true)) { console.warn(`[mission] ${script}/${l.id}: every choice is closed; the last one is offered`); open[open.length - 1] = true; }
-        const pick = await this.host.choose(undefined, l.choices.map((c, k) => ({ id: String(k), text: c.text, confirm: c.confirm, ...(open[k] ? {} : { disabled: c.disabledText ?? 'Not now.' }) })), { speaker: prev?.speaker, line: prev?.text });
+        const shown = this.scenePicks.get(`${script}/${l.id}`), { open, view } = this.options(l, now, `${script}/${l.id}`);
+        const pick = shown !== undefined ? String(shown) : await this.host.choose(undefined, view, { speaker: prev?.speaker, line: prev?.text });
         if (!live()) return;
-        const k = open[+pick] ? +pick : open.indexOf(true), c = l.choices[k];
-        (st.choices ??= {})[script] = c.id ?? `${l.id}.${k}`;
-        this.apply(`${script}/${l.id}`, c);
+        const k = shown ?? (open[+pick] ? +pick : open.indexOf(true)), c = shown !== undefined ? l.choices[k] : this.take(script, l, k);
         if (c.goto && byId.has(c.goto)) i = byId.get(c.goto)! - 1;
         continue;
       }
-      if (l.text) {
+      if (l.text && !silent) {
         const key = `${script}/${l.id}`;
         if (!(this.retrying && this.host.skip?.(key))) { // heard before the fail: skip on the retry (its goto still counts)
           this.host.heard?.(key);
@@ -696,7 +769,7 @@ export class MissionRuntime {
   skip(): boolean {
     const id = this.lastFailed, m = id ? this.missions.get(id) : undefined, to = this.skipTo; if (!m || to === null || this.active) return false;
     this.failsAt = null; this.skipTo = null; this.retrying = true; this.resumeAt = null; this.lastFailed = null;
-    this.begin(m, to); return true;
+    this.regrant(m.id, to); this.begin(m, to); return true;
   }
   private combatLive = false;
   private sysLive = false;
@@ -712,6 +785,7 @@ export class MissionRuntime {
     let idx = this.resumeAt?.id === id ? this.resumeAt.idx : 0;
     if (mid) { const k = m.objectives.findIndex((o) => o.id === mid.objective); if (k >= 0) idx = k; }
     this.retrying = true;
+    if (!mid) this.regrant(id, idx); // a mid-objective save kept the pockets as they were
     this.begin(m, idx);
     const act = this.active as { t: number } | null; // set by begin()
     if (mid && act) act.t = mid.elapsed;
@@ -720,20 +794,33 @@ export class MissionRuntime {
   }
   resumeAt: { id: string; idx: number } | null = null;
 
+  /** A job's rewards. Each lead is paid into his own wallet; the return is what the card shows (cents): this job's whole take. */
+  private payOut(r: NonNullable<MissionDef['rewards']>): number {
+    this.apply('rewards', { ...r, setRelationships: { ...r.relationships, ...r.setRelationships } });
+    // without this the story stopped at Act 1: the 23 missions of Acts 2 and 3 could never start
+    const st = this.host.state(); if (r.act !== undefined && r.act > st.act) { st.act = r.act; }
+    const flags = st.flags, parts = Object.entries(r.moneyByLead ?? {}).map(([lead, money]) => ({ lead, money, why: 'mission' as string | undefined }));
+    for (const b of r.moneyIf ?? []) if (flags[b.flag]) parts.push({ lead: b.lead, money: b.money, why: b.why });
+    if (r.vendorPerks?.length || r.deferred?.length) this.host.sideRewards?.({ vendorPerks: r.vendorPerks, deferred: r.deferred });
+    if (!r.moneyByLead && r.money) this.host.addMoney(r.money * 100);
+    for (const p of parts) if (p.money) { if (this.host.payLead) this.host.payLead(p.lead, p.money * 100, p.why); else this.host.addMoney(p.money * 100); }
+    return ((r.moneyByLead ? 0 : r.money ?? 0) + parts.reduce((n, p) => n + p.money, 0)) * 100;
+  }
+
   private finish(passed: boolean) {
     this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
     const a = this.active!, r = a.def.rewards ?? {}, st = this.host.state();
     st.missions[a.def.id] = a.def.repeatable ? `done@${this.host.clock().date}` : 'done';
+    if (r.setDate) this.host.setDate?.(r.setDate);
     for (const k of this.applied.keys()) if (k.startsWith(`${a.def.id}|`)) this.applied.delete(k);
     this.host.clearCheckpoint?.(); this.retrying = false; this.failsAt = null; this.skipTo = null;
     if (a.def.repeatable) (st.visits ??= {})[a.def.id] = (st.visits[a.def.id] ?? 0) + 1;
     if (a.def.kind === 'side') this.host.questState?.(a.def.id, 'after');
     if (passed) this.host.story?.('missionDone', a.def.id);
-    for (const f of r.setFlags ?? []) st.flags[f] = true;
-    if (r.money) this.host.addMoney(r.money * 100);
+    const cash = this.payOut(r);
     const lines = [...(this.host.missionLines?.() ?? [])];
     if (a.skipped) lines.push({ label: 'Not yet playable', value: `${a.skipped} scene${a.skipped > 1 ? 's' : ''} skipped` });
-    this.host.missionEnd({ result: passed ? 'passed' : 'failed', title: a.def.title, cash: r.money ? r.money * 100 : undefined, lines });
+    this.host.missionEnd({ result: passed ? 'passed' : 'failed', title: a.def.title, cash: cash || undefined, lines });
     this.host.objective(null);
     this.active = null;
     this.ended(a.def.id, passed ? 'passed' : 'failed');

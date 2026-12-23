@@ -56,3 +56,34 @@ test('three fails in a row at one objective offer a skip past it; two, or a pass
   for (let n = 0; n < SKIP_AFTER; n++) { last.rt.fail('x'); if (n < SKIP_AFTER - 1) last.rt.retry(); }
   assert.ok(last.rt.skip()); assert.equal(last.ends.at(-1)!.result, 'passed', 'skipping the last objective finishes the job');
 });
+
+test('requireNoHeat: arriving with the police behind you does not count, and nobody talks until they give up', async () => {
+  let hot = true; const said: string[] = [], hooks: Partial<MissionHost> = { wanted: () => hot, loadDialogue: async () => ({ lines: [{ id: 'l', text: 'Hello.' }] }), say: async (l) => { said.push(l.id); } };
+  const r = rig([{ id: 'd', type: 'deliver', to: HERE, requireNoHeat: true, text: 'Bring it' }, { id: 't', type: 'dialogue', script: 'dlg.x', requireNoHeat: true, text: 'Talk' }, END], {}, hooks);
+  r.rt.begin(r.def); r.run(10); assert.equal(r.cur(), 'd'); assert.equal(r.hud.at(-1), 'Lose the police first'); assert.equal(r.hud.length, 2, 'said once');
+  hot = false; r.run(0.5); hot = true; assert.equal(r.cur(), 't');
+  const flush = async () => { for (let i = 0; i < 8; i++) { r.run(0.5); await new Promise((f) => setTimeout(f, 0)); } };
+  await flush(); assert.equal(r.cur(), 'end', 'calm when it began: it plays on'); assert.deepEqual(said, ['l']);
+  const q = rig([{ id: 't', type: 'dialogue', script: 'dlg.x', requireNoHeat: true, text: 'Talk' }, END], {}, hooks); said.length = 0;
+  q.rt.begin(q.def); for (let i = 0; i < 5; i++) { q.run(0.5); await new Promise((f) => setTimeout(f, 0)); }
+  assert.deepEqual(said, []); hot = false; for (let i = 0; i < 8; i++) { q.run(0.5); await new Promise((f) => setTimeout(f, 0)); }
+  assert.deepEqual(said, ['l']); assert.equal(q.cur(), 'end');
+});
+
+test('a print earned before the checkpoint is still in the pocket after a retry, and never twice', () => {
+  let pocket: string[] = [];
+  const near = { type: 'goto', to: HERE }, r = rig([{ id: 'a', ...near, onComplete: { items: ['item.print'], setFlags: ['flag.p'] } }, { id: 'b', ...near }, END], { checkpoints: ['end'] }, { giveItem: (i) => { pocket.push(i); return true; } });
+  r.rt.begin(r.def); r.run(2); assert.equal(r.cur(), 'end'); assert.deepEqual(pocket, ['item.print']); assert.ok(r.rt.active);
+  r.rt.fail('x'); pocket = []; /* gameplay's retry: the pockets as at the start of the job */ r.rt.retry(); assert.equal(r.cur(), 'end'); assert.deepEqual(pocket, ['item.print']);
+  r.rt.fail('x'); r.rt.retry({ objective: 'end', elapsed: 1 }); assert.deepEqual(pocket, ['item.print'], 'a mid-objective save kept it');
+});
+
+test('a cutscene that stands in for a dialogue: its lines stay unspoken, their effects count, its choice is asked once', async () => {
+  const lines = [{ id: 'l1', text: 'a', setFlags: ['flag.heard'] }, { id: 'c1', choices: [{ text: 'A', goto: 'x', setFlags: ['flag.a'], requires: { all: ['flag.no'] }, disabledText: 'Not yet.' }, { text: 'B', goto: 'x', setFlags: ['flag.b'] }] }, { id: 'x', text: 'z' }];
+  const said: string[] = []; let asked = 0, shown: unknown;
+  const r = rig([{ id: 'd', type: 'dialogue', script: 'dlg.x' }, END], {}, { loadDialogue: async () => ({ lines }), say: async (l) => { said.push(l.id); }, choose: async () => { asked++; return '1'; },
+    scene: async (m, o, s) => { assert.deepEqual([m, o, s], ['mission.t', 'd', 'dlg.x']); const set = await r.rt.choiceSet('dlg.x#c1'); shown = set!.choices.map((c) => (c as { disabled?: string }).disabled ?? null); assert.equal(set!.pick(0), 1, 'a locked pick falls to an open one'); return true; } });
+  const flags: Record<string, boolean> = (r.rt as unknown as { host: MissionHost }).host.state().flags;
+  r.rt.begin(r.def); for (let i = 0; i < 12; i++) await new Promise((f) => setTimeout(f, 0));
+  assert.deepEqual(shown, ['Not yet.', null]); assert.deepEqual([said, asked, r.cur()], [[], 0, 'end']); assert.ok(flags['flag.heard'] && flags['flag.b'] && !flags['flag.a']);
+});
