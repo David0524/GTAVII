@@ -96,7 +96,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const px: N = dist.add(tF).mul(0.0012 * 17).log2().add(2 + Math.log2(streetStripWidth() / 2048)).max(0);
       const far22: N = texture(strip, vec2(along.div(120), fy.div(30).clamp(0.002, 0.998))).level(px).rgb;
       const gx: N = h.div(max(R.y.negate(), 0.02)).mul(front);             // metres out where a falling ray lands
-      const ground: N = mix(vec3(0.16, 0.155, 0.145), vec3(0.06, 0.06, 0.062), smoothstep(4.5, 6.5, gx)); // pavement, road
+      const ground: N = mix(vec3(0.07, 0.068, 0.064), vec3(0.035, 0.035, 0.037), smoothstep(4.5, 6.5, gx)); // pavement in the building's own shade, road: dark enough that the window goods show through
       reflD = mix(mix(ground, far22, smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(16, 24, fy));
     }
     // a grimy film: vertical run-down streaks and broad blotches
@@ -106,7 +106,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt)), day);
     const reflY: N = dot(reflD, vec3(0.3, 0.59, 0.11));
     room.emissiveNode = mix(near, room.emissiveNode, far);
-    room.opacityNode = mix(clamp(F.mul(0.85).add(dirt).add(mix(float(0.03), reflY.mul(1.6).add(0.32).min(0.75), day)), 0, 1), float(1), far);
+    room.opacityNode = mix(clamp(F.mul(0.85).add(dirt).add(mix(float(0.03), reflY.mul(2.2).add(0.18).min(0.75), day)), 0, 1), float(1), far);
     return room;
   }
   if (def.kind === 'spikes') {
