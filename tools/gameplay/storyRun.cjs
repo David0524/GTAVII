@@ -43,7 +43,10 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
       const out = { cell: n.cell, lens: +T.orbit.debug.arm.toFixed(2), staged: [], occupants: [] }; T.scene.traverse((o) => { const m = /^character:([^:]+):/.exec(o.name || ''); if (!m) return; const v = new T.THREE.Vector3(); o.getWorldPosition(v); if (near(v.x, v.y, v.z)) out.staged.push([m[1], +(v.x - P.x).toFixed(1), +(v.y - P.y).toFixed(2), +(v.z - P.z).toFixed(1), floor(v.x, v.y, v.z), o.visible]); });
       for (const a of T.sim?.occupants ?? []) if (near(a.x, a.y, a.z)) out.occupants.push([a.role ?? a.slot ?? a.id, a.pose ?? a.state ?? null, +(a.x - P.x).toFixed(1), +(a.y - P.y).toFixed(2), +(a.z - P.z).toFixed(1), floor(a.x, a.y, a.z)]); return out; });
     if (who) fs.appendFileSync(path.join(OUT, 'people.jsonl'), JSON.stringify({ f, ...who }) + '\n'); await draw(false); return f; };
+  /** what the police were told since the last step, and why: a search nobody can explain is a fault */
+  const crimes = () => ev(() => { const g = window.__T74?.gameplay?.g; if (!g?.policeSys) return ''; if (!window.__crimes) { window.__crimes = []; g.policeSys.on('reportFiled', (e) => window.__crimes.push(`${e.report.kinds.join('+')} (${e.via})`)); } const c = window.__crimes.splice(0); return c.length ? `; REPORTED to the police: ${c.join(', ')}` : ''; }).catch(() => '');
   const step = async (name, ok, notes, pic = true) => {
+    const told = await crimes(); if (typeof told === 'string') notes += told;
     const file = pic ? await shot(name) : null, e = errs.splice(0), row = { t: el(), step: name, ok: !!ok, notes, shot: file, errors: e, mb: memory() };
     rows.push(row); console.log(`[${row.t}s] ${ok ? 'PASS' : 'FAIL'} ${name} | ${notes}${e.length ? ` | ${e.length} errors: ${e.slice(0, 3).join(' // ')}` : ''}`);
     fs.writeFileSync(path.join(OUT, 'story.json'), JSON.stringify(rows, null, 1));
@@ -91,12 +94,12 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
     const slots = I.slots(n.interiorId).filter((q) => I.inside(q.x, q.y + 0.1, q.z)?.cell === n.cell).length; return { unit: n.unit, cell: n.cell, area: b ? Math.round((b[3] - b[0]) * (b[5] - b[2])) : 0, up: d ? +(P.y - d.y).toFixed(1) : null, slots, match: n.unit === ref || n.interiorId === ref || n.cell === ref }; }, room);
   const PLAY = !!process.env.BOT_PLAY, L = require('./legs.cjs')({ p, ev, sleep, gameT, tap, draw: (on) => draw(on) });
   /** on the way to a step's place: by his own legs or the cab where he plays, else (or when that fails) by a jump that is written down */
-  const travel = async (at, room, off, radius, stop) => {
+  const travel = async (at, room, off, radius, stop, run = true) => {
     if (PLAY) {
       const w = await L.where(); let r, how = '';
       if (room) { r = await L.goIn(room, { stop: null }); how = 'WALKED in'; }
       else if (w.car) { r = await L.drive({ x: at[0], z: at[1] }, { radius: Math.max(5, radius - 3), stop }); how = 'AI-DRIVEN'; }
-      else { r = w.in ? await L.goOut() : { ok: true }; if (r.ok) r = await L.walkTo({ x: at[0], z: at[1] }, { radius: Math.max(2, radius - 4), stop }); how = 'WALKED'; }
+      else { r = w.in ? await L.goOut() : { ok: true }; if (r.ok) r = await L.walkTo({ x: at[0], z: at[1] }, { radius: Math.max(2, radius - 4), stop, run }); how = 'WALKED'; }
       if (r.ok) return `${how} ${r.path ?? 0} m in ${r.s ?? 0} game s; ${r.note ?? ''}`;
       const j = await jump(at, room, off); return `SKIPPED the way there (${r.why}${r.path ? `, after ${r.path} m` : ''}), JUMPED${room ? ` (${j})` : ''}; `;
     }
@@ -240,7 +243,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
             // the scene after this step: a player who walks gives its people the time to be there; a jump does not. So: short of it, wait for them, then in
             const nx = await ev(() => { const a = window.__T74.missions.active, o = a?.def.objectives[a.idx], q = a?.def.objectives[a.idx + 1]; return !o?.route || (a.leg ?? 0) >= o.route.length - 1 ? q ?? null : null; }), want = needs(id, nx, s.lead);
             if (want.length && !room && !PLAY) { await jump(T.at, null, T.radius + 14); const w0 = Date.now(), g0 = await gameT(); let near = {}; while (Date.now() - w0 < 90000 && !(await left())) { near = await around(70); if (want.every((q) => near[q] !== undefined)) break; await sleep(2000); } notes += `the next scene's people from ${T.radius + 14} m off: ${want.map((q) => `${q} ${near[q] !== undefined ? 'there' : 'NOT there'}`).join(', ')} (${((Date.now() - w0) / 1000).toFixed(0)} s, ${((await gameT()) - g0).toFixed(0)} game s); `; }
-            notes += `to ${T.ref}: ${await travel(T.at, room, room ? 0 : s.inCar ? 0 : 9, T.radius, left)}`; if (!room && !s.inCar && T.at && !PLAY) { await face(T.at[0], T.at[1]); await hold('KeyW', 3, left); } }
+            notes += `to ${T.ref}: ${await travel(T.at, room, room ? 0 : s.inCar ? 0 : 9, T.radius, left, s.type !== 'escort')}`; if (!room && !s.inCar && T.at && !PLAY) { await face(T.at[0], T.at[1]); await hold('KeyW', 3, left); } }
           // a witness on his way to a call box: 40 game seconds, which a slow renderer takes minutes over
           const wit = s.type === 'chase' ? await gameT() : null; if (wit !== null) { for (const w = Date.now(); Date.now() - w < 600000 && (await gameT()) - wit < 60 && !(await left());) await sleep(3000); notes += `${((await gameT()) - wit).toFixed(0)} game s, nobody stopped him; `; }
           await until(s.type === 'wait' ? 120 : 45, async () => { if (s.type === 'wait') await tap('Enter'); }); const q = await state(); notes += `HUD "${q.hud}"`;
