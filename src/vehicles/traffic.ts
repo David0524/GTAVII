@@ -533,7 +533,10 @@ export class TrafficRenderer {
     const R2 = this.lod0Radius * this.lod0Radius, keep2 = R2 * 1.3;
     const near: { it: TrafficInstance; key: string; d2: number }[] = [];
     for (const it of list) {
-      let d2 = (it.x - cam.x) ** 2 + (it.z - cam.z) ** 2;
+      // to the nearest point of its body: a truck's center is 5 m off while its side is at your shoulder
+      const far = 9 + this.lod0Radius * 3;
+      if (Math.abs(it.x - cam.x) > far || Math.abs(it.z - cam.z) > far) continue;
+      let d2 = bodyDist2(it, this.dims.get(this.resolved(it.vclass, it.variant).modelId), cam);
       if (this.moving) { const k = this.sizeK(it); d2 /= k * k; } // screen size: a 12 m bus at 30 m ~ a car at 12 m
       if (d2 > keep2) continue;
       const key = keyOf(it);
@@ -547,6 +550,9 @@ export class TrafficRenderer {
       const r = rank.get(key);
       if (r === undefined || r >= this.lod0Near + 2) { this.dropPromo(key, p); }
     }
+    // a newcomer closer than a car already in the ring takes its place (it used to wait for that car to fall two places
+    // out, so with the ring full the nearest one or two stayed LOD1 beside the camera)
+    if (performance.now() - this.lastPromo >= PROMO_GAP_MS) { const out = displaced(near, this.promo, this.lod0Near, R2); if (out) this.dropPromo(out, this.promo.get(out)!); }
     // stage: built 400 m down with every material hidden, then one material turned on per frame (each costs a
     // node build, 10-40 ms for the paint on a slow CPU: all twelve in one frame was a 260-340 ms hitch); moved into
     // place a few frames after the last
@@ -659,6 +665,26 @@ export class TrafficRenderer {
     Object.values(this.mats).forEach((m) => m.dispose());
     this.object.removeFromParent();
   }
+}
+
+/** Squared distance on the ground from a point to a vehicle's footprint (0 inside it), or to its center when the size is unknown. */
+export function bodyDist2(it: { x: number; z: number; yaw: number }, d: { minZ: number; maxZ: number; halfW: number } | undefined, p: { x: number; z: number }): number {
+  const dx = p.x - it.x, dz = p.z - it.z;
+  if (!d) return dx * dx + dz * dz;
+  const s = Math.sin(it.yaw), c = Math.cos(it.yaw), lx = dx * c - dz * s, lz = dx * s + dz * c;
+  return Math.max(0, Math.abs(lx) - d.halfW) ** 2 + Math.max(0, d.minZ - lz, lz - d.maxZ) ** 2;
+}
+/**
+ * The promoted car that gives up its place when the ring is full and one of the nearest `cap` cars still waits:
+ * the furthest one, if it is clearly further (1.3 x) than the one waiting. `near` is sorted nearest first.
+ */
+export function displaced(near: readonly { key: string; d2: number }[], promo: ReadonlyMap<string, { live: boolean }>, cap: number, r2 = Infinity): string | null {
+  if (promo.size < cap) return null;
+  for (const p of promo.values()) if (!p.live) return null; // one is staging: the next frame decides
+  const want = near.slice(0, cap).find((x) => !promo.has(x.key) && x.d2 <= r2);
+  if (!want) return null;
+  for (let i = near.length - 1; i >= 0; i--) if (promo.has(near[i].key)) return near[i].d2 > want.d2 * 1.69 + 0.25 ? near[i].key : null;
+  return null;
 }
 
 const STAGE_DEPTH = 400;
