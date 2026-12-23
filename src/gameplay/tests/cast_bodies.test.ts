@@ -41,3 +41,14 @@ test('the enemy goes for the one the player must protect, and only then', () => 
   assert.ok(!r.g.combatTargets().some((t) => t.id === ODESSA), 'not once she is dead');
   assert.equal(r.g.combatObjectiveState()?.failed, 'protect_down');
 });
+
+test('a fight whose people found no room is not won: they are brought in anyway', () => {
+  const r = rig(), room = (r.g as unknown as { budget: { combatants: number } }).budget, warn = console.warn; room.combatants = 0; console.warn = () => {};
+  try {
+    r.g.beginCombatObjective({ id: 'o7', mode: 'takedown', targets: [{ archetype: 'npc.stickup_man', count: 1 }] }, [0, 0, 0], 0);
+    assert.equal(r.g.combatObjectiveState()!.done, false);
+    for (let i = 0; i < 12; i++) { r.step(0.5); r.g.combatObjectiveState(); }
+    const s = r.g.combatObjectiveState()!; assert.equal(s.alive, 1); assert.equal(s.done, false);
+    r.g.ai.knockOut([...r.g.ai.agents.keys()][0]); assert.equal(r.g.combatObjectiveState()!.done, true, 'and then it can be won');
+  } finally { console.warn = warn; }
+});

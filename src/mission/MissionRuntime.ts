@@ -30,6 +30,8 @@ export interface MissionDef {
   repeatable?: { weekday?: string; rotate?: string[] };
   objectives: Objective[];
   checkpoints?: string[];
+  /** how the job can go wrong. timer: `seconds` from the start of `objective` (or of the mission) */
+  fail?: { type: string; objective?: string; seconds?: number; note?: string }[];
   rewards?: { money?: number; setFlags?: string[]; unlock?: string[] };
   locations?: string[];
 }
@@ -101,7 +103,7 @@ export interface MissionHost {
   objective(o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null): void;
   notify(text: string): void;
   discover(placeId: string, notify: 'silent' | 'toast', mission: string): void;
-  missionEnd(e: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[] }): void;
+  missionEnd(e: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed often enough here: offer skip() */ canSkip?: boolean }): void;
   addMoney(cents: number): void;
   /** skip the clock forward to HH:MM (a fade, as in "Wait until 21:30") */
   waitTo?(hhmm: string): void;
@@ -159,12 +161,20 @@ const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b =
 /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
 const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && !!o.calm) || (o.type === 'escort' && !!o.target?.startsWith('npc.'));
 /** the `fail` types content declares that something acts on. player_down and busted: main.ts (wasted, arrested);
- *  vehicle_destroyed: lostCar. essential_died: castDied. tests/missionGate.test.ts holds content to this list. */
-export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died']);
+ *  vehicle_destroyed: lostCar. essential_died: castDied. timer: outOfTime. tests/missionGate.test.ts holds content to this list. */
+/** a fight or a scene whose people can't be placed: how often to try again, and for how long before the job is called off */
+const SPAWN_RETRY_S = 2, SPAWN_GIVE_UP_S = 14;
+/** where a refused spawn tries next, round the place it was meant for (m) */
+const SPAWN_NUDGE: readonly [number, number][] = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [16, 0], [0, 16]];
+/** a `wait` counts while the player stays within this of where it began (m) */
+const WAIT_NEAR_M = 25;
+/** fails at the same objective before the card offers to skip it */
+export const SKIP_AFTER = 3;
+export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted', 'vehicle_destroyed', 'essential_died', 'timer']);
 const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean } | null = null;
+  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean }>();
   private interiorsById: Map<string, { address: string; kind?: string }>;
   checkT = 0;
@@ -234,11 +244,14 @@ export class MissionRuntime {
    */
   private witnessChase(a: NonNullable<MissionRuntime['active']>, o: Objective): boolean {
     const w = o.witness!, key = `${a.def.id}.${o.id}`;
-    if (!a.witTried) { a.witTried = true; a.witLive = !!this.host.witnessBegin?.(key, o, { from: this.where(w.from) ?? null, to: this.where(w.to) ?? null }); }
+    if (!a.witTried || (!a.witLive && this.host.witnessBegin && this.retryDue(a))) {
+      a.witTried = true; a.witLive = !!this.host.witnessBegin?.(key, o, { from: this.nudged(a, this.where(w.from)), to: this.where(w.to) ?? null });
+      if (a.witLive) a.t = 0; // his walk starts now
+    }
     let out = a.witLive ? this.host.witnessOutcome?.(key) ?? null : null;
     // gameplay's own timeout (it files the report when it expires) wins while its witness is live, so the two agree
     const gi = a.witLive ? this.host.witnessInfo?.(key) ?? null : null;
-    if ((out === null || out === 'pending') && a.t >= (gi?.timeoutS ?? w.timeoutS ?? 40) + (a.witLive ? 5 : 0)) out = 'called';
+    if ((out === null || out === 'pending') && a.t >= (gi?.timeoutS ?? w.timeoutS ?? 40) + (a.witLive ? 5 : 0)) { out = 'called'; if (!a.witLive) console.warn(`[mission] ${key}: no witness could be placed; counted as called`); }
     if (out !== 'stopped' && out !== 'called') return false;
     const st = this.host.state();
     for (const f of (out === 'stopped' ? w.onStopped : w.onCalled)?.setFlags ?? []) st.flags[f] = true;
@@ -363,7 +376,7 @@ export class MissionRuntime {
     // played to an empty kerb); enter() lets them go at the first objective that isn't a dialogue
     const g = this.givers.get(m.id); if (g) { this.givers.delete(m.id); this.releaseHeldGiver(); this.heldGiver = g.remove; this.heldWho = g.who; }
     this.host.state().missions[m.id] = 'active';
-    this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0 };
+    this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0, total: 0 };
     this.host.missionBegin?.(m.id);
     this.deadCarT = 0; this.outOfCar = false;
     this.placeRoles(m, fromObjective);
@@ -386,7 +399,7 @@ export class MissionRuntime {
     // gameplay runtime `when` (flags / dialogue choices)
     if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
     this.outOfCar = false;
-    a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false;
+    a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false; a.spawnT = undefined; a.spawnTries = 0; a.anchor = undefined; a.said = undefined;
     this.setCompanion(this.companionFor(a.def, a.idx));
     if (o.type !== 'dialogue') this.releaseHeldGiver();
     const tgt = this.where(o.route?.length ? o.route[0] : o.to ?? o.herd?.to ?? o.at ?? o.marker);
@@ -461,6 +474,37 @@ export class MissionRuntime {
     return ok;
   }
 
+  /** Is it time to try a refused spawn again? Counts the tries (nudged() moves each one). */
+  private retryDue(a: NonNullable<MissionRuntime['active']>): boolean {
+    a.spawnT ??= a.t + SPAWN_RETRY_S;
+    if (a.t < a.spawnT) return false;
+    a.spawnT = a.t + SPAWN_RETRY_S; a.spawnTries = (a.spawnTries ?? 0) + 1; return true;
+  }
+  /** the place itself first, then spots round it; null (the host uses the player's position) stays null */
+  private nudged(a: NonNullable<MissionRuntime['active']>, at: { x: number; z: number } | null | undefined) {
+    if (!at) return null; const [dx, dz] = SPAWN_NUDGE[(a.spawnTries ?? 0) % SPAWN_NUDGE.length]; return { x: at.x + dx, z: at.z + dz };
+  }
+  /**
+   * A `wait` of so many seconds: the clock runs while the player is near where it began, and stands still while he is
+   * off somewhere. The HUD line carries what is left, renewed every 5 s so it is never blank.
+   */
+  private waited(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number }, dt: number): boolean {
+    const at = a.anchor ??= this.where(o.at ?? o.marker) ?? { x: p.x, z: p.z }, need = o.seconds ?? 10;
+    const near = Math.hypot(at.x - p.x, at.z - p.z) < WAIT_NEAR_M;
+    if (!near) a.t = Math.max(0, a.t - dt); // the time away does not count
+    const left = Math.max(0, need - a.t);
+    const text = near ? `${o.text ?? 'Wait'} · ${Math.min(need, Math.ceil(left / 5) * 5)} s` : 'Go back and stay close';
+    if (text !== a.said) { a.said = text; this.host.objective({ text, target: near ? undefined : { x: at.x, z: at.z }, mission: a.def.id }); }
+    return near && left <= 0;
+  }
+  /** a declared `timer` fail has run out */
+  private outOfTime(a: NonNullable<MissionRuntime['active']>): boolean {
+    for (const f of a.def.fail ?? []) if (f.type === 'timer' && f.seconds) {
+      if (f.objective ? f.objective === this.current()?.id && a.t >= f.seconds : a.total >= f.seconds) return true;
+    }
+    return false;
+  }
+
   private next() {
     const a = this.active; if (!a) return;
     const o = this.current(); if (o && (o.type === 'sneak' || o.type === 'disguise')) this.host.stealthEnd?.();
@@ -473,8 +517,10 @@ export class MissionRuntime {
   private tick(dt: number, p: ReturnType<MissionHost['player']>) {
     const a = this.active!, o = this.current(); if (!o) return;
     const lost = this.lostCar(a, dt); if (lost) { this.fail(lost); return; }
+    a.total += dt;
     if (a.busy) return;
     a.t += dt;
+    if (this.outOfTime(a)) { this.fail('timeout'); return; }
     this.host.midCheckpoint?.(o, a.t);
     // routes (escort/follow content: "a chain of goto objectives at each route point, each starting its leg's dialogue")
     if (o.route?.length) {
@@ -491,13 +537,13 @@ export class MissionRuntime {
     const tgt = this.where(o.to ?? o.at ?? o.marker), near = (r: number) => !!tgt && Math.hypot(tgt.x - p.x, tgt.z - p.z) < r;
     let done = false;
     if (isSystemic(o)) {
-      if (!this.sysLive && !a.sysTried) { a.sysTried = true; this.sysLive = !!this.host.systemBegin?.(o, this.systemPlaces(o)); }
+      if (!this.sysLive && (!a.sysTried || (this.host.systemBegin && a.t < SPAWN_GIVE_UP_S && this.retryDue(a)))) { a.sysTried = true; this.sysLive = !!this.host.systemBegin?.(o, this.systemPlaces(o)); }
       if (this.sysLive) {
         const st = this.host.systemState?.();
         if (st?.failed) { this.fail(st.failed); return; }
         done = !!st?.done || (o.type === 'escort' && near(o.radius ?? 12));
       } else if (o.type === 'herd') { const to = this.systemPlaces(o).to; done = to ? Math.hypot(to.x - p.x, to.z - p.z) < (o.herd?.radius ?? o.radius ?? 20) : a.t > 3; } // fallback: escort-style, reach herd.to
-      else if (o.type === 'wait') done = a.t >= (o.seconds ?? 10);
+      else if (o.type === 'wait') done = this.waited(a, o, p, dt);
       else done = tgt ? near(o.radius ?? 20) : a.t > 3;
       if (done) this.next();
       return;
@@ -507,6 +553,7 @@ export class MissionRuntime {
       case 'goto': done = near(o.radius ?? 15); break;
       case 'enter_interior': done = this.inAnyInterior([o.to, o.marker, o.at], p); break;
       case 'wait':
+        if (!o.until && o.seconds) { done = this.waited(a, o, p, dt); break; }
         // once per objective: ask (UI waitPrompt) or, headless, skip after 2 s
         if (o.until && a.t > 2 && !a.asked && this.host.waitTo && !inWindow(this.host.clock().minutes, [o.until, o.until])) {
           a.asked = true;
@@ -521,10 +568,16 @@ export class MissionRuntime {
       case 'deliver': case 'follow': case 'escort': case 'evade': done = tgt ? near(o.radius ?? 20) : a.t > 3; break;
       case 'combat':
         if (this.host.combatBegin) {
-          if (!this.combatLive) this.combatLive = this.host.combatBegin(o, tgt ? { x: tgt.x, z: tgt.z } : null);
+          if (!this.combatLive && (a.spawnT === undefined || this.retryDue(a))) {
+            a.spawnT ??= a.t + SPAWN_RETRY_S;
+            this.combatLive = this.host.combatBegin(o, this.nudged(a, tgt));
+          }
           const cs = this.combatLive ? this.host.combatState?.() : null;
           if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ?? 'They'} went down` : 'Failed'); return; }
-          done = !!cs?.done || !this.combatLive && a.t > 3; // a squad that couldn't spawn never blocks the mission
+          if (!this.combatLive && a.t >= SPAWN_GIVE_UP_S) { // no fight is not a fight won: call it off, with a retry (and a skip after SKIP_AFTER)
+            console.warn(`[mission] ${a.def.id} ${o.id}: the squad could not be placed in ${a.spawnTries} more tries`); this.fail('They never showed'); return;
+          }
+          done = !!cs?.done;
           break;
         }
         done = tgt ? near(o.radius ?? 25) : a.t > 3; if (done) a.skipped++; break;
@@ -584,9 +637,11 @@ export class MissionRuntime {
     this.endSystem(cur);
     // the escort lets go of the lead: the giver goes back to his start mark (UI board 16: Mayhew walked on after the fail card)
     this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
+    const at = `${a.def.id}#${a.idx}`; this.failsAt = this.failsAt?.at === at ? { at, n: this.failsAt.n + 1 } : { at, n: 1 };
+    this.skipTo = this.failsAt.n >= SKIP_AFTER ? a.idx + 1 : null;
     const cps = a.def.checkpoints ?? [], reached = a.def.objectives.slice(0, a.idx + 1).map((o) => o.id).filter((id) => cps.includes(id));
     this.host.state().missions[a.def.id] = 'available';
-    this.host.missionEnd({ result: 'failed', title: a.def.title, reason, lines: this.host.missionLines?.() });
+    this.host.missionEnd({ result: 'failed', title: a.def.title, reason, lines: this.host.missionLines?.(), ...(this.skipTo !== null ? { canSkip: true } : {}) });
     this.host.objective(null);
     const cp = reached.at(-1);
     this.active = null;
@@ -597,6 +652,17 @@ export class MissionRuntime {
     this.ended(a.def.id, 'failed');
   }
   private lastFailed: string | null = null;
+  /** fails in a row at one objective, and where skip() would go on from once there are SKIP_AFTER of them */
+  private failsAt: { at: string; n: number } | null = null;
+  private skipTo: number | null = null;
+  /** the job that just failed can be carried on past the objective it keeps failing at */
+  get canSkip() { return this.skipTo !== null && !!this.lastFailed && !this.active; }
+  /** Carry on with the job that just failed from the objective after that one. */
+  skip(): boolean {
+    const id = this.lastFailed, m = id ? this.missions.get(id) : undefined, to = this.skipTo; if (!m || to === null || this.active) return false;
+    this.failsAt = null; this.skipTo = null; this.retrying = true; this.resumeAt = null; this.lastFailed = null;
+    this.begin(m, to); return true;
+  }
   private combatLive = false;
   private sysLive = false;
   private retrying = false;
@@ -623,7 +689,7 @@ export class MissionRuntime {
     this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
     const a = this.active!, r = a.def.rewards ?? {}, st = this.host.state();
     st.missions[a.def.id] = a.def.repeatable ? `done@${this.host.clock().date}` : 'done';
-    this.host.clearCheckpoint?.(); this.retrying = false;
+    this.host.clearCheckpoint?.(); this.retrying = false; this.failsAt = null; this.skipTo = null;
     if (a.def.repeatable) (st.visits ??= {})[a.def.id] = (st.visits[a.def.id] ?? 0) + 1;
     if (a.def.kind === 'side') this.host.questState?.(a.def.id, 'after');
     if (passed) this.host.story?.('missionDone', a.def.id);

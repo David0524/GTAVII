@@ -1273,6 +1273,11 @@ async function main() {
       return g ? { view: () => g.custodyView() as never, release: (how: string, by?: string) => g.release(how, by) } : undefined;
     },
     // Retry (request 20): gameplay's mid-objective save first (put the player back there), else the scripted checkpoint
+    skipObjective: () => {
+      if (!missions?.canSkip) return;
+      (gp?.g as unknown as { retryCheckpoint?(): boolean } | undefined)?.retryCheckpoint?.();
+      missions.skip();
+    },
     retryCheckpoint: () => {
       const g = gp?.g as unknown as { retryFromMid?(): { objective: string; elapsed: number; player: { x: number; z: number; yaw?: number } } | null; retryCheckpoint?(): boolean } | undefined;
       if (!g) return;
