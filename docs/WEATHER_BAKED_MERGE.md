@@ -11,3 +11,9 @@ light's `daylook` line:
 
     let glowIn: any = vec4(min(vec4(color).rgb, vec3(3.0)), 1);
     if (DAYLOOK) { glowIn = glowIn.mul(this.scenePass.getTextureNode('depth').r.lessThan(0.9999999).select(float(1), float(0))); if (this.base.halation === 0) withHalation = false; }
+
+## Clouds and the baked bounce (added later)
+- `atmosphere.cloudCover` is written each frame in main.ts after `atmosphere.update()`; on baked lighting's branch the field exists, so the cast there can go.
+- Add before `gi.update(renderer)`: `if (gi) gi.sunShade = blockShade.value;` (`blockShade` from `src/render/cloudShade.ts`, an ~8 s average, 0 to 0.8). The volume is remixed for every 2 % of change.
+- Weather sets `fog.near` and `fog.far` after `atmosphere.update()`; the fog's colour stays Atmosphere's.
+- Neither input has been seen in a picture of the two branches together.

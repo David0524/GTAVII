@@ -44,6 +44,6 @@ export function updateCloudShade(sun: THREE.DirectionalLight, dir: THREE.Vector3
     const n = cover(eye.x + ((i % 3) - 1) * 45 + (slide.value as THREE.Vector2).x, eye.z + (Math.floor(i / 3) - 1) * 45 + (slide.value as THREE.Vector2).y, Math.sin), t = Math.min(1, Math.max(0, (n - edge.value) / SOFT));
     sum += (depth.value * t * t * (3 - 2 * t)) / 9;
   }
-  blockShade.value += (sum - blockShade.value) * Math.min(1, dt / 4);
+  blockShade.value += (sum - blockShade.value) * Math.min(1, dt / 8);
   return shown;
 }
