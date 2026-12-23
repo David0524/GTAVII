@@ -15,3 +15,5 @@ export const RAIN_P: Record<string, number> = { pavement: 1.26, puddle: 0.93, me
 export const CLOTH_K = 0.15;
 /** Gain of surface `s`'s recorded loop at synth weight `w` and intensity `rain` (share: 1 = the recording alone, tests). */
 export const recRainGain = (s: string, w: number, rain: number, share = RAIN_SHARE) => (RAIN_K[s] ?? 1) * w * Math.sqrt(share) * (Math.max(0, rain) / 0.7) ** (RAIN_P[s] ?? 1);
+/** Heavy rain hushes the street: slower traffic, wet air and the wash over it. 1 up to steady rain, -3 dB in a downpour. */
+export const rainHush = (rain: number) => 1 - 0.3 * Math.max(0, Math.min(1, (rain - 0.4) / 0.6));

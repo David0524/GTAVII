@@ -25,6 +25,7 @@ import { Rng } from '../worklets/dsp';
 import { CURVE, curve } from '../world/cityMap';
 import { heightAt as gh } from '../../shared/terrain';
 import { hyp } from '../core/hyp';
+import { rainHush } from '../world/rainRec';
 
 export interface AttachedVehicle {
   id: string; rpm: () => number; load: () => number; position: () => Vec3; speed?: () => number; velocity?: () => Vec3; on?: (type: string, cb: (e: any) => void) => void;
@@ -452,7 +453,7 @@ export class VehicleAudio {
       const D = sectorD[s], S = D > 0 ? sectorS[s] / D : 0, Hh = D > 0 ? sectorH[s] / D : 0;
       // Inside a park the traffic is across lawns and trees: open, further, lower.
       const parkK = 1 - 0.45 * (env.parkWeight ?? 0);
-      h.v.setGain(D > 0.005 ? Math.min(1.5, 0.7 + 0.3 * Math.sqrt(D)) * parkK : 0);
+      h.v.setGain(D > 0.005 ? Math.min(1.5, 0.7 + 0.3 * Math.sqrt(D)) * parkK * rainHush(env.weather.rain) : 0);
       if (h.v.src && h.node) {
         const t = env.ctx.currentTime, P = h.node.parameters;
         P.get('density')!.setTargetAtTime(Math.min(6, D * 2.2), t, 0.4); P.get('speed')!.setTargetAtTime(S, t, 0.5); P.get('heavy')!.setTargetAtTime(Hh, t, 0.5);

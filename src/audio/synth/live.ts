@@ -76,8 +76,9 @@ export const ENGINE_DEBUG = { layer: 'both' as 'both' | 'synth' | 'grains' };
 /** Recorded layer's muffler and level per class (level-matched to the synthesis by vehicle-check L). */
 /** `fk`: the recording's own rise toward full load, taken back (gain x 1 - fk * load^2): the worn six's recording
  *  grows much more with load than its synthesis does (vehicle-check L: +3.3 dB at 3,500 rpm full load; the check's "full load" reaches the layer as ~0.6). */
-/** `cut`: how much of the synthesis gives way to the recording (0.5 unless set). */
-export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number; fk?: number; cut?: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.52, k: 0.5, tilt: 9, cut: 0.1 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6, fk: 0.7 } };
+/** `cut`: how much of the synthesis gives way to the recording (0.5 unless set). `lump`: the idle's unevenness from cycle
+ *  to cycle (0.25 unless set; the worn six's recording is uneven enough by itself). */
+export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number; fk?: number; cut?: number; lump?: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.52, k: 0.5, tilt: 9, cut: 0.1 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6, fk: 0.7, lump: 0.12 } };
 export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: string, seed: number, gain = 1): EngineHandle {
   // (seed also seeds the grain player)
   const g = new Graph(ctx);
@@ -114,7 +115,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   (h as { hybrid: boolean }).hybrid = false;
   h.setGrains = (src, trim = 1) => {
     if (grains || !src) return;
-    const node = g.worklet('t74-grains', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { data: src.data, marks: src.marks, seed } });
+    const node = g.worklet('t74-grains', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { data: src.data, marks: src.marks, seed, lump: GRAIN_MIX[profileId]?.lump } });
     const mix = GRAIN_MIX[profileId] ?? { lp: 3000, trim: 1, k: 0.6, tilt: 9 };
     const tilt = g.filter('highshelf', 900, 0.7, 0), mlp = g.filter('lowpass', mix.lp, 0.7), gg = g.gain(0);
     node.connect(tilt).connect(mlp).connect(gg).connect(sum);
@@ -335,11 +336,17 @@ export function gratingSource(ctx: BaseAudioContext, noise: Noise, seed: number)
   return h;
 }
 
-export function steamSource(ctx: BaseAudioContext, noise: Noise, seed: number) {
+/**
+ * Con Ed steam: a soft hiss with a slow swell, over the low rumble of the leak in the vault. A stack (the orange and white
+ * chimney) adds its own pipe note: an open tube 2.9 m long sounds near 59 Hz and its octaves.
+ */
+export function steamSource(ctx: BaseAudioContext, noise: Noise, seed: number, stack = false) {
   const g = new Graph(ctx); const r = new Rng(seed);
-  const n = g.loop(noise.pink, 0.95 + r.next() * 0.1); const hp = g.filter('highpass', 900, 0.7); const bp = g.filter('peaking', 2600 + r.next() * 800, 0.8, 6); const out = g.gain(0.6);
+  const low = g.loop(noise.brown, 0.95 + r.next() * 0.1), llp = g.filter('lowpass', 170, 0.7), lp1 = g.filter('peaking', stack ? 118 : 90 + r.next() * 30, stack ? 5 : 1.5, stack ? 10 : 5), lg0 = g.gain(stack ? 0.45 : 0.6);
+  low.connect(llp).connect(lp1).connect(lg0).connect(g.output);
+  const n = g.loop(noise.pink, 0.95 + r.next() * 0.1); const hp = g.filter('highpass', 900, 0.7); const bp = g.filter('peaking', 2600 + r.next() * 800, 0.8, 4), soft = g.filter('lowpass', 6500, 0.5); const out = g.gain(0.6);
   const lfo = g.osc('sine', 0.21 + r.next() * 0.2); const lg = g.gain(0.18); lfo.connect(lg).connect(out.gain);
-  n.connect(hp).connect(bp).connect(out).connect(g.output);
+  n.connect(hp).connect(bp).connect(soft).connect(out).connect(g.output);
   return g;
 }
 

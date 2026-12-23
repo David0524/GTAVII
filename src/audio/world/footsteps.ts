@@ -24,7 +24,7 @@ export class Footsteps {
   private phase = new Map<number, number>();
   private gratingGrid = new Map<number, Grating[]>();
   private rng = new Rng(55);
-  stats = { steps: 0, external: 0, splashes: 0 };
+  stats = { steps: 0, external: 0, splashes: 0, wetSteps: 0 };
 
   constructor(private env: Env, gratings: Grating[]) {
     for (const g of gratings) { const k = this.key(g.x, g.z); let a = this.gratingGrid.get(k); if (!a) this.gratingGrid.set(k, (a = [])); a.push(g); }
@@ -54,6 +54,8 @@ export class Footsteps {
     this.env.oneShot(`step.${surf}`, { category: 'footstep', gain: 0.45 * intensity, at: [p[0], Math.max(0.05, p[1]), p[2]], priority, rate: this.rng.range(0.94, 1.06) });
     // Wet streets: some footfalls land in a puddle (more of them the wetter it is; never indoors or on a grating).
     const wet = this.env.weather.wet;
+    // The film of water under every sole, growing with the wet (none under an awning's dry strip).
+    if (wet > 0.12 && !this.env.interior && WET_OK.has(surf) && surf !== 'park') { this.stats.wetSteps++; this.env.oneShot('step.wet', { category: 'footstep', gain: 0.8 * intensity * Math.min(1, wet * 1.2) * (1 - 0.7 * this.env.cover), at: [p[0], Math.max(0.05, p[1]), p[2]], priority: priority - 1, rate: this.rng.range(0.9, 1.1) }); }
     // The player (priority 7) finds puddles often; ambient walkers mostly step round them (a crowd of splashes is a din).
     const player = priority >= 7, pr = (player ? 0.45 : 0.12) * wet;
     if (wet > 0.3 && !this.env.interior && WET_OK.has(surf) && this.rng.next() < pr) { this.stats.splashes++; this.env.oneShot('splash.foot', { category: 'footstep', gain: (player ? 0.4 : 0.25) * intensity, at: [p[0], Math.max(0.05, p[1]), p[2]], priority, rate: this.rng.range(0.9, 1.1) }); }

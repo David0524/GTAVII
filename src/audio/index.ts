@@ -75,7 +75,11 @@ export class AudioSystem {
   set recordings(on: boolean) { this._rec = on; if (this.env) this.env.recordings = on; }
   private _rec = true;
   /** The player opened (true) or closed an umbrella: rain on its canopy over the head, from field recordings. */
-  setUmbrella(open: boolean) { if (this.env) this.env.umbrella = open; }
+  setUmbrella(open: boolean) { if (!this.env || this.env.umbrella === open) return; this.env.umbrella = open; const l = this.vm.listener.position; this.umbrella(open, [l[0], l[1] + 0.4, l[2]]); }
+  /** Someone in the crowd opens or shuts an umbrella at `at` (head height). */
+  umbrella(open: boolean, at: Vec3) { if (this.env) this.oneShot(open ? 'foley.umbrella.open' : 'foley.umbrella.close', { category: 'footstep', at, gain: 0.5, priority: 4 }); }
+  /** The game's steam vents (world/steamVents.ts STEAM_VENTS, steamAmount): the hiss and rumble stand where the steam is. */
+  setSteamVents(vents: readonly { kind: string; x: number; z: number; strength: number }[], amount?: (minutes: number, wet: number, rain: number) => number) { this.ambience?.setSteamVents(vents, amount); }
   /**
    * The listener is under something outdoors: 0 open sky .. 1 fully under. 'canvas' (an awning: rain drums on it
    * overhead) or 'solid' (a marquee, scaffold planks: only quieter). The rain on the open street drops a little and none
@@ -279,7 +283,7 @@ export class AudioSystem {
     const want: string[] = [];
     if (m.garment + m.fur > 0.15) want.push('garment');
     if (m.park > 0.1 || this.env.clock.hour < 9) want.push('park');
-    if (this.weatherTarget !== 'clear') want.push('rain');
+    if (this.weatherTarget !== 'clear' || this.env.weather.wet > 0.3) want.push('rain');
     if (m.night > 0.2) want.push('night');
     if (this.env.interior) want.push('interior');
     if (this.env.clock.weekday === 0 || this.env.clock.date.endsWith('-07-04')) want.push('calendar');

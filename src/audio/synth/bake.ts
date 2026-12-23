@@ -212,6 +212,20 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = lp.lp(r.bi()) * Math.exp(-t / 0.008) * 1.4 + hp.hp(r.bi()) * Math.min(1, t / 0.004) * Math.exp(-t / 0.07) * 0.5; }
     const nb = 2 + (r.next() * 4 | 0); for (let k = 0; k < nb; k++) { const rad = r.range(0.8, 3), f = 3260 / rad, t0 = r.range(0.01, 0.12); modal(o, sr, r, t0, [[f, 0.012 + rad * 0.004, 0.25]], 0.0002); }
     return fadeOut(normalize(o, 0.7), sr); } },
+  /** A sole on a wet sidewalk: the film squeezed out (a short bright slap) and let go again (a softer peel). */
+  'step.wet': { variants: 5, dur: 0.22, bake: (s, sr) => { const r = new Rng(s), o = len(0.22, sr), bp = new Biquad().set('bp', r.range(2600, 3600), 0.8, sr), hp = new OnePole(3500, sr), t1 = r.range(0.07, 0.11);
+    for (let i = 0; i < o.length; i++) { const t = i / sr, a = Math.min(1, t / 0.002) * Math.exp(-t / 0.016), u = (t - t1) / 0.03, b = u > 0 ? u * Math.exp(1 - u) : 0; o[i] = bp.run(r.bi()) * a * 1.4 + hp.hp(r.bi()) * b * 0.16; }
+    return fadeOut(normalize(o, 0.6), sr); } },
+  /** A storm drain swallowing the last of the water: air coming back up in fat bubbles, slowing and dropping in pitch. */
+  'drain.gurgle': { variants: 4, dur: 1.5, bake: (s, sr) => { const r = new Rng(s), o = len(1.5, sr); let t = 0.02, gap = r.range(0.05, 0.08); const f0 = r.range(230, 340);
+    while (t < 1.3) { const f = f0 * (1.15 - 0.45 * t) * r.range(0.8, 1.25), m = new Mode(); m.start(f, r.range(0.03, 0.06), r.range(0.4, 1) * (1 - 0.5 * t), sr, r.range(3, 7)); const a = Math.round(t * sr); for (let i = a; i < Math.min(o.length, a + 0.2 * sr); i++) o[i] += m.run(); t += gap * r.range(0.6, 1.5); gap *= 1.09; }
+    const res = new Biquad().set('peak', 160, 2, sr, 6); for (let i = 0; i < o.length; i++) o[i] = res.run(o[i]); return fadeOut(normalize(o, 0.6), sr, 0.05); } },
+  /** An umbrella: the runner up the shaft, the ribs snapping out, the cloth going taut; and shut again. */
+  'foley.umbrella.open': { variants: 3, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr), bp = new Biquad().set('bp', 2400, 1.2, sr); for (let i = 0; i < 0.16 * sr; i++) o[i] += bp.run(r.bi()) * 0.18 * (i / (0.16 * sr));
+    modal(o, sr, r, 0.16, [[r.range(1700, 2200), 0.008, 0.45], [r.range(4200, 5200), 0.004, 0.3]], 0.0005); const lp = new OnePole(420, sr), mid = new Biquad().set('bp', 900, 0.7, sr);
+    for (let i = Math.round(0.15 * sr); i < 0.45 * sr; i++) { const t = i / sr - 0.15, n = r.bi(); o[i] += (lp.lp(n) * 1.6 + mid.run(n) * 0.5) * Math.min(1, t / 0.008) * Math.exp(-t / 0.045); }
+    for (let k = 0; k < 4; k++) modal(o, sr, r, 0.17 + r.range(0, 0.04), [[r.range(2600, 4000), 0.005, 0.12]], 0.0004); return fadeOut(normalize(o, 0.65), sr); } },
+  'foley.umbrella.close': { variants: 2, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr); modal(o, sr, r, 0, [[r.range(1500, 1900), 0.007, 0.4]], 0.0005); cloth(r, o, sr, 0.03, 0.35, 0.8); modal(o, sr, r, 0.42, [[r.range(1200, 1600), 0.009, 0.45], [r.range(3200, 4000), 0.004, 0.25]], 0.0006); return fadeOut(normalize(o, 0.5), sr); } },
   /** A tyre through standing water: the bow wave's swish rising and falling as the wheel crosses, under a low slosh. */
   'splash.tyre': { variants: 4, dur: 1.1, bake: (s, sr) => { const r = new Rng(s), o = len(1.1, sr), lp = new OnePole(300, sr), bp = new Biquad(); const pk = r.range(0.3, 0.45);
     for (let i = 0; i < o.length; i++) { const t = i / sr, e = Math.exp(-Math.pow((t - pk) / 0.16, 2)); if (i % 64 === 0) bp.set('bp', 1500 + 2500 * e, 0.7, sr);

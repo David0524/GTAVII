@@ -1525,8 +1525,52 @@ The Kokoro set is complete: 8,241 lines in 53 banks, none missing, 398 audio fil
 `shots/audio/voice_compare/names_kokoro.mp3` (+ `.txt`) has the lexicon's names, each in a real game line; 25 of the 27
 are spoken somewhere. Nobody has checked them by ear.
 
+## Kokoro names, checked without ears (23 December)
+
+Each lexicon word's pronunciation was compared with CMUdict (English names) and eSpeak's own Spanish, Greek, Korean,
+Hungarian, French, Italian and German voices. Then a speech-to-phoneme model (wav2vec2-lv-60-espeak-cv-ft, Apache-2.0,
+run locally, never shipped) wrote down what it heard in up to four game lines per word. It reports sounds, not stress,
+so stress was only checked on paper. 20 of the 25 spoken words came out as intended. The five to listen to
+(`shots/audio/voice_compare/names_doubtful.mp3`):
+
+| Word | Intended | Why it is in doubt |
+|---|---|---|
+| Baek | BEK | heard as "back" in 2 of 4 lines |
+| kye | KYAY, one syllable | heard as "kee-ay" in about half |
+| Ahora | ah-OH-rah | the first syllable is swallowed: heard as "ay-roda" |
+| Kallis | KAL-iss | said as intended, but Greek stresses the end: ka-LEES |
+| Kehoe | KEE-oh | said as intended, but CMUdict has KEH-hoh |
+
+## Steam, wet streets and people (23 December)
+
+Measured by `weather-check` part J, home theatre profile, each sound alone.
+
+- **Steam vents:** `audio.setSteamVents(STEAM_VENTS, steamAmount)` puts the hiss and a low rumble at weather's vents and
+  drops the ones audio had placed itself. Against the 3 a.m. side street, in the hiss's own band (2-5 kHz): a manhole is
+  12.5 dB over at 2 m, 2.6 dB over at 8 m, 9 dB under at 12 m and off at 18 m. A stack is about 5 dB louder and adds a
+  low pipe note. Rain makes them 4 dB stronger.
+- **Footsteps:** a film of water under every sole outdoors, growing with `wet` (+2.3 dB at 2-6 kHz half wet, +4.8 dB
+  soaked), on top of the puddle splashes there already.
+- **Heavy rain hushes the traffic:** the distant roar and traffic beds drop 3 dB in a downpour and nothing up to steady
+  rain. Cars close by are unchanged.
+- **After the rain:** downspouts and drains already ran on; a nearby drain now gurgles too (14 times in 50 s at a corner).
+- **Umbrellas:** opening and closing. The player's plays with `setUmbrella`; the crowd's is `audio.umbrella(open, at)`.
+
+## A voice clip that is missing or late (23 December)
+
+`scene-fallback-check` plays a whole mission scene (`m02_notice`, 7 lines, 37 s) with its voices missing, stalled or late.
+
+| | Before | Now |
+|---|---|---|
+| Clip missing | subtitles up to 1.2 s short, scene 2.6 s shorter | same timing as normal |
+| Download never answers | 2 s wait before every line, scene 11.3 s longer | one 2 s wait, 2.6 s longer |
+| Voices arrive 7 s in | first subtitle short | real voices from the second line on |
+
+A line without its clip still gets the synthetic stand-in mumble under its subtitle. Also fixed: when the first audio
+format timed out, the second format's download was forgotten and started again.
+
 ## Known issues / next
-- When claude/weather-74 reaches engine: read the steam vents' positions and strength from `src/world/steamVents.ts` (7 manholes, 2 stacks; `steamAmount(minutes, wet, rain)`) in place of ambience.ts's own list, the stacks loudest, so hiss and steam match.
+- Steam vents, crowd umbrellas and awning cover wait for a call from the game (engine requests 28 and 29).
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).
 - Real-device checklist not yet run (iOS unlock, interruptions, silent switch, Bluetooth).

@@ -489,6 +489,11 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Until it is wired:** nobody hears an awning overhead, and the street rain stays at its open level. Nothing breaks.
 - **Also needed:** `audio.followWeather(weather)`, already on claude/weather-74.
 
+## From audio: 29. Steam vents and crowd umbrellas
+- **Steam, once claude/weather-74 is in:** one line after `audio.load()` resolves, next to `followWeather`:
+  `audio.setSteamVents(STEAM_VENTS, steamAmount)` (both from `src/world/steamVents.ts`). Until then audio plays steam at places with no plume.
+- **Umbrellas, once the crowd has them:** `audio.umbrella(open, [x, y, z])` when a walker near the player opens or shuts one (within about 15 m is enough), and `audio.setUmbrella(open)` for the player's own.
+
 ## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
 - **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
 - **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):

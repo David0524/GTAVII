@@ -68,7 +68,8 @@ export class DialogueSystem {
   private speak(line: Line, o: { at?: Vec3 | (() => Vec3); unkeyed: boolean; filter?: 'phone' | 'radio' | 'pa' | 'pa_far'; gain?: number; onDone: () => void }, buf: AudioBuffer | null = null) {
     const speaker = line.speaker ?? 'unknown'; const sv = speakerVoice(speaker, this.speakers);
     const ph = syllableScript(line.text ?? '', line.emotion, sv); const script = ph.script;
-    const duration = buf ? buf.duration : ph.duration;
+    // A line whose clip is missing or late keeps the length its clip has, so the scene and its subtitles keep their time.
+    const duration = buf ? buf.duration : this.lib?.duration(speaker, line.emotion, line.text ?? '') ?? ph.duration;
     if (buf) this.stats.rendered++; else this.stats.placeholder++;
     const env = this.env;
     // Narrative marks how a line is heard in front of it: a payphone, a radio.

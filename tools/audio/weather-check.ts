@@ -10,6 +10,7 @@
  *  G. Open hydrant: present on a summer afternoon, absent in winter and at night; level falls with distance.
  *  H. Dawn chorus in the park peaking 5-7 a.m.; trains and sirens carry at night (in their own bands); a whole day in 96 s:
  *     no bed switches (<= 1 dB per game minute).
+ *  J. Steam vents (heard to about 8 m), wet footsteps, the hush of heavy rain, the drain's gurgle afterwards, umbrellas.
  *  I. The game's one weather state: street rain and car roof follow `rain`, tyres and drips follow `wet`, awning cover.
  *   npx tsx tools/audio/weather-check.ts            (PART=AB for some)
  * Writes shots/audio/weather.ogg to listen to.
@@ -74,8 +75,8 @@ function distinct(rows: { name: string; lvl: number; p: number[] }[], label: str
 }
 
 async function main() {
-  const server = await createServer({ server: { port: 5209, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
-  const b = await chromium.launch(); page = await b.newPage(); await page.goto('http://127.0.0.1:5209/?audio=offline');
+  const server = await createServer({ server: { port: +(process.env.PORT ?? 5209), host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
+  const b = await chromium.launch(); page = await b.newPage(); await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5209}/?audio=offline`);
   await page.waitForFunction(() => (window as any).__T74AUDIO?.ready);
   if (want('A')) {
     console.log('A. rain by surface, each alone at intensity 0.7');
@@ -191,6 +192,28 @@ async function main() {
     // I5 drips with wet after the rain.
     const dr: number[] = []; for (const w of [1, 0.85, 0.7]) dr.push(S(await render({ ...HT, shared: [[0, 0, w]] }, 14, '^bed\\.rain$'), 7, 13.8)); console.log(`  drips after the rain: wet 1 ${dr[0].toFixed(1)}, 0.85 ${dr[1].toFixed(1)}, 0.7 ${dr[2].toFixed(1)} dB`);
     if (!(dr[0] > dr[1] && dr[1] > -90 && dr[2] < -90)) fail('drips do not follow wet');
+  }
+  if (want('J')) {
+    console.log('J. steam vents; people and streets in the wet (home theatre profile)');
+    const HT = { profile: 'homeTheatre' }, L = (r: { M: Float32Array; sr: number }, a: number, b: number) => rms(seg(r.M, r.sr, a, b)), W = (w: number, q = 0) => ({ shared: [[0, q, w]] });
+    // J1 a vent at 2..18 m against the whole street without it, in the hiss's own band (2-5 kHz) and the rumble's (60-200 Hz).
+    const at = async (o: Record<string, unknown>, only: string) => { const r = await render({ ...HT, ...o }, 9, only); const x = seg(r.M, r.sr, 3, 8.8); return [rms(x), welch(x, r.sr, 2000, 5000), welch(x, r.sr, 60, 200)]; };
+    const street = await at({ ...W(0.2), steam: [] }, '.*'), ST = '^em\\.steam$';
+    const lev: Record<string, number[][]> = {}; for (const kind of ['manhole', 'stack']) { lev[kind] = []; for (const d of [2, 4, 8, 12, 18]) lev[kind].push(await at({ ...W(0.2), steam: [{ kind, along: d, strength: kind === 'stack' ? 1 : 0.75 }] }, ST)); 
+      console.log(`  ${kind.padEnd(7)} at 2, 4, 8, 12, 18 m: ${lev[kind].map((v) => v[0].toFixed(1)).join(', ')} dB; over the 3 a.m. street in the hiss band ${lev[kind].map((v) => (v[1] - street[1]).toFixed(1)).join(', ')}, in the rumble band ${lev[kind].map((v) => (v[2] - street[2]).toFixed(1)).join(', ')} dB`); }
+    for (const kind of ['manhole', 'stack']) { const s0 = lev[kind].map((v) => Math.max(v[1] - street[1], v[2] - street[2])); if (!(s0[0] > 3)) fail(`${kind} not heard at 2 m`); if (!(s0[2] > -6)) fail(`${kind} lost before 8 m`); if (lev[kind][4][0] > -90) fail(`${kind} still playing at 18 m`); if (!(s0[3] < s0[1] - 6)) fail(`${kind} does not fall away past 8 m`); }
+    if (!(lev.stack[1][0] > lev.manhole[1][0] + 3)) fail('a stack should be louder than a manhole');
+    const wet = await at({ ...W(1, 0.7), steam: [{ kind: 'manhole', along: 4, strength: 0.75 }] }, ST); console.log(`  manhole at 4 m in the rain: ${(wet[0] - lev.manhole[1][0]).toFixed(1)} dB stronger`); if (!(wet[0] > lev.manhole[1][0] + 1.5)) fail('steam not stronger in the wet');
+    // J2 steps: dry, wet; same steps.
+    const steps = Array.from({ length: 12 }, (_, i) => ({ t: 1 + i * 0.5, play: 'step:concrete', offset: [1, 0], params: { intensity: 0.8 } })), st2: number[] = [], hi: number[] = [];
+    for (const w of [0, 0.5, 1]) { const r = await render({ ...HT, ...W(w) }, 8, '^step\\.', steps, w === 1); const x = seg(r.M, r.sr, 0.9, 7); st2.push(rms(x)); hi.push(welch(x, r.sr, 2000, 6000)); }
+    console.log(`  footsteps dry, wet 0.5, wet 1: ${st2.map((v) => v.toFixed(1)).join(', ')} dB; 2-6 kHz ${hi.map((v) => (v - hi[0]).toFixed(1)).join(', ')} dB re dry`); if (!(hi[1] > hi[0] + 1.5 && hi[2] > hi[1] + 1 && st2[2] < st2[0] + 4)) fail('wet footsteps');
+    // J3 the hush: traffic beds, dry against a downpour.
+    const tr: number[] = []; for (const q of [0, 0.4, 1]) tr.push((await at({ scene: 'herald_rush', ...W(1, q) }, '^(bed\\.(roar|wash)|traffic\\.sector)'))[0]); console.log(`  traffic beds, rain 0, 0.4, 1 (street equally wet): ${tr.map((v) => v.toFixed(1)).join(', ')} dB`); if (!(tr[0] - tr[2] > 2 && tr[0] - tr[2] < 5 && Math.abs(tr[0] - tr[1]) < 0.7)) fail('heavy-rain hush');
+    // J4 the drain gurgles after the rain, not in it.
+    const gu = await render({ scene: 'eighth_rain', ...HT, shared: [[0, 0.8, 1], [20, 0.8, 1], [20.5, 0, 1], [999, 0, 1]] }, 70, '^drain\\.gurgle$', [], true); const g0 = L(gu, 5, 20), g1 = L(gu, 25, 68); console.log(`  drain gurgle: in the rain ${g0.toFixed(1)}, after it ${g1.toFixed(1)} dB; ${gu.res.stats.ambience.events?.gurgle ?? 0} in 50 s`); if (g0 > -90 || g1 < -75) fail('drain gurgle');
+    // J5 umbrellas.
+    const um = await render({ ...HT, ...W(1, 0.7) }, 5, '^foley\\.umbrella', [{ t: 0.5, play: 'umbrella:open', offset: [2, 0] } /* loads it: offline time outruns the load */, { t: 2, play: 'umbrella:open', offset: [2, 0] }, { t: 3, play: 'umbrella:close', offset: [2, 0] }], true); console.log(`  umbrella 2 m off: open ${L(um, 2, 2.5).toFixed(1)}, shut ${L(um, 3, 3.6).toFixed(1)} dB`); if (L(um, 2, 2.5) < -60 || L(um, 3, 3.6) < -65) fail('umbrella not heard');
   }
   if (want('H')) {
     console.log('H. time of day');

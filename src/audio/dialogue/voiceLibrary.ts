@@ -15,7 +15,7 @@ import { fetchWithTimeout } from './dialogue';
 import BankWorker from './bankWorker.ts?worker';
 
 /** Wall-clock limits: a stalled download or decode must never hold a line, a mission start or a loading screen. */
-const FETCH_S = 20, DECODE_S = 15, PRELOAD_S = 10;
+const FETCH_S = 20, DECODE_S = 15, PRELOAD_S = 10, LATE_S = 0.1, RETRY_S = 15;
 /** Main-thread work per slice while streaming a decoded bank to the worker (ms), then yield a frame. */
 const SLICE_MS = 0.5, CHUNK = 65536;
 const yieldFrame = () => new Promise<void>((res) => setTimeout(res, 0));
@@ -48,6 +48,8 @@ export class VoiceLibrary {
   private hot = new Map<string, number>(); private byBank = new Map<string, string[]>();
   /** Decodes run in a 16 kHz context: a 360 s bank decodes to 23 MB of float instead of 69 MB at 48 kHz, with no resample pass. */
   private decodeCtx: BaseAudioContext | null = null;
+  /** Banks that kept a line waiting past its limit and are still loading; banks that failed, and when (tried again after RETRY_S). */
+  private late = new Set<string>(); private failed = new Map<string, number>();
   private worker: Worker | null | undefined; private idleT: ReturnType<typeof setTimeout> | null = null; private jobId = 0; private pool: Float32Array<ArrayBuffer>[] = []; private jobs = new Map<number, (r: { pcm: Int16Array; mk: number | null }) => void>();
   private codec: 'opus' | 'aac' = 'aac';
   stats = { lines: 0, banks: 0, hits: 0, misses: 0, fetched: 0, banksLoaded: 0, banksEvicted: 0, sceneBanksEvicted: 0, harvested: 0, downloadedBytes: 0, cachedBytes: 0, bankBytes: 0, peakBankBytes: 0, failures: 0, workerRetired: 0, lastError: '', maxShiftMs: 0, maxMainMs: 0, mainSlices: 0, mainSlicesOver1ms: 0 };
@@ -98,7 +100,9 @@ export class VoiceLibrary {
       })();
       this.loading.set(k, p);
     }
-    return Promise.race([p, new Promise<null>((res) => setTimeout(() => res(null), timeoutS * 1000))]);
+    // One line waits for a stalled bank; the lines after it don't each wait again (they use it as soon as it arrives).
+    const wait = e.bank && this.late.has(e.bank) ? Math.min(timeoutS, LATE_S) : timeoutS;
+    return Promise.race([p, new Promise<null>((res) => setTimeout(() => { if (e.bank && this.bankLoading.has(e.bank)) this.late.add(e.bank); res(null); }, wait * 1000))]);
   }
 
   /** Warm the next lines of a scene (their banks load if they aren't resident). */
@@ -168,7 +172,7 @@ export class VoiceLibrary {
     const hit = this.bankCache.get(name); if (hit) { if (tier > hit.tier) hit.tier = tier; this.bankCache.delete(name); this.bankCache.set(name, hit); return Promise.resolve(hit); }
     if (tier) this.wantTier.add(name);
     let p = this.bankLoading.get(name); if (p) return p;
-    const meta = this.banks[name]; if (!meta) return Promise.resolve(null);
+    const meta = this.banks[name]; if (!meta || performance.now() - (this.failed.get(name) ?? -1e9) < RETRY_S * 1000) return Promise.resolve(null);
     p = (async () => {
       try {
         const r = await fetchWithTimeout(this.baseUrl + (this.codec === 'opus' ? meta.opus : meta.aac), FETCH_S); if (!r.ok) throw new Error(String(r.status));
@@ -185,6 +189,7 @@ export class VoiceLibrary {
         const { pcm, mk } = await this.pack(buf);
         const shift = mk !== null ? mk - meta.onset : 0; this.stats.maxShiftMs = Math.max(this.stats.maxShiftMs, Math.abs(shift) * 1000);
         const L: Loaded = { pcm, sr: buf.sampleRate, shift, bytes: pcm.byteLength, tier: this.wantTier.delete(name) ? 1 : 0 };
+        this.late.delete(name);
         this.bankCache.set(name, L); this.bankBytes += L.bytes; this.stats.banksLoaded++;
         this.harvest(name, L, []); // hot lines from this bank back into the line cache
         this.evict(); this.stats.peakBankBytes = Math.max(this.stats.peakBankBytes, this.bankBytes);
@@ -192,8 +197,8 @@ export class VoiceLibrary {
       } catch (err) {
         this.stats.lastError = `${name}: ${err instanceof Error ? err.message : String(err)}`;
         if (this.codec === 'opus') { this.codec = 'aac'; this.bankLoading.delete(name); return this.loadBank(name, this.wantTier.has(name) ? 1 : 0); }
-        this.stats.failures++; return null;
-      } finally { this.bankLoading.delete(name); }
+        this.stats.failures++; this.failed.set(name, performance.now()); this.late.delete(name); return null;
+      } finally { if (this.bankLoading.get(name) === p) this.bankLoading.delete(name); } // (not the second codec's load, started just above)
     })();
     this.bankLoading.set(name, p);
     return p;

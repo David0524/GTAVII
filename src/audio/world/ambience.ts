@@ -26,7 +26,7 @@ import { PoiKind } from '../../shared/chunkFormat';
 import { type WindHandle, downspoutSource, drainSource, hydrantSource, type FlowHandle, bufferSource, gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import { RecBlend } from './recBlend';
-import { RAIN_SURFACES, RAIN_SHARE, RAIN_P, CLOTH_K, recRainGain } from './rainRec';
+import { RAIN_SURFACES, RAIN_SHARE, RAIN_P, CLOTH_K, recRainGain, rainHush } from './rainRec';
 import { heightAt as gh } from '../../shared/terrain';
 import type { RadioSystem } from '../radio/radio';
 import { hyp, hyp3 } from '../core/hyp';
@@ -46,8 +46,10 @@ const JAY_HOURS: [number, number][] = [[0, 0], [6, 0.4], [9, 1], [12, 0.6], [18,
 /** The Flatiron corner wind, one knob: `strength` scales every term (gust depth and speed, the earlier whistle, the wind
  *  bed, buffeting; 0 = off, 1 = as heard in shots/audio/madison_ab.ogg), `radius` is how far from the prow it reaches (m). */
 export const FLATIRON_WIND = { strength: 1, radius: 70 };
+/** Steam vent level at full leak. */
+const STEAM_K = 0.26;
 type EmitterKind = 'grating' | 'steam' | 'ac' | 'neon' | 'radio' | 'downspout' | 'drain' | 'hydrant';
-interface Emitter { h?: FlowHandle | null; /** part of the Madison Square slice (off on the A side) */ slice?: boolean; kind: EmitterKind; x: number; y: number; z: number; seed: number; ref?: Grating; voice?: Voice; station?: string; bar?: boolean; nx?: number; nz?: number; dripT?: number }
+interface Emitter { /** steam: a stack, and how much it leaks (0..1) */ stack?: boolean; strength?: number; h?: FlowHandle | null; /** part of the Madison Square slice (off on the A side) */ slice?: boolean; kind: EmitterKind; x: number; y: number; z: number; seed: number; ref?: Grating; voice?: Voice; station?: string; bar?: boolean; nx?: number; nz?: number; dripT?: number }
 /** Event kinds that draw from rng2. */
 /** Share of the city roar's power given to the recorded distant-traffic wash, and its level match (realism-check). */
 const WASH_SHARE = 0.45, WASH_K = 1.87;
@@ -57,8 +59,8 @@ const UMB_K = 0.45;
 const AWN_K = 0.17, COVER_DUCK = 0.3;
 /** Recorded-only species, by hour (see events()). */
 const BIRDS3 = new Set(['cardinal', 'catbird', 'jay', 'crow', 'gull', 'mock', 'mockNight', 'grackle']);
-const NEW_EVENTS = new Set(['robin', 'dove', 'train', 'chess', 'flutter']);
-const KIND_RADIUS: Record<EmitterKind, number> = { grating: 75, steam: 70, ac: 45, neon: 32, radio: 55, downspout: 30, drain: 40, hydrant: 90 };
+const NEW_EVENTS = new Set(['gurgle', 'robin', 'dove', 'train', 'chess', 'flutter']);
+const KIND_RADIUS: Record<EmitterKind, number> = { grating: 75, steam: 16, ac: 45, neon: 32, radio: 55, downspout: 30, drain: 40, hydrant: 90 };
 const KIND_CAP: Record<EmitterKind, number> = { grating: 6, steam: 3, ac: 8, neon: 4, radio: 2, downspout: 4, drain: 2, hydrant: 1 };
 
 interface Mix { avenue: number; park: number; garment: number; fur: number; eighth: number; deuce: number; herald: number; night: number; dark: number; enclosure: number }
@@ -346,6 +348,23 @@ export class Ambience {
     this.stats.activeEmitters = this.active.size;
   }
 
+  /**
+   * The game's own steam vents (weather's STEAM_VENTS), in place of the ones placed here, so every hiss has its plume.
+   * `amount(minutes, wet, rain)`: how much steam shows (0..1); without it, the same shape is worked out here.
+   */
+  setSteamVents(vents: readonly { kind: string; x: number; z: number; strength: number }[], amount?: (minutes: number, wet: number, rain: number) => number) {
+    for (const e of [...this.active]) if (e.kind === 'steam') { e.voice?.stop(0.6); e.voice = undefined; this.active.delete(e); }
+    this.emitters = this.emitters.filter((e) => e.kind !== 'steam'); for (const [k, a] of this.grid) this.grid.set(k, a.filter((e) => e.kind !== 'steam'));
+    vents.forEach((v, i) => this.addEmitter({ kind: 'steam', x: v.x, y: v.kind === 'stack' ? 2.9 : 0.1, z: v.z, seed: 2300 + i * 37, stack: v.kind === 'stack', strength: v.strength }));
+    this.steamAmount = amount ?? null; this.fieldT = 0;
+  }
+  private steamAmount: ((minutes: number, wet: number, rain: number) => number) | null = null;
+  /** Level by how much it leaks and how wet the air is; heard to about 8 m, gone by 16. */
+  private steamGain(e: Emitter) {
+    const w = this.env.weather, l = this.env.vm.listener.position, d = hyp3(e.x - l[0], e.y - l[1], e.z - l[2]), u = Math.max(0, Math.min(1, (d - 6) / 10));
+    const am = this.steamAmount ? this.steamAmount(this.env.clock.minutes, w.wet, w.rain) : Math.min(1, 0.5 + 0.25 * w.wet + 0.2 * w.rain);
+    return STEAM_K * (e.stack ? 1.4 : 1) * (e.strength ?? 0.75) * am * (1 - u * u * (3 - 2 * u));
+  }
   /** The game opens (or shuts) a hydrant at x, z: an emitter there if none is within 3 m. */
   hydrant(x: number, z: number, open: boolean) {
     let e = this.emitters.find((m) => m.kind === 'hydrant' && hyp(m.x - x, m.z - z) < 3);
@@ -382,7 +401,7 @@ export class Ambience {
     let build: (ctx: BaseAudioContext) => SourceGraph; let gain = 1; let cat: 'subway' | 'emitter' | 'radio' = 'emitter';
     switch (e.kind) {
       case 'grating': build = (ctx) => gratingSource(ctx, noise, e.seed); cat = 'subway'; gain = 1; break;
-      case 'steam': build = (ctx) => steamSource(ctx, noise, e.seed); gain = 0.5; break;
+      case 'steam': build = (ctx) => steamSource(ctx, noise, e.seed, e.stack); gain = this.steamGain(e); break;
       case 'ac': build = (ctx) => acUnitSource(ctx, noise, e.seed, sag); gain = 0.35; break;
       case 'neon': build = (ctx) => humSource(ctx, noise); gain = 0.3; break;
       case 'downspout': build = (ctx) => (e.h = downspoutSource(ctx, noise, e.seed)); gain = 0.5; break;
@@ -581,6 +600,7 @@ export class Ambience {
     tp = this.lap('field', tp);
     for (const e of this.active) {
       if (e.kind === 'grating' && e.voice?.src) { const g = this.subway.gratingState(e.ref!); (e.voice.src as GratingHandle).set(g[0], g[1], g[2]); }
+      else if (e.kind === 'steam') e.voice?.setGain(this.steamGain(e));
       // Condensate dripping off AC units onto the sidewalk below.
       else if (e.kind === 'ac' && env.live && (e.dripT = (e.dripT ?? this.rng.range(1, 6)) - dt) <= 0) {
         e.dripT = this.rng.range(2.5, 9);
@@ -592,7 +612,7 @@ export class Ambience {
     const t = env.traffic, inside = env.interior ? 1 : 0;
     const pw = power === 'on' ? 1 : power === 'dim' ? 0.45 : 0;
     // Roar: whole-city bed. Brighter and louder by day, sags in a brownout (the city's hum drops out).
-    const roarLvl = (0.06 + 0.12 * curve(CURVE.traffic, h) + 0.05 * m.avenue * t.near) * (0.75 + 0.25 * pw);
+    const roarLvl = (0.06 + 0.12 * curve(CURVE.traffic, h) + 0.05 * m.avenue * t.near) * (0.75 + 0.25 * pw) * rainHush(env.weather.rain);
     const roarV = this.beds.roar.v; roarV.setGain(1); const washK = this.recBeds(roarLvl, inside);
     if (roarV.src) (roarV.src as RoarHandle).set(roarLvl * washK, 0.35 + 0.4 * m.avenue + 0.25 * (1 - m.enclosure));
     this.beds.hum.v.setGain(pw * (0.12 + 0.35 * m.dark + 0.4 * (m.eighth + m.deuce) * m.night));
@@ -659,6 +679,9 @@ export class Ambience {
     const cloth = env.recordings && !inside && !env.umbrella && rain > 0.02 ? this.recBed('cloth', 'rec.rain.cloth', 'weather', 4) : null;
     if (cloth) cloth.v.setGain(CLOTH_K * rain * (1 - env.cover)); else this.beds.cloth?.v.setGain(0);
     }
+    // The drain gurgles as the last of the water goes down: after the rain, not in it.
+    if (env.live && rain < 0.1 && this.flow > 0.04 && !inside) { let near: Emitter | null = null, nd = 30; for (const e of this.active) if (e.kind === 'drain') { const d = hyp(e.x - lx, e.z - lz); if (d < nd) { nd = d; near = e; } }
+      if (near && this.every('gurgle', 0.22, dt)) env.oneShot('drain.gurgle', { category: 'emitter', gain: 0.45 * Math.min(1, 0.5 + this.flow), at: [near.x, near.y, near.z], rate: this.rng2.range(0.88, 1.12) }); }
     this.updateProps();
     if (env.live) this.events(dt);
     this.lap("events", tp);
