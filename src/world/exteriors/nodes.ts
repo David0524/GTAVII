@@ -93,14 +93,18 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     let reflD: N = vec3(0.09, 0.09, 0.095);
     if (strip) {
       const Nh: N = normalize(vec3(normalWorld.x, 0, normalWorld.z)), vn: N = dot(V, Nh);
-      const R: N = V.sub(Nh.mul(vn.mul(2))), front: N = max(abs(vn), 0.08), tF: N = float(22).div(front);
+      const R: N = V.sub(Nh.mul(vn.mul(2))), front: N = max(abs(vn), 0.08), tF: N = float(30).div(front); // 23rd St, wall to wall
       const h: N = uv().y.add(0.55);                                       // glass uv y = metres above the 0.55 m bulkhead
       const fy: N = h.add(R.y.mul(tF)), along: N = dot(positionWorld.add(R.mul(tF)), vec3(Nh.z, 0, Nh.x.negate()));
-      const px: N = dist.add(tF).mul(0.0012 * 17).log2().add(2 + Math.log2(streetStripWidth() / 2048)).max(0);
-      const far22: N = texture(strip, vec2(along.div(120), fy.div(30).clamp(0.002, 0.998))).level(px).rgb;
+      const px: N = dist.add(tF).mul(0.0012 * 17).log2().add(1 + Math.log2(streetStripWidth() / 2048)).max(0);
+      // drawn plate glass is never flat: each pane bends the image its own slow way, so the windows across don't line up
+      const pane: N = floor(dot(positionWorld, vec3(Nh.z, 0, Nh.x.negate())).div(1.9));
+      const bend: N = sin(h.mul(2.7).add(pane.mul(1.7)).add(sin(along.mul(0.31)).mul(1.3))), bendY: N = sin(along.mul(0.55).add(pane.mul(2.3)));
+      const tone: N = sin(along.mul(0.23)).mul(sin(along.mul(0.071).add(1.3))).mul(0.3).add(0.8); // one front in sun, the next in shade
+      const far22: N = texture(strip, vec2(along.add(bend.mul(0.55)).div(120), fy.add(bendY.mul(0.45)).div(30).clamp(0.002, 0.998))).level(px).rgb.mul(tone);
       const gx: N = h.div(max(R.y.negate(), 0.02)).mul(front);             // metres out where a falling ray lands
       const ground: N = mix(vec3(0.07, 0.068, 0.064), vec3(0.035, 0.035, 0.037), smoothstep(4.5, 6.5, gx)); // pavement in the building's own shade, road: dark enough that the window goods show through
-      reflD = mix(mix(ground, far22, smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(16, 24, fy));
+      reflD = mix(mix(ground, far22, smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(15, 21, fy));
     }
     // a grimy film: vertical run-down streaks and broad blotches
     const along2: N = positionWorld.x.add(positionWorld.z);
@@ -108,8 +112,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // day: the street dominates and the room shows where the reflection is dark; night: the lit room, a faint sheen
     const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt)), day);
     const reflY: N = dot(reflD, vec3(0.3, 0.59, 0.11));
+    // the pane's two faces reflect ~8% head-on, rising to all of it at grazing: half the old strength head-on (oversight,
+    // live boards: "a pale sheet pasted over the top third"), the old strength from about 65 degrees off
+    const cosV: N = abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))));
+    const graze: N = smoothstep(0.95, 0.4, cosV).mul(0.55).add(0.45);
     room.emissiveNode = mix(near, room.emissiveNode, far);
-    room.opacityNode = mix(clamp(F.mul(0.85).add(dirt).add(mix(float(0.03), reflY.mul(2.2).add(0.18).min(0.75), day)), 0, 1), float(1), far);
+    room.opacityNode = mix(clamp(F.mul(0.85).add(dirt).add(mix(float(0.03), reflY.mul(2.2).add(0.18).min(0.75).mul(graze), day)), 0, 1), float(1), far);
     return room;
   }
   if (def.kind === 'spikes') {
@@ -562,7 +570,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const uvT: N = uv().div(K(def.tile));
     let alb: N = texture(maps.albedo, uvT).rgb.mul(K3(def.tint ?? [1, 1, 1]));
     const orm: N = texture(maps.orm, uvT);
-    let rough: N = clamp(orm.g.mul(K(def.roughness !== undefined ? 0 : def.roughMul ?? 1)).add(K(def.roughness ?? 0)), 0.05, 1); // a fixed roughness = the map times 0, plus it
+    let rough: N = clamp(orm.g.mul(K(def.roughness !== undefined ? 0 : def.roughMul ?? 1)).add(K(def.roughness ?? 0)), K(def.enamel ? 0.4 : 0.05), 1); // a fixed roughness = the map times 0, plus it
     if (def.kind === 'rustic') {
       // rusticated ashlar: deep horizontal channels every 0.55 m, vertical joints every 1.2 m (staggered), shaded dark
       const v: N = uv().y, cv: N = fract(v.div(0.55)), course: N = floor(v.div(0.55));
@@ -589,7 +597,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.colorNode = alb.mul(vc);
     m.normalNode = normalMap(texture(maps.normal, uvT), vec2(K(def.normalScale ?? 1)));
     m.roughnessNode = rough;
-    m.metalnessNode = max(K(def.metalness ?? 0), orm.b);
+    m.metalnessNode = max(K(def.metalness ?? 0), orm.b.mul(K(def.enamel ? 0 : 1))); // enamel: the map's bare-metal chips lose their diffuse (black by day) and glint (white speckle)
     m.aoNode = orm.r;
     // + a faint sodium bounce at night: the lamp field covers the pools; this is the general warm wash street lighting
     // leaves on 1974 masonry above them (the 23:00 facades read dead dark without it)

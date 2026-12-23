@@ -12,6 +12,8 @@ export interface ExtMat {
   roughness?: number; roughMul?: number; metalness?: number;
   /** large-scale 1974 weathering on textured masonry (0..1): soot patches, rain-washed streaks, a tone that drifts storey by storey */
   weather?: number;
+  /** paint over the set's metal: no metalness from the map, roughness at least 0.4 */
+  enamel?: boolean;
   normalScale?: number; doubleSide?: boolean;
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
@@ -41,11 +43,11 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.55, 0.56, 0.6] },
   iron: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.35, 0.33, 0.32], roughMul: 0.9, doubleSide: true },
   roof: { set: 'textures/materials/tar_roof', tile: 3.0, tint: [0.7, 0.7, 0.7] },
-  shopfront: { set: 'textures/materials/cast_iron_painted', tile: 1.5, tint: [0.21, 0.3, 0.24], roughMul: 0.75, weather: 0.35 }, // storefront frames and bulkheads: deep green enamel over cast iron and wood, glossier than masonry, chipped and grimed (live boards read flat dark brown at 0.16 0.22 0.18)
+  shopfront: { set: 'textures/materials/cast_iron_painted', tile: 1.5, tint: [0.3, 0.42, 0.34], roughMul: 0.75, weather: 0.35, enamel: true }, // storefront frames and bulkheads: green enamel over cast iron and wood, glossier than masonry, chipped and grimed (0.21 0.3 0.24 with the map's metalness read near-black by day)
   sash: { set: null, tile: 1, color: [0.11, 0.1, 0.085], roughness: 0.55, doubleSide: true },
   glass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.08, metalness: 0.0, litEmissive: [1.0, 0.68, 0.36], kind: 'window', room: { depth: 4.2, extraHalf: 1.1, floor: -0.85, ceil: 2.6 } },
   shopglass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.06, metalness: 0.0, litEmissive: [1.0, 0.8, 0.55], kind: 'shop', room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } },
-  acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.86, 0.82, 0.72], roughMul: 1.0 } /* lighter beige enamel: must read against the brick at 40 m */,
+  acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.86, 0.82, 0.72], roughMul: 1.0, enamel: true } /* lighter beige enamel: must read against the brick at 40 m */,
   awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
   gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.5, 0.5, 0.52], roughMul: 0.8, metalness: 0.3, kind: 'gate' },
   brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [0.78, 0.95, 0.95], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
@@ -61,7 +63,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   kiosk: { set: null, tile: 1, color: [0.1, 0.18, 0.11], roughness: 0.7 }, // flat newsstand green (the peeling-paint set read as camouflage at 10 m)
   papers: { set: null, tile: 1, png: 'textures/exteriors/signs/papers.png', roughness: 0.85 },
   hydrant: { set: 'textures/exteriors/iron_black', tile: 0.6, tint: [1.4, 1.4, 1.35], roughMul: 0.8, metalness: 0.2 },
-  mailbox: { set: 'textures/materials/cast_iron_painted', tile: 0.8, tint: [0.1, 0.17, 0.36], roughMul: 0.9 },
+  mailbox: { set: 'textures/materials/cast_iron_painted', tile: 0.8, tint: [0.1, 0.17, 0.36], roughMul: 0.9, enamel: true },
   wire: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.1, 1.1, 1.1], roughMul: 0.7, metalness: 0.6, doubleSide: true },
   walkgrime: { set: null, tile: 1, color: [0.03, 0.028, 0.026], kind: 'walkgrime' },
   vault: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.3, 1.25, 1.2], roughMul: 0.7, metalness: 0.5, kind: 'gate' },
