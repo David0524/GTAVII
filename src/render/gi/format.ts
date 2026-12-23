@@ -35,6 +35,8 @@ export interface GiHeader {
 export const SKY_BYTES = 4, LAYER_BYTES = 6;
 /** quantizer budgets (in 1/255) per channel: [a, bx, by, bz] of the sky, [r, g, b, bx, by, bz] of a layer */
 export const QUANT = { sky: [1, 2, 2, 2], layer: [1.6, 1.6, 1.6, 4, 4, 4] };
+/** a layer whose brightest probe is dim (dawn's sun) gets coarser steps in proportion: its light is lost in the sky's anyway */
+export const quantOf = (l: { peak: number }) => { const k = Math.min(6, Math.max(1, 0.1 / l.peak)); return QUANT.layer.map((q) => q * k); };
 /** a bit per probe, in probe order */
 export const packBits = (m: Uint8Array) => { const o = new Uint8Array(Math.ceil(m.length / 8)); m.forEach((v, i) => { if (v) o[i >> 3] |= 1 << (i & 7); }); return o; };
 export const probeCount = (g: GiGrid) => g.dims[0] * g.dims[1] * g.dims[2];

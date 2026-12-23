@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { decodeChannel, encodeChannel } from '../../src/render/gi/codec';
-import { encodeLayer, encodeSky, fromS8, LAYER_BYTES, packBits, packFile, probeCount, QUANT, SKY_BYTES, type GiHeader } from '../../src/render/gi/format';
+import { encodeLayer, encodeSky, fromS8, LAYER_BYTES, packBits, packFile, probeCount, QUANT, quantOf, SKY_BYTES, type GiHeader } from '../../src/render/gi/format';
 
 export interface RawBake { sky: Float32Array; a: Float32Array; b: Float32Array; seen: Uint8Array }
 export function encodeFile(h: GiHeader, r: RawBake, out: string, log: (s: string) => void) {
@@ -17,7 +17,7 @@ export function encodeFile(h: GiHeader, r: RawBake, out: string, log: (s: string
     const n = probeCount(g), rec: [string, number, Uint8Array, number[]][] = [], sky = new Uint8Array(n * SKY_BYTES);
     for (let p = 0; p < n; p++) { const q = (base + p) * 4; encodeSky(r.sky[q], r.sky[q + 1], r.sky[q + 2], r.sky[q + 3], sky, p * SKY_BYTES); }
     rec.push(['sky', SKY_BYTES, sky, QUANT.sky]);
-    h.layers.forEach((l, i) => { const u = new Uint8Array(n * LAYER_BYTES); for (let p = 0; p < n; p++) { const q = (base + p) * Z + i * 3; encodeLayer(r.a, q, r.b, q, l.peak, u, p * LAYER_BYTES); } rec.push([l.name, LAYER_BYTES, u, QUANT.layer]); });
+    h.layers.forEach((l, i) => { const u = new Uint8Array(n * LAYER_BYTES); for (let p = 0; p < n; p++) { const q = (base + p) * Z + i * 3; encodeLayer(r.a, q, r.b, q, l.peak, u, p * LAYER_BYTES); } rec.push([l.name, LAYER_BYTES, u, quantOf(l)]); });
     parts.push(packBits(r.seen.subarray(base, base + n)));
     for (const [name, st, u, Q] of rec) {
       const back = new Uint8Array(u.length);

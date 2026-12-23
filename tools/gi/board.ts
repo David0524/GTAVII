@@ -58,7 +58,7 @@ async function one(gi: string): Promise<{ tiles: Tile[]; boot: any; errs: string
   const shoot = async (shots: string[], times: string[], weathers: string[], name: string) => {
   for (const s of shots) for (const time of times) for (const w of weathers) {
     const S = SHOTS[s], d = S.to.map((v, i) => v - S.from[i]);
-    await page.evaluate(({ from, yaw, pitch, m, w }) => { const T = (window as any).__T74; T.setCamera(from[0], from[1] + 0.15 + (T.world.heightAt?.(from[0], from[2]) ?? 0), from[2], yaw, pitch); T.worldClock.minutes = m; T.worldClock.weather = w; },
+    await page.evaluate(({ from, yaw, pitch, m, w }) => { const T = (window as any).__T74; T.setCamera(from[0], from[1] + 0.15 + (T.world.heightAt?.(from[0], from[2]) ?? 0), from[2], yaw, pitch); T.worldClock.minutes = m; T.worldClock.weather = w; T.atmosphere.overcast = w === 'clear' ? 0 : 1; },
       { from: S.from, yaw: (Math.atan2(-d[0], -d[2]) * 180) / Math.PI, pitch: (Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180) / Math.PI, m: Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), w });
     // settled: weather eased, light volume uploaded, every program linked, then some more frames (TAA, cascades)
     const tick = setInterval(() => { void page.evaluate(() => { const T = (window as any).__T74; return `overcast ${T.atmosphere.overcast.toFixed(2)}, links ${T.links.pending()}, world ${T.world.idle}, gi ${T.gi ? `${T.gi.stats.ready}/${T.gi.busy}/${T.gi.stats.relights}` : '-'}, frames ${T.drawnFrames}`; }).then((x) => say(`gi=${gi}: waiting: ${x}`)).catch(() => undefined); }, 15_000);
