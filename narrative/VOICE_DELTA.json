@@ -4922,6 +4922,286 @@
    "text": "Same corner. Same dog. He nodded."
   },
   {
+   "file": "content/dialogue/side_chop_list_2.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "horrified",
+   "speaker": "npc.stickup_man",
+   "text": "That's Duke's car. That's Duke's own car. He's on the phone right now, reporting it."
+  },
+  {
+   "file": "content/dialogue/side_chop_list_2.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "low",
+   "speaker": "npc.stickup_man",
+   "text": "He put it on the list himself. Insurance. He forgot to tell us where he parks."
+  },
+  {
+   "file": "content/dialogue/side_chop_list_2.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "impressed",
+   "speaker": "npc.stickup_man",
+   "text": "Six thousand for the night. And he says bring back the hat that was on the seat."
+  },
+  {
+   "file": "content/dialogue/side_coop_thief_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "tender",
+   "speaker": "char.ignatz_hallisey",
+   "text": "You ran four roofs for the Admiral? He flew home an hour ago. He's asleep."
+  },
+  {
+   "file": "content/dialogue/side_coop_thief_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "wry",
+   "speaker": "char.ignatz_hallisey",
+   "text": "This one's a street pigeon. The man stole a pigeon nobody owns."
+  },
+  {
+   "file": "content/dialogue/side_coop_thief_1.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "warm",
+   "speaker": "char.ignatz_hallisey",
+   "text": "Seventy-five, for your knees. And Sunday, bet on the Admiral. He's had his exercise."
+  },
+  {
+   "file": "content/dialogue/side_hack_fare.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "brisk",
+   "speaker": "npc.cab_fare_businessman",
+   "text": "Left on Thirty-Fourth. Down Eighth. Here. No. Wait. This is my old address."
+  },
+  {
+   "file": "content/dialogue/side_hack_fare.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "quiet",
+   "speaker": "npc.cab_fare_businessman",
+   "text": "I moved out Tuesday. She kept the place. Forty years, I just say it."
+  },
+  {
+   "file": "content/dialogue/side_hack_fare.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "wry",
+   "speaker": "npc.cab_fare_businessman",
+   "text": "Keep the change. I'll walk. I should learn where I live."
+  },
+  {
+   "file": "content/dialogue/side_locksmith_3.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "quiet",
+   "speaker": "char.otto_krause",
+   "text": "She opened the box. Forty letters, all to her. He never mailed one."
+  },
+  {
+   "file": "content/dialogue/side_locksmith_3.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "gentle",
+   "speaker": "char.otto_krause",
+   "text": "Married thirty-one years, and shy. Three locks, he was so shy."
+  },
+  {
+   "file": "content/dialogue/side_locksmith_3.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "gentle",
+   "speaker": "char.otto_krause",
+   "text": "She paid double. She says, put the locks back."
+  },
+  {
+   "file": "content/dialogue/side_old_beat_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "low",
+   "speaker": "char.pat_kearney",
+   "text": "Eddie Duffy's in the back. Forty, and somebody took him in for directing traffic."
+  },
+  {
+   "file": "content/dialogue/side_old_beat_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "low",
+   "speaker": "char.pat_kearney",
+   "text": "I can't walk him out in uniform. You can walk him home. Go past his old man's corner."
+  },
+  {
+   "file": "content/dialogue/side_old_beat_2.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "quiet",
+   "speaker": "char.pat_kearney",
+   "text": "His father had this corner in '49. Never took a dime. Died poor. Eddie kept the cap."
+  },
+  {
+   "file": "content/dialogue/side_old_beat_3.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "gruff",
+   "speaker": "char.pat_kearney",
+   "text": "Got a complaint about Eddie. From a cabbie. He wants to know when he's coming back."
+  },
+  {
+   "file": "content/dialogue/side_old_beat_3.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "wry",
+   "speaker": "char.pat_kearney",
+   "text": "Two hours, and Eighth Avenue never moved so good. We'll have to stop him again."
+  },
+  {
+   "file": "content/dialogue/side_platform_dip_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "puzzled",
+   "speaker": "npc.subway_rider",
+   "text": "That's not mine. Mine's right here. I was buying a token."
+  },
+  {
+   "file": "content/dialogue/side_platform_dip_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "delighted",
+   "speaker": "npc.subway_rider",
+   "text": "Look inside. Isn't that you?"
+  },
+  {
+   "file": "content/dialogue/side_platform_dip_1.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "delighted",
+   "speaker": "npc.subway_rider",
+   "text": "Here's forty. I never saw anybody chase a thief for their own wallet."
+  },
+  {
+   "file": "content/dialogue/side_purse_snatch_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "kind",
+   "speaker": "npc.shopper",
+   "text": "Oh, you're sweet. That's the decoy, honey. The real one's in my girdle."
+  },
+  {
+   "file": "content/dialogue/side_purse_snatch_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "matter-of-fact",
+   "speaker": "npc.shopper",
+   "text": "There's nothing in it but a sandwich. He looked thin. They all look thin."
+  },
+  {
+   "file": "content/dialogue/side_purse_snatch_1.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "brisk",
+   "speaker": "npc.shopper",
+   "text": "Fifty for your trouble. If you see him again, tell him it's egg salad."
+  },
+  {
+   "file": "content/dialogue/side_rent_day_1.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "dry",
+   "speaker": "char.eleni_varelas",
+   "text": "Twenty-Ninth has a burst pipe. The Corwin paid on time. Be ashamed of both."
+  },
+  {
+   "file": "content/dialogue/side_rent_day_1.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "tired",
+   "speaker": "char.nick_varelas",
+   "text": "The pipe first. A pipe doesn't lie about what it wants."
+  },
+  {
+   "file": "content/dialogue/side_rent_day_3.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "inner",
+   "speaker": "char.nick_varelas",
+   "text": "The Corwin. Eleven floors. It pays me every month, and I've never been inside."
+  },
+  {
+   "file": "content/dialogue/side_rent_day_3.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "friendly",
+   "speaker": "npc.sro_resident",
+   "text": "You lost, mister? You look like a man who needs a room."
+  },
+  {
+   "file": "content/dialogue/side_rent_day_3.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "low",
+   "speaker": "char.nick_varelas",
+   "text": "No. Only looking."
+  },
+  {
+   "file": "content/dialogue/side_rent_day_3.json",
+   "id": "l4",
+   "at": "lines[3]",
+   "emotion": "friendly",
+   "speaker": "npc.sro_resident",
+   "text": "Don't take one here. The landlord's a bum. Nobody's ever met him."
+  },
+  {
+   "file": "content/dialogue/side_rent_day_3.json",
+   "id": "l5",
+   "at": "lines[4]",
+   "emotion": "dry",
+   "speaker": "npc.sro_resident",
+   "text": "You again. Go on in. Just don't sit in Mrs. Pruitt's chair."
+  },
+  {
+   "file": "content/dialogue/side_skip_board_3.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "gruff",
+   "speaker": "char.bondsman_rizzo",
+   "text": "Vinnie! Your mother called. She says happy birthday, and don't run with your asthma."
+  },
+  {
+   "file": "content/dialogue/side_skip_board_3.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "wounded",
+   "speaker": "npc.park_dealer",
+   "text": "She told you where I was."
+  },
+  {
+   "file": "content/dialogue/side_skip_board_3.json",
+   "id": "l3",
+   "at": "lines[2]",
+   "emotion": "dry",
+   "speaker": "char.bondsman_rizzo",
+   "text": "She wanted the ten percent. I said, lady, there's a line. Seventy-five hundred, yours."
+  },
+  {
+   "file": "content/dialogue/side_three_am_phone_2.json",
+   "id": "l1",
+   "at": "lines[0]",
+   "emotion": "whisper",
+   "speaker": "npc.office_cleaner",
+   "text": "(Payphone) You took the picture. Good. He counts the paper clips. He never counts me."
+  },
+  {
+   "file": "content/dialogue/side_three_am_phone_2.json",
+   "id": "l2",
+   "at": "lines[1]",
+   "emotion": "tired",
+   "speaker": "npc.office_cleaner",
+   "text": "(Payphone) Go to bed. One of us should."
+  },
+  {
    "file": "content/fails.json",
    "id": "f1",
    "at": "own.mission.dusk_on_broadway#o7.fail[0]",
@@ -7668,6 +7948,42 @@
    "id": "l3",
    "speaker": "char.teddy_arce",
    "text": "Dusk on Broadway. Same corner. Long enough now the dogs know me by name."
+  },
+  {
+   "file": "content/dialogue/side_hack_fare.json",
+   "id": "l1",
+   "speaker": "npc.cab_fare_businessman",
+   "text": "Left on Thirty-Fourth. Down Eighth. Here. Keep the change, you know the streets."
+  },
+  {
+   "file": "content/dialogue/side_old_beat_1.json",
+   "id": "l1",
+   "speaker": "char.pat_kearney",
+   "text": "Son. Old Mrs. Duffy's boy got picked up. He's simple. Wrong place, wrong week."
+  },
+  {
+   "file": "content/dialogue/side_old_beat_1.json",
+   "id": "l2",
+   "speaker": "char.pat_kearney",
+   "text": "I can't walk him out in uniform. You can walk him home."
+  },
+  {
+   "file": "content/dialogue/side_old_beat_2.json",
+   "id": "l1",
+   "speaker": "char.pat_kearney",
+   "text": "His father walked a beat with me in '49. Never took a dime. Died poor. That's the story."
+  },
+  {
+   "file": "content/dialogue/side_rent_day_1.json",
+   "id": "l1",
+   "speaker": "char.eleni_varelas",
+   "text": "Twenty-Ninth: a burst pipe. Thirty-Seventh: a cop wants 'inspection money'. Pick one."
+  },
+  {
+   "file": "content/dialogue/side_rent_day_1.json",
+   "id": "l2",
+   "speaker": "char.nick_varelas",
+   "text": "The pipe. The pipe doesn't lie about what it wants."
   }
  ]
 }

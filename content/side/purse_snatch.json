@@ -64,6 +64,12 @@
       "to": "W 34th St & 7th Ave",
       "item": "item.purse",
       "radius": 15
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "She doesn't look worried",
+      "script": "dlg.side_purse_snatch_1"
     }
   ],
   "fail": [],

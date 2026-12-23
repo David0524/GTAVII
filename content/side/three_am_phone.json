@@ -44,6 +44,12 @@
       "subject": "npc.carrier_muscle",
       "minScreenFraction": 0.05,
       "at": "W 36th St & 9th Ave, SW corner"
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "The payphone on this corner rings",
+      "script": "dlg.side_three_am_phone_2"
     }
   ],
   "fail": [],

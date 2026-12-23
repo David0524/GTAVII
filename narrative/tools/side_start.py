@@ -89,4 +89,4 @@ def apply_side(d):
     if key in REQUIRES:
         rq = d.setdefault("requires", {})
         for k, v in REQUIRES[key].items():
-            rq[k] = sorted(set(rq.get(k, [])) | set(v))
+            rq[k] = v if k == "timeWindow" else sorted(set(rq.get(k, [])) | set(v))   # a window has an order

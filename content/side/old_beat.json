@@ -37,6 +37,13 @@
       "text": "Back to Kearney at Midtown Central",
       "to": "loc.station_house",
       "radius": 20
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Kearney has a complaint",
+      "script": "dlg.side_old_beat_3",
+      "marker": "interior.station_house_desk"
     }
   ],
   "fail": [],

@@ -88,6 +88,14 @@
       "text": "Hand him in at Abend's",
       "to": "loc.bail_bonds",
       "radius": 20
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Collect your ten percent",
+      "script": "dlg.side_skip_board_3",
+      "marker": "interior.abend_bail",
+      "requireNoHeat": true
     }
   ],
   "fail": [],

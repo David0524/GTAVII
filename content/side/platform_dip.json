@@ -59,6 +59,12 @@
       "to": "8th Ave & W 33rd St",
       "item": "item.lifted_wallet",
       "radius": 15
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "The commuter checks the wallet",
+      "script": "dlg.side_platform_dip_1"
     }
   ],
   "fail": [],

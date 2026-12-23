@@ -220,7 +220,9 @@ DLG = {
  "dlg.side_stunt_2": [("npc.film_ad", "bullhorn", "Cut! Print it! Who are you? Never mind. Same time tomorrow!")],
  "dlg.side_ticker_1": [("npc.ticker_editor", "rapid", "Ten bucks a print. Seventy-five if you beat the press car. Never the dead. I mean it."),
                        ("npc.ticker_editor", "rapid", "Radio's on. Listen to the cops. They'll tell you where the news is.")],
- "dlg.side_hack_fare": [("npc.cab_fare_businessman", "brisk", "Left on Thirty-Fourth. Down Eighth. Here. Keep the change, you know the streets.")],
+ "dlg.side_hack_fare": [("npc.cab_fare_businessman", "brisk", "Left on Thirty-Fourth. Down Eighth. Here. No. Wait. This is my old address."),
+  ("npc.cab_fare_businessman", "quiet", "I moved out Tuesday. She kept the place. Forty years, I just say it."),
+  ("npc.cab_fare_businessman", "wry", "Keep the change. I'll walk. I should learn where I live.")],
  "dlg.side_postcards": [("char.odessa_pruitt", "quiet", "'Marseille, 1921. Now I put garlic in everything. Sorry, crew.' That's Walter."),
                         ("char.odessa_pruitt", "moved", "Put it on the wall, Mr. Arce. Next to the radio. He'd like the company.")]}
 for x in P:

@@ -59,6 +59,12 @@
       "to": "W 29th St & 8th Ave",
       "item": "item.champion_pigeon",
       "radius": 15
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Show Hallisey what's in the box",
+      "script": "dlg.side_coop_thief_1"
     }
   ],
   "fail": [],

@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_platform_dip_1",
+  "context": "The commuter, wallet in hand, looking at the one you brought back.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.subway_rider",
+      "emotion": "puzzled",
+      "text": "That's not mine. Mine's right here. I was buying a token."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.subway_rider",
+      "emotion": "delighted",
+      "text": "Look inside. Isn't that you?"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.subway_rider",
+      "emotion": "delighted",
+      "text": "Here's forty. I never saw anybody chase a thief for their own wallet."
+    }
+  ]
+}
