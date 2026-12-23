@@ -32,7 +32,7 @@ for (const parts of Object.values(HERO_GROUPS)) for (const id of parts) for (con
     s.a += w; s.g += w * g; if ((P[i + 1] + P[j + 1] + P[k + 1]) / 3 < 5) { s.la += w; s.low += w * g; }
   }
 }
-console.log('exteriors kit (5 hero blocks)   area m²   clean%   grime    drawn%   below 5 m: grime  drawn%');
+console.log('exteriors kit (hero fronts)     area m²   clean%   grime    drawn%   below 5 m: grime  drawn%');
 for (const [k, s] of [...acc].sort((a, b) => b[1].a - a[1].a)) {
   const d = EXT_MATS[k as MatKey]; if (d.kind === 'window' || d.kind === 'shop' || !(d.set || d.color)) continue;
   const rgb = d.set ? SETS[d.set].map((v, c) => v * (d.tint?.[c] ?? 1)) : d.color!, base = Y(rgb), g = s.g / s.a, l = s.la ? s.low / s.la : NaN;

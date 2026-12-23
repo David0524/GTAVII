@@ -40,7 +40,7 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
     if (job.kind === 'hero') {
       const ids = HERO_GROUPS[job.id] ?? [job.id];
       oy = heroBaseY(HERO_BUILDINGS[ids[0]]); // a group shares one base (the penthouse sits on the tower's roof via spec.base)
-      arrays = merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy!, {
+      arrays = merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
         night: true, seed: job.seed, lod: job.lod, clearGlass: true,
         bays: (f: number) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } },
       }).kit.finish()));

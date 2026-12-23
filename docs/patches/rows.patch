@@ -1,0 +1,36 @@
+--- a/src/world/ExteriorHeroes.ts
++++ b/src/world/ExteriorHeroes.ts
+@@ -51,8 +51,10 @@
+   const out: HeroCut[] = [];
+   for (const [id, parts] of Object.entries(HERO_GROUPS)) {
+     const spec = HERO_BUILDINGS[parts[0]]; if (!spec) continue;
++    // a row (exteriors' ROWS) is several houses side by side: cut every ground-level part's walls, not only the first's
++    const fs = parts.filter((p) => !HERO_BUILDINGS[p].base).flatMap((p) => HERO_BUILDINGS[p].faces);
+     const bb = parts.map((p) => HERO_BUILDINGS[p].bbox).reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])]);
+-    const faces = (grow: number): Rect[] => spec.faces.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - grow, Math.max(f.a[0], f.b[0]) + grow, Math.min(f.a[1], f.b[1]) - grow, Math.max(f.a[1], f.b[1]) + grow]);
++    const faces = (grow: number): Rect[] => fs.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - grow, Math.max(f.a[0], f.b[0]) + grow, Math.min(f.a[1], f.b[1]) - grow, Math.max(f.a[1], f.b[1]) + grow]);
+     const byFaces = spec.collapse === 'faces';
+     out.push({ id, rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
+   }
+--- a/src/world/heroWorker.ts
++++ b/src/world/heroWorker.ts
+@@ -40,7 +40,7 @@
+     if (job.kind === 'hero') {
+       const ids = HERO_GROUPS[job.id] ?? [job.id];
+       oy = heroBaseY(HERO_BUILDINGS[ids[0]]); // a group shares one base (the penthouse sits on the tower's roof via spec.base)
+-      arrays = merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy!, {
++      arrays = merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
+         night: true, seed: job.seed, lod: job.lod, clearGlass: true,
+         bays: (f: number) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } },
+       }).kit.finish()));
+--- a/src/world/heroCut.ts
++++ b/src/world/heroCut.ts
+@@ -56,7 +56,7 @@
+   const rects = mine.flatMap((c) => c.rects.map(local)), detailRects = mine.flatMap((c) => c.detailRects.map(local));
+   const b = cutMesh(mesh.buildings, rects);
+   mesh.buildings = b.m;
+-  mesh.props = cutMesh(mesh.props, rects).m;
++  mesh.props = cutMesh(mesh.props, detailRects).m; // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
+   mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched
+   mesh.spill = cutMesh(mesh.spill, rects).m;
+   mesh.marquee = cutMesh(mesh.marquee, rects).m;

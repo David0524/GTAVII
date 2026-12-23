@@ -11,8 +11,10 @@
  *   mailbox    the domed street collection box on legs, painted (1971 postal blue), a pull-down chute
  * Printed matter is an atlas (tools/exteriors/papers.py, the game's parody mastheads and headlines).
  */
-import { Kit, frame } from './kit';
+import { Kit, frame, type MatKey } from './kit';
 import { SLICE_CLUTTER } from './curbClutter';
+import { GLYPHS } from './glyphs';
+import { pavePool } from './facade';
 
 /** papers atlas tile (4×4): u0, v0 of tile k (row-major from the top), flipY-aware (v up) */
 const tile = (k: number): [number, number] => [(k % 4) / 4, 1 - (Math.floor(k / 4) + 1) / 4];
@@ -362,6 +364,9 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
         const za = z, zb4 = Math.min(z1 - 0.2, z + step);
         band(sx < 0 ? 2 : 3, sx, za, zb4, 0.32, ((i + (sx < 0 ? 0 : 1)) % 2) * 0.5);
         band(sx < 0 ? 3 : 2, sx, za, zb4, 0.9, ((i + (sx < 0 ? 1 : 0)) % 2) * 0.5);
+        band(sx < 0 ? 2 : 3, sx, za, zb4, 1.5, ((i + 1) % 2) * 0.5); // above the green course: small tags up to ~2 m (reference density)
+        // DOCUMERICA 548271 runs to ~2.6-3 m: a fourth, sparser band (every other column) for the reach-up pieces
+        if (i % 2 === (sx < 0 ? 0 : 1)) band(sx < 0 ? 3 : 2, sx, za, zb4, 2.1, 0.25);
       }
     }
     quad(0, -hw + 0.05, hw - 0.05, yB + 0.3, yB + 0.3 + 0.42, (t, v) => [0.1 + t * 0.7, 1 - 3 / 4 + v * 0.25], G(yB + 0.5, z0) * 1.1);
@@ -370,8 +375,9 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
       const one = (cell: number, sx: -1 | 0 | 1, c: number, h: number, w: number) => {
         const y0 = sx === 0 ? yB + h : Math.min(ys(c) + h, -0.04 - w); quad(sx, c - w / 2, c + w / 2, y0, y0 + w, cellUV(cell), G(y0, sx === 0 ? z0 : c) * 1.15);
       };
-      one(0, -1, 1.0, 1.0, 0.55); one(4, -1, -0.4, 1.0, 0.48); one(1, -1, -1.85, 0.55, 0.5);
-      one(2, 1, 0.6, 1.0, 0.5); one(3, 1, -0.7, 1.05, 0.42); one(7, 1, -1.8, 1.35, 0.4);
+      // the thin single tags only (the fat spray and bubble cells 0 and 3 read as stickers: oversight)
+      one(4, -1, -0.4, 1.0, 0.48); one(1, -1, -1.85, 0.55, 0.5);
+      one(2, 1, 0.6, 1.0, 0.5); one(7, 1, -1.8, 1.35, 0.4);
       one(5, 0, -0.35, 1.62, 0.5); one(6, 0, 0.45, 0.95, 0.36);
     }
     k.uvMap = um0; k.grime = 0.8;
@@ -703,7 +709,69 @@ export function roofset(k: Kit, lod: 0 | 1 | 2, seed: number, w: number, d: numb
   k.f = f0; k.col = null; k.grime = 1;
 }
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+/** Standing sign letters: solid capitals `h` tall, centred on s, their feet at y, the back at depth d (LOD 2: faces only). */
+export function letters(k: Kit, mat: MatKey, text: string, s: number, y: number, d: number, h: number, thick: number, lod: 0 | 1 | 2, track = 0.06) {
+  const q = h / 1000, adv = (ch: string) => (ch === ' ' ? 330 : GLYPHS[ch]?.[0] ?? 0) * q + track * h;
+  let x = s - ([...text].reduce((n, ch) => n + adv(ch), 0) - track * h) / 2;
+  for (const ch of text) {
+    const g = GLYPHS[ch]; if (!g) { x += adv(ch); continue; }
+    const [, p, t, loops] = g, at = (i: number, dd: number): [number, number, number] => [x + p[i * 2] * q, y + p[i * 2 + 1] * q, dd];
+    for (let i = 0; i < t.length; i += 3) k.poly(mat, [at(t[i], d + thick), at(t[i + 1], d + thick), at(t[i + 2], d + thick)], [0, 0, 1]);
+    if (lod < 2) {
+      let o = 0; const keep = k.col; if (keep) k.col = [keep[0] * 0.45, keep[1] * 0.45, keep[2] * 0.45]; // the returns: a painted metal can
+      for (const n of loops) {
+        for (let i = 0; i < n; i++) { const a = o + i, b = o + ((i + 1) % n), ex = p[b * 2] - p[a * 2], ey = p[b * 2 + 1] - p[a * 2 + 1], l = Math.hypot(ex, ey) || 1; k.poly('roofkit', [at(a, d), at(b, d), at(b, d + thick), at(a, d + thick)], [ey / l, -ex / l, 0]); }
+        o += n;
+      }
+      k.col = keep;
+    }
+    x += adv(ch);
+  }
+}
+
+/** Penn Station's 8th Ave entrance under the Garden (1968): a flat bronze canopy with a lit soffit, opal letters standing on
+ *  its front edge, steel jambs and head round interiors' double doors, precast panels either side (plain steel and concrete: the painted-iron set rusted them). Local: s along the wall,
+ *  y from the door sill, +z out over the sidewalk; interiors' cut is 3.6 × 2.6 m and a transom slot 2.68–3.10 m, its doors
+ *  3.2 × 2.3 m. The wall is a gentle curve, so everything starts 0.3 m inside it. */
+export function pennentrance(k: Kit, lod: 0 | 1 | 2) {
+  const STEEL: [number, number, number] = [0.42, 0.41, 0.38], BRONZE: [number, number, number] = [0.085, 0.07, 0.052], CAST: [number, number, number] = [1.05, 1.1, 1.2], OPAL: [number, number, number] = [0.95, 0.9, 0.78];
+  // precast panels: open joints between them, a dark granite kick
+  for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) {
+    const a = 2.17 + i * 1.32, b = a + 1.3; k.col = CAST; k.grime = 0.85;
+    k.box('limestone_smooth', Math.min(sd * a, sd * b), Math.max(sd * a, sd * b), 0.42, 3.34, -0.3, 0.1, ['back'], 0.95, 0.7);
+    k.col = [0.07, 0.068, 0.066]; k.box('roofkit', Math.min(sd * a, sd * b), Math.max(sd * a, sd * b), -0.4, 0.4, -0.3, 0.13, ['back'], 1, 0.7);
+  }
+  // steel jambs, the head over the doors, the transom's mullions and the panel above it
+  k.col = STEEL; k.grime = 0.9;
+  for (const sd of [-1, 1]) k.box('roofkit', sd < 0 ? -2.15 : 1.6, sd < 0 ? -1.6 : 2.15, -0.4, 3.34, -0.3, 0.16, ['back'], 1, 0.75);
+  k.box('roofkit', -1.6, 1.6, 2.3, 2.68, -0.3, 0.06, ['back']);
+  k.box('roofkit', -1.6, 1.6, 3.1, 3.34, -0.3, 0.06, ['back']);
+  for (const s of lod === 2 ? [0] : [-0.8, 0, 0.8]) k.box('roofkit', s - 0.03, s + 0.03, 2.68, 3.1, -0.16, 0.02, ['back', 'top', 'bottom']);
+  // canopy: slab, a stepped fascia, the soffit in panels with recessed opal lights
+  const W = 4.85, D = 2.6, y0 = 3.36, y1 = 3.8;
+  k.col = BRONZE; k.grime = 1; k.box('roofkit', -W, W, y0, y1, -0.3, D, ['back', 'bottom'], 1, 0.85);
+  k.box('roofkit', -W - 0.04, W + 0.04, y1 - 0.07, y1, -0.3, D + 0.05, ['back']);
+  k.box('roofkit', -W - 0.04, W + 0.04, y0 - 0.02, y0 + 0.05, -0.3, D + 0.05, ['back']);
+  k.col = [0.5, 0.49, 0.45]; k.grime = 0.75;
+  if (lod === 2) k.box('roofkit', -W, W, y0 - 0.03, y0, -0.3, D, ['front', 'back', 'top', 'left', 'right']);
+  else for (let i = 0; i < 6; i++) { const a = -W + (i * 2 * W) / 6; k.box('roofkit', a + 0.02, a + (2 * W) / 6 - 0.02, y0 - 0.05, y0 - 0.02, -0.28, D - 0.02, ['back', 'top']); }
+  k.col = OPAL; k.grime = 1;
+  for (let i = 0; i < 6; i++) { const c = -W + ((i + 0.5) * 2 * W) / 6; for (const d of [0.75, 1.85]) k.poly('globe', [[c - 0.17, y0 - 0.054, d - 0.17], [c + 0.17, y0 - 0.054, d - 0.17], [c + 0.17, y0 - 0.054, d + 0.17], [c - 0.17, y0 - 0.054, d + 0.17]], [0, -1, 0]); }
+  // the light it throws on the sidewalk (the shop windows' pool)
+  k.rgb = [1.3, 4.2, 0.5]; k.uvMap = (s, _y, d) => [s, d - 0.02]; pavePool(k, -6.6, 6.6, 0.02, 4.2); k.rgb = null; k.uvMap = null;
+  // the name on the canopy's edge on a rail and stubs; the services on the fascia
+  k.col = BRONZE; k.box('roofkit', -4.7, 4.7, y1 + 0.05, y1 + 0.09, D - 0.12, D - 0.06, []);
+  if (lod < 2) for (let i = 0; i < 8; i++) { const s = -4.55 + i * 1.3; k.bar('roofkit', [s, y1, D - 0.09], [s, y1 + 0.06, D - 0.09], 0.03); k.bar('roofkit', [s, y1 + 0.42, D - 0.13], [s, y1, D - 0.55], 0.025); }
+  k.col = OPAL; letters(k, 'globe', 'PENNSYLVANIA STATION', 0, y1 + 0.09, D - 0.14, 0.49, 0.1, lod);
+  k.col = [0.7, 0.68, 0.6]; letters(k, 'roofkit', 'TRAINS · SUBWAY', 0, y0 + 0.11, D + 0.005, 0.2, 0.025, lod === 0 ? 0 : 2, 0.14);
+  k.col = null; k.grime = 1;
+}
+
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, pennentrance, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+
+/** One-off fronts outside the slice, for engine to place once near them (y = interiors' door sill): Penn Station's 8th Ave
+ *  doors in building 4188 (facing 8th Ave: local +z → (sin yaw, cos yaw)) */
+export const PLACED_FRONTS: PropPlacement[] = [{ id: 'pennentrance', x: -863.07, y: -2.75, z: -727.06, yaw: Math.atan2(-0.9936, 0.1127) }];
 
 /** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */
 export function buildSliceProps(items: [string, number, number, number][], hf: (x: number, z: number) => number, bbox: [number, number, number, number], lod: 0 | 1 | 2, kerb = 0.15) {

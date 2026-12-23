@@ -63,8 +63,9 @@ function addKit(acc: Acc, arrays: Partial<Record<MatKey, Arrays>>) {
 /** ExteriorHeroes.heroCuts (that module needs three and a DOM) */
 function heroCuts(): HeroCut[] {
   return Object.entries(HERO_GROUPS).map(([id, parts]) => {
+    const fs = parts.filter((p) => !HERO_BUILDINGS[p].base).flatMap((p) => HERO_BUILDINGS[p].faces); // a row is several houses side by side
     const spec = HERO_BUILDINGS[parts[0]], bb = parts.map((p) => HERO_BUILDINGS[p].bbox).reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])]);
-    const faces = (g: number): Rect[] => spec.faces.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - g, Math.max(f.a[0], f.b[0]) + g, Math.min(f.a[1], f.b[1]) - g, Math.max(f.a[1], f.b[1]) + g]);
+    const faces = (g: number): Rect[] => fs.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - g, Math.max(f.a[0], f.b[0]) + g, Math.min(f.a[1], f.b[1]) - g, Math.max(f.a[1], f.b[1]) + g]);
     const by = spec.collapse === 'faces';
     return { id, rects: by ? faces(0.35) : [bb as Rect], detailRects: by ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] };
   });
@@ -111,7 +112,7 @@ export async function buildScene(region: [number, number, number, number], conte
   let n0 = acc.f.length;
   for (const parts of Object.values(HERO_GROUPS)) {
     const oy = heroBaseY(HERO_BUILDINGS[parts[0]]);
-    for (const pid of parts) addKit(acc, buildHeroBuilding(HERO_BUILDINGS[pid], oy, { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish());
+    for (const pid of parts) addKit(acc, buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish());
   }
   log.push(`heroes: ${acc.f.length - n0} triangles`); n0 = acc.f.length;
   // street furniture big enough to shade its surroundings on the grid's scale
