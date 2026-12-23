@@ -14,8 +14,9 @@ import { ktx2Loader, loadTexture } from '../render/Textures';
 import { pickTier } from '../render/textureTiers';
 import { setStrandLod } from './build/assemble';
 import { setCardHair } from './build/hair';
-import { mhHairFor } from './build/mhHair';
-import { setMhHairLoader } from './build/hairMap';
+import { NUM_JOINTS } from './rig';
+import { mhHairFor, mhHairWarmMesh } from './build/mhHair';
+import { setMhHairLoader, NPC_MH_HAIR } from './build/hairMap';
 import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
@@ -409,8 +410,10 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const patrol = await phKit('mh_uniform_patrol'); await add({ seed: 16, archetype: 'npc.beat_cop', overrides: patrol ? { rbGarment: patrol } : {} });
       const suit = await phKit('mh_teddy_suit'); if (suit) await add({ seed: 17, overrides: { rbGarment: suit } });
       await add({ seed: 18, archetype: 'npc.occupant.staff_nurse' });
+      // the authored hair (hairMH): it loads on demand, so no warm ped has it, and its program and shadow linked in play
+      const hair = NPC_MH_HAIR ? mhHairWarmMesh(PH, NUM_JOINTS) : null; if (hair) group.add(hair);
       made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
-      return () => { for (const c of made) c.dispose(); };
+      return () => { hair?.removeFromParent(); for (const c of made) c.dispose(); };
     },
     loadAmbientClips() {
       ambientP ??= fetch(base + 'anims_ambient.bin').then((r) => { if (!r.ok) throw new Error(`characters: anims_ambient.bin ${r.status}`); return r.arrayBuffer(); })
