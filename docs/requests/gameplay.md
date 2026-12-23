@@ -630,3 +630,14 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **The speaker is in view:** the lead turns to whoever he talks with and the camera comes round gently. Moving the camera or walking stops it. The player's body is left out of the picture when the lens is within about 0.8 m of him (the camera reported that, but nothing used it).
 - **Doors** the story needs are open whatever the hour. Chases are easy up to M9 and hard from M24.
 - **Checked:** 840 tests, 834 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
+
+## 2026-12-23: 55. Side by side
+
+- **Patch:** `docs/requests/patches/55_side_by_side.patch`, after 54.
+- **Found in the pictures of the first M1 run with no skipped step** (seed 1974, patch 54, sim 23703d97, narrative ead7e1e1):
+  - Mayhew vanished at 31st St and a second one stood on the corner 15 m off. Whoever walks somewhere with the player now stays at his side for the scene there.
+  - In conversations both men faced away and one hid the other. The one spoken to turns to the lead, the camera swings further round when they stand close, and the arm is about 40% shorter.
+  - Mrs. Pruitt sat in the same seat as a lobby resident of sim's. An occupant whose place a scene's person takes is not drawn.
+  - Residents stood in the sofas. `CrowdRenderer` kept the old body's action when it built a near body again, so the new one was never told to sit. **One line in characters' file; characters should check it.**
+  - The stick-up man appeared 3 m in front of the player, in a sofa. A takedown in a room now starts on open floor near its desk or counter.
+- **Checked:** 843 tests, 837 pass, 0 fail; tsc clean. **Not seen in the browser yet.**

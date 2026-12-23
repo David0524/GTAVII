@@ -18,13 +18,18 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
       let left = m; for (let i = bi, t = bt; i + 3 < pts.length; i += 2, t = 0) { const dx = pts[i + 2] - pts[i], dz = pts[i + 3] - pts[i + 1], L = Math.hypot(dx, dz), rest = L * (1 - t); if (rest >= left) { const u = t + left / (L || 1e-9); return [pts[i] + dx * u, pts[i + 1] + dz * u]; } left -= rest; }
       return [pts[pts.length - 2], pts[pts.length - 1]];
     };
+    // the drawn route is the middle of the street; a person takes the sidewalk beside it (right first, then left, then the one he is on)
+    const up = (P, x, z) => { const d = T.physics.ray(x, P.y + 3, z, 0, -1, 0, 6, T.player.collider); return d === null ? null : P.y + 3 - d; };
+    const kerb = (P, a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.5) return a; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, mid = up(P, a[0], a[1]); if (mid === null) return a;
+      for (const s of A.walk ? [A.walk, -A.walk] : [1, -1]) for (let r = 4; r < 17; r += 0.8) { const x = a[0] + nx * s * r, z = a[1] + nz * s * r, y = up(P, x, z); if (y !== null && y - mid > 0.08 && y - mid < 0.45) { const y2 = up(P, x + nx * s * 1.6, z + nz * s * 1.6); A.walk = s; return y2 !== null && Math.abs(y2 - y) < 0.1 ? [x + nx * s * 1.4, z + nz * s * 1.4] : [x, z]; } if (y !== null && y - mid > 2) break; }
+      return A.walk ? [a[0] + nx * A.walk * (A.off ?? 9), a[1] + nz * A.walk * (A.off ?? 9)] : a; }; // over a crossing: straight on, on the same side
     let last = null; const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
     const step = () => {
       requestAnimationFrame(step); if (!A.on) { last = null; return; }
       const P = T.player.pos, t = typeof A.target === 'function' ? A.target() : A.target; if (!t) return;
       if (last) { const m = Math.hypot(P.x - last.x, P.z - last.z); if (m < 5) { A.path += m; A.moved += m; } } last = { x: P.x, z: P.z };
       A.d = Math.hypot(t.x - P.x, t.z - P.z); if (A.d < A.radius && (t.y === undefined || Math.abs(t.y - P.y) < 2)) { A.done = true; return; }
-      const r = T.ui?.model?.route?.pts, routed = A.useRoute && r && r.length >= 4 && A.d > 14 && Math.hypot(r[r.length - 2] - t.x, r[r.length - 1] - t.z) < 60, q = routed ? ahead(r, P.x, P.z, 6) : [t.x, t.z];
+      const r = T.ui?.model?.route?.pts, routed = A.useRoute && r && r.length >= 4 && A.d > 14 && Math.hypot(r[r.length - 2] - t.x, r[r.length - 1] - t.z) < 60, q = routed ? kerb(P, ahead(r, P.x, P.z, 6), ahead(r, P.x, P.z, 9)) : [t.x, t.z];
       const want = Math.atan2(-(q[0] - P.x), -(q[1] - P.z)), now = T.gameplay?.g?.time ?? 0; let yaw = want;
       if (now < A.turnUntil) yaw = want + A.turn; // backing out of a corner
       else for (const o of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.45, -1.45, 1.9, -1.9]) { const a = want + (A.side < 0 ? -o : o); if (clear(P, a, Math.min(1.7, Math.max(0.6, A.d)))) { yaw = a; if (o) A.side = Math.sign(o) * (A.side < 0 ? -1 : 1); break; } }
