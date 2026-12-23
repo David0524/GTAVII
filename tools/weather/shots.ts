@@ -66,6 +66,7 @@ const run = async (states: string[]) => {
       T.weather.pinRain = weather === 'rain' ? 0.7 : 0; T.weather.pinWet = wet ? +wet : weather === 'rain' ? 1 : 0; return true;
     }, { time, weather, wet, first: i === 0 });
     if (i && have) await p.evaluate(`window.__T74.setCamera(${poseOf(viewOf(state))})`);
+    if (opt.slide) await p.evaluate(`window.__T74.cloudSlide.set(${+opt.slide.split(',')[i] || 0}, 0)`); // cloud shadows: metres of drift, one per state
     if (!have && i) { console.log('this build has no weather handle: one state a page'); break; }
     // the sky eases in over ~3 s of game time, at most 0.25 s a frame
     await frames(i ? 60 : 4); await p.setViewportSize({ width: W, height: H }); await p.waitForFunction(`window.__T74.renderer.domElement.width > 192`); await frames(3);

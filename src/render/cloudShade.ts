@@ -5,7 +5,9 @@ import * as THREE from 'three/webgpu';
 import { Fn, If, float, mix, positionWorld, sin, smoothstep, uniform, vec2, vec3 } from 'three/tsl';
 import { CLOUD_SHADE, type Clouds } from '../world/air';
 
-const light = uniform(new THREE.Color()), depth = uniform(0), edge = uniform(0), slide = uniform(new THREE.Vector2()), slant = uniform(new THREE.Vector2());
+/** how far the clouds have drifted (m): a rig may move it */
+export const slide = uniform(new THREE.Vector2());
+const light = uniform(new THREE.Color()), depth = uniform(0), edge = uniform(0), slant = uniform(new THREE.Vector2());
 const SOFT = 0.16;
 /** the pattern, about -1..1, patches 100 to 500 m across: folded sines, so that the CPU gets the same number as the GPU */
 const cover = (px: any, py: any, s: (v: any) => any): any => {
