@@ -260,6 +260,8 @@ export interface SimCore {
   edgeOcc?: Uint16Array;
   /** people waiting to cross, per crosswalk (rebuilt each step) */
   cwWait?: Uint16Array;
+  /** people within 6 m of each corner (rebuilt each step) */
+  nodeOcc?: Uint16Array;
   spawnPedAt(x: number, z: number, reason: string): void;
   /** door hand-off hooks (src/sim/doors.ts) */
   doorArrived?(p: Ped, doorId: string): void; doorStepIn?(p: Ped): void;

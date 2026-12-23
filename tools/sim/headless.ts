@@ -836,14 +836,19 @@ async function main() {
     if (badPool) problems.push(`memory: ${badPool} greetings without a bark pool`);
   }
   { // room between people at a busy corner (23rd & 5th, 500 people): walkers 0.6 m apart but for couples and a moment's squeeze, no crush at the corners
-    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 80, maxPeds: 500, fetchBinary }); await sim.load(); sim.setClock(14 * 60); const at = { x: 2, z: -14 }; let n = 0, close = 0, knot = 0, speed = 0;
+    const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 80, maxPeds: 500, fetchBinary }); await sim.load(); sim.setClock(14 * 60); const at = { x: 2, z: -14 }; let n = 0, close = 0, knot = 0, speed = 0, on = 0, wn = 0; const over = new Map<string, number>(); // pairs of bodies overlapping (under 0.45 m) and for how long
     for (let k = 0; k < 180 / SIM_DT; k++) {
-      sim.setView(at.x, at.z + 20, 0, -1, 85); sim.update(SIM_DT, at); if (k * SIM_DT < 60 || k % 30) continue;
+      sim.setView(at.x, at.z + 20, 0, -1, 85); sim.update(SIM_DT, at); if (k * SIM_DT < 60) continue;
+      if (k % 3 === 0) { const A = sim.debugAgents().peds.filter((p) => p.alive && p.state !== 'hold' && Math.hypot(p.x - at.x, p.z - at.z) < 60), seen = new Set<string>(), hit = new Set<number>();
+        for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) if (Math.hypot(A[i].x - A[j].x, A[i].z - A[j].z) < 0.45) { const key = `${A[i].id}_${A[j].id}`, t = (over.get(key) ?? 0) + 3 * SIM_DT; seen.add(key); over.set(key, t); if (t > 0.5) { hit.add(A[i].id); hit.add(A[j].id); } }
+        for (const key of [...over.keys()]) if (!seen.has(key)) over.delete(key);
+        for (const p of A) if (p.v > 0.2) { wn++; if (hit.has(p.id)) on++; } }
+      if (k % 30) continue;
       const M = sim.debugAgents().peds.filter((p) => p.alive && p.v > 0.2 && Math.hypot(p.x - at.x, p.z - at.z) < 45);
       for (const p of M) { let d = 9, near = 0; for (const q of M) { const e = Math.hypot(p.x - q.x, p.z - q.z); if (e < 2) near++; if (q !== p && q.mate !== p.id && p.mate !== q.id && !(p.mate !== undefined && p.mate === q.mate)) d = Math.min(d, e); } n++; speed += p.v; if (d < 0.6) close++; knot = Math.max(knot, near); }
     }
-    report.spacing = { closerThan60cmPct: +((100 * close) / n).toFixed(1), biggestKnot: knot, meanSpeed: +(speed / n).toFixed(2) };
-    if (close / n > 0.07 || knot > 22 || speed / n < 0.95) problems.push(`people too close at the corner: ${JSON.stringify(report.spacing)}`);
+    report.spacing = { closerThan60cmPct: +((100 * close) / n).toFixed(1), biggestKnot: knot, meanSpeed: +(speed / n).toFixed(2), overlappingPct: +((100 * on) / wn).toFixed(2) };
+    if (on / wn > 0.01 || close / n > 0.07 || knot > 22 || speed / n < 0.95) problems.push(`people too close at the corner: ${JSON.stringify(report.spacing)}`);
   }
   // ambient traffic incidents: a fender-bender plays out (drivers out, argue, back in, cars drive on), horn chains, road rage
   {

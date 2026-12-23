@@ -165,6 +165,7 @@ function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
       if (p.state === 'waitCross' && E.kind === WalkKind.Crosswalk) p.s = p.dir > 0 ? Math.max(p.s, len - 0.85) : Math.min(p.s, 0.85); // stay on the island, off the roadway
       else if (p.state === 'waitCross' && len > 6 && openCorner(net, p.dir > 0 ? E.b : E.a)) p.s = p.dir > 0 ? Math.min(p.s, len - WAIT_BACK) : Math.max(p.s, WAIT_BACK); // jostled, but not into the corner where everyone walks through
       bandAtP(S, p); // corners taper, like walkers
+      if (p.onRoad && E.kind === WalkKind.Crosswalk) { BAND[0] = Math.min(BAND[0], p.lat); BAND[1] = Math.max(BAND[1], p.lat); } // (out round a stopped truck: a jostle didn't put them back on the crosswalk in one step, under it)
       p.lat = Math.max(BAND[0], Math.min(BAND[1], p.lat + dr));
       outOfSolidLat(S, p);
       if (p.state === 'waitCross') { p.slotS = p.s; p.slotLat = p.lat; }
@@ -192,7 +193,7 @@ export function separatePeds(S: SimCore, parity = -1) {
       const q = S.peds[gi[cj]];
       if (!q || q === p || !q.alive || q.state === 'dead' || q.state === 'external' || (parity < 0 && q.id < p.id && !FIXED.has(q.state))) continue;
       let sep = q.id === mate || q.mate === p.id || (mate >= 0 && q.mate === mate) ? SEP_PAL : waiting ? (q.state === 'waitCross' ? SEP_WAIT : q.state === 'walk' ? 0.62 : SEP) : q.state === 'waitCross' && p.state === 'walk' ? 0.62 : SEP; if (sep > SEP_PAL && (p.jamT > 1.5 || q.jamT > 1.5) && !(waiting && q.state === 'waitCross')) sep = SEP_PAL; // (stuck in a crush: turned sideways and squeezing by)
-      const bk = Math.max(p.goal?.balked ?? 0, q.goal?.balked ?? 0); if (bk) sep = Math.min(sep, bk === 2 ? 0.28 : SEP_PAL); // (someone squeezing past the player: nobody holds him in there)
+      const bk = p.then === 'agent' || q.then === 'agent' ? 2 : Math.max(p.goal?.balked ?? 0, q.goal?.balked ?? 0); /* ('agent': running straight at the player: shoulders through a row of people waiting) */ if (bk) sep = Math.min(sep, bk === 2 ? 0.28 : SEP_PAL); // (someone squeezing past the player: nobody holds him in there)
       // a corner crowd: a loose cluster, not a scrum
       let dx = p.x - q.x, dz = p.z - q.z; const dd = dx * dx + dz * dz; if (dd >= sep * sep) continue; let d = Math.sqrt(dd);
       if (d < 1e-4) { const a = (p.id * 2.399) % (Math.PI * 2); dx = Math.cos(a); dz = Math.sin(a); d = 1e-4; } else { dx /= d; dz /= d; }
@@ -534,6 +535,8 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     const edge = debt ? near[S.rng.int(near.length)] : F.edges[S.rng.int(F.edges.length)];
     const len = net.walkLen[edge];
     if (len < 4) continue;
+    if (S.edgeOcc && S.edgeOcc.length > edge && S.edgeOcc[edge] > SPAWN_OK * len * Math.max(1, net.walkHi[edge] - net.walkLo[edge])) continue;
+    if (S.nodeOcc && len < 120 && Math.max(S.nodeOcc[g.walkEdges[edge].a], S.nodeOcc[g.walkEdges[edge].b]) > NODE_OK * 1.5) continue; // (nor on the way to a packed corner)
     const s = S.rng.range(1, len - 1);
     sampleAt(g.walkEdges[edge].pts, net.walkCum[edge], s, tmp);
     const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
@@ -851,7 +854,7 @@ function waitSlot(S: SimCore, p: Ped, cw: number, node: number) {
     bandAt(S, p.edge, ss);
     const kExt = kerbLat < 0 ? -BAND[0] : BAND[1], bExt = kerbLat < 0 ? BAND[1] : -BAND[0]; // reach toward the kerb / the buildings
     const off = 0.25 + col * 0.75 + (row & 1) * 0.3 + (((hj >>> 10) % 1000) / 1000 - 0.5) * 0.3; // in from the kerb edge of the band
-    if (kExt - off < -bExt + (kExt + bExt > 2.2 ? 1.0 : 0.3)) break; // keep the building side free (wide sidewalks)
+    if (kExt - off < -bExt + (kExt + bExt > 1.6 ? 1.5 : 0.3) && col > 0) break; // room for two to pass on the building side (a narrow sidewalk: one row along the kerb)
     const lat = kerbLat * (kExt - off);
     const d = hyp(ss - mS, lat - mL);
     if (col === 0 && d < lipD) { lipD = d; p.leanS = ss; p.leanL = kerbLat * (kExt - 0.15); } // the kerb lip by the mouth
@@ -889,10 +892,14 @@ function vehicleInWayQ(S: SimCore): boolean {
 }
 
 // ------------------------------------------------------------------ navigation
-/** walkers per m² a block takes before people avoid it (Fruin LOS C), and how strongly */
-const CROWD_OK = 0.15, CROWD_W = 40;
+/** people per m² a block takes before others go another way, and how strongly (at 0.15 it was already packed, with the sidewalks across the street empty) */
+const CROWD_OK = 0.06, CROWD_W = 30;
+/** ...and before nobody new is put on it (new people go to the emptier sidewalks: the same number on the street, spread out) */
+const SPAWN_OK = 0.07;
+/** people within 6 m of a corner before others keep away from it, and how strongly */
+const NODE_OK = 10, NODE_W = 0.2;
 /** waiting at one crosswalk: how many before newcomers start going another way, and how strongly */
-const QUEUE_SOFT = 6, QUEUE_W = 1.0;
+const QUEUE_SOFT = 4, QUEUE_W = 1.0;
 /** how far before a corner people decide where to go from it */
 const DECIDE_AT = 3.5;
 function chooseNext(S: SimCore, p: Ped, node: number, arrivedVia: number): number {
@@ -931,6 +938,7 @@ function chooseNext(S: SimCore, p: Ped, node: number, arrivedVia: number): numbe
         if (dens > CROWD_OK) w -= (dens - CROWD_OK) * CROWD_W;
       }
     }
+    if (S.nodeOcc && p.state !== 'flee' && S.nodeOcc[o] > NODE_OK) w -= (S.nodeOcc[o] - NODE_OK) * NODE_W; // (a packed corner at the far end)
     if (w > bw) { bw = w; best = e; }
   }
   return best < 0 ? arrivedVia : best;
@@ -1381,7 +1389,8 @@ export function stepPeds(S: SimCore, dt0: number) {
   const tick = Math.round(S.t / dt0); // per-sim (several sims can share this module)
   { const n = g.walkEdges.length; const occ = S.edgeOcc && S.edgeOcc.length === n ? S.edgeOcc.fill(0) : (S.edgeOcc = new Uint16Array(n));
     const wq = S.cwWait && S.cwWait.length === n ? S.cwWait.fill(0) : (S.cwWait = new Uint16Array(n));
-    for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.alive && p.edge >= 0 && p.edge < n) { occ[p.edge]++; if (p.state === 'waitCross' && p.toEdge >= 0 && p.toEdge < n) wq[p.toEdge]++; } }
+    const nn = g.walkNodes.length, no = S.nodeOcc && S.nodeOcc.length === nn ? S.nodeOcc.fill(0) : (S.nodeOcc = new Uint16Array(nn));
+    for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.alive && p.edge >= 0 && p.edge < n) { occ[p.edge]++; { const E = g.walkEdges[p.edge]; if (p.s < 6) no[E.a]++; if (net.walkLen[p.edge] - p.s < 6) no[E.b]++; } if (p.state === 'waitCross' && p.toEdge >= 0 && p.toEdge < n) wq[p.toEdge]++; } }
   for (let i = 0; i < S.peds.length; i++) {
     const p = S.peds[i];
     if (!p.alive) continue;
@@ -1529,7 +1538,8 @@ function kerbHold(S: SimCore, p: Ped, E: WalkEdge, flee: boolean, every: number)
   // held up at the kerb behind people waiting to cross: decide at the corner from here and join them in a
   // waiting slot, instead of pressing into the crowd in single file
   const toEnd = p.dir > 0 ? len - p.s : p.s;
-  if (!flee && !p.goal && (p.crossNext ?? -1) < 0 && E.kind === WalkKind.Sidewalk && toEnd < 4 && p.v < 0.1) {
+  const held = p.v < 0.1 || p.jamT > 2; // (someone creeping along in a jam is held up too: they never joined the people waiting, and pressed into each other through the whole red light)
+  if (!flee && !p.goal && (p.crossNext ?? -1) < 0 && E.kind === WalkKind.Sidewalk && toEnd < 4 && held) {
     p.kerbT = (p.kerbT ?? 0) + dt;
     if (p.kerbT > 0.5) {
       p.kerbT = 0; const sKeep = p.s;
@@ -1539,7 +1549,7 @@ function kerbHold(S: SimCore, p: Ped, E: WalkEdge, flee: boolean, every: number)
       else { if (g.walkEdges[p.edge] === E && Math.abs(p.lat) > 0.3) p.lat = Math.sign(p.lat) * 0.3; placeOnEdge(S, p); } // turned at the corner: on the tapered band
       return true;
     }
-  } else if (!flee && !p.goal && (p.crossNext ?? -1) < 0 && E.kind === WalkKind.Sidewalk && toEnd < 12 && p.v < 0.1 && p.mate === undefined && !p.mates && !p.cop) {
+  } else if (!flee && !p.goal && (p.crossNext ?? -1) < 0 && E.kind === WalkKind.Sidewalk && toEnd < 12 && held && p.mate === undefined && !p.mates && !p.cop) {
     // held up further back, behind the crowd waiting for the light, and going over too: one of that crowd now,
     // waiting where they stand (not frozen mid-stride in a file)
     p.kerbT = (p.kerbT ?? 0) + dt;
@@ -1552,7 +1562,7 @@ function kerbHold(S: SimCore, p: Ped, E: WalkEdge, flee: boolean, every: number)
         placeOnEdge(S, p); return true;
       }
     }
-  } else if (!flee && !p.goal && (p.crossNext ?? -1) < 0 && E.kind === WalkKind.Crosswalk && toEnd < 1.5 && p.v < 0.1 && openCorner(net, p.dir > 0 ? E.b : E.a)) {
+  } else if (!flee && !p.goal && (p.crossNext ?? -1) < 0 && E.kind === WalkKind.Crosswalk && toEnd < 1.5 && held && openCorner(net, p.dir > 0 ? E.b : E.a)) {
     // held up at the very end of a crosswalk (a crowd, or someone standing on the corner) and going on along a sidewalk:
     // onto it from here (the hand-off is from where they stand), not stood in the road behind them
     p.kerbT = (p.kerbT ?? 0) + dt;
@@ -1719,9 +1729,9 @@ function walk(S: SimCore, p: Ped, every: number) {
   bandAtP(S, p, xing); // corners: taper the band to the path (narrow, but never a single file)
   const cLo = p.dir > 0 ? BAND[0] : -BAND[1], cHi = p.dir > 0 ? BAND[1] : -BAND[0], cl = Math.max(cLo + dLo, Math.min(cHi + dHi, myRight));
   // (back onto the crosswalk at a walk once round it; anywhere else the band is the band)
-  if (p.onRoad && Math.abs(cl - myRight) > 0 && !dv && (p.detourT ?? -9) > S.t - 3) {
+  if (p.onRoad && Math.abs(cl - myRight) > 0 && (p.detourT ?? -9) > S.t - 3) {
     // (stepping back in: at a walk, but always on the crosswalk again before its far kerb)
-    const back = Math.max(cLo, Math.min(cHi, myRight)) - myRight, rem = Math.max(0.3, (p.dir > 0 ? net.walkLen[p.edge] - p.s : p.s) - 0.6);
+    const back = (dv ? cl : Math.max(cLo, Math.min(cHi, myRight))) - myRight, rem = Math.max(0.3, (p.dir > 0 ? net.walkLen[p.edge] - p.s : p.s) - 0.6);
     myRight += Math.sign(back) * Math.min(Math.abs(back), dt * Math.max(0.9, (Math.abs(back) * Math.max(p.v, 0.5)) / rem));
   } else myRight = cl;
   if (obsLat > 1) { OB[0] = myRight; OB[1] = speed; OB[2] = myRight; OB[3] = fx; OB[4] = fz; OB[5] = loR; OB[6] = hiR; OB[7] = 0.35; clearOfObstacles(S, p, true); { const dm = OB[0] - myRight; myRight += Math.sign(dm) * Math.min(Math.abs(dm), dt * 2); } speed = OB[1]; } // (out of a post's clearance at a sidestep's pace: squeezed into it by a jam, the snap out landed on whoever was beside)

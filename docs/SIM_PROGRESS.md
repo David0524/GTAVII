@@ -2593,3 +2593,34 @@ Both come from the clock and the ids, so the sim's random draws, and every seed'
 
 **vs RDR2 / GTA V:** RDR2's people turn their heads to you as they greet you, and companions look at each other as they talk. The sim now gives the renderer what it needs for both;
 it isn't on screen until street crowd turns the heads.
+
+## The packed corner, spread out
+
+Oversight asked for the same number of people, spread out, and for a new measure: walkers whose body overlaps another's (under 0.45 m) for more than half a
+second, under 1%. What was wrong at 23rd & 5th:
+
+- **People creeping in a jam never joined those waiting for the light.** They pressed into each other through the whole red. Anyone held up for 2 s now waits with
+  the rest. This was the main cause of the big knots.
+- **A narrow sidewalk was blocked by those waiting.** They now stand one deep there, leaving room for two to pass.
+- **Nobody avoided a sidewalk or a corner until it was packed.** People now choose emptier ones sooner, and new people aren't put on full ones.
+
+Six runs before and after (three seeds, 14:00 and 17:30, within 60 m):
+
+| | before | now |
+|---|---|---|
+| Biggest knot (within 2 m), average | 18.9 people | 13.8 |
+| Biggest knot, worst moment | 35 | 26 |
+| Walking speed | 1.09 m/s | 1.13 m/s |
+| Walkers overlapping someone | 0.00-0.08% | 0.00-0.15% |
+
+The number of people out is the same (three runs counted: 436-500 in all, before and now), with about a tenth fewer of them within 60 m of the corner. On the
+crosswalks people use the full width and 64-73% keep right. The gate now checks the overlap (limit 1%).
+
+**vs GTA V / RDR2:** neither has corners this busy. Ours still bunch at the lights, as real ones do, and a knot of 20 or more still happens at times.
+
+A row of people waiting could now hold up someone chasing the player on foot (seed 99: he hung back at 2.7 m), so he shoulders through them. The mission checks pass
+on eight of nine seeds. On seed 2024 the cab-chase runner is caught after 5 s, because he turns across the player's path at the first corner; it was
+already so before this change, and is still open.
+
+The gate also caught an older flaw: someone stepping round the back of a truck stopped on the crosswalk could be put back on the crosswalk in a single step, under the
+truck as it moved off. They now walk back.
