@@ -593,6 +593,37 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       },
     };
   },
+  /**
+   * M20 "The meeting": Lisle's conference room on the 11th floor (gen/heroes/lisle.ts: the long table down the room, windows
+   * on Fifth behind the head, the city map on the right-hand wall, the credenza on the left). `P` takes the unit's own frame.
+   */
+  m20_the_meeting: () => {
+    const Y = 51.95, P = (x: number, z: number): XZ => [r2(-6.06 + z), r2(-1047.92 - x)], C = (x: number, h: number, z: number): V3 => [P(x, z)[0], r2(Y + h), P(x, z)[1]];
+    const lisle: Mark = { at: P(4.775, 2.5), y: Y }, nick: Mark = { at: P(5.6, 4.22), y: Y, second: true }, villalba: Mark = { at: P(5.6, 5.72), y: Y }, augie: Mark = { at: P(3.95, 4.97), y: Y }, wurtz: Mark = { at: P(3.95, 6.47), y: Y }, marjorie: Mark = { at: P(5.85, 1.15), y: Y };
+    const across = (m: Mark, x: number): Mark => ({ at: [m.at[0], P(x, 0)[1]] }), down: Mark = { at: P(4.775, 9) };
+    const seat = (m: Mark, to: Mark, look: string, extra: Record<string, unknown> = {}) => actor(m, to, 'Sitting_Idle_Loop', look, extra);
+    const cast = (o: Record<string, Record<string, unknown>> = {}) => ({
+      lisle: seat(lisle, down, 'augie', o.lisle), nick: seat(nick, across(nick, 4), 'lisle', o.nick), villalba: seat(villalba, across(villalba, 4), 'lisle', o.villalba),
+      augie: seat(augie, across(augie, 6), 'lisle', o.augie), wurtz: seat(wurtz, across(wurtz, 6), 'lisle', o.wurtz), marjorie: actor(marjorie, { at: P(4.6, 5) }, 'idle_relaxed', 'lisle', o.marjorie) });
+    const at = (who: string) => ({ look: [{ t: 0, at: { actor: who }, blend: 0 }] });
+    return {
+      interior: 'interior.lisle_office', anchor: { x: P(4.775, 5)[0], z: P(4.775, 5)[1] },
+      cast: { lisle: { cast: 'char.howard_lisle', height: 1.82 }, nick: { cast: 'char.nick_varelas', height: 1.8 }, augie: { cast: 'char.augie_lomax', height: 1.75 }, villalba: { cast: 'char.hector_villalba', height: 1.72 }, wurtz: { cast: 'char.dennis_wurtz', height: 1.83 }, marjorie: { cast: 'char.marjorie_kell', height: 1.65 } },
+      shots: {
+        // down the length of the walnut from the door: five men and their folders, Lisle small against the windows, Marjorie in his corner
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: C(4.35, 1.75, 11.2), look: C(4.8, 1.05, 3.2), lensMm: 24, focusM: 8, fStop: 5.6 }, { t: 6, pos: C(4.45, 1.68, 10.4), look: C(4.8, 1.05, 3.2), lensMm: 24, focusM: 7.4, fStop: 5.6, ease: 'linear' }] },
+          actors: cast(), cards: [{ t: 1.1, text: 'Lisle & Associates · 11 AM', style: 'lower', seconds: 2.8 }] },
+        s2: { camera: { keys: fixCam(C(5.15, 1.32, 5.2), C(4.78, 1.2, 2.5), 50, 4.2, [-0.12, 0, 0]) }, actors: cast({ lisle: at('villalba') }) },
+        s3: { camera: { keys: fixCam(C(5.1, 1.42, 3.25), C(3.98, 1.18, 4.95), 40, 4.2, [0.05, 0, 0]) }, actors: cast({ augie: { ...at('lisle'), expr: [{ t: 0, name: 'brow_furrow', w: 0.35, blend: 0 }] } }) },
+        s4: { camera: { keys: fixCam(C(4.95, 1.3, 4.6), C(4.78, 1.21, 2.5), 50, 4.9, [-0.15, 0, 0]) }, actors: cast({ lisle: { look: [{ t: 0, at: { actor: 'augie' }, blend: 0 }, { t: 1.8, at: { actor: 'nick' }, blend: 0.5 }], expr: [{ t: 2, name: 'smile', w: 0.3, blend: 0.5 }] } }) },
+        s5: { durationSec: 2.6, camera: { keys: fixCam(C(3.85, 1.3, 3.45), C(5.58, 1.22, 4.2), 85, 2.6) }, actors: cast({ nick: { ...at('lisle'), expr: [{ t: 0.2, name: 'brow_furrow', w: 0.4, blend: 0.3 }] } }) },
+        s6: { camera: { keys: fixCam(C(5.15, 1.4, 4.85), C(3.98, 1.18, 6.45), 40, 4, [0.05, 0, 0]) }, actors: cast({ wurtz: { look: [{ t: 0, at: { actor: 'augie' }, blend: 0 }, { t: 2.2, at: { actor: 'lisle' }, blend: 0.4 }], expr: [{ t: 0, name: 'smirk', w: 0.5, blend: 0 }] } }) },
+        // Lisle, and past his shoulder the one person in the room looking at Nick
+        s7: { camera: { toGameplay: true, keys: [{ t: 0, pos: C(4.45, 1.38, 4.9), look: C(5.12, 1.28, 2.1), lensMm: 50, focusM: 2.5, fStop: 5.6 }, { t: 6.8, pos: C(4.48, 1.38, 4.7), look: C(5.14, 1.28, 2.1), lensMm: 50, focusM: 2.3, fStop: 5.6, ease: 'linear' }] },
+          actors: cast({ lisle: { look: [{ t: 0, at: { actor: 'wurtz' }, blend: 0 }, { t: 4, at: { actor: 'nick' }, blend: 0.5 }] }, marjorie: at('nick') }) },
+      },
+    };
+  },
   m02_shipmate: () => {
     const Y = 46.2;
     // (probed: room 1112 x -273.96..-271.08, z -679.42..-675.62; its passage x -273.53..-272.52 runs to the corridor door at z -686.15)
