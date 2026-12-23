@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-29",
       "1974-07-29"
+    ],
+    "missionsDone": [
+      "mission.cold_storage"
     ]
   },
   "start": {

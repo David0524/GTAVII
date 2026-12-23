@@ -32,6 +32,9 @@
     "dateRange": [
       "1974-07-26",
       "1974-07-26"
+    ],
+    "missionsDone": [
+      "mission.the_lease"
     ]
   },
   "start": {
@@ -72,7 +75,7 @@
     {
       "id": "o4",
       "type": "switch_to",
-      "text": "(Teddy)",
+      "text": "Switch to Teddy",
       "character": "char.teddy_arce",
       "cut": "transition"
     },
@@ -106,7 +109,7 @@
     {
       "id": "o7",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
       "cut": "transition"
     },
@@ -122,12 +125,13 @@
         "items": [
           "item.print_wurtz_nick"
         ]
-      }
+      },
+      "at": "loc.varelas_loft"
     },
     {
       "id": "o9",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
       "cut": "hard"
     },

@@ -71,7 +71,8 @@
       "id": "o4",
       "type": "enter_interior",
       "text": "Down into the stairwell",
-      "marker": "interior.arden_back_stairs"
+      "marker": "interior.arden_back_stairs",
+      "at": "interior.arden_lobby"
     },
     {
       "id": "o5",

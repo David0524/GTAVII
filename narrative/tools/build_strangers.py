@@ -280,8 +280,8 @@ L("dlg.enc_doorman_2", "A man in coveralls, no toolbox, heading for the lobby.",
   {"id": "l_end", "speaker": CLA, "emotion": "resigned", "text": "Here's two bucks anyway. Don't tell the super."})
 enc("doorman", "Mind the Door", "W 24th St & 9th Ave", ["17:00", "23:00"], [
     O("o1", "dialogue", "The doorman's racing form", script="dlg.enc_doorman_1"),
-    O("o2", "wait", "Mind the door", seconds=60,
-      note="Tenants come and go (barks.service); hold the door with the context button for a tip. At 40 s the 'plumber' walks up."),
+    O("o2", "wait", "Mind the door", seconds=40,
+      note="Tenants come and go (barks.service); hold the door with the context button for a tip. The 'plumber' walks up as the wait ends."),
     O("o3", "dialogue", "The plumber with no toolbox", script="dlg.enc_doorman_2")],
     money=2, minutes=3, reward="$2 and the tenants' tips", archetypes=[CLA, VIS], where="A big Chelsea apartment block, W 24th St & 9th Ave",
     systems=["choice", "tips"], fills="9th Ave 23rd–26th", mobile="No timer; a single choice.")

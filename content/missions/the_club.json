@@ -30,6 +30,9 @@
     ],
     "weekday": [
       "sun"
+    ],
+    "missionsDone": [
+      "mission.contact_sheet"
     ]
   },
   "start": {

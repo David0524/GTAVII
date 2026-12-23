@@ -11,7 +11,8 @@
         "all": [
           "flag.ledger_to_prosecutor"
         ]
-      }
+      },
+      "if": "flag.ledger_to_prosecutor"
     },
     {
       "id": "l2a",
@@ -22,7 +23,8 @@
         "all": [
           "flag.ledger_to_prosecutor"
         ]
-      }
+      },
+      "if": "flag.ledger_to_prosecutor"
     },
     {
       "id": "l1b",
@@ -33,7 +35,8 @@
         "all": [
           "flag.ledger_to_press"
         ]
-      }
+      },
+      "if": "flag.ledger_to_press"
     },
     {
       "id": "l2b",
@@ -44,7 +47,8 @@
         "all": [
           "flag.ledger_to_press"
         ]
-      }
+      },
+      "if": "flag.ledger_to_press"
     },
     {
       "id": "l1c",
@@ -55,7 +59,8 @@
         "all": [
           "flag.ledger_kept"
         ]
-      }
+      },
+      "if": "flag.ledger_kept"
     },
     {
       "id": "l2c",
@@ -66,7 +71,8 @@
         "all": [
           "flag.ledger_kept"
         ]
-      }
+      },
+      "if": "flag.ledger_kept"
     },
     {
       "id": "l1d",
@@ -77,7 +83,8 @@
         "all": [
           "flag.ledger_burned"
         ]
-      }
+      },
+      "if": "flag.ledger_burned"
     },
     {
       "id": "l2d",
@@ -88,7 +95,8 @@
         "all": [
           "flag.ledger_burned"
         ]
-      }
+      },
+      "if": "flag.ledger_burned"
     }
   ]
 }

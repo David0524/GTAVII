@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-22",
       "1974-07-22"
+    ],
+    "missionsDone": [
+      "mission.brownout"
     ]
   },
   "start": {

@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-19",
       "1974-07-19"
+    ],
+    "missionsDone": [
+      "mission.cold_room"
     ]
   },
   "start": {

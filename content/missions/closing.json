@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-30",
       "1974-08-30"
+    ],
+    "missionsDone": [
+      "mission.the_ledger"
     ]
   },
   "start": {

@@ -855,7 +855,7 @@
     },
     {
       "id": "interior.corwin_elevator_shaft",
-      "address": "W 31st St (Hotel Corwin), basement to machine room",
+      "address": "W 31st St, Broadway–6th Ave, north side (basement to machine room)",
       "facade": "interior",
       "name": "Hotel Corwin: the dead elevator shaft",
       "kind": "shaft",

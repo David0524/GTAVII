@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-08",
       "1974-07-08"
+    ],
+    "missionsDone": [
+      "mission.independence_day"
     ]
   },
   "start": {

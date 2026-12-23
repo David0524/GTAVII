@@ -175,6 +175,8 @@ S("dlg.m15_compressors", "M15 o4. Varelas vaults, emergency lantern. Yiannis wit
   (YIA, "blunt", "Mink, six hours. Fox, less. Customers' coats, Niko. Not ours."),
   (N, "deciding", "Ice. Every block in the city. Money melts too, only slower. The ice house on Tenth."),
   (YIA, "blunt", "Ice house wants cash. In a brownout everybody wants cash."),
+  C(ch("Double pay for the crew tonight.", "l6", setRelationships=r((N, YIA, 1))),
+    ch("Straight time. It's been a bad year.", "l6")),
   (N, "grim", "Everybody gets paid. That's not corruption. That's payroll. Come on."))
 S("dlg.m15_ice_house", "M15 o6. The ice house, W 37th St & Tenth. Steam off the blocks. A foreman with a ledger and a smile.",
   (N, "charming", "My friend, my brother. All the ice you have. In Kastoria we'd call this a dowry."),
@@ -277,6 +279,8 @@ S("dlg.m19_gus", "M19 o3. Corwin basement, boiler room. Gus beside the main pane
   (T, "cold", "Turn it back on, Gus."),
   (GUS, "defensive", "Boiler's from 1911. I'm not a super, I'm a priest. I do last rites."),
   (GUS, "breaking", "Prentiss said two days. Upgrade. I turned the switch. That's all."),
+  C(ch("Go easy on him.", "l5", setRelationships=r((T, "char.gus_wilkie", 1))),
+    ch("Tell him you'll remember this.", "l5")),
   (T, "cold", "Then turn it the other way. Ahora, Gus."))
 S("dlg.m19_hollis", "M19 o5. 11th floor, Room 1112. Camera holds on Teddy's face and Odessa behind him. Nothing else is shown.",
   (T, "quiet", "Mr. Hollis? Soy yo, Teddy. I'm coming in, viejo."),
@@ -316,7 +320,7 @@ S("dlg.m20_marjorie", "M20 o4. After the meeting. Marjorie leaves the ledger ope
   (MAR, "low", "I typed every word of it, Mr. Varelas. Nobody ever asks the typist."),
   (N, "quiet", "Miss Kell. I'm asking."),
   (MAR, "low", "Carbons. Nothing in this office happens only once. Good afternoon."))
-S("dlg.m20_eleni_call", "M20 o6. A booth at the Iron Gate. Nick on the house phone.",
+S("dlg.m20_eleni_call", "M20 o6. A street phone booth, after the tail is lost. Nick on the payphone.",
   (N, "low", "Eleni. In Kastoria we say a signature is a small fence. I signed a whole city."),
   (ELE, "dry", "Of course you did, Nikos. You sign. That's what you're for."),
   (N, "low", "What do I do?"),

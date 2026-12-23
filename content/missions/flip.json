@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-14",
       "1974-08-14"
+    ],
+    "missionsDone": [
+      "mission.the_address"
     ]
   },
   "start": {
@@ -45,13 +48,18 @@
       "id": "o1b",
       "type": "enter_interior",
       "text": "Face the tile, the whispering arches",
-      "marker": "interior.gc_whispering_gallery"
+      "marker": "interior.gc_whispering_gallery",
+      "at": "interior.grand_central_concourse"
     },
     {
       "id": "o2",
       "type": "dialogue",
       "text": "She has an offer. It expires.",
-      "script": "dlg.m24_calloway"
+      "script": "dlg.m24_calloway",
+      "seats": {
+        "char.nick_varelas": "whisper_a",
+        "char.ruth_calloway": "whisper_b"
+      }
     },
     {
       "id": "o3",
@@ -69,7 +77,10 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Villalba, on the radio, too calm",
-      "script": "dlg.m24_villalba"
+      "script": "dlg.m24_villalba",
+      "offstage": [
+        "char.hector_villalba"
+      ]
     },
     {
       "id": "o5b",

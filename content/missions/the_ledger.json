@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-28",
       "1974-08-28"
+    ],
+    "missionsDone": [
+      "mission.the_march"
     ]
   },
   "start": {
@@ -89,7 +92,7 @@
     {
       "id": "o3c",
       "type": "enter_interior",
-      "text": "Lisle's table, the Iron Gate",
+      "text": "Lisle at Nick's table, the Iron Gate",
       "marker": "interior.iron_gate",
       "if": "flag.ledger_kept"
     },
@@ -106,7 +109,11 @@
       "type": "dialogue",
       "text": "Hand it over. Or don't.",
       "script": "dlg.m29_handover",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "seats": {
+        "char.howard_lisle": "nick_varelas",
+        "char.teddy_arce": "nick_guest"
+      }
     }
   ],
   "fail": [

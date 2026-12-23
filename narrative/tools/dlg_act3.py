@@ -245,7 +245,7 @@ S("dlg.m28_owner", "M28 o7. (Nick.) Herald Square. Nick walks through the crowd 
   (ODE, "cold", "So you're the paper. You're shorter than the paper."),
   (N, "honest", "I bought a building. Nobody told me there were people in it."),
   (ODE, "steady", "Somebody's telling you now. Two hundred people. One radio. One dead seaman."),
-  C(ch("Walk with them.", "l_walk", setRelationships=r((N, ODE, 2))),
+  C(ch("Walk with them.", "l_walk", setRelationships=r((N, ODE, 3))),
     ch("Leave. Quietly.", "l_leave", setRelationships=r((N, ODE, -1)))),
   L("l_walk", N, "quiet", "May I walk with you, Mrs. Pruitt? I'm not good at it. I'll learn."),
   L("l_walk2", ODE, "dry", "Slowly, Mr. Varelas. Let them see you.", goto="l_end"),

@@ -23,7 +23,8 @@
         "all": [
           "flag.ledger_to_prosecutor"
         ]
-      }
+      },
+      "if": "flag.ledger_to_prosecutor"
     },
     {
       "id": "l3b",
@@ -34,7 +35,8 @@
         "all": [
           "flag.ledger_to_press"
         ]
-      }
+      },
+      "if": "flag.ledger_to_press"
     },
     {
       "id": "l3c",
@@ -45,7 +47,8 @@
         "all": [
           "flag.ledger_kept"
         ]
-      }
+      },
+      "if": "flag.ledger_kept"
     },
     {
       "id": "l3d",
@@ -56,7 +59,8 @@
         "all": [
           "flag.ledger_burned"
         ]
-      }
+      },
+      "if": "flag.ledger_burned"
     },
     {
       "id": "l4a",
@@ -68,7 +72,8 @@
           "flag.delphine_shop",
           "flag.tina_stays"
         ]
-      }
+      },
+      "if": "flag.delphine_shop && flag.tina_stays"
     },
     {
       "id": "l4b",
@@ -80,7 +85,8 @@
           "flag.delphine_shop",
           "flag.tina_gone"
         ]
-      }
+      },
+      "if": "flag.delphine_shop && flag.tina_gone"
     },
     {
       "id": "l4c",
@@ -91,7 +97,8 @@
         "none": [
           "flag.delphine_shop"
         ]
-      }
+      },
+      "if": "!flag.delphine_shop"
     },
     {
       "id": "l5a",
@@ -102,7 +109,8 @@
         "all": [
           "flag.corwin_to_council"
         ]
-      }
+      },
+      "if": "flag.corwin_to_council"
     },
     {
       "id": "l5b",
@@ -113,7 +121,8 @@
         "all": [
           "flag.corwin_kept"
         ]
-      }
+      },
+      "if": "flag.corwin_kept"
     },
     {
       "id": "l5c",
@@ -124,7 +133,8 @@
         "all": [
           "flag.corwin_sold_on"
         ]
-      }
+      },
+      "if": "flag.corwin_sold_on"
     },
     {
       "id": "l3",
@@ -141,7 +151,8 @@
         "all": [
           "flag.ledger_to_prosecutor"
         ]
-      }
+      },
+      "if": "flag.ledger_to_prosecutor"
     },
     {
       "id": "l7b",
@@ -152,7 +163,8 @@
         "all": [
           "flag.ledger_to_press"
         ]
-      }
+      },
+      "if": "flag.ledger_to_press"
     },
     {
       "id": "l7c",
@@ -163,7 +175,8 @@
         "all": [
           "flag.ledger_kept"
         ]
-      }
+      },
+      "if": "flag.ledger_kept"
     },
     {
       "id": "l7d",
@@ -174,7 +187,8 @@
         "all": [
           "flag.ledger_burned"
         ]
-      }
+      },
+      "if": "flag.ledger_burned"
     }
   ]
 }

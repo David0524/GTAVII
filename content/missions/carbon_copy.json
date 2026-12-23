@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-06",
       "1974-08-06"
+    ],
+    "missionsDone": [
+      "mission.partners_meeting"
     ]
   },
   "start": {
@@ -64,7 +67,7 @@
     {
       "id": "o4",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
       "cut": "transition"
     },
@@ -72,12 +75,15 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Keep Lisle at dinner. Order dessert.",
-      "script": "dlg.m21_dinner"
+      "script": "dlg.m21_dinner",
+      "seats": {
+        "char.howard_lisle": "nick_guest"
+      }
     },
     {
       "id": "o6",
       "type": "switch_to",
-      "text": "(Teddy)",
+      "text": "Switch to Teddy",
       "character": "char.teddy_arce",
       "cut": "transition"
     },

@@ -38,7 +38,8 @@
       "text": "Photograph the freight train",
       "subject": "prop.freight_train",
       "minScreenFraction": 0.2,
-      "note": "Three boxcars and a caboose roll past at walking pace; weeds between the rails."
+      "note": "Three boxcars and a caboose roll past at walking pace; weeds between the rails.",
+      "at": "W 30th St & 10th Ave"
     },
     {
       "id": "o4",
@@ -85,5 +86,9 @@
   "start": {
     "type": "auto",
     "at": "W 30th St & 10th Ave"
-  }
+  },
+  "blockedOn": [
+    "prop.freight_train",
+    "tv.hl_w30_ladder"
+  ]
 }

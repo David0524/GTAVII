@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-22",
       "1974-08-22"
+    ],
+    "missionsDone": [
+      "mission.fire_watch"
     ]
   },
   "start": {
@@ -43,7 +46,7 @@
     {
       "id": "o2",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
       "cut": "transition"
     },
@@ -62,7 +65,7 @@
     {
       "id": "o5",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
       "cut": "transition"
     },
@@ -77,7 +80,10 @@
       "id": "o7",
       "type": "dialogue",
       "text": "Open Wurtz's locker",
-      "script": "dlg.m27_locker"
+      "script": "dlg.m27_locker",
+      "offstage": [
+        "char.claudette_bijou"
+      ]
     },
     {
       "id": "o7b",
@@ -112,7 +118,8 @@
         "items": [
           "item.print_editor_lisle"
         ]
-      }
+      },
+      "at": "loc.hotel_pennsylvania"
     },
     {
       "id": "o9",

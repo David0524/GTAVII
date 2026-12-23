@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-06-24",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.night_desk"
     ]
   },
   "start": {

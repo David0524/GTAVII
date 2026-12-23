@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-06-22",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.dusk_on_broadway"
     ]
   },
   "start": {
@@ -92,7 +95,10 @@
       "id": "o6",
       "type": "dialogue",
       "script": "dlg.m02_carmen_phone",
-      "text": "Answer the desk phone"
+      "text": "Answer the desk phone",
+      "offstage": [
+        "char.carmen_arce"
+      ]
     },
     {
       "id": "o7",

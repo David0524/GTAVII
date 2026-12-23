@@ -68,6 +68,8 @@ CUTS = [
    shot("s4", "close", 85, "slow push", "Mayhew breaking", "", ["l5"], 5, dlg=["dlg.m25_the_car#l5"]),
    shot("s5", "close", 85, "static", "Teddy", "", ["l6"], 4, dlg=["dlg.m25_the_car#l6"]),
    shot("s6", "two-shot", 35, "static", "Both men, wipers suddenly on", "The choice c1 (untimed)", ["c1"], 0, dlg=["dlg.m25_the_car#c1"]),
+   dict(shot("s6a", "two-shot", 40, "static, interior", "Both faces in the windshield's reflection; Mayhew's hand comes off the wheel", "", ["Branch: get out of the city"], 8, dlg=["dlg.m25_the_car#l_go", "dlg.m25_the_car#l_go2"]), showIf=br("dlg.m25_the_car#c1", 0)),
+   dict(shot("s6b", "insert", 85, "static", "Mayhew's hand on the ignition key; it turns", "Teddy looks straight ahead", ["Branch: driving to Calloway"], 8, dlg=["dlg.m25_the_car#l_cal", "dlg.m25_the_car#l_cal2"]), showIf=br("dlg.m25_the_car#c1", 1)),
    shot("s7", "wide", 32, "crane up", "The car on the empty street", "", ["l_end (inner)"], 5, dlg=["dlg.m25_the_car#l_end"], film=["rain streaks", "halation"])]},
  {"id": "cut.m32_prow", "mission": "mission.labor_day", "before": "o8", "time": "20:30", "date": "1974-09-02", "skippable": False,
   "logline": "Dusk on Broadway again. Three people at the Flatiron's prow, and whoever is facing which way.",

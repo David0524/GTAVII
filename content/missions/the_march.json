@@ -27,6 +27,9 @@
     "dateRange": [
       "1974-08-23",
       "1974-08-23"
+    ],
+    "missionsDone": [
+      "mission.exposure"
     ]
   },
   "start": {
@@ -84,7 +87,7 @@
     {
       "id": "o3",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
       "cut": "transition"
     },
@@ -98,7 +101,7 @@
     {
       "id": "o5",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
       "cut": "transition"
     },

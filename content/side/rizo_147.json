@@ -34,7 +34,8 @@
       "type": "photo",
       "text": "Photograph the whole-car piece",
       "subject": "npc.subway_rider",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "interior.penn_ind_platform"
     },
     {
       "id": "o5",

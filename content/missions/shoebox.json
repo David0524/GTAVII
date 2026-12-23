@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-12",
       "1974-08-12"
+    ],
+    "missionsDone": [
+      "mission.the_address"
     ]
   },
   "start": {
@@ -38,7 +41,8 @@
       "type": "enter_interior",
       "text": "The Arden boiler room. Get the box.",
       "marker": "interior.arden_back_stairs",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "at": "interior.arden_lobby"
     },
     {
       "id": "o2",
