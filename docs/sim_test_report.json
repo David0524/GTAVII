@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17T19:27:22.820Z",
+  "generated": "2026-12-23T13:38:27.800Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 0.81,
-      "p95": 1.185,
-      "max": 58.333
+      "avg": 0.84,
+      "p95": 1.317,
+      "max": 89.871
     },
     "failures": {
       "vehOffRoad": 0,
@@ -222,9 +222,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.24,
-      "p95": 0.374,
-      "max": 16.512
+      "avg": 0.297,
+      "p95": 0.521,
+      "max": 17.136
     },
     "failures": {
       "vehOffRoad": 0,
@@ -648,7 +648,7 @@
     "followGap": 2.6
   },
   "wrongWay": {
-    "wallSec": 23,
+    "wallSec": 22.8,
     "runs": [
       {
         "run": 0,
@@ -1050,6 +1050,144 @@
     "settledKept60s": 163,
     "pedsAfter": 365,
     "ex": []
+  },
+  "missionAgents": {
+    "foot": [
+      {
+        "name": "hack o6b: W 42nd & 8th",
+        "chased": {
+          "id": 665,
+          "added": 1,
+          "toRoute": null,
+          "caught": 62.5,
+          "far": 18,
+          "ran": 249,
+          "stuckMax": 0,
+          "cornered": 0,
+          "corners": 1,
+          "visible": 1,
+          "off": 0,
+          "d3s": "6 14 15 13 11 14 15 12 15 15 13 10 13 16 17 11 9 11 12 9 9",
+          "hash": 930062371
+        },
+        "stood": {
+          "far": 126,
+          "stuckMax": 0,
+          "caught": -1
+        }
+      },
+      {
+        "name": "W 34th & 6th",
+        "chased": {
+          "id": 718,
+          "added": 1,
+          "toRoute": null,
+          "caught": 63.3,
+          "far": 17,
+          "ran": 253,
+          "stuckMax": 0,
+          "cornered": 0,
+          "corners": 1,
+          "visible": 1,
+          "off": 0,
+          "d3s": "6 12 13 11 10 13 14 12 15 14 12 10 13 16 17 10 8 10 11 8 8 5",
+          "hash": 723939613
+        },
+        "stood": {
+          "far": 129,
+          "stuckMax": 0,
+          "caught": -1
+        }
+      },
+      {
+        "name": "23rd & 7th",
+        "chased": {
+          "id": 675,
+          "added": 1,
+          "toRoute": null,
+          "caught": 62.6,
+          "far": 18,
+          "ran": 250,
+          "stuckMax": 0.4,
+          "cornered": 0,
+          "corners": 2,
+          "visible": 1,
+          "off": 0,
+          "d3s": "6 13 14 12 11 14 15 13 16 15 13 11 14 16 18 11 10 12 12 9 10",
+          "hash": 964088396
+        },
+        "stood": {
+          "far": 129,
+          "stuckMax": 0,
+          "caught": -1
+        }
+      }
+    ],
+    "o6b": {
+      "chased": {
+        "id": 665,
+        "added": 1,
+        "toRoute": 174,
+        "caught": 34.6,
+        "far": 16,
+        "ran": 143,
+        "stuckMax": 0.7,
+        "cornered": 0,
+        "corners": 1,
+        "visible": 1,
+        "off": 0,
+        "d3s": "7 15 16 14 10 12 11 9 12 12 10 8",
+        "hash": 522473395
+      },
+      "stood": {
+        "far": 266,
+        "nearestTo38th": 56
+      }
+    },
+    "determinism": [
+      1568725187,
+      1568725187
+    ],
+    "pursuer": {
+      "foot": {
+        "closest": 1.1,
+        "meanAfter15s": 1,
+        "lostAt": 37.2,
+        "ev": [
+          "p:lost"
+        ]
+      }
+    },
+    "tail": {
+      "close": {
+        "state": "made",
+        "peak": 1,
+        "ev": [
+          "noticed"
+        ]
+      },
+      "back": {
+        "state": "arrived",
+        "peak": 0,
+        "ev": [
+          "arrived"
+        ]
+      }
+    },
+    "cpu": {
+      "quarryFoot": {
+        "msPerStep": 0.0107,
+        "worst": 0.24
+      },
+      "quarryCar": {
+        "msPerStep": 0.006,
+        "worst": 0.25
+      },
+      "pursuerFoot": {
+        "msPerStep": 0.0044,
+        "worst": 0.13
+      }
+    }
   },
   "occupancy": {
     "station_house_desk low 04:00": {

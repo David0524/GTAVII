@@ -15,6 +15,7 @@ import type { TrafficVehicleView, VehicleClass } from '../shared/traffic';
 import type { WildlifeView } from './wildlife';
 import type { OccSlot, OccTier, OccupantView } from './occupancy';
 import type { PoliceView } from './police';
+import type { AgentSpec, MissionAgentView } from './agents';
 import type { VendorView } from './vendors';
 import type { RegularView } from './regulars';
 import type { ScenarioView } from './scenarios';
@@ -70,7 +71,7 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
         const sigCopy = new Uint8Array(sig);
         const msg = {
           t: 'views', time: sim.time, strings: table.slice(sent), vi, vf, pi, pf, wi, wf, sig: sigCopy,
-          police: sim.police, vendors: sim.vendorViews, regulars: sim.regularViews.map((r: RegularView) => ({ ...r })), scenarios: sim.scenarioViews, occupants: sim.occupants.length ? sim.occupants.map((o: OccupantView) => ({ ...o })) : [], events,
+          police: sim.police, agents: sim.agentStates.length ? sim.agentStates.map((a: MissionAgentView) => ({ ...a })) : undefined, vendors: sim.vendorViews, regulars: sim.regularViews.map((r: RegularView) => ({ ...r })), scenarios: sim.scenarioViews, occupants: sim.occupants.length ? sim.occupants.map((o: OccupantView) => ({ ...o })) : [], events,
         };
         sent = table.length; events = [];
         port.postMessage(msg, [vi.buffer, vf.buffer, pi.buffer, pf.buffer, wi.buffer, wf.buffer, sigCopy.buffer]);
@@ -93,6 +94,7 @@ export class RemoteSimulation {
   readonly peds: PedView[] = [];
   readonly wildlife: WildlifeView[] = [];
   police: readonly PoliceView[] = [];
+  agentStates: readonly MissionAgentView[] = [];
   vendorViews: readonly VendorView[] = [];
   regularViews: readonly RegularView[] = [];
   scenarioViews: readonly ScenarioView[] = [];
@@ -154,6 +156,10 @@ export class RemoteSimulation {
   setCutscene(c: { anchor?: { x: number; z: number } | null; marks?: { x: number; z: number; r: number }[]; lens?: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null) { this.cmd('setCutscene', c); }
   /** Same as Simulation's: move the lens within a shot, nobody removed. */
   setCutsceneLens(lens: { ax: number; az: number; bx: number; bz: number; half: number }[]) { this.cmd('setCutsceneLens', lens); }
+  startAgent(spec: AgentSpec) { this.cmd('startAgent', spec); }
+  stopAgent(id: string, how: 'remove' | 'ambient' | 'hold' = 'remove') { this.cmd('stopAgent', id, how); }
+  setAgentSight(id: string, visible: boolean | null) { this.cmd('setAgentSight', id, visible); }
+  enableDebugDriver(on: boolean) { this.cmd('enableDebugDriver', on); }
   setOffscreenCut(f: number) { this.cmd('setOffscreenCut', f); }
   /** A query on the host Simulation (parkedCars, nearestIntersections, spawnPolice, kill, ...): resolves with its result. */
   call<T = any>(method: string, ...args: unknown[]): Promise<T> {
@@ -179,7 +185,7 @@ export class RemoteSimulation {
     while (W.length < wn) W.push({ id: 0, species: 'pigeon', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
     W.length = wn;
     for (let k = 0; k < wn; k++) { const o = W[k], a = k * WI, b = k * WF; o.id = m.wi[a]; o.species = T[m.wi[a + 1]] as WildlifeView['species']; o.state = T[m.wi[a + 2]]; o.variant = m.wi[a + 3]; o.banded = m.wi[a + 4] === 1 || undefined; o.leashedTo = m.wi[a + 5] >= 0 ? m.wi[a + 5] : undefined; o.x = m.wf[b]; o.y = m.wf[b + 1]; o.z = m.wf[b + 2]; o.yaw = m.wf[b + 3]; o.speed = m.wf[b + 4]; }
-    this.signals = m.sig; this.police = m.police; this.vendorViews = m.vendors; this.regularViews = m.regulars ?? []; this.scenarioViews = m.scenarios ?? []; this.occupants = m.occupants ?? [];
+    this.signals = m.sig; this.police = m.police; this.agentStates = m.agents ?? []; this.vendorViews = m.vendors; this.regularViews = m.regulars ?? []; this.scenarioViews = m.scenarios ?? []; this.occupants = m.occupants ?? [];
     for (const e of m.events) this.emitLocal((e as any).type, e);
   }
 }

@@ -43,6 +43,8 @@ import { InteriorOccupancy, type OccSlot, type OccTier, type OccupantView } from
 export type { OccSlot, OccTier, OccupantView } from './occupancy';
 import { policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
+import { MissionAgents, type AgentSpec, type MissionAgentView } from './agents';
+export type { AgentSpec, MissionAgentView, AgentRole, AgentState } from './agents';
 export type { WildlifeView } from './wildlife';
 import { ParkLife } from './park';
 import { despawnVehicle, honk, rebuildOcc, spawnVehicles, stepVehicles, vehicleContacts } from './traffic';
@@ -240,7 +242,7 @@ export class Simulation {
       },
     };
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
-    this.core = core;
+    this.core = core; this.agents = new MissionAgents(core);
     this.parking = new Parking(core);
     core.hydrantsNear = (x, z, r) => this.parking.hydrantsNear(x, z, r);
     core.parking = this.parking;
@@ -351,6 +353,7 @@ export class Simulation {
     lap('dodge');
     for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.cop2 && p.alive) policePedTick(S, p);
     lap('police');
+    if (this.agents.list.length) { this.agents.step(h); lap('agents'); }
     stepPeds(S, h);
     stepDeliveries(S, h);
     lap('peds');
@@ -434,8 +437,8 @@ export class Simulation {
 
   private clearFar() {
     const S = this.core;
-    for (const v of S.vehicles) if (hyp(v.x - S.focus.x, v.z - S.focus.z) > S.ringV[1]) despawnVehicle(S, v);
-    for (const p of S.peds) if (!p.castId && !p.regular && hyp(p.x - S.focus.x, p.z - S.focus.z) > S.ringP[1]) despawnPed(S, p);
+    for (const v of S.vehicles) if (v.cop?.role !== 'mission' && hyp(v.x - S.focus.x, v.z - S.focus.z) > S.ringV[1]) despawnVehicle(S, v);
+    for (const p of S.peds) if (!p.castId && !p.scriptId && !p.regular && hyp(p.x - S.focus.x, p.z - S.focus.z) > S.ringP[1]) despawnPed(S, p);
     S.vehicles = S.vehicles.filter((v) => v.alive);
     S.peds = S.peds.filter((p) => p.alive);
     for (const [k, l] of S.onWalk) S.onWalk.set(k, l.filter((p) => p.alive));
@@ -504,6 +507,20 @@ export class Simulation {
   private policeViews: PoliceView[] = [];
   /** Police agents (cars also appear in `vehicles` as vclass 'police'; foot cops in `peds`). */
   get police(): readonly PoliceView[] { return this.policeViews; }
+
+  // ---------------------------------------------------------------- mission agents (agents.ts)
+  /** Start a live quarry, tail, pursuer or driver. Returns the ped / vehicle id, or -1 (and event missionAgent
+   *  {id, what: 'failed', reason}). */
+  startAgent(spec: AgentSpec): number { return this.agents.start(spec); }
+  /** Every running mission agent: where it is, distance to its target, line of sight, cornered, suspicion. */
+  get agentStates(): readonly MissionAgentView[] { return this.agents?.views ?? []; }
+  /** Gameplay's raycast for this agent (true / false), instead of the street-level test; null hands it back. */
+  setAgentSight(id: string, visible: boolean | null) { this.agents.setSight(id, visible); }
+  /** remove (default) | ambient: back into the crowd | hold: stands where they are */
+  stopAgent(id: string, how: 'remove' | 'ambient' | 'hold' = 'remove'): boolean { return this.agents.stop(id, how); }
+  /** Test bot only: allows `ghost` drivers. */
+  enableDebugDriver(on: boolean) { this.agents.debugDriver = on; }
+  private agents!: MissionAgents;
 
   // ---------------------------------------------------------------- police (Gameplay keeps the decisions; the sim moves them)
   /** Spawn a police car on the nearest lane or a foot cop on the nearest sidewalk. Returns the police id (== agent id), or -1. */

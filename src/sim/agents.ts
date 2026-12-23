@@ -1,0 +1,457 @@
+/**
+ * Mission agents (oversight / gameplay request 31): live quarries, tails and pursuers for chase, tail and escape
+ * objectives, and a debug driver for gameplay's test bot. One person or one car each, on the same sidewalks and lanes
+ * as everyone else. The sim moves and measures (distance, street line of sight, cornered, suspicion); gameplay decides
+ * the outcome (caught, lost, shaken).
+ *
+ *  - quarry:  flees `target`. On foot it plans over the walk graph to corners it reaches before the target does, and
+ *             tires: a sprint a little faster than the player's, then runs with stops for breath (the player sprints
+ *             at 6.0 for about 9 s, then runs at 3.4). `route`: the way he'd like to go. By car it picks each turn that
+ *             takes it away, squeezes past queues and runs lights when the junction is clear.
+ *  - tail:    walks or drives `route` like anyone, and grows suspicious of a target who comes too close or stares.
+ *             Made (notice 1), it runs.
+ *  - pursuer: goes for the target while it can see it, then for where it last saw it, looks about, and gives up after
+ *             `loseS` unseen. Not police: no siren, no wrong-way runs, no ramming.
+ *  - driver:  a mission car on `route`, or after `target` (a rival cab, an ice truck): an ordinary traffic driver.
+ *             `ghost` (debug switch only): it ignores the player actor, standing in for the player's own cab, and
+ *             after 15 s in a jam the cars in front of it are removed.
+ *
+ * With no actor for the target (a cutscene) everything measured holds where it was. An agent that can't be placed
+ * says so: event missionAgent {id, what: 'failed', reason}.
+ *
+ * Nothing here runs, and no random number is drawn, until an agent is started: the street without one is unchanged.
+ */
+import type { CopState, Ped, SimCore, Vehicle } from './state';
+import { hyp, projectOnPoly, sampleAt } from './geom';
+import { LinkKind, Turn, WalkKind } from './laneFormat';
+import type { VehicleClass } from '../shared/traffic';
+import { agentRunAt, agentWalk, despawnPed, setPedGoal, spawnPedNear } from './peds';
+import { despawnVehicle, honk, makeVehicle } from './traffic';
+import { fleeConnector, freeLaneSpot, ownLaneConnector, routeConnectorTo } from './police';
+
+export type AgentRole = 'quarry' | 'tail' | 'pursuer' | 'driver';
+export interface AgentSpec {
+  /** the caller's handle; starting the same id again replaces it */
+  id: string; role: AgentRole; body: 'foot' | 'car'; x: number; z: number;
+  /** external actor id (default 'player') or another agent's handle */
+  target?: string;
+  /** cast id drawn by the renderer; archetype for the body (default: a plain walker / driver) */
+  cast?: string; archetype?: string; vclass?: VehicleClass; variant?: number;
+  /** tail, driver: where they go; `loop` starts over at the end. quarry on foot: corners he'd rather head for */
+  route?: { x: number; z: number }[]; loop?: boolean;
+  /** driver: stands in for the player's own car (needs enableDebugDriver) */
+  ghost?: boolean;
+  /** top speed, m/s */
+  speed?: number;
+  /** tail: how close is too close (default 9 m on foot, 14 m by car) */
+  noticeM?: number;
+  /** pursuer: seconds unseen before giving up (default 12 on foot, 25 by car: the one-ways take it round the block) */
+  loseS?: number;
+}
+export type AgentState = 'flee' | 'cornered' | 'walk' | 'wary' | 'made' | 'chase' | 'search' | 'lost' | 'drive' | 'arrived';
+export interface MissionAgentView {
+  id: string; role: AgentRole; body: 'foot' | 'car'; agentId: number;
+  x: number; z: number; yaw: number; speed: number;
+  /** to the target (m); whether there's a clear line along the street; seconds since there was */
+  distance: number; visible: boolean; unseenS: number;
+  /** seconds in a row within CLOSE_M of the target */
+  closeS: number;
+  cornered: boolean;
+  /** tail: suspicion 0..1 */
+  notice: number;
+  state: AgentState;
+}
+
+const CLOSE_M = 6, SEE_FOOT = 120, SEE_CAR = 170;
+/** quarry on foot: the sprint he starts with and how long he has of it; then runs of STINT_S with BREATH_S between, slower
+ *  than the player's run (3.4), so a player with no sprint left still gains on him now and then */
+const RUN_FRESH = 6.3, RUN_SPENT = 4.4, RUN_BREATH = 2.7, WIND_S = 9, STINT_S = 8, BREATH_S = 4;
+
+interface Agent {
+  spec: AgentSpec; v: Vehicle | null; p: Ped | null; view: MissionAgentView;
+  tx: number; tz: number; tvx: number; tvz: number; hasT: boolean;
+  lastX: number; lastZ: number; seeT: number; planT: number; wind: number; stuckT: number; leg: number;
+  banned: number; bannedT: number; sight: boolean | null; glanceT: number; glance: number; jam: number; run: number; salt: number; held: boolean; dest: number;
+}
+
+export class MissionAgents {
+  readonly list: Agent[] = [];
+  readonly views: MissionAgentView[] = [];
+  debugDriver = false;
+  constructor(private S: SimCore) {}
+
+  start(spec: AgentSpec): number {
+    const S = this.S;
+    this.stop(spec.id, 'remove');
+    if (spec.ghost && !this.debugDriver) return this.fail(spec, 'ghost needs enableDebugDriver(true)');
+    let p: Ped | null = null, v: Vehicle | null = null;
+    if (spec.body === 'foot') {
+      const arch = S.reg.list.find((a) => a.def.id === (spec.archetype ?? spec.cast)) ?? S.reg.list.find((a) => a.behaviour === 'walker');
+      p = arch ? spawnPedNear(S, spec.x, spec.z, arch, 60) : null;
+      if (!p) return this.fail(spec, 'no sidewalk within 60 m');
+      if (spec.cast) p.castId = spec.cast;
+      if (spec.variant !== undefined) p.variant = spec.variant;
+      p.scriptId = spec.id;
+      // from where the caller put him (a cab door), onto the sidewalk
+      const e = S.net.g.walkEdges[p.edge]; sampleAt(e.pts, S.net.walkCum[p.edge], p.s, tmp);
+      if (hyp(tmp[0] - spec.x, tmp[1] - spec.z) < 12) { p.x = p.px = spec.x; p.z = p.pz = spec.z; }
+      agentWalk(S, p, [], p.dir, 1.4);
+      if (hyp(tmp[0] - p.x, tmp[1] - p.z) > 1) { p.state = 'free'; p.then = 'attach'; p.toEdge = p.edge; p.toS = p.s; p.tx = tmp[0]; p.tz = tmp[1]; }
+    } else {
+      const arch = S.reg.list.find((a) => a.def.id === spec.archetype) ?? S.reg.list.find((a) => a.behaviour === 'driver');
+      // facing the way it wants to go: a car on the far side of a two-way street, or on a one-way the wrong way, would
+      // spend the first half minute going round the block
+      const tg = this.where(spec.target ?? 'player'), to = spec.route?.[0] ?? tg, away = spec.role === 'quarry' ? -1 : 1;
+      const spot = arch ? freeLaneSpot(S, spec.x, spec.z, to ? (l, s) => {
+        sampleAt(S.net.g.links[l].pts, S.net.cum[l], s, tmp); const dx = to.x - tmp[0], dz = to.z - tmp[1], d = hyp(dx, dz);
+        return d < 6 ? 0 : 25 * (1 - away * (dx * tmp[2] + dz * tmp[3]) / d);
+      } : undefined) : null;
+      if (!arch || !spot) return this.fail(spec, 'no free lane within 80 m');
+      const cls = spec.vclass ?? 'sedan';
+      v = makeVehicle(S, cls === 'taxi' ? 'cab' : 'car', cls, arch, spot.lane, spot.s);
+      if (spec.variant !== undefined) v.variant = spec.variant;
+      v.fare = false; v.fareT = Infinity; v.v = 0;
+      const hot = spec.role === 'quarry' || spec.role === 'pursuer' || (spec.role === 'driver' && !!spec.target);
+      v.cop = { id: v.id, kind: 'car', role: 'mission', precinct: '', mode: 'pursue', x: spec.x, z: spec.z, cx: spec.x, cz: spec.z, radius: 0, yaw: 0, target: null, urgent: hot,
+        siren: hot, maxSpeed: spec.speed ?? (hot ? 19 : 13), route: [], arrived: false, stuckT: 0, blockIds: 0,
+        quiet: true, jamT: 0, flee: spec.role === 'quarry' ? { x: spec.x, z: spec.z, vx: 0, vz: 0 } : null, pace: hot ? 1.2 : 0.95, ghost: spec.ghost ? 'player' : undefined } as CopState;
+    }
+    const id = p ? p.id : v!.id;
+    const view: MissionAgentView = { id: spec.id, role: spec.role, body: spec.body, agentId: id, x: spec.x, z: spec.z, yaw: 0, speed: 0, distance: 9999, visible: false, unseenS: 0, closeS: 0, cornered: false, notice: 0,
+      state: spec.role === 'quarry' ? 'flee' : spec.role === 'tail' ? 'walk' : spec.role === 'pursuer' ? 'chase' : 'drive' };
+    const a: Agent = { spec, p, v, view, tx: spec.x, tz: spec.z, tvx: 0, tvz: 0, hasT: false, lastX: spec.x, lastZ: spec.z, seeT: 0, planT: 0, wind: WIND_S, stuckT: 0, leg: 0,
+      banned: -1, bannedT: 0, sight: null, glanceT: 6, glance: 0, jam: 0, run: 0, salt: (id * 2654435761) >>> 0, held: false, dest: -1 };
+    this.list.push(a); this.views.push(view);
+    this.measure(a, 0);
+    a.lastX = a.tx; a.lastZ = a.tz; // (a pursuer starts out knowing where you are)
+    this.write(a);
+    return id;
+  }
+
+  /** remove: gone; ambient: becomes an ordinary walker or driver; hold: stands there (a dialogue follows) */
+  stop(id: string, how: 'remove' | 'ambient' | 'hold' = 'remove'): boolean {
+    const i = this.list.findIndex((a) => a.spec.id === id); if (i < 0) return false;
+    const a = this.list[i], S = this.S;
+    if (how === 'hold') {
+      if (a.p) { this.release(a.p); setPedGoal(S, a.p, { kind: 'act', name: 'idle' }); }
+      if (a.v) { a.v.cop!.pace = 0; a.v.cop!.flee = null; }
+      a.held = true; return true;
+    }
+    this.list.splice(i, 1); this.views.splice(i, 1);
+    if (a.p?.alive) { this.release(a.p); if (how === 'remove') { despawnPed(S, a.p); S.stats.despawnedP++; } else { a.p.castId = undefined; setPedGoal(S, a.p, null); } }
+    if (a.v?.alive) { if (how === 'remove') despawnVehicle(S, a.v); else { a.v.cop = null; a.v.want = -1; } }
+    return true;
+  }
+  private release(p: Ped) { p.roadLeg = false; p.speed = 1.35; }
+  setSight(id: string, visible: boolean | null) { const a = this.list.find((q) => q.spec.id === id); if (a) a.sight = visible; }
+
+  step(h: number) {
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const a = this.list[i];
+      if (!(a.p ? a.p.alive && a.p.state !== 'dead' && a.p.state !== 'external' : a.v!.alive)) {
+        if (a.p?.alive && a.p.state === 'external') continue; // (gameplay has hold of him: releasePed)
+        this.list.splice(i, 1); this.views.splice(i, 1);
+        this.S.emit('missionAgent', { id: a.spec.id, what: 'gone' }); continue;
+      }
+      this.measure(a, h);
+      if (!a.held) { if (a.p) this.stepFoot(a, a.p, h); else this.stepCar(a, a.v!, h); }
+      this.write(a);
+    }
+  }
+
+  // ---------------------------------------------------------------- measuring
+  private where(id: string): { x: number; z: number } | null {
+    for (const q of this.S.actors) if (q.id === id || (id === 'player' && q.kind === 'player')) return q;
+    for (const q of this.list) if (q.spec.id === id) return q.p ?? q.v; return null;
+  }
+  private measure(a: Agent, h: number) {
+    const S = this.S, w = a.view, me = a.p ?? a.v!, id = a.spec.target ?? 'player';
+    a.hasT = false;
+    for (const q of S.actors) if (q.id === id || (id === 'player' && q.kind === 'player')) { a.tx = q.x; a.tz = q.z; a.tvx = q.vx; a.tvz = q.vz; a.hasT = true; break; }
+    if (!a.hasT) for (const q of this.list) if (q.spec.id === id && q !== a) { const b = q.p ?? q.v!; a.tx = b.x; a.tz = b.z; a.tvx = -Math.sin(b.yaw) * b.v; a.tvz = -Math.cos(b.yaw) * b.v; a.hasT = true; break; }
+    if (!a.hasT) return; // (a cutscene: hold)
+    const d = hyp(a.tx - me.x, a.tz - me.z);
+    w.distance = d; w.closeS = d < CLOSE_M ? w.closeS + h : 0;
+    if ((a.seeT -= h) <= 0) { a.seeT = 0.2; w.visible = a.sight ?? (d < (a.p ? SEE_FOOT : SEE_CAR) && streetSight(S, me.x, me.z, a.tx, a.tz)); }
+    if (w.visible) w.unseenS = 0; else w.unseenS += h;
+    if (w.unseenS < (a.p ? 2 : 6)) { a.lastX = a.tx; a.lastZ = a.tz; } // (saw which way they went round the corner)
+  }
+  private write(a: Agent) { const b = a.p ?? a.v!, w = a.view; w.x = b.x; w.z = b.z; w.yaw = b.yaw; w.speed = b.v; }
+  private fail(spec: AgentSpec, reason: string) { this.S.emit('missionAgent', { id: spec.id, what: 'failed', reason }); return -1; }
+  private say(a: Agent, what: string) { this.S.emit('missionAgent', { id: a.spec.id, what }); }
+
+  /** a tail's suspicion: too close (more so in front of him, or when he looks round), or stared at */
+  private suspect(a: Agent, h: number) {
+    const w = a.view; if (!a.hasT || w.state === 'made') return;
+    const S = this.S, b = a.p ?? a.v!, R = a.spec.noticeM ?? (a.p ? 9 : 14), d = w.distance;
+    let rate = -0.075;
+    if (w.visible) {
+      const ahead = d > 0.1 ? (-Math.sin(b.yaw) * (a.tx - b.x) - Math.cos(b.yaw) * (a.tz - b.z)) / d : 1; // (behind him: he hears steps, or it's in his mirror)
+      const looks = a.glance > 0 || ahead > 0.2;
+      if (d < R) rate = 0.25 * (1.6 - d / R) * (looks ? 1.5 : 0.6);
+      else if (looks && d < R * 2.5) rate = 0.05;
+      const v = S.view; // stared at: the camera held on him from near enough to feel
+      if (v && d < R * 2.5) { const vx = b.x - v.x, vz = b.z - v.z, vd = hyp(vx, vz) || 1; if ((vx * v.dx + vz * v.dz) / vd > 0.985 && looks) rate = Math.max(rate, 0.02) + 0.1; }
+    }
+    w.notice = Math.max(0, Math.min(1, w.notice + rate * h));
+    if (w.notice >= 1) {
+      w.state = 'made'; a.planT = 0; a.wind = WIND_S; a.glance = 0; this.say(a, 'noticed');
+      if (a.v) { const c = a.v.cop!; c.flee = { x: a.tx, z: a.tz, vx: a.tvx, vz: a.tvz }; c.siren = true; c.urgent = true; c.maxSpeed = a.spec.speed ?? 19; }
+    } else if (w.state !== 'arrived') w.state = w.notice > 0.45 ? 'wary' : a.p ? 'walk' : 'drive';
+  }
+
+  // ---------------------------------------------------------------- on foot
+  private stepFoot(a: Agent, p: Ped, h: number) {
+    const role = a.spec.role, w = a.view;
+    if (role === 'tail') this.suspect(a, h);
+    if (role === 'quarry' || w.state === 'made') { this.fleeFoot(a, p, h); return; }
+    if (role === 'pursuer') { this.chaseFoot(a, p, h); return; }
+    // tail: along the route; a look back now and then (more often once wary)
+    if (a.glance > 0) { if ((a.glance -= h) <= 0) a.planT = 0; return; }
+    if (w.state === 'arrived') return;
+    if (a.hasT && role === 'tail' && p.state === 'walk' && !p.onRoad && (a.glanceT -= h) <= 0) {
+      a.salt = (Math.imul(a.salt, 1664525) + 1013904223) >>> 0;
+      a.glanceT = (w.state === 'wary' ? 5 : 11) + (a.salt >>> 24) / 40; a.glance = 1.3;
+      setPedGoal(this.S, p, { kind: 'act', name: 'look', duration: 1.3 }); return;
+    }
+    if (p.goal) p.goal.speed = Math.min(a.spec.speed ?? 9, w.state === 'wary' ? 1.9 : 1.4);
+    const wp = a.spec.route?.[a.leg]; if (!wp) return;
+    if (hyp(wp.x - p.x, wp.z - p.z) < 14 || (p.state === 'hold' && !p.path.length && a.dest === a.leg)) {
+      if (a.leg + 1 < a.spec.route!.length) { a.leg++; a.planT = 0; }
+      else if (a.spec.loop) { a.leg = 0; a.planT = 0; }
+      else { w.state = 'arrived'; setPedGoal(this.S, p, { kind: 'act', name: 'idle' }); this.say(a, 'arrived'); return; }
+    }
+    if ((a.planT -= h) <= 0 && p.state !== 'free') { a.planT = 8; a.dest = a.leg; const q = a.spec.route![a.leg]; planTo(this.S, p, q.x, q.z, 1.4, -1); }
+  }
+
+  private fleeFoot(a: Agent, p: Ped, h: number) {
+    const S = this.S, w = a.view, d = w.distance;
+    // wind: hard running tires him, a lead lets him ease off and get some back
+    const hot = a.hasT && d < 45;
+    a.wind = Math.max(-STINT_S - BREATH_S, Math.min(WIND_S, a.wind + (hot ? -h : a.wind > 0 ? 0.3 * h : h)));
+    if (a.wind <= -STINT_S - BREATH_S) a.wind = 0;
+    if (hot) a.run += h;
+    const k = (a.spec.speed ?? RUN_FRESH) / RUN_FRESH, worn = 1 - 0.18 * Math.max(0, Math.min(1, (a.run - 35) / 30)); // (half a minute flat out, and it tells)
+    const pace = !a.hasT ? 1.5 : d > 80 ? (a.spec.route ? 3.2 : 2.2) : d > 45 ? (a.spec.route ? 3.8 : 3.2) : k * (a.wind > 3 ? RUN_FRESH : a.wind > 0 ? RUN_SPENT + (RUN_FRESH - RUN_SPENT) * a.wind / 3 : (a.wind > -STINT_S ? RUN_SPENT : RUN_BREATH) * worn);
+    if (p.goal) p.goal.speed = pace;
+    p.speed = pace; // (getting back to the sidewalk, too)
+    if (w.cornered) {
+      if (d > 12) { w.cornered = false; if (w.state === 'cornered') w.state = 'flee'; a.planT = 0; } else return;
+    }
+    a.stuckT = p.v < 0.5 && p.state !== 'free' ? a.stuckT + h : 0;
+    if (a.bannedT > 0 && (a.bannedT -= h) <= 0) a.banned = -1;
+    if (p.state === 'waitCross' && a.stuckT > 0.6 && a.banned !== p.toEdge) { a.banned = p.toEdge; a.bannedT = 4; a.planT = 0; } // (traffic: another way)
+    if (((a.planT -= h) > 0 && (p.path.length || p.state === 'free')) || p.state === 'free' || !a.hasT || p.state === 'bumped' || p.state === 'down') return;
+    a.planT = d < 25 ? 0.6 : 1.2;
+    if (!planAway(S, p, a, pace)) {
+      if (d < 10 && a.stuckT > 1) { w.cornered = true; w.state = w.state === 'made' ? 'made' : 'cornered'; setPedGoal(S, p, { kind: 'act', name: 'cower' }); this.say(a, 'cornered'); }
+    }
+  }
+
+  private chaseFoot(a: Agent, p: Ped, h: number) {
+    const S = this.S, w = a.view, d = w.distance, top = a.spec.speed ?? 5.4;
+    if (w.state === 'lost') return;
+    if (w.unseenS > (a.spec.loseS ?? 12)) { w.state = 'lost'; this.release(p); setPedGoal(S, p, null); this.say(a, 'lost'); return; }
+    w.state = w.unseenS < 2.5 ? 'chase' : 'search';
+    if (w.visible && d < 16) { // in reach: straight at them, off the sidewalk if need be
+      agentRunAt(p, a.tx, a.tz, d < 1.3 ? 0 : top, surfaceAt(S, p.x, p.z) === 2); a.planT = 0; return;
+    }
+    if (p.state === 'free' && p.then === 'agent') { this.release(p); rejoin(S, p); }
+    if (p.goal) p.goal.speed = w.state === 'search' ? 3 : top;
+    if ((a.planT -= h) > 0 || p.state === 'free') return;
+    a.planT = d < 40 ? 0.8 : 1.5;
+    planTo(S, p, a.lastX, a.lastZ, top, -1);
+  }
+
+  // ---------------------------------------------------------------- by car
+  /** Take away the cars it's stuck behind. `unseen`: only those the player can't see (behind the camera, or no line of
+   *  sight along the street, and not close by). */
+  private clearAhead(v: Vehicle, unseen: boolean) {
+    const S = this.S, out = v.next >= 0 ? S.net.g.links[v.next] : null;
+    for (const w of S.vehicles) if (w !== v && w.alive && !w.cop && !w.ride && ((w.link === v.link && w.s > v.s && w.s < v.s + 45) || (out && (S.net.g.links[w.link].kind === LinkKind.Connector ? hyp(w.x - v.x, w.z - v.z) < 40 : w.link === out.next[0] && w.s < 20))) && !(unseen && this.seen(w))) { despawnVehicle(S, w); S.stats.despawnedV++; }
+  }
+  private seen(w: Vehicle): boolean {
+    const q = this.S.view; if (!q) return true;
+    const dx = w.x - q.x, dz = w.z - q.z, d = hyp(dx, dz); if (d < 35) return true;
+    return (dx * q.dx + dz * q.dz) / d > 0.2 && d < 220 && streetSight(this.S, q.x, q.z, w.x, w.z);
+  }
+  private stepCar(a: Agent, v: Vehicle, h: number) {
+    const S = this.S, w = a.view, c = v.cop!, role = a.spec.role, d = w.distance;
+    if (role === 'tail') this.suspect(a, h);
+    a.stuckT = v.v < 0.5 ? a.stuckT + h : 0;
+    if (c.urgent && w.state !== 'lost' && (a.jam = v.v < 3 ? a.jam + h : 0) > 5) { a.jam = 3; this.clearAhead(v, true); }
+    if (c.flee) {
+      c.flee.x = a.tx; c.flee.z = a.tz; c.flee.vx = a.tvx; c.flee.vz = a.tvz;
+      c.pace = !a.hasT ? 0.9 : d < 25 ? 1.35 : d < 60 ? 1.2 : d < 110 ? 1.0 : 0.8; // (a long lead: he eases off and the chase stays a chase)
+      if ((a.planT -= h) <= 0) { a.planT = 0.7; steer(S, v, -1); }
+      const cor = a.hasT && a.stuckT > 2.5 && d < 10;
+      if (cor && !w.cornered) this.say(a, 'cornered');
+      if (cor || v.v > 2) w.cornered = cor;
+      if (w.state !== 'made') w.state = w.cornered ? 'cornered' : 'flee';
+      if (a.stuckT > 2 && a.stuckT < 2 + h * 1.5 && d < 60) honk(S, v, 'queue', 1);
+      return;
+    }
+    if (role === 'pursuer' || (role === 'driver' && a.spec.target)) {
+      if (w.state === 'lost') return;
+      const seen = role === 'driver' || w.unseenS < 6;
+      if (seen) { c.x = a.tx + a.tvx * 1.5; c.z = a.tz + a.tvz * 1.5; } else { c.x = a.lastX; c.z = a.lastZ; }
+      if (role === 'pursuer') {
+        w.state = w.unseenS < 2.5 ? 'chase' : 'search';
+        if (w.unseenS > (a.spec.loseS ?? 25)) { w.state = 'lost'; c.siren = false; c.urgent = false; c.pace = 0.95; c.mode = 'idle'; c.quiet = true; this.say(a, 'lost'); return; }
+      }
+      c.pace = d > 60 ? 1.4 : d > 20 ? 1.25 : 1.1;
+      if (d < 45 && w.visible) { // close: match their speed and sit on their tail; got in front of them: ease right off and let them come by
+        const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), ahead = (a.tx - v.x) * fx + (a.tz - v.z) * fz, tv = Math.max(0, a.tvx * fx + a.tvz * fz), lim = Math.max(1, S.net.g.links[v.link].speed);
+        if (Math.abs((a.tx - v.x) * fz - (a.tz - v.z) * fx) < 8 && S.net.g.links[v.link].kind === LinkKind.Lane) c.pace = Math.min(1.4, (ahead < 0 ? Math.min(2, tv * 0.5) : Math.max(0, tv + (ahead - 9) * 0.5)) / lim);
+      }
+      if ((a.planT -= h) <= 0) { a.planT = 0.5; reroute(S, v, c.x, c.z); }
+      return;
+    }
+    // tail / driver on a route
+    const r = a.spec.route; if (!r?.length || w.state === 'arrived') return;
+    const q = r[a.leg]; c.x = q.x; c.z = q.z;
+    if (hyp(q.x - v.x, q.z - v.z) < 22) {
+      if (a.leg + 1 < r.length) a.leg++; else if (a.spec.loop) a.leg = 0;
+      else { w.state = 'arrived'; c.pace = 0; this.say(a, 'arrived'); return; }
+      a.planT = 0; c.x = r[a.leg].x; c.z = r[a.leg].z;
+    }
+    c.pace = w.state === 'wary' ? 1.15 : 0.95;
+    // a left turn that never gets its gap: straight on, and round another way
+    if (a.stuckT > 25 && v.want >= 0 && S.net.g.links[v.want].turn === Turn.Left && S.net.g.links[v.link].kind === LinkKind.Lane) a.dest = v.link;
+    if (a.spec.ghost && a.stuckT > 15) { a.stuckT = 0; this.clearAhead(v, false); } // (debug only: a test bot can't sit out a jam)
+    if (a.dest === v.link) { const cn = S.net.g.links[v.link].next.find((n) => S.net.g.links[n].turn === Turn.Straight) ?? -1; if (cn >= 0) { v.want = v.next = cn; return; } }
+    if ((a.planT -= h) <= 0) { a.planT = 1; reroute(S, v, c.x, c.z); }
+  }
+}
+
+const tmp = [0, 0, 0, 0];
+
+function reroute(S: SimCore, v: Vehicle, x: number, z: number) {
+  if (S.net.g.links[v.link].kind !== LinkKind.Lane || v.lcT < 1 || S.net.len[v.link] - v.s < 14) return;
+  let cn = routeConnectorTo(S, v, x, z).conn;
+  if (cn >= 0 && S.srcLane[cn] !== v.link && S.net.len[v.link] - v.s < 35 && (v.cop!.jamT! > 0 || v.laneWaitT > 6)) cn = ownLaneConnector(S, v, x, z);
+  steer(S, v, cn);
+}
+/** set the turn at the end of this lane (-1: the fleeing car's own pick) */
+function steer(S: SimCore, v: Vehicle, cn: number) {
+  if (S.net.g.links[v.link].kind !== LinkKind.Lane || v.lcT < 1 || S.net.len[v.link] - v.s < v.len / 2 + 6) return;
+  if (cn < 0 && v.cop!.flee) cn = fleeConnector(S, v);
+  if (cn >= 0 && cn !== v.want) { v.want = cn; if (S.srcLane[cn] === v.link) v.next = cn; }
+}
+/** back onto the nearest sidewalk after running straight at someone */
+function rejoin(S: SimCore, p: Ped) {
+  const [e, s] = nearEdge(S, p.x, p.z, p.edge);
+  p.edge = e; p.s = s; sampleAt(S.net.g.walkEdges[e].pts, S.net.walkCum[e], s, tmp);
+  p.state = 'free'; p.then = 'attach'; p.toEdge = e; p.toS = s; p.tx = tmp[0]; p.tz = tmp[1];
+}
+function nearEdge(S: SimCore, x: number, z: number, or: number): [number, number] {
+  let be = or, bd = Infinity, bs = 0;
+  for (const e of S.net.sidewalksNear(x, z, 40, new Set())) { const pr = projectOnPoly(S.net.g.walkEdges[e].pts, x, z); if (pr.d < bd) { bd = pr.d; be = e; bs = pr.s; } }
+  return [be, Math.max(0.1, Math.min(S.net.walkLen[be] - 0.1, bs))];
+}
+
+// ------------------------------------------------------------------ street line of sight
+/** per 2 m tile: 0 behind the building line, 1 sidewalk, 2 roadway. Filled as it's asked for. */
+const tiles = new WeakMap<object, Map<number, number>>();
+function surfaceAt(S: SimCore, x: number, z: number): number {
+  let m = tiles.get(S.net); if (!m) { m = new Map(); tiles.set(S.net, m); }
+  const i = Math.round(x / 2), j = Math.round(z / 2), k = (i + 32768) * 65536 + (j + 32768);
+  let r = m.get(k); if (r !== undefined) return r;
+  r = 0; const g = S.net.g, X = i * 2, Z = j * 2, seen = new Set<number>();
+  for (const l of S.net.lanesNear(X, Z, 40, new Set())) {
+    const L = g.links[l]; if (L.kind !== LinkKind.Lane || seen.has(L.owner)) continue; seen.add(L.owner);
+    const R = g.roads[L.owner], d = projectOnPoly(R.pts, X, Z).d;
+    if (d <= R.width / 2) { r = 2; break; }
+    if (d <= R.width / 2 + R.sidewalk + 1.5) r = 1;
+  }
+  if (!r) for (const j2 of g.junctions) if ((j2.x - X) ** 2 + (j2.z - Z) ** 2 < 144) { r = 2; break; }
+  m.set(k, r); return r;
+}
+/** Can two points on the street see each other: no building line between them. Street level only: gameplay's own
+ *  raycast (setAgentSight) wins where it matters (parks, plazas, cars in the way). */
+export function streetSight(S: SimCore, ax: number, az: number, bx: number, bz: number): boolean {
+  const d = hyp(bx - ax, bz - az), n = Math.ceil(d / 4); if (d < 5) return true;
+  for (let i = 1; i < n; i++) { const t = i / n; if (surfaceAt(S, ax + (bx - ax) * t, az + (bz - az) * t) === 0) return false; }
+  return true;
+}
+
+// ------------------------------------------------------------------ planning on the walk graph
+/** Dijkstra from where a ped stands (heap, scratch arrays reused, only touched nodes reset). */
+let cost = new Float64Array(0), via = new Int32Array(0), done = new Uint8Array(0);
+const touched: number[] = [], heapN: number[] = [], heapC: number[] = [], order: number[] = [];
+function push(n: number, c: number) {
+  let i = heapN.length; heapN.push(n); heapC.push(c);
+  while (i > 0) { const q = (i - 1) >> 1; if (heapC[q] <= c) break; heapN[i] = heapN[q]; heapC[i] = heapC[q]; i = q; }
+  heapN[i] = n; heapC[i] = c;
+}
+function pop(): number {
+  const top = heapN[0], n = heapN.pop()!, c = heapC.pop()!, L = heapN.length;
+  if (L) { let i = 0; for (;;) { let k = 2 * i + 1; if (k >= L) break; if (k + 1 < L && heapC[k + 1] < heapC[k]) k++; if (heapC[k] >= c) break; heapN[i] = heapN[k]; heapC[i] = heapC[k]; i = k; } heapN[i] = n; heapC[i] = c; }
+  return top;
+}
+function relax(n: number, c: number, e: number) { if (c < cost[n]) { if (cost[n] === Infinity) touched.push(n); cost[n] = c; via[n] = e; push(n, c); } }
+/** fills cost/via/order; `ok(node, cost)` false: can't go through that corner; stop(node) true: found */
+function search(S: SimCore, p: Ped, max: number, banned: number, ok: ((n: number, c: number) => boolean) | null, stop: ((n: number) => boolean) | null) {
+  const net = S.net, g = net.g, N = g.walkNodes.length;
+  if (cost.length < N) { cost = new Float64Array(N).fill(Infinity); via = new Int32Array(N).fill(-1); done = new Uint8Array(N); touched.length = 0; }
+  for (const n of touched) { cost[n] = Infinity; via[n] = -1; done[n] = 0; }
+  touched.length = 0; heapN.length = 0; heapC.length = 0; order.length = 0;
+  const E = g.walkEdges[p.edge], len = net.walkLen[p.edge], cross = E.kind === WalkKind.Crosswalk;
+  if (!cross || p.dir > 0) relax(E.b, len - p.s, -1);
+  if (!cross || p.dir < 0) relax(E.a, p.s, -1);
+  while (heapN.length) {
+    const u = pop(); if (done[u]) continue; done[u] = 1;
+    const c = cost[u]; if (c > max) break;
+    if (ok && !ok(u, c)) continue;
+    order.push(u);
+    if (stop && stop(u)) break;
+    for (const [e, o] of net.walkAdj[u]) if (e !== banned && e !== p.edge && !done[o]) relax(o, c + net.walkLen[e] + (g.walkEdges[e].kind === WalkKind.Crosswalk ? 6 : 0), e);
+  }
+}
+/** walk p to a node the last search reached; `tail`: then along this edge to s */
+function follow(S: SimCore, p: Ped, node: number, speed: number, tail = -1, s = 0) {
+  const g = S.net.g, path: number[] = []; let n = node;
+  while (via[n] >= 0) { const e = via[n]; path.push(e); const E = g.walkEdges[e]; n = E.a === n ? E.b : E.a; }
+  path.reverse(); if (tail >= 0) path.push(tail);
+  const E = g.walkEdges[p.edge];
+  agentWalk(S, p, path, n === E.b ? 1 : -1, speed, tail >= 0 ? s : undefined);
+}
+function planTo(S: SimCore, p: Ped, x: number, z: number, speed: number, banned: number) {
+  const [e, s] = nearEdge(S, x, z, p.edge), E = S.net.g.walkEdges[e];
+  if (e === p.edge) { agentWalk(S, p, [], s >= p.s ? 1 : -1, speed, s); return; }
+  search(S, p, 3000, banned, null, (n) => n === E.a || n === E.b);
+  const n = order[order.length - 1];
+  if (n === E.a || n === E.b) follow(S, p, n, speed, e, s);
+}
+/** Run: to the corner (40-170 m of running) furthest from the target among those he gets to first. False: none. */
+function planAway(S: SimCore, p: Ped, a: Agent, pace: number): boolean {
+  const g = S.net.g, vt = Math.max(5.6, Math.min(12, hyp(a.tvx, a.tvz) + 1)), v = Math.max(4, pace);
+  const lx = a.tx + a.tvx, lz = a.tz + a.tvz; // (where they'll be in a second)
+  const E = g.walkEdges[p.edge], onEdge = projectOnPoly(E.pts, a.tx, a.tz);
+  const d0 = hyp(a.tx - p.x, a.tz - p.z);
+  search(S, p, 170, a.banned, (n, c) => {
+    const N = g.walkNodes[n];
+    // back past them along my own block: no
+    if (via[n] < 0 && onEdge.d < 14 && d0 < 40 && (n === E.b) === (onEdge.s > p.s)) return false;
+    const dt = hyp(N.x - lx, N.z - lz);
+    return dt > Math.min(9, d0 * 0.8) && (c / v < dt / vt + 0.3 || dt > d0 + c * 0.4);
+  }, null);
+  const R = a.spec.role === 'quarry' ? a.spec.route : undefined; let wp = R?.[a.leg];
+  if (wp && hyp(wp.x - p.x, wp.z - p.z) < 40) wp = R![++a.leg];
+  let best = -1, bs = -Infinity;
+  for (const n of order) {
+    const N = g.walkNodes[n], c = cost[n]; if (c < 6) continue; // (the corner he's standing on)
+    let s = hyp(N.x - lx, N.z - lz) - (c < 40 ? (40 - c) * 0.8 : 0);
+    if (wp) s -= 0.7 * hyp(N.x - wp.x, N.z - wp.z);
+    if (n === a.dest) s += 14; // (keeps to the way he picked)
+    s += (((Math.imul(n ^ a.salt, 2654435761) >>> 0) >>> 20) / 4096) * 16; // (his own mind: two runners don't take the same corners)
+    if (!streetSight(S, N.x, N.z, lx, lz)) s += 22; // round a corner, out of sight
+    if (s > bs) { bs = s; best = n; }
+  }
+  if (best < 0) { // no corner he'd win: off along the block, away from them, as long as that isn't into their arms
+    if (E.kind !== WalkKind.Sidewalk) return false;
+    const away = onEdge.s > p.s ? -1 : 1, end = away > 0 ? S.net.walkLen[p.edge] - p.s : p.s; if (end < 4) return false;
+    a.dest = -1; agentWalk(S, p, [], away, pace); return true;
+  }
+  a.dest = best; follow(S, p, best, pace); return true;
+}

@@ -30,6 +30,7 @@ Source of truth for the sim workstream (brief: `docs/briefs/SIM_BRIEF.md`). Read
 | Parked cars on every kerb | **Done**: `parkedCars(x, z, r)` (static, rule-aware, deterministic per place and day); traffic uses only the gaps; test asserts no vehicle ever touches a parked car |
 | Street graph queries | `nearestIntersections(x, z, radius, max?)`: real junctions (2+ named streets) nearest first, with street names, signal flag and approach yaws (gameplay chokepoints) |
 | Wildlife: pigeons and rats | **Done (first pass)**: `sim.wildlife: WildlifeView[]`, flocks/swarms near the focus only (LOD), driven by `npc.pigeon_flock` / `npc.rat_swarm` (behaviour `critter`) |
+| Mission agents: quarry, tail, pursuer, driver (`startAgent`, `agentStates`, `stopAgent`) | **First pass**: on foot and by car; see the last section |
 | Debug view `?sim=1` (`src/sim/debug/SimDebugView.ts`), one guarded line in `src/main.ts` | **Done** |
 | Headless 10-minute deterministic test (`npm run test:sim`) | **Passing** (report: `docs/sim_test_report.json`) |
 | Playwright screenshots (`npm run build && npm run shots:sim -- --webgl`) | **Done** (`shots/sim/`) |
@@ -2314,3 +2315,44 @@ The cutscene and turn work had quietly regressed the sim from the 0.414 ms 15×-
 - GTA V and RDR2 cut off-screen population hard on consoles and refill on turn, and the thinning shows when you swing the camera at night.
 - We keep the full street, and the sim costs about 0.2 ms a frame on Low (Node) without it.
 - GTA VI's dense crowds will need the same honesty: thin only where nobody can ever see, or not at all.
+
+## Mission agents: someone to chase, follow or shake off (gameplay request 31)
+
+31 objectives (chase, tail, escape) used to finish by themselves after 3 s because nobody was there. `src/sim/agents.ts`
+puts one person or one car on the street per agent. The sim moves and measures; gameplay decides caught, lost or shaken.
+
+```ts
+sim.startAgent({ id: 'o6b', role: 'quarry', body: 'foot', x, z, cast: 'npc.fare_runner', route: [{ x, z }] }); // same id again: replaces
+sim.agentStates        // {id, role, body, agentId, x, z, yaw, speed, distance, visible, unseenS, closeS, cornered, notice, state}
+sim.setAgentSight(id, true | false | null)            // gameplay's raycast instead of the street-level sight test
+sim.stopAgent(id, 'remove' | 'ambient' | 'hold')
+// event missionAgent {id, what: 'failed' (+ reason) | 'cornered' | 'noticed' | 'lost' | 'arrived' | 'gone'}
+```
+
+| Role | On foot | By car |
+|---|---|---|
+| quarry | Plans over the sidewalks to corners he reaches before you do. 6.3 m/s for ~6 s, then 4.4 with stops for breath at 2.7 (the player sprints at 6.0 for ~9 s, runs at 3.4); after 35 s he wears down. Crosses through traffic when every car can still stop. `route`: where he'd rather head | Takes the turn that ends furthest from you three blocks on, keeps to the side where it can pass a queue, runs lights when the junction is clear, never leaves the map |
+| tail | Walks `route`, looks back now and then. Too close (9 m) or stared at: suspicion rises, then `noticed`, and he runs | Same by car (14 m) |
+| pursuer | After you while he sees you, then to where you went, then gives up (`loseS`, 12 s) | Same (25 s). Sits on your tail 9-15 m back. No siren, no ramming, no wrong-way runs |
+| driver | - | An ordinary car on a route (a rival cab). `ghost` needs `enableDebugDriver(true)`: it stands in for the player's cab in the test bot |
+
+A chase car stuck more than 5 s loses the cars in front of it, but only ones the camera can't see. The debug driver
+does the same after 15 s with no such limit, so it must stay out of the game.
+
+**Checked** (`npx tsx tools/sim/agents.ts --seed N`; the foot part is in the gate as `missionAgents`): seeds 1974, 7, 23, 5, 11, 8 pm.
+- hack o6b: started 7 m downtown of a player at 42nd & 8th and left alone, he runs down Eighth and passes within 7-56 m of 38th St.
+- A scripted player with gameplay's stamina, 6 m behind, catches him in 62-67 s. On the o6b start it was 13, 35, 61, 14 and 35 s:
+  the short ones are when a car holds him at the 41st St kerb for about 2 s.
+- One agent adds one person, draws no random number until it starts, and gives the same chase twice for the same seed.
+- CPU per agent per step: foot quarry 0.008 ms, foot pursuer 0.003 ms, car quarry 0.004 ms (Node; the agent's own planning).
+- Car quarry: 421-725 m in 90 s, no collisions. The debug driver took 217-379 s from 23rd & 7th to 34th & 6th.
+
+**Not good enough yet**
+- A car quarry can still sit up to 15 s at a full red in evening traffic.
+- On seed 11 the pursuing car was shaken by traffic alone after 60 s, before the player did anything clever.
+- Pursuers on foot don't cut you off as a team, and cars don't make U-turns.
+- Sight is street-level: it knows building lines, not parked trucks or parks. Gameplay's raycast should override it.
+
+**vs GTA V / VI / RDR2:** GTA V's fleeing targets mostly follow recorded paths, so they look great once and the same every
+time. Ours picks its way through the live street, so no two seeds match, at the price of an occasional short chase. RDR2 is
+still ahead on the body language of a chase: stumbles, glances back, shoves. Those need clips from characters.

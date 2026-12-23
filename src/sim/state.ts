@@ -131,11 +131,16 @@ export interface CopState {
   block?: boolean;
   /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
   goalGroup?: number;
-  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
+  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
   /** ram: earliest next attempt */
   ramCd?: number;
   x: number; z: number; cx: number; cz: number; radius: number; yaw: number; target: string | null; urgent: boolean; siren: boolean; maxSpeed: number;
   route: number[]; arrived: boolean; stuckT: number; blockIds: number;
+  /** mission cars (agents.ts), role 'mission': quiet = the siren's junction manners without the siren (no lights, nobody
+   *  pulls over, no wrong-way runs); flee = who to get away from; pace = x the limit; ghost = the actor it stands in for */
+  quiet?: boolean; flee?: { x: number; z: number; vx: number; vz: number } | null; pace?: number; ghost?: string;
+  /** seconds left of squeezing past a standing queue (down the gutter side, as a siren would) */
+  jamT?: number;
   /** passed the scene at speed with no room on that block: pull in on the next one */
   pullInNext?: boolean;
 }
@@ -149,6 +154,8 @@ export interface PedGoal {
   until?: number;
   /** urgent: cross against the light when traffic allows (police, panicked owners) */
   urgent?: boolean;
+  /** a chase (agents.ts): across through the traffic whenever no car is inside its stopping distance, light or no light */
+  dash?: boolean;
   /** goto: what to do on arrival ('subway' = go down the stairs and leave the street) */
   then?: 'subway' | 'door'; doorId?: string;
   x?: number; z?: number; speed?: number;

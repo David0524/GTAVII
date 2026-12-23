@@ -14,6 +14,7 @@
  * Writes docs/sim_test_report.json. Exit code 1 on failure.
  */
 import { runOccupancyTest } from './occupancy';
+import { runAgentsTest } from './agents';
 import fs from 'node:fs';
 import path from 'node:path';
 import { RemoteSimulation, serveSimulation, portPair } from '../../src/sim/remote';
@@ -999,6 +1000,7 @@ async function main() {
   }
   { // hero interior occupancy (tools/sim/occupancy.ts: budget, prio-1 always, queues, hours, adults only, no overlaps)
     const occ = runOccupancyTest(SEED, () => {});
+  { const a = await runAgentsTest(SEED, false, false); report.missionAgents = a.report; for (const p of a.problems) problems.push(`mission agents: ${p}`); }
     report.occupancy = occ.report;
     for (const f of occ.fail) problems.push(`occupancy: ${f}`);
   }
