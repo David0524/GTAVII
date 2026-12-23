@@ -81,7 +81,7 @@ const mix = (a: string, b: string, t: number) => {
 const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 
 /** Everyone must read as an adult at a glance (oversight, the crowd's grey bob: a round face, large eyes, a small chin). The features that
- *  say child in a face are held to adult ranges on anyone under 45: round head and full cheeks, big or low-set eyes, tall
+ *  say child in a face are held to adult ranges on anyone under 36: round head and full cheeks, big or low-set eyes, tall
  *  forehead, short nose, small chin and jaw. The draws are untouched, so nobody else changes. */
 export function matureFace(l: Record<string, number>) {
   const hi = (k: string, v: number) => { if ((l[k] ?? 0) > v) l[k] = v; }, lo = (k: string, v: number) => { if ((l[k] ?? 0) < v) l[k] = v; };
@@ -93,7 +93,7 @@ export function matureFace(l: Record<string, number>) {
 }
 
 /** youngest shape anyone is built on: the 25-year-old target alone reads as a teenager on a wide or short face (age itself is unchanged) */
-const FACE_AGE = 33;
+const FACE_AGE = 33, MATURE_TO = 36;
 export interface AppearanceOpts { sex?: number; age?: number; minAge?: number; maxAge?: number; overrides?: Partial<Appearance> }
 
 export function generateAppearance(seed: number, opts: AppearanceOpts = {}): Appearance {
@@ -138,7 +138,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   // (matureFace below holds these in for young adults)
   // one dominant head-shape tendency
   locals[`head/head-${r.face.pick(['oval', 'round', 'square', 'rectangular', 'triangular', 'diamond'])}`] = r.face.range(0.15, 0.55);
-  if (clampAge < 45) matureFace(locals);
+  if (clampAge < MATURE_TO) matureFace(locals);
   // small natural asymmetry
   for (const k of ['asym/asym-eye-1-l', 'asym/asym-nose-1-r', 'asym/asym-mouth-1-l', 'asym/asym-jaw-1-r', 'asym/asym-brown-1-l']) locals[k] = r.face.range(0, 0.35);
   // build details

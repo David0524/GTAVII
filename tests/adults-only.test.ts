@@ -24,7 +24,7 @@ test('every generated body is 18 or older, whatever is asked for', () => {
 
 test('no generated young adult has a child\'s features: head, cheeks, eyes, forehead, nose and chin stay in adult ranges', () => {
   for (let s = 1; s <= 5000; s++) {
-    const a = generateAppearance(s * 2654435761 >>> 0), l = a.body.locals; if (a.age >= 45) continue;
+    const a = generateAppearance(s * 2654435761 >>> 0), l = a.body.locals; if (a.age >= 36) continue;
     assert.ok((l['head/head-round'] ?? 0) <= 0.12 && l['cheek/lr-cheek-volume-incr'] <= 0 && l['eyes/lr-eye-scale-incr'] <= 0 && l['forehead/forehead-scale-vert-incr'] <= 0 && l['chin/chin-prominent-incr'] > 0 && l['nose/nose-scale-vert-incr'] > 0, `seed ${s}`);
     if (a.age < 32) assert.equal(a.hair.grey, 0, `seed ${s}: grey at ${a.age}`);
   }
