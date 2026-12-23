@@ -562,7 +562,7 @@ export class Interiors {
       type CardE = { a: BuiltInterior['art'][number]; t: THREE.Texture; lit: boolean; at: { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] } };
       const entries: CardE[] = [];
       for (const a of built.art) {
-        if (a.when) continue;
+        if (a.when && !a.when.lod) continue;
         const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
         const lit = isLitSign(a.art), at = atlasCard(t, lit); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
         entries.push({ a, t, lit, at });
@@ -571,14 +571,15 @@ export class Interiors {
       // near: the near page's rects for the cards on it (Low, camera inside this unit), else every card on its normal page
       const meshCards = (near: Map<THREE.Texture, CardE['at']> | null) => {
         for (const o of [...group.children]) if (o.name === 'art_cards') { group.remove(o); (o as THREE.Mesh).geometry.dispose(); }
-        const byMat = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
+        const byKey = new Map<string, { mat: THREE.Material; lod?: 'near' | 'far'; pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
         for (const { a, t, at: at0 } of entries) {
           const at = near?.get(t) ?? at0;
-          cardVerts(a, at.uv, byMat.get(at.mat) ?? (byMat.set(at.mat, { pos: [], uv: [], nrm: [], col: [] }).get(at.mat)!));
+          const key = `${at.mat.uuid}${a.when?.lod ?? ''}`; let acc = byKey.get(key); if (!acc) byKey.set(key, acc = { mat: at.mat, lod: a.when?.lod, pos: [], uv: [], nrm: [], col: [] });
+          cardVerts(a, at.uv, acc);
         }
-        for (const [mat, acc] of byMat) {
+        for (const acc of byKey.values()) {
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(acc.nrm, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(acc.col, 3));
-          g.computeBoundingSphere(); const me = new THREE.Mesh(g, mat); me.name = 'art_cards'; me.userData.cardLook = cardLook; group.add(me);
+          g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; me.userData.cardLook = cardLook; if (acc.lod) { me.userData.lod = acc.lod; me.visible = (acc.lod === 'near') === !!group.userData.goodsNear; } group.add(me);
         }
       };
       meshCards(null);
@@ -674,6 +675,10 @@ export class Interiors {
     // inside it); from the street beyond that the room's baked shell, cards and glass carry it. Hysteresis 2 m.
     { const dx = L.unit.ox + L.unit.ux * L.unit.door.t - player.x, dz = L.unit.oz + L.unit.uz * L.unit.door.t - player.z, d = Math.hypot(dx, dz);
       const was = L.group.userData.propsOn !== false, on = this.insideBox(L, player) || d < (was ? PROP_NEAR + 2 : PROP_NEAR);
+      // shelf goods (sliceHero.ts): modelled while the player is inside or within ~5 m of the frontage, painted strips beyond
+      const u = L.unit, ax = player.x - u.ox, az = player.z - u.oz, sf = Math.max(0, Math.min(u.w, ax * u.ux + az * u.uz)), df = Math.hypot(ax - u.ux * sf, az - u.uz * sf);
+      const gw = !!L.group.userData.goodsNear, gn = this.insideBox(L, player) || df < (gw ? 6 : 5);
+      if (gn !== gw) { L.group.userData.goodsNear = gn; for (const o of L.group.children) if (o.userData.lod) o.visible = (o.userData.lod === 'near') === gn; }
       if (on !== was || L.group.userData.propsDirty) { L.group.userData.propsOn = on; L.group.userData.propsDirty = false; L.group.traverse((o) => { if (o.userData.prop) o.visible = on; }); } }
     const pw = this.powerAt(L.b, L.unit);
     const open = isOpen(L.unit.hours, this.clockMin);
@@ -770,7 +775,7 @@ export class Interiors {
       const seenGlass = new Set<THREE.Object3D>();
       for (const c of L.cells) {
         const id = L.cells.indexOf(c), cb = L.built.cells[id];
-        const on = cb.variant ? visible.has(cb.variant.of) && this.variantOn(cb.variant.when) : visible.has(id) || !!cb.outdoor;
+        const on = cb.variant ? visible.has(cb.variant.of) && (cb.variant.when.lod ? (cb.variant.when.lod === 'near') === !!L.group.userData.goodsNear : this.variantOn(cb.variant.when)) : visible.has(id) || !!cb.outdoor;
         c.opaque.visible = on; c.visible = on;
         if (c.glass) { if (c.glass.userData.sharedGlass) { if (on) c.glass.visible = true; } else c.glass.visible = on; }
         if (on) { vis++; draws += 1; if (c.glass && !seenGlass.has(c.glass)) { seenGlass.add(c.glass); draws++; } }

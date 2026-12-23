@@ -56,7 +56,7 @@ export interface CellOut {
   variant?: { id: string; of: number; when: VariantWhen };
 }
 /** quest: show 'before' (quest unmet) or 'after' (quest done); all/none: flags (content/flags.json). All given parts must hold. */
-export interface VariantWhen { quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[] }
+export interface VariantWhen { /** distance level: 'near' while the player is inside the unit or about to enter it, 'far' otherwise (Interiors.tickInterior) */ lod?: 'near' | 'far'; quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[] }
 /** A rectangular opening between two cells (or a cell and the street, b = -1). Local coords. */
 export interface PortalOut {
   a: number; b: number;

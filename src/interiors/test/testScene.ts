@@ -150,6 +150,7 @@ export async function runInteriorsTest() {
       let tris = 0;
       const cellMeshes: THREE.Object3D[] = [];
       const story = params.get('story') ?? 'before';   // ?story=before|after: which foreshadow variants the gallery shows
+      const lod = params.get('lod') ?? 'near', shown = (w?: { lod?: string; show?: string }) => !w || (w.lod ? w.lod === lod : (w.show ?? 'before') === story);   // ?lod=far: shelf goods as the painted strips
       const sunMat = createSunMaterial(built.sunBoxes);
       // gallery stand-in for the world outside (in game the real street renders through street portals): the facing
       // facade across the street with a sky band, one card per window wall, 16 m out, kept below clipping (?backdrop=0 off)
@@ -207,7 +208,7 @@ export async function runInteriorsTest() {
       for (const c of built.cells) if (c.sun && !c.variant) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; holder.add(sm); }   // window sun patches (multiplied onto the floor)
       // Ultra: the interior's lightmap atlas through its own material instance (?lm=0 shows the vertex bake for comparison)
       const ultraG = quality.name === 'ultra', lmLayer = ultraG && built.lightmap && params.get('lm') !== '0' ? allocLightmap('gallery', built.lightmap) : -1, matI = mat, lmMat = ultraG;
-      for (const c of built.cells) for (const [m, mt] of [[c.opaque, matI], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m, lmMat && mt === matI), mt); me.userData.lmLayer = lmLayer; me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay, c) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === matI) cellMeshes.push(me); }
+      for (const c of built.cells) for (const [m, mt] of [[c.opaque, matI], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && shown(c.variant?.when)) { const me = new THREE.Mesh(geom(m, lmMat && mt === matI), mt); me.userData.lmLayer = lmLayer; me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay, c) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === matI) cellMeshes.push(me); }
       debug.installMs = +(performance.now() - tI0).toFixed(1);   // perf trace: the synchronous main-thread slice of entering
       if (!params.has('noModels') && built.models.length) {
         setDayLights(cellLights(built, cellMeshes), day); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes);
@@ -222,23 +223,22 @@ export async function runInteriorsTest() {
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       const nearCards = useAtlas && params.has('near') ? (() => { if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);
-        const texs = built.art.filter((a) => !(a.when && (a.when.show ?? 'before') !== story) && !isLitSign(a.art)).map((a) => acquireCardTexture(a)).filter((t): t is THREE.Texture => !!t);
+        const texs = built.art.filter((a) => shown(a.when) && !isLitSign(a.art)).map((a) => acquireCardTexture(a)).filter((t): t is THREE.Texture => !!t);
         // timing hook (oversight: time the repack + upload on entry): re-run the repack; the upload lands on the next render
         (window as unknown as { __nearRepack: () => number }).__nearRepack = () => { const t0 = performance.now(); nearAtlasBegin(texs); return performance.now() - t0; };
         // the runtime's sliced path: one nearAtlasStep(3) per call, ms of that call and whether the page is complete
         (window as unknown as { __nearStart: () => void }).__nearStart = () => nearAtlasStart(texs);
         (window as unknown as { __nearStep: () => [number, boolean] }).__nearStep = () => { const t0 = performance.now(), m = nearAtlasStep(3); return [performance.now() - t0, !!m]; };
         return nearAtlasBegin(texs); })() : new Map();
+      const merged = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
       for (const a of built.art) {
-        if (a.when && (a.when.show ?? 'before') !== story) continue;
+        if (!shown(a.when)) continue;
         if (useAtlas) {
           if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);   // after any Interiors ctor has set its own
           const t = acquireCardTexture(a), at = t && atlasCard(t, isLitSign(a.art)); if (!at) continue;
           const nearAt = params.has('near') && !isLitSign(a.art) ? nearCards.get(t!) : undefined;   // &near=1: the 9.5 near page (as the runtime does inside a unit)
-          const acc = { pos: [], uv: [], nrm: [], col: [] } as { pos: number[]; uv: number[]; nrm: number[]; col: number[] }; cardVerts(a, (nearAt ?? at).uv, acc);   // as the runtime meshes them
-          const pg = new THREE.BufferGeometry(); for (const [nm, arr, n] of [['position', acc.pos, 3], ['uv', acc.uv, 2], ['normal', acc.nrm, 3], ['color', acc.col, 3]] as [string, number[], number][]) pg.setAttribute(nm, new THREE.Float32BufferAttribute(arr, n));
-          const me = new THREE.Mesh(pg, (nearAt ?? at).mat), c0 = built.cells[0]; me.userData.cardLook = c0?.lampDay !== undefined ? dayLampLook(look, c0.lampDay, c0) : look;
-          holder.add(me); continue;
+          const mt = (nearAt ?? at).mat; let acc = merged.get(mt); if (!acc) merged.set(mt, acc = { pos: [], uv: [], nrm: [], col: [] }); cardVerts(a, (nearAt ?? at).uv, acc);   // merged per page, as the runtime does
+          continue;
         }
         const title = (!a.art && a.brand && CAL_NAME[a.brand]) || (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();   // exact brand name lines where narrative gave one
         const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ alphaTest: 0.5, map: a.text && a.art ? slatArt(a.art, a.text, a.w / Math.max(0.05, a.h)) : a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
@@ -246,6 +246,10 @@ export async function runInteriorsTest() {
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
+      }
+      for (const [mt, acc] of merged) {
+        const pg = new THREE.BufferGeometry(); for (const [nm, arr, n] of [['position', acc.pos, 3], ['uv', acc.uv, 2], ['normal', acc.nrm, 3], ['color', acc.col, 3]] as [string, number[], number][]) pg.setAttribute(nm, new THREE.Float32BufferAttribute(arr, n));
+        const me = new THREE.Mesh(pg, mt), c0 = built.cells[0]; me.userData.cardLook = c0?.lampDay !== undefined ? dayLampLook(look, c0.lampDay, c0) : look; holder.add(me);
       }
       const street = new THREE.Mesh(new THREE.PlaneGeometry(80, 30).rotateX(-Math.PI / 2), streetMat); street.position.set(pick.u.w / 2, -0.05, -15); holder.add(street);
       const opp = new THREE.Mesh(new THREE.BoxGeometry(80, 25, 2), oppMat); opp.position.set(pick.u.w / 2, 12, -22); holder.add(opp);

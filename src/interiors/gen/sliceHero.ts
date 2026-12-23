@@ -5,12 +5,13 @@
  * 1974 density (painted product, tool and photo panels from runtime/shopCards.ts, plus modelled fixtures), and practical
  * lights with falloff. Runs last, on its own random stream, so the base layout and the shared rolls are untouched.
  */
-import { M, tint, type Mat } from '../kit/materials';
+import { M, Pat, tint, type Mat } from '../kit/materials';
 import * as P from '../kit/props';
 import * as D from '../kit/dress';
 import type { Kit } from '../kit/Kit';
 import type { GenCtx, ShopShell } from './common';
 
+import { paperLitter, PENN_MAGS } from './heroes/pennDress';
 import { PACKS } from '../runtime/shopCards';
 
 type Side = 'x0' | 'x1';
@@ -29,11 +30,18 @@ function finish(k: Kit, s: ShopShell, dado: Mat, rail: Mat) {
   for (const [a, b] of runs) if (b - a > 0.1) { k.box(a, 0, s.z1 - 0.02, b, h, s.z1, dado, { occlude: false }); k.box(a, h, s.z1 - 0.035, b, h + 0.05, s.z1, rail, { occlude: false }); k.box(a, 0, s.z1 - 0.024, b, 0.14, s.z1, grime, { occlude: false }); }
 }
 /** how many different paintings of each panel a city needs: shops share them, so the card atlas stays small */
-const VARIANTS: Record<string, number> = { shop_salon: 5, shop_snacks: 4, shop_candy: 3, shop_racks: 2, shop_hair: 9, shop_pegboard: 3, shop_brass: 3, shop_guitars: 3 };
+const VARIANTS: Record<string, number> = { shop_salon: 5, shop_snacks: 4, shop_candy: 3, shop_hair: 9, shop_pegboard: 3, shop_brass: 3, shop_guitars: 3 };
 /** a painted panel (shopCards.ts 'shop_<kind>', or a goods row) centred at (x, y, z), facing (nx, nz) */
 function card(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, art: string, text: string) {
   const n = VARIANTS[art]; if (n) { let v = 0; for (const ch of text) v = (v * 31 + ch.charCodeAt(0)) >>> 0; text = `v${v % n}`; }   // shared paintings: the atlas holds one of each
   k.artSlot('packaging', x, y, z, w, h, nx, nz, undefined, undefined, `int.slice.${art}`); k.art[k.art.length - 1].text = text;
+}
+/** a magazine rack face: real covers (artCards '*.mag', CC0 photographs) in wire tiers, a few pockets sold out, on (x, z) facing (nx, nz) */
+function magRack(k: Kit, x: number, y0: number, z: number, w: number, h: number, nx: number, nz: number, seed: string) {
+  const R = rng(seed + 'mag'), cols = Math.max(2, Math.round(w / 0.24)), rows = Math.max(1, Math.round(h / 0.33)), cw = w / cols, rh = h / rows, tx = Math.abs(nz), tz = Math.abs(nx);
+  const slab = (a0: number, a1: number, ya: number, yb: number, d0: number, d1: number, m: Mat) => { const X = [x + tx * a0 + nx * d0, x + tx * a1 + nx * d1], Z = [z + tz * a0 + nz * d0, z + tz * a1 + nz * d1]; k.box(Math.min(...X), ya, Math.min(...Z), Math.max(...X), yb, Math.max(...Z), m, { occlude: false }); };
+  slab(-w / 2 - 0.02, w / 2 + 0.02, y0 - 0.03, y0 + h + 0.02, 0, 0.012, tint(M.steel, '#4a4c46'));
+  for (let r = 0; r < rows; r++) { for (let c = 0; c < cols; c++) { if (R() < 0.1) continue; const a = -w / 2 + cw * (c + 0.5) + (R() - 0.5) * 0.015; k.artSlot('packaging', x + tx * a + nx * 0.02, y0 + rh * r + 0.155, z + tz * a + nz * 0.02, Math.min(0.215, cw - 0.012), 0.285, nx, nz, undefined, undefined, 'int.slice.mag'); k.art[k.art.length - 1].text = PENN_MAGS[Math.floor(R() * 8)]; } slab(-w / 2, w / 2, y0 + rh * r + 0.045, y0 + rh * r + 0.052, 0.03, 0.037, M.chrome); }
 }
 /** panels in a row along a side wall (n = the wall's normal in x), from z0 to z1, alternating kinds; skips nothing */
 function wallRun(k: Kit, x: number, n: number, z0: number, z1: number, y: number, h: number, w: number, kinds: string[], seed: string, gap = 0.04) {
@@ -52,27 +60,30 @@ function stocked(k: Kit, x0: number, z: number, len: number, h: number, lv: numb
 export const nearZ = (k: Kit, s: ShopShell) => s.z0 + (k.low ? 2.9 : 4.4);
 /** Modelled groceries on a P.shelves run, in front of z = `to`: runs of one product, two ranks deep, each item a little
  *  turned, some sold through, one now and then on its side. Bodies are solids; fronts and labels are 'shop_pack' paintings
- *  (label cards wrap the can). A pale back panel shows through the gaps. */
+ *  (label cards wrap the can). A pale back panel shows through the gaps. Call inside k.variant(.., { lod: 'near' }, ..): one
+ *  merged mesh a shop, swapped for the painted strips when the player is further off. */
 export function realGoods(k: Kit, f: { x: number; z: number; yaw: number }, len: number, o: { h: number; d: number; levels: number }, to: number, seed: string) {
   const R = rng(seed + 'goods'), step = (o.h - 0.25) / o.levels, seg = k.low ? 6 : 10;
   const zAt = (x: number) => P.toWorld(f, x, 0)[1];
   let a = 0, b = len; if (zAt(0) > zAt(len)) { while (a < len && zAt(a) >= to) a += 0.05; } else while (b > 0 && zAt(b) >= to) b -= 0.05;
   if (b - a < 0.3) return;
-  P.pbox(k, f, a, 0.02, o.d - 0.02, b, o.h - 0.02, o.d - 0.01, tint(M.enamelCream, '#b9b092'), { occlude: false });
+  P.pbox(k, f, a, 0.02, o.d - 0.02, b, o.h - 0.02, o.d - 0.01, tint(M.enamelCream, k.low ? '#6e6852' : '#b9b092'), { occlude: false });
+  let last = -1, prev = -1;
   for (let l = 0; l < o.levels; l++) {
     const y = 0.121 + l * step, room = step - 0.05;
     for (let x = a + 0.05; x < b - 0.12;) {
-      const pi = Math.floor(R() * PACKS.length), p = PACKS[pi]; if (p.h > room) { if (R() < 0.02) x += 0.05; continue; }
-      const run = 2 + Math.floor(R() * 4), body = tint(p.k === 'can' && p.t !== 'COFFEE' ? M.steel : p.k === 'box' ? M.paper : M.porcelain, p.c), stack = p.h * 2 < room && p.k !== 'bottle' ? 2 : 1;
+      const pi = Math.floor(R() * PACKS.length), p = PACKS[pi]; if (p.h > room || pi === last || pi === prev) { if (R() < 0.02) x += 0.05; continue; }
+      prev = last; last = pi;
+      const run = 3 + Math.floor(R() * 3.99), body = tint(p.k === 'can' && p.t !== 'COFFEE' ? M.steel : p.k === 'box' ? M.paper : M.porcelain, p.c), stack = p.h * 2 < room && p.k !== 'bottle' ? 2 : 1;
       for (let q = 0; q < run && x < b - p.w; q++, x += p.w + 0.006 + R() * 0.01) for (const rank of [0, 1]) {
         if (rank === 0 && R() < 0.2) continue;                                      // sold: the next one back shows
         if (rank === 1 && R() < 0.35) continue;
         const depth = p.k === 'box' ? Math.min(0.09, p.w * 0.45) : p.w, lz = 0.045 + rank * (Math.max(0.11, depth + 0.03)) + R() * 0.02 + depth / 2, [wx, wz] = P.toWorld(f, x + p.w / 2, lz), yw = f.yaw + (R() - 0.5) * (p.k === 'box' ? 0.22 : 0.9), nx = -Math.sin(yw), nz = -Math.cos(yw);
         for (let u = 0; u < (rank === 0 ? (R() < 0.7 ? stack : 1) : stack); u++) { const y0 = y + u * p.h;
           if (p.k === 'box') { k.obox(wx, y0 + p.h / 2, wz, p.w / 2, p.h / 2, depth / 2, yw, body, { occlude: false }); card(k, wx + nx * (depth / 2 - 0.004), y0 + p.h / 2, wz + nz * (depth / 2 - 0.004), p.w, p.h, nx, nz, 'shop_pack', `${pi}`); }
-          else { const r = p.w / 2, solid = p.k !== 'can', bh = p.k === 'bottle' ? p.h * 0.6 : p.k === 'jar' ? p.h * 0.84 : p.h, lh = p.k === 'can' ? p.h * 0.9 : bh * 0.62;
+          else { const r = p.w / 2, solid = p.k !== 'can', bh = p.k === 'bottle' ? p.h * 0.6 : p.k === 'jar' ? p.h * 0.89 : p.h, lh = p.k === 'can' ? p.h * 0.9 : bh * 0.62;
             k.cyl(wx, y0, wz, r, bh, body, seg, { top: !solid }); if (p.k === 'can') k.cyl(wx, y0 + p.h - 0.003, wz, r + 0.0015, 0.004, M.chrome, seg);
-            if (p.k === 'jar') { k.cyl(wx, y0 + bh, wz, r, p.h * 0.04, body, seg, { r1: r * 0.86, top: false }); k.cyl(wx, y0 + p.h * 0.88, wz, r * 0.9, p.h * 0.12, tint(M.chrome, '#c8b070'), seg); }
+            if (p.k === 'jar') { k.cyl(wx, y0 + bh, wz, r, p.h * 0.04, body, seg, { r1: r * 0.86, top: false }); k.cyl(wx, y0 + p.h * 0.93, wz, r * 0.88, 0.011, tint(M.chrome, '#a89a72'), seg); }
             if (p.k === 'bottle') { k.cyl(wx, y0 + bh, wz, r, p.h * 0.18, body, seg, { r1: r * 0.38, top: false }); k.cyl(wx, y0 + p.h * 0.78, wz, r * 0.38, p.h * 0.14, body, 8, { top: false }); k.cyl(wx, y0 + p.h * 0.91, wz, r * 0.46, p.h * 0.09, tint(M.porcelain, '#e8e0cc'), 8); }
             card(k, wx, y0 + (p.k === 'can' ? p.h / 2 : bh * 0.5), wz, r * 2.5, lh, nx, nz, 'shop_pack', `${pi}`); k.art[k.art.length - 1].curve = r; }
         }
@@ -81,6 +92,30 @@ export function realGoods(k: Kit, f: { x: number; z: number; yaw: number }, len:
       x += 0.01 + (R() < 0.16 ? 0.08 + R() * 0.16 : 0);
     }
   }
+}
+
+/** a soft grime gradient (Pat.Smoke), heaviest along the far edge of `rise`: skirtings, shelf feet, ceiling edges */
+function grime(k: Kit, at: [number, number, number], along: [number, number, number], rise: [number, number, number], n: [number, number, number]) {
+  k.quad(at, along, rise, n, { c: [1, 1, 1], pat: Pat.Smoke, p: Math.hypot(...rise), wear: 0, e: Math.hypot(...along) } as Mat, { glass: true, tess: 99 });
+}
+/** Years of use (oversight: "clean plaster and floor are the main giveaway"): dirt rising from the skirting and spreading from
+ *  the wall feet, smoke at the ceiling edges, scuffs and bare patches at cart and shoulder height, odd replaced tiles in
+ *  the dado, gum, litter and a patched floor, dust on the high ledges. */
+export function useWear(k: Kit, s: ShopShell, seed: string, o: { tiles?: Mat; ledges?: [number, number, number, number, number][] } = {}) {
+  const R = rng(seed + 'wear'), L = s.z1 - s.z0 - 0.1, DK = tint(M.concrete, '#4a4136', { wear: 0.2 });
+  for (const [x, n] of [[s.x0, 1], [s.x1, -1]]) {
+    const a = x + n * 0.037;
+    for (let q = 0; q < 2; q++) grime(k, [a + n * 0.001 * q, q ? 0.36 : 0.95, s.z0 + 0.05], [0, 0, L], [0, q ? -0.36 : -0.95, 0], [n, 0, 0]);   // up from the floor, twice: soft, then thick at the foot
+    grime(k, [x + n * 0.75, 0.0045, s.z0 + 0.05], [0, 0, L], [-n * 0.72, 0, 0], [0, 1, 0]); grime(k, [x + n * 0.9, s.H - 0.004, s.z0 + 0.05], [0, 0, L], [-n * 0.88, 0, 0], [0, -1, 0]);
+    for (let q = 0; q < (k.low ? 14 : 44); q++) { const z = s.z0 + 0.3 + R() * (L - 0.6), y = R() < 0.6 ? 0.18 + R() * 0.4 : 1.2 + R() * 0.45, w = 0.03 + R() * R() * 0.3, d = y > 1.16 ? 0.0015 : 0.0225; k.box(Math.min(x + n * d, x + n * (d + 0.001)), y, z, Math.max(x + n * d, x + n * (d + 0.001)), y + 0.003 + R() * 0.007, z + w, R() < 0.75 ? DK : tint(M.paper, '#8a7a60'), { occlude: false }); }   // scuffs
+    for (let q = 0; q < (k.low ? 3 : 8); q++) k.wallBlob(x + n * 0.002, n, s.z0 + 0.6 + R() * (L - 1.2), 1.35 + R() * 1.3, 0.04 + R() * 0.13, 0.03 + R() * 0.1, tint(M.concrete, R() < 0.5 ? '#a89f88' : '#8f8468'), 0.55, 11);   // paint knocked off to the plaster
+    if (o.tiles) for (let q = 0; q < (k.low ? 5 : 16); q++) { const z = s.z0 + 0.3 + Math.floor(R() * (L - 0.6) / 0.15) * 0.15, y = 0.225 + Math.floor(R() * 10) * 0.075; k.box(Math.min(x + n * 0.0205, x + n * 0.0222), y + 0.003, z + 0.003, Math.max(x + n * 0.0205, x + n * 0.0222), y + 0.072, z + 0.147, R() < 0.35 ? tint(M.concrete, '#5a5044') : tint(o.tiles, ['#a89a78', '#d2caaf', '#97907e'][Math.floor(R() * 3)]), { occlude: false }); }
+  }
+  const W = s.x1 - s.x0;
+  for (let q = 0; q < (k.low ? 14 : 46); q++) { const z = s.z0 + 0.3 + R() * R() * L, x = s.x0 + 0.5 + R() * (W - 1); k.cyl(x, 0.0008, z, 0.008 + R() * 0.012, 0.0012, DK, 6); }   // gum
+  for (let q = 0; q < 3; q++) { const x = s.x0 + 0.7 + R() * (W - 2.2), z = s.z0 + 1.4 + R() * (L - 3), w = 0.45 + R() * 0.5, tone = R() < 0.5 ? 0.74 : 1.18; k.box(x, 0, z, x + w, 0.0011 + q * 0.0002, z + w * (0.7 + R() * 0.6), { ...s.floor, c: s.floor.c.map((v) => v * tone) as [number, number, number] }, { occlude: false }); }   // patched lino
+  for (let q = 0; q < (k.low ? 2 : 5); q++) paperLitter(k, s.x0 + 0.6 + R() * (W - 1.2), 0.001, s.z0 + 1.6 + R() * (L - 2.4));
+  for (const [x0, y, z0, x1, z1] of o.ledges ?? []) k.box(x0, y, z0, x1, y + 0.0015, z1, tint(M.concrete, '#a29884', { wear: 0.9 }), { occlude: false });   // dust
 }
 
 /** a hydraulic styling chair facing (sx): chrome base and stem, vinyl seat, back and arms */
@@ -135,7 +170,7 @@ export function beautyHero(c: GenCtx, s: ShopShell, side: Side) {
   // reception by the door: appointment book, telephone, flowers, a rack of magazines behind
   const dz = s.z0 + 1.0, dx = mx + n * 0.32;
   k.obox(dx, 0.975, dz - 0.05, 0.15, 0.012, 0.11, 0.2, tint(M.paper, '#efe6cc')); k.box(dx - 0.08, 0.96, dz + 0.16, dx + 0.08, 1.03, dz + 0.27, M.black, { occlude: false }); k.box(dx - 0.11, 1.03, dz + 0.19, dx + 0.11, 1.065, dz + 0.24, M.black, { occlude: false });
-  card(k, mx + n * 0.03, 1.72, dz, 0.75, 0.9, n, 0, 'shop_racks', `${id}m`);
+  magRack(k, mx + n * 0.02, 1.3, dz, 0.75, 0.95, n, 0, `${id}m`);
   // a roller trolley mid-floor and a towel cart by the basins
   for (const [tx, tz] of [[mx + n * 1.75, s.z0 + 3.1], [ox - n * 1.6, s.z1 - 1.3]]) if (clear(s, tx - 0.3, tx + 0.3, tz - 0.25, tz + 0.25)) {
     for (const y of [0.18, 0.48, 0.78]) { k.box(tx - 0.2, y, tz - 0.16, tx + 0.2, y + 0.02, tz + 0.16, tint(M.enamelCream, '#d8c8a4'), { collide: y > 0.7 ? 'cover' : false }); card(k, tx, y + 0.09, tz - 0.12, 0.36, 0.14, 0, -1, 'shop_salon', `${id}t${tz}${y}`); card(k, tx + n * 0.17, y + 0.09, tz, 0.28, 0.14, n, 0, 'shop_salon', `${id}u${tz}${y}`); }
@@ -179,7 +214,7 @@ export function bodegaHero(c: GenCtx, s: ShopShell, side: Side) {
   // a hanging scale of clip strips over it
   const z0 = s.z0 + 0.4, fx = cx + n * 1.52;
   for (let q = 0; q < 5; q++) { const z = z0 + 0.24 + q * 0.4, x = fx - n * 0.16; if (q === 1) continue; k.box(x - 0.12, 0.95, z - 0.17, x + 0.12, 1.14, z + 0.17, tint(M.paper, '#8a6a40'), { occlude: false }); card(k, x + n * 0.123, 1.05, z, 0.34, 0.21, n, 0, 'shop_candy', `${id}a${q}`); if (q === 0) card(k, x, 1.05, z - 0.173, 0.24, 0.21, 0, -1, 'shop_candy', `${id}d`); }
-  for (let q = 0; q < 8; q++) card(k, fx + n * 0.012, 0.34 + Math.floor(q / 4) * 0.36, z0 + 0.29 + (q % 4) * 0.54, 0.5, 0.33, n, 0, 'shop_candy', `${id}f${q}`); card(k, fx - n * 0.32, 0.52, z0 - 0.012, 0.56, 0.72, 0, -1, 'shop_racks', `${id}e`);
+  for (let q = 0; q < 8; q++) card(k, fx + n * 0.012, 0.34 + Math.floor(q / 4) * 0.36, z0 + 0.29 + (q % 4) * 0.54, 0.5, 0.33, n, 0, 'shop_candy', `${id}f${q}`); magRack(k, fx - n * 0.32, 0.18, z0 - 0.002, 0.56, 0.68, 0, -1, `${id}e`);
   for (let q = 0; q < 3; q++) { const x = fx - n * (0.42 + q * 0.13); k.cyl(x, 0.95, z0 + 0.14, 0.055, 0.17, tint(M.glass, ['#b86a4a', '#c8b060', '#8a4a58'][q]), 10); k.cyl(x, 1.12, z0 + 0.14, 0.05, 0.025, tint(M.paintRed, '#a02a1c'), 10); }   // penny-candy jars
   k.box(Math.min(cx + n * 0.5, fx), 2.28, z0 + 0.02, Math.max(cx + n * 0.5, fx), 2.3, z0 + 0.04, M.chrome, { occlude: false });
   for (let q = 0; q < 5; q++) { const x = cx + n * (0.55 + q * 0.23); card(k, x, 1.86, z0 + 0.02, 0.17, 0.82, 0, -1, 'shop_snacks', `${id}k${q}`); }
@@ -189,7 +224,7 @@ export function bodegaHero(c: GenCtx, s: ShopShell, side: Side) {
   card(k, cx + n * 0.03, Math.min(2.72, s.H - 0.36), z0 + 1.1, 2.1, 0.62, n, 0, 'shop_board', '#SANDWICHES|HERO~1.25  |EGG ON A ROLL~.45  |COFFEE~.25  |CIGARETTES~.55  ');
   for (let z = s.z0 + 1.5, q = 0; z < s.z1 - 0.9; z += 0.62, q++) if (R() < 0.85) { const h = 0.24 + R() * 0.2, x = ox - n * 0.22; k.box(x - 0.17, 2.2, z - 0.27, x + 0.17, 2.2 + h, z + 0.27, tint(M.paper, ['#a98a5a', '#b89a68', '#93734a'][q % 3]), { occlude: false }); card(k, x - n * 0.172, 2.2 + h / 2, z, 0.5, h * 0.8, -n, 0, 'shop_board', ['SOUP|24 CANS', 'PAPER TOWELS|12 ROLLS', 'TOMATOES|24 / 16 OZ', 'EVAP. MILK|48 CANS'][q % 4]); }
   // the gondola's street end: a magazine and newspaper rack; the aisle past the counter: a wire rack of bread and cakes
-  if (W > 4.8) { const gx = (s.x0 + s.x1) / 2 + n * 0.6 * 1; card(k, gx, 0.78, s.z0 + 2.4 - 0.03, 0.72, 1.36, 0, -1, 'shop_racks', `${id}r`); k.light(gx, 1.7, s.z0 + 1.6, [1.0, 0.9, 0.74], 0.7, 'bulb', undefined, 2, true); }
+  if (W > 4.8) { const gx = (s.x0 + s.x1) / 2 + n * 0.6 * 1; magRack(k, gx, 0.12, s.z0 + 2.4 - 0.01, 0.72, 1.34, 0, -1, `${id}r`); k.light(gx, 1.7, s.z0 + 1.6, [1.0, 0.9, 0.74], 0.7, 'bulb', undefined, 2, true); }
   // the back: a deli case with sausages hanging over it, the enamel scale on top, cartons; the cooler's cold light on the floor
   const dl = Math.min(2.2, W - 3.4), dx = s.backDoorX !== null && s.backDoorX < (s.x0 + s.x1) / 2 ? s.x1 - 0.6 - dl : s.x0 + 0.6, dz = s.z1 - 1.5;
   if (dl > 0.9 && clear(s, dx, dx + dl, dz, dz + 0.6)) {
@@ -198,4 +233,6 @@ export function bodegaHero(c: GenCtx, s: ShopShell, side: Side) {
     card(k, dx + dl / 2, 2.62, s.z1 - 0.012, dl, 0.5, 0, -1, 'shop_board', 'COLD CUTS|BOILED HAM~1.59 LB|BOLOGNA~.99 LB|SWISS~1.49 LB'); }
   const cl = Math.min(3, L - 3.5), cz = side === 'x1' ? s.z1 - 0.3 - cl / 2 : s.z1 - 0.3 - cl / 2; k.light(cx + n * 1.2, 1.3, cz, [0.82, 0.92, 1.0], 1.6, 'tube', undefined, 2, true);
   P.bareBulb(k, cx + n * 1.0, z0 + 1.2, s.H, 1.8);
+  const gx = (s.x0 + s.x1) / 2 + n * 0.6;
+  useWear(k, s, id, { tiles: tint(M.subway, '#c4b894'), ledges: W > 4.8 ? [[gx - 0.38, 1.5, s.z0 + 2.42, gx + 0.38, s.z0 + 2.4 + Math.max(1, L - 4.4)]] : [] });
 }

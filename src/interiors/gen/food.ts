@@ -306,8 +306,8 @@ export function genDeli(c: GenCtx, bodega = false) {
       for (const [ez, nz2, b] of [[s.z0 + 2.4 - 0.005, -1, 'brand.cola_coma'], [s.z0 + 2.4 + gl + 0.005, 1, 'brand.pep_up']] as [number, number, string][]) k.artSlot('packaging', gx, 0.9, ez, 0.6, 0.8, 0, nz2, undefined, b);
     }
   }
-  if (slice) { realGoods(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { h: 2.2, d: 0.42, levels: 5 }, from!, `${c.unit.id}w`);
-    if (W > 4.8) { const gx = (s.x0 + s.x1) / 2 + (side === 'x1' ? -0.6 : 0.6), gl = Math.max(1, D - 4.4); realGoods(k, { x: gx + 0.38, z: s.z0 + 2.4, yaw: -Math.PI / 2 }, gl, { h: 1.5, d: 0.38, levels: 4 }, from!, `${c.unit.id}a`); realGoods(k, { x: gx - 0.38, z: s.z0 + 2.4 + gl, yaw: Math.PI / 2 }, gl, { h: 1.5, d: 0.38, levels: 4 }, from!, `${c.unit.id}b`); } }
+  if (slice) k.variant('goods', { lod: 'near' }, () => { realGoods(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { h: 2.2, d: 0.42, levels: 5 }, from!, `${c.unit.id}w`);
+    if (W > 4.8) { const gx = (s.x0 + s.x1) / 2 + (side === 'x1' ? -0.6 : 0.6), gl = Math.max(1, D - 4.4); realGoods(k, { x: gx + 0.38, z: s.z0 + 2.4, yaw: -Math.PI / 2 }, gl, { h: 1.5, d: 0.38, levels: 4 }, from!, `${c.unit.id}a`); realGoods(k, { x: gx - 0.38, z: s.z0 + 2.4 + gl, yaw: Math.PI / 2 }, gl, { h: 1.5, d: 0.38, levels: 4 }, from!, `${c.unit.id}b`); } });
   // bread rack, newspaper bundle, cat (no), a fan
   k.box(s.doorX + (doorLeft ? 0.8 : -1.4), 0, s.z0 + 0.4, s.doorX + (doorLeft ? 1.4 : -0.8), 0.25, s.z0 + 0.8, M.newsprint, { collide: true });
   backRoom(c, s, 'storage');
