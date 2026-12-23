@@ -65,6 +65,8 @@ export function groundWater(o: { n2: any; n3: any; n4: any; fine: any; onRoad: a
       // z: how thick the film is (the mirror's strength), 0.35 .. 1: patches a metre or two across, thin in the wheel paths
       out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.75, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.5)).sub(select(o.onRoad, track.mul(0.4), float(0))), 0.35, 1));
       out.y.assign(step(cover, 0.5).mul(smoothstep(0.0, 0.05, w.mul(0.8).sub(0.4).sub(h))));
+      // a puddle is its mirror image: without the pass (Low, Medium) it is a pale cut-out, so only a hint of it stays
+      out.y.mulAssign(mix(float(0.18), float(1), wetU.ssr));
     });
     return out;
   })();
@@ -79,7 +81,7 @@ export function skySheen(water: any): any {
     const c: any = vec3(0).toVar();
     If(wetU.wet.greaterThan(0.001).and(wetU.ssr.lessThan(0.5)), () => {
       const v: any = normalize(cameraPosition.sub(positionWorld));
-      c.assign(vec3(wetU.sky as any).mul(waterFresnel(v.y, mix(float(0.55), float(0.05), water.y))).mul(max(water.x.mul(0.6), water.y)).mul(0.55));
+      c.assign(vec3(wetU.sky as any).mul(waterFresnel(v.y, mix(float(0.55), float(0.05), water.y))).mul(water.x.mul(water.z).mul(0.5).add(water.y.mul(0.3))).mul(0.4));
     });
     return c;
   })();
