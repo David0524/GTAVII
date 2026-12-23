@@ -70,7 +70,33 @@ try {
   const views: Record<string, unknown> = (meta.views = {}) as Record<string, unknown>;
   for (const [view, hh] of [['start 14:00', 14], ['start 22:00', 22], ['Herald Sq 14:00', 14]] as [string, number][]) {
     if (view.startsWith('Herald')) { await ev(() => { const T = (window as any).__T74, R = T.RAPIER, x = -430, z = -930, hit = T.physics.world.castRay(new R.Ray({ x, y: 60, z }, { x: 0, y: -1, z: 0 }), 120, true), y = 60 - (hit?.timeOfImpact ?? 60) + 0.1; T.player.teleport(x, y, z, 0); T.orbit?.snap?.({ x, y, z }, 0); }); await page.waitForTimeout(20_000); await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]), undefined, 90); }
-    await clock(hh); const groups = await ev(() => (window as any).__groups()) as Record<string, number>, minor = Object.entries(groups).sort((a, b) => b[1] - a[1]).filter((x) => x[1] >= 3 || !x[0].startsWith('other')).map((x) => x[0]).slice(0, 14);
+    await clock(hh);
+    // --draws: what one draw costs, step by step in three's _renderObjectDirect, by system; and every car by name
+    if (process.argv.includes('--draws')) {
+      const D = await ev(async (n: number) => {
+        const g = window as any, T = g.__T74, R = T.renderer, N = R._nodes, raf = () => new Promise((r) => requestAnimationFrame(r)), now = () => performance.now(), ST = ['get', 'needsRefresh', 'updateBefore', 'geometry', 'nodes', 'bindings', 'pipeline', 'draw', 'after'];
+        const by: Record<string, any> = {}, cars: Record<string, any> = {}, mats: Record<string, any> = {}, orig = R._renderObjectDirect; let on = false, frames = 0;
+        const add = (m: Record<string, any>, k: string, t: number[], ro: any, full: boolean) => { const e = (m[k] ??= { n: 0, full: 0, nodes: 0, binds: 0, tris: 0, t: new Array(9).fill(0) }); e.n++; if (full) e.full++; const st = ro.getNodeBuilderState(); e.nodes += st.updateNodes.length; e.binds += ro.getBindings().length; const q = ro.object.geometry; e.tris += ((q.index ? q.index.count : q.attributes.position?.count ?? 0) / 3) * (ro.object.count ?? 1); for (let i = 0; i < 9; i++) e.t[i] += t[i]; };
+        R._renderObjectDirect = function (object: any, material: any, scene: any, camera: any, lightsNode: any, group: any, clip: any, passId: any) {
+          if (!on || this._currentRenderBundle !== null) return orig.call(this, object, material, scene, camera, lightsNode, group, clip, passId);
+          const t = new Array(9).fill(0); let a = now(), b; const lap = (i: number) => { b = now(); t[i] += b - a; a = b; };
+          const ro = this._objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clip, passId); ro.drawRange = object.geometry.drawRange; ro.group = group; lap(0);
+          const f = N.needsRefresh(ro); lap(1);
+          if (f === 2) { N.updateBefore(ro); lap(2); this._geometries.updateForRender(ro); lap(3); N.updateForRender(ro); lap(4); this._bindings.updateForRender(ro); lap(5); }
+          else if (f === 1) { N.updateBefore(ro); lap(2); N.updateForRender(ro); lap(4); this._bindings.updateSharedForRender(ro); lap(5); }
+          this._pipelines.updateForRender(ro); lap(6);
+          if (this._pipelines.isReady(ro)) { this.backend.draw(ro, this.info); lap(7); if (f !== 0) { N.updateAfter(ro); lap(8); } }
+          const sh = material.isShadowPassMaterial ? ' [shadow]' : '', sys = g.__sys(object).replace(/^city: .*/, 'city'); add(by, sys + sh, t, ro, f === 2);
+          if (sys === 'vehicles') { let top = object; while (top.parent && !top.parent.isScene) top = top.parent; let v = object; while (v.parent && !/^(vehicle|static-car):/.test(v.name)) v = v.parent; const nm = /^(vehicle|static-car):/.test(v.name) ? `${v.name}#${v.id}` : `${top.name}/${object.name || object.type}`; add(cars, nm + sh, t, ro, f === 2); add(mats, (material.name || material.type).replace(/\d+/g, '#') + sh, t, ro, f === 2); }
+        };
+        g.__nogpu = true; for (let k = 0; k < 40; k++) await raf(); on = true; const f0 = T.drawnFrames; for (let k = 0; k < n; k++) await raf(); on = false; frames = T.drawnFrames - f0; R._renderObjectDirect = orig; g.__nogpu = false;
+        const out = (m: Record<string, any>) => Object.entries(m).map(([k, e]) => ({ k, draws: +(e.n / frames).toFixed(2), full: +(e.full / e.n).toFixed(2), nodes: Math.round(e.nodes / e.n), binds: +(e.binds / e.n).toFixed(1), tris: Math.round(e.tris / frames), usDraw: +(1000 * e.t.reduce((x: number, y: number) => x + y, 0) / e.n).toFixed(1), msFrame: +(e.t.reduce((x: number, y: number) => x + y, 0) / frames).toFixed(3), us: Object.fromEntries(e.t.map((x: number, i: number) => [ST[i], +(1000 * x / e.n).toFixed(1)])) })).sort((x, y) => y.msFrame - x.msFrame);
+        return { frames, by: out(by), cars: out(cars), mats: out(mats) };
+      }, 240) as any;
+      views[view + ' draws'] = D; console.log(`\n## ${view}: cost per draw over ${D.frames} frames`); for (const [t, L, m] of [['system', D.by, 30], ['car', D.cars, 30], ['car material', D.mats, 30]] as [string, any[], number][]) { console.log(`-- by ${t}`); for (const x of L.slice(0, m)) console.log(`  ${x.k.slice(0, 74).padEnd(76)} draws ${String(x.draws).padStart(6)}  ${String(x.usDraw).padStart(6)} us/draw  ${x.msFrame.toFixed(2).padStart(6)} ms/frame  nodes ${x.nodes} binds ${x.binds} full ${x.full} tris ${x.tris}  ${JSON.stringify(x.us)}`); }
+      if (process.argv.includes('--only-draws')) continue;
+    }
+    const groups = await ev(() => (window as any).__groups()) as Record<string, number>, minor = Object.entries(groups).sort((a, b) => b[1] - a[1]).filter((x) => x[1] >= 3 || !x[0].startsWith('other')).map((x) => x[0]).slice(0, 14);
     const list: (string | null)[] = [null, 'city:', 'everything', ...minor.filter((x) => !x.startsWith('city:'))], res: Record<string, any[]> = {};
     for (let r = 0; r < ROUNDS; r++) { for (const s of r % 2 ? [...list].reverse() : list) (res[s ?? 'full scene'] ??= []).push(await measure(s)); prog(`${view} round ${r}`); }
     views[view] = { groups, res }; const med = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1], B = res['full scene'], m = (x: any[], f: (z: any) => number) => med(x.map(f)), rs = (z: any) => z.sec['render submit'] ?? 0;
