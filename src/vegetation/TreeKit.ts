@@ -47,7 +47,7 @@ if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUnifo
 export const treeHue = (tint: THREE.Node) => (LEAF_OLD ? mix(vec3(0.92, 1.0, 0.86), vec3(1.06, 1.02, 0.9), tint as never) : mix(vec3(0.88, 0.96, 0.98), vec3(1.1, 1.04, 0.94), tint as never));
 
 const has = (k: string) => typeof location !== 'undefined' && new URLSearchParams(location.search).has(k);
-const BARK_OLD = has('vegbarkold'), TRANS_OLD = has('vegtransold'); // A/B: pre close-up pass (2026-12-23)
+const WIND_OLD = has('vegwindold'), BARK_OLD = has('vegbarkold'), TRANS_OLD = has('vegtransold'); // A/B: pre close-up pass (2026-12-23)
 /** share of the sky's light that comes through the blades, on every leaf and on the impostors (x0.4 in the baked block, where
  *  buildings hide ~60% of the sky at street level) */
 export const SKY_THRU = TRANS_OLD ? 0 : 0.14;
@@ -93,13 +93,13 @@ function planeBark(bA: THREE.Texture, pos: THREE.Node, sc: THREE.Node | number, 
   const a1 = mx_noise_float(q.mul(vec3(4.4, 2.8, 4.4)).add(warp.mul(0.25))).add(warp.mul(0.2)).add(chip);
   const a2 = mx_noise_float(q.mul(vec3(6.4, 4.4, 6.4)).add(19.7).add(warp.mul(0.22))).add(warp.mul(0.2)).add(chip);
   const hgt = p.y.mul(scale), low = float(1).sub(smoothstep(0.3, 3.2, hgt)), high = smoothstep(4, 10, hgt);
-  const t1 = float(0.02).sub(low.mul(0.2)).add(high.mul(0.28)), t2 = float(0.03).add(low.mul(0.12)).sub(high.mul(0.2));
+  const t1 = float(0.06).sub(low.mul(0.18)).add(high.mul(0.34)), t2 = float(0.03).add(low.mul(0.12)).sub(high.mul(0.26));
   const old = smoothstep(t1.sub(0.025), t1.add(0.025), a1).toVar(), fresh = smoothstep(t2.sub(0.02), t2.add(0.02), a2).toVar();
   // a flake's lifted rim: a thin dark line on the outside of each edge
-  const rim = smoothstep(0.07, 0.0, abs(a1.sub(t1.sub(0.03)))).max(smoothstep(0.06, 0.0, abs(a2.sub(t2.sub(0.03))))).mul(0.3);
-  const olive = vec3(0.2, 0.195, 0.125), cream = vec3(0.47, 0.44, 0.315), grey = vec3(0.125, 0.112, 0.085);
+  const rim = smoothstep(0.07, 0.0, abs(a1.sub(t1.sub(0.03)))).max(smoothstep(0.06, 0.0, abs(a2.sub(t2.sub(0.03))))).mul(0.2);
+  const olive = vec3(0.225, 0.215, 0.15), cream = vec3(0.47, 0.44, 0.32), grey = vec3(0.165, 0.15, 0.118); // darkest plates ~15% (oversight: the first version read as camouflage)
   const rel = dot(texture(bA, uv()).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.244);
-  return mix(mix(olive, cream, fresh), grey, old).mul(pow(rel, float(1.25))).mul(rim.oneMinus()) as never as ReturnType<typeof vec3>;
+  return mix(mix(olive, cream, fresh), grey, old).mul(pow(rel, float(0.9))).mul(rim.oneMinus()) as never as ReturnType<typeof vec3>;
 }
 /** American elm: the scan is a pale mauve grey; the living bark is a darker grey-brown */
 const ELM_BARK = [0.72, 0.64, 0.5] as const;
@@ -192,11 +192,14 @@ export class TreeKit {
       return vec3(v.x.mul(c).add(v.z.mul(sn)), v.y, v.x.negate().mul(sn).add(v.z.mul(c)));
     };
     const H = uH;
-    const gust = sin(U.time.mul(0.31).add(ph)).mul(0.5).add(0.5).mul(sin(U.time.mul(0.13).add(ph.mul(0.7))).mul(0.3).add(0.7));
+    // gusts travel across the park downwind (~7 m/s, fronts ~70 m apart) with a little of each tree's own phase; they were
+    // random per tree, so the canopy shivered everywhere at once. positionLocal is already in world space here
+    const front = positionLocal.x.mul(0.8).add(positionLocal.z.mul(0.6)).mul(WIND_OLD ? 0 : 0.09);
+    const gust = sin(U.time.mul(WIND_OLD ? 0.31 : 0.63).sub(front).add(ph.mul(WIND_OLD ? 1 : 0.15))).mul(0.5).add(0.5).mul(sin(U.time.mul(0.13).add(ph.mul(0.7))).mul(0.3).add(0.7));
     const windOffset = (leaf: boolean) => {
       const h = clamp(p.y.div(H), 0, 1);
       // whole-tree bend (quadratic in height), slow and gusty
-      const bend = U.wind.mul(float(0.006).add(gust.mul(0.012))).mul(sin(U.time.mul(0.7).add(ph)).mul(0.4).add(1)).mul(h.mul(h)).mul(H);
+      const bend = U.wind.mul(float(WIND_OLD ? 0.006 : 0.002).add(gust.mul(WIND_OLD ? 0.012 : 0.007))).mul(sin(U.time.mul(WIND_OLD ? 0.7 : 1.5).add(ph)).mul(0.4).add(1)).mul(h.mul(h)).mul(H);
       // primary limb sway around its pivot (grows with the square of the distance, capped)
       const dA = length(p.sub(wa.xyz));
       const limb = sin(U.time.mul(1.45).add(wa.w).add(ph)).mul(U.wind).mul(gust.add(0.4)).mul(0.0022).mul(dA.mul(dA).min(60));
