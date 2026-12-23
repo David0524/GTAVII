@@ -70,13 +70,13 @@
       "text": "Tail Lisle to lunch",
       "midCheckpoint": {
         "atProgress": 0.5,
-        "at": "Fifth Ave & W 34th St"
+        "at": "5th Ave & W 36th St"
       },
       "avoidSpottedM": 10,
       "teach": [
         "crouch"
       ],
-      "place": "5th Ave & W 36th St"
+      "to": "loc.lisle_luncheonette"
     },
     {
       "id": "o4",
@@ -101,13 +101,20 @@
       "type": "follow",
       "target": "char.howard_lisle",
       "keepWithinM": 70,
-      "text": "Tail Lisle to the Hotel Pennsylvania",
+      "text": "Tail Lisle down to Herald Square",
       "midCheckpoint": {
         "atProgress": 0.5,
-        "at": "W 33rd St & 6th Ave"
+        "at": "W 36th St & 6th Ave"
       },
       "avoidSpottedM": 10,
-      "place": "loc.lisle_luncheonette"
+      "to": "W 34th St & 6th Ave"
+    },
+    {
+      "id": "o6b",
+      "type": "goto",
+      "text": "He hailed a cab: the Pennsylvania, 33rd",
+      "to": "loc.hotel_pennsylvania",
+      "radius": 30
     },
     {
       "id": "o7",

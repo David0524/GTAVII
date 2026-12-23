@@ -30,6 +30,16 @@ OFFSTAGE = {
     "dlg.m32_call": ["char.teddy_arce"],                     # on the telephone
     "dlg.enc_hat_wind_3": ["npc.cart_vendor"],               # sim's own hot-dog cart and vendor, W 38th & 6th NW, 10:00-22:00
 }
+FOLLOW_TO = {   # where the person being followed is going
+    ("surcharge", "o2"): "W 36th St & 7th Ave",
+    ("contact_sheet", "o3"): "loc.lisle_luncheonette",
+    ("contact_sheet", "o6"): "W 34th St & 6th Ave",          # he takes a cab from here (o6b); on foot to 33rd & Seventh was too long
+    ("independence_day", "o6"): "8th Ave & W 35th St",
+    ("lunch_counter", "o5"): "loc.calloway_car",
+    ("fire_watch", "o8"): "W 31st St & 5th Ave",             # Prentiss's parked car (o9)
+    ("cart_racket", "o3"): "W 26th St & 8th Ave",
+    ("runaway_rack", "o2"): "W 37th St & 9th Ave",
+}
 PHOTO_AT = {
     ("back_stairs", "o2"): "8th Ave & W 38th St, SE corner",
     ("cold_storage", "o8"): "loc.varelas_loft",
@@ -79,6 +89,7 @@ DIALOGUE_MARKER = {
 # Scenes added in the player read-through (23 Dec): (mission, before this objective) -> objective.
 INSERT = {
     ("contact_sheet", "o1"): {"id": "o0", "type": "dialogue", "text": "Bernard has a plan. And a camera.", "script": "dlg.m05_bernard"},
+    ("contact_sheet", "o7"): {"id": "o6b", "type": "goto", "text": "He hailed a cab: the Pennsylvania, 33rd", "to": "loc.hotel_pennsylvania", "radius": 30},
     ("contact_sheet", "o8"): {"id": "o7b", "type": "dialogue", "text": "Carl. With Lisle.", "script": "dlg.m05_mayhew"},
     ("five_am", "o1"): {"id": "o0", "type": "dialogue", "text": "Mayhew brought coffee", "script": "dlg.m10_mayhew"},
     ("cold_room", "o1"): {"id": "o0", "type": "dialogue", "text": "Mayhew has the fur list", "script": "dlg.m14_mayhew_list"},
@@ -98,6 +109,7 @@ INSERT = {
     ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Tina wants to tell you something", "script": "dlg.m08_tina"},
 }
 TEXT = {
+    ("contact_sheet", "o6"): "Tail Lisle down to Herald Square",
     ("the_club", "o3"): "Hand Claudette her turn",
     ("the_club", "o5b"): "Lonnie's boys want what's left",
     ("five_am", "o2c"): "Beat the Carriers to Sixth Avenue",
@@ -165,6 +177,8 @@ def apply_one(m):
                 o[key] = table[o["script"]]
         if o["type"] == "photo" and (k, o["id"]) in PHOTO_AT:
             o["at"] = PHOTO_AT[k, o["id"]]
+        if o["type"] == "follow" and (k, o["id"]) in FOLLOW_TO:
+            o["to"] = FOLLOW_TO[k, o["id"]]
         if o["type"] == "enter_interior" and o.get("marker") in ROOM_FALLBACK:
             o["at"] = ROOM_FALLBACK[o["marker"]]
         if o["type"] == "dialogue" and (k, o["id"]) in DIALOGUE_MARKER:

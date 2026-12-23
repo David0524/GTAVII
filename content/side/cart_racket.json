@@ -32,7 +32,7 @@
       "text": "Follow the collector down Eighth",
       "target": "npc.stickup_man",
       "keepWithinM": 60,
-      "place": "W 23rd St & 8th Ave"
+      "to": "W 26th St & 8th Ave"
     },
     {
       "id": "o4",
@@ -46,7 +46,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "place": "here"
+      "place": "W 26th St & 8th Ave"
     },
     {
       "id": "o5",
@@ -54,7 +54,7 @@
       "text": "The collector has a face you know",
       "script": "dlg.side_cart_racket_2",
       "requireNoHeat": true,
-      "place": "here"
+      "place": "W 26th St & 8th Ave"
     },
     {
       "id": "o6",

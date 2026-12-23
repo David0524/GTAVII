@@ -80,7 +80,7 @@
         "atProgress": 0.5,
         "at": "Fifth Ave & W 35th St"
       },
-      "place": "interior.herald_lunch_counter"
+      "to": "loc.calloway_car"
     },
     {
       "id": "o5b",
@@ -96,7 +96,7 @@
       "text": "Two of Wurtz's men jump Calloway",
       "protect": "char.ruth_calloway",
       "note": "Plainclothes cops: ordinary killable police (heat only). Calloway is essential. Cops among the targets are ordinary killable police (heat only).",
-      "place": "here"
+      "place": "loc.calloway_car"
     },
     {
       "id": "o6",

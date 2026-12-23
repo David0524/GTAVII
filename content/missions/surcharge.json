@@ -54,12 +54,12 @@
       "text": "Follow Dwayne and the racks",
       "midCheckpoint": {
         "atProgress": 0.5,
-        "at": "W 36th St & 7th Ave"
+        "at": "W 37th St & 7th Ave"
       },
       "teach": [
         "follow"
       ],
-      "place": "interior.feld_loft"
+      "to": "W 36th St & 7th Ave"
     },
     {
       "id": "o3",
