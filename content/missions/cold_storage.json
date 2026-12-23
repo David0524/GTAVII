@@ -122,7 +122,8 @@
         "items": [
           "item.print_wurtz_nick"
         ]
-      }
+      },
+      "at": "loc.varelas_loft"
     },
     {
       "id": "o9",

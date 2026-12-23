@@ -74,7 +74,8 @@
       "text": "Photograph Lisle at the counter",
       "teach": [
         "photo"
-      ]
+      ],
+      "at": "loc.lisle_luncheonette"
     },
     {
       "id": "o5",
@@ -101,7 +102,8 @@
       "with": "char.howard_lisle",
       "minScreenFraction": 0.06,
       "text": "Photograph who he's meeting",
-      "avoidSpottedM": 15
+      "avoidSpottedM": 15,
+      "at": "loc.hotel_pennsylvania"
     },
     {
       "id": "o8",

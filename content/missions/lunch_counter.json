@@ -62,7 +62,8 @@
       "type": "photo",
       "text": "Photograph who Teddy's talking to",
       "subject": "char.ruth_calloway",
-      "minScreenFraction": 0.06
+      "minScreenFraction": 0.06,
+      "at": "interior.herald_lunch_counter"
     },
     {
       "id": "o5",

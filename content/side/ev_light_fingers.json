@@ -18,7 +18,8 @@
       "text": "Spot the lift in the crowd",
       "subject": "npc.pickpocket",
       "minScreenFraction": 0.05,
-      "note": "A tourist crowd (library steps, the Empire State queue). One man bumps, apologises, and his hand comes away with a wallet: a 2-second tell. Aiming the camera at him (or locking on) marks him."
+      "note": "A tourist crowd (library steps, the Empire State queue). One man bumps, apologises, and his hand comes away with a wallet: a 2-second tell. Aiming the camera at him (or locking on) marks him.",
+      "at": "W 42nd St & 5th Ave, SW corner"
     },
     {
       "id": "o2",

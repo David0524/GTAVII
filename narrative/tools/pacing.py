@@ -48,7 +48,7 @@ CURVE = {
  ("flip", "o5b"): {"targets": [{"archetype": "npc.carrier_muscle", "count": 6}]},
  ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: they heard the shooting", "note": "Act 3 curve: the drive home is a getaway."}},
  ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 6}], "waves": [3, 3]},
- ("the_car", "o3"): {"timeLimitSec": 90, "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."},
+ ("the_car", "o3"): {"timeLimitSec": 150, "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."},
 }
 
 LOSABLE = {  # chases you can now fail by letting the quarry get away (catch chases) or by being caught (shake-a-tail)
@@ -70,9 +70,9 @@ def _o(m, oid):
     return next((o for o in m["objectives"] if o["id"] == oid), None)
 
 
-def _fail(m, t, note=None):
+def _fail(m, t, note=None, **more):
     if not any(f["type"] == t for f in m["fail"]):
-        m["fail"].insert(0, dict({"type": t}, **({"note": note} if note else {})))
+        m["fail"].insert(0, dict({"type": t}, **({"note": note} if note else {}), **more))
 
 
 def apply_one(m):
@@ -87,7 +87,7 @@ def apply_one(m):
     for (mk, oid), upd in CURVE.items():
         o = _o(m, oid) if mk == k else None
         if o: o.update(upd)
-        if o and "timeLimitSec" in upd: _fail(m, "timer", "Mayhew drove off. Retry from the checkpoint.")
+        if o and "timeLimitSec" in upd: _fail(m, "timer", "Mayhew drove off. Retry from the checkpoint.", objective=o["id"], seconds=upd["timeLimitSec"])
     for (mk, oid), spec in LOSABLE.items():
         o = _o(m, oid) if mk == k else None
         if not o: continue

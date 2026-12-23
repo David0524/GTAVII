@@ -60,7 +60,8 @@
           "item.print_brannock_2"
         ]
       },
-      "avoidSpottedM": 12
+      "avoidSpottedM": 12,
+      "at": "loc.poole_shine"
     },
     {
       "id": "o4",
@@ -87,7 +88,8 @@
           "item.print_wurtz_ricky"
         ]
       },
-      "avoidSpottedM": 15
+      "avoidSpottedM": 15,
+      "at": "loc.bryant_park"
     },
     {
       "id": "o6b",

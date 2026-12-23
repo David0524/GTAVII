@@ -111,7 +111,7 @@
       "type": "escort",
       "text": "Lead her by the halter to the ramp",
       "target": "npc.show_horse",
-      "to": "Madison Square Garden stable ramp, W 31st St",
+      "to": "W 31st St, 7th–8th Aves, north side",
       "speed": "walk",
       "note": "She follows at walking pace on a short lead (player walk speed only; sprint drops the lead and she stops). Crowds part around a horse."
     },

@@ -28,7 +28,7 @@
       "id": "o3",
       "type": "deliver",
       "text": "Ice and candles to the block",
-      "to": "W 27th St & 9th Ave",
+      "to": "W 26th St & 9th Ave",
       "item": "item.ice_candles",
       "radius": 15
     },

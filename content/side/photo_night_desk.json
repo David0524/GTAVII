@@ -29,7 +29,8 @@
       "type": "photo",
       "text": "Get the shot before the tape goes up",
       "subject": "npc.beat_cop",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "W 34th St & 7th Ave, NW corner"
     },
     {
       "id": "o4",

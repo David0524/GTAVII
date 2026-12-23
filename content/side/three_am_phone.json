@@ -42,7 +42,8 @@
       "type": "photo",
       "text": "Photograph what the caller named",
       "subject": "npc.carrier_muscle",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "W 36th St & 9th Ave, SW corner"
     }
   ],
   "fail": [],

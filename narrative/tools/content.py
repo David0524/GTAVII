@@ -128,6 +128,7 @@ def main():
             t = o.get("text", "")
             if not t: E(f"{ow}: missing objective text")
             if len(t) > OBJ_TEXT_MAX: E(f"{ow}: objective text {len(t)} chars > {OBJ_TEXT_MAX}: {t}")
+            if o["type"] == "photo" and not o.get("at"): E(f"{ow}: photo without `at` (where the subject stands)")
             for k in ("to", "at"):
                 if isinstance(o.get(k), str): loc_ok(ow, o[k])
             for r in o.get("route", []): loc_ok(ow, r)
@@ -158,6 +159,9 @@ def main():
             E(f"{w}: fewer checkpoints than one per 5 minutes")
         for f in m.get("fail", []):
             if f["type"] not in FAIL_TYPES: E(f"{w}: unknown fail type {f['type']}")
+            if f["type"] == "timer":
+                if not f.get("seconds"): E(f"{w}: timer fail has no seconds")
+                if f.get("objective") and f["objective"] not in {o["id"] for o in m["objectives"]}: E(f"{w}: timer fail names unknown objective {f['objective']}")
         rw = m["rewards"]
         for f in rw.get("setFlags", []): flag_ok(w, f)
         for u in rw.get("unlock", []):
@@ -348,6 +352,7 @@ def main():
             ow = f"{sw}.{o['id']}"
             if o["type"] not in OBJ_TYPES: E(f"{ow}: unknown objective type {o['type']}")
             if len(o.get("text", "")) > OBJ_TEXT_MAX: E(f"{ow}: objective text over {OBJ_TEXT_MAX}: {o.get('text')}")
+            if o["type"] == "photo" and not o.get("at"): E(f"{ow}: photo without `at` (where the subject stands)")
             for k in ("to", "at"):
                 if isinstance(o.get(k), str): loc_ok(ow, o[k])
             if o.get("marker") and o["marker"] not in interiors: E(f"{ow}: interior {o['marker']} unknown")

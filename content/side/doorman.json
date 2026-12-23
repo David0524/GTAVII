@@ -22,8 +22,8 @@
       "id": "o2",
       "type": "wait",
       "text": "Mind the door",
-      "seconds": 60,
-      "note": "Tenants come and go (barks.service); hold the door with the context button for a tip. At 40 s the 'plumber' walks up."
+      "seconds": 40,
+      "note": "Tenants come and go (barks.service); hold the door with the context button for a tip. The 'plumber' walks up as the wait ends."
     },
     {
       "id": "o3",

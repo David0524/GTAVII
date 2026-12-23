@@ -29,14 +29,16 @@
       "type": "photo",
       "text": "Photograph a fire-escape garden",
       "subject": "npc.penn_south_neighbor",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "W 28th St & 9th Ave, NE corner"
     },
     {
       "id": "o4",
       "type": "photo",
       "text": "Photograph a second garden",
       "subject": "npc.penn_south_neighbor",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "W 29th St & 9th Ave, SE corner"
     },
     {
       "id": "o5",

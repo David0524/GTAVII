@@ -30,14 +30,16 @@
       "type": "photo",
       "text": "Photograph a banded pigeon",
       "subject": "npc.pigeon_flock",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "loc.bryant_park"
     },
     {
       "id": "o4",
       "type": "photo",
       "text": "Photograph a second band",
       "subject": "npc.pigeon_flock",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "loc.nypl_main"
     },
     {
       "id": "o5",
