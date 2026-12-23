@@ -272,7 +272,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   };
   const driveTo = async (target, radius, budgetS) => {
     // game seconds, as goTo (dr4: a 300 s wall budget at ~0.7 fps covered 86 m of a 725 m fare at up to 28 m/s); 6x wall cap
-    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, stuckS = 0, spHist = [], wedges = 0, reversing = false, lastBody = null, flipVotes = 0, flipLocked = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
+    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, stuckS = 0, deadS = 0, spHist = [], wedges = 0, reversing = false, lastBody = null, flipVotes = 0, flipLocked = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
     // missions set no route (dr11, 58b84677: MapModel.route only follows a waypoint the player places), so do what a
     // player does on a 691 m fare: put a pin on the destination on the map. Logged as a map tap, not a debug skip.
     const pinned = await ev(([tx, tz]) => { const m = window.__T74.ui?.model; if (!m?.setWaypoint || m.route) return !!m?.route; const P = window.__T74.player.pos; m.setWaypoint({ x: tx, z: tz }, { x: P.x, z: P.z, inVehicle: true }); return !!m.route; }, target).then((v) => v === true).catch(() => false);
@@ -312,9 +312,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // heading from the car body, not its motion (dr12: the route began 2.5 rad behind the cab; steering by motion at
         // walking pace circled into a wall). The body's local z axis, flipped once if motion says forward is -z.
         // forward is the body's -Z (Vehicle.ts: 'forward = body -Z'); dr13 took +Z and drove the first seconds off the route into a wall
-        const car = await ev(() => { const v = window.__T74.driving?.car?.v, o = v?.object; if (!o) return null; o.updateMatrixWorld(); const e = o.matrixWorld.elements; return { f: [-e[8], -e[10]], dmg: +(v.damage ?? 0).toFixed(2), stage: v.stage ?? null, eng: v.components?.engine != null ? +v.components.engine.toFixed(2) : null, run: v.engine?.running ?? null }; }).catch(() => null);
+        const car = await ev(() => { const v = window.__T74.driving?.car?.v, o = v?.object; if (!o) return null; o.updateMatrixWorld(); const e = o.matrixWorld.elements; return { f: [-e[8], -e[10]], dmg: +(v.damage ?? 0).toFixed(2), stage: v.stage ?? null, eng: v.components?.engine != null ? +v.components.engine.toFixed(2) : null, run: v.engine?.running ?? null, temp: Math.round(v.engine?.temp ?? 0), bat: +(v.engine?.batteryCharge ?? 0).toFixed(2) }; }).catch(() => null);
         const bodyH = car && Array.isArray(car.f) ? Math.atan2(car.f[0], car.f[1]) : null;
-        trace.length < 600 && (gNow - tLogG > 4) && (tLogG = gNow, trace.push({ g: Math.round(gNow - gStart), x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), spW: +spW.toFixed(1), body: bodyH === null ? null : +bodyH.toFixed(2), aim: aim.map((q) => Math.round(q)), flip, stuck, routed: aim !== target, car: car ? { dmg: car.dmg, stage: car.stage, eng: car.eng, run: car.run } : null }));
+        trace.length < 600 && (gNow - tLogG > 4) && (tLogG = gNow, trace.push({ g: Math.round(gNow - gStart), x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), spW: +spW.toFixed(1), body: bodyH === null ? null : +bodyH.toFixed(2), aim: aim.map((q) => Math.round(q)), flip, stuck, routed: aim !== target, car: car ? { dmg: car.dmg, stage: car.stage, eng: car.eng, run: car.run, temp: car.temp, bat: car.bat } : null }));
+        // an engine that will not restart in 15 game s of throttle: say so and stop (dr26 pushed a dead cab for 200 game s)
+        if (car && car.run === false) { deadS += dG; if (deadS > 15) { trace.push({ g: Math.round(gNow - gStart), engineDead: true }); break; } } else deadS = 0;
         if (car?.stage === 'destroyed') { trace.push({ g: Math.round(gNow - gStart), wrecked: true }); break; }
         // the route starts behind: a player backs out on opposite lock first
         if (bodyH !== null && sp < 3 && Math.abs(wrap(Math.atan2(aim[0] - x, aim[1] - z) - bodyH)) > 1.8) {
@@ -979,8 +981,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // ~0.5 fps (rankAudit: a 40-60 m corridor, no level fault). After M3.1 passed legitimately, the bound cab is moved
         // onto the avenue just past the rank, facing the fare (+z; forward is the body's -Z, so yaw = pi), then driven.
         // Logged as a bot rig, not a player action. Once per run, M3's first fare leg only.
+        const rigFrom = process.env.BOT_RIG_FIRST ? 0 : 1; // BOT_RIG_FIRST=1: option (a) from the first try
         const legKey = `${o.mission}:${o.idx}`, legTry = legTries[legKey] = (legTries[legKey] ?? 0) + 1; // the rigs are a fallback: the first try of a leg is the real drive
-        if (process.env.BOT_SCENARIO === 'drive' && legTry > 1 && !driveRigged && o.idx === 2 && o.mission === 'mission.hack' && o.type === 'goto' && o.target) {
+        if (process.env.BOT_SCENARIO === 'drive' && legTry > rigFrom && !driveRigged && o.idx === 2 && o.mission === 'mission.hack' && o.type === 'goto' && o.target) {
           const rig = await ev(() => { const T = window.__T74, D = T.driving, v = D?.car?.v, R = T.RAPIER, W = T.physics?.world; if (!v || !v.setPose) return { err: !v ? 'not in a car' : 'no setPose' };
             const role = D.roleCars?.get?.('vehicle_role.cab'); if (role && D.car !== role) return { err: 'in a car that is not the bound cab' };
             const gy = (x, z) => { const h = W.castRay(new R.Ray({ x, y: 30, z }, { x: 0, y: -1, z: 0 }), 60, true, undefined, undefined, undefined, v.physics?.body); return h ? 30 - (h.timeOfImpact ?? h.toi) : null; };
@@ -996,22 +999,37 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // fare, so each M3 drive leg is a clean run of up to 45 game s (distance and impacts logged), then the cab is moved
         // 30 m short of the target along the map route, facing it (bot rig, not a player action); the bot drives the arrival
         // and the stop, and the step verifies the objective completes and the next leg starts.
-        if (process.env.BOT_SCENARIO === 'drive' && legTry > 1 && o.mission === 'mission.hack' && o.target && await ev(() => !!window.__T74.driving?.driving).catch(() => false)) {
+        if (process.env.BOT_SCENARIO === 'drive' && legTry > rigFrom && o.mission === 'mission.hack' && o.target && await ev(() => !!window.__T74.driving?.driving).catch(() => false)) {
+          // dr26: the cab's engine had died on the first try and every later leg "drove" a dead car. Restore it first, labelled.
+          const fixCab = async (when) => { const st = await ev(() => { const v = window.__T74.driving?.car?.v; if (!v) return null; const b = { run: v.engine?.running, dmg: +(v.damage ?? 0).toFixed(2), stage: v.stage, temp: Math.round(v.engine?.temp ?? 0), battery: +(v.engine?.batteryCharge ?? 0).toFixed(2) };
+            if (b.run && b.dmg < 0.3) return { before: b, fixed: false }; v.repair(); v.engine.temp = 85; v.engine.batteryCharge = 1; v.engine.flooded = false; v.engine.crankFails = 0; v.engine.running = true; return { before: b, fixed: true, run: v.engine.running }; }).catch((e) => ({ err: String(e).slice(0, 80) }));
+            if (!st || st.err || st.fixed) await step(`M${o.number}.${o.idx} BOT RIG: cab repaired ${when}`, !!st?.run, `bot rig, not a player action: ${JSON.stringify(st)}`, { owner: 'bot rig' }); };
+          await fixCab('before the clean run');
           const run = await driveTo(o.target, Math.max(6, Math.min(o.radius ?? 15, 15) - 2), 45);
-          await step(`M${o.number}.${o.idx} clean run: ${o.text}`, true, `${run.ok ? 'ARRIVED on the run itself' : `drove ${Math.max(0, (run.d0 ?? 0) - Math.round(run.d ?? 0))} m of ${run.d0} m in ${run.gameS} game s`}; impacts and trace in the drive file`, { owner: 'bot rig (measure)' });
+          const ran = (run.d0 ?? 0) - Math.round(run.d ?? run.d0 ?? 0); // dr26 passed this row for 2 m and 0 m
+          await step(`M${o.number}.${o.idx} clean run: ${o.text}`, run.ok || ran >= 50, `${run.ok ? 'ARRIVED on the run itself' : `drove ${Math.max(0, (run.d0 ?? 0) - Math.round(run.d ?? 0))} m of ${run.d0} m in ${run.gameS} game s`}; impacts and trace in the drive file`, { owner: 'bot rig (measure)' });
           if (!run.ok && (await objective())?.idx === o.idx) {
-            const rig = await ev(([tx, tz]) => { const T = window.__T74, D = T.driving, v = D?.car?.v, R = T.RAPIER, W = T.physics?.world; if (!v?.setPose) return { err: 'not in a car' };
+            await fixCab('before the arrival');
+            let rig = null; for (let hop = 0; hop < 6; hop++) { rig = await ev(([tx, tz, back]) => { const T = window.__T74, D = T.driving, v = D?.car?.v, R = T.RAPIER, W = T.physics?.world; if (!v?.setPose) return { err: 'not in a car' };
               // the route the map shows (the bot's pin or the objective's), else the straight line
               let pts = T.ui?.model?.route?.pts; const P = v.object.position;
               if (!Array.isArray(pts) || pts.length < 4) pts = [P.x, P.z, tx, tz];
-              let left = 30, i = pts.length - 2, x = pts[i], z = pts[i + 1], hx = 0, hz = 1;
+              let left = 30 + back, i = pts.length - 2, x = pts[i], z = pts[i + 1], hx = 0, hz = 1;
               while (i >= 2) { const ax = pts[i - 2], az = pts[i - 1], dx = pts[i] - ax, dz = pts[i + 1] - az, L = Math.hypot(dx, dz) || 1e-9; hx = dx / L; hz = dz / L; if (L >= left) { x = pts[i] - hx * left; z = pts[i + 1] - hz * left; left = 0; break; } left -= L; i -= 2; x = ax; z = az; }
               const gy = (qx, qz) => { const h = W.castRay(new R.Ray({ x: qx, y: 30, z: qz }, { x: 0, y: -1, z: 0 }), 60, true, undefined, undefined, undefined, v.physics?.body); return h ? 30 - (h.timeOfImpact ?? h.toi) : null; };
               const g = gy(x, z); if (g === null) return { err: 'no ground at the rig point' };
               const off = Math.max(0.3, P.y - (gy(P.x, P.z) ?? P.y)), from = [+P.x.toFixed(1), +P.z.toFixed(1)];
               // forward is the body's -Z: yaw so that (-sin, -cos) points along (hx, hz)
               v.setPose({ x, y: g + off + 0.15, z, yaw: Math.atan2(-hx, -hz) });
-              return { ok: true, from, to: [+x.toFixed(1), +z.toFixed(1)], toTarget: +Math.hypot(tx - x, tz - z).toFixed(1), heading: [+hx.toFixed(2), +hz.toFixed(2)] }; }, o.target).catch((e) => ({ err: String(e).slice(0, 80) }));
+              return { ok: true, from, to: [+x.toFixed(1), +z.toFixed(1)], toTarget: +Math.hypot(tx - x, tz - z).toFixed(1), heading: [+hx.toFixed(2), +hz.toFixed(2)] }; }, [...o.target, 0]).catch((e) => ({ err: String(e).slice(0, 80) }));
+              if (rig?.ok || rig?.err !== 'no ground at the rig point') break;
+              // not streamed yet: go to a nearer point on the route, wait for its collision, try again
+              const hopped = await ev(([tx, tz]) => { const T = window.__T74, D = T.driving, v = D?.car?.v, R = T.RAPIER, W = T.physics.world, P = v.object.position; let pts = T.ui?.model?.route?.pts; if (!Array.isArray(pts) || pts.length < 4) pts = [P.x, P.z, tx, tz];
+                const gy = (x, z) => { const h = W.castRay(new R.Ray({ x, y: 30, z }, { x: 0, y: -1, z: 0 }), 60, true, undefined, undefined, undefined, v.physics?.body); return h ? 30 - (h.timeOfImpact ?? h.toi) : null; };
+                const off = Math.max(0.3, P.y - (gy(P.x, P.z) ?? P.y)); let bestP = null, run = 0;
+                for (let i = 0; i + 3 < pts.length; i += 2) { const dx = pts[i + 2] - pts[i], dz = pts[i + 3] - pts[i + 1], L = Math.hypot(dx, dz) || 1e-9; for (let s = 0; s < L; s += 20) { if (run + s > 300) break; const x = pts[i] + dx / L * s, z = pts[i + 1] + dz / L * s, g = gy(x, z); if (g !== null && run + s > 30) bestP = { x, z, g, hx: dx / L, hz: dz / L, m: Math.round(run + s) }; } run += L; if (run > 300) break; }
+                if (!bestP) return null; v.setPose({ x: bestP.x, y: bestP.g + off + 0.15, z: bestP.z, yaw: Math.atan2(-bestP.hx, -bestP.hz) }); return bestP.m; }, o.target).catch(() => null);
+              console.log(`rig hop ${hop + 1}: ${hopped ?? 'no point with ground'} m along the route`); if (hopped === null) break; await waitGame(3); }
             await waitGame(1.5);
             await step(`M${o.number}.${o.idx} BOT RIG: cab moved 30 m short of the target`, !!rig?.ok, `bot rig, not a player action: ${JSON.stringify(rig)}`, { owner: 'bot rig' });
           }
