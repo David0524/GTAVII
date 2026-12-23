@@ -59,7 +59,11 @@ export async function runCharactersTest() {
     if (mode === 'lamp') { const bulb = new THREE.PointLight(0xffc488, 6, 6, 2); bulb.position.set(0.9, 2.0, 1.2); bulb.castShadow = true; bulb.shadow.bias = -0.002; bulb.shadow.normalBias = 0.02; bulb.shadow.mapSize.set(1024, 1024); world.add(bulb); }
   } else
   if (scene !== 'street') { // the street scene uses the engine's atmosphere
-  if (qp.has('backlit')) {
+  if (qp.has('facelight')) {
+    // a cutscene close-up in a dim room (UI's faceLight.ts): a warm key 40 degrees to the side, a neutral fill by the lens
+    world.add(new THREE.HemisphereLight(0xb8c4d8, 0x3a3026, 0.6));
+    for (const [az, el, c, k] of [[40, 25, 0xffe2c0, 1.7], [-12, 8, 0xfff6ec, 0.5], [165, 30, 0xc8d8ff, 0.8]] as const) { const l = new THREE.DirectionalLight(c, k), a = (az * Math.PI) / 180, e = (el * Math.PI) / 180; l.position.set(Math.sin(a) * Math.cos(e) * 5, 1.6 + Math.sin(e) * 5, Math.cos(a) * Math.cos(e) * 5); l.target.position.set(0, 1.6, 0); world.add(l, l.target); }
+  } else if (qp.has('backlit')) {
     // backlit check (ears, nostrils, the rim of a cheek: where skin transmission and SSS show): a strong warm key from
     // behind and to the side, a weak cool fill from the front
     world.add(new THREE.HemisphereLight(0xb0bcd0, 0x30281f, 0.45));

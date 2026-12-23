@@ -24,7 +24,7 @@ import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './head
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
-import { acquireHead, headLive, releaseHead, neckColour, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
@@ -259,7 +259,7 @@ export class Character {
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
     const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
     return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, ...(!rb && this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands },
-      head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: !!meta.packed } : null };
+      head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: stitched(meta) } : null };
   }
   private heat0 = 0.6;
   /**
@@ -329,7 +329,7 @@ export class Character {
       if (rb && this.prebuiltHead) {
         this.rbFit = fitHead(rb, this.prebuiltHead.joints);
         // ICT heads stitch onto our neck (profile measured in the build worker)
-        this.rbNeck = (rb.meta as { packed?: boolean }).packed ? neckSampler(this.prebuiltHead.neck) : null;
+        this.rbNeck = stitched(rb.meta) ? neckSampler(this.prebuiltHead.neck) : null;
       }
     }
     else {
@@ -339,7 +339,7 @@ export class Character {
       // ICT heads (packed): our body keeps its own neck and the head's neck is stitched onto it.
       // Pulling our neck in to ICT's thinner neck left a lit ledge above the collar where the skin
       // flared back out to the shoulders. Rocketbox heads keep the body-side conform.
-      const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
+      const ict = !!(rb && stitched(rb.meta));
       const gar = this.garmentAsset();
       const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
@@ -410,7 +410,7 @@ export class Character {
     }
     // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
     tag('neck samplers');
-    const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
+    const neckS = this.rbNeck && this.rbFit && rb && stitched(rb.meta) && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
     const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
     yield; // (neck samplers)
     // the head's band lies on our neck as the samplers saw it; our skin from 11 mm under the ring (the head's dropped edge) up then steps 4 mm in, over 6 mm, under it, so the
@@ -418,9 +418,9 @@ export class Character {
     // under the jaw (Jimmy, Janos; ?neckdbg: body pixels in the head's band). Below the head's edge our neck is untouched
     // (no step at the edge). OFF by default (?bodyin=4): it cleared the teeth (Jimmy 444 -> 87 px of our skin in the head's
     // band) but opened the seam test's edges from low cameras (Mi-sook, Albertine, Odessa), even at 2 mm. ?bodyinlo= (mm)
-    const BODYIN = (typeof location !== 'undefined' && location.search.includes('bodyin=') ? +new URLSearchParams(location.search).get('bodyin')! : 0) / 1000;
-    const BODYIN_LO = (typeof location !== 'undefined' && location.search.includes('bodyinlo=') ? +new URLSearchParams(location.search).get('bodyinlo')! : 11) / 1000;
-    if (packedRB && neckS && this.rbFit && !(typeof location !== 'undefined' && (location.search.includes('nobodyin') || location.search.includes('oldnecktop')))) {
+    const BODYIN = (typeof location !== 'undefined' && location.search.includes('bodyin=') ? +new URLSearchParams(location.search).get('bodyin')! : packedRB ? 0 : 8) / 1000; // (the Rocketbox heads: their neck is coarse, and ours cut through its flat facets)
+    const BODYIN_LO = (typeof location !== 'undefined' && location.search.includes('bodyinlo=') ? +new URLSearchParams(location.search).get('bodyinlo')! : packedRB ? 11 : 13) / 1000;
+    if (neckS && this.rbFit && BODYIN > 0 && !(typeof location !== 'undefined' && (location.search.includes('nobodyin') || location.search.includes('oldnecktop')))) {
       const g = main.geometry, P = g.attributes.position, M1 = g.attributes.m1, lift = this.asm.lift, ring = this.rbFit.ringY;
       const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
       if (M1) for (let v = 0; v < P.count; v++) {
@@ -535,6 +535,7 @@ export class Character {
       tag('kit mesh'); yield;
       this.meshes.push(yield* garmentMeshSteps(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit)));
       this.garmentFit = fit.stats;
+      if (typeof location !== 'undefined' && location.search.includes('nokitmesh')) this.meshes[this.meshes.length - 1].visible = false; // ?nokitmesh (with &oldskinhide): the body under the kit
       // the trims join the body's geometry (same material, skeleton and attributes): as their own mesh they linked a second
       // copy of the body program (the same code with its functions emitted in another order: 54k chars on the test set,
       // 140k in the game, engine's link stats "dutyBelt"). ?oldbelt: the separate mesh

@@ -98,7 +98,7 @@ export interface Outfit {
   sweat: number;
   /** A modelled garment kit (public/characters/rbg, build/rbGarment.ts) drawn instead of our pieces;
    *  keep: our piece slots still drawn (e.g. trousers under a coat); style: 1974 fit edits. */
-  modelled?: { id: string; /** keep the kit's texture colours instead of the outfit's fabrics */ ownColour?: boolean; keep?: number[]; style?: { flare?: number; waist?: number; legEase?: number; torsoEase?: number; lapel?: number; vDepth?: number; collarPoint?: number; skirt?: number } } | null;
+  modelled?: { id: string; /** keep the kit's texture colours instead of the outfit's fabrics */ ownColour?: boolean; keep?: number[]; style?: { close?: number; flare?: number; waist?: number; legEase?: number; torsoEase?: number; lapel?: number; vDepth?: number; collarPoint?: number; skirt?: number } } | null;
 }
 
 export interface OutfitContext {
@@ -175,6 +175,7 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
   const o = preset ? preset(rng, male, age) : male ? menOutfit(rng, age, warm) : womenOutfit(rng, age, warm, !!ctx.modest);
   // uniform and work trousers are straight-legged (cut by the employer, not the boutique): flares are for a few civilians
   if (preset && o.uniform && (o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans')) o.bottom.flare = Math.min(o.bottom.flare, 0.003);
+  if (!OLD_CUT) trouserCut(o, seed, age);
   if (ctx.modest && o.top.kind === 'tank') { o.top.kind = 'tee'; o.top.sleeve = 0.32; o.top.collar = 'crew'; }
 
   // weather layers
@@ -237,6 +238,20 @@ function glasses(rng: Rng, age: number, male: boolean, warm: boolean): GlassesDe
   }
   if (warm && rng.chance(0.15)) return { kind: rng.chance(0.5) ? 'aviator' : 'sun', frame: rng.pick([METAL.gold, METAL.blackFrame, METAL.tortoise]), tint: rng.range(0.6, 0.85), scale: rng.range(1.2, 1.45) };
   return null;
+}
+const OLD_CUT = typeof location !== 'undefined' && location.search.includes('oldcut');
+/** the three cuts of 1974 trousers: extra hem radius (m); a kit's hem is 24, 27 and 32 cm across, laid flat */
+export const CUT = { straight: 0.003, slight: 0.02, wide: 0.042 } as const;
+/**
+ * Two in five straight, two in five a little flared, one in five wide, mostly under 35; suits, uniforms and work clothes always
+ * straight (oversight on board 182: eight out of eight wore bell-bottoms; the kits had one flare for everybody). Its own draw, so no
+ * other choice of a seed shifts. (?oldcut)
+ */
+function trouserCut(o: Outfit, seed: number, age: number) {
+  const b = o.bottom; if (o.dress || (b.kind !== 'trousers' && b.kind !== 'jeans')) return;
+  if (o.uniform || o.tie || o.outer?.kind === 'suitJacket' || o.outer?.kind === 'workJacket' || o.top.kind === 'workShirt') { b.flare = CUT.straight; return; }
+  const r = ((Math.imul(seed ^ 0x51ab3c7d, 0x9e3779b1) >>> 0) / 4294967296), [wide, slight] = age < 35 ? [0.5, 0.42] : age < 50 ? [0.22, 0.62] : [0, 0.62];
+  b.flare = r < wide ? CUT.wide : r < wide + slight ? CUT.slight : CUT.straight;
 }
 const trouserBase = (rng: Rng, age: number): Pick<BottomDesc, 'rise' | 'flare' | 'length' | 'fit'> => {
   // 1973 photos (docs/WARDROBE_1974.md): most men wear straight or mild boot-cut legs; big bell
