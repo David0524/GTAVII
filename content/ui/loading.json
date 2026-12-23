@@ -1,0 +1,125 @@
+{
+  "_note": "Loading-screen copy (narrative). UI cycles `lines` (~2.6 s each, UI appends '…') and shows one `tips` entry per load. A tip with afterMet is shown only once the player has met that character (flag met:<char id> or UI's equivalent). No spoilers; adults only.",
+  "lines": [
+    "Opening the newsstands",
+    "Lighting the marquees on Broadway",
+    "Waking the night clerk",
+    "Sending the cabs out from Penn",
+    "Setting the late edition",
+    "Hosing down the Garment Center",
+    "Starting coffee at the lunch counters",
+    "Changing shifts at the precinct",
+    "Rolling the racks down Seventh",
+    "Stocking the automat windows",
+    "Tuning the transistor radios",
+    "Unlocking the fire escapes",
+    "Counting the till at the Arden",
+    "Warming the grills on the hot-dog carts",
+    "Turning the steam up on Thirty-Fourth",
+    "Sweeping the Deuce (it won't help)",
+    "Winding the clock at Grand Central",
+    "Collecting the numbers on Eighth",
+    "Watering the flowers on Twenty-Eighth",
+    "Fixing the Corwin elevator (again)"
+  ],
+  "tips": [
+    {
+      "who": "char.delroy_tate",
+      "text": "Avenues go one way, Mac. Learn which before a bus teaches you."
+    },
+    {
+      "who": "char.delroy_tate",
+      "text": "Red light on Eighth at four a.m. is a suggestion. Cops don't think so."
+    },
+    {
+      "who": "char.delroy_tate",
+      "text": "Cab's empty with the roof light on. Light off, I'm working. Off duty, I'm lying."
+    },
+    {
+      "who": "char.odessa_pruitt",
+      "text": "In August, you walk on the shade side, and you carry water. No arguments."
+    },
+    {
+      "who": "char.odessa_pruitt",
+      "text": "Old folks on the top floors don't come down in the heat. Somebody goes up."
+    },
+    {
+      "who": "char.walter_hollis",
+      "text": "Every window in this city sticks. Hit the frame, not the glass."
+    },
+    {
+      "who": "char.walter_hollis",
+      "text": "Listen to the radio, son. The weather and the ballgame tell you the whole day."
+    },
+    {
+      "who": "char.manny_soto",
+      "text": "The day clerk knows who came in. The night clerk knows who went out."
+    },
+    {
+      "who": "char.gus_wilkie",
+      "text": "Fire escape's the fastest way down. Also up, if nobody's watching."
+    },
+    {
+      "who": "char.earl_poole",
+      "text": "Shine's a quarter. What I heard on the corner is a dollar."
+    },
+    {
+      "who": "char.pat_kearney",
+      "text": "Don't run from a cop on foot unless you mean it. They remember faces."
+    },
+    {
+      "who": "char.rita_haines",
+      "text": "Tip the bartender first night, and you'll hear everything by the third."
+    },
+    {
+      "who": "char.anna_moretti",
+      "text": "Flower market opens at four. By seven the good stuff's gone, and so am I."
+    },
+    {
+      "who": "char.nora_finch",
+      "text": "Read the late edition. Half of tomorrow is already in it."
+    },
+    {
+      "who": "char.carmen_arce",
+      "text": "Eat before you go out. Nobody in this city feeds you for free."
+    },
+    {
+      "who": "char.teddy_arce",
+      "text": "A token's thirty-five cents. Jumping the turnstile costs more, later."
+    },
+    {
+      "who": "char.teddy_arce",
+      "text": "Hotel lobbies are warm, dry and full of people who'll forget your face."
+    },
+    {
+      "who": "char.delphine_moore",
+      "text": "Keep your money in two places. Someone always finds the first one.",
+      "afterMet": "char.delphine_moore"
+    },
+    {
+      "who": "char.delphine_moore",
+      "text": "Eighth Avenue after midnight: walk like you're late, never like you're lost.",
+      "afterMet": "char.delphine_moore"
+    },
+    {
+      "who": "char.tina_mercado",
+      "text": "You see a man looking at you twice, you cross the street. Don't ask why.",
+      "afterMet": "char.delphine_moore"
+    },
+    {
+      "who": "char.nick_varelas",
+      "text": "Pay cash, say little, and always know where the freight elevator is.",
+      "afterMet": "char.nick_varelas"
+    },
+    {
+      "who": "char.nick_varelas",
+      "text": "Thirty-Seventh Street runs on credit and memory. Never test either.",
+      "afterMet": "char.nick_varelas"
+    },
+    {
+      "who": "char.eleni_varelas",
+      "text": "Read the bill twice. Somebody always adds a line hoping you won't.",
+      "afterMet": "char.nick_varelas"
+    }
+  ]
+}

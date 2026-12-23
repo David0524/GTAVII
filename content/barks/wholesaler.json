@@ -1,0 +1,306 @@
+{
+  "id": "barks.wholesaler",
+  "core": true,
+  "note": "Broadway wholesalers, importers, florist wholesalers. Roll gates, hand trucks, cigars.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "gruff",
+      "text": "We're wholesale. Buying a dozen or browsing?"
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Morning! Come in, come in, everything's a deal."
+    },
+    {
+      "context": "idle",
+      "emotion": "weary",
+      "text": "Another week like this, I'm pulling the gate for good."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Wigs, luggage, plastic flowers. The American dream, by the gross."
+    },
+    {
+      "context": "idle",
+      "emotion": "proud",
+      "text": "Forty years on Broadway. My father, forty before me."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Landlord wants double. Trucks want double. Customers want half."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Korean fellows on Twenty-Ninth sell wigs better than me. Good for them."
+    },
+    {
+      "context": "complain",
+      "emotion": "angry",
+      "text": "Surcharge! Surcharge for what? For breathing on Broadway?"
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Shipment's late. Truck's late. Everybody's late but the rent."
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Somebody slashed the flower truck tires again. Again!"
+    },
+    {
+      "context": "rain",
+      "emotion": "annoyed",
+      "text": "Rain! Pull the stock in! Pull it in!"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Plastic flowers love the rain. Real ones complain."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Shop's an oven. The candles are melting. Wholesale candles."
+    },
+    {
+      "context": "horn",
+      "emotion": "annoyed",
+      "text": "Honk! Honk! Broadway's one way and so is my patience."
+    },
+    {
+      "context": "horn",
+      "emotion": "gruff",
+      "text": "Wait your turn! I'm unloading!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Hey! The boxes! That's glassware!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Watch the hand truck, mister. It's older than you."
+    },
+    {
+      "context": "player_running",
+      "emotion": "suspicious",
+      "text": "Where's that one running? Check the register."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running past a sale? Big mistake."
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "angry",
+      "text": "You're on my sidewalk! My stock's on that sidewalk!"
+    },
+    {
+      "context": "brownout",
+      "emotion": "worried",
+      "text": "Power's out. Lock the gate. Lock it now."
+    },
+    {
+      "context": "brownout",
+      "emotion": "wry",
+      "text": "No lights, no customers. Same as Tuesday."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Pulling the gate. Rattles like my knees."
+    },
+    {
+      "context": "idle",
+      "emotion": "friendly",
+      "text": "Five a.m. on Twenty-Eighth. Smells like a garden in a tunnel."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Somebody bought the hotel on the corner. Somebody always buys."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Mrs. Moretti says hello. Mrs. Moretti says everything loudly."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "City wants a permit for the awning. The awning's from 1931."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Gross means a hundred forty-four. Also how I feel."
+    },
+    {
+      "context": "rain",
+      "emotion": "friendly",
+      "text": "Stand under the awning. No charge. Today."
+    },
+    {
+      "context": "idle",
+      "emotion": "proud",
+      "text": "Palms from Florida, ferns from Jersey. Best on the block."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Trucks come at four. I'll sleep at five. Maybe."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Plastic flowers, a gross for six dollars. They never die. Like my uncle."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Wholesale only! Unless you're buying. Then it's wholesale for you."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Don't run near the glassware! Nobody runs near the glassware!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "There goes a customer. They always run when they hear the minimum order."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Flowers bruise! Even the plastic ones!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "My carnations! Three dozen carnations on the sidewalk!"
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "Watch the cartons! That's a thousand ashtrays!"
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Pull the gates. Count the drawer. Count it again. Never matches."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Broadway after dark. All the gates down, like teeth."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Plastic flowers are wilting. That's not supposed to happen."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Selling electric fans at cost. Today, cost means I keep one."
+    },
+    {
+      "context": "heat",
+      "emotion": "annoyed",
+      "text": "Too hot to haggle. You want it? Pay the sticker. I'm dying."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "shrewd",
+      "text": "My friend! For you, wholesale. For everybody else, also wholesale."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "grateful",
+      "text": "You stopped the van thief. Pick a suitcase. Any suitcase.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "angry",
+      "text": "You! You walked off with a gross of zippers! A gross!",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "annoyed",
+      "text": "To the trade only! Are you the trade? You're not the trade."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "cold",
+      "text": "Since you shot up Broadway, insurance doubled. Thanks a lot.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Take what you want! It's all insured! Mostly insured!",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Please, please, it's a notions store. Buttons. Thread."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Fine, fine. No charge for the apology."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry? Sorry I'm not paying for."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You! You called me a crook in front of a customer!",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Again with the mouth? I'm a businessman, not a doormat.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Fine, fine. Forgiven. Wholesale forgiveness, no charge.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "Enough! I don't care who you are! Out, out!",
+      "grudge": 3,
+      "recall": "insulted"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

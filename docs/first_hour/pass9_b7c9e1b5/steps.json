@@ -1,0 +1,512 @@
+[
+ {
+  "step": "title",
+  "pass": false,
+  "objectivePass": true,
+  "rssMb": 2681,
+  "t": 7,
+  "p50": 100,
+  "p95": 100,
+  "shot": "01_title.jpg",
+  "notes": "backend webgpu",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "31 console/page errors: console: THREE.THREE.WebGPURenderer: WebGPU Device Lost:\n\nMessage: A valid external Instance reference no longer exists.\nReason: unknown"
+   }
+  ]
+ },
+ {
+  "step": "intro scene",
+  "pass": false,
+  "objectivePass": true,
+  "rssMb": 2937,
+  "t": 15,
+  "p50": 17,
+  "p95": 100,
+  "shot": "02_intro_scene.jpg",
+  "notes": "New game clicked",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 0, webgpu)"
+   }
+  ]
+ },
+ {
+  "step": "in play",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3086,
+  "t": 20,
+  "p50": 33,
+  "p95": 100,
+  "shot": "03_in_play.jpg",
+  "notes": "pointer lock true",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.6, webgpu)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "captionPx": 17.64,
+  "peds": 2,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "first minute: not wanted",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3540,
+  "t": 43,
+  "p50": 100,
+  "p95": 100,
+  "shot": "04_first_minute_not_wanted.jpg",
+  "notes": "phase none, nothing on the air; reports none; visible nothing at 84°F",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "char.carl_mayhew is 5.1 m away but out of frame"
+   },
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 11.3, webgpu)"
+   }
+  ],
+  "prompt": "ESay helloHoldEMouth off",
+  "context": "Say hello",
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 5.1,
+    "inFrame": false
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 5.1,
+   "inFrame": false
+  },
+  "captionPx": 17.64,
+  "peds": 9,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "new game: M1 can start",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3614,
+  "t": 45,
+  "p50": 100,
+  "p95": 100,
+  "shot": "05_new_game_M1_can_start.jpg",
+  "notes": "mission.dusk_on_broadway active; window 20:15–21:45 vs new-game clock 20:19",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "char.carl_mayhew is 4.2 m away at the escort"
+   },
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 11.3, webgpu)"
+   }
+  ],
+  "prompt": "ESay helloHoldEMouth off",
+  "context": "Say hello",
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 4.2,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 4.2,
+   "inFrame": true
+  },
+  "captionPx": 17.64,
+  "peds": 11,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.1.leg2/5 escort: Walk up Broadway with Mayhew",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 4253,
+  "t": 180,
+  "p50": 100,
+  "p95": 100,
+  "shot": "06_M1_1_leg2_5_escort_Walk_up_Broadway_with.jpg",
+  "notes": "reached in 131 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.6, webgpu)"
+   }
+  ],
+  "prompt": "ETake cover",
+  "context": "Take cover",
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "peds": 1,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.1.leg3/5 escort: Walk up Broadway with Mayhew",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3910,
+  "t": 282,
+  "p50": 100,
+  "p95": 100,
+  "shot": "07_M1_1_leg3_5_escort_Walk_up_Broadway_with.jpg",
+  "notes": "reached in 97 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.6, webgpu)"
+   }
+  ],
+  "prompt": "ETake cover",
+  "context": "Take cover",
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "peds": 2,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.1.leg4/5 escort: Walk up Broadway with Mayhew",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3644,
+  "t": 376,
+  "p50": 100,
+  "p95": 100,
+  "shot": "08_M1_1_leg4_5_escort_Walk_up_Broadway_with.jpg",
+  "notes": "reached in 90 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.6, webgpu)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "captionPx": 17.64,
+  "peds": 2,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.1.leg5/5 escort: Walk up Broadway with Mayhew",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3113,
+  "t": 424,
+  "p50": 100,
+  "p95": 100,
+  "shot": "09_M1_1_leg5_5_escort_Walk_up_Broadway_with.jpg",
+  "notes": "reached in 43 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.6, webgpu)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "captionPx": 17.64,
+  "peds": 0,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.2 dialogue: Hear him out, Broadway & 31st",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3149,
+  "t": 476,
+  "p50": 100,
+  "p95": 100,
+  "shot": "10_M1_2_dialogue_Hear_him_out_Broadway_31st.jpg",
+  "notes": "dialogue 48 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.6, webgpu)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "captionPx": 17.64,
+  "peds": 0,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.3 enter_interior: Get to the Corwin, W 31st St",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3236,
+  "t": 698,
+  "p50": 17,
+  "p95": 67,
+  "shot": "11_M1_3_enter_interior_Get_to_the_Corwin_W_.jpg",
+  "notes": "to door interior.corwin_lobby (reached); context on approach door@0.5m; used door",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head true, feet false; camera pitch -3°)"
+   },
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.6, webgpu)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "captionPx": 17.64,
+  "peds": 0,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.4 dialogue: Talk to Mrs. Pruitt in the lobby",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3096,
+  "t": 730,
+  "p50": 17,
+  "p95": 50,
+  "shot": "12_M1_4_dialogue_Talk_to_Mrs_Pruitt_in_the_.jpg",
+  "notes": "dialogue 30 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head true, feet false; camera pitch -3°)"
+   },
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.6, webgpu)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "peds": 0,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.5 wait: Use the desk to wait for 11 p.m.",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3126,
+  "t": 733,
+  "p50": 17,
+  "p95": 17,
+  "shot": "13_M1_5_wait_Use_the_desk_to_wait_for_11_p_.jpg",
+  "notes": "",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head true, feet false; camera pitch -3°)"
+   },
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.8, webgpu)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "peds": 1,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.6 combat: Stop the stick-up at the desk",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3161,
+  "t": 751,
+  "p50": 100,
+  "p95": 100,
+  "shot": "14_M1_6_combat_Stop_the_stick_up_at_the_des.jpg",
+  "notes": "hostiles down; fight {\"swings\":2,\"shots\":0,\"minDist\":0.52,\"hostiles0\":1,\"hpStart\":[80],\"hpEnd\":[],\"myHp\":14,\"lastDist\":0.52,\"y\":null}",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 11.7, webgpu)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "captionPx": 17.64,
+  "peds": 1,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.8 dialogue: Back behind the desk",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3209,
+  "t": 762,
+  "p50": 100,
+  "p95": 100,
+  "shot": "15_M1_8_dialogue_Back_behind_the_desk.jpg",
+  "notes": "dialogue 7 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.4, webgpu)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "captionPx": 17.64,
+  "peds": 1,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "next main mission",
+  "pass": false,
+  "objectivePass": false,
+  "camPitch": -3,
+  "rssMb": 3221,
+  "t": 764,
+  "p50": 100,
+  "p95": 100,
+  "shot": "16_next_main_mission.jpg",
+  "notes": "none available: 1:mission.dusk_on_broadway:done, 3:mission.hack:locked, 2:mission.night_desk:locked",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.4, webgpu)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "peds": 1,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "end",
+  "pass": false,
+  "objectivePass": true,
+  "camPitch": -3,
+  "rssMb": 3182,
+  "t": 765,
+  "p50": 100,
+  "p95": 100,
+  "shot": "17_end.jpg",
+  "notes": "hour capped at 40 min; ran 12.7 min",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "3D view black (luminance 10.4, webgpu)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "peds": 1,
+  "playerH": 1.77,
+  "heat": "nothing on the air",
+  "phase": "none"
+ }
+]

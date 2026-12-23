@@ -1,0 +1,371 @@
+{
+  "id": "barks.chelsea",
+  "core": true,
+  "note": "Chelsea, W 22nd–29th between 7th and 9th: brownstones and ivy, London Terrace, the hotel on 23rd, the seminary, retired seamen, Puerto Rican families from the Ninth Ave projects, painters. Genteel and nosy.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "Afternoon. Lovely stoop weather. Every weather is stoop weather."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Mind the ivy. The ivy's in charge on this block."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "The hotel on Twenty-Third had a poet throw a typewriter out again."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "I'm a painter. Well, I paint. Apartments, mostly."
+    },
+    {
+      "context": "greet",
+      "emotion": "proud",
+      "text": "Retired merchant marine. Forty ports, one stoop."
+    },
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "Buenas tardes. The bodega's got cold beer and colder opinions."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "You look like you need a brownstone and a better landlord."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Seminary bells at noon. You can set your watch by 'em. If it's broken."
+    },
+    {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "Block meeting tonight about the block meeting. You should come."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Freight train on the old elevated tonight. Rattles the teacups."
+    },
+    {
+      "context": "greet",
+      "emotion": "dry",
+      "text": "Don't mind me. Waiting for my sedan to finish being stolen."
+    },
+    {
+      "context": "greet",
+      "emotion": "sly",
+      "text": "Checkers at four. Old Sweeney cheats. Tell him I said so."
+    },
+    {
+      "context": "player_running",
+      "emotion": "startled",
+      "text": "Running? On Twenty-Second Street? We stroll on Twenty-Second Street."
+    },
+    {
+      "context": "player_running",
+      "emotion": "warm",
+      "text": "Slow down, dear, you'll startle the brownstones."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "There goes someone with a deadline. Or a landlord."
+    },
+    {
+      "context": "player_running",
+      "emotion": "warm",
+      "text": "Run, darling! Whatever it is, the hotel's seen worse!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Easy! The ivy doesn't like running. Neither do I."
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Running toward the river? Nothing there but piers and regret."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Look at that stride. Very modern. Very nineteen seventy-four."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Running from the poet at the hotel? Relax. He throws like a poet."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "Watch the checkerboard! I was winning! I was almost winning!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Somebody's late for the union hall. Somebody's always late for the union hall."
+    },
+    {
+      "context": "player_running",
+      "emotion": "warm",
+      "text": "¡Mira, mira! Where's the fire? Not here? Then walk!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "In my day we ran from the bosun. What's yours, the rent?"
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "My canvas! It's wet! Now it's abstract!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "That's a first edition! Of the phone book, but still!"
+    },
+    {
+      "context": "collision",
+      "emotion": "dry",
+      "text": "Ow. Watch it. This sidewalk's older than both of us."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "My groceries! The eggplant's bruised! The eggplant had plans!"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "Easy! My hip! My hip and I are in a delicate place."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "The laundry! That's three days at the laundromat!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Watch it! I just set my hair!"
+    },
+    {
+      "context": "collision",
+      "emotion": "dry",
+      "text": "Excuse you. This is a residential block. We bump politely here."
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "You knocked over my cat's dinner. He'll hear about this."
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "¡Cuidado! I'm carrying the domino table and my patience!"
+    },
+    {
+      "context": "idle",
+      "emotion": "annoyed",
+      "text": "Somebody bought the brownstone next door. Paid cash. Painted it beige. Barbarians."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "The old freight line still runs. One train a week. Carries turkeys, I think."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Seamen's hall is half empty. Ships don't need us like they did."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "The hotel on Twenty-Third: half genius, half overdue. All night, every night."
+    },
+    {
+      "context": "idle",
+      "emotion": "dry",
+      "text": "London Terrace has a doorman. We have Sal on the stoop. Same job."
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Landlord says the building's got potential. I'm the potential. He wants me out."
+    },
+    {
+      "context": "complain",
+      "emotion": "tired",
+      "text": "Trucks to the piers at five every morning. A rooster made of diesel."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "Thirty-five cents for the subway. For thirty-five cents I want a seat."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Rain. Brownstones love rain. My basement doesn't."
+    },
+    {
+      "context": "rain",
+      "emotion": "alarmed",
+      "text": "Rain! Close the windows! The painting's drying!"
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Too hot to paint. Too hot to sit. Too hot to complain, almost."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Fan's broke. I'm sitting in front of the icebox with the door open."
+    },
+    {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Evening's the best time on this block. Everyone's at a window."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Late. The hotel's just getting started. Go home before they invite you."
+    },
+    {
+      "context": "brownout",
+      "emotion": "wry",
+      "text": "Lights out. Candles and wine. Very romantic. Very broke city."
+    },
+    {
+      "context": "horn",
+      "emotion": "annoyed",
+      "text": "There's a seminary on this block! Honk with respect!"
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "wry",
+      "text": "Slow down! This isn't the West Side Highway! That's falling down anyway!"
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Midnight. The hotel on Twenty-Third is just warming up. Somebody's singing badly."
+    },
+    {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Lights in all the brownstones. Everybody pretending not to watch each other."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Opened every window. The heat came in and sat down."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Ninety-six degrees. The ivy's the only thing on this block still green."
+    },
+    {
+      "context": "rain",
+      "emotion": "warm",
+      "text": "Rain on the brownstones. Best sound in the city. After the ice-cream man."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "Oh, it's you again. Our new regular. Hello, regular."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "You carried my groceries up four flights. Bless you.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You robbed the bodega. I saw. I always see.",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "annoyed",
+      "text": "Move along, please. This is a quiet block. Quiet means you."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "cold",
+      "text": "After that shooting? Don't you come near this block again.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Please, take it! The painting's worth nothing anyway!",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "I'm just watering my plants. I see nothing. I'm a plant."
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Apology accepted. Grudgingly. Very grudgingly."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry? Write it down. I'll frame it next to the eviction notice."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh. You. The rude one. I told the whole stoop about you.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Say that again on my stoop and see what a retired sailor knows.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Fine. Truce. The block forgives. Once.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "Enough! Off this block! I'm calling the precinct, the councilman, everyone!",
+      "grudge": 3,
+      "recall": "insulted"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

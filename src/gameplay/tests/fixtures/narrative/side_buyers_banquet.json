@@ -1,0 +1,240 @@
+{
+  "id": "mission.side_buyers_banquet",
+  "kind": "side",
+  "title": "The Buyers' Banquet",
+  "number": null,
+  "leads": [
+    "char.nick_varelas"
+  ],
+  "acts": [
+    2
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Nick's buyers' briefing",
+      "script": "dlg.side_buyers_banquet_1"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Hotel Pennsylvanian, 7th Ave",
+      "to": "loc.hotel_pennsylvania",
+      "radius": 20
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Seat the buyers at the right table",
+      "script": "dlg.side_buyers_banquet_2"
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Find the man spiking the champagne",
+      "script": "dlg.side_buyers_banquet_3"
+    },
+    {
+      "id": "o5",
+      "type": "combat",
+      "text": "Quietly remove Kallis's man",
+      "mode": "takedown",
+      "targets": [
+        {
+          "archetype": "npc.hotel_bellhop",
+          "count": 1
+        }
+      ],
+      "nonLethalAllowed": true
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o3"
+  ],
+  "rewards": {
+    "text": "Fall orders (Nick's finances)",
+    "money": 3500,
+    "payNote": "Nick's fall orders: a deposit up front."
+  },
+  "where": "Hotel Pennsylvanian ballroom",
+  "systems": [
+    "interiors",
+    "dialogue",
+    "tells"
+  ],
+  "mobile": "Tap-to-talk.",
+  "rank": 38,
+  "slice": false,
+  "durationMin": 25,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "banquet": {
+    "tables": [
+      {
+        "id": "t.nick",
+        "name": "Nick's table",
+        "seats": 4
+      },
+      {
+        "id": "t.window",
+        "name": "The window table",
+        "seats": 4
+      },
+      {
+        "id": "t.bar",
+        "name": "By the bar",
+        "seats": 3
+      }
+    ],
+    "guests": [
+      {
+        "id": "g.strauss",
+        "name": "Leon Strauss (Philadelphia, department-store buyer)",
+        "key": true,
+        "likes": [
+          "g.lindqvist"
+        ],
+        "feuds": [
+          "char.stavros_kallis"
+        ]
+      },
+      {
+        "id": "g.lindqvist",
+        "name": "Edda Lindqvist (Minneapolis, furs for cold winters)",
+        "key": true,
+        "likes": [
+          "g.strauss",
+          "g.marchetti"
+        ],
+        "feuds": []
+      },
+      {
+        "id": "g.kettering",
+        "name": "Ambrose Kettering (Dallas, money, no taste)",
+        "key": true,
+        "likes": [
+          "g.marchetti"
+        ],
+        "feuds": [
+          "g.dubois"
+        ]
+      },
+      {
+        "id": "g.dubois",
+        "name": "Lucien Dubois (Montreal, old-world, sharp eye)",
+        "key": false,
+        "likes": [
+          "g.lindqvist"
+        ],
+        "feuds": [
+          "g.kettering"
+        ]
+      },
+      {
+        "id": "g.marchetti",
+        "name": "Rosa Marchetti (Boston, a small chain of salons)",
+        "key": false,
+        "likes": [
+          "g.kettering",
+          "g.lindqvist"
+        ],
+        "feuds": []
+      },
+      {
+        "id": "char.stavros_kallis",
+        "name": "Stavros Kallis (the rival, uninvited, smiling)",
+        "key": false,
+        "likes": [],
+        "feuds": [
+          "g.strauss"
+        ]
+      },
+      {
+        "id": "g.okafor",
+        "name": "Daniel Okafor (Atlanta, a new buyer everyone underrates)",
+        "key": false,
+        "likes": [
+          "g.dubois"
+        ],
+        "feuds": []
+      }
+    ],
+    "rule": "Nick sits at t.nick with the three key buyers (Strauss, Lindqvist, Kettering): Nick plus three fills it. Keep feuds apart. Kallis anywhere but near Strauss.",
+    "feudTells": [
+      {
+        "about": "g.strauss",
+        "text": "Strauss won't look at Kallis",
+        "subtle": 0.3
+      },
+      {
+        "about": "g.kettering",
+        "text": "Kettering calls Dubois 'Frenchy' twice; Dubois stops smiling",
+        "subtle": 0.2
+      }
+    ],
+    "saboteur": {
+      "scene": "banquet_waiters",
+      "subjects": [
+        {
+          "id": "w0",
+          "name": "The young waiter with the wine",
+          "truth": "a waiter",
+          "tells": [
+            {
+              "text": "Nervous; first night on the job",
+              "subtle": 0.2
+            }
+          ]
+        },
+        {
+          "id": "w1",
+          "name": "The waiter by the champagne",
+          "truth": "Kallis's man",
+          "tells": [
+            {
+              "text": "Serves from the wrong side, every time",
+              "subtle": 0.6
+            },
+            {
+              "text": "Rented shoes, too new for a waiter",
+              "subtle": 0.75
+            },
+            {
+              "text": "A vial-shaped bulge in his apron pocket",
+              "subtle": 0.9
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "name": "The head waiter",
+          "truth": "the head waiter",
+          "tells": [
+            {
+              "text": "Watches the champagne waiter too",
+              "subtle": 0.5
+            }
+          ]
+        },
+        {
+          "id": "w3",
+          "name": "The busboy",
+          "truth": "a busboy",
+          "tells": [
+            {
+              "text": "Pockets a dinner roll",
+              "subtle": 0.1
+            }
+          ]
+        }
+      ],
+      "target": "w1"
+    },
+    "removeQuietly": {
+      "watchers": "all seated guests (public room)",
+      "onSpotted": "continue with a scene, not a fail: the scuffle is seen, Lindqvist leaves early, and the fall orders come in at half (rewards scaled 0.5). Mobile-friendly; the night isn't lost."
+    }
+  }
+}

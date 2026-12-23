@@ -1,0 +1,322 @@
+{
+  "id": "cut.m01_offer",
+  "mission": "mission.dusk_on_broadway",
+  "before": "o3",
+  "time": "20:50",
+  "skippable": true,
+  "logline": "Under a wholesaler's dark awning at 31st & Broadway, the offer. The Empire State lit up over Mayhew's shoulder.",
+  "shots": [
+    {
+      "id": "s1",
+      "type": "wide",
+      "lensMm": 32,
+      "move": "static",
+      "framing": "Broadway & W 31st, roll gates down, one awning; the Empire State lit up above the rooftops",
+      "blocking": "The two men stop under the awning; a wholesaler pulls his gate",
+      "beats": [
+        "Gate rattle"
+      ],
+      "durationSec": 5,
+      "notes": "audio: roll gate; a radio from the Corwin's lobby down the block",
+      "cutOn": "action"
+    },
+    {
+      "id": "s2",
+      "type": "medium",
+      "lensMm": 50,
+      "move": "slow push in on Mayhew",
+      "framing": "Mayhew framed by the Empire State's lights",
+      "blocking": "He lowers his voice",
+      "beats": [
+        "l1–l2"
+      ],
+      "durationSec": 10.0,
+      "dialogue": [
+        "dlg.m01_offer#l1",
+        "dlg.m01_offer#l2"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.carl_mayhew",
+          "face": "voice drops, the grin goes flat",
+          "eyes": "on the street both ways before he speaks",
+          "body": "leans in under the awning",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Teddy, unblinking",
+      "blocking": "",
+      "beats": [
+        "l3: 'A bagman.'"
+      ],
+      "durationSec": 3,
+      "dialogue": [
+        "dlg.m01_offer#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "no expression; the word lands like a fact",
+          "eyes": "straight at Mayhew",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Profile two-shot; the awning edge cuts the frame",
+      "blocking": "Mayhew counts on his fingers for 'two hundred'",
+      "beats": [
+        "l4–l5"
+      ],
+      "durationSec": 9.4,
+      "dialogue": [
+        "dlg.m01_offer#l4",
+        "dlg.m01_offer#l5"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.carl_mayhew",
+          "face": "selling now; eyebrows up on 'favor'",
+          "eyes": "on Teddy",
+          "body": "counts 'two hundred' on his fingers",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.teddy_arce",
+          "face": "jaw set",
+          "eyes": "on the fingers",
+          "body": "",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "choice hold",
+      "lensMm": 50,
+      "move": "slow drift",
+      "framing": "Teddy's face; Mayhew soft in the background",
+      "blocking": "Gameplay choice overlay (untimed)",
+      "beats": [
+        "Choice c1 (3 options) on large buttons"
+      ],
+      "dialogue": [
+        "dlg.m01_offer#c1"
+      ],
+      "waitFor": "choice",
+      "choices": "dlg.m01_offer#c1",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "held; let the player read him",
+          "eyes": "down, then up at Mayhew",
+          "body": "",
+          "lipSync": "none"
+        }
+      ]
+    },
+    {
+      "id": "s5a",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Teddy and Mayhew under the awning, a foot too close",
+      "blocking": "Teddy doesn't step back",
+      "beats": [
+        "Branch: no"
+      ],
+      "durationSec": 6.4,
+      "dialogue": [
+        "dlg.m01_offer#l_hard",
+        "dlg.m01_offer#l_hard2"
+      ],
+      "showIf": {
+        "choice": "dlg.m01_offer#c1",
+        "option": 0
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "hard; the old cop voice",
+          "eyes": "on Mayhew",
+          "body": "doesn't step back",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.carl_mayhew",
+          "face": "unbothered, almost fond",
+          "eyes": "on Teddy",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5b",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "Teddy already half-turned toward 31st St; Mayhew amused",
+      "blocking": "Teddy checks his watch",
+      "beats": [
+        "Branch: not tonight"
+      ],
+      "durationSec": 5.6,
+      "dialogue": [
+        "dlg.m01_offer#l_soft",
+        "dlg.m01_offer#l_soft2"
+      ],
+      "showIf": {
+        "choice": "dlg.m01_offer#c1",
+        "option": 1
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.teddy_arce",
+          "face": "polite, a door half-shut",
+          "eyes": "on his watch, then Mayhew",
+          "body": "checks his watch",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.carl_mayhew",
+          "face": "amused",
+          "eyes": "on Teddy",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s5c",
+      "type": "over-the-shoulder",
+      "lensMm": 55,
+      "move": "static",
+      "framing": "Over Teddy's shoulder: Mayhew, pleased the question came",
+      "blocking": "Mayhew taps the notice folded in his breast pocket",
+      "beats": [
+        "Branch: who's buying"
+      ],
+      "durationSec": 5.8,
+      "dialogue": [
+        "dlg.m01_offer#l_who",
+        "dlg.m01_offer#l_who2"
+      ],
+      "showIf": {
+        "choice": "dlg.m01_offer#c1",
+        "option": 2
+      },
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.carl_mayhew",
+          "face": "pleased the question came",
+          "eyes": "on Teddy",
+          "body": "taps the folded notice in his breast pocket",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.teddy_arce",
+          "face": "flat",
+          "eyes": "on the pocket",
+          "body": "",
+          "lipSync": "full"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "wide",
+      "lensMm": 28,
+      "move": "crane up as Mayhew walks off downtown",
+      "framing": "The street, the Corwin's dead-lettered neon at the end of the block",
+      "blocking": "Mayhew gone; Teddy alone",
+      "beats": [
+        "l_end: 'I'll find you.'",
+        "Objective: 'Get to the Corwin, W 31st St'"
+      ],
+      "durationSec": 6,
+      "dialogue": [
+        "dlg.m01_offer#l_end"
+      ],
+      "notes": "film: grain; halation on the Corwin neon",
+      "cutOn": "action",
+      "performance": [
+        {
+          "who": "char.carl_mayhew",
+          "face": "-",
+          "eyes": "-",
+          "body": "walks off downtown, hands in pockets, not looking back",
+          "lipSync": "partial"
+        }
+      ]
+    }
+  ],
+  "subtitles": {
+    "dlg.m01_offer#l1": [
+      "Here's the thing. People still gotta pay.",
+      "",
+      "But since Knapp,",
+      "no cop touches it by hand."
+    ],
+    "dlg.m01_offer#l2": [
+      "So we need a civilian. Knows every door.",
+      "Nobody looks at him twice."
+    ],
+    "dlg.m01_offer#l3": [
+      "A bagman."
+    ],
+    "dlg.m01_offer#l4": [
+      "A courier. Two hundred a week,",
+      "cash. Bagman's an ugly word, Teddy."
+    ],
+    "dlg.m01_offer#l5": [
+      "And kid? Your hotel just got sold.",
+      "Ask who's buying. Then call me."
+    ],
+    "dlg.m01_offer#l_hard": [
+      "No. I stopped carrying for you",
+      "when I stopped carrying a gun."
+    ],
+    "dlg.m01_offer#l_hard2": [
+      "You never stopped, kid.",
+      "You just stopped getting paid."
+    ],
+    "dlg.m01_offer#l_soft": [
+      "Not tonight, Carl. I got a shift."
+    ],
+    "dlg.m01_offer#l_soft2": [
+      "Sure. Nights are long.",
+      "Think about it in the elevator."
+    ],
+    "dlg.m01_offer#l_who": [
+      "Read the notice. Lawyers love a notice.",
+      "Then think about my offer."
+    ],
+    "dlg.m01_offer#l_who2": [
+      "The answer's still no."
+    ],
+    "dlg.m01_offer#l_end": [
+      "Go on. Your old men are waiting.",
+      "I'll find you."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
+}

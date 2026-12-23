@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_late_fan",
+  "volume": {
+    "at": "W 32nd St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "22:00",
+      "04:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_late_fan",
+      "at": "W 32nd St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

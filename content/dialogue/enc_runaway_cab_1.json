@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_runaway_cab_1",
+  "context": "After the cab is stopped. The night mechanic jogs up, wiping his hands.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_mechanic",
+      "emotion": "winded",
+      "text": "Handbrake's been shot since Easter. I told 'em. Nobody listens to the night man."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_mechanic",
+      "emotion": "sly",
+      "text": "Want a job? No? Then here's ten, and you never saw this. The fleet boss neither."
+    }
+  ]
+}

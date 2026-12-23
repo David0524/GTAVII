@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_hollis_radio",
+  "volume": {
+    "at": "W 31st St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [
+      "flag.hollis_dead"
+    ],
+    "time": [
+      "17:00",
+      "21:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_hollis_radio",
+      "at": "W 31st St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

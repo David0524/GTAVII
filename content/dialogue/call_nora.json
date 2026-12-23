@@ -1,0 +1,36 @@
+{
+  "id": "dlg.call_nora",
+  "context": "Nora Finch at the city desk, typewriters behind her.",
+  "channel": "phone",
+  "pick": "one",
+  "voiced": false,
+  "note": "phone.json effect info.nora: one eligible line per call, shuffle-bag; subtitles only",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.nora_finch",
+      "emotion": "brisk",
+      "text": "Wire's got nothing. Wire's got a cat stuck in a crane in Queens. Give me something."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nora_finch",
+      "emotion": "brisk",
+      "text": "My editor wants a fire or a murder by nine. You know any fires?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.nora_finch",
+      "emotion": "low",
+      "text": "Somebody's buying up hotels below Thirty-Fourth with very clean money. Know why?",
+      "if": "flag.corwin_sold"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.nora_finch",
+      "emotion": "low",
+      "text": "I got a call telling me to drop the Corwin. Anonymous. Now I'm interested.",
+      "if": "flag.act3_started"
+    }
+  ]
+}

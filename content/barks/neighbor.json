@@ -1,0 +1,236 @@
+{
+  "id": "barks.neighbor",
+  "core": false,
+  "note": "Penn South and Chelsea residents: stoops, domino tables, co-op meetings.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "Buenas! Carmen's boy! Look at you!"
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Hot one. Sit, sit, have a soda."
+    },
+    {
+      "context": "idle",
+      "emotion": "proud",
+      "text": "Union built these towers. Ten of 'em. Ours."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Dominoes at six. Bring your losing face."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "My sister's building on Twenty-Ninth got sold. Everybody's buying."
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Co-op meeting ran three hours. Over a dog."
+    },
+    {
+      "context": "rain",
+      "emotion": "friendly",
+      "text": "Rain! Bring the chairs in! The domino table too!"
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Hydrant's open on Twenty-Seventh. Whole block's out in it."
+    },
+    {
+      "context": "collision",
+      "emotion": "friendly",
+      "text": "¡Oops! Easy, easy, cariño."
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "Where's that one running? Somebody sick?"
+    },
+    {
+      "context": "brownout",
+      "emotion": "warm",
+      "text": "Lights out. Get the candles. Get the radio."
+    },
+    {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Late! Go to bed, you'll scare your mother."
+    },
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "¡Hola! Sit, we got an extra chair. We always got an extra chair."
+    },
+    {
+      "context": "greet",
+      "emotion": "warm",
+      "text": "You hungry? My mother made too much. She always makes too much."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Dominoes tonight. Bring a dollar. Bring two, you'll need it."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Look who's here! The whole block's been asking. Okay, two people."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alarmed",
+      "text": "¡Ay, despacio! You'll knock Doña Inés off her chair!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "worried",
+      "text": "Where's the fire? If it's my building, tell me now."
+    },
+    {
+      "context": "player_running",
+      "emotion": "warm",
+      "text": "Running in this heat? Drink some water first! Here!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Look at that. Faster than my husband ever ran from work.",
+      "voice": "woman"
+    },
+    {
+      "context": "collision",
+      "emotion": "alarmed",
+      "text": "¡Ay! My groceries! The eggs! Every egg!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Careful! That domino table's older than this building!"
+    },
+    {
+      "context": "collision",
+      "emotion": "wry",
+      "text": "Easy! The chair! My chair has a name. It's Carlos."
+    },
+    {
+      "context": "night",
+      "emotion": "warm",
+      "text": "Late! Everybody inside! Okay, one more hand of dominoes."
+    },
+    {
+      "context": "night",
+      "emotion": "friendly",
+      "text": "Look at the towers lit up. Ten buildings, a thousand windows, all ours."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Midnight and the plaza's still talking. Nobody sleeps in August."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ay, this heat. Even the pigeons are lying down."
+    },
+    {
+      "context": "heat",
+      "emotion": "warm",
+      "text": "Hot! Bring the fan to the window! Bring the window to the fan!"
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Ninety-five. My mother says in Ponce this is spring."
+    },
+    {
+      "context": "rain",
+      "emotion": "warm",
+      "text": "Rain! Finally! Stand in it! Free shower!"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain on the plaza and the old men won't move. They say it's good for the bones."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "Ay, look who it is. You eat today? You look thin."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "You fixed Mrs. Ortiz's door. The whole building's talking.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "We know what you did on this block. Nobody forgets here.",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "annoyed",
+      "text": "Hey! This is a stoop, not a racetrack. Respect."
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Inside! Everybody inside! Lock the door, Carmen, lock it!",
+      "recall": "violence"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Okay, okay. Go eat something."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry. On my stoop. Unbelievable."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Hmph. You. My mother heard what you said.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "On my stoop? After the mouth on you? Get off.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Okay, okay. My mother says forgive. So, fine. Forgiven.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "Enough! On my stoop, in my face, every day? Enough!",
+      "grudge": 3,
+      "recall": "insulted"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

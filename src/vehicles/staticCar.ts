@@ -1,0 +1,232 @@
+import * as THREE from 'three/webgpu';
+import { MODEL_BY_ID } from './models';
+import { getAsset, variantOf, type Variant } from './assets';
+import type { GeneratedModel } from './gen/body';
+import type { ModelSpec } from './gen/spec';
+import { createMaterialSet, sharesMaterials, type Quality } from './gen/materials';
+import { bindTex, sharedPlateMaterial } from './gen/objTex';
+import { wearShape } from './wearShape';
+import { buildDecals } from './gen/decals';
+import { drawPlate } from './gen/decals';
+
+/**
+ * A parked car as pure scenery (no physics body, never moves): for interiors (a car up on a
+ * garage lift, a car under a dust sheet in a basement) and set dressing. Uses the real LOD0
+ * geometry and the car's own seeded wear.
+ *
+ *   const car = factory.createStaticCar(scene, 'bancroft', { x, y, z, yaw }, { wheels: 'off', hoodOpen: 0.9, dirt: 0.8 });
+ *   car.dispose();
+ *
+ * Pose: x, z and yaw as for spawn(); `y` is the height of the body's underside (lift arms), unless
+ * `onGround` is true, in which case y is the floor.
+ */
+export interface StaticCarOptions {
+  variant?: number;
+  /** 'on' = wheels on, 'hanging' = at full droop (car lifted), 'off' = removed, bare brake drums showing. */
+  wheels?: 'on' | 'hanging' | 'off';
+  /** Hood opening, 0 closed .. 1 fully up. */
+  hoodOpen?: number;
+  /** Dirt override (0..1); default the variant's own. */
+  dirt?: number;
+  onGround?: boolean;
+  quality?: Quality;
+  /** Draw with the tier's shared material sets (parked promotions: a car costs no node builds once its structure is warm). */
+  share?: boolean;
+  /**
+   * Flat tyres (slashed or shot): indices into the model's wheels (0 front-left, 1 front-right, then the
+   * rear axle(s) the same way; `extents.wheels` lists them). The tyre squashes under the rim, the rim comes
+   * down to about a sidewall's height off the road and the body settles onto that corner.
+   */
+  flat?: number[];
+  /**
+   * One mesh for the panels and one for the wheels, each geometry grouped by material (about 12 draw calls instead of
+   * ~25; parked cars promoted to LOD0). Hood closed, wheels on, no flats: those options are ignored.
+   */
+  merged?: boolean;
+}
+
+/** A static car's material options (the share key's input: tests check the warm-up covers every structure). */
+export function staticSetOptions(spec: ModelSpec, v: Variant, g: GeneratedModel, dirt?: number) {
+  return {
+    paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: dirt ?? v.dirt,
+    seeThroughGlass: true, wear: { age: v.wear.age, rust: v.wear.rust, shape: wearShape(g, spec) },
+  } as const;
+}
+export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions = {}) {
+  const spec = MODEL_BY_ID.get(modelId);
+  if (!spec) throw new Error(`unknown vehicle model ${modelId}`);
+  const v = variantOf(spec, o.variant ?? 0);
+  const g = getAsset(spec, v).lod0;
+  const mats = createMaterialSet(o.quality ?? 'high', { ...staticSetOptions(spec, v, g, o.dirt), share: o.share });
+  const root = new THREE.Group();
+  root.name = `static-car:${modelId}`;
+  const car = new THREE.Group();
+  root.add(car);
+  const mesh = (geo: THREE.BufferGeometry | null, arr = mats.array) => { if (!geo) return null; const m = new THREE.Mesh(geo, arr); m.castShadow = true; m.receiveShadow = true; car.add(m); return m; };
+  const own: THREE.BufferGeometry[] = [];
+  if (o.merged) {
+    const panels = [g.body, g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, g.hood, ...g.doors.map((d) => d.geo)]
+      .filter((x): x is THREE.BufferGeometry => !!x).map((geo) => ({ geo }));
+    const body = mergeByMaterial(panels, mats.array.length); own.push(body); mesh(body);
+    const T = new THREE.Matrix4(), wheelParts: { geo: THREE.BufferGeometry; m: THREE.Matrix4 }[] = [];
+    for (const w of g.wheels) {
+      const src = w.side > 0 ? g.wheelR : g.wheelL;
+      wheelParts.push({ geo: src, m: T.clone().makeTranslation(w.x, w.y, w.z) });
+      if (w.dual) wheelParts.push({ geo: src, m: T.clone().makeTranslation(w.x - w.side * (spec.tireW + 0.04), w.y, w.z) });
+    }
+    const wheels = mergeByMaterial(wheelParts, mats.wheelArray.length); own.push(wheels);
+    const wm = new THREE.Mesh(wheels, mats.wheelArray); wm.castShadow = true; car.add(wm);
+    return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+  }
+  mesh(g.body);
+  for (const geo of [g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, ...g.doors.map((d) => d.geo)]) mesh(geo);
+  if (g.hood) {
+    const pivot = new THREE.Group();
+    pivot.position.set(...g.hoodPivot);
+    const hm = new THREE.Mesh(g.hood, mats.array);
+    hm.position.set(-g.hoodPivot[0], -g.hoodPivot[1], -g.hoodPivot[2]);
+    hm.castShadow = true;
+    pivot.add(hm);
+    pivot.rotation.x = (o.hoodOpen ?? 0) * 1.05; // hinged at the cowl: positive lifts the front edge (as the damaged-hood pop)
+    car.add(pivot);
+  }
+  const wheels = o.wheels ?? 'on';
+  const droop = wheels === 'hanging' ? spec.physics.travel : 0;
+  const flat = new Set(wheels === 'on' ? o.flat ?? [] : []);
+  const rimK = spec.cls === 'bus' || spec.cls === 'boxtruck' || spec.cls === 'garbage' ? 0.56 : 0.62;
+  // the body settles by the hub drop at each flat corner (pitch and roll about the ground contact)
+  const drops = g.wheels.map((w, i) => (flat.has(i) ? FLAT_DROP * (w.r - w.r * rimK) : 0));
+  if (flat.size) {
+    const front = g.wheels.filter((w) => w.z < 0), rear = g.wheels.filter((w) => w.z >= 0);
+    const avg = (ws: typeof g.wheels, f: (w: (typeof g.wheels)[number]) => boolean) => { const l = ws.filter(f); return l.length ? l.reduce((a, w) => a + drops[g.wheels.indexOf(w)], 0) / l.length : 0; };
+    const dF = avg(front, () => true), dR = avg(rear, () => true);
+    const dL = avg(g.wheels, (w) => w.side < 0), dRt = avg(g.wheels, (w) => w.side > 0);
+    const zF = front.length ? front.reduce((a, w) => a + w.z, 0) / front.length : g.minZ, zR = rear.length ? rear.reduce((a, w) => a + w.z, 0) / rear.length : g.maxZ;
+    const track = Math.max(0.5, 2 * Math.max(...g.wheels.map((w) => Math.abs(w.x))));
+    car.rotation.x = -Math.atan2(dF - dR, zR - zF); // nose down when the fronts are flat (front is -z)
+    car.rotation.z = Math.atan2(dRt - dL, track);
+    car.position.y = -(dF + dR + dL + dRt) / 4;
+  }
+  for (const [wi, w] of g.wheels.entries()) {
+    if (wheels === 'off') {
+      // bare hub: brake drum and studs
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(w.r * 0.62, w.r * 0.62, 0.12, 20).rotateZ(Math.PI / 2), mats.bySlot.trim);
+      drum.position.set(w.x - w.side * 0.06, w.y, w.z);
+      car.add(drum);
+      continue;
+    }
+    const src = w.side > 0 ? g.wheelR : g.wheelL;
+    const m = new THREE.Mesh(flat.has(wi) ? flatWheel(src, w.r, w.r * rimK) : src, mats.wheelArray);
+    m.position.set(w.x, w.y - droop, w.z);
+    m.castShadow = true;
+    car.add(m);
+    if (w.dual) { const m2 = m.clone(); m2.position.x -= w.side * (spec.tireW + 0.04); car.add(m2); }
+  }
+  return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+}
+
+function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: THREE.BufferGeometry[]) {
+  // lettering and plates
+  const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
+  mats.bind(root); // shared sets: this car's values (no-op for its own set)
+  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other', shared);
+  car.add(decals.group);
+  const plateTex = new THREE.CanvasTexture(drawPlate('', { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
+  plateTex.colorSpace = THREE.SRGBColorSpace;
+  const plateMat = shared ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
+  const plateGeos: THREE.BufferGeometry[] = [];
+  for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); if (shared) bindTex(pm, plateTex); car.add(pm); }
+  // the model's origin is the ground under it; the body's underside sits at sillY - 0.08
+  const underside = spec.sillY - 0.08;
+  root.position.set(pose.x, o.onGround ? pose.y : pose.y - underside, pose.z);
+  root.rotation.y = pose.yaw;
+  scene.add(root);
+  return {
+    object: root,
+    /** For the interiors' own bookkeeping: the generated local extents. */
+    extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside, wheels: g.wheels.map((w, i) => ({ index: i, x: w.x, z: w.z, side: w.side, front: w.z < 0 })) },
+    dispose() {
+      root.removeFromParent();
+      root.traverse((c) => c.dispatchEvent({ type: 'dispose' } as never));
+      decals.dispose(); mats.dispose(); plateTex.dispose(); if (!shared) plateMat.dispose(); for (const pg of plateGeos) pg.dispose();
+      for (const x of own) x.dispose();
+      car.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.geometry.type === 'CylinderGeometry' || m.geometry.userData.flatTyre)) m.geometry.dispose(); });
+    },
+  };
+}
+
+/**
+ * Concatenate geometries (optionally transformed) into one, with one draw group per material index: the attributes
+ * all of them share (morph targets dropped), indices binned by each source group's material.
+ */
+export function mergeByMaterial(parts: { geo: THREE.BufferGeometry; m?: THREE.Matrix4 }[], nMats: number): THREE.BufferGeometry {
+  // (static cars never crumple: the damage zone attributes stay out)
+  const names = parts.map((p) => Object.keys(p.geo.attributes)).reduce((a, b) => a.filter((n) => b.includes(n))).filter((n) => !n.startsWith('dmg'));
+  const total = parts.reduce((a, p) => a + p.geo.getAttribute('position').count, 0);
+  const out = new THREE.BufferGeometry();
+  const nm = new THREE.Matrix3(), v = new THREE.Vector3();
+  for (const name of names) {
+    const first = parts[0].geo.getAttribute(name) as THREE.BufferAttribute;
+    const size = first.itemSize, arr = new Float32Array(total * size);
+    let o = 0;
+    for (const p of parts) {
+      const a = p.geo.getAttribute(name) as THREE.BufferAttribute;
+      const kind = name === 'position' ? 1 : name === 'normal' || name === 'tangent' ? 2 : 0;
+      if (p.m && kind) nm.getNormalMatrix(p.m);
+      for (let i = 0; i < a.count; i++) {
+        if (p.m && kind && size >= 3) {
+          v.set(a.getX(i), a.getY(i), a.getZ(i));
+          if (kind === 1) v.applyMatrix4(p.m); else v.applyMatrix3(nm).normalize();
+          arr[(o + i) * size] = v.x; arr[(o + i) * size + 1] = v.y; arr[(o + i) * size + 2] = v.z;
+          if (size === 4) arr[(o + i) * size + 3] = a.getW(i);
+        } else for (let c = 0; c < size; c++) arr[(o + i) * size + c] = a.getComponent(i, c);
+      }
+      o += a.count;
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, size, first.normalized));
+  }
+  const bins: number[][] = Array.from({ length: nMats }, () => []);
+  let base = 0;
+  for (const p of parts) {
+    const idx = p.geo.index, n = p.geo.getAttribute('position').count;
+    const groups = p.geo.groups.length ? p.geo.groups : [{ start: 0, count: idx ? idx.count : n, materialIndex: 0 }];
+    for (const gr of groups) {
+      const bin = bins[Math.min(nMats - 1, gr.materialIndex ?? 0)];
+      for (let k = gr.start; k < gr.start + gr.count; k++) bin.push((idx ? idx.getX(k) : k) + base);
+    }
+    base += n;
+  }
+  const index = new Uint32Array(bins.reduce((a, b) => a + b.length, 0));
+  let at = 0;
+  bins.forEach((b, mi) => { if (!b.length) return; index.set(b, at); out.addGroup(at, b.length, mi); at += b.length; });
+  out.setIndex(new THREE.BufferAttribute(index, 1));
+  out.computeBoundingSphere(); out.computeBoundingBox();
+  return out;
+}
+
+/** How much of the sidewall a flat gives up at the contact patch (the hub drops by this x sidewall height). */
+const FLAT_DROP = 0.72;
+/**
+ * A flat-tyre copy of a wheel: below the hub the tyre is pressed up toward the rim (most at the contact
+ * patch) and the sidewalls bulge out; the rim itself keeps its shape. In the wheel's frame (axle on x), the
+ * contact patch stays at y = -r + drop, which the body's settle puts back on the road.
+ */
+function flatWheel(src: THREE.BufferGeometry, r: number, rimR: number) {
+  const g = src.clone();
+  g.userData.flatTyre = true;
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  const side = r - rimR, drop = FLAT_DROP * side;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const rho = Math.hypot(y, z);
+    if (rho <= rimR * 1.01 || y >= 0) continue;
+    const down = Math.pow(Math.max(0, -y / rho), 2.2); // 1 at the contact patch, 0 at the hub's height
+    const k = (rho - rimR) / side; // 0 at the rim bead, 1 at the tread
+    const nr = rimR + (rho - rimR) * (1 - (drop / side) * down);
+    p.setY(i, (y / rho) * nr); p.setZ(i, (z / rho) * nr * (1 + 0.06 * down * k));
+    p.setX(i, x + Math.sign(x || 1) * 0.035 * down * Math.sin(Math.PI * Math.min(1, k)) * side / 0.1);
+  }
+  p.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
+}

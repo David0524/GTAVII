@@ -1,0 +1,73 @@
+{
+  "id": "mission.side_overdue",
+  "kind": "side",
+  "title": "Overdue Since 1898",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The librarian on the back steps",
+      "script": "dlg.enc_overdue_1"
+    },
+    {
+      "id": "o2",
+      "type": "chase",
+      "text": "Catch the man with the atlas",
+      "target": "npc.atlas_thief",
+      "catchDistanceM": 3,
+      "finish": "talk",
+      "lawful": true,
+      "note": "He shuffles; the chase is a walk through lunch crowds. No tackle: closing in starts o3."
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Page forty",
+      "script": "dlg.enc_overdue_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "A reader's card: marks 3 of Hollis's postcards on the map",
+    "money": 0,
+    "payNote": "Small stranger (density pass): A reader's card: marks 3 of Hollis's postcards on the map"
+  },
+  "where": "Behind the main library, E 41st St to Madison Ave",
+  "systems": [
+    "chase (walking)",
+    "choice"
+  ],
+  "mobile": "A walking chase; no timer, no tackle.",
+  "rank": 73,
+  "slice": false,
+  "durationMin": 3,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.librarian",
+    "npc.atlas_thief"
+  ],
+  "density": {
+    "fills": "Madison Ave 39th–43rd, 5th Ave at the library",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "E 41st St & Madison Ave"
+  }
+}

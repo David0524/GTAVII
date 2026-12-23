@@ -1,0 +1,226 @@
+{
+  "id": "cut.side_screening",
+  "mission": "mission.side_projectionist",
+  "alsoFor": [
+    "mission.side_the_lost_husband"
+  ],
+  "trigger": "reward (whichever of the two completes second plays the full version; the first plays the solo version)",
+  "at": "interior.velvet_moon_auditorium",
+  "time": "00:00",
+  "skippable": true,
+  "logline": "Midnight at the Velvet Moon. An empty grindhouse, a recovered reel, and a widow who knows the waiter's lines by heart.",
+  "shots": [
+    {
+      "id": "s1",
+      "type": "wide",
+      "lensMm": 24,
+      "move": "slow push from the back row",
+      "framing": "The Velvet Moon auditorium at midnight: about 450 worn seats in three raked banks, house lights at half, dust in the projector beam",
+      "blocking": "Mrs. Cho sits center bank, row F, one seat in from the aisle, leaving the aisle seat empty. The lead sits on her other side. Lou's face at the booth port, high at the back",
+      "beats": [
+        "l1 from the booth, voice from above and behind"
+      ],
+      "durationSec": 6,
+      "dialogue": [
+        "dlg.side_screening#l1"
+      ],
+      "notes": "audio: projector fan; the building settling; a subway train under the floor | lighting: half house lights, warm; the beam cuts the dark"
+    },
+    {
+      "id": "s2",
+      "type": "medium",
+      "lensMm": 50,
+      "move": "static",
+      "framing": "Mrs. Cho in profile, her hat in her lap, one gloved hand resting on the empty aisle seat's armrest",
+      "blocking": "",
+      "beats": [
+        "l2"
+      ],
+      "durationSec": 5.5,
+      "dialogue": [
+        "dlg.side_screening#l2"
+      ],
+      "showIf": {
+        "sideComplete": "mission.side_the_lost_husband",
+        "value": true
+      }
+    },
+    {
+      "id": "s2b",
+      "type": "medium",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "The lead alone, center bank; Lou comes down the aisle with two coffees in paper cups and sits a row behind",
+      "blocking": "He hands one cup forward over the seat back",
+      "beats": [
+        "No line; Lou sits"
+      ],
+      "durationSec": 4,
+      "showIf": {
+        "sideComplete": "mission.side_the_lost_husband",
+        "value": false
+      }
+    },
+    {
+      "id": "s3",
+      "type": "insert",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "The booth: Lou's hands thread the splice through the gate; the carbon arc strikes",
+      "blocking": "",
+      "beats": [
+        "l3; house lights go down on 'Lights'"
+      ],
+      "durationSec": 5,
+      "dialogue": [
+        "dlg.side_screening#l3"
+      ],
+      "notes": "audio: arc strike; projector clatter up to speed"
+    },
+    {
+      "id": "s4",
+      "type": "screen",
+      "lensMm": 28,
+      "move": "the film's own slow aerial",
+      "framing": "[FILM] Main title over the Hudson piers in 1949: freighters, tugboat smoke, the West Side Highway on its steel legs",
+      "blocking": "Card 1: HARROWGATE PICTURES presents / Card 2: PIER SEVENTEEN / Card 3: Filmed on the streets of New York",
+      "beats": [
+        "Brassy main-title score (invented)"
+      ],
+      "durationSec": 7,
+      "screen": true,
+      "cards": [
+        "HARROWGATE PICTURES presents",
+        "PIER SEVENTEEN",
+        "Filmed on the streets of New York"
+      ],
+      "notes": "film: black and white; 1.37:1 inside the 2.39 frame; gate weave; flicker; scratches; period mono with hiss"
+    },
+    {
+      "id": "s5",
+      "type": "screen",
+      "lensMm": 35,
+      "move": "the film's tracking shot",
+      "framing": "[FILM] W 42nd St at dusk, 1949: hats everywhere, first-run marquees, the Velvet Moon itself all lit up with PIER SEVENTEEN on its marquee",
+      "blocking": "Lt. Mulvaney walks against the crowd, coat collar up",
+      "beats": [
+        "The house we're sitting in, on screen, young"
+      ],
+      "durationSec": 6,
+      "screen": true,
+      "notes": "film: black and white; 1.37:1 inside the 2.39 frame; gate weave; flicker; scratches; period mono with hiss"
+    },
+    {
+      "id": "s6",
+      "type": "screen",
+      "lensMm": 40,
+      "move": "the film's static two-shot",
+      "framing": "[FILM] A Ninth Avenue diner counter. Mulvaney shows a photograph; behind the counter, a waiter in a white jacket with a pencil behind his ear: Harold Cho",
+      "blocking": "Harold glances at the photo, then right into the lens for half a second, as if he can't help it",
+      "beats": [
+        "l4–l7: Harold's two lines"
+      ],
+      "durationSec": 9,
+      "dialogue": [
+        "dlg.side_screening#l4",
+        "dlg.side_screening#l5",
+        "dlg.side_screening#l6",
+        "dlg.side_screening#l7"
+      ],
+      "screen": true,
+      "notes": "film: black and white; 1.37:1 inside the 2.39 frame; gate weave; flicker; scratches; period mono with hiss"
+    },
+    {
+      "id": "s7",
+      "type": "close",
+      "lensMm": 85,
+      "move": "static",
+      "framing": "Mrs. Cho in the screen's flicker, lips moving with Harold's line",
+      "blocking": "",
+      "beats": [
+        "l8 over l7, a whisper a beat behind him"
+      ],
+      "durationSec": 3,
+      "dialogue": [
+        "dlg.side_screening#l8"
+      ],
+      "showIf": {
+        "sideComplete": "mission.side_the_lost_husband",
+        "value": true
+      },
+      "notes": "lighting: only the screen's flicker on her face"
+    },
+    {
+      "id": "s8",
+      "type": "screen",
+      "lensMm": 28,
+      "move": "the film's crane up",
+      "framing": "[FILM] A fog-bound pier at night: Mulvaney alone at the end of the pier, a ship's horn, the city behind him",
+      "blocking": "Card: THE END",
+      "beats": [
+        "Score swells, then the runout flutter"
+      ],
+      "durationSec": 6,
+      "screen": true,
+      "cards": [
+        "THE END"
+      ],
+      "notes": "film: black and white; 1.37:1 inside the 2.39 frame; gate weave; flicker; scratches; period mono with hiss; end-of-reel flare"
+    },
+    {
+      "id": "s9",
+      "type": "two-shot",
+      "lensMm": 35,
+      "move": "static",
+      "framing": "House lights up slowly. Mrs. Cho and the lead; the aisle seat still empty",
+      "blocking": "She folds her gloves, doesn't get up yet",
+      "beats": [
+        "l9; then Lou from the port, l10; l11 without turning round"
+      ],
+      "durationSec": 10,
+      "dialogue": [
+        "dlg.side_screening#l9",
+        "dlg.side_screening#l10",
+        "dlg.side_screening#l11"
+      ],
+      "showIf": {
+        "sideComplete": "mission.side_the_lost_husband",
+        "value": true
+      },
+      "notes": "audio: projector winding down; the runout ticking"
+    },
+    {
+      "id": "s9b",
+      "type": "two-shot",
+      "lensMm": 40,
+      "move": "static",
+      "framing": "House lights up. Lou and the lead, coffees gone cold",
+      "blocking": "Lou nods at the dark screen",
+      "beats": [
+        "l_solo1–l_solo2: plants Mrs. Cho's story if the player hasn't met her"
+      ],
+      "durationSec": 9,
+      "dialogue": [
+        "dlg.side_screening#l_solo1",
+        "dlg.side_screening#l_solo2"
+      ],
+      "showIf": {
+        "sideComplete": "mission.side_the_lost_husband",
+        "value": false
+      }
+    },
+    {
+      "id": "s10",
+      "type": "wide",
+      "lensMm": 24,
+      "move": "static",
+      "framing": "The empty house from the screen's side, the beam off; one seat on the aisle, empty",
+      "blocking": "",
+      "beats": [
+        "Hold; cut to black"
+      ],
+      "durationSec": 4,
+      "notes": "film: slow fade out"
+    }
+  ]
+}

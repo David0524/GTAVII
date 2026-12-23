@@ -1,0 +1,36 @@
+{
+  "id": "dlg.call_kearney",
+  "context": "Desk Sergeant Kearney at Midtown Central, phone on his shoulder.",
+  "channel": "phone",
+  "pick": "one",
+  "voiced": false,
+  "note": "phone.json effect info.kearney: one eligible line per call, shuffle-bag; subtitles only",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.pat_kearney",
+      "emotion": "gruff",
+      "text": "Midtown Central, Kearney. Quiet night. Two drunks and a man who bit a horse."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.pat_kearney",
+      "emotion": "gruff",
+      "text": "Booked? Nobody you'd know. Nobody you'd admit to knowing."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.pat_kearney",
+      "emotion": "low",
+      "text": "Don't call here, Arce. Call the coffee shop on Ninth. I'm there at six.",
+      "if": "flag.act2_started"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.pat_kearney",
+      "emotion": "low",
+      "text": "Wurtz's people came through the back twice tonight. Nothing on paper. Draw your own map.",
+      "if": "flag.act2_started"
+    }
+  ]
+}

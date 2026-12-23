@@ -1,0 +1,39 @@
+{
+  "id": "trigger.enc_ev_cart_fire",
+  "volume": {
+    "at": "W 37th St & 6th Ave",
+    "radius": 120,
+    "alsoAt": [
+      "E 41st St & Madison Ave",
+      "W 23rd St & 8th Ave",
+      "W 32nd St & 6th Ave"
+    ]
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:00",
+      "20:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "notDuringMission": true,
+    "noHeat": true,
+    "minActs": 1
+  },
+  "once": false,
+  "cooldownMin": 240,
+  "group": "random_event",
+  "groupCooldownMin": 6,
+  "groupMaxLive": 1,
+  "groupMinMFromLast": 150,
+  "do": [
+    {
+      "type": "encounter",
+      "spec": "mission.side_ev_cart_fire",
+      "systemic": true,
+      "note": "Repeatable random event (narrative/tools/build_events.py). Fires at whichever spot the player is near."
+    }
+  ]
+}

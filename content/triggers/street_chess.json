@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_chess",
+  "volume": {
+    "at": "W 40th St & 6th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "18:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_chess",
+      "at": "W 40th St & 6th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

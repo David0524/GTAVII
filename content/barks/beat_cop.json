@@ -1,0 +1,292 @@
+{
+  "id": "barks.beat_cop",
+  "core": true,
+  "note": "Uniformed foot-post police (Herald Sq, 42nd St, Penn Station). Institutional voice; no real individuals.",
+  "lines": [
+    {
+      "context": "greet",
+      "emotion": "flat",
+      "text": "Evening."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "How you doing. Hot one, huh?"
+    },
+    {
+      "context": "greet",
+      "emotion": "gruff",
+      "text": "Keep moving, folks. Nice and easy."
+    },
+    {
+      "context": "idle",
+      "emotion": "weary",
+      "text": "Fourteen hours on this corner. Herald Square's my living room."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "City's broke. They want us to walk faster to save shoe leather."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Since the Commission, nobody takes a coffee. Not even a coffee."
+    },
+    {
+      "context": "idle",
+      "emotion": "flat",
+      "text": "Sarge says watch the pickpockets. I watch everybody."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Overtime frozen. Patrol cars broke. Radio's from Korea."
+    },
+    {
+      "context": "complain",
+      "emotion": "annoyed",
+      "text": "Another hydrant open. Another wet sergeant. Another report."
+    },
+    {
+      "context": "rain",
+      "emotion": "weary",
+      "text": "Rain. Great. Raincoat's in the car. Car's in the shop."
+    },
+    {
+      "context": "rain",
+      "emotion": "flat",
+      "text": "Watch the curb, ma'am, it's slick."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Wool uniform in August. Whoever designed it never wore it."
+    },
+    {
+      "context": "horn",
+      "emotion": "annoyed",
+      "text": "Lay off the horn! You want a ticket?"
+    },
+    {
+      "context": "horn",
+      "emotion": "flat",
+      "text": "Hey! Nobody's moving faster because you're honking!"
+    },
+    {
+      "context": "collision",
+      "emotion": "gruff",
+      "text": "Watch where you're going, pal."
+    },
+    {
+      "context": "collision",
+      "emotion": "flat",
+      "text": "Easy. You're bumping a police officer. Bad habit."
+    },
+    {
+      "context": "player_running",
+      "emotion": "alert",
+      "text": "Hey! Slow down! What's the hurry?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "suspicious",
+      "text": "Where you running to, buddy?"
+    },
+    {
+      "context": "player_running",
+      "emotion": "flat",
+      "text": "Walk it. This isn't a track meet."
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "angry",
+      "text": "Off the sidewalk! Pull it over! Now!"
+    },
+    {
+      "context": "player_vehicle",
+      "emotion": "alert",
+      "text": "Hey! You! License and registration!"
+    },
+    {
+      "context": "brownout",
+      "emotion": "alert",
+      "text": "Signals are out. I'm the traffic light now. Wait for my hand."
+    },
+    {
+      "context": "brownout",
+      "emotion": "flat",
+      "text": "Stay calm, folks. Power'll be back. Stay off the stoops."
+    },
+    {
+      "context": "night",
+      "emotion": "weary",
+      "text": "Midnight tour. Me and the pigeons."
+    },
+    {
+      "context": "night",
+      "emotion": "flat",
+      "text": "Ma'am, you should get home. It's late."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Tourists ask me where the Empire State is. I point up."
+    },
+    {
+      "context": "idle",
+      "emotion": "friendly",
+      "text": "Pal, get off the mailbox. It's federal. Thank you."
+    },
+    {
+      "context": "complain",
+      "emotion": "low",
+      "text": "Layoffs coming, they say. I got a mortgage and a mother-in-law."
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Morning, Mrs. Pruitt. Nice hat."
+    },
+    {
+      "context": "idle",
+      "emotion": "flat",
+      "text": "Somebody's selling watches out of a coat again."
+    },
+    {
+      "context": "rain",
+      "emotion": "friendly",
+      "text": "Duck under the awning, folks. It'll pass."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Midnight to eight. The precinct calls it the quiet shift. The precinct's never worked it."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Three a.m. Me, the call box and a cat with a record."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ninety-five in the shade. They don't issue shade."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot days, short tempers. I'll be breaking up fights by four."
+    },
+    {
+      "context": "heat",
+      "emotion": "dry",
+      "text": "Somebody opened a hydrant. I'll close it. Eventually. After I cool off."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "You again. Staying out of trouble? Don't answer that."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "warm",
+      "text": "Hey, you're the one who caught that purse thief. Coffee's on me.",
+      "recall": "helped"
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "I know your face. I'm writing it down. Slowly.",
+      "recall": "robbed"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "hard",
+      "text": "Move along. I won't say it twice. I'll say it once, with the stick."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "hard",
+      "text": "You shot up this block and you walk back on it? You got nerve.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Easy. Easy now. Hands where I can see 'em. Central, I need a car.",
+      "recall": "violence"
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Don't do nothing stupid, pal. I got a pension coming."
+    },
+    {
+      "context": "antagonize",
+      "emotion": "warning",
+      "text": "Keep talking, pal. I got all night and a nightstick."
+    },
+    {
+      "context": "cop_stop",
+      "emotion": "stern",
+      "text": "That's it. Hands on the wall. You're coming with me."
+    },
+    {
+      "context": "cop_stop",
+      "emotion": "stern",
+      "text": "Alright, wise guy. Turn around. We're taking a ride to the precinct."
+    },
+    {
+      "context": "cop_stop",
+      "emotion": "stern",
+      "text": "Drop it. Drop it now. You're under arrest. Don't make me draw.",
+      "recall": "violence"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Alright. Go home and cool off."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Sorry don't cover it. Next time it's the wagon."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "Oh, it's the comedian. Got any more jokes for me?",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Go ahead, mouth off again. I'm writing a book.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Alright. Slate's clean. Don't make me regret it.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "That's it. One more word and you're eating sidewalk.",
+      "grudge": 3,
+      "recall": "insulted"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

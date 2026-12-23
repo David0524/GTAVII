@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_stayed_up",
+  "context": "Corwin tenants on folding chairs under the WE STAYED UP sheet.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "curious",
+      "text": "Why's everybody sitting on the sidewalk at two in the morning?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "firm",
+      "text": "Somebody tried to burn us out. So now we watch. Pull up a chair.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

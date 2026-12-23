@@ -1,0 +1,70 @@
+{
+  "id": "mission.side_doorman",
+  "kind": "side",
+  "title": "Mind the Door",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The doorman's racing form",
+      "script": "dlg.enc_doorman_1"
+    },
+    {
+      "id": "o2",
+      "type": "wait",
+      "text": "Mind the door",
+      "seconds": 60,
+      "note": "Tenants come and go (barks.service); hold the door with the context button for a tip. At 40 s the 'plumber' walks up."
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "The plumber with no toolbox",
+      "script": "dlg.enc_doorman_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$2 and the tenants' tips",
+    "money": 2,
+    "payNote": "Small stranger (density pass): $2 and the tenants' tips"
+  },
+  "where": "A big Chelsea apartment block, W 24th St & 9th Ave",
+  "systems": [
+    "choice",
+    "tips"
+  ],
+  "mobile": "No timer; a single choice.",
+  "rank": 82,
+  "slice": false,
+  "durationMin": 3,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.doorman",
+    "npc.plumber_visitor"
+  ],
+  "density": {
+    "fills": "9th Ave 23rd–26th",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 24th St & 9th Ave"
+  }
+}

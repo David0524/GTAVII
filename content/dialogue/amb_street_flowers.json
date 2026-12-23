@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_flowers",
+  "context": "Flower district at first light, wholesalers hosing the sidewalk.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.florist_wholesaler",
+      "emotion": "brisk",
+      "text": "Gladiolas went up a dime a bunch. Funerals don't haggle, so I don't either.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.florist_wholesaler",
+      "emotion": "wry",
+      "text": "Summer's all weddings. Weddings haggle.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "npc.show_horse",
+  "behaviour": "critter_large",
+  "palette": [
+    "#8B4513",
+    "#FFFFFF"
+  ],
+  "wardrobe": "Duchess: a chestnut show mare, white blaze, braided mane, a red show halter with a broken lead rope.",
+  "props": [
+    "halter",
+    "lead rope (snapped)"
+  ],
+  "schedule": [
+    {
+      "from": "00:00",
+      "to": "24:00",
+      "area": "Scripted: side.garden_runaway only",
+      "activity": "scripted"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.0
+  },
+  "barks": null,
+  "scripted": true,
+  "note": "Horse quest. Gameplay drives her with the `herd` block in content/side/garden_runaway.json. Reference: RDR2 horse calming (approach slow, hold to soothe), GTA V stranger missions (one animal, one block, short)."
+}

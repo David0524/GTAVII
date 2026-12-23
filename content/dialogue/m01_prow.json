@@ -1,0 +1,36 @@
+{
+  "id": "dlg.m01_prow",
+  "context": "M1 o1. Flatiron north prow, dusk. Mayhew arrives from Fifth Ave.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carl_mayhew",
+      "emotion": "warm",
+      "text": "Look at you. Same corner. You stood there so long the dogs knew you by name."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "For the record, Carl, I start at eleven."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.carl_mayhew",
+      "emotion": "wry",
+      "text": "Eleven. Behind glass, minding a hotel full of old men. Some career."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "It's a job. Name me one other place hiring ex-cops with a file."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.carl_mayhew",
+      "emotion": "warm",
+      "text": "Walk with me. Broadway, uptown, nice and slow. Like we're still on the clock."
+    }
+  ]
+}

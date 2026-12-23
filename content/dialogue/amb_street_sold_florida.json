@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_sold_florida",
+  "context": "Two Corwin residents on the bench outside the hotel.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "amused",
+      "text": "A man in a white suit asked how much I'd take to move to Florida.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "curious",
+      "text": "What'd you tell him?",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.sro_resident",
+      "emotion": "amused",
+      "text": "I asked how much he'd take to move to Florida.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

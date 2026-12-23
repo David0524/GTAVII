@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_hat_wind_1",
+  "context": "W 39th St, the millinery blocks. A gust lifts a sample hat off a milliner's hand.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.milliner",
+      "emotion": "shrieking",
+      "text": "My sample! The Chicago buyer sees it at four! Catch it, catch it!"
+    }
+  ]
+}

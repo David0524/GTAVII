@@ -1,0 +1,36 @@
+{
+  "id": "npc.hotel_bar_regular",
+  "behaviour": "loiterer",
+  "palette": [
+    "#800000",
+    "#F5F5DC"
+  ],
+  "wardrobe": "Business shirts gone limp; a few women in going-out dresses.",
+  "props": [
+    "highball glass"
+  ],
+  "schedule": [
+    {
+      "from": "17:00",
+      "to": "02:00",
+      "area": "8th Ave & W 39th St",
+      "activity": "drink",
+      "where": "Hotel bars (the Arden, the Pennsylvania)"
+    },
+    {
+      "from": "17:00",
+      "to": "02:00",
+      "area": "7th Ave & W 33rd St",
+      "activity": "drink",
+      "where": "Hotel bars (the Arden, the Pennsylvania)"
+    }
+  ],
+  "density": {
+    "day": 0.1,
+    "night": 0.3
+  },
+  "barks": "barks.deuce",
+  "scripted": false,
+  "note": "",
+  "pronouns": "mixed"
+}

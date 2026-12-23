@@ -315,7 +315,7 @@ export function authoredClips(): ClipDef[] {
     contacts: { l: [[0, 1]], r: [[0, 1]] },
   });
   defs.push({ // drunk: loose upper body over the walk (roll and head lolling; the stagger is Character.setDrunk)
-    name: 'drunk_sway', duration: 2.2, loop: true, mask: MASKS.upper, base: R,
+    name: 'drunk_sway', duration: 2.2, loop: true, mask: MASKS.upper.filter((n) => n !== 'spine_01'), base: R, // spine_01 stays the walk's: with it replaced the walking torso folds to ~60°
     keys: [
       { t: 0, j: { spine_02: [6, 0, 7], spine_03: [4, 0, 4], neck_01: [14, 6, 10], upperarm_l: [0, 0, 14], upperarm_r: [0, 0, -10] } },
       { t: 1.1, j: { spine_02: [8, 0, -8], spine_03: [4, 0, -5], neck_01: [18, -6, -12], upperarm_l: [0, 0, 8], upperarm_r: [0, 0, -16] } },
@@ -554,7 +554,7 @@ export function authoredClips(): ClipDef[] {
     ],
   });
   defs.push({ // eating on the go (PedView.carry frank/pretzel): bite every few steps, layered on the walk
-    name: 'eat_walk', duration: 4, loop: true, mask: MASKS.upper,
+    name: 'eat_walk', duration: 4, loop: true, mask: [...MASKS.armR, ...MASKS.head], // arm + head only: an upper mask's relaxed spine folds a walker to ~49°
     base: merge(R, { upperarm_r: [-12, 0, 22], lowerarm_r: [0, 85, 0], hand_r: [0, 0, 15], ...fingers('r', 55) }),
     events: [{ t: 1.4, type: 'contact', data: { hand: 'r', what: 'mouth' } }],
     keys: [
@@ -565,7 +565,7 @@ export function authoredClips(): ClipDef[] {
     ],
   });
   defs.push({ // drinking on the go (coffee): cup held up at chest height, a sip
-    name: 'sip_walk', duration: 5, loop: true, mask: MASKS.upper,
+    name: 'sip_walk', duration: 5, loop: true, mask: [...MASKS.armR, ...MASKS.head],
     base: merge(R, { upperarm_r: [-20, 0, 18], lowerarm_r: [0, 95, 0], hand_r: [0, 0, 0], ...fingers('r', 50) }),
     keys: [
       { t: 0, j: {} },

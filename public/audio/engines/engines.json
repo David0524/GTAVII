@@ -1,0 +1,65 @@
+{
+  "v8_big": {
+    "opus": "audio/engines/v8_big.webm",
+    "aac": "audio/engines/v8_big.m4a",
+    "f0": 91.7,
+    "rpm": 1376,
+    "cyl": 8,
+    "strokes": 4,
+    "seconds": 16,
+    "source": {
+      "freesound": 873856,
+      "url": "https://freesound.org/people/inspire153/sounds/873856/",
+      "author": "inspire153",
+      "title": "1978 Cadillac Eldorado Biarritz - Engine Start, Exhaust Idle, Revving and Shutdown",
+      "licence": "CC0 1.0",
+      "excerpt": [
+        17,
+        33
+      ],
+      "note": "cold-start fast idle; big-block V8"
+    }
+  },
+  "v8_small": {
+    "opus": "audio/engines/v8_small.webm",
+    "aac": "audio/engines/v8_small.m4a",
+    "f0": 49.9,
+    "rpm": 748,
+    "cyl": 8,
+    "strokes": 4,
+    "seconds": 12,
+    "source": {
+      "freesound": 391671,
+      "url": "https://freesound.org/people/romanholtwick/sounds/391671/",
+      "author": "romanholtwick",
+      "title": "Chevrolet Caprice (motor at different speeds & driving away)",
+      "licence": "CC0 1.0",
+      "excerpt": [
+        29,
+        41
+      ],
+      "note": "warm idle; small-block V8"
+    }
+  },
+  "i6_worn": {
+    "opus": "audio/engines/i6_worn.webm",
+    "aac": "audio/engines/i6_worn.m4a",
+    "f0": 71.2,
+    "rpm": 1423,
+    "cyl": 6,
+    "strokes": 4,
+    "seconds": 2.2,
+    "source": {
+      "freesound": 466715,
+      "url": "https://freesound.org/people/dudebrobrodude/sounds/466715/",
+      "author": "dudebrobrodude",
+      "title": "Inline Six.wav",
+      "licence": "CC0 1.0",
+      "excerpt": [
+        0.5,
+        2.7
+      ],
+      "note": "straight-piped inline six just after start-up (the hybrid adds a muffler)"
+    }
+  }
+}

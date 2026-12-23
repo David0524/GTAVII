@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_side_of_beef_1",
+  "context": "W 43rd St & 9th Ave, early. A butcher at the back of a double-parked meat truck.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.butcher",
+      "emotion": "urgent",
+      "text": "Meter maid's on Forty-Fourth and my truck's double-parked. Grab a side. Legs!"
+    }
+  ]
+}
