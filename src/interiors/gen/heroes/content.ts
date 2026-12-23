@@ -79,7 +79,7 @@ const DRESS: Record<string, Dress> = {
     board(k, b, b[0] + 1.4, 1.6, 1.8, 1.1, tint(M.paper, '#c8bc9a'), 'photo');
     k.marker('prop', b[0] + 1.4, b[1] + 1.6, b[5] - 0.3, 'the board of skips');
     safe(k, b[0] + 0.5, b[1], b[5] - 0.5, 'bondsman\'s safe');
-    k.slot('bondsman', (b[0] + b[3]) / 2, b[1], b[5] - 0.9, Math.PI);
+    k.slot('bondsman', (b[0] + b[3]) / 2, b[1], b[5] - 0.9, Math.PI); k.slot('clerk', (b[0] + b[3]) / 2 - 1.35, b[1], b[5] - 0.9, Math.PI, ['10:00', '02:00']);   // a clerk while the door is open (sim)
   },
   // Marty Glass: radio-repair counter up front; the back room's shelves of "goods" and a scale
   'interior.marty_back_room': (k, b, c) => {

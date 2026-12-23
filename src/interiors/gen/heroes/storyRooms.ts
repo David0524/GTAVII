@@ -260,7 +260,7 @@ export function dressBail(k: Kit, b: Box) {
     for (let q = 0; q < lowN(k, 8); q++) { const x = b[0] + 0.012, z = b[2] + 1.2 + (q % 4) * 0.5, y = 1.3 + Math.floor(q / 4) * 0.45; k.box(x, y, z, x + 0.004, y + 0.38, z + 0.28, tint(M.paper, '#e8e0c4'), { occlude: false }); k.box(x + 0.004, y + 0.12, z + 0.06, x + 0.006, y + 0.3, z + 0.22, tint(M.paper, '#8a8478'), { occlude: false }); }
     k.artSlot('poster', b[0] + 0.02, 1.75, b[2] + 2.0, 1.8, 1.0, 1, 0);
     P.bench(k, { x: b[3] - 0.35, z: b[2] + 1.4, yaw: Math.PI / 2 }, Math.min(2.6, gz - b[2] - 2.0), M.woodDark);
-    k.slot('waiting', b[3] - 0.4, 0.45, b[2] + 2.0, Math.PI / 2);
+    k.slot('waiting', b[3] - 0.4, 0, b[2] + 2.0, -Math.PI / 2, { pose: 'sit', seat: 0.47 });
     slips(k, b[0] + 0.4, b[2] + 1.0, b[3] - 0.4, gz - 0.4, 0, 25);
   });
 }
