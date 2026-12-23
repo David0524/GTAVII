@@ -22,6 +22,10 @@ export const UPRIGHT = { walk: 0.25, jog: 0.62, sprint: 0.8 };
 /** pelvis lift (share of rest pelvis height) by gait: the walk's knees nearly straight at contact */
 export const WALK_LIFT = { walk: 0.032, jog: 0.012 };
 
+/** the walk's swing leg: thigh pitch and knee flexion eased past these (rad), and by how much */
+export const SWING = { thigh: 0.36, knee: 0.9, ease: 0.82, /** the straight leg reaching for the ground */ reach: 0.56 };
+const OLD_GAIT = typeof location !== 'undefined' && location.search.includes('oldgait');
+
 export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; loop?: boolean }> = {
   hail_cab: { clip: 'hail_cab', layer: 'upper' }, toss_wrapper: { clip: 'toss_wrapper', layer: 'upper' }, eat: { clip: 'eat', layer: 'upper' }, shine_customer: { clip: 'shine_customer', layer: 'full', loop: true }, monte_shuffle: { clip: 'monte_shuffle', layer: 'upper', loop: true }, hit_head_upper: { clip: 'Hit_Head', layer: 'upper' }, hit_chest: { clip: 'Hit_Chest', layer: 'upper' }, hit_knockback: { clip: 'Hit_Knockback', layer: 'full' }, hit_back: { clip: 'hit_back', layer: 'upper' }, hit_arm_l: { clip: 'hit_arm_l', layer: 'upper' }, hit_arm_r: { clip: 'hit_arm_r', layer: 'upper' }, knee_drop_l: { clip: 'knee_drop_l', layer: 'full' }, knee_drop_r: { clip: 'knee_drop_r', layer: 'full' }, plead: { clip: 'plead', layer: 'full', loop: true }, crawl: { clip: 'crawl', layer: 'full', loop: true }, punch_light: { clip: 'Punch_Jab', layer: 'upper' }, punch_heavy: { clip: 'Punch_Cross', layer: 'upper' }, inspect: { clip: 'inspect', layer: 'full', loop: true }, shove: { clip: 'shove', layer: 'upper', loop: true }, exchange_details: { clip: 'exchange_details', layer: 'upper', loop: true }, play_cards: { clip: 'play_cards', layer: 'full', loop: true }, cooloff: { clip: 'cooloff', layer: 'full', loop: true }, slumped: { clip: 'slumped', layer: 'full', loop: true }, sweep: { clip: 'sweep', layer: 'full', loop: true }, drunk_sway: { clip: 'drunk_sway', layer: 'upper', loop: true }, check_watch: { clip: 'cs.m01.teddy_check_watch', layer: 'upper' }, wave: { clip: 'cs.m01.mayhew_wave', layer: 'upper' }, reload: { clip: 'Pistol_Reload', layer: 'upper' }, shoot: { clip: 'Pistol_Shoot', layer: 'upper' }, sit_stoop: { clip: 'sit_stoop', layer: 'full', loop: true }, climb_ledge: { clip: 'ClimbUp_1m', layer: 'full' }, roll: { clip: 'Roll', layer: 'full' },
   vault: { clip: 'vault', layer: 'full' }, vault_turnstile: { clip: 'vault', layer: 'full' }, climb: { clip: 'climb', layer: 'full' }, fence: { clip: 'fence', layer: 'full' },
@@ -347,6 +351,22 @@ export class Animator {
         rotLocal(out, ca, -dk, 0, 0); rotLocal(out, th, dk / 2, 0, 0);
       }
     }
+    // a person's swing leg: the CC0 walk is stylised (mid-swing thigh 49 deg forward, knee 87) and the stride warp pushed it to
+    // 58-68: every ped marched, and knees went through skirts (tools/characters/gait-angles.ts; people: ~25-30 and ~60). Past
+    // SWING's limits both are eased in while the knee is bent; the straightening leg before heel strike keeps its reach, and
+    // the foot its own pitch. Baked into the crowd too. ?oldgait
+    const wk = this.uprightW.walk;
+    if (wk > 0.01 && !OLD_GAIT) {
+      const pel = 2 * Math.atan2(out.q[JI.pelvis * 4], out.q[JI.pelvis * 4 + 3]);
+      for (let i = 0; i < 2; i++) {
+        const th = i ? JI.thigh_r : JI.thigh_l, ca = i ? JI.calf_r : JI.calf_l, ft = i ? JI.foot_r : JI.foot_l;
+        const fwdP = -(2 * Math.atan2(out.q[th * 4], out.q[th * 4 + 3]) + pel), knee = 2 * Math.atan2(out.q[ca * 4], out.q[ca * 4 + 3]);
+        const bent = sm(0.2, 0.75, knee) * wk;
+        const dT = Math.max(Math.max(0, fwdP - SWING.thigh) * SWING.ease * bent, Math.max(0, fwdP - SWING.reach) * SWING.ease * wk), dK = Math.max(0, knee - SWING.knee) * SWING.ease * bent;
+        if (dT < 1e-4 && dK < 1e-4) continue;
+        rotLocal(out, th, dT, 0, 0); rotLocal(out, ca, -dK, 0, 0); rotLocal(out, ft, dK - dT, 0, 0);
+      }
+    }
     // stair gait: the swing leg lifts higher (more going up), the torso leans into the climb
     if (this.stair !== 0 && this.grounded && moveW > 0.3) {
       const up = Math.max(0, this.stair), down = Math.max(0, -this.stair);
@@ -384,7 +404,13 @@ export class Animator {
   /** Scale the leg/arm swing (and pelvis bob) about the neutral stance by k (stride warp). */
   private warp(p: Pose, k: number) {
     const n = this.neutral;
-    for (let i = 0; i < WARP_LEGS.length; i++) extrapolate(n.q, p.q, WARP_LEGS[i], k);
+    // the thighs scale as they swing in the body's frame, not the pelvis's: scaled about the pelvis, a share of its forward tilt
+    // went with them (a jog slowed to 3 m/s trailed both legs, -47..9 deg; a lengthened walk kicked forward). ?oldgait
+    for (let i = 0; i < WARP_LEGS.length; i++) if (OLD_GAIT || i > 1) extrapolate(n.q, p.q, WARP_LEGS[i], k); else {
+      const o = WARP_LEGS[i] * 4, P = JI.pelvis * 4;
+      qMul(n.q, P, n.q, o, _wn, false); qMul(p.q, P, p.q, o, _wp, false); extrapolate(_wn, _wp, 0, k); qMul(p.q, P, _wp, 0, _wn, true);
+      p.q[o] = _wn[0]; p.q[o + 1] = _wn[1]; p.q[o + 2] = _wn[2]; p.q[o + 3] = _wn[3];
+    }
     const ks = Math.min(1.3, 0.4 + 0.6 * k) * this.p.swing;
     for (let i = 0; i < WARP_ARMS.length; i++) extrapolate(n.q, p.q, WARP_ARMS[i], ks);
     // pelvis bob: smaller strides bob less
@@ -405,6 +431,12 @@ export class Animator {
 const WARP_LEGS = [JI.thigh_l, JI.thigh_r, JI.calf_l, JI.calf_r, JI.foot_l, JI.foot_r, JI.ball_l, JI.ball_r];
 const WARP_ARMS = [JI.upperarm_l, JI.upperarm_r, JI.lowerarm_l, JI.lowerarm_r];
 const SIDES = ['l', 'r'] as const, NO_EVENTS: never[] = [];
+const _wn = new Float32Array(4), _wp = new Float32Array(4);
+/** out = a * b (or a^-1 * b) */
+function qMul(A: Float32Array, i: number, B: Float32Array, j: number, out: Float32Array, inv: boolean) {
+  const s = inv ? -1 : 1, ax = A[i] * s, ay = A[i + 1] * s, az = A[i + 2] * s, aw = A[i + 3], bx = B[j], by = B[j + 1], bz = B[j + 2], bw = B[j + 3];
+  out[0] = aw * bx + ax * bw + ay * bz - az * by; out[1] = aw * by - ax * bz + ay * bw + az * bx; out[2] = aw * bz + ax * by - ay * bx + az * bw; out[3] = aw * bw - ax * bx - ay * by - az * bz;
+}
 const _mirrorQ = new Float32Array(NUM_JOINTS * 4);
 function strideOf(lib: AnimLibrary, ci: number) { return lib.clips[ci].info.speed * lib.clips[ci].info.duration; }
 function inContact(iv: [number, number][], ph: number) { for (let i = 0; i < iv.length; i++) if (ph >= iv[i][0] && ph <= iv[i][1]) return true; return false; }

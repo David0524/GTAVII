@@ -29,6 +29,7 @@ import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
+import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
 import { WeaponRig, handProp, aimBroom, type HandPropKind, type CoverState, type WeaponState } from './weaponRig';
@@ -120,6 +121,8 @@ export class Character {
   private skeleton!: THREE.Skeleton;
   /** loose cloth below the hips on spring bones (dress and coat skirts; anim/SkirtBones.ts) */
   skirt: SkirtBones | null = null;
+  /** the body mesh's own skirt (build/skirtRig.ts): on its bones, or on the legs while seated */
+  private skirtSeat: { rig: SkirtRig; geo: THREE.BufferGeometry; sit: boolean; hung: { j: Uint16Array; w: Float32Array } } | null = null;
   garmentFit: { ms: number; pushed: number; maxPush: number } | null = null;
   private meshes: THREE.SkinnedMesh[] = [];
   private restPelvis!: [number, number, number];
@@ -344,7 +347,12 @@ export class Character {
     const packedRB = !!(rb && (rb.meta as { packed?: boolean }).packed);
     const sepHair = !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const merge = !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
-    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair ? null : this.asm.hair, skeleton, root);
+    // a skirt drawn in the body's own mesh (the near ring's kits and our pieces): on skirt bones of its own (build/skirtRig.ts)
+    this.skirt?.skeleton.dispose(); this.skirt = null;
+    const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near') : null;
+    if (rig) { const pj = JI.pelvis * 3, J = this.asm.joints, pv = rig.skin.pivot; this.skirt = new SkirtBones(bones, skeleton, [pv[0] - J[pj], pv[1] - J[pj + 1], pv[2] - J[pj + 2]], rig.skin, 0, rig.slots); }
+    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
+    this.skirtSeat = rig ? { rig, geo: main.geometry, sit: false, hung: { j: new Uint16Array(rig.seated.j.length), w: new Float32Array(rig.seated.w.length) } } : null;
     let hair = hair0;
     // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
     // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's measured neck colour
@@ -955,6 +963,7 @@ export class Character {
     this.handIK();
     this.lookAtLayer(dt);
     this.skirt?.update(this.bones, dt);
+    if (this.skirtSeat && this.skirt) { const S = this.skirtSeat, l = this.skirt.lapNow, sit = S.sit ? l > 0.25 : l > 0.6; if (sit !== S.sit) { S.sit = sit; seatSkirt(S.geo, S.rig, sit, S.hung); } }
     // events
     for (const e of this.animator.drainEvents()) {
       if (e.type === 'footstep' && e.foot) {

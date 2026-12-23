@@ -95,6 +95,7 @@ export async function runCharactersTest() {
   if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants' || scene === 'warmup') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
+  else if (scene === 'skirts') tick = await skirts(world, camera);
   else if (scene === 'progsize') {
     // ?scene=progsize&progsize=1&ids=char.x,...: per mesh, the programs its first compile adds (fragment / vertex chars) and
     // its material type: the heavy links engine's stats name (garment kits, duty belt, skin SSS). A program shared with an
@@ -864,4 +865,37 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
       report.crowd = { agents: n, ...s, cpuAvgMs: +(w.reduce((a, b) => a + b, 0) / w.length).toFixed(3), cpuP95Ms: +w[Math.floor(w.length * 0.95)].toFixed(3), framesMeasured: w.length };
     }
   };
+}
+
+/** Crowd women as the near ring builds them (kit or our pieces merged into the body mesh), walking on the spot:
+ *  &s=<seeds> &v=<m/s> &side=1 profile, else 3/4 front; &act=sit plays an action; &t=<s>. The clock is stepped at 60 Hz whatever the frame rate. */
+async function skirts(world: THREE.Scene, camera: THREE.PerspectiveCamera) {
+  const [{ BodyModel }, { AnimLibrary }, { registerAuthored }, { Character: Ch }, { loadGarmentData }, ap, { generateOutfit }, { kitFor }, { assemble }, { lin }] = await Promise.all([import('../body/BodyModel'), import('../anim/AnimLibrary'), import('../anim/authored'), import('../Character'), import('../build/rbGarment'), import('../body/appearance'), import('../wardrobe/outfit'), import('../wardrobe/kits'), import('../build/assemble'), import('../build/garments')]);
+  const get = (u: string) => fetch(u).then((r) => r.arrayBuffer()), base = import.meta.env.BASE_URL + 'characters/';
+  const body = new BodyModel(await get(base + 'body.bin')), lib = new AnimLibrary(); lib.addContainer(await get(base + 'anims.bin')); registerAuthored(lib);
+  const v = num('v', 1.3), seeds = (qp.get('s') ?? '5,20,41,44').split(',').map(Number), list: Character[] = [];
+  for (const [i, seed] of seeds.entries()) {
+    const app0 = ap.generateAppearance(seed), outfit = generateOutfit(seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age }), appearance = ap.dutyFit(app0, outfit.uniform);
+    const kc = kitFor(outfit, appearance.sex, seed), g = kc ? await loadGarmentData(base + 'rbg/', kc.id) : null;
+    const colour = (slot: number) => { const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? outfit.tie : null; return f ? lin(f.color) as [number, number, number] : null; };
+    if (qp.has('clip')) {
+      // the mid ring's template instead (LOD 2), one frame of its baked atlas put on the CPU: &clip=walk|sit...&ph=0..1
+      const [{ computeTemplate }, { CROWD_INDEX, NB }, { crowdJoint }, { toGeometry }, { characterMaterial }] = await Promise.all([import('../crowd/templateBuild'), import('../crowd/bake'), import('../rig'), import('../render/meshes'), import('../render/materials')]);
+      const T = computeTemplate(body, lib, { i: 0, seed, kind: 'general', ctx: {}, police: false, actions: 99, kits: true }, () => g ?? undefined), m = T.lods[0].main, D = T.baked.data;
+      let f0 = 0; for (const c of T.baked.clips) { if (c.name === qp.get('clip')) { f0 += Math.floor(num('ph', 0) * c.frames); break; } f0 += c.frames; }
+      const P = Float32Array.from(m.position), Nn = Float32Array.from(m.normal);
+      for (let k = 0; k < m.vertexCount; k++) for (let q = 0; q < 3; q++) { let x = 0, y = 0; for (let c = 0; c < 4; c++) { const w0 = m.skinWeight[k * 4 + c]; if (!w0) continue; const o = (f0 * NB + CROWD_INDEX[crowdJoint(m.skinIndex[k * 4 + c])]) * 12 + q * 4; x += w0 * (D[o] * P[k * 3] + D[o + 1] * P[k * 3 + 1] + D[o + 2] * P[k * 3 + 2] + D[o + 3]); y += w0 * (D[o] * Nn[k * 3] + D[o + 1] * Nn[k * 3 + 1] + D[o + 2] * Nn[k * 3 + 2]); } m.position[k * 3 + q] = x; m.normal[k * 3 + q] = y; }
+      const mesh = new THREE.Mesh(toGeometry(m), characterMaterial()); mesh.position.x = (i - (seeds.length - 1) / 2) * 1.1; mesh.rotation.y = qp.has('side') ? Math.PI / 2 : 0.6; world.add(mesh); continue;
+    }
+    const asm = assemble(body, body.evaluate({ ...appearance.body, stature: appearance.stature }), appearance, outfit, 1, false, { ...(kc && g ? { kit: { g, lod: 1, keep: kc.keep, style: kc.style, colour } } : {}), noStrands: true });
+    const c = new Ch(body, lib, { seed }, { lod: 1, prebuilt: asm, appearance, outfit } as never); c.setGround((() => ({ y: 0 })) as never);
+    c.object.position.set((i - (seeds.length - 1) / 2) * 1.1, 0, 0); world.add(c.object); list.push(c);
+  }
+  if (qp.get('act')) for (const c of list) void c.play(qp.get('act')!).catch(() => {});
+  const yaw = qp.has('side') ? Math.PI / 2 : 0.6, w = seeds.length * 0.62;
+  camera.fov = num('fov', 22); camera.position.set(0, 0.85, 3 + w * 2.6); camera.lookAt(0, 0.78, 0); camera.updateProjectionMatrix();
+  const N = Math.round(num('t', 3) * 60), h = 1 / 60;
+  // planted feet are held to the world: the walk moves on, and the group is brought back for the shot
+  for (const c of list) { const dx = Math.sin(yaw) * v * h, dz = Math.cos(yaw) * v * h; c.object.position.x -= dx * N; c.object.position.z -= dz * N; for (let f = 0; f < N; f++) { c.object.position.x += dx; c.object.position.z += dz; c.setLocomotion({ velocity: [dx / h, 0, dz / h], grounded: true, heading: yaw, mode: 'walk' }); c.update(h); } }
+  return () => {};
 }
