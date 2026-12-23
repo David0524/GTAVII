@@ -218,6 +218,14 @@ test('a counter between them: the gunman spawns on the near side of it, not behi
   assert.ok(a.pos[0] < 2.0, `this side of the desk, got x ${a.pos[0].toFixed(2)}`);
 });
 
+test('close up to the counter and facing it: the gunman gets open floor to one side, not a place in the counter', () => {
+  // run pl12: Teddy at the Corwin's desk, 0.9 m from it; the man stood 1.6 m on, inside it, and 362 blows did not reach him
+  const r = rig(); r.dir[0] = 1; r.dir[1] = 0; r.dir[2] = 0;
+  r.g.world.add({ id: 'desk', c: [1.3, 0.5, 0], h: [0.4, 0.5, 2], yaw: 0, material: 'wood' });
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0); const a = [...r.g.ai.agents.values()][0];
+  assert.ok(!(a.pos[0] > 0.6 && a.pos[0] < 2 && Math.abs(a.pos[2]) < 2.2), `in the desk: ${a.pos.map((v) => v.toFixed(2))}`); assert.ok(Math.hypot(a.pos[0], a.pos[2]) > 1.3);
+});
+
 test('a nervous stick-up man still holds you up: low morale does not send him off to cover', () => {
   const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
   r.g.addCover('outside', [0, 0.65, -9], [2.3, 0.65, 0.9], 0); // cover he could reach, away from the player
