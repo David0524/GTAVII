@@ -267,7 +267,7 @@ function newPed(S: SimCore, arch: ArchetypeRt, edge: number, s: number): Ped {
     laneF: undefined, hug: undefined, space: 0.6, latGoalT: -1, mate: undefined, mateSide: undefined, mates: undefined, grpNode: undefined, grpEdge: undefined,
     crowded: false, kerbT: 0, jamT: 0, turnTo: undefined, turnNode: undefined, detourV: undefined, detourT: undefined, castId: undefined, scriptId: undefined, regular: undefined, bench: undefined, directions: undefined, door: undefined, incidentCar: undefined, walkFrom: undefined, slotS: -1, slotLat: 0, leanS: -1, leanL: 0, crossNext: -1, yOff: undefined, bumpCd: undefined, bumpPrev: undefined, bumpResponse: undefined,
     vendor: undefined, carry: undefined, carryUntil: undefined, buyCd: undefined, memKind: undefined, memT: undefined, greetCd: undefined, grudge: undefined, grudgeT: undefined, forgive: undefined,
-    lodN: 0, lodT: 0, eyesT: -1, vi: 0, goHold: 0, faceYaw: undefined, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
+    lodN: 0, lodT: 0, eyesT: -1, vi: 0, slideV: 0, slideT: 0, goHold: 0, faceYaw: undefined, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
   };
   // where across the sidewalk: slow walkers browse along the shop windows, a few keep to the kerb, the rest keep
   // right (two-way flow), fast ones nearer the middle where they can pass
@@ -1187,9 +1187,34 @@ export function resetStepTimes() { DTS.fill(0); }
 /** gameplay action (call box, payphone, hands up...): hold still, the crowd renderer animates */
 /** brought down by a tackle: this long on the ground */
 const DOWN_S = 4;
+/** brought down at a run: how long the fall carries them on (characters' fall clip is made for it: v0 * (1 - t / SLIDE_S)) */
+const SLIDE_S = 0.6;
+export function startSlide(p: Ped) { p.slideV = p.v > 2.5 ? Math.min(p.v, 7) : 0; p.slideT = 0; }
+function onPavement(S: SimCore, x: number, z: number): boolean {
+  const net = S.net; oswNear.clear(); net.sidewalksNear(x, z, 6, oswNear);
+  for (const e of oswNear) { const E = net.g.walkEdges[e]; if (E.kind !== WalkKind.Sidewalk) continue; const pr = projectOnPoly(E.pts, x, z); if (pr.s <= 0 || pr.s >= net.walkLen[e]) continue; sampleAt(E.pts, net.walkCum[e], pr.s, tmp); const lat = (x - tmp[0]) * -tmp[3] + (z - tmp[1]) * tmp[2]; if (lat > net.walkLo[e] && lat < net.walkHi[e]) return true; }
+  return false;
+}
+/** the fall's own way on, straight ahead: along the pavement no further than the wall or the kerb, on the roadway no further than a car */
+function slide(S: SimCore, p: Ped, dt: number) {
+  const net = S.net, E = net.g.walkEdges[p.edge], t0 = p.slideT, t1 = Math.min(SLIDE_S, t0 + dt), mean = p.slideV * (1 - (t0 + t1) / 2 / SLIDE_S), d = mean * (t1 - t0), fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+  p.slideT = t1; if (t1 >= SLIDE_S - 1e-6) p.slideV = 0;
+  let x = p.x + fx * d, z = p.z + fz * d; const inRoad = p.onRoad || !E || E.kind !== WalkKind.Sidewalk;
+  if (inRoad) {
+    let hit = vehicleInWay(S, x, z, fx, fz, 0.8); // (lying down he reaches further than on his feet)
+    if (!hit && S.parked) for (const c of S.parked.near(x, z, 6)) { const vx = -Math.sin(c.yaw), vz = -Math.cos(c.yaw), px = x + fx * 0.8 - c.x, pz = z + fz * 0.8 - c.z; if (Math.abs(px * vx + pz * vz) < c.len / 2 + 0.2 && Math.abs(px * vz - pz * vx) < c.wid / 2 + 0.2) { hit = true; break; } }
+    if (hit || (onPavement(S, x, z) && !onPavement(S, p.x, p.z))) { p.slideV = 0; return; }
+  } else {
+    const pr = projectOnPoly(E.pts, x, z), s = Math.max(0, Math.min(net.walkLen[p.edge], pr.s)); sampleAt(E.pts, net.walkCum[p.edge], s, tmp);
+    const lat = Math.max(net.walkLo[p.edge], Math.min(net.walkHi[p.edge], (x - tmp[0]) * -tmp[3] + (z - tmp[1]) * tmp[2])); x = tmp[0] - tmp[3] * lat; z = tmp[1] + tmp[2] * lat;
+    if (hyp(x - p.x, z - p.z) > d + 0.05 || inSolid(S, x, z)) { p.slideV = 0; return; }
+    p.s = s; p.lat = lat;
+  }
+  p.v = t1 > t0 ? hyp(x - p.x, z - p.z) / dt : 0; p.x = x; p.z = z;
+}
 function stepAct(S: SimCore, p: Ped, every: number) {
   const dt = DTS[every];
-  p.v = 0;
+  p.v = 0; if (p.slideV > 0) slide(S, p, dt);
   if (p.faceYaw !== undefined) { // (turning to the glass)
     let d = p.faceYaw - p.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
     const m = TURN_RATE * dt; if (Math.abs(d) <= m) { p.yaw = p.faceYaw; p.faceYaw = undefined; } else p.yaw += Math.sign(d) * m;
@@ -1375,7 +1400,7 @@ function stepFree(S: SimCore, p: Ped, every: number) {
 /** bumped: stumbling, down, getting up, angry */
 function stepBumped(S: SimCore, p: Ped, every: number) {
   const net = S.net, g = net.g, dt = DTS[every];
-  stepBumpState(S, p, dt);
+  stepBumpState(S, p, dt); if (p.slideV > 0) { if (p.state === 'down' && !p.onRoad) { slide(S, p, dt); } else p.slideV = 0; }
   if ((p.state as string) === 'flee') { // frightened: back off, away from whoever bumped them
     const E = g.walkEdges[p.edge], A = g.walkNodes[E.a], B = g.walkNodes[E.b];
     p.dir = hyp(B.x - p.fleeX, B.z - p.fleeZ) > hyp(A.x - p.fleeX, A.z - p.fleeZ) ? 1 : -1;
@@ -1957,7 +1982,7 @@ export function setPedGoal(S: SimCore, p: Ped, goal: PedGoal | null) {
   if (!goal) { if (p.state === 'hold') p.state = 'walk'; if (p.state === 'act') { p.state = p.actPrev === 'free' ? 'free' : 'walk'; p.actName = ''; } return; }
   if (goal.kind === 'act') {
     if (goal.name === 'die') { killPed(S, p, goal.duration ?? 120); return; }
-    p.actPrev = p.state === 'free' ? 'free' : 'walk'; p.state = 'act'; p.actName = goal.name ?? 'idle'; p.timer = goal.duration ?? (goal.name === 'tackled' ? DOWN_S : Infinity); p.v = 0;
+    p.actPrev = p.state === 'free' ? 'free' : 'walk'; p.state = 'act'; p.actName = goal.name ?? 'idle'; p.timer = goal.duration ?? (goal.name === 'tackled' ? DOWN_S : Infinity); if (goal.name === 'tackled') startSlide(p); p.v = 0;
     if (goal.name === 'hands_up') { const pl = S.actors.find((a) => a.kind === 'player'); if (pl) p.yaw = p.pyaw = Math.atan2(-(pl.x - p.x), -(pl.z - p.z)); } // facing the gun
     if (goal.name === 'look' && goal.x !== undefined && goal.z !== undefined) { p.yaw = p.pyaw = Math.atan2(-(goal.x - p.x), -(goal.z - p.z)); S.emit('pedAct', { id: p.id, act: 'look', x: goal.x, z: goal.z }); } // head and body toward the point
     return;

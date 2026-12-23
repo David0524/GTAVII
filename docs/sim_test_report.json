@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T20:34:31.768Z",
+  "generated": "2026-12-23T20:55:04.134Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 399
     },
     "stepMs": {
-      "avg": 0.825,
-      "p95": 1.217,
-      "max": 61.163
+      "avg": 0.84,
+      "p95": 1.239,
+      "max": 65.853
     },
     "failures": {
       "vehOffRoad": 0,
@@ -232,9 +232,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.246,
-      "p95": 0.455,
-      "max": 16.746
+      "avg": 0.233,
+      "p95": 0.386,
+      "max": 15.897
     },
     "failures": {
       "vehOffRoad": 0,
@@ -660,7 +660,7 @@
     "followGap": 2.5
   },
   "wrongWay": {
-    "wallSec": 24.7,
+    "wallSec": 23.3,
     "runs": [
       {
         "run": 0,
@@ -1282,12 +1282,18 @@
       "tackled0": {
         "down": 4,
         "up": 2.4,
-        "moved": 0.17
+        "v0": 5,
+        "slid": 1.51,
+        "moved": 0,
+        "turned": 0
       },
       "tackled1": {
         "down": 4,
         "up": 2.4,
-        "moved": 0.17
+        "v0": 5,
+        "slid": 1.51,
+        "moved": 0,
+        "turned": 0
       },
       "driver": {
         "arrivedAt": 174,
@@ -1312,16 +1318,16 @@
       },
       "cpu": {
         "quarryFoot": {
-          "msPerStep": 0.0151,
-          "worst": 0.36
+          "msPerStep": 0.0144,
+          "worst": 0.31
         },
         "quarryCar": {
-          "msPerStep": 0.0088,
-          "worst": 2.07
+          "msPerStep": 0.0094,
+          "worst": 2.51
         },
         "pursuerFoot": {
           "msPerStep": 0.0045,
-          "worst": 0.05
+          "worst": 0.08
         }
       }
     },
@@ -1532,12 +1538,18 @@
       "tackled0": {
         "down": 4,
         "up": 2.4,
-        "moved": 0.17
+        "v0": 5,
+        "slid": 1.51,
+        "moved": 0,
+        "turned": 0
       },
       "tackled1": {
         "down": 4,
         "up": 2.4,
-        "moved": 0.17
+        "v0": 5,
+        "slid": 1.51,
+        "moved": 0,
+        "turned": 0
       },
       "driver": {
         "arrivedAt": 266,
@@ -1562,16 +1574,16 @@
       },
       "cpu": {
         "quarryFoot": {
-          "msPerStep": 0.0137,
-          "worst": 0.86
+          "msPerStep": 0.0112,
+          "worst": 0.2
         },
         "quarryCar": {
-          "msPerStep": 0.0057,
-          "worst": 0.06
+          "msPerStep": 0.0054,
+          "worst": 0.09
         },
         "pursuerFoot": {
-          "msPerStep": 0.0036,
-          "worst": 0.07
+          "msPerStep": 0.0033,
+          "worst": 0.08
         }
       }
     }

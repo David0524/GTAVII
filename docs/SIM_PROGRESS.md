@@ -2624,3 +2624,12 @@ already so before this change, and is still open.
 
 The gate also caught an older flaw: someone stepping round the back of a truck stopped on the crosswalk could be put back on the crosswalk in a single step, under the
 truck as it moved off. They now walk back.
+
+## A tackled runner is carried on by his run
+
+Someone brought down at a run used to stop dead. Their speed now falls evenly to zero over 0.6 s (1.5 m at 5 m/s), straight ahead, heading fixed until they are up.
+Walls and kerbs end the slide, and so do cars on the roadway. The same goes for anyone the player knocks down on the sidewalk while they run. In 2,522 random
+tackles nobody left the pavement; two ended up overlapping a stopped or creeping car. The gate checks the distance, that he lies still afterwards, and that he doesn't turn.
+
+**vs GTA V / RDR2:** both use a physics ragdoll, which reacts to everything it hits. Ours is one filmed fall with the right momentum: good for a clean tackle on a sidewalk,
+plainer when someone is knocked into something.

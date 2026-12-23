@@ -64,6 +64,7 @@ function react(S: SimCore, p: Ped, kind: 'brush' | 'stumble' | 'knockdown', dirX
     p.bumpPrev = p.state === 'vendor' || p.state === 'loiter' || p.state === 'hail' || p.state === 'waitBus' ? p.state : 'walk';
     p.state = kind === 'stumble' ? 'stumble' : 'down';
     p.timer = kind === 'stumble' ? S.rng.range(0.8, 1.3) : S.rng.range(2.5, 4);
+    p.slideV = kind !== 'stumble' && p.v > 2.5 ? Math.min(p.v, 7) : 0; p.slideT = 0; // (went down at a run: carried on a little, peds.ts slide)
     p.v = 0;
   }
   p.bumpResponse = response;
