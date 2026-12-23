@@ -365,7 +365,7 @@ export class CinematicPlayer {
     }
     // the cast: a body standing between the lens and the subject (or the lens inside one) is cheated out of the way the
     // same way, the lens moving up the line to just in front of them (people are 0.28 m cylinders from feet to crown)
-    const ots = kindOf(this.tl?.shots[this.tl.shotIndexAt(this.t)]?.type) === 'ots';
+    const kind = kindOf(this.tl?.shots[this.tl.shotIndexAt(this.t)]?.type), ots = kind === 'ots';
     for (const id of this.tl?.actorIds ?? []) {
       const a = this.tl!.actor(id, this.t); if (!a) continue;
       const ax = a.x - look[0], az = a.z - look[2];
@@ -376,6 +376,8 @@ export class CinematicPlayer {
       if (Math.hypot(px - a.x, pz - a.z) > 0.3 || py < base || py > base + 1.95) continue;
       const lensInside = s > keep - 0.35;
       // an over-the-shoulder keeps its foreground shoulder: only a lens inside that body moves, and it steps back out
+      // a wide may have people between it and what it looks at (Teddy walking down the bar, his back to us)
+      if (kind === 'wide' && !lensInside) continue;
       if (ots) { if (lensInside) keep = s + 0.38 / flat; continue; }
       keep = Math.max(0.6, s - 0.4 / flat);
     }
