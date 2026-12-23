@@ -83,11 +83,12 @@ async function main() {
     await page.evaluate(() => { const T = (window as any).__T74, c = (window as any).__crowd; T.freeze(true); c.q = { ...c.q, near: +(new URLSearchParams(location.search).get('abnear') ?? 0) }; for (const e of document.body.querySelectorAll('*')) if (!e.querySelector('canvas') && e.tagName !== 'CANVAS' && e.tagName !== 'SCRIPT') (e as HTMLElement).style.visibility = 'hidden'; });
     const frames = async (n: number) => { const f0 = await page.evaluate(() => (window as any).__T74.drawnFrames); await page.waitForFunction((k) => (window as any).__T74.drawnFrames >= k, f0 + n, { polling: 200, timeout: 200000 }); };
     const info: any = {};
-    for (const which of ['old', 'new']) {
-      await page.evaluate((w) => { (window as any).__crowd.bakedOn = w === 'new'; }, which); await frames(which === 'old' ? 4 : 8);
+    // --ab3: also the baked bodies as one instanced draw each (?crowdbatch=both), to compare with the batch
+    for (const which of args.includes('--ab3') ? ['old', 'each', 'new'] : ['old', 'new']) {
+      await page.evaluate((w) => { const c = (window as any).__crowd; c.bakedOn = w !== 'old'; c.batchOn = w === 'new'; }, which); await frames(8);
       await page.screenshot({ path: path.join(out, `${quality}_${which}.png`) });
       info[which] = await page.evaluate(() => { const c = (window as any).__crowd, i = (window as any).__T74.renderer.info.render, P: any[] = []; for (const [id, s] of c.agents) { if (!(s.d <= 45)) continue; const T = c.templates[s.tpl], a = c.lastPos.get(id); c.sphere.center.set(a[0], (s.y ?? 0) + 0.9, a[1]); if (!c.frustum.intersectsSphere(c.sphere)) continue; const top = c.sphere.center.clone().setY((s.y ?? 0) + 1.85).project(c.camera), bot = c.sphere.center.clone().setY(s.y ?? 0).project(c.camera); P.push({ id, d: +s.d.toFixed(1), x: (top.x + 1) / 2, y0: (1 - top.y) / 2, y1: (1 - bot.y) / 2, baked: !!T?.baked, seed: c.personOf(s.tpl)?.seed ?? null, state: s.kState, speed: s.kBand }); } return { people: P.sort((a, b) => a.d - b.d), draws: i.drawCalls, tris: i.triangles, crowd: { ...c.stats }, pool: c.poolIdx.size }; });
-      console.log(quality, which, 'draws', info[which].draws, 'tris', info[which].tris, 'crowd mid', info[which].crowd.mid, 'instDraws', info[which].crowd.instDraws, 'midTris', info[which].crowd.midTris, 'shadowDraws', info[which].crowd.shadowDraws, 'cpu', info[which].crowd.cpuMs.toFixed(2));
+      console.log(quality, which, 'draws', info[which].draws, 'tris', info[which].tris, 'crowd mid', info[which].crowd.mid, 'instDraws', info[which].crowd.instDraws, 'midTris', info[which].crowd.midTris, 'shadowDraws', info[which].crowd.shadowDraws, 'shapes', info[which].crowd.batchShapes, 'cpu', info[which].crowd.cpuMs.toFixed(2));
     }
     fs.writeFileSync(path.join(out, `${quality}_ab.json`), JSON.stringify({ url: q.toString(), info, logs: logs.slice(0, 60) })); console.log(logs.filter((l) => !/GL Driver|deprec|renamed|removed/.test(l)).slice(0, 10).join('\n')); await browser.close(); process.exit(0);
   }

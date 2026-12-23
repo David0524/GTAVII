@@ -4,9 +4,10 @@
  * for every crowd draw.
  */
 import * as THREE from 'three/webgpu';
-import { uniformArray, int as tint_int, attribute, Fn, float, vec3, vec4, ivec2, int, textureLoad, mix, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView, texture, uv } from 'three/tsl';
+import { uniformArray, int as tint_int, attribute, Fn, float, vec3, vec4, ivec2, int, textureLoad, mix, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView, texture, uv, batchIndirectIndex } from 'three/tsl';
 import { surfaceNodes } from '../render/materials';
 import { NB } from './bake';
+import { PEOPLE_ROW } from './crowdBatch';
 
 export const ATLAS_ROWS = 1024;
 /** Clothing colours of 1974 Manhattan (sRGB; three converts): muted earth tones, navy, denim, greys; the last four are
@@ -17,10 +18,11 @@ export const PALETTE_ACCENTS = 4;
 
 /** far: the animation LOD (sim's profile: every LOD fetched 24 texels per vertex): the two strongest bone influences
  *  (renormalised) and the nearest frame instead of a 4-bone, 2-frame blend: 6 fetches. */
-export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /** the baked pool's pictures (bakedPool.ts): colour from the person's layer, no procedural surface */ baked?: THREE.DataArrayTexture } = {}): THREE.MeshStandardNodeMaterial {
+export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /** the baked pool's pictures (bakedPool.ts): colour from the person's layer, no procedural surface */ baked?: THREE.DataArrayTexture; /** crowdBatch.ts: where each person is, by their index in the batch, in place of the per-instance attributes */ people?: THREE.DataTexture } = {}): THREE.MeshStandardNodeMaterial {
   const m = opts.baked ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) : new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
-  const iA = attribute('iA', 'vec4'); // x, y, z, yaw
-  const iB = attribute('iB', 'vec4'); // frame0, frame1, t, scale
+  const pid = opts.people ? int(batchIndirectIndex as any) : null, prow = (k: number) => textureLoad(opts.people!, ivec2(pid!.mod(PEOPLE_ROW).mul(2).add(k), pid!.div(PEOPLE_ROW)));
+  const iA = (pid ? prow(0) : attribute('iA', 'vec4')) as any; // x, y, z, yaw
+  const iB = (pid ? prow(1) : attribute('iB', 'vec4')) as any; // frame0, frame1, t, scale
   const iC = attribute('iC', 'vec4'); // hue/val for slots 1 (top) and 2 (bottom)
   const iD = attribute('iD', 'vec4'); // hue/val for slot 3 (outer), skin tone shift, unused
   const cj = attribute('cj', 'vec4'), cw = attribute('cw', 'vec4');
@@ -58,7 +60,7 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
   if (opts.baked) {
     // as the bake's own preview (tools/crowd/bake/page.ts), which is matched to the full-detail person: the hull exists where
     // the hair mask says so, and hair has next to no sheen (the default 4% outshines near-black hair)
-    const cut = attribute('cut', 'float') as any, px = texture(opts.baked, uv()).depth(int((attribute('layer', 'float') as any).add(0.5)));
+    const u4 = attribute('uv4', 'vec4') as any, cut = opts.people ? u4.z : (attribute('cut', 'float') as any), layer = opts.people ? u4.w : (attribute('layer', 'float') as any), px = texture(opts.baked, opts.people ? u4.xy : uv()).depth(int(layer.add(0.5)));
     m.colorNode = px.rgb; m.opacityNode = mix(float(1), px.a, cut); m.alphaTest = 0.45;
     m.roughnessNode = mix(float(0.8), float(1), cut); (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
     return m;

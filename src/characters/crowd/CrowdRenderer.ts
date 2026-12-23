@@ -37,6 +37,7 @@ import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
 import { BakedPool, CROWD_BAKE, type BakedMesh } from './bakedPool';
+import { CrowdBatch, peopleTexture } from './crowdBatch';
 import { pickNear, TurnGate, DWELL_MS, type NearCand } from './nearPick';
 // the far LOD's decimation (meshoptimizer, MIT): ready a moment after load; templates finished before that keep LOD3
 let simplifierReady = false;
@@ -131,7 +132,7 @@ function stateAction(kind: string, a: AgentView): { crowd: string; near: string 
 }
 
 interface Template {
-  /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number];
+  /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number;
   archetype?: string;
   index: number; appearance: Appearance; outfit: Outfit; kind: string;
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
@@ -250,7 +251,7 @@ export class CrowdRenderer {
    *  'crowd:agents' (near/mid/far per agent, near-ring Character updates included: their share is stats.nearMs) and
    *  'crowd:upload' (instance buffers). Mark the frame's previous section just before setAgents. */
   profMark: ((name: string) => void) | null = null;
-  readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
@@ -357,12 +358,17 @@ export class CrowdRenderer {
   private materialBaked: THREE.MeshStandardNodeMaterial | null = null;
   /** draw the baked mid bodies (off: the old ones, same people and places: boards) */
   bakedOn = true;
+  /** the baked ring as one object; ?crowdbatch=0: one instanced draw per body (both exist with ?crowdbatch=both, for boards) */
+  private batch: CrowdBatch | null = null;
+  batchOn = !(typeof location !== 'undefined' && location.search.includes('crowdbatch=0'));
   private personOf(i: number) { const k = this.poolIdx.get(i); return k === undefined ? null : this.pool!.people[k]; }
   private async loadPool(base: string) {
     this.poolWait = true;
     try {
       const gen = this.plan.map((p, i) => (p.kind === 'general' && !p.archetype ? i : -1)).filter((i) => i >= 0), pool = await new BakedPool(base).load(gen.length);
-      pool.people.forEach((_, k) => this.poolIdx.set(gen[k], k)); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! }); this.pool = pool; this.planArch = []; this.planCache.clear();
+      pool.people.forEach((_, k) => this.poolIdx.set(gen[k], k)); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! }); this.pool = pool;
+      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); this.batch = new CrowdBatch(this.max, sum('verts'), sum('tris') * 3, crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.object.add(this.batch); }
+      this.planArch = []; this.planCache.clear();
     } catch (e) { console.warn('characters: baked crowd pool', e); }
     this.poolWait = false;
   }
@@ -440,7 +446,7 @@ export class CrowdRenderer {
     const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
     const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
     this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
-    { const k = this.poolIdx.get(sp.i), T = this.templates[sp.i]; if (k !== undefined) { const l = this.bakedLod(this.pool!.mesh(k), k); T.lods.push(l); T.baked = l; this.object.add(l.mesh); shadowWarm(l.mesh); this.stats.bakedReady++; } }
+    { const k = this.poolIdx.get(sp.i), T = this.templates[sp.i]; if (k !== undefined) { const m = this.pool!.mesh(k); if (this.batch) T.shape = this.batch.addShape(m, k); if (!this.batch || (typeof location !== 'undefined' && location.search.includes('crowdbatch=both'))) { const l = this.bakedLod(m, k); T.lods.push(l); T.baked = l; this.object.add(l.mesh); shadowWarm(l.mesh); } this.stats.bakedReady++; } }
     this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
     this.stats.atlasFrames = this.atlasFrames;
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
@@ -709,6 +715,7 @@ export class CrowdRenderer {
     const cp = this.cp, frustum = this.frustum;
     if (cam) { cam.getWorldPosition(cp); cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
     for (const t of ready) for (const l of t.lods) l.count = 0;
+    this.batch?.begin();
     let near = 0, shown = 0, kept = 0, mid = 0, far = 0, culled = 0, carts = 0, nearMs = 0;
     const frame = ++this.frameNo;
     // nearest agents get full characters
@@ -809,12 +816,16 @@ export class CrowdRenderer {
       st.phase -= Math.floor(st.phase);
       const isMid = d <= this.q.midR;
       // far: a silhouette stand-in plays the same clip (by name) at the same phase; the palette keeps the variety
-      const own = isMid && this.bakedOn && !!T.baked; // baked: the person's own body, no stand-in
+      const inBatch = isMid && this.bakedOn && this.batchOn && T.shape !== undefined, own = inBatch || (isMid && this.bakedOn && !!T.baked); // baked: the person's own body, no stand-in
       const TD = own ? T : isMid ? this.midOf(T, a.variant >>> 0) : this.farOf(T, a.variant >>> 0);
       const cD = TD === T ? ci : TD.clipIdx.get(c.name) ?? TD.clipIdx.get(c.speed > 0 ? 'walk' : 'idle') ?? 0;
       const cc = TD.clips[cD];
       const off = TD.clipOff[cD];
       const fp = st.phase * cc.frames, f0 = Math.floor(fp) % cc.frames, f1 = (f0 + 1) % cc.frames;
+      if (inBatch) {
+        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), 1)) mid++; else { culled++; this.stats.overflow++; }
+        continue;
+      }
       const lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
       // instance buffers hold `max` per LOD: past that (a list longer than the renderer was made for) the agent is counted, not drawn
       if (lod.count >= this.max) { culled++; this.stats.overflow++; continue; }
@@ -850,6 +861,7 @@ export class CrowdRenderer {
       l.mesh.visible = l.count > 0;
       if (l.count) { draws++; tris += l.tris * l.count; if (l === t.lods[0] || l === t.baked) midTris += l.tris * l.count; else farTris += l.tris * l.count; for (const at of l.attrs) { at.needsUpdate = true; at.clearUpdateRanges(); at.addUpdateRange(0, l.count * 4); } }
     }
+    if (this.batch) { this.batch.commit(); const b = this.batch.drawn; if (b.people) { draws++; tris += b.tris; midTris += b.tris; } this.stats.batchShapes = b.shapes; }
     for (const [id, st] of this.agents) if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); }
     const instDraws = draws; let nearDraws = 0, nearTris = 0, shadowDraws = 0;
     for (const t of ready) for (const l of t.lods) if (l.count && l.mesh.castShadow) shadowDraws++;

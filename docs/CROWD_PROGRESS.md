@@ -37,6 +37,7 @@ Neck-seam test on this branch: 10 tests, 0 fail, 2 known todos.
 | BatchedMesh | 1 | **120** | 0.5 / 0.5 |
 | one instanced mesh, vertices from a texture | **1** | **1** | 0.4 / 0.4 |
 
+- **Correction (12-23, later):** BatchedMesh's 120 came from this benchmark alternating the shapes. three r187 merges neighbouring instances of the same shape on WebGPU, so with people sorted by shape it is one indexed draw per visible shape inside one render object, each with its own index order. `crowdBatch.ts` uses that; the decision below is withdrawn.
 - **Decision:** the texture path. Draws no longer depend on how many bodies are in the pool, so everyone can keep their own body in every ring and the mid/far stand-ins can go.
 - **Cost to watch:** triangles are unrolled, so each vertex is shaded about 6 times where an indexed mesh shades it once or twice, and every person pays for the largest shape's triangle count. GPU time can't be judged on a software renderer.
 

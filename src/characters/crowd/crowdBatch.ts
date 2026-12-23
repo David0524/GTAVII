@@ -1,0 +1,66 @@
+/**
+ * The baked mid ring as one render object. Every body shape sits in one vertex and one index buffer (its own index order, so
+ * the vertex cache works); people are sorted by shape, so three.js issues one indexed draw per visible shape on WebGPU
+ * (`_mergedDraw*`) and a single multi-draw on WebGL2, with one material, one set of bindings and no per-shape buffers. Where
+ * a person stands and which animation frame they are in comes from a small texture, by the person's index in the batch.
+ * three r187 internals used: _multiDraw*, _mergedDraw*, _indirectTexture, _updateDrawParameters.
+ */
+import * as THREE from 'three/webgpu';
+import type { BakedMesh } from './bakedPool';
+
+const ROW = 64; // people per texture row, two texels each
+interface Internals { _multiDrawCounts: Int32Array; _multiDrawStarts: Int32Array; _multiDrawCount: number; _multiDrawBytesPerElement: number; _mergedDrawCounts: Int32Array; _mergedDrawStarts: Int32Array; _mergedDrawInstanceCounts: Int32Array; _mergedDrawCount: number; _indirectTexture: THREE.DataTexture }
+
+export function peopleTexture(max: number): THREE.DataTexture {
+  const h = Math.ceil(max / ROW), t = new THREE.DataTexture(new Float32Array(ROW * 2 * h * 4), ROW * 2, h, THREE.RGBAFormat, THREE.FloatType);
+  t.minFilter = t.magFilter = THREE.NearestFilter; t.name = 'characters:crowdPeople'; t.needsUpdate = true; return t;
+}
+export const PEOPLE_ROW = ROW;
+
+export class CrowdBatch extends THREE.BatchedMesh {
+  private readonly ranges: { start: number; count: number }[] = [];
+  private readonly shape: Int32Array; private readonly rec: Float32Array; private readonly order: number[] = [];
+  private n = 0; private ready = false;
+  /** last frame: people, visible shapes, triangles */
+  readonly drawn = { people: 0, shapes: 0, tris: 0 };
+  constructor(private readonly max: number, verts: number, indices: number, material: THREE.Material, private readonly people: THREE.DataTexture) {
+    super(max, verts, indices, material);
+    this.name = 'crowdBatch'; this.frustumCulled = false; this.perObjectFrustumCulled = false; this.sortObjects = false; this.castShadow = this.receiveShadow = true;
+    this.shape = new Int32Array(max); this.rec = new Float32Array(max * 8);
+  }
+  /** returns the shape's id. uv.zw: hair hull flag and picture layer */
+  addShape(m: BakedMesh, layer: number): number {
+    const g = new THREE.BufferGeometry(), n = m.pos.length / 3, uv4 = new Float32Array(n * 4);
+    for (let v = 0; v < n; v++) uv4.set([m.uv[v * 2], m.uv[v * 2 + 1], m.cut[v], layer], v * 4);
+    for (const [k, a, c] of [['position', m.pos, 3], ['normal', m.nrm, 3], ['uv4', uv4, 4], ['cj', m.ji, 4], ['cw', m.jw, 4]] as [string, Float32Array, number][]) g.setAttribute(k, new THREE.BufferAttribute(a, c));
+    g.setIndex(new THREE.BufferAttribute(m.idx, 1));
+    const id = this.addGeometry(g), r = this.getGeometryRangeAt(id)! as unknown as { start: number; count: number }; this.ranges[id] = { start: r.start, count: r.count }; g.dispose();
+    if (!this.ready) {
+      // the batch's own transforms stay identity (the material places people); person k reads row k
+      for (let k = 0; k < this.max; k++) this.addInstance(id);
+      const q = this as unknown as Internals, ind = q._indirectTexture.image.data as unknown as Uint32Array; for (let k = 0; k < this.max; k++) ind[k] = k; q._indirectTexture.needsUpdate = true; this.ready = true;
+    }
+    return id;
+  }
+  begin() { this.n = 0; }
+  /** false: the batch is full */
+  push(shape: number, x: number, y: number, z: number, yaw: number, f0: number, f1: number, t: number, scale: number): boolean {
+    if (this.n >= this.max) return false;
+    const o = this.n * 8, r = this.rec; r[o] = x; r[o + 1] = y; r[o + 2] = z; r[o + 3] = yaw; r[o + 4] = f0; r[o + 5] = f1; r[o + 6] = t; r[o + 7] = scale; this.shape[this.n++] = shape; return true;
+  }
+  commit() {
+    const q = this as unknown as Internals, S = this.shape, ord = this.order, D = this.people.image.data as unknown as Float32Array, B = (this.geometry.index?.array.BYTES_PER_ELEMENT ?? 1);
+    ord.length = this.n; for (let k = 0; k < this.n; k++) ord[k] = k; ord.sort((a, b) => S[a] - S[b]);
+    let shapes = 0, tris = 0, last = -1;
+    for (let k = 0; k < this.n; k++) {
+      const p = ord[k], r = this.ranges[S[p]], o = p * 8; for (let c = 0; c < 8; c++) D[k * 8 + c] = this.rec[o + c];
+      q._multiDrawStarts[k] = r.start * B; q._multiDrawCounts[k] = r.count; tris += r.count / 3;
+      if (S[p] !== last) { last = S[p]; q._mergedDrawStarts[shapes] = r.start * B; q._mergedDrawCounts[shapes] = r.count; q._mergedDrawInstanceCounts[shapes++] = 0; }
+      q._mergedDrawInstanceCounts[shapes - 1]++;
+    }
+    q._multiDrawCount = this.n; q._mergedDrawCount = shapes; q._multiDrawBytesPerElement = B; this.people.needsUpdate = true; this.visible = this.n > 0;
+    this.drawn.people = this.n; this.drawn.shapes = shapes; this.drawn.tris = tris;
+  }
+  /** three calls this before each pass; commit() has done it once for all of them */
+  _updateDrawParameters() { /* see commit */ }
+}
