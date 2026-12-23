@@ -56,7 +56,7 @@ const run = async (states: string[]) => {
   for (const [i, state] of states.entries()) {
     const [name, time, weather, wet] = state.split('@');
     const have = await p.evaluate(({ time, weather, wet, first }) => {
-      const T = (window as never as { __T74: Dbg }).__T74; if (!T.worldClock) return false;
+      const T = (window as never as { __T74: Dbg }).__T74; if (!T.weather) return false;
       if (!first) { T.setTime(time); T.worldClock.weather = weather; }
       T.weather.pinRain = weather === 'rain' ? 0.7 : 0; T.weather.pinWet = wet ? +wet : weather === 'rain' ? 1 : 0; return true;
     }, { time, weather, wet, first: i === 0 });
