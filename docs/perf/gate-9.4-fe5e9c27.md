@@ -240,7 +240,7 @@ One run per build with per-draw logging on: **draw counts and link counts are us
 - The assigned fixes (facade casters merged, poles and furniture back to the old counts) are not enough on either tier. Medium is about 21 over and Low about 37 over. The next largest item on both is the facades' main pass: one draw per material per facade.
 - **Low walk, unexplained:** `vehicle:bancroft`, a full-detail car, adds 128 draws a frame in the walk of 83fe5015 and is absent from the live run. One run each, so it may be chance (which car was nearby). Not traced.
 
-**Shadow casters that should not cast.** `src/world/ExteriorHeroes.ts:174` switches casting off for glass, shopglass, clearglass, streak and lettering only. Neon tubes, and the additive light patches `spill` and `pavespill`, still cast: neon alone is 10 shadow draws a frame on Medium and High, and each links its own shadow program.
+**Shadow casters that should not cast.** `src/world/ExteriorHeroes.ts:174` switches casting off for glass, shopglass, clearglass, streak and lettering only. Neon tubes, and the additive light patches `spill` and `pavespill`, still cast. On Medium that is 20 shadow draws a frame (neon 10, spill 5, pavespill 5), plus 10 more for the window cards and letters (`winsigns`, `upperletters`). These are part of the 101 facade casters, so a merged caster should leave them out rather than include them.
 
 **Low's extra programs.** Links over the whole run: 112 -> 282 (+170). By owner:
 
