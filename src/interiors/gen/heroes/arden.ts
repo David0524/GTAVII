@@ -10,7 +10,8 @@
  * cellar with a stash); ours is seamless from the street with markers for the club-cash beat.
  */
 import { shadeArtCards } from '../../kit/artShade';
-import { M, tint } from '../../kit/materials';
+import { M, tint, type Mat } from '../../kit/materials';
+import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as DM from '../../kit/domestic';
 import * as G from '../../kit/propsGap';
@@ -219,7 +220,7 @@ export function genArden(c: GenCtx) {
   const svc = k.cell('arden_service', [sx0, 0, sz0, sx1, H, sz1], 0); k.unitOf(svc, 'interior.arden_back_stairs');
   k.portalRect(lobby, svc, x0 + 1.0, zl, x0 + 1.9, zl, 0, 2.05);
   k.door(`${u.id}:service`, x0 + 1.0, 0, zl + 0.05, 0.9, 2.05, 0, 1, { cellA: lobby, cellB: svc, mat: tint(M.paintBrown, '#3a2a1a'), locked: false });
-  k.room(sx0, sz0, sx1, sz1, 0, H, { floor: M.concrete, wall: tint(M.paintGrey, '#7a766a'), ceiling: M.ceilingPlaster }, { x1: [{ s0: 0.3, s1: 1.1, y0: 0, y1: 2.05 }] }, { skip: ['z0'] });   // the boiler room's doorway (it was walled shut on this side)
+  k.room(sx0, sz0, sx1, sz1, 0, H, { floor: M.concrete, wall: tint(M.paintGrey, '#7a766a'), ceiling: M.ceilingPlaster }, { x1: [{ s0: 0.3, s1: 1.1, y0: 0, y1: 2.05 }], x0: [{ s0: sz1 - (sz0 + 2.5), s1: sz1 - (sz0 + 1.0), y0: 0, y1: 2.2 }] }, { skip: ['z0'] });   // the boiler room's doorway (it was walled shut on this side); the trunk room's opening
   P.bareBulb(k, (sx0 + sx1) / 2, sz0 + 0.8, H, 1.5);
   k.marker('service', (sx0 + sx1) / 2, 0, sz0 + 0.6, 'door to the lobby bar (staff)');
   // the back stairs: a service flight up along the corridor's far wall to a locked landing door (the hotel floors)
@@ -229,6 +230,7 @@ export function genArden(c: GenCtx) {
   k.box(sx1 - stW - 0.05, rise - 0.15, sz0 + 1.0 + flightL, sx1 - 0.05, rise, sz1, M.concrete, { collide: true });
   k.door(`${u.id}:back_stairs_up`, sx1 - stW - 0.05, rise, sz1 - 0.05, stW, 2.05, 0, 1, { locked: true, cellA: svc, cellB: -1, mat: tint(M.steel, '#5a5a52'), key: 'key.arden.back' });
   k.marker('hide', sx0 + 0.4, 0, sz1 - 0.5, 'under the back stairs');
+  trunkRoom(k, svc, sx0, sz0, H);
   // boiler room at grade behind the corridor (door in the corridor's x1 wall)
   const bx0 = sx1 + 0.12, bx1 = Math.max(bx0 + 2.6, L.x0 - 0.25), rz0 = sz0, rz1 = sz1;
   const boil = k.cell('arden_boiler', [bx0, 0, rz0, bx1, H, rz1], 0); k.unitOf(boil, 'interior.arden_back_stairs');
@@ -244,16 +246,44 @@ export function genArden(c: GenCtx) {
     G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.7, 0.85, -0.3, 0.7, 0.9, 0.3, M.woodDark, 0.01, { collide: 'cover' });
     G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.65, 0.3, -0.28, 0.65, 0.33, 0.28, M.woodDark, 0.006);      // the shelf below
     for (const [lx, lz] of [[-0.66, -0.26], [0.66, -0.26], [-0.66, 0.26], [0.66, 0.26]]) { const [wx, wz] = P.toWorld({ x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, lx, lz); k.box(wx - 0.03, 0, wz - 0.03, wx + 0.03, 0.85, wz + 0.03, M.woodDark, { occlude: false }); }   // the bench's legs (it stood on nothing)
-    P.chair(k, { x: bx0 + 1.1, z: rz0 + 1.2, yaw: -Math.PI / 2 });
+    P.chair(k, { x: bx0 + 1.1, z: rz0 + 1.2, yaw: Math.PI / 2 });   // at the bench (it had its back to it)
     D.paperStacks(k, bx0 + 0.45, 0.9, rz0 + 0.8, 2);
   });
   k.box(bx0 + 0.3, 0.33, rz0 + 1.3, bx0 + 0.6, 0.48, rz0 + 1.65, tint(M.steel, '#3a4a3a'), { occlude: false });               // the cash box
   FS.fsIOUs(k, bx0 + 0.45, 0.48, rz0 + 1.45);   // foreshadow: the rubber-banded IOUs in the cash box
   k.marker('stash', bx0 + 0.45, 0.4, rz0 + 1.45, 'club cash box under the bench (Marcus keeps it here)');
-  k.slot('marcus', bx0 + 1.1, 0, rz0 + 1.2, -Math.PI / 2);
+  k.slot('marcus', bx0 + 1.1, 0, rz0 + 1.2, -Math.PI / 2, { pose: 'sit', seat: 0.46 });
   k.marker('hide', bx1 - 0.6, 0, rz1 - 1.9, 'behind the coal bunker');
   D.workLight(k, bx0 + 0.6, rz0 + 1.0, H, 1.6, 2.0);
   P.bareBulb(k, bcx + 0.4, bcz - bL / 2 - 0.3, H, 0.7); // a dim caged bulb over the gauge end: the boiler reads, the bench corner stays in shadow
   D.litter(k, bx0 + 0.2, rz0 + 0.2, bx1 - 0.2, rz1 - 0.2, 0, 14);
   k.use(lobby);
+}
+
+/**
+ * The trunk room off the foot of the back stairs: where a residential hotel keeps what its guests left behind, and the linen.
+ * The back stairs scenes (M11, M23, the side pieces) play here: the middle is clear, three metres across, with three places to
+ * stand. Its rolls are its own, so nothing built after it moves.
+ */
+function trunkRoom(k: Kit, svc: number, sx0: number, sz0: number, H: number) {
+  const a = k.rng as unknown as { s: number }, b = k.wr as unknown as { s: number }, keep = [a.s, b.s], pv = k.cur;
+  const x1 = sx0 - 0.12, x0 = x1 - 4.1, z0 = sz0 + 0.05, z1 = sz0 + 3.45, d0 = sz0 + 1.0, d1 = sz0 + 2.5, WALL = tint(M.plasterGreen, '#8f927c', { wear: 0.95 });
+  const cell = k.cell('arden_trunk_room', [x0, 0, z0, sx0, H, z1], 0); k.unitOf(cell, 'interior.arden_back_stairs'); k.use(cell);
+  k.portalRect(svc, cell, sx0, d1, sx0, d0, 0, 2.2);
+  k.room(x0, z0, x1, z1, 0, H, { floor: M.concrete, wall: WALL, ceiling: M.ceilingPlaster }, { x1: [{ s0: d0 - z0, s1: d1 - z0, y0: 0, y1: 2.2 }] }, { collide: true });
+  for (const [p, q] of [[d0 - 0.07, d0], [d1, d1 + 0.07]]) k.box(x1 - 0.03, 0, p, sx0 + 0.03, 2.27, q, M.woodDark, { occlude: false }); k.box(x1 - 0.03, 2.2, d0 - 0.07, sx0 + 0.03, 2.27, d1 + 0.07, M.woodDark, { occlude: false }); k.box(x1, -0.02, d0, sx0, 0.004, d1, tint(M.concrete, '#4a463e'), { collide: true });
+  // along the far wall, trunks and suitcases with their tags, two high; linen shelves on the back wall; a laundry cart by the opening
+  const T = ['#3a2a1e', '#2a3440', '#4a2a1e', '#51452c', '#23231f'], BR = tint(M.chrome, '#a08a50');
+  const trunk = (cx: number, y: number, cz: number, w: number, h: number, d: number, m: Mat) => {   // w along z, d out from the wall
+    k.box(cx - d / 2, y, cz - w / 2, cx + d / 2, y + h, cz + w / 2, m, { collide: y < 0.1 ? 'cover' : false });
+    for (const e of [-1, 1]) { k.box(cx - d / 2 - 0.006, y, cz + e * (w / 2 - 0.03) - 0.03, cx + d / 2 + 0.006, y + h + 0.006, cz + e * (w / 2 - 0.03) + 0.03, tint(M.woodDark, '#5a4024'), { occlude: false }); k.box(cx + d / 2, y + h * 0.62, cz + e * w * 0.2 - 0.025, cx + d / 2 + 0.014, y + h * 0.62 + 0.06, cz + e * w * 0.2 + 0.025, BR, { occlude: false }); }
+    k.box(cx + d / 2, y + h * 0.7, cz - w / 2, cx + d / 2 + 0.004, y + h * 0.71, cz + w / 2, M.black, { occlude: false }); k.box(cx + d / 2 + 0.004, y + h * 0.3, cz - 0.05, cx + d / 2 + 0.008, y + h * 0.3 + 0.07, cz + 0.05, tint(M.paper, '#d8c89a'), { occlude: false });
+  };
+  for (let z = z0 + 0.1, q = 0; z < z1 - 0.7; q++) { const w = [0.95, 0.8, 1.05][q % 3], h = [0.56, 0.5, 0.6][q % 3]; if (z + w > z1 - 0.1) break; trunk(x0 + 0.32, 0, z + w / 2, w, h, 0.54, tint(M.vinylBrown, T[q % 5], { wear: 0.8 })); trunk(x0 + 0.28, h + 0.006, z + w / 2 + 0.04, w * 0.72, 0.24, 0.42, tint(M.vinylBrown, T[(q + 2) % 5], { wear: 0.8 })); if (q !== 1) trunk(x0 + 0.27, h + 0.252, z + w / 2, w * 0.56, 0.17, 0.36, tint(M.fabricBrown, T[(q + 3) % 5], { wear: 0.8 })); z += w + 0.06; }
+  P.shelves(k, { x: x1 - 2.45, z: z1 - 0.46, yaw: 0 }, 2.0, { goods: 'folded', h: 2.0, levels: 5, d: 0.42 });
+  { const cx = x1 - 0.5, cz = z0 + 0.42; k.box(cx - 0.42, 0.16, cz - 0.3, cx + 0.42, 0.78, cz + 0.3, tint(M.fabricCamel, '#b8a888', { wear: 0.9 }), { collide: 'cover' }); k.box(cx - 0.44, 0.76, cz - 0.32, cx + 0.44, 0.8, cz + 0.32, tint(M.steel, '#6a6c68'), { occlude: false }); k.bbox(cx, 0.84, cz, 0.36, 0.12, 0.24, 0.1, tint(M.enamelWhite, '#cfc8b8'), 0.08); for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.cyl(cx + sx * 0.34, 0, cz + sz * 0.22, 0.03, 0.16, M.black, 8); }
+  P.bareBulb(k, (x0 + x1) / 2 + 0.3, (z0 + z1) / 2, H, 3.4); k.artSlot('notice', (x0 + x1) / 2 - 0.3, 1.6, z0 + 0.012, 0.36, 0.28, 0, 1);
+  const mx = (x0 + x1) / 2 + 0.35, mz = (z0 + z1) / 2 - 0.1;
+  k.slot('back_stairs_a', mx - 0.55, 0, mz, Math.PI / 2); k.slot('back_stairs_b', mx + 0.55, 0, mz + 0.1, -Math.PI / 2); k.slot('back_stairs_c', mx, 0, mz - 0.7, 0);   // empty unless a scene fills them
+  k.use(pv); [a.s, b.s] = keep;
 }

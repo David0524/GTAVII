@@ -467,15 +467,15 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   k.artSlot('notice', dx0 + 1.6, y0 + 1.55, cz1 - 0.006, 0.28, 0.36, 0, -1, undefined, undefined, 'int.corwin_notice_rules');       // HOUSE RULES (narrative copy)
   k.artSlot('notice', (cx0 + L.x1) / 2 - 1.5, y0 + 1.5, cz0 + 0.006, 0.3, 0.22, 0, 1, undefined, undefined, 'int.corwin_notice_bath');   // BATH ON THIS FLOOR (narrative copy)
   // M2 (narrative 3c748339): Mr. Hollis's worn armchair, out in the hall by his door for the breeze, back to the wall on the
-  // blind side of the door (the way past stays 0.75 m); two men carry it off, so it goes with m02.armchair_taken
+  // blind side of the door (the way past stays 0.75 m). It stays for the whole game, also after he dies in M19
   { const h = rooms.find((q) => q.front && q.label === `${floorLabel}12`);
     const wr = k.wr as unknown as { s: number }, s0 = wr.s;   // the chair's wear rolls are its own: the rooms after it keep theirs
-    if (h && open.some((o) => o.label === h.label)) k.variant('m02_hollis_armchair', { none: ['m02.armchair_taken'] }, () => {
+    if (h && open.some((o) => o.label === h.label)) {
       const ax = h.door - 1.02, az = cz0 + 0.46, FAB = tint(M.fabricBrown, '#8a6a48'), BARE = tint(M.fabricBrown, '#a07c56'), up: [number, number, number] = [0, 1, 0];
       k.at(y0, () => P.armchair(k, { x: ax, z: az, yaw: Math.PI }, FAB));
       for (const s of [-1, 1]) k.quad([ax + s * 0.335 - 0.035, y0 + 0.676, az + 0.08], [0.07, 0, 0], [0, 0, 0.2], up, BARE, { tess: 99 });   // arms rubbed to the weave
       k.quad([ax - 0.17, y0 + 0.485, az - 0.08], [0.33, 0, 0], [0, 0, 0.3], up, tint(M.fabricBrown, '#70543a'), { tess: 99 });
-    });
+    }
     wr.s = s0; }
   // doors and rooms
   for (const q of rooms) {

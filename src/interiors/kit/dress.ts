@@ -198,7 +198,9 @@ export function platformScale(k: Kit, f: Frame) {
 // ---------------------------------------------------------------- plant room (boiler)
 /** A riveted fire-tube boiler on brick piers, axis along frame x: shell bands with rivet rows, front plate with firebox
  *  and ash doors, gauge glass and pressure gauges, safety valve, flue, a feed-water line with valve wheels. */
-export function boiler(k: Kit, f: Frame, L = 2.6, R = 0.8, y0 = 0) {
+/** `flue`: height of the stack over the shell. `cold`: no fire, no glow. `openIf`: a story flag that swings the firebox door
+ *  open on a bed of coals (else it is shut). */
+export function boiler(k: Kit, f: Frame, L = 2.6, R = 0.8, y0 = 0, o: { flue?: number; cold?: boolean; openIf?: string } = {}) {
   const seg = k.low ? 12 : 18, cy = y0 + 0.35 + R;
   k.tube(W(f, -L / 2, cy, 0), W(f, L / 2, cy, 0), R, tint(M.steel, '#76746a'), seg);
   for (let q = 0; q <= 4; q++) {                                                            // shell plate seams and rivets
@@ -208,14 +210,26 @@ export function boiler(k: Kit, f: Frame, L = 2.6, R = 0.8, y0 = 0) {
   for (const px of [-L / 2 + 0.4, L / 2 - 0.4]) bb(k, f, px - 0.25, y0, -0.6, px + 0.25, y0 + 0.38, 0.6, M.brick, 0.01, { collide: true });
   // front plate: firebox and ash doors, the glow
   bb(k, f, -L / 2 - 0.06, cy - R, -R, -L / 2, cy + R * 0.9, R, tint(M.steel, '#3a3630'), 0.02);
-  bb(k, f, -L / 2 - 0.1, cy - 0.45, -0.3, -L / 2 - 0.06, cy + 0.05, 0.3, tint(M.black, '#2a1a10'), 0.02);
+  const firebox = () => bb(k, f, -L / 2 - 0.1, cy - 0.45, -0.3, -L / 2 - 0.06, cy + 0.05, 0.3, tint(M.black, '#2a1a10'), 0.02);
+  if (!o.openIf) firebox(); else {
+    k.variant(`${o.openIf}_shut`, { none: [o.openIf], show: 'before' }, firebox);
+    k.variant(`${o.openIf}_open`, { all: [o.openIf], show: 'after' }, () => {   // the mouth: a brick throat, coals banked to the back, flames; the leaf swung back on its hinge
+      const X = -L / 2 - 0.062, face = (y0f: number, y1f: number, za: number, zb: number, d: number, m: Mat) => bb(k, f, X - d, y0f, za, X - d + 0.002, y1f, zb, m, 0);
+      face(cy - 0.43, cy + 0.03, -0.27, 0.27, 0.001, tint(M.bulb, '#1c0502', { e: 0.5 }));
+      for (let q = 0; q < 9; q++) face(cy - 0.43, cy - 0.03 - q * 0.026, -0.265 + q * 0.008, 0.265 - q * 0.008, 0.002 + q * 0.0005, tint(M.bulb, ['#260602', '#320802', '#420b03', '#560f03', '#6e1504', '#861c05', '#9c2406', '#b22e08', '#c4380a'][q], { e: 0.6 + q * 0.09 }));   // the glow falling off up the throat
+      const h = (q: number, t: number) => { const v = Math.sin(q * 12.99 + t * 78.23) * 43758.55; return v - Math.floor(v); };
+      for (let q = 0; q < (k.low ? 14 : 60); q++) { const z = -0.25 + h(q, 1) * 0.5, y = cy - 0.43 + h(q, 2) * (0.13 - Math.abs(z) * 0.28), r = 0.01 + h(q, 3) * 0.014, hot = h(q, 4) * (1 - Math.abs(z) * 1.6), [wx, wz] = toWorld(f, X - 0.006 - h(q, 5) * 0.012, z); k.obox(wx, y + r, wz, r, r * 0.8, r * 1.1, h(q, 6) * 3, tint(M.bulb, hot < 0.3 ? '#3a0f06' : hot < 0.6 ? '#b8380c' : '#ee7a26', { e: 0.6 + hot * 1.7 }), { occlude: false }); }   // the bed of coals
+      for (const [a, b, c2, d] of [[cy - 0.47, cy - 0.43, -0.31, 0.31], [cy + 0.03, cy + 0.07, -0.31, 0.31], [cy - 0.43, cy + 0.03, -0.31, -0.27], [cy - 0.43, cy + 0.03, 0.27, 0.31]]) bb(k, f, -L / 2 - 0.1, a, c2, -L / 2 - 0.06, b, d, tint(M.steel, '#4a443c'), 0.005);
+      bb(k, f, -L / 2 - 0.62, cy - 0.45, 0.3, -L / 2 - 0.1, cy + 0.05, 0.34, tint(M.black, '#2a1a10'), 0.015);
+    });
+  }
   bb(k, f, -L / 2 - 0.1, y0 + 0.4, -0.35, -L / 2 - 0.06, y0 + 0.7, 0.35, tint(M.black, '#1a1410'), 0.02);
-  const [gx, gz] = toWorld(f, -L / 2 - 0.5, 0); k.light(gx, cy - 0.2, gz, [1, 0.45, 0.15], 0.8, 'neon', 2);
+  if (!o.cold) { const [gx, gz] = toWorld(f, -L / 2 - 0.5, 0); k.light(gx, cy - 0.2, gz, [1, 0.45, 0.15], 0.8, 'neon', 2); }
   // gauges, gauge glass, safety valve, flue
   for (const lz of [-0.35, 0.35]) { const [wx, wz] = toWorld(f, -L / 2 - 0.08, lz); k.cyl(wx, cy + R * 0.6, wz, 0.08, 0.04, M.enamelWhite, 12); }
   k.tube(W(f, -L / 2 - 0.1, cy + 0.1, 0.55), W(f, -L / 2 - 0.1, cy + 0.6, 0.55), 0.02, M.glass, 6);
   k.tube(W(f, 0.3, cy + R, 0), W(f, 0.3, cy + R + 0.35, 0), 0.06, tint(M.chrome, '#a08850'), 8);
-  k.tube(W(f, L / 2 - 0.3, cy + R, 0), W(f, L / 2 - 0.3, cy + R + 2.0, 0), 0.18, tint(M.steel, '#3a3630'), 10);
+  k.tube(W(f, L / 2 - 0.3, cy + R, 0), W(f, L / 2 - 0.3, cy + R + (o.flue ?? 2.0), 0), 0.18, tint(M.steel, '#3a3630'), 10);
   // feed-water line along the shell crown, off-centre, on short saddle straps (oversight v3: the old line hung 0.2 m out with
   // long diagonal brackets that read as stray rods); valves on it: a bonnet, the gland nut, a short vertical stem and a
   // horizontal handwheel with four spokes

@@ -749,5 +749,7 @@ console.log(coverage, 'lost commercial frontage m:', lost, kindCount, `index ${(
   fs.writeFileSync(path.join(ROOT, 'docs/interiors/collectibles_resolve.md'), `# Hollis postcards: interiors resolve (buildIndex)\n\n| card | at | resolved to |\n|---|---|---|\n${report.join('\n')}\n`);
   console.log(`collectibles: ${Object.values(byUnit).flat().length} placed in interiors, ${report.filter((l) => l.includes('please move')).length} unmatched`);
 }
-// below-grade ground cut-outs (ENGINE_REQUESTS 12): built from the hero generators against the index just written
+// generated units out of the story rooms' way
+execSync('npx tsx tools/interiors/clearHeroes.ts', { cwd: ROOT, stdio: 'inherit' });
+// ground cut-outs (ENGINE_REQUESTS 12): built from the hero generators against the index just written
 execSync('npx tsx tools/interiors/bakeBelow.ts', { cwd: ROOT, stdio: 'inherit' });
