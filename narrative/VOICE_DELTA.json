@@ -7456,6 +7456,15 @@
   },
   {
    "file": "content/barks/garment.json",
+   "id": "lines[31]",
+   "context": "greet",
+   "emotion": "friendly",
+   "speaker": "npc.garment",
+   "text": "You seen Dwayne? He owes me a sketch.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/garment.json",
    "id": "lines[77]",
    "context": "wanted",
    "emotion": "dry",
@@ -8973,6 +8982,12 @@
   }
  ],
  "drop": [
+  {
+   "file": "content/barks/garment.json",
+   "id": "lines[31]",
+   "speaker": "npc.garment",
+   "text": "You seen Dwayne? Kid owes me a sketch."
+  },
   {
    "file": "content/dialogue/call_rita.json",
    "id": "l3",
