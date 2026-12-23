@@ -16,12 +16,12 @@ import { paperLitter, PENN_MAGS } from './heroes/pennDress';
 import { PACKS, SALON, GEAR } from '../runtime/shopCards';
 
 type Side = 'x0' | 'x1';
-export const HERO_SHOPS = new Set(['beauty', 'pawn', 'bodega']);
-function rng(seed: string) { let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; }; }
+export const HERO_SHOPS = new Set(['beauty', 'pawn', 'bodega', 'hardware', 'shoe_repair', 'coffee_shop']);
+export function rng(seed: string) { let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; }; }
 /** false when a footprint stands in the street door's path (2.2 m landing) or the back room door's */
-const clear = (s: ShopShell, x0: number, x1: number, z0: number, z1: number) => !(x1 > s.doorX - 0.9 && x0 < s.doorX + 0.9 && z0 < s.z0 + 2.2) && !(s.backDoorX !== null && x1 > s.backDoorX - 0.6 && x0 < s.backDoorX + 0.6 && z1 > s.z1 - 1.1);
+export const clear = (s: ShopShell, x0: number, x1: number, z0: number, z1: number) => !(x1 > s.doorX - 0.9 && x0 < s.doorX + 0.9 && z0 < s.z0 + 2.2) && !(s.backDoorX !== null && x1 > s.backDoorX - 0.6 && x0 < s.backDoorX + 0.6 && z1 > s.z1 - 1.1);
 
-function finish(k: Kit, s: ShopShell, dado: Mat, rail: Mat) {
+export function finish(k: Kit, s: ShopShell, dado: Mat, rail: Mat) {
   const h = 1.1, grime = tint(M.black, '#1e1a14');
   for (const [x, n] of [[s.x0, 1], [s.x1, -1]]) {
     const b = (d: number, y0: number, y1: number, m: Mat) => k.box(n > 0 ? x : x - d, y0, s.z0 + 0.02, n > 0 ? x + d : x, y1, s.z1 - 0.02, m, { occlude: false });
@@ -33,7 +33,7 @@ function finish(k: Kit, s: ShopShell, dado: Mat, rail: Mat) {
 /** how many different paintings of each panel a city needs: shops share them, so the card atlas stays small */
 const VARIANTS: Record<string, number> = { shop_salon: 5, shop_snacks: 4, shop_candy: 3, shop_hair: 8, shop_mirror: 3, shop_pegboard: 3, shop_brass: 3, shop_guitars: 3 };
 /** a painted panel (shopCards.ts 'shop_<kind>', or a goods row) centred at (x, y, z), facing (nx, nz) */
-function card(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, art: string, text: string) {
+export function card(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, art: string, text: string) {
   const n = VARIANTS[art]; if (n) { let v = 0; for (const ch of text) v = (v * 31 + ch.charCodeAt(0)) >>> 0; text = `v${v % n}`; }   // shared paintings: the atlas holds one of each
   k.artSlot('packaging', x, y, z, w, h, nx, nz, undefined, undefined, `int.slice.${art}`); k.art[k.art.length - 1].text = text;
 }
@@ -165,7 +165,7 @@ function loop(k: Kit, f: Fr, cx: number, cz: number, hw: number, hd: number, r: 
   return out;
 }
 /** an upholstered pad: a plump, smooth-shaded slab w x d, y0..y1, leaning back by `lean` a metre, a welt of piping round it at `pipe` (0..1 of its height) */
-function pad(k: Kit, f: Fr, cx: number, cz: number, w: number, d: number, y0: number, y1: number, m: Mat, o: { lean?: number; pipe?: number; r?: number } = {}) {
+export function pad(k: Kit, f: Fr, cx: number, cz: number, w: number, d: number, y0: number, y1: number, m: Mat, o: { lean?: number; pipe?: number; r?: number } = {}) {
   const h = y1 - y0, L = o.lean ?? 0, r = o.r ?? 0.05, at = (t: number, inset: number) => loop(k, f, cx, cz + L * h * t, w / 2 - inset, d / 2 - inset, r, y0 + h * t), e = Math.min(0.03, d * 0.2, h * 0.45), te = e / h;
   const shut = at(1.0 + 0.004 / h, Math.min(w, d) / 2 - 0.004);
   if (k.low) k.loft([at(0, e * 0.3), at(1 - te, 0), at(1, e), shut], m); else k.loft([at(0, e * 0.7), at(te * 0.5, e * 0.12), at(te * 1.2, 0), at(1 - te * 1.2, 0), at(1 - te * 0.4, e * 0.3), at(1, e * 1.1), shut], m);   // closed by a last small ring: the crown shades smoothly
@@ -175,7 +175,7 @@ function pad(k: Kit, f: Fr, cx: number, cz: number, w: number, d: number, y0: nu
 const seam = (k: Kit, f: Fr, a: [number, number, number], b: [number, number, number], m: Mat, r = 0.0035) => { const [ax, az] = P.toWorld(f, a[0], a[2]), [bx, bz] = P.toWorld(f, b[0], b[2]); k.tube([ax, a[1], az], [bx, b[1], bz], r, m, 3); };
 const darker = (m: Mat, t: number): Mat => ({ ...m, c: m.c.map((v) => v * t) as [number, number, number] });
 /** a turned shape: rings of [radius, y] round (x, z), smooth */
-function turned(k: Kit, x: number, z: number, prof: [number, number][], m: Mat, seg = 16, cap = true) {
+export function turned(k: Kit, x: number, z: number, prof: [number, number][], m: Mat, seg = 16, cap = true) {
   const n = k.low ? Math.max(6, seg >> 1) : seg; if (k.low && prof.length > 5) prof = prof.filter((_, i) => i % 2 === 0 || i === prof.length - 1); if (cap) prof = [...prof, [0.001, prof[prof.length - 1][1]]]; k.loft(prof.map(([r, y]) => Array.from({ length: n }, (_, j) => { const a = j / n * Math.PI * 2; return [x + Math.cos(a) * r, y, z - Math.sin(a) * r] as [number, number, number]; })), m);
 }
 /** Low: arm pads are plain blocks and chair tubes have three sides (45k / 20k vertices a shop, oversight) */

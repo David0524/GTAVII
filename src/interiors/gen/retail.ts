@@ -15,6 +15,7 @@ function runClear(s: ShopShell, side: 'x0' | 'x1', depth: number, along0: number
 }
 import { wallFrame } from './food';
 import { beautyHero, pawnHero, salonBasin, pledges, nearZ } from './sliceHero';
+import { hardwareHero, shoeHero } from './rowShops';
 import type { ShopKind } from '../catalog';
 
 /** the vertical slice's units: their hero dressing (sliceHero.ts) replaces a few generic props below */
@@ -123,6 +124,7 @@ export function genLaundromat(c: GenCtx) {
 }
 
 export function genShoeRepair(c: GenCtx) {
+  if (SLICE_ID.test(c.unit.id)) return shoeHero(c);
   const { k, r } = c; const s = shopShell(c, 'shoe_repair'); shopLights(c, s, { kind: c.era === 'modern' ? 'fluor' : 'bulb' });
   const side = frontCounter(c, s, Math.min(2.4, s.z1 - s.z0 - 3), { front: M.paneling });
   const D = s.z1 - s.z0;
@@ -193,6 +195,7 @@ export function genClothing(c: GenCtx, kind: ShopKind) {
 }
 
 export function genHardware(c: GenCtx) {
+  if (SLICE_ID.test(c.unit.id)) return hardwareHero(c);
   const { k, r } = c; const s = shopShell(c, 'hardware'); shopLights(c, s, { kind: 'bulb', intensity: 1.2 });
   const side = frontCounter(c, s, 2.2);
   const D = s.z1 - s.z0, W = s.x1 - s.x0;

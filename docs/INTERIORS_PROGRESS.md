@@ -33,7 +33,17 @@ first and update it last.
 - Next, low priority: vary roughness (worn floor paths, glossy tile, reflecting chrome, dust on the pawn's top shelf); round vanity bulbs with a hot center and falloff.
 - Recheck after engine's exposure and lamp white-balance fix, no tuning before it: the dark lower halves of Teddy's room and Arden. Arden keeps its dark wallpaper.
 
+## W 23rd St row (exteriors' new fronts, Nos. 14 to 22)
+- Layout: `src/interiors/slice.ts` row(), from exteriors' `docs/exteriors/row_bays.json`: the narrow bay is a stair door, the wide one a shop with its door in the middle. No reveals of ours; the fronts are exteriors'.
+- Built (`src/interiors/gen/rowShops.ts`, board `docs/interiors/w23_shops_v1.jpg`, gallery only): No. 14 hardware, No. 16 shoe repair, No. 18 coffee shop. High 45k / Low 20k vertices a shop at most.
+- Laid out with the generic interiors, not yet dressed: No. 20 clothing (pool hall upstairs), No. 22 barber.
+- Next, in exteriors' order: buildings 2814, 1462, 2833, 1865, 2105 ...
+
 ## Story rooms
+- **Every story room can be walked to** (2026-12-23): `npx tsx tools/interiors/reachRooms.ts origin/claude/sharp-maxwell-jnb6hr` walks each of the 49 rooms from its street door and lists shut-off, hollow or floorless places; `--cams file.json` then `capture.ts rooms file.json outdir` takes one picture per room (`docs/interiors/room_check_1.jpg` to `_3.jpg`). It does not cover the street or engine's ground.
+- Moved since f26acecf: Corner Pocket to building 2092 (W 40th St, 8th-9th Aves, south side), Herald Square's entrance behind its doorway. Both in `movedRooms.ts`.
+- Abend's street door keeps hours, 10:00 to 02:00 (`HERO_HOURS` in `indexFormat.ts`), with a `clerk` slot for the same hours.
+- Known, for later: 597 units have a step of more than 3 cm between the floor and the pavement at the door (engine's count).
 - Head: **97df644c**. All 48 interiors listed in narrative's content resolve to a built room: `npx tsx tools/interiors/contentRooms.ts <ref>` (exit 1 on a missing one).
 - New: `interior.gc_whispering_gallery`, `interior.grand_central_lower` (both inside the Grand Central hero) and `interior.garden_lobby`. Board `docs/interiors/gc_whispering_v1.jpg`; dimensions, sources and what is unverified in `docs/interiors/GC_WHISPERING_GALLERY.md`.
 - **Penn Station stands in the wrong place.** It is pinned to building 1137, a 1963 apartment slab at 8th Ave and about W 26th St; its address is 8th Ave and W 33rd St. The building ids were renumbered after the pin. The right building is 4188 (the arena's 8th Ave front). Not moved: other teams may have built around it. Waiting for oversight.
