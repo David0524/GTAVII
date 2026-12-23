@@ -755,3 +755,12 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - The net: an opponent who takes nothing from the player's blows for 20 s, or has been after him with his fists for 20 s without getting anywhere, is set on open floor, out of sight where there is any (notice `fighterFreed`).
 - **Measured** with the new `tools/gameplay/fightCheck.ts` (every indoor fight of the story, from up to 400 spots, looking four ways). Starts with an opponent inside a wall or furniture, before and after: M2 33% and 0.3%, M14 50% and 0, M21 14% and 0, M24 30% and 0, M28 23% and 0, M29 27% and 0, M32 11% and 0.1%. Left: in 4% of M2's starts a mover is where the player cannot walk to. It does not cover fights that begin in the street, or arrests.
 - **Checked:** 869 tests, 863 pass, 0 fail; tsc clean. **Not seen in the browser yet**: the run now playing has it.
+
+## 2026-12-23: 77. Retry goes back to the step
+
+- **`77_retry_the_step.patch`:** the whole gameplay state is saved as each step begins (0.05 ms, 4 KB), and Retry goes back to that. Money, pockets, rounds in the gun and health come back as they were then, after a knockout and after an arrest. It went back to the start of the job, though the place was the step's.
+  - Nobody starts again on his last legs: at least 60% of his health.
+  - A step first reached after a retry now has a place and a save of its own. It had neither, and a second Retry left him at the hospital.
+  - Skip starts from the save of the step that was failed.
+- **Not checked:** the companions of a step after a Retry.
+- **Checked:** 872 tests, 866 pass, 0 fail; tsc clean. **Not seen in the browser.**
