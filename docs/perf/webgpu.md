@@ -32,3 +32,7 @@ Local 9.3.4 (ea523d31), New Game, dialogue, walk, then 5 minutes of play. SwiftS
 - **It climbs while draws fall** (607 -> 442 per frame).
 - **GPU process memory climbs:** 7.0 -> 8.9 GB in 4 minutes, about 460 MB a minute, with the game's geometries (about 830) and textures (about 155) flat and the page process swinging without a trend. WebGL2 High uses about 2.0 GB there. Cause unknown; `wgpuProbe.js` now samples buffers, textures, bind groups and uploads every 10 s.
 - Measured by oversight, New Game on WebGPU High: the live build's scene pass was rejected at least 151 times by the opening; 9.3.5 rejected none, with the clothing missing; 9.3.5 plus the adapter limit ran with 0 errors into play.
+
+## Clothing fix from characters (12-23)
+`claude/characters-74-varyings` @ bfb69c3d8, one commit on f4bbefd1: garmentMaterial goes from 16 to 14 inputs plus front_facing. Owner's figures, not re-measured: failed pipelines 4 -> 0 on WebGPU High with the default device limit, the highest of 123 fragment layouts is 14, pixel-identical on WebGL2 in two test shots. The opening cutscene was not run. `tools/characters/varyings.ts` (on characters' main) fails above 15.
+- PERF check on the next 9.4 head, if it includes this: 0 failed pipelines and 0 validation errors on WebGPU, title through play, **without** `--wgpu-limits`.
