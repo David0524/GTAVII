@@ -4,7 +4,7 @@
   "alsoFor": [
     "mission.side_the_lost_husband"
   ],
-  "trigger": "reward (whichever of the two completes second plays the full version; the first plays the solo version)",
+  "trigger": "last step of both side pieces: with Mrs. Cho once flag.harold_on_screen is set, else Lou and the lead alone",
   "at": "interior.velvet_moon_auditorium",
   "time": "00:00",
   "skippable": true,
@@ -39,11 +39,7 @@
       "durationSec": 5.5,
       "dialogue": [
         "dlg.side_screening#l2"
-      ],
-      "showIf": {
-        "sideComplete": "mission.side_the_lost_husband",
-        "value": true
-      }
+      ]
     },
     {
       "id": "s2b",
@@ -53,13 +49,12 @@
       "framing": "The lead alone, center bank; Lou comes down the aisle with two coffees in paper cups and sits a row behind",
       "blocking": "He hands one cup forward over the seat back",
       "beats": [
-        "No line; Lou sits"
+        "l_solo0; Lou sits"
       ],
-      "durationSec": 4,
-      "showIf": {
-        "sideComplete": "mission.side_the_lost_husband",
-        "value": false
-      }
+      "durationSec": 5,
+      "dialogue": [
+        "dlg.side_screening#l_solo0"
+      ]
     },
     {
       "id": "s3",
@@ -144,10 +139,6 @@
       "dialogue": [
         "dlg.side_screening#l8"
       ],
-      "showIf": {
-        "sideComplete": "mission.side_the_lost_husband",
-        "value": true
-      },
       "notes": "lighting: only the screen's flicker on her face"
     },
     {
@@ -183,10 +174,6 @@
         "dlg.side_screening#l10",
         "dlg.side_screening#l11"
       ],
-      "showIf": {
-        "sideComplete": "mission.side_the_lost_husband",
-        "value": true
-      },
       "notes": "audio: projector winding down; the runout ticking"
     },
     {
@@ -203,11 +190,7 @@
       "dialogue": [
         "dlg.side_screening#l_solo1",
         "dlg.side_screening#l_solo2"
-      ],
-      "showIf": {
-        "sideComplete": "mission.side_the_lost_husband",
-        "value": false
-      }
+      ]
     },
     {
       "id": "s10",

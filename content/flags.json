@@ -615,6 +615,17 @@
       ],
       "world": "Teddy stopped Lefkowitz before the call box: no report.",
       "notes": "Onboarding audit (2 Dec): M1 o7b."
+    },
+    {
+      "id": "flag.harold_on_screen",
+      "setBy": [
+        "mission.side_the_lost_husband"
+      ],
+      "readBy": [
+        "dlg.side_screening"
+      ],
+      "world": "None. The midnight screening plays with Mrs. Cho in the house.",
+      "notes": "Without it, Lou and the lead watch alone."
     }
   ]
 }
