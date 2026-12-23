@@ -71,7 +71,7 @@ export interface AgentView {
   lookX?: number; lookZ?: number;
 }
 
-const GAZE = new THREE.Vector3();
+const GAZE = new THREE.Vector3(), NO_GEO = new THREE.InstancedBufferGeometry(), KEEP_OLD = typeof location !== 'undefined' && location.search.includes('crowdkeep=1');
 
 /**
  * Street vendors and their customers (sim: docs/SIM_PROGRESS.md "Street vendors"). One mapping for
@@ -143,7 +143,7 @@ interface Template {
   archetype?: string;
   index: number; appearance: Appearance; outfit: Outfit; kind: string;
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
-  lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number }[];
+  lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number; /** freeOld: its geometry is gone */ freed?: boolean }[];
 }
 interface AgentState { /** camera distance this frame */ d?: number; /** the frame it was in the near ring */ nearFrame?: number;
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
@@ -392,7 +392,8 @@ export class CrowdRenderer {
   /** Once a frame: the pool's people come in after the street can be drawn (readiness 'street'), at most one picture and one mesh
    *  a frame. Someone whose template or picture is still missing is drawn as the template body (same person, same clothes) */
   private joinPool() {
-    const pool = this.pool; if (!pool || !this.poolOpen || this.stats.bakedReady >= pool.people.length) return;
+    const pool = this.pool; if (!pool || !this.poolOpen) return;
+    if (this.stats.bakedReady >= pool.people.length) { this.freeOld(); return; }
     if (!this.readiness().street) return;
     pool.stream(); const t0 = performance.now(), got = pool.next(); if (got !== null) this.poolHave.push(got);
     const n = this.poolHave.findIndex((k) => this.templates[this.poolTpl[k]]);
@@ -404,6 +405,22 @@ export class CrowdRenderer {
       this.stats.bakedReady++;
     }
     if (got !== null || n >= 0) { const ms = performance.now() - t0; this.stats.poolJoinMaxMs = Math.max(this.stats.poolJoinMaxMs, +ms.toFixed(2)); }
+  }
+  private oldFreed = 0;
+  /** Everyone is in: the template bodies nobody is drawn as any more go (one person a frame). Their mid mesh always, their far
+   *  mesh unless it is one of the silhouettes the far ring uses. ?crowdkeep=1 keeps them (boards of old against new) */
+  private freeOld() {
+    if (KEEP_OLD || !this.batch || !this.batchOn || this.oldFreed >= this.poolTpl.length || this.stats.templatesReady < this.plan.length) return;
+    const T = this.templates[this.poolTpl[this.oldFreed++]]; if (!T || T.shape === undefined) return;
+    const free = (l: Template['lods'][0]) => { releaseMesh(l.mesh); l.mesh.geometry = l.geo = NO_GEO; l.attrs = []; l.count = 0; l.freed = true; };
+    free(T.lods[0]); const m = this.midSet.get(T.bucket); if (m) this.midSet.set(T.bucket, m.filter((t) => t !== T));
+    const f = this.farSet.get(T.bucket); if (f?.length && !f.includes(T)) free(T.lods[1]);
+    if (this.oldFreed === this.poolTpl.length) this.countGeo();
+  }
+  private countGeo() {
+    const seen = new Set<ArrayBufferLike>(); let b = 0;
+    for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; }
+    this.stats.templateGeoKB = Math.round(b / 1024);
   }
   private bakedLod(m: BakedMesh, layer: number) {
     const geo = new THREE.InstancedBufferGeometry(), n = m.pos.length / 3;
@@ -488,7 +505,7 @@ export class CrowdRenderer {
     if (r.skirt && this.poolIdx.has(sp.i)) this.skirts.set(sp.i, r.skirt); // (joinPool gives the template its baked body)
     this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
     this.stats.atlasFrames = this.atlasFrames;
-    { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
+    this.countGeo();
     this.stats.templatesReady = this.templates.filter(Boolean).length;
     this.poolDoneAt = -1;
     this.flushReady();
@@ -747,7 +764,7 @@ export class CrowdRenderer {
       this.ready = this.templates.filter(Boolean);
       // far-ring silhouettes: a few templates per family and sex (general 2 each, the rest 1); stable as the pool fills
       this.farSet.clear(); this.midSet.clear();
-      for (const t of this.ready) { const k = t.bucket, lim = t.kind === 'general' ? MID_GENERAL : 2; const b = this.midSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.midSet.set(k, b); } }
+      for (const t of this.ready) { const k = t.bucket, lim = t.lods[0].freed ? 0 : t.kind === 'general' ? MID_GENERAL : 2; const b = this.midSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.midSet.set(k, b); } }
       for (const t of this.ready) { const k = t.bucket, lim = t.kind === 'general' ? FAR_GENERAL : 1; const b = this.farSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.farSet.set(k, b); } }
       this.byFamily.clear(); this.byArch.clear();
       for (const t of this.ready) { const k = t.kind; if (!this.byFamily.has(k)) this.byFamily.set(k, []); this.byFamily.get(k)!.push(t); }
@@ -877,7 +894,9 @@ export class CrowdRenderer {
         if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), 1)) mid++; else { culled++; this.stats.overflow++; }
         continue;
       }
-      const lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
+      let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
+      if (lod.freed) lod = TD.lods[isMid ? 1 : 0]; // (freeOld)
+      if (lod.freed) { culled++; continue; }
       // instance buffers hold `max` per LOD: past that (a list longer than the renderer was made for) the agent is counted, not drawn
       if (lod.count >= this.max) { culled++; this.stats.overflow++; continue; }
       if (isMid) mid++; else far++;

@@ -37,7 +37,7 @@ async function main() {
   // and a read-back waited behind them all. Each frame now waits for the last one's GPU work, as a presenting browser does
   if (wgpu) await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf(() => { const d = (window as any).__wgpu?.dev; if (d) void d.queue.onSubmittedWorkDone().then(() => cb(performance.now())); else cb(performance.now()); }); });
   const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', autoq: '0', time: arg('time', '17:30'), ...(wgpu ? {} : { webgl: '1' }),
-    ...(args.includes('--at') ? { at: arg('at', '') } : {}), ...(args.includes('--cam') ? { cam: arg('cam', ''), camrel: '1' } : {}), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
+    ...(args.includes('--at') ? { at: arg('at', '') } : {}), ...(args.includes('--cam') ? { cam: arg('cam', ''), camrel: '1' } : {}), ...(args.includes('--ab') && !args.includes('--newonly') ? { crowdkeep: '1' } : {}), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
   if (args.includes('--log')) page.on('console', (m) => console.log(m.type(), m.text().slice(0, 220))), page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 300)));
   const t0 = Date.now(), el = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s';
   await page.goto(`http://localhost:${port}/?${q}`);
@@ -88,7 +88,10 @@ async function main() {
     // (WebGPU here draws a frame every 10 s or so: the bodies are asked for between frames, not only once a frame)
     if (wgpu) await page.evaluate(() => { const c = (window as any).__crowd, t = setInterval(() => { if (c.toBuild.length) c.buildTemplates(6); else clearInterval(t); }, 100); });
     // (people of the pool join one a frame, and a frame here takes seconds)
-    await page.evaluate(() => { const c = (window as any).__crowd, t = setInterval(() => { if (c.poolIdx.size && c.stats.bakedReady >= c.poolIdx.size) clearInterval(t); else c.joinPool?.(); }, 100); });
+    await page.evaluate(() => { const c = (window as any).__crowd, t = setInterval(() => { if (c.poolIdx.size && c.stats.bakedReady >= c.poolIdx.size) clearInterval(t); // (joinPool frees the old bodies after this)
+      else c.joinPool?.(); }, 100); });
+    // (the template bodies the pool replaces go one a frame too)
+    if (args.includes('--newonly')) await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.oldFreed >= c.poolIdx.size) return true; c.joinPool(); return false; }, null, { polling: 100, timeout: 120000 });
     // the same frozen street twice: old mid bodies, baked ones (needs ?crowdbake=1). The near limit is 0, so everyone is a mid body
     await page.waitForFunction(() => { const c = (window as any).__crowd; return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 1000, timeout: 400000 });
     // WebGPU: every pipeline asked for has been built (an object whose pipeline is pending draws nothing)
@@ -100,11 +103,14 @@ async function main() {
     // --cam2 x,z,yaw: the same moment from a second place
     const cams = ['', ...(args.includes('--cam2') ? ['b'] : [])];
     for (const cm of cams) { if (cm) { await page.evaluate((v) => { const c = (window as any).__crowd, [x, z, yaw] = v.split(',').map(Number); (window as any).__T74.setCamera(x, c.cp.y, z, yaw, -3); }, arg('cam2', '')); await frames(wgpu ? 3 : 6); }
-    for (const which of args.includes('--ab3') ? ['old', 'each', 'new'] : ['old', 'new']) {
+    for (const which of args.includes('--newonly') ? ['new'] : args.includes('--ab3') ? ['old', 'each', 'new'] : ['old', 'new']) {
       await page.evaluate((w) => { const c = (window as any).__crowd; c.bakedOn = w !== 'old'; c.batchOn = w === 'new'; }, which); await frames(wgpu ? 3 : 8);
       await snap(path.join(out, `${quality}_${which}${cm}.png`));
+      // (one frame can hold a probe or a shadow map that is only redrawn now and then: the scene's draws are taken over several)
+      const D: number[] = []; for (let k = 0; k < (wgpu ? 2 : 7); k++) { await frames(1); D.push(await page.evaluate(() => (window as any).__T74.renderer.info.render.drawCalls)); }
       info[which + cm] = await page.evaluate(() => { const c = (window as any).__crowd, i = (window as any).__T74.renderer.info.render, P: any[] = []; for (const [id, s] of c.agents) { if (!(s.d <= 45)) continue; const T = c.templates[s.tpl], a = c.lastPos.get(id); c.sphere.center.set(a[0], (s.y ?? 0) + 0.9, a[1]); if (!c.frustum.intersectsSphere(c.sphere)) continue; const top = c.sphere.center.clone().setY((s.y ?? 0) + 1.85).project(c.camera), bot = c.sphere.center.clone().setY(s.y ?? 0).project(c.camera); P.push({ id, wx: +a[0].toFixed(2), wz: +a[1].toFixed(2), d: +s.d.toFixed(1), x: (top.x + 1) / 2, y0: (1 - top.y) / 2, y1: (1 - bot.y) / 2, baked: !!T?.baked, seed: c.personOf(s.tpl)?.seed ?? null, state: s.kState, speed: s.kBand }); } return { people: P.sort((a, b) => a.d - b.d), draws: i.drawCalls, tris: i.triangles, crowd: { ...c.stats }, pool: c.poolIdx.size }; });
-      console.log(quality, which + cm, 'draws', info[which + cm].draws, 'tris', info[which + cm].tris, 'crowd mid', info[which + cm].crowd.mid, 'instDraws', info[which + cm].crowd.instDraws, 'midTris', info[which + cm].crowd.midTris, 'shadowDraws', info[which + cm].crowd.shadowDraws, 'shapes', info[which + cm].crowd.batchShapes, 'cpu', info[which + cm].crowd.cpuMs.toFixed(2));
+      info[which + cm].drawsSeen = D; D.sort((a, b) => a - b); info[which + cm].drawsMedian = D[D.length >> 1];
+      console.log(quality, which + cm, 'draws (median)', D[D.length >> 1], JSON.stringify(D), 'tris', info[which + cm].tris, 'crowd mid', info[which + cm].crowd.mid, 'instDraws', info[which + cm].crowd.instDraws, 'midTris', info[which + cm].crowd.midTris, 'shadowDraws', info[which + cm].crowd.shadowDraws, 'shapes', info[which + cm].crowd.batchShapes, 'cpu', info[which + cm].crowd.cpuMs.toFixed(2));
     }
     }
     await gpuReport();
