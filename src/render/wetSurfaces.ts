@@ -17,8 +17,8 @@ export interface Soak { drink: number; gloss: number; /** false: no runs (a shel
 
 /** exteriors' kit materials that take water; the rest (glass, neon, lettering, metal) stay as they are */
 export const WALLS: Record<string, Soak> = {
-  brick: { drink: 0.58, gloss: 0.18 }, brick_soot: { drink: 0.6, gloss: 0.18 }, brownstone: { drink: 0.55, gloss: 0.15 }, stone: { drink: 0.68, gloss: 0.15 },
-  limestone: { drink: 0.68, gloss: 0.12 }, limestone_smooth: { drink: 0.68, gloss: 0.14 }, terracotta: { drink: 0.68, gloss: 0.15 }, terracotta_buff: { drink: 0.93, gloss: 0.3 },
+  brick: { drink: 0.46, gloss: 0.22 }, brick_soot: { drink: 0.48, gloss: 0.22 }, brownstone: { drink: 0.45, gloss: 0.2 }, stone: { drink: 0.55, gloss: 0.18 },
+  limestone: { drink: 0.55, gloss: 0.15 }, limestone_smooth: { drink: 0.55, gloss: 0.18 }, terracotta: { drink: 0.55, gloss: 0.18 }, terracotta_buff: { drink: 0.93, gloss: 0.3 },
   brick_paint: { drink: 0.8, gloss: 0.2 }, slate: { drink: 0.6, gloss: 0.35 }, shopfront: { drink: 0.9, gloss: 0.25 }, awning: { drink: 0.6, gloss: 0.15 },
 };
 
@@ -29,9 +29,9 @@ const wallWater = (runs: boolean): any => Fn(() => {
     const P: any = positionWorld, n: any = normalWorld, d: any = P.xz.sub(cameraPosition.xz).length(), near: any = smoothstep(110, 80, d);
     const ground: any = wetMapAt(P.xz.add(n.xz.mul(1.2))).g.add(wetU.baseY), h: any = P.y.sub(ground), along: any = P.x.mul(abs(n.z)).add(P.z.mul(abs(n.x)));
     const patchy: any = mx_noise_float(vec3(along.mul(0.9), P.y.mul(0.6), 3.1));
-    const splash: any = smoothstep(2.3, 0.1, h.add(patchy.mul(0.9))).mul(step(-1, h)), top: any = smoothstep(0.45, 0.8, n.y);
-    const damp: any = float(0.2).add(patchy.mul(0.12)).toVar();
-    if (runs) damp.assign(max(damp, smoothstep(0.12, 0.42, mx_noise_float(vec3(along.mul(6), P.y.mul(0.2), 9.1))).mul(smoothstep(-0.15, 0.35, mx_noise_float(vec3(along.mul(0.5), P.y.mul(0.12), 5.7))))));
+    const splash: any = smoothstep(2.6, 0.9, h.add(patchy.mul(1.3))).mul(step(-1, h)), top: any = smoothstep(0.45, 0.8, n.y);
+    const damp: any = float(0.1).add(patchy.mul(0.12)).toVar();
+    if (runs) damp.assign(max(damp, smoothstep(0.05, 0.3, mx_noise_float(vec3(along.mul(3.4), P.y.mul(0.14), 9.1))).mul(smoothstep(-0.25, 0.15, mx_noise_float(vec3(along.mul(0.5), P.y.mul(0.12), 5.7))))));
     const covered: any = step(P.y.add(0.4), canopyAt(P.xz.add(n.xz.mul(0.5)))).mul(step(n.y, 0.5));
     k.assign(max(max(splash, top), damp).mul(smoothstep(0, 0.6, wetU.wet)).mul(near).mul(float(1).sub(covered.mul(0.85))));
   });

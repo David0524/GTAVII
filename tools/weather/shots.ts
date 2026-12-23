@@ -17,6 +17,8 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   fronts: { at: [-90, 1.7, -36], to: [-96, 3.2, -16] },      // the row houses on 23rd, across the street
   wall: { at: [-22, 1.7, -23], to: [-31, 2.2, -16.5] },      // brick, close
   trees: { at: [62, 1.7, -92], to: [20, 6, -60] },
+  steam: { at: [-34, 1.7, -36.5], to: [-52, 2.4, -28.5] },  // W 23rd: a manhole and a stack
+  herald: { at: [-331, 1.7, -912], to: [-331, 3, -945] },
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
@@ -73,7 +75,8 @@ const run = async (states: string[]) => {
       bd.draw = function (ro, i) { const k = `${ro.object.name || ro.object.parent?.name || ro.object.type}|${ro.material.name || ro.material.type}`; names[k] = (names[k] ?? 0) + 1; return d.call(this, ro, i); };
       const n = T.drawnFrames; await until(n + 1); for (const k of Object.keys(names)) delete names[k]; passes = 0; sizes.length = 0; const d0 = performance.now(); await until(n + 2);
       const sh = (T as unknown as { shelter?: { stats: unknown } }).shelter?.stats ?? null;
-      const res = { shelter: sh ? { ...(sh as object) } : null, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles, passes, sizes: sizes.slice(), softwareFrameMs: Math.round(performance.now() - d0), weather: T.weather ? { rain: T.weather.rain, wet: T.weather.wet } : null };
+      const st = (T as unknown as { steam?: { stats: unknown } }).steam?.stats ?? null;
+      const res = { steam: st ? { ...(st as object) } : null, shelter: sh ? { ...(sh as object) } : null, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles, passes, sizes: sizes.slice(), softwareFrameMs: Math.round(performance.now() - d0), weather: T.weather ? { rain: T.weather.rain, wet: T.weather.wet } : null };
       be.beginRender = o; bd.draw = d; return { ...res, names };
     });
     if (gpu) { fs.writeFileSync(`${out}/${name}.png`, Buffer.from(await p.evaluate('window.__wgpu.readCanvas()') as string, 'base64')); (info as Record<string, unknown>).gpu = await p.evaluate('({n: __wgpu.errorCount, e: __wgpu.errors.slice(0,4), failed: __wgpu.failed.map(f=>f.label+": "+f.message).slice(0,4), lost: __wgpu.lost, interStage: __wgpu.interStage})'); }
