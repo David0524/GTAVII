@@ -124,6 +124,15 @@ function cutTable(k: Kit, x: number, z: number, len: number, t: number) {
 
 /** The street hall of a loft building at work: beams on two iron columns, the directory and mailboxes, the week's goods waiting for
  *  the freight car on trucks, racks and pallets, the starter's desk with his bell board, the scale, notices, a worn track to the car. */
+/** a skid of taped cartons, `n` layers high, no two layers laid alike, a tag on some */
+function skid(k: Kit, x: number, z: number, yaw: number, n: number, seed: number) {
+  const f = { x, z, yaw }, C = ['#a58155', '#b08d5e', '#98764c', '#ad8a62']; D.pallet(k, x, 0, z, yaw);
+  let y = 0.135; for (let l = 0; l < n; l++) { const h = 0.3 + h2(seed, l) * 0.12, cols = l % 2 ? 2 : 3, rows = l % 2 ? 3 : 2, w = 1.06 / cols, d = 0.9 / rows;
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) { if (l === n - 1 && h2(seed + c, r + 7) < 0.34) continue; const t = h2(seed * 3 + l, c * 5 + r), [wx, wz] = P.toWorld(f, -0.53 + w * (c + 0.5) + (t - 0.5) * 0.02, -0.45 + d * (r + 0.5)), a = yaw + (t - 0.5) * 0.07, m = tint(M.paper, C[Math.floor(t * 4)]);
+      k.obox(wx, y + h / 2, wz, w / 2 - 0.008, h / 2 - 0.002, d / 2 - 0.008, a, m, { occlude: false }); k.obox(wx, y + h / 2, wz, w / 2 - 0.0065, h / 2 - 0.0005, 0.028, a, tint(M.paper, '#c4a878'), { occlude: false }); if (t > 0.45 && !k.low) k.obox(wx, y + h * 0.55, wz, 0.07, 0.045, d / 2 - 0.0055, a, tint(M.paper, t > 0.75 ? '#e4dcc4' : '#c86a4a'), { occlude: false }); }
+    y += h; }
+  k.collider({ c: [x, y / 2, z], h: [0.55, y / 2, 0.48], yaw, cover: true });
+}
 function hallDress(k: Kit, x0: number, X1: number, zl: number, door: number, ex: number, sx: number, H: number) {
   const D0 = zl - WALL_T, bz = [WALL_T + D0 * 0.36, WALL_T + D0 * 0.7], cxs = [x0 + (X1 - x0) * 0.24, X1 - (X1 - x0) * 0.24], BEAM = tint(M.ceilingPlaster, '#b6ae98', { wear: 0.8 }), OAK = tint(M.wood, '#76552f', { wear: 0.8 });
   for (const z of bz) { k.box(x0, H - 0.3, z - 0.15, X1, H, z + 0.15, BEAM, { occlude: false }); for (const x of cxs) { k.cyl(x, 0, z, 0.13, H - 0.3, PAINT, 14, { collide: true }); k.cyl(x, 0, z, 0.136, 1.3, PAINT_D, 14, { occlude: false, top: false }); k.cyl(x, 0, z, 0.19, 0.09, PAINT_D, 14, { occlude: false }); k.cyl(x, H - 0.52, z, 0.14, 0.22, PAINT, 14, { r1: 0.26, occlude: false }); for (const y of [0.35, 0.62]) k.cyl(x, y, z, 0.1385, 0.1, tint(M.paintGrey, '#b08a2e'), 14, { occlude: false, top: false }); } }   // hand-truck height: painted yellow, knocked about
@@ -143,6 +152,18 @@ function hallDress(k: Kit, x0: number, X1: number, zl: number, door: number, ex:
   // paper bags and wrapping on a roll, a broom, a sand bucket; the track the trucks have worn to the car
   k.tube([x0 + 0.2, 1.15, WALL_T + 0.5], [x0 + 0.2, 1.15, WALL_T + 1.15], 0.13, tint(M.paper, '#a98c5e'), 12); for (const z of [WALL_T + 0.45, WALL_T + 1.2]) k.box(x0, 1.08, z - 0.015, x0 + 0.26, 1.22, z + 0.015, STEEL, { occlude: false });
   wornLane(k, door, WALL_T + 0.2, ex, zl - 0.2, 0.7, 0);
+  // goods waiting on the floor either side of the truck lane: skids of taped cartons, a second cart of bolts
+  skid(k, x0 + (X1 - x0) * 0.24 + 1.0, bz[1] - 1.05, 0.06, 3, 11); skid(k, X1 - (X1 - x0) * 0.24 - 0.62, bz[0] + 1.15, -0.09, 4, 12); skid(k, x0 + (X1 - x0) * 0.24 + 0.95, bz[1] + 0.95, 1.5, 2, 13); D.boltCart(k, { x: X1 - (X1 - x0) * 0.24 - 0.35, z: bz[1] - 0.25, yaw: 1.62 });
+  // the time clock between its two racks of cards, IN and OUT
+  { const z = WALL_T + 6.35, R = (d0: number, d1: number, y0: number, y1: number, a0: number, a1: number, m: Mat) => k.box(wx - d1, y0, z + a0, wx - d0, y1, z + a1, m, { occlude: false });
+    R(0, 0.2, 1.12, 1.62, -0.17, 0.17, tint(M.paintGrey, '#5e6a62', { wear: 0.5 })); R(0.2, 0.204, 1.36, 1.58, -0.11, 0.11, tint(M.paper, '#e6dfc8')); k.tube([wx - 0.206, 1.47, z], [wx - 0.206, 1.545, z + 0.012], 0.004, BLACK, 3); k.tube([wx - 0.206, 1.47, z], [wx - 0.206, 1.45, z + 0.05], 0.005, BLACK, 3); R(0.16, 0.24, 1.17, 1.21, -0.06, 0.06, BLACK); R(0.2, 0.235, 1.26, 1.3, 0.09, 0.13, tint(M.chrome, '#b0a890'));
+    for (const e of [-0.62, 0.62]) { R(0, 0.03, 0.98, 1.92, e - 0.3, e + 0.3, OAK); for (let c = 0; c < 4; c++) for (let r = 0; r < 9; r++) { const y = 1.03 + r * 0.095, t = h2(c + (e > 0 ? 40 : 0), r); R(0.03, 0.045, y - 0.008, y, e - 0.27 + c * 0.14, e - 0.15 + c * 0.14, tint(M.steel, '#6c6a60')); if (t > 0.22) R(0.032, 0.038, y, y + 0.05 + t * 0.03, e - 0.265 + c * 0.14, e - 0.155 + c * 0.14, tint(M.paper, t > 0.8 ? '#d8b878' : '#e4d9bc')); } }
+    card(2.02, z - 0.62, 0.3, 0.1, 'int.feld.shop_board', 'IN'); card(2.02, z + 0.62, 0.3, 0.1, 'int.feld.shop_board', 'OUT'); }
+  // the day man's chair inside the door, his paper, his can of ash
+  { const cx = X1 - 1.15, cz = WALL_T + 0.75; shopChair(k, cx, cz, 0.7, tint(M.wood, '#7a5232'), { seed: 9, cushion: tint(M.fabricCamel, '#5a6a4a') }); k.obox(cx + 0.02, 0.535, cz, 0.15, 0.012, 0.11, 0.5, tint(M.newsprint, '#cfc7b2'), { occlude: false }); k.cyl(cx - 0.42, 0, cz + 0.1, 0.075, 0.17, tint(M.paintRed, '#8a3a26'), 12, { top: false }); k.cyl(cx - 0.42, 0.12, cz + 0.1, 0.07, 0.01, tint(M.concrete, '#8a8478'), 10); }
+  // lint and thread swept off the trucks' lane, and the push broom left standing over it
+  { const px = X1 - (X1 - x0) * 0.24 - 0.5, pz = bz[1] + 1.5; for (let q = 0; q < (k.low ? 14 : 46); q++) { const t = h2(q, 31) * 6.28, r = Math.sqrt(h2(q, 32)) * 0.42, y = 0.004 + (0.42 - r) * 0.12 * h2(q, 33); k.obox(px + Math.cos(t) * r * 1.3, y + 0.008, pz + Math.sin(t) * r, 0.02 + h2(q, 34) * 0.045, 0.005 + h2(q, 35) * 0.008, 0.008 + h2(q, 36) * 0.02, h2(q, 37) * 6, CLOTH[q % CLOTH.length], { occlude: false }); }
+    k.bbox(px, 0.02, pz, 0.36, 0.045, 0.24, 0.3, tint(M.fur, '#8a857a'), 0.03, { occlude: false }); k.obox(px + 0.62, 0.05, pz - 0.1, 0.06, 0.045, 0.3, 0.2, tint(M.fur, '#3a3026'), { occlude: false }); k.obox(px + 0.62, 0.11, pz - 0.1, 0.045, 0.02, 0.3, 0.2, tint(M.wood, '#a87c48'), { occlude: false }); k.tube([px + 0.62, 0.12, pz - 0.1], [X1 - (X1 - x0) * 0.24 + 0.1, 1.45, bz[1] + 0.12], 0.014, tint(M.wood, '#b08a56'), 5); }
   grime(k, [x0 + 0.012, 0.95, WALL_T + 0.05], [0, 0, D0 - 0.1], [0, -0.95, 0], [1, 0, 0]); grime(k, [X1 - 0.012, 0.95, WALL_T + 0.05], [0, 0, D0 - 0.1], [0, -0.95, 0], [-1, 0, 0]); grime(k, [x0 + 0.8, 0.004, WALL_T + 0.05], [0, 0, D0 - 0.1], [-0.78, 0, 0], [0, 1, 0]); grime(k, [X1 - 0.8, 0.004, WALL_T + 0.05], [0, 0, D0 - 0.1], [0.78, 0, 0], [0, 1, 0]); void sx;
 }
 

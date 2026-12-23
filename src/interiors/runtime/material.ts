@@ -44,6 +44,13 @@ const noise2 = Fn(([p]: [N]) => {
 /** x15 lever 2' kill switch: ?intLite=0 restores the always-evaluated wear, stain and scuff noise */
 const LITE = typeof location === 'undefined' || new URLSearchParams(location.search).get('intLite') !== '0';
 const fbm = Fn(([p]: [N]) => noise2(p).mul(0.55).add(noise2(p.mul(2.7)).mul(0.3)).add(noise2(p.mul(7.1)).mul(0.15)));
+/**
+ * Where grime is looked up: xy = the surface in metres (a wall: along it and up; a floor or ceiling: x and z), z = 1 on a wall.
+ * Wrapped before hashing (see fbm). It used to add height to both x and z, so every stain on a wall ran diagonally.
+ */
+const grimeAt = (): N => { const n = abs(normalWorld), wall = step(n.y, float(0.5)); return vec3(mod(mix(positionWorld.xz, vec2(mix(positionWorld.x, positionWorld.z, step(n.z, n.x)), positionWorld.y), wall), float(37)), wall); };
+/** soft blotches; on a wall also runs that go straight down, narrow across and metres long */
+const grimeOf = (w: N): N => fbm(w.xy.mul(vec2(0.9, mix(float(0.9), float(0.55), w.z)))).mul(0.6).add(fbm(w.xy.mul(mix(vec2(4.3, 4.3), vec2(2.3, 0.2), w.z))).mul(0.4));
 /** grout/line mask: 1 on tile, 0 in a line of width w (in cell units) */
 const lines = Fn(([f, w]: [N, N]) => {
   const a = smoothstep(float(0), w, f.x).mul(smoothstep(float(0), w, float(1).sub(f.x)));
@@ -498,8 +505,8 @@ function albedoNode(ultra = false) {
     if (!LITE) {
       // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
       // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
-      const wp = mod(positionWorld.xz.add(positionWorld.y.mul(0.37)), float(37));
-      const grime = fbm(wp.mul(0.9)).mul(0.6).add(fbm(wp.mul(4.3)).mul(0.4));
+      const wp = grimeAt();
+      const grime = grimeOf(wp);
       const wear = pat.z.mul(smoothstep(0.35, 0.85, grime)).mul(0.35);
       // water stains on ceilings and upper walls: tide-marked rings (dark edge, paler centre) that grow with wear (grade)
       const ceilingish = smoothstep(-0.4, -0.8, normalWorld.y);
@@ -517,10 +524,10 @@ function albedoNode(ultra = false) {
     // x15 lever 2' (PERF: interiors are fragment-bound): the same terms, each computed only where it can show. Grime needs
     // wear (pat.z), the stains a worn ceiling, the fallen plaster a derelict one; 12 noise lookups a pixel were paid
     // everywhere. Identical output where a term is zero; ?intLite=0 restores the old path
-    const wp = mod(positionWorld.xz.add(positionWorld.y.mul(0.37)), float(37));
+    const wp = grimeAt();
     const res = vec3(col).toVar();
     If(pat.z.greaterThan(0.001), () => {
-      const grime = fbm(wp.mul(0.9)).mul(0.6).add(fbm(wp.mul(4.3)).mul(0.4));
+      const grime = grimeOf(wp);
       const wear = pat.z.mul(smoothstep(0.35, 0.85, grime)).mul(0.35);
       res.assign(col.mul(float(1).sub(wear)));
       If(pat.z.greaterThan(0.55).and(normalWorld.y.lessThan(-0.4)), () => {
