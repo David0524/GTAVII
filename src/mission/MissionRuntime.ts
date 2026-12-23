@@ -345,6 +345,23 @@ export class MissionRuntime {
     return true;
   }
 
+  /**
+   * Nothing of the story can be done today, only from a later day: that day, and the job that opens on it (the earliest).
+   * Null while a story job runs or any is open today, at whatever hour.
+   */
+  storyGap(): { date: string; minutes: number; mission: string } | null {
+    if (this.active) return null;
+    const today = this.host.clock().date, st = this.host.state(); let best: { date: string; minutes: number; mission: string } | null = null;
+    for (const m of this.missions.values()) {
+      if (!isMain(m) || isDone(st.missions[m.id])) continue;
+      const r = m.requires ?? {}, from = r.dateRange?.[0];
+      if (!this.requirementsMet({ ...m, requires: { ...r, dateRange: undefined, timeWindow: undefined } })) continue;
+      if (!from || from <= today) return null;
+      if (!best || from < best.date) best = { date: from, minutes: r.timeWindow ? hm(r.timeWindow[0]) : 9 * 60, mission: m.id };
+    }
+    return best;
+  }
+
   /** The date the calendar may not pass (worldClock.nextPinnedDate): the earliest last day of a story job still to do. */
   pinnedDate(): string | null {
     const st = this.host.state(); let d: string | null = null;
