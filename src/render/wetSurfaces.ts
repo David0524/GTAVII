@@ -7,9 +7,10 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type * as THREE from 'three/webgpu';
-import { Fn, If, abs, cameraPosition, float, max, mix, mx_noise_float, normalWorld, positionWorld, smoothstep, step, vec3 } from 'three/tsl';
+import { Fn, If, abs, cameraPosition, float, max, mix, mx_noise_float, normalWorld, output, positionWorld, smoothstep, step, vec3, vec4 } from 'three/tsl';
 import { canopyAt } from './RainShelter';
 import { wetMapAt, wetU } from './wetness';
+import { FILM_MASK } from './WetReflections';
 
 /** `drink`: colour multiplier when soaked; `gloss`: how much smoother (roughness taken off) */
 export interface Soak { drink: number; gloss: number; /** false: no runs (a shell whose windows share the material) */ runs?: boolean; /** the material's glow is its own albedo lit by lamps, so it darkens too */ glow?: boolean }
@@ -29,8 +30,8 @@ const wallWater = (runs: boolean): any => Fn(() => {
     const ground: any = wetMapAt(P.xz.add(n.xz.mul(1.2))).g.add(wetU.baseY), h: any = P.y.sub(ground), along: any = P.x.mul(abs(n.z)).add(P.z.mul(abs(n.x)));
     const patchy: any = mx_noise_float(vec3(along.mul(0.9), P.y.mul(0.6), 3.1));
     const splash: any = smoothstep(2.3, 0.1, h.add(patchy.mul(0.9))).mul(step(-1, h)), top: any = smoothstep(0.45, 0.8, n.y);
-    const damp: any = float(0.16).add(patchy.mul(0.1)).toVar();
-    if (runs) damp.assign(max(damp, smoothstep(0.22, 0.5, mx_noise_float(vec3(along.mul(6), P.y.mul(0.2), 9.1))).mul(smoothstep(-0.15, 0.35, mx_noise_float(vec3(along.mul(0.5), P.y.mul(0.12), 5.7)))).mul(0.8)));
+    const damp: any = float(0.2).add(patchy.mul(0.12)).toVar();
+    if (runs) damp.assign(max(damp, smoothstep(0.12, 0.42, mx_noise_float(vec3(along.mul(6), P.y.mul(0.2), 9.1))).mul(smoothstep(-0.15, 0.35, mx_noise_float(vec3(along.mul(0.5), P.y.mul(0.12), 5.7))))));
     const covered: any = step(P.y.add(0.4), canopyAt(P.xz.add(n.xz.mul(0.5)))).mul(step(n.y, 0.5));
     k.assign(max(max(splash, top), damp).mul(smoothstep(0, 0.6, wetU.wet)).mul(near).mul(float(1).sub(covered.mul(0.85))));
   });
@@ -47,6 +48,13 @@ function soak(m: THREE.MeshStandardNodeMaterial, k: any, o: Soak) {
 }
 export const wetWall = <M extends THREE.Material>(m: M, o: Soak): M => soak(m as unknown as THREE.MeshStandardNodeMaterial, wallWater(o.runs !== false).toVar(), o) as unknown as M;
 
+/** level ground outside the street's own material (park paths, lawn). `mirror` 0..1: how much of the reflection pass it takes
+ *  (render/WetReflections.ts); 0 for grass. Call before a fill that is built from colorNode */
+export function wetFloor<M extends THREE.Material>(m: M, o: { drink: number; gloss: number; mirror?: number }): M {
+  const n: any = mx_noise_float(vec3(positionWorld.x.mul(0.9), positionWorld.z.mul(0.9), 2.2)), k: any = smoothstep(0, 0.6, float(wetU.wet).add(n.mul(0.15).mul(step(0.001, wetU.wet)))).toVar();
+  if (o.mirror) (m as any).outputNode = vec4((output as any).rgb, float(1).sub(k.mul(o.mirror * FILM_MASK).mul(n.mul(0.6).add(0.7)).mul(wetU.ssr)));
+  return soak(m as unknown as THREE.MeshStandardNodeMaterial, k, { drink: o.drink, gloss: o.gloss }) as unknown as M;
+}
 /** trunks and limbs: rain runs down the furrows (call before lamp light is added, or pass glow) */
 export function wetBark<M extends THREE.Material>(m: M, glow = false): M {
   const k: any = Fn(() => {

@@ -10,7 +10,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, abs, float, fract, floor, int, mix, positionWorld, step, texture, uniform, uniformArray, vec2, vec4 } from 'three/tsl';
+import { Fn, abs, float, fract, floor, int, mix, positionWorld, smoothstep, step, texture, uniform, uniformArray, vec2, vec4 } from 'three/tsl';
 
 const TILE = 64, RES = 256, SIDE = 3, SPAN = TILE * SIDE, N = RES * SIDE, TOP = 420, CUT = 9;
 /** frames between two tiles: a car at 20 m/s needs six every ~190 frames */
@@ -31,11 +31,11 @@ const topAt = (map: any, xz: any): any => {
 export const roofAt = (xz: any): any => topAt(roofMap, xz);
 /** the topmost surface below 9 m: awnings, marquees, scaffolds */
 export const canopyAt = (xz: any): any => topAt(canopyMap, xz);
-/** 0 open sky .. 1 covered, for a point on the ground; soft over one texel */
+/** 0 open sky .. 1 covered, for a point on the ground. Asked 35 cm to all four sides: a sill or a sign on the wall keeps
+ *  nothing dry, an awning does */
 export const shelterAt = Fn(([xz, y]: any[]) => {
-  const T = TILE / RES, q: any = xz.div(T).sub(0.5), f: any = fract(q), c: any = floor(q).add(0.5);
-  const at = (dx: number, dz: number): any => step(y.add(1.6), topAt(canopyMap, c.add(vec2(dx, dz)).mul(T)));
-  return mix(mix(at(0, 0), at(1, 0), f.x), mix(at(0, 1), at(1, 1), f.x), f.y);
+  const at = (dx: number, dz: number): any => step(y.add(1.6), topAt(canopyMap, xz.add(vec2(dx, dz)))), r = 0.35;
+  return smoothstep(0.7, 1, at(r, r).add(at(-r, r)).add(at(r, -r)).add(at(-r, -r)).mul(0.25));
 });
 
 export class RainShelter {
