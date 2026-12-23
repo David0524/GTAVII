@@ -5,7 +5,9 @@ Set: engine 70fa1d27, UI 4c021527 with cinematics 174513b7, interiors 6c7fa941, 
 **M1 does not pass.** The robber could not be beaten: he stood inside the front desk's counter and 362 blows did not reach him. The bot put him
 down itself. Cause and fix: patch 73.
 
-**M2 was played with no skipped step and no jump, but two scenes have no picture that proves them.** Mr. Hollis's talk in room 1112 was over before
+**M2 was not played from its start.** The bot jumped to the start of M2 (from the sofa to the lobby's street door) and set the clock forward to its
+opening hour, and did not write either down. That holds for M2 in runs pl10 and pl11 as well. From its first step to its end there is no jump. Two scenes
+have no picture that proves them. Mr. Hollis's talk in room 1112 was over before
 the bot stopped walking (a fault of the bot, corrected). The movers are not in the picture of the fight (the bot now takes one face to face).
 
 | Picture | What it shows |

@@ -741,3 +741,8 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - The turn away from something at the edge of the frame, in the first second after a placement, no longer turns the lens into a pillar (it leapt 1.67 m in a step).
 - **Measured** with the new `tools/gameplay/cameraCheck.ts`, the real camera in the story's rooms, 1,902 views: jammed (arm under 1.3 m) 14.4% before, 4.1% after. The arm is 4.15 m on average, before 3.69 m.
 - **Checked:** 867 tests, 861 pass, 0 fail; tsc clean. **Not seen in the browser yet**: the run now playing has it.
+
+## 2026-12-23: the bot's unwritten jumps
+
+- `storyRun.cjs` jumped in four places without writing it down: to a mission's start, to its giver, to the mission's car, and to the subject of a photograph. The mission play chat found three of them; the fourth, the start, was in M2 of runs pl10, pl11 and pl12.
+- With BOT_PLAY it now walks. A walk that fails is written as JUMPED and counts against the verdict, a jump at the start too. A clock set by the bot is written down as well.

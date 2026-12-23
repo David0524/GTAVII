@@ -15,3 +15,9 @@ is the proof that this part sees something.
 
 It does not see scenes out of doors, people who move, what a body looks like, or light. A clean check is no picture: a mission passes only when every
 scene has been looked at.
+
+## In the street
+
+`node --import tsx tools/gameplay/outdoorCheck.ts all out.json docs/scene_check/known_outdoor.json`. On narrative 4b8440e94 with gameplay 75: 135 scenes,
+133 clean. Left: M25 o4 (Mayhew at the wheel of his car needs a seat in it) and M26 o7 (Gus Wilkie mostly out of the picture when the lead comes from
+one of the four sides).
