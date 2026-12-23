@@ -14,7 +14,7 @@ function runClear(s: ShopShell, side: 'x0' | 'x1', depth: number, along0: number
   return side === 'x0' ? [front - s.z0, Math.max(0.4, len - cut)] : [along0, Math.max(0.4, len - cut)];
 }
 import { wallFrame } from './food';
-import { beautyHero, pawnHero, pledges, nearZ } from './sliceHero';
+import { beautyHero, pawnHero, salonBasin, pledges, nearZ } from './sliceHero';
 import type { ShopKind } from '../catalog';
 
 /** the vertical slice's units: their hero dressing (sliceHero.ts) replaces a few generic props below */
@@ -81,12 +81,12 @@ export function genBarber(c: GenCtx, beauty = false) {
   const hero = beauty && SLICE_ID.test(c.unit.id);   // sliceHero.ts brings its own mirrors, chairs and dryers
   const mf = wallFrame(s, side, 1.4, 0.02);
   if (!hero) P.pbox(k, mf, 0, 1.0, 0, n * 1.6, 1.9, 0.02, M.mirror, { occlude: false });
-  P.pbox(k, mf, 0, 0.92, -0.25, n * 1.6, 0.96, 0.02, M.formicaCream, { occlude: false });
+  if (!hero) P.pbox(k, mf, 0, 0.92, -0.25, n * 1.6, 0.96, 0.02, M.formicaCream, { occlude: false });
   for (let q = 0; q < n; q++) {
     const z = side === 'x1' ? s.z1 - 1.4 - q * 1.6 - 0.8 : s.z0 + 1.4 + q * 1.6 + 0.8;
     if (hero) { /* beautyHero */ } else if (beauty) { P.chromeChair(k, { x: mx + sx * 1.0, z, yaw: side === 'x1' ? -Math.PI / 2 : Math.PI / 2 }, M.vinylGreen); k.cyl(mx + sx * 1.15, 1.1, z, 0.25, 0.35, M.chrome, 12, { r1: 0.18 }); }
     else P.barberChair(k, { x: mx + sx * 1.0, z, yaw: side === 'x1' ? -Math.PI / 2 : Math.PI / 2 });
-    P.sink(k, { x: mx + sx * 0.3, z: z + 0.6, yaw: side === 'x1' ? -Math.PI / 2 : Math.PI / 2 });
+    if (hero) salonBasin(k, mx, sx, z + 0.8); else P.sink(k, { x: mx + sx * 0.3, z: z + 0.6, yaw: side === 'x1' ? -Math.PI / 2 : Math.PI / 2 });
     k.slot(beauty ? 'beautician' : 'barber', mx + sx * 1.6, 0, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2);
     k.marker('service', mx + sx * 1.0, 0.47, z, beauty ? 'set and dry' : 'haircut and shave');
     if (r.chance(0.5)) k.slot('customer_chair', mx + sx * 1.0, 0.47, z, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);

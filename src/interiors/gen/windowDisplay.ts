@@ -100,8 +100,8 @@ export function shopAge(c: GenCtx) {
   const ci = k.cells.findIndex((cc) => cc.name === 'shop'); if (ci < 0) return;
   const [x0, , z0, x1, H, z1] = k.cells[ci].box as number[];
   k.fillOf(ci, 0.3);
-  // the tubes a little dimmer and warmer (period lamps, aged diffusers): falloff and dark corners instead of an even wash
-  for (const L of k.lights) if (L.cell === ci) { L.intensity *= 0.8; L.color = [L.color[0], L.color[1] * 0.93, L.color[2] * 0.82]; }
+  // the tubes a little dimmer (aged diffusers; no color shift, the lamps keep their own white): falloff and dark corners instead of an even wash
+  for (const L of k.lights) if (L.cell === ci) { L.intensity *= 0.76; }
   const pv = k.cur; k.use(ci);
   const DIRT = tint(M.concrete, '#3e362c');
   for (const [wx, nx] of [[PARTY, 1], [u.w - PARTY, -1]] as [number, number][]) {

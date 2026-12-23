@@ -105,12 +105,17 @@ export function nearAtlasMaterial(): THREE.MeshBasicNodeMaterial { return nearPa
 type NearMap = Map<THREE.Texture, { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] }>;
 /** what is on the near page now, so a picture that loads later (salon prints, magazine photographs) is copied there too */
 const nearCards = new Map<THREE.Texture, { rect: Rect; version: number }>();
-let nearJob: { texs: THREE.Texture[]; i: number; out: NearMap } | null = null;
+let nearJob: { texs: THREE.Texture[]; i: number; out: NearMap; fit: number } | null = null;
+const nearSize = (t: THREE.Texture, fit: number): [number, number] => { const im = t.image as { width: number; height: number } | undefined; if (!im?.width) return [0, 0]; const s = Math.min(1, (NEAR / 4) / Math.max(im.width, im.height)) * fit; return [Math.max(4, Math.round(im.width * s)), Math.max(4, Math.round(im.height * s))]; };
 /** Start packing these (paper) card textures into the near page at full size. The GPU texture keeps its old (4x4) image
  *  until nearAtlasStep finishes, so a half-packed page is never shown. */
 export function nearAtlasStart(texs: THREE.Texture[]) {
   nearCards.clear(); const p = nearPageOf(); p.cv.width = p.cv.height = NEAR; p.x = p.y = p.row = 0;   // resizing clears the canvas
-  nearJob = { texs, i: 0, out: new Map() };
+  // tallest first, and all a little smaller when they would not fit: a card left behind on its 512 page is soft at the door
+  // and costs its own draw. The trial is placement only (no canvas work)
+  const list = [...new Set(texs)].sort((a, b) => nearSize(b, 1)[1] - nearSize(a, 1)[1]); let fit = 1;
+  for (; fit > 0.4; fit *= 0.94) { p.x = p.y = p.row = 0; if (list.every((t) => { const [w, h] = nearSize(t, fit); return !w || place(p, w, h, NEAR); })) break; }
+  p.x = p.y = p.row = 0; nearJob = { texs: list, i: 0, out: new Map(), fit };
 }
 /** Pack cards for up to budgetMs (oversight: spread the entry cost over frames). Returns the material and UV rects once every
  *  card is placed (and flags the upload), else null. Cards that don't fit are left out (they stay on their normal page). */
@@ -119,8 +124,7 @@ export function nearAtlasStep(budgetMs: number): NearMap | null {
   const p = nearPageOf(), j = nearJob, t0 = performance.now();
   while (j.i < j.texs.length && (j.i === 0 || performance.now() - t0 < budgetMs)) {
     const t = j.texs[j.i++], img = t.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) continue;
-    const s = Math.min(1, (NEAR / 4) / Math.max(img.width, img.height)), w = Math.max(4, Math.round(img.width * s)), h = Math.max(4, Math.round(img.height * s));
-    const r = place(p, w, h, NEAR); if (!r) continue;
+    const [w, h] = nearSize(t, j.fit), r = place(p, w, h, NEAR); if (!r) continue;
     p.g.drawImage(img, r.x, r.y, r.w, r.h); nearCards.set(t, { rect: r, version: t.version });
     j.out.set(t, { mat: p.mat, uv: [r.x / NEAR, 1 - (r.y + r.h) / NEAR, (r.x + r.w) / NEAR, 1 - r.y / NEAR] });
   }

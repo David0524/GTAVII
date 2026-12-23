@@ -10,6 +10,8 @@ import { seatWear, antimacassar, tableDressing, mismatch, W as WM } from './wear
 
 export interface Frame { x: number; z: number; yaw: number }
 /** Box in a prop frame (axis-aligned in the frame). */
+/** the city's incandescent lamp color (linear), the engine's INCANDESCENT_RGB (render/lampLight.ts at d6e07f26): one tungsten white for hero lamps */
+export const TUNGSTEN: [number, number, number] = [1.0, 0.72, 0.42];
 export function pbox(k: Kit, f: Frame, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, mat: Mat, o: BoxOpts = {}) {
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, c = Math.cos(f.yaw), s = Math.sin(f.yaw);
   const wx = f.x + cx * c + cz * s, wz = f.z - cx * s + cz * c;

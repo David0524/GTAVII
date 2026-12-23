@@ -13,7 +13,7 @@ import { sunPosition } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
 import { ART_TEXT, type ArtText } from '../artText';
 import * as THREE from 'three/webgpu';
-import { pass, min, vec4, lights } from 'three/tsl';
+import { pass, min, vec3, vec4, mix, luminance, renderOutput, lights } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import RAPIER from '../../shared/rapier';
 import { createRenderer } from '../../engine/renderer';
@@ -277,10 +277,12 @@ export async function runInteriorsTest() {
     await show(galleryKind, +(params.get('n') ?? 0), params.has('cam') ? 'cam' : (params.get('view') as 'door' | 'back') ?? 'door');
     // ?bloom=1: the engine's bloom (PostFX: lamps over the 1.2 threshold flare, strength 0.38), so a board shows bulbs as they read in game
     let post: THREE.PostProcessing | null = null;
-    if (params.get('bloom') === '1') {
+    // &look=hdr: the engine's neutral look (render/look.ts at d6e07f26: AgX, contrast power 1.2, saturation 1.25, bloom at 0.6)
+    const hdr = params.get('look') === 'hdr'; if (hdr) renderer.toneMapping = THREE.AgXToneMapping;
+    if (params.get('bloom') === '1' || hdr) {
       post = new THREE.PostProcessing(renderer);
-      const col = pass(scene, camera).getTextureNode('output');
-      post.outputNode = col.add(bloom(min(vec4(col), vec4(3, 3, 3, 1)), 1, 0.45, 1.2).mul(+(params.get('bloomK') ?? 0.38)));
+      const col = pass(scene, camera).getTextureNode('output'), sum = col.add(bloom(min(vec4(col), vec4(3, 3, 3, 1)), 1, 0.45, 1.2).mul(+(params.get('bloomK') ?? (hdr ? 0.228 : 0.38))));
+      if (hdr) { post.outputColorTransform = false; const c = renderOutput(sum).rgb.clamp(0, 1).pow(vec3(1.2)); post.outputNode = vec4(mix(vec3(luminance(c)), c, 1.25).clamp(0, 1), 1); } else post.outputNode = sum;
     }
     renderer.setAnimationLoop(() => { fly.update(1 / 60); if (useAtlas) syncCardAtlas(); if (post) post.render(); else renderer.render(scene, camera); const i = renderer.info.render; hud.textContent = `${label}\ndraws ${i.drawCalls}${useAtlas ? `  card atlas ${cardAtlasInfo().size}² x${cardAtlasInfo().pages}` : ''}`; frames.push(16); });
     debug.ready = true;

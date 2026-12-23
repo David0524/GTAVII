@@ -22,8 +22,8 @@ import * as FS from './foreshadow';
 import * as CV from '../../kit/civic';
 import { towerLayout } from '../../layout';
 
-const WALLPAPER = tint(M.wallpaper, '#5e2c22');   // photoreal pass v3: smoke-browned oxblood (the refs' maroon cast)
-const NICOTINE = tint(M.plasterCream, '#b89a68');
+const WALLPAPER = tint(M.wallpaper, '#5c4038');   // smoke-browned oxblood; less red than v3's #5e2c22, which went orange under the neutral look
+const NICOTINE = tint(M.plasterCream, '#b3a78d');
 
 export function genArden(c: GenCtx) {
   const { k, unit: u } = c;
@@ -100,7 +100,7 @@ export function genArden(c: GenCtx) {
     for (const [z, t] of [[bz0 + 0.55, 'SHUFFLER BEER'], [bz1 - 1.35, 'RHINEGILT · EXTRA DRY']] as [number, string][]) {
       k.box(wx - 0.02, 2.18, z - 0.4, wx + 0.06, 2.48, z + 0.4, tint(M.black, '#161410'), { occlude: false });
       k.artSlot('sign', wx + 0.062, 2.33, z, 0.76, 0.26, 1, 0, undefined, undefined, 'int.arden.litsign_amber'); const a = k.art[k.art.length - 1]; if (a) a.text = t;
-      k.light(wx + 0.5, 2.2, z, [1.0, 0.7, 0.4], 0.7, 'bulb', undefined, undefined, true);
+      k.light(wx + 0.5, 2.2, z, P.TUNGSTEN, 0.7, 'bulb', undefined, undefined, true);
     }
     k.cyl(wx + 0.02, 2.72, (bz0 + bz1) / 2 - 1.4, 0.17, 0.04, tint(M.black, '#1a1a1a'), 20); 
     k.artSlot('sign', wx + 0.065, 2.72, (bz0 + bz1) / 2 - 1.4, 0.3, 0.3, 1, 0, undefined, undefined, 'int.arden.clock'); { const a = k.art[k.art.length - 1]; if (a) a.text = '11:20'; }
@@ -113,7 +113,7 @@ export function genArden(c: GenCtx) {
     const cxL = dx - 1.27, cz = dz0 + 0.45, BRZ = tint(M.chrome, '#7a6038');
     k.cyl(cxL, 1.1, cz, 0.07, 0.02, BRZ, 12); k.tube([cxL, 1.12, cz], [cxL - 0.02, 1.42, cz + 0.06], 0.008, BRZ, 6); k.tube([cxL - 0.02, 1.42, cz + 0.06], [cxL - 0.08, 1.46, cz + 0.22], 0.008, BRZ, 6);
     k.cyl(cxL - 0.09, 1.38, cz + 0.25, 0.08, 0.09, tint(M.enamelWhite, '#2a4a3a'), 12, { r1: 0.03 }); k.cyl(cxL - 0.09, 1.379, cz + 0.25, 0.07, 0.004, tint(M.bulb, '#ffe0a8', { e: 1.6 }), 12);
-    k.light(cxL - 0.09, 1.34, cz + 0.25, [1.0, 0.68, 0.4], 5.2, 'shade', undefined, 3, true); k.light(cxL - 0.3, 1.3, cz + 0.6, [1.0, 0.7, 0.42], 1.2, 'bulb', undefined, undefined, true);
+    k.light(cxL - 0.09, 1.34, cz + 0.25, P.TUNGSTEN, 5.2, 'shade', undefined, 3, true); k.light(cxL - 0.3, 1.3, cz + 0.6, P.TUNGSTEN, 1.2, 'bulb', undefined, undefined, true);
     k.cyl(cxL + 0.02, 1.1, dz0 + 1.9, 0.05, 0.012, tint(M.black, '#181410'), 14); k.cyl(cxL + 0.02, 1.112, dz0 + 1.9, 0.044, 0.032, tint(M.chrome, '#c8b890'), 14, { r1: 0.012 });
     k.box(cxL - 0.05, 1.1, dz0 + 1.0, cxL + 0.2, 1.108, dz0 + 1.45, tint(M.paper, '#3a1a12'), { occlude: false });
     k.artSlot('notice', cxL + 0.075, 1.1085, dz0 + 1.22, 0.22, 0.4, 0, 0, undefined, undefined, 'int.arden.notice', { yaw: -Math.PI / 2 }); { const a = k.art[k.art.length - 1]; if (a) a.text = 'GUESTS|201 MORENO|305 KANE  PD|410 SHAW|512 DIAZ  PD|618 COLE'; }
@@ -161,8 +161,8 @@ export function genArden(c: GenCtx) {
   }
   // v3 maroon cast (refs 547376/547794): low, dim warm-red fills where the oxblood walls and floor would bounce the lamps,
   // and a fill on the desk front so its silhouette reads outside the lamp pool (stable: no shared-stream rolls)
-  for (const [lx, lz] of [[(x0 + u.w) / 2, WALL_T + 3.0], [(x0 + u.w) / 2, zl - 3.0], [barX + 1.2, (bz0 + bz1) / 2]] as [number, number][]) k.light(lx, 0.6, lz, [1.0, 0.34, 0.24], 0.75, 'bulb', undefined, undefined, true);
-  k.light(dx - 2.3, 1.2, dz0 + 1.2, [1.0, 0.56, 0.38], 0.7, 'bulb', undefined, undefined, true);
+  for (const [lx, lz] of [[(x0 + u.w) / 2, WALL_T + 3.0], [(x0 + u.w) / 2, zl - 3.0], [barX + 1.2, (bz0 + bz1) / 2]] as [number, number][]) k.light(lx, 0.6, lz, P.TUNGSTEN, 0.75, 'bulb', undefined, undefined, true);
+  k.light(dx - 2.3, 1.2, dz0 + 1.2, P.TUNGSTEN, 0.7, 'bulb', undefined, undefined, true);
   { // v4 (oversight: "things in front"): on the bartender's side of the bar top, a pyramid of glasses upside down on a mat,
     // a jar of pickled eggs, a cigar box; a snack clip strip hung at the bar end
     const bx = barX - 0.18, GL = tint(M.glass, '#c8d0c8');
@@ -185,9 +185,9 @@ export function genArden(c: GenCtx) {
   shadeArtCards(k, artStart, [x0 - 0.5, -0.5, WALL_T - 0.5, u.w - PARTY + 0.5, H + 0.5, zl + 0.5]);
   // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
   // and the corners fall away
-  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, [1.0, 0.56, 0.34], 2.4, 'shade'); }
-  k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, [1.0, 0.62, 0.32], 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
-  for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, [1.0, 0.6, 0.36], 2.9, 'shade'); }
+  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, P.TUNGSTEN, 2.4, 'shade'); }
+  k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, P.TUNGSTEN, 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
+  for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, P.TUNGSTEN, 2.9, 'shade'); }
   // photoreal pass (ref NARA 547376): two bare fluorescent tubes on the ceiling over the back bar, greenish, the bottles and
   // the bartender's side lit flat and hard; stable lights (no shared-stream rolls, so the M6/M8 dressing stays put)
   for (const z of [bz0 + 1.3, bz1 - 1.3]) {
