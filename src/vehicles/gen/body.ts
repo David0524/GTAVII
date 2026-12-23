@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GeoBuilder, SLOTS, extractRegions, splitAtPlanes, withInnerSkin, type Slot, type V3, clamp, lerp, pw, smooth } from './builder';
+import { bumperProfile, photoDetails, photoPress, photoSide, photoTop, PHOTO_SEAM } from './photo';
 import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
@@ -55,6 +56,8 @@ export interface GenOptions {
   hero?: boolean;
   /** Hero subdivision level: 1 = standard hero (~40k tris), 2 = close-up tier (ultra: denser curvature, 64-segment wheels). */
   heroSub?: number;
+  /** The reference cars' close-up detail (ModelSpec.photo, gen/photo.ts); hero meshes on High and Ultra. */
+  photo?: boolean;
 }
 
 /** A door cut out of the body: side, z span, hinge point (body space), its own geometry. */
@@ -68,6 +71,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const hoodB = new GeoBuilder();
   if (o.hero) { b.sub = hoodB.sub = o.heroSub ?? 1; b.tubeSegs = hoodB.tubeSegs = 6 + 2 * ((o.heroSub ?? 1) - 1); }
   const lod = o.lod;
+  const ph = o.hero && o.photo ? m.photo : undefined;
   // separate panels that meet at a shallow angle (shoulder, end rolls, end faces) shade as one
   b.crease = hoodB.crease = CREASE;
   const mid = sMid(m);
@@ -92,7 +96,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   if (rearS < L) axles.push({ s: rearS, skirt: !!m.skirts });
   const archR = R + m.archGap;
   const bottomY = (s: number) => {
-    let y = m.sillY;
+    // reference cars: the underside sweeps up behind each bumper instead of hanging below it
+    let y = m.photo ? m.sillY + 0.1 * Math.max(1 - smooth(0.05, 0.6, s), smooth(L - 0.9, L - 0.05, s)) : m.sillY;
     for (const a of axles) {
       const d = Math.abs(s - a.s);
       if (d < archR) {
@@ -126,12 +131,16 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   };
 
   // Heights where the side needs an edge (stripes, wood, two-tone, trim) for crisp boundaries.
+  /** Shut-line grooves pressed into the hero skin: depth, and the rocker gap under the doors. */
+  const GROOVE = 0.011, rockY = m.sillY + 0.062;
+  const photoRows = (y0: number, yb: number) => { const l = Math.min(m.photo!.line, yb - 0.05); return [y0, y0 + 0.02, rockY - 0.005, rockY, rockY + 0.005, lerp(y0, l, 0.3), lerp(y0, l, 0.55), lerp(y0, l, 0.8), l - 0.03, l, l + 0.016, lerp(l, yb, 0.62), yb - 0.03, yb]; };
   const extraY: number[] = [];
   if (m.stripe) extraY.push(...m.stripe);
   if (m.wood) extraY.push(m.wood.y0, m.wood.y1);
   if (m.trim.side) extraY.push(m.trim.side.y - 0.02, m.trim.side.y + 0.02);
   // Row order from the nominal (mid-body) heights.
   const nominal = (lod0: boolean) => {
+    if (ph) return [...photoRows(m.sillY, m.beltY), ...extraY];
     const yb = m.beltY, c = lerp(m.sillY, m.beltY, m.crease);
     return [m.sillY, m.sillY + 0.05, lerp(m.sillY + 0.05, c, 0.5), c, lerp(c, yb - 0.07, 0.5), ...(lod0 ? extraY : []), yb - 0.07, yb - 0.025, yb];
   };
@@ -143,6 +152,11 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     // off below its lip. (An arch-specific profile squeezed the crease-to-shoulder curve into the
     // few centimetres above a tall arch, and the fender top over the wheel shaded crumpled.)
     const hw = halfW(s), y0 = m.sillY, yb = beltAt(s);
+    if (m.photo) {
+      // the skin flares a centimetre toward each wheel opening
+      let fl = 0; for (const a of axles) fl = Math.max(fl, 1 - smooth(archR, archR + 0.09, Math.hypot(s - a.s, Math.max(0, y - R))));
+      return hw * pw(photoSide(y0, yb, Math.min(m.photo.line, yb - 0.05)), y) + 0.009 * fl;
+    }
     const creaseY = lerp(m.sillY, m.beltY, m.crease);
     const arch = false;
     const sh = m.shape ?? {};
@@ -163,6 +177,10 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     return hw * pw(kp, y);
   };
 
+  /** Hood and deck-lid spans, and their cross shut lines (hero reference cars). */
+  const DECK: [number, number] = [m.gh.sC0 + 0.12, L - 0.1];
+  const LID_X = [...(m.hood ?? []), ...DECK];
+  const lidAt = (s: number) => (!!m.hood && s > m.hood[0] - 0.001 && s < m.hood[1] + 0.001) || (s > DECK[0] - 0.001 && s < DECK[1] + 0.001);
   const section = (s: number): Section => {
     const hw = halfW(s), y0 = bottomY(s), yt = topY(s), yb = Math.min(beltAt(s), yt);
     const creaseY = lerp(m.sillY, m.beltY, m.crease);
@@ -170,7 +188,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     // into [y0, yb] and kept monotonic. Dropping rows at the arches (as before) shifted row
     // indices between neighbouring stations, twisting the quads into visible shading bands.
     const cY = Math.max(y0 + 0.02, Math.min(Math.max(y0 + 0.06, creaseY), yb - 0.09));
-    const raw = [y0, y0 + 0.05, lerp(y0 + 0.05, cY, 0.5), creaseY, lerp(cY, yb - 0.07, 0.5), ...extraY, yb - 0.07, yb - 0.025, yb];
+    const raw = ph ? [...photoRows(y0, yb), ...extraY] : [y0, y0 + 0.05, lerp(y0 + 0.05, cY, 0.5), creaseY, lerp(cY, yb - 0.07, 0.5), ...extraY, yb - 0.07, yb - 0.025, yb];
     let prev = -Infinity;
     const ys = SIDE_ORDER(raw.length).map((k) => {
       let y = clamp(raw[k], y0, yb);
@@ -178,7 +196,17 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       return (prev = y);
     });
     const e = endRoll(s);
-    const side: V3[] = ys.map((y) => [sideX(s, y) - e, y, Z(s + rake(s, y))]);
+    // hero reference cars: the door gaps are grooves in the skin (across at the seams, along the rocker)
+    const dip = ph ? (doorSeams.some((d) => Math.abs(d - s) < 0.0008) ? GROOVE : 0) : 0;
+    const inDoors = ph && doorSeams.length > 1 && s > doorSeams[0] - 0.001 && s < doorSeams[doorSeams.length - 1] + 0.001;
+    const side: V3[] = ys.map((y, k) => [sideX(s, y) - e - Math.max(dip, inDoors && y0 < rockY - 0.02 && SIDE_ORDER(raw.length)[k] === 3 ? GROOVE : 0), y, Z(s + rake(s, y))]);
+    if (ph) {
+      const lid = lidAt(s), press = m.hood ? photoPress(s, m.hood) : 0;
+      const cross = lid && LID_X.some((d) => Math.abs(d - s) < 0.0008) ? GROOVE : 0;
+      const pts = photoTop(ph.seam, lid ? GROOVE : 0, press, m.crown);
+      const half: V3[] = [[side[side.length - 1][0], yb, side[side.length - 1][2]], ...pts.map(([f, h], k) => [f > 0 ? hw * f - e - (k < 1 ? dip : 0) : 0, Math.max(k < 2 ? yb + 0.002 : 0, yt + h - e - (k >= PHOTO_SEAM - 1 ? Math.max(0, cross - (k === PHOTO_SEAM - 1 && lid ? GROOVE : 0)) : 0)), Z(s + rake(s, yt))] as V3)];
+      return { s, side, top: [...half, ...half.slice(0, -1).reverse().map((p) => [-p[0], p[1], p[2]] as V3)], under: [[-side[0][0], side[0][1], side[0][2]], side[0]] };
+    }
     const crown = m.crown * (yt > yb + 0.02 ? 1 : 0);
     const topPts: [number, number][] = lod === 0
       ? [[0.968, yb], [0.95, yt], [0.74, yt + crown * 0.5], [0.4, yt + crown * 0.88], [0, yt + crown]]
@@ -212,14 +240,15 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   }
 
   // ---------------------------------------------------------------- stations
-  const st = new Set<number>();
-  if (lod === 0) for (const sd of doorSeams) { st.add(sd); st.add(sd - 0.006); st.add(sd + 0.006); } // doors cut cleanly along their seams
+  const st = new Set<number>(), SEAM_W = ph ? 0.004 : 0.006;
+  if (lod === 0) for (const sd of doorSeams) { st.add(sd); st.add(sd - SEAM_W); st.add(sd + SEAM_W); } // doors cut cleanly along their seams
   else for (const sd of doorSeams) { st.add(sd - 0.004); st.add(sd + 0.004); } // LOD1: a dark 8 mm cell at each door seam (no cut)
-  if (lod === 0 && PASSENGER.has(m.cls)) for (const sd of [m.gh.sC0 + 0.12, L - 0.1]) { st.add(sd); st.add(sd - 0.006); st.add(sd + 0.006); } // deck lid seams
+  if (lod === 0 && PASSENGER.has(m.cls)) for (const sd of ph ? LID_X : DECK) { st.add(sd); st.add(sd - SEAM_W); st.add(sd + SEAM_W); } // deck lid seams
   const n = Math.max(lod === 0 ? 14 : 8, Math.round(L / (lod === 0 ? 0.42 : 0.6)));
   for (let i = 0; i <= n; i++) st.add(L * i / n);
   for (const a of axles) {
-    const k = lod === 0 ? 8 : 2;
+    if (ph) for (let i = 0; i <= 26; i++) st.add(a.s + archR * Math.cos((i / 26) * Math.PI));
+    const k = ph ? 0 : lod === 0 ? 8 : 2;
     for (let i = -k; i <= k; i++) st.add(a.s + (archR * i) / k);
     st.add(a.s - archR - 0.01); st.add(a.s + archR + 0.01);
   }
@@ -237,7 +266,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   // are dropped instead (a dropped seam station left the cut ragged: slivers hanging in the gap)
   const keep = new Set<number>([0, L, ...(m.bed ? [m.bed.s0, m.bed.s1] : [])].map((s) => Math.round(s * 1000) / 1000));
   if (lod === 1) for (const sd of doorSeams) for (const k of [sd - 0.004, sd + 0.004]) keep.add(Math.round(k * 1000) / 1000);
-  if (lod === 0) for (const sd of [...doorSeams, ...(PASSENGER.has(m.cls) ? [m.gh.sC0 + 0.12, L - 0.1] : [])]) for (const k of [sd - 0.006, sd, sd + 0.006]) keep.add(Math.round(k * 1000) / 1000);
+  if (lod === 0) for (const sd of [...doorSeams, ...(PASSENGER.has(m.cls) ? (ph ? LID_X : DECK) : [])]) for (const k of [sd - SEAM_W, sd, sd + SEAM_W]) keep.add(Math.round(k * 1000) / 1000);
   const minGap = lod === 0 ? 0.004 : 0.07;
   const cand = [...new Set([...st].filter((s) => s >= 0 && s <= L).map((s) => Math.round(s * 1000) / 1000))].sort((a, b) => a - b);
   const stations: number[] = [];
@@ -258,6 +287,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const sCell = (i: number) => (stations[i] + stations[i + 1]) / 2;
   const lowerSlot = (s: number, y: number): Slot => {
     if (lod === 1 && doorSeams.some((sd) => Math.abs(s - sd) < 0.0045)) return 'shut'; // the seam cell
+    if (ph && (doorSeams.some((sd) => Math.abs(s - sd) < 0.0041) || (Math.abs(y - rockY) < 0.0051 && s > doorSeams[0] && s < doorSeams[doorSeams.length - 1]))) return 'grille';
     if (m.wood && s > m.wood.s0 && s < m.wood.s1 && y > m.wood.y0 && y < m.wood.y1) return 'wood';
     if (m.stripe && y > m.stripe[0] && y < m.stripe[1]) return 'paint2';
     if (m.twoTone?.(s, y)) return 'paint2';
@@ -274,13 +304,19 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   // Top (hood cells go to the hood builder)
   const topRows = secs.map((c) => c.top);
   const nTop = topRows[0].length;
-  const isHood = (i: number, j: number) => lod === 0 && !!m.hood && sCell(i) > m.hood[0] && sCell(i) < m.hood[1] && j >= 1 && j < nTop - 2;
+  const jS = ph ? PHOTO_SEAM : 1; // first column of the hood and deck panels
+  const isHood = (i: number, j: number) => lod === 0 && !!m.hood && sCell(i) > m.hood[0] && sCell(i) < m.hood[1] && j >= jS && j < nTop - 1 - jS;
+  /** Hero reference cars: the walls of the hood and deck shut-line grooves. */
+  const topGroove = (i: number, j: number) => {
+    if (!ph || !lidAt(sCell(i))) return !!ph && j >= jS && j < nTop - 1 - jS && LID_X.some((d) => Math.abs(d - sCell(i)) < 0.0041);
+    return j === jS || j === jS - 1 || j === nTop - 1 - jS || j === nTop - 2 - jS || (j > jS && j < nTop - 2 - jS && LID_X.some((d) => Math.abs(d - sCell(i)) < 0.0041));
+  };
   // passenger cars with a modelled cabin: no painted deck across the cabin at the belt (it hid the
   // seats and dash from outside the glass); the cabin shell and floor close it instead
   const openCabin = (i: number, j: number) => lod === 0 && PASSENGER.has(m.cls) && sCell(i) > m.gh.sA0 + 0.01 && sCell(i) < m.gh.sC0 - 0.01 && j >= 1 && j < nTop - 2;
   const inBed = (i: number, j: number) => !!m.bed && sCell(i) > m.bed.s0 && sCell(i) < m.bed.s1 && j >= 1 && j < nTop - 2;
-  b.grid(topRows, (i, j) => (isHood(i, j) || openCabin(i, j) || inBed(i, j) ? null : m.twoTone?.(sCell(i), 9) ? 'paint2' : 'paint'), { inside });
-  if (m.hood) hoodB.grid(topRows, (i, j) => (isHood(i, j) ? (m.twoTone?.(sCell(i), 9) ? 'paint2' : 'paint') : null), { inside });
+  b.grid(topRows, (i, j) => (isHood(i, j) || openCabin(i, j) || inBed(i, j) ? null : topGroove(i, j) || (ph && doorSeams.some((d) => Math.abs(d - sCell(i)) < 0.0041) && (j < 2 || j > nTop - 4)) ? 'grille' : m.twoTone?.(sCell(i), 9) ? 'paint2' : 'paint'), { inside });
+  if (m.hood) hoodB.grid(topRows, (i, j) => (isHood(i, j) ? (topGroove(i, j) ? 'shut' : m.twoTone?.(sCell(i), 9) ? 'paint2' : 'paint') : null), { inside });
   // Underside
   b.grid(secs.map((c) => c.under), 'under', { facing: [0, -1, 0] });
   // Pickup bed: inner side walls under the top rails, a floor, the bulkhead behind the cab, the
@@ -332,7 +368,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
 
   // ---------------------------------------------------------------- greenhouse
   greenhouse(b, m, o, Z, halfW, lod);
-  if (lod === 0 && PASSENGER.has(m.cls)) cabin(b, m, Z, halfW, !!o.hero);
+  if (lod === 0 && PASSENGER.has(m.cls)) cabin(b, m, Z, halfW, !!o.hero, !!ph);
   if (lod === 0 && PASSENGER.has(m.cls) && m.hood) engineBay(b, m, Z, halfW, topY);
   if (lod === 0 && TRUCK_CAB.has(m.cls) && m.trim.doors) truckCab(b, m, Z, halfW);
 
@@ -411,7 +447,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     else centers.push(xo);
     const hz = faceZ(0, h.y) - 0.01;
     // housing panel
-    const hsSlot = h.housing ?? 'grille';
+    const hsSlot = h.housing ?? (ph ? 'satin' : 'grille');
     const span = Math.abs(centers[0] - centers[centers.length - 1]);
     for (const sx of [-1, 1]) {
       const cx = sx * (centers[0] + centers[centers.length - 1]) / 2;
@@ -467,8 +503,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   // LOD0 bumpers are their own meshes, so they can sag and come off; LOD1 keeps them in the body
   const bumpFB = lod === 0 ? new GeoBuilder() : b, bumpRB = lod === 0 ? new GeoBuilder() : b;
   if (o.hero) { bumpFB.sub = bumpRB.sub = o.heroSub ?? 1; bumpFB.tubeSegs = bumpRB.tubeSegs = 6 + 2 * ((o.heroSub ?? 1) - 1); }
-  bumper(bumpFB, m.bumper, 'front', m, Z, halfW, lod);
-  bumper(bumpRB, m.rearBumper ?? m.bumper, 'rear', m, Z, halfW, lod, lastCargo ? { s: lastCargo.s1, hw: lastCargo.hw } : undefined);
+  bumper(bumpFB, m.bumper, 'front', m, Z, halfW, lod, undefined, !!ph);
+  bumper(bumpRB, m.rearBumper ?? m.bumper, 'rear', m, Z, halfW, lod, lastCargo ? { s: lastCargo.s1, hw: lastCargo.hw } : undefined, !!ph);
 
   // ---------------------------------------------------------------- rear lamps
   const tail: V3[] = [];
@@ -534,7 +570,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       if (pts.length > 2) b.tubePath('chrome', pts, 0.011, o.hero ? 8 : lod === 0 ? 5 : 3);
     }
     // door shut lines + handles: front edge at the A-pillar foot, a seam at the B-pillar, the rear edge ahead of the rear arch
-    if (m.trim.doors && lod === 0) {
+    if (m.trim.doors && lod === 0 && !ph) {
       const seams = doorSeams.length ? doorSeams : [m.gh.sA0 + 0.03];
       for (const sx of [1, -1]) {
         for (const sSeam of seams) {
@@ -554,7 +590,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         }
       }
     }
-    if (o.hero) heroDetails(b, m, Z, halfW, topY, stations, rearS, archR);
+    if (ph) photoDetails({ b, m, Z, halfW, topY, sideX, screen: (end, xf, v) => screenPoint(m, o, Z, halfW, end, xf, v), axles, archR, doorSeams });
+    else if (o.hero) heroDetails(b, m, Z, halfW, topY, stations, rearS, archR);
   }
 
   // ---------------------------------------------------------------- extras
@@ -566,10 +603,11 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const roofMidZ = Z((gh.sA1 + gh.sC1) / 2);
   for (const e of m.extras) {
     if (e === 'taxiLight') {
-      b.box('trim', 0, roofTop + 0.02, roofMidZ - 0.1, 0.62, 0.04, 0.24);
+      const bx = (sl: Slot, y: number, w: number, h: number, d: number, r: number) => (ph ? b.rbox(sl, 0, y, roofMidZ - 0.1, w, h, d, r) : b.box(sl, 0, y, roofMidZ - 0.1, w, h, d));
+      bx('trim', roofTop + 0.02, 0.62, 0.04, 0.24, 0.014);
       // housing in the body colour with a chrome cap; the lit faces are the two sign decals
-      b.box('paint', 0, roofTop + 0.13, roofMidZ - 0.1, 0.56, 0.18, 0.2);
-      b.box('chrome', 0, roofTop + 0.226, roofMidZ - 0.1, 0.57, 0.012, 0.21);
+      bx('paint', roofTop + 0.13, 0.56, 0.18, 0.2, 0.012);
+      bx('chrome', roofTop + 0.226, 0.57, 0.012, 0.21, 0.005);
       for (const f of [-1, 1]) decals.push({ kind: 'taxiSign', pos: [0, roofTop + 0.13, roofMidZ - 0.1 + f * 0.102], normal: [0, 0, f], w: 0.54, h: 0.16 });
     } else if (e === 'bubble') {
       const segs = lod === 0 ? 14 : 8;
@@ -634,7 +672,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         b.box('trim', hx, hy, hz, 0.06, 0.38, 0.22, sx * 0.25);
         b.box('glass', hx - sx * 0.032, hy, hz, 0.005, 0.34, 0.18, sx * 0.25);
       }
-    } else if ((e === 'mirrorL' || e === 'mirrorsBoth') && lod === 0) {
+    } else if ((e === 'mirrorL' || e === 'mirrorsBoth') && lod === 0 && !ph) {
       const big = !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(m.cls);
       for (const sx of e === 'mirrorsBoth' ? [-1, 1] : [-1]) {
         const x = sx * (halfW(gh.sA0) - gh.beltInset + (big ? 0.18 : 0.06));
@@ -689,7 +727,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   }
   if (bb.pos.length) beacon = bb.build();
   // windscreen wipers, parked along the base of the glass (two arms; split screens get one each)
-  if (lod === 0 && gh.sA0 > 0.01) {
+  if (lod === 0 && gh.sA0 > 0.01 && !ph) {
     const big = m.cls === 'bus' || !PASSENGER.has(m.cls);
     const baseHw = halfW(gh.sA0) - gh.beltInset;
     const len = big ? baseHw * 0.78 : baseHw * 0.62;
@@ -730,12 +768,25 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     decals.push({ kind: m.livery ?? 'icecream', pos: [sx * sideOf(box0), box0.y1 - 0.04 - h / 2, Z((box0.s0 + box0.s1) / 2)], normal: [sx, 0, 0], w: h / 0.42 * (box0.s1 - box0.s0) * 0.85, h });
   }
   if (m.cls === 'taxi') {
+    if (m.photo) {
+      // on the curved panels of a reference car: each decal lies along the skin at its own height
+      const on = (kind: DecalAnchor['kind'], s: number, y: number, w: number, h: number) => {
+        for (const sx of [1, -1]) {
+          const a = sideX(s, y - h * 0.4), c = sideX(s, y + h * 0.4), mid2 = Math.max(sideX(s, y), (a + c) / 2), n = Math.hypot(h * 0.8, c - a);
+          decals.push({ kind, pos: [sx * (mid2 + 0.007), y, Z(s)], normal: [sx * h * 0.8 / n, -(c - a) / n, 0], w, h });
+        }
+      };
+      on('fare', lerp(doorSeams[1], doorSeams[2], 0.36), 0.64, 0.4, 0.2);
+      on('unit', m.sF + archR + 0.2, 0.74, 0.3, 0.1);
+      on('knight', (doorSeams[0] + doorSeams[1]) / 2, 0.645, 0.3, 0.3);
+    } else {
     const sFare = lerp(gh.sA0, gh.sC0, 0.7); // middle of the rear door
     for (const sx of [1, -1]) decals.push({ kind: 'fare', pos: [sx * (sideX(sFare, 0.62) + 0.008), 0.62, Z(sFare)], normal: [sx, 0, 0], w: 0.42, h: 0.21 });
     for (const sx of [1, -1]) decals.push({ kind: 'unit', pos: [sx * (sideX(1.4, 0.68) + 0.008), 0.68, Z(1.4)], normal: [sx, 0, 0], w: 0.34, h: 0.11 });
     // Checkmate Cab knight roundel on each front door
     const sDoor = gh.sA1 + 0.5;
     for (const sx of [1, -1]) decals.push({ kind: 'knight', pos: [sx * (sideX(sDoor, 0.6) + 0.009), 0.6, Z(sDoor)], normal: [sx, 0, 0], w: 0.36, h: 0.36 });
+    }
   }
   if (m.cls === 'police') {
     for (const sx of [1, -1]) decals.push({ kind: 'police', pos: [sx * (sideX(2.6, 0.6) + 0.008), 0.6, Z(2.6)], normal: [sx, 0, 0], w: 0.82, h: 0.2 });
@@ -830,8 +881,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
         if (!lidSlots.has(slot)) return false;
         if (cz < zA + 0.002 || cz > zB - 0.002) return false;
         const sC = cz - Z(0);
-        if (slot === chromeSlot && (Math.abs(cx) > halfW(sC) * 0.8 || cz < zA + 0.04 || cz > zB - 0.04)) return false;
-        return Math.abs(cx) < halfW(sC) * 0.9 && cy > topY(sC) - 0.06 && cy < topY(sC) + m.crown + 0.03;
+        if (slot === chromeSlot && (Math.abs(cx) > halfW(sC) * (ph ? 0.72 : 0.8) || cz < zA + 0.04 || cz > zB - 0.04)) return false;
+        return Math.abs(cx) < halfW(sC) * (ph ? ph.seam - 0.004 : 0.9) && cy > topY(sC) - 0.06 && cy < topY(sC) + m.crown + 0.03;
       }]);
       if (tl.parts[0].index && tl.parts[0].index.count >= 3) { body = tl.rest; trunkLid = { geo: withInnerSkin(tl.parts[0], 'paint', 0.03, [0, -1, 0], /* the skin goes along `dir`: down, under the lid */ { skip: ['chrome', 'taillamp', 'indicator', 'reverse'], rim: 'shut' }), hinge: [0, topY(deck0), zA], z1: zB }; }
     }
@@ -985,7 +1036,7 @@ function truckCab(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: 
   for (const a of [Math.PI / 2, Math.PI / 2 + Math.PI * 2 / 3, Math.PI / 2 - Math.PI * 2 / 3]) b.add('trim', new THREE.BoxGeometry(0.22, 0.022, 0.012).translate(0.11, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(a)), wheelM.clone());
   b.add('trim', new THREE.CylinderGeometry(0.03, 0.035, 0.6, 8), new THREE.Matrix4().makeTranslation(wc.x, wc.y - 0.2, wc.z - 0.22).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 - 0.75)));
 }
-function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, hero = false) {
+function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, hero = false, photo = false) {
   const g = m.gh, belt = m.beltY;
   const hw = halfW((g.sA0 + g.sC0) / 2) - g.beltInset - 0.06;
   const d = m.seats.driver;
@@ -996,14 +1047,18 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
   const dashD = Math.max(0.2, dashFace - (front + 0.02));
   // dash: lower body, padded top with a rolled lip over the instruments, a glovebox line
   b.box('interior', 0, belt - 0.07, dashFace - dashD / 2, hw * 2, 0.26, dashD);
-  b.box('trim', 0, belt + 0.075, dashFace - dashD / 2 + 0.04, hw * 2, 0.04, dashD + 0.02);
+  if (photo) {
+    // the pad rises from the cowl to the lip, under the curved glass (a flat slab cut through its corners)
+    const xs = [-1, -0.6, 0, 0.6, 1];
+    b.grid([[0.0, -0.03], [0.02, 0.02], [0.45, 0.05], [0.85, 0.07], [1, 0.05]].map(([t, h]) => xs.map((x) => [x * hw, belt + h, lerp(front + 0.05 - 0.07 * (1 - x * x), dashFace + 0.03, t)] as V3)), 'trim', { facing: [0, 1, 0] });
+  } else b.box('trim', 0, belt + 0.075, dashFace - dashD / 2 + 0.04, hw * 2, 0.04, dashD + 0.02);
   b.box('trim', 0, belt + 0.05, dashFace + 0.015, hw * 2, 0.05, 0.05); // padded lip
   if (hero) {
     // padded crash pad: a rounded roll along the lip and over the cluster hood, in the interior colour
     b.add('interior', new THREE.CylinderGeometry(0.045, 0.045, hw * 2, 16).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(0, belt + 0.06, dashFace + 0.01));
     b.add('interior', new THREE.CylinderGeometry(0.06, 0.06, 0.52, 16, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), new THREE.Matrix4().makeTranslation(d[0], belt + 0.075, dashFace - 0.03)); // cluster hood
     // defroster grille: a slotted strip at the windshield base
-    for (const sx of [-1, 1]) for (let k = 0; k < 14; k++) b.box('grille', sx * (0.1 + k * 0.028), belt + 0.1, dashFace - dashD + 0.12, 0.012, 0.004, 0.08);
+    for (const sx of [-1, 1]) for (let k = 0; k < 14; k++) b.box('grille', sx * (0.1 + k * 0.028), belt + (photo ? 0.041 : 0.1), dashFace - dashD + (photo ? 0.16 : 0.12), 0.012, 0.004, 0.08);
     // simulated woodgrain strip across the dash face, chrome-edged
     const wx0 = -d[0] * 0.25 + 0.2, wx1 = hw - 0.06, wcx = (wx0 + wx1) / 2, ww = wx1 - wx0; // passenger side, clear of the cluster and radio
     b.box('wood', wcx, belt - 0.005, dashFace + 0.008, ww, 0.045, 0.006);
@@ -1275,11 +1330,24 @@ function slimFrames(m: ModelSpec): ModelSpec['gh'] {
   return { ...g, bands, winV: [Math.max(0.01, g.winV[0] - dv), Math.min(0.98, g.winV[1] + dv)] };
 }
 
+/** Greenhouse half-width at height v (0 belt .. 1 roof edge); a hero reference car's side rolls in under the roof rail. */
+function ghHalf(m: ModelSpec, o: GenOptions, halfW: (s: number) => number, v: number, g = m.gh) {
+  const hwBelt = halfW((g.sA0 + g.sC0) / 2) - g.beltInset, roll = o.hero && o.photo && m.photo ? clamp((v - 0.9) / 0.1, 0, 1) : 0;
+  return lerp(hwBelt, g.roofHalfW, v * 0.65 + v * v * 0.35) - 0.022 * roll * roll;
+}
+/** Roof crown across the car: a parabola, or on a hero reference car a flatter middle that rolls over at the rails. */
+const ghCrown = (o: GenOptions, m: ModelSpec, xf: number) => (o.hero && o.photo && m.photo ? 1 - 0.55 * xf * xf - 0.45 * Math.abs(xf) ** 7 : 1 - xf * xf);
+/** A point on the windshield or the backlight. */
+function screenPoint(m: ModelSpec, o: GenOptions, Z: (s: number) => number, halfW: (s: number) => number, end: 'front' | 'back', xf: number, v: number): V3 {
+  const g = m.gh, front = end === 'front';
+  return [xf * ghHalf(m, o, halfW, v), lerp(m.beltY, g.roofY, v) + g.crown * ghCrown(o, m, xf) * v * v * v, Z((front ? lerp(g.sA0, g.sA1, v) : lerp(g.sC0, g.sC1, v)) + (front ? -1 : 1) * g.bow * (1 - xf * xf))];
+}
 function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) => number, halfW: (s: number) => number, lod: 0 | 1) {
   const g = lod === 1 && PASSENGER.has(m.cls) ? slimFrames(m) : m.gh;
   const vinyl = o.vinyl;
-  const hwBelt = halfW((g.sA0 + g.sC0) / 2) - g.beltInset;
-  const hwAt = (v: number) => lerp(hwBelt, g.roofHalfW, v * 0.65 + v * v * 0.35);
+  const ph = o.hero && o.photo ? m.photo : undefined;
+  const hwAt = (v: number) => ghHalf(m, o, halfW, v, g);
+  const crownF = (xf: number) => ghCrown(o, m, xf);
   const yAt = (v: number) => lerp(m.beltY, g.roofY, v);
   const pillarSlot = (u: number): Slot => (vinyl === 'landau' && u > 0.55 ? 'vinyl' : 'roof');
 
@@ -1299,6 +1367,7 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
   const uList = [...us].sort((a, b2) => a - b2);
   const vs = new Set<number>([0, 1, g.winV[0], g.winV[1]]);
   if (lod === 0) { vs.add(0.5); vs.add(0.4); vs.add(0.72); }
+  if (ph) { vs.add(0.93); vs.add(0.965); vs.add(0.99); }
   if (g.signBand) { vs.add(g.signBand[0]); vs.add(g.signBand[1]); }
   const vList = [...vs].sort((a, b2) => a - b2);
 
@@ -1328,17 +1397,18 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
   }
   // windshield + backlight: columns across the width (xf -1..1)
   const nx = lod === 0 ? 10 : 4;
+  const edge = ph ? [0.985, 0.93, 0.87] : [];
   const xfs: number[] = [];
   const fr = (g.wsFrame ?? 0.05) * (lod === 1 && PASSENGER.has(m.cls) ? 0.6 : 1);
   for (let i = 0; i <= nx; i++) xfs.push(-1 + (2 * i) / nx);
-  xfs.push(-1 + fr, 1 - fr); if (g.splitWindshield) xfs.push(-0.02, 0.02);
+  xfs.push(-1 + fr, 1 - fr); for (const e of edge) xfs.push(e, -e); if (g.splitWindshield) xfs.push(-0.02, 0.02);
   const xList = [...new Set(xfs.map((x) => Math.round(x * 1e4) / 1e4))].sort((a, b2) => a - b2);
   const glassV = (v: number) => v > 0.05 && v < (g.signBand ? g.signBand[0] : 0.95);
   for (const end of ['front', 'back'] as const) {
     const rows = vList.map((v) => xList.map((xf) => {
       const sEdge = end === 'front' ? lerp(g.sA0, g.sA1, v) : lerp(g.sC0, g.sC1, v);
       const bowS = (end === 'front' ? -1 : 1) * g.bow * (1 - xf * xf);
-      return [xf * hwAt(v), yAt(v) + g.crown * (1 - xf * xf) * v * v * v, Z(sEdge + bowS)] as V3;
+      return [xf * hwAt(v), yAt(v) + g.crown * crownF(xf) * v * v * v, Z(sEdge + bowS)] as V3;
     }));
     b.grid(rows, (i, j) => {
       const vc = (vList[i] + vList[i + 1]) / 2, xc = (xList[j] + xList[j + 1]) / 2;
@@ -1360,7 +1430,7 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
     const u = i / nu;
     roofRows.push(xList.map((xf) => {
       const s = lerp(g.sA1 - g.bow * (1 - xf * xf), g.sC1 + g.bow * (1 - xf * xf), u);
-      return [xf * g.roofHalfW, g.roofY + g.crown * (1 - xf * xf), Z(s)] as V3;
+      return [xf * hwAt(1), g.roofY + g.crown * crownF(xf), Z(s)] as V3;
     }));
   }
   b.grid(roofRows, (i) => (vinyl === 'full' || (vinyl === 'landau' && i >= nu / 2) ? 'vinyl' : 'roof'), { inside });
@@ -1530,7 +1600,7 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
 }
 
 // ======================================================================= bumpers
-function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'front' | 'rear', m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, lod: 0 | 1, over?: { s: number; hw: number }) {
+function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'front' | 'rear', m: ModelSpec, Z: (s: number) => number, halfW: (s: number) => number, lod: 0 | 1, over?: { s: number; hw: number }, photo = false) {
   const L = m.L;
   const sEdge = end === 'front' ? 0 : over ? over.s : L;
   const dir = end === 'front' ? -1 : 1; // outward along s
@@ -1560,6 +1630,10 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
   const x0 = -hw + 0.03 + ax;
   for (let k = 1; k <= 4; k++) { const x = lerp(x0, 0, k / 4); half.push({ x, ds: -d - 0.012 * (1 - (x / x0) ** 2), sc: 1 }); }
   const all = [...half, ...half.slice(0, -1).reverse().map((p) => ({ ...p, x: -p.x }))];
+  if (photo) {
+    // the wrap runs along the fender 2 cm clear of it, following the body's plan (it sank into the sheet metal behind the corner)
+    for (const p of all) if (p.ds > 0) p.x = Math.sign(p.x) * Math.max(Math.abs(p.x), halfW(end === 'front' ? p.ds : L - p.ds) * 0.985 + 0.012);
+  }
   const path: V3[] = all.map((p) => [end === 'front' ? p.x : -p.x, bp.y, Z(end === 'front' ? sEdge + p.ds : sEdge - p.ds)]);
   // section [outward, up]: a full face bowed 1.4 cm, rolled lips top and bottom curling back
   const prof: [number, number][] = [];
@@ -1570,6 +1644,7 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
   for (let k = 1; k <= 5; k++) { const u = k / 6; prof.push([0.018 + lip * 0.3 + bow * Math.sin(Math.PI * u), lerp(lip, h - lip, u)]); }
   for (let k = 0; k <= 3; k++) { const t = (k / 3) * Math.PI / 2; prof.push([0.018 - lip * Math.sin(t) + lip * 0.3 * Math.cos(t), h - lip + lip * Math.sin(t)]); }
   prof.push([back, h * 0.94]);
+  if (photo) prof.splice(0, prof.length, ...bumperProfile(h));
   const pc: [number, number] = [-0.01, h * 0.5];
   const rows: V3[][] = path.map((pt, i) => {
     const a = path[Math.max(0, i - 1)], c = path[Math.min(path.length - 1, i + 1)];
@@ -1582,7 +1657,15 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
   b.grid(rows, slot, { closeJ: true, inside: [0, bp.y + h / 2, Z(sEdge) - dir * 0.5] });
   for (const i of [0, rows.length - 1]) b.cap(rows[i], slot, [0, 0, 0].map((_, k) => rows[i][0][k] - rows[i === 0 ? 1 : rows.length - 2][0][k]) as V3);
   const faceZ = Z(sEdge) + dir * (d + 0.012);
-  if (bp.kind === '5mph') {
+  if (photo) {
+    // chrome over-riders with a rubber face, standing on the bar; a rubber strip along the ridge
+    b.sweep('rubber', path.slice(5, -5), [[0.046, h * 0.44], [0.058, h * 0.455], [0.06, h * 0.5], [0.058, h * 0.545], [0.046, h * 0.56]]);
+    for (const sx of [-1, 1]) {
+      const gx = sx * hw * 0.4;
+      b.rbox('chrome', gx, bp.y + h * 0.6, faceZ + dir * 0.034, 0.075, h * 1.34, 0.075, 0.024);
+      b.rbox('rubber', gx, bp.y + h * 0.6, faceZ + dir * 0.073, 0.04, h * 1.08, 0.014, 0.006);
+    }
+  } else if (bp.kind === '5mph') {
     const mid = path.slice(4, -4);
     b.sweep('rubber', mid, [[0.03 + bow, h * 0.38], [0.048 + bow, h * 0.42], [0.048 + bow, h * 0.58], [0.03 + bow, h * 0.62]]);
     // impact guards: rubber-faced uprights

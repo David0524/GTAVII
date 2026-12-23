@@ -87,7 +87,19 @@ const police: ModelSpec = {
 const bancroftCab: ModelSpec = {
   ...bancroft, id: 'bancroft_cab', cls: 'taxi', displayName: 'Ostrander Bancroft Taxi',
   palette: [C.taxi, 0xdfa328, 0xd99c25, 0xe6ad30],
-  trim: { side: { y: 0.6, kind: 'rubber' }, windowFrame: 'chrome', doors: true },
+  // the reference car (photographs of 1974 full-size cabs): an upright, taller greenhouse, a deeper body over smaller
+  // wheel openings, a hood set in between the fenders, curved front and rear glass
+  photo: { line: 0.785, seam: 0.79 },
+  sillY: 0.285, beltY: 0.93, archGap: 0.03, crown: 0.03, noseRake: 0.045,
+  top: [[0, 0.845], [0.06, 0.865], [0.5, 0.88], [1.9, 0.905], [2.05, 0.915], [4.45, 0.92], [4.6, 0.93], [5.3, 0.915], [5.44, 0.895], [5.5, 0.85]],
+  gh: { sA0: 1.98, sA1: 2.62, sC1: 3.94, sC0: 4.5, roofY: 1.4, beltInset: 0.075, roofHalfW: 0.665, crown: 0.045, bow: 0.12, bands: sedanBands(0.46, 0.86), winV: [0.04, 0.9], drip: true },
+  grille: { kind: 'egg', hw: 0.42, y0: 0.55, y1: 0.755, bars: 12 },
+  headlamps: { kind: 'quadRound', y: 0.655, xOut: 0.16, size: 0.155 },
+  taillamps: { kind: 'band', y0: 0.63, y1: 0.77 },
+  bumper: { kind: '5mph', y: 0.33, h: 0.19, depth: 0.17, wrap: 0.42 },
+  rearBumper: { kind: 'chrome', y: 0.35, h: 0.18, depth: 0.14, wrap: 0.42 },
+  seats: carSeats(0.45, 0.69),
+  trim: { side: { y: 0.465, kind: 'rubber' }, windowFrame: 'chrome', doors: true },
   wheelStyle: 'hubcap', whitewall: false,
   extras: ['taxiLight', 'mirrorL', 'antenna'],
   metallicChance: 0, vinylChance: 0,
