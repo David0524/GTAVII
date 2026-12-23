@@ -16,7 +16,7 @@ import { vec4, frontFacing, screenCoordinate, fract, sin, step, texture, uv, att
 import { SkinNodeMaterial, updateCatchLight } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
-import { hairMaterial, hairStrands } from '../render/materials';
+import { DEEP_SKIN, DEEP_SPEC, hairMaterial, hairStrands } from '../render/materials';
 import { strandTangentsSteps } from '../render/meshes';
 import { eyeIsland, eyeColour } from './eyeUV';
 import { JOINT_INDEX as JI } from '../rig';
@@ -955,7 +955,11 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   m.thicknessScaleNode = isCard.select(float(0), float(typeof location !== 'undefined' && location.search.includes('trans0') ? 0 : 0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)).mul(float(1).sub(eyeP)));
   m.thicknessPowerNode = float(3); m.thicknessDistortionNode = float(0.15);
   // (skin's F0 ~2.8%, as on the body: materials.ts characterMaterial. ?oldskinspec)
-  if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) m.specularIntensityNode = isCard.select(float(1), float(0.7));
+  if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) {
+    // (dark skin takes less, or its grazing shine turns it ashen: materials.ts DEEP_SKIN)
+    const toS = (x: number) => (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055), mel = bodyLin ? 1 - (toS(bodyLin[0]) * 0.3 + toS(bodyLin[1]) * 0.59 + toS(bodyLin[2]) * 0.11) : 0, u = Math.min(1, Math.max(0, (mel - DEEP_SKIN[0]) / (DEEP_SKIN[1] - DEEP_SKIN[0]))), deep = u * u * (3 - 2 * u);
+    m.specularIntensityNode = isCard.select(float(1), uniform(0.7 + (DEEP_SPEC - 0.7) * deep));
+  }
   // eye light (ICT corneas): a small catchlight from a soft source just above and left of the camera, as a film eye
   // light. Without an environment to reflect (the theatre at night) dark irises in narrowed lids read as empty sockets
   // (Mrs. Cho, board_cine_09); the catchlight is what makes an eye read as wet and alive. ?noeyelight to compare

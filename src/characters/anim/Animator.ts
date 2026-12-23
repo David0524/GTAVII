@@ -424,7 +424,39 @@ export class Animator {
     }
     const g = this.p.girth ?? 0;
     if (g) { rotLocal(out, JI.upperarm_l, 0, 0, g); rotLocal(out, JI.upperarm_r, 0, 0, -g); }
+    if (!OLD_ARMS && this.restJoints) this.hangArms(out, moveW, crouch, g);
   }
+
+  /**
+   * Free arms hang: the upper arm a little off the ribs, the forearm straight down from the elbow. The idle and the walk held the upper
+   * arms dead vertical (or 15 degrees out, walking) and splayed the forearms 11-18 degrees outward, wrists 50-59 cm apart: gorilla arms,
+   * which pushed the shoulders out under every shirt and jacket (tools/characters/arm-hang.ts). Sideways angle only: the swing stays.
+   * Not over an action, a weapon, a jog, a crouch or a posed idle (hands behind, in the pockets). ?oldarms
+   */
+  private hangArms(out: Pose, moveW: number, crouch: boolean, girth: number) {
+    const J = this.restJoints!, gait = this.uprightW, still = this.idleName === 'idle_relaxed' || this.idleClip === this.c.idle_relaxed || this.idleClip === this.c.idle_heat;
+    let w = this.grounded && !crouch ? (1 - moveW) * (still ? 1 : 0) + moveW * Math.max(0, 1 - gait.jog - gait.sprint) : 0;
+    // (the shoulders' lift goes with every way of standing or walking, posed hands or not)
+    let l = this.grounded && !crouch ? 1 - moveW * Math.min(1, gait.sprint) : 0, free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w);
+    w *= free; l *= free; this.hangW += (w - this.hangW) * 0.25; this.liftW += (l - this.liftW) * 0.25; w = this.hangW; if (w < 0.01 && this.liftW < 0.01) return;
+    for (let i = 0; i < 4; i++) QT[i] = out.q[JI.pelvis * 4 + i];
+    for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) mulQ(QT, QT, 0, out.q, j * 4);
+    for (const s of [1, -1]) {
+      const cl = s > 0 ? JI.clavicle_l : JI.clavicle_r, up = s > 0 ? JI.upperarm_l : JI.upperarm_r, lo = s > 0 ? JI.lowerarm_l : JI.lowerarm_r, ha = s > 0 ? JI.hand_l : JI.hand_r;
+      // (the collarbones drooped 14 degrees: shoulders sloping into a round cap)
+      rotLocal(out, cl, 0, 0, s * ARM_HANG.lift * this.liftW); if (w < 0.01) continue; mulQ(QP, QT, 0, out.q, cl * 4);
+      for (const [j, child, want] of [[up, lo, ARM_HANG.upper + girth * 0.6], [lo, ha, ARM_HANG.fore + girth * 0.3]] as const) {
+        mulQ(QC, QP, 0, out.q, j * 4); rotV(VD, QC, J[child * 3] - J[j * 3], J[child * 3 + 1] - J[j * 3 + 1], J[child * 3 + 2] - J[j * 3 + 2]);
+        const side = Math.atan2(VD[0] * s, Math.max(0.02, -VD[1])), d = (want - side) * w * s; // (+ = away from the body)
+        // turned about the body's forward axis: local' = parent^-1 . Rz(d) . parent . local
+        const c = Math.cos(d / 2), n = Math.sin(d / 2); rotV(VD, [-QP[0], -QP[1], -QP[2], QP[3]], 0, 0, 1);
+        QR[0] = VD[0] * n; QR[1] = VD[1] * n; QR[2] = VD[2] * n; QR[3] = c;
+        for (let i = 0; i < 4; i++) QC[i] = out.q[j * 4 + i]; mulQ(QC, QR, 0, QC, 0); for (let i = 0; i < 4; i++) out.q[j * 4 + i] = QC[i];
+        mulQ(QP, QP, 0, out.q, j * 4);
+      }
+    }
+  }
+  private hangW = 1; private liftW = 1;
 
   /** UAL clips: pelvis absolute (scaled to this body); authored: relative to rest. */
   private sampleAbs(ci: number, t: number): Pose {
@@ -519,6 +551,20 @@ export function mirror(p: Pose) {
   p.pelvis[0] = -p.pelvis[0];
 }
 /** Pre-multiply a small parent-frame rotation (radians, XYZ) onto a joint. */
+/** out = a . b (out may be a or b) */
+function mulQ(out: number[], a: ArrayLike<number>, ao: number, b: ArrayLike<number>, bo: number) {
+  const ax = a[ao], ay = a[ao + 1], az = a[ao + 2], aw = a[ao + 3], bx = b[bo], by = b[bo + 1], bz = b[bo + 2], bw = b[bo + 3];
+  out[0] = aw * bx + ax * bw + ay * bz - az * by; out[1] = aw * by - ax * bz + ay * bw + az * bx; out[2] = aw * bz + ax * by - ay * bx + az * bw; out[3] = aw * bw - ax * bx - ay * by - az * bz;
+}
+/** out = q . v . q^-1 */
+function rotV(out: number[], q: ArrayLike<number>, x: number, y: number, z: number) {
+  const tx = 2 * (q[1] * z - q[2] * y), ty = 2 * (q[2] * x - q[0] * z), tz = 2 * (q[0] * y - q[1] * x);
+  out[0] = x + q[3] * tx + q[1] * tz - q[2] * ty; out[1] = y + q[3] * ty + q[2] * tx - q[0] * tz; out[2] = z + q[3] * tz + q[0] * ty - q[1] * tx;
+}
+const QT = [0, 0, 0, 1], QP = [0, 0, 0, 1], QC = [0, 0, 0, 1], QR = [0, 0, 0, 1], VD = [0, 0, 0];
+/** sideways angles of free arms (radians, + away from the body) */
+const ARM_HANG = { upper: 0.115, fore: 0.03, lift: typeof location !== 'undefined' && location.search.includes('lift=') ? +new URLSearchParams(location.search).get('lift')! : 0.1 };
+const OLD_ARMS = typeof location !== 'undefined' && location.search.includes('oldarms');
 export function rotLocal(p: Pose, j: number, x: number, y: number, z: number) {
   if (!x && !y && !z) return;
   const c1 = Math.cos(x / 2), s1 = Math.sin(x / 2), c2 = Math.cos(y / 2), s2 = Math.sin(y / 2), c3 = Math.cos(z / 2), s3 = Math.sin(z / 2);

@@ -33,6 +33,8 @@ const OLD_EYE = typeof location !== 'undefined' && location.search.includes('old
 const OLD_SCALP = typeof location !== 'undefined' && location.search.includes('oldscalp');
 const OLD_SPECKLE = typeof location !== 'undefined' && location.search.includes('oldspeckle');
 const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
+/** melanin (1 - the tone's luminance) from which skin counts as dark, and its specular strength there (0.7 for the rest) */
+export const DEEP_SKIN = typeof location !== 'undefined' && location.search.includes('oldashen') ? [8, 9] : [0.5, 0.72], DEEP_SPEC = typeof location !== 'undefined' && location.search.includes('deepspec=') ? +new URLSearchParams(location.search).get('deepspec')! : 0.35;
 /** ?oldskin: skin before board 131 (noise-bump pores, even sine forehead lines, no T-zone or eyelid tint) */
 const OLD_SKIN = typeof location !== 'undefined' && location.search.includes('oldskin');
 
@@ -346,10 +348,13 @@ export function characterMaterial(): SkinNodeMaterial {
     m.normalNode = normalize(abs(det).mul(N).sub(grad));
   }
   // polyester/satin sheen; skin peach fuzz
-  m.sheenNode = kind.equal(KIND.cloth).select(vec3(m0.w.mul(0.35)), kind.equal(KIND.skin).select(vec3(0.04), vec3(0)));
+  // (less on dark skin: white fuzz and the grazing shine weigh as much as its own colour, and turned it ashen under a face light:
+  // Odessa, Walter, WS9's board. The same for heads: rocketbox.ts. ?oldashen)
+  const deep = smoothstep(DEEP_SKIN[0], DEEP_SKIN[1], m1.y);
+  m.sheenNode = kind.equal(KIND.cloth).select(vec3(m0.w.mul(0.35)), kind.equal(KIND.skin).select(vec3(float(0.04).mul(float(1).sub(deep))), vec3(0)));
   // skin's specular reflectance is ~2.8% at normal incidence (IOR ~1.4), not the default 4% (1.5): at 4% the shoulders and back
   // read wet and plastic in the back views (oversight on board 158). ?oldskinspec
-  if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) m.specularIntensityNode = kind.equal(KIND.skin).select(float(0.7), float(1));
+  if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) m.specularIntensityNode = kind.equal(KIND.skin).select(mix(float(0.7), float(DEEP_SPEC), deep), float(1));
   m.sheenRoughnessNode = float(0.45);
   m.clearcoatNode = kind.equal(KIND.eye).or(kind.equal(KIND.lens)).select(float(1), float(0));
   m.clearcoatRoughnessNode = float(0.03);
