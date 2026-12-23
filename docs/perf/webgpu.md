@@ -67,7 +67,7 @@ The stand-in canvas never presents, so nothing makes the page wait. Control: a p
 
 **Ultra, 640x360, standing, 90 s (about 8 frames):** GPU process 3.03 -> 3.05 GB, buffers 195 -> 202 MB, textures 708 MB, no errors, no refused pipelines.
 
-**Pictures at 14:00, start view, 640x360:** img/webgpu-6037f1df-high-14h.png and img/webgpu-6037f1df-ultra-14h.png. Building and tree shade falls across the street in both. The near people stand in or at the edge of that shade, so these do not show whether people cast shadows. The same man (tan shirt, brown trousers) stands with his arms straight out in both.
+**Pictures at 14:00, start view, 640x360:** img/webgpu-6037f1df-high-14h.png and img/webgpu-6037f1df-ultra-14h.png. Building and tree shade falls across the street in both. The near people stand in or at the edge of that shade, so these do not show whether people cast shadows. The man with his arms straight out in both is most likely the player character, left at the spawn while the free camera is used (street crowd, 12-23: same clothes, same spot, in every free-camera shot on both backends; not seen in on-foot shots). Not a pedestrian and not a WebGPU fault.
 
 ## Clothing fix from characters (12-23)
 `claude/characters-74-varyings` @ bfb69c3d8, one commit on f4bbefd1: garmentMaterial goes from 16 to 14 inputs plus front_facing. Owner's figures, not re-measured: failed pipelines 4 -> 0 on WebGPU High with the default device limit, the highest of 123 fragment layouts is 14, pixel-identical on WebGL2 in two test shots. The opening cutscene was not run. `tools/characters/varyings.ts` (on characters' main) fails above 15.
