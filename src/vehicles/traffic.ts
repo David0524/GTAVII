@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, vehicleSkyNode, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
-import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, rearOpenTexture, REAR_TEX } from './gen/decals';
+import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
 import { sMid } from './gen/spec';
 import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
@@ -315,7 +315,7 @@ export class TrafficRenderer {
           return m;
         };
         liveryUV(parts.fixed, spec);
-        if (lodLevel === 1 && spec?.cls === 'taxi') parts.fixed = withCabRoundels(parts.fixed, getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod0.decals);
+        if (lodLevel === 1 && spec?.cls === 'taxi') parts.fixed = withCabDecals(parts.fixed, getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod0.decals);
         boxAttr(parts.body, spec); boxAttr(parts.fixed, spec);
         // PERF 15x L1: one mesh and one draw for body, trim and lamps (vertex 'seg' picks the look); ?vehmerge=0 three
         const merged = this.mats.merged;
@@ -726,7 +726,7 @@ function mergedLook(halfAtlas: boolean, movingU: any): THREE.Material {
   m.roughnessNode = mix(mix(a.roughnessNode, f.roughnessNode, isF), float(0.2), isL);
   m.metalnessNode = mix(mix(a.metalnessNode, f.metalnessNode, isF), float(0), isL);
   m.aoNode = lod1AO();
-  m.emissiveNode = (l.colorNode as any).mul(isL);
+  m.emissiveNode = mix((f.emissiveNode as any).mul(isF), l.colorNode, isL);
   const fa: any = attribute('instFade', 'float');
   (m as any).maskNode = (interleavedGradientNoise(screenCoordinate.xy) as any).lessThan(mix(fa.max(0), fa.abs(), isL.mul(movingU)));
   m.name = 'veh-traffic-merged';
@@ -888,10 +888,14 @@ function rearDoorQuad(spec: ModelSpec): THREE.BufferGeometry | null {
 }
 /** 'instLivery' of a car on whitewalls (a livery is >= 0, none is -1). */
 const WHITEWALL = -2;
-/** A cab's door roundels as two 16-sided discs just off the doors, on the trim mesh, textured from the livery atlas. */
-function withCabRoundels(fixed: THREE.BufferGeometry, decals: { kind: string; pos: number[]; normal: number[]; w: number }[]): THREE.BufferGeometry {
+/** A cab's door roundels (two 16-sided discs just off the doors) and roof sign faces (two quads), on the trim mesh, textured from the livery atlas. */
+function withCabDecals(fixed: THREE.BufferGeometry, decals: { kind: string; pos: number[]; normal: number[]; w: number; h: number }[]): THREE.BufferGeometry {
   const P: number[] = [], N: number[] = [], L: number[] = [], S = 16;
   for (const d of decals) {
+    if (d.kind === 'taxiSign') {
+      const f = Math.sign(d.normal[2]), v = (i: number, j: number) => { P.push(d.pos[0] + f * (i - 0.5) * d.w, d.pos[1] + (0.5 - j) * d.h, d.pos[2] + f * 0.006); N.push(0, 0, f); L.push((CAB_SIGN.x + 1 + i * (CAB_SIGN.w - 2)) / 1024, 1 - (CAB_SIGN.y + 1 + j * (CAB_SIGN.h - 2)) / 256); };
+      v(0, 1); v(1, 1); v(1, 0); v(0, 1); v(1, 0); v(0, 0);
+    }
     if (d.kind !== 'knight') continue;
     const sx = Math.sign(d.normal[0]), r = d.w / 2 * 0.93, x = d.pos[0] + sx * 0.012;
     const v = (a: number, k: number) => { const y = Math.sin(a) * r * k, z = -sx * Math.cos(a) * r * k; P.push(x, d.pos[1] + y, d.pos[2] + z); N.push(sx, 0, 0); L.push(0.5 + Math.cos(a) * k * 0.93 * 0.125, 0.5 + Math.sin(a) * k * 0.93 * 0.5); };
@@ -1029,8 +1033,8 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const seatS: any = (backAt(0.24, 0.42) as any).max(backAt(1.19, 0.2));
   const ends: any = smoothstep(float(0.17), float(0.14), (p.x as any).abs().sub(0.38).abs()).mul(smoothstep(float(0.44), float(0.4), gy)).max(smoothstep(float(0.16), float(0.12), gy));
   const seats: any = clamp(mix(ends, seatS, paneS), 0, 1);
-  const through: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.05, 0.05, 0.05), vec3(0.012, 0.012, 0.012), seats), cab);
-  const glassCol: any = mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)));
+  const through: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
+  const glassCol: any = mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
   // tires and the underside stay near black: a trace of dust, not the doors' sandy film (it read as pale discs at night)
@@ -1042,6 +1046,8 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const body: any = mix(roadGrime(mix(base, vec3(0.62, 0.6, 0.56), ring).mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
   m.colorNode = mix(body, lt.rgb, lt.a.mul(inR)).mul(boxDetail()); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2).add(rubber.mul(0.28));
+  // a cab's roof sign lit from inside (the merged mesh carries the instance's sign color; ?vehmerge=0 keeps it unlit)
+  if (PACKED) { const sg: any = at('instSign', 'vec3'); m.emissiveNode = lt.rgb.mul(sg).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li)); }
   m.aoNode = lod1AO();
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
 }

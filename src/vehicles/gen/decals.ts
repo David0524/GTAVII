@@ -103,10 +103,7 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       return { c, emissive: false };
     }
     case 'taxiSign': {
-      const c = canvas(256, 80), g = c.getContext('2d')!;
-      g.fillStyle = '#f2ead0'; g.fillRect(0, 0, 256, 80);
-      g.fillStyle = '#1a1612'; g.font = `70px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
-      g.fillText('TAXI', 128, 44);
+      const c = canvas(256, 80); cabSign(c.getContext('2d')!);
       return { c, emissive: true };
     }
     case 'destSign': {
@@ -422,6 +419,12 @@ function tiredHorse(g: CanvasRenderingContext2D, x: number, y: number, s: number
 export function fleetLiveryIndex(seed: number): number {
   return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
 }
+/** A cab's roof sign face, 256 x 80 px. */
+function cabSign(g: CanvasRenderingContext2D) {
+  g.fillStyle = '#f2ead0'; g.fillRect(0, 0, 256, 80);
+  g.fillStyle = '#1a1612'; g.font = `70px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.fillText('TAXI', 128, 44);
+}
 /** The Checkmate Cab door roundel, 256 px square, 120 px radius. */
 function cabRoundel(g: CanvasRenderingContext2D) {
   g.fillStyle = '#141210'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
@@ -535,6 +538,8 @@ const atlases = new Map<number, THREE.CanvasTexture>();
 export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length + 1;
 /** The atlas slot after the box trucks' liveries: the cab's door roundel, in the middle quarter of the 4:1 strip. */
 export const CAB_ROUNDEL_SLOT = FLEET_LIVERIES.length;
+/** The cab's roof sign face in the same strip (of 1024 x 256, y down), right of the roundel. */
+export const CAB_SIGN = { x: 680, y: 74, w: 336, h: 105 } as const;
 /**
  * Every fleet livery in one shared texture for the instanced LOD1 boxes: 512x128 a slot (~3.4 MB with mips),
  * or 256x64 (~0.85 MB) when `half` (Low). Drawn at half or a quarter of the decal's scale, redrawn once the period fonts load.
@@ -547,7 +552,7 @@ export function fleetAtlas(half = false): THREE.CanvasTexture {
   const paint = () => {
     g.clearRect(0, 0, W, H * FLEET_ATLAS_SLOTS);
     FLEET_LIVERIES.forEach((id, k) => { g.save(); g.translate(0, k * H); g.scale(W / 1024, H / 256); fleetLivery(g, id, rng(k * 131 + 17)); g.restore(); });
-    g.save(); g.translate(0, CAB_ROUNDEL_SLOT * H); g.scale(W / 1024, H / 256); g.translate(384, 0); cabRoundel(g); g.restore();
+    g.save(); g.translate(0, CAB_ROUNDEL_SLOT * H); g.scale(W / 1024, H / 256); g.translate(384, 0); cabRoundel(g); g.translate(CAB_SIGN.x - 384, CAB_SIGN.y); g.scale(CAB_SIGN.w / 256, CAB_SIGN.h / 80); cabSign(g); g.restore();
   };
   paint();
   const atlas = new THREE.CanvasTexture(c);
