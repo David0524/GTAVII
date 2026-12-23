@@ -97,7 +97,7 @@
   "marketsNote": "Gameplay betting: openFight at the bookie's odds; fixMarket per 'fixed'. Fighter names match street_text's fight card.",
   "start": {
     "type": "talk",
-    "at": "interior.garden_lobby",
+    "at": "W 33rd St, 7th–8th Aves, south side",
     "who": "char.augustus_kitt"
   }
 }

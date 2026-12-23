@@ -18,7 +18,7 @@ START = {
  "corner_pocket": (E, "interior.corner_pocket"),
  "desk_requests": (S, "activity.desk_requests"),
  "fence_wants": (E, "interior.marty_back_room"),
- "fight_door": (T, "interior.garden_lobby", "char.augustus_kitt"),
+ "fight_door": (T, "W 33rd St, 7th–8th Aves, south side", "char.augustus_kitt"),
  "fire_escape_gardens": (T, "loc.moretti_flowers", "char.anna_moretti"),
  "four_pianos": (T, "W 35th St & 8th Ave", "char.janos_tibor"),
  "garden_runaway": (A, "W 31st St & 7th Ave"),

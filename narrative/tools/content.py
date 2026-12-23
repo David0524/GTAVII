@@ -454,6 +454,10 @@ def main():
 
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)
+    import scene_staging
+    serrs, srows = scene_staging.build()
+    errs += [f"scene_staging: {e}" for e in serrs]
+    if (C / "scene_staging.json").exists() and jl(C / "scene_staging.json")["scenes"] != srows: E("scene_staging.json is stale: run narrative/tools/scene_staging.py")
     print(f"{len(archs)} archetypes, {len(pools)} bark pools ({sum(len(x['lines']) for x in pools.values())} lines), {len(acts_doc)} activities, {len(missions)}/{len(planned)} missions, {len(dialogue)} dialogue scripts, {len(triggers)} triggers, "
           f"{len(spawns)} spawns, {len(interiors)} interiors, {len(flags)} flags ({len(set_somewhere)} set by written content); "
           f"{len(errs)} errors, {len(warns)} warnings")

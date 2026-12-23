@@ -22,6 +22,8 @@ OFFSTAGE = {
     "dlg.m20_eleni_call": ["char.eleni_varelas"],
     "dlg.m22_lisle_call": [LISLE],
     "dlg.m24_villalba": ["char.hector_villalba"],
+    "dlg.m26_false_alarm": ["char.delphine_moore"],          # on a payphone
+    "dlg.m27_locker": ["char.claudette_bijou"],              # on a payphone
 }
 PHOTO_AT = {
     ("back_stairs", "o2"): "8th Ave & W 38th St, SE corner",

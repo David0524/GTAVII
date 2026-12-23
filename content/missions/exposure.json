@@ -77,7 +77,10 @@
       "id": "o7",
       "type": "dialogue",
       "text": "Open Wurtz's locker",
-      "script": "dlg.m27_locker"
+      "script": "dlg.m27_locker",
+      "offstage": [
+        "char.claudette_bijou"
+      ]
     },
     {
       "id": "o7b",
