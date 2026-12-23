@@ -11,6 +11,7 @@ import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, dutyFit, type Appearance } from './body/appearance';
+import { dropProp, stepDropped, type DroppedProp } from './props/dropped';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
@@ -566,6 +567,25 @@ export class Character {
     }
   }
 
+  // --- things in the hand (newspaper, bags, briefcase: part of the body mesh) -------------------------------------------
+  private carriedOff: { at: number; tri: number[] }[] = []; private dropped: DroppedProp[] = [];
+  /** Show or hide what is held in the hands (outfit props; not a shoulder bag). Hidden, the hands let go. */
+  setCarried(visible: boolean) {
+    const R = this.asm.carried; if (!R?.length || visible === !this.carriedOff.length) return;
+    const g = this.meshes[0]?.geometry, ix = g?.index; if (!ix) return; const I = ix.array as Uint16Array | Uint32Array;
+    if (!visible) { for (let i = 0; i < I.length; i += 3) { const v = I[i]; if (!R.some((r) => v >= r.v0 && v < r.v1)) continue; this.carriedOff.push({ at: i, tri: [I[i], I[i + 1], I[i + 2]] }); I[i + 1] = I[i + 2] = I[i]; } }
+    else { for (const o of this.carriedOff) { I[o.at] = o.tri[0]; I[o.at + 1] = o.tri[1]; I[o.at + 2] = o.tri[2]; } this.carriedOff.length = 0; }
+    ix.needsUpdate = true;
+    if (visible) this.applyHands(); else this.animator?.setHands('relaxed', 'relaxed');
+  }
+  /** What is held leaves the hands, falls to the ground and lies there (a tackle, a fall); the hands stay empty until
+   *  setCarried(true). vel: the carrier's velocity as it lets go. */
+  dropCarried(vel: [number, number, number] = [0, 0, 0]) {
+    const R = this.asm.carried, body = this.meshes[0] as THREE.SkinnedMesh | undefined; if (!R?.length || this.carriedOff.length || !body?.geometry.index) return;
+    this.object.updateMatrixWorld(true);
+    for (const [n, r] of R.entries()) { const d = dropProp(body, r, vel, n); if (d) { this.dropped.push(d); (this.object.parent ?? this.object).add(d.mesh); } }
+    this.setCarried(false);
+  }
   /** Hands follow the props: handles are gripped, a cigarette is pinched, otherwise relaxed. */
   private applyHands() {
     const p = this.outfit.props;
@@ -1008,6 +1028,7 @@ export class Character {
         this.emit('contact', { type: 'contact', hand: e.data?.hand, what: e.data?.what, position: worldPos(this.bones[JI[hand]], new THREE.Vector3()), character: this } satisfies ContactEvent);
       } else if (e.type === 'hail') this.emit('hail', { type: 'hail', character: this, position: this.object.position.clone() });
     }
+    for (const d of this.dropped) if (!d.rest) stepDropped(d, dt, this.ground);
     this.lastUpdateMs = performance.now() - t0;
   }
 
@@ -1048,7 +1069,9 @@ export class Character {
       // a foot over ground higher than the body's (the one behind going down, the one ahead going up) only has to clear that
       // tread: the clip's full lift on top of it folded the knee to 114-131 degrees, a heel at the seat. ?oldstair
       const high = OLD_STAIR ? 0 : Math.min(1, Math.max(0, (groundY - rootY) / 0.2));
-      const desired = groundY + restAnkle + Math.max(0, animAbove) * (1 - 0.75 * high);
+      // (falling or getting up on a pointed foot: the toe stays on the ground, not 4 cm in it)
+      const toe = this.animator.grounding ? groundY + 0.015 - (bp.y - fp.y) : -Infinity;
+      const desired = Math.max(toe, groundY + restAnkle + Math.max(0, animAbove) * (1 - 0.75 * high));
       // slope normal from heel/toe heights
       _n.set(0, 1, 0);
       if (gt) { const dz = _v.subVectors(bp, fp); const l = Math.sqrt(dz.x * dz.x + dz.z * dz.z) || 1; const slope = (gt.y - gh.y) / l; _n.set(-dz.x / l * slope, 1, -dz.z / l * slope).normalize(); }
@@ -1176,6 +1199,7 @@ export class Character {
 
   dispose() {
     this.disposed = true;
+    for (const d of this.dropped) d.end(); this.dropped.length = 0;
     if (this.kitHeld) { releaseKit(this.kitHeld); this.kitHeld = null; }
     if (this.headHeld) { releaseHead(this.headHeld); this.headHeld = null; }
     releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects

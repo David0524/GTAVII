@@ -17,7 +17,7 @@ import { KIND, MeshBuilder, type GeoArrays, type MatData } from './MeshBuilder';
 import { CARD_STYLES } from './hairCards';
 import { buildHair, scalpField } from './hair';
 import { layerPieces } from './layering';
-import { buildAccessories } from './accessories';
+import { buildAccessories, type CarriedRange } from './accessories';
 import { heelRise, pitchFeet, planShoes } from './shoes';
 import { fitGarment, type GarmentAsset, type GarmentStyle } from './garmentFit';
 
@@ -32,6 +32,8 @@ export interface Assembled {
   /** built with noScalpHair: the authored hair is the scalp (Character adds it) */
   scalpless?: boolean;
   face: FaceFrame;
+  /** the vertices of main that are things held in a hand */
+  carried?: CarriedRange[];
   stats: { tris: number; verts: number; hairTris: number; ms: number };
   /** opts.keepShape: the rest body (pre-lift) for fitting modelled garments (build/rbGarment.ts) */
   fitBody?: { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array };
@@ -407,7 +409,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
 
   // --- hats, glasses, props ---
   mb.slot = 5;
-  buildAccessories({ ...ctx, face: ff, app, subHead: opts.headFace }, mb);
+  const carried = buildAccessories({ ...ctx, face: ff, app, subHead: opts.headFace }, mb);
 
   // white/grey hair over an ICT head: no root shell under strands (it read as white sheets, a flap at the nape: Odessa);
   // the head's own scalp between thin white strands is right at her age
@@ -429,7 +431,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   if (!OLD_SKIN_HIDE) hideSkinUnder(main, joints, lod >= 2 && !OLD_MID_HEAD);
   if (hair) for (let i = 1; i < hair.position.length; i += 3) hair.position[i] += lift;
   const fitBody = opts.keepShape ? (() => { const ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]); return { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids) }; })() : undefined;
-  return { scalpless: !!opts.noScalpHair && wantHair, fitBody, main, hair, hairNear, joints, lift, face: ff, neckCut: neckCut.length ? Float32Array.from(neckCut) : undefined, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
+  return { scalpless: !!opts.noScalpHair && wantHair, fitBody, main, hair, hairNear, joints, lift, face: ff, carried: carried.length ? carried : undefined, neckCut: neckCut.length ? Float32Array.from(neckCut) : undefined, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
 }
 
 /** Skin normals computed in compact space (welded across UV seams), then gathered. */
