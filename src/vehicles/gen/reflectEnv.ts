@@ -108,14 +108,19 @@ function streetLamps(f: Float32Array, W: number, H: number, at: Vec | null = lam
       // if NEAR_D off: at 1-3 m its haze glow (2.2/dist rad) covered the whole sphere at 4x and every car's side
       // glass within 100 m went flat orange-white
       const dh = Math.max(NEAR_D, d), dist = Math.hypot(dh, up), col = l.kind === 1 ? SODIUM : MERCURY;
-      add(az, Math.atan2(up, dh), 0.35 / dist, col, 700);
-      add(az, Math.atan2(up, dh), 2.2 / dist, col, 4);
+      add(az, Math.atan2(up, dh), HEAD_R / dist, col, 700);
+      add(az, Math.atan2(up, dh), HAZE_R / dist, col, HAZE_K);
       add(az, -Math.atan2(1.0, dh), 4 / dh, col, 0.35);
     }
     return;
   }
   procLamps(add, SODIUM, MERCURY, along);
 }
+/**
+ * A lamp's size in the panorama (m) and its glow in the haze. A splat this hot shows out to twice its radius: at 0.35 m
+ * (and a 2.2 m glow four times a lit wall) a head 7 m up filled 12 degrees, a broad white band down a curved back window.
+ */
+const HEAD_R = 0.16, HAZE_R = 1.1, HAZE_K = 0.7;
 type Splat = (az: number, elev: number, rad: number, c: [number, number, number], k: number) => void;
 function lampSplat(f: Float32Array, W: number, H: number): Splat {
   return (az, elev, rad, c, k) => {
@@ -143,8 +148,8 @@ function procLamps(add: Splat, SODIUM: [number, number, number], MERCURY: [numbe
     const along = s + (side > 0 ? 0 : 15), lat = 3 * side, up = 7, d = Math.hypot(along, lat);
     const az = Math.atan2(lat, along) + along0, elev = Math.atan2(up, d), dist = Math.hypot(d, up);
     const col = (i++ % 5 === 2) ? MERCURY : SODIUM;
-    add(az, elev, 0.35 / dist, col, 700); // the lamp head (0.7 m lens), hot
-    add(az, elev, 2.2 / dist, col, 4); // its glow in the haze
+    add(az, elev, HEAD_R / dist, col, 700); // the lamp head (0.7 m lens), hot
+    add(az, elev, HAZE_R / dist, col, HAZE_K); // its glow in the haze
     // the pool on the road under it (below the horizon)
     add(az, -Math.atan2(1.2, d), 4 / Math.max(4, d), col, 0.35);
   }

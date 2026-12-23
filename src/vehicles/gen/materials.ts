@@ -1118,9 +1118,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const lit: N = (mix(mix(tintC, color(0x5c6266), streak.mul(wet).mul(0.5)), color(0xa8aeb0), crazed.mul(0.75)) as N).mul(float(1).sub(burnt.mul(0.6)));
     glass.colorNode = mix(mix(lit, color(0x6a6356), clamp(film.mul(0.85), 0, 0.8)), color(0x050404), br);
     glass.roughnessNode = mix(mix(float(0.05), float(0.5), crazed.add(burnt).add(film.mul(0.6))), float(1), br);
-    // The pane mirrors the car panorama (street, sky and lamp heads), not the scene's lights: a light's lobe can't be
-    // tighter than three's least roughness, so a street lamp drew a broad white band down the curved back window. What
-    // direct light is left on the surface is a faint glint. Cheaper too: no clearcoat per light.
+    // the pane mirrors the car panorama (street, sky and lamp heads), not each of the scene's lights: what direct light
+    // is left on the surface is a faint glint. Cheaper too: no clearcoat per light
     if (physical) {
       const mirror = lacquerLobe(float(1).sub(br).mul(1.9), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)));
       if (mirror) glass.emissiveNode = mirror;
