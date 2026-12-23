@@ -80,7 +80,7 @@ export interface BuildingSpec {
   /** 'corbel' brick and terracotta (default), 'bracket' pressed metal on paired brackets, 'parapet' the cornice gone by 1974: a patched
    *  scar and a coping */
   crown?: 'corbel' | 'bracket' | 'parapet';
-  /** blade signs: the atlas tiles this building may hang (0 BAR 1 HOTEL 2 LOANS 3 SHOES), one blade in all; absent = the named
+  /** blade signs: the atlas tiles this building may hang (BLADE_BY_KIND), one blade in all; absent = the named
    *  buildings' density */
   blades?: number[];
   /** shifts which shop bays are lit and which gated (rows: not every house alike) */
@@ -383,6 +383,10 @@ const LETTER_ROW: Record<number, number> = { 6: 0, 8: 0, 16: 1, 23: 2, 17: 3 };
 /** window cards (winsigns atlas v2, tools/exteriors/winsigns.py: 0 OPEN 1 SALE 2 HELP WANTED 3 CLOSING OUT! 4 PERMANENT
  *  WAVES 5 WALK-INS WELCOME 6 WE BUY GOLD 7 LOANS ON ANYTHING 8 COLD BEER 9 LOTTERY TICKETS 10 HOT COFFEE 11 BREAKFAST
  *  SPECIAL 12 SHOE SHINE 13 KEYS MADE 14 WASH/DRY 15 ALTERATIONS) by interiors' SHOP_KIND_ID; other kinds the generic four */
+/** blade and wall-sign tiles (signs2 atlas row 2, eight across: 0 BAR 1 HOTEL 2 LOANS 3 SHOES 4 DRUGS 5 LUNCH 6 CLEANERS 7 DELI) by the
+ *  trade of the shop below; other trades hang none. Bays with no known shop take one by position */
+const BLADE_BY_KIND: Record<number, number> = { 1: 0, 14: 2, 16: 3, 23: 4, 6: 5, 8: 5, 17: 6, 10: 6, 7: 7, 4: 7 };
+const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefined => { const kd = SLICE_KIND.get(`${spec.id}:${fI}:${i}`); return kd ? BLADE_BY_KIND[kd] : [5, 1, 4, 0, 6, 7, 3][(i * 3 + fI) % 7]; };
 /** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
  *  4 Krause Hardware 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
  *  green frieze shows; engine's shop sign names it): Krause Hardware hung over the live beauty salon. Kind 0: any board */
@@ -424,8 +428,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.poly('shopfront', [[a, -0.5, 0], [a, -0.5, glassD], [a, h - 1.0, glassD], [a, h - 1.0, 0]], [1, 0, 0], 0.5);
     k.poly('shopfront', [[b, -0.5, glassD], [b, -0.5, 0], [b, h - 1.0, 0], [b, h - 1.0, glassD]], [-1, 0, 0], 0.5);
     k.poly('shopfront', [[a, h - 1.0, 0], [a, h - 1.0, glassD], [b, h - 1.0, glassD], [b, h - 1.0, 0]], [0, -1, 0], 0.4);
-    // sidewalk floor of the recess
-    k.poly('stone', [[a, 0.0, glassD], [a, 0.0, 0], [b, 0.0, 0], [b, 0.0, glassD]], [0, 1, 0], 0.55);
+    // the recess floor: a stone threshold with a riser at the wall line, down past the pavement on a falling street (engine's
+    // floor cut takes the pavement away behind this line, and black gaps showed under the bulkheads)
+    k.box('stone', a, b, -0.6, 0.012, glassD - 0.06, 0.02, ['back', 'bottom', 'left', 'right'], 0.55, 0.45);
     // plate glass + transom; mullion in wide bays. A bay with an interiors unit behind gets clear glass (their room shows);
     // a door bay gets a door leaf + transom in place of the bulkhead and lower glass.
     const E = entries?.[i] ?? null, unit = !!E?.unit, door = E?.door ?? null;
@@ -765,13 +770,14 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       for (let i = 1; i < edges.length - 1; i++) {
         const odd = i % 2 === 1;
         if (spec.blades ? !spec.blades.length || i !== 1 + (spec.phase ?? 0) % Math.max(1, edges.length - 2) : odd && (i + fIdx) % 3 !== 2) continue;
-        const t = spec.blades ? spec.blades[0] : (Math.floor(i / 2) + fIdx + (odd ? 2 : 0)) % 4, c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
+        const t = spec.blades ? spec.blades[0] : bladeTile(spec, fIdx, i); if (t === undefined) continue;
+        const c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
         k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
         k.rgb = [1, 1, 1];
         // +s face: seen from +s, +d runs to the viewer's left, so u runs with (d1 - d) to keep the letters unmirrored
-        k.uvMap = (_s, y, d) => [t / 4 + ((d1 - d) / (d1 - d0)) * 0.25, 0.25 + ((y - y0b) / (y1b - y0b)) * 0.25];
+        k.uvMap = (_s, y, d) => [t / 8 + ((d1 - d) / (d1 - d0)) * 0.125, 0.25 + ((y - y0b) / (y1b - y0b)) * 0.25];
         k.poly('signs', [[c + 0.052, y0b, d1], [c + 0.052, y0b, d0], [c + 0.052, y1b, d0], [c + 0.052, y1b, d1]], [1, 0, 0]);
-        k.uvMap = (_s, y, d) => [t / 4 + ((d - d0) / (d1 - d0)) * 0.25, 0.25 + ((y - y0b) / (y1b - y0b)) * 0.25];
+        k.uvMap = (_s, y, d) => [t / 8 + ((d - d0) / (d1 - d0)) * 0.125, 0.25 + ((y - y0b) / (y1b - y0b)) * 0.25];
         k.poly('signs', [[c - 0.052, y0b, d0], [c - 0.052, y0b, d1], [c - 0.052, y1b, d1], [c - 0.052, y1b, d0]], [-1, 0, 0]);
         k.rgb = null; k.uvMap = null;
         k.grime = 0.7; k.bar('iron', [c, y1b + 0.05, 0.0], [c, y1b + 0.05, d1 + 0.05], 0.04); k.bar('iron', [c, y1b - 0.6, 0.0], [c, y1b + 0.05, d1 * 0.7], 0.025);
@@ -783,8 +789,9 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
       for (let i = 1; i < edges.length - 1; i += 2) {
         if ((i + fIdx) % 3 === 2) continue;
-        const t = (i + fIdx * 3) % 4, c = edges[i], w = 0.62, y0p = sh + 0.45, y1p = sh + 3.2;
-        k.grime = 0.75; k.rgb = null; k.uvMap = (s2, y) => [t / 4 + ((s2 - (c - w / 2)) / w) * 0.25, 0.25 + ((y - y0p) / (y1p - y0p)) * 0.25];
+        const t = bladeTile(spec, fIdx, i - 1); if (t === undefined) continue;
+        const c = edges[i], w = 0.62, y0p = sh + 0.45, y1p = sh + 3.2;
+        k.grime = 0.75; k.rgb = null; k.uvMap = (s2, y) => [t / 8 + ((s2 - (c - w / 2)) / w) * 0.125, 0.25 + ((y - y0p) / (y1p - y0p)) * 0.25];
         k.wall('signs', c - w / 2, c + w / 2, y0p, y1p, 0.012); k.uvMap = null;
       }
     }

@@ -164,8 +164,17 @@ HERO_BUILDINGS.w23_669 = {
   ],
 };
 
-/** Ordinary fronts from the row kit, west along the south side of W 23rd St from No. 14 (rows join as their boards pass) */
-export const ROWS: Record<string, number[]> = { w23s: [1197, 2442, 3587, 1923, 3409] };
+/** Ordinary fronts from the row kit, each row one hero group (houses in street order: neighbours differ). Not in: 2814 and 2815, the
+ *  1966 fire site, an empty lot in 1974 (docs/plans/exteriors_slice.md) */
+export const ROWS: Record<string, number[]> = {
+  w23s: [1197, 2442, 3587, 1923, 3409], // W 23rd St south side, west from No. 14
+  w23s2: [3651, 3242, 1462],
+  w23n: [3715, 3272, 3782], // north side, west of 200 Fifth
+  fifth: [3665, 3367, 3554, 1395, 1172, 3751, 490], // Fifth Ave south of 186, and W 22nd round the corner
+  e23: [2105, 1830, 2790, 1350, 357], // E 23rd St south side, east of the fire site
+  e22: [2833, 1865],
+  bway: [2560, 4000, 3001, 3714], // Broadway and W 24th
+};
 for (const ids of Object.values(ROWS)) {
   let prev: RowPrev | undefined;
   for (const id of ids) { const f = ROW_FRONTS.find((q) => q.id === id)!; const r = rowSpec(f, prev); prev = r; HERO_BUILDINGS[r.spec.id] = r.spec; }
