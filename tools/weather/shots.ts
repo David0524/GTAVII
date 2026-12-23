@@ -63,7 +63,7 @@ const run = async (states: string[]) => {
     if (i && have) await p.evaluate(`window.__T74.setCamera(${poseOf(viewOf(state))})`);
     if (!have && i) { console.log('this build has no weather handle: one state a page'); break; }
     // the sky eases in over ~3 s of game time, at most 0.25 s a frame
-    await frames(i ? 60 : 4); await p.setViewportSize({ width: W, height: H }); await p.waitForFunction(`window.__T74.renderer.domElement.width >= ${W}`); await frames(3);
+    await frames(i ? 60 : 4); await p.setViewportSize({ width: W, height: H }); await p.waitForFunction(`window.__T74.renderer.domElement.width > 192`); await frames(3);
     const info = await p.evaluate(async () => {
       const T = (window as never as { __T74: Dbg }).__T74;
       const be = T.renderer.backend, o = be.beginRender; let passes = 0; const sizes: string[] = [];
