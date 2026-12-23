@@ -2825,7 +2825,17 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - The 0-of-29 gate is not met, and the 50 mm in-game shot is still to take.
 - **Tried and dropped:** a sleeve, a neck cap, a skin skirt, a tapered drop, and a jaw-underside exemption.
 
-## Board 157 follow-up: the dark strip above the ICT neck seam (parked, cause not found)
+## Board 157 follow-up: the dark strip above the ICT neck seam (cause found, fixed: board 166)
+
+- **Cause:** the neck's lowest rows fall outside the painted maps, where the packed roughness reads 0. The head material
+  takes roughness below 0.1 for an eyeball (`eyeP`): luminance capped at `SCLERA_MAX`, skin lighting off. `?ictdbg=eye`
+  paints exactly the strip. The cap runs after `?flatskin` and none of the A/Bs below touched it, so none moved the strip.
+- **Fix:** no eyes in the neck band (`hfade`). `?eyeneck`: before. The notched outline (Delphine) was separate: the
+  head's 10 mm drop taken over 8 mm; now over 14 mm (`?dropstep`: before).
+- **Open:** teeth where Delphine's neck meets the shoulders; Mayhew's nape (our body's skin in front of the head's).
+
+The investigation as it stood while parked:
+
 
 - **What it is:** on Nora, Ruth and Mayhew (and likely every ICT cast head), a uniform strip about 1.5 cm tall at the
   bottom of the head's own neck, with a jagged top edge, just above the seam. Measured 2-7 px above versus 2-4 px below the

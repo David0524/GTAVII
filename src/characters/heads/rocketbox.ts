@@ -320,13 +320,14 @@ const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('ic
 const EDGE_DITHER = !(typeof location !== 'undefined' && location.search.includes('edgeblend')); // ?edgeblend: alpha blending (no visible fade with the skin material yet)
 const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 8) / 1000; // 8 mm: at 4 the dither's band read as a speckled necklace (Odessa, board 113); 12 read best but took Mei-lin's open seam ΔE from 8.4 to 10.2 (8 mm: 8.96)
 const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 10) / 1000;
-const DROP_W = (typeof location !== 'undefined' && location.search.includes('dropw=') ? +new URLSearchParams(location.search).get('dropw')! : 22) / 1000;
-// ?droptaper: the drop tapered over ?dropw= mm (22). Smoother under short-necked jaws, but it opened 2 of our neck's edges on
-// Mi-sook in the seam test (tests/neck-seam.test.ts), so it is off
+const DROP_W = (typeof location !== 'undefined' && location.search.includes('dropw=') ? +new URLSearchParams(location.search).get('dropw')! : 14) / 1000;
+// the drop is tapered over ?dropw= mm: taken over the last 8 mm it buckled the neck's outline into a notch on both sides
+// (Delphine from behind, boards 161/162). 14, not 22: at 22 the seam test opened an edge on Odessa, at 14 none on six heads.
+// ?dropstep: the abrupt one
 const BAND_MM = (typeof location !== 'undefined' && location.search.includes('bandmm=') ? +new URLSearchParams(location.search).get('bandmm')! : 4) / 1000; // (ICT: 4 mm, was 14: deeper in, the band's pull folded it into light fins; on the 0.19 neck cut the stitch lies under most collars, board 143)
 const NO_STITCH = typeof location !== 'undefined' && location.search.includes('nostitch');
 const OLD_EDGE = typeof location !== 'undefined' && location.search.includes('oldedge');
-const OLD_DROP = !(typeof location !== 'undefined' && location.search.includes('droptaper'));
+const OLD_DROP = typeof location !== 'undefined' && location.search.includes('dropstep');
 const HIT_SLACK = (typeof location !== 'undefined' && location.search.includes('hitslack=') ? +new URLSearchParams(location.search).get('hitslack')! : 0) / 1000;
 const RING_CAP = typeof location !== 'undefined' && location.search.includes('ringcap=') ? +new URLSearchParams(location.search).get('ringcap')! : 1.0;
 const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes('collargap=') ? +new URLSearchParams(location.search).get('collargap')! : 1.5) / 1000;
@@ -630,7 +631,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
         const tuck = packed ? COLLAR_TUCK * sm(rb + 0.009, rb, p[1]) : 0;
         // and its bottom few mm stretched down over our neck (NECK_DROP): wherever our neck stops short under the jaw (the
         // head-part cull), the head's edge still lands on skin we draw (Mi-sook's v3 identity opened a band at the front)
-        const drop = packed ? NECK_DROP * (OLD_DROP ? sm(rb + 0.006, rb - 0.002, p[1]) : sm(rb + DROP_W, rb - 0.002, p[1])) : 0; // (?droptaper: tapered over ?dropw= mm, smoother under short-necked jaws; off, see OLD_DROP)
+        const drop = packed ? NECK_DROP * (OLD_DROP ? sm(rb + 0.006, rb - 0.002, p[1]) : sm(rb + DROP_W, rb - 0.002, p[1])) : 0; // (?dropstep: the old, abrupt one)
         if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + BAND_OFF - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; if (packed && !NO_BODYSKIN) bodySk[v] = (o.neck(p[0], p[1], p[2]) as { sk?: Map<number, number> }).sk; const bnS = packed && BAND_NRM ? neckNrm(o.neck, p[0], y2, p[2]).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
     }
@@ -865,8 +866,12 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   if (typeof location !== 'undefined' && location.search.includes('flatskin')) m.colorNode = isCard.select(to.rgb, vec3(0.5));
   // ICT eyes (packed roughness < 0.1): out of the skin lighting. The warm transmission and the skin lobes reached the
   // sclera, which read red-brown, darker than the skin, in the theatre's dim warm key (Mrs. Cho at 85 mm, board_cine_09)
-  const eyeP = packed ? smoothstep(0.12, 0.08, to.r) : float(0);
-  m.skinWeightNode = isCard.select(float(0), packed ? to.b.mul(float(1).sub(eyeP)) : float(1).sub(hairM).mul(float(1).sub(eyeW)));
+  // ...never in the neck band (hfade: 1 at the head's bottom edge, 0 from 65 mm up). The neck's lowest rows lie past the painted
+  // maps, where roughness reads 0: they were shaded as eyeballs (capped luminance, no skin lighting), the dark strip with a
+  // saw-tooth top above every ICT seam (boards 157, 161, 162; ?ictdbg=eye paints it). ?eyeneck
+  const inBand = packed && !(typeof location !== 'undefined' && location.search.includes('eyeneck')) ? attribute('hfade', 'float') : float(0);
+  const eyeP = packed ? smoothstep(0.12, 0.08, to.r).mul(float(1).sub(smoothstep(0.05, 0.5, inBand))) : float(0);
+  m.skinWeightNode = isCard.select(float(0), packed ? mix(to.b, float(1), smoothstep(0.85, 0.99, inBand)).mul(float(1).sub(eyeP)) : float(1).sub(hairM).mul(float(1).sub(eyeW)));
   if (packed) { const c0 = m.colorNode as any, lum = dot(c0, vec3(0.2126, 0.7152, 0.0722)); m.colorNode = mix(c0, c0.mul(float(SCLERA_MAX).div(lum.max(SCLERA_MAX))), eyeP); }
   // packed heads' bottom edge: a screen-space dithered dissolve (hash threshold), so it works without MSAA (alpha-to-
   // coverage alone cut hard at the alpha test in software and non-MSAA paths). Only headMesh builds packed heads (hedge).
