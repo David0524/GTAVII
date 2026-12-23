@@ -147,7 +147,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
     } : undefined,
-    fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
+    stagedAt: d.staged, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
     hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),
     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post

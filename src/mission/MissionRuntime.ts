@@ -136,6 +136,8 @@ export interface MissionHost {
   hasItem?(item: string): boolean;
   /** what is said when a job fails and when it is tried again */
   fails?: FailsFile | null;
+  /** where one of a scene's people stands; null: not in the world (yet) */
+  stagedAt?(who: string): { x: number; y: number; z: number } | null;
   /** the name people call somebody by */
   nameOf?(id: string): string;
   /** a room of this build by its id: the sidewalk at its street door, and whether being in it can be told; null: not built */
@@ -264,6 +266,8 @@ const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && 
 /** a fight or a scene whose people can't be placed: how often to try again, and for how long before the job is called off */
 /** a body takes a while to build on a slow machine: a photo waits this long for its people */
 const PHOTO_GIVE_UP_S = 45;
+/** how near a street scene's people the player has to be for it to begin (m) */
+const TALK_M = { foot: 6.5, car: 11 } as const;
 /** no word of a chase's man this long (s): he was not placed */
 const AGENT_WAIT_S = 5;
 const SPAWN_RETRY_S = 2, SPAWN_GIVE_UP_S = 14;
@@ -654,11 +658,26 @@ export class MissionRuntime {
   private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
     const room = o.marker?.startsWith('interior.') ? o.marker : null;
+    if (!room && this.apart(a, p, dt)) return true;
     if (!room || !this.host.switchLead || this.inInterior(room, p)) return false; // (a host without leads and rooms: tests, tools)
     const at = this.where(room); if (!at) return false;
     // at its door for a good while and still not in: this build may not have the room. The scene plays; the story never stops here
     if (Math.hypot(at.x - p.x, at.z - p.z) < 30 && (a.heldT = (a.heldT ?? 0) + dt) > 60) { console.warn(`[mission] ${a.def.id} ${o.id}: could not get into ${room}; played outside`); return false; }
     if (a.said !== room) { a.said = room; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: name ? `Go into ${name}` : 'Go in', target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
+    return true;
+  }
+  /**
+   * Out on the street, nobody talks across an avenue: the scene waits until the player has come up to one of its people
+   * (nearer on foot than at a car window), with the marker on him. Not for ever: a while close by, or nobody to be seen, and
+   * it plays where he is. False: go ahead.
+   */
+  private apart(a: NonNullable<MissionRuntime['active']>, p: { x: number; z: number; inCar: boolean }, dt: number): boolean {
+    const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : []; if (!who.length || !this.host.stagedAt || this.host.player().interior) return false;
+    const here = who.map((w) => ({ w, at: this.host.stagedAt!(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
+    if (here && here.d <= (p.inCar ? TALK_M.car : TALK_M.foot)) return false;
+    if (!here || here.d < 45) a.heldT = (a.heldT ?? 0) + dt;
+    if ((a.heldT ?? 0) > (here ? 60 : 12)) return false;
+    if (here && a.said !== here.w) { a.said = here.w; this.host.objective({ text: a.def.objectives[a.idx].text ?? '', target: { x: here.at.x, z: here.at.z, label: this.host.nameOf?.(here.w) }, mission: a.def.id }); }
     return true;
   }
   /** content's `cut` on a switch_to: the change happens by itself. Without one, or refused, the player does it. */
