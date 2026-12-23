@@ -27,6 +27,9 @@
     "dateRange": [
       "1974-08-23",
       "1974-08-23"
+    ],
+    "missionsDone": [
+      "mission.exposure"
     ]
   },
   "start": {
@@ -39,7 +42,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Odessa's in her white hat",
-      "script": "dlg.m28_lobby"
+      "script": "dlg.m28_lobby",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
@@ -60,7 +64,8 @@
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "Broadway & W 32nd St"
-      }
+      },
+      "place": "interior.corwin_lobby"
     },
     {
       "id": "o2b",
@@ -79,28 +84,32 @@
       "waves": [
         3,
         3
-      ]
+      ],
+      "place": "here"
     },
     {
       "id": "o3",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "W 34th St & 7th Ave, SE corner"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "The operators join at 34th & Seventh",
       "script": "dlg.m28_operators",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "W 34th St & 7th Ave"
     },
     {
       "id": "o5",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "W 32nd St & 6th Ave, NW corner"
     },
     {
       "id": "o6",
@@ -113,7 +122,8 @@
       "id": "o7",
       "type": "dialogue",
       "text": "The owner meets the tenant",
-      "script": "dlg.m28_owner"
+      "script": "dlg.m28_owner",
+      "place": "loc.herald_sq_store"
     }
   ],
   "fail": [

@@ -98,13 +98,13 @@
       "name": "The Shamrock Rail",
       "kind": "bar",
       "hours": [
-        "11:00",
+        "05:00",
         "04:00"
       ]
     },
     {
       "id": "interior.royal_cafeteria",
-      "address": "8th Ave & W 40th St, west side",
+      "address": "8th Ave & W 41st St, west side",
       "facade": "avenue",
       "name": "Royal Cafeteria",
       "kind": "diner",
@@ -855,7 +855,7 @@
     },
     {
       "id": "interior.corwin_elevator_shaft",
-      "address": "W 31st St (Hotel Corwin), basement to machine room",
+      "address": "W 31st St, Broadway–6th Ave, north side (basement to machine room)",
       "facade": "interior",
       "name": "Hotel Corwin: the dead elevator shaft",
       "kind": "shaft",

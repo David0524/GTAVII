@@ -1,0 +1,48 @@
+{
+  "id": "dlg.m24_eleni",
+  "context": "M24 o7. (Nick.) Outside the Varelas loft after the garage. Eleni has come down to the street door.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.eleni_varelas",
+      "emotion": "worried",
+      "text": "There's a hole in your coat."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nick_varelas",
+      "emotion": "charming",
+      "text": "Ventilation. We'll charge extra."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.eleni_varelas",
+      "emotion": "low",
+      "text": "Howard has called four times. He says 'at your convenience.' He's frightened."
+    },
+    {
+      "id": "l4t",
+      "speaker": "char.nick_varelas",
+      "emotion": "firm",
+      "text": "Good. Next time, tell him I'm reading.",
+      "requires": {
+        "all": [
+          "flag.nick_flipped"
+        ]
+      },
+      "if": "flag.nick_flipped"
+    },
+    {
+      "id": "l4r",
+      "speaker": "char.nick_varelas",
+      "emotion": "tired",
+      "text": "Tell him I sent the prosecutor home. Then don't tell him why.",
+      "requires": {
+        "none": [
+          "flag.nick_flipped"
+        ]
+      },
+      "if": "!flag.nick_flipped"
+    }
+  ]
+}

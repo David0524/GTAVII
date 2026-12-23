@@ -461,13 +461,13 @@
     {
       "id": "ph.bail_bondsman",
       "service": "svc.bail_bondsman",
-      "name": "Sol Weintraub, Bail Bonds",
+      "name": "Frankie Abend, Abend Bail Bonds",
       "number": "KLondike 5-0176",
       "books": [
         "char.delphine_moore",
         "char.teddy_arce"
       ],
-      "note": "Across from the courthouse, answers day and night.",
+      "note": "W 31st & 8th, across from the Shamrock Rail. Answers day and night.",
       "gate": "always",
       "calls": [
         {
@@ -573,7 +573,7 @@
       "mission": "mission.hack",
       "channel": "desk",
       "from": "char.delroy_tate",
-      "text": "Delroy Tate came by. Cab line at Penn, tonight. Bring an appetite. — M."
+      "text": "Delroy Tate came by. Cab line at Penn, tonight. Bring your eyes. — M."
     },
     {
       "mission": "mission.surcharge",
@@ -585,7 +585,7 @@
       "mission": "mission.contact_sheet",
       "channel": "desk",
       "from": "char.bernard_ostrow",
-      "text": "Mr. Ostrow: 'Lisle lunches at noon. See me first.' — M."
+      "text": "Mr. Ostrow: 'Lisle eats at 12:40. See me first.' — M."
     },
     {
       "mission": "mission.five_am",

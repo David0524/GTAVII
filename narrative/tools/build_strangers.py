@@ -148,8 +148,8 @@ L("dlg.enc_ghost_sign_2", "The wall is bright again: THOM'S SHOE POLISH · A SHI
   (AUG, "satisfied", "There. Thom's is back. Nobody's sold that polish since Hoover. Doesn't matter."))
 enc("ghost_sign", "Ghost Sign", "W 25th St & 6th Ave", ["21:00", "03:00"], [
     O("o1", "dialogue", "The painter on the rope stage", script="dlg.enc_ghost_sign_1"),
-    O("o2", "wait", "Keep watch while Augie paints", seconds=45,
-      watch={"event": "a radio car turns onto 25th", "prompt": "whistle (context button)", "at": [15, 35],
+    O("o2", "wait", "Keep watch while Augie paints", seconds=20,
+      watch={"event": "a radio car turns onto 25th", "prompt": "whistle (context button)", "at": [6, 13],
              "onMissed": "Augie freezes on the rope; the car's spotlight sweeps past him. Comic, never a fail."}),
     O("o3", "dialogue", "The wall, done", script="dlg.enc_ghost_sign_2")],
     money=10, minutes=3, reward="$10, and the wall stays repainted for the rest of the game", archetypes=[AUG],
@@ -160,19 +160,23 @@ enc("ghost_sign", "Ghost Sign", "W 25th St & 6th Ave", ["21:00", "03:00"], [
 
 # ---------------------------------------------------------------- 7. Millinery blocks
 DOM = "npc.milliner"
-L("dlg.enc_hat_wind_1", "W 39th St, the millinery blocks. A gust lifts a sample hat off a milliner's hand.",
-  (DOM, "shrieking", "My sample! The Chicago buyer sees it at four! Catch it, catch it!"))
+L("dlg.enc_hat_wind_1", "W 39th St, the millinery blocks. A gust has just taken a sample hat off a milliner's hand.",
+  (DOM, "shrieking", "My sample! Down Sixth, over a cab! The Chicago buyer sees it at four!"))
 L("dlg.enc_hat_wind_2", "The showroom door. Mrs. Dombrowski turns the hat in the light.",
   (DOM, "relieved", "Not a crease. You've got a milliner's hands. Ten dollars, and come back for a hat."))
+L("dlg.enc_hat_wind_3", "W 38th & 6th Ave, a food cart. The hat sits on the bread rolls.",
+  ("npc.cart_vendor", "deadpan", "Lady's hat? Came in like a pigeon. Landed on the rolls."),
+  ("npc.cart_vendor", "deadpan", "Take it. I was about to put mustard on it."))
 enc("hat_wind", "Hat in the Wind", "W 39th St & 6th Ave", ["10:00", "18:00"], [
     O("o1", "dialogue", "A milliner's shriek", script="dlg.enc_hat_wind_1"),
-    O("o2", "follow", "Chase the hat down 39th", target="prop.sample_hat", keepWithinM=25,
-      note="Gusts carry it 3–8 m every few seconds: a cab roof, an awning, a pushcart. It never leaves the block."),
+    O("o2", "goto", "It blew south. Try the cart on 38th", to="W 38th St & 6th Ave, NW corner", radius=8,
+      note="The hat is never seen flying (nothing draws that): it came down on a food cart a block south."),
+    O("o2b", "dialogue", "The man at the cart", script="dlg.enc_hat_wind_3", onComplete={"items": ["item.sample_hat"]}),
     O("o3", "deliver", "The hat back to the showroom", item="item.sample_hat", to="W 39th St & 6th Ave", radius=8),
     O("o4", "dialogue", "Not a crease", script="dlg.enc_hat_wind_2")],
-    money=10, minutes=2, reward="$10", archetypes=[DOM], where="Millinery showrooms, W 38th–39th St",
-    systems=["wind", "traffic"], fills="6th Ave 37th–40th, the west side of Bryant Park",
-    mobile="The hat waits on each landing spot for 4 s; grab is a context button.")
+    money=10, minutes=2, reward="$10", archetypes=[DOM, "npc.cart_vendor"], where="Millinery showrooms, W 38th–39th St",
+    systems=["street vendors"], fills="6th Ave 37th–40th, the west side of Bryant Park",
+    mobile="One short walk and back; no timer.")
 
 # ---------------------------------------------------------------- 8. Garment showroom
 CAR = "npc.fit_model"
@@ -280,8 +284,8 @@ L("dlg.enc_doorman_2", "A man in coveralls, no toolbox, heading for the lobby.",
   {"id": "l_end", "speaker": CLA, "emotion": "resigned", "text": "Here's two bucks anyway. Don't tell the super."})
 enc("doorman", "Mind the Door", "W 24th St & 9th Ave", ["17:00", "23:00"], [
     O("o1", "dialogue", "The doorman's racing form", script="dlg.enc_doorman_1"),
-    O("o2", "wait", "Mind the door", seconds=60,
-      note="Tenants come and go (barks.service); hold the door with the context button for a tip. At 40 s the 'plumber' walks up."),
+    O("o2", "wait", "Mind the door", seconds=40,
+      note="Tenants come and go (barks.service); hold the door with the context button for a tip. The 'plumber' walks up as the wait ends."),
     O("o3", "dialogue", "The plumber with no toolbox", script="dlg.enc_doorman_2")],
     money=2, minutes=3, reward="$2 and the tenants' tips", archetypes=[CLA, VIS], where="A big Chelsea apartment block, W 24th St & 9th Ave",
     systems=["choice", "tips"], fills="9th Ave 23rd–26th", mobile="No timer; a single choice.")

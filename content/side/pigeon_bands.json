@@ -16,7 +16,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The Commodore's band list",
-      "script": "dlg.side_pigeon_bands_1"
+      "script": "dlg.side_pigeon_bands_1",
+      "place": "interior.pigeon_roof"
     },
     {
       "id": "o2",
@@ -30,20 +31,23 @@
       "type": "photo",
       "text": "Photograph a banded pigeon",
       "subject": "npc.pigeon_flock",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "loc.bryant_park"
     },
     {
       "id": "o4",
       "type": "photo",
       "text": "Photograph a second band",
       "subject": "npc.pigeon_flock",
-      "minScreenFraction": 0.05
+      "minScreenFraction": 0.05,
+      "at": "loc.nypl_main"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "text": "Tell the Commodore the story",
-      "script": "dlg.side_pigeon_bands_2"
+      "script": "dlg.side_pigeon_bands_2",
+      "place": "interior.pigeon_roof"
     }
   ],
   "fail": [],

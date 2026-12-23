@@ -1,6 +1,6 @@
 {
   "id": "dlg.m22_crowd",
-  "context": "M22 o6. (Delphine.) W 45th & Seventh. A crowd around a cab with the radio up. Tina at a payphone nearby.",
+  "context": "M22 o6. (Delphine.) W 42nd & Seventh. A crowd around a cab with the radio up. Tina at a payphone nearby.",
   "lines": [
     {
       "id": "l1",
@@ -30,7 +30,7 @@
       "id": "l5",
       "speaker": "char.rita_haines",
       "emotion": "grave",
-      "text": "Twenty years on this avenue, sugar. First time I ever saw the cops scared."
+      "text": "Fifteen hundred, from the girls' rainy-day jar. Get her off this corner, sugar. Now."
     }
   ]
 }

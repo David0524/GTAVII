@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m18_after",
+  "context": "M18 o6b. The Varelas dock after the hijack. Yiannis comes out with the lantern.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.yiannis_doukas",
+      "emotion": "blunt",
+      "text": "You saved a truck that was never here."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "winded",
+      "text": "I noticed. What was never in it?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.yiannis_doukas",
+      "emotion": "low",
+      "text": "Five thousand dollars. That's what he'll pay you not to ask me twice."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Everybody on this block is getting paid tonight. That's how you know it's bad."
+    }
+  ]
+}

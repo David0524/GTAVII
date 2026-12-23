@@ -208,6 +208,66 @@
       "text": "You want trouble with an old man? Come here, then.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "The cops are here for you or the pigeons. My money's on the pigeons."
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Sit. Read. Hold the paper up. Right side up."
+    },
+    {
+      "context": "wanted",
+      "emotion": "weary",
+      "text": "Run if you want. I've got the bench till six."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "You lost a fight or you found a rake."
+    },
+    {
+      "context": "bruised",
+      "emotion": "kind",
+      "text": "Water fountain works today. First time since spring."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Check in two. That's how your face looks. Like check in two."
+    },
+    {
+      "context": "sharp",
+      "emotion": "suspicious",
+      "text": "Don't sit there in that. I know what sat there before."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Overdressed for a bench. Underdressed for the statue."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Spare some change? Spare some buttons?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "It's a PARK! There's no driving in a PARK!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "You missed the statue. Everyone's very disappointed."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "Pawn takes car! Get off the grass!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

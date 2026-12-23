@@ -23,7 +23,7 @@ CALLS = {
  "rita": ("char.rita_haines", "Rita Haines behind the Arden lobby bar, glasses clinking.", [
    ("dry", "The word is the ice machine's broke and Bauer's counting the limes.", None),
    ("low", "Lonnie was in. Sat by the door. Didn't drink. That's never good.", None),
-   ("warm", "Club's got forty-one dollars this week. Don't tell anybody I said 'got.'", None),
+   ("warm", "Club's got a hundred dollars and twenty opinions. Don't tell anybody I said 'club.'", None),
    ("low", "Two men in good shoes asked who keeps the club book. I said what book?", A2)]),
  "marjorie": ("char.marjorie_kell", "Marjorie Kell in Howard Lisle's outer office, voice kept low.", [
    ("formal", "Mr. Lisle is in conference. Mr. Lisle is always in conference.", None),

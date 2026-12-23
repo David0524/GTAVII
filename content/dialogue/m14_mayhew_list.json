@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m14_mayhew_list",
+  "context": "M14 o0. Outside the Corwin, late morning. Mayhew, toothpick, sunglasses.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carl_mayhew",
+      "emotion": "warm",
+      "text": "Furs today. Kallis, then Varelas. It's the fattest stop on the list."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "If it's so fat, why aren't you going?"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.carl_mayhew",
+      "emotion": "evasive",
+      "text": "Somebody's been sticking up envelope men. You look like you'd hit back."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.carl_mayhew",
+      "emotion": "low",
+      "text": "And look around Varelas's vault for me. The lieutenant's curious what's in it."
+    }
+  ]
+}

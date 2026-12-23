@@ -1,0 +1,42 @@
+{
+ "_doc": "Delivery and pronunciation for the voice list (tools/voice_delta.py merges `notes` and `pace` into VOICE_DELTA.json). `pace` is a suggested speed multiplier for Kokoro by emotion; anything not listed is 1.0. `lexicon` is in tools/audio/kokoro/lexicon.json's format: proposals, run validateLexicon() before use.",
+ "pace": {
+  "0.88": ["grave", "grim", "heartbroken", "crushed", "reverent", "tender", "hollow", "breaking"],
+  "0.93": ["tired", "weary", "sad", "quiet", "soft", "wistful", "gentle", "slow", "ashamed", "low", "inner", "booming", "rueful"],
+  "1.08": ["brisk", "crisp", "urgent", "excited", "focused", "breathless", "winded", "alarmed", "barking", "shouting", "yelling", "nervous", "eager"],
+  "1.15": ["rapid", "panicked", "shrieking", "jumpy", "scared"]
+ },
+ "notes": {
+  "m01_offer#l4b": "The hook of the game. Said lightly, as if it's nothing. Small stop before 'before breakfast'.",
+  "m02_hollis#l8": "Honestly puzzled, not scared. The joke is that he's polite about it.",
+  "m04_baek_envelope#l2": "Courteous. He wants an answer. 'From what?' is a real question.",
+  "m05_mayhew#l2": "Three flat steps. No anger. The last two words are the cost.",
+  "m06_claudette#l1": "Formal and moved. Haitian; French-shaped vowels, light.",
+  "m07_revolver#l4": "To himself.",
+  "m07_revolver#l5": "Dry and kind. The mission ends here: leave a full second after it.",
+  "m08_tina#l3": "Whispered fact, not advice.",
+  "m09_concourse#l_end": "The first warm thing she says to him. Don't rush it.",
+  "m29_handover#l3c": "The most dangerous line in the ending. Gentle, almost fatherly. Stop before 'Only the first.'",
+  "m30_odessa#l2w": "She's nearly smiling, and hiding it.",
+  "m30_odessa#l_sell": "Each short sentence is another excuse. Smaller each time.",
+  "m32_call#l4s": "No blame in it. That's what hurts.",
+  "m32_call#l4u": "Brisk, to cover that she's glad.",
+  "m32_prow#l2b": "Teasing: he knows she counts everything.",
+  "m32_prow#l2c": "The point of the scene. One second of silence first, then plain and quiet. Not a joke, not a sob.",
+  "m32_prow#l3c": "Settled and cold. He sounds like Lisle now.",
+  "m32_prow#l3h": "She already knows the answer.",
+  "m32_prow#l3i": "Kind mockery. It lets him off.",
+  "m32_prow#l6a": "Fond, against his will.",
+  "m32_prow#l3": "Three separate small sentences. Let 'He nodded' be funny.",
+  "m18_negatives#l5": "Light and quick, already walking away.",
+  "m18_delphine#l2": "The disappointment lands on 'my lease'.",
+  "m14_after#l3": "Blunt respect. Yiannis doesn't pay compliments often.",
+  "side_locksmith_3#l2": "Tender. He's not laughing at the man."
+ },
+ "lexicon": {
+  "Delphine": "dɛlfˈiːn", "Brannock": "bɹˈænək", "Wurtz": "wˈɜːɹts", "Calloway": "kˈæləweɪ", "Eleni": "ɛlˈɛni", "Nikos": "nˈiːkoʊs", "Niko": "nˈiːkoʊ",
+  "Yiannis": "jˈɑːnɪs", "Kallis": "kˈælɪs", "Baek": "bˈɛk", "Mi-sook": "mˌiːsˈuːk", "Jung-ho": "dʒˌʌŋhˈoʊ", "Mei-lin": "mˌeɪlˈɪn", "Hanyang": "hˌɑːnjˈɑːŋ",
+  "kye": "kjˈeɪ", "Kehoe": "kˈiːoʊ", "Laci": "lˈɑːtsi", "Abend": "ˈɑːbənd", "Okoro": "oʊkˈoʊɹoʊ", "Marseille": "mɑːɹsˈeɪ", "Moretti": "məɹˈɛti",
+  "Ahora": "ɑːˈoʊɾɑː", "viejo": "bjˈeɪhoʊ", "viejitos": "bjeɪhˈiːtoʊs", "pernil": "pɛɾnˈiːl", "Arroz": "ɑːɾˈoʊs", "pollo": "pˈoʊjoʊ"
+ }
+}

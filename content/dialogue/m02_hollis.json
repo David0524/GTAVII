@@ -43,6 +43,12 @@
       "speaker": "char.teddy_arce",
       "emotion": "warm",
       "text": "I'll bring a fan up from the basement. Gus owes me."
+    },
+    {
+      "id": "l8",
+      "speaker": "char.walter_hollis",
+      "emotion": "puzzled",
+      "text": "Say, shipmate. Who are those two fellas carrying off my chair?"
     }
   ]
 }

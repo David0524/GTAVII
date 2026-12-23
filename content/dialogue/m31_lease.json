@@ -3,6 +3,12 @@
   "context": "M31 o3. The shop on W 37th. A key on a string in Delphine's palm, or an empty hand.",
   "lines": [
     {
+      "id": "l0",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Lonnie said everybody on this avenue works for somebody. He can tell the ambulance."
+    },
+    {
       "id": "c1",
       "choices": [
         {

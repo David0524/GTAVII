@@ -29,6 +29,9 @@
     "dateRange": [
       "1974-06-27",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.surcharge"
     ]
   },
   "start": {
@@ -38,6 +41,13 @@
     "note": "Bernard: 'Lisle eats at twelve-forty. Men like that always eat at twelve-forty.' He lends Teddy his late brother's camera."
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Bernard has a plan. And a camera.",
+      "script": "dlg.m05_bernard",
+      "place": "loc.corwin_hotel"
+    },
     {
       "id": "o1",
       "type": "goto",
@@ -49,7 +59,8 @@
       "id": "o2",
       "type": "wait",
       "until": "12:40",
-      "text": "Watch Lisle's door, Fifth & 36th"
+      "text": "Watch Lisle's door, Fifth & 36th",
+      "place": "5th Ave & W 36th St"
     },
     {
       "id": "o3",
@@ -64,7 +75,8 @@
       "avoidSpottedM": 10,
       "teach": [
         "crouch"
-      ]
+      ],
+      "place": "5th Ave & W 36th St"
     },
     {
       "id": "o4",
@@ -74,13 +86,15 @@
       "text": "Photograph Lisle at the counter",
       "teach": [
         "photo"
-      ]
+      ],
+      "at": "loc.lisle_luncheonette"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m05_recognition",
-      "text": "Remember where you've seen him"
+      "text": "Remember where you've seen him",
+      "place": "loc.lisle_luncheonette"
     },
     {
       "id": "o6",
@@ -92,7 +106,8 @@
         "atProgress": 0.5,
         "at": "W 33rd St & 6th Ave"
       },
-      "avoidSpottedM": 10
+      "avoidSpottedM": 10,
+      "place": "loc.lisle_luncheonette"
     },
     {
       "id": "o7",
@@ -101,7 +116,15 @@
       "with": "char.howard_lisle",
       "minScreenFraction": 0.06,
       "text": "Photograph who he's meeting",
-      "avoidSpottedM": 15
+      "avoidSpottedM": 15,
+      "at": "loc.hotel_pennsylvania"
+    },
+    {
+      "id": "o7b",
+      "type": "dialogue",
+      "text": "Carl. With Lisle.",
+      "script": "dlg.m05_mayhew",
+      "place": "loc.hotel_pennsylvania"
     },
     {
       "id": "o8",
@@ -120,7 +143,8 @@
         "atProgress": 0.5,
         "at": "W 33rd St & 7th Ave"
       },
-      "note": "Curve (audit): the early spike gets a generous tail: 60 m to break, 180 s fallback."
+      "note": "Curve (audit): the early spike gets a generous tail: 60 m to break, 180 s fallback.",
+      "place": "loc.hotel_pennsylvania"
     }
   ],
   "fail": [
@@ -169,7 +193,7 @@
     "moneyByLead": {
       "char.teddy_arce": 500
     },
-    "payNote": "Navarro pays for the prints of Lisle."
+    "payNote": "The Dispatch pays for the picture of Lisle and Mayhew together (Bernard set it up)."
   },
   "npcs": [
     "char.howard_lisle",

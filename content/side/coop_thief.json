@@ -50,7 +50,8 @@
         }
       ],
       "traversalMobile": "One context button (climb/vault/tackle), auto-aligned. No precise timing. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
-      "barks": "barks.chase_bystander"
+      "barks": "barks.chase_bystander",
+      "place": "W 29th St & 8th Ave"
     },
     {
       "id": "o3",
@@ -59,6 +60,13 @@
       "to": "W 29th St & 8th Ave",
       "item": "item.champion_pigeon",
       "radius": 15
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Show Hallisey what's in the box",
+      "script": "dlg.side_coop_thief_1",
+      "place": "W 29th St & 8th Ave"
     }
   ],
   "fail": [],

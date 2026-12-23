@@ -1,0 +1,24 @@
+{
+  "id": "dlg.m16_eleni",
+  "context": "M16 o0. The Varelas loft, morning after the ice. Eleni with the adding machine tape.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "Ice, trucks, crew. Six thousand dollars, Nikos. The account has two hundred and six."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.nick_varelas",
+      "emotion": "charming",
+      "text": "It's July. In October we'll laugh about it."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.eleni_varelas",
+      "emotion": "cold",
+      "text": "Payroll is Friday. Go see Whitlock. If he says no, see everyone who isn't Whitlock."
+    }
+  ]
+}

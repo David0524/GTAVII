@@ -23,19 +23,22 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Meet the house hustler",
-      "script": "dlg.side_corner_pocket_1"
+      "script": "dlg.side_corner_pocket_1",
+      "place": "interior.corner_pocket"
     },
     {
       "id": "o3",
       "type": "wait",
       "text": "Play the first rack",
-      "seconds": 20
+      "seconds": 20,
+      "place": "interior.corner_pocket"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "Settle the stakes",
-      "script": "dlg.side_corner_pocket_2"
+      "script": "dlg.side_corner_pocket_2",
+      "place": "interior.corner_pocket"
     }
   ],
   "fail": [],

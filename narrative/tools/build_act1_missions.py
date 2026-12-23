@@ -94,8 +94,8 @@ M.append({
 M.append({
  "id": "mission.surcharge", "title": "Surcharge", "number": 4, "act": 1, "chapter": 2,
  "playAs": T, "date": "1974-06-26", "durationMin": 15, "pillars": ["P1", "P3"], "giver": "char.sam_feld",
- "requires": {"flags": [], "notFlags": [], "act": 1, "timeWindow": ["07:00", "15:00"], "weather": ["clear", "overcast"], "dateRange": ["1974-06-25", "1974-07-04"]},
- "start": {"type": "talk", "who": "char.sam_feld", "at": "loc.feld_loft", "note": "Carmen set it up: twenty dollars for a day's carrying."},
+ "requires": {"flags": [], "notFlags": [], "act": 1, "timeWindow": ["08:00", "15:00"], "weather": ["clear", "overcast"], "dateRange": ["1974-06-25", "1974-07-04"]},
+ "start": {"type": "talk", "who": "char.sam_feld", "at": "loc.feld_loft", "note": "Carmen set it up: four hundred dollars, because his buyers leave today."},
  "objectives": [
   {"id": "o1", "type": "dialogue", "script": "dlg.m04_feld", "text": "See Mr. Feld, W 37th St loft"},
   {"id": "o2", "type": "follow", "target": "char.dwayne_little", "keepWithinM": 40, "text": "Follow Dwayne and the racks"},
@@ -224,7 +224,7 @@ M.append({
  "objectives": [
   {"id": "o1", "type": "goto", "to": "loc.poole_shine", "radius": 15, "text": "First collection: Earl, 42nd & Seventh"},
   {"id": "o2", "type": "dialogue", "script": "dlg.m09_earl", "text": "Collect from Earl Poole"},
-  {"id": "o3", "type": "enter_interior", "marker": "interior.royal_cafeteria", "text": "Next: Royal Cafeteria, Eighth & 40th"},
+  {"id": "o3", "type": "enter_interior", "marker": "interior.royal_cafeteria", "text": "Next: Royal Cafeteria, Eighth & 41st"},
   {"id": "o4", "type": "dialogue", "script": "dlg.m09_envelope", "text": "Collect from the woman in oxblood"},
   {"id": "o5", "type": "switch_to", "character": D, "cut": "transition", "text": "(Delphine)"},
   {"id": "o6", "type": "follow", "target": T, "keepWithinM": 70, "avoidSpottedM": 10, "text": "Follow your money down Eighth"},
@@ -289,7 +289,7 @@ COMBAT = {
        tutorial="shooting: soft lock, cover, reload; non-lethal disarm still possible")]},
    "duration": 14, "checkpoints": ["o2", "o4", "o6", "o9"], "items": ["item.revolver_service", "item.ammo_38"]},
  "mission.back_stairs": {"after": {"o3": [
-    CB("o3b", "melee", "Lonnie blocks the stairwell", [{"character": "char.lonnie_gage"}], weapons=["item.straight_razor"],
+    CB("o3b", "melee", "Lonnie blocks your way to the Arden", [{"character": "char.lonnie_gage"}], weapons=["item.straight_razor"],
        note="Lonnie is essential here (he has an Act 3 arc); the mission fails if he dies.", lethal=False)]},
    "duration": 13, "checkpoints": ["o2", "o3b", "o4"]},
  "mission.independence_day": {"after": {"o8": [

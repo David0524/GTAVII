@@ -15,13 +15,15 @@
       "id": "o1",
       "type": "enter_vehicle",
       "text": "Into Nick's car at night",
-      "vehicle": "vehicle_role.nick_sedan"
+      "vehicle": "vehicle_role.nick_sedan",
+      "place": "loc.varelas_apartment"
     },
     {
       "id": "o2",
       "type": "dialogue",
       "text": "Nick starts a memory",
-      "script": "dlg.side_insomnia_drives_1"
+      "script": "dlg.side_insomnia_drives_1",
+      "place": "here"
     },
     {
       "id": "o3",
@@ -34,7 +36,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Nick finishes the story",
-      "script": "dlg.side_insomnia_drives_2"
+      "script": "dlg.side_insomnia_drives_2",
+      "place": "W 36th St & 9th Ave"
     }
   ],
   "fail": [],

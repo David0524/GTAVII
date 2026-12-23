@@ -405,6 +405,66 @@
       "text": "Every day, you! Every single day! Enough!",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "weary",
+      "text": "If they stop the trains for this, I'm confessing to it."
+    },
+    {
+      "context": "wanted",
+      "emotion": "nervous",
+      "text": "Keep walking. We have a five-eighteen to not catch."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Sirens. Good, somebody's getting somewhere."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Took the local, huh?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "sympathetic",
+      "text": "Sit, take my seat. Kidding. But I thought about it."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "Rush hour got you. Lead with the briefcase next time."
+    },
+    {
+      "context": "sharp",
+      "emotion": "envious",
+      "text": "Dressed like that and on foot? The divorce must be recent."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Don't touch the railing in that. Don't touch anything in that."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "That's a cab person. That's a person who takes cabs."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "Forty minutes late every day and THIS is how I go?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Curb! That's the curb! We live on the curb!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "And they tell me the train's dangerous."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
