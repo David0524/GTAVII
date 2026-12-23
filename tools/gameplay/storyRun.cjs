@@ -147,6 +147,8 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         s = await state(); await step(`M${num} ${id.slice(8)} begins`, s.mission === id, `${talked}${r.status}, act ${r.act}, ${r.date}${r.rigged.length ? `; NOT played before it: ${r.rigged}` : ''}`);
         if (s.mission !== id) continue;
       }
+      // BOT_AT=o4: begin at that step (for finding a fault; such a run proves nothing about the steps before it and is marked)
+      if (process.env.BOT_AT) { const w = await ev(([mid, at]) => { const m = window.__T74.missions, d = m.active.def, i = d.objectives.findIndex((o) => o.id === at), prev = d.objectives[i - 1]; m.begin(d, i); const q = prev && m.where(prev.route?.at(-1) ?? prev.to ?? prev.at ?? prev.marker ?? prev.place ?? ''); return q ? [q.x, q.z] : null; }, [id, process.env.BOT_AT]); if (Array.isArray(w)) await jump(w); await sleep(4000); await step(`M${num}.${process.env.BOT_AT} started here`, true, 'JUMPED: BOT_AT, not a played mission'); s = await state(); }
       const tries = {}; let end = null;
       while (Date.now() < deadline) {
         s = await state(); if (s.mission !== id) { end = await ev((mid) => ({ status: window.__T74.missions.host.state().missions[mid], act: window.__T74.missions.host.state().act }), id); break; }
