@@ -3,7 +3,17 @@
 ## Priority (user, 12-23, relayed by oversight)
 - **Desktop first:** High and Ultra are the main targets and are measured first, in the 9.4 gate and in the 15x work. Then Medium.
 - **Low must keep working:** it loads, plays, does not crash and does not run away on memory. Its current limits are warnings to oversight, not release blocks. No more detailed Low studies.
-- The 9.4 gate so far has no Ultra run. A 9.3.4 Ultra baseline (WebGL2 on SwiftShader, so no WebGPU figures) is queued: base-934-ultra-1 and -2.
+- The 9.4 gate so far has no Ultra run. The 9.3.4 baseline is below.
+
+### Ultra baseline, 9.3.4 (local ea523d31, WebGL2, SwiftShader, New Game, dialogue + walk, two runs)
+| | run 1 | run 2 | +10% limit on the mean |
+|---|---|---|---|
+| play median frame, ms | 1083 | 1067 | 1182 |
+| main-loop CPU median, ms | 36.9 | 38.5 | 41.5 |
+| draws, median | 658 | 659 | 724 |
+| card worst frame, s | 4.8 | 4.4 | within run-to-run spread |
+
+No console errors in either run.
 
 Working list. Figures here are the owners' own unless marked PERF; nothing below has been re-measured by PERF yet.
 
