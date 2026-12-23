@@ -1,0 +1,52 @@
+# Baked light for the whole map: loading by block
+
+Status 2026-12-23: step 1 is built. Steps 2 to 4 are a design, no code yet.
+
+## What players must get
+- Nothing waits for a big file before play. No visible jump when detail arrives, at a block's edge, or in a fast car.
+- The same cost per pixel as today: 3 reads of one 3D texture (6 in the band where street and wall grids cross).
+- A missing or failed block falls back to coarser light, never to black.
+
+## Files
+| file | holds | size |
+|---|---|---|
+| `<block>.bin` | street 1 m, walls 4 m | Madison 4.77 MB (measured) |
+| `<block>.low.bin` | the same, averaged to 4 m / 8 m | Madison 0.34 MB (measured) |
+| `city.bin` | the whole map, coarse | not baked yet; size unknown |
+
+## One moving window, not one texture per block
+The GPU holds ONE fine volume of fixed size that follows the player, and later one small volume for the whole map.
+- The worker keeps the unpacked blocks near the player and fills the window from the finest data it has at each point
+  (`spread()` in relight.ts already does this for coarse data).
+- The shader sees one box with a movable origin (a per-frame uniform in place of today's constant). It never knows about
+  blocks, so a block's border needs no blending and costs nothing.
+- At the window's edge the light fades to the coarse city volume; today it fades to the old analytic fill.
+
+Why not a texture per block: each pixel would have to choose, and at a border read two; and blocks differ in size.
+
+## When the player moves
+- The window moves in steps (32 m or so). The worker fills the new window, it goes up a few slices a frame into a SECOND
+  texture, then origin and texture switch together in one frame. In the overlap both hold the same light, so nothing shows.
+- Two textures: about 2 x the window. At today's 320 x 364 m that is 43 MB, too much. A 256 x 256 m window is about
+  12 MB, so 24 MB for the pair. To be checked: 128 m of detail around the player must be enough.
+- Blocks load when their box is within ~150 m, and are dropped beyond ~300 m.
+
+## Memory, the open problem
+Unpacked, a probe is 4 B of sky plus 6 B for each of 9 layers: 58 B. Madison's 1.68 million probes take about 97 MB of
+worker memory; four such blocks would not fit on a small machine. Options, to be measured:
+1. keep only the 2 sun keyframes in use (plus sky, skyB, lamps, shops): 34 B, about 57 MB. Needs a re-decode when the hour moves on;
+2. leave out probes shut inside buildings (46% of Madison's);
+3. both: about 31 MB a block.
+
+## Steps
+1. Boot from the coarse file, blend to the fine one. **Built** (`BakedLight.loadFine`, `?gifine=0` shows the coarse light).
+2. Movable window over one block: origin as a uniform, second texture, switch. Test: walk and drive across Madison, compare
+   pictures before and after a step; they must not differ.
+3. Several blocks: a list of blocks with their boxes, load and drop by distance. Then Hotel Corwin.
+4. `city.bin`, and the fade to it in place of the analytic fill.
+
+## Checks before it counts as done
+- Pictures either side of a window step and of a block border: no visible difference.
+- Longest main-thread stall from an upload (today 14 slices a frame).
+- Worker memory with two blocks loaded.
+- A car at top speed: the window must keep ahead of it, else the coarse light shows, which has to look acceptable.
