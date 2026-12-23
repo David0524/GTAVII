@@ -16,16 +16,20 @@
  * them: shadows are drawn before the picture and used the allowance up, and the player stayed away for minutes (WebGPU
  * Ultra 23 Dec). What was put off is ranked by nearness and size, people and cars first, and the next frame's first build
  * is kept for the top one. Shadow passes come after the picture: what the picture still waits for casts no shadow either (a
- * shadow without a body looks worse than neither), and while anything waits, shadows get one build every fourth frame. `watchedSkipped` tells the warm pass that a slice isn't done.
+ * shadow without a body looks worse than neither), and while anything waits, shadows get one build every fourth frame. The programs of one
+ * person link apart as well, and three draws each part as soon as its own is ready: a man stood headless for a minute (WebGPU Ultra
+ * 23 Dec). So a person's draws are held until every part has linked. `watchedSkipped` tells the warm pass that a slice isn't done.
  */
 import type * as THREE from 'three/webgpu';
 import { Object3D as THREE_Object3D } from 'three/webgpu';
 
 type Hooked = THREE.Object3D & { isQuadMesh?: boolean; geometry?: THREE.BufferGeometry };
 type RO = { material?: THREE.Material };
+type Drawn = RO & { object: THREE.Object3D; camera?: unknown };
 type R = {
   _renderObjectDirect: (...a: unknown[]) => void; _handleObjectFunction: unknown; _currentRenderContext: unknown;
   _objects: { get(...a: unknown[]): RO };
+  _pipelines?: { isReady(ro: Drawn): boolean };
   _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown };
   _bindings?: { get(ro: object): { initialized?: boolean }; delete(ro: object): unknown; deleteForRender(ro: object): void };
   _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown };
@@ -59,6 +63,34 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     const d = Math.max(0.5, Math.hypot(x - e[12], y - e[13], z - e[14]) - R);
     return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (live ? 4 : 1) : 1e9;
   };
+  // A person's parts are built together but linked one by one: hold the draws until all are linked, once per person and render
+  type Held = { frame: number; all: boolean; shown: boolean; tries: number };
+  const held = new WeakMap<object, WeakMap<object, Held>>(), linked = new Set<unknown>(), noted = new WeakSet<object>(), P = r._pipelines;
+  let args: unknown[] = [];
+  /** has every part's program been linked before, for someone else? Then nobody has to wait a frame (the crowd hides its own figure as the near body arrives) */
+  const known = (who: THREE.Object3D) => {
+    let all = true;
+    who.traverseVisible((n) => {
+      const m = n as THREE.Mesh, cam = args[3] as THREE.Camera | undefined; if (!all || !m.isMesh || (cam?.layers && !m.layers.test(cam.layers))) return;
+      for (const mat of Array.isArray(m.material) ? m.material : [m.material]) if (mat.visible && !linked.has(r._nodes.getForRenderCacheKey(r._objects.get(m, mat, args[2], args[3], args[4], r._currentRenderContext, args[6], args[7])))) all = false;
+    });
+    return all;
+  };
+  if (P) {
+    const isReady = P.isReady;
+    P.isReady = function (ro) {
+      const ok = isReady.call(P, ro), who = active && (!view || ro.camera === view) ? personOf(ro.object) : null;
+      if (!who) return ok;
+      if (ok && !noted.has(ro)) { noted.add(ro); linked.add(r._nodes.getForRenderCacheKey(ro)); }
+      const ctx = r._currentRenderContext as object; let of = held.get(ctx); if (!of) held.set(ctx, (of = new WeakMap()));
+      let st = of.get(who); if (!st) of.set(who, (st = { frame: frameNo, all: true, shown: ok && known(who), tries: 0 }));
+      if (st.shown) return ok;
+      if (st.frame !== frameNo) { st.shown = st.all || ++st.tries > 300; st.frame = frameNo; st.all = true; } // 300: a program that never links must not hide someone for good
+      if (!ok) st.all = false;
+      if (st.shown) return ok;
+      waits.add(who); return false;
+    };
+  }
   const direct = r._renderObjectDirect;
   const noAfter = THREE_Object3D.prototype.onAfterRender, whole = new WeakSet<object>();
   /** every attribute on the GPU, not only those this pass reads (AttributeType VERTEX 1, INDEX 2) */
@@ -71,7 +103,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     if (sent.length) g.addEventListener('dispose', () => { for (const a of sent) if (A.has(a)) A.delete(a); }); // never built: three has no listener of its own yet
   };
   r._renderObjectDirect = function (...a) {
-    const o = a[0] as Hooked;
+    const o = a[0] as Hooked; args = a;
     if (o.geometry && o.onAfterRender !== noAfter) uploadWhole(o.geometry);
     if (!active || o.isQuadMesh || o.name.startsWith('Background') || drawNow(o)) return direct.apply(r, a);
     // the arguments three itself passes on (object, material, scene, camera, lights, context, clipping, pass id)

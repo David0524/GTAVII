@@ -68,6 +68,20 @@ test('with no budget at all, everyone is complete or absent in every frame, and 
   }
   assert.equal(whole, crowd.length);
 });
+test("a person's programs link one by one, but the person appears whole; a second one of the same kind at once", () => {
+  const f = fake(0), links = new Set<string>(), seen: string[] = [], P = { isReady: (ro: { object: { name: string } }) => links.has(ro.object.name.split(' ')[1]) };
+  const r = f.r as unknown as Record<string, unknown> & typeof f.r; r._pipelines = P;
+  r._objects = { get: (o: { name: string }) => Object.assign(o, { object: o }) as never }; r._nodes.getForRenderCacheKey = (o) => o.name.split(' ')[1];
+  r._renderObjectDirect = (o) => { r._nodes.nodeBuilderCache.set(o.name.split(' ')[1], 1); if (P.isReady(o as never)) seen.push(o.name); }; r._handleObjectFunction = r._renderObjectDirect;
+  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), PARTS = ['body', 'head', 'hair'];
+  const who = (n: string) => { const g = new THREE.Group(); g.name = `character:${n}`; g.add(...PARTS.map((p) => Object.assign(new THREE.Mesh(), { name: `${n} ${p}` }))); return g; };
+  const x = who('x'), y = who('y'), frame = (...g: THREE.Group[]) => { seen.length = 0; b.frame(4, () => { for (const o of g) for (const c of o.children) (r._handleObjectFunction as (o: unknown) => void)(c); }); return seen.length; };
+  assert.equal(frame(x), 0); links.add('body'); assert.equal(frame(x), 0); links.add('head'); assert.equal(frame(x), 0);
+  links.add('hair'); frame(x); assert.equal(frame(x), 3);
+  assert.equal(frame(x, y), 6, 'y is made of programs already linked');
+  const z = who('z'); z.add(Object.assign(new THREE.Mesh(), { name: 'z never' })); let n = 0; while (!frame(z) && n < 1000) n++;
+  assert.ok(n > 100 && n < 400, `a part that never links hid them for ${n} frames`);
+});
 test('what is put off is served by nearness and size, people and cars first, not in drawing order', () => {
   const f = fake(10), eye = new THREE.PerspectiveCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
   const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };
