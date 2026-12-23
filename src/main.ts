@@ -1543,6 +1543,7 @@ async function main() {
         return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model) ?? null;
       },
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
+      missionVehicle: (role) => driving?.roleState(role) ?? null,
       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },

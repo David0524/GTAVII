@@ -11,6 +11,8 @@
  *    combat and photo are NOT playable yet: they complete after a short notice, so a mission can be walked
  *    end to end (honest placeholder, `skipped` in missionLines).
  *  - Fail: wasted / arrested (gameplay events) → failed card, retry from the last checkpoint objective.
+ *  - Mission car: a leg driven in a bound vehicle_role car counts only from inside it, and the mission fails when a car it
+ *    still needs is wrecked or cannot be driven (the `vehicle_destroyed` fail type).
  *  - End: rewards (money, setFlags, unlock), gameplay missionLines → UI missionEnd card; `discover` for the mission's
  *    places with notify from the place's content (silent by default) and mission = id.
  */
@@ -38,7 +40,11 @@ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hin
   herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
   fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string;
   /** enter_vehicle: the mission's car ('vehicle_role.cab'), placed parked at `at` (or the start) when the mission begins */
-  vehicle?: string }
+  vehicle?: string;
+  /** a drive leg after enter_vehicle that may also be done on foot or in another car */
+  vehicleOptional?: boolean;
+  /** a chase that is a race to a place (gameplay race.ts) */
+  race?: { to?: string; [k: string]: unknown } }
 export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string; choices?: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
 export type Status = 'locked' | 'available' | 'active' | 'done' | 'failed';
 export interface NarrativeState {
@@ -57,6 +63,29 @@ export function normalizeSide(m: MissionDef): MissionDef {
   return { ...m, requires: r, start: { type: 'auto', at: m.where }, playAs: m.leads && !m.leads.includes('any') && m.leads.length === 1 ? m.leads[0] : m.playAs };
 }
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+/** ok; destroyed: wrecked for good; dead: the engine cannot start again, or the car is on its roof */
+export interface MissionCar { x: number; z: number; state: 'ok' | 'dead' | 'destroyed' }
+/** a car reported dead gets this long (s) to prove otherwise before the mission fails */
+const DEAD_CAR_S = 8;
+const CAR_WORD: [RegExp, string][] = [[/cab/, 'cab'], [/van/, 'van'], [/truck/, 'truck']];
+/** what the HUD calls a mission car: 'vehicle_role.box_truck' → 'truck' */
+const carWord = (role: string) => CAR_WORD.find(([re]) => re.test(role))?.[1] ?? 'car';
+/**
+ * The role car objective `idx` must be done in, or null. enter_vehicle names it; the goto, deliver and race legs after it
+ * keep it until the player switches character. `vehicleOptional` opts a leg out; a foot chase never needs the car.
+ */
+export function legVehicle(m: MissionDef, idx: number): string | null {
+  const o = m.objectives[idx]; if (!o || o.vehicleOptional) return null;
+  if (o.type === 'enter_vehicle') return o.vehicle?.startsWith('vehicle_role.') ? o.vehicle : null;
+  if (o.type !== 'goto' && o.type !== 'deliver' && !(o.type === 'chase' && o.race)) return null;
+  for (let i = idx - 1; i >= 0; i--) {
+    const q = m.objectives[i];
+    if (q.type === 'switch_to') return null;
+    if (q.type === 'enter_vehicle') return q.vehicle?.startsWith('vehicle_role.') ? q.vehicle : null;
+  }
+  return null;
+}
 
 export interface MissionHost {
   /** interior: the kind (null outdoors). where: the ids the point is in (hero id, tagged child unit, cell) and the child
@@ -86,6 +115,8 @@ export interface MissionHost {
   placeGiver?(castId: string, x: number, z: number): () => void;
   /** a mission's car (vehicle_role.*) parked at a place: returns its vehicle id (null: none placed); idempotent per role */
   placeMissionVehicle?(role: string, x: number, z: number): string | null;
+  /** a placed mission car: where it is and whether it can still be driven; null when it no longer exists */
+  missionVehicle?(role: string): MissionCar | null;
   /** the mission ended: take its car away unless the player is in it */
   releaseMissionVehicle?(role: string): void;
   /** story beats for gameplay's pocketbook (g.storyEvent, 2cb4c6d3): a mission offered, a side piece found, a mission done */
@@ -251,11 +282,13 @@ export class MissionRuntime {
   }
   /** vehicle_role.* → the placed car's id, for the active mission (gameplay/narrative dr3: M3 "Get in Delroy's cab") */
   private roleCars = new Map<string, string>();
-  private placeRoles(m: MissionDef) {
+  private placeRoles(m: MissionDef, fromObjective = 0) {
     if (!this.host.placeMissionVehicle) return;
-    for (const o of m.objectives) {
+    for (const [i, o] of m.objectives.entries()) {
       if (o.type !== 'enter_vehicle' || !o.vehicle?.startsWith('vehicle_role.') || this.roleCars.has(o.vehicle)) continue;
-      const at = this.where(o.at ?? m.start.at ?? m.start.marker); if (!at) continue;
+      // a retry past the boarding: the new car waits by the player, not back where the mission began
+      if (fromObjective > i && !m.objectives.some((_, k) => k >= fromObjective && legVehicle(m, k) === o.vehicle)) continue;
+      const at = fromObjective > i ? this.host.player() : this.where(o.at ?? m.start.at ?? m.start.marker); if (!at) continue;
       const id = this.host.placeMissionVehicle(o.vehicle, at.x, at.z); if (id) this.roleCars.set(o.vehicle, id);
     }
   }
@@ -328,7 +361,8 @@ export class MissionRuntime {
     this.host.state().missions[m.id] = 'active';
     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0 };
     this.host.missionBegin?.(m.id);
-    this.placeRoles(m);
+    this.deadCarT = 0; this.outOfCar = false;
+    this.placeRoles(m, fromObjective);
     for (const loc of m.locations ?? []) {
       const rec = this.placeRecs.get(loc); if (!rec) continue;
       this.host.discover(loc, rec.discovery?.notify ?? 'silent', m.id);
@@ -347,6 +381,7 @@ export class MissionRuntime {
     if (o.if && !st.flags[o.if]) { a.idx++; this.enter(); return; }
     // gameplay runtime `when` (flags / dialogue choices)
     if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
+    this.outOfCar = false;
     a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false;
     this.setCompanion(this.companionFor(a.def, a.idx));
     if (o.type !== 'dialogue') this.releaseHeldGiver();
@@ -390,6 +425,37 @@ export class MissionRuntime {
   }
   private endSystem(o: Objective | null | undefined) { if (this.sysLive) { this.sysLive = false; if (o) this.host.systemEnd?.(o); } }
 
+  /** seconds a needed car has been reported dead */
+  private deadCarT = 0;
+  /** the HUD is showing "Get back in the cab" */
+  private outOfCar = false;
+  /** A car this or a later objective needs is lost: the fail reason, else null. A car never placed, or gone, asks nothing. */
+  private lostCar(a: NonNullable<MissionRuntime['active']>, dt: number): string | null {
+    if (!this.host.missionVehicle) return null;
+    let dead: string | null = null;
+    for (const role of this.roleCars.keys()) {
+      const car = this.host.missionVehicle(role); if (!car || car.state === 'ok') continue;
+      if (!a.def.objectives.some((_, k) => k >= a.idx && legVehicle(a.def, k) === role)) continue;
+      if (car.state === 'destroyed') return `The ${carWord(role)} is wrecked`;
+      dead = role;
+    }
+    this.deadCarT = dead ? this.deadCarT + dt : 0;
+    return dead && this.deadCarT >= DEAD_CAR_S ? `The ${carWord(dead)} won't run any more` : null;
+  }
+  /** Is the player in the car this leg is driven in? Out of it, the HUD sends them back to it. */
+  private inLegCar(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>): boolean {
+    const role = o.type === 'enter_vehicle' ? null : legVehicle(a.def, a.idx), id = role ? this.roleCars.get(role) : undefined;
+    const car = id && this.host.missionVehicle ? this.host.missionVehicle(role!) : null;
+    const ok = !car || (p.inCar && p.vehicleId === id);
+    if (ok === !this.outOfCar) return ok;
+    this.outOfCar = !ok;
+    const tgt = this.where(o.to ?? o.at ?? o.marker);
+    this.host.objective(ok
+      ? { text: o.text ?? '', target: tgt ? { x: tgt.x, z: tgt.z, label: tgt.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }
+      : { text: `Get back in the ${carWord(role!)}`, target: { x: car!.x, z: car!.z }, mission: a.def.id });
+    return ok;
+  }
+
   private next() {
     const a = this.active; if (!a) return;
     const o = this.current(); if (o && (o.type === 'sneak' || o.type === 'disguise')) this.host.stealthEnd?.();
@@ -400,7 +466,9 @@ export class MissionRuntime {
   }
 
   private tick(dt: number, p: ReturnType<MissionHost['player']>) {
-    const a = this.active!, o = this.current(); if (!o || a.busy) return;
+    const a = this.active!, o = this.current(); if (!o) return;
+    const lost = this.lostCar(a, dt); if (lost) { this.fail(lost); return; }
+    if (a.busy) return;
     a.t += dt;
     this.host.midCheckpoint?.(o, a.t);
     // routes (escort/follow content: "a chain of goto objectives at each route point, each starting its leg's dialogue")
@@ -429,6 +497,7 @@ export class MissionRuntime {
       if (done) this.next();
       return;
     }
+    if (!this.inLegCar(a, o, p)) return;
     switch (o.type) {
       case 'goto': done = near(o.radius ?? 15); break;
       case 'enter_interior': done = this.inAnyInterior([o.to, o.marker, o.at], p); break;

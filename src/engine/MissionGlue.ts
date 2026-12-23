@@ -58,6 +58,7 @@ export interface MissionGlueDeps {
   /** mission cars (vehicle_role.*): Driving.placeRole / releaseRole */
   placeMissionVehicle?: (role: string, x: number, z: number) => string | null;
   releaseMissionVehicle?: (role: string) => void;
+  missionVehicle?: MissionHost['missionVehicle'];
 }
 
 interface HorseApi {
@@ -120,7 +121,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
     witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
-    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle,
+    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle,
     placeGiver: d.spawnCast ? (castId, x, z) => d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {}) : undefined,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),
     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
