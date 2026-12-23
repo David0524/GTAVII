@@ -24,6 +24,7 @@ export const WALK_LIFT = { walk: 0.032, jog: 0.012 };
 
 /** the walk's swing leg: thigh pitch and knee flexion eased past these (rad), and by how much */
 export const SWING = { thigh: 0.36, knee: 0.9, ease: 0.82, /** the straight leg reaching for the ground */ reach: 0.56 };
+const SPINE = new Float32Array(8);
 /** gait clips an actor plays while something else moves its root (cutscene marks): Character walks it by its real speed instead */
 export const GAIT_CLIP = /^(Walk|Walk_Formal|Walk_Carry|Jog_Fwd|Sprint)_Loop$/;
 const OLD_GAIT = typeof location !== 'undefined' && location.search.includes('oldgait');
@@ -296,7 +297,11 @@ export class Animator {
         if (a.name === 'Walk_Carry_Loop') blendInto(out, p, a.w * this.marksW, this.gunMask);
         continue;
       }
+      // over a gait the lower spine stays the walk's: it is what holds a walker upright on a pelvis tipped forward (a wave drawn on
+      // a standing body bent Mayhew over 25 degrees as he walked)
+      const keep = a.layer === 'upper' && moveW > 0.01; if (keep) for (let k = 0; k < 8; k++) SPINE[k] = out.q[(k < 4 ? JI.spine_01 : JI.spine_02) * 4 + (k & 3)];
       blendInto(out, p, a.w, a.layer === 'upper' ? (clip.mask ?? this.upperMask) : null);
+      if (keep) for (let j = 0; j < 2; j++) { const o = (j ? JI.spine_02 : JI.spine_01) * 4, d = Math.sign(out.q[o] * SPINE[j * 4] + out.q[o + 1] * SPINE[j * 4 + 1] + out.q[o + 2] * SPINE[j * 4 + 2] + out.q[o + 3] * SPINE[j * 4 + 3]) || 1; let L = 0; for (let k = 0; k < 4; k++) { const q = (out.q[o + k] = out.q[o + k] * (1 - moveW) + d * SPINE[j * 4 + k] * moveW); L += q * q; } L = Math.sqrt(L) || 1; for (let k = 0; k < 4; k++) out.q[o + k] /= L; }
     }
     { const A = this.actions; let k = 0; for (let i = 0; i < A.length; i++) if (!(A[i].done && A[i].w < 0.01)) A[k++] = A[i]; A.length = k; }
 
