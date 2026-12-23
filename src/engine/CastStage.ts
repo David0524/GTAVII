@@ -3,12 +3,14 @@
  * round the spot, facing whom they should, and gone only when he is out of sight of them.
  *  - Indoors they wait for the room to be built, then take the slot named for them; without one they stand by the
  *    street door, or by the player when the room has none (an upstairs floor).
- *  - Outdoors they stand on a sidewalk: raised ground at kerb height, open sky above, nobody's wall in the way.
+ *  - Outdoors they stand on a sidewalk: raised ground at kerb height, open sky above, nobody's wall in the way, and not in a mailbox or a
+ *    lamp post (streetSpot.ts). Who is to lean has a wall at his back; with none near he stands.
  * Bodies go through CastBodies, so they can be hurt and photographed.
  */
 import * as THREE from 'three/webgpu';
 import type { CastBody, CastHandle } from './CastBodies';
 import { halfCircle, type StagePerson } from '../mission/staging';
+import type { StreetSpots } from './streetSpot';
 
 type V3 = { x: number; y: number; z: number };
 export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void }
@@ -31,6 +33,8 @@ export interface CastStageDeps {
   ground(x: number, z: number, y0: number): number | null;
   /** terrain height: the roadway */
   road(x: number, z: number): number;
+  /** what stands on the sidewalk */
+  street?: StreetSpots;
 }
 /** outdoors: brought when the player is this near; gone when he is this far from them */
 const NEAR = 150, FAR = 45;
@@ -38,7 +42,7 @@ const NEAR = 150, FAR = 45;
 const KERB: [number, number] = [0.08, 0.4];
 const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms' };
 
-interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number }) | null; ending: boolean; scene: Scene }
+interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean }) | null; ending: boolean; scene: Scene }
 interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
 
 /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
@@ -128,9 +132,13 @@ export function createCastStage(d: CastStageDeps) {
     }
     if (Math.hypot(pl.x - s.at.x, pl.z - s.at.z) > NEAR) return false;
     const c = sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
+    const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; };
+    const had = s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
     halfCircle(c, pl, s.actors.length).forEach((q, i) => {
-      const road = d.road(q.x, q.z), y = d.ground(q.x, q.z, road + 40), ok = y !== null && y - road >= KERB[0] && y - road <= KERB[1];
-      s.actors[i].at = ok ? { ...q, y: y!, yaw: 0 } : { x: c.x + (i - (s.actors.length - 1) / 2) * 0.8, y: c.y, z: c.z, yaw: 0 };
+      const a = s.actors[i]; if (a.ch && a.at) return; // here since the scene before
+      const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
+      let to = on(q.x, q.z); for (let r = 0.8; !free(to) && r <= 4; r += 0.4) for (let k = 0; k < 16 && !free(to); k++) to = on(c.x + Math.sin(k * Math.PI / 8) * r, c.z + Math.cos(k * Math.PI / 8) * r);
+      a.at = free(to) ? { ...to, yaw: 0 } : { x: c.x + (i - (s.actors.length - 1) / 2) * 0.8, y: c.y, z: c.z, yaw: 0 }; had.push(a.at);
     });
     return true;
   };
@@ -143,9 +151,9 @@ export function createCastStage(d: CastStageDeps) {
     const ac = a.ac = new AbortController();
     void d.spawn(a.who, ac.signal).then((ch) => {
       if (ac.signal.aborted || !a.at) { ch.object.removeFromParent(); ch.dispose(); return; }
-      a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); ch.object.rotation.y = a.at.seat !== undefined ? a.at.yaw : faceYaw(a) ?? a.at.yaw;
+      a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); ch.object.rotation.y = a.at.seat !== undefined || a.at.wall ? a.at.yaw : faceYaw(a) ?? a.at.yaw;
       if (a.at.seat !== undefined) ch.setSeat(new THREE.Matrix4().makeRotationY(a.at.yaw).setPosition(a.at.x, a.at.y + a.at.seat, a.at.z), { hip: true, clip: 'sit' });
-      else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose]) ch.act(POSE[a.person.pose]);
+      else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose] && !(a.person.pose === 'lean' && !a.scene.room && d.street && !a.at.wall)) ch.act(POSE[a.person.pose]);
       a.cast = d.bind(a.who, ch);
     }).catch((e) => { a.ac = null; if ((e as Error)?.name !== 'AbortError') { actors.delete(a); console.error(`[stage] ${a.who} failed to build`, e); } });
   };
