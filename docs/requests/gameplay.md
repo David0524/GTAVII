@@ -712,3 +712,10 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Two rules corrected:** a close-up with the lead left out of the picture counts as good (the camera's shortest arm is 0.6 m), and the floor is taken from the lowest of the people, not from a bar stool.
 - **Result** on engine 70fa1d27, interiors 6c7fa941, narrative bca2e07d, gameplay 68: 120 of 124 indoor scenes clean. The other four are in the Velvet Moon and wait for narrative to use interiors' new places.
 - **Checked:** 856 tests, 850 pass, 0 fail; tsc clean.
+
+## 2026-12-23: 70 and 71. In sight, and at his door
+
+- **`70_in_sight.patch`:** a talk indoors begins once the player is within 3 m **and** the camera can show the other person. Mrs. Pruitt had spoken from behind the lobby's pillar.
+- **`71_to_his_door.patch`:** somebody whose next scene is in another room of the same floor goes there, to the point nearest to where he was. Mr. Hollis had stayed on his bed while his scene was in the corridor.
+- **Seen in the browser (seed 1974, gameplay 68, with crowd 8acbce5f):** M1 played with no skipped step, no jump and no fault in a step. M2 played with no skipped step: he lost to the movers once, Retry put him back on the 11th floor (68), and he won. Not yet right in the pictures: Mrs. Pruitt's first talk (70) and Mr. Hollis after the fight (71).
+- **Checked:** 858 tests, 852 pass, 0 fail; tsc clean. **70 and 71 have not been seen in the browser yet.**

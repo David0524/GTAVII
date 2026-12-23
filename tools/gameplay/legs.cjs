@@ -31,7 +31,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
         const d = h(i, j) * G; if (d < nd) { nd = d; near = me; } if (d < Math.max(0.4, R * 0.8)) { end = me; break; }
         for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const I = i + a, J = j + b, k = key(I + 2048, J + 2048), g = me.g + Math.hypot(a, b), was = seen.get(k); if (was && was.g <= g) continue; const f = was ? was.y : free(P.x + I * G, y, P.z + J * G); if (f === null) continue; seen.set(k, { g, from: me, i: I, j: J, y: f }); put([g + h(I, J), I, J, f]); }
       }
-      end ??= nd < 2.5 ? near : null; if (!end) return null; const pts = []; for (let q = end; q; q = q.from) pts.unshift(P.x + q.i * G, P.z + q.j * G); return pts.length >= 4 ? pts : null; };
+      if (!end && nd < 2.5 && near) { const x = P.x + near.i * G, z = P.z + near.j * G, L = Math.hypot(t.x - x, t.z - z) || 1; if (T.physics.ray(x, near.y + 1.5, z, (t.x - x) / L, 0, (t.z - z) / L, Math.max(0.1, L - 0.2), c) === null) end = near; } if (!end) return null; const pts = []; for (let q = end; q; q = q.from) pts.unshift(P.x + q.i * G, P.z + q.j * G); return pts.length >= 4 ? pts : null; };
     let last = null; const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
     const step = () => {
       requestAnimationFrame(step); if (!A.on) { last = null; return; }
@@ -77,6 +77,11 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
 
   /** Where a room is once its building is live: a clear point of it, else null. */
   const roomPoint = (ref) => ev((r) => { const T = window.__T74, I = T.interiors, V = T.THREE.Vector3; for (const [id, L] of I.live) { const c = L.built.cells.filter((q) => q.unit === r || q.name === r || (id === r && !q.unit && !q.variant)); if (!c.length) continue; if (id === r) { const d = I.streetDoors(id)[0], g = d ? c.filter((q) => { const v = new V((q.box[0] + q.box[3]) / 2, q.box[1], (q.box[2] + q.box[5]) / 2).applyMatrix4(L.matrix); return Math.abs(v.y - d.y) < 1.5; }) : []; if (g.length) c.splice(0, c.length, ...g); } c.sort((a, b) => (b.box[3] - b.box[0]) * (b.box[5] - b.box[2]) - (a.box[3] - a.box[0]) * (a.box[5] - a.box[2])); const b = c[0].box, v = new V((b[0] + b[3]) / 2, b[1] + 0.05, (b[2] + b[5]) / 2).applyMatrix4(L.matrix); return { x: v.x, y: v.y, z: v.z, cell: c[0].name }; } return null; }, ref);
+  /** bare floor inside a cell, nearest its middle (the middle of room 1112 is under a bed, and the nearest floor to that was next door) */
+  const bareIn = (ref) => ev((r) => { const T = window.__T74, V = T.THREE.Vector3, P = T.player.pos; for (const [id, L] of T.interiors.live) for (const c of L.built.cells) { if (c.variant || (c.name !== r && c.unit !== r)) continue; const b = c.box; let best = null, bd = 1e9;
+    const floor = (x, y, z) => { const d = T.physics.ray(x, y + 1.6, z, 0, -1, 0, 2.2, T.player.collider); return d === null ? null : y + 1.6 - d; };
+    for (let x = b[0] + 0.4; x < b[3] - 0.35; x += 0.3) for (let z = b[2] + 0.4; z < b[5] - 0.35; z += 0.3) { const v = new V(x, b[1], z).applyMatrix4(L.matrix); let ok = true; for (const [i, j] of [[0, 0], [0.27, 0], [-0.27, 0], [0, 0.27], [0, -0.27]]) { const f = floor(v.x + i, v.y, v.z + j); if (f === null || Math.abs(f - v.y) > 0.2) { ok = false; break; } } if (!ok) continue; const d = Math.hypot(x - (b[0] + b[3]) / 2, z - (b[2] + b[5]) / 2); if (d < bd) { bd = d; best = { x: v.x, y: v.y, z: v.z }; } }
+    if (best) return best; } return null; }, ref);
   const inRoom = (ref) => ev((r) => { const m = window.__T74.missions; return m.inInterior(r, m.host.player()); }, ref);
 
   /** Out of whatever building he is in, by its street door. */
@@ -132,5 +137,5 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
     await ev(() => { const T = window.__T74, foe = () => { const P = T.player.pos; let b = null, bd = 60; for (const a of T.gameplay.g.ai.agents.values()) { if (!a.alive || a.knockedOut || a.faction === 'muscle' || a.state === 'surrender' || a.state === 'flee') continue; const d = Math.hypot(a.pos[0] - P.x, a.pos[2] - P.z); if (d < bd) { bd = d; b = { x: a.pos[0], z: a.pos[2] }; } } return b; }; window.__foe = foe; Object.assign(window.__pilot, { on: true, target: foe, radius: 0.1, path: 0, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: false }); });
     try { while ((await gameT()) - g0 < budget) { if (await stop()) return { ok: true, s: Math.round((await gameT()) - g0), blows }; const d = await ev(() => { const f = window.__foe(), P = window.__T74.player.pos; return f ? Math.hypot(f.x - P.x, f.z - P.z) : null; }); if (d === null) { await sleep(800); continue; } if (d > 2.2) { await ev(() => { const f = window.__foe(); if (f) window.__near = f; }); const f = await ev(() => window.__near); if (f) await walkTo({ x: f.x, z: f.z }, { radius: 1.4, budget: 6, run: false, route: false, stop }); await aim(); } else if (d > 1.5) { await p.keyboard.down('KeyW'); await sleep(Math.min(700, d * 180)); await p.keyboard.up('KeyW'); } else { await tap('KeyV'); blows++; await sleep(250); } } return { ok: false, why: `not over after ${budget} game s and ${blows} blows` }; } finally { await p.keyboard.up('KeyW'); await ev(() => { window.__pilot.on = false; }); }
   };
-  return { install, walkTo, goIn, goOut, ride, drive, fight, where, inRoom, roomPoint };
+  return { install, walkTo, goIn, goOut, ride, drive, fight, where, inRoom, roomPoint, bareIn };
 };
