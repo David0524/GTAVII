@@ -834,7 +834,7 @@ async function main() {
       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
       type Spot = { x: number; z: number; heading?: number; name?: string };
       const respawnAt = (p: Spot, hours: number) => {
-        if (driving?.driving) driving.tryExit();
+        if (driving?.driving) driving.tryExit(true); // whatever the car is still doing: a polite exit is refused above a walking pace, and he came round in the street still at the wheel
         player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
         if (hours > 0) advanceClock(hours * 60);
       };
