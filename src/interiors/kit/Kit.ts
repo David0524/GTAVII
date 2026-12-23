@@ -301,8 +301,8 @@ export class Kit {
   /** a gridded surface: at(i, j) -> position; smooth normals turned toward `toward`; uv = distance along each direction from
    *  the middle row and column, so tiles keep their size as the surface curves */
   surface(nu: number, nv: number, at: (i: number, j: number) => V3, toward: V3, mat: Mat, shade?: (i: number, j: number) => number) {
-    this.countProp();
-    const p: V3[][] = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, j) => at(i, j)));
+    this.countProp(); if (this.oy) toward = [toward[0], toward[1] + this.oy, toward[2]];
+    const p: V3[][] = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, j) => { const q = at(i, j); return this.oy ? [q[0], q[1] + this.oy, q[2]] as V3 : q; }));
     const d = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), mu = nu >> 1, mv = nv >> 1;
     const U = p.map((r) => r.map(() => 0)), W = p.map((r) => r.map(() => 0));
     for (let j = 0; j <= nv; j++) { for (let i = mu + 1; i <= nu; i++) U[i][j] = U[i - 1][j] + d(p[i][j], p[i - 1][j]); for (let i = mu - 1; i >= 0; i--) U[i][j] = U[i + 1][j] - d(p[i][j], p[i + 1][j]); }
