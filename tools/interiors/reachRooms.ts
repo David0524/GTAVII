@@ -3,6 +3,8 @@
  * (0.2 m grid, 0.4 m steps, a 0.22 m wide body, elevators between their stops) and report rooms and placements nobody can get
  * to, placements with no floor, and rooms with nothing in them but halls and stairs.
  *   npx tsx tools/interiors/reachRooms.ts [git ref with content/] [--only id,id]     exit code 1 when a room is hollow or shut off
+ * The rooms next door are loaded too: any wall or box of theirs that stands inside a story room is a hard fault, and so is a
+ * place or marker that can be reached without them but not with them (a liquor store once stood across the Shamrock Rail).
  * Colliders only: it does not know the street outside, the engine's ground, or what the game does with locked doors (rooms
  * and places past a locked door or a turnstile are listed as such).
  */
@@ -14,6 +16,7 @@ import { HERO_CHILDREN } from '../../src/interiors/heroChildren';
 import { buildInterior } from '../../src/interiors/build';
 import { readChunk } from '../../src/shared/chunkFormat';
 import type { BuiltInterior, ColliderOut } from '../../src/interiors/spec';
+import { standIn } from './neighbors';
 const ROOT = path.resolve(import.meta.dirname, '../..'), args = process.argv.slice(2), only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null, ref = args[0] && !args[0].startsWith('--') ? args[0] : undefined;
 const files = (ref ? execSync(`git ls-tree -r --name-only ${ref} content`, { cwd: ROOT, encoding: 'utf8' }).split('\n') : fs.readdirSync(path.join(ROOT, 'content'), { recursive: true, encoding: 'utf8' }).map((f) => `content/${f}`)).filter((f) => f.endsWith('.json'));
 const read = (f: string) => (ref ? execSync(`git show ${ref}:${f}`, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e9 }) : fs.readFileSync(path.join(ROOT, f), 'utf8'));
@@ -22,8 +25,8 @@ const idx = decodeIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/
 const CIRC = /_stair|stair\d|^floor\d+$|bulkhead|^roof|shaft|^passage_|^(home|feld)_hall|_shaft|elevator|machine_room|^back$/;
 
 interface Flood { view(box: number[]): [number, number, number, number] | null; why(x: number, y: number, z: number): string; near(x: number, y: number, z: number, r?: number): boolean; within(box: number[]): boolean; floorAt(x: number, y: number, z: number): number | null; n: number }
-function flood(B: BuiltInterior, start: [number, number, number], openLocked: boolean): Flood {
-  const cols: ColliderOut[] = [...B.colliders];
+function flood(B: BuiltInterior, start: [number, number, number], openLocked: boolean, theirs: ColliderOut[] = []): Flood {
+  const cols: ColliderOut[] = [...B.colliders, ...theirs];
   for (const d of B.doors) if (d.locked && !d.street && !openLocked) { const c = Math.cos(d.yaw), s = Math.sin(d.yaw); cols.push({ c: [d.hinge[0] + c * d.w / 2, d.hinge[1] + d.h / 2, d.hinge[2] - s * d.w / 2], h: [d.w / 2, d.h / 2, 0.06], yaw: d.yaw }); }
   const grid = new Map<number, ColliderOut[]>(), key = (i: number, j: number) => (i + 5000) * 10007 + j + 5000, trig = new Map(cols.map((c) => [c, [Math.cos(c.yaw), Math.sin(c.yaw), Math.cos(-(c.pitch ?? 0)), Math.sin(-(c.pitch ?? 0))]])), none: ColliderOut[] = [], R = (c: ColliderOut) => Math.hypot(c.h[0], c.h[2]) + (c.pitch ? c.h[1] : 0);
   for (const c of cols) { const r = R(c) + 0.3; for (let i = Math.floor(c.c[0] - r); i <= Math.floor(c.c[0] + r); i++) for (let j = Math.floor(c.c[2] - r); j <= Math.floor(c.c[2] + r); j++) { const k = key(i, j); (grid.get(k) ?? grid.set(k, []).get(k)!).push(c); } }
@@ -55,12 +58,26 @@ function flood(B: BuiltInterior, start: [number, number, number], openLocked: bo
   return { n: Q.length, floorAt, why, view, within: (b) => Q.filter(([i, y, j]) => i * G > b[0] + 0.1 && i * G < b[3] - 0.1 && j * G > b[2] + 0.1 && j * G < b[5] - 0.1 && y > b[1] - 0.3 && y < b[4] - 1).length > 3, near: (x, y, z, r = 1.1) => { const n = Math.ceil(r / G), ci = Math.round(x / G), cj = Math.round(z / G); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (a * a + b * b <= n * n && (seen.get(`${ci + a},${cj + b}`) ?? []).some((h) => h > y - 1.3 && h < y + 0.8)) return true; return false; } };
 }
 
+type Unit = { b: (typeof idx.buildings)[number]; u: (typeof idx.buildings)[number]['units'][number] };
+const every: Unit[] = idx.buildings.flatMap((b) => b.units.map((u) => ({ b, u }))), built = new Map<string, BuiltInterior>();
+function build(e: Unit, quality: 'low' | 'high') {
+  const k = e.u.id + quality, have = built.get(k); if (have) return have;
+  const buf = fs.readFileSync(path.join(ROOT, `public/data/chunks/${e.b.i}_${e.b.j}.bin`)), rec = readChunk(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer).buildings.find((x) => x.id === e.b.id), ring = rec ? Array.from(rec.rings[0], (v, q) => v + ((q % 2 ? e.b.j : e.b.i) + 0.5) * 200) : null;
+  const B = buildInterior({ unit: e.u, building: e.b, quality, ring, street: '', noBake: true } as Parameters<typeof buildInterior>[0]); if (quality === 'low') built.set(k, B); return B;
+}
+/** the boxes of every other unit that stand inside this one's rooms, in its own frame, and whose they are */
+function intruders(e: Unit, B: BuiltInterior): { c: ColliderOut; id: string; cell: string }[] {
+  const cells = B.cells.filter((c) => !c.variant && !c.outdoor), reach = Math.max(...cells.map((c) => Math.max(Math.hypot(c.box[0], c.box[2]), Math.hypot(c.box[3], c.box[5]), Math.hypot(c.box[0], c.box[5]), Math.hypot(c.box[3], c.box[2])))), H = e.u, out: { c: ColliderOut; id: string; cell: string }[] = [];
+  for (const o of every) { if (o.u.id === H.id || Math.hypot(o.u.ox - H.ox, o.u.oz - H.oz) > reach + 40) continue; const u = o.u;
+    for (const h of standIn(H, B, u, build(o, 'low').colliders)) out.push({ ...h, id: u.id });
+  }
+  return out;
+}
 const cams = args.includes('--cams') ? args[args.indexOf('--cams') + 1] : null, shots: string[][] = [];   // --cams file.json: a camera for one picture per room
 let bad = 0; const units = new Map<string, string[]>(); for (const id of [...ids].sort()) { const p = HERO_CHILDREN[id] ?? id; (units.get(p) ?? units.set(p, []).get(p)!).push(id); }
 for (const [parent, rooms] of units) {
   const e = idx.buildings.flatMap((b) => b.units.filter((u) => u.id === parent).map((u) => ({ b, u })))[0]; if (!e) { console.log(`${parent}: NOT BUILT`); bad++; continue; }
-  const buf = fs.readFileSync(path.join(ROOT, `public/data/chunks/${e.b.i}_${e.b.j}.bin`)), rec = readChunk(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer).buildings.find((x) => x.id === e.b.id), ring = rec ? Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? e.b.j : e.b.i) + 0.5) * 200) : null;
-  const B = buildInterior({ unit: e.u, building: e.b, quality: 'high', ring, street: '', noBake: true }), start: [number, number, number] = [e.u.door.t, 0, 0.9], F = flood(B, start, false), F2 = B.doors.some((d) => d.locked && !d.street) || (B.traversal ?? []).some((v) => v.kind === 'vault') ? flood(B, start, true) : F;
+  const B = build(e, 'high'), start: [number, number, number] = [e.u.door.t, 0, 0.9], theirs = intruders(e, B), F = flood(B, start, false), F2 = B.doors.some((d) => d.locked && !d.street) || (B.traversal ?? []).some((v) => v.kind === 'vault') ? flood(B, start, true) : F, F3 = theirs.length ? flood(B, start, true, theirs.map((t) => t.c)) : F2;
   if (process.env.WHY) { const [x, y, z] = process.env.WHY.split(',').map(Number); console.log('why', F2.why(x, y, z)); }
   for (const id of rooms) {
     const cells = B.cells.filter((c) => !c.variant && !c.outdoor && (id === parent ? !Object.keys(HERO_CHILDREN).some((q) => q !== id && (c.name === q || (c as { unit?: string }).unit === q)) : c.name === id || (c as { unit?: string }).unit === id)), real = cells.filter((c) => !CIRC.test(c.name));
@@ -70,9 +87,12 @@ for (const [parent, rooms] of units) {
     for (const c of real) { if (!reached(F, c)) out.push(`${reached(F2, c) ? 'past a locked door or turnstile' : 'CANNOT BE REACHED'}: ${c.name}`); if (size(c) > 6 && tris(c) / size(c) < 45) out.push(`nearly bare: ${c.name}, ${Math.round(size(c))} m2, ${Math.round(tris(c) / size(c))} triangles per m2`); }
     const inRoom = (x: number, y: number, z: number) => cells.some((c) => x >= c.box[0] - 0.2 && x <= c.box[3] + 0.2 && y >= c.box[1] - 0.4 && y <= c.box[4] && z >= c.box[2] - 0.2 && z <= c.box[5] + 0.2);
     for (const s of B.slots) if (s.z > 0 && !s.booth && inRoom(s.x, s.y, s.z)) { const low = s.pose === 'sit' || s.pose === 'lie' ? 0.9 : 0.25; if (F.floorAt(s.x, s.y, s.z) === null && F.floorAt(s.x, s.y - low, s.z) === null) out.push(`NO FLOOR under ${s.role}`); else if (!F.near(s.x, s.y, s.z, 1.5)) out.push(`${F2.near(s.x, s.y, s.z, 1.5) ? 'past a locked door or turnstile' : 'nobody can get to'}: ${s.role}`); }
+    for (const m of B.markers) if (inRoom(m.x, m.y, m.z) && !F2.near(m.x, m.y, m.z, 1.8)) out.push(`marker out of reach: ${m.name ?? m.type}`);
     if (/_roof$/.test(id) && B.cells.some((c) => c.outdoor)) out.length = 0;   // a roof is the room
+    for (const t of theirs) if (cells.some((c) => c.name === t.cell)) out.push(`INTRUDER: a wall or box of ${t.id} stands in ${t.cell}`);
+    if (theirs.length) for (const m of [...B.slots.map((q) => ({ ...q, name: q.role })), ...B.markers.map((q) => ({ ...q, name: q.name ?? q.type }))]) if (inRoom(m.x, m.y, m.z) && F2.near(m.x, m.y, m.z, 1.5) && !F3.near(m.x, m.y, m.z, 1.5)) out.push(`BLOCKED by a neighbor: ${m.name}`);
     if (cams) { const at = (c: (typeof cells)[number]) => (c.name === id ? 100 : /_view$|lobby$/.test(c.name) && real.length > 3 ? -100 : 0) + B.slots.filter((s) => s.x > c.box[0] && s.x < c.box[3] && s.z > c.box[2] && s.z < c.box[5] && s.y > c.box[1] - 0.3 && s.y < c.box[4]).length, roof = /_roof$/.test(id) ? B.cells.filter((c) => c.outdoor) : [], big = [...(roof.length ? roof : real.length ? real : cells)].sort((a, c) => at(c) - at(a) || size(c) - size(a)), v = big.map((c) => F2.view(c.box)).find(Boolean); shots.push([id, parent, v ? v.map((q) => +q.toFixed(2)).join(',') : '']); }
-    const uniq = [...new Set(out)], hard = uniq.filter((q) => /HOLLOW|CANNOT(?!.*(_view|ticket_office|elevator_shaft))|NO FLOOR(?! under vehicle)/.test(q)).length; if (hard) bad++;
+    const uniq = [...new Set(out)], hard = uniq.filter((q) => /INTRUDER|BLOCKED|HOLLOW|CANNOT(?!.*(_view|ticket_office|elevator_shaft))|NO FLOOR(?! under vehicle)/.test(q)).length; if (hard) bad++;
     console.log(`${hard ? 'BAD ' : uniq.length ? 'note' : 'ok  '} ${id}  [${real.length} rooms, ${Math.round(real.reduce((a, c) => a + size(c), 0))} m2, ${B.slots.filter((s) => inRoom(s.x, s.y, s.z)).length} places]${uniq.length ? '\n       ' + uniq.join('\n       ') : ''}`);
   }
 }
