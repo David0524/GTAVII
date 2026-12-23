@@ -1,6 +1,6 @@
 # Spike: render bundles and `static` for the city
 
-Asked for by oversight, 12-23. **Not for 9.4.** First trial run is in; the pictures that show what each variant breaks are not.
+Asked for by oversight, 12-23. **Not for 9.4.** **The first trial's timings are not valid; see the second trial.** Full runs on both backends are queued.
 
 ## What three r187 does (read in node_modules/three/src, 12-23)
 1. **WebGL2: no effect.** `StandardDrawingPipeline.project` uses bundles only if the backend has `beginBundle`. Only WebGPUBackend has it; on WebGL2 a BundleGroup is a plain group.
@@ -29,7 +29,9 @@ It works in Chromium on SwiftShader with `--enable-unsafe-webgpu --enable-featur
 5. Ultra last, since its velocity pass forces full refreshes.
 6. Read about, not build: compute culling with `setIndirect`, and three-virtual-geometry.
 
-## Trial run, f4bbefd1 High, WebGPU, 12-23 (spike-smoke: ONE round of 20 frames, 640x360, sim off, one view up 5th Ave at 20:00)
+## First trial, TIMINGS NOT VALID, f4bbefd1 High, WebGPU, 12-23 (spike-smoke: ONE round of 20 frames, 640x360, sim off, one view up 5th Ave at 20:00)
+**Do not use these times.** The page was not waiting for the software GPU yet, so a backlog of drawing was most likely still taking the processor while the main thread was timed. The same view costs 9.6 ms in the second trial, not 36. Only the refresh and write counts stand.
+
 `tools/perf/bundlespike.ts`, unmodified build, switched at run time, GPU work dropped so only main-thread time is counted. 1041 static city meshes in 147 groups. **Not a result yet:** one round, and no pictures (the picture step hung and hit the 80-minute limit), so nothing here shows that a variant still draws correctly.
 
 | variant | loop CPU ms | refresh none / shared / full per frame | writeBuffer per frame |
@@ -47,3 +49,21 @@ It works in Chromium on SwiftShader with `--enable-unsafe-webgpu --enable-featur
 - Nearly all of the city's cost in this view is the full refresh of every object. Skipping it saves about 29 of 36 ms, and bundles add little on top. The patch does not need bundles, so it could work on WebGL2 too (to be measured).
 - The risk is stale values. The skipped nodes include per-object shadow and light values (`_cascades`, `camera.near`, shadow bias and map size, light colour), so shadows and lamps may be wrong when the camera or the hour changes. The pictures from a second pose and a second hour are there to show that.
 - The tool now takes the pictures first, with a time limit on each step. Queued as spike-smoke2.
+
+## Second trial, f4bbefd1 High, WebGPU, 12-23 (spike-smoke2: same setup, page waits for the GPU; still ONE round of 20 frames)
+
+| variant | loop CPU ms | refresh none / shared / full per frame | writeBuffer per frame | pictures |
+|---|---|---|---|---|
+| base | 9.6 | 7 / 4 / 448 | 246 | |
+| city hidden (the most any of this could save) | 3.6 | 1 / 0 / 94 | 52 | |
+| `static` alone | 9.9 | 7 / 4 / 450 | 249 | same as base |
+| `static` + patched refresh check | 8.2 | 277 / 83 / 93 | 104 | same as base |
+| bundles alone | 10.7 | 10 / 4 / 716 | 325 | **shop glass wrong** |
+| bundles + patch | 5.9 | 549 / 89 / 101 | 118 | **shop glass wrong** |
+| bundles + patch + fixed matrices | 5.3 | 543 / 89 / 100 | 117 | not looked at closely |
+| fixed matrices alone | 10.4 | 7 / 4 / 448 | 246 | same as base |
+
+- **The saving is much smaller than the first trial suggested:** the patch alone saves 1.4 of 9.6 ms here, and with bundles 3.7. The most possible is 6.0. With one round, differences of about 1 ms may be noise.
+- **Bundles save more than the patch alone in this trial** (the first suggested they add little), but they lose the glass and reflections on several shop windows (img/spike-bundles-shopfronts.png). Most likely transparent parts are drawn in the wrong order. See-through objects would have to stay out of the bundles.
+- **The patch alone shows no visible fault** in three views (north 20:00, south 20:00, north 13:00), and shadows follow the hour. Two unmodified pictures already differ by 5-8 levels on average because the sky's brightness changes, so small faults could be hidden. Movement, streaming and rain are not tested.
+- **The gate's CPU figures are inflated by the software GPU.** This view costs 9.6 ms with drawing dropped and the sim off, against 34-52 ms per frame in play on WebGL2. How much of the gap is the sim and the crowd, and how much is SwiftShader taking the processor, is not separated.
