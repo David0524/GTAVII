@@ -181,7 +181,7 @@ export class Animator {
 
   play(name: string, opts: { loop?: boolean; blendIn?: number; speed?: number } = {}): Promise<void> {
     const emo = name.startsWith('talk:') ? (this.lib.byName.has(name) ? name : 'talk:neutral') : null;
-    const def = emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: 'full' as const, loop: /_Loop$/.test(name) } : null);
+    const def = emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) } : null); // (a clip masked to the upper body plays over the walk or idle: Mayhew's wave replaced his walk)
     if (!def) return Promise.reject(new Error(`characters: unknown action ${name}`));
     // replace any action on the same layer
     for (const a of this.actions) if (a.layer === def.layer) { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; }

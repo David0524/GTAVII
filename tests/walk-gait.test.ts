@@ -29,3 +29,9 @@ test('an actor carried along cutscene marks walks them: same leg angles, feet on
   assert.equal(rows.length, 4, out);
   for (const [t, back, fwd, knee, slide] of rows) assert.ok(+fwd <= 42 && +back >= -38 && +knee <= 75 && Math.abs(+slide) <= 2, t);
 });
+test('an upper-body clip plays over the walk, not instead of it', async () => {
+  const src = (await import('node:fs')).readFileSync('src/characters/anim/authored.ts', 'utf8');
+  assert.match(src, /name: 'cs\.m01\.mayhew_wave'[^\n]*mask: MASKS\.upper/);
+  const out = run(['tools/characters/gait-angles.ts', '--marks', '--over', 'cs.m01.mayhew_wave', '--seeds', '1', '--speeds', '1.0']);
+  const m = /^IK .*?(-?\d+)\.\.(-?\d+) knee (\d+) slide (-?\d+)%/m.exec(out); assert.ok(m && +m[1] >= -38 && +m[3] >= 50 && Math.abs(+m[4]) <= 2, out);
+});
