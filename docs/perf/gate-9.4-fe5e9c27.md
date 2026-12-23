@@ -165,3 +165,21 @@ Method: `tools/perf/cpusys.ts` on the sampling profiles of g934-high-noext-1/2 a
 - **More full-detail people near the camera:** near-ring characters 2.3, 2.6 -> 9.8, 9.8 per frame; mid 54 -> 65; far 233 -> 258. Near-ring draws 5 -> 29.
 - **Resolution and post:** no difference between the builds in source for pixel ratio, render scale, or the post chain (PostFX.ts only gains compileForFrame).
 - **Shader variants** linked for the main scene in a New Game run (9.3.4 -> 83fe5015): engine world + exteriors MeshStandard 15 -> 78, street furniture 3 -> 32, parks 13 -> 54.
+
+### What splits the main-scene shader variants (High, from the link log; one run per build)
+Oversight, 12-23: the ~10 full-detail people near the camera are accepted, with up to 30 draws per frame on High on top of the +10% limit. Their shadows and hair must be merged. Main-scene variants per owner are now reported as a gate.
+
+A variant is a separately linked program. Standard and Lambert materials only (basic materials are left out, so counts differ slightly from the CPU section). "Without lighting states" collapses shader lengths that differ only by the fixed offsets described below; it is inferred from lengths, not from diffing the code.
+
+| owner | links 9.3.4 | links 83fe5015 | without lighting states, 9.3.4 | without lighting states, 83fe5015 |
+|---|---|---|---|---|
+| exteriors (hero facades, road) | 0 | 61 | 0 | 23 |
+| engine world | 18 | 20 | 7 | 9 |
+| street furniture | 8 | 34 | 3 | 12 |
+| parks | 13 | 54 | 5 | 25 |
+
+1. **Every lit material is linked up to three times, once per lighting state.** The code grows by a fixed 24.2k characters when New Game starts and by another 1.6k around the cutscene. So what the title screen warmed is linked again at New Game, and again for the cutscene. 9.3.4 does the same; the number of materials multiplies it. What changes the lights was not traced.
+2. **Numbers baked into the shader.** `src/world/exteriors/nodes.ts` writes per-material values as literals (`vec3(...def.color)`, `float(def.roughness)`, `uv().div(def.tile)`, `def.tint`), so materials with the same graph become different programs. Lengths within 1-4 characters of each other: slate, roof, limestone_smooth, shopfront, acunit, stone (54541-54545); brick, brownstone, brick_soot, brick_paint (59542-59543); fascia, signs (50690-50691); upperletters, winsigns (50641-50642); wire, iron (54833-54836). As uniforms, each family could share one program.
+3. **One material per prop part:** furniture (subway rail / well / nosing / graffiti / globe, newsstand paint / papers / signs, call box, bin, hydrant), and parks (lawn, walks, tufts, wear, pits, bench wood and paint, lamp paint and globe, litter, plus trees per species and LOD in both Lambert and Standard).
+
+**World shadow casters, draws per frame, warmer off, play start: 145.** Five hero facades cast every material separately: wu186 22, flatiron 20, f200 19, w23_669 19, b1107 18 = **98**. City chunks: 47. In 9.3.4 only chunks cast (54). With one merged caster per facade the total would go from 725 to about 632 at play start, under the 664 limit; that is arithmetic, not a measurement. The walk would still be over (895 to about 802, limit 685).
