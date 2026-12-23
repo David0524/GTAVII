@@ -31,7 +31,43 @@ const PROP = [[1.95, 0.83, 0.92], [1.95, 0.83, 0.92], [1.4, 0.6, 0.8], [1.7, 2.0
 const DIRT_MEAN = 0.208; // the dirt scan's mean luminance, set from the master
 const mul = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-interface Placed { x: number; y: number; z: number; yaw: number; sx: number; sy: number; sz: number; v: number }
+export interface Placed { x: number; y: number; z: number; yaw: number; sx: number; sy: number; sz: number; v: number }
+
+/**
+ * Where the clipped shrubs stand: base point (y on the park surface), yaw, and full size in metres (sx along the fence, sy tall,
+ * sz deep); v 0/1 privet, 2 box/yew, 3 tall corner specimen. No textures or scene needed, so the light bake can read it too.
+ * trunks: [x, z] of the trees that stand (after TreeField.thinPark); lawnAt: Lawns.lawnAt.
+ */
+export function hedgePlan(rails: number[][], lawnAt: (x: number, z: number) => boolean, trunks: number[][] = []): Placed[] {
+  const items: Placed[] = [];
+  const nearTrunk = (x: number, z: number) => trunks.some(([tx, tz]) => Math.abs(tx - x) < 1.3 && Math.abs(tz - z) < 1.3 && Math.hypot(tx - x, tz - z) < 1.2);
+  rails.forEach(([ax, az, bx, bz], k) => {
+    const L = Math.hypot(bx - ax, bz - az); if (L < 3) return;
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+    if (mx < SLICE.minX || mx > SLICE.maxX || mz < SLICE.minZ || mz > SLICE.maxZ) return;
+    const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;
+    const side = lawnAt(mx + nx, mz + nz) ? 1 : lawnAt(mx - nx, mz - nz) ? -1 : 0; if (!side) return;
+    const rnd = mul(k * 911 + 5);
+    // continuous hedge masses (oversight: ~90-100% fill): overlapping clumps every 1.1-1.6 m, gaps only at bed ends and
+    // trunks; privet (v 0/1) with runs of low dark box/yew (v 2); taller lilac/forsythia-like specimens at the corners (v 3)
+    const boxRun = rnd() < 0.35;
+    for (let s = 1.0 + rnd() * 0.4; s < L - 0.9; s += 1.1 + rnd() * 0.5) {
+      const off = 0.6 + rnd() * 0.2, x = ax + dx * s + nx * off * side, z = az + dz * s + nz * off * side;
+      if (!lawnAt(x, z) || nearTrunk(x, z)) continue;
+      const box = boxRun ? rnd() < 0.85 : rnd() < 0.12;
+      const w = box ? 1.1 + rnd() * 0.6 : 1.5 + rnd() * 0.9;
+      const v = box ? 2 : rnd() < 0.5 ? 0 : 1;
+      items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: Math.atan2(-dz, dx) + (rnd() - 0.5) * 0.3, sx: w, sy: box ? 0.5 + rnd() * 0.2 : 0.65 + rnd() * 0.35, sz: box ? 0.7 + rnd() * 0.2 : 0.8 + rnd() * 0.25, v });
+    }
+    for (const s of [0.9, L - 0.9]) {
+      if (rnd() > 0.6) continue;
+      const x = ax + dx * s + nx * 0.9 * side, z = az + dz * s + nz * 0.9 * side;
+      if (!lawnAt(x, z) || nearTrunk(x, z)) continue;
+      items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: rnd() * 6.28, sx: 1.4 + rnd() * 0.6, sy: 1.7 + rnd() * 0.7, sz: 1.3 + rnd() * 0.5, v: 3 });
+    }
+  });
+  return items;
+}
 
 export class Shrubs {
   readonly root = new THREE.Group();
@@ -45,32 +81,7 @@ export class Shrubs {
 
   build(rails: number[][], leafTex: THREE.Texture, lawnAt?: (x: number, z: number) => boolean, trunks: number[][] = [], dirt?: THREE.Texture) {
     if (!lawnAt) return;
-    const nearTrunk = (x: number, z: number) => trunks.some(([tx, tz]) => Math.abs(tx - x) < 1.3 && Math.abs(tz - z) < 1.3 && Math.hypot(tx - x, tz - z) < 1.2);
-    rails.forEach(([ax, az, bx, bz], k) => {
-      const L = Math.hypot(bx - ax, bz - az); if (L < 3) return;
-      const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      if (mx < SLICE.minX || mx > SLICE.maxX || mz < SLICE.minZ || mz > SLICE.maxZ) return;
-      const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;
-      const side = lawnAt(mx + nx, mz + nz) ? 1 : lawnAt(mx - nx, mz - nz) ? -1 : 0; if (!side) return;
-      const rnd = mul(k * 911 + 5);
-      // continuous hedge masses (oversight: ~90-100% fill): overlapping clumps every 1.1-1.6 m, gaps only at bed ends and
-      // trunks; privet (v 0/1) with runs of low dark box/yew (v 2); taller lilac/forsythia-like specimens at the corners (v 3)
-      const boxRun = rnd() < 0.35;
-      for (let s = 1.0 + rnd() * 0.4; s < L - 0.9; s += 1.1 + rnd() * 0.5) {
-        const off = 0.6 + rnd() * 0.2, x = ax + dx * s + nx * off * side, z = az + dz * s + nz * off * side;
-        if (!lawnAt(x, z) || nearTrunk(x, z)) continue;
-        const box = boxRun ? rnd() < 0.85 : rnd() < 0.12;
-        const w = box ? 1.1 + rnd() * 0.6 : 1.5 + rnd() * 0.9;
-        const v = box ? 2 : rnd() < 0.5 ? 0 : 1;
-        this.items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: Math.atan2(-dz, dx) + (rnd() - 0.5) * 0.3, sx: w, sy: box ? 0.5 + rnd() * 0.2 : 0.65 + rnd() * 0.35, sz: box ? 0.7 + rnd() * 0.2 : 0.8 + rnd() * 0.25, v });
-      }
-      for (const s of [0.9, L - 0.9]) {
-        if (rnd() > 0.6) continue;
-        const x = ax + dx * s + nx * 0.9 * side, z = az + dz * s + nz * 0.9 * side;
-        if (!lawnAt(x, z) || nearTrunk(x, z)) continue;
-        this.items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: rnd() * 6.28, sx: 1.4 + rnd() * 0.6, sy: 1.7 + rnd() * 0.7, sz: 1.3 + rnd() * 0.5, v: 3 });
-      }
-    });
+    this.items = hedgePlan(rails, lawnAt, trunks);
     if (!this.items.length) return;
 
     leafTex.wrapS = leafTex.wrapT = THREE.ClampToEdgeWrapping;

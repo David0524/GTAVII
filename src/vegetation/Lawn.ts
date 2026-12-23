@@ -459,8 +459,9 @@ export class Lawns {
       for (let i = 0; i < pts.length && n < tile.count; i += 4) {
         const x = pts[i], z = pts[i + 1]; if (Math.hypot(x - cam.x, z - cam.z) > R) continue;
         const sc = pts[i + 2];
-        this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.01, z), this.q.setFromAxisAngle(up, pts[i + 3]), this.s.set(sc, sc * 1.6, sc));
-        t.setMatrixAt(n, this.m); tile.setXYZW(n, x, -9, z, Math.floor(hash1(z, x) * 4)); n++;
+        this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.01, z), this.q.setFromAxisAngle(up, pts[i + 3]), this.s.set(sc, sc * (WORN_OLD ? 1.6 : 1.15), sc));
+        // feet and dogs reach the hoops too: on bare soil a third survives, short and yellow, like the clumps above
+        t.setMatrixAt(n, this.m); tile.setXYZW(n, x, WORN_OLD ? -9 : 1 - smooth01((this.edgeAt(x, z) - 0.55) / 0.45), z, Math.floor(hash1(z, x) * 4) + (vnoise(x * 1.3 + 17, z * 1.3) > 0.58 ? 0.5 : 0)); n++;
       }
     }
     t.count = n; t.instanceMatrix.needsUpdate = true; tile.needsUpdate = true;
