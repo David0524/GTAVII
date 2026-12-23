@@ -8,11 +8,10 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Break, Fn, If, Loop, clamp, dot, exp, float, getViewPosition, int, ivec2, max, min, mix, normalize, passTexture, pow, screenCoordinate, smoothstep, sqrt, texture3D, uniform, uniformArray, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { Break, Fn, If, Loop, clamp, dot, exp, float, getViewPosition, int, ivec2, max, min, mix, normalize, passTexture, pow, screenCoordinate, smoothstep, sqrt, texture3D, uniform, uniformArray, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STEAM_VENTS, STACK_H, steamAmount, type SteamVent } from '../world/steamVents';
 import { heightAt } from '../shared/terrain';
-import { roofAt } from './RainShelter';
 import type { Lamp } from '../world/lampField';
 import type { PlannedSign } from '../world/storefrontText';
 import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from './lampLight';
@@ -63,16 +62,6 @@ export class SteamNode extends (THREE.Node as any) {
   setup(builder: any) {
     const { depth, projInv, world, eye, vol, steps } = this;
     const n3 = (p: any): any => (texture3D as any)(vol, p).level(0).r;
-    // does the sun reach a plume? Over the roof map towards the sun, for its foot and its head: once per corner of the quad, not per pixel
-    const sunny = (up: number): any => varying(Fn(() => {
-      const v: any = vec4(0).toVar();
-      If(sunC.r.greaterThan(0.01), () => { for (let k = 0; k < MAX; k++) If(steamCount.greaterThan(k), () => {
-        const a: any = U.at.element(int(k)).toVar(), H: any = U.shape.element(int(k)).z, o: any = float(1).toVar();
-        for (const t of [3, 7, 12, 19, 28, 40, 54, 70, 88, 108, 130]) { const q: any = a.xyz.add(vec3(0, H.mul(up), 0)).add(vec3(sunD as any).mul(t)); o.mulAssign(smoothstep(1.5, -1.5, roofAt(q.xz).sub(q.y))); }
-        v[(['x', 'y', 'z', 'w'] as const)[k]].assign(o);
-      }); });
-      return v;
-    })()), sunFoot = sunny(0.14), sunHead = sunny(0.8);
     this.mat.fragmentNode = Fn(() => {
       const p: any = uv(), V: any = getViewPosition(p, depth.sample(p).r, projInv), far: any = V.length().toVar(), D: any = normalize(world.mul(vec4(V, 0)).xyz).toVar(), out: any = vec4(0).toVar();
       // a 4 x 4 pattern of start offsets, coarse steps between pairs of texels and fine ones inside them: over()'s 4 x 4 blur averages it away, so no grain is left
@@ -85,8 +74,7 @@ export class SteamNode extends (THREE.Node as any) {
         If(q.greaterThan(0), () => {
           const h: any = sqrt(q), t0: any = max(b.negate().sub(h), 0.05), t1: any = min(b.negate().add(h), far);
           If(t1.greaterThan(t0), () => {
-            const pick = (v: any): any => v.dot(vec4(i.equal(0), i.equal(1), i.equal(2), i.equal(3))), sunLow: any = pick(sunFoot).toVar(), sunHigh: any = pick(sunHead).toVar();
-            const dt: any = t1.sub(t0).div(steps), g: any = U.glow.element(i).toVar(), L: any = U.side.element(i).toVar(), from: any = t0.toVar(), step_: any = dt.toVar();
+            const dt: any = t1.sub(t0).div(steps), g: any = U.glow.element(i).toVar(), L: any = U.side.element(i).toVar(), sunHead: any = g.a, sunFoot: any = L.w, from: any = t0.toVar(), step_: any = dt.toVar();
             (Loop as any)({ start: int(0), end: int(steps), type: 'int', condition: '<', name: 'march' }, ({ march: k }: any) => {
               const P: any = eye.add(D.mul(from.add(float(k).add(jitter).mul(step_)))), y: any = P.y.sub(a.y), u: any = clamp(y.div(H), 0, 1);
               const roll: any = vec3(P.x.div(4.6), P.y.sub(time.mul(0.8)).div(5.2), P.z.div(4.6)), // the whole column tumbles, more the higher it gets
@@ -98,7 +86,7 @@ export class SteamNode extends (THREE.Node as any) {
                 const body: any = exp(d.mul(d).mul(-1.25)).mul(smoothstep(-0.1, 0.55, y)).mul(smoothstep(1, 0.25, u)); // thins as it warms and mixes
                 const dens: any = smoothstep(0.34, 0.82, body.mul(0.8).add(f.sub(0.5).mul(2.1)).add(0.1)).mul(body.sqrt()).mul(s.w).mul(a.w.div(r).mul(0.8).add(0.22));
                 // the side of the column towards the light is brighter; thick parts keep some of their own shade
-                const face: any = dot(normalize(vec3(c.x, 0.35, c.y)), L.xyz).mul(0.5).add(0.5), sunFace: any = dot(normalize(vec3(c.x, 0.2, c.y)), sunD as any).mul(0.5).add(0.5), lit: any = g.rgb.mul(mix(float(0.45), float(1.35), face)).add(vec3(sunC as any).mul(mix(sunLow, sunHigh, u)).mul(mix(float(0.25), float(1.2), sunFace))).mul(mix(float(1), float(0.72), dens));
+                const face: any = dot(normalize(vec3(c.x, 0.35, c.y)), L.xyz).mul(0.5).add(0.5), sunFace: any = dot(normalize(vec3(c.x, 0.2, c.y)), sunD as any).mul(0.5).add(0.5), lit: any = g.rgb.mul(mix(float(0.45), float(1.35), face)).add(vec3(sunC as any).mul(mix(sunFoot, sunHead, u)).mul(mix(float(0.25), float(1.2), sunFace))).mul(mix(float(1), float(0.72), dens));
                 const al: any = float(1).sub(exp(dens.mul(step_).mul(-2.6)));
                 out.addAssign(vec4(lit.mul(al), al).mul(out.a.oneMinus()));
                 If(out.a.greaterThan(0.97), () => { Break(); });
@@ -133,7 +121,7 @@ export class Steam {
   readonly object: THREE.Mesh;
   readonly stats = { inView: 0 };
   enabled = true;
-  private ground = STEAM_VENTS.map((v) => heightAt(v.x, v.z)); private light = STEAM_VENTS.map(() => ({ c: new THREE.Color(), d: new THREE.Vector3(0, 1, 0), t: -1 }));
+  private ground = STEAM_VENTS.map((v) => heightAt(v.x, v.z)); private light = STEAM_VENTS.map(() => ({ c: new THREE.Color(), d: new THREE.Vector3(0, 1, 0), t: -1, foot: -1, head: 0 }));
   private frustum = new THREE.Frustum(); private m = new THREE.Matrix4(); private ball = new THREE.Sphere(); private gust = 0;
   constructor(private lamps: Lamp[], private max: number) {
     const parts: THREE.BufferGeometry[] = [], paint = (g: THREE.BufferGeometry, r: number, gr: number, b: number) => { const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set([r, gr, b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv'); return g; };
@@ -151,7 +139,7 @@ export class Steam {
   /** solid cylinders for physics */
   static posts() { return STEAM_VENTS.filter((v) => v.kind === 'stack').map((v) => ({ x: v.x, y: heightAt(v.x, v.z), z: v.z, r: 0.34, h: STACK_H })); }
 
-  update(dt: number, cam: THREE.PerspectiveCamera, w: { minutes: number; wet: number; rain: number; wind: THREE.Vector2; lampsOn: number; sun: THREE.DirectionalLight; sunDir: THREE.Vector3; sky: THREE.Color; fog: THREE.Fog; signs: readonly PlannedSign[]; cars: readonly { x: number; y: number; z: number; yaw: number }[] }) {
+  update(dt: number, cam: THREE.PerspectiveCamera, w: { minutes: number; wet: number; rain: number; wind: THREE.Vector2; lampsOn: number; sun: THREE.DirectionalLight; sunDir: THREE.Vector3; sky: THREE.Color; fog: THREE.Fog; signs: readonly PlannedSign[]; cars: readonly { x: number; y: number; z: number; yaw: number }[]; /** does a building stand between this point and the sun? */ sunBlocked: (x: number, y: number, z: number) => boolean }) {
     time.value = (time.value + dt) % 3600; this.gust += dt;
     this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const seen: { v: SteamVent; i: number; d: number }[] = [];
@@ -164,8 +152,10 @@ export class Steam {
     seen.forEach(({ v, i, d }, k) => {
       const stack = v.kind === 'stack', H = (stack ? 8 : 7) * (0.7 + 0.45 * amount) * (0.8 + 0.2 * v.strength), y = this.ground[i] + (stack ? STACK_H - 0.1 : 0);
       at[k].set(v.x, y, v.z, 0.34); shape[k].set(w.wind.x * breeze * 2.1, w.wind.y * breeze * 2.1, H, amount * amount * v.strength * (stack ? 3 : 2.7) * Math.min(1, (RANGE - d) / 15));
-      const L = this.light[i]; if (L.t < 0 || time.value - L.t > 0.12 || time.value < L.t) { L.t = time.value; this.lightAt(v.x, y + 1.6, v.z, w, L.c, L.d); }
-      glow[k].set(L.c.r, L.c.g, L.c.b, 0); side[k].set(L.d.x, L.d.y, L.d.z, 0);
+      const L = this.light[i]; if (L.t < 0 || time.value - L.t > 0.12 || time.value < L.t) { L.t = time.value; this.lightAt(v.x, y + 1.6, v.z, w, L.c, L.d);
+        const up = w.sunDir.y > 0.02 && w.sun.intensity > 0, foot = up && !w.sunBlocked(v.x, y + 1.2, v.z) ? 1 : 0, head = up && !w.sunBlocked(v.x + w.wind.x * 1.6, y + H * 0.75, v.z + w.wind.y * 1.6) ? 1 : 0;
+        if (L.foot < 0) { L.foot = foot; L.head = head; } else { L.foot += (foot - L.foot) * 0.15; L.head += (head - L.head) * 0.15; } }
+      glow[k].set(L.c.r, L.c.g, L.c.b, L.head); side[k].set(L.d.x, L.d.y, L.d.z, L.foot);
     });
   }
   /** what lights a plume: steam scatters nearly everything it gets, evenly, a quarter of a sphere's worth towards the eye */

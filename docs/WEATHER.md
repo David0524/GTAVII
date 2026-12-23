@@ -59,7 +59,7 @@ Never tint, only darken. People and cars dry in a few minutes, not the street's 
 ## Street steam, haze and clouds
 **Steam** (`src/render/Steam.ts`, list in `src/world/steamVents.ts`): Con Edison manholes and orange and white chimney stacks. One pass,
 only while a vent is in view, marched through each plume at reduced size and stopped at the scene's depth, so it is soft where it meets
-walls, cars and the road. Lit by the sun (none in a building's shadow, from the rain shelter's roof map), the sky, lamps, neon and headlights. More of it
+walls, cars and the road. Lit by the sun (none in a building's shadow: two physics rays a plume, 8 times a second), the sky, lamps, neon and headlights. More of it
 when the air is cool or wet (`steamAmount`). Add a vent to the list and picture and position follow; sound reads its own list for now.
 
 **Haze** (`src/world/air.ts`): only the scene fog's near and far move, by the hour (rush hours, dawn), after rain and in rain. The fog's

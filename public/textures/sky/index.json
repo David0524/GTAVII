@@ -637,35 +637,6 @@
    },
    "source": "https://polyhaven.com/a/evening_road_01_puresky",
    "licence": "CC0 1.0"
-  },
-  "aristea_wreck_puresky": {
-   "id": "aristea_wreck_puresky",
-   "file": "aristea_wreck_puresky.jpg",
-   "scale": 10.11018,
-   "mean": [
-    1.27657,
-    1.31398,
-    1.44875
-   ],
-   "zenith": [
-    1.19493,
-    1.22042,
-    1.28645
-   ],
-   "horizon": [
-    0.58388,
-    0.64842,
-    0.76972
-   ],
-   "sun": {
-    "found": false,
-    "el": 46.67,
-    "u": 0.625,
-    "az": 225.09,
-    "peakOverRing": 26.0
-   },
-   "source": "https://polyhaven.com/a/aristea_wreck_puresky",
-   "licence": "CC0 1.0"
   }
  },
  "sets": {
@@ -761,7 +732,7 @@
    },
    {
     "id": "table_mountain_2_puresky",
-    "el": 20,
+    "el": 10,
     "side": "any"
    },
    {
@@ -802,8 +773,8 @@
     "side": "any"
    },
    {
-    "id": "aristea_wreck_puresky",
-    "el": 58,
+    "id": "qwantani_noon_puresky",
+    "el": 85,
     "side": "any"
    }
   ]
