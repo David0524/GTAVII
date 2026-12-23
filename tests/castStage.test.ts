@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { createCastStage, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { createCastStage, openSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
 import { peopleFor } from '../src/mission/staging';
 
 /** a street: roadway for |x| < 6, sidewalks 0.15 m up out to 10, buildings 20 m high beyond */
@@ -10,7 +10,7 @@ const ground = (x: number) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 2
 function rig(slots: StageSlot[] = []) {
   const player = { x: 0, y: 0, z: 100 }, w = { ready: true, inside: false, built: false }, log: string[] = [], bodies = new Map<string, { o: THREE.Object3D; seat: boolean; acts: string[] }>();
   const s = createCastStage({
-    ready: () => w.ready, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => (w.built ? slots : []), streetDoors: () => (w.built ? [{ x: 50, y: 1, z: 0 }] : []), inside: () => w.inside,
+    ready: () => w.ready, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => (w.built ? slots : []), streetDoors: () => (w.built ? [{ x: 50, y: 1, z: 0 }] : []), inside: () => w.inside, clear: (_a, b) => Math.abs(b.x) < 1.2,
     spawn: async (who) => { log.push(`+${who}`); const b = { o: new THREE.Object3D(), seat: false, acts: [] as string[] }; bodies.set(who, b); return { object: b.o, setDowned: () => {}, update: () => {}, dispose: () => { log.push(`-${who}`); bodies.delete(who); }, act: (n: string) => b.acts.push(n), lookAt: () => {}, setSeat: () => { b.seat = true; } } as StageBody; },
     bind: () => ({ down: false, release: () => {} }),
   });
@@ -34,6 +34,14 @@ test('indoors: they wait for the room, take the seat named for them, and leave w
   const l = r.bodies.get('char.howard_lisle')!, g = r.bodies.get('char.gus_wilkie')!; assert.deepEqual([l.o.position.x, l.o.position.z, l.seat], [52, 3, true]);
   assert.ok(Math.hypot(g.o.position.x - 52, g.o.position.z - 3) < 2 && !g.seat, 'the other stands by him');
   go(); await r.tick(); assert.equal(r.s.present.length, 2); r.w.inside = false; await r.tick(); assert.deepEqual(r.s.present, []);
+});
+
+test('upstairs, in a corridor with no slot and no street door: nobody until he is there, then along it, not in its walls', async () => {
+  const r = rig(); Object.assign(r.player, { x: 0, y: 33, z: 0 }); r.s.stage([{ who: 'char.a' }, { who: 'char.b' }], { x: 0, z: 0 }, 'interior.eleven');
+  await r.tick(); assert.deepEqual(r.log, [], 'in the lobby below: not yet'); r.w.inside = true; await r.tick(); assert.equal(r.s.present.length, 2);
+  for (const b of r.bodies.values()) { const p = b.o.position; assert.ok(Math.abs(p.x) < 1.2, `x ${p.x}`); assert.equal(p.y, 33); assert.ok(Math.hypot(p.x, p.z) > 1.2); }
+  assert.equal(r.s.where('char.a')!.y, 33); assert.equal(r.s.where('char.c'), null);
+  assert.equal(openSpots({ x: 0, y: 0, z: 0 }, 2, () => false).length, 2, 'no room at all: still there, beside him');
 });
 
 test('two scenes in one place: who is in both stays, one body each', async () => {

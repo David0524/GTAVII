@@ -22,6 +22,8 @@ export interface CastStageDeps {
   slots(room: string): StageSlot[];
   streetDoors(room: string): V3[];
   inside(room: string): boolean;
+  /** nothing solid between two points a person could stand at */
+  clear(a: V3, b: V3): boolean;
   player(): V3;
   /** the first solid thing straight down from y0: its height, or null */
   ground(x: number, z: number, y0: number): number | null;
@@ -46,6 +48,17 @@ export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: numbe
   return null;
 }
 
+/** `n` places round `c` with nothing between, the roomiest first; where there are too few, the nearest one is shared out */
+export function openSpots(c: V3, n: number, clear: (q: V3) => boolean): V3[] {
+  const out: V3[] = [];
+  for (const r of [2.6, 1.9, 1.3]) for (let k = 0; k < 16 && out.length < n; k++) {
+    const a = (k / 16) * Math.PI * 2, q = { x: c.x + Math.sin(a) * r, y: c.y, z: c.z + Math.cos(a) * r };
+    if (out.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.9) && clear(q)) out.push(q);
+  }
+  while (out.length < n) out.push({ x: c.x + 0.9 * (out.length + 1), y: c.y, z: c.z });
+  return out;
+}
+
 export function createCastStage(d: CastStageDeps) {
   const actors = new Set<Actor>();
   const slotFor = (p: StagePerson, slots: StageSlot[]) => slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === p.who.replace(/^(char|npc)\./, '')) ?? null;
@@ -60,6 +73,7 @@ export function createCastStage(d: CastStageDeps) {
       const door = d.streetDoors(s.room)[0], seated = s.actors.find((a) => a.at)?.at; if (!seated && !door && !here) return false;
       const c = seated ?? door ?? pl, from = door ?? pl, spots = halfCircle(c, from, rest.length, seated ? 1.4 : 2.6);
       rest.forEach((a, i) => { a.at = { ...spots[i], y: c.y, yaw: 0 }; });
+      if (!seated && !door) openSpots(pl, rest.length, (q) => d.clear(pl, q)).forEach((q, i) => { rest[i].at = { ...q, yaw: 0 }; }); // a corridor, an upstairs room: not in a wall
       return true;
     }
     if (Math.hypot(pl.x - s.at.x, pl.z - s.at.z) > NEAR) return false;
