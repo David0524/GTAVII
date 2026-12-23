@@ -140,7 +140,7 @@ Draws per frame, with owner attribution from renderer.info around each renderObj
 | main-loop CPU median, ms | 46.8 | 68.5 | 70.1 | **+50%** |
 
 - **The warmer explains the shadow draws** (831 -> 250) and is confirmed as the cause. It does **not** explain the slower frames or the CPU.
-- **Drain:** from the first cutscene the queue stayed busy for 132 frames (242 s here), peak 83 meshes. Then, over 6 min of standing play: 1, 1, 13, 4, 1, 13, 1 and 19 frames. At 60 fps 132 frames is 2.2 s and 19 frames 0.3 s, if meshes arrive at the same rate per frame; they arrive by game time, so this is an estimate. Each busy frame costs about 580 extra draws.
-- Peds entering the near ring feed it in play: 49 of the 57 jobs in the soak.
+- **Drain:** from the first cutscene the queue stayed busy for 132 frames (242 s here), peak 83 meshes. Then, over the 6-min soak (walking): 1, 1, 13, 4, 1, 13, 1 and 19 frames. At 60 fps 132 frames is 2.2 s and 19 frames 0.3 s, if meshes arrive at the same rate per frame; they arrive by game time, so this is an estimate. Each busy frame costs about 580 extra draws.
+- Peds entering the near ring feed it in play: 49 of the 54 jobs in the soak.
 - **Lasting growth, warmer off, by owner:** world shadow casters 54 -> 145 (start) and 62 -> 146 (walk); street-light poles in the main pass 3 -> 83 (walk); world main 163 -> 198 (walk); street furniture main 10 -> 32, shadow 9 -> 21; crowd main 31 -> 50, **crowd shadow 18 -> 27**; parks main 7 -> 18. Traffic shadows fell, 48 -> 27.
 - Triangles did not grow: 4.4 -> 3.3 M at play start, 4.7 -> 4.1 M in the walk.
