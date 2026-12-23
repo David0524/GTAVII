@@ -800,7 +800,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const sFare = lerp(gh.sA0, gh.sC0, 0.7); // middle of the rear door
     for (const sx of [1, -1]) decals.push({ kind: 'fare', pos: [sx * (sideX(sFare, 0.62) + 0.008), 0.62, Z(sFare)], normal: [sx, 0, 0], w: 0.42, h: 0.21 });
     for (const sx of [1, -1]) decals.push({ kind: 'unit', pos: [sx * (sideX(1.4, 0.68) + 0.008), 0.68, Z(1.4)], normal: [sx, 0, 0], w: 0.34, h: 0.11 });
-    // Checkmate Cab knight roundel on each front door
+    // Stalemate Cab knight roundel on each front door
     const sDoor = gh.sA1 + 0.5;
     for (const sx of [1, -1]) decals.push({ kind: 'knight', pos: [sx * (sideX(sDoor, 0.6) + 0.009), 0.6, Z(sDoor)], normal: [sx, 0, 0], w: 0.36, h: 0.36 });
     }

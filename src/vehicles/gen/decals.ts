@@ -302,7 +302,7 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
     }
     case 'makerBadge': return { c: drawBadge('interstellar'), emissive: false };
     case 'knight': {
-      // Checkmate Cab (brands.json art note): a single black chess-knight roundel on the door, no checkerboard
+      // Stalemate Cab (brands.json art note): a single black chess-knight roundel on the door, no checkerboard
       const c = canvas(256, 256); cabRoundel(c.getContext('2d')!);
       return { c, emissive: false };
     }
@@ -465,13 +465,13 @@ function cabSign(g: CanvasRenderingContext2D) {
   g.fillStyle = '#1a1612'; g.font = `70px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
   g.fillText('TAXI', 128, 44);
 }
-/** The Checkmate Cab door roundel, 256 px square, 120 px radius. */
+/** The Stalemate Cab door roundel, 256 px square, 120 px radius. */
 function cabRoundel(g: CanvasRenderingContext2D) {
   g.fillStyle = '#141210'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
   g.strokeStyle = '#e8c23a'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 104, 0, Math.PI * 2); g.stroke();
   knight(g, 128, 120, 1.0, '#e8c23a');
   g.fillStyle = '#e8c23a'; g.font = `30px ${GOTHIC}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('CHECKMATE', 128, 206);
+  g.fillText('STALEMATE', 128, 206);
 }
 let rearOpenTex: THREE.Texture | null = null;
 /** Rows of the rear-open texture (canvas px; v = 1 - row / REAR_TEX_H): the opening, the step tread, the step riser. */
@@ -645,6 +645,24 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number, o
     g.fillStyle = ink(id === 'brand.cola_coma' ? '#b8161e' : '#1d2c4a');
     g.font = `italic 900 128px Georgia, serif`; g.fillText(name, 512, 108, 960);
     g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 206, 940);
+    return;
+  }
+  if (id === 'brand.komodo_color') {
+    // Kodger Color: burnt orange and cream, a squinting old man's head in a circle (never yellow with red, no lizard)
+    const O = '#b4501c', C = '#f0e4c8';
+    g.fillStyle = O; g.beginPath(); g.arc(140, 120, 96, 0, Math.PI * 2); g.fill();
+    g.fillStyle = C;
+    g.beginPath(); g.ellipse(140, 122, 50, 62, 0, 0, Math.PI * 2); g.fill();                                      // head
+    for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(140 + sx * 52, 126, 11, 18, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(140 + sx * 50, 98, 15, 13, 0, 0, Math.PI * 2); g.fill(); } // ears, tufts
+    g.strokeStyle = O; g.lineCap = 'round'; g.lineWidth = 6;
+    const line = (...p: number[]) => { g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[2], p[3], p[4], p[5]); g.stroke(); };
+    line(104, 118, 116, 111, 130, 119); line(176, 118, 164, 111, 150, 119);                                      // eyes screwed up
+    g.lineWidth = 9; line(100, 104, 116, 95, 132, 106); line(180, 104, 164, 95, 148, 106);                       // brows
+    g.lineWidth = 4; line(118, 82, 140, 76, 162, 82); line(122, 72, 140, 67, 158, 72);                           // forehead
+    g.lineWidth = 5; line(140, 118, 126, 146, 142, 146);                                                         // nose
+    g.fillStyle = O; g.beginPath(); g.moveTo(140, 150); g.quadraticCurveTo(108, 152, 104, 170); g.quadraticCurveTo(126, 164, 140, 162); g.quadraticCurveTo(154, 164, 176, 170); g.quadraticCurveTo(172, 152, 140, 150); g.fill(); // mustache
+    g.fillStyle = ink(O); g.font = `800 100px ${GROT}`; g.fillText(name, 620, 100, 720);
+    g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 620, 196, 720);
     return;
   }
   // hand-lettered: a hand of its own per firm, a drop shade, and a swelled rule under the name

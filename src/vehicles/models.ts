@@ -168,7 +168,7 @@ const homestead: ModelSpec = {
 };
 
 const fareway: ModelSpec = {
-  id: 'fareway', cls: 'taxi', displayName: 'Checkmate Gambit Cab',
+  id: 'fareway', cls: 'taxi', displayName: 'Stalemate Gambit Cab',
   L: 5.28, W: 1.98, sF: 0.98, wheelbase: 2.98, wheelR: 0.35, tireW: 0.205, track: 1.6,
   sillY: 0.31, beltY: 0.86,
   top: [[0, 0.7], [0.06, 0.75], [1.82, 0.83], [1.9, 0.86], [4.12, 0.86], [4.2, 0.87], [5.15, 0.86], [5.28, 0.8]],
