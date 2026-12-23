@@ -1487,6 +1487,29 @@ pitch is measured; how he sounds has not been judged by anyone's ear.
 `npx tsx tools/audio/voices.ts [--engine kokoro] --cast` prints every character's voice, unknown pronouns and shared
 pairs, and exits 1 if two people in a scene share a voice.
 
+## Rain and wet streets follow the game's one weather state (23 December)
+
+Weather asked whether the sound follows the shared `rain` and `wet` (`followWeather`, claude/weather-74). Measured by
+`weather-check` part I through that same call, each sound alone, home theatre profile:
+
+| Sound | Result |
+|---|---|
+| Rain on the street | silent at 0; -47.7 / -37.9 / -35.6 dB at rain 0.2 / 0.7 / 1; rain gone within 1.5 s of stopping, a few last drips for ~10 s |
+| Car roof, from the driver's seat | silent at 0; -30.9 / -20.9 dB at 0.2 / 0.7 |
+| Tyres (3-6 kHz, 12 m/s) | same with and without rain at wet 0.9; +6 dB over dry, +2 dB at wet 0.4 |
+| Drips | with `wet`: full near 1, gone at 0.75 |
+| Under an awning | canvas overhead about 1 dB under the street rain, which drops 3.6 dB |
+
+Three things were wrong and are fixed:
+
+- **Drips after rain were almost never heard.** The wait for the first one was drawn while their level was still near
+  zero, which put it minutes away. They also ran on their own two-minute timer instead of the street's wetness.
+- **Wet tyres were only 2.8 dB over dry.** The spray is 5 dB louder now. That level is a judgement, not a measurement of
+  a real car, and nobody has listened to it.
+- **Being under an awning made no difference.** The canvas sound only counted awnings nearby. New:
+  `audio.setCover(amount, 'canvas' | 'solid')`. The game doesn't call it yet (engine request 28), so in play this is
+  still silent.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

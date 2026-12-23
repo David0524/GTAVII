@@ -481,6 +481,14 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Why:** if a second passes with no update, the audio thread takes it as a freeze and fades to silence. It fades back as soon as updates return. A new game mode that skips the call would go quiet after a second.
 - **Kill switch:** `audio.setStallGuard(false)`.
 
+## From audio: 28. Tell audio when the listener is under an awning
+- **What:** a few times a second (4 Hz is enough; audio eases it), only while it rains and the player is outdoors on foot:
+  `audio.setCover(hit === null ? 0 : 1, kind)`, where `hit = physics.ray(cam.x, cam.y + 0.3, cam.z, 0, 1, 0, 9, player.collider)`. Use the camera position, since that is the listener.
+- **`kind`:** `'canvas'` for an awning (rain drums on it overhead), `'solid'` for a marquee, scaffold or bridge (only quieter). If the ray can't tell them apart, pass `'canvas'` for a hit under 4 m and `'solid'` above.
+- **Please check:** that awnings are in the static colliders on every tier. If they aren't, the ray never hits and nothing changes.
+- **Until it is wired:** nobody hears an awning overhead, and the street rain stays at its open level. Nothing breaks.
+- **Also needed:** `audio.followWeather(weather)`, already on claude/weather-74.
+
 ## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
 - **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
 - **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):

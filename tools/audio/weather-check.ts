@@ -10,6 +10,7 @@
  *  G. Open hydrant: present on a summer afternoon, absent in winter and at night; level falls with distance.
  *  H. Dawn chorus in the park peaking 5-7 a.m.; trains and sirens carry at night (in their own bands); a whole day in 96 s:
  *     no bed switches (<= 1 dB per game minute).
+ *  I. The game's one weather state: street rain and car roof follow `rain`, tyres and drips follow `wet`, awning cover.
  *   npx tsx tools/audio/weather-check.ts            (PART=AB for some)
  * Writes shots/audio/weather.ogg to listen to.
  */
@@ -159,6 +160,37 @@ async function main() {
     const summer = await n('side_2pm'), night = await n('side_3am'), winter = await n('side_2pm', undefined, '1974-12-10'), rain = (await render({ scene: 'side_2pm', rain: [[0, 0.5]] }, 0.6, '^$')).res.hydrantsOpen;
     console.log(`  hydrants the summer schedule opens across the map: a June afternoon ${summer}, 3 a.m. ${night}, a December afternoon ${winter}, a rainy June afternoon ${rain}`);
     if (!(summer > 0 && night === 0 && winter === 0 && rain === 0)) fail('hydrant schedule');
+  }
+  if (want('I')) {
+    console.log("I. the game's one weather state (followWeather), home theatre profile, each sound alone");
+    const HT = { profile: 'homeTheatre' }, RAINS = '^(bed\\.(rain|rrain\\.|cloth))', S = (r: { M: Float32Array; sr: number }, a: number, b: number) => rms(seg(r.M, r.sr, a, b));
+    // I1 rain on the street against `rain` at a fixed wet: louder with it, silent at 0 on a drying street (wet below the drips), nothing left after it stops.
+    const lv: number[] = []; for (const q of [0, 0.2, 0.7, 1]) lv.push(S(await render({ ...HT, shared: [[0, q, 0.5]] }, 8, RAINS), 3, 7.8));
+    console.log(`  street rain: 0 ${lv[0].toFixed(1)}, 0.2 ${lv[1].toFixed(1)}, 0.7 ${lv[2].toFixed(1)}, 1 ${lv[3].toFixed(1)} dB`);
+    if (lv[0] > -90) fail('rain heard at rain 0'); if (!(lv[2] > lv[1] + 3 && lv[3] > lv[2] + 1)) fail('street rain does not grow with rain');
+    const st = await render({ ...HT, shared: [[0, 0.7, 0.5], [6, 0.7, 0.5], [6.5, 0, 0.5], [99, 0, 0.5]] }, 40, RAINS); const after = [8, 10, 15, 30, 38].map((t) => S(st, t, t + 1.5));
+    console.log(`  rain stops at 6.5 s: before ${S(st, 3, 6).toFixed(1)}; then at 8, 10, 15, 30, 38 s ${after.map((v) => v.toFixed(1)).join(', ')} dB`);
+    if (after[4] > -90) fail('rain still sounding 30 s after it stopped on a street too dry to drip');
+    // I2 under an awning: the canvas over the head, the open street a little lower; solid cover only lower.
+    const c = await render({ ...HT, shared: [[0, 0.7, 1]], cover: [[0, 0], [6, 1], [13, 0]] }, 20, '^bed\\.awning$'), o = await render({ ...HT, shared: [[0, 0.7, 1]], cover: [[0, 0], [6, 1], [13, 0]] }, 20, RAINS), all = await render({ ...HT, shared: [[0, 0.7, 1]], cover: [[0, 0], [6, 1], [13, 0]] }, 20, '^bed\\.(rain|rrain\\.|cloth|awning)', [], true);
+    const A = [S(c, 3, 5.8), S(c, 8, 12.8), S(c, 16, 19.8)], O = [S(o, 3, 5.8), S(o, 8, 12.8), S(o, 16, 19.8)], T = [S(all, 3, 5.8), S(all, 8, 12.8)];
+    console.log(`  awning overhead: out ${A[0].toFixed(1)}, under ${A[1].toFixed(1)}, out again ${A[2].toFixed(1)} dB; open-street rain ${O.map((v) => v.toFixed(1)).join(', ')} dB; both together ${T.map((v) => v.toFixed(1)).join(' -> ')} dB`);
+    if (A[0] > -90 || A[2] > -90) fail('awning heard from the open'); if (!(A[1] - O[1] >= -8 && A[1] - O[1] <= 2)) fail(`awning ${(A[1] - O[1]).toFixed(1)} dB re the street rain (want -8..+2)`);
+    if (!(O[0] - O[1] >= 1.5 && O[0] - O[1] <= 6)) fail('open-street rain should drop a little (1.5-6 dB) under cover');
+    const sy = await render({ ...HT, recordings: false, shared: [[0, 0.7, 1]], cover: [[0, 0], [8, 1]] }, 16, '^bed\\.rain$'); const pa = prof(seg(sy.M, sy.sr, 4, 7.8), sy.sr), pb = prof(seg(sy.M, sy.sr, 10, 15.8), sy.sr);
+    console.log(`  synthesis only: centroid ${pa.c.toFixed(0)} -> ${pb.c.toFixed(0)} Hz under the canvas`); if (pb.c > pa.c * 0.9) fail('without recordings the awning is not heard');
+    const dry = await render({ ...HT, shared: [[0, 0, 1]], cover: [[0, 1]] }, 6, '^bed\\.awning$'); if (S(dry, 2, 5.8) > -90) fail('awning drums with no rain');
+    // I3 car roof, from the driver's seat.
+    const drive = (sp: number) => ({ profile: 'v8_small', cabin: true, keys: [[0, 700, 0.15, sp], [60, 700, 0.15, sp]] }), roof: number[] = [];
+    for (const q of [0, 0.2, 0.7]) roof.push(S(await render({ ...HT, shared: [[0, q, 1]], drive: drive(0) }, 8, '^cabin\\.r*rain$'), 3, 7.8));
+    console.log(`  car roof: 0 ${roof[0].toFixed(1)}, 0.2 ${roof[1].toFixed(1)}, 0.7 ${roof[2].toFixed(1)} dB`); if (roof[0] > -90 || !(roof[2] > roof[1] + 3)) fail('car roof does not follow rain');
+    // I4 tyres follow wet, not rain: the player's car at 12 m/s, energy at 3-6 kHz.
+    const tyre: Record<string, number> = {}; for (const [n, q, w] of [['dry', 0, 0], ['rain over, wet 0.9', 0, 0.9], ['raining, wet 0.9', 0.7, 0.9], ['drying, wet 0.4', 0, 0.4]] as const) { const r = await render({ ...HT, shared: [[0, q, w]], drive: { ...drive(12), cabin: false, keys: [[0, 1800, 0.3, 12], [60, 1800, 0.3, 12]] } }, 7, '^(veh\\.|vehicle|engine|attached|test\\.car)'); tyre[n] = welch(seg(r.M, r.sr, 3, 6.8), r.sr, 3000, 6000); }
+    console.log(`  tyres, 3-6 kHz: ${Object.entries(tyre).map(([n, v]) => `${n} ${v.toFixed(1)}`).join('; ')} dB`);
+    const [d0, w9, r9, w4] = Object.values(tyre); if (!(w9 > d0 + 3)) fail('no wet hiss after the rain'); if (Math.abs(w9 - r9) > 1) fail('tyre hiss changes with rain at the same wet'); if (!(w4 < w9 - 1 && w4 > d0)) fail('hiss does not fade as the street dries');
+    // I5 drips with wet after the rain.
+    const dr: number[] = []; for (const w of [1, 0.85, 0.7]) dr.push(S(await render({ ...HT, shared: [[0, 0, w]] }, 14, '^bed\\.rain$'), 7, 13.8)); console.log(`  drips after the rain: wet 1 ${dr[0].toFixed(1)}, 0.85 ${dr[1].toFixed(1)}, 0.7 ${dr[2].toFixed(1)} dB`);
+    if (!(dr[0] > dr[1] && dr[1] > -90 && dr[2] < -90)) fail('drips do not follow wet');
   }
   if (want('H')) {
     console.log('H. time of day');

@@ -103,7 +103,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
     const t = ctx.currentTime, v = Math.min(sp / 25, 1.4);
     eg.gain.setTargetAtTime(gain * 0.9 * (1 - cab), t, 0.08); cg.gain.setTargetAtTime(gain * 1.25 * cab, t, 0.08);
     rg.gain.setTargetAtTime(v * v * 0.35 * (1 - 0.85 * cab), t, 0.1); rbg.gain.setTargetAtTime(v * v * 0.6 * cab, t, 0.1);
-    sg.gain.setTargetAtTime(wt * v * 0.05 * (1 - 0.7 * cab), t, 0.1);
+    sg.gain.setTargetAtTime(wt * v * 0.09 * (1 - 0.7 * cab), t, 0.1);
   };
   // Hybrid: recorded pulses re-timed to the rpm, brighter and louder with load (the recording is a free-revving
   // engine), fading back toward the synthesis far above the recording's own rpm where re-timing stops sounding real.

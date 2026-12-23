@@ -37,6 +37,7 @@ function b64(buf: ArrayBuffer): string {
 
 export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** CC0 field-recording layer (default on; false = synthesis only, the A/B). */ recordings?: boolean; /** The player holds an open umbrella. */ umbrella?: boolean; /** Rendered speech set ('espeak' default, 'kokoro'). */ voiceSet?: 'espeak' | 'kokoro'; /** One recorded rain surface alone at weight 1.5 ('pavement' | 'puddle' | 'metal' | 'canvas'), or 'roof': the recorded car roof alone. */ rainRecSolo?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean; /** false: no ambient barks (a clean baseline for duck measurements). */ ambientBarks?: boolean; /** false: without the Madison Square slice (corner wind, evening benches, station stops, its steam): the A side. */ slice?: boolean; /** Reverb return muted (early reflections + FDN): the voices' own arrivals only. */ dry?: boolean; /** false: always-on sub-graphs (the CPU culling's A side). */ cull?: boolean; /** Render block size (default: the preset's). */ renderSize?: 128 | 256 | 512; /** false: no horn hold and no street duck under lines (the pre-P0 behaviour, for the ear A/B). */ lineProtect?: boolean;
     /** Weather override: rain intensity keys [t, rain 0..1] (wet follows); one rain surface alone. */ rain?: [number, number][]; rainSolo?: string;
+    /** The game's one weather state, as followWeather gets it: [t, rain, wet] keys (linear). */ shared?: [number, number, number][]; /** Cover over the listener: [t, 0..1] steps. */ cover?: [number, number][]; coverKind?: 'canvas' | 'solid';
     /** Game minutes per real second (time-lapse; default 1/60, real time). */ clockRate?: number; /** Start the clock here (minutes after midnight) / on this date instead of the scenario's. */ clockAt?: number; date?: string;
     /** A scripted attached vehicle 6 m from the listener: engine profile and [t, rpm, load] keyframes (linear), skids [t, surface]. */
     /** Scripted player car 6 m off: keys [t, rpm, load, speed m/s?]; `cabin`: the listener sits in it (at its position);
@@ -153,10 +154,14 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   let x = st.x, z = st.z, maxReal = 0, maxTotal = 0; const voiceLog: number[] = [];
   const listener = () => ({ position: [x, heightAt(x, z) + 1.8, z] as [number, number, number], forward: [st.dx, 0, st.dz] as [number, number, number], up: [0, 1, 0] as [number, number, number], velocity: [st.dx * sc.walk, 0, st.dz * sc.walk] as [number, number, number] });
   let minutes = sc.clock.minutes;
+  const sharedW = { rain: 0, wet: 0 }; if (o.shared) { sharedW.rain = o.shared[0][1]; sharedW.wet = o.shared[0][2]; sys.followWeather(sharedW); }
   const tick = () => {
     x += st.dx * sc.walk * step; z += st.dz * sc.walk * step; minutes += step * (o.clockRate ?? 1 / 60);
     if (o.rain) { const K = o.rain, t = ctx.currentTime; let r = K[K.length - 1][1]; if (t <= K[0][0]) r = K[0][1]; else for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { r = K[i - 1][1] + (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]) * (K[i][1] - K[i - 1][1]); break; }
       const w = sys.debug.env.weather; w.rain = r; w.wet = Math.max(w.wet, r); sys.setWeather(r > 0.005 ? 'rain' : (w.wet > 0.05 ? 'overcast' : 'clear'), r); }
+    if (o.shared) { const K = o.shared, t = ctx.currentTime; let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+      const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = b[0] > a[0] ? Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))) : 0; sharedW.rain = a[1] + (b[1] - a[1]) * u; sharedW.wet = a[2] + (b[2] - a[2]) * u; sys.setWeather(sharedW.rain > 0 ? 'rain' : 'overcast'); }
+    if (o.cover) { let c = 0; for (const [t, v] of o.cover) if (ctx.currentTime >= t) c = v; sys.setCover(c, o.coverKind); }
     sim.update(step, { x, z }, minutes / 60); skidTick?.(ctx.currentTime);
     for (const w of sim.vendorViews) if (pushing.has(w.id)) w.cartX += 1.1 * step;
     sys.setClock(minutes, sc.clock.date);

@@ -26,7 +26,7 @@ import { PoiKind } from '../../shared/chunkFormat';
 import { type WindHandle, downspoutSource, drainSource, hydrantSource, type FlowHandle, bufferSource, gratingSource, steamSource, acUnitSource, humSource, roarSource, windSource, workletSource, sirenSource, aircraftSource, type GratingHandle, type RoarHandle } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import { RecBlend } from './recBlend';
-import { RAIN_SURFACES, RAIN_SHARE, CLOTH_K, recRainGain } from './rainRec';
+import { RAIN_SURFACES, RAIN_SHARE, RAIN_P, CLOTH_K, recRainGain } from './rainRec';
 import { heightAt as gh } from '../../shared/terrain';
 import type { RadioSystem } from '../radio/radio';
 import { hyp, hyp3 } from '../core/hyp';
@@ -53,6 +53,8 @@ interface Emitter { h?: FlowHandle | null; /** part of the Madison Square slice 
 const WASH_SHARE = 0.45, WASH_K = 1.87;
 /** Rain on an umbrella at full rain (realism-check: about the level of the rain bed around it). */
 const UMB_K = 0.45;
+/** Rain on an awning over the head (the recorded canvas loop at full cover), and how far the open street's rain drops there (-3 dB). */
+const AWN_K = 0.17, COVER_DUCK = 0.3;
 /** Recorded-only species, by hour (see events()). */
 const BIRDS3 = new Set(['cardinal', 'catbird', 'jay', 'crow', 'gull', 'mock', 'mockNight', 'grackle']);
 const NEW_EVENTS = new Set(['robin', 'dove', 'train', 'chess', 'flutter']);
@@ -258,13 +260,15 @@ export class Ambience {
    * Returns the roar's level factor (1 when there's no wash).
    */
   private recBeds(roarLvl: number, inside: number): number {
-    const env = this.env, rain = env.weather.rain, umb = env.umbrella && !inside && rain > 0.02;
+    const env = this.env, rain = env.weather.rain, umb = env.umbrella && !inside && rain > 0.02 && env.cover < 0.5, awn = !inside && rain > 0.01 && env.coverKind === 'canvas' ? env.cover : 0;
     let washK = 1;
     const wash = env.recordings ? this.recBed('wash', 'rec.wash', 'bed', 3) : null;
     if (wash) { washK = Math.sqrt(1 - WASH_SHARE); wash.v.setGain(roarLvl * WASH_K * Math.sqrt(WASH_SHARE)); } else this.beds.wash?.v.setGain(0);
     const ub = umb && env.recordings ? this.recBed('umbrella', 'rec.rain.umbrella', 'weather', 5) : null;
     if (ub) ub.v.setGain(UMB_K * Math.min(1, rain * 1.2)); else this.beds.umbrella?.v.setGain(0);
-    this.umbrellaSynth = umb && !ub ? Math.min(1, rain * 1.2) : 0;
+    const ab = awn > 0 && env.recordings ? this.recBed('awning', 'rec.rain.canvas', 'weather', 5) : null;
+    if (ab) ab.v.setGain(AWN_K * awn * Math.pow(rain / 0.7, RAIN_P.canvas)); else this.beds.awning?.v.setGain(0);
+    this.umbrellaSynth = Math.max(umb && !ub ? Math.min(1, rain * 1.2) : 0, ab ? 0 : awn);
     this.mixState.wash = +(wash ? roarLvl * WASH_K * Math.sqrt(WASH_SHARE) : 0).toFixed(3); this.mixState.umbrella = ub ? 1 : this.umbrellaSynth ? 0.5 : 0;
     return washK;
   }
@@ -274,11 +278,11 @@ export class Ambience {
   /** Recorded surface loops at their weights; returns the surfaces whose recording is playing. */
   private rainOn = new Set<string>(); // reused each frame (the caller reads it at once)
   private rainW: Record<string, number> = { puddle: 0, pavement: 0, metal: 0, canvas: 0 };
-  private rainRec(W: Record<string, number>, rain: number, share = RAIN_SHARE): Set<string> {
+  private rainRec(W: Record<string, number>, rain: number, share = RAIN_SHARE, k = 1): Set<string> {
     const on = this.rainOn; on.clear();
     for (let i = 0; i < RAIN_SURFACES.length; i++) {
       const s = RAIN_SURFACES[i], w = W[s] ?? 0, b = this.env.recordings && rain > 0 && w > 0 ? this.recBed(RAIN_BED_KEYS[i], RAIN_REC_FAMS[i], 'weather', 4) : null;
-      if (b) { b.v.setGain(recRainGain(s, w, rain, share)); on.add(s); } else this.beds[RAIN_BED_KEYS[i]]?.v.setGain(0);
+      if (b) { b.v.setGain(k * recRainGain(s, w, rain, share)); on.add(s); } else this.beds[RAIN_BED_KEYS[i]]?.v.setGain(0);
     }
     return on;
   }
@@ -629,10 +633,14 @@ export class Ambience {
     this.beds.bench.v.setGain(bn >= 0 ? Math.min(1, bn / 3) * 0.4 * this.parkDry : parkDay * Math.max(0, m.park - 0.4) / 0.6 * 0.4); this.setParam('bench', 'density', 0.8); this.setParam('bench', 'excite', 0.15); this.setParam('bench', 'gain', 1);
     // Rain and its surfaces; after the rain, drips off fire escapes and AC units for minutes.
     const rain = env.weather.rain;
-    this.dripLevel = rain > 0.05 ? Math.min(1, this.dripLevel + dt * 0.2) : this.dripLevel * Math.exp(-dt / 120);
+    // Drips off awnings and fire escapes: up within seconds of rain, then with the street's wetness (the same edge the
+    // picture's awning drips use): full on a soaked street, gone once wet is down to 0.75.
+    { const to = rain > 0.05 ? 1 : Math.max(0, Math.min(1, (env.weather.wet - 0.75) / 0.2));
+      this.dripLevel += Math.max(-dt / 20, Math.min(dt * 0.2, to - this.dripLevel)); }
+    const open = 1 - COVER_DUCK * (inside ? 0 : env.cover);
     this.flow += (rain - this.flow) * Math.min(1, dt / (rain > this.flow ? 15 : 90));
     for (const e of this.active) if (e.h && (e.kind === 'downspout' || e.kind === 'drain')) e.h.set(this.flow); else if (e.h && e.kind === 'hydrant') e.h.set(1);
-    this.beds.rain.v.setGain(rain > 0.01 || this.dripLevel > 0.02 ? 0.32 : 0); // 0.6 before the drop pool stopped saturating (+2.6 dB on a side street, +2.9 on an avenue at full rain): same downpour level as before
+    this.beds.rain.v.setGain(rain > 0.01 || this.dripLevel > 0.02 ? 0.32 * open : 0); // 0.6 before the drop pool stopped saturating (+2.6 dB on a side street, +2.9 on an avenue at full rain): same downpour level as before
     tp = this.lap('beds', tp);
     this.districtBeds(h, pw);
     tp = this.lap('district', tp);
@@ -643,13 +651,13 @@ export class Ambience {
     else {
     // Surface weights (the synthesis's); a surface whose recording plays keeps sqrt(1 - share) of its power in synthesis.
     const W = this.rainW; W.puddle = 1; W.pavement = 1.2; W.metal = 0.3 + 1.2 * m.avenue * t.near; W.canvas = this.canvas * 1.5;
-    const recOn = this.rainRec(W, rain > 0.01 ? rainEff : 0);
+    const recOn = this.rainRec(W, rain > 0.01 ? rainEff : 0, RAIN_SHARE, open);
     for (const k of RAIN_SURFACES) this.setParam('rain', k, W[k] * (recOn.has(k) ? Math.sqrt(1 - RAIN_SHARE) : 1));
     this.setParam('rain', 'canvas', Math.max(W.canvas * (recOn.has('canvas') ? Math.sqrt(1 - RAIN_SHARE) : 1), this.umbrellaSynth * 6.5)); /* the synthesis umbrella: canvas overhead (x6.5: the surface beds diluted x5 to +0.9 dB, realism-check E wants >= 1) */
     this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
     // Rain on the player's own coat (outdoors, no umbrella): a recording of big drops on fabric, close and head-locked.
     const cloth = env.recordings && !inside && !env.umbrella && rain > 0.02 ? this.recBed('cloth', 'rec.rain.cloth', 'weather', 4) : null;
-    if (cloth) cloth.v.setGain(CLOTH_K * rain); else this.beds.cloth?.v.setGain(0);
+    if (cloth) cloth.v.setGain(CLOTH_K * rain * (1 - env.cover)); else this.beds.cloth?.v.setGain(0);
     }
     this.updateProps();
     if (env.live) this.events(dt);

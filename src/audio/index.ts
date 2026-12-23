@@ -76,6 +76,13 @@ export class AudioSystem {
   private _rec = true;
   /** The player opened (true) or closed an umbrella: rain on its canopy over the head, from field recordings. */
   setUmbrella(open: boolean) { if (this.env) this.env.umbrella = open; }
+  /**
+   * The listener is under something outdoors: 0 open sky .. 1 fully under. 'canvas' (an awning: rain drums on it
+   * overhead) or 'solid' (a marquee, scaffold planks: only quieter). The rain on the open street drops a little and none
+   * falls on the player's coat or umbrella. Eased here, so a yes/no a few times a second is enough; ignored in a car.
+   */
+  setCover(amount: number, kind: 'canvas' | 'solid' = 'canvas') { this.coverTarget = Math.max(0, Math.min(1, amount || 0)); if (this.env && this.coverTarget > 0) this.env.coverKind = kind; }
+  private coverTarget = 0;
   /** Player-car engines: recorded CC0 grains blended with the synthesis (true) or synthesis only. */
   set hybridEngines(on: boolean) { if (this.vehicles) this.vehicles.hybrid = on; }
   private footsteps: Footsteps | null = null;
@@ -135,7 +142,7 @@ export class AudioSystem {
       oneShot: (family, o) => this.oneShot(family, o),
       loadGroup: (g) => this.bank.loadGroup(g),
       live: true,
-      recordings: this._rec, umbrella: false,
+      recordings: this._rec, umbrella: false, cover: 0, coverKind: 'canvas',
     };
     this.env = env;
     this.vehicles = new VehicleAudio(env);
@@ -235,8 +242,10 @@ export class AudioSystem {
     this.vm.listener = listener;
     // Weather smoothing: rain ramps over ~15 s; roads stay wet ~15 min after.
     const w = env.weather; const target = this.weatherTarget === 'rain' ? this.rainTarget : 0;
-    w.rain += (target - w.rain) * Math.min(1, dt / 15); if (w.rain < 1e-3) w.rain = 0;
-    w.wet = Math.max(w.rain, w.wet - dt / 900); w.kind = this.weatherTarget;
+    if (this.sharedWeather) { w.rain = this.sharedWeather.rain; w.wet = this.sharedWeather.wet; } // the game's one state (world/weather.ts)
+    else { w.rain += (target - w.rain) * Math.min(1, dt / 15); if (w.rain < 1e-3) w.rain = 0; w.wet = Math.max(w.rain, w.wet - dt / 900); }
+    w.kind = this.weatherTarget;
+    env.cover += ((this.cabinA > 0 ? 0 : this.coverTarget) - env.cover) * Math.min(1, dt / 0.35); if (env.cover < 1e-3) env.cover = 0;
     this.mixer.setLineActive(this.vm.speaking()); // street (horns, sirens, traffic) under any line
     // Canyon acoustics at 10 Hz.
     let tc = performance.now();
@@ -295,6 +304,9 @@ export class AudioSystem {
   /** `rain` 0..1 for 'rain' (0.2 drizzle, 0.5 steady, 1 downpour); the level eases there over ~15 s. */
   setWeather(w: Weather, rain = 1) { this.weatherTarget = w; this.rainTarget = Math.max(0, Math.min(1, rain)); if (this.env && w === 'rain' && this.env.weather.rain === 0) this.env.weather.rain = 0.02; }
   private rainTarget = 1;
+  private sharedWeather: { readonly rain: number; readonly wet: number } | null = null;
+  /** Follow the game's rain and wetness (0..1, already smoothed) instead of easing its own, so sound and picture agree. */
+  followWeather(s: { readonly rain: number; readonly wet: number } | null) { this.sharedWeather = s; }
 
   /** area: 'all', a district id ('garment','fur','flower','eighth','deuce','herald') or 'x,z,radius'. */
   setPower(area: string, state: Power) {

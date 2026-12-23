@@ -326,16 +326,18 @@ class RainProcessor extends AudioWorkletProcessor {
     const wa = (w.puddle * 0.7 + w.pavement * 1 + w.metal * 0.8 + w.canvas * 0.35 + w.leaves * 0.6 + w.roof * 0.3) / total;
     if (Math.abs(wf - this.washF) > 20) { this.washF = wf; this.washL.set('bp', wf, 0.5, SR); this.washR.set('bp', wf * 1.18, 0.5, SR); }
     const rate = I * I * 2600 + I * 200; // drops per second audible
+    // Counted in drips, not seconds: a wait drawn while the level was still rising from 0 put the first drip minutes away.
+    const dripRate = drips * 3.5 * (0.3 + I) / SR;
     for (let i = 0; i < L.length; i++) {
       const g = this.sm.step(G);
       this.nextDrop -= 1 / SR;
       while (rate > 1 && this.nextDrop <= 0) { this.drop(w, total); this.nextDrop += this.rng.exp(rate); }
-      this.nextDrip -= 1 / SR;
+      this.nextDrip -= dripRate;
       if (drips > 0 && this.nextDrip <= 0) {
         // Slow fat drips off fire escapes and AC units: big bubbles in puddles, plinks on metal.
         const pan = this.rng.bi(); const f = this.rng.range(500, 1300);
         this.mode(f, 0.06, 0.25 * drips, pan, 2.5); this.click(0.15 * drips, pan, 0.6);
-        this.nextDrip = this.rng.exp(drips * 3.5 * (0.3 + I));
+        this.nextDrip = this.rng.exp(1);
       }
       let l = 0, r = 0;
       for (let k = 0; k < this.modes.length; k++) { const m = this.modes[k]; if (!m.alive) continue; const v = m.run(); const p = this.pans[k]; l += v * (1 - p) * 0.5; r += v * (1 + p) * 0.5; }
