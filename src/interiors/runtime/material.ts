@@ -189,6 +189,13 @@ function albedoNode(ultra = false) {
       const grain = sin(uvv.x.mul(9).add(noise2(uvv.mul(vec2(2, 40))).mul(6))).mul(0.06).add(1);
       const gap = smoothstep(0, 0.06, fract(uvv.y.div(bw))).mul(smoothstep(0, 0.012, fract(uvv.x.div(seamL).add(h21(vec2(board, 7))))));
       col.assign(c.mul(tone).mul(grain).mul(gap.mul(0.5).add(0.5)));
+      // variant 1: factory maple, narrow strips under decades of machine oil: close tones, thin black joints, dark traffic stains
+      If(variant.greaterThan(0.5), () => {
+        const j = smoothstep(0, 0.07, fract(uvv.y.div(bw))).mul(smoothstep(0, 0.004, fract(uvv.x.div(seamL).add(h21(vec2(board, 7))))));
+        const t2 = h21(vec2(board, seg.add(11))).mul(0.42).add(0.72), g2 = noise2(uvv.mul(vec2(3, 90))).mul(0.16).add(0.9);
+        const oil = smoothstep(0.42, 0.78, fbm(uvv.mul(0.55))).mul(0.42).add(smoothstep(0.62, 0.8, fbm(uvv.mul(2.6).add(9))).mul(0.3));
+        col.assign(c.mul(t2).mul(g2).mul(j.mul(0.78).add(0.22)).mul(float(1).sub(oil)));
+      });
     });
     // 4 linoleum: speckle + faint 0.3 m tile seams
     If(id.equal(4), () => {
@@ -398,6 +405,7 @@ function albedoNode(ultra = false) {
     feat = select(id.equal(5).and(variant.greaterThan(1.5)), float(0.09), feat);
     feat = select(id.equal(10).and(variant.greaterThan(1.5)), float(0.07), feat);
     feat = select(id.equal(7).and(variant.greaterThan(0.5)), float(0.03), feat);
+    feat = select(id.equal(3).and(variant.greaterThan(0.5)), float(0.03), feat);   // the strip floor keeps its strips to mid distance
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
     // CC0 surface textures (surfaceTextures.ts): pattern -> slot, tile size (m), mode (1 replace: texture structure tinted
@@ -409,7 +417,7 @@ function albedoNode(ultra = false) {
       [14, 'leather_worn', 0.2, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
-      [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55)], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55)],
+      [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55).and(variant.lessThan(0.5))], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55).and(variant.lessThan(0.5))], [3, 'wood_paneling', 0.9, 0, () => variant.greaterThan(0.5)],
       // Ultra only (slotIndex is -1 elsewhere, so these entries drop out): later entries win
       [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 5.2, 1, () => variant.greaterThan(2.5).and(variant.lessThan(3.5))],
       // variant 4: the period lobby terrazzo scan (oversight mad_v5: "procedural speckle"; large chips, low contrast), every tier

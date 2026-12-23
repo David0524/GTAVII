@@ -270,13 +270,16 @@ export function cartonQueue(k: Kit, f: Frame, len: number) {
 /** Cutting scraps on the floor around tables: little offcuts of cloth and pattern paper. */
 export function scraps(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
   const cols = [M.fabricOlive, M.fabricRust, M.fabricDenim, M.fabricCamel, tint(M.paper, '#d8cfb4'), tint(M.fabricBrown, '#5a3a2a')];
-  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), s = k.wr.range(0.05, 0.18); bb(k, { x, z, yaw: k.wr.range(0, Math.PI) }, -s, y, -s * 0.4, s, y + 0.004, s * 0.4, k.wr.pick(cols), 0.001); }
+  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), s = k.wr.range(0.05, 0.18); const yaw = k.wr.range(0, Math.PI), m = k.wr.pick(cols);
+    // a flat offcut, cut crooked: five or six corners (a rounded slab cost 130 vertices and read as a tile)
+    const n2 = 5 + (q % 2), ring: number[] = []; for (let i = 0; i < n2; i++) { const a = i / n2 * Math.PI * 2, h = Math.sin((x + i * 3.7) * 91.7 + z * 47.3 + i) * 0.5 + 0.5, r = s * (0.55 + h * 0.6), u = Math.cos(a) * r, v = Math.sin(a) * r * 0.55; ring.push(x + u * Math.cos(yaw) - v * Math.sin(yaw), z + u * Math.sin(yaw) + v * Math.cos(yaw)); }
+    k.polyFloor(ring, y + 0.002 + (q % 5) * 0.0006, m); }
 }
 /** A canvas scrap bin on casters (cutting floor). */
 export function scrapBin(k: Kit, x: number, z: number) {
   const f: Frame = { x, z, yaw: k.wr.range(-0.3, 0.3) };
   bb(k, f, -0.4, 0.1, -0.3, 0.4, 0.75, 0.3, tint(M.fabricCamel, '#8a7a5a'), 0.04, { collide: 'cover' });
-  scraps(k, x - 0.3, z - 0.2, x + 0.3, z + 0.2, 0.75, 8);
+  scraps(k, x - 0.3, z - 0.2, x + 0.3, z + 0.2, 0.75, 8); for (const [a, b] of [[-0.32, -0.22], [0.32, -0.22], [-0.32, 0.22], [0.32, 0.22]]) k.cyl(x + a, 0, z + b, 0.035, 0.1, M.rubber, 6);
 }
 /** Time card rack beside the clock: a slotted board with cards. */
 export function timeCardRack(k: Kit, f: Frame, rows = 10) {
