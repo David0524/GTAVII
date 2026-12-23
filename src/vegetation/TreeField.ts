@@ -333,6 +333,8 @@ export class TreeField {
       this.sunLight = best;
       let hemi: THREE.HemisphereLight | null = null;
       scene.traverse((o) => { if ((o as THREE.HemisphereLight).isHemisphereLight && !hemi) hemi = o as THREE.HemisphereLight; });
+      // the baked light takes the hemisphere light out of the scene; Atmosphere still drives it (sky colour and level)
+      if (!hemi) scene.traverse((o) => { const h = (o as unknown as { gi?: { atmosphere?: { hemi?: THREE.HemisphereLight } } }).gi?.atmosphere?.hemi; if (h && !hemi) hemi = h; });
       this.hemiLight = hemi;
     }
     // sky level for the under-canopy fill: the engine's hemisphere sky colour x intensity (rises under overcast, unlike the sun)

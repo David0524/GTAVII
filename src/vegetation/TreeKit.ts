@@ -16,6 +16,7 @@ import {
 import { SPECIES, type Species } from './gen/species';
 import { buildTree, unpackSkeleton, LOD0, LOD1, LOD0_FULL_BARK, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
 import { natural, LEAF_OLD } from './foliage';
+import { whereBaked } from './gi';
 import type { QualityName } from '../render/textureTiers';
 
 /** Shared uniforms: time and wind come from Parks (parkUniforms) when hooked; sun is refreshed by TreeField. */
@@ -47,7 +48,8 @@ export const treeHue = (tint: THREE.Node) => (LEAF_OLD ? mix(vec3(0.92, 1.0, 0.8
 
 const has = (k: string) => typeof location !== 'undefined' && new URLSearchParams(location.search).has(k);
 const BARK_OLD = has('vegbarkold'), TRANS_OLD = has('vegtransold'); // A/B: pre close-up pass (2026-12-23)
-/** share of the sky's light that comes through the blades, on every leaf and on the impostors */
+/** share of the sky's light that comes through the blades, on every leaf and on the impostors (x0.4 in the baked block, where
+ *  buildings hide ~60% of the sky at street level) */
 export const SKY_THRU = TRANS_OLD ? 0 : 0.14;
 const qp = (k: string, d: number) => (typeof location !== 'undefined' && new URLSearchParams(location.search).has(k) ? Number(new URLSearchParams(location.search).get(k)) : d);
 const PINOAK_LOD1_SAT = qp('posat', 0.7);
@@ -78,6 +80,29 @@ function toGeometry(m: MeshData): THREE.BufferGeometry {
   g.computeBoundingSphere();
   return g;
 }
+
+/** London plane bark: shared by the live material and the impostor bake, so far trunks match near ones */
+function planeBark(bA: THREE.Texture, pos: THREE.Node, sc: THREE.Node | number, phase: THREE.Node | number) {
+  const p = pos as ReturnType<typeof vec3>, scale = float(sc as number), ph = float(phase as number);
+  // three ages of bark with hard flake edges, 5-25 cm (photographs, 2026-12-23): old grey-brown plates flake off to
+  // olive, olive to fresh cream. Old plates hold on low on the trunk; the upper limbs are mostly cream. The scan gives the
+  // fine relief (its value only). Tree space, so the pattern does not slide in the wind; each tree is offset by its phase.
+  const q = p.mul(scale).add(vec3(ph.mul(3.1), 0, ph.mul(1.7)));
+  const warp = mx_noise_float(q.mul(vec3(9, 6, 9)));
+  const chip = mx_noise_float(q.mul(vec3(26, 19, 26)).add(4.3)).mul(0.09); // ragged edges and small loose chips
+  const a1 = mx_noise_float(q.mul(vec3(4.4, 2.8, 4.4)).add(warp.mul(0.25))).add(warp.mul(0.2)).add(chip);
+  const a2 = mx_noise_float(q.mul(vec3(6.4, 4.4, 6.4)).add(19.7).add(warp.mul(0.22))).add(warp.mul(0.2)).add(chip);
+  const hgt = p.y.mul(scale), low = float(1).sub(smoothstep(0.3, 3.2, hgt)), high = smoothstep(4, 10, hgt);
+  const t1 = float(0.02).sub(low.mul(0.2)).add(high.mul(0.28)), t2 = float(0.03).add(low.mul(0.12)).sub(high.mul(0.2));
+  const old = smoothstep(t1.sub(0.025), t1.add(0.025), a1).toVar(), fresh = smoothstep(t2.sub(0.02), t2.add(0.02), a2).toVar();
+  // a flake's lifted rim: a thin dark line on the outside of each edge
+  const rim = smoothstep(0.07, 0.0, abs(a1.sub(t1.sub(0.03)))).max(smoothstep(0.06, 0.0, abs(a2.sub(t2.sub(0.03))))).mul(0.3);
+  const olive = vec3(0.2, 0.195, 0.125), cream = vec3(0.47, 0.44, 0.315), grey = vec3(0.125, 0.112, 0.085);
+  const rel = dot(texture(bA, uv()).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.244);
+  return mix(mix(olive, cream, fresh), grey, old).mul(pow(rel, float(1.25))).mul(rim.oneMinus()) as never as ReturnType<typeof vec3>;
+}
+/** American elm: the scan is a pale mauve grey; the living bark is a darker grey-brown */
+const ELM_BARK = [0.72, 0.64, 0.5] as const;
 
 export class TreeKit {
   variants: { kind: number; seed: number; nodes: SkeletonNode[] | null }[] = [];
@@ -200,26 +225,11 @@ export class TreeKit {
         const olive = vec3(0.32, 0.31, 0.24), cream = vec3(0.68, 0.66, 0.58), buff = vec3(0.52, 0.46, 0.37);
         barkCol = barkCol.mul(mix(mix(olive, buff, smoothstep(-0.15, 0.15, n2)), cream, smoothstep(0.25, 0.4, n1))).mul(1.6);
       } else {
-        // three ages of bark with hard flake edges, 5-25 cm (photographs, 2026-12-23): old grey-brown plates flake off to
-        // olive, olive to fresh cream. Old plates hold on low on the trunk; the upper limbs are mostly cream. The scan gives the
-        // fine relief (its value only). Tree space, so the pattern does not slide in the wind; each tree is offset by its phase.
-        const q = p.mul(iXf.y).add(vec3(ph.mul(3.1), 0, ph.mul(1.7)));
-        const warp = mx_noise_float(q.mul(vec3(9, 6, 9)));
-        const chip = mx_noise_float(q.mul(vec3(26, 19, 26)).add(4.3)).mul(0.09); // ragged edges and small loose chips
-        const a1 = mx_noise_float(q.mul(vec3(4.4, 2.8, 4.4)).add(warp.mul(0.25))).add(warp.mul(0.2)).add(chip);
-        const a2 = mx_noise_float(q.mul(vec3(6.4, 4.4, 6.4)).add(19.7).add(warp.mul(0.22))).add(warp.mul(0.2)).add(chip);
-        const hgt = p.y.mul(iXf.y), low = float(1).sub(smoothstep(0.3, 3.2, hgt)), high = smoothstep(4, 10, hgt);
-        const t1 = float(0.02).sub(low.mul(0.2)).add(high.mul(0.28)), t2 = float(0.03).add(low.mul(0.12)).sub(high.mul(0.2));
-        const old = smoothstep(t1.sub(0.025), t1.add(0.025), a1).toVar(), fresh = smoothstep(t2.sub(0.02), t2.add(0.02), a2).toVar();
-        // a flake's lifted rim: a thin dark line on the outside of each edge
-        const rim = smoothstep(0.07, 0.0, abs(a1.sub(t1.sub(0.03)))).max(smoothstep(0.06, 0.0, abs(a2.sub(t2.sub(0.03))))).mul(0.3);
-        const olive = vec3(0.2, 0.195, 0.125), cream = vec3(0.47, 0.44, 0.315), grey = vec3(0.125, 0.112, 0.085);
-        const rel = dot(texture(bA, uv()).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.244);
-        barkCol = mix(mix(olive, cream, fresh), grey, old).mul(pow(rel, float(1.25))).mul(rim.oneMinus()).mul(mix(0.88, 1.1, tint));
+        barkCol = planeBark(bA, p, iXf.y, ph).mul(mix(0.88, 1.1, tint));
       }
     }
     // American elm: the scan is a pale mauve grey; the living bark is a darker grey-brown
-    else barkCol = barkCol.mul(uniform(sp.key === 'elm' && !BARK_OLD ? new THREE.Vector3(0.72, 0.64, 0.5) : new THREE.Vector3(1, 1, 1)));
+    else barkCol = barkCol.mul(uniform(sp.key === 'elm' && !BARK_OLD ? new THREE.Vector3(...ELM_BARK) : new THREE.Vector3(1, 1, 1)));
     bark.colorNode = barkCol;
     bark.normalNode = normalMap(texture(bN, uv()), sp.key === 'plane' && !BARK_OLD ? vec2(0.6, 0.6) : vec2(1.2, 1.2));
     // per-tree girth: widen the trunk (and the limb bases with it) about the axis, fading out up into the crown
@@ -269,7 +279,7 @@ export class TreeKit {
     // transmitted light is yellower than reflected: a leaf passes little blue (chlorophyll and carotenoids absorb it twice)
     const glow = albedo.mul(LEAF_OLD ? vec3(1) : vec3(1.05, 1.12, 0.5)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
     // and sky light through the crown: leaf masses overhead whose bent normals face down went black
-    leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(SKY_THRU));
+    leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4)));
     leaf.positionNode = positionLocal.add(toInstance(windOffset(true)));
     const dbg = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegdbg') : null;
     if (dbg === 'albedo') { leaf.colorNode = vec3(0); leaf.emissiveNode = tx.rgb; }
@@ -315,7 +325,7 @@ export class TreeKit {
     return {
       // pin oak: its impostor read darker than its LOD1 at the switch (dE 3.1); brighter in the bake for that species only
       leafAlbedo: mk(natural(tx.rgb, sp.key as never, true).mul(ao).mul(uniform(sp.key === 'pinoak' ? qp('poimp', 1.12) : 1)), true), leafNormal: mk(enc, true),
-      barkAlbedo: mk(texture(bA, uv()).rgb.mul(0.8), false), barkNormal: mk(enc, false),
+      barkAlbedo: mk(BARK_OLD ? texture(bA, uv()).rgb.mul(0.8) : sp.key === 'plane' ? planeBark(bA, attribute('position', 'vec3'), 1, 0) : texture(bA, uv()).rgb.mul(uniform(sp.key === 'elm' ? new THREE.Vector3(...ELM_BARK) : new THREE.Vector3(1, 1, 1))), false), barkNormal: mk(enc, false),
     };
   }
 

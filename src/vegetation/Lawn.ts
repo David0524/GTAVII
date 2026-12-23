@@ -14,6 +14,7 @@ import {
   texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, mix, attribute, positionLocal, cameraPosition,
   length, sin, cameraViewMatrix, vec4, normalize, normalMap, mx_cell_noise_float, floor, fract, dot, clamp, max,
 } from 'three/tsl';
+import { whereBaked } from './gi';
 import { natural, relLum, LEAF_OLD } from './foliage';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
@@ -36,7 +37,7 @@ const FILL = typeof location !== 'undefined' && new URLSearchParams(location.sea
 const skyFill = (albedo: TslNode) => {
   // driven by the engine's sky (hemisphere) level, not the sun: overcast and dusk keep their fill (eye-level pass 2026-12-17)
   const sky = vegUniforms.skyColor as unknown as ReturnType<typeof vec3>;
-  return (albedo as never as ReturnType<typeof vec3>).mul(sky).mul(FILL);
+  return (albedo as never as ReturnType<typeof vec3>).mul(sky).mul(whereBaked(FILL, 0)); // the bake brings the real sky and bounce
 };
 export const TUFT_RADIUS: Record<QualityName, number> = { ultra: 22, high: 14, medium: 0, low: 0 };
 // weeds in the paver joints get form (tiny tufts) within this radius on High/Ultra; JS = their scatter grid
