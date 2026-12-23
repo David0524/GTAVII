@@ -19,8 +19,10 @@ first and update it last.
 
 ## Slice hero shops (beauty, pawn, bodega): approved for the post-9.4 delta
 - Limits (oversight, 2026-12-23): High 45k and Low 20k vertices a shop; draws and card pages no higher than `docs/interiors/slice_beauty_pawn_v5.jpg`.
-- Head: **e0fda4d6**. Vertices in the street at 200 Fifth, High / Low: beauty (b4914s5) 41.5k / 18.1k, pawn (s6) 28.4k / 14.6k, bodega (s8) 43.5k / 19.2k. The bodega was over too (gallery unit 56.3k / 27.3k) and was trimmed with the salon. The gallery's bodega is a larger unit and still reads about 22k on Low; it is not one of the slice shops.
+- Head: **4bc8bd5f** (e0fda4d6 plus seated people actually sitting). Vertices in the street at 200 Fifth, High / Low: beauty (b4914s5) 41.5k / 18.1k, pawn (s6) 28.4k / 14.6k, bodega (s8) 43.5k / 19.2k. The bodega was over too (gallery unit 56.3k / 27.3k) and was trimmed with the salon. The gallery's bodega is a larger unit and still reads about 22k on Low; it is not one of the slice shops.
 - PERF's frame-time A/B was agreed with 80745399 as its B side (board `docs/interiors/slice_hdr_v6.jpg`). This head has fewer vertices on Low and in the bodega, and Corwin's oxblood lower wall band; draws and pages are no higher.
+- Blocked on engine: the sidewalk surface runs under the buildings and shows through shop floors (`docs/interiors/slice_doorways_v1.jpg`). Every street run of a shop now includes a picture from its doorway and one looking back at the door.
+- Known, not fixed: church pews and cinema seats face away from the altar and the screen; Nick's corner booth in `interior.iron_gate` is only a marker, so he stands there.
 - Next, low priority: vary roughness (worn floor paths, glossy tile, reflecting chrome, dust on the pawn's top shelf); round vanity bulbs with a hot center and falloff.
 - Recheck after engine's exposure and lamp white-balance fix, no tuning before it: the dark lower halves of Teddy's room and Arden. Arden keeps its dark wallpaper.
 
