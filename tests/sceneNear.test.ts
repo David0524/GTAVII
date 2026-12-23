@@ -22,3 +22,12 @@ test('never stuck: nobody to be seen, or no way to him, and it plays after a whi
   const n = rig({ at: null }); await n.run(8); assert.equal(n.w.said, 0); await n.run(10); assert.equal(n.w.said, 1);
   const b = rig({}); await b.run(70); assert.equal(b.w.said, 1); const f = rig({ at: { x: 200, z: 0 } }); await f.run(200); assert.equal(f.w.said, 0);
 });
+
+test('the right building but the wrong floor: up first, with the marker on them', async () => {
+  const d2 = { ...def, objectives: [def.objectives[0], { ...def.objectives[1], marker: 'interior.loft' }, def.objectives[2]] } as unknown as MissionDef, p = { x: 0, y: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: 'hero', where: { ids: ['interior.loft', 'interior.loft', 'hall'], units: [] } }, hud: string[] = []; let said = 0;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective: (h: { text: string } | null) => { if (h) hud.push(h.text); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, switchLead: async () => true, room: () => ({ x: 0, z: 0, exact: true }),
+    loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.sam', text: 'Arce.' }] }), say: async () => { said++; }, stage: () => () => {}, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.sam' }] }), stagedAt: () => ({ x: 4, y: 30.6, z: 0 }) } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d2]]), [{ id: 'interior.loft', address: 'x', name: 'Feld Frocks' }], new Map()); rt.begin(d2);
+  const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
+  await run(60); assert.equal(said, 0, 'in the street hall'); assert.equal(hud.at(-1), 'Go up to Feld Frocks'); p.y = 30.6; await run(2); assert.equal(said, 1);
+});
