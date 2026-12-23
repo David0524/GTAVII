@@ -8,7 +8,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Break, Fn, If, Loop, clamp, dot, exp, float, getViewPosition, int, interleavedGradientNoise, max, min, mix, normalize, passTexture, pow, screenCoordinate, smoothstep, sqrt, texture3D, uniform, uniformArray, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { Break, Fn, If, Loop, clamp, dot, exp, float, getViewPosition, int, ivec2, max, min, mix, normalize, passTexture, pow, screenCoordinate, smoothstep, sqrt, texture3D, uniform, uniformArray, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STEAM_VENTS, STACK_H, steamAmount, type SteamVent } from '../world/steamVents';
 import { heightAt } from '../shared/terrain';
@@ -63,9 +63,20 @@ export class SteamNode extends (THREE.Node as any) {
   setup(builder: any) {
     const { depth, projInv, world, eye, vol, steps } = this;
     const n3 = (p: any): any => (texture3D as any)(vol, p).level(0).r;
+    // does the sun reach a plume? Over the roof map towards the sun, for its foot and its head: once per corner of the quad, not per pixel
+    const sunny = (up: number): any => varying(Fn(() => {
+      const v: any = vec4(0).toVar();
+      If(sunC.r.greaterThan(0.01), () => { for (let k = 0; k < MAX; k++) If(steamCount.greaterThan(k), () => {
+        const a: any = U.at.element(int(k)).toVar(), H: any = U.shape.element(int(k)).z, o: any = float(1).toVar();
+        for (const t of [3, 7, 12, 19, 28, 40, 54, 70, 88, 108, 130]) { const q: any = a.xyz.add(vec3(0, H.mul(up), 0)).add(vec3(sunD as any).mul(t)); o.mulAssign(smoothstep(1.5, -1.5, roofAt(q.xz).sub(q.y))); }
+        v[(['x', 'y', 'z', 'w'] as const)[k]].assign(o);
+      }); });
+      return v;
+    })()), sunFoot = sunny(0.14), sunHead = sunny(0.8);
     this.mat.fragmentNode = Fn(() => {
       const p: any = uv(), V: any = getViewPosition(p, depth.sample(p).r, projInv), far: any = V.length().toVar(), D: any = normalize(world.mul(vec4(V, 0)).xyz).toVar(), out: any = vec4(0).toVar();
-      const jitter: any = interleavedGradientNoise(screenCoordinate.xy);
+      // a 4 x 4 pattern of start offsets, coarse steps between pairs of texels and fine ones inside them: over()'s 4 x 4 blur averages it away, so no grain is left
+      const cell: any = ivec2(screenCoordinate.xy as any), order = (b: any): any => b.x.mul(2).add(b.y.mul(3)).bitAnd(3), jitter: any = float(order(cell.shiftRight(ivec2(1)).bitAnd(ivec2(1))).mul(4).add(order(cell.bitAnd(ivec2(1))))).add(0.5).div(16);
       (Loop as any)({ start: int(0), end: steamCount, type: 'int', condition: '<', name: 'plume' }, ({ plume: i }: any) => { // nearest first (named: a nested loop's own `i` would index these arrays)
         const a: any = U.at.element(i).toVar(), s: any = U.shape.element(i).toVar(), H: any = s.z, wind: any = s.xy;
         // bounds: a ball round the leaning column
@@ -74,10 +85,7 @@ export class SteamNode extends (THREE.Node as any) {
         If(q.greaterThan(0), () => {
           const h: any = sqrt(q), t0: any = max(b.negate().sub(h), 0.05), t1: any = min(b.negate().add(h), far);
           If(t1.greaterThan(t0), () => {
-            // does the sun reach it? Over the roof map towards the sun, for its foot and its head
-            const sunny = (y0: any): any => { const v: any = float(1).toVar(); for (const t of [3, 7, 12, 19, 28, 40, 56]) { const q: any = vec3(a.x, a.y.add(y0), a.z).add(vec3(sunD as any).mul(t / 1)); v.mulAssign(smoothstep(1.5, -1.5, roofAt(q.xz).sub(q.y))); } return v; };
-            const sunLow: any = float(0).toVar(), sunHigh: any = float(0).toVar();
-            If(sunC.r.greaterThan(0.01), () => { sunLow.assign(sunny(float(1))); sunHigh.assign(sunny(H.mul(0.8))); });
+            const pick = (v: any): any => v.dot(vec4(i.equal(0), i.equal(1), i.equal(2), i.equal(3))), sunLow: any = pick(sunFoot).toVar(), sunHigh: any = pick(sunHead).toVar();
             const dt: any = t1.sub(t0).div(steps), g: any = U.glow.element(i).toVar(), L: any = U.side.element(i).toVar(), from: any = t0.toVar(), step_: any = dt.toVar();
             (Loop as any)({ start: int(0), end: int(steps), type: 'int', condition: '<', name: 'march' }, ({ march: k }: any) => {
               const P: any = eye.add(D.mul(from.add(float(k).add(jitter).mul(step_)))), y: any = P.y.sub(a.y), u: any = clamp(y.div(H), 0, 1);
@@ -112,7 +120,7 @@ export class SteamNode extends (THREE.Node as any) {
       const c: any = vec4(hdr).toVar();
       If(steamCount.greaterThan(0), () => {
         const p: any = uv(), t: any = vec2(1).div(vec2(this.out.size())), s: any = vec4(0).toVar();
-        for (const [x, y] of [[-0.75, -0.75], [0.75, -0.75], [-0.75, 0.75], [0.75, 0.75]]) s.addAssign(this.out.sample(p.add(t.mul(vec2(x, y)))));
+        for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.addAssign(this.out.sample(p.add(t.mul(vec2(x, y)))));
         s.mulAssign(0.25); c.assign(vec4(c.rgb.mul(s.a.oneMinus()).add(s.rgb), c.a));
       });
       return c;
@@ -155,7 +163,7 @@ export class Steam {
     (sunC.value as THREE.Color).copy(w.sun.color).multiplyScalar(w.sun.intensity * 0.2); (sunD.value as THREE.Vector3).copy(w.sunDir);
     seen.forEach(({ v, i, d }, k) => {
       const stack = v.kind === 'stack', H = (stack ? 8 : 7) * (0.7 + 0.45 * amount) * (0.8 + 0.2 * v.strength), y = this.ground[i] + (stack ? STACK_H - 0.1 : 0);
-      at[k].set(v.x, y, v.z, stack ? 0.34 : 0.5); shape[k].set(w.wind.x * breeze * 2.1, w.wind.y * breeze * 2.1, H, amount * amount * v.strength * (stack ? 3 : 2.1) * Math.min(1, (RANGE - d) / 15));
+      at[k].set(v.x, y, v.z, 0.34); shape[k].set(w.wind.x * breeze * 2.1, w.wind.y * breeze * 2.1, H, amount * amount * v.strength * (stack ? 3 : 2.7) * Math.min(1, (RANGE - d) / 15));
       const L = this.light[i]; if (L.t < 0 || time.value - L.t > 0.12 || time.value < L.t) { L.t = time.value; this.lightAt(v.x, y + 1.6, v.z, w, L.c, L.d); }
       glow[k].set(L.c.r, L.c.g, L.c.b, 0); side[k].set(L.d.x, L.d.y, L.d.z, 0);
     });
