@@ -14,7 +14,10 @@ const LIPSYNC = import.meta.glob<{ line: string; visemes: [number, string, numbe
 const LIPS = new Map<string, [number, string, number][]>();
 for (const f of Object.values(LIPSYNC)) if (f?.line && Array.isArray(f.visemes)) LIPS.set(f.line, f.visemes);
 export function lipsync(ref: string) { return LIPS.get(ref) ?? null; }
-const CAST = import.meta.glob<{ id: string; name: string }[]>('/content/cast/*.json', { import: 'default', eager: true });
+type CastRow = { id: string; name: string };
+// the shop, desk and side people have sheets too, in files of another shape: {characters: [...]}
+const MORE = import.meta.glob<{ characters?: CastRow[] }>(['/content/cast_service.json', '/content/cast_side.json'], { import: 'default', eager: true });
+const CAST: Record<string, CastRow[]> = { ...Object.fromEntries(Object.entries(MORE).map(([f, d]) => [f, d.characters ?? []])), ...import.meta.glob<CastRow[]>('/content/cast/*.json', { import: 'default', eager: true }) };
 
 /** Every cast sheet entry (content/cast/*.json), for the characters factory's registerCast (supporting cast builds). */
 export function castEntries(): { id: string }[] { return Object.values(CAST).flat(); }

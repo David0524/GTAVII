@@ -22,6 +22,7 @@ import { judgeChase, planChase, type AgentSpec, type AgentState, type Chase } fr
 import type { Places, PlaceRec } from './places';
 import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
 import { buildShift, isDimNight, LATE_SHARE, specialEditions, type ActivityDef } from './activities';
+import { failLine, failReason, retryLine, type FailsFile, type Heard } from './failLines';
 import { CarryOnGuard } from '../gameplay/integration/carryOn';
 
 export interface MissionDef {
@@ -90,6 +91,8 @@ export interface NarrativeState {
   visits?: Record<string, number>;
   /** repeatable jobs: when each was last finished, in minutes since 1970 */
   jobsAt?: Record<string, number>;
+  /** fail and retry lines already heard, by pool (mission/failLines.ts) */
+  heard?: Heard;
 }
 
 /** Side pieces carry `where` instead of `start`: they begin when the player walks up (auto, 40 m). */
@@ -131,6 +134,10 @@ export interface MissionHost {
   clock(): { minutes: number; date: string; weather?: string };
   /** has the active lead got this on him */
   hasItem?(item: string): boolean;
+  /** what is said when a job fails and when it is tried again */
+  fails?: FailsFile | null;
+  /** the name people call somebody by */
+  nameOf?(id: string): string;
   /** a room of this build by its id: the sidewalk at its street door, and whether being in it can be told; null: not built */
   room?(id: string): { x: number; z: number; exact: boolean } | null;
   /** the payphone nearest to a point */
@@ -910,7 +917,7 @@ export class MissionRuntime {
             this.combatLive = this.host.combatBegin(o, this.nudged(a, tgt));
           }
           const cs = this.combatLive ? this.host.combatState?.() : null;
-          if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ?? 'They'} went down` : 'Failed'); return; }
+          if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ? this.host.nameOf?.(o.protect) ?? o.protect : 'They'} went down` : 'Failed'); return; }
           if (!this.combatLive && a.t >= SPAWN_GIVE_UP_S) { // no fight is not a fight won: call it off, with a retry (and a skip after SKIP_AFTER)
             console.warn(`[mission] ${a.def.id} ${o.id}: the squad could not be placed in ${a.spawnTries} more tries`); this.fail('They never showed'); return;
           }
@@ -1040,7 +1047,7 @@ export class MissionRuntime {
   }
   /** gameplay events: 'wasted' | 'arrested' */
   fail(reason: string) {
-    const a = this.active; if (!a) return;
+    const a = this.active; if (!a) { if (/^(wasted|arrested)$/i.test(reason)) this.sayOver(null, reason); return; }
     const cur = this.current(); if (cur && (cur.type === 'sneak' || cur.type === 'disguise')) this.host.stealthEnd?.();
     if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
     this.endSystem(cur);
@@ -1050,7 +1057,8 @@ export class MissionRuntime {
     this.skipTo = this.failsAt.n >= SKIP_AFTER ? a.idx + 1 : null;
     const cps = a.def.checkpoints ?? [], reached = a.def.objectives.slice(0, a.idx + 1).map((o) => o.id).filter((id) => cps.includes(id));
     this.host.state().missions[a.def.id] = 'available';
-    this.host.missionEnd({ result: 'failed', title: a.def.title, reason, lines: this.host.missionLines?.(), ...(this.skipTo !== null ? { canSkip: true } : {}) });
+    if (cur) this.sayOver({ at: `${a.def.id}#${cur.id}`, type: cur.type }, reason);
+    this.host.missionEnd({ result: 'failed', title: a.def.title, reason: failReason(this.host.fails ?? null, reason), lines: this.host.missionLines?.(), ...(this.skipTo !== null ? { canSkip: true } : {}) });
     this.host.objective(null);
     const cp = reached.at(-1);
     this.active = null;
@@ -1061,6 +1069,14 @@ export class MissionRuntime {
     { const p = this.host.player(); this.carryOn.decline(a.def.id, p.x, p.z, this.absMinute()); } // retry() → begin() clears it
     this.ended(a.def.id, 'failed');
   }
+  /** A word on how it went: the step's own, or one of the lead's (mission/failLines.ts). Over the card, never waited for. */
+  private sayOver(step: { at: string; type: string } | null, reason: string) {
+    const f = this.host.fails; if (!f) return;
+    this.failedStep = step;
+    const l = failLine(f, { at: step?.at ?? null, type: step?.type, reason, lead: this.host.player().lead, n: this.failsAt?.n ?? 1 }, (this.host.state().heard ??= {}));
+    if (l) void this.host.say(l, 'dlg.fails').catch(() => {});
+  }
+  private failedStep: { at: string; type: string } | null = null;
   private lastFailed: string | null = null;
   /** fails in a row at one objective, and where skip() would go on from once there are SKIP_AFTER of them */
   private failsAt: { at: string; n: number } | null = null;
@@ -1091,6 +1107,9 @@ export class MissionRuntime {
     this.begin(m, idx);
     const act = this.active as { t: number } | null; // set by begin()
     if (mid && act) act.t = mid.elapsed;
+    // unless the job starts again on a scene: that one talks for itself
+    const f = this.host.fails, was = this.failedStep, now = this.active ? this.current() : null;
+    if (f && was && now && now.type !== 'dialogue') { const l = retryLine(f, { ...was, lead: this.host.player().lead, n: this.failsAt?.n ?? 1 }, (this.host.state().heard ??= {})); if (l) void this.host.say(l, 'dlg.fails').catch(() => {}); }
     this.resumeAt = null; this.lastFailed = null;
     return true;
   }

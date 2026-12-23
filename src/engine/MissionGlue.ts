@@ -16,6 +16,7 @@ import { settleLine, type LineEnd } from './settleLine';
 import type { Emitter, UiEvents } from '../shared/uiEvents';
 import { heightAt } from '../shared/terrain';
 import type { ActivityDef } from '../mission/activities';
+import type { FailsFile } from '../mission/failLines';
 import { stealthFromObjective, interiorWatcher, type WatcherSpec } from '../gameplay/stealth/stealth';
 
 const missionFiles = import.meta.glob('/content/missions/*.json', { eager: true, import: 'default' }) as Record<string, MissionDef>;
@@ -23,6 +24,7 @@ const missionFiles = import.meta.glob('/content/missions/*.json', { eager: true,
 // are begun by gameplay's activities, not here; side_content.json is an index
 const sideFiles = import.meta.glob(['/content/side/*.json', '!/content/side/side_content.json'], { eager: true, import: 'default' }) as Record<string, MissionDef>;
 const activitiesFile = import.meta.glob('/content/activities.json', { eager: true, import: 'default' }) as Record<string, { activities: ActivityDef[] }>;
+const failsFile = import.meta.glob('/content/fails.json', { eager: true, import: 'default' }) as Record<string, FailsFile>;
 const placesFile = import.meta.glob('/content/places.json', { eager: true, import: 'default' }) as Record<string, { places: PlaceRec[] }>;
 const interiorsFile = import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }) as Record<string, { interiors: { id: string; address: string; kind?: string }[] }>;
 const dialogueFiles = import.meta.glob('/content/dialogue/*.json', { import: 'default' }) as Record<string, () => Promise<{ lines: DialogueLine[] }>>;
@@ -145,6 +147,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
     } : undefined,
+    fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
     hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),
     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post

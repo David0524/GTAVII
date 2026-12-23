@@ -61,7 +61,7 @@ export function openSpots(c: V3, n: number, clear: (q: V3) => boolean): V3[] {
 
 export function createCastStage(d: CastStageDeps) {
   const actors = new Set<Actor>();
-  const slotFor = (p: StagePerson, slots: StageSlot[]) => slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === p.who.replace(/^(char|npc)\./, '')) ?? null;
+  const slotFor = (p: StagePerson, slots: StageSlot[]) => { const name = p.who.replace(/^(char|npc)\./, ''); return slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === name) ?? slots.find((s) => s.role.length > 3 && name.split('_').includes(s.role)) ?? null; }; // 'bondsman' is the place of char.bondsman_rizzo
 
   /** places for a scene's people; null: not yet (the room isn't built, the street isn't loaded) */
   const place = (s: Scene): boolean => {
