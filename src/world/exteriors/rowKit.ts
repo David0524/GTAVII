@@ -24,7 +24,7 @@ const ENAMEL: V3[] = ([[0.075, 0.118, 0.088], [0.3, 0.27, 0.2], [0.17, 0.05, 0.0
 /** cornice and cast-iron paint, plain albedos on the 'paint' set (its own fine chips; the shopfront set's big ones read as rot over a
  *  whole front): stone-cream, dirty white, grey, bottle green, ox-blood, brown */
 const METAL: V3[] = [[0.42, 0.37, 0.28], [0.5, 0.48, 0.43], [0.2, 0.21, 0.215], [0.07, 0.11, 0.085], [0.17, 0.05, 0.04], [0.13, 0.085, 0.06]];
-const BRICKS: V3[] = [[1, 1, 1], [0.82, 0.78, 0.8], [1.12, 1.2, 1.15], [0.95, 0.72, 0.66]];
+const BRICKS: V3[] = [[1, 1, 1], [0.82, 0.78, 0.8], [1.04, 0.96, 0.94], [0.95, 0.72, 0.66]];
 
 /** one shop per narrow house and a stair door to the lofts at one end (interiors' plan for the first five, 2026-12-23): shop kind
  *  (interiors' SHOP_KIND_ID) and the end the stair stands at */
