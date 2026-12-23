@@ -233,6 +233,10 @@ export class Atmosphere {
       const fog = (this.scene.fog as THREE.Fog).color, fl = fog.r * 0.2126 + fog.g * 0.7152 + fog.b * 0.0722;
       const hz = this.hdri.horizon, hl = hz.r * 0.2126 + hz.g * 0.7152 + hz.b * 0.0722;
       if (hl > 1e-6) fog.lerp(this.tmp.a.copy(hz).multiplyScalar(fl / hl), k * this.fogFromSky);
+      // HDR look: the haze's level follows the sky's horizon too (0.7 of the way in stops), so the band is neither darker
+      // than the sky by day nor a white glow under it at night
+      if (this.neutralFill && hl > 1e-6 && fl > 1e-6) fog.multiplyScalar(Math.pow(hl / fl, 0.7 * k));
+      this.hdri.haze.value.copy(fog);
     } // ~0.6 noon, ~1.1 golden, ~1.7 night (night shots: p50 5-9 vs band 12-40)
     return this.state;
   }

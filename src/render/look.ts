@@ -4,6 +4,7 @@
  *   - PostFX grade (split tone, rose mids, lifted warm black, cream roll-off), grain, vignette, red halation;
  *   - ACES filmic, which shifts hue and clips yellow in bright skies -> AgX with a little contrast and saturation ('hdr') or Khronos Neutral ('hdr-neutral');
  *   - the warm haze, sky fill and street bounce (hue only, luminance kept);
+ *   - the sky fades into the haze at the horizon (film keeps the hard edge it shipped with);
  *   - colours pushed the other way so they would survive the grade: sky chroma ×1.3, mercury lamps pre-cooled.
  * Levels (exposure, lamp power) are not changed here. Not covered: the lens colour baked into the street-lamp glare
  * sprites, and the cutscenes' own grades (UI's film controls), which still apply on top.
@@ -30,6 +31,6 @@ export function applyLook(name: LookName, postfx: PostFX, atmosphere: Atmosphere
   const l = LOOKS[name], film = name === 'film';
   postfx.setBase(l.post, l.tone, l.punch);
   atmosphere.neutralFill = !film;
-  if (atmosphere.hdri) atmosphere.hdri.saturation.value = film ? 1.3 : 1;
+  if (atmosphere.hdri) { atmosphere.hdri.saturation.value = film ? 1.3 : 1; atmosphere.hdri.hazeK.value = film ? 0 : 1; }
   MERCURY_RGB.copy(film ? MERCURY_FILM : MERCURY_TRUE);
 }

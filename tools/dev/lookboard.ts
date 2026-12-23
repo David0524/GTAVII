@@ -15,12 +15,15 @@ const VIEWS: Record<string, V> = {
   night: { min: 1310, weather: 'clear', cam: [35.2, 1.65, -37.6, -80, 0] },
   corwin: { min: 1310, weather: 'clear', cam: [-279.7, 2.42, -681.4, 127, -4], interior: 'interior.corwin_lobby' },
   arden: { min: 1310, weather: 'clear', interior: 'interior.arden_lobby' },
+  skyday: { min: 750, weather: 'clear', cam: [35, 60, -60, -80, 14] },
+  skynight: { min: 1380, weather: 'clear', cam: [35, 60, -60, -80, 14] },
   subway: { min: 900, weather: 'clear', cam: [42.3, -1.0, -43.6, 90, 14] },
 };
 const names = (process.env.VIEWS ?? Object.keys(VIEWS).join(',')).split(',');
 fs.mkdirSync(OUT, { recursive: true });
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
-for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 500)); }
+const server = spawn('python3', ['-m', 'http.server', String(PORT), '-d', process.env.DIST ?? 'dist'], { // vite preview locks dist to one at a time
+  stdio: 'ignore', detached: true });
+for (let k = 0; k < 900; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 500)); }
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   const p = await b.newPage({ viewport: { width: 960, height: 540 } });
