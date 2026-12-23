@@ -55,7 +55,7 @@ import { CROWD_KITS } from '../wardrobe/kits';
 import { shadowWarm } from '../render/shadowWarm';
 import { readyGarmentData } from '../build/rbGarment';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
-import type { ArchetypeRegistry } from '../archetypes';
+import { personSeed, type ArchetypeRegistry } from '../archetypes';
 import { releaseMesh, releaseObject } from '../render/release';
 
 export interface AgentView {
@@ -145,7 +145,7 @@ interface AgentState { /** camera distance this frame */ d?: number; /** the fra
   oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
-  /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean;
+  /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string;
   /** near build: request number, when it was asked for, and not before (after a failure) */ req?: number; pendingAt?: number; retryAt?: number;
   /** per-frame caches (sim's crowd profile: setAgents did all of this every frame): the wanted template, the clip for a
    *  (state, speed band, carry, hold, template) key, and the instance colours for the current template */
@@ -558,9 +558,10 @@ export class CrowdRenderer {
       taken.add(s.outfitSig);
     }
     // a pool person is the same person in every ring: their seed, archetype and head, whatever the sim's variant
-    const who = this.pool ? this.personOf(st.want ?? -1) : null;
-    let seed = who ? who.seed : hash2(a.variant, 0xc0ffee), sig = CrowdRenderer.outfitSig(seed, who?.archetype ?? a.archetype);
-    if (!who) for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
+    // someone written (archetypes.ts personSeed: Carla, the club newcomer) is always themselves, never a pool person or a re-roll
+    const own = hash2(a.variant, 0xc0ffee), fixed = personSeed(a.archetype, own) !== own, who = this.pool && !fixed ? this.personOf(st.want ?? -1) : null;
+    let seed = who ? who.seed : personSeed(a.archetype, own), sig = CrowdRenderer.outfitSig(seed, who?.archetype ?? a.archetype);
+    if (!who && !fixed) for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
     st.outfitSig = sig; st.seed = seed; this.stats.nearAsked++;
     // interior occupants close to the camera build at LOD 0: rooms are seen at 1-4 m, where LOD 1's coarse garments read
     // as faceted shells (oversight on board 115). Within OCC_LOD0_R of the camera and at most OCC_LOD0_MAX at a time
@@ -575,7 +576,7 @@ export class CrowdRenderer {
     // the head loads asynchronously and the sim reuses its PedView objects: by the time post() runs, `a` can be another ped.
     // Read then, the build went out under that ped's id: its reply was dropped and this one stayed pending (drawn at mid
     // detail, centimetres from the camera) for the rest of its life. ?oldnearid restores it for comparison
-    const id0 = a.id, arch0 = who?.archetype ?? a.archetype, req = (st.req = (st.req ?? 0) + 1); st.pendingAt = performance.now();
+    const id0 = a.id, arch0 = (st.arch = who?.archetype ?? a.archetype), req = (st.req = (st.req ?? 0) + 1); st.pendingAt = performance.now();
     const post = (head: HeadAsset | null) => {
       if (this.agents.get(id0) !== st || !st.pending || st.req !== req) return; // left the ring, or asked again meanwhile
       st.head = head; st.pendingAt = performance.now();
@@ -789,7 +790,7 @@ export class CrowdRenderer {
             if (n0 < max0) {
               st.upgrading = true;
               const head = st.head;
-              this.worker!.postMessage({ type: 'build', id: a.id, seed: st.seed, archetype: (this.pool && this.personOf(st.want ?? -1)?.archetype) || a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
+              this.worker!.postMessage({ type: 'build', id: a.id, seed: st.seed, archetype: st.arch ?? a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
             }
           }
           st.near.object.position.set(a.x, a.y, a.z);

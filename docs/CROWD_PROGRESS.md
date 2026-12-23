@@ -197,3 +197,7 @@ A frame here takes 10 s or more of software GPU time. Without waiting for it the
 ## Arm swing
 
 The stock walk swings wide: people with a gait swing over ~1.1 carried their hands to 70% of their height. 11 of 45 people had hands above 62%; with `crowdSwing` 1 of 45. Characters is asked to do the same in Animator, for the near ring; ours goes then.
+
+## Written people in the street
+
+Carla (`npc.fit_model`) and the club newcomer (`npc.club_newcomer`) are always built from their own seed in the near ring (`personSeed`), never from the pool. **Open:** beyond the near ring they still wear a pool or template body, so the newcomer (8th Ave and W 41st, evenings) changes as you walk up to her. To do: bake both, with a pool place only their own archetype may take.
