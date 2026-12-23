@@ -16,7 +16,7 @@
  *  - End: rewards (money, setFlags, unlock), gameplay missionLines → UI missionEnd card; `discover` for the mission's
  *    places with notify from the place's content (silent by default) and mission = id.
  */
-import { lineIf } from './dialogueWalk';
+import { linePlays, lineIf, meets, type Requires, type WalkState } from './dialogueWalk';
 import type { Places, PlaceRec } from './places';
 import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
 import { CarryOnGuard } from '../gameplay/integration/carryOn';
@@ -47,7 +47,11 @@ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hin
   vehicleOptional?: boolean;
   /** a chase that is a race to a place (gameplay race.ts) */
   race?: { to?: string; [k: string]: unknown } }
-export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string; choices?: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
+export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
+  requires?: Requires; ifRelationship?: Record<string, string>; ifGrade?: string; repeatOnly?: boolean; setFlags?: string[]; setRelationships?: Record<string, number>;
+  choices?: DialoguePick[] }
+/** An option. Its condition not met: it stays on screen, greyed, with `disabledText`. money: cents, spent (negative) or earned. */
+export interface DialoguePick { id?: string; text: string; goto?: string; setFlags?: string[]; setRelationships?: Record<string, number>; money?: number; confirm?: string; if?: string; requires?: Requires; disabledText?: string }
 export type Status = 'locked' | 'available' | 'active' | 'done' | 'failed';
 export interface NarrativeState {
   act: number; flags: Record<string, boolean>; missions: Record<string, Status | string>; relationships: Record<string, number>;
@@ -99,12 +103,16 @@ export interface MissionHost {
   /** play one line (audio + subtitle); resolves when heard and readable */
   say(line: DialogueLine, script: string): Promise<void>;
   /** last: who just spoke and what they said (UI's choice screen leads with it) */
-  choose(prompt: string | undefined, choices: { id: string; text: string; confirm?: string }[], last?: { speaker?: string; line?: string }): Promise<string>;
+  choose(prompt: string | undefined, choices: { id: string; text: string; confirm?: string; disabled?: string }[], last?: { speaker?: string; line?: string }): Promise<string>;
   objective(o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null): void;
   notify(text: string): void;
   discover(placeId: string, notify: 'silent' | 'toast', mission: string): void;
   missionEnd(e: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed often enough here: offer skip() */ canSkip?: boolean }): void;
   addMoney(cents: number): void;
+  /** cents in the lead's pocket (choices that need or cost money) */
+  money?(): number;
+  /** the grade of the rhythm game just played, for lines with ifGrade */
+  rhythmGrade?(): string | undefined;
   /** skip the clock forward to HH:MM (a fade, as in "Wait until 21:30") */
   waitTo?(hhmm: string): void;
   /** "Wait until 21:30?" (UI waitPrompt); resolves true to skip ahead */
@@ -588,6 +596,28 @@ export class MissionRuntime {
     if (done) this.next();
   }
 
+  private walkState(run: MissionRuntime['active']): WalkState {
+    const st = this.host.state(), id = run?.def.id;
+    return { flags: st.flags, relationships: st.relationships, money: this.host.money?.(), grade: this.host.rhythmGrade?.(), repeat: !!id && (st.visits?.[id] ?? 0) > 0 };
+  }
+  /** what each line or choice of a job has changed (job, script, line), until the job is done: a second go at it never counts twice */
+  private applied = new Map<string, { flags: string[]; rel: Record<string, number> }>();
+  /** Flags, feelings and money a line or choice brings. Met again on a retry, what it did before is taken back first:
+   *  a different answer replaces the old one (two endings can't both be set), the same one changes nothing. Money is the
+   *  exception: gameplay's retry has already put the pocket back to the start of the job, so it is paid again. */
+  private apply(line: string, c: { setFlags?: string[]; setRelationships?: Record<string, number>; money?: number }) {
+    const st = this.host.state(), key = `${this.active?.def.id}|${line}`, was = this.applied.get(key);
+    if (was) {
+      for (const f of was.flags) delete st.flags[f];
+      for (const [k, d] of Object.entries(was.rel)) st.relationships[k] = (st.relationships[k] ?? 0) - d;
+    }
+    const flags = (c.setFlags ?? []).filter((f) => !st.flags[f]), rel = c.setRelationships ?? {}, money = c.money ?? 0;
+    for (const f of flags) st.flags[f] = true;
+    for (const [k, d] of Object.entries(rel)) st.relationships[k] = (st.relationships[k] ?? 0) + d;
+    if (money) this.host.addMoney(money);
+    if (was || flags.length || Object.keys(rel).length) this.applied.set(key, { flags, rel });
+  }
+
   /** `run`: the mission run that started this dialogue; once it ends (fail, retry, another mission) the rest is dropped */
   private async runDialogue(script: string, run: MissionRuntime['active'] = this.active) {
     const live = () => this.active === run;
@@ -597,14 +627,17 @@ export class MissionRuntime {
     for (let i = 0; i < d.lines.length && steps-- > 0; i++) {
       if (!live()) return;
       const l = d.lines[i];
-      if (!lineIf(l.if, st.flags)) continue; // "flag.x", "!flag.x", "a && !b" (a skipped line's goto is not taken)
+      const now = this.walkState(run);
+      if (!linePlays(l, now)) continue; // "flag.x", "!flag.x", "a && !b" (a skipped line's goto is not taken)
       if (l.choices?.length) {
         const prev = d.lines.slice(0, i).reverse().find((x) => x.text && !x.choices);
-        const pick = await this.host.choose(undefined, l.choices.map((c, k) => ({ id: String(k), text: c.text, confirm: c.confirm })), { speaker: prev?.speaker, line: prev?.text });
+        const open = l.choices.map((c) => lineIf(c.if, now.flags) && meets(c.requires, now));
+        if (!open.includes(true)) { console.warn(`[mission] ${script}/${l.id}: every choice is closed; the last one is offered`); open[open.length - 1] = true; }
+        const pick = await this.host.choose(undefined, l.choices.map((c, k) => ({ id: String(k), text: c.text, confirm: c.confirm, ...(open[k] ? {} : { disabled: c.disabledText ?? 'Not now.' }) })), { speaker: prev?.speaker, line: prev?.text });
         if (!live()) return;
-        const c = l.choices[+pick] ?? l.choices[0];
-        (st.choices ??= {})[script] = (c as { id?: string }).id ?? `${l.id}.${+pick || 0}`;
-        for (const f of c.setFlags ?? []) st.flags[f] = true;
+        const k = open[+pick] ? +pick : open.indexOf(true), c = l.choices[k];
+        (st.choices ??= {})[script] = c.id ?? `${l.id}.${k}`;
+        this.apply(`${script}/${l.id}`, c);
         if (c.goto && byId.has(c.goto)) i = byId.get(c.goto)! - 1;
         continue;
       }
@@ -616,6 +649,7 @@ export class MissionRuntime {
           if (!live()) return;
         }
       }
+      this.apply(`${script}/${l.id}`, l);
       // gameplay request 28: a branch's last line jumps past its siblings ("goto": "l_end"); without this every branch played
       if (l.goto && byId.has(l.goto)) i = byId.get(l.goto)! - 1;
     }
@@ -648,6 +682,7 @@ export class MissionRuntime {
     // retry from the last checkpoint reached (the player chooses to start it again by walking back to it; MVP: restart there)
     if (cp) { const idx = a.def.objectives.findIndex((o) => o.id === cp); this.resumeAt = { id: a.def.id, idx }; }
     this.lastFailed = a.def.id;
+    this.retrying = false; // retry() and skip() set it again; carried on from here, the next job starts fresh (its own checkpoint)
     { const p = this.host.player(); this.carryOn.decline(a.def.id, p.x, p.z, this.absMinute()); } // retry() → begin() clears it
     this.ended(a.def.id, 'failed');
   }
@@ -689,6 +724,7 @@ export class MissionRuntime {
     this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
     const a = this.active!, r = a.def.rewards ?? {}, st = this.host.state();
     st.missions[a.def.id] = a.def.repeatable ? `done@${this.host.clock().date}` : 'done';
+    for (const k of this.applied.keys()) if (k.startsWith(`${a.def.id}|`)) this.applied.delete(k);
     this.host.clearCheckpoint?.(); this.retrying = false; this.failsAt = null; this.skipTo = null;
     if (a.def.repeatable) (st.visits ??= {})[a.def.id] = (st.visits[a.def.id] ?? 0) + 1;
     if (a.def.kind === 'side') this.host.questState?.(a.def.id, 'after');

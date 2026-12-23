@@ -1557,6 +1557,7 @@ async function main() {
       setObjective: (o) => { objective = o; },
       groundY: (x, z) => heightAt(x, z),
       // one wallet (gameplay request 16): mission pay goes to gameplay's inventory, which every shop/bribe spends
+      money: () => gp?.g.inv.ensure(party.activeId).money ?? 0,
       addMoney: (cents) => { if (gp) gp.g.inv.addMoney(party.activeId, cents, 'mission'); else pendingPay.push([party.activeId, cents]); },
       waitTo: (t) => setTime(t),
       audioPlay: (script, line) => audioGlue?.audio.dialogue?.play(script, line),
