@@ -61,7 +61,7 @@
       "id": "o3",
       "type": "enter_interior",
       "marker": "interior.royal_cafeteria",
-      "text": "Next: Royal Cafeteria, Eighth & 40th"
+      "text": "Next: Royal Cafeteria, Eighth & 41st"
     },
     {
       "id": "o4",
@@ -75,7 +75,7 @@
       "character": "char.delphine_moore",
       "cut": "transition",
       "text": "Switch to Delphine",
-      "at": "8th Ave & W 40th St, east side"
+      "at": "8th Ave & W 41st St, east side"
     },
     {
       "id": "o6",

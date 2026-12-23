@@ -27,6 +27,7 @@ OFFSTAGE = {
     "dlg.m24_villalba": ["char.hector_villalba"],
     "dlg.m26_false_alarm": ["char.delphine_moore"],          # on a payphone
     "dlg.m27_locker": ["char.claudette_bijou"],              # on a payphone
+    "dlg.enc_hat_wind_3": ["npc.cart_vendor"],               # sim's own hot-dog cart and vendor, W 38th & 6th NW, 10:00-22:00
 }
 PHOTO_AT = {
     ("back_stairs", "o2"): "8th Ave & W 38th St, SE corner",
@@ -88,7 +89,7 @@ TEXT = {
 }
 # Where the new lead stands after a switch (Gameplay, 23 Dec). A step short of the next `goto`, so the walk still happens.
 SWITCH_AT = {
-    ("independence_day", "o5"): "8th Ave & W 40th St, east side",     # across from the cafeteria, watching Teddy leave
+    ("independence_day", "o5"): "8th Ave & W 41st St, east side",     # across from the cafeteria, watching Teddy leave
     ("independence_day", "o8"): "8th Ave & W 35th St, SE corner",
     ("lunch_counter", "o3"): "interior.herald_lunch_counter",
     ("the_lease", "o5"): "interior.varelas_office",

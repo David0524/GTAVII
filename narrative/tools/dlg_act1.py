@@ -232,7 +232,7 @@ S("dlg.m09_earl", "M9 o2. 42nd & Seventh, July 4th night, the street nearly empt
   (EAR, "slow", "A tax with legs. Every man on this street plays a number. Cops play the biggest."),
   (EAR, "slow", "Here's the envelope. Count it. I already know you won't. You're that kind."),
   (DWA, "cocky", "Used-to-be! You collecting now? That's cold, man. That's cold."))
-S("dlg.m09_envelope", "M9 o4. Royal Cafeteria, Eighth & 40th. The woman in the oxblood dress, coffee and pie, waiting.",
+S("dlg.m09_envelope", "M9 o4. Royal Cafeteria, Eighth & 41st. The woman in the oxblood dress, coffee and pie, waiting.",
   (D, "cool", "You're new. The old collector smelled like aftershave and debt."),
   (T, "flat", "Mayhew sent me. I don't like it any more than you do."),
   (D, "cool", "I have something for whoever Mayhew sends. Tonight, apparently, a gentleman."),

@@ -81,7 +81,7 @@ act("activity.tenant_canvass", "Tenant Canvass", T, "mission.the_address", ["P5"
 act("activity.club_rounds", "Club Rounds", D, "mission.the_club", ["P1", "P4"], ("14:00", "20:00"), ["any"],
  {"type": "talk", "who": "char.rita_haines", "at": "loc.arden_hotel"},
  [O("o1", "goto", "Dues from {memberName}", "{member}", radius=15), O("o2", "dialogue", "Collect, advance, or forgive", "dlg.act_club_{memberKey}")],
- {"member": [["loc.eighth_ave_cafeteria", "a waitress, 40th & 8th", "waitress"], ["loc.hotel_pennsylvania", "a maid at the Pennsylvania", "maid"],
+ {"member": [["loc.eighth_ave_cafeteria", "a waitress, 41st & 8th", "waitress"], ["loc.hotel_pennsylvania", "a maid at the Pennsylvania", "maid"],
              ["8th Ave & W 38th St", "Tina, 38th & Eighth", "tina"], ["8th Ave & W 41st St", "a woman at the terminal", "terminal"], ["W 40th St & 8th Ave", "the hat-check girl, 40th", "hatcheck"]]},
  {"money": 0, "note": "The club balance is an inventory count. Forgiving dues helps relationships and hurts the count (the M31 gate)."},
  1440, "Walking, untimed. Each member has a short scene (N5).",

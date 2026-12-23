@@ -51,7 +51,7 @@ START = {
  "rent_day": (T, "interior.varelas_office", "char.eleni_varelas"),
  "rizo_147": (T, "interior.herald_sq_station", "char.rizo_147"),
  "runaway_rack": (A, "W 37th St & 8th Ave"),
- "skip_board": (E, "interior.abend_bail"),
+ "skip_board": (T, "interior.abend_bail", "char.bondsman_rizzo"),   # his desk slot is `bondsman`, 10:00-02:00
  "stuck_elevator": (E, "interior.fifth_ave_tower"),
  "sully_weekly": (A, "W 41st St & 6th Ave"),
  "tar_beach": (A, "W 35th St & 9th Ave"),
@@ -70,6 +70,7 @@ START = {
 # stand before M3 could be talked into; M3 unlocks the cab shift).
 REQUIRES = {
  "hack_turns": {"missionsDone": ["mission.hack"]},
+ "skip_board": {"timeWindow": ["10:00", "02:00"]},   # when Abend is at his desk
 }
 
 

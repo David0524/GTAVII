@@ -224,7 +224,7 @@ M.append({
  "objectives": [
   {"id": "o1", "type": "goto", "to": "loc.poole_shine", "radius": 15, "text": "First collection: Earl, 42nd & Seventh"},
   {"id": "o2", "type": "dialogue", "script": "dlg.m09_earl", "text": "Collect from Earl Poole"},
-  {"id": "o3", "type": "enter_interior", "marker": "interior.royal_cafeteria", "text": "Next: Royal Cafeteria, Eighth & 40th"},
+  {"id": "o3", "type": "enter_interior", "marker": "interior.royal_cafeteria", "text": "Next: Royal Cafeteria, Eighth & 41st"},
   {"id": "o4", "type": "dialogue", "script": "dlg.m09_envelope", "text": "Collect from the woman in oxblood"},
   {"id": "o5", "type": "switch_to", "character": D, "cut": "transition", "text": "(Delphine)"},
   {"id": "o6", "type": "follow", "target": T, "keepWithinM": 70, "avoidSpottedM": 10, "text": "Follow your money down Eighth"},
