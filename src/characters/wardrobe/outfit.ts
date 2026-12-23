@@ -4,6 +4,8 @@
  * Everything is generic: no brands, no logos, no real insignia.
  */
 import { Rng } from '../util/rng';
+import { writtenPerson } from '../persons';
+import { outfitFromText } from '../cast';
 import { CLOTH, LEATHER, METAL, UNIFORM, type ClothKey } from './palette';
 
 export type Pattern = 'solid' | 'stripeH' | 'stripeV' | 'pinstripe' | 'plaid' | 'check' | 'houndstooth' | 'paisley' | 'floral' | 'rib' | 'tweed' | 'denim' | 'geometric';
@@ -158,6 +160,8 @@ function patterned(rng: Rng, f: Fabric, opts: [Pattern, number][]) {
 
 // --- generator -----------------------------------------------------------------------------------
 export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
+  // one written person: the clothes of their sheet, not a type's random ones
+  const who = writtenPerson(ctx.archetype); if (who?.wear) return outfitFromText(who.wear, seed, ctx.sex < 0.5, ctx.age, true);
   const rng = new Rng(seed);
   const male = ctx.sex >= 0.5, age = ctx.age;
   const season = ctx.season ?? 'summer';
@@ -375,6 +379,7 @@ function uniformPreset(arch: string, brief: string): Preset | null {
   // the archetype id first: 'cart_vendor' must not fall through to the garment worker's handcart
   const v = VENDOR_PRESETS[arch];
   if (v) return v;
+  if (arch === 'night_watchman') return occupantPreset('staff_guard');
   if (arch === 'fit_model') return null; // ('garment-district' in her sheet dressed her as a garment worker, handcart and all)
   if (has('garment', 'cart', 'handcart', 'presser', 'smock')) return garmentWorker;
   if (has('vendor')) return vendor;

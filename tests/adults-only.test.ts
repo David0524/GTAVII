@@ -60,6 +60,18 @@ test('the written strangers are the people their sheets describe: women of 27 to
   assert.equal(personSeed('npc.shopper', 77), 77);
 });
 
+test('every written person has the sex, age and clothes of their sheet; a kind keeps its sex and age for any seed', async () => {
+  const { ONE, KIND, personSeed } = await import('../src/characters/persons');
+  assert.equal(new Set(Object.values(ONE).map((p) => p.seed)).size, Object.keys(ONE).length, 'two people share a body');
+  for (const [id, p] of Object.entries(ONE)) {
+    const a = generateAppearance(personSeed(id, 5)), o = generateOutfit(p.seed ^ 0x5bd1e995, { sex: a.sex, age: a.age, archetype: id });
+    assert.ok((a.sex >= 0.5 ? 1 : 0) === p.sex && a.age >= p.age[0] && a.age <= p.age[1], `${id}: ${a.sex} ${a.age}`);
+    if (/dress(?! shirt)/.test(p.wear ?? '')) assert.ok(o.dress && o.bottom.kind === 'skirt', `${id}: no dress`);
+    if (/slacks|trousers|jeans|suit/.test(p.wear ?? '')) assert.ok(['trousers', 'jeans'].includes(o.bottom.kind) && o.bottom.length >= 2, `${id}: ${o.bottom.kind} ${o.bottom.length}`);
+  }
+  for (const [id, k] of Object.entries(KIND)) for (let s = 1; s <= 60; s++) { const a = generateAppearance(personSeed(id, s * 7919)); assert.ok((k.sex === undefined || (a.sex >= 0.5 ? 1 : 0) === k.sex) && a.age >= k.age[0] && a.age <= k.age[1], `${id} seed ${s}: ${a.sex} ${a.age}`); }
+});
+
 test('heads that read too young are out of the street pool', async () => {
   const { HeadLibrary } = await import('../src/characters/heads/rocketbox');
   const lib = Object.create(HeadLibrary.prototype) as { index: unknown[]; pool: { id: string }[] };
