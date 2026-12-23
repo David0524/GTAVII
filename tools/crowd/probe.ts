@@ -32,12 +32,15 @@ async function main() {
   const logs: string[] = [];
   page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`[${m.type()}] ${m.text().slice(0, 300)}`); });
-  const wgpu = arg('webgpu', ''); if (wgpu) await page.addInitScript({ path: path.resolve(wgpu) });
+  const wgpu = arg('webgpu', '');
+  // --limit16: the graphics card offers 16 values between vertex and fragment stage and no more, as many players' do (the game asks for what is offered)
+  if (args.includes('--limit16')) await page.addInitScript(() => { const L = (window as any).GPUSupportedLimits; if (L) Object.defineProperty(L.prototype, 'maxInterStageShaderVariables', { get: () => 16 }); });
+  if (wgpu) await page.addInitScript({ path: path.resolve(wgpu) });
   // nothing is presented in this container, so nothing holds the game to the software GPU's pace: frames queued up for minutes
   // and a read-back waited behind them all. Each frame now waits for the last one's GPU work, as a presenting browser does
   if (wgpu) await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf(() => { const d = (window as any).__wgpu?.dev; if (d) void d.queue.onSubmittedWorkDone().then(() => cb(performance.now())); else cb(performance.now()); }); });
   const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', autoq: '0', time: arg('time', '17:30'), ...(wgpu ? {} : { webgl: '1' }),
-    ...(args.includes('--at') ? { at: arg('at', '') } : {}), ...(args.includes('--cam') ? { cam: arg('cam', ''), camrel: '1' } : {}), ...(args.includes('--ab') && !args.includes('--newonly') ? { crowdkeep: '1' } : {}), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
+    ...(args.includes('--at') ? { at: arg('at', '') } : {}), ...(args.includes('--cam') ? { cam: arg('cam', ''), camrel: '1' } : {}), ...((args.includes('--ab') && !args.includes('--newonly')) || args.includes('--cpu') ? { crowdkeep: '1' } : {}), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
   if (args.includes('--log')) page.on('console', (m) => console.log(m.type(), m.text().slice(0, 220))), page.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 300)));
   const t0 = Date.now(), el = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s';
   await page.goto(`http://localhost:${port}/?${q}`);
@@ -48,6 +51,7 @@ async function main() {
     const c = (window as any).__crowd, rec: any = ((window as any).__rec = { t0: performance.now(), updates: 0, by: {}, bad: [], cpu: [], clones: 0 }), orig = c.setAgents.bind(c), last = new Map(); rec.worker = []; c.worker?.addEventListener('error', (e: any) => rec.worker.push(String(e.message)));
     { const pm = c.worker?.postMessage.bind(c.worker); if (pm) c.worker.postMessage = (m: any, ...r: any[]) => { if (m.type === 'build') rec.worker.push(`post ${m.id} head ${!!m.head} lod ${m.lod} @${Math.round(performance.now() - rec.t0)}`); return pm(m, ...r); }; c.worker?.addEventListener('message', (e: any) => { if (e.data.type === 'built') rec.worker.push(`built ${e.data.id} @${Math.round(performance.now() - rec.t0)}`); }); }
     c.setAgents = (list: any[]) => {
+      rec.arch ??= new Map(); for (const a of list) rec.arch.set(a.id, a.archetype);
       orig(list); rec.updates++; rec.cpu.push(c.stats.cpuMs);
       const t = Math.round(performance.now() - rec.t0);
       for (const a of list) {
@@ -71,6 +75,22 @@ async function main() {
       return out;
     });
     console.log(quality, 'TURN', q.toString().includes('nearbydist') ? 'by distance' : 'by view'); for (const [k, v] of Object.entries(r)) console.log('  ', k.padEnd(18), JSON.stringify(v)); fs.writeFileSync(path.join(out, `${quality}_turn.json`), JSON.stringify(r)); await browser.close(); process.exit(0);
+  }
+  // --cpu: the crowd's own work a frame, old bodies and new by turns, 6 x 100 frames each. Drawing is stopped (software GL would sit in the
+  // same thread's way); the real crowd walks on by itself, full-detail bodies off, so the numbers are the crowd renderer's alone
+  if (args.includes('--cpu')) {
+    await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); else c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 50, timeout: 400000 });
+    const r = await page.evaluate(async () => {
+      const c = (window as any).__crowd, sa = Object.getPrototypeOf(c).setAgents; let list: any[] = []; const keep = c.setAgents; c.setAgents = (l: any[]) => { list = l.slice(); return keep(l); };
+      for (let k = 0; k < 900 && !list.length; k++) await new Promise((q) => setTimeout(q, 100));
+      window.requestAnimationFrame = () => 0; await new Promise((q) => setTimeout(q, 1500)); c.q = { ...c.q, near: 0 }; list = list.map((a) => ({ ...a }));
+      const out: any = { people: list.length }, run = (n: number, into?: any) => { for (let f = 0; f < n; f++) { for (const a of list) if (a.speed > 0) { a.x += Math.sin(a.yaw + c.yawOff) * a.speed / 60; a.z += Math.cos(a.yaw + c.yawOff) * a.speed / 60; } const t = performance.now(); sa.call(c, list); const ms = performance.now() - t; if (into) { into.ms.push(ms); for (const k of ['p1Ms', 'p2Ms', 'p3Ms']) into[k].push(c.stats[k]); into.mid = c.stats.mid; into.far = c.stats.far; } } };
+      const R: any = {}; for (const m of ['old', 'new']) R[m] = { ms: [], p1Ms: [], p2Ms: [], p3Ms: [] };
+      for (let k = 0; k < 6; k++) for (const m of k % 2 ? ['new', 'old'] : ['old', 'new']) { c.bakedOn = m === 'new'; run(20); run(100, R[m]); await new Promise((q) => setTimeout(q, 50)); }
+      for (const m of ['old', 'new']) { out[m] = { mid: R[m].mid, far: R[m].far }; for (const k of ['ms', 'p1Ms', 'p2Ms', 'p3Ms']) { const v = R[m][k].sort((a: number, b: number) => a - b); out[m][k] = { median: +v[v.length >> 1].toFixed(3), mean: +(v.reduce((a: number, b: number) => a + b, 0) / v.length).toFixed(3), p95: +v[Math.floor(v.length * 0.95)].toFixed(3), n: v.length }; } }
+      return out;
+    });
+    console.log(quality, 'CPU', JSON.stringify(r, null, 1)); fs.writeFileSync(path.join(out, `${quality}_cpu.json`), JSON.stringify(r)); await browser.close(); process.exit(0);
   }
   // the crowd updates long before the street is drawn (software GL: ~1.5 min of black on High while programs link), so the
   // counts and the shot clock start only once the middle of the page has a picture
@@ -105,10 +125,12 @@ async function main() {
     for (const cm of cams) { if (cm) { await page.evaluate((v) => { const c = (window as any).__crowd, [x, z, yaw] = v.split(',').map(Number); (window as any).__T74.setCamera(x, c.cp.y, z, yaw, -3); }, arg('cam2', '')); await frames(wgpu ? 3 : 6); }
     for (const which of args.includes('--newonly') ? ['new'] : args.includes('--ab3') ? ['old', 'each', 'new'] : ['old', 'new']) {
       await page.evaluate((w) => { const c = (window as any).__crowd; c.bakedOn = w !== 'old'; c.batchOn = w === 'new'; }, which); await frames(wgpu ? 3 : 8);
-      await snap(path.join(out, `${quality}_${which}${cm}.png`));
+      // a black read-back is a frame that has not been drawn yet (WebGPU), not a result
+      const shot = path.join(out, `${quality}_${which}${cm}.png`); let dark = 0; for (; dark < 15; dark++) { await snap(shot); const lit = await page.evaluate(async (b) => { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + b)).blob()), c = new OffscreenCanvas(40, 20), x = c.getContext('2d')!; x.drawImage(im, 0, 0, 40, 20); const d = x.getImageData(0, 0, 40, 20).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 60) n++; return n / 800; }, fs.readFileSync(shot).toString('base64')); if (lit > 0.5) break; await frames(1); }
+      if (dark) console.log(quality, which + cm, dark < 15 ? `picture after ${dark} dark read-backs` : 'STILL DARK: no picture');
       // (one frame can hold a probe or a shadow map that is only redrawn now and then: the scene's draws are taken over several)
       const D: number[] = []; for (let k = 0; k < (wgpu ? 2 : 7); k++) { await frames(1); D.push(await page.evaluate(() => (window as any).__T74.renderer.info.render.drawCalls)); }
-      info[which + cm] = await page.evaluate(() => { const c = (window as any).__crowd, i = (window as any).__T74.renderer.info.render, P: any[] = []; for (const [id, s] of c.agents) { if (!(s.d <= 45)) continue; const T = c.templates[s.tpl], a = c.lastPos.get(id); c.sphere.center.set(a[0], (s.y ?? 0) + 0.9, a[1]); if (!c.frustum.intersectsSphere(c.sphere)) continue; const top = c.sphere.center.clone().setY((s.y ?? 0) + 1.85).project(c.camera), bot = c.sphere.center.clone().setY(s.y ?? 0).project(c.camera); P.push({ id, wx: +a[0].toFixed(2), wz: +a[1].toFixed(2), d: +s.d.toFixed(1), x: (top.x + 1) / 2, y0: (1 - top.y) / 2, y1: (1 - bot.y) / 2, baked: !!T?.baked, seed: c.personOf(s.tpl)?.seed ?? null, state: s.kState, speed: s.kBand }); } return { people: P.sort((a, b) => a.d - b.d), draws: i.drawCalls, tris: i.triangles, crowd: { ...c.stats }, pool: c.poolIdx.size }; });
+      info[which + cm] = await page.evaluate(() => { const c = (window as any).__crowd, i = (window as any).__T74.renderer.info.render, P: any[] = []; for (const [id, s] of c.agents) { if (!(s.d <= 45)) continue; const T = c.templates[s.tpl], a = c.lastPos.get(id); c.sphere.center.set(a[0], (s.y ?? 0) + 0.9, a[1]); if (!c.frustum.intersectsSphere(c.sphere)) continue; const top = c.sphere.center.clone().setY((s.y ?? 0) + 1.85).project(c.camera), bot = c.sphere.center.clone().setY(s.y ?? 0).project(c.camera); P.push({ id, wx: +a[0].toFixed(2), wz: +a[1].toFixed(2), d: +s.d.toFixed(1), x: (top.x + 1) / 2, y0: (1 - top.y) / 2, y1: (1 - bot.y) / 2, baked: !!T?.baked, seed: c.personOf(s.tpl)?.seed ?? null, state: s.kState, speed: s.kBand, arch: (window as any).__rec.arch?.get(id) ?? '', kind: T?.kind }); } return { people: P.sort((a, b) => a.d - b.d), draws: i.drawCalls, tris: i.triangles, crowd: { ...c.stats }, pool: c.poolIdx.size }; });
       info[which + cm].drawsSeen = D; D.sort((a, b) => a - b); info[which + cm].drawsMedian = D[D.length >> 1];
       console.log(quality, which + cm, 'draws (median)', D[D.length >> 1], JSON.stringify(D), 'tris', info[which + cm].tris, 'crowd mid', info[which + cm].crowd.mid, 'instDraws', info[which + cm].crowd.instDraws, 'midTris', info[which + cm].crowd.midTris, 'shadowDraws', info[which + cm].crowd.shadowDraws, 'shapes', info[which + cm].crowd.batchShapes, 'cpu', info[which + cm].crowd.cpuMs.toFixed(2));
     }
