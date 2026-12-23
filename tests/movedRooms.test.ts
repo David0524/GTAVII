@@ -30,5 +30,6 @@ test('spots inside the old rooms move, spots around them do not', () => {
   for (const p of [at(-901, -5.05, -228.3), at(-890, -10.05, -228), at(-900, -10.05, -260), at(-890, -10.05, -233), at(-880, -14, -212), at(-917, -10.05, -350), at(-917, -7.35, -460), at(-916, -5, -474)]) assert.deepEqual(relocateSaved(p), penn);
   for (const p of [at(-1287, -7.45, -250), at(-1284, 1, -242), at(-1294, 4.4, -253), at(-1290, 4.4, -245)]) assert.deepEqual(relocateSaved(p), carmen);
   for (const p of [at(-900, -5.05, -223), at(-885, -5, -240), at(-917, -2.3, -474), at(-917, -4.9, -300), at(-1287, 48.2, -250), at(-1287, -7.4, -259), at(0, 0, 0)]) assert.equal(relocateSaved(p), p);
+  assert.deepEqual(relocateSaved(at(-802, 13.4, -1130)), MOVED_ROOMS[2].now); assert.equal(relocateSaved(at(-802, 62.6, -1130)).x, -802);
   assert.equal(relocateSaved(penn).x, penn.x); assert.equal(relocateSaved(carmen).x, carmen.x);
 });

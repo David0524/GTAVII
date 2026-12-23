@@ -14,6 +14,8 @@ import { genFifthAveTower } from './fifthAveTower';
 import { genBank } from './bank';
 import { genPigeonRoof } from './pigeonRoof';
 import { genGrandCentral } from './grandCentral';
+import { genGardenLobby } from './garden';
+import { genFeldLoft } from './feldLoft';
 import { genTelegraph, genToyCenter, genProwCigar } from './madison';
 import { CONTENT_HEROES, genContentHero } from './content';
 import { genGardenLobby } from './garden';
@@ -40,6 +42,7 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.mad_toy_center': genToyCenter,
   'interior.mad_prow_cigar': genProwCigar,
   ...Object.fromEntries(Object.keys(CONTENT_HEROES).map((id) => [id, genContentHero])),
+  'interior.feld_loft': genFeldLoft,   // (placed by CONTENT_HEROES)
 };
 /** Hero placement preferences for the address resolver. */
 export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_prewar' | 'lowrise' | 'any'; minFloors?: number; minDepth?: number; minFront?: number; uses?: number[]; /** a pinned building set back from every street: use its longest wall facing this way (outward, world x, z) */ toward?: [number, number]; /** pin to a building id when the footprint does not front both named streets */ building?: number; /** pinned buildings with a curved or broken front: the wall edge nearest this point (world x, z) carries the door */ front?: [number, number]; /** pinned buildings (required): the street the door is on and the two cross streets it stands between, full names; tests/interiorsPins.test.ts checks them */ block?: [string, string, string]; /** e.g. Penn South (1962): skip older buildings */ minYear?: number; /** pinned buildings: the street face the door goes on (a slab's long side) */ face?: string; /** walk-ups: skip taller buildings */ maxFloors?: number }> = {
