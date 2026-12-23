@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeChannel, encodeChannel } from '../src/render/gi/codec';
 import { encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
-import { adaptStops, atlasOf, relight, sampleAtlas, type GiLight, type GiRecords } from '../src/render/gi/relight';
+import { adaptStops, atlasOf, relight, sampleAtlas, spread, type GiLight, type GiRecords } from '../src/render/gi/relight';
 import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 
@@ -79,4 +79,12 @@ test('contact shade: a turned car covers its own outline, far movers are left ou
   c.begin(cam); c.car({ x: 3, y: 0, z: -5, yaw: Math.PI / 2 }, 5.4, 2); c.person({ x: 1, y: 0, z: 2 }); c.person({ x: 90, y: 0, z: 0 }); c.end();
   assert.equal(c.mesh.count, 2); c.mesh.getMatrixAt(0, m); const nose = new T.Vector3(0, 0, -1).applyMatrix4(m), want = new T.Vector3(0, 0, -(2.7 + 0.35)).applyAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2);
   near(nose.x - 3, want.x, 1e-4); near(nose.z + 5, want.z, 1e-4); c.begin(cam); c.end(); assert.equal(c.mesh.visible, false);
+});
+test('the coarse boot light spreads over the fine texture: same level, shut-in probes left out, fine masks', () => {
+  const c = H(), f: GiHeader = { ...c, grids: [{ origin: [-0.25, 0, -0.25], cell: [0.5, 0.5, 0.5], dims: [9, 5, 11] }, { origin: [0, 3, 0], cell: [2, 2, 2], dims: [3, 3, 3] }] };
+  const r = flat(c), ac = atlasOf(c.grids), af = atlasOf(f.grids), t = new Uint8Array(ac.width * ac.height * ac.depth * 4), o = new Uint8Array(af.width * af.height * af.depth * 4);
+  r[0].mask[0] &= ~2; // probe 1 is inside a wall, and lit wrongly
+  const l = L({ fill: [90, 90, 90], ground: [90, 90, 90] }); relight(c, r, ac, l, t); const m = spread(c.grids, ac, t, r.map((x) => x.mask), f.grids, af, o);
+  for (const p of [[0.9, 0.3, 0.2], [2.2, 1.4, 3.1], [3.9, 1.9, 4.6]]) { const up = sampleAtlas(f, af, o, 0, p, [0, 1, 0]); [1, 1.2, 1.5].forEach((v, e) => near(up[e], v, v * 0.06, `at ${p}`)); }
+  assert.equal(m[0].length, Math.ceil((9 * 5 * 11) / 8)); assert.ok(m[0][0] & 1);
 });

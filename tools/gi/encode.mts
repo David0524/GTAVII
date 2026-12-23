@@ -32,8 +32,25 @@ export function encodeFile(h: GiHeader, r: RawBake, out: string, log: (s: string
   log(`${path.basename(out)}: ${(file.length / 1048576).toFixed(2)} MB`);
   console.log('  KB:', JSON.stringify(Object.fromEntries(Object.entries(size).map(([k, v]) => [k, Math.round(v / 1024)]))), '\n  rms / worst error, %:', JSON.stringify(Object.fromEntries(Object.entries(err).map(([k, v]) => [k, `${(Math.sqrt(v.s / v.n) * 100).toFixed(2)} / ${(v.m * 100).toFixed(0)}`]))));
 }
+/** The boot file: the same light averaged over blocks of open probes (street 4 × 2 × 4, above 2 × 2 × 2), for the first seconds. */
+export function coarsen(h: GiHeader, r: RawBake): { h: GiHeader; r: RawBake } {
+  const Z = h.layers.length * 3, F = [[4, 2, 4], [2, 2, 2]], grids = h.grids.map((g, v) => ({ origin: g.origin.map((o, e) => o + ((F[v][e] - 1) / 2) * g.cell[e]), cell: g.cell.map((c, e) => c * F[v][e]), dims: g.dims.map((d, e) => Math.ceil(d / F[v][e])) }) as typeof g);
+  const N = grids.reduce((s, g) => s + probeCount(g), 0), o: RawBake = { sky: new Float32Array(N * 4), a: new Float32Array(N * Z), b: new Float32Array(N * Z), seen: new Uint8Array(N) }; let bf = 0, bc = 0;
+  h.grids.forEach((g, v) => {
+    const c = grids[v], cnt = new Uint16Array(probeCount(c)), [nx, ny, nz] = g.dims;
+    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const p = bf + (k * ny + j) * nx + i; if (!r.seen[p]) continue; const l = (Math.floor(k / F[v][2]) * c.dims[1] + Math.floor(j / F[v][1])) * c.dims[0] + Math.floor(i / F[v][0]), q = bc + l; cnt[l]++;
+      for (let e = 0; e < 4; e++) o.sky[q * 4 + e] += r.sky[p * 4 + e]; for (let e = 0; e < Z; e++) { o.a[q * Z + e] += r.a[p * Z + e]; o.b[q * Z + e] += r.b[p * Z + e]; }
+    }
+    cnt.forEach((n, l) => { if (!n) return; const q = bc + l; o.seen[q] = 1; for (let e = 0; e < 4; e++) o.sky[q * 4 + e] /= n; for (let e = 0; e < Z; e++) { o.a[q * Z + e] /= n; o.b[q * Z + e] /= n; } });
+    bf += probeCount(g); bc += probeCount(c);
+  });
+  return { h: { ...h, grids, fine: h.grids }, r: o };
+}
+/** the full file and the boot file beside it (x.bin, x.low.bin) */
+export function encodeBoth(h: GiHeader, r: RawBake, out: string, log: (s: string) => void) { encodeFile(h, r, out, log); const c = coarsen(h, r); encodeFile(c.h, c.r, out.replace(/\.bin$/, '.low.bin'), log); }
 if (process.argv[1]?.endsWith('encode.mts')) {
   const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; }, raw = path.resolve(arg('raw', 'tools/gi/out/madison'));
   const f = (n: string) => { const b = fs.readFileSync(`${raw}.${n}`); return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); };
-  encodeFile(JSON.parse(fs.readFileSync(`${raw}.json`, 'utf8')), { sky: f('sky'), a: f('a'), b: f('b'), seen: fs.readFileSync(`${raw}.valid`) }, path.resolve(arg('out', 'public/data/gi/madison.bin')), console.log);
+  encodeBoth(JSON.parse(fs.readFileSync(`${raw}.json`, 'utf8')), { sky: f('sky'), a: f('a'), b: f('b'), seen: fs.readFileSync(`${raw}.valid`) }, path.resolve(arg('out', 'public/data/gi/madison.bin')), console.log);
 }

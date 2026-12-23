@@ -24,6 +24,8 @@ export interface GiGrid {
   dims: [number, number, number];
 }
 export interface GiHeader {
+  /** in a coarse boot file: the grids of the fine file it stands in for (the texture is made at that size at once) */
+  fine?: GiGrid[];
   magic: string; block: string; seed: number;
   /** level 0: street level, fine; level 1: the walls above it, coarse */
   grids: GiGrid[];

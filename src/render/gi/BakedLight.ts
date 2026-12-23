@@ -23,6 +23,8 @@ import type { GiHeader } from './format';
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 /** metres over which the baked light hands over to the analytic fill at the block's edge */
 const EDGE = 12;
+/** blends from the coarse boot light to the fine one */
+const STEPS = 6;
 /** how far off the surface a lookup sits, per level: half a cell, so filtering takes no more from behind a wall than in front */
 const OFFSET = [0.55, 1.6];
 /** a car's street panorama has its walls painted in: this share of the open fill already shows it at full strength */
@@ -116,7 +118,7 @@ export class BakedLight {
       const gi = new BakedLight(atmosphere, ready.header, ready.atlas, ready.masks), a = ready.atlas, n = a.width * a.height * a.depth * 4;
       gi.worker = worker; worker.onmessage = (e: MessageEvent<GiReply>) => gi.reply(e.data);
       const t = gi.tex = new THREE.Data3DTexture(new Uint8Array(n), a.width, a.height, a.depth);
-      t.name = 'gi:volume'; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 4; t.needsUpdate = true;
+      t.name = 'gi:volume'; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 4; t.needsUpdate = true; if (ready.header.fine) gi.mix = 0;
       Object.assign(gi.stats, { downloadMB: bytes / 1048576, gpuMB: n / 1048576, unpackMs: performance.now() - t0 });
       return gi;
     } catch (e) { console.warn('[gi] baked light off:', e); return null; }
@@ -156,6 +158,16 @@ export class BakedLight {
     })();
   }
 
+  /** 0: the coarse boot file's light; 1: the fine one's. It goes there in STEPS whole-volume blends, each uploaded a few slices a frame */
+  mix = 1; private fineReady = false;
+  /** Fetch the full bake in the background and blend over to it. The coarse light stays if it fails. */
+  async loadFine(url: string): Promise<void> {
+    if (this.mix === 1) return;
+    try {
+      const r = await fetch(url, { priority: 'low' } as RequestInit); if (!r.ok || !/octet|bin/.test(r.headers.get('content-type') ?? 'bin')) throw new Error(`${url}: ${r.status}`);
+      const file = await r.arrayBuffer(); this.stats.downloadMB += file.byteLength / 1048576; this.worker.postMessage({ kind: 'load', file } satisfies GiRequest, [file]);
+    } catch (e) { console.warn('[gi] fine light volume missing, the coarse one stays:', e); }
+  }
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity * (1 - Math.min(1, Math.max(0, this.sunShade))) : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
@@ -167,9 +179,10 @@ export class BakedLight {
   }
   /** mix again now, whatever has changed (after a gain or a new bake: tools/gi) */
   refresh() { this.last = null; }
-  private request(L: GiLight) { this.last = L; this.busy = true; const buffer = this.spare ?? undefined; this.spare = null; this.worker.postMessage({ kind: 'light', light: L, buffer } satisfies GiRequest, buffer ? [buffer] : []); }
+  private request(L: GiLight) { this.last = L; this.busy = true; const buffer = this.spare ?? undefined; this.spare = null; this.worker.postMessage({ kind: 'light', light: L, buffer, mix: this.mix } satisfies GiRequest, buffer ? [buffer] : []); }
   private reply(m: GiReply) {
     if (m.kind === 'error') { console.warn('[gi]', m.error); this.busy = false; return; }
+    if (m.kind === 'ready') { this.masks = m.masks; this.fineReady = true; this.stats.unpackMs = m.ms; return; }
     if (m.kind !== 'lit') return;
     this.stats.relights++; this.stats.relightMs = m.ms;
     const d = new Uint8Array(m.buffer);
@@ -183,6 +196,7 @@ export class BakedLight {
     this.sky.value.copy(h.color).multiplyScalar(h.intensity); this.ground.value.copy(h.groundColor).multiplyScalar(h.intensity);
     this.bounce.value.copy(b.color).multiplyScalar(b.intensity); this.bounceDir.value.copy(b.position).normalize();
     if (this.pending) this.upload(renderer);
+    if (!this.busy && this.stats.ready && this.fineReady && this.mix < 1) { this.mix = Math.min(1, this.mix + 1 / STEPS); this.request(this.now()); }
     if (!this.busy) { const L = this.now(); if (!this.last || this.moved(this.last, L)) this.request(L); }
   }
   private ev = 0; private evT = 0;

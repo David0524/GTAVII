@@ -69,6 +69,31 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
     }
   });
 }
+/**
+ * A coarse bake's light spread over the fine one's texture, so the picture starts from a few hundred KB and the shader never knows.
+ * Trilinear between coarse probes, leaving out those shut inside buildings (`mask`); returns the fine layout's masks (`out` null: only those).
+ */
+export function spread(from: GiGrid[], atC: GiAtlas, tex: Uint8Array, masks: Uint8Array[], to: GiGrid[], at: GiAtlas, out: Uint8Array | null): Uint8Array[] {
+  return to.map((g, v) => {
+    const c = from[v], [nx, ny, nz] = g.dims, [cx, cy] = c.dims, m = masks[v], open = new Uint8Array(Math.ceil((nx * ny * nz) / 8)), bc = atC.base[v], sc = atC.step[v], bf = at.base[v], sf = at.step[v];
+    const axis = (e: number) => Array.from({ length: g.dims[e] }, (_, i) => { const f = Math.min(c.dims[e] - 1, Math.max(0, (g.origin[e] + i * g.cell[e] - c.origin[e]) / c.cell[e])), a = Math.min(c.dims[e] - 1, Math.floor(f)); return [a, Math.min(c.dims[e] - 1, a + 1), f - a]; });
+    const X = axis(0), Y = axis(1), Z = axis(2), w = new Float64Array(8), o = new Int32Array(8), q = new Float64Array(4);
+    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const [x0, x1, fx] = X[i], [y0, y1, fy] = Y[j], [z0, z1, fz] = Z[k]; let sum = 0;
+      for (let n = 0; n < 8; n++) {
+        const x = n & 1 ? x1 : x0, y = n & 2 ? y1 : y0, z = n & 4 ? z1 : z0, p = (z * cy + y) * cx + x, ok = (m[p >> 3] >> (p & 7)) & 1;
+        w[n] = ok ? (n & 1 ? fx : 1 - fx) * (n & 2 ? fy : 1 - fy) * (n & 4 ? fz : 1 - fz) + 1e-6 : 0; sum += w[n]; o[n] = ((z * atC.height + y) * atC.width + x) * 4;
+      }
+      const inside = sum === 0; if (inside) { w[0] = sum = 1; } else { const p = (k * ny + j) * nx + i; open[p >> 3] |= 1 << (p & 7); }
+      if (out) for (let ch = 0; ch < 3; ch++) {
+        const oc = (((bc[2] + ch * sc[2]) * atC.height + bc[1] + ch * sc[1]) * atC.width + bc[0] + ch * sc[0]) * 4, of = (((bf[2] + ch * sf[2] + k) * at.height + bf[1] + ch * sf[1] + j) * at.width + bf[0] + ch * sf[0] + i) * 4;
+        q.fill(0); for (let n = 0; n < 8; n++) if (w[n]) for (let e = 0; e < 4; e++) q[e] += tex[oc + o[n] + e] * w[n];
+        for (let e = 0; e < 4; e++) out[of + e] = q[e] / sum + 0.5;
+      }
+    }
+    return open;
+  });
+}
 /** CPU twin of the shader's lookup, without the edge fade (tests, and per-object light if anyone wants it) */
 export function sampleAtlas(h: GiHeader, at: GiAtlas, tex: Uint8Array, level: number, p: number[], n: number[]): [number, number, number] {
   const g = h.grids[level], f = [0, 1, 2].map((e) => Math.min(g.dims[e] - 1, Math.max(0, (p[e] - g.origin[e]) / g.cell[e]))), i0 = f.map(Math.floor), out: [number, number, number] = [0, 0, 0];

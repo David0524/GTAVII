@@ -72,7 +72,7 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
   const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', seed: '1974', sim: '0', sound: '0', autoq: '0', adaptive: '0', asynclink: '0', warm: '0', look: 'hdr', time: times[0], weather: weathers[0], cam: '0,2,-30,0,0', gi: gi0, ...own, ...(gpu ? {} : { webgl: '1' }), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
   await page.goto(`http://localhost:${PORT}/?${q}`);
   await page.waitForFunction(() => (window as any).__T74, null, { timeout: 300_000 });
-  await page.waitForFunction(() => { const T = (window as any).__T74, h = T.world.heroes; return T.world.idle && T.world.stats.ready > 0 && h && ['wu186', 'flatiron', 'f200', 'w23_669'].every((i) => h.heroIds.has(i)); }, null, { timeout: 300_000, polling: 500 });
+  await page.waitForFunction(() => { const T = (window as any).__T74, h = T.world.heroes; return T.world.idle && T.world.stats.ready > 0 && h && (!T.gi || T.gi.mix === 1 || /gifine=0/.test(location.search)) && ['wu186', 'flatiron', 'f200', 'w23_669'].every((i) => h.heroIds.has(i)); }, null, { timeout: 300_000, polling: 500 });
   await page.evaluate(() => { const s = document.createElement('style'); s.textContent = 'body > *:not(#app) { visibility: hidden !important }'; document.head.appendChild(s); (window as any).__T74.freeze(); });
   say(`gi=${gi}: booted`);
   /** put this shot's car and people there: built once, moved between shots, away under the street when a shot has none */

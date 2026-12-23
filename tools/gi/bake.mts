@@ -17,7 +17,7 @@ import { buildScene, LEAF, ROOT, TWO_SIDED } from './scene.mts';
 import { buildBvh } from './bvh';
 import { makeTable, surfelLookup } from './surfels';
 import { GI_DATE, GI_SUN_KEYS, sunVector } from '../../src/render/gi/sunKeys';
-import { encodeFile } from './encode.mts';
+import { encodeBoth } from './encode.mts';
 import { GI_MAGIC, probeCount, type GiGrid, type GiHeader } from '../../src/render/gi/format';
 
 const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
@@ -126,7 +126,7 @@ const layers = layerNames.map((name, l) => { const v = new Float32Array(np); for
 const header: GiHeader = { magic: GI_MAGIC, block: 'madison', seed, grids: GRIDS, date: GI_DATE, sunKeys: GI_SUN_KEYS, layers };
 const raw = path.resolve(ROOT, arg('raw', 'tools/gi/out/madison')); fs.mkdirSync(path.dirname(raw), { recursive: true });
 fs.writeFileSync(`${raw}.json`, JSON.stringify(header)); for (const [n, d] of [['sky', pSky], ['a', pA], ['b', pB], ['valid', seen]] as [string, Float32Array | Uint8Array][]) fs.writeFileSync(`${raw}.${n}`, new Uint8Array(d.buffer, d.byteOffset, d.byteLength));
-log('raw written'); encodeFile(header, { sky: pSky, a: pA, b: pB, seen }, out, log);
+log('raw written'); encodeBoth(header, { sky: pSky, a: pA, b: pB, seen }, out, log);
 // spot checks a person can judge: E up / down / toward the street
 const at = (x: number, y: number, z: number) => { const g = GRIDS[0], i = Math.round((x - g.origin[0]) / g.cell[0]), j = Math.round((y - g.origin[1]) / g.cell[1]), k = Math.round((z - g.origin[2]) / g.cell[2]), p = (k * g.dims[1] + j) * g.dims[0] + i; const f = (a: number, b: number) => Math.max(0, a + b).toFixed(2); return `sky up ${f(pSky[p * 4], pSky[p * 4 + 2])} down ${f(pSky[p * 4], -pSky[p * 4 + 2])} | 15:00 bounce up ${f(pA[p * Z + 13], pB[p * Z + 13])} down ${f(pA[p * Z + 13], -pB[p * Z + 13])} | valid ${pValid[p]}`; };
 for (const [n, x, y, z] of [['mid 5th & 23rd', -10, 1, -40], ['prow plaza', -8, 1, -20], ['23rd St well, 2 m down', 40.4, -2, -43.6], ['park', 60, 1, -110], ['wu186 23rd St wall', -45, 1, -17.5]] as [string, number, number, number][]) console.log(n.padEnd(26), at(x, y, z));
