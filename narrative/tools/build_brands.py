@@ -14,6 +14,8 @@ P = [
  # in use
  ("brand.mercys", "Macy's", "Mercy's", "department store", 0.75, "'Mercy's: have mercy on your wallet.' Every Saturday is a sale; every sale is a stampede.",
   "Red, bold slab-serif caps; a red price ticket (arrow end, punched hole), never a star or any radial burst (the starburst read as Macy's star: Images001 fail). Rooftop letters with bulb outlines.", "revised (was Lacy's, a one-letter swap: oversight 2 Dec)"),
+ ("brand.corsettes", "Korvettes (E. J. Korvette)", "Corsette's", "discount department store", 0.7, "'Corsette's: we squeeze the price.' Six floors of seconds, all sales final, nobody can breathe on a Saturday.",
+  "Tall, narrow navy condensed caps pinched at the waist, on a plain cream band; under them SIX FLOORS OF LESS. Paper sale banners in the windows, orange on white. Never a script or italic logo, a ship or a crown.", "available"),
  ("brand.pan_amity", "Pan Am (and the Pan Am Building)", "Pan Amity World Airways", "airline", 0.75, "Jet-age goodwill: 'Pan Amity: we're friendly at 30,000 feet.'",
   "Teal and cream; an open teal ring with one swept cream wing through it and an orange star at the tip. Never a globe, sphere or filled blue circle (the meridian globe read as Pan Am's: Images001 fail).", "in use"),
  ("brand.chrysalis", "Chrysler (the Chrysler Building)", "Chrysalis", "carmaker / building", 0.75, "A shell something beautiful hatches from. The motor company makes the 'Butterfly' sedan.",

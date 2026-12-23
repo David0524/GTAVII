@@ -18,6 +18,17 @@
       "livery": "Have mercy on your wallet"
     },
     {
+      "id": "brand.corsettes",
+      "real": "Korvettes (E. J. Korvette)",
+      "name": "Corsette's",
+      "category": "discount department store",
+      "similarity": 0.7,
+      "joke": "'Corsette's: we squeeze the price.' Six floors of seconds, all sales final, nobody can breathe on a Saturday.",
+      "art": "Tall, narrow navy condensed caps pinched at the waist, on a plain cream band; under them SIX FLOORS OF LESS. Paper sale banners in the windows, orange on white. Never a script or italic logo, a ship or a crown.",
+      "status": "available",
+      "ids": []
+    },
+    {
       "id": "brand.pan_amity",
       "real": "Pan Am (and the Pan Am Building)",
       "name": "Pan Amity World Airways",
@@ -2033,6 +2044,7 @@
     "note": "Pre-ship trademark list (NAMING.md section 3). All parodies, plus originals renamed for clashing with a real mark. Re-check each individually (and USPTO) before ship.",
     "parodies": [
       "Mercy's",
+      "Corsette's",
       "Pan Amity World Airways",
       "Chrysalis",
       "Megapolitan Life",
