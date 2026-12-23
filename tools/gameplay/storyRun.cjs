@@ -78,6 +78,10 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   const needs = (id, o, lead) => { if (o?.type !== 'dialogue') return [];
     const st = staging.get(`${id}#${o.id}`), f = path.join(W, 'content/dialogue', `${o.script?.slice(4)}.json`), lines = o.script && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).lines : [];
     return st?.mode === 'voice' ? [] : (st?.people?.filter((q) => !q.if).map((q) => q.who) ?? [...new Set(lines.map((l) => l.speaker).filter((q) => /^(char|npc)\./.test(q ?? '')))]).filter((q) => q !== lead && !(st?.offstage ?? []).includes(q)); };
+  /** the room he is really in: its cell, size and floor above the street, and the furniture places (slots) in it. A name that matches is not
+   *  a room: Feld's ninth-floor loft was a bare stairwell on the street, and passed (sr5) */
+  const roomNow = (room) => ev((ref) => { const T = window.__T74, I = T.interiors, P = T.player.pos, n = I?.inside(P.x, P.y, P.z); if (!n) return null; const L = I.live.get(n.interiorId), c = L?.built.cells.find((q) => q.name === n.cell), b = c?.box, d = I.streetDoors(n.interiorId)[0];
+    const slots = I.slots(n.interiorId).filter((q) => I.inside(q.x, q.y + 0.1, q.z)?.cell === n.cell).length; return { unit: n.unit, cell: n.cell, area: b ? Math.round((b[3] - b[0]) * (b[5] - b[2])) : 0, up: d ? +(P.y - d.y).toFixed(1) : null, slots, match: n.unit === ref || n.interiorId === ref || n.cell === ref }; }, room);
   const face = (x, z) => ev(([X, Z]) => { const T = window.__T74, P = T.player.pos, o = T.orbit; if (!o) return false; o.yaw = Math.atan2(-(X - P.x), -(Z - P.z)); o.pitch = -0.02; return true; }, [x, z]);
 
   try {
@@ -142,6 +146,8 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
           const caught = await ev(() => window.__T74.missions.heldAgent ?? null), R = s.inCar ? 32 : 16; let seen = {}, looks = 0; for (let i = 0; i < 24 && (i === 0 || !(await left())); i++) { const was = !(await left()); seen = { ...(await around(R)) }; if (was) looks++; if (want.every((q) => seen[q] !== undefined)) break; await sleep(1500); }
           const miss = want.filter((q) => seen[q] === undefined), held = caught, really = miss.filter((q) => q !== held); await shot(`${name} people`);
           notes += `${want.length ? want.map((q) => `${q} ${seen[q] !== undefined ? `${seen[q]} m` : q === held ? 'is the one caught' : looks ? 'MISSING' : 'not looked for in time'}`).join(', ') : 'nobody to see'}; `; ok = !really.length || !looks;
+          const inRoom = T.room ?? (await ev((k) => window.__T74.missions.placeBefore?.(window.__T74.missions.active?.def ?? { objectives: [], start: {} }, k) ?? null, s.idx)); if (typeof inRoom === 'string' && inRoom.startsWith('interior.')) { const q = await roomNow(inRoom), high = /(\d+)(st|nd|rd|th)[ -]floor/i.exec(read('content/interiors.json').interiors.find((i) => i.id === inRoom)?.address ?? '');
+            notes += q ? `room ${q.cell} (${q.unit}): ${q.area} m2, ${q.slots} places, ${q.up} m above the street; ` : 'NOT IN ANY ROOM; '; if (!q || !q.match || q.area < 12 || !q.slots || (high && Number(high[1]) > 1 && q.up < 2.5)) { ok = false; notes += 'NOT THE ROOM IT SHOULD BE; '; } }
           const done = await until(240); if (!done) { notes += 'lines did not end; '; ok = false; }
         } else if (s.type === 'photo') {
           await jump(T.at, null, 0); const o = await ev(() => { const m = window.__T74.missions, a = m.active, q = a.def.objectives[a.idx]; return { subject: q.subject, with: q.with ?? null }; }); let took = false, why = '';

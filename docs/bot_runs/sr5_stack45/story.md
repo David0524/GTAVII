@@ -2,6 +2,8 @@ Story run: missions 1 to 9, seed 1974. Jumps, clock changes and rigged fights ar
 
 Build: engine 1ac82792, sim 96d01965, narrative 94856d127, gameplay stack to patch 45. Stopped at M9 (M8 rightly locked, because M6 never ran). BOT_FAIR=1, but the bot watched the thief for 21 s before running (fixed after this run).
 
+**M4.o1 does not count as a pass.** The room `interior.feld_loft` was only a stairwell at street level in this build, and the scene played at its street door. The bot checked the room's name and that the people were near, not the room.
+
 | t (s) | step | result | notes | errors | MB |
 |---|---|---|---|---|---|
 | 127 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} |  | 2497 |
