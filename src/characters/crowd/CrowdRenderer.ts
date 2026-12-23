@@ -55,7 +55,9 @@ import { CROWD_KITS } from '../wardrobe/kits';
 import { shadowWarm } from '../render/shadowWarm';
 import { readyGarmentData } from '../build/rbGarment';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
-import { personSeed, type ArchetypeRegistry } from '../archetypes';
+import { type ArchetypeRegistry } from '../archetypes';
+import { personSeed, writtenPerson, KIND } from '../persons';
+import { knockedDown } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
 
 export interface AgentView {
@@ -145,7 +147,7 @@ interface AgentState { /** camera distance this frame */ d?: number; /** the fra
   oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
-  /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string;
+  /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string; /** the sim's state last frame */ simState?: string;
   /** near build: request number, when it was asked for, and not before (after a failure) */ req?: number; pendingAt?: number; retryAt?: number;
   /** per-frame caches (sim's crowd profile: setAgents did all of this every frame): the wanted template, the clip for a
    *  (state, speed band, carry, hold, template) key, and the instance colours for the current template */
@@ -383,9 +385,15 @@ export class CrowdRenderer {
     return { mesh, geo, attrs, count: 0, tris: m.idx.length / 3 };
   }
 
+  /** the pool person, if the archetype could be them: written kinds (persons.ts KIND) say which sex and ages */
+  private fits<P extends { sex: number; age: number }>(archetype: string, p: P | null): P | null {
+    const k = KIND[archetype.replace(/^npc\./, '')]; return p && (!k || ((k.sex === undefined || (p.sex >= 0.5 ? 1 : 0) === k.sex) && p.age >= k.age[0] && p.age <= k.age[1])) ? p : null;
+  }
   /** Pool people have one look each: someone new takes the first person (from their own hash on) with no copy within COPY_R,
    *  else the one whose nearest copy is furthest away. Once per agent, when the renderer first sees it. */
-  private farthestCopy(a: AgentView, ids: number[], k0: number): number {
+  private farthestCopy(a: AgentView, all: number[], k0: number): number {
+    // a kind with a sex and an age range takes only pool people who fit it (any, if none does: the near ring then builds its own)
+    const fit = KIND[a.archetype.replace(/^npc\./, '')] ? all.filter((i) => this.fits(a.archetype, this.personOf(i))) : all, ids = fit.length ? fit : all;
     const near = new Map<number, number>();
     for (const [id, s] of this.agents) { if (s.want === undefined) continue; const p = this.lastPos.get(id); if (!p) continue; const d = Math.hypot(p[0] - a.x, p[1] - a.z), q = near.get(s.want); if (q === undefined || d < q) near.set(s.want, d); }
     let best = ids[k0], bd = -1;
@@ -558,10 +566,12 @@ export class CrowdRenderer {
       taken.add(s.outfitSig);
     }
     // a pool person is the same person in every ring: their seed, archetype and head, whatever the sim's variant
-    // someone written (archetypes.ts personSeed: Carla, the club newcomer) is always themselves, never a pool person or a re-roll
-    const own = hash2(a.variant, 0xc0ffee), fixed = personSeed(a.archetype, own) !== own, who = this.pool && !fixed ? this.personOf(st.want ?? -1) : null;
+    // a written person (persons.ts) is always themselves, never a pool person or a re-roll
+    const own = hash2(a.variant, 0xc0ffee), fixed = !!writtenPerson(a.archetype), who = this.pool && !fixed ? this.fits(a.archetype, this.personOf(st.want ?? -1)) : null;
     let seed = who ? who.seed : personSeed(a.archetype, own), sig = CrowdRenderer.outfitSig(seed, who?.archetype ?? a.archetype);
     if (!who && !fixed) for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
+    // the kinds (muggers, movers...) keep a body each, of the right sex and age: after the re-roll, which could undo it
+    if (!who && !fixed) { const k = personSeed(a.archetype, seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
     st.outfitSig = sig; st.seed = seed; this.stats.nearAsked++;
     // interior occupants close to the camera build at LOD 0: rooms are seen at 1-4 m, where LOD 1's coarse garments read
     // as faceted shells (oversight on board 115). Within OCC_LOD0_R of the camera and at most OCC_LOD0_MAX at a time
@@ -744,6 +754,9 @@ export class CrowdRenderer {
         if (!this.templates[st.tpl] || (st.tpl !== want && this.templates[want])) st.tpl = tpl.index;
       }
       st.frame = frame;
+      // knocked down (tackled, shot, bumped): the sim only says 'down'; the fall is ours to play, once
+      if (knockedDown(st.simState, a.state, a.pose)) this.trigger(a.id, 'fall_down');
+      st.simState = a.state;
       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
       st.lastX = a.x; st.lastZ = a.z; st.y = a.y;
       { const lp = this.lastPos.get(a.id); if (lp) { lp[0] = a.x; lp[1] = a.z; } else this.lastPos.set(a.id, [a.x, a.z]); }
@@ -796,7 +809,8 @@ export class CrowdRenderer {
           st.near.object.position.set(a.x, a.y, a.z);
           st.near.setLocomotion({ velocity: [st.vx, 0, st.vz], grounded: true, heading: a.yaw + this.yawOff, mode: a.speed > 4 ? 'sprint' : a.speed > 2.2 ? 'run' : 'walk' });
           // continuous vendor/customer states (one-shots are started by trigger())
-          const want = st.hold ?? stateAction(T.kind, a)?.near ?? '';
+          // falling: the fall plays out before the lying pose takes over
+          const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until ? st.nearAction ?? '' : st.hold ?? stateAction(T.kind, a)?.near ?? '';
           if (want !== (st.nearAction ?? '')) {
             if (st.nearAction) st.near.animator.stop();
             if (want) void st.near.animator.play(want, { loop: true, blendIn: 0.3 }).catch(() => {});
