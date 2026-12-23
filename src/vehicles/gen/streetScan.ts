@@ -87,6 +87,10 @@ export function* paintStreet(s: StreetScan, night: number, sunK: number, W = 102
   const f = new Float32Array(W * H * 4), col = new Uint16Array(W), ca = new Float32Array(W);
   for (let x = 0; x < W; x++) { col[x] = Math.min(COLS - 1, Math.floor(((x + 0.5) / W) * COLS)); ca[x] = azimuth((x + 0.5) / W); }
   const skyA = night > 0.5 ? [0.84, 0.39, 0.14] : [0.86, 0.86, 0.82], skyB = night > 0.5 ? [0.021, 0.034, 0.117] : [0.3, 0.45, 0.67], skyK = night > 0.5 ? 0.25 : 1;
+  // a sky is dimmer towards the horizon (CIE overcast: a third of the zenith), and the more of it shows the less of it
+  // counts, so a car in an open square is lit like one in a street (the scene's own fill doesn't know the difference)
+  let open = 0; for (const t of s.top) open += Math.cos(t) ** 2 / COLS;
+  const skyE = Math.min(1.15, Math.max(0.6, 0.7 / Math.max(0.1, open)));
   const amb = night > 0.5 ? 0.1 : 0.62, key = night > 0.5 ? 0 : 1.6 * sunK;
   for (let y = 0; y < H; y++) {
     const el = (0.5 - (y + 0.5) / H) * Math.PI, te = Math.tan(el), row = (H - 1 - y) * W;
@@ -96,7 +100,7 @@ export function* paintStreet(s: StreetScan, night: number, sunK: number, W = 102
       let r: number, g: number, b: number;
       if (el > s.top[c] && el > 0) {
         // the sky: haze at the horizon, bluer up; a hot strip overhead carries the highlight along roof and hood
-        const t = Math.min(1, el / (Math.PI / 2)), q = Math.min(1, t * 1.7), zen = Math.max(0, (t - 0.8) / 0.2), k = (1.25 + 3.2 * zen * zen) * skyK;
+        const t = Math.min(1, el / (Math.PI / 2)), q = Math.min(1, t * 1.7), zen = Math.max(0, (t - 0.8) / 0.2), k = (0.42 + 0.83 * Math.sin(Math.min(1, el / 0.9) * (Math.PI / 2)) + 3.2 * zen * zen) * skyK * skyE;
         r = mix(skyA[0], skyB[0], q) * k; g = mix(skyA[1], skyB[1], q) * k; b = mix(skyA[2], skyB[2], q) * k;
       } else {
         let e = e0; while (e > 0 && !s.dist[c * NE + e]) e--;
@@ -132,7 +136,7 @@ export function* paintStreet(s: StreetScan, night: number, sunK: number, W = 102
             kr = mix(kr, mix(on[0], mean[0], blur), m); kg = mix(kg, mix(on[1], mean[1], blur), m); kb = mix(kb, mix(on[2], mean[2], blur), m);
           }
           // haze with distance, towards the horizon's colour
-          const hz = 1 - Math.exp(-d / 900); r = mix(kr, skyA[0] * skyK, hz); g = mix(kg, skyA[1] * skyK, hz); b = mix(kb, skyA[2] * skyK, hz);
+          const hz = 1 - Math.exp(-d / 900); r = mix(kr, skyA[0] * skyK * 0.42, hz); g = mix(kg, skyA[1] * skyK * 0.42, hz); b = mix(kb, skyA[2] * skyK * 0.42, hz);
         } else {
           // the ground: asphalt, a lighter sidewalk by the walls, darker under the car
           const gd = Math.min(MAX, EYE / Math.max(1e-3, -te)), walk = near && gd > near - 4 ? 1 : 0, alb = walk ? 0.2 : 0.06;

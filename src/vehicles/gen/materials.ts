@@ -1120,8 +1120,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     glass.clearcoatNode = float(1).sub(br).mul(physical ? 1 : 0);
     // the pane's surface is the clearcoat; the base under it is dust and tint, which hardly shine. With a full specular
     // of its own at the film's roughness, a street lamp laid a broad white band down a dirty back window at night
-    if (physical) glass.specularIntensityNode = mix(float(0.12), float(0.6), crazed);
-    glass.metalnessNode = mix(float(0.1), float(0), br);
+    if (physical) glass.specularIntensityNode = mix(float(0.03), float(0.6), crazed);
+    glass.metalnessNode = physical ? float(0) : mix(float(0.1), float(0), br);
     if (seeThrough) {
       // tinted, partly transparent so the cabin reads; cracked glass goes milky, shattered is open
       glass.transparent = true; glass.depthWrite = false;

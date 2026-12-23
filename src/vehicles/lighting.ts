@@ -28,18 +28,19 @@ export function shadowBake(key: string, f: Footprint): ShadowBake {
   const data = new Uint8Array(W * H * 4);
   // rounded-rect footprint to the sills: near black under the car, a quick edge where the sill hangs 20 cm over the
   // road, then a faint wide skirt
-  const hx = f.halfW * 0.94, hz = len * 0.47, rr = Math.min(0.5, f.halfW * 0.5);
+  const hx = f.halfW * 0.94, hz = len * 0.44, rr = Math.min(0.5, f.halfW * 0.5);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const x = ((i + 0.5) / W - 0.5) * w, z = cz + (0.5 - (j + 0.5) / H) * l;
     const qx = Math.abs(x) - (hx - rr), qz = Math.abs(z - cz) - (hz - rr);
     const d = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rr;
-    let a = Math.max(0.95 * (1 - sstep(-0.3, 0.14, d)), 0.42 * (1 - sstep(-0.2, 0.44, d)));
+    const end = 0.3 * sstep(-0.5, 0.2, qz - rr); // the bumpers hang higher than the sills: a softer edge at the ends
+    let a = Math.max(0.95 * (1 - sstep(-0.3 - end * 1.6, 0.14 + end * 0.5, d)), 0.42 * (1 - sstep(-0.2, 0.44, d)));
     // tyres: black where the tread meets the road, the edge a couple of centimetres wide, then a short halo
     for (const wh of f.wheels) {
       const dx = (x - wh.x) / (wh.w * 0.5 + 0.12), dz = (z - wh.z) / (wh.r * 0.55 + 0.1);
       const e = Math.hypot(dx, dz);
-      const core = Math.max(Math.abs(x - wh.x) - wh.w * 0.5, Math.abs(z - wh.z) - wh.r * 0.42);
-      a = Math.max(a, 0.75 * (1 - sstep(0.4, 1.4, e)), 1 - sstep(-0.01, 0.07, core));
+      const core = Math.max(Math.abs(x - wh.x) - wh.w * 0.42, Math.abs(z - wh.z) - wh.r * 0.24);
+      a = Math.max(a, 0.75 * (1 - sstep(0.4, 1.4, e)), 1 - sstep(-0.03, 0.06, core));
     }
     const k = (j * W + i) * 4;
     data[k] = data[k + 1] = data[k + 2] = 255; data[k + 3] = Math.round(a * 255);
