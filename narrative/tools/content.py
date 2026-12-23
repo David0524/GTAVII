@@ -107,7 +107,9 @@ def main():
             if mdone not in planned: E(f"{w}: requires.missionsDone unknown {mdone}")
         for o in m["objectives"]:
             ow = f"{w}.{o['id']}"
-            if o.get("if"): flag_ok(ow + " if", o["if"].lstrip("!"))
+            if o.get("if"):
+                flag_ok(ow + " if", o["if"])
+                if "!" in o["if"] or "&&" in o["if"]: E(f"{ow}: the runner's objective `if` takes one plain flag; use `when`")
             for f in o.get("onComplete", {}).get("setFlags", []): flag_ok(ow + " onComplete", f)
             rel_ok(ow, o.get("onComplete", {}).get("relationships"))
             if o["type"] not in OBJ_TYPES: E(f"{ow}: unknown objective type {o['type']}")

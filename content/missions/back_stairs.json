@@ -28,6 +28,9 @@
     "dateRange": [
       "1974-07-02",
       "1974-07-03"
+    ],
+    "missionsDone": [
+      "mission.yes"
     ]
   },
   "start": {

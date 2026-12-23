@@ -27,6 +27,9 @@
     "dateRange": [
       "1974-08-08",
       "1974-08-08"
+    ],
+    "missionsDone": [
+      "mission.carbon_copy"
     ]
   },
   "start": {
@@ -56,7 +59,7 @@
     {
       "id": "o4",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
       "cut": "transition"
     },
@@ -90,7 +93,7 @@
     {
       "id": "o7",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
       "cut": "transition"
     },

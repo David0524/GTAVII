@@ -3,9 +3,12 @@
   seats:    {"char.x": "<slot role>"}  who sits where, when it isn't the slot with their own name
   offstage: ["char.x"]                 speaks but is not in the room (telephone, radio): never place a body
   at:       place of a photo's subject (photo objectives; Gameplay, 23 Dec). Every string resolves in engine's Places.
+  at:       also on enter_interior: the room that contains `marker`, while no built room carries the marker's own id
+  requires.missionsDone: every mission that unlocks this one (mission_flow, 23 Dec): the runner reads no `unlock`
   blockedOn: things a side piece needs that the world doesn't have yet: don't offer the piece until they exist
 
 Applied by both mission builders through conventions.apply. Run on its own to patch content/missions and content/side in place."""
+import functools
 import json
 from pathlib import Path
 
@@ -47,6 +50,27 @@ PHOTO_AT = {
     ("rizo_147", "o4"): "interior.penn_ind_platform",
     ("three_am_phone", "o5"): "W 36th St & 9th Ave, SW corner",
 }
+# Rooms interiors haven't tagged with their own id: the step completes in the room that holds them. Remove when tagged.
+ROOM_FALLBACK = {
+    "interior.arden_back_stairs": "interior.arden_lobby",
+    "interior.gc_whispering_gallery": "interior.grand_central_concourse",
+}
+# The runner's objective `if` takes one flag and no "!"; `when` can say "not".
+WHEN = {("lease", "o4"): {"notFlag": "flag.delphine_shop"}}
+SHORT = {"char.teddy_arce": "Teddy", "char.delphine_moore": "Delphine", "char.nick_varelas": "Nick"}
+CONTENT = Path(__file__).resolve().parents[2] / "content"
+
+
+@functools.cache
+def _unlockers():
+    out = {}
+    for f in sorted((CONTENT / "missions").glob("*.json")):
+        d = json.loads(f.read_text())
+        for u in d["rewards"].get("unlock", []):
+            out.setdefault(u, []).append((d["number"], d["id"]))
+    return {u: [i for _, i in sorted(v)] for u, v in out.items()}
+
+
 BLOCKED_ON = {"high_line": ["prop.freight_train", "tv.hl_w30_ladder"]}
 
 
@@ -60,6 +84,15 @@ def apply_one(m):
                 o[key] = table[o["script"]]
         if o["type"] == "photo" and (k, o["id"]) in PHOTO_AT:
             o["at"] = PHOTO_AT[k, o["id"]]
+        if o["type"] == "enter_interior" and o.get("marker") in ROOM_FALLBACK:
+            o["at"] = ROOM_FALLBACK[o["marker"]]
+        if o["type"] == "switch_to":
+            o["text"] = f"Switch to {SHORT[o['character']]}"
+        if (k, o["id"]) in WHEN:
+            o.pop("if", None)
+            o["when"] = WHEN[k, o["id"]]
+    if "number" in m and m["id"] in _unlockers():
+        m["requires"]["missionsDone"] = _unlockers()[m["id"]]
 
 
 if __name__ == "__main__":

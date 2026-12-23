@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-06-22",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.dusk_on_broadway"
     ]
   },
   "start": {

@@ -29,6 +29,9 @@
     "dateRange": [
       "1974-06-27",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.surcharge"
     ]
   },
   "start": {

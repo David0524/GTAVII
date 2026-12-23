@@ -29,6 +29,9 @@
     "dateRange": [
       "1974-07-24",
       "1974-07-24"
+    ],
+    "missionsDone": [
+      "mission.margin_call"
     ]
   },
   "start": {
@@ -83,7 +86,7 @@
     {
       "id": "o5",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
       "cut": "transition"
     },

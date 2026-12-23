@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-07-18",
       "1974-07-18"
+    ],
+    "missionsDone": [
+      "mission.contact_prints"
     ]
   },
   "start": {

@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-31",
       "1974-08-31"
+    ],
+    "missionsDone": [
+      "mission.the_ledger"
     ]
   },
   "start": {
@@ -79,7 +82,9 @@
       "type": "dialogue",
       "text": "Hanyang House back room",
       "script": "dlg.m31_kye",
-      "if": "!flag.delphine_shop"
+      "when": {
+        "notFlag": "flag.delphine_shop"
+      }
     }
   ],
   "fail": [

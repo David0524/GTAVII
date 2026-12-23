@@ -29,6 +29,9 @@
     "dateRange": [
       "1974-07-15",
       "1974-07-15"
+    ],
+    "missionsDone": [
+      "mission.tax_day"
     ]
   },
   "start": {
@@ -53,7 +56,7 @@
     {
       "id": "o3",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
       "cut": "transition"
     },

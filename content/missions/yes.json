@@ -28,6 +28,9 @@
     "dateRange": [
       "1974-07-01",
       "1974-07-03"
+    ],
+    "missionsDone": [
+      "mission.the_club"
     ]
   },
   "start": {

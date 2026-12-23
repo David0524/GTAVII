@@ -29,7 +29,8 @@
       "id": "o3",
       "type": "enter_interior",
       "text": "Haul the first piano up the stairs",
-      "marker": "interior.arden_back_stairs"
+      "marker": "interior.arden_back_stairs",
+      "at": "interior.arden_lobby"
     },
     {
       "id": "o4",

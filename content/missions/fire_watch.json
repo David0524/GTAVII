@@ -54,7 +54,7 @@
     {
       "id": "o3",
       "type": "switch_to",
-      "text": "(Delphine)",
+      "text": "Switch to Delphine",
       "character": "char.delphine_moore",
       "cut": "transition"
     },
@@ -76,7 +76,7 @@
     {
       "id": "o6",
       "type": "switch_to",
-      "text": "(Teddy)",
+      "text": "Switch to Teddy",
       "character": "char.teddy_arce",
       "cut": "hard"
     },

@@ -27,6 +27,9 @@
     "dateRange": [
       "1974-06-25",
       "1974-07-04"
+    ],
+    "missionsDone": [
+      "mission.hack"
     ]
   },
   "start": {

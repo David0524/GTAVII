@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-16",
       "1974-08-16"
+    ],
+    "missionsDone": [
+      "mission.the_address"
     ]
   },
   "start": {

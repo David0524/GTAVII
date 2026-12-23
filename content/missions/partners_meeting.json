@@ -26,6 +26,9 @@
     "dateRange": [
       "1974-08-01",
       "1974-08-01"
+    ],
+    "missionsDone": [
+      "mission.rewiring"
     ]
   },
   "start": {
