@@ -1,5 +1,5 @@
 diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
-index a047d19a0..a3af8d1b6 100644
+index 3abc00a1b..f9b5659c4 100644
 --- a/src/mission/MissionRuntime.ts
 +++ b/src/mission/MissionRuntime.ts
 @@ -23,7 +23,7 @@ import { CarryOnGuard } from '../gameplay/integration/carryOn';
@@ -11,22 +11,7 @@ index a047d19a0..a3af8d1b6 100644
    start: { type: 'talk' | 'auto' | 'enter_interior'; who?: string; at?: string; marker?: string };
    /** side pieces (content/side): no `start`; they begin on walking up to `where` (normalized by normalizeSide) */
    kind?: string; where?: string; leads?: string[]; acts?: number[];
-@@ -32,12 +32,12 @@ export interface MissionDef {
-   checkpoints?: string[];
-   /** how the job can go wrong. timer: `seconds` from the start of `objective` (or of the mission) */
-   fail?: { type: string; objective?: string; seconds?: number; note?: string }[];
--  rewards?: { money?: number; setFlags?: string[]; unlock?: string[] };
-+  rewards?: { money?: number; setFlags?: string[]; unlock?: string[]; act?: number; relationships?: Record<string, number> };
-   locations?: string[];
- }
- /** A chase whose quarry is a witness heading to report (M1 o7b): it resolves to exactly one outcome. */
- export interface WitnessSpec { name?: string; from?: string; to?: string; resolve?: string[]; timeoutS?: number; onStopped?: { setFlags?: string[] }; onCalled?: { setFlags?: string[]; heat?: number } }
--export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
-+export interface Objective { onComplete?: { setFlags?: string[]; relationships?: Record<string, number>; items?: string[] }; witness?: WitnessSpec; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
-   /** systemic objectives run by a host system (gameplay's horse: herd, a `wait` with `calm`, an `escort` of an npc) */
-   herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
-   fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string;
-@@ -164,6 +164,7 @@ export interface MissionHost {
+@@ -186,6 +186,7 @@ export interface MissionHost {
    skip?(lineKey: string): boolean;
  }
  
@@ -34,7 +19,7 @@ index a047d19a0..a3af8d1b6 100644
  const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + (m || 0); };
  const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b = hm(w[1]); return a <= b ? min >= a && min < b : min >= a || min < b; };
  /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
-@@ -214,12 +215,26 @@ export class MissionRuntime {
+@@ -236,12 +237,26 @@ export class MissionRuntime {
      return this.requirementsMet(m) ? 'available' : 'locked';
    }
  
@@ -62,32 +47,3 @@ index a047d19a0..a3af8d1b6 100644
      if (r.timeWindow && !inWindow(c.minutes, r.timeWindow)) return false;
      if (m.acts?.length && !m.acts.includes(st.act)) return false;
      if (m.repeatable?.weekday && WEEKDAYS[new Date(c.date + 'T12:00:00Z').getUTCDay()] !== m.repeatable.weekday) return false;
-@@ -513,11 +528,18 @@ export class MissionRuntime {
-     return false;
-   }
- 
-+  /** flags and feelings an objective's `onComplete` or a job's `rewards` bring */
-+  private effects(e?: { setFlags?: string[]; relationships?: Record<string, number> }) {
-+    const st = this.host.state(); if (!e) return;
-+    for (const f of e.setFlags ?? []) st.flags[f] = true;
-+    for (const [k, d] of Object.entries(e.relationships ?? {})) st.relationships[k] = Math.max(-5, Math.min(5, (st.relationships[k] ?? 0) + d));
-+  }
-   private next() {
-     const a = this.active; if (!a) return;
-     const o = this.current(); if (o && (o.type === 'sneak' || o.type === 'disguise')) this.host.stealthEnd?.();
-     if (o?.type === 'combat' && this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
-     this.endSystem(o);
-+    this.effects(o?.onComplete);
-     if (o?.type === 'goto' && o.pickup) this.host.pickup?.(o.pickup);
-     a.idx++; this.enter();
-   }
-@@ -729,7 +751,8 @@ export class MissionRuntime {
-     if (a.def.repeatable) (st.visits ??= {})[a.def.id] = (st.visits[a.def.id] ?? 0) + 1;
-     if (a.def.kind === 'side') this.host.questState?.(a.def.id, 'after');
-     if (passed) this.host.story?.('missionDone', a.def.id);
--    for (const f of r.setFlags ?? []) st.flags[f] = true;
-+    this.effects(r);
-+    if (r.act) st.act = Math.max(st.act, r.act);
-     if (r.money) this.host.addMoney(r.money * 100);
-     const lines = [...(this.host.missionLines?.() ?? [])];
-     if (a.skipped) lines.push({ label: 'Not yet playable', value: `${a.skipped} scene${a.skipped > 1 ? 's' : ''} skipped` });

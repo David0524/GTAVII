@@ -72,5 +72,8 @@
     "type": "talk",
     "at": "interior.pigeon_roof",
     "who": "char.ignatz_hallisey"
-  }
+  },
+  "blockedOn": [
+    "npc.racing_pigeon"
+  ]
 }

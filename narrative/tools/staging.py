@@ -85,7 +85,11 @@ def _unlockers():
     return {u: [i for _, i in sorted(v)] for u, v in out.items()}
 
 
-BLOCKED_ON = {"high_line": ["prop.freight_train", "tv.hl_w30_ladder"]}
+BLOCKED_ON = {
+    "high_line": ["prop.freight_train", "tv.hl_w30_ladder"],
+    "pigeon_commodore": ["npc.racing_pigeon"],   # o3 follows a bird in flight; nothing flies one yet
+    "rizo_147": ["prop.rizo_painted_car"],       # o4 photographs it; nothing draws it yet
+}
 
 
 def apply_one(m):

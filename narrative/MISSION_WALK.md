@@ -1,8 +1,8 @@
 # Mission walk: can the story be played to the end?
 
-23 December. Narrative walked all 32 main missions and 72 side pieces through gameplay's real `MissionRuntime` (9d89772e7) with a simulated player who does what each step asks. No browser, graphics, combat, driving or real doors were tested: a "yes" here means the mission logic allows it.
+23 December. Narrative walked all 32 main missions and 72 side pieces through gameplay's real `MissionRuntime` (first 9d89772e7, then 2c00437c7) with a simulated player who does what each step asks. No browser, graphics, combat, driving or real doors were tested: a "yes" here means the mission logic allows it.
 
-**As built, the story stops after M9.** With `narrative/tools/mission_walk/runner.patch` applied and the calendar held, all 32 finish in order for every choice tried, even if the player idles 40 days between missions.
+**Update, 13:40:** on gameplay's 2c00437c7 a player who is never late finishes all 32. B1, B3 and the choice locks are fixed there. **B2 is still open:** one missed date ends the story, and nothing reads `missionsDone`. With `runner.patch` (now only the calendar, mission order and night windows) applied, all 32 finish in order for every choice tried, even if the player idles 40 days between missions.
 
 To repeat: `narrative/tools/mission_walk/run.sh <runner branch> [patch]`.
 
@@ -10,9 +10,9 @@ To repeat: `narrative/tools/mission_walk/run.sh <runner branch> [patch]`.
 
 | # | Blocker | Effect | Owner | Fix |
 |---|---|---|---|---|
-| B1 | Nothing reads `rewards.act` | The act stays 1. M10 to M32 never open | Gameplay (runner) | In the patch |
+| B1 | Nothing reads `rewards.act` | The act stays 1. M10 to M32 never open | Gameplay (runner) | Fixed in 2c00437c7 |
 | B2 | Nothing sets `worldClock.nextPinnedDate` | 26 missions open on one date only, for 3 to 18 real minutes. Miss one and the story is over. A failed mission the player walks away from is lost the same way | Gameplay (runner) and Engine (main.ts) | Patch adds `pinnedDate()`. Engine sets `worldClock.nextPinnedDate = missions.pinnedDate()` on load and whenever a mission ends |
-| B3 | Nothing reads `onComplete` or `rewards.relationships` | Now that choices lock, three can never be picked: M29 "The tenants and the paper", M31 "Take the lease", M31 "Merge with the kye" | Gameplay (runner) | In the patch |
+| B3 | Nothing reads `onComplete` or `rewards.relationships` | Now that choices lock, three can never be picked: M29 "The tenants and the paper", M31 "Take the lease", M31 "Merge with the kye" | Gameplay (runner) | Fixed in 2c00437c7 |
 | B3a | A new game starts with empty `relationships` | The Yiannis branch in M18 and the Gus branch in M26 can't be reached, and M31's locks are off by one. `content/relationship_seeds.json` (new) has the starting values | Engine (main.ts, new game) | Copy `seeds` into `narrativeState.relationships`. Not in the patch |
 | B4 | Named speakers are never placed | Scenes play to an empty spot. `content/scene_staging.json` lists who goes where | Gameplay, Characters | Not in the patch |
 | B5 | `switch_to` ignores its `cut`, and nobody is moved to the next scene | The player must open the lead picker by hand, then appears wherever that lead was last left | Gameplay, Engine | Not in the patch. The step now reads "Switch to Delphine"; it used to read "(Delphine)" |
@@ -78,6 +78,7 @@ To repeat: `narrative/tools/mission_walk/run.sh <runner branch> [patch]`.
 
 ## Side pieces
 
+- Pigeon Commodore and Rizo 147 are now `blockedOn` too: nothing draws the flying bird or the painted subway car. Coop Thief follows Pigeon Commodore, so it waits as well.
 - 72 of 81 begin and finish, for every choice tried. The two that couldn't (Four Pianos, Tar Beach) are fixed above.
 - The other 9 never begin (B6).
 - High Line can start before its freight train exists: nothing reads `blockedOn` yet. Owner Gameplay.

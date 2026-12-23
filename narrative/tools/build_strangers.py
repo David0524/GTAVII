@@ -148,8 +148,8 @@ L("dlg.enc_ghost_sign_2", "The wall is bright again: THOM'S SHOE POLISH · A SHI
   (AUG, "satisfied", "There. Thom's is back. Nobody's sold that polish since Hoover. Doesn't matter."))
 enc("ghost_sign", "Ghost Sign", "W 25th St & 6th Ave", ["21:00", "03:00"], [
     O("o1", "dialogue", "The painter on the rope stage", script="dlg.enc_ghost_sign_1"),
-    O("o2", "wait", "Keep watch while Augie paints", seconds=45,
-      watch={"event": "a radio car turns onto 25th", "prompt": "whistle (context button)", "at": [15, 35],
+    O("o2", "wait", "Keep watch while Augie paints", seconds=20,
+      watch={"event": "a radio car turns onto 25th", "prompt": "whistle (context button)", "at": [6, 13],
              "onMissed": "Augie freezes on the rope; the car's spotlight sweeps past him. Comic, never a fail."}),
     O("o3", "dialogue", "The wall, done", script="dlg.enc_ghost_sign_2")],
     money=10, minutes=3, reward="$10, and the wall stays repainted for the rest of the game", archetypes=[AUG],

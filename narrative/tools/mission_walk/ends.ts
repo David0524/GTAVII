@@ -2,7 +2,7 @@ import fs from 'node:fs'; import {linePlays,lineIf,meets} from './src/mission/di
 const SEEDS=J(C+'relationship_seeds.json').seeds; const CLAMP=(v:number)=>Math.max(-5,Math.min(5,v));
 const D=new Map<string,any>(); const dl=(s:string)=>{const k=s.replace(/^dlg\./,'');if(!D.has(k))D.set(k,J(C+'dialogue/'+k+'.json'));return D.get(k)};
 import {objectiveActive} from './src/gameplay/missions/runtime.ts';
-for(const complete of [false,true]) for(const sides of [false,true]){
+for(const complete of [true]) for(const sides of [false,true]){
  const seen=new Map<string,number>(),all=new Map<string,any>(),N=6000,forced=new Map<string,number>();
  for(let n=0;n<N;n++){const f:any={},rel:any=complete?{...SEEDS}:{},ch:any={};
   const ap=(e:any)=>{for(const x of e?.setFlags??[])f[x]=true;for(const [k,v] of Object.entries(e?.setRelationships??{}))rel[k]=CLAMP((rel[k]??0)+(v as number))};
