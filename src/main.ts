@@ -37,7 +37,7 @@ const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.j
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries } from './cinematics/content';
-import { loadTexture } from './render/Textures';
+import { loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
@@ -124,6 +124,9 @@ async function main() {
   const tier = pickTier({ url: params.get('quality'), preset: presetSetting, coarse, gatesFail: facts ? ultraGates(facts) : null, cached: facts && params.get('tierbench') !== '1' ? loadVerdict(tierKey) : null });
   if (params.get('tierbench') === '1' && tier.name === 'ultra') tier.bench = true; // ?tierbench=1: re-run the benchmark
   const quality = { ...PRESETS[tier.name] };
+  // 9.4 gate (Low textures): exteriors' facade sets, the PBR material sets (2D and MaterialLibrary arrays) and vegetation's
+  // maps load their 512 files at 256 on Low; sign lettering stays 512 (set before any load starts)
+  if (quality.name === 'low' && params.get('texcap') !== '0') setTextureCap(256, ['textures/exteriors/', 'textures/materials/', 'vegetation/'], ['textures/exteriors/signs/']);
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio, { timestamps: tier.bench });
   // P0 2026-12-17: in the main loop's render a new pipeline links without blocking (its object draws once linked, a frame

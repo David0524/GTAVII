@@ -58,10 +58,31 @@ function releaseAfterUpload(t: THREE.Texture) {
   };
 }
 
+/**
+ * Low-tier size cap by path (oversight 9.4 gate, PERF gate-9.4-fe5e9c27: 56 × 512² KTX2 on Low, ~16 MB, were exteriors'
+ * facade PBR sets and vegetation's tex/ maps). A compressed texture whose path starts with one of `prefixes` loses its
+ * leading mips until it is no wider than `px` (a 512 file serves 256: a quarter of the GPU bytes, no new files). Set
+ * before the loads start; ?texcap=0 turns it off. Heads and garments are not on the list; `except` keeps
+ * lettering atlases (exteriors' signs) at full size.
+ */
+let cap: { px: number; prefixes: string[]; except: string[] } | null = null;
+export function setTextureCap(px: number, prefixes: string[], except: string[] = []) { cap = { px, prefixes, except }; }
+function applyCap(base: string, t: THREE.Texture) {
+  const c = t as THREE.CompressedTexture;
+  if (!cap || !c.isCompressedTexture || !c.mipmaps?.length || !cap.prefixes.some((p) => base.startsWith(p)) || cap.except.some((p) => base.startsWith(p))) return;
+  if (c.mipmaps[0].width <= cap.px) return; // already capped (KTX2Loader shares one texture between concurrent loads)
+  const keep = c.mipmaps.filter((m) => m.width <= cap!.px);
+  if (!keep.length) return;
+  c.mipmaps = keep as never;
+  c.image = { width: keep[0].width, height: keep[0].height } as never;
+  c.name = (c.name || ktx2Name(base)) + `@${keep[0].width}`;
+}
+
 export async function loadTexture(renderer: THREE.Renderer, base: string, o: { quality: QualityName; kind?: TextureKind; fallbackExt?: string[]; /** false: a source that is never drawn (MaterialLibrary's array layers): keep its CPU data, no GPU copy */ upload?: boolean }): Promise<THREE.Texture> {
   const url = /^(https?:)?\//.test(base) ? base : `${import.meta.env.BASE_URL}${base}`;
   const m = await meta(url), kind = m?.kind ?? o.kind ?? 'color';
   const finish = (t: THREE.Texture) => {
+    applyCap(base, t);
     t.colorSpace = kind === 'color' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = o.quality === 'low' ? 2 : 8;
     // KTX2Loader hands concurrent loads of one file the SAME texture (its task cache is keyed by the fetched buffer): a
