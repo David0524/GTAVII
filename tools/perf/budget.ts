@@ -45,7 +45,7 @@ await page.addInitScript(() => { // __nogpu: drop GPU work
 // page.evaluate has no timeout of its own: a promise that never settles in the page would hang the run
 const ev = <T, A = unknown>(fn: (a: A) => T | Promise<T>, a?: A, sec = 420, what = '') => { let t: NodeJS.Timeout; return Promise.race([page.evaluate(fn as never, a as never) as Promise<T>, new Promise<T>((_, no) => { t = setTimeout(() => no(new Error(`no answer in ${sec} s: ${what || String(fn).slice(0, 80)}`)), sec * 1000); })]).finally(() => clearTimeout(t)); };
 const meta: Record<string, unknown> = { build: buildInfo, quality: QUALITY, qs: QS, webgl: WEBGL, size: [W, H], when: new Date().toISOString() };
-const errs: string[] = []; page.on('console', (m) => { if (m.type() === 'error' && errs.length < 40) errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERROR ' + String(e).slice(0, 300)));
+const errs: string[] = [], glErr: Record<string, number> = {}; page.on('console', (m) => { const t = m.text(); if (/INVALID_|too many errors|GL_OUT_OF_MEMORY/.test(t)) { const k = t.replace(/0x[0-9a-f]+|\d+/gi, '#').slice(0, 160); glErr[k] = (glErr[k] ?? 0) + 1; } if (m.type() === 'error' && errs.length < 40) errs.push(t.slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERROR ' + String(e).slice(0, 300)));
 try {
   await page.goto(`http://localhost:${PORT}/?${WEBGL ? 'webgl=1&' : ''}quality=${QUALITY}&seed=1974&time=13:58&title=0&autoq=0&adaptive=0&hud=0${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 });
@@ -73,7 +73,8 @@ try {
     await clock(hh);
     // --draws: what one draw costs, step by step in three's _renderObjectDirect, by system; and every car by name
     if (process.argv.includes('--draws')) {
-      const D = await ev(async (n: number) => {
+      for (const fixed of process.argv.includes('--parts=fix') ? [false, true] : [false]) {
+      const D = await ev(async ({ n, fixed }: { n: number; fixed: boolean }) => {
         const g = window as any, T = g.__T74, R = T.renderer, N = R._nodes, raf = () => new Promise((r) => requestAnimationFrame(r)), now = () => performance.now(), ST = ['get', 'needsRefresh', 'updateBefore', 'geometry', 'nodes', 'bindings', 'pipeline', 'draw', 'after'];
         const by: Record<string, any> = {}, cars: Record<string, any> = {}, mats: Record<string, any> = {}, orig = R._renderObjectDirect; let on = false, frames = 0;
         const add = (m: Record<string, any>, k: string, t: number[], ro: any, full: boolean) => { const e = (m[k] ??= { n: 0, full: 0, nodes: 0, binds: 0, tris: 0, t: new Array(9).fill(0) }); e.n++; if (full) e.full++; const st = ro.getNodeBuilderState(); e.nodes += st.updateNodes.length; e.binds += ro.getBindings().length; const q = ro.object.geometry; e.tris += ((q.index ? q.index.count : q.attributes.position?.count ?? 0) / 3) * (ro.object.count ?? 1); for (let i = 0; i < 9; i++) e.t[i] += t[i]; };
@@ -81,12 +82,13 @@ try {
         const up: Record<string, any> = {}, BE = R.backend, ub = BE.updateBinding, ua = BE.updateAttribute; let cur: any = null;
         const name = (x: any) => `${g.__sys(x)} | ${(x.name || x.parent?.name || x.type).replace(/\d+/g, '#').slice(0, 40)} | ${(x.material?.name || x.material?.type || '').replace(/\d+/g, '#').slice(0, 30)}`;
         const note = (kind: string, bytes: number) => { if (!on || !cur) return; const e = (up[name(cur)] ??= { inst: !!cur.isInstancedMesh, live: 0, cap: 0, KB: 0, n: 0, kinds: {} }); e.KB += bytes / 1024; e.n++; e.live = Math.max(e.live, cur.count ?? 0); e.cap = Math.max(e.cap, cur.instanceMatrix?.count ?? 0); e.kinds[kind] = (e.kinds[kind] ?? 0) + bytes / 1024; };
-        BE.updateBinding = function (b: any) { note(b.isNodeUniformBuffer ? (b.buffer === cur?.instanceMatrix?.array ? 'instance table' : 'other array') : 'uniforms', b.buffer?.byteLength ?? 0); return ub.call(this, b); };
-        BE.updateAttribute = function (a: any) { note('attribute', (a.data ?? a).array.byteLength); return ua.call(this, a); };
-        // the fix under test: an instance table goes up only when its version changed. Off unless __instfix; `stale` lists
+        const part = (x: any, full: number, el: number) => { const q = x.updateRanges; return q?.length ? q.reduce((y: number, z: any) => y + z.count, 0) * el : full; };
+        BE.updateBinding = function (b: any) { note(b.isNodeUniformBuffer ? (b.buffer === cur?.instanceMatrix?.array ? 'instance table' : 'other array') : 'uniforms', part(b, b.buffer?.byteLength ?? 0, 4)); return ub.call(this, b); };
+        BE.updateAttribute = function (a: any) { { const d = a.data ?? a; note('attribute', part(d, d.array.byteLength, d.array.BYTES_PER_ELEMENT)); } return ua.call(this, a); };
+        // the fix under test: an instance table goes up only when its version changed, and only its live part. Off unless __instfix; `stale` lists
         // tables whose contents changed without needsUpdate, which the fix would freeze
         const F = (g.__fix ??= { seen: new WeakSet(), tables: [] as any[], dyn: new Set<any>() }), sum = (a: any) => { let h = 0; for (let i = 0; i < a.length; i += 1) h = (h * 31 + a[i] * 1000) % 1e9; return h; };
-        const find = (ro: any) => { if (F.seen.has(ro)) return; F.seen.add(ro); const o = ro.object; if (!o.isInstancedMesh) return; for (const bg of ro.getBindings()) for (const b of bg.bindings) if (b.isNodeUniformBuffer && (b.buffer === o.instanceMatrix.array || b.buffer === o.instanceColor?.array) && !b.__fixed) { const at = b.buffer === o.instanceMatrix.array ? o.instanceMatrix : o.instanceColor, u = b.update.bind(b); b.__fixed = true; let v = -1; b.update = () => { if (!g.__instfix) { v = -1; return u(); } if (v === at.version) return false; v = at.version; return true; }; F.tables.push({ o, at, v: at.version, h: sum(at.array) }); }
+        const find = (ro: any) => { if (F.seen.has(ro)) return; F.seen.add(ro); const o = ro.object; if (!o.isInstancedMesh) return; for (const bg of ro.getBindings()) for (const b of bg.bindings) if (b.isNodeUniformBuffer && (b.buffer === o.instanceMatrix.array || b.buffer === o.instanceColor?.array) && !b.__fixed) { const at = b.buffer === o.instanceMatrix.array ? o.instanceMatrix : o.instanceColor, u = b.update.bind(b); b.__fixed = true; let v = -1, sent = 0; const w = at.itemSize; b.update = () => { if (!g.__instfix) { v = -1; sent = 0; return u(); } if (v === at.version && o.count <= sent) return false; v = at.version; sent = o.count; b.clearUpdateRanges(); b.addUpdateRange(0, Math.max(1, o.count) * w); return true; }; F.tables.push({ o, at, v: at.version, h: sum(at.array) }); }
           for (const at of [o.instanceMatrix, o.instanceColor, ...Object.values(o.geometry.attributes)] as any[]) { const d = at?.data ?? at; if (d && d.usage === 35048) F.dyn.add(d); } };
         R._renderObjectDirect = function (object: any, material: any, scene: any, camera: any, lightsNode: any, group: any, clip: any, passId: any) {
           if (!on || this._currentRenderBundle !== null) return orig.call(this, object, material, scene, camera, lightsNode, group, clip, passId);
@@ -100,6 +102,7 @@ try {
           const sh = material.isShadowPassMaterial ? ' [shadow]' : '', sys = g.__sys(object).replace(/^city: .*/, 'city'); add(by, sys + sh, t, ro, f === 2);
           if (sys === 'vehicles') { let top = object; while (top.parent && !top.parent.isScene) top = top.parent; let v = object; while (v.parent && !/^(vehicle|static-car):/.test(v.name)) v = v.parent; const nm = /^(vehicle|static-car):/.test(v.name) ? `${v.name}#${v.id}` : `${top.name}/${object.name || object.type}`; add(cars, nm + sh, t, ro, f === 2); add(mats, (material.name || material.type).replace(/\d+/g, '#') + sh, t, ro, f === 2); }
         };
+        g.__instfix = fixed; for (const d of F.dyn) d.usage = fixed ? 35044 : 35048;
         g.__nogpu = true; for (let k = 0; k < 40; k++) await raf(); on = true; const f0 = T.drawnFrames ?? 0; for (let k = 0; k < n; k++) await raf(); on = false; frames = (T.drawnFrames ?? n) - f0; // builds before 6037f1df don't count drawn frames R._renderObjectDirect = orig; BE.updateBinding = ub; BE.updateAttribute = ua; g.__nogpu = false;
         const stale: Record<string, number> = {}; for (const x of F.tables) { const h = sum(x.at.array); if (h !== x.h && x.at.version === x.v) stale[name(x.o)] = (stale[name(x.o)] ?? 0) + 1; x.h = h; x.v = x.at.version; }
         const uploads = Object.entries(up).map(([k, e]) => ({ k, inst: e.inst, live: e.live, cap: e.cap, KBframe: +(e.KB / frames).toFixed(1), perFrame: +(e.n / frames).toFixed(1), kinds: Object.fromEntries(Object.entries(e.kinds).map(([a, b]) => [a, +((b as number) / frames).toFixed(1)])) })).sort((x, y) => y.KBframe - x.KBframe);
@@ -110,10 +113,11 @@ try {
         T.scene.traverseVisible((x: any) => { if (!x.isInstancedMesh || !x.count) return; const cap = x.instanceMatrix.count, kb = cap * 64 / 1024, k = `${g.__sys(x)} ${(x.name || x.material?.name || '').replace(/\d+/g, '#').slice(0, 40)}`, e = (inst[k] ??= { meshes: 0, live: 0, cap: 0, uniformKB: 0, dynamicKB: 0 }); e.meshes++; e.live += x.count; e.cap += cap; if (kb * 1024 <= lim) e.uniformKB += kb; else if (x.instanceMatrix.usage === 35048) e.dynamicKB += kb; for (const a of Object.values(x.geometry.attributes) as any[]) if ((a.data ?? a).usage === 35048) e.dynamicKB += (a.data ?? a).array.byteLength / 1024; });
         const instances = Object.entries(inst).map(([k, e]) => ({ k, ...e, uniformKB: Math.round(e.uniformKB), dynamicKB: Math.round(e.dynamicKB) })).sort((x, y) => y.uniformKB + y.dynamicKB - x.uniformKB - x.dynamicKB);
         return { frames, limit: lim, instances, uploads, stale, tables: F.tables.length, dynamic: F.dyn.size, by: out(by), cars: out(cars), mats: out(mats) };
-      }, 240) as any;
-      views[view + ' draws'] = D; console.log(`\n## ${view}: cost per draw over ${D.frames} frames`); for (const [t, L, m] of [['system', D.by, 30], ['car', D.cars, 30], ['car material', D.mats, 30]] as [string, any[], number][]) { console.log(`-- by ${t}`); for (const x of L.slice(0, m)) console.log(`  ${x.k.slice(0, 74).padEnd(76)} draws ${String(x.draws).padStart(6)}  ${String(x.usDraw).padStart(6)} us/draw  ${x.msFrame.toFixed(2).padStart(6)} ms/frame  nodes ${x.nodes} binds ${x.binds} full ${x.full} tris ${x.tris}  ${JSON.stringify(x.us)}`); }
+      }, { n: 240, fixed }) as any;
+      views[view + ' draws' + (fixed ? ' fixed' : '')] = D; console.log(`\n## ${view}${fixed ? ' WITH THE FIX' : ''}: cost per draw over ${D.frames} frames`); for (const [t, L, m] of [['system', D.by, 30], ['car', D.cars, 30], ['car material', D.mats, 30]] as [string, any[], number][]) { console.log(`-- by ${t}`); for (const x of L.slice(0, m)) console.log(`  ${x.k.slice(0, 74).padEnd(76)} draws ${String(x.draws).padStart(6)}  ${String(x.usDraw).padStart(6)} us/draw  ${x.msFrame.toFixed(2).padStart(6)} ms/frame  nodes ${x.nodes} binds ${x.binds} full ${x.full} tris ${x.tris}  ${JSON.stringify(x.us)}`); }
       console.log(`-- instanced meshes in view or not, KB sent per draw of all of them (uniform limit ${D.limit})`); for (const x of D.instances.slice(0, 24)) console.log('  ' + JSON.stringify(x));
       console.log(`-- sent to the GPU per frame, by object: ${D.uploads.reduce((x: number, y: any) => x + y.KBframe, 0).toFixed(0)} KB (instance tables ${D.uploads.reduce((x: number, y: any) => x + (y.kinds['instance table'] ?? 0), 0).toFixed(0)}, attributes ${D.uploads.reduce((x: number, y: any) => x + (y.kinds.attribute ?? 0), 0).toFixed(0)}); tables ${D.tables}, dynamic ${D.dynamic}, changed without needsUpdate ${JSON.stringify(D.stale)}`); for (const x of D.uploads.slice(0, 30)) console.log('  ' + JSON.stringify(x));
+      }
       if (process.argv.includes('--only-draws')) continue;
     }
     const groups = await ev(() => (window as any).__groups()) as Record<string, number>, minor = Object.entries(groups).sort((a, b) => b[1] - a[1]).filter((x) => x[1] >= 3 || !x[0].startsWith('other')).map((x) => x[0]).slice(0, 14);
@@ -126,6 +130,6 @@ try {
     for (const [s, x] of Object.entries(res)) if (s !== 'full scene') console.log(`  without ${s.padEnd(34)} render submit ${(m(x, rs) - m(B, rs)).toFixed(2).padStart(7)} ms (${x.map((z) => rs(z).toFixed(1)).join(' ')} vs ${B.map((z) => rs(z).toFixed(1)).join(' ')})  draws ${m(x, (z) => z.draws) - m(B, (z) => z.draws)}  tris ${((m(x, (z) => z.tris) - m(B, (z) => z.tris)) / 1e6).toFixed(2)} M  meshes ${groups[s] ?? ''}`);
   }
 } catch (e) { meta.error = String(e); console.log('ERROR ' + String(e).slice(0, 500)); }
-meta.errs = errs; console.log('console errors ' + errs.length + ' ' + JSON.stringify(errs.slice(0, 5)));
+meta.glErrors = glErr; console.log('GL errors ' + JSON.stringify(glErr)); meta.errs = errs; console.log('console errors ' + errs.length + ' ' + JSON.stringify(errs.slice(0, 5)));
 fs.writeFileSync(path.join(OUT, 'budget.json'), JSON.stringify(meta, null, 1));
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]); stop(); prog(`wrote ${OUT}`); process.exit(0);

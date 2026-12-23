@@ -75,7 +75,10 @@ if (process.argv.includes('--wgpu-limits')) await page.addInitScript({ content: 
   return r.call(this, { ...(d || {}), requiredLimits: { ...(d?.requiredLimits || {}), maxInterStageShaderVariables: this.limits.maxInterStageShaderVariables } }); }; })()` });
 const consoleErr: string[] = [];
 page.on('pageerror', (e) => consoleErr.push(String(e)));
-page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 300));
+// GL errors come as warnings, so 'error' alone misses them (engine 12-23: heads and hands gone, no error counted)
+const glErr: Record<string, number> = {};
+page.on('console', (m) => { if (/INVALID_|too many errors|GL_OUT_OF_MEMORY/.test(m.text())) { const k = m.text().replace(/0x[0-9a-f]+|\d+/gi, '#').slice(0, 160); glErr[k] = (glErr[k] ?? 0) + 1; }
+  if (m.type() === 'error') consoleErr.push(m.text().slice(0, 300));
   // characters' staged-build fallbacks (engine 12-17: the 40 s card hold) and similar main-thread fallbacks, with time
   else if (/staged build|finished in one task|worker assemble|building on the main thread|warm-capped|castReady/i.test(m.text())) consoleNote.push(`${((Date.now() - t00) / 1000).toFixed(1)} s ${m.text().slice(0, 240)}`); });
 const consoleNote: string[] = [];
@@ -434,7 +437,7 @@ try {
 
 // ------------------------------------------------------------ collect
 const data = await Promise.race([new Promise<Record<string, unknown>>((res) => setTimeout(() => res({ frames: [], phases: [], hung: true }), 30000)), ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, wgpu: (globalThis as any).__wgpu, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; })]);
-const meta = { build: buildInfo, sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), consoleNotes: consoleNote.slice(0, 60), phases: PHASES };
+const meta = { build: buildInfo, sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), glErrors: glErr, consoleNotes: consoleNote.slice(0, 60), phases: PHASES };
 fs.writeFileSync(path.join(OUT, 'probe.json'), JSON.stringify({ meta, ...data }));
 let traceFile = '';
 if (TRACE && !(data as { hung?: boolean }).hung) {

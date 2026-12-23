@@ -13,6 +13,7 @@ def load(r):
     o['card worst ms'] = max(x[1] for x in win('intro', at['dialogue'])[0]); o['NG to play s'] = (at['dialogue'] - at['intro']) / 1000
     I = p.get('issued') or []; o['links in play'] = sum(n for t, n in I if at['dialogue'] <= t < end); o['links total'] = sum(n for _, n in I)
     o['console errors'] = len(p['meta']['consoleErrors'])
+    if 'glErrors' in p['meta']: o['GL errors'] = sum(p['meta']['glErrors'].values())
     t = subprocess.run([sys.executable, 'tools/perf/texcat.py', f'perf-out/{r}'], capture_output=True, text=True).stdout
     m = re.search(r'\*\*([\d.]+) MB\*\*\s+render targets ([\d.]+)', t)
     if m: o['tex+RT MB'] = float(m[1]) + float(m[2])

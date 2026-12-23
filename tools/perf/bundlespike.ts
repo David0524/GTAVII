@@ -58,7 +58,7 @@ await page.addInitScript(() => { // __nogpu: drop GPU work
 // page.evaluate has no timeout of its own: a promise that never settles in the page would hang the run
 const ev = <T, A = unknown>(fn: (a: A) => T | Promise<T>, a?: A, sec = 420, what = '') => { let t: NodeJS.Timeout; return Promise.race([page.evaluate(fn as never, a as never) as Promise<T>, new Promise<T>((_, no) => { t = setTimeout(() => no(new Error(`no answer in ${sec} s: ${what || String(fn).slice(0, 80)}`)), sec * 1000); })]).finally(() => clearTimeout(t)); };
 const meta: Record<string, unknown> = { build: buildInfo, quality: QUALITY, qs: QS, webgl: WEBGL, size: [W, H], when: new Date().toISOString() };
-const errs: string[] = []; page.on('console', (m) => { if (m.type() === 'error' && errs.length < 40) errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERROR ' + String(e).slice(0, 300)));
+const errs: string[] = [], glErr: Record<string, number> = {}; page.on('console', (m) => { const t = m.text(); if (/INVALID_|too many errors|GL_OUT_OF_MEMORY/.test(t)) { const k = t.replace(/0x[0-9a-f]+|\d+/gi, '#').slice(0, 160); glErr[k] = (glErr[k] ?? 0) + 1; } if (m.type() === 'error' && errs.length < 40) errs.push(t.slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERROR ' + String(e).slice(0, 300)));
 try {
   const cam = (p: string) => POSES[p].join(',');
   await page.goto(`http://localhost:${PORT}/?${WEBGL ? 'webgl=1&' : ''}quality=${QUALITY}&seed=1974&time=20:00&timescale=0&autoq=0&adaptive=0&hud=0&sound=0&sim=0&cam=${cam('north')}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
@@ -130,7 +130,7 @@ try {
   console.log('per-object nodes on static objects (2 frames): ' + JSON.stringify(Object.fromEntries(Object.entries(meta.nodeTypes as Record<string, number>).sort((a, b) => b[1] - a[1]).slice(0, 24))));
   const w = await ev(() => { const w = (window as any).__wgpu; return w ? { lost: w.lost, errorCount: w.errorCount, errors: w.errors.slice(0, 6), failed: w.failed.map((f: any) => [f.label, f.message.slice(0, 160)]), bundles: w.bundles, executed: w.executed } : null; }); meta.wgpu = w; console.log('wgpu ' + JSON.stringify(w)?.slice(0, 1500));
 } catch (e) { meta.error = String(e); prog(`ERROR ${e}`); console.log('ERROR ' + e); }
-meta.errs = errs; console.log('console errors ' + errs.length + ' ' + JSON.stringify(errs.slice(0, 5)));
+meta.glErrors = glErr; console.log('GL errors ' + JSON.stringify(glErr)); meta.errs = errs; console.log('console errors ' + errs.length + ' ' + JSON.stringify(errs.slice(0, 5)));
 fs.writeFileSync(path.join(OUT, 'bundlespike.json'), JSON.stringify(meta, null, 1));
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]); stop();
 prog(`wrote ${OUT}`);
