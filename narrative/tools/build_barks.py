@@ -181,7 +181,7 @@ pool("barks.garment", True, "Pushboys, cutters, pressers, fur workers. Garment a
  ("night", "tired", "Twelve hours. Twelve. My machine knows me better than my wife."),
  ("idle", "low", "Union meeting Thursday. Bring your questions. Leave your boss."),
  ("greet", "friendly", "You seen Dwayne? He owes me a sketch."))
-pool("barks.sro", True, "Residents of SRO hotels (the Corwin and others): elderly, seamen, pensioners, welfare-placed families.",
+pool("barks.sro", True, "Residents of SRO hotels (the Corwin and others): elderly, seamen, pensioners, welfare-placed tenants.",
  ("greet", "warm", "Evening. You working the desk tonight?"),
  ("greet", "formal", "Good morning. Lovely day to stay indoors."),
  ("greet", "cheerful", "There he is! Any mail for eleven-twelve?"),

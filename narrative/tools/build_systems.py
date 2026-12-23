@@ -350,7 +350,7 @@ pool("barks.cop_killed", "Consequences of killing a police officer (user: 'Fully
  ("radio", "cold", "All precincts: shooter of a police officer. Description follows. Use extreme caution."),
  ("radio", "grave", "Central to all cars: a moment of silence on the air for car one-four. …Back to work."),
  ("teddy", "shaken", "(Teddy) I wore that uniform. Eight years. God forgive me."),
- ("teddy", "hollow", "(Teddy) Some kid from Bay Ridge. He had a mother. Everybody's got a mother."),
+ ("teddy", "hollow", "(Teddy) Some guy from Bay Ridge. He had a mother. Everybody's got a mother."),
  ("teddy", "cold", "(Teddy) Kearney will hear about this before I'm off the block."),
  ("teddy_nonlethal", "relieved", "(Teddy) Down, not dead. Cuffs on his own wrist. He'll go home tonight."),
  ("teddy_nonlethal", "dry", "(Teddy) Old habits. You don't shoot a man you'd have bought coffee for."),

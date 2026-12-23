@@ -7345,6 +7345,16 @@
    "priority": 7
   },
   {
+   "file": "content/barks/cop_killed.json",
+   "id": "lines[5]",
+   "context": "teddy",
+   "emotion": "hollow",
+   "speaker": "char.teddy_arce",
+   "text": "(Teddy) Some guy from Bay Ridge. He had a mother. Everybody's got a mother.",
+   "priority": 7,
+   "pace": 0.88
+  },
+  {
    "file": "content/barks/deuce.json",
    "id": "lines[86]",
    "context": "wanted",
@@ -8979,9 +8989,22 @@
    "speaker": "npc.wholesaler",
    "text": "You break it, you bought it. You bought a lamp post.",
    "priority": 7
+  },
+  {
+   "file": "content/radio.json",
+   "id": "stations#radio.caribe.patter[2]",
+   "speaker": "dj.caribe",
+   "text": "Hydrant's open on Twenty-Seventh. Block's happy. Turn it up for the block.",
+   "priority": 7
   }
  ],
  "drop": [
+  {
+   "file": "content/barks/cop_killed.json",
+   "id": "lines[5]",
+   "speaker": "char.teddy_arce",
+   "text": "(Teddy) Some kid from Bay Ridge. He had a mother. Everybody's got a mother."
+  },
   {
    "file": "content/barks/garment.json",
    "id": "lines[31]",
@@ -9281,6 +9304,12 @@
    "id": "l2",
    "speaker": "char.nick_varelas",
    "text": "The pipe. The pipe doesn't lie about what it wants."
+  },
+  {
+   "file": "content/radio.json",
+   "id": "stations#radio.caribe.patter[2]",
+   "speaker": "dj.caribe",
+   "text": "Hydrant's open on Twenty-Seventh. Kids are happy. Turn it up for the kids."
   }
  ]
 }
