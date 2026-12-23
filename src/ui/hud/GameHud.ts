@@ -67,7 +67,7 @@ export class GameHud {
   visible = true;
   readonly cost = { frame: 0 };
 
-  private mcard = new MissionCard(() => this.host ? { input: this.host.input, retry: this.host.retryCheckpoint ? () => { this.mtitle.retry(this.lastJob); this.host.retryCheckpoint!(); } : undefined } : null);
+  private mcard = new MissionCard(() => this.host ? { input: this.host.input, retry: this.host.retryCheckpoint ? () => { this.mtitle.retry(this.lastJob); this.host.retryCheckpoint!(); } : undefined, skip: this.host.skipObjective ? () => this.host.skipObjective!() : undefined } : null);
   private lastJob: string | null = null;
   private mtitle = new MissionTitle(() => this.host?.missionMarkers?.() ?? []);
   private combat!: CombatFeedback;

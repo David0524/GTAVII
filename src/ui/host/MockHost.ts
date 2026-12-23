@@ -498,6 +498,7 @@ export class MockHost implements UiHost {
       return true;
     },
   };
+  skipObjective() { this.emit('notify', { kind: 'toast', text: 'On to the next part of the job' }); }
   retryCheckpoint() { this.emit('notify', { kind: 'toast', text: 'Retry from the checkpoint' }); }
   /** lab ?ctx=greet: the greet/antagonize context (alt verb on hold). */
   greet = false;
