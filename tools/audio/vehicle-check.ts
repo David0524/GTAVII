@@ -79,6 +79,12 @@ async function main() {
     const ok = Math.abs(got / exp - 1) < 0.08; if (!ok) fail(`${p}: firing peak ${got.toFixed(1)} Hz, expected ${exp.toFixed(1)}`);
     console.log(`  ${p.padEnd(13)} expected ${exp.toFixed(1).padStart(6)} Hz  measured ${got.toFixed(1).padStart(6)} Hz  ${ok ? 'OK' : 'FAIL'}`);
   }
+  // The hybrid's two layers must not cancel: the firing note's level across six cars of one class (each its own phase).
+  for (const [p, order] of [['v8_big', 4], ['v8_small', 4], ['i6_worn', 3]] as const) {
+    const v: number[] = [];
+    for (const id of ['test.car', 'a1', 'b2', 'c3', 'd4', 'e5']) { const { M, sr } = await render({ drive: { profile: p, id, keys: [[0, 2000, 0.5], [9, 2000, 0.5]] } }, 4, '^veh\\.'); const f = order * 2000 / 60; v.push(welch(seg(M, sr, 1.5, 3.5), sr, f - 9, f + 9)); }
+    const d = Math.max(...v) - Math.min(...v); console.log(`  ${p.padEnd(13)} firing note across six cars: ${d.toFixed(1)} dB apart (pass <= 5)`); if (d > 5) fail(`${p}: firing note ${d.toFixed(1)} dB apart between cars`);
+  }
   console.log('B. load (v8_small, 1,600 rpm)');
   { const { M, sr } = await render({ drive: { profile: 'v8_small', keys: [[0, 1600, 0.1], [3, 1600, 0.1], [3.2, 1600, 0.9], [7, 1600, 0.9]] } }, 6.5, '^veh\\.', [], true);
     const lo = seg(M, sr, 1, 2.8), hi = seg(M, sr, 4, 6); const dl = rms(hi) - rms(lo);

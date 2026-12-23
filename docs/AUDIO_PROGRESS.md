@@ -1510,6 +1510,19 @@ Three things were wrong and are fixed:
   `audio.setCover(amount, 'canvas' | 'solid')`. The game doesn't call it yet (engine request 28), so in play this is
   still silent.
 
+## Engines: the firing note no longer cancels (23 December)
+
+The random start phase added earlier the same day (to stop a whole class being loud or quiet together) had its own
+fault: the recorded and synthesised layers could cancel at the firing note. Two identical small V8s differed by 11 dB
+there. The synthesis now has a dip at that note which follows the rpm, so the recording carries it alone.
+
+- Firing note across six cars of a class at 2,000 rpm: 0.5 to 3 dB apart (now a test, limit 5).
+- Car-to-car loudness at full load: 0.4 to 1.5 dB (5.8 dB before for the worn six).
+- The small V8 was re-matched; all classes are within 2 dB of the all-synthesis engine.
+- `shots/audio/engine_ab.ogg` and `vehicles.ogg` are re-rendered with it. The engine clips in the ear pack are older.
+
+The Kokoro set is complete: 8,241 lines in 53 banks, none missing, 398 audio files with both sets. It stays off.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

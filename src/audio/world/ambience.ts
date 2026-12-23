@@ -653,7 +653,7 @@ export class Ambience {
     const W = this.rainW; W.puddle = 1; W.pavement = 1.2; W.metal = 0.3 + 1.2 * m.avenue * t.near; W.canvas = this.canvas * 1.5;
     const recOn = this.rainRec(W, rain > 0.01 ? rainEff : 0, RAIN_SHARE, open);
     for (const k of RAIN_SURFACES) this.setParam('rain', k, W[k] * (recOn.has(k) ? Math.sqrt(1 - RAIN_SHARE) : 1));
-    this.setParam('rain', 'canvas', Math.max(W.canvas * (recOn.has('canvas') ? Math.sqrt(1 - RAIN_SHARE) : 1), this.umbrellaSynth * 6.5)); /* the synthesis umbrella: canvas overhead (x6.5: the surface beds diluted x5 to +0.9 dB, realism-check E wants >= 1) */
+    this.setParam('rain', 'canvas', Math.max(W.canvas * (recOn.has('canvas') ? Math.sqrt(1 - RAIN_SHARE) : 1), this.umbrellaSynth * 8)); /* the synthesis umbrella: canvas overhead (x8: with the drips audible x6.5 gave +0.9 dB; realism-check E wants >= 1) */
     this.setParam('rain', 'leaves', m.park * 2); this.setParam('rain', 'drips', this.dripLevel * (0.4 + 0.6 * m.enclosure)); this.setParam('rain', 'gain', 1);
     // Rain on the player's own coat (outdoors, no umbrella): a recording of big drops on fabric, close and head-locked.
     const cloth = env.recordings && !inside && !env.umbrella && rain > 0.02 ? this.recBed('cloth', 'rec.rain.cloth', 'weather', 4) : null;

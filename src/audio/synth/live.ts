@@ -76,7 +76,8 @@ export const ENGINE_DEBUG = { layer: 'both' as 'both' | 'synth' | 'grains' };
 /** Recorded layer's muffler and level per class (level-matched to the synthesis by vehicle-check L). */
 /** `fk`: the recording's own rise toward full load, taken back (gain x 1 - fk * load^2): the worn six's recording
  *  grows much more with load than its synthesis does (vehicle-check L: +3.3 dB at 3,500 rpm full load; the check's "full load" reaches the layer as ~0.6). */
-export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number; fk?: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.54, k: 0.6, tilt: 9 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6, fk: 0.7 } };
+/** `cut`: how much of the synthesis gives way to the recording (0.5 unless set). */
+export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number; fk?: number; cut?: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.52, k: 0.5, tilt: 9, cut: 0.1 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6, fk: 0.7 } };
 export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: string, seed: number, gain = 1): EngineHandle {
   // (seed also seeds the grain player)
   const g = new Graph(ctx);
@@ -107,7 +108,9 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   };
   // Hybrid: recorded pulses re-timed to the rpm, brighter and louder with load (the recording is a free-revving
   // engine), fading back toward the synthesis far above the recording's own rpm where re-timing stops sounding real.
-  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number; fk: number } | null = null;
+  // The recording owns the firing note: a dip that follows the rpm takes it out of the synthesis. With both playing it at
+  // a phase that differs from car to car, it cancelled in some cars and doubled in others (11 dB apart, same class).
+  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; dip: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number; fk: number; cut: number } | null = null;
   (h as { hybrid: boolean }).hybrid = false;
   h.setGrains = (src, trim = 1) => {
     if (grains || !src) return;
@@ -116,7 +119,8 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
     const tilt = g.filter('highshelf', 900, 0.7, 0), mlp = g.filter('lowpass', mix.lp, 0.7), gg = g.gain(0);
     node.connect(tilt).connect(mlp).connect(gg).connect(sum);
     node.parameters.get('gain')!.value = 1;
-    grains = { node, tilt, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt, fk: mix.fk ?? 0 };
+    const dip = g.filter('peaking', 100, 1, 0); w.disconnect(wsyn); w.connect(dip).connect(wsyn);
+    grains = { node, tilt, dip, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt, fk: mix.fk ?? 0, cut: mix.cut ?? 0.5 };
     (h as { hybrid: boolean }).hybrid = true;
     wsyn.gain.setTargetAtTime(0.5, ctx.currentTime, 0.05);
     lastR = -1; h.set(rpm.value, load.value, sp, wt);
@@ -129,6 +133,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
       grains.node.parameters.get('rate')!.setTargetAtTime(rate, t, 0.01);
       const w = ratio <= 2.4 ? 1 : Math.max(0.35, 1 - (ratio - 2.4) / 1.6 * 0.65);
       const solo = ENGINE_DEBUG.layer;
+      grains.dip.frequency.setTargetAtTime(rate, t, 0.01); grains.dip.gain.setTargetAtTime(-16 * w * w, t, 0.03);
       // Pulse strength follows the synthesis's own model (load^0.8, rpm/redline), normalised at 2,000 rpm half load;
       // the pulse count per second already follows the rpm.
       const amp = (x: number, y: number) => (0.22 + 0.78 * Math.pow(y, 0.8)) * (0.45 + 0.55 * x / profile.redline);
@@ -136,7 +141,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
       // the synthesis's rpm curve; normalised at 2,000 rpm.
       const rr = Math.pow(ratio / (2000 / 60 * grains.order / grains.f0), grains.k);
       grains.gg.gain.setTargetAtTime(solo === 'synth' ? 0 : grains.trim * w * rr * amp(r, l) / amp(2000, 0.5) * (1 - grains.fk * l * l), t, 0.03); grains.tilt.gain.setTargetAtTime(-6 + grains.span * l, t, 0.03);
-      wsyn.gain.setTargetAtTime(solo === 'grains' ? 0 : 1 - 0.5 * w, t, 0.05);
+      wsyn.gain.setTargetAtTime(solo === 'grains' ? 0 : 1 - grains.cut * w, t, 0.05);
     }
     if (Math.abs(speed - sp) > 0.2 || wet !== wt) { sp = speed; wt = wet; mix(); }
     hook();

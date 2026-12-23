@@ -267,7 +267,7 @@ registerProcessor('t74-traffic', TrafficProcessor);
 
 // ====================================================================================== rain
 class RainProcessor extends AudioWorkletProcessor {
-  static parameterDescriptors = ['intensity', 'puddle', 'metal', 'canvas', 'pavement', 'leaves', 'roof', 'drips', 'gain'].map((name) => ({ name, defaultValue: name === 'gain' ? 1 : 0, minValue: 0, maxValue: 4, automationRate: 'k-rate' as const }));
+  static parameterDescriptors = ['intensity', 'puddle', 'metal', 'canvas', 'pavement', 'leaves', 'roof', 'drips', 'gain'].map((name) => ({ name, defaultValue: name === 'gain' ? 1 : 0, minValue: 0, maxValue: name === 'canvas' ? 16 : 4, automationRate: 'k-rate' as const }));
   private rng: Rng; private pink: Pink; private modes: Mode[] = []; private pans = new Float32Array(256);
   private clickE = new Float32Array(64); private clickPan = new Float32Array(64); private clickHp = new OnePole(2500, SR); private clickDecay = new Float32Array(64);
   private washL = new Biquad(); private washR = new Biquad(); private washF = 0; private over = 0; private overF = 2500; private overBp = new Biquad(); private overT = 0; private overDecay = Math.exp(-1 / (0.15 * SR)); private washLp = new OnePole(7000, SR); private nextDrop = 0; private nextDrip = 0;
