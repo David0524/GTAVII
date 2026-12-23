@@ -4,6 +4,8 @@ This file starts with the exteriors stream. Other streams keep their own source 
 
 ## Exteriors (content/exteriors/materials.json)
 
+Sign-letter shapes (src/world/exteriors/glyphs.ts, Penn Station's canopy): outlines of Liberation Sans Bold, SIL Open Font License 1.1.
+
 All CC0 1.0 (public domain dedication); credit given as courtesy.
 
 | Set id | Source | Author(s) | Licence |
