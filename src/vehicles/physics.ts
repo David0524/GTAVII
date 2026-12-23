@@ -19,6 +19,8 @@ export interface WheelState {
   restLen: number; k: number; c: number;
   /** Shot-out / blown tyre: runs on the rim. */
   flat: boolean;
+  /** Torn off in a crash: no suspension or tyre force; that corner of the chassis drops and drags. */
+  missing?: boolean;
   len: number; prevLen: number; contact: boolean;
   load: number; steer: number;
   spin: number; omega: number;
@@ -40,6 +42,10 @@ const vec = (v: THREE.Vector3) => ({ x: v.x, y: v.y, z: v.z });
  * Call `step(dt)` once per physics step, before or after world.step() (it applies impulses that
  * the next world.step() integrates).
  */
+/** Colliders that push cars without damaging them (kinematic animals and carts; see sampleContacts). */
+const SOFT_COLLIDERS = new Set<number>();
+export function markSoftCollider(handle: number, soft = true) { if (soft) SOFT_COLLIDERS.add(handle); else SOFT_COLLIDERS.delete(handle); }
+
 export class VehiclePhysics {
   readonly body: RAPIER.RigidBody;
   readonly colliders: RAPIER.Collider[] = [];
@@ -208,6 +214,7 @@ export class VehiclePhysics {
       // wheel steer (Ackermann)
       // steer > 0 turns right; the inner wheel turns more (Ackermann)
       w.steer = w.front && Math.abs(tanD) > 1e-4 ? Math.atan(wb / (wb / tanD - w.side * tr / 2)) : 0;
+      if (w.missing) { w.prevLen = w.len; w.contact = false; w.len = w.restLen; w.ground = null; comps.push(0); continue; }
       // hardpoint world
       _hp.copy(w.hp).applyQuaternion(_q).add(_o.set(t.x, t.y, t.z));
       // steered forward in world
@@ -320,21 +327,49 @@ export class VehiclePhysics {
       _imp.copy(_v).multiplyScalar(-fd * dt / sp);
       body.applyImpulse(vec(_imp), true);
     }
+    // velocity as this step hands it to the solver (see sampleContacts' trimesh fallback)
+    const ve = body.linvel(); this.vEnd.set(ve.x, ve.y, ve.z); this.vEndOk = true;
   }
+  private vEnd = new THREE.Vector3(); private vEndOk = false;
 
-  /** Total contact impulse on the chassis from the last world.step(), with its strongest point. */
-  sampleContacts(out: { impulse: number; point: THREE.Vector3; normal: THREE.Vector3; other: RAPIER.Collider | null }) {
+  /** Total contact impulse on the chassis from the last world.step(), with its strongest point. Contacts with
+   *  soft colliders (`markSoftCollider`: a horse, a carriage) are left out: they are kinematic, so the solver
+   *  pushes with unbounded force and the impulse says nothing about how hard the car was hit. */
+  sampleContacts(out: { impulse: number; point: THREE.Vector3; normal: THREE.Vector3; other: RAPIER.Collider | null; veh?: { impulse: number; other: RAPIER.Collider | null; point: THREE.Vector3; normal: THREE.Vector3 } }) {
     out.impulse = 0; out.other = null;
-    let best = 0;
+    if (out.veh) { out.veh.impulse = 0; out.veh.other = null; }
+    let best = 0, bestV = 0;
+    // touching contacts the solver reported no impulse for (Rapier compat 0.21 reads zero impulses
+    // back on trimesh pairs, and the city's collision is one big trimesh): the strongest by depth
+    let touch: { other: RAPIER.Collider; n: THREE.Vector3; p: THREE.Vector3; d: number } | null = null;
     for (const c of this.colliders) {
       this.world.contactPairsWith(c, (other) => {
-        if (other.parent()?.handle === this.body.handle) return;
+        if (other.parent()?.handle === this.body.handle || SOFT_COLLIDERS.has(other.handle)) return;
         this.world.contactPair(c, other, (m, flipped) => {
           let j = 0;
           const n = m.numContacts();
           for (let i = 0; i < n; i++) j += m.contactImpulse(i);
-          if (j <= 0) return;
+          if (j <= 0) {
+            if (n > 0 && other.shapeType() === RAPIER.ShapeType.TriMesh) {
+              let d = Infinity, k = 0;
+              for (let i = 0; i < n; i++) { const di = m.contactDist(i); if (di < d) { d = di; k = i; } }
+              const nn0 = m.normal();
+              if (d < 0.02 && Math.abs(nn0.y) < 0.7 && (!touch || d < touch.d)) { // walls and kerb faces, not the road under it
+                const nn = nn0, lp = flipped ? m.localContactPoint2(k) : m.localContactPoint1(k), ct = c.translation(), cr = c.rotation();
+                const pw = lp ? new THREE.Vector3(lp.x, lp.y, lp.z).applyQuaternion(new THREE.Quaternion(cr.x, cr.y, cr.z, cr.w)).add(new THREE.Vector3(ct.x, ct.y, ct.z)) : new THREE.Vector3(ct.x, ct.y, ct.z);
+                touch = { other, d, n: new THREE.Vector3(nn.x, nn.y, nn.z).multiplyScalar(flipped ? -1 : 1), p: pw };
+              }
+            }
+            return;
+          }
           out.impulse += j;
+          // the strongest contact with another vehicle, tracked apart from walls and the ground
+          if (out.veh && ((other.collisionGroups() >>> 16) & CG.VEHICLE) && j > bestV) {
+            bestV = j; out.veh.impulse = j; out.veh.other = other;
+            const nn = m.normal(); out.veh.normal.set(nn.x, nn.y, nn.z).multiplyScalar(flipped ? -1 : 1);
+            const sp = m.numSolverContacts() > 0 ? m.solverContactPoint(0) : null;
+            if (sp) out.veh.point.set(sp.x, sp.y, sp.z);
+          }
           if (j > best) {
             best = j; out.other = other;
             const nn = m.normal(); out.normal.set(nn.x, nn.y, nn.z).multiplyScalar(flipped ? -1 : 1);
@@ -344,6 +379,18 @@ export class VehiclePhysics {
           }
         });
       });
+    }
+    // trimesh fallback: the solver's push shows as the velocity lost across the step against the contact
+    // normal (beyond what the tyres and drag already took off in step()), turned back into an impulse
+    if (out.impulse === 0 && touch && this.vEndOk) {
+      const v = this.body.linvel();
+      const t = touch as { other: RAPIER.Collider; n: THREE.Vector3; p: THREE.Vector3 };
+      const lost = _v.set(this.vEnd.x - v.x, 0, this.vEnd.z - v.z);
+      const into = Math.abs(lost.dot(_imp.set(t.n.x, 0, t.n.z).normalize()));
+      if (into > 0.05) {
+        out.impulse = into * this.mass; out.other = t.other;
+        out.normal.copy(t.n); out.point.copy(t.p);
+      }
     }
     return out;
   }

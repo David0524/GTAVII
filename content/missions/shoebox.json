@@ -130,14 +130,14 @@
       ],
       "nonLethalAllowed": true,
       "text": "Brannock catches up on the platform",
-      "weapons": [
-        "item.nightstick"
-      ],
       "hazards": [
         "platform edge",
         "an arriving train (timed, telegraphed)"
       ],
-      "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only).",
+      "enemyWeapons": [
+        "item.nightstick"
+      ]
     },
     {
       "id": "o8",

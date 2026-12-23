@@ -15,6 +15,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+
+/** reference pairs for garments whose .mhclo has none (from toigo_basic_tucked_t-shirt.mhclo, CC0) */
+const DEFAULT_SCALES = { x_scale: [5399, 11998, 1.434], y_scale: [791, 881, 2.4098], z_scale: [962, 5320, 2.0001] } as const;
+/** CC-BY assets with no version stated, accepted one by one (see the gate below) */
+const UNVERSIONED_CC_BY: Record<string, { sha256: string; licence: string }> = {
+  // Elvaerwyn, "Elvs Male Shirt w/tie tucked1", MakeHuman community repository nid 1799
+  elvs_male_shirt_tie_tucked1: { sha256: '3dd4b9f0c132435bc3431efb89c844030a538e8c2f06ef6ff575ef7d420a68dc', licence: 'CC-BY (version unstated; source: MakeHuman community repository, nid 1799)' },
+};
 import { writeContainer } from '../../src/characters/format.ts';
 import { JOINTS, LANDMARKS } from '../../src/characters/rig.ts';
 import { parseObj } from './lib/io.ts';
@@ -28,7 +37,7 @@ const OUT = path.resolve(import.meta.dirname, '../../public/characters/rbg');
 const TMP = path.resolve(import.meta.dirname, 'scratch/rbg');
 fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(TMP, { recursive: true });
 
-interface Piece { dir: string; /** crowd tint slot (MeshBuilder.slot: 1 top, 2 bottom, 3 outer, 5 accessory/tie) for the whole piece, and UV-rect overrides */ slot?: number; slotUV?: { slot: number; uv: [number, number, number, number][] }[]; /** fabric of the micro-detail layer: wool (herringbone suitings), twill (gabardine), jersey, poplin, cord, poly (sheen); UV rects may override (fabricUV) */ fabric?: string; fabricUV?: { fabric: string; uv: [number, number, number, number][] }[]; /** UV rects tagging restyle roles per vertex: lapel (1) */ lapelUV?: [number, number, number, number][]; recolor?: unknown[]; /** keep only faces whose texture centroid is in these UV rects (e.g. the trousers of a suit) */ keepUV?: [number, number, number, number][]; /** drop faces whose texture centroid falls in these UV rects (e.g. a tie, a fur trim) */ dropUV?: [number, number, number, number][] }
+interface Piece { dir: string; /** crowd tint slot (MeshBuilder.slot: 1 top, 2 bottom, 3 outer, 5 accessory/tie) for the whole piece, and UV-rect overrides */ slot?: number; slotUV?: { slot: number; uv: [number, number, number, number][] }[]; /** fabric of the micro-detail layer: wool (herringbone suitings), twill (gabardine), jersey, poplin, cord, poly (sheen); UV rects may override (fabricUV) */ fabric?: string; fabricUV?: { fabric: string; uv: [number, number, number, number][] }[]; /** UV rects tagging restyle roles per vertex: lapel (1), shirt collar leaves (2) */ lapelUV?: [number, number, number, number][]; collarUV?: [number, number, number, number][]; recolor?: unknown[]; /** keep only faces whose texture centroid is in these UV rects (e.g. the trousers of a suit) */ keepUV?: [number, number, number, number][]; /** drop faces whose texture centroid falls in these UV rects (e.g. a tie, a fur trim) */ dropUV?: [number, number, number, number][] }
 /** A garment or an outfit kit: one or more MakeHuman pieces merged into one mesh and one texture atlas (one draw). */
 interface Spec extends Partial<Piece> { id: string; tex?: number; pieces?: Piece[] }
 
@@ -54,9 +63,23 @@ function loadPiece(pc: Piece): Loaded {
   const text = fs.readFileSync(path.join(dir, clo), 'utf8').split('\n');
   const head = (k: string) => text.find((l) => l.startsWith(k + ' '))?.split(/\s+/).slice(1);
   const licence = text.find((l) => l.startsWith('# license'))!.slice(10).trim(), author = text.find((l) => l.startsWith('# author'))!.slice(9).trim();
-  if (!/^(CC0|CC BY [34]\.0)$/.test(licence)) throw new Error(`${pc.dir}: licence ${licence} not allowed`);
+  // exact-asset allowlist (oversight 2026-12-10): CC-BY from the MakeHuman community repository with no version stated
+  // (header and repository metadata both say only CC-BY). Accepted per asset, by file hash, never as a general rule; each
+  // is attributed as modified in docs/licenses/ASSETS.md and CREDITS-MakeHuman.md (meeting CC BY 3.0 and 4.0 terms)
+  const sha = createHash('sha256').update(fs.readFileSync(path.join(dir, clo))).digest('hex');
+  const allowed = UNVERSIONED_CC_BY[pc.dir];
+  const licenceOut = allowed && allowed.sha256 === sha ? allowed.licence : licence;
+  if (!(allowed && allowed.sha256 === sha) && !/^(CC0|CC BY [34]\.0)$/.test(licence)) throw new Error(`${pc.dir}: licence ${licence} not allowed`);
   if (head('basemesh')?.[0] !== 'hm08') throw new Error(`${pc.dir}: not hm08`);
-  const sc = (k: string) => { const h = head(k)!; return [C(+h[0]), C(+h[1]), +h[2] * 0.1]; }; // ref distance dm → m
+  // x_scale v1 v2 dist; older MakeClothes files give shear_x v1 v2 c1 c2 (the pair's reference coordinates): dist = |c1 - c2|
+  const sc = (k: string) => {
+    const h = head(k); if (h) return [C(+h[0]), C(+h[1]), +h[2] * 0.1]; // ref distance dm → m
+    const sh = head(k.replace('_scale', '').replace(/^(.)/, 'shear_$1'));
+    // neither (an older export with unscaled offsets: Elvaerwyn's shirt): the torso reference pairs of a CC0 shirt bound to the
+    // same hm08 mesh (toigo_basic_tucked_t-shirt), so the offsets follow the body's measurements like the other kits'
+    if (!sh) { const r = DEFAULT_SCALES[k as keyof typeof DEFAULT_SCALES]; return [C(r[0]), C(r[1]), r[2] * 0.1]; }
+    return [C(+sh[0]), C(+sh[1]), Math.abs(+sh[2] - +sh[3]) * 0.1];
+  };
   const scales = [sc('x_scale'), sc('y_scale'), sc('z_scale')];
   const ref: number[] = [], w: number[] = [], off: number[] = [], hide: number[] = [];
   let mode = '';
@@ -107,13 +130,13 @@ function loadPiece(pc: Piece): Loaded {
     });
   }
   const inR = (rs: [number, number, number, number][] | undefined, u: number, v: number) => !!rs && rs.some(([u0, v0, u1, v1]) => u >= u0 && u <= u1 && v >= v0 && v <= v1);
-  const role = src.map((_, i) => (inR(pc.lapelUV, uv[i * 2], uv[i * 2 + 1]) ? 1 : 0));
+  const role = src.map((_, i) => (inR(pc.lapelUV, uv[i * 2], uv[i * 2 + 1]) ? 1 : inR(pc.collarUV, uv[i * 2], uv[i * 2 + 1]) ? 2 : 0));
   const FAB: Record<string, number> = { wool: 0, twill: 1, jersey: 2, poplin: 3, cord: 4, poly: 5 };
   const fab = src.map((_, i) => { const o = pc.fabricUV?.find((f) => inR(f.uv, uv[i * 2], uv[i * 2 + 1])); return FAB[o?.fabric ?? pc.fabric ?? 'wool'] ?? 0; });
   const slot = src.map((_, i) => pc.slotUV?.find((f) => inR(f.uv, uv[i * 2], uv[i * 2 + 1]))?.slot ?? pc.slot ?? 3);
   // rest positions (MakeHuman units, dm) of the split vertices: for the crowd LOD simplification only
   const rest = src.flatMap((v) => [obj.v[v * 3] * 0.1, obj.v[v * 3 + 1] * 0.1, obj.v[v * 3 + 2] * 0.1]);
-  const out: Loaded = { rest, slot, fab, role, ref: [], w: [], off: [], uv, idx, hide: hidden, scales, licence, author, dir: pc.dir, maps: {}, dropped };
+  const out: Loaded = { rest, slot, fab, role, ref: [], w: [], off: [], uv, idx, hide: hidden, scales, licence: licenceOut, author, dir: pc.dir, maps: {}, dropped };
   for (const s2 of src) for (let a = 0; a < 3; a++) { out.ref.push(ref[s2 * 3 + a]); out.w.push(w[s2 * 3 + a]); out.off.push(off[s2 * 3 + a]); }
   const mat = fs.readFileSync(path.join(dir, head('material')![0]), 'utf8');
   const texOf = (k: string) => { const t = mat.match(new RegExp(`^${k}\\s+(\\S+)`, 'm'))?.[1]; return t ? path.join(dir, path.basename(t)) : undefined; };
@@ -143,7 +166,7 @@ function build(spec: Spec) {
     for (const h of p.hide) hide.add(h);
   });
   const n = ref.length / 3;
-  // textures: each piece restyled at its cell size, composed into the atlas (python job), desktop + phone (_lo, half size)
+  // textures: each piece restyled at its cell size, composed into the atlas (python job), the WebP masters (KTX2 tiers: tools/characters/ktx2-garments.ts)
   const job = path.join(TMP, 'atlas.json');
   fs.writeFileSync(job, JSON.stringify({ size: T, grid, out: path.join(OUT, spec.id), pieces: L.map((p, k) => ({ maps: p.maps, recolor: pieces[k].recolor ?? [] })) }));
   execFileSync('python3', ['-I', path.resolve(import.meta.dirname, 'mhg_atlas.py'), job], { stdio: ['ignore', 'inherit', 'inherit'] });
@@ -168,7 +191,7 @@ print(json.dumps(out))`, path.join(OUT, `${spec.id}_c.webp`), uvFile], { maxBuff
   const sz = (f: string) => (fs.existsSync(path.join(OUT, f)) ? fs.statSync(path.join(OUT, f)).size : 0);
   const sizes = { c: sz(`${spec.id}_c.webp`), n: sz(`${spec.id}_n.webp`), r: sz(`${spec.id}_r.webp`) };
   const licences = [...new Set(L.map((p) => `${p.licence} (${p.author}: ${p.dir})`))];
-  const meta = { id: spec.id, kind: 'mh', source: L.map((p) => p.dir).join('+'), licence: `${licences.join('; ')}, MakeHuman community assets`, scales: L.map((p) => p.scales), tex: T, maps: ['c', 'n', 'r'], lo: true, joints: {}, slotLum };
+  const meta = { id: spec.id, kind: 'mh', source: L.map((p) => p.dir).join('+'), licence: `${licences.join('; ')}, MakeHuman community assets`, scales: L.map((p) => p.scales), tex: T, maps: ['c', 'n', 'r'], joints: {}, slotLum };
   const blob = writeContainer(meta, { ref: Uint16Array.from(ref), w: Float32Array.from(w), off: Float32Array.from(off), piece: Uint8Array.from(piece), role: Uint8Array.from(role), fab: Uint8Array.from(fab), slot: Uint8Array.from(slot), vcol, idx_l2: n < 65536 ? Uint16Array.from(l2) : l2, idx_l3: n < 65536 ? Uint16Array.from(l3) : l3, uv: Uint16Array.from(uv.map((x) => Math.round(x * 65535))), idx: n < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx), hide: Uint16Array.from([...hide]) });
   fs.writeFileSync(path.join(OUT, `${spec.id}.bin`), blob);
   const total = blob.length + sizes.c + sizes.n + sizes.r;
@@ -180,6 +203,6 @@ const specs = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'mhg_
 const idxFile = path.join(OUT, 'index.json');
 const prev = fs.existsSync(idxFile) ? JSON.parse(fs.readFileSync(idxFile, 'utf8')).garments : [];
 const done = specs.filter((s) => !only || only.includes(s.id)).map(build);
-// keep the KTX2 marks of kits rebuilt with the same textures (re-run tools/characters/ktx2.ts --garment <id> after a recolour)
+// keep the KTX2 marks of kits rebuilt with the same textures (re-run tools/characters/ktx2-garments.ts <id> --force after a recolour)
 const kept = done.map((d) => ({ ...d, ...(prev.find((h: any) => h.id === d.id)?.ktx2 ? { ktx2: prev.find((h: any) => h.id === d.id).ktx2 } : {}) }));
 fs.writeFileSync(idxFile, JSON.stringify({ licence: 'Rocketbox: MIT; MakeHuman community: per garment (CC0 / CC-BY, see docs/licenses/ASSETS.md)', garments: [...prev.filter((h: any) => !done.some((x) => x.id === h.id)), ...kept] }, null, 1));

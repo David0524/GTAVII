@@ -60,6 +60,6 @@
   "discoveryNotify": "toast",
   "start": {
     "type": "auto",
-    "at": "loc.station_house"
+    "at": "W 31st St & 8th Ave"
   }
 }

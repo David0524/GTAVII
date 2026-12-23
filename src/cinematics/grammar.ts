@@ -51,7 +51,9 @@ export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number
   const laid = scene.shots.filter((s) => s.camera?.keys?.length);
   let lastSide: number | null = null, shortRun = 0;
   scene.shots.forEach((s, i) => {
-    const k = kindOf(s.type), keys = s.camera?.keys ?? [];
+    const k = kindOf(s.type), all = s.camera?.keys ?? [];
+    // the hand-off keys are placeholders for the live gameplay pose: not a camera position to judge
+    const keys = all.filter((_, j) => !(j === 0 && s.camera?.fromGameplay && all.length > 1) && !(j === all.length - 1 && s.camera?.toGameplay && all.length > 1));
     if (!keys.length) return;
     const add = (level: LintIssue['level'], rule: string, text: string) => out.push({ shot: s.id, level, rule, text });
     // lens: within the type's home range (a zoom may leave it by up to 1.6x)
@@ -71,7 +73,7 @@ export function lint(scene: Cutscene, groundAt: (x: number, z: number) => number
     if (k && k !== 'wide' && k !== 'insert') for (const q of keys) { const h = q.pos[1] - (floors.length ? Math.min(...floors) : groundAt(q.pos[0], q.pos[2])); if (h < 1.0 || h > 2.3) { add('warn', 'height', `camera ${h.toFixed(2)} m above the ground on a ${k}`); break; } }
     // 180° line between the first two cast members present in the shot, at the shot's midpoint
     const present = cast.filter((c) => keysOf(s.actors?.[c]).length);
-    if (present.length >= 2 && k !== 'wide' && k !== 'insert') { // inserts are neutral (hands, objects)
+    if (present.length >= 2 && k !== 'wide' && k !== 'insert' && !s.screen) { // inserts are neutral (hands, objects); a film on the screen has its own geography
       const mid = (s.durationSec || 2) / 2, a = rootAt(s, present[0], mid)!, b = rootAt(s, present[1], mid)!;
       const cam = keys[Math.floor(keys.length / 2)].pos, side = sideOf(a, b, { x: cam[0], z: cam[2] });
       if (side && lastSide && side !== lastSide && !(s as Shot & { cross?: boolean }).cross) add('error', '180', `camera crosses the ${present[0]}–${present[1]} line (add a neutral shot, or "cross": true)`);

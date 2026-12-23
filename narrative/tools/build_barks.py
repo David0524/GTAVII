@@ -242,7 +242,7 @@ pool("barks.strip", True, "Women working the Eighth Ave strip and hotel bars. Co
  ("brownout", "dry", "Dark street, dark business. Go home, girls."),
  ("night", "tired", "Four a.m. Pie at the Royal. Best part of the night."),
  ("night", "warm", "Walk me to the bus? No? Okay. Next time."),
- ("idle", "proud", "I got a kid in Catholic school. Every dollar, Catholic school."),
+ ("idle", "proud", "I got a mother in a nursing home. Every dollar, the home."),
  ("idle", "low", "Club meets Sunday. Bring your five. Bring your sister."),
  ("idle", "wry", "Rule number one, says Del: count everything. Rule two: count it again."),
  ("complain", "weary", "Lonnie says he's protection. From what? From Lonnie?"),
@@ -256,7 +256,7 @@ pool("barks.beat_cop", True, "Uniformed foot-post police (Herald Sq, 42nd St, Pe
  ("idle", "low", "Since the Commission, nobody takes a coffee. Not even a coffee."),
  ("idle", "flat", "Sarge says watch the pickpockets. I watch everybody."),
  ("complain", "weary", "Overtime frozen. Patrol cars broke. Radio's from Korea."),
- ("complain", "annoyed", "Another hydrant open. Another kid soaked. Another report."),
+ ("complain", "annoyed", "Another hydrant open. Another wet sergeant. Another report."),
  ("rain", "weary", "Rain. Great. Raincoat's in the car. Car's in the shop."),
  ("rain", "flat", "Watch the curb, ma'am, it's slick."),
  ("heat", "tired", "Wool uniform in August. Whoever designed it never wore it."),
@@ -275,7 +275,7 @@ pool("barks.beat_cop", True, "Uniformed foot-post police (Herald Sq, 42nd St, Pe
  ("night", "flat", "Ma'am, you should get home. It's late."),
  ("idle", "wry", "Tourists ask me where the Empire State is. I point up."),
  ("idle", "friendly", "Pal, get off the mailbox. It's federal. Thank you."),
- ("complain", "low", "Layoffs coming, they say. I got four kids."),
+ ("complain", "low", "Layoffs coming, they say. I got a mortgage and a mother-in-law."),
  ("greet", "friendly", "Morning, Mrs. Pruitt. Nice hat."),
  ("idle", "flat", "Somebody's selling watches out of a coat again."),
  ("rain", "friendly", "Duck under the awning, folks. It'll pass."))
@@ -407,7 +407,7 @@ pool("barks.commuter", True, "Penn Station and bus-terminal commuters, evening w
  ("rain", "friendly", "Take half my newspaper. Cover your head."),
  ("idle", "weary", "Thirty years commuting. I know every crack in this floor."),
  ("night", "low", "Careful down the stairs. Lights are out on the left."))
-pool("barks.shopper", True, "Herald Square shoppers, tourists, holiday strollers.",
+pool("barks.shopper", True, "Herald Square shoppers, tourists, holiday walkers.",
  ("greet", "friendly", "Hello! Isn't it wonderful? I've never seen so many people."),
  ("greet", "brisk", "Excuse me, is this the line for the store?"),
  ("idle", "excited", "There's a sale on the fourth floor. Everyone's running."),
@@ -573,7 +573,7 @@ pool("barks.neighbor", False, "Penn South and Chelsea residents: stoops, domino 
  ("idle", "low", "My sister's building on Twenty-Ninth got sold. Everybody's buying."),
  ("complain", "annoyed", "Co-op meeting ran three hours. Over a dog."),
  ("rain", "friendly", "Rain! Bring the chairs in! The domino table too!"),
- ("heat", "tired", "Hydrant's open on Twenty-Seventh. Kids are happy."),
+ ("heat", "tired", "Hydrant's open on Twenty-Seventh. Whole block's out in it."),
  ("collision", "friendly", "Oops! Easy, mijo."),
  ("player_running", "worried", "Where's he running? Somebody sick?"),
  ("brownout", "warm", "Lights out. Get the candles. Get the radio."),
@@ -650,7 +650,7 @@ pool("barks.emergency", False, "Firefighters and ambulance crews (scripted scene
 
 pool("barks.sleep", False, "TIME.md: waking up (by lead), a bad night in the heat, and the SRO desk clerk renting a room. 'who' marks lead-specific lines.",
  ("wake", "groggy", "(Teddy) Seven a.m. Somebody's radio. Somebody's always got a radio."),
- ("wake", "dry", "(Teddy) Up. Shower down the hall. Hot water's a rumour."),
+ ("wake", "dry", "(Teddy) Up. Shower down the hall. Hot water's a rumor."),
  ("wake", "tired", "(Teddy) Dreamt about the car again. Thirty-Fifth Street. Coffee."),
  ("wake", "brisk", "(Delphine) Rule one before coffee: count the box. Then coffee."),
  ("wake", "warm", "(Delphine) Afternoon light through the curtain. Nobody banging on the door. A good day."),
@@ -676,6 +676,10 @@ pool("barks.sleep", False, "TIME.md: waking up (by lead), a bad night in the hea
  ("cant_sleep", "flat", "Can't sleep now. Sirens on the block. Somebody's looking for somebody."),
  ("cant_sleep", "tired", "Not now. Too much going on. Sleep's for people with nothing to do."))
 
+# Bark pass (3 Dec): grown greet/player_running/collision, Hell's Kitchen and Chelsea pools (sized by barksim.py)
+import bark_grow  # noqa: E402
+bark_grow.apply(P, pool)
+
 for p in P.values():
     (OUT / f"{p['id'].split('.', 1)[1]}.json").write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n")
 core = [p for p in P.values() if p["core"]]
@@ -690,3 +694,24 @@ memory_barks.apply_apology()
 memory_barks.apply_insulted()
 memory_barks.apply_grudge()
 memory_barks.apply_stealth()
+
+# Voice hint (3 Dec): audio voices 'mixed' archetypes as a crowd (three men, three women, picked per line).
+# A line that names the speaker's spouse must not land on the wrong voice, so it carries "voice": "man"|"woman".
+# 1974 usage: "my wife" is a man speaking and "my husband" a woman. Lines without the hint stay free.
+import re  # noqa: E402
+_VOICE = [(re.compile(r"\bmy wife\b|\bthe wife\b|\bthe missus\b", re.I), "man"),
+          (re.compile(r"\bmy husband\b|\bmy hubby\b", re.I), "woman")]
+for f in sorted(OUT.glob("*.json")):
+    d = json.loads(f.read_text())
+    lines = d.get("lines") if isinstance(d, dict) else None
+    if not isinstance(lines, list):
+        continue
+    hit = False
+    for ln in lines:
+        if isinstance(ln, dict) and isinstance(ln.get("text"), str):
+            for rx, v in _VOICE:
+                if rx.search(ln["text"]):
+                    ln["voice"] = v
+                    hit = True
+    if hit:
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")

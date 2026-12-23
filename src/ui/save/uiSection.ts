@@ -10,6 +10,7 @@ import type { MapModel } from '../map/MapModel';
 import { Explored } from '../map/Explored';
 import type { DiscoveryState } from '../map/Discovery';
 import type { Annotation } from '../map/MapModel';
+import type { NewsEvent, PlayerNews } from '../news/PlayerNews';
 
 export interface UiSaveV1 {
   discovery: DiscoveryState;
@@ -21,11 +22,13 @@ export interface UiSaveV1 {
 }
 /** v2 adds the explored grid (fog of war): a string from Explored.serialize(), or null on a freshly migrated v1 save (seeded on load). */
 export interface UiSaveV2 extends UiSaveV1 { explored: string | null }
-export const UI_SECTION_VERSION = 2;
+/** v3 adds the news the player made (src/ui/news/PlayerNews.ts): the week's notable acts, for the front page. */
+export interface UiSaveV3 extends UiSaveV2 { news: NewsEvent[] }
+export const UI_SECTION_VERSION = 3;
 
-export function emptyUi(): UiSaveV2 { return { explored: new Explored().serialize(), discovery: {}, waypoint: null, annotations: [], newsRead: [], achievements: {}, cutscenesSeen: [] }; }
+export function emptyUi(): UiSaveV3 { return { explored: new Explored().serialize(), discovery: {}, waypoint: null, annotations: [], newsRead: [], achievements: {}, cutscenesSeen: [], news: [] }; }
 
-export function validateUi(d: UiSaveV2) {
+export function validateUi(d: UiSaveV3) {
   const fail = (p: string) => { throw new SaveFormatError(`invalid save: sections.ui.${p}`); };
   if (!d || typeof d !== 'object') fail('(not an object)');
   if (!d.discovery || typeof d.discovery !== 'object') fail('discovery');
@@ -34,25 +37,29 @@ export function validateUi(d: UiSaveV2) {
   if (d.waypoint !== null && !(Number.isFinite(d.waypoint?.x) && Number.isFinite(d.waypoint?.z))) fail('waypoint');
   if (!Array.isArray(d.annotations) || d.annotations.some((a) => !Number.isFinite(a.x) || !Number.isFinite(a.z))) fail('annotations');
   if (!Array.isArray(d.newsRead) || !Array.isArray(d.cutscenesSeen) || typeof d.achievements !== 'object') fail('lists');
+  if (!Array.isArray(d.news) || d.news.some((e) => typeof e?.kind !== 'string' || typeof e.date !== 'string' || !Number.isFinite(e.minutes))) fail('news');
 }
 
 /** v1 -> v2: seeding needs the place catalogue and the player's position, so it happens when the model loads (restoreExplored). */
 export function migrateUiV1(d: UiSaveV1): UiSaveV2 { return { ...d, explored: null }; }
+/** v2 -> v3: no news yet. */
+export function migrateUiV2(d: UiSaveV2): UiSaveV3 { return { ...d, news: [] }; }
 
-registerSection<UiSaveV2>({ name: 'ui', version: UI_SECTION_VERSION, migrations: { 1: migrateUiV1 }, validate: validateUi, empty: emptyUi });
+registerSection<UiSaveV3>({ name: 'ui', version: UI_SECTION_VERSION, migrations: { 1: migrateUiV1, 2: migrateUiV2 }, validate: validateUi, empty: emptyUi });
 
 /** The provider the UI hands to SaveManager.provideSection(). */
-export function uiSectionProvider(model: MapModel, extra: { newsRead: Set<string>; achievements: Record<string, string>; cutscenesSeen: Set<string> }, playerAt?: () => { x: number; z: number } | null) {
+export function uiSectionProvider(model: MapModel, extra: { newsRead: Set<string>; achievements: Record<string, string>; cutscenesSeen: Set<string>; news?: PlayerNews }, playerAt?: () => { x: number; z: number } | null) {
   return {
     name: 'ui',
-    capture: (): UiSaveV2 => ({ ...model.serialize(), explored: model.explored.serialize(), newsRead: [...extra.newsRead], achievements: { ...extra.achievements }, cutscenesSeen: [...extra.cutscenesSeen] }),
+    capture: (): UiSaveV3 => ({ ...model.serialize(), explored: model.explored.serialize(), newsRead: [...extra.newsRead], achievements: { ...extra.achievements }, cutscenesSeen: [...extra.cutscenesSeen], news: extra.news?.serialize() ?? [] }),
     restore: (raw: unknown) => {
-      const d = (raw ?? emptyUi()) as UiSaveV2;
+      const d = (raw ?? emptyUi()) as UiSaveV3;
       const at = playerAt?.(); if (at) model.lastPos = at;
       model.deserialize(d);
       extra.newsRead.clear(); for (const n of d.newsRead) extra.newsRead.add(n);
       for (const k of Object.keys(extra.achievements)) delete extra.achievements[k]; Object.assign(extra.achievements, d.achievements);
       extra.cutscenesSeen.clear(); for (const c of d.cutscenesSeen) extra.cutscenesSeen.add(c);
+      extra.news?.restore(d.news);
     },
   };
 }

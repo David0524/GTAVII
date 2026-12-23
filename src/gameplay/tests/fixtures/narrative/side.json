@@ -1,16 +1,6 @@
 {
- "_source": "narrative claude/sharp-maxwell-jnb6hr 0912179 content/side/*.json (completion payouts)",
+ "_source": "narrative claude/sharp-maxwell-jnb6hr f74a257e content/side/*.json (completion payouts)",
  "side": [
-  {
-   "id": "mission.side_baby_cab",
-   "leads": [
-    "any"
-   ],
-   "act": null,
-   "durationMin": 8,
-   "heat": 1,
-   "money": 0
-  },
   {
    "id": "mission.side_brownout_relief",
    "leads": [
@@ -52,6 +42,27 @@
    "money": 3500
   },
   {
+   "id": "mission.side_cardiac_fare",
+   "leads": [
+    "any"
+   ],
+   "act": null,
+   "durationMin": 8,
+   "heat": 1,
+   "money": 0
+  },
+  {
+   "id": "mission.side_cart_racket",
+   "leads": [
+    "char.teddy_arce",
+    "char.delphine_moore"
+   ],
+   "act": null,
+   "durationMin": 18,
+   "heat": 2,
+   "money": 300
+  },
+  {
    "id": "mission.side_chop_list",
    "leads": [
     "any"
@@ -90,6 +101,16 @@
    "durationMin": 20,
    "heat": 2,
    "money": 1500
+  },
+  {
+   "id": "mission.side_coop_thief",
+   "leads": [
+    "any"
+   ],
+   "act": null,
+   "durationMin": 8,
+   "heat": 0,
+   "money": 75
   },
   {
    "id": "mission.side_corner_pocket",
@@ -346,6 +367,16 @@
    "money": 1500
   },
   {
+   "id": "mission.side_permit_fight",
+   "leads": [
+    "any"
+   ],
+   "act": null,
+   "durationMin": 10,
+   "heat": 0,
+   "money": 50
+  },
+  {
    "id": "mission.side_photo_night_desk",
    "leads": [
     "char.delphine_moore"
@@ -374,6 +405,16 @@
    "durationMin": 20,
    "heat": 0,
    "money": 200
+  },
+  {
+   "id": "mission.side_platform_dip",
+   "leads": [
+    "any"
+   ],
+   "act": null,
+   "durationMin": 5,
+   "heat": 1,
+   "money": 40
   },
   {
    "id": "mission.side_practice_chair",
@@ -456,6 +497,16 @@
    "money": 150
   },
   {
+   "id": "mission.side_sully_weekly",
+   "leads": [
+    "any"
+   ],
+   "act": null,
+   "durationMin": 5,
+   "heat": 0,
+   "money": 0
+  },
+  {
    "id": "mission.side_tar_beach",
    "leads": [
     "any"
@@ -496,6 +547,27 @@
    "money": 0
   },
   {
+   "id": "mission.side_vendor_tipsters",
+   "leads": [
+    "any"
+   ],
+   "act": null,
+   "durationMin": 12,
+   "heat": 0,
+   "money": 0
+  },
+  {
+   "id": "mission.side_vito_again",
+   "leads": [
+    "char.teddy_arce",
+    "char.delphine_moore"
+   ],
+   "act": null,
+   "durationMin": 5,
+   "heat": 0,
+   "money": 40
+  },
+  {
    "id": "mission.side_wanted_1971",
    "leads": [
     "char.teddy_arce"
@@ -524,6 +596,16 @@
    "durationMin": 15,
    "heat": 0,
    "money": 50
+  },
+  {
+   "id": "mission.side_whispering_corner",
+   "leads": [
+    "any"
+   ],
+   "act": null,
+   "durationMin": 20,
+   "heat": 0,
+   "money": 0
   }
  ]
 }

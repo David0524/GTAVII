@@ -1,0 +1,56 @@
+{
+  "id": "dlg.enc_doorman_2",
+  "context": "A man in coveralls, no toolbox, heading for the lobby.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.plumber_visitor",
+      "emotion": "breezy",
+      "text": "I'm the plumber. Twelve-C. Tub's overflowing. You want a flood?"
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "No toolbox, no plumber.",
+          "goto": "l_s"
+        },
+        {
+          "text": "Go on up. Quick.",
+          "goto": "l_l"
+        }
+      ]
+    },
+    {
+      "id": "l_s",
+      "speaker": "npc.plumber_visitor",
+      "emotion": "caught",
+      "text": "It's in the van. Forget it. Forget the whole thing."
+    },
+    {
+      "id": "l_e1",
+      "speaker": "npc.doorman",
+      "emotion": "rueful",
+      "text": "Came fourth. Story of my life. Quiet out here? Good.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_l",
+      "speaker": "npc.plumber_visitor",
+      "emotion": "breezy",
+      "text": "Thanks, pal."
+    },
+    {
+      "id": "l_e2",
+      "speaker": "npc.doorman",
+      "emotion": "dawning",
+      "text": "A plumber? Twelve-C has a shower. Nobody in Twelve-C has a tub. Oh, brother."
+    },
+    {
+      "id": "l_end",
+      "speaker": "npc.doorman",
+      "emotion": "resigned",
+      "text": "Here's two bucks anyway. Don't tell the super."
+    }
+  ]
+}

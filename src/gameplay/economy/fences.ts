@@ -30,7 +30,7 @@ export const DEFAULT_FENCES: FenceDef[] = [
   { id: 'fence.lund', name: 'Lund (back of a watch repair)', kind: 'fence', cut: 0.44, specialty: ['jewelry', 'silver'], accepts: ['jewelry', 'silver', 'furs'], satCap: usd(4500) },
   { id: 'fence.kessel', name: 'Kessel (appliance warehouse)', kind: 'fence', cut: 0.40, specialty: ['electronics', 'appliances'], accepts: ['electronics', 'appliances', 'liquor'], satCap: usd(6000) },
   { id: 'fence.drago', name: 'Drago (garment loft)', kind: 'fence', cut: 0.42, specialty: ['furs', 'liquor'], accepts: ['furs', 'liquor', 'silver', 'jewelry'], satCap: usd(5000) },
-  { id: 'fence.mercer', name: 'Mercer (anything, for less)', kind: 'fence', cut: 0.32, specialty: [], accepts: LOOT_CATEGORIES, satCap: usd(7000) },
+  { id: 'fence.mercer', name: 'Halloran (anything, for less)', kind: 'fence', cut: 0.32, specialty: [], accepts: LOOT_CATEGORIES, satCap: usd(7000) },
   { id: 'pawn.golden', name: 'Golden Ball Loans', kind: 'pawn', cut: 0.22, specialty: [], accepts: LOOT_CATEGORIES, satCap: usd(9000) },
   { id: 'pawn.eighth', name: 'Eighth Ave Pawn', kind: 'pawn', cut: 0.18, specialty: [], accepts: LOOT_CATEGORIES, satCap: usd(9000) },
 ];

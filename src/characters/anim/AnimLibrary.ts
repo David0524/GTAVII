@@ -3,7 +3,7 @@
  * cheap nlerp blending keep the per-character cost to a few microseconds per joint).
  * A Pose is local joint rotations (x,y,z,w per joint) + the pelvis offset from the root.
  */
-import { readContainer, formatReady } from '../format';
+import { readContainer, readContainerAsync, formatReady } from '../format';
 import { NUM_JOINTS } from '../rig';
 
 export interface ClipInfo {
@@ -45,8 +45,17 @@ export class AnimLibrary {
     if (!r.ok) throw new Error(`characters: ${url} ${r.status}`);
     const lib = new AnimLibrary();
     await formatReady();
-    lib.addContainer(await r.arrayBuffer());
+    await lib.addContainerAsync(await r.arrayBuffer());
     return lib;
+  }
+
+  /** addContainer, decoded in ~8 ms slices across tasks (perf: one 396 ms task at load). */
+  async addContainerAsync(buf: ArrayBuffer) {
+    const c = await readContainerAsync(buf);
+    this.restPelvisHeight = c.meta.restPelvisHeight;
+    (c.meta.clips as ClipInfo[]).forEach((info, i) => {
+      this.add({ info, rot: c.blobs.get(`rot_${i}`) as Int16Array, pelvis: c.blobs.get(`pel_${i}`) as Float32Array, mask: null });
+    });
   }
 
   /** Callers must have awaited formatReady() (load() does). */

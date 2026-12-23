@@ -12,9 +12,10 @@ export const dbToGain = (db: number) => Math.pow(10, db / 20);
 
 /** xorshift32: deterministic, fast, good enough for audio noise and scheduling. */
 export class Rng {
-  private s: number;
-  constructor(seed: number) { this.s = (seed >>> 0) || 0x9e3779b9; }
-  u32() { let x = this.s; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.s = x >>> 0; return this.s; }
+  // State in a typed array: a uint32 above 2^30 is not a small integer to V8, so a plain field boxes it on every draw.
+  private st = new Uint32Array(1);
+  constructor(seed: number) { this.st[0] = (seed >>> 0) || 0x9e3779b9; }
+  u32() { let x = this.st[0]; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.st[0] = x; return this.st[0]; }
   next() { return this.u32() / 4294967296; }
   bi() { return this.next() * 2 - 1; }
   range(a: number, b: number) { return a + (b - a) * this.next(); }
@@ -81,6 +82,8 @@ export class Biquad {
  */
 export class Mode {
   re = 0; im = 0; c = 1; s = 0; r = 0; amp = 0; alive = false; chirp = 0; w = 0;
+  /** Below this (|re|+|im|) the mode is done; callers with dense pools set it relative to the strike. */
+  kill = 1e-6;
   start(freq: number, decaySec: number, amp: number, sr: number, chirpPerSec = 0) {
     this.w = (TAU * freq) / sr; this.c = Math.cos(this.w); this.s = Math.sin(this.w);
     this.r = Math.exp(-1 / Math.max(decaySec * sr, 1)); this.re = 0; this.im = amp; this.alive = true;
@@ -93,7 +96,7 @@ export class Mode {
     const re = (this.re * this.c - this.im * this.s) * this.r;
     const im = (this.re * this.s + this.im * this.c) * this.r;
     this.re = re; this.im = im;
-    if (Math.abs(im) + Math.abs(re) < 1e-6) { this.alive = false; this.re = this.im = 0; }
+    if (Math.abs(im) + Math.abs(re) < this.kill) { this.alive = false; this.re = this.im = 0; }
     return im;
   }
 }

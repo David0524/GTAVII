@@ -2,6 +2,7 @@
  * Head textures -> KTX2 (Basis ETC1S, mipmapped) for GPU memory: a 2048² RGBA8 map with mips is
  * ~22 MB of VRAM; ETC1S transcodes to BC1/BC3/ETC2 at 0.5-1 byte/px (~3-6 MB).
  *   npx tsx tools/characters/ktx2.ts <id> [maps=c,o]      (public/characters/rb/<id>_<map>.webp -> .ktx2)
+ *   (garments now use the engine's shared tiers: tools/characters/ktx2-garments.ts; --garment is the older layout)
  *   npx tsx tools/characters/ktx2.ts --garment <id> [maps=c,n,r]   (public/characters/rbg, plus the _lo phone halves;
  *     normal maps go to UASTC, ETC1S blocks wreck normals; marks rbg/index.json garments[].ktx2)
  * Compressed textures can't be flipped on upload, so the image is flipped here (the runtime sets

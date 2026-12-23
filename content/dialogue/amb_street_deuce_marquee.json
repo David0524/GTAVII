@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_deuce_marquee",
+  "context": "A sign painter on a ladder, changing marquee letters.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sign_painter",
+      "emotion": "annoyed",
+      "text": "New picture Friday. Kung fu again. I'm running out of K's.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sign_painter",
+      "emotion": "dry",
+      "text": "Borrow from the Pharaoh. They're showing nothing but Swedish.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

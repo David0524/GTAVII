@@ -22,8 +22,8 @@ export function conditionWord(c: number) { return c >= 0.9 ? 'Like new' : c >= 0
 const condClass = (c: number) => (c >= 0.75 ? 'good' : c >= 0.5 ? 'fair' : 'poor');
 const conditionBar = (c: number) => `<span class="car-cond ${condClass(c)}"><span class="car-bar"><i style="width:${Math.round(c * 100)}%"></i></span><em>${conditionWord(c)}</em></span>`;
 const miles = (m: number) => `${m.toLocaleString('en-US')} mi`;
-const SWATCH: Record<string, string> = { maroon: '#6e1f2a', 'harvest gold': '#c8902c', avocado: '#6f7a3a', 'sky blue': '#6fa3c8', 'primer grey': '#8a8a86', 'midnight green': '#1f3a30', 'candy apple red': '#b3221f', 'bright yellow': '#e6c52a' };
-const paint = (colour: string) => SWATCH[colour.toLowerCase()] ?? '#777';
+const SWATCH: Record<string, string> = { maroon: '#6e1f2a', 'harvest gold': '#c8902c', avocado: '#6f7a3a', 'sky blue': '#6fa3c8', 'primer gray': '#8a8a86', 'midnight green': '#1f3a30', 'candy apple red': '#b3221f', 'bright yellow': '#e6c52a' };
+const paint = (colour: string) => SWATCH[colour.toLowerCase().replace(/\bgrey\b/g, 'gray')] ?? '#777'; // vehicles' data may still say grey
 const swatch = (colour: string) => `<i class="car-sw" style="background:${paint(colour)}" title="${esc(colour)}"></i>`;
 // 1973–80 New York base (matches the vehicles plate texture): embossed blue serial on reflective orange, NEW YORK at the bottom
 const plate = (p: string) => `<span class="car-plate">${esc(p)}<small>New York</small></span>`;
@@ -45,6 +45,8 @@ export class CarLot extends Modal {
     this.sel = ''; this.counter = null; this.accepted = false; this.locked.clear();
     this.said = this.lot.patter;
     this.show(); this.render(false);
+    // open on the first car as the hero (GTA's dealers lead with the car), his patter still the first line
+    const first = this.lot.cars[0]; if (first) { const p = this.said; this.pick(first.id); this.said = p; this.render(); }
   }
 
   private pick(carId: string) {

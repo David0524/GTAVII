@@ -298,3 +298,94 @@ Still dead, highest impact first:
 9. **Cars are known to gameplay only once you take one.** `Driving.ts:128` registers a car on entry. Parked and traffic cars aren't cover and can't be shot (tyres, engine block), and there are no gunner targets. Register them as they stream in with `g.addCar(id, x, y, z, yaw, size)` (cover and ballistics) plus `g.cars.add({id, vclass, colour, …})`, as `Driving.ts` already does. This is the rest of request 22.
 
 Wired and working live: the wallet in the HUD and pockets; `g.shops.buy`; the clothing catalogue (28 pieces at Baxter & Lowe), with brands applied to shop names; the luxury goods and homes; the carjack, which picks its method through gameplay's theft rules; the stealth objectives, through `stealthFromObjective` / `interiorWatcher` (read in the code but not played: M15 and M20 can't be reached headless); and the garage and the permit desk host.
+
+## 2026-12-03: chase feel (fb6acc88)
+- **Roadblock props:** spawn 2 radio cars and the sawhorses at `searchView().roadblocks[].cruisers` / `.sawhorses` when the `roadblock` police event fires, and remove them when the unit leaves. `roadblockLayout(x, z, yaw, width)` takes your street width.
+- **Alley volumes:** call `g.setContext({ alley: true | false })` as the player enters or leaves one. It halves police sight on him and cools heat ×1.5.
+- **UI:** the minimap reads `searchView()` for the ghost, the search circle, the cones and the cooling time. This was sent to the UI session.
+
+## 2026-12-03: world slow-motion (UI's weapon wheel)
+- `g.setTimeScale(scale, reason)` / `g.clearTimeScale(reason)`, stackable by reason (the slowest wins). `g.timeScale()` gives the effective rate. A `notice {kind:'timeScale', scale, reasons}` fires on every change.
+- Gameplay already runs its own update on the scaled clock. **Engine:** multiply the sim, physics and animation dt by `gp.g.timeScale()`, and keep UI, input and UI audio on real time. Audio may pitch-duck the world bus from the notice.
+
+## 2026-12-09: 24. Skipped time must reach the world clock (found by first-hour bot pass 8)
+After M1 ends (about 23:40 on 21 June), M2 `night_desk` is locked until its window, 21:00–23:30 from 22 June. A player can only get there by playing about 43 real minutes, because nothing in the live build skips time:
+- **Sleep and wait:** nothing in the engine calls `g.sleep(hour)` or `g.wait(hours)`. Bed markers and lobby or bench waits have no route to them. A bed or wait button should call these: `canSleep()` gives the refusal reason for the UI.
+- **The clock goes one way only:** gameplay's `sleep`/`wait`/custody/hospital skips advance gameplay's own clock (`passTime` → `TimeKeeper.advance`), but the engine's `worldClock` never hears of it.
+  - The next `setClock` feed then sends the old engine time, and gameplay stays a day ahead of the world.
+  - Missions read the engine clock, so their windows never open.
+- **Fix, one listener:** `gp.g.clock.on('timeAdvanced', (e) => { if (e.how !== 'live' && e.how !== 'hospital' && e.how !== 'custody') advanceClock(e.hours * 60); })`.
+  - Hospital and custody already advance the engine clock through `respawnAt`. Keep one owner for each, so leave those two out or drop them from `respawnAt`.
+  - Everything else (`sleep`, `wait`, `mission`) has no other path.
+- **Test:** after M1, sleep in bed to 19:00. `missions.status('mission.night_desk')` should read `available` at 21:00 on 22 June.
+
+## 2026-12-09: 25. Run narrative's trigger files (content/triggers: 24 encounters, 8 overheard conversations)
+Nothing in the live build reads `content/triggers/*.json`, so no random encounter and no overheard street talk ever fires. Gameplay now runs them as written:
+- **Load:** `g.loadContentTriggers(list, resolve)`. `list` is the parsed files. `resolve(ref)` returns world `[x, z]` for a place ref (`MissionRuntime.resolve` / `places.resolve`).
+- **Conditions:** `g.bindTriggerState({ flag: (f) => missionState.flags[f], weather: () => worldClock.weather })` for `when.flags` and `when.weather`.
+- **Firing:** each firing raises `notice {kind:'randomEvent', id, spec, spot, do}`.
+  - For `do[i].type === 'encounter'`, start it (as for `enc_ev`), then call `g.randomEventEnded(id)` when it's done.
+  - For `'overhear'`, call `audio.dialogue.overhear({ script, at: spot, radius, falloff })`, then `g.randomEventEnded(id)` when the line ends.
+- **Cooldowns:** gameplay enforces `cooldownMin` in game minutes, plus a real-time floor for repeatable overhears: 20 minutes of unpaused play, or `cooldownRealMinMin` on the trigger.
+  - It counts real time from the `update()` calls, so pauses don't count.
+  - The floor survives save and load.
+
+## 2026-12-09: 26. "Carry on" after a failed mission must leave the job (UI board 15, oversight batch 9)
+After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.update` then auto-begins it within about 0.5 s, because `start.type === 'auto' && d < 40` and the player is still standing there. GTA's convention: the marker comes back, and the player has to walk back into it.
+- **Fix in `MissionRuntime`** (engine-owned):
+  - `fail()` records `this.declined = { id, x, z, minutes }` from the player's position and the clock.
+  - In `update()`, an `auto` or `enter_interior` start for that id is skipped until the player has been more than 30 m from the fail spot, or 120 game minutes have passed.
+  - Re-entering the start radius after that begins it as usual.
+  - "Retry" (`retry()`) clears `declined` and restarts at once, as today.
+- **Talk starts** aren't affected: the giver stays, and the player has to talk again.
+- **Test:** fail M1, choose Carry on, stand still: no restart within 10 s. Walk 35 m away and back: it begins.
+
+## 2026-12-10: 27. One seed per run, and an optional fixed logic step (oversight: every bug report carries its seed)
+
+- **Today:**
+  - Sim spawns use `seed: 1974`, hard-coded in `main.ts`.
+  - Gameplay's shared `Rng(0x1974)` is fixed.
+  - The numbers-game seed comes from `Math.random`.
+  - Logic steps on the real frame time, so two runs with the same seed still diverge (2 fps headless vs 60 fps).
+- **Ask (main.ts, three lines; approved by oversight 2026-12-10, low priority behind the Mayhew reset and the Kokoro run):**
+  - `const seed = Number(params.get('seed') ?? 1974) >>> 0;`
+  - Pass it to `sim.start({ seed, … })` and `new Gameplay({ seed, … })`, which seeds its Rng and the economy.
+  - Expose `window.__T74.seed = seed`.
+- **Optional, `?fixedStep=1` (bot and test runs only; real play stays on frame time, per oversight):**
+  - Logic (sim, gameplay, missions) steps at a fixed 1/30 s, accumulated from frame time. Rendering stays per-frame.
+  - Expose `__T74.fixedStep = true`.
+  - Without it, a seed reproduces spawns and rolls but not timing.
+- **Bot:**
+  - `firstHourBot.cjs` already passes `?seed=` (BOT_SEED, default 1974).
+  - It writes `seed=N build=sha step=fixed|real seedHonoured=yes|no` as the first line of steps.md.
+- **Cosmetic `Math.random`** (particles, shards, paint, animator jitter, UI card words) can stay. It doesn't touch logic.
+
+## 2026-12-10: 28. Dialogue branches play every option (narrative pass13, P1)
+
+- `MissionRuntime.runDialogue` ignores line-level `goto`: 188 uses in 39 scripts.
+- It also reads `if` as a bare flag key, so narrative's `"!flag.x"` is always skipped.
+- The patch, plus a tested pure helper, is in `docs/patches/28_dialogue_goto.md` and `src/gameplay/meta/dialogueWalk.ts`.
+
+## 2026-12-10: 29. Witness chases resolve to one outcome (M1 o7b, Mr. Lefkowitz; narrative pass13 item 2)
+
+- **Today:** `MissionRuntime` treats a `chase` with no live target as done after 3 s. Neither `onStopped` nor `onCalled` is ever set, so the stick-up aftermath loses its lines.
+- **Gameplay now provides two calls:**
+  - `g.missionWitness(key, { ped, to, catchDistanceM, timeoutS })` sends the scripted ped to the named call box as a real witness.
+  - `g.missionWitnessOutcome(key)` returns `'pending' | 'stopped' | 'called'`. A catch within range, intimidation, a payoff or his death count as stopped. A filed report or a timeout (default 40 s) counts as called, and he still files.
+  - Tested in `mission_witness.test.ts`.
+- **Ask (engine, in the objective tick):**
+  - When a `chase` with `o.witness` begins, spawn `o.target` at `o.witness.from` and call `missionWitness(\`${mission}.${o.id}\`, { ped, to: <the call box's report-point id>, catchDistanceM: o.catchDistanceM })`.
+  - Each tick, read the outcome. On `stopped`, set `o.witness.onStopped.setFlags`; on `called`, set `onCalled.setFlags`. Either way the objective is done.
+  - Heat and the report come from the filing itself, so don't apply `onCalled.heat` a second time.
+
+## 2026-12-10: 30. The bed always says why (oversight: never a silent no)
+
+- `g.restRefusal()` returns `{ why, line, untilS } | null`:
+  - **Police near:** "Cops downstairs asking about you. Not tonight."
+  - **Police elsewhere:** "They're still out looking for you. Lie low a while."
+  - **Pursuit:** "Not with the law on your tail."
+  - **Job:** "Not now. There's work to finish."
+  - **Not home:** "This isn't your bed."
+  - `untilS` estimates how long a police search still blocks: a unit's remaining search time, or a stake-out's watch.
+- **Ask (engine, Rest action):** when `canSleep()` refuses, show `restRefusal().line` as the bed's toast instead of the generic CANT_REST text. Add "(give it a few minutes)" when `untilS` is set.
+- **Searches end on their own:** units stand down after SPEC.search (45–240 s) once he's out of sight, and a stake-out's watch ends. Staying at the scene can still get him found first, which then reads as a pursuit. Tested in `rest_refusal.test.ts`.

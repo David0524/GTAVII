@@ -24,7 +24,9 @@ test("narrative's systems content (snapshot) adapts, validates and runs", () => 
   assert.equal(c.precincts.find((p) => p.id === 'precinct.midtown_central')!.corruptibility, 0.8, 'corruptibility 4/5');
   const g = new Gameplay({ quality: 'high', content: c as any });
   g.bindPlayer({ id: 'p', lead: 'char.teddy_arce', position: () => [-742, 0, -700], aim: () => ({ origin: [0, 1.5, 0], dir: [0, 0, -1] }) });
-  assert.ok(g.inv.has('char.teddy_arce', 'item.revolver_service'), "Teddy's start revolver maps to narrative's service revolver");
+  assert.ok(!g.inv.weapons('char.teddy_arce').some((w) => w !== 'weapon.fists'), 'Teddy starts a new game unarmed (canon: Mayhew hands back his revolver in M7)');
+  assert.ok(g.reg.items.has('item.revolver_service'), "narrative's service revolver (the M7 reward) is in the catalogue");
+  g.giveItem('char.teddy_arce', 'item.revolver_service', 1);
   assert.equal(g.inv.ensure('char.teddy_arce').guns.get('weapon.revolver_service')?.tier, 'service');
   assert.equal(g.policeSys.precinctAt(-742, -700).id, 'precinct.midtown_central', 'W 31st & 7th–8th is Midtown Central');
   assert.equal(g.policeSys.precinctAt(-100, -1300).id, 'precinct.bryant_park');

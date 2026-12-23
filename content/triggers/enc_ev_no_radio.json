@@ -1,0 +1,54 @@
+{
+  "id": "trigger.enc_ev_no_radio",
+  "volume": {
+    "at": "W 25th St & 10th Ave",
+    "radius": 120,
+    "alsoAt": [
+      "W 33rd St & 10th Ave",
+      "W 37th St & 9th Ave",
+      "E 27th St & Madison Ave",
+      "W 40th St & 8th Ave",
+      "E 35th St, Madison–Park Ave"
+    ]
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "20:00",
+      "05:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "notDuringMission": true,
+    "noHeat": true,
+    "minActs": 1
+  },
+  "once": false,
+  "cooldownMin": 150,
+  "group": "random_event",
+  "groupCooldownMin": 6,
+  "groupMaxLive": 1,
+  "groupMinMFromLast": 150,
+  "do": [
+    {
+      "type": "encounter",
+      "spec": "mission.side_ev_no_radio",
+      "systemic": true,
+      "note": "Repeatable random event (narrative/tools/build_events.py). Fires at whichever spot the player is near.",
+      "traversalFrom": {
+        "markupKinds": [
+          "vault",
+          "car_hood",
+          "fence_climb",
+          "stoop"
+        ],
+        "withinM": 150,
+        "beats": [
+          3,
+          5
+        ]
+      }
+    }
+  ]
+}

@@ -94,7 +94,7 @@ piece(18, "hill_races", "Murray Hill Wagers", "job", [N, T], [1, 2, 3], "Races w
 piece(19, "corner_pocket", "Corner Pocket", "job", [ANY], [1, 2, 3], "Corner Pocket Billiards, over a W 41st St storefront (invented)", "A pool hall where the regulars hustle each other.",
       "Read the hustler (Delphine's tells), or be the hustler (Nick's money). Pool itself is a simple aim-assisted shot game.",
       ["interiors", "betting", "Read the Room tells"], "Stakes", "Aim assist on; one-touch shots.")
-piece(20, "otb_tips", "The Teletrack Tip", "job", [ANY], [2, 3], "Eighth Avenue Teletrack (invented OTB parlour)", "Cab fares and barflies whisper tips on invented races.",
+piece(20, "otb_tips", "The Teletrack Tip", "job", [ANY], [2, 3], "Eighth Avenue Teletrack (invented OTB parlor)", "Cab fares and barflies whisper tips on invented races.",
       "Cross-system: tips overheard in cab fares, bar barks and the subway grates. Bet on them at the Teletrack. Some tips are fixes, and Wurtz's unit knows which.",
       ["overheard dialogue", "betting", "police heat"], "Bets", "Menus only.")
 piece(21, "fence_wants", "Marty's Want List", "job", [ANY], [1, 2, 3], "Marty the fence, W 39th St & 9th Ave", "A fence with weekly wants: a radio, a fur (!), a camera.",
@@ -112,9 +112,9 @@ piece(24, "purse_snatch", "Snatch on Thirty-Fourth", "encounter", [ANY], [1, 2, 
 piece(25, "stuck_elevator", "Between Floors", "encounter", [ANY], [2], "Office buildings on Fifth Ave during brownouts", "A brownout traps people in an elevator.",
       "Use keys and stairwells to reach the machine room, crank the car down by hand (timing prompt), and meet who was inside (sometimes Lisle's secretary).",
       ["brownout", "interiors", "keys"], "Reward and a story contact", "Rhythm prompt; no fail state.")
-piece(26, "baby_cab", "Pennington, Fast", "encounter", [ANY], [1, 2, 3], "Anywhere; ends at Pennington General", "A woman in labour (adult) flags you down.",
-      "Drive to the hospital on the one-ways with her calling the turns between breaths. Potholes hurt; the hills help.",
-      ["driving", "one-ways", "hospital"], "A name you choose for the baby (it appears in the epilogue paper's birth notices)", "Soft timer, never fails.")
+piece(26, "cardiac_fare", "Pennington, Fast", "encounter", [ANY], [1, 2, 3], "Anywhere; ends at Pennington General", "A woman flags you down: her husband, a print-shop foreman, is grey on the bench and holding his arm.",
+      "Drive to the hospital on the one-ways with her calling the turns while he insists it's indigestion. Potholes hurt; the hills help.",
+      ["driving", "one-ways", "hospital"], "A thank-you you word yourself in the epilogue paper's personal column", "Soft timer, never fails.")
 piece(27, "monte", "Three-Card Monte", "encounter", [ANY], [1, 2, 3], "W 42nd St, the Deuce", "A cardboard-box monte game with a crowd.",
       "Spot the shills (Read the Room tells), win once, or bust it and anger the crew. Delphine reads it instantly; Nick loses on purpose to buy information.",
       ["tells", "crews", "betting"], "Cash or information", "Tap-to-pick.")
@@ -130,7 +130,7 @@ piece(31, "runaway_rack", "Runaway Rack", "encounter", [ANY], [1, 2, 3], "W 37th
 piece(32, "three_am_phone", "The Three A.M. Phone", "arc", [ANY], [2, 3], "Payphone at W 33rd St & 8th Ave", "A payphone rings at 3 a.m. every night. Nobody else will answer it.",
       "An anonymous caller feeds tips about the syndicate, each checkable (a truck, a meeting, a stash). The caller is Marjorie Kell (reveal in part 4).",
       ["payphones", "time of day", "photo mode"], "Story intel; corroboration evidence route for Branch B", "Calls are subtitled; tips are marked on the minimap only after you check them.", parts=4)
-piece(33, "old_beat", "Old Beat Favours", "lead", [T], [1, 2, 3], "Midtown Central; the old foot posts", "Kearney asks for things he can't do in uniform.",
+piece(33, "old_beat", "Old Beat Favors", "lead", [T], [1, 2, 3], "Midtown Central; the old foot posts", "Kearney asks for things he can't do in uniform.",
       "Small off-book favours (find a missing ledger page, sit with a dying informant, return a stolen bike to the right stoop) that build the 'Old Beat' special.",
       ["Teddy's specials", "relationships", "police system"], "Relationship with Kearney (unlocks report downgrades)", "Short walks and talks.")
 piece(34, "hack_license", "Getting Licensed", "lead", [T], [2], "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth", "Teddy wants his hack licence back. The city wants seven forms.",
@@ -161,7 +161,7 @@ piece(42, "last_train", "Last Train Home", "map", [ANY], [1, 2, 3], "Subway plat
       ["subway", "escort", "time of day"], "Her thanks and a business card (a future job)", "Pace-matched escort.")
 piece(43, "rizo_147", "RIZO 147", "arc", [D], [2, 3], "Subway cars, the passage, a rooftop", "A graffiti writer wants his best piece photographed before the Transit Authority buffs it.",
       "Find his whole-car piece on a moving train by timing station arrivals, photograph it, and protect his sketchbook from a rival crew. It's about art, not vandalism glamour.",
-      ["subway", "photo mode", "time of day"], "His piece on the Ticker's front page; a tag on a lead's home wall", "Train times on the HUD; auto-frame.", parts=3)
+      ["subway", "photo mode", "time of day"], "His piece on the Ticker's front page; a tag on a lead's home wall", "Train times on the HUD from sim paintTrain(line, dir, artId, car), which returns each station and time; subwayTrains() for platform rendering; auto-frame.", parts=3)
 piece(44, "water_tank_radio", "The Water-Tank Voice", "map", [ANY], [2, 3], "A rooftop water tank near W 36th St & 9th Ave",
       "Someone is living in a rooftop water tank, and leaving clues about the block on chalked rooftops.",
       "A rooftop clue hunt across the walk-ups: read the chalk, climb the right stairwell, and find not a watcher but a love story: an out-of-work set painter painting a giant mural on the inside of the tank for the woman across the air shaft, who has never seen him. Deliver his invitation, or don't. (Reframed 2 Dec: no shared shape with Sully; no radio content.)",
@@ -221,13 +221,14 @@ DLG = {
  "dlg.side_ticker_1": [("npc.ticker_editor", "rapid", "Ten bucks a print. Seventy-five if you beat the press car. Never the dead. I mean it."),
                        ("npc.ticker_editor", "rapid", "Radio's on. Listen to the cops. They'll tell you where the news is.")],
  "dlg.side_hack_fare": [("npc.cab_fare_businessman", "brisk", "Left on Thirty-Fourth. Down Eighth. Here. Keep the change, you know the streets.")],
- "dlg.side_postcards": [("char.odessa_pruitt", "quiet", "'Marseille, 1947. Shipmate: the sea is fine. The coffee is a crime.' That's Walter."),
+ "dlg.side_postcards": [("char.odessa_pruitt", "quiet", "'Marseille, 1921. Now I put garlic in everything. Sorry, crew.' That's Walter."),
                         ("char.odessa_pruitt", "moved", "Put it on the wall, Mr. Arce. Next to the radio. He'd like the company.")]}
 for x in P:
     if x["id"] in SPECS:
         spec = {"id": x["id"].replace("side.", "mission.side_"), "kind": "side", "title": x["title"], "number": None,
                 "leads": x["leads"], "acts": x["acts"], "objectives": SPECS[x["id"]], "fail": [], "checkpoints": [SPECS[x["id"]][1]["id"]],
                 "rewards": {"text": x["reward"]}, "where": x["where"], "systems": x["systems"], "mobile": x["mobile"], "rank": x["rank"], "slice": True}
+        if x["id"] == "side.hollis_postcards": spec["collectibles"] = "content/collectibles/hollis_postcards.json"   # card spots (build_strangers.py)
         (OUT / f"{x['id'].split('.', 1)[1]}.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n")
 for sid, lines in DLG.items():
     d = {"id": sid, "context": "N4b slice side content.", "lines": [{"id": f"l{i + 1}", "speaker": s, "emotion": e, "text": t} for i, (s, e, t) in enumerate(lines)]}

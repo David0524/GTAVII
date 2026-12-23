@@ -24,13 +24,13 @@
       "id": "l4",
       "speaker": "char.gordon_whitlock",
       "emotion": "cool",
-      "text": "And Nick? Someone suggested your vault is… popular collateral. Rumours."
+      "text": "And Nick? Someone suggested your vault is… popular collateral. Rumors."
     },
     {
       "id": "l5",
       "speaker": "char.nick_varelas",
       "emotion": "cold",
-      "text": "Rumours from a man in a white suit, I'd guess."
+      "text": "Rumors from a man in a white suit, I'd guess."
     }
   ]
 }

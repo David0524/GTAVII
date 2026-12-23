@@ -44,3 +44,33 @@ test('retry (gameplay request 20): checkpoint at start, mid-objective resume, he
   rt2.fail('Wasted'); log.length = 0; rt2.retry(null); await new Promise((r) => setTimeout(r, 0)); await new Promise((r) => setTimeout(r, 0));
   assert.ok(!log.includes('say l1'), `heard lines skipped on retry: ${log.join(',')}`);
 });
+
+test('Carry on (request 26): a failed auto-start job waits until the player has walked 30 m away; retry still works', async () => {
+  const at = places.resolve('Broadway & W 34th St')!;
+  const def: MissionDef = { id: 'mission.test_carry', title: 'Carry', start: { type: 'auto', at: 'Broadway & W 34th St' },
+    objectives: [{ id: 'o1', type: 'goto', to: 'Broadway & W 31st St' }] };
+  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
+  const p = { x: at.x, z: at.z + 10, lead: 'char.teddy_arce', inCar: false, interior: null as string | null };
+  const clock = { minutes: 720, date: '1974-06-21' };
+  const host: MissionHost = {
+    player: () => p, clock: () => clock, state: () => st, loadDialogue: async () => ({ lines: [] }), say: async () => {}, choose: async () => '0',
+    objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {},
+  };
+  const rt = new MissionRuntime(host, places, new Map([[def.id, def]]), [], placeRecs);
+  const tick = async (n: number) => { for (let k = 0; k < n; k++) { rt.update(0.5); await new Promise((r) => setTimeout(r, 0)); } };
+  await tick(2);
+  assert.equal(rt.active?.def.id, def.id, 'auto start');
+  rt.fail('Wasted');
+  await tick(20); // 10 s standing in the start radius
+  assert.equal(rt.active, null, 'Carry on: no restart while standing there');
+  p.z = at.z + 45; await tick(2); // walked off (35 m from the fail spot)
+  assert.equal(rt.active, null);
+  p.z = at.z + 10; await tick(2); // and back
+  assert.equal(rt.active?.def.id, def.id, 'begins again on the way back in');
+  // two game hours also clear it
+  rt.fail('Wasted'); await tick(4); assert.equal(rt.active, null);
+  clock.minutes += 121; await tick(2);
+  assert.equal(rt.active?.def.id, def.id, 'two game hours later');
+  // retry is unaffected
+  rt.fail('Wasted'); assert.ok(rt.retry(null)); assert.equal(rt.active?.def.id, def.id);
+});

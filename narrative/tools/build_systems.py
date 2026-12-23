@@ -105,22 +105,22 @@ SV = [
      ["Pigeons are the only New Yorkers who always come home.", "That's Admiral Nelson. Blue bar, white band. He's smarter than the mayor.", "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."],
      "Small, wiry, a captain's cap, binoculars, a feed bag, forearms freckled with old scratches", note="Pigeons (user: 'Definitely should be some pigeons'). Side arc rank 1."),
 ]
-W("cast_service.json", {"_note": "Service-tier characters for systems (precincts, lawyer, bail, hospital, homes, cars). Lighter sheets than the main cast. Names checked for famous namesakes only.", "characters": SV})
+W("cast_service.json", {"_note": "Service-tier characters for systems (precincts, lawyer, bail, hospital, homes, cars). Lighter sheets than the main cast. Names checked for famous namesakes only.", "characters": [c for c in SV if c["id"] not in __import__("build_cast_side").PROMOTED]})
 
 # ------------------------------------------------------------------ items: weapons (invented makers), ammo, consumables, keys, evidence
 weapons = {"_note": "Invented makers and models by tier (street / service / quality). No real makers, models or trademarks. Stats are Gameplay's; narrative gives names, period price, flavour and where it's found. No functional or instructional detail (content rule 6).",
- "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Mercer", "Boone", "Delacroix"]],
+ "makers": [{"name": n, "check": WEAK} for n in ["Hartwell Arms", "Ferrante Arms", "Lyle-Brandt", "Akers", "Halvorsen", "Boone", "Delacroix"]],
  "weapons": [
   {"id": "item.akers_25_vestpocket", "name": "Akers .25 “Vestpocket”", "tier": "street", "class": "pocket pistol", "price": 25, "where": ["fences", "the Deuce (street sale)"], "flavour": "Fits in a sock. Misses in a sock."},
   {"id": "item.boone_22_parlor", "name": "Boone .22 “Parlor”", "tier": "street", "class": "small revolver", "price": 30, "where": ["pawnshops"], "flavour": "Grandfather's target gun, pawned twice."},
-  {"id": "item.mercer_38_pocketbook", "name": "Mercer .38 “Pocketbook”", "tier": "street", "class": "snub-nose revolver", "price": 45, "where": ["fences", "Delphine's bag (start of game)"], "flavour": "Delphine's. Five shots, short barrel, heavy for its size."},
+  {"id": "item.mercer_38_pocketbook", "name": "Halvorsen .38 “Pocketbook”", "tier": "street", "class": "snub-nose revolver", "price": 45, "where": ["fences", "Delphine's bag (start of game)"], "flavour": "Delphine's. Five shots, short barrel, heavy for its size."},
   {"id": "item.revolver_service", "name": "Hartwell .38 “Patrolman”", "tier": "service", "class": "service revolver", "price": 110, "where": ["M7 (Mayhew returns Teddy's)", "the gun shop on W 38th St"], "flavour": "Six shots, four-inch barrel. Teddy's old service piece, oiled by Mayhew for two years."},
   {"id": "item.ferrante_12_farmhand", "name": "Ferrante 12-gauge “Farmhand”", "tier": "service", "class": "pump shotgun", "price": 95, "where": ["the gun shop", "the Carriers' garage (looted)"], "flavour": "Built for Ohio barns, sold on Ninth Avenue."},
   {"id": "item.lyle_brandt_45_commissioner", "name": "Lyle-Brandt .45 “Commissioner”", "tier": "quality", "class": "automatic pistol", "price": 210, "where": ["Lisle's security (looted)", "a fence's special order"], "flavour": "Heavy, accurate, expensive. Rich men's bodyguards carry it."},
   {"id": "item.delacroix_9_continental", "name": "Delacroix 9mm “Continental”", "tier": "quality", "class": "automatic pistol", "price": 240, "where": ["Nick's desk drawer (unloaded, since 1956)"], "flavour": "European, elegant. Nick bought it to feel like a man who'd use it."},
   {"id": "item.hartwell_30_longshot", "name": "Hartwell .30 “Longshot”", "tier": "quality", "class": "hunting rifle", "price": 160, "where": ["the gun shop (permit required)"], "flavour": "A deer rifle in a city with no deer."},
   {"id": "item.straight_razor", "name": "Straight razor", "tier": "melee", "class": "blade", "price": 4, "where": ["barber supply", "Delphine (start)"], "flavour": "Her father's, from Wilmington."},
-  {"id": "item.tire_iron", "name": "Tyre iron", "tier": "melee", "class": "blunt", "price": 3, "where": ["any truck", "hardware store"]},
+  {"id": "item.tire_iron", "name": "Tire iron", "tier": "melee", "class": "blunt", "price": 3, "where": ["any truck", "hardware store"]},
   {"id": "item.nightstick", "name": "Nightstick", "tier": "melee", "class": "blunt", "price": 0, "where": ["Teddy's footlocker"], "flavour": "Teddy kept it. Nobody asked for it back."},
   {"id": "item.crowbar", "name": "Crowbar", "tier": "melee", "class": "blunt/tool", "price": 4, "where": ["hardware store"], "flavour": "Opens crates and arguments."},
   {"id": "item.bat", "name": "Softball bat", "tier": "melee", "class": "blunt", "price": 6, "where": ["sporting goods", "Penn South"]}]}
@@ -139,7 +139,7 @@ W("items/consumables.json", {"items": [
   {"id": "item.subway_token", "name": "Subway token", "price": 0.35}, {"id": "item.newspaper", "name": "Newspaper", "price": 0.15, "effect": "reveals map tips (discovery)"},
   {"id": "item.film_pack", "name": "Instant-camera film pack", "price": 4.50, "effect": "10 photos (Delphine)"}, {"id": "item.dime", "name": "Dime (payphone)", "price": 0.10}]})
 W("items/quest.json", {"_note": "Carried quest items for activities and side quests (not weapons or evidence).", "items": [
-  {"id": "item.film_reel", "name": "Film reel (1947 picture)"}, {"id": "item.flashlights", "name": "Box of flashlights"},
+  {"id": "item.film_reel", "name": "Film reel (1947 picture)"}, {"id": "item.sugar_cubes", "name": "Sugar cubes (lunch-counter bowl)"}, {"id": "item.summons", "name": "A summons in a manila envelope"}, {"id": "item.tin_bird", "name": "Wind-up tin bird"}, {"id": "item.strobe_case", "name": "Steel strobe case (40 lb)"}, {"id": "item.sample_hat", "name": "Milliner's sample hat"}, {"id": "item.showroom_shoe", "name": "A fit model's shoe"}, {"id": "item.side_of_beef", "name": "Side of beef (200 lb)"}, {"id": "item.laundry_bag", "name": "A bag of bowling shirts"}, {"id": "item.chewing_gum", "name": "Pack of chewing gum"}, {"id": "item.shopping_bag", "name": "A shopping bag (new shoes)"}, {"id": "item.car_radio", "name": "An 8-track car radio"}, {"id": "item.fire_extinguisher", "name": "Diner's fire extinguisher"}, {"id": "item.flashlights", "name": "Box of flashlights"},
   {"id": "item.flower_order", "name": "Flower order (Moretti)"}, {"id": "item.garment_racks", "name": "Garment racks"},
   {"id": "item.ice_candles", "name": "Ice and candles (brownout relief)"}, {"id": "item.money_order", "name": "Postal money order"},
   {"id": "item.paper_bundle", "name": "Newspaper bundle (bulldog edition)"}, {"id": "item.slips", "name": "Numbers slips"},
@@ -171,12 +171,52 @@ shops = {"_note": "Shops and 1974 prices (narrative content; Gameplay builds the
   {"id": "shop.penny_lantern", "biz": "biz.penny_lantern", "type": "diner", "sells": ["item.coffee", "item.diner_meal"]},
   {"id": "shop.baxter_lowe_menswear", "biz": "biz.baxter_lowe", "type": "clothing", "sells": ["suit $65", "sport coat $38", "shirt $8", "slacks $14", "shoes $25", "hat $12", "raincoat $30"], "note": "Wardrobe changes defeat descriptions (CORE_SYSTEMS)."},
   {"id": "shop.eighth_ave_outlet", "name": "Eighth Avenue Clothing Outlet", "at": "8th Ave & W 36th St", "type": "clothing", "sells": ["windbreaker $9", "jeans $11", "T-shirt $3", "sneakers $12", "wig $15", "sunglasses $5"], "check": GEN},
-  {"id": "shop.eighth_ave_loan", "biz": "biz.pawn_8th", "type": "pawn", "sells": ["item.boone_22_parlor", "watches", "radios", "item.film_pack"], "buys": ["watches", "jewellery", "radios", "cameras"]},
+  {"id": "shop.eighth_ave_loan", "biz": "biz.pawn_8th", "type": "pawn", "sells": ["item.boone_22_parlor", "watches", "radios", "item.film_pack"], "buys": ["watches", "jewelry", "radios", "cameras"]},
   {"id": "shop.krause_hardware", "biz": "biz.krause", "type": "hardware", "sells": ["item.crowbar", "item.tire_iron", "item.candles", "flashlight $3", "bolt cutters $9", "fan $16"]},
-  {"id": "shop.newsstand_herald", "name": "Herald Square newsstand", "at": "W 34th St & Broadway", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "item.subway_token", "maps 50¢"], "check": GEN},
+  {"id": "shop.newsstand_herald", "name": "Herald Square newsstand (sidewalk kiosk)", "at": "W 34th St & Broadway", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "street map 50¢", "chewing gum 10¢"], "check": GEN},
   {"id": "shop.drugstore_34", "name": "All-night drugstore", "at": "W 34th St & 7th Ave", "type": "drugstore", "sells": ["item.first_aid", "item.aspirin", "item.film_pack"], "check": GEN},
   {"id": "shop.liquor_9th", "name": "Ninth Avenue Wines & Liquors", "at": "W 38th St & 9th Ave", "type": "liquor", "sells": ["bottle of rye $4.50", "bottle of wine $2.50", "item.ice"], "check": GEN},
-  {"id": "shop.gun_shop_38", "name": "Wexler Sporting Arms (licensed)", "at": "W 38th St & 8th Ave", "type": "guns", "sells": ["item.revolver_service", "item.ferrante_12_farmhand", "item.hartwell_30_longshot", "ammo"], "check": WEAK, "note": "A licensed dealer; New York's strict permit law is flavour (a permit card is needed)."}]}
+  {"id": "shop.gun_shop_38", "name": "Wexler Sporting Arms (licensed)", "at": "W 38th St & 8th Ave", "type": "guns", "sells": ["item.revolver_service", "item.ferrante_12_farmhand", "item.hartwell_30_longshot", "ammo"], "check": WEAK, "note": "A licensed dealer; New York's strict permit law is flavor (a permit card is needed)."},
+  # counters keyed by interiors' markers (UI/interiors ask, 10 Dec)
+  {"id": "shop.newsstand_herald_mezz", "name": "Herald Square station newsstand", "at": "interior.herald_sq_station", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "candy bar 15¢", "chewing gum 10¢"], "check": GEN},
+  {"id": "shop.token_booth_herald", "name": "Herald Square token booth", "at": "interior.herald_sq_station", "type": "token_booth", "sells": ["item.subway_token"], "check": GEN, "note": "Tokens only, 35¢; the clerk makes change and nothing else."},
+  {"id": "shop.pennsylvania_cigar", "name": "Hotel Pennsylvania cigar counter", "at": "loc.hotel_pennsylvania", "type": "newsstand", "sells": ["item.cigarettes", "item.newspaper", "cigar 25¢", "pipe tobacco 60¢", "chewing gum 10¢"], "check": GEN},
+  {"id": "shop.penn_concourse_news", "name": "Penn Station concourse newsstand", "at": "interior.penn_station_concourse", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "magazine 60¢", "candy bar 15¢", "street map 50¢"], "check": GEN},
+  {"id": "shop.penn_8th_news", "name": "Penn Station Eighth Avenue newsstand", "at": "interior.penn_station_concourse", "cell": "penn_8th_ave_entrance", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "candy bar 15¢"], "check": GEN},
+  {"id": "shop.token_booth_penn", "name": "Penn Station IND token booth", "at": "interior.penn_station_concourse", "type": "token_booth", "sells": ["item.subway_token"], "check": GEN, "note": "On the IND mezzanine above the platform; tokens only, 35¢."},
+  {"id": "shop.penn_coffee", "name": "Penn Station concourse coffee shop", "at": "interior.penn_station_concourse", "type": "diner", "sells": ["item.coffee", "item.pie", "cruller 20¢", "ham on a roll 95¢"], "check": GEN},
+  {"id": "shop.penn_nadine_franks", "name": "Nadine's hot dogs", "at": "interior.penn_station_concourse", "type": "food_counter", "sells": ["hot dog 45¢", "orange drink 25¢", "knish 40¢"], "check": GEN},
+  {"id": "shop.arden_lobby_bar", "name": "Arden lobby bar", "at": "interior.arden_lobby", "type": "bar", "sells": ["item.beer", "item.whiskey", "highball $1.25"], "check": GEN, "note": "Rita Haines's bar (cast); story scenes use it too, so it stays open outside missions only."},
+  {"id": "shop.velvet_moon_concession", "name": "Velvet Moon concession stand", "at": "interior.velvet_moon_lobby", "type": "concession", "sells": ["popcorn 35¢", "soda 30¢", "candy bar 25¢"], "check": GEN, "note": "Grindhouse markup: a dime over the street."}]}
+# Counter keepers and greetings (engine ask via gameplay, 2 Dec 2026): `keeper` is a display name, `greeting` one line
+# the keeper says when the shop UI opens. Invented people; adults; no brands.
+KEEPERS = {
+  "shop.royal_cafeteria": ("Hector at the steam table", "Tray's on the left, hon. Coffee's on the house if you don't complain."),
+  "shop.fifth_ave_luncheonette": ("Mrs. Halloran", "Sit anywhere that isn't sticky. Tuna's fresh. Fresh-ish."),
+  "shop.penny_lantern": ("Stavros", "Night owl special till four. Eggs any way, as long as it's scrambled."),
+  "shop.baxter_lowe_menswear": ("Mr. Feeney, menswear", "Sir looks like a forty-two long who's been wearing a forty."),
+  "shop.eighth_ave_outlet": ("Rudy", "Everything on the rack is a bargain. Some of it was even made this year."),
+  "shop.eighth_ave_loan": ("Marty Shapiro", "Buying or selling? Either way, I'm the one who sets the price."),
+  "shop.krause_hardware": ("Otto Krause", "Ja, ja. Tell me what's broken. Everything in this city is broken."),
+  "shop.newsstand_herald": ("Mickey", "Paper's fifteen cents. Directions are free, and wrong."),
+  "shop.drugstore_34": ("Mr. Ruiz, pharmacist", "Aspirin, bandages, film. Whatever happened, I didn't see it."),
+  "shop.liquor_9th": ("Danny", "Ice in the back, rye on the shelf. Cash only, no long stories."),
+  "shop.gun_shop_38": ("Mr. Wexler", "Permit card first, please. Then we talk like gentlemen."),
+  "shop.newsstand_herald_mezz": ("Sal", "Paper, gum, a candy bar. Tokens are at the booth, don't ask me."),
+  "shop.token_booth_herald": ("the token clerk", "Thirty-five cents. Exact change makes my night."),
+  "shop.pennsylvania_cigar": ("Mr. Abelson", "Cigars on the left, papers on the right, opinions behind the counter."),
+  "shop.penn_concourse_news": ("Lou", "Train's in nine minutes. Buy a paper, it's a long nine minutes."),
+  "shop.penn_8th_news": ("Benny", "Paper? Candy? Last chance before the A train."),
+  "shop.token_booth_penn": ("the token clerk", "One token or two? Thirty-five each, no bills over five."),
+  "shop.penn_coffee": ("Gloria", "Coffee's hot, crullers are yesterday's. Sit or stand, the same price."),
+  "shop.penn_nadine_franks": ("Nadine", "Mustard, onions, both? Decide before the eight-ten leaves."),
+  "shop.arden_lobby_bar": ("Rita Haines", "What'll it be? And don't say 'surprise me.' Nothing surprises me."),
+  "shop.velvet_moon_concession": ("Earlene", "Popcorn's fresh as Tuesday. The picture's older."),
+}
+for _s in shops["shops"]:
+    _k = KEEPERS[_s["id"]]
+    assert len(_k[1]) <= 90, _k
+    _s["keeper"], _s["greeting"] = _k
 W("shops.json", shops)
 
 # ------------------------------------------------------------------ crews and territories (all adults; multi-ethnic; defined by trade)
@@ -199,7 +239,7 @@ W("economy.json", {"_note": "Free-roam money (user: 'Make sure there's a way for
   {"id": "econ.fences", "who": "The Eighth Avenue Loan Office; Marty the fence (invented, W 39th & 9th)", "where": ["biz.pawn_8th", "W 39th St & 9th Ave"], "pays": "30–50% of value", "wants": "a weekly want list: watches, radios, a fur (!), cameras"},
   {"id": "econ.chop_shop", "who": "The Dyer Avenue Dukes' chop shop", "where": "W 36th St & 9th Ave (garage)", "pays": "$100–600 per car on the weekly list", "note": "Car theft is Gameplay's system; narrative gives the list and the owner, 'Cuffs' Delaney (invented)."},
   {"id": "econ.numbers", "who": "char.earl_poole", "where": "loc.poole_shine", "pays": "runner pay $10 a day; the street number is the last three digits of the track handle printed in the paper (no legal daily number until 1980)", "links": "activity.numbers_slips"},
-  {"id": "econ.otb", "name": "OTB parlour (invented branch: 'Eighth Avenue Teletrack')", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
+  {"id": "econ.otb", "name": "OTB parlor (invented branch: 'Eighth Avenue Teletrack')", "where": "8th Ave & W 37th St", "pays": "bets on invented race cards", "races": ["Aqueduct-style card at 'Belmar Downs' (invented track)"], "note": "Off-track betting existed in NYC from 1971 as a public corporation; the parlour and races here are invented."},
   {"id": "econ.card_games", "where": ["Kafeneio Kastoria (tavli and cards)", "the Shamrock Rail back room (poker, cops)", "a pool hall over a W 41st St storefront (invented: Corner Pocket Billiards)"], "pays": "stake-based"},
   {"id": "econ.fight_cards", "where": "Madison Square Garden (invented fighters)", "pays": "bets; Teddy can work the door", "fighters": ["'Iron' Eddie Mallory", "Benny 'The Bell' Okoro", "Ray 'Sailor' Dempster", "Luis 'Cha-Cha' Ortiz"]},
   {"id": "econ.businesses_for_sale", "items": [
@@ -261,7 +301,7 @@ pool("barks.police_radio", "Dispatch ('Central') and car chatter: the main heat 
  ("description_vague", "flat", "Description's vague, Central. A woman, dark coat. That's all we've got."),
  ("description_vague", "wry", "Witness says 'a guy'. Just 'a guy'. Thanks, Central."),
  ("description_teddy", "flat", "Witness says he looked like a cop. Walked like a cop. Says he's no cop."),
- ("description_nick", "flat", "Heavy-set male, expensive suit, grey hair, big black sedan. Real memorable."),
+ ("description_nick", "flat", "Heavy-set male, expensive suit, gray hair, big black sedan. Real memorable."),
  ("escalate", "urgent", "Central to all cars: officer down, {street} and {avenue}. All units respond."),
  ("escalate", "urgent", "Central, we need a second car. Suspect is armed."),
  ("search", "flat", "Car one-four, canvass the block. Check the doorways and the subway."),
@@ -328,8 +368,8 @@ pool("barks.route_calls", "No-GPS route call-outs (goto.routeCalledBy). Every vo
  ("cabbie", "easy", "Hang a left on {street}, kid."), ("cabbie", "easy", "Right on {street}. Easy. Mind the hydrant."), ("cabbie", "easy", "Left on {avenue}. Faster than it looks."),
  ("cabbie", "easy", "Swing right on {avenue}. Ride the lights."), ("cabbie", "wry", "Broadway does what it wants. Stay on {avenue}."),
  ("cabbie", "easy", "Pull up by the hydrant. Nobody tickets a hack at the hydrant."),
- ("labour", "strained", "Left. On {street}. Hurry. Please hurry."), ("labour", "strained", "Right on {street}! Right! Don't brake so hard!"),
- ("labour", "strained", "Left on {avenue}. Breathe. Breathe and drive."), ("labour", "strained", "Right on {avenue}. Pennington's on Ninth. Go!"),
+ ("emergency", "strained", "Left. On {street}. Hurry. Please hurry."), ("emergency", "strained", "Right on {street}! Right! Don't brake so hard!"),
+ ("emergency", "strained", "Left on {avenue}. Stay awake, Artie. Left!"), ("emergency", "strained", "Right on {avenue}. Pennington's on Ninth. Go!"),
  ("odessa", "steady", "Slowly, Mr. Arce. Left at {street}. I'm in no hurry. You are."), ("odessa", "steady", "Right on {street}. Mind the old man on the corner. That's me in ten years."),
  ("odessa", "steady", "Left onto {avenue}, if you please."), ("odessa", "dry", "Right on {avenue}. Gently. I'm not a sack of laundry."),
  ("delphine", "brisk", "Left on {street}. Rule nine: never the obvious way."), ("delphine", "brisk", "Right on {street}. Quick, before the light."),
@@ -356,8 +396,8 @@ _pr["audio"] = {"filter": "1970s police two-way radio: band-limited 300-3000 Hz,
 _rc = json.loads((C / "barks" / "route_calls.json").read_text())
 _rc["voiceByPassenger"] = {"npc.cab_fare_businessman": "fare", "npc.cab_fare_night_worker": "fare", "npc.cab_fare_tourist": "fare_tourist",
     "npc.cab_driver": "cabbie", "char.delroy_tate": "cabbie", "char.odessa_pruitt": "odessa", "char.delphine_moore": "delphine",
-    "char.nick_varelas": "nick", "side.baby_cab": "labour", "default": "fare"}
-_rc["voiceNote"] = "Keyed by the passenger's cast id. 'side.baby_cab' overrides to 'labour' for that quest only. Leads riding as passengers in another lead's car use their own voice."
+    "char.nick_varelas": "nick", "side.cardiac_fare": "emergency", "default": "fare"}
+_rc["voiceNote"] = "Keyed by the passenger's cast id. 'side.cardiac_fare' overrides to 'emergency' for that quest only. Leads riding as passengers in another lead's car use their own voice."
 W("barks/route_calls.json", _rc)
 
 pool("barks.combat", "Generic enemy and ally combat barks (crews, stick-up men, security). No slurs.", [
@@ -369,7 +409,7 @@ pool("barks.combat", "Generic enemy and ally combat barks (crews, stick-up men, 
  ("ally_delphine", "cold", "Rule twenty-five: don't miss."), ("ally_teddy", "flat", "Drop it. Drop it and walk away."), ("ally_nick", "panicked", "I'm paying you men! Do something!")])
 pool("barks.surrender", "Surrender and arrest lines (player-side and NPC-side).", [
  ("npc_surrender", "panicked", "Okay! Okay! I give up! Don't shoot!"), ("npc_surrender", "tired", "Fine. You win. Can I keep my hat?"),
- ("npc_surrender", "scared", "I got kids! I got kids in Queens!"), ("npc_surrender", "bitter", "Go ahead. Call the cops. They work for Wurtz anyway."),
+ ("npc_surrender", "scared", "I got a family! A family in Queens!"), ("npc_surrender", "bitter", "Go ahead. Call the cops. They work for Wurtz anyway."),
  ("player_arrest_teddy", "tired", "I know the drill, officer. Hands on the car."), ("player_arrest_teddy", "dry", "Tell Kearney I said hello."),
  ("player_arrest_delphine", "cold", "Cuff me gentle. These wrists earn a living."), ("player_arrest_delphine", "dry", "Brannock's badge says married. Yours?"),
  ("player_arrest_nick", "indignant", "Do you know who I am? …That's a no. Call my lawyer."), ("player_arrest_nick", "tired", "Everybody gets paid, officer. Name your number."),

@@ -13,8 +13,9 @@
     {
       "from": "09:00",
       "to": "22:00",
-      "area": "Bryant Park benches, the Library steps",
-      "activity": "loiter"
+      "area": "Bryant Park",
+      "activity": "loiter",
+      "where": "Bryant Park benches, the Library steps"
     }
   ],
   "density": {
@@ -23,5 +24,6 @@
   },
   "barks": "barks.park",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

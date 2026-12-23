@@ -11,7 +11,7 @@
  * Instances are re-sorted by distance twice a second (a few thousand items: microseconds).
  */
 import * as THREE from 'three/webgpu';
-import { positionLocal, uniform, vec3, float, sin, instanceIndex, hash, mx_noise_float, positionWorld, mix, fract, uv, step, attribute } from 'three/tsl';
+import { positionLocal, uniform, vec3, float, sin, instanceIndex, hash, mx_noise_float, positionWorld, mix, fract, uv, step, attribute, fwidth, smoothstep } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { streetLightUniforms } from './StreetLights';
@@ -59,11 +59,27 @@ export class Parks {
   private t = 0;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
   private ground: number[] = [];
+  /** vegetation stream's tree renderer (ENGINE_REQUESTS "From vegetation: 1"), when its module exists and ?veg is not 0;
+   *  the blob trees below stay as the fallback */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private trees: any = null;
 
   constructor(private quality: QualitySettings) { this.root.name = 'parks'; }
 
-  async load(url: string) {
+  async load(url: string, renderer?: THREE.Renderer) {
     this.data = await (await fetch(url)).json();
+    if (new URLSearchParams(location.search).get('veg') !== '0') {
+      // optional module: import.meta.glob resolves to {} until src/vegetation/TreeField.ts is merged
+      const mods = import.meta.glob('../vegetation/TreeField.ts');
+      const load = Object.values(mods)[0];
+      if (load) try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { TreeField } = (await load()) as any;
+        const tf = new TreeField(this.quality, this.data.trees, { time: parkUniforms.time, wind: parkUniforms.wind });
+        await tf.load(url.replace(/parks\.json$/, ''), renderer);
+        this.trees = tf; this.root.add(tf.root);
+      } catch (e) { console.warn('[parks] vegetation TreeField failed, blob trees instead', e); this.trees = null; }
+    }
     const T = this.data.trees; const n = T.length;
     this.ground = T.map(([x, z]) => heightAt(x, z) + CURB_HEIGHT);
 
@@ -87,7 +103,8 @@ export class Parks {
     for (const im of [this.trunks, this.canopy, this.canopyFar]) { im.count = 0; im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; }
     this.root.add(this.trunks, this.canopy, this.canopyFar);
 
-    this.root.add(this.buildBenches(), this.buildLamps(), this.buildRails());
+    // vegetation 3: exteriors' kit benches, acorn lamps and hoop fences, placed by vegetation's ParkDressing, replace these
+    if (!this.trees?.dressesPark) this.root.add(this.buildBenches(), this.buildLamps(), this.buildRails());
   }
 
   private buildBenches(): THREE.Object3D {
@@ -125,7 +142,10 @@ export class Parks {
     geo.setAttribute('spanLen', lenAttr);
     const mat = new THREE.MeshStandardNodeMaterial({ color: 0x141614, roughness: 0.6, metalness: 0.4, side: THREE.DoubleSide, alphaTest: 0.5 });
     const u = uv().x, v = uv().y;
-    const picket = step(0.62, fract(u.mul(attribute('spanLen', 'float')).div(0.12)));
+    const px = u.mul(attribute('spanLen', 'float')).div(0.12);
+    // pickets closer than ~3 px apart alias into moire (exteriors board, Low, the Madison Sq rail): the stripes fade to a
+    // solid panel as their screen frequency rises (fwidth of the picket coordinate)
+    const picket = step(0.62, fract(px)).max(smoothstep(0.25, 0.5, fwidth(px)));
     mat.opacityNode = picket.max(step(0.9, v)).max(step(v, 0.08));
     const mesh = new THREE.InstancedMesh(geo, mat, R.length);
     R.forEach(([x0, z0, x1, z1], i) => {
@@ -138,8 +158,9 @@ export class Parks {
   }
 
   /** Re-sort trees into near/far instance sets around the camera (twice a second) and advance the wind. */
-  update(dt: number, cam: THREE.Vector3) {
+  update(dt: number, cam: THREE.Vector3, camera?: THREE.Camera) {
     parkUniforms.time.value += dt;
+    if (this.trees) { this.trees.update(dt, cam, camera); return; }
     if ((this.t -= dt) > 0 || !this.data) return;
     this.t = 0.5;
     const near = this.quality.name === 'low' ? 160 : this.quality.name === 'medium' ? 260 : 400, far = this.quality.name === 'low' ? 700 : 1400;
@@ -158,7 +179,7 @@ export class Parks {
     this.trunks.count = this.canopy.count = nN; this.canopyFar.count = nF;
     for (const im of [this.trunks, this.canopy, this.canopyFar]) im.instanceMatrix.needsUpdate = true;
   }
-  get stats() { return { trees: this.data?.trees.length ?? 0, near: this.canopy?.count ?? 0, far: this.canopyFar?.count ?? 0 }; }
+  get stats() { return { trees: this.data?.trees.length ?? 0, near: this.canopy?.count ?? 0, far: this.canopyFar?.count ?? 0, ...(this.trees ? { veg: this.trees.stats } : {}) }; }
 }
 
 function mergeColored(parts: [THREE.BufferGeometry, THREE.Color][]): THREE.BufferGeometry {

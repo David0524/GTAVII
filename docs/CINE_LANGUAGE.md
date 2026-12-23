@@ -68,3 +68,15 @@ Our period source is 1970s New York street cinema shot on 35 mm. It means long l
 - Every speaking line gets lips: `"lips": "auto"` reads the line's lip-sync file. Characters generates estimates from text until there is audio.
 - Every close and choice hold gets a look target (the other actor or a point) and at least one expression key.
 - Blinks always run.
+
+## Film pipeline (RENDER_TARGET_GTA6 film row: engine + UI)
+The engine's post stack is the 1974 film look (bloom, halation, the grade by time of day, vignette, grain). Under a cutscene, cinematics drives it through `host.post.set()` every frame and `reset()` at the end:
+- **Lens:** `focalMm` and `fStop` from the camera key, with a physical circle of confusion around `dofFocusM` (the key's focus distance, or the subject's). Closes at f/2.8 fall off fast; wides at f/4–5.6 hold the street. Racks are focus keys, not cuts.
+- **Exposure:** `exposureEV` biases the engine's metered exposure per scene or shot. Interiors at night sit at −0.5 to −0.7 EV so one lamp reads as one lamp. Never ride exposure inside a shot.
+- **Bloom, vignette, flare, halation:** multipliers on the time-of-day defaults. Flares only where a practical or the sun is in frame.
+- **Grade:** `auto` (time of day) or a source look: `dawn`, `day`, `dusk`, `night`, `tungsten` (lamps), `fluorescent` (shops, the concourse), `neon`.
+- **Scene film** sits in the layout (`film`), and a shot's own `film` overrides it.
+
+Per scene: m10 dawn −0.3 EV · m17 day, the window gold (bloom 1.2, flare 0.4) · m21/m22 tungsten −0.7/−0.5 EV, heavier vignette · m30 day · m31 fluorescent · m32 dusk (bloom 1.3, flare 0.6, halation 0.8).
+
+vs GTA VI: their presentation pass (exposure, bloom, flares, DoF, vignette) runs in gameplay too; ours runs the same controls but lets cutscenes own them shot by shot, which is how RDR2 grades its interiors against its exteriors.

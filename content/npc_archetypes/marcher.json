@@ -26,5 +26,6 @@
   },
   "barks": "barks.marcher",
   "scripted": true,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

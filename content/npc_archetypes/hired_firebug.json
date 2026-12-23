@@ -23,5 +23,12 @@
   },
   "barks": null,
   "scripted": true,
-  "note": "M26 only. No method shown (content rule 6)."
+  "note": "M26 only. No method shown (content rule 6).",
+  "combat": {
+    "weapon": "item.mercer_38_pocketbook",
+    "hp": 90,
+    "nerve": 0.35,
+    "surrender": true,
+    "style": "Arsonist, not a fighter: fires and runs for the exit."
+  }
 }

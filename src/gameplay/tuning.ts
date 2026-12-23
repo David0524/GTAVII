@@ -34,7 +34,7 @@ export const KNOBS: Knob[] = [
   { key: 'copRecog', label: 'Cop recognition', group: 'Police', min: 0.25, max: 3, step: 0.05, unit: '×', help: 'How fast a patrolman who matches you to a description decides to stop you.' },
   { key: 'stopMatch', label: 'Description match', group: 'Police', min: 0.3, max: 0.9, step: 0.01, help: 'How well you must fit a description before a cop starts looking at you. Lower = more stops.' },
   { key: 'witnessSight', label: 'Witness sight', group: 'Police', min: 0.5, max: 1.5, step: 0.05, unit: '×', help: 'How far civilians see a crime (48 m day / 24 m night at 1×).' },
-  { key: 'lockCone', label: 'Lock cone', group: 'Touch aim', min: 20, max: 120, step: 1, unit: '°', help: 'How far off-centre a tap-to-lock still finds a target.' },
+  { key: 'lockCone', label: 'Lock cone', group: 'Touch aim', min: 20, max: 120, step: 1, unit: '°', help: 'How far off-center a tap-to-lock still finds a target.' },
   { key: 'lockRange', label: 'Lock range', group: 'Touch aim', min: 0.5, max: 1.5, step: 0.05, unit: '×', help: 'Multiplies the weapon\'s lock range (a service revolver 45 m at 1×).' },
   { key: 'nudgePx', label: 'Nudge drag', group: 'Touch aim', min: 8, max: 60, step: 1, unit: 'px', help: 'Drag needed to walk a lock up to the head or down to the legs.' },
   { key: 'nudgeSnap', label: 'Nudge snap', group: 'Touch aim', min: 0.3, max: 1, step: 0.05, help: 'Share of the drag at which the head or legs snaps on (aim magnetism on touch).' },

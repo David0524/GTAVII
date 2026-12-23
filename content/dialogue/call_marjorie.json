@@ -1,0 +1,36 @@
+{
+  "id": "dlg.call_marjorie",
+  "context": "Marjorie Kell in Howard Lisle's outer office, voice kept low.",
+  "channel": "phone",
+  "pick": "one",
+  "voiced": false,
+  "note": "phone.json effect info.marjorie: one eligible line per call, shuffle-bag; subtitles only",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.marjorie_kell",
+      "emotion": "formal",
+      "text": "Mr. Lisle is in conference. Mr. Lisle is always in conference."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.marjorie_kell",
+      "emotion": "formal",
+      "text": "I can take a message. I take all his messages. I keep the carbons too."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.marjorie_kell",
+      "emotion": "low",
+      "text": "He had me retype the Corwin papers. The dates moved. I don't know why dates move.",
+      "if": "flag.corwin_sold"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.marjorie_kell",
+      "emotion": "low",
+      "text": "Don't call this number again. Call the drugstore on Madison and ask for Margie.",
+      "if": "flag.act3_started"
+    }
+  ]
+}

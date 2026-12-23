@@ -18,7 +18,17 @@
         "The ACT 3 title card fades: RESIGNATION"
       ],
       "durationSec": 6,
-      "notes": "audio: the radio narration (invented, never a real voice) | lighting: warm lamps, a fan turning"
+      "notes": "audio: the radio narration (invented, never a real voice) | lighting: warm lamps, a fan turning",
+      "cutOn": "beat",
+      "performance": [
+        {
+          "who": "char.odessa_pruitt",
+          "face": "still; dressed for church on a weeknight",
+          "eyes": "on the radio",
+          "body": "hat on, hands on her bag",
+          "lipSync": "none"
+        }
+      ]
     },
     {
       "id": "s2",
@@ -34,7 +44,8 @@
       "dialogue": [
         "dlg.m22_lobby_radio#l1",
         "dlg.m22_lobby_radio#l2"
-      ]
+      ],
+      "cutOn": "action"
     },
     {
       "id": "s3",
@@ -49,6 +60,16 @@
       "durationSec": 4.6,
       "dialogue": [
         "dlg.m22_lobby_radio#l3"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.odessa_pruitt",
+          "face": "quiet; something closes and something else opens",
+          "eyes": "on the radio, then on the empty chair beside her",
+          "body": "",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -64,6 +85,16 @@
       "durationSec": 5.2,
       "dialogue": [
         "dlg.m22_lobby_radio#l4"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.bernard_ostrow",
+          "face": "dry, but his eyes are wet",
+          "eyes": "on Teddy",
+          "body": "folds the newspaper on his knee",
+          "lipSync": "full"
+        }
       ]
     },
     {
@@ -79,7 +110,47 @@
       "durationSec": 4,
       "dialogue": [
         "dlg.m22_lobby_radio#l5"
+      ],
+      "cutOn": "lineEnd",
+      "performance": [
+        {
+          "who": "char.manny_soto",
+          "face": "nervous; wants to hand the phone to anybody",
+          "eyes": "on Teddy",
+          "body": "holds the receiver out over the glass",
+          "lipSync": "full"
+        },
+        {
+          "who": "char.teddy_arce",
+          "face": "the room goes away from him",
+          "eyes": "on the receiver",
+          "body": "takes it",
+          "lipSync": "none"
+        }
       ]
     }
-  ]
+  ],
+  "subtitles": {
+    "dlg.m22_lobby_radio#l1": [
+      "(Radio) …the President, speaking tonight",
+      "from the White House, has announced…"
+    ],
+    "dlg.m22_lobby_radio#l2": [
+      "(Radio) …that he will resign the office,",
+      "effective at noon tomorrow…"
+    ],
+    "dlg.m22_lobby_radio#l3": [
+      "Well. I lived to see that.",
+      "Walter would've had a speech about it."
+    ],
+    "dlg.m22_lobby_radio#l4": [
+      "If a President can be read out of office,",
+      "Mr. Arce, so can a lawyer."
+    ],
+    "dlg.m22_lobby_radio#l5": [
+      "Teddy. Phone. It's Mayhew.",
+      "He sounds like he's underwater."
+    ]
+  },
+  "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."
 }

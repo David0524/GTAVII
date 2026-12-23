@@ -4,7 +4,7 @@ place: {type: system, by: activity.*}; gameplay begins those through its activit
 The prose `where` stays for humans. `who` is set only for named cast (char.*); ambient NPC givers start on `auto`."""
 A, T, E, S = "auto", "talk", "enter_interior", "system"
 START = {
- "baby_cab": (S, "activity.cab_fares"),
+ "cardiac_fare": (S, "activity.cab_fares"),
  "brownout_relief": (S, "activity.brownout_relief"),
  "bryant_brawl": (A, "loc.bryant_park"),
  "bulldog_scoop": (S, "activity.bulldog_run"),
@@ -47,7 +47,7 @@ START = {
  "platform_dip": (A, "interior.penn_ind_platform"),
  "practice_chair": (T, "interior.moss_barbers", "char.ezekiel_barber"),
  "projectionist": (T, "interior.velvet_moon_auditorium", "char.lou_ferraro"),
- "purse_snatch": (A, "loc.herald_sq_store"),
+ "purse_snatch": (A, "W 33rd St & Broadway"),   # off Mercy's door: lunch_counter and flip start there (bot dr3 class)
  "rent_day": (T, "interior.varelas_office", "char.eleni_varelas"),
  "rizo_147": (T, "interior.herald_sq_station", "char.rizo_147"),
  "runaway_rack": (A, "W 37th St & 8th Ave"),
@@ -60,17 +60,32 @@ START = {
  "three_am_phone": (A, "W 33rd St & 8th Ave"),
  "vendor_tipsters": (A, "W 34th St & 7th Ave"),
  "vito_again": (A, "W 23rd St & 8th Ave"),
- "wanted_1971": (A, "loc.station_house"),
+ "wanted_1971": (A, "W 31st St & 8th Ave"),   # the 8th Ave end of the station-house block, off its door (the_car starts there); W 32nd does not cross 8th Ave (Penn/Garden block)
  "water_tank_radio": (A, "W 36th St & 9th Ave"),
  "weather_prophet": (T, "W 34th St & Broadway", "char.obadiah_vane"),
  "whispering_corner": (T, "interior.grand_central_concourse", "char.walter_feeney"),
 }
 
+# Gates for side pieces that must wait on a main mission (gameplay bot dr3, 16 Dec: hack_turns auto-began at Delroy's
+# stand before M3 could be talked into; M3 unlocks the cab shift).
+REQUIRES = {
+ "hack_turns": {"missionsDone": ["mission.hack"]},
+}
+
+
+def _strangers():
+    import build_strangers as bs, build_events as be
+    return {**bs.START, **be.START}
+
 
 def apply_side(d):
     key = d["id"].split(".")[-1].removeprefix("side_")
-    r = START[key]
+    r = START[key] if key in START else _strangers()[key]
     if r[0] == S:
         d["start"] = {"type": S, "by": r[1]}
     else:
         d["start"] = dict({"type": r[0], "at": r[1]}, **({"who": r[2]} if len(r) > 2 else {}))
+    if key in REQUIRES:
+        rq = d.setdefault("requires", {})
+        for k, v in REQUIRES[key].items():
+            rq[k] = sorted(set(rq.get(k, [])) | set(v))

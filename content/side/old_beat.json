@@ -1,7 +1,7 @@
 {
   "id": "mission.side_old_beat",
   "kind": "side",
-  "title": "Old Beat Favours",
+  "title": "Old Beat Favors",
   "number": null,
   "leads": [
     "char.teddy_arce"
@@ -28,7 +28,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Hear the favour's story",
+      "text": "Hear the favor's story",
       "script": "dlg.side_old_beat_2"
     },
     {

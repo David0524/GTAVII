@@ -4,6 +4,7 @@
  * (heightCm, skinHex, hairHex); build, hair and per-act wardrobe text are read with a small
  * keyword parser on top of the 1974 generators. The three leads have hand-tuned builds in heroes.ts.
  */
+import { kitFor } from './wardrobe/kits';
 import { generateAppearance, type FacialHair, type HairStyle } from './body/appearance';
 import { generateOutfit, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
@@ -29,20 +30,29 @@ const isFemale = (e: CastEntry) => {
   const g = `${e.gender ?? ''} ${e.pronouns ?? ''}`.toLowerCase();
   if (/female|she|woman/.test(g)) return true;
   if (/male|he\b|man/.test(g)) return false;
-  const text = JSON.stringify(e).toLowerCase();
+  // decisive role words in who-they-are fields (not the speech samples: Albertine's lines about her late husband
+  // — "he", "him", "Harold" — outvoted "Widow" and she was built as a man)
+  const who = `${e.name ?? ''} ${(e as { role?: string }).role ?? ''} ${(e as { occupation?: string }).occupation ?? ''} ${(e as { note?: string }).note ?? ''}`.toLowerCase();
+  if (/\b(widow|wife|mother|daughter|woman|mrs\.?|miss|grandmother|aunt|sister|nun|waitress|actress|landlady|seamstress)\b/.test(who)) return true;
+  if (/\b(widower|husband|father|son|man|mr\.?|grandfather|uncle|brother|priest|waiter)\b/.test(who)) return false;
+  const { speech: _sp, ...rest } = e as CastEntry & { speech?: unknown };
+  const text = JSON.stringify(rest).toLowerCase();
   const she = (text.match(/\b(she|her|hers|woman|mother|daughter|wife|widow|mrs\.?|miss)\b/g) ?? []).length;
   const he = (text.match(/\b(he|him|his|man|father|son|husband|mr\.?|sgt\.?)\b/g) ?? []).length;
   return she > he;
 };
 
+/** how grey the sheet's hair reads: at the temples or flecked (0.3), white or silver (0.85), grey (0.55) */
+const greyOf = (t: string, d: number) => (!/grey|gray|white|silver|salt/.test(t) ? d : /temple|fleck|touch|streak|salt|going grey|greying|graying/.test(t) ? 0.3 : /white|silver/.test(t) ? 0.85 : 0.55);
 function hairFrom(text: string, female: boolean, age: number): { style: HairStyle; facial: FacialHair; thinning: number; recession: number } {
   const t = text.toLowerCase();
   const style: HairStyle =
     /bald|shaved head/.test(t) ? 'bald' : /comb(ed)?[- ]over/.test(t) ? 'combOver' : /afro/.test(t) ? (/short|cropped|close/.test(t) ? 'afroShort' : 'afro') : /cornrow/.test(t) ? 'cornrows' :
     /pompadour|quiff/.test(t) ? 'pompadour' : /tonic|slicked|combed (straight )?back|brushed back|greased/.test(t) ? 'slick' : /beehive|bun|updo|chignon|french twist/.test(t) ? 'updo' :
+    /pressed and curled|pressed curls|hot comb|pressed hair/.test(t) ? 'pressedCurl' : /pageboy|page boy/.test(t) ? 'pageboy' : /pixie|cropped short|gamine/.test(t) ? 'pixie' : /cent(er|re)[- ]part/.test(t) ? 'centerPart' :
     /set curls|permanent|perm|rollers|teased/.test(t) ? 'setCurls' : /braid|plait/.test(t) ? 'braid' : /ponytail/.test(t) ? 'ponytail' : /shag/.test(t) ? 'shag' : /feather/.test(t) ? 'feathered' :
     /flip/.test(t) ? 'flip' : /bob/.test(t) ? 'bob' : /long/.test(t) ? 'longStraight' : /curl/.test(t) ? 'curlyMid' : /crew|buzz|brush cut/.test(t) ? 'buzz' :
-    /side[- ]part/.test(t) ? 'sidePart' : /collar|ears/.test(t) ? 'earLength' : female ? (age > 50 ? 'setCurls' : 'bob') : 'short';
+    /side[- ]part/.test(t) ? 'sidePart' : /collar|ears/.test(t) ? 'earLength' : female ? (age > 50 ? 'setCurls' : age >= 30 ? 'shag' : 'bob') : 'short'; // no hair named: a grown woman wears a 1970s shag, not a girl's bob (oversight: Mi-sook read young)
   const facial: FacialHair = /full beard|beard/.test(t) && !/no beard|clean/.test(t) ? 'beard' : /goatee/.test(t) ? 'goatee' : /horseshoe/.test(t) ? 'horseshoe' :
     /mustache|moustache/.test(t) && /sideburn/.test(t) ? 'moustacheSideburns' : /mustache|moustache/.test(t) ? 'moustache' : /sideburn/.test(t) ? 'sideburns' : /stubble|five o'clock/.test(t) ? 'stubble' : 'none';
   return { style, facial: female ? 'none' : facial, thinning: /thinning|receding|balding/.test(t) ? 0.65 : 0, recession: /receding|high forehead|balding/.test(t) ? 0.7 : 0 };
@@ -50,11 +60,28 @@ function hairFrom(text: string, female: boolean, age: number): { style: HairStyl
 
 const fab = (color: string, o: Partial<Fabric> = {}): Fabric => ({ color, color2: o.color2 ?? color, pattern: o.pattern ?? 'solid', scale: o.scale ?? 0.02, rough: o.rough ?? 0.8, sheen: o.sheen ?? 0, fade: o.fade ?? 0.12, dirt: o.dirt ?? 0.1 });
 
+/**
+ * Hand props a sheet names (wardrobe or props text). Nothing else: the base generator's random briefcase (dark leather,
+ * ~0.4 m) showed up in Mayhew's and Manny's hands in cutscenes as a black block nobody wrote.
+ */
+export function propsFromText(text: string): string[] {
+  const t = text.toLowerCase(), out: string[] = [];
+  if (/newspaper|racing form|daily news|\bpaper\b(?! bag)|tabloid/.test(t)) out.push('newspaper');
+  if (/briefcase|attach[eé] case|sample case/.test(t)) out.push('briefcase');
+  if (/umbrella/.test(t)) out.push('umbrella');
+  if (/cigarette|cigar\b(?! box)|smok/.test(t)) out.push('cigarette');
+  if (/shopping bag/.test(t)) out.push('shoppingBag'); else if (/paper bag|grocer(y|ies)|bakery box/.test(t)) out.push('paperBag');
+  if (/handbag|purse|pocketbook/.test(t)) out.push('handbag'); else if (/\btote\b/.test(t)) out.push('tote'); else if (/shoulder bag/.test(t)) out.push('shoulderBag');
+  return out;
+}
+
 /** Reads a wardrobe sentence ("Short-sleeve dress shirt with sweat rings, clip-on tie, plaid sport coat over his arm") into an outfit. */
 export function outfitFromText(text: string, seed: number, female: boolean, age: number): Outfit {
   // only explicit uniforms select a uniform preset ("cop oxfords" is a shoe, not a uniform)
   const o = generateOutfit(seed, { sex: female ? 0 : 1, age, wardrobe: /uniform/i.test(text) ? text : '' });
   const t = text.toLowerCase();
+  // a sheet wears the glasses and hat it names, not the generator's random ones (Delroy got horn-rims nobody wrote)
+  if (!o.uniform) { o.glasses = null; o.hat = null; o.props = propsFromText(t); }
   const clauses = t.split(/[,;]| and | over | with |: /);
   const colourNear = (re: RegExp) => { for (const c of clauses) if (re.test(c)) return colourIn(c); return undefined; };
   // tops
@@ -68,12 +95,12 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   if (/untucked/.test(t)) o.top.tucked = false;
   if (/sweat ring|sweat-stained|sweat/.test(t)) o.sweat = 1.6;
   // bottoms / dresses
-  if (/dress\b(?! shirt)|wrap dress|shift|frock/.test(t)) { o.dress = true; o.bottom.kind = 'skirt'; o.bottom.length = /midi|calf/.test(t) ? 0.15 : 0; const c = colourNear(/dress/); if (c) o.top.fabric = o.bottom.fabric = fab(c); }
+  if (/\bdress(es)?\b(?! shirt)|shirtwaist|house ?dress|sheath|wrap dress|shift|frock/.test(t)) { o.dress = true; o.bottom.kind = 'skirt'; o.bottom.length = /midi|calf/.test(t) ? 0.15 : 0; const c = colourNear(/dress/); if (c) o.top.fabric = o.bottom.fabric = fab(c); }
   else if (/jeans|denim/.test(t)) { o.bottom.kind = 'jeans'; o.bottom.fabric = fab(CLOTH.denim70, { pattern: 'denim', scale: 0.0035, rough: 0.9 }); }
   else if (/skirt/.test(t)) { o.bottom.kind = 'skirt'; o.bottom.length = /mini|short/.test(t) ? -0.1 : /midi|long/.test(t) ? 0.15 : 0; const c = colourNear(/skirt/); if (c) o.bottom.fabric = fab(c); }
   else if (/slacks|trousers|pants|flares|bell/.test(t)) { o.bottom.kind = 'trousers'; const c = colourNear(/slacks|trousers|pants|flares/); if (c) o.bottom.fabric = fab(c, { sheen: /poly/.test(t) ? 0.3 : 0 }); if (/flare|bell/.test(t)) o.bottom.flare = 0.06; }
   // outer layer
-  const outer: OuterKind | null = /trench/.test(t) ? 'trench' : /raincoat/.test(t) ? 'raincoat' : /overcoat|topcoat/.test(t) ? 'overcoat' : /windbreaker/.test(t) ? 'windbreaker' : /leather jacket/.test(t) ? 'leather' :
+  const outer: OuterKind | null = /trench/.test(t) ? 'trench' : /raincoat/.test(t) ? 'raincoat' : /overcoat|topcoat|\b(good|wool|winter|cloth|long) coat\b/.test(t) ? 'overcoat' : /windbreaker/.test(t) ? 'windbreaker' : /leather jacket/.test(t) ? 'leather' :
     /cardigan/.test(t) ? 'cardigan' : /smock|apron/.test(t) ? 'smock' : /sport ?coat|blazer/.test(t) ? 'sportCoat' : /leisure suit/.test(t) ? 'leisureJacket' : /suit|jacket/.test(t) ? 'suitJacket' : /vest/.test(t) ? 'vest' : null;
   const carried = /over (his|her) arm|on (his|her) arm|left in the car|no jacket|jacket off/.test(t);
   if (outer && !carried) {
@@ -87,22 +114,55 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   else if (/\btie\b|necktie/.test(t)) o.tie = { ...fab(colourNear(/tie/) ?? CLOTH.tieMaroon, { sheen: 0.35, rough: 0.55 }), width: /clip-on|thin|narrow/.test(t) ? 0.08 : 0.115 };
   if (/bow tie/.test(t)) o.tie = { ...fab(CLOTH.black), width: 0.05 };
   // hats, shoes, glasses
-  const hat: HatKind | null = /fedora|felt hat/.test(t) ? 'fedora' : /straw hat|boater|panama/.test(t) ? 'straw' : /flat cap|cloth cap/.test(t) ? 'flatCap' : /newsboy/.test(t) ? 'newsboy' :
+  // a woman's small hat (pillbox, cloche, 'small felt hat'): a pillbox perched on the hair, not a man's fedora
+  const hat: HatKind | null = female && /small (felt )?hat|pillbox|cloche|little hat/.test(t) ? 'pillbox' : /fedora|felt hat/.test(t) ? 'fedora' : /straw hat|boater|panama/.test(t) ? 'straw' : /flat cap|cloth cap/.test(t) ? 'flatCap' : /newsboy|cabbie cap|cabby cap|driver'?s cap/.test(t) ? 'newsboy' :
     /beret/.test(t) ? 'beret' : /knit cap|watch cap|wool cap/.test(t) ? 'knit' : /headscarf|head scarf|kerchief|scarf over/.test(t) ? 'headscarf' : /hard ?hat/.test(t) ? 'hardHat' : null;
   if (hat) o.hat = { kind: hat, fabric: fab(colourNear(/hat|cap|scarf|beret/) ?? (hat === 'straw' ? '#d2bd8a' : CLOTH.charcoal), hat === 'straw' ? { pattern: 'tweed', scale: 0.003, color2: '#3a2a20' } : {}) };
   const shoe: ShoeKind | null = /platform/.test(t) ? 'platform' : /sneaker|canvas shoe|keds/.test(t) ? 'sneaker' : /work boot/.test(t) ? 'workBoot' : /boot/.test(t) ? 'boot' : /loafer/.test(t) ? 'loafer' :
     /wingtip|brogue/.test(t) ? 'wingtip' : /oxford|cop shoe/.test(t) ? 'oxford' : /sandal/.test(t) ? 'sandal' : /heel|pump/.test(t) ? 'pump' : /clog/.test(t) ? 'clog' : null;
   if (shoe) { o.shoes.kind = shoe; const c = colourNear(/shoe|boot|loafer|oxford|heel|pump|sandal|sneaker|wingtip|platform/); if (c) o.shoes.color = c; if (/scuff|worn|cracked/.test(t)) o.shoes.wear = 0.8; if (shoe === 'oxford' && !c) o.shoes.color = LEATHER.black; }
+  if (/gloves/.test(t) && !/work gloves|no gloves/.test(t)) o.gloves = colourNear(/glove/) ?? '#e4e0d6';
+  { const bc = colourNear(/handbag|purse|pocketbook|\bbag\b/); if (bc) o.bagColor = bc; }
   if (/sunglasses|shades|dark glasses/.test(t)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
-  else if (/glasses|spectacles|bifocals/.test(t)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.3 };
+  else if (/glasses|spectacles|bifocals/.test(t)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
   return o;
 }
 
-export function castBuild(e: CastEntry): CharacterBuild {
+const lumOf = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.3 * ((n >> 16) & 255) + 0.6 * ((n >> 8) & 255) + 0.1 * (n & 255)) / 255; };
+const shade = (hex: string, k: number) => { const n = parseInt(hex.slice(1), 16); const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => Math.max(0, Math.min(255, Math.round(k > 1 ? x + (255 - x) * (k - 1) * 0.5 : x * k)))); return '#' + c.map((x) => x.toString(16).padStart(2, '0')).join(''); };
+/** Sheet colours as cloth: near-white becomes a warm off-white. */
+const cloth = (hex: string) => (lumOf(hex) > 0.9 ? '#e4ddcf' : hex);
+/** A 1974 jacket by seed when the sheet names none: navy, camel, brown, burgundy, rust, olive, or houndstooth/tweed. */
+function seededJacket(seed: number): Partial<Fabric> {
+  const opts: Partial<Fabric>[] = [
+    { color: CLOTH.navy }, { color: CLOTH.camel }, { color: CLOTH.suitBrown }, { color: CLOTH.burgundy }, { color: CLOTH.rust }, { color: '#4f4a2e' },
+    { color: '#3a3430', color2: '#cfc6b4', pattern: 'houndstooth' }, { color: '#6a5a44', color2: '#3a2e22', pattern: 'plaid' },
+  ];
+  return opts[(((seed ^ 0x5bd1e995) * 2654435761) >>> 0) % opts.length];
+}
+/** Cast outfits, every act: no paper-white cloth, a seeded 1974 jacket where the text named none, and a period print on a
+ * dress the text leaves plain (board 80/82: every cardigan near-black, Odessa's dress a pale slip). */
+function finishCast(o: Outfit, seed: number, text: string): Outfit {
+  o.top.fabric = { ...o.top.fabric, color: cloth(o.top.fabric.color) };
+  o.bottom.fabric = { ...o.bottom.fabric, color: cloth(o.bottom.fabric.color) };
+  if (o.dress) o.top.fabric = o.bottom.fabric;
+  if (o.outer && o.outer.fabric.color === CLOTH.charcoal && !/charcoal|grey|gray|black/.test(text.toLowerCase())) o.outer = { ...o.outer, fabric: { ...o.outer.fabric, ...seededJacket(seed) } };
+  if (o.dress && o.bottom.fabric.pattern === 'solid' && !/plain|solid/.test(text.toLowerCase())) {
+    const r = ((seed * 2654435761) >>> 0) / 4294967296, base = o.bottom.fabric.color;
+    o.top.fabric = o.bottom.fabric = { ...o.bottom.fabric, pattern: r < 0.55 ? 'floral' : 'geometric', color2: shade(base, lumOf(base) > 0.55 ? 0.6 : 1.5) };
+  }
+  return o;
+}
+export function castBuild(e0: CastEntry): CharacterBuild {
+  // side-cast sheets give visual as one string ("Small, neat, a good coat in July, a handbag held like a shield"):
+  // read it as wardrobe and silhouette both
+  const v0 = (e0 as { visual?: unknown }).visual;
+  const e: CastEntry = typeof v0 === 'string' ? { ...e0, visual: { wardrobe: v0, silhouette: v0 } } : e0;
   const female = isFemale(e);
   const age = Math.max(18, e.age ?? 40);
   const seed = hashString(e.id);
-  const a = e.appearance;
+  // secondary sheets carry only visual.silhouette ('Big, easy and slow-moving'): read it as build + gait
+  const a = e.appearance ?? (e.visual?.silhouette ? { build: e.visual.silhouette, gait: e.visual.silhouette } as NonNullable<CastEntry['appearance']> : undefined);
   const appearance = generateAppearance(seed, { sex: female ? 0 : 1, age });
   if (a) {
     const build = (a.build ?? '').toLowerCase();
@@ -112,11 +172,22 @@ export function castBuild(e: CastEntry): CharacterBuild {
     if (/muscle|strong|broad|powerful|athletic/.test(build)) m.muscle = Math.min(0.9, m.muscle + 0.25);
     if (/soft|gone to fat/.test(build)) m.muscle = Math.max(0.2, m.muscle - 0.1);
     if (a.heightCm) appearance.stature = a.heightCm / 100;
-    if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; }
+    if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
+    // ancestry from the sheet, not the seed (Odessa, deep brown, was built mostly European and Carmen mostly African): the
+    // skin's lightness, and East Asian origins/names. It shapes the face morphs and which pool head matches.
+    {
+      const L = 1 - appearance.skin.melanin, who = `${e.name ?? ''} ${(e as { origin?: string }).origin ?? ''} ${(e as { note?: string }).note ?? ''} ${(e as { role?: string }).role ?? ''} ${a.skinTone ?? ''}`.toLowerCase();
+      const asian = /korean|chinese|japanese|filipin[oa]|vietnamese|asian|\b(baek|chow|cho|lin|kim|park|lee|wong|chen|nguyen|wu|liu|huang|zhang|tanaka|sato|yamamoto)\b/.test(who) ? 0.85 : 0;
+      const african = asian ? 0.02 : L < 0.33 ? 0.88 : L < 0.5 ? 0.45 : L < 0.62 ? 0.15 : 0.03;
+      m.asian = asian || 0.02; m.african = african; m.caucasian = Math.max(0.02, 1 - asian - african);
+      // an East Asian sheet with no skin colour keeps the seed's random tone otherwise (Albertine came out deep brown)
+      if (asian && !a.skinHex) { appearance.skin.tone = '#d8b38c'; appearance.skin.melanin = 0.3; }
+      if (asian && !a.hairHex) appearance.hair.color = '#1a1614';
+    }
     if (/ruddy|flushed|red-faced|broken veins/.test((a.skinTone ?? '').toLowerCase())) appearance.skin.redness = 0.8;
     if (/freckl/.test(`${a.skinTone} ${a.face}`.toLowerCase())) appearance.skin.freckles = 0.6;
     const h = hairFrom(`${a.hair ?? ''} ${a.face ?? ''}`, female, age);
-    appearance.hair = { ...appearance.hair, style: h.style, thinning: h.thinning, recession: Math.max(appearance.hair.recession, h.recession), color: (a.hairHex ?? appearance.hair.color).toLowerCase(), grey: /grey|gray|white|silver/.test((a.hair ?? '').toLowerCase()) ? 0.5 : appearance.hair.grey };
+    appearance.hair = { ...appearance.hair, style: h.style, thinning: h.thinning, recession: Math.max(appearance.hair.recession, h.recession), color: (a.hairHex ?? appearance.hair.color).toLowerCase(), grey: greyOf((a.hair ?? '').toLowerCase(), appearance.hair.grey), greyAt: /temple|sides/.test((a.hair ?? '').toLowerCase()) && /grey|gray|silver|white/.test((a.hair ?? '').toLowerCase()) ? 'temples' as const : undefined };
     appearance.facialHair = h.facial; appearance.facialHairColor = appearance.hair.color;
     if (/stoop|hunch|slump/.test(`${a.posture} ${a.build}`.toLowerCase())) appearance.slump = 0.6;
     if (/upright|straight|military|chin up/.test((a.posture ?? '').toLowerCase())) appearance.slump = 0.05;
@@ -126,11 +197,64 @@ export function castBuild(e: CastEntry): CharacterBuild {
   }
   const acts = a?.wardrobeByAct ?? {};
   const sets: Record<string, (s: number) => Outfit> = {};
-  for (const [k, text] of Object.entries(acts)) if (!/not seen|offstage/i.test(text)) sets[k] = () => outfitFromText(text, seed ^ hashString(k), female, age);
+  // glasses written into the face line ("wire-rims", "thick glasses") are worn in every act
+  const faceT = `${a?.face ?? ''}`.toLowerCase();
+  const sheetProps = propsFromText((e.visual?.props ?? []).join(', '));
+  const faceGlasses = (o: Outfit) => {
+    if (!o.uniform) o.props = [...new Set([...o.props, ...sheetProps])];
+    if (!o.glasses && /sunglasses|shades|dark glasses/.test(faceT)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
+    else if (!o.glasses && /glasses|spectacles|bifocals|wire-?rims|horn-?rims/.test(faceT)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
+    return o;
+  };
+  for (const [k, text] of Object.entries(acts)) if (!/not seen|offstage/i.test(text)) sets[k] = () => finishCast(faceGlasses(outfitFromText(text, seed ^ hashString(k), female, age)), seed ^ hashString(k), text);
   const visualText = e.visual?.wardrobe;
   const first = Object.keys(sets)[0];
-  const outfit = first ? sets[first](seed) : visualText ? outfitFromText(visualText, seed, female, age) : generateOutfit(seed, { sex: female ? 0 : 1, age, palette: e.visual?.palette });
-  if (!first && e.visual?.palette?.length) { outfit.top.fabric.color = e.visual.palette[0]; if (e.visual.palette[1]) outfit.bottom.fabric.color = e.visual.palette[1]; }
+  const outfit = first ? sets[first](seed) : visualText ? faceGlasses(outfitFromText(visualText, seed, female, age)) : (() => { const o = generateOutfit(seed, { sex: female ? 0 : 1, age, palette: e.visual?.palette }); if (!o.uniform) o.props = sheetProps.slice(); return o; })();
+  if (!first && e.visual?.palette?.length) {
+    // cloth is never paper-white: a sheet's #FFFFFF reads as a glowing (or sheer) skirt; off-white instead
+    const pal = e.visual.palette.map(cloth);
+    outfit.top.fabric.color = pal[0]; if (pal[1]) outfit.bottom.fabric.color = pal[1];
+    if (outfit.dress) outfit.top.fabric = outfit.bottom.fabric;
+    // the third colour dresses an outer layer the text named without a colour (it fell back to charcoal: every
+    // cast cardigan and jacket was the same near-black, board 80)
+    if (outfit.outer && outfit.outer.fabric.color === CLOTH.charcoal && pal[2]) outfit.outer.fabric = { ...outfit.outer.fabric, color: pal[2] };
+    // but a colour the wardrobe text names for a garment wins over the palette's order: "a gray print dress" came out
+    // in the palette's second colour, a skin-like beige that read as a bare chest under Albertine's open coat (board 110d)
+    const clauses = (visualText ?? '').toLowerCase().split(/,|;| over | under | with | and /);
+    const named = (re: RegExp) => { for (const c of clauses) if (re.test(c)) return { c: colourIn(c), print: /\bprint|floral|flowered/.test(c) }; return null; };
+    const dn = outfit.dress ? named(/\bdress\b/) : null;
+    if (dn?.c) { outfit.bottom.fabric = { ...outfit.bottom.fabric, color: dn.c, ...(dn.print ? { pattern: 'floral' as const, color2: cloth('#d8d2c4'), scale: 0.012 } : {}) }; outfit.top.fabric = outfit.bottom.fabric; }
+    const on = outfit.outer ? named(/coat|jacket|cardigan|blazer/) : null;
+    if (on?.c && outfit.outer) outfit.outer.fabric = { ...outfit.outer.fabric, color: on.c };
+  }
+  // an older woman's dress sits high at the throat (1970s day dresses past 55: a band or jewel neck); the blouse's open
+  // collar dropped 4-8 cm and left a pale V of skin and a jagged cut edge under an open coat
+  if (outfit.dress && female && age >= 55) { outfit.top.collar = 'mock'; outfit.top.open = 0; } // a band collar up the neck (oversight: high-necked, over the neck join)
+  if (!first) finishCast(outfit, seed, visualText ?? '');
+  // a bag colour named in the sheet's props ('black handbag')
+  for (const pr of e.visual?.props ?? []) if (/handbag|purse|pocketbook|\bbag\b/i.test(pr)) { const c = colourIn(pr.toLowerCase()); if (c) outfit.bagColor = c; }
   sets.default = () => outfit;
+  // close-up cast: each set on the modelled garment kit that fits it (colours from the sheet), else our pieces
+  const sex = female ? 0 : 1;
+  const onKit = (o: Outfit) => { if (o.modelled === undefined) { const k = kitFor(o, sex, seed); o.modelled = k ? { id: k.id, keep: k.keep, style: k.style } : null; } return o; };
+  for (const k of Object.keys(sets)) { const f = sets[k]; sets[k] = (s: number) => onKit(f(s)); }
+  onKit(outfit);
   return { appearance, outfit, wardrobeSets: sets };
+}
+
+/**
+ * Deep sheet tones toward measured skin: saturation capped at 0.50 and value lifted 0.015 below value 0.45. Measured deep
+ * brown skin sits near HSV saturation 0.45-0.5; the sheet's #4E3022 (0.56) rendered at 0.61 mean with a red hue drift
+ * under the warm key and the ACES toe (Odessa at 85 mm read "very dark and saturated", oversight on board 111b). Only
+ * the colour: melanin and ancestry still read the sheet. ?nodeepgrade to compare.
+ */
+export function deepSkinGrade(hex: string): string {
+  if (typeof location !== 'undefined' && location.search.includes('nodeepgrade')) return hex;
+  const n = parseInt(hex.slice(1), 16), r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const v = Math.max(r, g, b), mn = Math.min(r, g, b), s = v > 0 ? (v - mn) / v : 0;
+  if (v >= 0.45 || s <= 0.5) return hex;
+  const v2 = v + 0.015, k = 0.5 / s;
+  // same hue: each channel's distance below the max scaled by k, then the whole lifted to v2
+  const ch = [r, g, b].map((c) => (v - (v - c) * k) * (v2 / v));
+  return '#' + ch.map((c) => Math.round(Math.min(1, c) * 255).toString(16).padStart(2, '0')).join('');
 }

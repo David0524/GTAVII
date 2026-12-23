@@ -1,0 +1,62 @@
+{
+  "id": "dlg.side_cardiac_fare_2",
+  "context": "Pennington General, the ER hallway. Artie will live. Rose wants to thank the driver in the paper.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.dr_osei",
+      "emotion": "dry",
+      "text": "He'll live. He'll complain, which is a good sign. Who drove?"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_fare_night_worker",
+      "emotion": "exhausted",
+      "text": "They print thank-yous in the paper. 'To the driver.' What do I put?"
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Hack number 4471. That's all.",
+          "goto": "l_h"
+        },
+        {
+          "text": "A friend from Ninth Avenue.",
+          "goto": "l_f"
+        },
+        {
+          "text": "Put nothing. Go sit with him.",
+          "goto": "l_n"
+        }
+      ]
+    },
+    {
+      "id": "l_h",
+      "speaker": "npc.cab_fare_night_worker",
+      "emotion": "warm",
+      "text": "Four-four-seven-one. I'll make them print it big.",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_f",
+      "speaker": "npc.cab_fare_night_worker",
+      "emotion": "warm",
+      "text": "A friend from Ninth Avenue. He'll like that. He thinks he has none.",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_n",
+      "speaker": "npc.cab_fare_night_worker",
+      "emotion": "laughing",
+      "text": "Nothing. A cabbie with manners. Now I've seen everything.",
+      "goto": "l_e"
+    },
+    {
+      "id": "l_e",
+      "speaker": "char.dr_osei",
+      "emotion": "dry",
+      "text": "Out of my hallway, please. Both of you. Go home."
+    }
+  ]
+}

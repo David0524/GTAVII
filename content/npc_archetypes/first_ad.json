@@ -15,8 +15,9 @@
     {
       "from": "21:00",
       "to": "05:00",
-      "area": "9th Ave & W 41st St night shoot (side.night_rate_stunts)",
-      "activity": "work"
+      "area": "9th Ave & W 41st St",
+      "activity": "work",
+      "where": "9th Ave & W 41st St night shoot (side.night_rate_stunts)"
     }
   ],
   "density": {
@@ -25,5 +26,6 @@
   },
   "barks": "barks.stunt_ad",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "she"
 }

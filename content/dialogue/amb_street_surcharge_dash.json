@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_surcharge_dash",
+  "context": "A truck driver and a cutter at a garment loading bay.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "low",
+      "text": "Every truck on the block's got an envelope on the dash now. Like a parking sticker.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "low",
+      "text": "A sticker you pay for every week. Don't look at it too long.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ from pathlib import Path
 SIDE = Path(__file__).resolve().parents[2] / "content" / "side"
 # id: (money on completion, durationMin, heat 0-3, note)
 P = {
- "baby_cab": (0, 8, 1, "Kindness: no pay. The reward is the name in the epilogue paper."),
+ "cardiac_fare": (0, 8, 1, "Kindness: no pay. The reward is the thank-you in the epilogue paper."),
  "brownout_relief": (150, 15, 0, "A block collection, pressed on you."),
  "bryant_brawl": (60, 6, 1, "A grateful vendor's till."),
  "bulldog_scoop": (400, 18, 1, "Per-run $12; the scoop bonus on completion."),
@@ -23,7 +23,7 @@ P = {
  "fight_door": (900, 20, 1, "$30 a night; the bets on the last card."),
  "fire_escape_gardens": (0, 15, 0, "Kindness: flowers for the march."),
  "four_pianos": (400, 25, 0, "$25 a piano, and the Tibors' bonus."),
- "garden_runaway": (40, 15, 1, "$40 from the stable, as written."),
+ "garden_runaway": (40, 12, 0, "$40 from the groom, as written. No heat: nobody calls the cops on a horse."),
  "garment_rush": (300, 15, 0, "Speed-ladder bonus on top of $15 a run."),
  "hack_license": (-25, 10, 0, "A cost: the licence fee. Pays back as +50% fares."),
  "hack_turns": (200, 15, 0, "Regulars' bonus on top of fares."),
@@ -69,6 +69,10 @@ P = {
  "water_tank_radio": (0, 15, 0, "A place, not money."),
  "weather_prophet": (50, 15, 0, "Pays for the barometer, and then some."),
 }
+import build_strangers as _bs  # small strangers (density pass)
+P.update(_bs.PAY)
+import build_events as _be  # repeatable random events
+P.update(_be.PAY)
 n = 0
 for f in sorted(SIDE.glob("*.json")):
     if f.name == "side_content.json": continue

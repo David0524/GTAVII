@@ -19,7 +19,7 @@ export interface SimPoliceView { id: number; kind: 'foot' | 'car'; x: number; z:
 export type SimPedGoal = { kind: 'goto' | 'follow' | 'escort' | 'flee' | 'flagDownCar' | 'act'; name?: string; duration?: number; until?: number; urgent?: boolean; x?: number; z?: number; speed?: number };
 export type SimPoliceGoal =
   | { kind: 'patrol'; around: [number, number]; radius: number; maxSpeed?: number }
-  | { kind: 'goto'; x: number; z: number; urgent?: boolean; maxSpeed?: number }
+  | { kind: 'goto'; x: number; z: number; urgent?: boolean; maxSpeed?: number; /** park across the lanes on arrival, like a roadblock (cutoff cars) */ block?: boolean }
   | { kind: 'search'; x: number; z: number; radius: number; maxSpeed?: number }
   | { kind: 'pursue'; target: string; maxSpeed?: number }
   | { kind: 'boxIn'; target: string; maxSpeed?: number }
@@ -42,6 +42,11 @@ export interface SimLike {
   /** missions (requested from sim 2026-12-02): a race rival's pace multiplier; the brownout's dark signals */
   setVehicleSpeedMul?(vehicleId: number, mul: number): void;
   setSignalsDark?(dark: boolean): void;
+  /** loose horses (sim c58fcb72: The Runaway from the Garden) */
+  spawnHorse?(x: number, z: number, variant?: number): number;
+  horseLure?(id: number, at: { x: number; z: number } | null): boolean;
+  horseLead?(id: number, actorId: string | null): boolean;
+  readonly horseStates?: readonly { id: number; x: number; z: number; state: string; calm: number }[];
   readonly vehicles?: readonly { id: number; x: number; z: number }[];
   /** sim memory.ts (39af2cb): the street remembers what the player did; the block's standing decays (~15 min half-life). */
   remember?(kind: SimMemKind, x: number, z: number, opts?: { witnessR?: number; pedId?: number }): void;
@@ -76,14 +81,22 @@ const pedId = (id: string) => Number(id.startsWith('ped:') ? id.slice(4) : id);
 export const CORNER_GRACE = 4;
 /** 1. Pedestrian port over setGoal/kill. */
 export function simAgentPort(sim: SimLike): AgentPort {
+  let idx = new Map<unknown, SimPedView>(), idxArr: readonly SimPedView[] | null = null, idxLen = -1, idxAt = -1e9;
+  const byId = () => {
+    const arr = sim.peds, t = Date.now();
+    if (arr !== idxArr || arr.length !== idxLen || t - idxAt > 50) { idx = new Map(arr.map((q) => [q.id, q])); idxArr = arr; idxLen = arr.length; idxAt = t; }
+    return idx;
+  };
   const snap = (p: SimPedView): PedSnapshot => ({ id: `ped:${p.id}`, x: p.x, y: p.y, z: p.z, yaw: p.yaw, alive: p.state !== 'dead', nerve: p.nerve });
   return {
     peds: () => sim.peds.map(snap),
-    ped: (id) => { const n = pedId(id); const p = sim.peds.find((q) => q.id === n); return p ? snap(p) : undefined; },
+    // an id → ped map, rebuilt when the sim's array changes or every 50 ms: actor pos() calls this per ped per frame,
+    // and a linear find made aim targets and melee O(actors × peds)
+    ped: (id) => { const n = pedId(id); const p = byId().get(n); return p ? snap(p) : undefined; },
     command: (id, c: AgentCommand) => {
       const n = pedId(id);
       switch (c.type) {
-        case 'goto': sim.setGoal(n, { kind: 'goto', x: c.x, z: c.z, speed: c.pace === 'run' ? 4.6 : 1.5, urgent: c.pace === 'run' }); break;
+        case 'goto': sim.setGoal(n, { kind: 'goto', x: c.x, z: c.z, speed: c.pace === 'run' ? 4.6 : 1.5, urgent: c.urgent ?? c.pace === 'run' }); break;
         case 'flee': sim.setGoal(n, { kind: 'flee', x: c.fromX, z: c.fromZ }); break;
         case 'cower': sim.setGoal(n, { kind: 'act', name: 'cower' }); break;
         case 'anim': if (c.name === 'die') { if (sim.kill) sim.kill(n); else sim.setGoal(n, { kind: 'act', name: 'die' }); } else if (c.name === 'flag_down') sim.setGoal(n, { kind: 'flagDownCar' }); else sim.setGoal(n, { kind: 'act', name: c.name }); break;
@@ -100,9 +113,11 @@ export class PoliceMirror {
   private lastGoal = new Map<string, string>();
   /** Pursuit roles for this frame (unit id → role), recomputed by `update` when a suspect motion is supplied. */
   roles = new Map<string, RoleAssignment>();
-  /** the sim drives a `ram` goal (else rams fall back to boxIn) */
-  supportsRam = false;
-  constructor(private sim: SimLike, private police: Police, private player: () => string = () => 'player', private suspect?: () => SuspectMotion | null) { police.externalMovement = !!sim.spawnPolice; }
+  /** the sim drives a `ram` goal (sim 4a6ec45; else rams fall back to boxIn). A sim may opt out with `supportsRam: false`. */
+  supportsRam = true;
+  /** the gameplay unit a sim police agent is, for the sim's police events (policeRam) */
+  unitOf(agent: number) { for (const [u, a] of this.agentOf) if (a === agent) return u; return null; }
+  constructor(private sim: SimLike, private police: Police, private player: () => string = () => 'player', private suspect?: () => SuspectMotion | null) { police.externalMovement = !!sim.spawnPolice; if ((sim as { supportsRam?: boolean }).supportsRam === false) this.supportsRam = false; }
 
   update() {
     const sim = this.sim; if (!sim.spawnPolice || !sim.setPoliceGoal || !sim.police) return;
@@ -114,13 +129,13 @@ export class PoliceMirror {
       // instead of driving to where he was a minute ago). Contact survives a corner: CORNER_GRACE seconds unseen.
       const live = this.police.units; const pursuing = [...live.values()].filter((u) => u.state === 'pursuit');
       const reports = new Set(pursuing.map((u) => u.report).filter((r): r is number => r !== null));
-      const chasers = [...live.values()].filter((u) => u.kind !== 'helicopter' && u.kind !== 'roadblock' && (u.state === 'pursuit' || (u.state === 'enroute' && u.kind.endsWith('car') && u.report !== null && reports.has(u.report))));
+      const chasers = [...live.values()].filter((u) => u.kind !== 'roadblock' && (u.state === 'pursuit' || (u.state === 'enroute' && u.kind.endsWith('car') && u.report !== null && reports.has(u.report))));
       // a violent case (sector-car heat and up) and a fast suspect: the second car rams
       const violent = [...reports].some((id) => (this.police.reports.find((r) => r.id === id)?.heat ?? 0) >= TIER_HEAT[2]);
       for (const a of assignPursuit(chasers.map((u) => ({ id: u.id, car: u.kind.endsWith('car'), x: u.x, z: u.z, seesSuspect: u.state === 'pursuit' && u.lostFor < CORNER_GRACE })), s, this.police.chokepoints, { ram: violent })) this.roles.set(a.id, a);
     }
     for (const u of this.police.units.values()) {
-      if (u.kind === 'helicopter' || u.state === 'combat' || u.state === 'down') { this.drop(u.id); continue; }
+      if (u.state === 'combat' || u.state === 'down') { this.drop(u.id); continue; }
       let id = this.agentOf.get(u.id);
       if (id === undefined) {
         const car = u.kind.endsWith('car') || u.kind === 'roadblock' || u.kind === 'plainclothes';
@@ -143,14 +158,15 @@ export class PoliceMirror {
     const max = u.kind === 'foot' || u.kind === 'plainclothes' ? (u.pace ?? 4.6) * tiredMul(u.stamina) : undefined;
     const t = u.target ?? [u.x, u.z];
     switch (u.state) {
-      case 'post': return { kind: 'patrol', around: u.post ?? [u.x, u.z], radius: 12, maxSpeed: 1.4 };
+      // a walking beat: walk to its current point (gameplay advances the point as he arrives); a fixed post: patrol round it
+      case 'post': { const b = u.beat?.[u.beatI ?? 0]; return b ? { kind: 'goto', x: b[0], z: b[1], maxSpeed: 1.4 } : { kind: 'patrol', around: u.post ?? [u.x, u.z], radius: 12, maxSpeed: 1.4 }; }
       case 'search': return { kind: 'search', x: t[0], z: t[1], radius: 40, maxSpeed: max };
-      case 'enroute': { const r = this.roles.get(u.id); if (r?.role === 'cutoff' && r.to) return { kind: 'goto', x: r.to[0], z: r.to[1], urgent: true }; if (r?.role === 'tail' || r?.role === 'box') return { kind: 'pursue', target: this.player(), maxSpeed: max }; return { kind: 'goto', x: t[0], z: t[1], urgent: true, maxSpeed: max }; }
+      case 'enroute': { const r = this.roles.get(u.id); if (r?.role === 'cutoff' && r.to) return { kind: 'goto', x: r.to[0], z: r.to[1], urgent: true, block: true }; if (r?.role === 'tail' || r?.role === 'box') return { kind: 'pursue', target: this.player(), maxSpeed: max }; return { kind: 'goto', x: t[0], z: t[1], urgent: true, maxSpeed: max }; }
       case 'pursuit': {
         const r = this.roles.get(u.id);
         if (r?.role === 'box') return { kind: 'boxIn', target: this.player(), maxSpeed: max };
         if (r?.role === 'ram') return this.supportsRam ? { kind: 'ram', target: this.player(), maxSpeed: max } : { kind: 'boxIn', target: this.player(), maxSpeed: max };
-        if (r?.role === 'cutoff' && r.to) return { kind: 'goto', x: r.to[0], z: r.to[1], urgent: true };
+        if (r?.role === 'cutoff' && r.to) return { kind: 'goto', x: r.to[0], z: r.to[1], urgent: true, block: true };
         if (r?.role === 'search' && r.to) return { kind: 'search', x: r.to[0], z: r.to[1], radius: 60, maxSpeed: max };
         return { kind: 'pursue', target: this.player(), maxSpeed: max };
       }

@@ -1,2 +1,3 @@
 Winter coat (mh_delphine_coat) by punkduck, MakeHuman community assets, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 Suits, shift dress, women's suit by MargaretToigo (MRT); polo shirt by Namuhekam; MakeHuman community assets, CC0.
+"Elvs Male Shirt w/tie tucked1" by Elvaerwyn (MakeHuman community repository, asset nid 1799, http://www.makehumancommunity.org), licensed CC BY (Creative Commons Attribution; version not stated by the author, https://creativecommons.org/licenses/by/4.0/). Modified: refitted, recoloured and combined with other garments for the patrol uniform (mh_uniform_patrol). The author does not endorse this game.

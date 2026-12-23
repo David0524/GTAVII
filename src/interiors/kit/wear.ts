@@ -13,8 +13,9 @@
  *   kept      antimacassars, tablecloths, a potted plant and a rug
  *   pristine  as kept, plus throw cushions, cut flowers and a second plant
  */
+import { plantCrown } from './civic';
 import { type Kit } from './Kit';
-import { M, type Mat, tint } from './materials';
+import { M, type Mat, tint, Pat } from './materials';
 import { pbox, pcyl, toWorld, type Frame } from './props';
 
 export const W = {
@@ -139,7 +140,7 @@ function free(k: Kit, cell: number, fy: number, q: Cand, doorPad = 1.1): boolean
 }
 
 /** Find a free spot hugging a wall of the cell box. Returns frame (z axis pointing away from the wall into the room). */
-function wallSpot(k: Kit, cell: number, b: Box6, w: number, d: number, tries = 14): Frame | null {
+export function wallSpot(k: Kit, cell: number, b: Box6, w: number, d: number, tries = 14): Frame | null {
   const r = k.wr, fy = b[1], ins = 0.06;
   for (let t = 0; t < tries; t++) {
     const side = r.int(0, 3);
@@ -166,6 +167,8 @@ function floorSpot(k: Kit, cell: number, b: Box6, w: number, d: number, tries = 
     if (b[3] - b[0] < w + 0.6 || b[5] - b[2] < d + 0.6) return null;
     const x = r.range(b[0] + w / 2 + 0.3, b[3] - w / 2 - 0.3), z = r.range(b[2] + d / 2 + 0.3, b[5] - d / 2 - 0.3);
     const q = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 };
+    const rr = Math.hypot(w, d) / 2;   // never in a street door's path (doorway rule): the footprint's circle against the leaf's corridor
+    if (k.doors.some((dd) => { if (!dd.street) return false; const ux = Math.cos(dd.yaw), uz = -Math.sin(dd.yaw), mx = dd.hinge[0] + ux * dd.w / 2, mz = dd.hinge[2] + uz * dd.w / 2, dx = x - mx, dz = z - mz; return Math.abs(dx * ux + dz * uz) < dd.w / 2 + 0.35 + rr && Math.abs(-dx * uz + dz * ux) < 1.3 + rr; })) continue;
     if (free(k, cell, fy, q, 0.6)) { k.occluders.push([q.x0, fy, q.z0, q.x1, fy + 0.2, q.z1]); return { x, z, yaw: r.range(0, Math.PI * 2) }; }
   }
   return null;
@@ -199,6 +202,15 @@ function plant(k: Kit, f: Frame, tall: boolean) {
   k.cyl(x, 0, z, 0.17, 0.32, W.terracotta, 10, { r1: 0.21, collide: true });
   k.cyl(x, 0.3, z, 0.19, 0.01, M.paintBrown, 10);
   const h = tall ? r.range(1.0, 1.4) : r.range(0.5, 0.8), n = tall ? 14 : 9, leaf = dead ? W.deadLeaf : W.leaf;
+  // Medium and up (oversight 10 Dec: the tube-frond star was the most placeholder object in the diner): the CC0 scanned crown
+  // (Poly Haven, props/manifest.json) in the pot, as pottedPalm does; the same wear rolls are drawn so Low/High stay in step
+  const crown = !k.low && !dead ? plantCrown(tall ? 'fern' : 'potted_plant', tall ? Math.min(1.6, h * 1.3) : Math.min(2.6, h / 0.268)) : null;
+  if (crown) {
+    k.model(crown.key, x, 0.31, z, (Math.abs(Math.sin(x * 12.9 + z * 78.2)) * 6.283), crown.s);
+    k.record('plant', x - crown.r, 0, z - crown.r, x + crown.r, 0.31 + crown.h, z + crown.r);
+    for (let q = 0; q < n; q++) { r.range(-0.3, 0.3); r.range(0.35, 0.6); r.range(0.55, 0.8); }
+    return;
+  }
   k.cyl(x, 0.3, z, 0.02, h * 0.7, M.woodDark, 5, { top: false });
   // arching fronds (two tube segments: up-and-out, then out-and-down), drooping flat when dead
   for (let q = 0; q < n; q++) {
@@ -268,4 +280,53 @@ export function dressCells(k: Kit) {
     }
   }
   k.use(prev);
+}
+
+/**
+ * Smoke / nicotine stain (shared kit, oversight 9 Dec): a glass-pass decal (Pat.Smoke) on an axis-aligned wall from
+ * (ax,az) to (bx,bz), outward normal (nx,nz), rising from y0 to y1 and heaviest at the top, soft at both ends. Use a
+ * full-length band under the ceiling for a smoker's room, or a short tall one above a lamp, radiator or sconce.
+ */
+export function smokeStain(k: Kit, ax: number, az: number, bx: number, bz: number, nx: number, nz: number, y0: number, y1: number) {
+  const L = Math.hypot(bx - ax, bz - az); if (L < 0.2 || y1 <= y0) return;
+  k.quad([ax + nx * 0.004, y0, az + nz * 0.004], [bx - ax, 0, bz - az], [0, y1 - y0, 0], [nx, 0, nz], { c: [1, 1, 1], pat: Pat.Smoke, p: y1 - y0, wear: 0, e: L } as Mat, { glass: true, tess: 99 });
+}
+/** A smoke plume on the wall above a heat or light source at (x, z) on a wall with outward normal (nx, nz). */
+export function smokeAbove(k: Kit, x: number, z: number, nx: number, nz: number, y0: number, y1: number, w = 0.9) {
+  const ux = Math.abs(nz), uz = Math.abs(nx);
+  smokeStain(k, x - ux * w / 2, z - uz * w / 2, x + ux * w / 2, z + uz * w / 2, nx, nz, y0, y1);
+}
+
+
+/**
+ * v4 milestone (oversight 9 Dec): a walk-up hall brought to the precinct standard. Nicotine under the ceiling on every
+ * wall, a worn lane down the long axis, the tenants' leavings along free wall (bags, cartons, a mop bucket, papers,
+ * bottles), a radiator, and on the ground floor a notice board. Uses free wall spots like dressCells. Walls are
+ * axis-aligned cell faces. Returns the number of props placed.
+ */
+export function hallV4(k: Kit, cell: number, ground: boolean, radiator: (f: Frame) => void): number {
+  const c = k.cells[cell]; if (!c) return 0;
+  const b = c.box as Box6, pv = k.cur, H = b[4] - b[1];
+  k.use(cell);
+  // decals: nicotine on all four walls, a lane down the middle of the long axis
+  const walls: [number, number, number, number, number, number][] = [[b[0], b[2], b[3], b[2], 0, 1], [b[3], b[5], b[0], b[5], 0, -1], [b[0], b[5], b[0], b[2], 1, 0], [b[3], b[2], b[3], b[5], -1, 0]];
+  for (const [ax, az, bx, bz, nx, nz] of walls) smokeStain(k, ax, az, bx, bz, nx, nz, b[1] + H - 1.3, b[1] + H - 0.02);
+  const alongX = b[3] - b[0] > b[5] - b[2], cx = (b[0] + b[3]) / 2, cz = (b[2] + b[5]) / 2, L = Math.max(b[3] - b[0], b[5] - b[2]) / 2 - 0.8;
+  const lw = 0.9, y = b[1] + 0.0015, lx = alongX ? [cx - L, cz, cx + L, cz] : [cx, cz - L, cx, cz + L];
+  { const dx = lx[2] - lx[0], dz = lx[3] - lx[1], Ln = Math.hypot(dx, dz) || 1, px = (-dz / Ln) * lw, pz = (dx / Ln) * lw;
+    k.quad([lx[0] - px / 2, y, lx[1] - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: lw / 2, wear: 0, e: Ln } as Mat, { glass: true, tess: 99, uv0: [0, -lw / 2] }); }
+  // leavings along free wall
+  let n = 0;
+  const put = (w: number, d: number, fn: (f: Frame) => void) => { const f = wallSpot(k, cell, b, w, d); if (f) { k.at(b[1], () => fn(f)); n++; } };
+  const m = k.low ? 3 : 6;
+  for (let q = 0; q < m; q++) { const pick = q % 5; if (pick === 0) put(0.6, 0.6, (f) => trashBag(k, f)); else if (pick === 1) put(0.6, 0.5, (f) => cartons(k, f)); else if (pick === 2) put(0.45, 0.45, (f) => mopBucket(k, f)); else if (pick === 3) put(0.45, 0.35, (f) => paperStack(k, f)); else put(0.6, 0.35, (f) => bottles(k, f)); }
+  put(1.0, 0.25, radiator);
+  if (ground) {
+    // the notice board by the door end: cork on a frame with three taped sheets (text via the art pack)
+    const f = wallSpot(k, cell, b, 0.9, 0.05);
+    if (f) { n++; k.at(b[1], () => { pbox(k, f, -0.45, 1.25, -0.02, 0.45, 1.9, 0.02, tint(M.woodDark, '#5a3a24'), { occlude: false }); pbox(k, f, -0.42, 1.28, -0.025, 0.42, 1.87, -0.02, tint(M.paper, '#a8865a'), { occlude: false }); });   // (a wall frame's local +z points at the wall)
+      for (let q = 0; q < 3; q++) { const [wx, wz] = toWorld(f, -0.27 + q * 0.27, -0.03); const [nx2, nz2] = toWorld({ x: 0, z: 0, yaw: f.yaw }, 0, -1); k.artSlot('notice', wx, b[1] + 1.58 + (q % 2) * 0.06, wz, 0.2, 0.26, nx2, nz2); } }
+  }
+  k.use(pv);
+  return n;
 }

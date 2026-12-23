@@ -37,7 +37,7 @@ const REACH = 1.1; // m: how close to the stand point the prompt shows
 const FLOOR_Y = 1.0; // m: how far off a stop's level still counts as "at that stop"
 const T = { doors: 0.9, fadeOut: 0.45, perFloor: 0.4, rideMin: 1.2, rideMax: 4.0, fadeIn: 0.5 };
 
-type Phase = { k: 'idle' } | { k: 'choosing' } | { k: 'closing'; t: number; bank: ElevatorBank; from: number; to: number }
+type Phase = { k: 'idle' } | { k: 'choosing'; t: number; n: number } | { k: 'closing'; t: number; bank: ElevatorBank; from: number; to: number }
   | { k: 'riding'; t: number; dur: number; bank: ElevatorBank; from: number; to: number } | { k: 'opening'; t: number };
 
 /** Where to stand for a stop (and where a ride arrives), facing out of the cab. */
@@ -62,6 +62,18 @@ export class Elevators {
   constructor(private d: ElevatorDeps) {}
 
   get busy() { return this.phase.k !== 'idle'; }
+  /** debug (__T74.elevators.state): the phase name, and the last choice the floor menu returned */
+  get state() { return { phase: this.phase.k, lastChoice: this.lastChoice }; }
+  private lastChoice: string | null = null;
+  private asks = 0;
+  /** a floor menu that never answers (closed or replaced without a pick) releases the doors after this long */
+  static CHOOSE_TIMEOUT = 60;
+  /** back to the doors, whatever was happening (a choice that never came, an error mid-ride) */
+  private reset(why: string) {
+    console.warn(`[elevators] ${why}: back to idle from '${this.phase.k}'`);
+    this.phase = { k: 'idle' };
+    this.d.indicator(null); this.d.dial?.(null); this.d.fade(0); this.d.freeze(false);
+  }
 
   /** context-button label, or null when not at elevator doors */
   prompt(): string | null {
@@ -79,14 +91,28 @@ export class Elevators {
     const { bank, stop } = n;
     const go = (to: number) => { this.d.freeze(true); this.d.sound?.('call'); this.phase = { k: 'closing', t: 0, bank, from: stop, to }; };
     if (bank.stops.length === 2) { go(stop === 0 ? 1 : 0); return; }
-    this.phase = { k: 'choosing' };
+    const ask = ++this.asks;
+    this.phase = { k: 'choosing', t: 0, n: ask };
     const choices = bank.stops.map((s, i) => ({ id: String(i), text: s.label })).filter((c) => +c.id !== stop);
-    void this.d.choose('Which floor?', choices).then((id) => { if (id === null || !(+id >= 0)) { this.phase = { k: 'idle' }; return; } go(+id); });
+    const settle = (id: string | null) => {
+      if (this.phase.k !== 'choosing' || this.phase.n !== ask) return; // timed out, or a newer ask owns the doors
+      this.lastChoice = id;
+      // the stop index the menu offered; a label ("11") is taken too, but anything else is a cancel, never a ride to nowhere
+      const c = id === null ? undefined : choices.find((x) => x.id === id) ?? choices.find((x) => x.text === id);
+      if (!c) { if (id !== null) console.warn(`[elevators] floor choice '${id}' is not a stop of this bank`); this.phase = { k: 'idle' }; return; }
+      go(+c.id);
+    };
+    this.d.choose('Which floor?', choices).then(settle, (e) => { console.warn('[elevators] floor menu failed', e); settle(null); });
   }
 
   update(dt: number) {
+    try { this.step(dt); } catch (e) { console.warn('[elevators]', e); this.reset('error'); }
+  }
+  private step(dt: number) {
     const p = this.phase;
-    if (p.k === 'closing') {
+    if (p.k === 'choosing') {
+      if ((p.t += dt) > Elevators.CHOOSE_TIMEOUT) this.reset(`no floor chosen in ${Elevators.CHOOSE_TIMEOUT} s`);
+    } else if (p.k === 'closing') {
       if (p.t === 0) this.d.sound?.('doors');
       p.t += dt;
       // doors close, then the screen goes dark

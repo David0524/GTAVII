@@ -1,68 +1,27 @@
-# Audio real-device checklist (iOS Safari, Android Chrome)
+# iPhone sound check (5 minutes)
+Use https://gtavii-blush.vercel.app in Safari. For each step, note "OK" or what you heard instead. A short screen
+recording with sound helps if something goes wrong.
 
-Run on your phone in landscape. Serve the branch (`npm run dev`, then open
-`http://<your-computer-LAN-IP>:5173/?audio=1` on the phone; Vite already listens on the LAN).
-iOS needs HTTPS for some features but Web Audio works over LAN HTTP. Use wired headphones or the
-phone speaker first, then repeat the Bluetooth section. Note the device, OS version and browser
-version at the top of your results, and mark each line pass/fail with a comment.
+1. **Start, on cellular:** turn Wi-Fi off, open the site and tap Start or Play. You should hear the city (traffic,
+   people) within about 2 seconds of the tap. Note roughly how long the first sound took.
+2. **First voice:** walk until someone speaks, or start the first mission. The first line should be a human-sounding
+   voice, not a buzzy robot hum. If the very first one sounds like a hum, does the next line sound right?
+3. **Lock and unlock:** press the side button to lock, wait 5 seconds, unlock and go back to Safari. Sound should come
+   back by itself, or after one tap, within 2 seconds.
+4. **Silent switch:** flip the ring/silent switch to silent. By default the game goes quiet (Apple's rule for web
+   pages). If there's a "play when silenced" setting, turn it on: sound should come back with the switch still on
+   silent. Flip the switch back.
+5. **Phone call:** have someone call you, or use a FaceTime audio call. Answer, talk 5 seconds, hang up and return to
+   Safari. The game's sound should be silent during the call and come back after one tap at most.
+6. **AirPods on:** connect AirPods while playing. Sound should move to the AirPods within a couple of seconds, with no
+   crackle and no permanent silence.
+7. **AirPods off:** take one AirPod out (or disconnect both). Sound should continue from the AirPods or the phone
+   speaker without needing a reload.
+8. **Volume and loudness:** at about half volume on the phone speaker, can you hear the voices clearly over the street?
+   Car horns shouldn't be harsh or louder than the voices.
+9. **Leave and come back:** switch to another app for 30 seconds, then come back to Safari. Sound should return within
+   2 seconds or after one tap; nothing should be doubled or stuck looping.
+10. **Two minutes of play:** walk and drive for two minutes. Note any crackling, dropouts, sudden loud sounds, or the
+   phone getting hot.
 
-The test scene shows `state`, `out latency` and `base latency` in the Stats panel and a lifecycle
-log (context state changes, suspends and resumes) under it. Screenshot those when something fails.
-
-## 1. Unlock (first gesture)
-- [ ] Before tapping, nothing plays and the overlay says **TAP TO START AUDIO**.
-- [ ] One tap starts audio within ~0.5 s; Stats shows `state running`.
-- [ ] Reload; tap somewhere else first (not on the overlay, e.g. the side panel): audio still unlocks.
-- [ ] iOS only, silent switch ON before first tap: by default no game sound (expected: the game
-      respects the switch). Toggle **ignore silent switch** in System, reload, tap: sound plays with
-      the switch on (iOS 17+ with `navigator.audioSession`; older iOS: note the result).
-
-## 2. Backgrounding and returning
-- [ ] With rain on and a radio station playing, go to the home screen for 10 s, come back: audio
-      resumes once, within ~1 s, no burst of piled-up sounds, no doubled radio.
-- [ ] Lock the screen for 30 s, unlock: same.
-- [ ] Switch to another tab and back: same.
-- [ ] After returning, the radio is later in the same song (not restarted); the log shows a
-      `os-suspend` / `os-resume` pair and one `state=running`.
-- [ ] Do the cycle 5 times quickly: no stuck silence, no doubled audio, `state` ends `running`.
-
-## 3. Interruptions
-- [ ] Phone call (have someone call you) while playing; decline or answer and hang up. Return:
-      audio resumes (iOS reports `state=interrupted` then `running` in the log). If it stays silent,
-      one tap anywhere must bring it back.
-- [ ] Set an alarm/timer to fire while playing: audio ducks or pauses, then resumes.
-- [ ] Start music in another app, then return to the game: note whether the other app stops
-      (iOS default) and that our audio comes back after one tap if it was paused.
-- [ ] Siri / voice assistant invoked and dismissed: audio resumes.
-
-## 4. Silent switch and volume (iOS)
-- [ ] Switch toggled mid-play with **ignore silent switch** off: game audio mutes/unmutes with it.
-- [ ] With it on: audio keeps playing when the switch is set to silent.
-- [ ] Hardware volume buttons change volume smoothly; no clicks.
-
-## 5. Bluetooth
-- [ ] Connect Bluetooth headphones. Stats `out latency` (note the value; typical 150–300 ms on
-      Bluetooth, 10–40 ms wired/speaker).
-- [ ] Press **horn taxi** / UI buttons: note how late the sound feels. Expected: noticeably late on
-      Bluetooth; the game never times gameplay to audio, so it's acceptable.
-- [ ] Disconnect Bluetooth mid-play: audio moves to the speaker without stopping or doubling.
-- [ ] Reconnect: audio moves back.
-
-## 6. Streaming and codecs
-- [ ] Stats `codec` shows `opus` (Android Chrome) or `aac` (iOS Safari). Set **rain**, wait for
-      thunder: `streamed` becomes > 0 and thunder plays. On iOS the AAC path must work; if it says
-      `aac (fallback)` note the iOS version.
-
-## 7. Performance and heat (Low preset on phones)
-- [ ] Walk Herald Square scenario for 3 minutes with rain on: no crackles or dropouts.
-      Note the `update` ms shown (main-thread audio cost per frame; budget 1.5 ms on Low).
-- [ ] Voices `real` never exceeds 24 on Low.
-- [ ] Phone doesn't get noticeably warmer than with the main game alone.
-
-## 8. Mix sanity by ear
-- [ ] Walk from 34th St into a side street: traffic drops and the street gets "slappier"
-      (flutter echo between facades); stepping into Bryant/Madison Square Park opens up.
-- [ ] **brownout**: a clunk, the hum and AC units stop, signals stop clicking.
-- [ ] **passing car** with `v8_big`: burble, Doppler drop as it passes, then fades round a corner.
-- [ ] **dialogue → overhear here**, then walk away: the line cuts with "…" in the subtitle.
-- [ ] Interior **diner**: outside muffles, the room gets short and bright; **precinct** longer.
+Report: the iPhone model, iOS version, and step numbers with what happened.

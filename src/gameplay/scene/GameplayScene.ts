@@ -231,7 +231,7 @@ export async function runGameplayScene() {
     if (k === 'KeyB') intimidate();
     if (k === 'KeyH') g.use(g.reg.items.has('item.bandage') ? 'item.bandage' : 'item.first_aid');
     if (k === 'KeyO') overlays.setEnabled(!overlays.enabled);
-    if (k === 'KeyE') interact();
+    if (k === 'KeyE' || k === 'KeyF') interact(); // F is the engine's 'use' key; E kept for old muscle memory
     if (/^Digit[1-7]$/.test(k)) { const ws = g.inv.weapons(lead); const w = ws[+k.slice(5) - 1]; if (w) g.equip(w); }
     if (k === 'F9') cabinet.start('arcade.night_owl'); if (k === 'F10') cabinet.start('arcade.dead_eye');
     if (k === 'F5') go('lot'); if (k === 'F6') go('yard'); if (k === 'F7') go('block'); if (k === 'F8') go('shop');
@@ -516,7 +516,7 @@ export async function runGameplayScene() {
         const dead = g.healthSys.state(u.id)?.dead;
         b.pose = dead ? 'dead' : u.state === 'encounter' ? 'aim' : u.speed > 3 ? 'run' : u.speed > 0.2 ? 'walk' : 'idle';
         b.update(dt);
-      } else if (u.kind !== 'helicopter') {
+      } else {
         let cm = copCars.get(u.id);
         if (!cm) { cm = (u as any).parked ? cars.get('b_radio')! : carMesh(u.kind === 'plainclothes' ? 0x4a4038 : 0x1f2a44, u.kind !== 'plainclothes'); if (!(u as any).parked) scene.add(cm); copCars.set(u.id, cm); }
         { const y = inBlockArea(u.x, u.z) ? heightAt(u.x, u.z) : lotY; cm.position.set(u.x, y, u.z); cm.rotation.y = u.yaw; }

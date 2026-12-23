@@ -119,6 +119,26 @@
       "text": "Watch your wallet on the platforms. Rush hour's harvest time."
     },
     {
+      "context": "bench_mirror",
+      "emotion": "overheard",
+      "text": "Sol lost again? Sol never loses. Something's funny at that table."
+    },
+    {
+      "context": "served",
+      "emotion": "overheard",
+      "text": "That lady with the envelopes is back. Every barber on Madison's hiding somebody."
+    },
+    {
+      "context": "ghost_sign",
+      "emotion": "overheard",
+      "text": "See that old wall ad? Augie painted that before the Crash. Still talks about it."
+    },
+    {
+      "context": "ring_grate",
+      "emotion": "overheard",
+      "text": "Another one dropped something down the grate. Every day, a ring or a token."
+    },
+    {
       "context": "pigeon_commodore_after",
       "emotion": "overheard",
       "text": "Hallisey's birds are back. He's up there singing to them. Badly."

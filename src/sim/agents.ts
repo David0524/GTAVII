@@ -431,7 +431,9 @@ function planTo(S: SimCore, p: Ped, x: number, z: number, speed: number) {
   if (n === E.a || n === E.b) follow(S, p, n, speed, e, s);
 }
 /** Run: to the corner (40-170 m of running) furthest from the target among those he gets to first. False: none. */
-function planAway(S: SimCore, p: Ped, a: Agent, pace: number): boolean {
+function planAway(S: SimCore, p: Ped, a: Agent, pace: number): boolean { return planRun(S, p, a, pace, false) || planRun(S, p, a, pace, true); }
+/** `gamble`: no corner he'd surely win, so any that isn't straight into their arms */
+function planRun(S: SimCore, p: Ped, a: Agent, pace: number, gamble: boolean): boolean {
   const g = S.net.g, vt = Math.max(5.6, Math.min(12, hyp(a.tvx, a.tvz) + 1)), v = Math.max(4, pace);
   const lx = a.tx + a.tvx, lz = a.tz + a.tvz; // (where they'll be in a second)
   const E = g.walkEdges[p.edge], onEdge = projectOnPoly(E.pts, a.tx, a.tz);
@@ -441,6 +443,7 @@ function planAway(S: SimCore, p: Ped, a: Agent, pace: number): boolean {
     // back past them along my own block: no
     if (via[n] < 0 && onEdge.d < 14 && d0 < 40 && (n === E.b) === (onEdge.s > p.s)) return false;
     const dt = hyp(N.x - lx, N.z - lz);
+    if (gamble) return dt > Math.min(5, d0 * 0.6);
     return dt > Math.min(9, d0 * 0.8) && (c / v < dt / vt + 0.3 || dt > d0 + c * 0.4);
   }, null);
   const R = a.spec.role === 'quarry' ? a.spec.route : undefined; let wp = R?.[a.leg];

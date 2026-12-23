@@ -51,3 +51,18 @@ What holds:
 - The GTA mobile ports put Exit at the top right, far from the accelerator, and use tap (not slide) pedals. With analog slide pedals, the gap above the pedal is what decides whether a player bails out by accident.
 - CoD Mobile and PUBG keep the fire button alone in its corner, as ours does (Fire's nearest neighbour is Cover, 29 pt away).
 - None of them shows a full-screen button in play.
+
+## Re-measured on engine 058edc29 (UI's fixes merged), 2026-12-02
+Data: `docs/touch_ergo/touch_ergo_058edc29.json`, plus `*_058edc29.svg` for the worst state of each mode.
+
+| Item | Before | 058edc29 | Status |
+|---|---|---|---|
+| Context, Weapon and Shoot buttons on touch | never shown | shown when needed, with no in-page patch | ✅ |
+| Exit to the top of the gas pedal | 3 pt | **15 pt** (gas 82×150) | ⚠️ 1 pt short of UI's 16; UI's 140 pt pedal isn't in this build (150 measured) |
+| Hand brake to the top of the brake pedal | 12 pt | ≥ 19 pt (brake 74×114) | ✅ |
+| District card over the controls | over Reload, Hand brake, Gas, Context, Fire | top-centre (329–545 × 64–116 pt), touching nothing | ✅ |
+| Menu | 44 pt | 48 pt | ✅ |
+| Full-screen button | 36 pt, 8 pt from Menu, in every state | still on the play screen, 36 pt, **6 pt** from Menu | ❌ UI's removal isn't in this engine build |
+| Elements per state (brief: ≤ 6) | 5 / 7 / 8 / 9 | 5 / 7 / 8 / 9 | ❌ until the full-screen button goes (then 4 / 6 / 7 / 8) |
+| Overlaps, safe areas, stable positions | none, inside, stable | none, inside, stable | ✅ |
+| Primary reach (Fire, Gas, Jump, Context, Exit) | ≤ 36.4 mm | ≤ 36.4 mm | ✅ |

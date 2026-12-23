@@ -51,7 +51,7 @@ export interface CargoSpec {
 export interface ModelSpec {
   id: string;
   cls: 'sedan' | 'police' | 'coupe' | 'compact' | 'wagon' | 'taxi' | 'bus' | 'boxtruck' | 'stepvan' | 'garbage'
-    | 'ambulance' | 'fire' | 'ladder' | 'mail' | 'icecream';
+    | 'ambulance' | 'fire' | 'ladder' | 'mail' | 'icecream' | 'pickup' | 'van';
   displayName: string;
   /** Loft (body/cab) length and width. */
   L: number; W: number;
@@ -81,6 +81,8 @@ export interface ModelSpec {
   hood: [number, number] | null;
   gh: GreenhouseSpec;
   cargo?: CargoSpec[];
+  /** Pickup bed: the loft is open on top from s0 to s1 (inner walls, a floor at floorY, wheel tubs; the rear end face is the tailgate). */
+  bed?: { s0: number; s1: number; floorY: number };
   frameRails?: { s0: number; s1: number; y: number };
   grille: { kind: 'egg' | 'vert' | 'horiz' | 'bus' | 'truck'; hw: number; y0: number; y1: number; bars: number; prow?: number };
   headlamps: { kind: 'quadRound' | 'dualRound' | 'quadRect' | 'dualRect'; y: number; xOut: number; size: number; housing?: Slot };

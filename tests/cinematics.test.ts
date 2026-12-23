@@ -58,7 +58,7 @@ test('actors carry blocking across cuts and walk between keys', () => {
   const s5 = tl.shotStart[4];
   const a = tl.actor('mayhew', s5 + 2)!;
   assert.equal(a.anim, 'walk');
-  assert.ok(a.x > -27 && a.x < -9.5);
+  assert.ok(a.x > -9.0 && a.x < -4.4); // walking into the over-the-shoulder (restaged: he was 30 m off)
   assert.ok(tl.actor('teddy', 0) && tl.actor('teddy', 40));
 });
 
@@ -113,4 +113,82 @@ test('branch shots (showIf) play only for the picked option, and timing before t
   assert.equal(new Timeline(c, undefined, undefined, 'all').shots.length, c.shots.length);
   const bad = structuredClone(c); bad.shots[0].showIf = { choice: hold.choices!, option: 0 };
   assert.ok(validateCutscene(bad).some((e) => /not an earlier choice hold/.test(e)));
+});
+
+test('the screening plays its full version when Mrs. Cho\'s quest is done, solo when it isn\'t (showIf sideComplete)', () => {
+  const sc = JSON.parse(fs.readFileSync('content/cutscenes/side_screening.json', 'utf8')) as Cutscene;
+  assert.deepEqual(validateCutscene(sc), []);
+  const ids = (done: boolean) => new Timeline(structuredClone(sc), () => null, (s) => s, new Map(), () => null, () => undefined, (m) => m === 'mission.side_the_lost_husband' && done).shots.map((s) => s.id);
+  const full = ids(true), solo = ids(false);
+  assert.ok(full.includes('s2') && full.includes('s7') && full.includes('s9') && !full.includes('s2b'));
+  assert.ok(solo.includes('s2b') && solo.includes('s9b') && !solo.includes('s7'));
+  assert.ok(full.includes('s4') && solo.includes('s4'), 'the film plays in both');
+});
+
+test('a layout shot can turn a cinema projector off (projector: false reaches the merged shot)', async () => {
+  const { applyLayout } = await import('../src/cinematics/schema');
+  const script = { id: 'cut.x', shots: [{ id: 's1', type: 'wide', durationSec: 2 }, { id: 's2', type: 'wide', durationSec: 2 }] } as never;
+  const { scene } = applyLayout(script, { id: 'cut.x', format: 't74-cutscene-layout', version: 1, shots: { s2: { projector: false } } });
+  assert.equal((scene.shots[0] as { projector?: boolean }).projector, undefined);
+  assert.equal((scene.shots[1] as { projector?: boolean }).projector, false);
+});
+
+test('voiced lines time the scene: a shot is held until its rendered line ends; unvoiced lines keep the reading estimate', () => {
+  const scene = { id: 'cut.v', shots: [
+    { id: 's1', type: 'medium', durationSec: 2, dialogue: ['d#a'] },
+    { id: 's2', type: 'medium', durationSec: 3, dialogue: ['d#b'] },
+  ] } as unknown as Cutscene;
+  const lines: Record<string, DialogueLine> = { 'd#a': { id: 'a', speaker: 'char.x', text: 'A long rendered line that runs on.' }, 'd#b': { id: 'b', speaker: 'char.y', text: 'Short.' } };
+  const tl = new Timeline(scene, (r) => lines[r] ?? null, (s) => s, new Map(), () => null, () => undefined, () => false, (sp) => (sp === 'char.x' ? 4.0 : undefined));
+  assert.ok(tl.shots[0].durationSec >= 0.3 + 4.25, 'the shot stretched to the voice');
+  assert.equal(tl.shotStart[1], tl.shots[0].durationSec);
+  assert.equal(tl.shots[1].durationSec, 3, 'an unvoiced shot keeps its length');
+});
+
+test('an actor placed with one key holds that mark to the cut instead of sliding to the next shot', () => {
+  const scene = { id: 'cut.h', shots: [
+    { id: 's1', type: 'wide', durationSec: 4, actors: { a: { keys: [{ t: 0, x: 0, z: 0, heading: 0 }] } } },
+    { id: 's2', type: 'wide', durationSec: 4, actors: { a: { keys: [{ t: 0, x: 10, z: 0, heading: 0 }] } } },
+  ] } as unknown as Cutscene;
+  const tl = new Timeline(scene);
+  assert.ok(Math.abs(tl.actor('a', 3.5)!.x) < 1e-6, 'still on the s1 mark late in s1');
+  assert.ok(Math.abs(tl.actor('a', 4.2)!.x - 10) < 1e-6, 'on the s2 mark after the cut');
+});
+
+test('a whisper overlaps the line before it, a beat behind, and the cut lands on it', () => {
+  const scene = { id: 'cut.w', shots: [
+    { id: 'film', type: 'medium', durationSec: 9, dialogue: ['d#a', 'd#b'] },
+    { id: 'face', type: 'close', durationSec: 3, dialogue: [{ ref: 'd#c', overlap: 0.4 }] },
+  ] } as unknown as Cutscene;
+  const L: Record<string, DialogueLine> = { 'd#a': { id: 'a', speaker: 'x', text: 'Seen this man?' }, 'd#b': { id: 'b', speaker: 'h', text: 'That I can do.' }, 'd#c': { id: 'c', speaker: 'c', text: 'That I can do.', emotion: 'whisper' } };
+  const tl = new Timeline(scene, (r) => L[r] ?? null);
+  const b = tl.lines.find((l) => l.ref === 'd#b')!, c = tl.lines.find((l) => l.ref === 'd#c')!;
+  assert.ok(Math.abs(c.t0 - (b.t0 + 0.4)) < 1e-6, 'a beat behind him');
+  assert.ok(c.t0 < b.t1, 'over his line, not after it');
+  assert.ok(Math.abs(tl.shotStart[1] - (c.t0 - 0.15)) < 1e-6, 'the cut to her face lands on the whisper');
+  assert.equal(tl.lineAt(c.t0 + 0.05)!.ref, 'd#c', 'the subtitle shows the line being said now');
+});
+
+test('a choice hold has a frame of its own and does not subtitle its choice ref', () => {
+  const c = JSON.parse(fs.readFileSync('content/cutscenes/m09_concourse.json', 'utf8')) as Cutscene;
+  const tl = new Timeline(c);
+  const i = tl.shots.findIndex((s) => s.waitFor === 'choice'), hold = tl.shots[i];
+  assert.ok(!tl.lines.some((l) => l.ref === hold.choices), 'the choice ref is the list, not a line');
+  assert.ok(hold.durationSec > 0, 'an untimed hold settles for a moment');
+  // where the player freezes it (just inside its end) is still the hold, not the next shot
+  assert.equal(tl.shotIndexAt(tl.shotStart[i] + hold.durationSec - 1e-3), i);
+});
+
+test('a layout setRadius reaches the scene (a busy interior clears less round the subjects)', () => {
+  const script = JSON.parse(fs.readFileSync('content/cutscenes/m09_concourse.json', 'utf8')) as Cutscene;
+  const lay = JSON.parse(fs.readFileSync('content/cutscenes/layout/m09_concourse.layout.json', 'utf8')) as CutsceneLayout;
+  assert.equal(applyLayout(script, lay).scene.setRadius, 4);
+  const street = JSON.parse(fs.readFileSync('content/cutscenes/layout/m10_five_am.layout.json', 'utf8')) as CutsceneLayout;
+  assert.equal(applyLayout(JSON.parse(fs.readFileSync('content/cutscenes/m10_five_am.json', 'utf8')) as Cutscene, street).scene.setRadius, undefined);
+});
+
+test('a layout decor flag reaches the scene (m22 raises cine.m22_lobby for interiors\' broadcast variant)', () => {
+  const lay = JSON.parse(fs.readFileSync('content/cutscenes/layout/m22_the_address.layout.json', 'utf8')) as CutsceneLayout;
+  const script = JSON.parse(fs.readFileSync('content/cutscenes/m22_the_address.json', 'utf8')) as Cutscene;
+  assert.deepEqual(applyLayout(script, lay).scene.flags, ['cine.m22_lobby']);
 });

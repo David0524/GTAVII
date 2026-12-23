@@ -14,8 +14,9 @@
     {
       "from": "16:00",
       "to": "02:00",
-      "area": "The Shamrock Rail and nearby bars",
-      "activity": "drink"
+      "area": "8th Ave & W 31st St",
+      "activity": "drink",
+      "where": "The Shamrock Rail and nearby bars"
     }
   ],
   "density": {
@@ -24,5 +25,6 @@
   },
   "barks": "barks.plainclothes",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "he"
 }

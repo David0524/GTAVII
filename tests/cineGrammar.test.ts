@@ -28,3 +28,22 @@ test('a held set-up after a long blend from gameplay stays put (no spline bulge)
   const p = tl.camera(2.8, { pos: [-2, 3, -19], look: [-2, 1.6, -25], fov: 55 });
   assert.ok(Math.hypot(p.pos[0] - hold[0], p.pos[2] - hold[2]) < 0.01, `camera drifted to ${p.pos}`);
 });
+
+test('two-card subtitles split by character share', async () => {
+  const { subtitleCard } = await import('../src/cinematics/subtitles');
+  const pre = ['First card line one,', 'and line two.', 'Second card, short.'];
+  assert.equal(subtitleCard(pre.slice(0, 2), 0.9).index, 0);
+  assert.deepEqual(subtitleCard(pre, 0.1).lines, pre.slice(0, 2));
+  assert.deepEqual(subtitleCard(pre, 0.95).lines, ['Second card, short.']);
+  const share = 'First card line one, and line two.'.length / ('First card line one, and line two.'.length + 'Second card, short.'.length);
+  assert.equal(subtitleCard(pre, share - 0.01).index, 0); assert.equal(subtitleCard(pre, share + 0.01).index, 1);
+});
+
+test('flag branches play only for their value (the finale\'s ending)', async () => {
+  const { Timeline } = await import('../src/cinematics/Timeline');
+  const sc = () => ({ id: 'f', shots: [{ id: 's1', durationSec: 2 }, { id: 'pub', durationSec: 3, showIf: { flag: 'ending', value: 'public' } }, { id: 'ash', durationSec: 4, showIf: { flag: 'ending', value: 'ashes' } }] });
+  const ids = (end: string) => new Timeline(sc() as never, undefined, undefined, new Map(), undefined, (n) => (n === 'ending' ? end : undefined)).shots.map((s) => s.id);
+  assert.deepEqual(ids('public'), ['s1', 'pub']);
+  assert.deepEqual(ids('ashes'), ['s1', 'ash']);
+  assert.deepEqual(new Timeline(sc() as never, undefined, undefined, 'all').shots.map((s) => s.id), ['s1', 'pub', 'ash']);
+});

@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Gameplay } from '../index';
 import { describeText } from '../police/description';
+import { searchRadius } from '../police/police';
 
 /**
  * Debug overlays for the test scene (toggle O):
@@ -73,7 +74,7 @@ export class Overlays {
       rs.add(r.id);
       let c = this.circles.get(r.id);
       if (!c) { c = new THREE.Mesh(new THREE.RingGeometry(0.97, 1, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xbfe6d8, transparent: true, opacity: 0.6, depthWrite: false })); this.root.add(c); this.circles.set(r.id, c); }
-      const rad = Math.min(150, 25 + r.sinceSighting * 1.2);
+      const rad = searchRadius(r.sinceSighting);
       c.scale.setScalar(rad); c.position.set(r.lastKnown[0], g.world.ground(r.lastKnown[0], r.lastKnown[1]) + 0.25, r.lastKnown[1]);
     }
     for (const [id, c] of this.circles) if (!rs.has(id)) { this.root.remove(c); this.circles.delete(id); }
@@ -136,7 +137,7 @@ export class Overlays {
     const c = this.radar.getContext('2d')!; const W = 170, S = W / 2 / 160; // 160 m radius
     c.clearRect(0, 0, W, W); c.save(); c.translate(W / 2, W / 2); c.rotate(yaw); // heading-up
     const P = (x: number, z: number) => [(x - p.x) * S, (z - p.z) * S];
-    for (const r of this.g.policeSys.reports) { const [x, y] = P(r.lastKnown[0], r.lastKnown[1]); c.strokeStyle = '#bfe6d8aa'; c.beginPath(); c.arc(x, y, Math.min(150, 25 + r.sinceSighting * 1.2) * S, 0, Math.PI * 2); c.stroke(); }
+    for (const r of this.g.policeSys.reports) { const [x, y] = P(r.lastKnown[0], r.lastKnown[1]); c.strokeStyle = '#bfe6d8aa'; c.beginPath(); c.arc(x, y, searchRadius(r.sinceSighting) * S, 0, Math.PI * 2); c.stroke(); }
     for (const u of this.g.policeSys.units.values()) {
       const [x, y] = P(u.x, u.z), hot = ['pursuit', 'combat', 'encounter', 'approach'].includes(u.state);
       c.fillStyle = hot ? '#ff3b2f55' : u.state === 'suspicious' ? '#ff8a2a44' : '#e3a92a33';

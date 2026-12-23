@@ -2332,7 +2332,7 @@ sim.stopAgent(id, 'remove' | 'ambient' | 'hold')
 | Role | On foot | By car |
 |---|---|---|
 | quarry | Plans over the sidewalks to corners he reaches before you do. 6.3 m/s for ~6 s, then 4.4 with stops for breath at 2.7 (the player sprints at 6.0 for ~9 s, runs at 3.4); after 35 s he wears down. Crosses through traffic when every car can still stop. `route`: where he'd rather head | Takes the turn that ends furthest from you three blocks on, keeps to the side where it can pass a queue, runs lights when the junction is clear, never leaves the map |
-| tail | Walks `route`, looks back now and then. Too close (9 m) or stared at: suspicion rises, then `noticed`, and he runs | Same by car (14 m) |
+| tail (`oblivious`: never suspects) | Walks `route`, looks back now and then. Too close (9 m) or stared at: suspicion rises, then `noticed`, and he runs | Same by car (14 m) |
 | pursuer | After you while he sees you, then to where you went, then gives up (`loseS`, 12 s) | Same (25 s). Sits on your tail 9-15 m back. No siren, no ramming, no wrong-way runs |
 | driver | - | An ordinary car on a route (a rival cab). `ghost` needs `enableDebugDriver(true)`: it stands in for the player's cab in the test bot |
 
@@ -2341,8 +2341,16 @@ does the same after 15 s with no such limit, so it must stay out of the game.
 
 **Checked** (`npx tsx tools/sim/agents.ts --seed N`; the foot part is in the gate as `missionAgents`): seeds 1974, 7, 23, 5, 11, 8 pm.
 - hack o6b: started 7 m downtown of a player at 42nd & 8th and left alone, he runs down Eighth and passes within 7-56 m of 38th St.
-- A scripted player with gameplay's stamina, 6 m behind, catches him in 62-67 s. On the o6b start it was 13, 35, 61, 14 and 35 s:
-  the short ones are when a car holds him at the 41st St kerb for about 2 s.
+- With gameplay's own mission runner, hack o6b plays start to finish headless (gameplay, on c06539af). Their catches at a 12 m
+  head start were 13-45 s; the 13 s ones were him stopping at the 41st St kerb for traffic. He now looks a few strides before
+  the kerb and turns without stopping. Same chase, seven seeds, catch times by head start:
+
+  | Head start | Caught after (s) |
+  |---|---|
+  | 8 m | 18-44 |
+  | 12 m (what gameplay ships) | 31-46 |
+  | 16 m | 44-65 |
+  | 22 m | 58-80 |
 - One agent adds one person, draws no random number until it starts, and gives the same chase twice for the same seed.
 - CPU per agent per step: foot quarry 0.008 ms, foot pursuer 0.003 ms, car quarry 0.004 ms (Node; the agent's own planning).
 - Car quarry: 421-725 m in 90 s, no collisions. The debug driver took 217-379 s from 23rd & 7th to 34th & 6th.
@@ -2354,7 +2362,7 @@ does the same after 15 s with no such limit, so it must stay out of the game.
 - Sight is street-level: it knows building lines, not parked trucks or parks. Gameplay's raycast should override it.
 
 **vs GTA V / VI / RDR2:** GTA V's fleeing targets mostly follow recorded paths, so they look great once and the same every
-time. Ours picks its way through the live street, so no two seeds match, at the price of an occasional short chase. RDR2 is
+time. Ours picks its way through the live street, so no two seeds match, at the price of less stage-managed moments. RDR2 is
 still ahead on the body language of a chase: stumbles, glances back, shoves. Those need clips from characters.
 
 ## Ordinary shops and halls get their people (interiors 42e2ead2)
@@ -2371,3 +2379,21 @@ their posts in hours and gone out of them, nobody inside anybody, budgets kept. 
 
 **vs GTA V / VI / RDR2:** most of GTA V's shopfronts are painted shut. RDR2's shopkeepers work: they sweep, stock and look
 up when you come in. Ours are at their posts at the right hours, but they only stand there; that needs work clips.
+
+## Trucks reach the shop they're delivering to (on engine d75fddfd)
+
+About half the delivery trucks that picked a shop never stopped there. A truck slowing for its own stop counted as stuck
+behind something, changed lanes to get round it and drove past. Buses and cabs had the same rule. Trucks also picked shops
+further out than the sim keeps vehicles. Six seeds, 6 minutes each at Madison Square, 10:00:
+
+| | Picked a shop | Got there |
+|---|---|---|
+| Before | 35 | 19 |
+| After | 22 | 21 (the other was in a fender-bender) |
+
+**Mission cars on the merged data (not in the gate):** the car part of `tools/sim/agents.ts` passes on seeds 1974 and 11 and
+fails on 7, 23 and 5. The car quarry covered 324 m in 90 s (wanted 350), the pursuing car got no nearer than 26.8 m (wanted
+20), and the debug driver didn't finish its route in 420 s. All on-foot checks pass. Not fixed yet.
+
+**vs GTA V / VI / RDR2:** GTA V's vans mostly just drive about. Ours stop at a shop, and a driver carries the boxes in. RDR2's
+wagon loading is still better animated than our carton on the shoulder.

@@ -65,8 +65,9 @@ test('no clipping: 1,000-step random walk through the alley course', async () =>
 test('ease-out waits 0.25 s clear, then 2.5 m/s', async () => {
   const ph = await course(), cam = make(ph);
   const feet = { x: 0, y: 0, z: -10 };
+  cam.tune.swing = false; // measured on the straight arm (the tight-spot swing would turn away from the wall)
   cam.snap(feet, 0); cam.yaw = Math.PI / 2; // facing west: the arm points east into the wall
-  for (let i = 0; i < 10; i++) cam.update(DT, feet, loco());
+  for (let i = 0; i < 60; i++) cam.update(DT, feet, loco()); // settle, close-quarters tilt included (eases in over ~0.7 s)
   const pinned = cam.debug.arm;
   assert.ok(pinned < 1.4, `pulled in against the wall (${pinned.toFixed(2)})`);
   cam.yaw = 0; // look up the alley: the arm is free behind
@@ -191,4 +192,97 @@ test('recentre: eases behind the body after ~1.75 s without camera input while m
   assert.ok(Math.abs(await run({ heading: 0.9, look: true }) - 0.024) < 1e-6, 'the player is steering the camera: hands off');
   assert.equal(await run({ heading: 0.9, aiming: true }), 0, 'never while aiming');
   assert.equal(await run({ heading: 2.2 }), 0, 'body running across or toward the camera: no recentre (no circles)');
+});
+
+test('close quarters: a short arm tilts down just enough to keep the feet in frame; the street arm is untouched', async () => {
+  const { closePitchBias } = await import('../src/camera/ThirdPersonCamera');
+  const D = Math.PI / 180;
+  assert.equal(closePitchBias(5.6, -0.05, 60), 0);
+  const b2 = closePitchBias(2, -0.05, 60), b12 = closePitchBias(1.2, -0.05, 60);
+  assert.ok(b2 < -5 * D && b2 > -20 * D, `2 m arm: ${(b2 / D).toFixed(1)}°`);
+  assert.ok(b12 >= -20 * D - 1e-9 && b12 <= b2);
+  // the feet (1.6 m under the head, ~arm behind) end up inside the lower frame edge at the biased pitch
+  const pitch = -0.05 + b2, feetAngle = Math.atan2(1.6, 2);
+  assert.ok(feetAngle <= -pitch + 30 * D + 1e-6);
+  // a player already looking down gets no extra tilt
+  assert.equal(closePitchBias(2, -0.6, 60), 0);
+});
+
+/** gameplay gl6: in an 8×10 ft room and a 1.5 m corridor the camera collapsed onto the head. */
+async function room(w: number, d: number, ceil = 2.7) {
+  const ph = await Physics.create(), t = 0.1;
+  box(ph, -w / 2 - t, 1.5, 0, t, 1.5, d / 2 + t); box(ph, w / 2 + t, 1.5, 0, t, 1.5, d / 2 + t);
+  box(ph, 0, 1.5, -d / 2 - t, w / 2, 1.5, t); box(ph, 0, 1.5, d / 2 + t, w / 2, 1.5, t);
+  box(ph, 0, ceil + t, 0, w / 2, t, d / 2);
+  ph.world.step();
+  return ph;
+}
+
+test('tight room: facing a near wall with the room behind to one side, the camera turns towards the room', async () => {
+  // 2.4 × 3 m room (8×10 ft); player 0.5 m from the north-east corner, facing the east wall (arm into the west wall? no:
+  // facing east the arm points west across 2.4 m; facing north-east corner the arm points into the room's long axis)
+  const ph = await room(2.4, 3), cam = make(ph), feet = { x: 0.7, y: 0, z: 1.0 };
+  cam.snap(feet, 0); cam.yaw = Math.PI / 2 + 0.3; // looking at the west wall: the arm points east into the near wall
+  for (let i = 0; i < 20; i++) cam.update(DT, feet, loco());
+  const before = cam.debug.arm;
+  for (let i = 0; i < 120; i++) cam.update(DT, feet, loco());
+  assert.ok(cam.debug.swings >= 1, 'swung');
+  assert.ok(cam.debug.arm > before + 0.5, `arm ${before.toFixed(2)} → ${cam.debug.arm.toFixed(2)} m`);
+});
+
+test('tight room: no swing when the straight arm is fine, none while aiming, and look input cancels it', async () => {
+  const ph = await room(2.4, 6), feet = { x: 0, y: 0, z: -2.5 };
+  const cam = make(ph); cam.snap(feet, 0); // arm points +z down the 6 m room
+  for (let i = 0; i < 90; i++) cam.update(DT, feet, loco());
+  assert.equal(cam.debug.swings, 0);
+  const aim = make(ph); aim.snap({ x: 0.7, y: 0, z: 2.5 }, 0);
+  for (let i = 0; i < 90; i++) aim.update(DT, { x: 0.7, y: 0, z: 2.5 }, loco({ aiming: true }));
+  assert.equal(aim.debug.swings, 0);
+});
+
+test('1.5 m corridor: the arm stays behind along the corridor and never clips', async () => {
+  const ph = await room(1.5, 20), cam = make(ph), feet = { x: 0, y: 0, z: 5 };
+  cam.snap(feet, 0);
+  let inside = 0;
+  for (let i = 0; i < 600; i++) {
+    feet.z -= 0.02; cam.yaw = Math.sin(i / 60) * 0.6; // walking 12 m up the 20 m corridor, looking around
+    cam.update(DT, feet, loco({ velocity: [0, 0, -1.8] }));
+    if (solidAt(ph, cam.camera.position, 0.08)) inside++;
+  }
+  assert.equal(inside, 0);
+  cam.yaw = 0; for (let i = 0; i < 120; i++) cam.update(DT, feet, loco());
+  assert.ok(cam.debug.arm > 2.5, `corridor arm ${cam.debug.arm.toFixed(2)} m`);
+});
+
+test('low ceiling: the pivot drops under a 1.65 m soffit (eye height is 1.5) so the arm is not lost', async () => {
+  const ph = await room(4, 10, 1.65), cam = make(ph), feet = { x: 0, y: 0, z: 0 };
+  cam.snap(feet, 0);
+  for (let i = 0; i < 120; i++) cam.update(DT, feet, loco());
+  assert.ok(cam.debug.pivotDrop > 0.1, `pivot drop ${cam.debug.pivotDrop.toFixed(2)}`);
+  assert.ok(cam.debug.arm > 2, `arm ${cam.debug.arm.toFixed(2)} m`);
+  assert.ok(!solidAt(ph, cam.camera.position, 0.08));
+});
+
+test('handoff: a post filling the left frame edge near the lens turns the camera away (UI board 15, M1 opening)', async () => {
+  const ph = await Physics.create();
+  box(ph, 0.07, 1.6, 3.9, 0.1, 1.6, 0.1); // a lamp post just in front of the lens, left of the view
+  ph.world.step();
+  const cam = make(ph), feet = { x: 0, y: 0, z: 0 };
+  cam.snap(feet, 0);
+  const edgeBlocked = () => {
+    const p = cam.camera.position, f = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.camera.quaternion);
+    const hf = Math.atan(Math.tan(cam.camera.fov * Math.PI / 360) * cam.camera.aspect) * 0.6, yaw = Math.atan2(-f.x, -f.z);
+    const ray = (a: number) => ph.world.castShape(p, { x: 0, y: 0, z: 0, w: 1 }, { x: -Math.sin(yaw + a), y: 0, z: -Math.cos(yaw + a) }, new RAPIER.Ball(0.12), 0, 2.5, true) !== null;
+    return { left: ray(hf), right: ray(-hf) };
+  };
+  cam.update(DT, feet, loco());
+  assert.ok(edgeBlocked().left, 'the post starts on the left edge');
+  for (let i = 0; i < 90; i++) cam.update(DT, feet, loco());
+  assert.ok(cam.debug.lensTurns >= 1, 'turned');
+  const e = edgeBlocked();
+  assert.ok(!e.left && !e.right, `edges clear after the turn (${JSON.stringify(e)})`);
+  // the open street, no post: never turns
+  const ph2 = await Physics.create(); ph2.world.step();
+  const c2 = make(ph2); c2.snap(feet, 0); for (let i = 0; i < 90; i++) c2.update(DT, feet, loco());
+  assert.equal(c2.debug.lensTurns, 0);
 });

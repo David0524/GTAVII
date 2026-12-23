@@ -50,7 +50,7 @@
       "id": "l_read2",
       "speaker": "char.jimmy_brannock",
       "emotion": "amused",
-      "text": "Smile for the camera? Lady, I am the camera.",
+      "text": "Read all you want, sweetheart. The precinct don't take book reports.",
       "goto": "l_end"
     },
     {

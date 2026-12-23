@@ -1,18 +1,30 @@
 {
   "id": "dlg.side_garden_runaway_1",
-  "context": "Seventh Ave. A horse trots past a stalled bus.",
+  "context": "The Garden's stable ramp, W 31st St. A snapped lead rope on the cobbles.",
   "lines": [
     {
       "id": "l1",
-      "speaker": "npc.ice_house_worker",
+      "speaker": "npc.show_groom",
       "emotion": "panicked",
-      "text": "That's Duchess! From the horse show! Don't chase her, she runs faster when you chase!"
+      "text": "She's gone! Duchess! Snapped her rope on the ramp and went up Seventh!"
     },
     {
       "id": "l2",
-      "speaker": "npc.ice_house_worker",
+      "speaker": "npc.show_groom",
       "emotion": "panicked",
-      "text": "Get ahead of her. Sugar. She'll do anything for sugar. Like my brother."
+      "text": "Don't chase her. Chase a horse and she runs to Albany. Get ahead of her."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.show_groom",
+      "emotion": "urgent",
+      "text": "If she bolts, stand still. She'll stop and look. She's nosy, like my wife."
+    },
+    {
+      "id": "l4",
+      "speaker": "npc.show_groom",
+      "emotion": "urgent",
+      "text": "Sugar settles her. My tin's empty. The counter at Thirty-Fifth keeps a bowl."
     }
   ]
 }

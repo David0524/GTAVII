@@ -24,5 +24,12 @@
   },
   "barks": "barks.service",
   "scripted": false,
-  "note": "M21: fixed loop shown on a radio clock."
+  "note": "M21: fixed loop shown on a radio clock.",
+  "combat": {
+    "weapon": "item.nightstick",
+    "hp": 90,
+    "nerve": 0.3,
+    "surrender": true,
+    "style": "Old and underpaid: shouts first, blows a whistle, gives up at the first real hit."
+  }
 }

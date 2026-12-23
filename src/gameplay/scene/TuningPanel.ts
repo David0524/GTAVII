@@ -18,6 +18,7 @@ const CSS = `
 .tune-body{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 .tune-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px;background:#ffffff0d;border-radius:8px;margin-bottom:10px;font-variant-numeric:tabular-nums}
 .tune-stats b{color:#ffd28a;font-weight:600}
+.tune-presets{display:flex;gap:6px}.tune-presets button{flex:1;padding:8px;border-radius:8px;border:1px solid #5a5040;background:#1d1a15;color:#e8dcc4;font:600 12px system-ui}.tune-presets button.on{background:#c9b48c;color:#14110c}
 .tune-group{margin:12px 0 4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:#c9b48c}
 .tune-row{padding:6px 0 8px;border-bottom:1px solid #ffffff12}
 .tune-row .top{display:flex;justify-content:space-between;align-items:baseline}
@@ -63,6 +64,12 @@ export function mountTuningPanel(g: Gameplay, say: (text: string) => void = () =
     rows.set(k.key, { input, val }); refreshRow(k.key);
   }
 
+  // vehicles' handling presets and per-class scales (vehicles 0cf4fd8), when that module is in the build. A glob, so a
+  // build without it (gameplay's own branch) still compiles; Vite dedupes it with the vehicles' own import.
+  const vehMod = import.meta.glob('../../vehicles/handlingClasses.ts');
+  const vehLoad = Object.values(vehMod)[0];
+  if (vehLoad) void vehLoad().then((m) => mountHandling(body, m as HandlingModule, g, say)).catch(() => {});
+
   const foot = document.createElement('div'); foot.className = 'tune-foot';
   const b = (label: string, fn: () => void) => { const x = document.createElement('button'); x.textContent = label; x.onclick = fn; foot.appendChild(x); return x; };
   b('MARK', () => { const n = g.session.samples.filter((s) => s.kind === 'mark').length + 1; g.session.mark(`mark ${n}`); say(`Marked (${n}).`); });
@@ -97,4 +104,45 @@ export function mountTuningPanel(g: Gameplay, say: (text: string) => void = () =
     if (open) { drawStats(); timer = window.setInterval(drawStats, 1000); } else if (timer !== null) { clearInterval(timer); timer = null; }
   };
   return { open: () => { if (!sheet.classList.contains('open')) pill.click(); }, dispose: () => { if (timer !== null) clearInterval(timer); sheet.remove(); pill.remove(); style.remove(); } };
+}
+
+// ------------------------------------------------------------------ car handling (vehicles' module)
+interface HandlingModule {
+  setHandlingPreset(p: 'arcade' | 'authentic'): void; handlingPreset(): 'arcade' | 'authentic';
+  setClassScale(c: string, s: Partial<{ grip: number; torque: number }>): void; classScales(): Readonly<Record<string, { grip: number; torque: number }>>;
+}
+const VEH_STORE = 'tl74.tune.vehicles';
+const CLASS_LABEL: Record<string, string> = { landYacht: 'Land yachts', fleetSedan: 'Cabs and fleet sedans', policePackage: 'Police cars', compact: 'Compacts', van: 'Vans', heavy: 'Trucks and buses' };
+/** Preset buttons and a grip and a torque slider per class; changes apply on the cars' next step. Persisted; logged to the session. */
+export function mountHandling(body: HTMLElement, V: HandlingModule, g: Gameplay, say: (t: string) => void) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(VEH_STORE) ?? 'null') as { preset?: 'arcade' | 'authentic'; scales?: Record<string, { grip: number; torque: number }> } | null;
+    if (saved?.preset) V.setHandlingPreset(saved.preset);
+    for (const [c, sc] of Object.entries(saved?.scales ?? {})) if (c in V.classScales()) V.setClassScale(c, sc);
+  } catch { /* best effort */ }
+  const persist = () => { try { localStorage.setItem(VEH_STORE, JSON.stringify({ preset: V.handlingPreset(), scales: V.classScales() })); } catch { /* best effort */ } };
+  const h = document.createElement('div'); h.className = 'tune-group'; h.textContent = 'Car handling'; body.appendChild(h);
+  const presets = document.createElement('div'); presets.className = 'tune-row tune-presets';
+  const sliders: (() => void)[] = [];
+  const preset = (p: 'arcade' | 'authentic', label: string) => {
+    const x = document.createElement('button'); x.textContent = label; x.dataset.p = p;
+    x.onclick = () => { V.setHandlingPreset(p); g.session.tuned(`veh.preset.${p}`, 1); persist(); paint(); sliders.forEach((f) => f()); say(`Handling: ${label}.`); };
+    presets.appendChild(x); return x;
+  };
+  const bs = [preset('arcade', 'Arcade (GTA feel)'), preset('authentic', 'Authentic 1974')];
+  const paint = () => bs.forEach((x) => x.classList.toggle('on', x.dataset.p === V.handlingPreset()));
+  body.appendChild(presets); paint();
+  for (const c of Object.keys(V.classScales())) {
+    for (const k of ['grip', 'torque'] as const) {
+      const row = document.createElement('div'); row.className = 'tune-row';
+      const top = document.createElement('div'); top.className = 'top';
+      const name = document.createElement('span'); name.textContent = `${CLASS_LABEL[c] ?? c}: ${k}`;
+      const val = document.createElement('span'); val.className = 'val';
+      const input = document.createElement('input'); input.type = 'range'; input.min = '0.6'; input.max = '1.6'; input.step = '0.02';
+      const refresh = () => { const v = V.classScales()[c][k]; input.value = String(v); val.textContent = `×${v.toFixed(2)}`; };
+      input.oninput = () => { V.setClassScale(c, { [k]: Number(input.value) }); refresh(); };
+      input.onchange = () => { g.session.tuned(`veh.${c}.${k}`, Number(input.value)); persist(); };
+      top.append(name, val); row.append(top, input); body.appendChild(row); refresh(); sliders.push(refresh);
+    }
+  }
 }

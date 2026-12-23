@@ -35,6 +35,8 @@ Examples of the *style* (narrative owns the final list):
 - Macy's → a parody with the same rhythm and the red-star feel, drawn fresh
 - Checker cab, Con Edison, the Daily News, Coca-Cola, Marlboro, Schaefer beer, Nathan's, Horn &amp; Hardart → parodies at ~75%
 
+Ruling R1 (narrative, 3 Dec): buildings whose name is a live company's trade name keep the parody, including MetLife (Megapolitan Life Tower) and New York Life (New Yawk Life Building). Places named after a place, a person or the building itself stay real (Empire State, Flatiron, Hotel Chelsea, Hotel Pennsylvania, MSG, Grand Central). Details: docs/narrative/NAMING_RULINGS.md.
+
 ## 3. Process
 - **Narrative** owns `content/brands.json`: real → parody, a one-line joke, an art-direction note, and a
   `similarity` self-rating (target 0.7–0.8). It is reviewed by oversight.

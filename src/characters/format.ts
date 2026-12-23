@@ -97,3 +97,29 @@ export function readContainer(buf: ArrayBuffer): Container {
   }
   return { meta, blobs: map };
 }
+
+/**
+ * readContainer, decoding in slices: yields to the event loop whenever a slice has run `budgetMs`, so a large container
+ * (the animation library: 396 ms in one task, perf's Low intro trace) never blocks a frame for long.
+ */
+export async function readContainerAsync(buf: ArrayBuffer, budgetMs = 8): Promise<Container> {
+  const dv = new DataView(buf);
+  if (dv.getUint32(0, true) !== MAGIC) throw new Error('format: bad magic');
+  const jl = dv.getUint32(8, true);
+  const { meta, blobs } = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 12, jl))) as { meta: any; blobs: BlobDesc[] };
+  const base = 12 + jl;
+  const map = new Map<string, ArrayBufferView>();
+  let t0 = performance.now();
+  for (const d of blobs) {
+    if (performance.now() - t0 > budgetMs) { await new Promise((r) => setTimeout(r, 0)); t0 = performance.now(); }
+    if (d.filter?.kind === 'meshopt-idx') {
+      if (!meshoptDecoder) throw new Error('format: meshopt-coded blob; await formatReady() first');
+      const n = d.filter.count!, out32 = new Uint32Array(n);
+      meshoptDecoder.decodeIndexBuffer(new Uint8Array(out32.buffer), n, 4, new Uint8Array(buf, base + d.offset, d.length));
+      map.set(d.name, d.type === 'u16' ? Uint16Array.from(out32) : out32);
+      continue;
+    }
+    const v = new CTOR[d.type](buf, base + d.offset, d.length); if (d.filter) decodeFilter(v, d.filter); map.set(d.name, v);
+  }
+  return { meta, blobs: map };
+}

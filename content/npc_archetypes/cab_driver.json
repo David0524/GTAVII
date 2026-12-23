@@ -23,5 +23,6 @@
   },
   "barks": "barks.cab_driver",
   "scripted": false,
-  "note": "Driver archetype for ambient yellow cabs."
+  "note": "Driver archetype for ambient yellow cabs.",
+  "pronouns": "mixed"
 }

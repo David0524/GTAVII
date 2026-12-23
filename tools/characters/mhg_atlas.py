@@ -1,7 +1,7 @@
 """MakeHuman garment kits: restyle each piece's maps and compose them into one atlas per map.
    python3 -I mhg_atlas.py <job.json>
 job: { size, grid: [cols, rows], out: <path prefix>, pieces: [{ maps: {c, n, r}, recolor: [...] }] }
-Writes <out>_c.webp, _r.webp at `size` (normals at size/2) and the _lo set at half that (phone tier).
+Writes <out>_c.webp, _r.webp at `size` (normals at size/2): the masters for the engine's KTX2 tiers (tools/characters/ktx2-garments.ts).
 Missing maps: normal = flat (128,128,255); roughness = 0.8. Recolour as in rbg_tex.py (Lab shift
 keeping each texel's offset from the region mean); specular -> roughness = 1 - 0.75*spec.
 """
@@ -75,4 +75,3 @@ for k, im in atl.items():
     # micro-relief layer supplies at any resolution; at full size they were 60-80% of the download
     d = 2 if k == 'n' else 1
     im.resize((S // d, S // d), Image.LANCZOS).save(job['out'] + f'_{k}.webp', quality=q)
-    im.resize((S // (2 * d), S // (2 * d)), Image.LANCZOS).save(job['out'] + f'_{k}_lo.webp', quality=q)

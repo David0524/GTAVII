@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_tax_car",
+  "context": "A bookie's runner steering a friend across Eighth Avenue.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.bookie_runner",
+      "emotion": "low",
+      "text": "See the car on the corner? Don't walk past it slow.",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "curious",
+      "text": "Whose is it?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.bookie_runner",
+      "emotion": "low",
+      "text": "Nobody's. That's why you walk fast.",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    }
+  ]
+}

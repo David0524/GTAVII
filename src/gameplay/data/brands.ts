@@ -31,12 +31,27 @@ export class Brands {
   }
   /** the brand shown for a gameplay id, or null */
   of(id: string) { return this.byId.get(id) ?? null; }
-  /** the display name for a gameplay id: the parody if the table names it, else the fallback */
-  name(id: string, fallback: string) { return this.byId.get(id)?.parody ?? fallback; }
+  /**
+   * The display name for a gameplay id. Shops, places and brands: the parody. Things you hold (item.* / weapon.*):
+   * what it is, as GTA names it ("Hartwell .38 “Patrolman”"), the maker as flavour: the item's own name when it
+   * already carries the maker, else "<maker> <name>" (UI WS9: the HUD read "Hartwell Arms" for the service revolver).
+   */
+  name(id: string, fallback: string) {
+    const b = this.byId.get(id); if (!b) return fallback;
+    if (!/^(item|weapon)\./.test(id) || !fallback || fallback === id) return b.parody;
+    const mk = this.maker(id)!;
+    return fallback.toLowerCase().includes(mk.toLowerCase()) ? fallback : `${mk} ${fallback.charAt(0).toLowerCase()}${fallback.slice(1)}`;
+  }
+  /** the maker's short name for a branded id ("Hartwell Arms" → "Hartwell"): receipts and flavour lines */
+  maker(id: string) {
+    const b = this.byId.get(id); if (!b) return null;
+    return b.parody.replace(/\s*(,?\s*(Inc\.?|Co\.?|Corp\.?|Company|Corporation|Ltd\.?|& Sons|and Sons|Arms|Firearms|Manufacturing|Mfg\.?|Industries|Works))+\s*$/i, '').trim() || b.parody;
+  }
 }
 
-export interface Receipt { shop: string; shopName: string; lines: { name: string; qty: number; cents: number }[]; total: number; day: number; minutes: number }
+/** `shop` is the name printed at the top (the brand, what the UI shows); `shopId` the gameplay id; `shopName` kept as an alias of `shop`. */
+export interface Receipt { shop: string; shopId: string; shopName: string; lines: { name: string; qty: number; cents: number }[]; total: number; day: number; minutes: number }
 /** a receipt the UI can print: the shop's brand name, the lines and the total (cents) */
 export function receipt(shopName: string, shop: string, lines: Receipt['lines'], day: number, minutes: number): Receipt {
-  return { shop, shopName, lines, total: lines.reduce((a, l) => a + l.cents, 0), day, minutes };
+  return { shop: shopName, shopId: shop, shopName, lines, total: lines.reduce((a, l) => a + l.cents, 0), day, minutes };
 }

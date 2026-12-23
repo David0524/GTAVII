@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_penn_porters",
+  "context": "Porters on a smoke break at the Penn Station taxi ramp.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.penn_porter",
+      "emotion": "weary",
+      "text": "Last train up from Washington's late again. Forty minutes.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.penn_porter",
+      "emotion": "wry",
+      "text": "Forty minutes late is on time for Washington.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

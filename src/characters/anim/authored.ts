@@ -7,7 +7,7 @@
  * frame (rest frames are identity-oriented, so +X pitches forward/down for the spine, +Z raises
  * the left arm, −Z the right). Keys are interpolated with smooth (cubic Hermite) easing.
  */
-import { NUM_JOINTS, JOINT_INDEX as JI } from '../rig';
+import { NUM_JOINTS, JOINT_INDEX as JI, JOINTS } from '../rig';
 import type { AnimLibrary, Clip, ClipInfo } from './AnimLibrary';
 
 type Euler = [number, number, number];
@@ -577,8 +577,11 @@ export function authoredClips(): ClipDef[] {
   // --- bumps (sim MOVEMENT: stumble / down / getUp / angry, pedBumped) -----------------------------
   // lying = the whole body pitched back 90° about the pelvis (legs forward along the ground), pelvis
   // dropped to ~0.1 m; arms out to the sides, head lifted a little off the ground
+  const LIE_ARM: [number, number] = [20, 25];
   const LIE = { pelvis: [-90, 0, 0] as Euler, thigh_l: [-4, 0, -6] as Euler, thigh_r: [-4, 0, 6] as Euler, calf_l: [12, 0, 0] as Euler, calf_r: [6, 0, 0] as Euler, foot_l: [20, 0, 0] as Euler, foot_r: [20, 0, 0] as Euler,
-    upperarm_l: [0, 0, 55] as Euler, upperarm_r: [0, 0, -55] as Euler, lowerarm_l: [0, -15, 0] as Euler, lowerarm_r: [0, 15, 0] as Euler, neck_01: [18, 0, 0] as Euler };
+    // arms resting on the ground beside the body, a little out (they pointed at the sky: "arms out" about z is "arms
+    // forward" once the body is pitched onto its back; UI cutscene board, a ped "floating in a broken pose")
+    upperarm_l: [LIE_ARM[0], 0, LIE_ARM[1]] as Euler, upperarm_r: [LIE_ARM[0], 0, -LIE_ARM[1]] as Euler, lowerarm_l: [0, -15, 0] as Euler, lowerarm_r: [0, 15, 0] as Euler, neck_01: [18, 0, 0] as Euler };
   const LIE_P: [number, number, number] = [0, -0.84, -0.05];
   defs.push({ // knocked down (pedBumped response 'fall'): a stagger back, then down on the back
     name: 'fall_down', duration: 0.9, loop: false, base: R,
@@ -593,6 +596,18 @@ export function authoredClips(): ClipDef[] {
     keys: [
       { t: 0, j: LIE, pelvis: LIE_P },
       { t: 1.5, j: { ...LIE, neck_01: [24, 12, 0], spine_02: [2, 0, 0], upperarm_r: [-20, 0, -45], lowerarm_r: [0, 40, 0] }, pelvis: LIE_P },
+    ],
+  });
+  // in bed (sim occupancy: ER and ward patients, pose 'lie', laid on the mattress top): on the back, head up on a pillow,
+  // arms resting along the body (one hand on the belly), one knee a little raised; slow breathing, a small head turn.
+  // 'down' (winded on the pavement, arms out) read as a fallen body on a hospital bed (sim, ER interiors)
+  const BED = { ...LIE, neck_01: [32, 0, 0] as Euler, spine_02: [4, 0, 0] as Euler, upperarm_l: [8, 0, 8] as Euler, upperarm_r: [30, -10, -12] as Euler, lowerarm_l: [0, -8, 0] as Euler, lowerarm_r: [0, 70, 0] as Euler,
+    thigh_l: [-18, 0, -4] as Euler, calf_l: [30, 0, 0] as Euler, thigh_r: [-3, 0, 4] as Euler, calf_r: [4, 0, 0] as Euler, foot_l: [10, 0, 0] as Euler, foot_r: [25, 0, 0] as Euler };
+  defs.push({
+    name: 'lie_bed', duration: 4, loop: true, base: R,
+    keys: [
+      { t: 0, j: BED, pelvis: LIE_P },
+      { t: 2, j: { ...BED, spine_01: [2, 0, 0], spine_02: [6, 0, 0], neck_01: [30, 10, 0] }, pelvis: [LIE_P[0], LIE_P[1] + 0.004, LIE_P[2]] },
     ],
   });
   defs.push({ // getUp: roll up to sitting, a hand down, onto a crouch, stand (non-looping)
@@ -618,6 +633,20 @@ export function authoredClips(): ClipDef[] {
     { t: 1.2, j: SIT, pelvis: SIT_P },
   ];
   defs.push({ name: 'car_enter_l', duration: 1.2, loop: false, base: R, keys: enterKeys });
+  // mounted (police horse, Character.setRide): astride, thighs forward and spread round the barrel, lower legs down to the
+  // stirrups (leg IK finishes them), upright with the shoulders a little forward, both hands low in front holding the reins
+  // (hand IK finishes them). The pelvis is placed on the saddle by Character; this clip only shapes the body.
+  defs.push({
+    name: 'ride_sit', duration: 4, loop: true, base: R,
+    keys: [
+      { t: 0, j: { thigh_l: [-62, 0, -24], thigh_r: [-62, 0, 24], calf_l: [72, 0, 0], calf_r: [72, 0, 0], foot_l: [-12, 0, 0], foot_r: [-12, 0, 0],
+        spine_01: [4, 0, 0], spine_02: [3, 0, 0], neck_01: [-6, 0, 0], upperarm_l: [-30, 8, 14], upperarm_r: [-30, -8, -14], lowerarm_l: [0, -78, 0], lowerarm_r: [0, 78, 0], hand_l: [0, 0, -10], hand_r: [0, 0, 10] } },
+      { t: 2, j: { thigh_l: [-62, 0, -24], thigh_r: [-62, 0, 24], calf_l: [72, 0, 0], calf_r: [72, 0, 0], foot_l: [-12, 0, 0], foot_r: [-12, 0, 0],
+        spine_01: [5, 0, 0], spine_02: [3, 2, 0], neck_01: [-5, 6, 0], upperarm_l: [-30, 8, 14], upperarm_r: [-30, -8, -14], lowerarm_l: [0, -78, 0], lowerarm_r: [0, 78, 0], hand_l: [0, 0, -10], hand_r: [0, 0, 10] } },
+      { t: 4, j: { thigh_l: [-62, 0, -24], thigh_r: [-62, 0, 24], calf_l: [72, 0, 0], calf_r: [72, 0, 0], foot_l: [-12, 0, 0], foot_r: [-12, 0, 0],
+        spine_01: [4, 0, 0], spine_02: [3, 0, 0], neck_01: [-6, 0, 0], upperarm_l: [-30, 8, 14], upperarm_r: [-30, -8, -14], lowerarm_l: [0, -78, 0], lowerarm_r: [0, 78, 0], hand_l: [0, 0, -10], hand_r: [0, 0, 10] } },
+    ],
+  });
   defs.push({ name: 'car_exit_l', duration: 1.2, loop: false, base: R, keys: enterKeys.slice().reverse().map((k) => ({ ...k, t: +(1.2 - k.t).toFixed(3) })) });
   defs.push({ // carjack victim: yanked out of the driver's seat by the collar, stumbles, ends standing hunched ~1 m out
     name: 'pulled_out', duration: 1.6, loop: false, base: R,
@@ -688,6 +717,59 @@ export function authoredClips(): ClipDef[] {
       { t: 0.2, j: { spine_01: [15, 0, 6], spine_02: [12, 0, 4], upperarm_l: [-40, 20, 50], upperarm_r: [-30, -20, -40], lowerarm_l: [0, -40, 0], lowerarm_r: [0, 40, 0], thigh_l: [-30, 0, 0], calf_l: [40, 0, 0] }, pelvis: [0, -0.06, 0.05] },
       { t: 0.6, j: { spine_01: [8, 0, -3], upperarm_l: [-20, 10, 20], upperarm_r: [-50, -20, -30], thigh_r: [-35, 0, 0], calf_r: [45, 0, 0] }, pelvis: [0, -0.04, 0.04] },
       { t: 1.1, j: {} },
+    ],
+  });
+  // --- gameplay hooks: a guard taking a blow, flagging a car down (gameplayHooks.ts) ---
+  defs.push({ // block_impact: forearms up in a guard, knocked back a little and recovering
+    name: 'block_impact', duration: 0.45, loop: false, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.06, j: { spine_02: [-8, 0, 0], spine_03: [-10, 0, 0], neck_01: [-6, 0, 0], upperarm_l: [-80, 38, 0], upperarm_r: [-80, -38, 0], lowerarm_l: [0, -128, 0], lowerarm_r: [0, 128, 0], ...fingers('l', -60), ...fingers('r', -60) } },
+      { t: 0.18, j: { spine_02: [-3, 0, 0], spine_03: [-4, 0, 0], neck_01: [-3, 0, 0], upperarm_l: [-76, 36, 0], upperarm_r: [-76, -36, 0], lowerarm_l: [0, -125, 0], lowerarm_r: [0, 125, 0], ...fingers('l', -60), ...fingers('r', -60) } },
+      { t: 0.45, j: {} },
+    ],
+  });
+  defs.push({ // hands_up (surrender, a carjack victim, held up): elbows out at shoulder height, hands open beside the head,
+    // palms out; a slight tremble. Arm angles solved by FK (elbow ~(0.42, 1.48, 0.06) m, hand ~(0.33, 1.72, 0.12) on Teddy)
+    name: 'hands_up', duration: 1.6, loop: true, mask: MASKS.upper, base: R,
+    keys: [0, 0.8, 1.6].map((t, i) => ({ t, j: {
+      upperarm_l: [-140, 20, 70 + (i === 1 ? 2 : 0)], upperarm_r: [-140, -20, -70 - (i === 1 ? 2 : 0)],
+      lowerarm_l: [0, -128 + (i === 1 ? 3 : 0), 0], lowerarm_r: [0, 128 - (i === 1 ? 3 : 0), 0],
+      hand_l: [0, 0, 0], hand_r: [0, 0, 0], ...fingers('l', 4), ...fingers('r', 4),
+      neck_01: [-4 + (i === 1 ? 1 : 0), 0, 0], spine_02: [-3, 0, 0], spine_03: [-2, 0, 0],
+    } as Record<string, Euler> })),
+  });
+  // disarm (paired, Character.disarm/disarmed): the bodies only; the hands are IK'd onto each other's wrist and gun
+  defs.push({ // disarm: step in, both hands to the gun hand, wrench it round (twist right), pull it back to the chest
+    name: 'disarm_body', duration: 1.1, loop: false, mask: [...MASKS.upper.filter((n) => !/arm|hand|thumb|index|middle|ring|pinky/.test(n)), 'pelvis', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r'], base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.22, j: { spine_01: [4, 0, 0], spine_02: [3, -8, 0], neck_01: [4, 0, 0], thigh_l: [-14, 0, 0], calf_l: [16, 0, 0], thigh_r: [6, 0, 0], calf_r: [8, 0, 0] }, pelvis: [0, -0.03, 0.05] },
+      { t: 0.55, j: { spine_01: [3, -6, 0], spine_02: [2, -24, 0], spine_03: [0, -12, 0], neck_01: [4, 10, 0], thigh_l: [-12, 0, 0], calf_l: [14, 0, 0], thigh_r: [5, 0, 0], calf_r: [10, 0, 0] }, pelvis: [0, -0.04, 0.04] },
+      { t: 0.85, j: { spine_01: [2, 4, 0], spine_02: [0, 10, 0], neck_01: [2, 0, 0], thigh_l: [-6, 0, 0], calf_l: [8, 0, 0] }, pelvis: [0, -0.02, 0.02] },
+      { t: 1.1, j: {} },
+    ],
+    events: [{ t: 0.22, type: 'contact', data: { hand: 'l', what: 'wrist' } }], // 'disarm' fires from Character's timeline
+  });
+  defs.push({ // disarmed: the gun arm yanked forward and wrenched down, then a stumble back with the hands up
+    name: 'disarmed_body', duration: 1.4, loop: false, base: R,
+    keys: [
+      { t: 0, j: {} },
+      { t: 0.22, j: { spine_01: [10, 0, 0], spine_02: [6, 6, 0], neck_01: [-4, 0, 0], thigh_r: [-10, 0, 0], calf_r: [12, 0, 0] }, pelvis: [0, -0.02, 0.04] },
+      { t: 0.5, j: { spine_01: [16, 0, -6], spine_02: [8, 18, 0], neck_01: [-8, -10, 0], thigh_r: [-14, 0, 0], calf_r: [18, 0, 0], thigh_l: [6, 0, 0] }, pelvis: [0, -0.05, 0.06] },
+      { t: 0.7, j: { spine_01: [-6, 0, 0], spine_02: [-4, 0, 0], neck_01: [-6, 0, 0], thigh_l: [12, 0, 0], calf_l: [16, 0, 0], thigh_r: [-8, 0, 0], calf_r: [10, 0, 0],
+        upperarm_l: [-55, 30, 0], upperarm_r: [-55, -30, 0], lowerarm_l: [0, -110, 0], lowerarm_r: [0, 110, 0] }, pelvis: [0, -0.03, -0.16] },
+      { t: 1.1, j: { spine_01: [-3, 0, 0], spine_02: [-2, 0, 0], neck_01: [-6, 0, 0], thigh_l: [12, 0, 0], calf_l: [16, 0, 0], thigh_r: [-8, 0, 0], calf_r: [10, 0, 0],
+        upperarm_l: [-55, 30, 0], upperarm_r: [-55, -30, 0], lowerarm_l: [0, -110, 0], lowerarm_r: [0, 110, 0] }, pelvis: [0, -0.03, -0.16] },
+      { t: 1.4, j: {} },
+    ],
+  });
+  defs.push({ // flag_down: the right arm high, waving over the head
+    name: 'flag_down', duration: 1.2, loop: true, mask: MASKS.upper, base: R,
+    keys: [
+      { t: 0, j: { upperarm_r: [-30, -10, -128], lowerarm_r: [-10, 25, 0], hand_r: [0, 0, 10], ...fingers('r', -5), neck_01: [-6, 0, 0], spine_02: [0, 0, 4] } },
+      { t: 0.6, j: { upperarm_r: [-30, -10, -150], lowerarm_r: [-10, 10, 0], hand_r: [0, 0, -15], ...fingers('r', -5), neck_01: [-6, 0, 0], spine_02: [0, 0, 6] } },
+      { t: 1.2, j: { upperarm_r: [-30, -10, -128], lowerarm_r: [-10, 25, 0], hand_r: [0, 0, 10], ...fingers('r', -5), neck_01: [-6, 0, 0], spine_02: [0, 0, 4] } },
     ],
   });
   // --- boundary roles: wave off / turn back (film-crew PA, utility crew, barricade cop) ----------
@@ -812,5 +894,28 @@ function traversalClips(R: Record<string, Euler>): ClipDef[] {
 
 /** Adds every authored clip to the library. */
 export function registerAuthored(lib: AnimLibrary) {
-  for (const d of authoredClips()) lib.add(buildClip(d));
+  const built = new Map<string, Clip>();
+  for (const d of authoredClips()) { const c = buildClip(d); built.set(d.name, c); lib.add(c); }
+  // the passenger side (sim: incidentAct enterCar, walkToCar): the driver-door clips mirrored left↔right
+  for (const [from, to] of MIRRORED) { const c = built.get(from); if (c) lib.add(mirrorClip(c, to)); }
+}
+
+const MIRRORED: [string, string][] = [['car_enter_l', 'car_enter_r'], ['car_exit_l', 'car_exit_r'], ['pulled_out', 'pulled_out_r']];
+const MIRROR_J = JOINTS.map((j) => { const n = j.name, m = n.endsWith('_l') ? n.slice(0, -2) + '_r' : n.endsWith('_r') ? n.slice(0, -2) + '_l' : n; return JI[m]; });
+/** A clip mirrored left↔right: sides swapped, rotations reflected across the YZ plane (identity-rest rig), pelvis x negated,
+ *  foot contacts and events swapped. */
+export function mirrorClip(c: Clip, name: string): Clip {
+  const F = c.info.frames, rot = new Float32Array(c.rot.length), pel = Float32Array.from(c.pelvis);
+  const src = c.rot instanceof Int16Array ? Float32Array.from(c.rot, (v) => v / 32767) : c.rot;
+  for (let f = 0; f < F; f++) for (let j = 0; j < NUM_JOINTS; j++) {
+    const o = (f * NUM_JOINTS + j) * 4, m = (f * NUM_JOINTS + MIRROR_J[j]) * 4;
+    rot[o] = src[m]; rot[o + 1] = -src[m + 1]; rot[o + 2] = -src[m + 2]; rot[o + 3] = src[m + 3];
+  }
+  for (let f = 0; f < F; f++) pel[f * 3] = -pel[f * 3];
+  let mask: Uint8Array | null = null;
+  if (c.mask) { mask = new Uint8Array(NUM_JOINTS); for (let j = 0; j < NUM_JOINTS; j++) mask[j] = c.mask[MIRROR_J[j]]; }
+  const sw = (s: unknown) => (s === 'l' ? 'r' : s === 'r' ? 'l' : s);
+  const info: ClipInfo = { ...c.info, name, travel: [-c.info.travel[0], c.info.travel[1], c.info.travel[2]], contacts: { l: c.info.contacts.r, r: c.info.contacts.l },
+    events: c.info.events?.map((e) => ({ ...e, data: e.data ? { ...e.data, foot: sw(e.data.foot), hand: sw(e.data.hand) } : e.data })) };
+  return { info, rot, pelvis: pel, mask, pelvisRelative: c.pelvisRelative };
 }

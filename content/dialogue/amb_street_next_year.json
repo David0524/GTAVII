@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_next_year",
+  "context": "October dusk, two commuters folding the sports page.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "sour",
+      "text": "Yankees two games short. Two! Playing in a borrowed park.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "wry",
+      "text": "Next year. It's a whole city of next years.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

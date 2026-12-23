@@ -46,7 +46,7 @@
     {
       "context": "complain",
       "emotion": "annoyed",
-      "text": "Another hydrant open. Another kid soaked. Another report."
+      "text": "Another hydrant open. Another wet sergeant. Another report."
     },
     {
       "context": "rain",
@@ -141,7 +141,7 @@
     {
       "context": "complain",
       "emotion": "low",
-      "text": "Layoffs coming, they say. I got four kids."
+      "text": "Layoffs coming, they say. I got a mortgage and a mother-in-law."
     },
     {
       "context": "greet",
@@ -157,6 +157,31 @@
       "context": "rain",
       "emotion": "friendly",
       "text": "Duck under the awning, folks. It'll pass."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Midnight to eight. The precinct calls it the quiet shift. The precinct's never worked it."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Three a.m. Me, the call box and a cat with a record."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Ninety-five in the shade. They don't issue shade."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Hot days, short tempers. I'll be breaking up fights by four."
+    },
+    {
+      "context": "heat",
+      "emotion": "dry",
+      "text": "Somebody opened a hydrant. I'll close it. Eventually. After I cool off."
     },
     {
       "context": "greet_known",

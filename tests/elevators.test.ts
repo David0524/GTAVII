@@ -89,3 +89,35 @@ test('a dead bank (Corwin before M19 restores power) gives no banks, so no promp
   flags.add('flag.corwin_power_restored'); assert.equal(elevatorBanks(src, 'x', has).length, 1);
   assert.deepEqual(elevatorBanks(src, 'x', has)[0].stops.map((s) => s.label), ['L', '9', '11']);
 });
+
+// gameplay fh24 / oversight P1: a floor menu that never answers (replaced by another menu, or closed) must not hold
+// the doors forever; a stray answer (a label, a stop not in the bank) never strands the ride
+test('a floor menu that never answers times out back to the doors', async () => {
+  const s0 = standPoint(tower, 0);
+  const r = rig([tower], { x: s0.x, y: 0, z: s0.z });
+  (r.e as unknown as { d: ElevatorDeps }).d.choose = () => new Promise(() => {});
+  r.e.use(); await new Promise((res) => setTimeout(res, 0));
+  assert.equal(r.e.state.phase, 'choosing'); assert.equal(r.e.prompt(), null);
+  run(r.e, Elevators.CHOOSE_TIMEOUT + 1);
+  assert.equal(r.e.state.phase, 'idle'); assert.equal(r.e.prompt(), 'Take the elevator'); assert.ok(!r.frozen());
+});
+test('a floor answered by its label rides; an answer that is no stop cancels', async () => {
+  const s0 = standPoint(tower, 0);
+  const a = rig([tower], { x: s0.x, y: 0, z: s0.z }, '11');
+  a.e.use(); await new Promise((res) => setTimeout(res, 0)); run(a.e, 8);
+  assert.equal(a.p.y, 35.2); assert.equal(a.e.state.phase, 'idle');
+  const b = rig([tower], { x: s0.x, y: 0, z: s0.z }, '7');
+  b.e.use(); await new Promise((res) => setTimeout(res, 0)); run(b.e, 2);
+  assert.equal(b.e.state.phase, 'idle'); assert.equal(b.p.y, 0); assert.ok(!b.frozen());
+  assert.equal(b.e.prompt(), 'Take the elevator');
+});
+test('a superseded menu (answered null) frees the doors at once', async () => {
+  const s0 = standPoint(tower, 0);
+  let answer: ((id: string | null) => void) | null = null;
+  const r = rig([tower], { x: s0.x, y: 0, z: s0.z });
+  (r.e as unknown as { d: ElevatorDeps }).d.choose = () => new Promise((res) => { answer = res; });
+  r.e.use(); await new Promise((res) => setTimeout(res, 0));
+  assert.equal(r.e.state.phase, 'choosing');
+  answer!(null); await new Promise((res) => setTimeout(res, 0));
+  assert.equal(r.e.state.phase, 'idle'); assert.equal(r.e.prompt(), 'Take the elevator');
+});

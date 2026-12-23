@@ -22,6 +22,13 @@ const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : 
 /** Is a disc of radius r at (x, z) clear of every collider footprint (conservative, ignores yaw) and inside b? */
 export function freeAt(k: Kit, b: Box, x: number, z: number, r: number): boolean {
   if (x - r < b[0] + 0.02 || x + r > b[3] - 0.02 || z - r < b[2] + 0.02 || z + r > b[5] - 0.02) return false;
+  // the street door's path (validator doorway rule): the leaf's width plus a 0.35 m capsule margin each side, 1.3 m deep
+  for (const d of k.doors) {
+    if (!d.street) continue;
+    const ux = Math.cos(d.yaw), uz = -Math.sin(d.yaw), mx = d.hinge[0] + ux * d.w / 2, mz = d.hinge[2] + uz * d.w / 2;
+    const dx = x - mx, dz = z - mz, along = Math.abs(dx * ux + dz * uz), across = Math.abs(-dx * uz + dz * ux);
+    if (along < d.w / 2 + 0.35 + r && across < 1.3 + r) return false;
+  }
   for (const c of k.colliders) {
     if (c.c[1] + c.h[1] < b[1] + 0.05 || c.c[1] - c.h[1] > b[1] + 1.9) continue;   // other floors / ceiling stuff
     const cs = Math.abs(Math.cos(c.yaw)), sn = Math.abs(Math.sin(c.yaw));
@@ -165,7 +172,7 @@ export function transitSet(k: Kit, b: Box) {
 /** Transit floor only (platforms with open track edges): gum, newspapers, grime. */
 export function transitFloor(k: Kit, b: Box) {
   for (let q = 0; q < lowN(k, 14); q++) { const x = k.wr.range(b[0] + 0.3, b[3] - 0.3), z = k.wr.range(b[2] + 0.3, b[5] - 0.3); k.cyl(x, b[1] + 0.001, z, 0.012, 0.002, tint(M.black, '#3a3630'), 5); }   // gum spots
-  for (let q = 0; q < lowN(k, 5); q++) { const x = k.wr.range(b[0] + 0.5, b[3] - 0.5), z = k.wr.range(b[2] + 0.5, b[5] - 0.5); bb(k, { x, z, yaw: k.wr.range(0, 3) }, -0.2, b[1] + 0.001, -0.14, 0.2, b[1] + 0.006, 0.14, M.newsprint, 0.001); }
+  for (let q = 0; q < lowN(k, 5); q++) { const x = k.wr.range(b[0] + 0.5, b[3] - 0.5), z = k.wr.range(b[2] + 0.5, b[5] - 0.5); bb(k, { x, z, yaw: k.wr.range(0, 3) }, -0.14, b[1] + 0.001, -0.1, 0.14, b[1] + 0.006, 0.1, M.newsprint, 0.001); }   // tabloid folded, not a broadsheet
   grime(k, b, 1.2);
 }
 /** A CC0 painted wooden chair (Poly Haven, two mismatched designs) with its collider. */

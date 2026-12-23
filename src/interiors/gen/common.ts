@@ -33,6 +33,8 @@ export interface GenCtx {
 }
 /** Content overrides of the shared grade for heroes (homes.json grades: Teddy's Corwin worn; Delphine kept; Nick pristine). */
 export const HERO_COND: Record<string, number> = { 'interior.corwin_lobby': 1, 'interior.station_house_desk': 1, 'interior.penn_south_delphine': 3, 'interior.varelas_apartment': 4, 'interior.pennington_er': 1, 'interior.arden_lobby': 1, 'interior.varelas_office': 2, 'interior.herald_sq_station': 1 };
+/** Low: run fn with a coarser tessellation edge (big room shells, long trims); other tiers unchanged. */
+export function coarse<T>(k: Kit, t: number, fn: () => T): T { const t0 = k.tess; if (k.low) k.tess = t; try { return fn(); } finally { k.tess = t0; } }
 export const WALL_T = 0.3; // facade wall thickness (engine facade quad at z=0)
 export const PARTY = 0.12; // party-wall inset
 
@@ -76,6 +78,13 @@ export function floorMatFor(c: GenCtx, kind: InteriorKind): Mat {
   }
 }
 
+/** The street door's walking path (validator doorway rule, gameplay 10 Dec M1.3): the x band a 0.3 m capsule needs through
+ *  the door and the z dressing must keep behind (0.9 m past the leaf plus the capsule and a margin). */
+export function doorPath(s: { doorX: number; doorZ: number }, dw = 1.0) { return { x0: s.doorX - dw / 2 - 0.35, x1: s.doorX + dw / 2 + 0.35, z: s.doorZ + 1.3 }; }
+/** Does an x span [xa, xb] stand in the street door's path band? */
+export function inDoorPath(s: { doorX: number; doorZ: number }, xa: number, xb: number) { const p = doorPath(s); return Math.max(xa, xb) > p.x0 && Math.min(xa, xb) < p.x1; }
+/** A floor box clear of the street door's path (its x span outside the path band, or its front behind the path's depth). */
+export function clearOfDoor(s: { doorX: number; doorZ: number }, x0: number, x1: number, zFront: number) { return !inDoorPath(s, x0, x1) || zFront >= doorPath(s).z; }
 export interface ShopShell {
   cell: number;
   /** interior usable box (inside the walls) */

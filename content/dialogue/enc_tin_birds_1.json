@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_tin_birds_1",
+  "context": "E 31st St. A split carton on the sidewalk; wind-up tin birds hopping toward the gutter.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.importer",
+      "emotion": "frantic",
+      "text": "Two hundred wind-up birds! The carton split and somebody wound them all!"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.importer",
+      "emotion": "frantic",
+      "text": "Don't let them reach the gutter. One bus wheel and that's my profit, flat."
+    }
+  ]
+}

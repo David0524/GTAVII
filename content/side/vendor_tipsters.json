@@ -35,7 +35,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Peppy trades a tip for a favour",
+      "text": "Peppy trades a tip for a favor",
       "script": "dlg.side_vendor_tipsters_2"
     },
     {

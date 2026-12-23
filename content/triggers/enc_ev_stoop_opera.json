@@ -1,0 +1,39 @@
+{
+  "id": "trigger.enc_ev_stoop_opera",
+  "volume": {
+    "at": "W 24th St & 9th Ave",
+    "radius": 120,
+    "alsoAt": [
+      "W 29th St & 9th Ave",
+      "W 37th St & 10th Ave",
+      "W 41st St & 9th Ave"
+    ]
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "17:00",
+      "23:00"
+    ],
+    "weather": [
+      "any"
+    ],
+    "notDuringMission": true,
+    "noHeat": true,
+    "minActs": 1
+  },
+  "once": false,
+  "cooldownMin": 240,
+  "group": "random_event",
+  "groupCooldownMin": 6,
+  "groupMaxLive": 1,
+  "groupMinMFromLast": 150,
+  "do": [
+    {
+      "type": "encounter",
+      "spec": "mission.side_ev_stoop_opera",
+      "systemic": true,
+      "note": "Repeatable random event (narrative/tools/build_events.py). Fires at whichever spot the player is near."
+    }
+  ]
+}

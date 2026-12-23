@@ -30,6 +30,8 @@ export const VEHICLE_CLASSES = [
   'bicycle', // messengers
   'tow_truck', // sim request 8 (towing, parking enforcement)
   'street_sweeper', // sim request 8 (Sanitation street cleaning)
+  'pickup', // vehicles request 16 (trades, delivery): sim c749195d dims/weights, vehicles 607a4d94 models
+  'panel_van',
 ] as const;
 export type VehicleClass = (typeof VEHICLE_CLASSES)[number];
 

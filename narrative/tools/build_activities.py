@@ -85,7 +85,7 @@ act("activity.club_rounds", "Club Rounds", D, "mission.the_club", ["P1", "P4"], 
              ["8th Ave & W 38th St", "Tina, 38th & Eighth", "tina"], ["8th Ave & W 41st St", "a woman at the terminal", "terminal"], ["W 40th St & 8th Ave", "the hat-check girl, 40th", "hatcheck"]]},
  {"money": 0, "note": "The club balance is an inventory count. Forgiving dues helps relationships and hurts the count (the M31 gate)."},
  1440, "Walking, untimed. Each member has a short scene (N5).",
- "The women's club as a daily institution: rent day, a sick child, a lost job. Sex work is context, never content.")
+ "The women's club as a daily institution: rent day, a sick mother, a lost job. Sex work is context, never content.")
 act("activity.photo_jobs", "Photo Jobs", D, "mission.contact_prints", ["P1", "P2"], ("10:00", "02:00"), ["any"],
  {"type": "talk", "who": "char.rita_haines", "at": "loc.arden_hotel", "note": "Rita's jobs board: envelopes left at the bar by people who need a picture taken."},
  [O("o1", "goto", "Find {subjectName}", "{subjectAt}", radius=30), O("o2", "photo", "Get the picture", subject="{subject}", minScreenFraction=0.06)],

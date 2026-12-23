@@ -54,6 +54,10 @@ export interface Agent {
   wounded?: boolean; spared?: boolean;
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
+  /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
+  holdUp?: boolean;
+  /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
+  noSurrender?: boolean;
 }
 export interface CombatTarget { id: string; pos: V3; vel: [number, number]; team: 'player' | 'enemy'; alive: boolean; inCover: boolean; stance: 'stand' | 'crouch' | 'down'; /** footstep noise radius (m) this frame */ noise?: number; /** 0..1 light at their position */ light?: number }
 
@@ -73,7 +77,9 @@ export interface AiCtx {
   melee: MeleeSystem;
   targets: readonly CombatTarget[];
   /** can the agent walk straight from a to b (no box in the way at knee height)? */
-  walkable?: (ax: number, az: number, bx: number, bz: number) => boolean;
+  walkable?: (ax: number, az: number, bx: number, bz: number, y?: number) => boolean;
+  /** cover he can get to: no wall in the way at head height (low cover he walks round doesn't count) */
+  reachable?: (ax: number, az: number, bx: number, bz: number, y?: number) => boolean;
 }
 
 const THINK_HZ = 4, EYE = 1.6, CROUCH_EYE = 1.05;
@@ -230,6 +236,10 @@ export class CombatAI extends Emitter<AiEvents> {
     if (sees) { a.lastKnown = [tgt.pos[0], tgt.pos[2]]; a.seeT += 0.25; a.unseenT = 0; }
     else { a.unseenT += 0.25; a.seeT = 0; }
 
+    // --- a hold-up: the gun stays on you and nobody fires until it's broken. It comes before the morale gates: a man
+    // with the drop on you doesn't wander off to cover because he's nervous (first-hour bot: the Corwin stick-up man
+    // 'retreated' out of the open lobby door while still holding Teddy up, and was 39 m away when the bot reached the desk)
+    if (a.holdUp) { a.firing = false; if (st !== 'alert') this.setState(a, 'alert'); return; }
     // --- morale gates (surrender / flee / retreat)
     const size = this.squadSize.get(a.squad) ?? 1;
     const alive = this.squadAlive.get(a.squad) ?? 1;
@@ -237,11 +247,11 @@ export class CombatAI extends Emitter<AiEvents> {
     const m = a.morale * (0.6 + 0.4 * outnumbered) * (0.5 + 0.5 * hpFrac);
     const F = FACTIONS[a.faction];
     if (a.faction !== 'muscle' && (m < 0.12 || (hpFrac < 0.18 && legs >= 1))) {
-      if (dist < 18 && this.rng.chance(F.surrenders)) { this.setState(a, 'surrender'); a.firing = false; this.bark(a, 'surrender', 99); ctx.cover.release(a.id); this.emit('surrendered', { id: a.id }); return; }
+      if (dist < 18 && !a.noSurrender && this.rng.chance(F.surrenders)) { this.setState(a, 'surrender'); a.firing = false; this.bark(a, 'surrender', 99); ctx.cover.release(a.id); this.emit('surrendered', { id: a.id }); return; }
       this.setState(a, 'flee'); a.firing = false; this.bark(a, 'run', 99); ctx.cover.release(a.id); this.emit('fled', { id: a.id }); return;
     }
     if (m < 0.3 && st !== 'retreat' && a.faction !== 'muscle') {
-      const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: 'away', maxDist: 22, minThreatDist: dist + 4 });
+      const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: 'away', maxDist: 22, minThreatDist: dist + 4, reachable: ctx.reachable && ((ax: number, az: number, bx: number, bz: number) => ctx.reachable!(ax, az, bx, bz, a.pos[1])) });
       if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'retreat'); this.bark(a, 'cease', 8); return; }
     }
 
@@ -256,7 +266,7 @@ export class CombatAI extends Emitter<AiEvents> {
 
     switch (st) {
       case 'alert': case 'advance': case 'follow': {
-        const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: dist > 22 ? 'toward' : 'near', maxDist: 16 });
+        const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: dist > 22 ? 'toward' : 'near', maxDist: 16, reachable: ctx.reachable && ((ax: number, az: number, bx: number, bz: number) => ctx.reachable!(ax, az, bx, bz, a.pos[1])) });
         if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'moveToCover'); }
         // no cover in reach (an open avenue): a gunman with the token stands and shoots; the rest hold at arm's length
         // rather than walking into a fistfight with a gun in hand (measured: before this, nobody fired in the open)
@@ -277,7 +287,7 @@ export class CombatAI extends Emitter<AiEvents> {
           else if (!a.token && a.unseenT < 6 && this.rng.chance(0.45)) { this.setState(a, 'suppress'); a.burst = a.gun?.def.auto ? 5 : 2; this.bark(a, 'cover_me', 7); }
           else if (tgt.inCover && a.unseenT > 2.5 && this.squadFlankFree(a) && this.rng.chance(F.flanks)) {
             const from: [number, number] = [a.pos[0], a.pos[2]];
-            const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, flankFrom: from, maxDist: 24 });
+            const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, flankFrom: from, maxDist: 24, reachable: ctx.reachable && ((ax: number, az: number, bx: number, bz: number) => ctx.reachable!(ax, az, bx, bz, a.pos[1])) });
             if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'flank'); this.bark(a, 'flanking', 6); }
           } else if (a.unseenT > 4) {
             // can't see them from here and they aren't pinned: work closer, cover to cover
@@ -319,6 +329,8 @@ export class CombatAI extends Emitter<AiEvents> {
         const aimAt: V3 = a.state === 'suppress' && a.lastKnown ? [a.lastKnown[0], tgt.pos[1] + 0.9, a.lastKnown[1]] : [tgt.pos[0], tgt.pos[1] + (tgt.stance === 'crouch' ? 0.75 : 1.15), tgt.pos[2]];
         this.face(a, aimAt, dt);
         if (a.flinch > 0 || a.gun.reloading) break;
+        // rocked by a blow, on the floor or in a hold: no shot (the melee system owns those states)
+        { const mf = ctx.melee.fighters.get(a.id); if (mf && (mf.state === 'stagger' || mf.state === 'down' || mf.state === 'grappled')) { a.firing = false; break; } }
         const eyeOk = a.state === 'suppress' || this.los(ctx, a.pos, EYE, aimAt);
         if (!eyeOk) break;
         if (a.gun.canFire) {
@@ -385,11 +397,15 @@ export class CombatAI extends Emitter<AiEvents> {
     let dirx = dx / d, dirz = dz / d;
     if (ctx.walkable) {
       const probe = Math.min(d, 1.4);
-      if (!ctx.walkable(a.pos[0], a.pos[2], a.pos[0] + dirx * probe, a.pos[2] + dirz * probe)) {
+      if (!ctx.walkable(a.pos[0], a.pos[2], a.pos[0] + dirx * probe, a.pos[2] + dirz * probe, a.pos[1])) {
+        let found = false;
         for (const off of [0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
           const c = Math.cos(off), s = Math.sin(off), nx = dirx * c - dirz * s, nz = dirx * s + dirz * c;
-          if (ctx.walkable(a.pos[0], a.pos[2], a.pos[0] + nx * probe, a.pos[2] + nz * probe)) { dirx = nx; dirz = nz; break; }
+          if (ctx.walkable(a.pos[0], a.pos[2], a.pos[0] + nx * probe, a.pos[2] + nz * probe, a.pos[1])) { dirx = nx; dirz = nz; found = true; break; }
         }
+        // walled in every way he could turn: stand (never through the wall; first-hour bot: the stick-up man fled
+        // through the Corwin lobby's wall onto Broadway)
+        if (!found) { a.vel = [0, 0]; return false; }
       }
     }
     // separation from squadmates
@@ -402,7 +418,11 @@ export class CombatAI extends Emitter<AiEvents> {
     const step = Math.min(d, speed * dt);
     a.vel = [(dirx / L) * speed, (dirz / L) * speed];
     a.pos[0] += (dirx / L) * step; a.pos[2] += (dirz / L) * step;
-    a.pos[1] = ctx.world.ground(a.pos[0], a.pos[2]);
+    // the floor under him, not the street: a downward ray from his hip finds a hotel floor 46 m up (first-hour bot:
+    // M2's movers on the Corwin's 11th floor were snapped to street level, 45 m below Teddy, and every swing missed);
+    // with nothing close below, the street ground if it's near, else he keeps his height
+    { const down = ctx.world.ray([a.pos[0], a.pos[1] + 1.0, a.pos[2]], [0, -1, 0], 2.5); const g = ctx.world.ground(a.pos[0], a.pos[2]);
+      a.pos[1] = down ? a.pos[1] + 1.0 - down.t : Math.abs(g - a.pos[1]) < 1.5 ? g : a.pos[1]; }
     const want = Math.atan2(-dirx, -dirz);
     a.yaw += wrapAngle(want - a.yaw) * Math.min(1, dt * 8);
     return false;

@@ -100,7 +100,7 @@ street = {"_note": "Graffiti tags (invented writers; real 1970s writers' tags av
    {"title": "CONSERVE! TURN IT OFF — CONFUSED EDISON", "acts": [1, 2], "where": "Subway cars, bus shelters"},
    {"title": "LOST: ORANGE CAT 'COMMISSIONER'. ANSWERS TO NOTHING. REWARD.", "acts": [1, 2, 3], "where": "Penn South lampposts"},
    {"title": "ROOF FUND — SACRED HEART AND ALL SAINTS — GIVE WHAT YOU CAN", "acts": [2, 3], "where": "W 31st St church doors"},
-   {"title": "한국어 교실 — KOREAN CLASSES FOR CHILDREN — SATURDAYS — HANYANG HOUSE", "acts": [1, 2, 3], "where": "W 32nd St"},
+   {"title": "한국어 교실 — KOREAN CLASSES — SATURDAYS — HANYANG HOUSE", "acts": [1, 2, 3], "where": "W 32nd St"},
    {"title": "ΧΟΡΟΣ — GREEK DANCE — KASTORIAN SOCIETY — AUGUST 15", "acts": [2], "where": "Fur District"},
    {"title": "ROOMS — WEEKLY — NO QUESTIONS — INQUIRE DESK", "acts": [1, 2, 3], "where": "8th Ave hotel doors"},
    {"title": "MARCH! FRIDAY AUG 23 — CORWIN TO HERALD SQ — WHO OWNS THE TENDERLOIN?", "acts": [3], "where": "Everywhere on Broadway"},
@@ -126,7 +126,7 @@ for key, at, ctx, lines in GRATES:
          "lines": [{"id": f"l{i + 1}", "speaker": s, "emotion": e, "text": t} for i, (s, e, t) in enumerate(lines)]}
     (C / "dialogue" / f"amb_grate_{key}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     t = {"id": f"trigger.grate_{key}", "volume": {"at": at, "radius": 10}, "when": {"flags": [], "time": ["07:00", "02:00"], "weather": ["any"]},
-         "once": False, "cooldownMin": 240,
+         "once": False, "cooldownMin": 720,
          "do": [{"type": "overhear", "script": f"dlg.amb_grate_{key}", "at": at, "radius": 10, "falloff": "soft"}]}
     (C / "triggers" / f"grate_{key}.json").write_text(json.dumps(t, ensure_ascii=False, indent=2) + "\n")
 

@@ -128,7 +128,7 @@ def apply_one(m):
         m["checkpoints"] = [c for c in m["checkpoints"] if c != "o4b"]
         o = _o(m, "o6")
         o.pop("requireNoHeat", None)
-        o["getaway"] = {"startHeat": 0, "pursuers": "Lonnie's crew in a two-tone Delacorte", "note":
+        o["getaway"] = {"startHeat": 0, "pursuers": "Lonnie's crew in a two-tone Valmonde", "note":
                         "Act 2 variety (audit): the arcade brawl is traded for a getaway with the club's money. Lose them, then the boiler room."}
         o["text"] = "Getaway: the money to the Arden"
     if k == "the_address":

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_token",
+  "context": "A subway token booth at the top of the stairs.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.subway_rider",
+      "emotion": "wry",
+      "text": "One token. And a smile, if they still make 'em.",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.token_clerk",
+      "emotion": "flat",
+      "text": "Thirty-five cents for the token. The smile's extra.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

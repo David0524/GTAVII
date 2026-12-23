@@ -17,8 +17,9 @@
     {
       "from": "20:00",
       "to": "04:00",
-      "area": "8th Ave, W 37th–42nd St",
-      "activity": "work"
+      "area": "Eighth Avenue Strip",
+      "activity": "work",
+      "where": "8th Ave, W 37th–42nd St"
     }
   ],
   "density": {
@@ -27,5 +28,6 @@
   },
   "barks": "barks.strip",
   "scripted": false,
-  "note": "Adults only. Background mix must vary (N2 critique). Camera rule: never leering."
+  "note": "Adults only. Background mix must vary (N2 critique). Camera rule: never leering.",
+  "pronouns": "mixed"
 }

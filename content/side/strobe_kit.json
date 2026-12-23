@@ -1,0 +1,79 @@
+{
+  "id": "mission.side_strobe_kit",
+  "kind": "side",
+  "title": "Lights for Hire",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The assistant and the strobe case",
+      "script": "dlg.enc_strobe_kit_1"
+    },
+    {
+      "id": "o2",
+      "type": "deliver",
+      "text": "Strobe case up to the loft roof",
+      "item": "item.strobe_case",
+      "to": "W 23rd St & 6th Ave",
+      "radius": 10,
+      "note": "Five flights of loft stairs, then a roof hatch. Carrying is walk-only."
+    },
+    {
+      "id": "o3",
+      "type": "wait",
+      "text": "Hold the reflector on her",
+      "seconds": 20,
+      "note": "Keep the bounce on the model: hold the stick toward the gold glow on her face; drifting only slows the count."
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "The photographer's verdict",
+      "script": "dlg.enc_strobe_kit_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$20; the September magazine shows up on newsstands",
+    "money": 20,
+    "payNote": "Small stranger (density pass): $20; the September magazine shows up on newsstands"
+  },
+  "where": "Photo lofts, 6th Ave in the low 20s",
+  "systems": [
+    "rooftops",
+    "carrying"
+  ],
+  "mobile": "The reflector hold is forgiving: drift slows the count, never resets it.",
+  "rank": 74,
+  "slice": false,
+  "durationMin": 4,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.photo_assistant",
+    "npc.fashion_photographer"
+  ],
+  "density": {
+    "fills": "6th Ave 22nd–25th",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 23rd St & 6th Ave"
+  }
+}

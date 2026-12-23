@@ -23,5 +23,6 @@
   },
   "barks": "barks.radio_crowd",
   "scripted": true,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

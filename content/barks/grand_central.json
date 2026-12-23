@@ -26,7 +26,8 @@
     {
       "context": "commuter",
       "emotion": "hurried",
-      "text": "If I miss this one it's the six-forty and my wife files papers."
+      "text": "If I miss this one it's the six-forty and my wife files papers.",
+      "voice": "man"
     },
     {
       "context": "commuter",

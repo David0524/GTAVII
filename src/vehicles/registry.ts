@@ -10,7 +10,7 @@ import { BIKE_BY_ID } from './twowheel/bikes';
 
 /** Weighted model choices per class. Taxis: mostly full-size sedans in yellow (STYLE_GUIDE §6). */
 export const CLASS_MODELS: Record<VehicleClass, [string, number][]> = {
-  sedan: [['bancroft', 1]],
+  sedan: [['bancroft', 0.55], ['butterfly', 0.3], ['promenade', 0.15]],
   hardtop: [['tiverton', 1]],
   compact: [['ferris', 1]],
   wagon: [['homestead', 1]],
@@ -19,6 +19,10 @@ export const CLASS_MODELS: Record<VehicleClass, [string, number][]> = {
   bus: [['ct40', 1]],
   box_truck: [['b60', 1]],
   step_van: [['walkin', 1]],
+  // vehicles 16 (accepted): the classes land in VEHICLE_CLASSES with the engine merge that takes
+  // these entries and sim's together; until then tsc flags these two keys, which is expected
+  pickup: [['hauler', 1]],
+  panel_van: [['bandbox', 1]],
   garbage: [['b80', 1]],
   // engine integration stopgap (sim request 8 classes added after the vehicles branch): vehicles to model these
   tow_truck: [['b60', 1]],

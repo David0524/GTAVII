@@ -140,3 +140,16 @@ test('garage mods: one per slot, prices in the $50-$1,200 bracket, performance e
   const mv = moddedVariant(spec('bancroft'), v, ['magWheels', 'whitewallSwap', 'vinylRoof']);
   assert.equal(mv.wheelStyle, 'mag'); assert.equal(mv.whitewall, !v.whitewall); assert.notEqual(mv.vinyl, 'none');
 });
+
+test('partialNormals matches a full recompute around a dent', async () => {
+  const THREE = await import('three');
+  const { partialNormals, angleWeightedNormals } = await import('../src/vehicles/gen/builder.ts');
+  const a = new THREE.SphereGeometry(1, 48, 32); angleWeightedNormals(a as never);
+  const b = a.clone();
+  const pa = a.getAttribute('position'), pb = b.getAttribute('position'), moved: number[] = [];
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const d = Math.hypot(x - 1, y, z); if (d < 0.5) { const k = 0.2 * (1 - d / 0.5); pa.setXYZ(i, x - k, y, z); pb.setXYZ(i, x - k, y, z); moved.push(i); } }
+  angleWeightedNormals(a as never); partialNormals(b as never, moved);
+  const na = a.getAttribute('normal').array as Float32Array, nb = b.getAttribute('normal').array as Float32Array;
+  let worst = 0; for (let i = 0; i < na.length; i++) worst = Math.max(worst, Math.abs(na[i] - nb[i]));
+  assert.ok(moved.length > 50 && worst < 1e-4, `moved ${moved.length}, worst normal error ${worst}`);
+});

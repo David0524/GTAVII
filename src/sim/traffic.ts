@@ -861,7 +861,7 @@ function laneChangeLogic(S: SimCore, v: Vehicle, obs: Obs) {
     return;
   }
   // discretionary: stuck behind slow/stopped vehicle (not at the light)
-  const blocked = (obs.why === 'queue' || obs.why === 'doubleParked' || obs.why === 'busStop' || obs.why === 'curb' || obs.why === 'blocked' || obs.why === 'stopping')
+  const blocked = (obs.why === 'queue' || obs.why === 'doubleParked' || obs.why === 'busStop' || obs.why === 'curb' || obs.why === 'blocked') // (not 'stopping': that's its own stop, and it would overtake it)
     && obs.gap < 30 && obs.vl < Math.max(v.cop?.quiet && v.cop.urgent ? 6 : 2, v.v * 0.6) && dEnd > (v.cop?.flee ? 14 : 30);
   if (!blocked && !(v.cop?.quiet && (obs.why === 'player' || obs.why === 'incident') && obs.gap < 30 && dEnd > 15)) return; // (a mission car goes round someone standing in its way)
   if (v.cop?.quiet && !v.cop.flee && obs.why === 'queue' && v.want >= 0 && S.srcLane[v.want] === v.link && dEnd < (net.g.links[v.want].turn !== Turn.Straight ? 150 : v.cop.urgent ? 45 : 110)) return; // (in its turn lane: stay there)

@@ -27,25 +27,25 @@ export interface BikeSpec {
 
 export const BIKES: readonly BikeSpec[] = [
   {
-    id: 'calder650', cls: 'motorcycle', displayName: 'Calder Twin 650', wheelbase: 1.42, wheelR: 0.33, tireW: 0.1, mass: 195,
+    id: 'calder650', cls: 'motorcycle', displayName: 'Trumpet Calder Twin 650', wheelbase: 1.42, wheelR: 0.33, tireW: 0.1, mass: 195,
     power: 36000, launchForce: 2600, cdA: 0.6, mu: 0.9, brakeG: 0.75, maxSteer: 0.6, lean: true,
     seats: { driver: [0, 0.95, 0.12], passenger: [0, 1.0, 0.45] },
     palette: [0x7a1d16, 0x1f2a40, 0x2e3d2c, 0x121314, 0xc89a2c, 0x5a3326],
   },
   {
-    id: 'calder_patrol', cls: 'motorcycle', displayName: 'Calder Patrol 650', wheelbase: 1.44, wheelR: 0.33, tireW: 0.1, mass: 230,
+    id: 'calder_patrol', cls: 'motorcycle', displayName: 'Harlan-Davies Patrol 650', wheelbase: 1.44, wheelR: 0.33, tireW: 0.1, mass: 230,
     power: 40000, launchForce: 2700, cdA: 0.75, mu: 0.92, brakeG: 0.78, maxSteer: 0.6, lean: true, police: true,
     seats: { driver: [0, 0.95, 0.12] },
     palette: [0xe6e3da], paint2: 0x121314,
   },
   {
-    id: 'wexford_roadster', cls: 'bicycle', displayName: 'Wexford Roadster (messenger)', wheelbase: 1.02, wheelR: 0.34, tireW: 0.032, mass: 14,
+    id: 'wexford_roadster', cls: 'bicycle', displayName: 'Swindle Wexford Roadster (messenger)', wheelbase: 1.02, wheelR: 0.34, tireW: 0.032, mass: 14,
     power: 300, launchForce: 260, cdA: 0.5, mu: 0.85, brakeG: 0.5, maxSteer: 0.7, lean: true,
     seats: { driver: [0, 1.0, 0.18] },
     palette: [0x1f2a40, 0x7a1d16, 0x2e3d2c, 0x121314, 0xb8a684],
   },
   {
-    id: 'wexford_carrier', cls: 'tricycle', displayName: 'Wexford Carrier Trike', wheelbase: 1.45, wheelR: 0.3, tireW: 0.04, mass: 42,
+    id: 'wexford_carrier', cls: 'tricycle', displayName: 'Swindle Wexford Carrier Trike', wheelbase: 1.45, wheelR: 0.3, tireW: 0.04, mass: 42,
     power: 260, launchForce: 300, cdA: 0.75, mu: 0.8, brakeG: 0.4, maxSteer: 0.45, lean: false, frontTrack: 0.78,
     seats: { driver: [0, 1.0, 0.35] },
     palette: [0x2e3d2c, 0x1f2a40, 0x7a1d16], paint2: 0x6b4a2e,

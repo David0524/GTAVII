@@ -4,10 +4,13 @@
  * Also caches chunk footprints so generators can fit upper floors to the real building outline.
  */
 import { readChunk } from '../shared/chunkFormat';
-import { buildInterior, transferables, type BuildRequest } from './build';
+import { buildInterior, buildInteriorDeferred, transferables, type BuildRequest, type LightmapJob } from './build';
+import type { Lightmap } from './bake';
 
 export interface WorkerReq { seq: number; req: Omit<BuildRequest, 'ring'>; chunkUrl: string | null }
-export type WorkerRes = { seq: number; ok: true; built: ReturnType<typeof buildInterior>; ms: number } | { seq: number; ok: false; error: string };
+export type WorkerRes = { seq: number; ok: true; built: ReturnType<typeof buildInterior>; ms: number } | { seq: number; ok: false; error: string }
+  /** the deferred Ultra lightmap of an interior sent earlier (req.deferLightmap): its atlas and each cell's uv2 */
+  | { seq: number; ok: true; lightmapFor: string; lightmap: Lightmap; uv2: (Float32Array | null)[]; ms: number };
 
 const chunks = new Map<string, Promise<Map<number, number[]>>>();
 function footprints(url: string, i: number, j: number) {
@@ -30,10 +33,32 @@ self.onmessage = async (ev: MessageEvent<WorkerReq>) => {
     const t0 = performance.now();
     let ring: number[] | null = null;
     if (chunkUrl) { const m = /(-?\d+)_(-?\d+)\.bin/.exec(chunkUrl)!; ring = (await footprints(chunkUrl, +m[1], +m[2])).get(req.building.id) ?? null; }
-    const built = buildInterior({ ...req, ring });
+    const { built, job } = req.deferLightmap ? buildInteriorDeferred({ ...req, ring }) : { built: buildInterior({ ...req, ring }), job: null };
     const msg: WorkerRes = { seq, ok: true, built, ms: performance.now() - t0 };
     (self as unknown as Worker).postMessage(msg, transferables(built) as Transferable[]);
+    if (job) runJob(seq, req.unit.id, job);
   } catch (e) {
     (self as unknown as Worker).postMessage({ seq, ok: false, error: String((e as Error)?.stack ?? e) } satisfies WorkerRes);
   }
 };
+
+/** Bake a deferred lightmap in ~10 ms slices: build requests that arrive meanwhile run between slices (they go first). */
+function runJob(seq: number, id: string, job: LightmapJob) {
+  let work = 0;
+  const step = () => {
+    const t = performance.now();
+    try {
+      for (;;) {
+        const r = job.next();
+        if (r.done) {
+          work += performance.now() - t;
+          if (r.value) { const v = r.value; (self as unknown as Worker).postMessage({ seq, ok: true, lightmapFor: id, lightmap: v.lightmap, uv2: v.uv2, ms: work } satisfies WorkerRes, [v.lightmap.rgbm.buffer, v.lightmap.win.buffer, ...v.uv2.filter((u): u is Float32Array => !!u).map((u) => u.buffer)] as Transferable[]); }
+          return;
+        }
+        if (performance.now() - t > 10) break;
+      }
+    } catch (e) { console.warn('interior lightmap failed', id, e); return; }
+    work += performance.now() - t; setTimeout(step, 0);
+  };
+  setTimeout(step, 0);
+}

@@ -4,13 +4,20 @@
  * for every crowd draw.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, Fn, float, vec3, vec4, ivec2, int, textureLoad, mix, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView } from 'three/tsl';
+import { uniformArray, int as tint_int, attribute, Fn, float, vec3, vec4, ivec2, int, textureLoad, mix, cos, sin, dot, floor, mod, normalLocal, positionLocal, uniform, varying, transformNormalToView } from 'three/tsl';
 import { surfaceNodes } from '../render/materials';
 import { NB } from './bake';
 
 export const ATLAS_ROWS = 1024;
+/** Clothing colours of 1974 Manhattan (sRGB; three converts): muted earth tones, navy, denim, greys; the last four are
+ * saturated accents, picked under 10% in all (CrowdRenderer.paletteIndex). */
+export const CROWD_PALETTE = ['#2c3a55', '#5a3e2b', '#a88a62', '#b8902a', '#5b6034', '#8e4a2a', '#d8ccb0', '#44597a', '#6e6c68', '#34322f', '#b0885a', '#6a2a2e', '#2f4a36', '#c4b494', '#556066', '#3e2a22',
+  '#b0302a', '#c46a24', '#2a7070', '#5a3a6a'];
+export const PALETTE_ACCENTS = 4;
 
-export function crowdMaterial(atlas: THREE.DataTexture): THREE.MeshStandardNodeMaterial {
+/** far: the animation LOD (sim's profile: every LOD fetched 24 texels per vertex): the two strongest bone influences
+ *  (renormalised) and the nearest frame instead of a 4-bone, 2-frame blend: 6 fetches. */
+export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean } = {}): THREE.MeshStandardNodeMaterial {
   const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
   const iA = attribute('iA', 'vec4'); // x, y, z, yaw
   const iB = attribute('iB', 'vec4'); // frame0, frame1, t, scale
@@ -28,11 +35,13 @@ export function crowdMaterial(atlas: THREE.DataTexture): THREE.MeshStandardNodeM
     const p = vec4(positionLocal, 1);
     const n = normalLocal;
     const outP = vec3(0).toVar(), outN = vec3(0).toVar();
-    for (let i = 0; i < 4; i++) {
-      const j = (cj as any)[['x', 'y', 'z', 'w'][i]], w = (cw as any)[['x', 'y', 'z', 'w'][i]];
-      const r0 = mix(fetchRow(iB.x, j, 0), fetchRow(iB.y, j, 0), iB.z);
-      const r1 = mix(fetchRow(iB.x, j, 1), fetchRow(iB.y, j, 1), iB.z);
-      const r2 = mix(fetchRow(iB.x, j, 2), fetchRow(iB.y, j, 2), iB.z);
+    const nInf = opts.far ? 2 : 4, wSum = opts.far ? cw.x.add(cw.y).max(1e-4) : float(1);
+    for (let i = 0; i < nInf; i++) {
+      const j = (cj as any)[['x', 'y', 'z', 'w'][i]], w = (cw as any)[['x', 'y', 'z', 'w'][i]].div(wSum);
+      // far: the nearer of the two frames, unblended
+      const r0 = opts.far ? fetchRow(iB.z.greaterThan(0.5).select(iB.y, iB.x), j, 0) : mix(fetchRow(iB.x, j, 0), fetchRow(iB.y, j, 0), iB.z);
+      const r1 = opts.far ? fetchRow(iB.z.greaterThan(0.5).select(iB.y, iB.x), j, 1) : mix(fetchRow(iB.x, j, 1), fetchRow(iB.y, j, 1), iB.z);
+      const r2 = opts.far ? fetchRow(iB.z.greaterThan(0.5).select(iB.y, iB.x), j, 2) : mix(fetchRow(iB.x, j, 2), fetchRow(iB.y, j, 2), iB.z);
       outP.addAssign(vec3(dot(r0, p), dot(r1, p), dot(r2, p)).mul(w));
       outN.addAssign(vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)).mul(w));
     }
@@ -46,20 +55,26 @@ export function crowdMaterial(atlas: THREE.DataTexture): THREE.MeshStandardNodeM
   });
   m.positionNode = skinned();
   m.normalNode = transformNormalToView(vNormal.normalize());
-  // per-instance colour: hue rotation (YIQ) and value scale per garment slot; skin tone shift
+  // per-instance colour per garment slot (1 top, 2 bottom, 3 coat): a 1974 palette colour (CROWD_PALETTE, picked by
+  // variant hash on the CPU: CrowdRenderer) times a value jitter, over the template's own luminance (desaturated: a
+  // little of its fold/kit shading survives). Index < 0: keep the template's colour (uniforms). Skin: a tone shift.
+  // (The old ±0.45 rad hue rotation kept a red template red: dozens of red tops at Madison Sq, oversight.)
   const slot = attribute('slot', 'float');
+  const pal = uniformArray(CROWD_PALETTE.map((c) => new THREE.Color(c)), 'color');
   const tint = (col: any) => {
-    const s1 = slot.equal(1), s2 = slot.equal(2), s3 = slot.equal(3), s0 = slot.equal(0);
-    const hue = s1.select(iC.x, s2.select(iC.z, s3.select(iD.x, float(0))));
+    const sr = slot.add(0.5).floor(); // interpolated: 0.9999 on some pixels
+    const s1 = sr.equal(1), s2 = sr.equal(2), s3 = sr.equal(3), s0 = sr.equal(0);
+    const idx = s1.select(iC.x, s2.select(iC.z, s3.select(iD.x, float(-1))));
     const val = s1.select(iC.y, s2.select(iC.w, s3.select(iD.y, float(1))));
-    const y = dot(col, vec3(0.299, 0.587, 0.114)), i = dot(col, vec3(0.596, -0.274, -0.322)), q = dot(col, vec3(0.211, -0.523, 0.312));
-    const ch = cos(hue), sh = sin(hue);
-    const i2 = i.mul(ch).sub(q.mul(sh)), q2 = i.mul(sh).add(q.mul(ch));
-    const rgb = vec3(y.add(i2.mul(0.956)).add(q2.mul(0.621)), y.sub(i2.mul(0.272)).sub(q2.mul(0.647)), y.sub(i2.mul(1.106)).add(q2.mul(1.703))).max(0).mul(val);
-    return s0.select(col.mul(iD.z.add(1)), rgb);
+    const y = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    const pc = pal.element(tint_int(idx.max(0).add(0.5))); // +0.5: the varying arrives as 4.9999 on some pixels (speckle)
+    const rgb = vec3(pc as any).mul(val).mul(mix(float(1), y.div(0.18).clamp(0.55, 1.35), 0.3));
+    return s0.select(col.mul(iD.z.add(1)), idx.lessThan(0).select(col.mul(val), rgb));
   };
   const { color, roughness } = surfaceNodes(tint);
   m.colorNode = color;
+  // ?slotdbg: the garment slot as colour (0 skin grey, 1 top red, 2 bottom green, 3 outer blue, 4 shoes yellow, 5 acc magenta, 6 hair cyan)
+  if (typeof location !== 'undefined' && location.search.includes('slotdbg')) { const sr = slot.add(0.5).floor(); m.colorNode = sr.equal(1).select(vec3(0.9, 0.1, 0.1), sr.equal(2).select(vec3(0.1, 0.8, 0.1), sr.equal(3).select(vec3(0.1, 0.2, 0.9), sr.equal(4).select(vec3(0.9, 0.9, 0.1), sr.equal(5).select(vec3(0.9, 0.1, 0.9), sr.equal(6).select(vec3(0.1, 0.9, 0.9), vec3(0.5))))))) as any; }
   m.roughnessNode = roughness;
   m.metalnessNode = float(0);
   void uniform;

@@ -6,7 +6,7 @@
  * Design: docs/briefs/CORE_SYSTEMS.md §5–6 and docs/briefs/HOMES_AND_CARS.md §2 (gameplay branch).
  */
 import type { PhysicsSpec, ModelSpec } from './gen/spec';
-import { rng } from './gen/rng';
+import { rng, strHash } from './gen/rng';
 import { Condition as Grade } from '../shared/condition';
 
 // ============================================================================ trim tiers
@@ -31,7 +31,8 @@ export function trimFor(spec: ModelSpec, r: () => number): TrimTier {
     case 'coupe': return 'luxury';
     case 'compact': return 'economy';
     case 'taxi': case 'bus': case 'boxtruck': case 'stepvan': case 'garbage':
-    case 'ambulance': case 'fire': case 'ladder': case 'mail': case 'icecream': return 'commercial';
+    case 'ambulance': case 'fire': case 'ladder': case 'mail': case 'icecream': case 'van': return 'commercial';
+    case 'pickup': return r() < 0.6 ? 'commercial' : 'standard';
     case 'sedan': { const x = r(); return x < 0.25 ? 'economy' : x < 0.8 ? 'standard' : 'luxury'; }
     case 'wagon': return r() < 0.7 ? 'standard' : 'economy';
     default: return 'standard';
@@ -77,7 +78,7 @@ export function conditionGrade(c: Condition, damage = 0): Grade {
 export type Upgrade = 'radialTyres' | 'hdSuspension' | 'fourBarrel' | 'policeEngine'
   | 'rebuiltV8' | 'policeBrakes' | 'tintedGlass' | 'hiddenCompartment' | 'cbRadio' | 'vinylRoof' | 'magWheels' | 'whitewallSwap' | 'plateSwap';
 export const UPGRADES: Record<Upgrade, { label: string; note: string }> = {
-  radialTyres: { label: 'Steel-belted radial tyres', note: 'more grip, sharper turn-in, far better in rain' },
+  radialTyres: { label: 'Steel-belted radial tires', note: 'more grip, sharper turn-in, far better in rain' },
   hdSuspension: { label: 'Heavy-duty suspension', note: 'stiffer springs, firmer shocks, thicker sway bar' },
   fourBarrel: { label: 'Four-barrel carburettor', note: 'more power, thirstier' },
   policeEngine: { label: 'Police-package engine', note: 'big power, higher redline, HD cooling (from a fence)' },
@@ -147,6 +148,7 @@ export function trunkCapacity(spec: ModelSpec): number {
   switch (spec.cls) {
     case 'wagon': return 20;
     case 'boxtruck': case 'stepvan': return 60;
+    case 'van': return 50; case 'pickup': return 40;
     case 'bus': case 'garbage': return 0;
     case 'mail': return 80; case 'ambulance': return 30; case 'fire': case 'ladder': return 40; case 'icecream': return 20;
     case 'compact': return 8;
@@ -395,7 +397,10 @@ export function initialState(spec: ModelSpec, variant: number) {
   const r = rng(((variant + 1) * 2246822519) ^ 0x9e3779b9);
   const trim = trimFor(spec, r);
   const condition = deriveCondition(spec, r);
-  const plate = plateFor(spec, r);
+  plateFor(spec, r); // the old draw stays in the sequence, so fuel and what follows keep their values
+  // the plate from its own stream with the model in it: same-numbered variants of two models drew the same plate
+  // whenever their trim and condition draws lined up (a patrol car and a cab, both 243-XUD)
+  const plate = plateFor(spec, rng((((variant + 1) * 2246822519) ^ strHash(spec.id)) >>> 0));
   const tank = tankLitres(spec);
   const fuel = Math.round(tank * (0.15 + r() * 0.8) * 10) / 10;
   // 1974: many cars left unlocked; keys left in idling trucks and cabs at a coffee stop

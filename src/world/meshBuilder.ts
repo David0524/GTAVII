@@ -6,7 +6,7 @@
  * city reads clearly; Phase 3 replaces these with PBR facade materials.
  */
 import earcut from 'earcut';
-import { type ChunkData, type BuildingRec, GroundKind, Style, BuildingFlag } from '../shared/chunkFormat';
+import { type ChunkData, type BuildingRec, type DoorRecC, GroundKind, Style, BuildingFlag } from '../shared/chunkFormat';
 import { buildingCondition } from '../shared/condition';
 import { buildProps } from './props';
 import { floorHeight } from '../shared/facade';
@@ -44,6 +44,8 @@ export interface ChunkMeshes {
   detail: MeshArrays[];
   /** Night light meshes: storefront spill pools (additive) and marquee bulb bands (emissive), may be empty. */
   spill: MeshArrays; marquee: MeshArrays;
+  /** residential street windows (sim): [x, y, z, yaw, buildingId, floor] per window, chunk-local (props.ts) */
+  windows: Float32Array;
   /** Storefront plugs: a quad in every facade opening, just inside the shell (shown while that unit's interior
    *  isn't streamed). uv = metres within the opening; facade.x = kind (0 door, 1 alcove, 2 window, 3 transom),
    *  facade.y = unit hash 0..1. `plugUnits` maps each unit to its vertex range so it can be hidden when live. */
@@ -118,7 +120,9 @@ function ringSignedArea(r: Float32Array) {
 const PLUG_INSET = 0.06; // m behind the facade line (no visible gap, no z-fight)
 const KIND_CODE: Record<Span['kind'], number> = { door: 0, alcove: 1, window: 2, transom: 3 };
 const unitHash = (id: string) => { let h = 2166136261; for (let k = 0; k < id.length; k++) h = Math.imul(h ^ id.charCodeAt(k), 16777619); return ((h >>> 0) % 10007) / 10007; };
-interface Cut { fn: OpeningsFn; ox: number; oz: number; plugs: Builder; units: Map<string, number[]> }
+interface Cut { fn: OpeningsFn; ox: number; oz: number; plugs: Builder; units: Map<string, number[]>;
+  /** raised door sills found while cutting: become open door records with `rise`, so props.ts builds the steps */
+  steps: DoorRecC[] }
 
 /** Wall quad with y in [ya, yb] over s in [sa, sb] along the edge. */
 function wallPiece(b: Builder, x0: number, z0: number, ex: number, ez: number, sa: number, sb: number, ya: number, yb: number, gAvg: number, along: number, nx: number, nz: number, col: RGB) {
@@ -166,6 +170,13 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
           let y = bottom;
           for (const [h0, h1] of holes) { if (h0 > y) wallPiece(b, x0, z0, ex, ez, sa, sb, y, h0, gAvg, along, nx, nz, col); y = Math.max(y, h1); }
           wallPiece(b, x0, z0, ex, ez, sa, sb, y, top, gAvg, along, nx, nz, col);
+        }
+        // steps up to any door whose sill is above the sidewalk (gameplay's M1 blocker: the Corwin's lobby floor is
+        // 0.82 m up and the opening started there). props.ts's door builder draws and collides them (risers <= 0.3 m).
+        for (const q of spans) if (q.kind === 'door') {
+          const sm = (q.s0 + q.s1) / 2, dx0 = x0 + ex * sm, dz0 = z0 + ez * sm;
+          const rise = q.y0 - (hf(dx0 + nx * 0.8, dz0 + nz * 0.8) + SIDEWALK_H);
+          if (rise > 0.12 && rise < 2.5) cut.steps.push({ buildingId: rec.id, x: dx0, z: dz0, yaw: Math.atan2(-nx, -nz), style: 'vestibule', width: q.s1 - q.s0, height: q.y1 - q.y0, rise, nightGate: false, enterable: true });
         }
         // plugs: one quad per opening, just inside the shell, facing the street
         const P = cut.plugs, prevFac = P.curFac;
@@ -267,10 +278,12 @@ function groundPoly(b: Builder, rings: Float32Array[], yOff: number, col: RGB, s
   b.curFac = prevFac;
 }
 
-export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn } = {}): ChunkMeshes {
+export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn; doorNear?: (buildingId: number, x: number, z: number, r: number) => boolean } = {}): ChunkMeshes {
+  // facade cuts: a decorative pipeline door on top of (or beside) an interiors opening goes; interiors draw the real one
+  if (opts.openings && opts.doorNear) { const dn = opts.doorNear, oz = opts.oz ?? 0; data = { ...data, doors: data.doors.filter((d) => !dn(d.buildingId, d.x + ox, d.z + oz, 2.5)) }; }
   const bAll = new Builder(); bAll.facadeMode = true;
   const plugB = new Builder(); plugB.facadeMode = true;
-  const cut: Cut | undefined = opts.openings ? { fn: opts.openings, ox, oz: opts.oz ?? 0, plugs: plugB, units: new Map() } : undefined;
+  const cut: Cut | undefined = opts.openings ? { fn: opts.openings, ox, oz: opts.oz ?? 0, plugs: plugB, units: new Map(), steps: [] } : undefined;
   const bLod = new Builder(); bLod.facadeMode = true;
   const g = new Builder(); g.facadeMode = true; // ground: facade.x = surface kind (GroundKind; 10 = curb face)
   let maxHeight = 0;
@@ -310,13 +323,14 @@ export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = ()
     }
   }
   const buildings = bAll.finish(), ground = g.finish(), buildingsLod1 = bLod.finish();
-  const { props, detail, spill, marquee } = buildProps(data, hf, !!opts.openings);
+  if (cut?.steps.length) data = { ...data, doors: [...data.doors, ...cut.steps] };
+  const { props, detail, spill, marquee, windows } = buildProps(data, hf, !!opts.openings);
   // plug ranges per unit: quads are pushed per opening, so a unit's quads may not be contiguous; record each quad
   const plugUnits: ChunkMeshes['plugUnits'] = [];
   for (const [id, vs] of cut?.units ?? []) for (const v0 of vs) plugUnits.push({ id, v0, n: 4 });
   const plugs = plugB.finish();
   return {
-    key: `${data.i}_${data.j}`, i: data.i, j: data.j, buildings, ground, buildingsLod1, props, detail, spill, marquee, plugs, plugUnits, maxHeight,
+    key: `${data.i}_${data.j}`, i: data.i, j: data.j, buildings, ground, buildingsLod1, props, detail, spill, marquee, windows, plugs, plugUnits, maxHeight,
     stats: { buildings: data.buildings.length, tris: (buildings.index.length + ground.index.length) / 3, trisLod1: buildingsLod1.index.length / 3 },
   };
 }

@@ -123,7 +123,11 @@
         "the post office steps"
       ],
       "durationSec": 90,
-      "note": "Delphine fights as a companion NPC with her razor and snub-nose. Cops among the targets are ordinary killable police (heat only)."
+      "note": "Delphine fights as a companion NPC with her razor and snub-nose. Cops among the targets are ordinary killable police (heat only).",
+      "teach": [
+        "lock_on",
+        "cover"
+      ]
     },
     {
       "id": "o9",

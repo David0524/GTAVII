@@ -8,6 +8,7 @@
  */
 import type { UnitRec } from './indexFormat';
 import { isCoreKind } from './indexFormat';
+import { sliceUnit, bayEdges } from './slice';
 
 export interface FacadeOpening { s0: number; s1: number; y0: number; y1: number; kind: 'door' | 'alcove' | 'window' | 'transom' }
 export type Era = 'original' | 'deco' | 'modern';
@@ -25,8 +26,19 @@ export function unitEra(u: UnitRec, year: number): Era {
 export const groundCeiling = (fh: number) => Math.max(3.2, Math.min(4.6, fh * 1.12));
 export const DOOR_H = 2.25;
 export const PARTY_INSET = 0.12;
+/** Pennington ER ambulance recess span along the frontage (3 m, at the end farther from the street door), or null if it will not fit. */
+export function ambulanceSpan(u: UnitRec): [number, number] | null {
+  const dt = u.door.t, dw = u.door.w, right = dt <= u.w / 2;
+  const s0 = right ? u.w - PARTY_INSET - 0.45 - 3.0 : PARTY_INSET + 0.45, s1 = s0 + 3.0;
+  return (right ? s0 > dt + dw / 2 + 2.0 : s1 < dt - dw / 2 - 2.0) ? [s0, s1] : null;
+}
 
+const HERO_WINDOWS: Record<string, { sill: number; w: number; gap: number }> = {
+  'interior.station_house_desk': { sill: 0.95, w: 1.2, gap: 1.0 },
+  'interior.bank_branch': { sill: 0.8, w: 1.5, gap: 0.9 },
+};
 export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpening[] {
+  const sl = sliceUnit(u); if (sl) return sliceOpenings(sl, groundCeiling(fh));
   const H = groundCeiling(fh), era = unitEra(u, year);
   const dt = u.door.t, dw = u.door.w, recess = u.door.recess;
   const winTop = Math.min(H - 0.35, 2.9);
@@ -35,6 +47,15 @@ export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpen
     const wide = u.kind === 'garage';
     out.push({ s0: dt - dw / 2, s1: dt + dw / 2, y0: 0, y1: wide ? 3.6 : DOOR_H, kind: 'door' });
     if (!wide && winTop - DOOR_H > 0.4) out.push({ s0: dt - dw / 2, s1: dt + dw / 2, y0: DOOR_H + 0.08, y1: winTop, kind: 'transom' });
+    // Pennington General's ambulance entrance: an open drive-up recess at the frontage end away from the street door
+    if (u.id === 'interior.pennington_er') { const a = ambulanceSpan(u); if (a) out.push({ s0: a[0], s1: a[1], y0: 0, y1: Math.min(H - 0.15, 3.0), kind: 'alcove' }); }
+    // tall street windows either side of the door on the heroes that read as civic street-fronts (oversight 9 Dec: the
+    // precinct and bank had none, so no street view and no sun). The interior glazes them and makes them street portals
+    // (gen/vertical.ts streetWindows); the exterior cuts the same openings (world/openings.ts)
+    if (HERO_WINDOWS[u.id]) {
+      const { sill: ws, w: ww, gap } = HERO_WINDOWS[u.id], lo = PARTY_INSET + 0.5, hi = u.w - PARTY_INSET - 0.5;
+      for (let x = lo; x + ww <= hi; x += ww + gap) if (x + ww < dt - dw / 2 - 0.6 || x > dt + dw / 2 + 0.6) out.push({ s0: x, s1: x + ww, y0: ws, y1: winTop, kind: 'window' });
+    }
     return out;
   }
   const sill = u.kind === 'bar' ? 0.9 : era === 'modern' ? 0.35 : 0.55;
@@ -47,4 +68,21 @@ export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpen
   }
   if (recess === 0 && winTop - DOOR_H > 0.4) out.push({ s0: a0, s1: a1, y0: DOOR_H + 0.08, y1: winTop, kind: 'transom' });
   return out;
+}
+
+/** Madison Square slice units (slice.ts): glass in every bay between the exteriors' piers (0.55 m wide, a 0.55 m bulkhead),
+ *  the door centred in its bay with a transom over it and glass either side when the bay leaves room. */
+function sliceOpenings(sl: NonNullable<ReturnType<typeof sliceUnit>>, H: number): FacadeOpening[] {
+  const e = bayEdges(sl.face), out: FacadeOpening[] = [], top = Math.min(H - 0.3, 3.6), PIER = 0.275;
+  const dh = sl.doorW > 1.2 ? 2.6 : 2.3, d0 = sl.doorS - sl.doorW / 2, d1 = sl.doorS + sl.doorW / 2;
+  for (let i = Math.max(0, sl.def.from); i <= Math.min(e.length - 2, sl.def.to); i++) {
+    const q0 = +(sl.s1 - e[i + 1] + PIER).toFixed(3), q1 = +(sl.s1 - e[i] - PIER).toFixed(3);
+    if (i === sl.def.door) {
+      out.push({ s0: d0, s1: d1, y0: 0, y1: dh, kind: 'door' });
+      if (top - dh > 0.4) out.push({ s0: d0, s1: d1, y0: dh + 0.08, y1: top, kind: 'transom' });
+      if (d0 - 0.12 - q0 >= 0.6) out.push({ s0: q0, s1: d0 - 0.12, y0: 0.55, y1: top, kind: 'window' });
+      if (q1 - d1 - 0.12 >= 0.6) out.push({ s0: d1 + 0.12, s1: q1, y0: 0.55, y1: top, kind: 'window' });
+    } else out.push({ s0: q0, s1: q1, y0: 0.55, y1: top, kind: 'window' });
+  }
+  return out.sort((p, q) => p.s0 - q.s0);
 }

@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_strobe_kit_1",
+  "context": "W 23rd St & 6th Ave. A photo assistant beside a steel strobe case and a loft door.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.photo_assistant",
+      "emotion": "desperate",
+      "text": "Lazlo fired the grip. On a roof. With the light going. Can you carry forty pounds?"
+    }
+  ]
+}

@@ -99,7 +99,7 @@
       "type": "wait",
       "until": "23:00",
       "at": "interior.corwin_lobby",
-      "text": "Take the night desk at 11 p.m."
+      "text": "Use the desk to wait for 11 p.m."
     }
   ],
   "fail": [
@@ -148,7 +148,8 @@
     "char.carmen_arce"
   ],
   "archetypes": [
-    "npc.sro_resident"
+    "npc.sro_resident",
+    "npc.prentiss_mover"
   ],
   "vehicles": [],
   "locations": [

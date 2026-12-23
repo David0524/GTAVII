@@ -19,12 +19,21 @@
       /* The 3D view is sized by CSS to the whole layout viewport; the engine reads its real size every frame
          (iOS Safari reports stale innerWidth on rotation and may not fire resize again). */
       #app > canvas.t74-view { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
-      #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #e0d6c0; letter-spacing: .2em; font-size: 14px; }
+      /* the first second before the script runs (board 15): the wordmark and a running leader line, the same identity as the
+         title that follows, instead of a line of monospace */
+      #loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: #e0d6c0; font: 500 13px 'Libre Franklin', system-ui, sans-serif; }
+      #loading img { width: min(360px, 62vw); height: auto; opacity: 0; animation: t74b-in .8s .1s ease-out forwards; }
+      #loading i { display: block; width: min(220px, 40vw); height: 2px; background: rgba(224,214,192,.16); position: relative; overflow: hidden; }
+      #loading i::after { content: ''; position: absolute; inset: 0; width: 34%; background: #e0d6c0; animation: t74b-run 1.4s ease-in-out infinite; }
+      #loading span { color: rgba(224,214,192,.6); }
+      @keyframes t74b-in { to { opacity: 1; } }
+      @keyframes t74b-run { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+      @media (prefers-reduced-motion: reduce) { #loading img { animation: none; opacity: 1; } #loading i::after { animation: none; width: 100%; opacity: .4; } }
     </style>
   </head>
   <body>
     <div id="app"></div>
-    <div id="loading">TENDERLOIN '74 — LOADING</div>
+    <div id="loading" role="status" aria-label="Tenderloin '74, loading"><img src="%BASE_URL%ui/wordmark.svg" alt="" /><i></i><span>Manhattan · Summer 1974</span></div>
     <!-- Data attribution (ODbL): title-screen footer, full map screen and Credits; not an always-on overlay (user, 2026-11-27). -->
     <script type="module" src="/src/main.ts"></script>
   </body>

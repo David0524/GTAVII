@@ -1,0 +1,1028 @@
+[
+ {
+  "step": "title",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -2.15,
+   0.15,
+   -19.4
+  ],
+  "cam": [
+   -41.4,
+   26.34,
+   -163.11
+  ],
+  "rssMb": 1744,
+  "t": 24,
+  "p50": 100,
+  "p95": 100,
+  "shot": "01_title.jpg",
+  "notes": "backend webgl2",
+  "issues": []
+ },
+ {
+  "step": "intro scene",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -2.15,
+   0.15,
+   -19.4
+  ],
+  "cam": [
+   176.73,
+   103.95,
+   -305.44
+  ],
+  "rssMb": 1906,
+  "t": 36,
+  "p50": 100,
+  "p95": 100,
+  "shot": "02_intro_scene.jpg",
+  "notes": "New game clicked",
+  "issues": []
+ },
+ {
+  "step": "in play",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -2.15,
+   0.17,
+   -19.4
+  ],
+  "cam": [
+   -0.1,
+   1.93,
+   -14.57
+  ],
+  "camPitch": -3,
+  "rssMb": 2231,
+  "t": 47,
+  "p50": 100,
+  "p95": 100,
+  "shot": "03_in_play.jpg",
+  "notes": "pointer lock true",
+  "issues": [],
+  "prompt": null,
+  "context": null,
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "captionPx": 17,
+  "peds": 2,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "first minute: not wanted",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -4.53,
+   -0.04,
+   -28.21
+  ],
+  "cam": [
+   -2.47,
+   1.72,
+   -23.38
+  ],
+  "camPitch": -3,
+  "rssMb": 2018,
+  "t": 70,
+  "p50": 100,
+  "p95": 100,
+  "shot": "04_first_minute_not_wanted.jpg",
+  "notes": "phase none, nothing on the air; reports none; visible nothing at 84°F",
+  "issues": [],
+  "prompt": "ETake cover",
+  "context": "Take cover",
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "captionPx": 17,
+  "peds": 2,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "new game: M1 can start",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -4.53,
+   -0.04,
+   -28.21
+  ],
+  "cam": [
+   -2.47,
+   1.72,
+   -23.38
+  ],
+  "camPitch": -3,
+  "rssMb": 2014,
+  "t": 75,
+  "p50": 100,
+  "p95": 100,
+  "shot": "05_new_game_M1_can_start.jpg",
+  "notes": "mission.dusk_on_broadway active; window 20:15–21:45 vs new-game clock 20:18",
+  "issues": [],
+  "prompt": "ETake cover",
+  "context": "Take cover",
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "captionPx": 17,
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.1.leg2/5 escort: Walk up Broadway with Mayhew",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -92.37,
+   0.4,
+   -261.84
+  ],
+  "cam": [
+   -89.42,
+   2.16,
+   -257.5
+  ],
+  "camPitch": -3,
+  "rssMb": 2411,
+  "t": 283,
+  "p50": 100,
+  "p95": 100,
+  "shot": "06_M1_1_leg2_5_escort_Walk_up_Broadway_with.jpg",
+  "notes": "reached in 200 s",
+  "issues": [],
+  "prompt": null,
+  "context": null,
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "captionPx": 17,
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.1.leg3/5 escort: Walk up Broadway with Mayhew",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -153.12,
+   0.53,
+   -414
+  ],
+  "cam": [
+   -150.52,
+   2.29,
+   -409.44
+  ],
+  "camPitch": -3,
+  "rssMb": 2451,
+  "t": 411,
+  "p50": 100,
+  "p95": 100,
+  "shot": "07_M1_1_leg3_5_escort_Walk_up_Broadway_with.jpg",
+  "notes": "reached in 120 s",
+  "issues": [],
+  "prompt": null,
+  "context": null,
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "captionPx": 17,
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.1.leg4/5 escort: Walk up Broadway with Mayhew",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -214.56,
+   0.82,
+   -571.03
+  ],
+  "cam": [
+   -211.97,
+   2.58,
+   -566.47
+  ],
+  "camPitch": -3,
+  "rssMb": 2537,
+  "t": 540,
+  "p50": 100,
+  "p95": 100,
+  "shot": "08_M1_1_leg4_5_escort_Walk_up_Broadway_with.jpg",
+  "notes": "reached in 121 s",
+  "issues": [],
+  "prompt": null,
+  "context": null,
+  "heroes": [
+   {
+    "id": "char.carl_mayhew",
+    "d": 1.6,
+    "inFrame": true
+   }
+  ],
+  "wantHero": {
+   "id": "char.carl_mayhew",
+   "found": true,
+   "d": 1.6,
+   "inFrame": true
+  },
+  "captionPx": 17,
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.1.leg5/5 escort: Walk up Broadway with Mayhew",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -245.94,
+   0.66,
+   -651.57
+  ],
+  "cam": [
+   -243.75,
+   2.42,
+   -646.81
+  ],
+  "camPitch": -3,
+  "rssMb": 2565,
+  "t": 613,
+  "p50": 100,
+  "p95": 100,
+  "shot": "09_M1_1_leg5_5_escort_Walk_up_Broadway_with.jpg",
+  "notes": "reached in 65 s",
+  "issues": [],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 0,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.2 dialogue: Hear him out, Broadway & 31st",
+  "pass": true,
+  "objectivePass": true,
+  "at": [
+   -245.94,
+   0.66,
+   -651.57
+  ],
+  "cam": [
+   -243.75,
+   2.42,
+   -646.8
+  ],
+  "camPitch": -3,
+  "rssMb": 2536,
+  "t": 664,
+  "p50": 100,
+  "p95": 100,
+  "shot": "10_M1_2_dialogue_Hear_him_out_Broadway_31st.jpg",
+  "notes": "dialogue 46 s",
+  "issues": [],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 0,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.3 enter_interior: Get to the Corwin, W 31st St",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -282.65,
+   0.85,
+   -675.99
+  ],
+  "cam": [
+   -281.57,
+   2.75,
+   -675.45
+  ],
+  "camPitch": -23,
+  "rssMb": 2594,
+  "t": 786,
+  "p50": 100,
+  "p95": 100,
+  "shot": "11_M1_3_enter_interior_Get_to_the_Corwin_W_.jpg",
+  "notes": "to door interior.corwin_lobby (reached); context on approach door@0.5m; used door",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head true, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 0,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.4 dialogue: Talk to Mrs. Pruitt in the lobby",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -282.65,
+   0.85,
+   -675.99
+  ],
+  "cam": [
+   -281.57,
+   2.75,
+   -675.45
+  ],
+  "camPitch": -23,
+  "rssMb": 2574,
+  "t": 818,
+  "p50": 100,
+  "p95": 100,
+  "shot": "12_M1_4_dialogue_Talk_to_Mrs_Pruitt_in_the_.jpg",
+  "notes": "dialogue 25 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head true, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 0,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.5 wait: Use the desk to wait for 11 p.m.",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -282.65,
+   0.85,
+   -675.99
+  ],
+  "cam": [
+   -281.57,
+   2.75,
+   -675.45
+  ],
+  "camPitch": -23,
+  "rssMb": 2518,
+  "t": 825,
+  "p50": 100,
+  "p95": 100,
+  "shot": "13_M1_5_wait_Use_the_desk_to_wait_for_11_p_.jpg",
+  "notes": "",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head true, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.6 combat: Stop the stick-up at the desk",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -282.65,
+   0.85,
+   -675.97
+  ],
+  "cam": [
+   -281.57,
+   2.75,
+   -675.43
+  ],
+  "camPitch": -23,
+  "rssMb": 2560,
+  "t": 840,
+  "p50": 100,
+  "p95": 100,
+  "shot": "14_M1_6_combat_Stop_the_stick_up_at_the_des.jpg",
+  "notes": "hostiles down; fight {\"swings\":1,\"shots\":0,\"minDist\":1.6,\"hostiles0\":1,\"hpStart\":[80],\"hpEnd\":[],\"myHp\":97,\"lastDist\":1.6,\"y\":null}",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head true, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M1.7 chase: Stop Mr. Lefkowitz, or let him call",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -282.65,
+   0.85,
+   -675.97
+  ],
+  "cam": [
+   -281.57,
+   2.75,
+   -675.43
+  ],
+  "camPitch": -23,
+  "rssMb": 2554,
+  "t": 850,
+  "p50": 100,
+  "p95": 100,
+  "shot": "15_M1_7_chase_Stop_Mr_Lefkowitz_or_let_him_.jpg",
+  "notes": "no target: waited",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head true, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "sleep to the next window (21:00)",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -271.48,
+   37.51,
+   -676.82
+  ],
+  "cam": [
+   -271.35,
+   39.03,
+   -676.86
+  ],
+  "camPitch": -23,
+  "rssMb": 2544,
+  "t": 974,
+  "p50": 17,
+  "p95": 100,
+  "shot": "16_sleep_to_the_next_window_21_00_.jpg",
+  "notes": "mission.night_desk needs 21:00–23:30 from 1974-06-22; now 1974-06-21 23:05; 1 bed(s) in interior.corwin_lobby; elevator interior.corwin_lobby:elevator: 'Take the elevator' → 9 (y 0.8 → 37.1); at the bed: 0.8m:-(not home) 0.3m:-(not home) 0.2m:-(not home) 0.2m:-(not home) 0.2m:-(not home) 0.2m:-(not home) 0.2m:-(not home) 0.2m:-(not home) 0.2m:-(not home) 0.2m:-(not home); walked to the bed (reached); 'Sleep' offered at Teddy's bed (save / sleep) (placed by debug after the ride failed); menu set to 9:00 PM; night 1: → 1974-06-22 21:01, mission.night_desk available",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head false, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "peds": 0,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M2 start: Night Desk",
+  "pass": false,
+  "objectivePass": false,
+  "at": [
+   -289.83,
+   0.84,
+   -675.11
+  ],
+  "cam": [
+   -289.78,
+   2.36,
+   -675.12
+  ],
+  "camPitch": -23,
+  "rssMb": 2764,
+  "t": 1229,
+  "p50": 100,
+  "p95": 100,
+  "shot": "17_M2_start_Night_Desk.jpg",
+  "notes": "walked to start (12 m short); skipped by teleport; did not begin at its marker: {\"status\":\"available\",\"hostPlayer\":[-290,-675],\"body\":[-290,-675],\"at\":[-290,-675]}",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head false, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "peds": 0,
+  "playerH": 1.78,
+  "heat": "the beat cop",
+  "phase": "searching",
+  "owner": "engine (mission start)"
+ },
+ {
+  "step": "M2 begun by debug",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -289.83,
+   0.84,
+   -675.12
+  ],
+  "cam": [
+   -289.78,
+   2.36,
+   -675.13
+  ],
+  "camPitch": -23,
+  "rssMb": 2774,
+  "t": 1235,
+  "p50": 100,
+  "p95": 100,
+  "shot": "18_M2_begun_by_debug.jpg",
+  "notes": "missions.begin (bot fallback, not a player action)",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head false, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 0,
+  "playerH": 1.78,
+  "heat": "the beat cop",
+  "phase": "searching"
+ },
+ {
+  "step": "M2.0 dialogue: Read the notice on the mailboxes",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -289.83,
+   0.84,
+   -675.19
+  ],
+  "cam": [
+   -289.78,
+   2.36,
+   -675.2
+  ],
+  "camPitch": -23,
+  "rssMb": 2789,
+  "t": 1272,
+  "p50": 100,
+  "p95": 100,
+  "shot": "19_M2_0_dialogue_Read_the_notice_on_the_mai.jpg",
+  "notes": "dialogue 31 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head false, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 0,
+  "playerH": 1.78,
+  "heat": "the beat cop",
+  "phase": "searching"
+ },
+ {
+  "step": "M2.1 dialogue: Meet the 'new management'",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -289.83,
+   0.84,
+   -675.29
+  ],
+  "cam": [
+   -289.78,
+   2.36,
+   -675.3
+  ],
+  "camPitch": -23,
+  "rssMb": 2677,
+  "t": 1316,
+  "p50": 100,
+  "p95": 100,
+  "shot": "20_M2_1_dialogue_Meet_the_new_management_.jpg",
+  "notes": "dialogue 40 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head false, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 0,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "mission.night_desk door blocked",
+  "pass": false,
+  "objectivePass": false,
+  "at": [
+   -290.47,
+   0.84,
+   -675.43
+  ],
+  "cam": [
+   -286.46,
+   2.54,
+   -676.43
+  ],
+  "camPitch": -3,
+  "rssMb": 2727,
+  "t": 1676,
+  "p50": 100,
+  "p95": 100,
+  "shot": "21_mission_night_desk_door_blocked.jpg",
+  "notes": "to door b1385u7 (6 m short); context on approach -@6.0m -@5.9m -@5.9m -@5.9m -@5.9m -@5.9m -@5.9m -@5.9m; used null; inside volume: null; interiors {\"live\":21,\"refLive\":false,\"at2m\":null,\"liveIds\":[\"b3979u0\",\"b3979u1\",\"b3978\",\"b1385u4\",\"b1385u3\",\"b3978u1\"]}; walked into the doorway and stopped short",
+  "issues": [],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none",
+  "owner": "interiors+engine (door cannot be opened)"
+ },
+ {
+  "step": "M2.2 enter_interior: Check on Mr. Hollis, 11th floor",
+  "pass": false,
+  "objectivePass": false,
+  "at": [
+   -297.23,
+   0.82,
+   -674.85
+  ],
+  "cam": [
+   -296.71,
+   2.55,
+   -674.67
+  ],
+  "camPitch": -23,
+  "rssMb": 2724,
+  "t": 1686,
+  "p50": 100,
+  "p95": 100,
+  "shot": "22_M2_2_enter_interior_Check_on_Mr_Hollis_1.jpg",
+  "notes": "to door b1385u7 (6 m short); context on approach -@6.0m -@5.9m -@5.9m -@5.9m -@5.9m -@5.9m -@5.9m -@5.9m; used null; inside volume: null; interiors {\"live\":21,\"refLive\":false,\"at2m\":null,\"liveIds\":[\"b3979u0\",\"b3979u1\",\"b3978\",\"b1385u4\",\"b1385u3\",\"b3978u1\"]}; still not inside after debug placement; not inside; objective did not advance",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head true, feet false; camera pitch -23°)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "mission.night_desk door blocked",
+  "pass": false,
+  "objectivePass": false,
+  "at": [
+   -278.78,
+   0.86,
+   -674.74
+  ],
+  "cam": [
+   -283.94,
+   2.62,
+   -673.8
+  ],
+  "camPitch": -3,
+  "rssMb": 2747,
+  "t": 1761,
+  "p50": 100,
+  "p95": 100,
+  "shot": "23_mission_night_desk_door_blocked.jpg",
+  "notes": "to door b1385u7 (reached); context on approach door@1.6m; used door; inside volume: null; interiors {\"live\":21,\"refLive\":false,\"at2m\":\"b2295u1\",\"liveIds\":[\"b3979u1\",\"b3978\",\"b1385u4\",\"b1385u3\",\"b3978u1\",\"interior.corwin_lobby\"]}; walked into the doorway and stopped short",
+  "issues": [],
+  "prompt": null,
+  "context": null,
+  "heroes": [],
+  "peds": 1,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none",
+  "owner": "interiors+engine (door cannot be opened)"
+ },
+ {
+  "step": "M2.2 enter_interior: Check on Mr. Hollis, 11th floor",
+  "pass": false,
+  "objectivePass": false,
+  "at": [
+   -297.34,
+   0.86,
+   -675.1
+  ],
+  "cam": [
+   -297.38,
+   2.38,
+   -675.09
+  ],
+  "camPitch": -29,
+  "rssMb": 2750,
+  "t": 1772,
+  "p50": 100,
+  "p95": 100,
+  "shot": "24_M2_2_enter_interior_Check_on_Mr_Hollis_1.jpg",
+  "notes": "to door b1385u7 (reached); context on approach door@1.6m; used door; inside volume: null; interiors {\"live\":21,\"refLive\":false,\"at2m\":\"b2295u1\",\"liveIds\":[\"b3979u1\",\"b3978\",\"b1385u4\",\"b1385u3\",\"b3978u1\",\"interior.corwin_lobby\"]}; still not inside after debug placement; not inside; objective did not advance",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head false, feet false; camera pitch -29°)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "peds": 2,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M2.2 skipped by debug",
+  "pass": false,
+  "objectivePass": false,
+  "at": [
+   -297.34,
+   0.86,
+   -675.1
+  ],
+  "cam": [
+   -297.38,
+   2.38,
+   -675.09
+  ],
+  "camPitch": -29,
+  "rssMb": 2768,
+  "t": 1774,
+  "p50": 100,
+  "p95": 100,
+  "shot": "25_M2_2_skipped_by_debug.jpg",
+  "notes": "objective failed twice; missions.begin(def, 3) (bot fallback, not a player action): moved on",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head false, feet false; camera pitch -29°)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 2,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none",
+  "owner": "bot fallback"
+ },
+ {
+  "step": "M2.3 dialogue: Talk to Mr. Hollis, room 1112",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -297.34,
+   0.86,
+   -675.1
+  ],
+  "cam": [
+   -297.38,
+   2.38,
+   -675.09
+  ],
+  "camPitch": -29,
+  "rssMb": 2744,
+  "t": 1808,
+  "p50": 100,
+  "p95": 100,
+  "shot": "26_M2_3_dialogue_Talk_to_Mr_Hollis_room_111.jpg",
+  "notes": "dialogue 28 s",
+  "issues": [
+   {
+    "owner": "engine",
+    "what": "the lead isn't fully in frame (head false, feet false; camera pitch -29°)"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Go in",
+  "heroes": [],
+  "captionPx": 17,
+  "peds": 2,
+  "playerH": 1.78,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "M2.4 combat: Throw Prentiss's 'movers' off eleven",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -1150,
+   -2.49,
+   -560
+  ],
+  "cam": [
+   -297.3,
+   2.38,
+   -675.1
+  ],
+  "rssMb": 2731,
+  "t": 1831,
+  "p50": 17,
+  "p95": 100,
+  "shot": "27_M2_4_combat_Throw_Prentiss_s_movers_off_.jpg",
+  "notes": "hostiles down; fight {\"swings\":1,\"shots\":0,\"minDist\":1.14,\"hostiles0\":2,\"hpStart\":[110,110],\"hpEnd\":[],\"myHp\":60,\"lastDist\":1.14,\"y\":null}",
+  "issues": [
+   {
+    "owner": "characters",
+    "what": "the lead has no rendered body near the player"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Take cover",
+  "heroes": [],
+  "peds": 0,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "next main mission",
+  "pass": false,
+  "objectivePass": false,
+  "at": [
+   -1150,
+   -2.49,
+   -560
+  ],
+  "cam": [
+   -297.3,
+   2.38,
+   -675.1
+  ],
+  "rssMb": 2731,
+  "t": 1831,
+  "p50": 17,
+  "p95": 17,
+  "shot": "28_next_main_mission.jpg",
+  "notes": "none available: 1:mission.dusk_on_broadway:done, 3:mission.hack:locked, 2:mission.night_desk:locked",
+  "issues": [
+   {
+    "owner": "characters",
+    "what": "the lead has no rendered body near the player"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Take cover",
+  "heroes": [],
+  "peds": 0,
+  "heat": "nothing on the air",
+  "phase": "none"
+ },
+ {
+  "step": "end",
+  "pass": false,
+  "objectivePass": true,
+  "at": [
+   -1150,
+   -2.49,
+   -560
+  ],
+  "cam": [
+   -297.3,
+   2.38,
+   -675.1
+  ],
+  "rssMb": 2730,
+  "t": 1831,
+  "p50": 17,
+  "p95": 17,
+  "shot": "29_end.jpg",
+  "notes": "hour capped at 70 min; ran 30.5 min",
+  "issues": [
+   {
+    "owner": "characters",
+    "what": "the lead has no rendered body near the player"
+   }
+  ],
+  "prompt": "EGo in",
+  "context": "Take cover",
+  "heroes": [],
+  "peds": 0,
+  "heat": "nothing on the air",
+  "phase": "none"
+ }
+]

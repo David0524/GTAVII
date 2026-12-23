@@ -32,6 +32,11 @@ export function pcyl(k: Kit, f: Frame, x: number, y: number, z: number, r: numbe
   const c = Math.cos(f.yaw), s = Math.sin(f.yaw);
   k.cyl(f.x + x * c + z * s, y, f.z - x * s + z * c, r, h, mat, seg, o);
 }
+/** a typed scale record (validate.ts) for a frame-local footprint x0..x1, z0..z1 and height y0..y1 */
+export function recordFrame(k: Kit, type: string, f: Frame, x0: number, z0: number, x1: number, z1: number, y0: number, y1: number) {
+  const c = [toWorld(f, x0, z0), toWorld(f, x1, z0), toWorld(f, x0, z1), toWorld(f, x1, z1)];
+  k.record(type, Math.min(...c.map((p) => p[0])), y0, Math.min(...c.map((p) => p[1])), Math.max(...c.map((p) => p[0])), y1, Math.max(...c.map((p) => p[1])));
+}
 export const toWorld = (f: Frame, x: number, z: number): [number, number] => {
   const c = Math.cos(f.yaw), s = Math.sin(f.yaw); return [f.x + x * c + z * s, f.z - x * s + z * c];
 };
@@ -46,6 +51,7 @@ export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 
   k.collider({ c: [x, h / 2, z], h: [0.18, h / 2, 0.18], yaw: 0 });
 }
 export function chair(k: Kit, f: Frame, mat: Mat = M.wood, seat: Mat = mat) {
+  recordFrame(k, 'chair', f, -0.21, -0.21, 0.21, 0.21, 0, 0.9);
   if (k.grade <= 1 && k.wr.chance(k.grade === 0 ? 0.4 : 0.28)) { mat = k.wr.pick([M.wood, M.woodDark, M.woodLight, M.paintGrey]); seat = mismatch(k, mat); }
   const broken = k.wr.chance([0.3, 0.06, 0, 0, 0][k.grade]);
   for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) pbox(k, f, lx - 0.02, 0, lz - 0.02, lx + 0.02, 0.45, lz + 0.02, mat, { occlude: false });
@@ -107,6 +113,7 @@ export function armchair(k: Kit, f: Frame, mat: Mat = M.fabricBrown) {
   for (const [lx, lz] of [[-0.33, -0.3], [0.33, -0.3], [-0.33, 0.3], [0.33, 0.3]]) { const [wx, wz] = toWorld(f, lx, lz); k.cyl(wx, 0, wz, 0.02, 0.12, M.woodDark, 6, { r1: 0.028 }); }
 }
 export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
+  recordFrame(k, 'sofa', f, -len / 2, -0.4, len / 2, 0.4, 0, 0.85);
   // 1940s lobby sofa (Aberdeen reference): skirted base on tapered legs, separate seat and back cushions, rolled arms, piping
   const W = (x: number, y: number, z: number): V3 => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; };
   const arm = 0.17, inner = len / 2 - arm;
@@ -149,6 +156,11 @@ export function counter(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
   pbox(k, f, 0, 0.12, 0, len, h - 0.04, d, o.front ?? M.formicaRed, { collide: 'cover' });
   pbox(k, f, -0.03, h - 0.04, -oh, len + 0.03, h, d + 0.02, o.top ?? M.formicaCream);
   pbox(k, f, -0.03, h - 0.07, -oh, len + 0.03, h - 0.04, -oh + 0.025, M.chrome, { occlude: false });
+  if (k.ultra) {   // Ultra: a half-round chrome edge banding along the top's front (oversight: real trim profiles)
+    const [ax, az] = toWorld(f, -0.03, -oh), [bx, bz] = toWorld(f, len + 0.03, -oh), [cx, cz] = toWorld(f, 0, -oh - 1), nx = cx - toWorld(f, 0, -oh)[0], nz = cz - toWorld(f, 0, -oh)[1];
+    const r = 0.022, yc = h - 0.03, prof: [number, number][] = []; for (let q = 0; q <= 8; q++) { const t = -Math.PI / 2 + (q / 8) * Math.PI; prof.push([r * Math.cos(t), yc + r * Math.sin(t)]); }
+    k.sweep(ax, az, bx, bz, nx, nz, prof, M.chrome);
+  }
 }
 export function register(k: Kit, f: Frame, y: number) {
   // mechanical cash register: a stepped chrome-and-enamel body with a key bank and pop-up flags
@@ -166,7 +178,7 @@ export function payphone(k: Kit, f: Frame, label = 'payphone') {
   pbox(k, f, -0.1, 1.42, -0.16, 0.1, 1.5, -0.14, M.steel);
   pbox(k, f, 0.09, 1.25, -0.2, 0.14, 1.52, -0.13, M.black);
   pbox(k, f, -0.32, 0.95, -0.34, 0.32, 1.0, 0, M.steel);
-  const [wx, wz] = toWorld(f, 0, -0.4); k.marker('payphone', wx, 0, wz, label);
+  const [wx, wz] = toWorld(f, 0, -0.4), [hx, hz] = toWorld(f, 0, -0.1); k.payphoneMarker(wx, wz, f.yaw + Math.PI, [hx, 1.4, hz], label);   // facing the phone (frame +z): heading yaw + pi
 }
 export function stoolsAlong(k: Kit, x0: number, z: number, x1: number, step = 0.62, seat: Mat = M.vinylRed, h = 0.72) {
   for (let x = x0; x <= x1 + 1e-6; x += step) stool(k, x, z, seat, h);
@@ -212,6 +224,10 @@ export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
           for (let q = 0; q < n && x < len - 0.1; q++) { pbox(k, f, x, y, d * 0.2, x + ww, y + hh, d * 0.85, col); if (!k.low) pbox(k, f, x + ww * 0.15, y + hh * 0.3, d * 0.2 - 0.003, x + ww * 0.85, y + hh * 0.7, d * 0.2, lab, { occlude: false }); x += ww + 0.01; } x += 0.03; }
       } else {
         const ww = r.range(0.1, 0.24), hh = r.range(0.12, Math.min(0.34, (h - 0.25) / lv - 0.05)), n = r.int(2, 5), lab = LABEL[Math.floor(r.next() * LABEL.length)];
+        if (k.low) {   // Low: the run of facings as one block (same rolls, same extent)
+          const xs = x; for (let q = 0; q < n && x < len - 0.08; q++) { r.range(-0.004, 0.004); x += ww + 0.006; }
+          if (x > xs) pbox(k, f, xs, y, d * 0.1, x - 0.006, y + hh, d * 0.9, col); x += 0.03; continue;
+        }
         for (let q = 0; q < n && x < len - 0.08; q++) {                                 // facings: a run of the same packet, label panel and a top band
           const j = r.range(-0.004, 0.004);
           pbox(k, f, x, y, d * 0.1 + j, x + ww, y + hh, d * 0.9, col);
@@ -283,8 +299,9 @@ export function bareBulb(k: Kit, x: number, z: number, ceil: number, intensity =
 export function fluorescent(k: Kit, x: number, z: number, ceil: number, len = 1.22, intensity = 2.4, yaw = 0, flicker = 0) {
   const f: Frame = { x, z, yaw };
   pbox(k, f, -len / 2, ceil - 0.08, -0.15, len / 2, ceil, 0.15, M.enamelWhite, { occlude: false });
-  pbox(k, f, -len / 2 + 0.04, ceil - 0.1, -0.1, len / 2 - 0.04, ceil - 0.08, -0.04, M.tube, { occlude: false });
-  pbox(k, f, -len / 2 + 0.04, ceil - 0.1, 0.04, len / 2 - 0.04, ceil - 0.08, 0.1, M.tube, { occlude: false });
+  if (k.low) pbox(k, f, -len / 2 + 0.04, ceil - 0.1, -0.1, len / 2 - 0.04, ceil - 0.08, 0.1, M.tube, { occlude: false });   // Low: the tube pair as one lit panel
+  else { pbox(k, f, -len / 2 + 0.04, ceil - 0.1, -0.1, len / 2 - 0.04, ceil - 0.08, -0.04, M.tube, { occlude: false });
+    pbox(k, f, -len / 2 + 0.04, ceil - 0.1, 0.04, len / 2 - 0.04, ceil - 0.08, 0.1, M.tube, { occlude: false }); }
   if (Math.abs(Math.sin(yaw)) > 0.5) { k.light(x, ceil - 0.15, z - len * 0.3, [0.86, 0.95, 0.88], intensity / 2, 'bulb', flicker); k.light(x, ceil - 0.15, z + len * 0.3, [0.86, 0.95, 0.88], intensity / 2, 'bulb', flicker); }
   else k.light(x, ceil - 0.15, z, [0.86, 0.95, 0.88], intensity, 'tube', flicker);
 }
@@ -295,6 +312,7 @@ export function chandelier(k: Kit, x: number, z: number, ceil: number, intensity
   k.cyl(x, ceil - 0.75, z, 0.08, 0.25, brass, 8, { r1: 0.04 });
   for (let a = 0; a < 6; a++) { const ca = Math.cos(a * 1.047) * 0.38, sa = Math.sin(a * 1.047) * 0.38; k.cyl(x + ca, ceil - 0.8, z + sa, 0.02, 0.05, brass, 6); k.cyl(x + ca, ceil - 0.75, z + sa, 0.025, 0.08, M.bulb, 6); k.cyl(x + ca * 0.8, ceil - 0.95, z + sa * 0.8, 0.012, 0.14, M.glass, 4, { glass: true }); }
   k.cyl(x, ceil - 0.82, z, 0.4, 0.015, brass, 16, { top: false });
+  for (let a = 0; a < 6; a++) k.tube([x, ceil - 0.74, z], [x + Math.cos(a * 1.047 + 0.52) * 0.39, ceil - 0.81, z + Math.sin(a * 1.047 + 0.52) * 0.39], 0.008, brass, 4);   // arms from the body to the ring (validator: the ring hung free)
   k.light(x, ceil - 0.8, z, [1.0, 0.82, 0.58], intensity, 'bulb');
 }
 export function ceilingFan(k: Kit, x: number, z: number, ceil: number) {
@@ -320,7 +338,7 @@ export function neonSign(k: Kit, x: number, y: number, z: number, w: number, mat
 
 // ---------------------------------------------------------------- appliances & fixtures
 export function radiator(k: Kit, f: Frame, len = 0.9) {
-  for (let x = 0; x < len; x += 0.07) pbox(k, f, x, 0.08, 0, x + 0.05, 0.7, 0.18, M.enamelCream, { occlude: false });
+  for (let x = 0; x < len; x += k.low ? 0.14 : 0.07) pbox(k, f, x, 0.08, 0, x + (k.low ? 0.1 : 0.05), 0.7, 0.18, M.enamelCream, { occlude: false });   // Low: half the fins, twice as wide
   pbox(k, f, 0, 0, 0.02, len, 0.08, 0.16, M.enamelCream, { occlude: false });
 }
 export function cigaretteMachine(k: Kit, f: Frame) {
@@ -370,11 +388,15 @@ export function mirror(k: Kit, f: Frame, w: number, h: number, y: number) {
   pbox(k, f, -w / 2 - 0.04, y - 0.04, 0.0, w / 2 + 0.04, y + h + 0.04, 0.03, M.woodDark, { occlude: false });
   pbox(k, f, -w / 2, y, -0.005, w / 2, y + h, 0.0, M.mirror, { occlude: false });
 }
+/** Round schoolroom wall clock (steel rim, white face, hour ticks, hands at ten past ten), face along (nx, nz). */
 export function wallClock(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
-  const f: Frame = { x: x + nx * 0.02, z: z + nz * 0.02, yaw: Math.atan2(-nx, -nz) };
-  pbox(k, f, -0.17, y - 0.17, -0.02, 0.17, y + 0.17, 0.02, M.enamelWhite, { occlude: false });
-  pbox(k, f, -0.01, y, -0.025, 0.01, y + 0.12, -0.02, M.black, { occlude: false });
-  pbox(k, f, -0.09, y - 0.01, -0.026, 0.0, y + 0.01, -0.02, M.black, { occlude: false });
+  const rx = nz, rz = -nx, at = (lx: number, ly: number, d: number): [number, number, number] => [x + rx * lx + nx * d, y + ly, z + rz * lx + nz * d];
+  k.tube(at(0, 0, 0), at(0, 0, 0.045), 0.17, tint(M.steel, '#5a5a56'), 20);
+  k.tube(at(0, 0, 0.045), at(0, 0, 0.05), 0.15, M.enamelWhite, 20);
+  for (let q = 0; q < 12; q++) { const a = (q / 12) * Math.PI * 2, r0 = q % 3 ? 0.125 : 0.11; k.tube(at(Math.sin(a) * r0, Math.cos(a) * r0, 0.051), at(Math.sin(a) * 0.14, Math.cos(a) * 0.14, 0.051), 0.004, M.black, 4); }
+  const ha = (-50 / 360) * Math.PI * 2, ma = (60 / 360) * Math.PI * 2;
+  k.tube(at(0, 0, 0.053), at(Math.sin(ha) * 0.075, Math.cos(ha) * 0.075, 0.053), 0.007, M.black, 4);
+  k.tube(at(0, 0, 0.055), at(Math.sin(ma) * 0.115, Math.cos(ma) * 0.115, 0.055), 0.005, M.black, 4);
 }
 export function trashCan(k: Kit, x: number, z: number) { k.cyl(x, 0, z, 0.22, 0.65, M.steel, 10, { top: false, collide: true }); }
 export function coatRack(k: Kit, x: number, z: number) {
@@ -396,6 +418,7 @@ export function consoleTV(k: Kit, f: Frame, on: boolean) {
   if (on) { const [wx, wz] = toWorld(f, -0.05, -0.9); k.light(wx, 0.5, wz, [0.6, 0.75, 1.0], 0.35, 'neon', 2); }
 }
 export function bed(k: Kit, f: Frame, w = 1.35, len = 1.95, spread: Mat = M.fabricRust) {
+  recordFrame(k, 'bed', f, -w / 2, 0, w / 2, len, 0, 0.65);
   pbox(k, f, -w / 2, 0, 0, w / 2, 0.35, len, M.steel, { collide: 'cover' });
   if (k.grade === 0) { pbox(k, f, -w / 2 + 0.02, 0.35, 0.02, w / 2 - 0.02, 0.5, len - 0.02, WM.ticking); if (k.wr.chance(0.5)) { const [wx, wz] = toWorld(f, 0.1, len * 0.6); k.obox(wx, 0.52, wz, w * 0.35, 0.02, 0.5, f.yaw + 0.4, M.fabricOlive); } } // bare ticking, an army blanket
   else {
@@ -429,13 +452,18 @@ export function desk(k: Kit, f: Frame, w = 1.5, d = 0.75, mat: Mat = M.steel, pr
 }
 export function mailboxes(k: Kit, f: Frame, cols: number, rows: number) {
   pbox(k, f, 0, 1.0, 0, cols * 0.14 + 0.06, 1.0 + rows * 0.16 + 0.06, 0.06, tint(M.chrome, '#b08a4a'), { occlude: false });
+  if (k.low) {   // Low: one door strip per column, the row seams as thin dark bars over them (same grid read at phone scale)
+    for (let c = 0; c < cols; c++) pbox(k, f, 0.04 + c * 0.14, 1.04, -0.005, 0.15 + c * 0.14, 1.17 + (rows - 1) * 0.16, 0, tint(M.chrome, '#8a6a3a'), { occlude: false });
+    for (let r = 1; r < rows; r++) pbox(k, f, 0.03, 1.165 + (r - 1) * 0.16, -0.007, cols * 0.14 + 0.03, 1.205 + (r - 1) * 0.16, -0.004, tint(M.chrome, '#5a4426'), { occlude: false });
+    return;
+  }
   for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) pbox(k, f, 0.04 + c * 0.14, 1.04 + r * 0.16, -0.005, 0.15 + c * 0.14, 1.17 + r * 0.16, 0, tint(M.chrome, '#8a6a3a'), { occlude: false });
 }
 export function elevatorDoors(k: Kit, f: Frame, w = 1.1, h = 2.2, mat: Mat = tint(M.chrome, '#8a7a5a'), indicator = true) {
   pbox(k, f, -w / 2 - 0.15, 0, -0.05, w / 2 + 0.15, h + 0.18, 0, M.marble, { occlude: false });
   pbox(k, f, -w / 2, 0, -0.06, 0, h, -0.05, mat, { occlude: false }); pbox(k, f, 0.003, 0, -0.06, w / 2, h, -0.05, mat, { occlude: false });
-  if (indicator) { pbox(k, f, -0.35, h + 0.22, -0.07, 0.35, h + 0.4, -0.05, tint(M.chrome, '#b08a4a'), { occlude: false }); pbox(k, f, -0.3, h + 0.25, -0.075, 0.3, h + 0.37, -0.07, tint(M.bulb, '#ffb060', { e: 0.8 }), { occlude: false }); }
-  pbox(k, f, w / 2 + 0.25, 1.05, -0.07, w / 2 + 0.33, 1.25, -0.05, tint(M.chrome, '#b08a4a'), { occlude: false });
+  if (indicator) { pbox(k, f, -0.35, h + 0.22, -0.04, 0.35, h + 0.4, 0.02, tint(M.chrome, '#b08a4a'), { occlude: false }); pbox(k, f, -0.3, h + 0.25, -0.045, 0.3, h + 0.37, -0.04, tint(M.bulb, '#ffb060', { e: 0.8 }), { occlude: false }); }
+  pbox(k, f, w / 2 + 0.25, 1.05, -0.04, w / 2 + 0.33, 1.25, 0.02, tint(M.chrome, '#b08a4a'), { occlude: false });   // indicator and call button sit on the wall (frames may stand 2 cm proud of it)
   k.collider({ c: [toWorld(f, 0, -0.03)[0], h / 2, toWorld(f, 0, -0.03)[1]], h: [w / 2 + 0.15, h / 2, 0.06], yaw: f.yaw });
 }
 export function poolTable(k: Kit, f: Frame) {
@@ -456,7 +484,7 @@ export function rollingRack(k: Kit, f: Frame, len = 1.5, fill = 0.85) {
 export function sewingMachine(k: Kit, f: Frame) {
   table(k, f, 1.1, 0.55, M.woodLight, 0.74, M.paintGrey);
   pbox(k, f, -0.25, 0.75, -0.08, 0.2, 0.83, 0.12, M.black); pbox(k, f, 0.1, 0.83, -0.06, 0.2, 1.05, 0.1, M.black); pbox(k, f, -0.25, 0.97, -0.05, 0.2, 1.05, 0.08, M.black);
-  pbox(k, f, -0.05, 0.12, 0.05, 0.25, 0.3, 0.25, M.paintGrey);
+  pbox(k, f, -0.05, 0, 0.05, 0.25, 0.18, 0.25, M.paintGrey);   // the foot-pedal housing stands on the floor (it used to hang 0.12 m up under the table)
   if (k.rng.chance(0.6)) pbox(k, f, -0.45, 0.75, -0.2, -0.1, 0.78, 0.2, k.rng.pick([M.fabricRust, M.fabricCamel, M.fabricDenim]));
 }
 export function cuttingTable(k: Kit, f: Frame, len: number) {
@@ -482,6 +510,7 @@ export function barberChair(k: Kit, f: Frame) {
   pbox(k, f, -0.12, 1.25, 0.2, 0.12, 1.4, 0.28, M.vinylRed);
   pbox(k, f, -0.33, 0.62, -0.25, -0.27, 0.8, 0.2, M.chrome); pbox(k, f, 0.27, 0.62, -0.25, 0.33, 0.8, 0.2, M.chrome);
   pbox(k, f, -0.15, 0.2, -0.55, 0.15, 0.24, -0.35, M.chrome);
+  pbox(k, f, -0.02, 0, -0.47, 0.02, 0.2, -0.43, M.chrome);   // the footrest's post (validator: it hung free)
 }
 export function washer(k: Kit, f: Frame, dryer = false) {
   pbox(k, f, -0.33, 0, -0.35, 0.33, 0.95, 0.35, M.enamelWhite, { collide: 'cover' });
@@ -492,3 +521,33 @@ export function washer(k: Kit, f: Frame, dryer = false) {
 }
 
 export { hex };
+/** Steel folding chair (church-hall grey, slatted seat, splayed tube legs, a curved back plate); faces local -z. */
+export function foldingChair(k: Kit, f: Frame, paint: Mat = tint(M.paintGrey, '#7a7c74')) {
+  for (const [lx, lz0, lz1] of [[-0.2, -0.24, 0.16], [0.2, -0.24, 0.16]] as number[][]) {
+    const [ax, az] = toWorld(f, lx, lz0), [bx, bz] = toWorld(f, lx, lz1);
+    k.tube([ax, 0, az], [bx, 0.45, bz], 0.012, paint, 5);           // front leg to the seat's back edge
+    k.tube([bx, 0, bz], [ax, 0.45, az], 0.012, paint, 5);           // rear leg crossing it (the X)
+    const [cx, cz] = toWorld(f, lx, 0.2); k.tube([bx, 0.45, bz], [cx, 0.88, cz], 0.012, paint, 5);
+  }
+  for (let q = 0; q < 4; q++) pbox(k, f, -0.21, 0.44, -0.2 + q * 0.1, 0.21, 0.465, -0.12 + q * 0.1, tint(M.wood, '#8a6a42'), { occlude: false });
+  pbox(k, f, -0.2, 0.7, 0.17, 0.2, 0.86, 0.2, paint, { occlude: false });
+  k.collider({ c: [f.x, 0.25, f.z], h: [0.22, 0.25, 0.22], yaw: f.yaw, breakable: 'chair' });
+}
+/** Folding card table: green baize top, a deck and a fanned hand, an ashtray. */
+export function cardTable(k: Kit, f: Frame) {
+  pbox(k, f, -0.42, 0.68, -0.42, 0.42, 0.72, 0.42, tint(M.vinylBrown, '#2a2420'), { collide: 'cover' });
+  pbox(k, f, -0.39, 0.72, -0.39, 0.39, 0.725, 0.39, tint(M.fabricOlive, '#2e5a34'), { occlude: false });
+  for (const [lx, lz] of [[-0.38, -0.38], [0.38, -0.38], [-0.38, 0.38], [0.38, 0.38]]) { const [x, z] = toWorld(f, lx, lz); k.cyl(x, 0, z, 0.012, 0.68, M.steel, 5); }
+  pbox(k, f, -0.04, 0.725, -0.06, 0.04, 0.75, 0.06, tint(M.enamelWhite, '#e8e4d8'), { occlude: false });
+  for (let q = 0; q < 5; q++) { const [x, z] = toWorld(f, -0.18 + q * 0.03, 0.22); k.obox(x, 0.727, z, 0.03, 0.002, 0.045, f.yaw + (q - 2) * 0.25, tint(M.enamelWhite, '#f0ece0')); }
+  const [ax, az] = toWorld(f, 0.25, -0.22); k.cyl(ax, 0.725, az, 0.07, 0.025, tint(M.glass, '#8a9a8a'), 10);
+}
+/** 1950s tabletop radio: walnut cabinet with a rounded top, cloth speaker grille, a lit dial, two knobs; faces local -z. */
+export function tableRadio(k: Kit, x: number, y: number, z: number, yaw: number) {
+  const f: Frame = { x, z, yaw };
+  pbox(k, f, -0.2, y, -0.1, 0.2, y + 0.2, 0.1, tint(M.woodDark, '#4a2e1a'), { occlude: false });
+  const [tx, tz] = toWorld(f, 0, 0); k.obox(tx, y + 0.205, tz, 0.19, 0.012, 0.095, yaw, tint(M.woodDark, '#4a2e1a'));
+  pbox(k, f, -0.18, y + 0.03, -0.102, -0.02, y + 0.17, -0.1, tint(M.fabricCamel, '#b89a6a'), { occlude: false });
+  pbox(k, f, 0.01, y + 0.1, -0.102, 0.17, y + 0.16, -0.1, tint(M.bulb, '#e8c070'), { occlude: false });
+  for (const lx of [0.05, 0.13]) { const [kx, kz] = toWorld(f, lx, -0.11); k.cyl(kx, y + 0.04, kz, 0.018, 0.03, tint(M.black, '#1a1410'), 8); }
+}

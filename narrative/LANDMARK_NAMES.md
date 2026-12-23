@@ -1,6 +1,6 @@
 # Landmark names: sound-alike renames (DECIDED 26 Nov 2026: oversight set, see content/landmarks.json)
 
-> **SUPERSEDED 2 Dec 2026.** User decision (via oversight, verbatim): "As far as names, keep iconic places. Empire State Building, Chelsea Hotel, Flatiron are all fine. I'm just more worried about brands. Look at how GTA renames brands. It's a COMPLETE rip off. They are like 75% similar, not 95%." Places now keep their real names (Empire State Building, Madison Square Garden, Hotel Pennsylvania, Hotel Chelsea, World Trade Center: `keepReal` in content/landmarks.json). Brand-named buildings keep ~75% parodies (Lacy's, Pan Amity, Chrysalis, Metropolitan Lifeline, New York Lifelong, Amalgamated). All brand names live in content/brands.json. The text below is history.
+> **SUPERSEDED 2 Dec 2026.** User decision (via oversight, verbatim): "As far as names, keep iconic places. Empire State Building, Chelsea Hotel, Flatiron are all fine. I'm just more worried about brands. Look at how GTA renames brands. It's a COMPLETE rip off. They are like 75% similar, not 95%." Places now keep their real names (Empire State Building, Madison Square Garden, Hotel Pennsylvania, Hotel Chelsea, World Trade Center: `keepReal` in content/landmarks.json). Brand-named buildings keep ~75% parodies (Lacy's, Pan Amity, Chrysalis, Megapolitan Life, New Yawk Life, Amalgamated). All brand names live in content/brands.json. The text below is history.
 
 
 **User decision (relayed by oversight, verbatim):** "Rename but that's a silly rename. They should be kinda similar to the actual name. Look how GTA does it."
@@ -31,7 +31,7 @@ Current in-game name: *Baxter & Lowe*. Oversight says this is too far from the o
 
 | Option | Why | Search |
 |---|---|---|
-| ★ **Metropolitan Lifeline Tower** | One word stretched. An insurer selling you a "lifeline" fits the corruption theme. Short form: "the Lifeline Tower". | Clear (only MetLife itself and unrelated medical-alert companies). |
+| ★ **Megapolitan Life Tower** | One word stretched. An insurer selling you a "lifeline" fits the corruption theme. Short form: "the Lifeline Tower". | Clear (only MetLife itself and unrelated medical-alert companies). |
 | **Megalopolitan Life Tower** | A bigger-is-better jab. Reads as a parody at a glance. | Clear (no such company found). |
 | **Metro Mutual Life Tower** | Flatter period-insurer sound. Safest legally, least funny. | Not searched yet. "Mutual" names are crowded in insurance, so it needs care. |
 
@@ -39,7 +39,7 @@ Current in-game name: *Baxter & Lowe*. Oversight says this is too far from the o
 
 | Option | Why | Search |
 |---|---|---|
-| ★ **New York Lifelong Building** | Keeps the shape of the name and adds a wry promise. "The Lifelong" under its gold hat. | Clear. |
+| ★ **New Yawk Life Building** | Keeps the shape of the name and adds a wry promise. "The Lifelong" under its gold hat. | Clear. |
 | **Gotham Life Building** | Period-flavoured nickname for the city. | Clear as a life insurer. A P&C "Gotham Insurance Co." and a "Gotham Brokerage" exist, and "Gotham" is also a comics trademark area, so it's the weaker option. |
 | **New York Afterlife Building** | The broadest satire. Funny on a sign, but may grate in serious scenes. | Not searched yet. |
 

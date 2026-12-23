@@ -1,0 +1,84 @@
+{
+  "id": "mission.side_tin_birds",
+  "kind": "side",
+  "title": "Tin Birds on Thirty-First",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "The importer's split carton",
+      "script": "dlg.enc_tin_birds_1"
+    },
+    {
+      "id": "o2",
+      "type": "goto",
+      "text": "Grab the birds before the gutter",
+      "to": "E 31st St & Madison Ave",
+      "radius": 35,
+      "collect": {
+        "item": "item.tin_bird",
+        "count": 5,
+        "radiusM": 35,
+        "note": "Each bird hops about 1 m/s toward the curb; a car wheel flattens one (no fail, she just says so)."
+      }
+    },
+    {
+      "id": "o3",
+      "type": "deliver",
+      "text": "Back in Mrs. Kwon's carton",
+      "item": "item.tin_bird",
+      "to": "E 31st St & Madison Ave",
+      "radius": 6
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "She counts them",
+      "script": "dlg.enc_tin_birds_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o2"
+  ],
+  "rewards": {
+    "text": "$8 and a tin bird for a lead's home",
+    "money": 8,
+    "payNote": "Small stranger (density pass): $8 and a tin bird for a lead's home"
+  },
+  "where": "Importers' storefronts, E 31st St (novelty wholesale, the early Korean shops on 32nd)",
+  "systems": [
+    "pickups (proposed `collect`)",
+    "traffic"
+  ],
+  "mobile": "Birds are big and slow; pickups snap within 1.5 m.",
+  "rank": 72,
+  "slice": false,
+  "durationMin": 3,
+  "heat": 0,
+  "systemic": true,
+  "stranger": true,
+  "archetypes": [
+    "npc.importer"
+  ],
+  "density": {
+    "fills": "Madison Ave 29th–33rd",
+    "tool": "narrative/tools/density.py"
+  },
+  "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
+  "note": "`collect` is proposed to gameplay; until it exists, run o2 as a plain goto.",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "E 31st St & Madison Ave"
+  }
+}

@@ -13,66 +13,147 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "The stable hand's panic",
+      "text": "The groom at the Garden ramp",
       "script": "dlg.side_garden_runaway_1"
     },
     {
       "id": "o2",
       "type": "goto",
-      "text": "Find the horse, 7th Ave & 33rd",
-      "to": "W 33rd St & 7th Ave",
-      "radius": 20
+      "text": "Sugar from the counter, 7th & 35th",
+      "to": "W 35th St & 7th Ave",
+      "radius": 12,
+      "pickup": "item.sugar_cubes",
+      "note": "Lunch-counter sugar bowl; a context prompt on the counter. Optional: skipping it makes o5 take 2x as long."
     },
     {
       "id": "o3",
-      "type": "follow",
-      "text": "Herd it down Seventh Avenue",
-      "target": "npc.holiday_stroller",
-      "keepWithinM": 30
+      "type": "goto",
+      "text": "Find Duchess, 7th Ave & 37th",
+      "to": "W 37th St & 7th Ave",
+      "radius": 25,
+      "note": "She is in the roadway among garment racks, eating a florist's carnations off a hand truck. Traffic stopped around her; horns."
     },
     {
       "id": "o4",
-      "type": "goto",
-      "text": "Sugar from the diner, W 30th",
-      "to": "W 30th St & 8th Ave",
-      "radius": 20
+      "type": "herd",
+      "fallbackType": "escort",
+      "text": "Turn her south, back to 33rd",
+      "target": "npc.show_horse",
+      "herd": {
+        "name": "Duchess",
+        "from": "W 37th St & 7th Ave",
+        "to": "W 33rd St & 7th Ave",
+        "radius": 15,
+        "lane": "Seventh Ave, W 37th to W 33rd: roadway and both sidewalks. Box walls are soft: at the edge she turns back on her own.",
+        "steer": "She walks away from the player. Stand on her north side to send her south; step to her flank to keep her off the sidewalk.",
+        "wary_m": 10,
+        "push_m": 6,
+        "bolt_on": [
+          "player sprints within 6 m",
+          "car horn within 15 m",
+          "gunfire anywhere on the block",
+          "vehicle within 4 m"
+        ],
+        "bolt": "Trots 25 m away from the cause, then stops and noses at whatever is nearest (a planter, a fruit stand, a rack of coats). Never a fail.",
+        "stillness": "If the player stands still for 3 s within 10 m, she stops and looks back (she is nosy).",
+        "corners": "At each cross street she pauses 3 s; that is the moment to get to her north side.",
+        "noPush": "Vehicles never shove her; she is a soft obstacle (traffic stops). The player cannot ride her.",
+        "lines": {
+          "start": [
+            "npc.show_groom",
+            "Easy! Don't run at her. Get on her far side and walk."
+          ],
+          "bolt": [
+            "npc.show_groom",
+            "You spooked her! Stand still. Let her get curious."
+          ],
+          "corner": [
+            "npc.show_groom",
+            "She's stopping. Get around her north side, quick."
+          ],
+          "rack": [
+            "npc.garment_pushboy",
+            "Hey! That horse ate a sleeve off a forty-dollar coat!"
+          ],
+          "cab": [
+            "npc.cab_driver",
+            "I been driving nineteen years. First time I yielded to a horse."
+          ],
+          "done": [
+            "npc.show_groom",
+            "That's it. That's my girl. Now the sugar, slow."
+          ]
+        }
+      },
+      "note": "Proposed objective type `herd` (gameplay to confirm). Until it exists, run it as `escort` with the horse following the player to `to`."
     },
     {
       "id": "o5",
       "type": "wait",
-      "text": "Calm the horse at the corner",
-      "seconds": 15
+      "text": "Calm her with the sugar",
+      "seconds": 12,
+      "calm": {
+        "target": "npc.show_horse",
+        "withinM": 2.5,
+        "hold": "context button (soothe), walking pace only",
+        "breaks": [
+          "sprint",
+          "gunfire",
+          "car horn within 15 m"
+        ],
+        "onBreak": "progress drops by half; she steps back 3 m",
+        "withoutSugar": "seconds doubles to 24"
+      },
+      "note": "RDR2-style soothe: hold beside her neck, stroke animation, ears come forward at 100%."
     },
     {
       "id": "o6",
+      "type": "escort",
+      "text": "Lead her by the halter to the ramp",
+      "target": "npc.show_horse",
+      "to": "Madison Square Garden stable ramp, W 31st St",
+      "speed": "walk",
+      "note": "She follows at walking pace on a short lead (player walk speed only; sprint drops the lead and she stops). Crowds part around a horse."
+    },
+    {
+      "id": "o7",
       "type": "dialogue",
-      "text": "Return it to the stable",
+      "text": "Back at the ramp",
       "script": "dlg.side_garden_runaway_2"
     }
   ],
   "fail": [],
   "checkpoints": [
-    "o3"
+    "o4",
+    "o6"
   ],
   "rewards": {
     "text": "$40 from the stable; a Garden ticket stub (fight-card access)",
     "money": 40,
-    "payNote": "$40 from the stable, as written."
+    "payNote": "$40 from the groom, as written. No heat: nobody calls the cops on a horse."
   },
-  "where": "Madison Square Garden / Penn Station / Seventh Ave",
+  "where": "Madison Square Garden ramp (W 31st St) / Seventh Ave up to W 37th St",
   "systems": [
-    "driving",
     "crowds",
-    "one-ways"
+    "traffic",
+    "animals (one scripted horse)",
+    "garment racks"
   ],
-  "mobile": "Slow pursuit; the horse waits at corners.",
+  "mobile": "Herding is positional, not timed. She waits at corners; bolts never fail; leading is a walk.",
   "rank": 10,
   "slice": false,
-  "durationMin": 15,
-  "heat": 1,
+  "durationMin": 12,
+  "heat": 0,
   "discoveryNotify": "toast",
   "start": {
     "type": "auto",
     "at": "W 31st St & 7th Ave"
-  }
+  },
+  "archetypes": [
+    "npc.show_horse",
+    "npc.show_groom",
+    "npc.garment_pushboy",
+    "npc.cab_driver"
+  ],
+  "reference": "GTA V strangers (one odd problem, one stretch of street, under 15 min); RDR2 horse handling (approach slow, soothe, lead by the halter)."
 }

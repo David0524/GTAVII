@@ -23,6 +23,7 @@ import { buildingCondition } from '../../src/shared/condition';
 import { floorHeight } from '../../src/shared/facade';
 import { normaliseStreet } from '../../src/interiors/grid';
 import { HERO_PLACEMENT } from '../../src/interiors/gen/heroes';
+import { SLICE, SLICE_BUILDINGS, unitSpan, sliceUnit } from '../../src/interiors/slice';
 import { encodeIndex, isCoreKind, type BuildingIdx, type IndexFile, type UnitRec } from '../../src/interiors/indexFormat';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -266,6 +267,7 @@ function rearDoor(b: B): FacadeDoor {
 
 // ---------------------------------------------------------------- main pass
 const out: BuildingIdx[] = [];
+const heroLogEarly: string[] = [];
 const cov = { rearBlocked: 0, withDoor: 0, facadeOnlyBuildings: 0, rearOnly: 0, buildingsPlayable: 0, groundBuildings: 0, enterableBuildings: 0, roofBuildings: 0, commercialFrontageM: 0, enterableCommercialFrontageM: 0, allFrontageM: 0, enterableFrontageM: 0, units: 0, shopUnits: 0, cores: 0 } as Record<string, number>;
 const kindCount: Record<string, number> = {};
 const lost: Record<string, number> = {};
@@ -381,8 +383,41 @@ for (const b of blds) {
     const nd = fitDepth(b, { ox: q.ox, oz: q.oz, ux: q.ux, uz: q.uz, nx: q.nx, nz: q.nz, w: q.w }, md, others);
     if (nd > q.d) { q.d = nd; const u = units.find((x) => Math.abs(x.ox - q.ox) < 0.01 && Math.abs(x.oz - q.oz) < 0.01 && Math.abs(x.w - q.w) < 0.02); if (u) u.d = +nd.toFixed(2); }
   }
+  // the Madison Square slice (src/interiors/slice.ts): on the exteriors team's hero faces the units are laid out on their
+  // shop bays (pier centre to pier centre, the door centred in its bay); the generated units on those faces go
+  const sliceHero = SLICE_BUILDINGS.get(b.id), sliceIds = new Map<UnitRec, string>();
+  if (sliceHero) {
+    const h = SLICE[sliceHero], faces = Object.values(h.faces);
+    const onFace = (q: UnitRec) => faces.some((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L, dx = q.ox - f.a[0], dz = q.oz - f.a[1], sq = dx * tx + dz * tz; return Math.abs(dx * tz - dz * tx) < 0.8 && sq > -1 && sq < L + 1; });
+    const keep = units.filter((q) => !onFace(q) && !(sliceHero === 'wu186' && q.kind === 'apartment_lobby'));   // 186 Fifth: the telegraph office is the building's lobby
+    units.length = 0; units.push(...keep); taken.length = 0; wantD.clear();
+    for (const q of keep) taken.push({ ox: q.ox, oz: q.oz, ux: q.ux, uz: q.uz, nx: q.nx, nz: q.nz, w: q.w, d: q.d });
+    let si = 500;
+    for (const def of h.units) {
+      const f = h.faces[def.face], [s0, s1] = unitSpan(f, def), L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L;
+      const sIdx = streetNames.indexOf(f.street), ox = f.a[0] + tx * s1, oz = f.a[1] + tz * s1, w = s1 - s0, sl = sliceUnit({ id: def.id, ox: 0, oz: 0, w: 0 })!;
+      const e: Edge = { ax: ox, az: oz, bx: ox - tx * w, bz: oz - tz * w, L: w, ux: -tx, uz: -tz, nx: tz, nz: -tx, street: sIdx, avenue: /avenue|broadway/i.test(f.street) };
+      const dx = ox - tx * sl.doorS, dz = oz - tz * sl.doorS, y = +(heightAt(dx - e.nx * 1.0, dz - e.nz * 1.0) + SIDEWALK_H).toFixed(3);
+      let q: UnitRec | null;
+      if (def.kind === 'hero') {
+        q = { id: def.id, kind: 'hero', hero: def.hero, ox: +ox.toFixed(3), oz: +oz.toFixed(3), ux: +e.ux.toFixed(5), uz: +e.uz.toFixed(5), nx: +e.nx.toFixed(5), nz: +e.nz.toFixed(5), w: +w.toFixed(2), d: def.depth ?? 12, door: { t: sl.doorS, w: sl.doorW, recess: 0 }, y, street: sIdx, avenue: e.avenue, locked: false, seed: b.id * 7 + si } as UnitRec;
+        taken.push({ ox: q.ox, oz: q.oz, ux: q.ux, uz: q.uz, nx: q.nx, nz: q.nz, w: q.w, d: q.d });
+      } else {
+        q = mkUnit(e, 0, w, def.kind as InteriorKind, si, def.depth ?? (def.kind === 'diner' || def.kind === 'bar' || def.kind === 'laundromat' ? 18 : 15));
+        if (q) { q.door = { t: sl.doorS, w: sl.doorW, recess: 0 }; q.y = y; }
+      }
+      si++;
+      if (!q) { heroLogEarly.push(`slice ${def.id}: no room (${def.kind}, w ${w.toFixed(1)})`); continue; }
+      units.push(q); sliceIds.set(q, def.id);
+    }
+    // deepen the generic slice units into what the others leave (mkUnit claims a shallow strip first)
+    for (const q of units) { if (!sliceIds.has(q) || q.kind === 'hero') continue; const def = h.units.find((d) => d.id === sliceIds.get(q))!, md = def.depth ?? (q.kind === 'diner' || q.kind === 'bar' || q.kind === 'laundromat' ? 18 : 15);
+      const others = taken.filter((t) => !(Math.abs(t.ox - q.ox) < 0.01 && Math.abs(t.oz - q.oz) < 0.01 && Math.abs(t.w - q.w) < 0.02));
+      const nd = fitDepth(b, { ox: q.ox, oz: q.oz, ux: q.ux, uz: q.uz, nx: q.nx, nz: q.nz, w: q.w }, md, others);
+      if (nd > q.d) { q.d = +nd.toFixed(2); const t = taken.find((t2) => Math.abs(t2.ox - q.ox) < 0.01 && Math.abs(t2.oz - q.oz) < 0.01); if (t) t.d = nd; } }
+  }
   if (!units.length) { pushFacadeOnly(); continue; }
-  units.forEach((u, k) => { u.id = k === 0 && isCoreKind(u.kind) ? `b${b.id}` : `b${b.id}u${k}`; });
+  units.forEach((u, k) => { u.id = sliceIds.get(u) ?? (k === 0 && isCoreKind(u.kind) ? `b${b.id}` : `b${b.id}u${k}`); });
   // ring position of each unit origin (facade shader's u runs along the outer ring from vertex 0)
   for (const u of units) {
     let acc = 0, best = Infinity; const r = b.ring, n = r.length / 2;
@@ -439,17 +474,27 @@ for (const h of heroContent) {
   //        "Madison Ave & E 37th St (11th floor, doorman building)" (corner: the building fronting both)
   let m = /^([^&]+?),\s*([^&,(]+?)[–-]([^&,(]+?)(?:,\s*(north|south|east|west) side|\s*\(|$)/i.exec(h.address);
   const corner = /^([^,&(]+?)\s*&\s*([^,(]+?)\s*(?:[,(]|$)/.exec(h.address);
-  if (!m && corner) {
+  // pinned building (HERO_PLACEMENT.building): the data's footprint does not front both named streets (the Garden block)
+  const pinned = place.building !== undefined ? out.find((b) => b.id === place.building) : undefined;
+  if (pinned && corner) {
+    const fronts = (n: string) => pinned.frontage.some((e) => e[4] === streetNames.indexOf(normaliseStreet(n.trim())));
+    const face = place.face && fronts(place.face) ? place.face : fronts(corner[1]) ? corner[1].trim() : fronts(corner[2]) ? corner[2].trim() : streetNames[pinned.frontage[0][4]];
+    m = [h.address, face, '', '', ''] as unknown as RegExpExecArray; (h as { _corner?: BuildingIdx })._corner = pinned;
+  }
+  else if (!m && corner) {
     const sa = streetNames.indexOf(normaliseStreet(corner[1].trim())), sb = streetNames.indexOf(normaliseStreet(corner[2].trim()));
     const flen = (b: BuildingIdx, s: number) => Math.max(0, ...b.frontage.filter((e) => e[4] === s).map((e) => Math.hypot(e[2] - e[0], e[3] - e[1])));
-    const cand = out.filter((b) => b.frontage.some((e) => e[4] === sa) && b.frontage.some((e) => e[4] === sb) && b.year < 1975 && b.floors >= (place.minFloors ?? 0) && flen(b, sa) >= (place.minFront ?? 0) && !b.units.some((q) => q.kind === 'hero'))
+    const cand = out.filter((b) => b.frontage.some((e) => e[4] === sa) && b.frontage.some((e) => e[4] === sb) && b.year < 1975 && b.year >= (place.minYear ?? 0) && b.floors >= (place.minFloors ?? 0) && b.floors <= (place.maxFloors ?? 999) && flen(b, sa) >= (place.minFront ?? 0) && !b.units.some((q) => q.kind === 'hero'))
       .sort((p, q) => q.floors - p.floors || p.year - q.year);
     if (!cand.length) {
       // relaxed: a free building fronting the first street whose centre lies within 60 m of the cross street
       const segB = segs.filter((g) => g.s === sb);
       const dB = (x: number, z: number) => Math.min(...segB.map((g) => { const dx = g.bx - g.ax, dz = g.bz - g.az, t = Math.max(0, Math.min(1, ((x - g.ax) * dx + (z - g.az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(g.ax + dx * t - x, g.az + dz * t - z); }));
-      const near = out.filter((b) => b.frontage.some((e) => e[4] === sa) && !b.units.some((q) => q.kind === 'hero') && b.year < 1975)
-        .map((b) => { const src = byIdB.get(b.id)!; return { b, d: dB((src.minX + src.maxX) / 2, (src.minZ + src.maxZ) / 2) }; }).filter((t) => t.d < 60).sort((p2, q2) => p2.d - q2.d);
+      const near = out.filter((b) => b.frontage.some((e) => e[4] === sa) && !b.units.some((q) => q.kind === 'hero') && b.year < 1975 && b.year >= (place.minYear ?? 0) && b.floors <= (place.maxFloors ?? 999))
+        .map((b) => { const src = byIdB.get(b.id)!; return { b, d: dB((src.minX + src.maxX) / 2, (src.minZ + src.maxZ) / 2) }; })
+        // buildings meeting minFloors win (within 120 m of the cross street), then the nearest (a hero on "the 11th floor" needs 12)
+        .filter((t) => t.d < ((place.minFloors ?? 0) > 1 && t.b.floors >= (place.minFloors ?? 0) ? 120 : 60))
+        .sort((p2, q2) => Number(q2.b.floors >= (place.minFloors ?? 0)) - Number(p2.b.floors >= (place.minFloors ?? 0)) || p2.d - q2.d);
       if (near.length) cand.push(near[0].b);
     }
     if (!cand.length) { heroLog.push(`${h.id}: no corner building at "${h.address}" (${sa}, ${sb})`); continue; }
@@ -468,7 +513,7 @@ for (const h of heroContent) {
   const cornerB = (h as { _corner?: BuildingIdx })._corner;
   if (!cornerB) { m[2] = avName(m[2]); m[3] = avName(m[3]); }
   const cand = out.filter((b) => (cornerB ? b === cornerB : true) && b.frontage.some((e) => e[4] === sIdx)).map((b) => {
-    if (cornerB) { const e = b.frontage.find((q) => q[4] === sIdx)!; return { b, e, ok: true }; }
+    if (cornerB) { const len = (q: (string | number)[]) => Math.hypot(+q[2] - +q[0], +q[3] - +q[1]); const e = place.building !== undefined ? b.frontage.filter((q) => q[4] === sIdx).sort((p2, q2) => len(q2) - len(p2))[0] : b.frontage.find((q) => q[4] === sIdx)!; return { b, e, ok: true }; }   // pinned: the longest front on the street (Grand Central's data labels all its edges E 42nd St)
     const e = b.frontage.find((q) => q[4] === sIdx)!; const mx = (e[0] + e[2]) / 2, mz = (e[1] + e[3]) / 2;
     const xa = avenueXAt(m[2], mz), xb = avenueXAt(m[3], mz);
     const between = mx > Math.min(xa, xb) && mx < Math.max(xa, xb);
@@ -518,6 +563,7 @@ for (const h of heroContent) {
   heroLog.push(`${h.id} -> building ${b.id} (${b.address ?? 'no address'}, ${b.year}, ${b.floors} fl) w ${w.toFixed(1)}`);
 }
 console.log('heroes:', heroLog);
+if (heroLogEarly.length) console.log('slice:', heroLogEarly);
 
 // ---------------------------------------------------------------- traversal markup (MOVEMENT.md, ENGINE_REQUESTS 10)
 // Fire-escape placement and roof-to-roof gaps. The engine builds the fire-escape meshes from these marks (oversight ruling),
@@ -616,3 +662,74 @@ fs.writeFileSync(path.join(DATA, 'interiors/index.json'), JSON.stringify(encodeI
 fs.mkdirSync(path.join(ROOT, 'docs/interiors'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'docs/interiors/coverage.json'), JSON.stringify({ coverage, kinds: kindCount }, null, 2));
 console.log(coverage, 'lost commercial frontage m:', lost, kindCount, `index ${(fs.statSync(path.join(DATA, 'interiors/index.json')).size / 1024).toFixed(0)} KiB`);
+// ---------------------------------------------------------------- collectibles (narrative content/collectibles/*.json)
+// Hollis's postcards: each spot is a block face plus hiding text; the hidings that sit inside a business resolve to a unit of
+// the matching kind on that face (heroes by location id). Written to public/data/interiors/collectibles.json; the runtime
+// passes them into that unit's build (a 'collectible' marker beside its counter). Unmatched cards go to the report.
+{
+  let spots: { id: string; at: string; hiding: string }[] = [];
+  try { spots = JSON.parse(execSync('git show origin/claude/sharp-maxwell-jnb6hr:content/collectibles/hollis_postcards.json', { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).spots; } catch { console.warn('collectibles: narrative content not reachable'); }
+  const KIND_BY_WORD: [RegExp, string[]][] = [
+    [/pawnshop|fence|junk shop|antique/i, ['pawn']], [/furrier/i, ['fur_showroom']], [/hotel lobby/i, ['hotel_lobby']],
+    [/jukebox|bar\b/i, ['bar']], [/diner/i, ['diner']], [/insurance tower|lobby desk/i, ['office_lobby']],
+    [/button wholesaler/i, ['garment_showroom']], [/seamen's reading room/i, ['union_hall', 'church']],
+    [/rare-book|stamp dealer/i, ['newsstand', 'pawn']],
+  ];
+  const HERO_BY_LOC: Record<string, string> = { 'loc.poole_shine': 'interior.penn_station_concourse' };
+  const avN = (t: string) => { const q = t.trim().replace(/\bAves?\b/i, 'Ave'); return /ave|broadway|square|place/i.test(q) ? q : `${q} Ave`; };
+  const byUnit: Record<string, { id: string; hint: string; near?: string }[]> = {}; const report: string[] = [];
+  for (const sp of spots) {
+    if (HERO_BY_LOC[sp.at]) { (byUnit[HERO_BY_LOC[sp.at]] ??= []).push({ id: sp.id, hint: sp.hiding, near: sp.at }); report.push(`| ${sp.id} | ${sp.at} | ${HERO_BY_LOC[sp.at]} (hero) |`); continue; }
+    const kinds = KIND_BY_WORD.find(([re]) => re.test(sp.hiding))?.[1];
+    if (!kinds) { report.push(`| ${sp.id} | ${sp.at} | ${/post office's stamp windows/i.test(sp.hiding) ? '**the main post office is not an interior** (no hero yet): please move, or ask for the Farley hero' : 'outdoor / street (not interiors)'} |`); continue; }
+    const face = /^([^,&]+?),\s*([^–-]+?)[–-](.+)$/.exec(sp.at), corner = /^([^,&]+?)\s*&\s*(.+)$/.exec(sp.at);
+    let pick: { u: BuildingIdx['units'][number]; d: number } | null = null;
+    for (const b of out) for (const u of b.units) {
+      if (!kinds.includes(u.kind)) continue;
+      const wx = u.ox + u.ux * u.door.t, wz = u.oz + u.uz * u.door.t;
+      let ok = false, d = 0;
+      if (face) {
+        if (streetNames[u.street] !== normaliseStreet(face[1].trim())) continue;
+        const xa = avenueXAt(avN(face[2]), wz), xb = avenueXAt(avN(face[3]), wz);
+        ok = Number.isFinite(xa) && Number.isFinite(xb) && wx > Math.min(xa, xb) && wx < Math.max(xa, xb);
+        d = ok ? Math.abs(wx - (xa + xb) / 2) : 0;
+      } else if (corner) {
+        const s1 = normaliseStreet(corner[1].trim()), s2 = normaliseStreet(corner[2].trim());
+        if (streetNames[u.street] !== s1 && streetNames[u.street] !== s2) continue;
+        const other = streetNames[u.street] === s1 ? corner[2] : corner[1];
+        const xo = avenueXAt(/ave|broadway/i.test(other) ? avN(other) : other, wz);
+        ok = Number.isFinite(xo) && Math.abs(wx - xo) < 60; d = Math.abs(wx - xo);
+      }
+      if (ok && (!pick || d < pick.d || kinds.indexOf(u.kind) < kinds.indexOf(pick.u.kind))) pick = { u, d };
+    }
+    if (pick) { (byUnit[pick.u.id] ??= []).push({ id: sp.id, hint: sp.hiding }); report.push(`| ${sp.id} | ${sp.at} | ${pick.u.id} (${pick.u.kind}) |`); }
+    else report.push(`| ${sp.id} | ${sp.at} | **no ${kinds.join('/')} on this block face**: please move |`);
+  }
+  // foreshadow tells in generated units (content/foreshadow.json owner interiors, generated storefronts): one unit per quest
+  const TELL_RULES: { key: string; tell: string; street: string; kinds: string[]; near?: string }[] = [
+    { key: 'tin_birds', tell: 'tin_birds', street: 'East 31st Street', kinds: ['clothing', 'garment_showroom', 'hardware', 'bodega'] },
+    { key: 'hat_wind', tell: 'hat_wind', street: 'West 39th Street', kinds: ['garment_showroom', 'clothing'] },
+    { key: 'lost_shoe', tell: 'lost_shoe', street: 'West 37th Street', kinds: ['loft', 'garage', 'garment_showroom'], near: '7th Ave' },
+    { key: 'caption', tell: 'caption', street: 'West 44th Street', kinds: ['bar', 'hotel_lobby'] },
+    { key: 'coop_thief', tell: 'coop_thief', street: 'West 35th Street', kinds: ['tenement', 'sro'] },
+    { key: 'water_tank_radio', tell: 'water_tank_radio', street: 'West 36th Street', kinds: ['tenement', 'sro'], near: '9th Ave' },
+  ];
+  const tellsByUnit: Record<string, { tell: string; key: string }[]> = {};
+  for (const tr of TELL_RULES) {
+    let pick: { u: BuildingIdx['units'][number]; d: number } | null = null;
+    for (const b of out) for (const u of b.units) {
+      if (!tr.kinds.includes(u.kind) || streetNames[u.street] !== tr.street) continue;
+      const wx = u.ox + u.ux * u.door.t, wz = u.oz + u.uz * u.door.t;
+      const d = tr.near ? Math.abs(wx - avenueXAt(avN(tr.near), wz)) : tr.kinds.indexOf(u.kind) * 1000 + (u.seed % 97);
+      if (tr.near && !(d < 90)) continue;
+      if (!pick || d < pick.d) pick = { u, d };
+    }
+    if (pick) { (tellsByUnit[pick.u.id] ??= []).push({ tell: tr.tell, key: tr.key }); report.push(`| fs ${tr.key} | ${tr.street}${tr.near ? ' near ' + tr.near : ''} | ${pick.u.id} (${pick.u.kind}) |`); }
+    else report.push(`| fs ${tr.key} | ${tr.street} | **no ${tr.kinds.join('/')} unit** |`);
+  }
+  fs.writeFileSync(path.join(DATA, 'interiors/collectibles.json'), JSON.stringify({ byUnit, tellsByUnit }));
+  fs.writeFileSync(path.join(ROOT, 'docs/interiors/collectibles_resolve.md'), `# Hollis postcards: interiors resolve (buildIndex)\n\n| card | at | resolved to |\n|---|---|---|\n${report.join('\n')}\n`);
+  console.log(`collectibles: ${Object.values(byUnit).flat().length} placed in interiors, ${report.filter((l) => l.includes('please move')).length} unmatched`);
+}
+// below-grade ground cut-outs (ENGINE_REQUESTS 12): built from the hero generators against the index just written
+execSync('npx tsx tools/interiors/bakeBelow.ts', { cwd: ROOT, stdio: 'inherit' });

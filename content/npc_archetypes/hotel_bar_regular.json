@@ -13,8 +13,16 @@
     {
       "from": "17:00",
       "to": "02:00",
-      "area": "Hotel bars (the Arden, the Pennsylvania)",
-      "activity": "drink"
+      "area": "8th Ave & W 39th St",
+      "activity": "drink",
+      "where": "Hotel bars (the Arden, the Pennsylvania)"
+    },
+    {
+      "from": "17:00",
+      "to": "02:00",
+      "area": "7th Ave & W 33rd St",
+      "activity": "drink",
+      "where": "Hotel bars (the Arden, the Pennsylvania)"
     }
   ],
   "density": {
@@ -23,5 +31,6 @@
   },
   "barks": "barks.deuce",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "mixed"
 }

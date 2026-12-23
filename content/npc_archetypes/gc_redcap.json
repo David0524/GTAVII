@@ -13,8 +13,9 @@
     {
       "from": "06:00",
       "to": "23:00",
-      "area": "Grand Central, Main Concourse and track gates",
-      "activity": "work"
+      "area": "Grand Central",
+      "activity": "work",
+      "where": "Grand Central, Main Concourse and track gates"
     }
   ],
   "density": {
@@ -23,5 +24,6 @@
   },
   "barks": "barks.grand_central",
   "scripted": false,
-  "note": ""
+  "note": "",
+  "pronouns": "he"
 }

@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_next_year",
+  "volume": {
+    "at": "W 34th St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [
+      "flag.epilogue_started"
+    ],
+    "time": [
+      "17:00",
+      "21:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_next_year",
+      "at": "W 34th St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

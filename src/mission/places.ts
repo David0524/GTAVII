@@ -28,7 +28,15 @@ export class Places {
 
   place(id: string) { return this.places.get(id); }
 
+  /** resolved refs (the data is static: missions re-resolve their places every frame; perf P0 memory 2026-12-10 measured
+   *  770 MB of churn from uncached cross() calls over the Low route). Misses are cached too. Callers must not mutate. */
+  private cache = new Map<string, Resolved | null>();
   resolve(ref: string): Resolved | null {
+    let r = this.cache.get(ref);
+    if (r === undefined) { r = this.resolveUncached(ref); this.cache.set(ref, r); }
+    return r;
+  }
+  private resolveUncached(ref: string): Resolved | null {
     if (ref.startsWith('lm.')) { const l = this.landmarks.get(ref); return l ? { x: l.x, z: l.z, name: l.name } : this.miss(ref); }
     if (ref.startsWith('loc.')) {
       const p = this.places.get(ref); if (!p) return this.miss(ref);
@@ -70,7 +78,18 @@ export class Places {
     const se = at.replace(/\b(E|East)\b\.?/g, 'West'); return se !== at ? this.cross(se) : null;
   }
   private cross(at: string): { x: number; z: number } | null {
-    const names = at.split('&').map((s) => normStreet(s));
+    const parts = at.split('&').map((s) => s.trim());
+    if (parts.length > 2) {
+      // three streets meeting (Broadway & 5th Ave & E 23rd St, the Flatiron's north prow): every pair's crossing, then
+      // the closest two averaged. Broadway × 5th alone crosses at 25th St, 115 m up from the prow M1 starts at.
+      const xs: { x: number; z: number }[] = [];
+      for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const r = this.cross(`${parts[i]} & ${parts[j]}`); if (r) xs.push(r); }
+      if (xs.length < 2) return xs[0] ?? null;
+      let bi = 0, bj = 1, bd = Infinity;
+      for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) { const d = Math.hypot(xs[i].x - xs[j].x, xs[i].z - xs[j].z); if (d < bd) { bd = d; bi = i; bj = j; } }
+      return { x: (xs[bi].x + xs[bj].x) / 2, z: (xs[bi].z + xs[bj].z) / 2 };
+    }
+    const names = parts.map((s) => normStreet(s));
     const A = this.byName.get(names[0]), B = this.byName.get(names[1]); if (!A || !B) return null;
     // a true segment crossing first (long segments have no vertex near the crossing)
     for (const a of A) for (const b of B) for (let i = 2; i < a.length; i += 2) for (let j = 2; j < b.length; j += 2) {

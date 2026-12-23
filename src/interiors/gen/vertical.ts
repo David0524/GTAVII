@@ -20,6 +20,15 @@ function vstyle(c: GenCtx, kind: 'tenement' | 'sro' | 'loft' | 'apartment'): VSt
 }
 
 /** The street door wall of a core unit: door + transom with reveals and a street portal. */
+/** Glaze the facade's window openings and make each a street portal (the street shows through, daylight bakes in and
+ *  the window sun patches fall from it). The door and transom are handled by the caller. */
+export function streetWindows(k: GenCtx["k"], cell: number, fo: { kind: string; s0: number; s1: number; y0: number; y1: number }[], H: number) {
+  for (const q of fo) if (q.kind === 'window' && q.y0 > 0.2) {
+    const y1 = Math.min(q.y1, H - 0.05);
+    k.portalRect(cell, -1, q.s0, 0, q.s1, 0, q.y0, y1);
+    k.box(q.s0, q.y0, 0.06, q.s1, y1, 0.075, M.glass, { glass: true, occlude: false });
+  }
+}
 function coreFacade(c: GenCtx, cell: number, L: CoreLayout, wall: Mat, frame: Mat, doorMat: Mat, glazed = true) {
   const { k, unit: u } = c;
   const fo = facadeOpenings(u, c.b.year, c.b.fh);
@@ -28,6 +37,7 @@ function coreFacade(c: GenCtx, cell: number, L: CoreLayout, wall: Mat, frame: Ma
   for (const q of fo) revealBox(k, q.s0, q.s1, q.y0, Math.min(q.y1, H - 0.05), frame, q.y0 > 0.01);
   const d = fo.find((q) => q.kind === 'door')!, t = fo.find((q) => q.kind === 'transom');
   if (t) k.box(t.s0, t.y0, 0.06, t.s1, Math.min(t.y1, H - 0.05), 0.075, M.glass, { glass: true, occlude: false });
+  streetWindows(k, cell, fo, H);
   k.portalRect(cell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
   k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed, locked: u.locked, cellA: cell, cellB: -1, mat: doorMat });
 }
@@ -141,9 +151,10 @@ function roofTop(c: GenCtx, L: CoreLayout, stairCell: number) {
   const fr = k.rng;
   // dressing on the tar: chimney stack, TV antennas, vent pipes, a pigeon coop, beach chairs, clothesline, water tank
   const spots = [[-3.5, 1.5], [3.0, 2.5], [-2.5, 6.5], [4.5, 7.0], [0.5, 9.0], [-5.0, 4.0]].map(([ox, oz]) => [L.x0 + ox, L.zs + oz]);
-  const inRoof = (x: number, z: number) => !c.ring || pointInRing(c.ring, x, z);
+  const clearOf = (x: number, z: number) => !k.roofKeepOut.some(([a, b, cc, d]) => x > a - 1.8 && x < cc + 1.8 && z > b - 1.8 && z < d + 1.8);
+  const inRoof = (x: number, z: number) => (!c.ring || pointInRing(c.ring, x, z)) && clearOf(x, z);
   const [chx, chz] = spots.find(([x, z]) => inRoof(x, z)) ?? [L.x0 - 1, L.zs + 1];
-  k.box(chx - 0.5, y, chz - 0.35, chx + 0.5, y + 1.3, chz + 0.35, ext, { collide: true });
+  if (clearOf(chx, chz)) k.box(chx - 0.5, y, chz - 0.35, chx + 0.5, y + 1.3, chz + 0.35, ext, { collide: true });
   for (let a = 0; a < fr.int(1, 3); a++) { const [x, z] = spots[(a + 1) % spots.length]; if (!inRoof(x, z)) continue; k.cyl(x, y, z, 0.02, 3.2, M.steel, 4, { top: false }); for (let b = 0; b < 5; b++) k.box(x - 0.6 + b * 0.05, y + 2.4 + b * 0.15, z - 0.01, x + 0.6 - b * 0.05, y + 2.42 + b * 0.15, z + 0.01, M.steel, { occlude: false }); }
   if (fr.chance(0.3)) { const [x, z] = spots[3]; if (inRoof(x, z)) { k.box(x - 1.2, y, z - 0.8, x + 1.2, y + 1.6, z + 0.8, M.planksWorn, { collide: true }); k.box(x - 1.15, y + 0.3, z - 0.82, x + 1.15, y + 1.4, z - 0.8, tint(M.steel, '#4a4a44'), { occlude: false }); k.slot('pigeon_keeper', x, y, z - 1.4, 0); } }
   if (fr.chance(0.6)) { const [x, z] = spots[1]; if (inRoof(x, z)) { for (const ox of [0, 0.8]) { k.box(x + ox, y + 0.1, z, x + ox + 0.55, y + 0.14, z + 1.5, tint(M.fabricRust, fr.pick(['#c9a24a', '#3c6a8a', '#b2302a'])), { occlude: false }); k.box(x + ox, y, z, x + ox + 0.55, y + 0.1, z + 0.05, M.chrome, { occlude: false }); } k.slot('sunbather', x + 0.3, y + 0.15, z + 0.7, 0); } }
@@ -170,10 +181,21 @@ function pointInRing(r: Float64Array, x: number, z: number) {
 
 /** Tenement / SRO walk-up. */
 export interface LoftPlan { f: number; side: 'x0' | 'x1'; rc: [number, number, number, number]; dz: number }
-export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 'tenement', lofts: LoftPlan[] = []) {
+/** Narrow walk-up (opt-in, heroes): a hallW corridor from the street door to a coreW stair compartment at the back, flush
+ *  with its x1 wall; perSide apartment doors on each corridor wall. The default (generic tenements) is unchanged. */
+export interface WalkUpNarrow { coreW: number; hallW: number; perSide: number; doorMats: Mat[]; kick: Mat; casing: Mat; wall?: Mat; floor?: Mat }
+export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 'tenement', lofts: LoftPlan[] = [], narrow?: WalkUpNarrow) {
   const { k, unit: u, r } = c;
-  const L = coreLayout(u, c.b);
-  const st = vstyle(c, mode === 'loft' ? 'loft' : sro ? 'sro' : 'tenement');
+  const L0 = coreLayout(u, c.b);
+  let L = L0, Lh = L0;   // L: the stair compartment (and the cell); Lh: the hall/corridor in front of it
+  if (narrow) {
+    const d = facadeOpenings(u, c.b.year, c.b.fh).find((q) => q.kind === 'door')!, dc = (d.s0 + d.s1) / 2;
+    const hx1 = Math.min(L0.x1, Math.max(L0.x0 + narrow.coreW, dc + narrow.hallW / 2)), hx0 = hx1 - narrow.hallW;
+    L = { ...L0, x0: hx1 - narrow.coreW, x1: hx1, flightW: Math.min(1.25, (narrow.coreW - 0.08) / 2) };
+    Lh = { ...L, x0: hx0 };
+  }
+  const st0 = vstyle(c, mode === 'loft' ? 'loft' : sro ? 'sro' : 'tenement');
+  const st = narrow ? { ...st0, wall: narrow.wall ?? st0.wall, floor: narrow.floor ?? st0.floor } : st0;   // the hero picks its finishes (the rolls stay)
   const fw = L.flightW, half = L.fh / 2;
   const zFront = L.zs, zBackL = L.zs + L.landing + L.run;
   const avoid: [number, number, number, number][] = [[L.x0 - 0.15, 0, L.x1 + 0.15, L.ze + 0.15]];
@@ -185,35 +207,39 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
     const cell = k.cell(`floor${f}`, [L.x0, y0, WALL_T, L.x1, y0 + L.fh, L.ze], f);
     // floor plate: hall + front landing (ground floor: vestibule and hall)
     if (f === 0) {
-      k.floor(L.x0, WALL_T, L.x1, L.zs + L.landing, 0, st.groundFloor);
+      if (narrow) { k.floor(Lh.x0, WALL_T, L.x1, L.zs, 0, st.groundFloor); k.floor(L.x0, L.zs, L.x1, L.zs + L.landing, 0, st.groundFloor); }
+      else k.floor(L.x0, WALL_T, L.x1, L.zs + L.landing, 0, st.groundFloor);
       k.floor(L.x0, L.zs + L.landing, L.x1, L.ze, 0, M.concrete);
       coreFacade(c, cell, L, st.wall, M.woodDark, st.door);
       // vestibule: mailboxes, inner glazed door
       const vz = WALL_T + L.vest;
-      const iw = 0.95, ix = (L.x0 + L.x1) / 2 - iw / 2;
-      k.wall(L.x0, vz, L.x1, vz, 0, L.fh, st.wall, -1, [{ s0: ix - L.x0, s1: ix - L.x0 + iw, y0: 0, y1: 2.15 }], { collide: true });
-      k.wall(L.x0, vz + 0.1, L.x1, vz + 0.1, 0, L.fh, st.wall, 1, [{ s0: ix - L.x0, s1: ix - L.x0 + iw, y0: 0, y1: 2.15 }], { collide: false });
+      const iw = 0.95, ix = (Lh.x0 + Lh.x1) / 2 - iw / 2;
+      k.wall(Lh.x0, vz, Lh.x1, vz, 0, L.fh, st.wall, -1, [{ s0: ix - Lh.x0, s1: ix - Lh.x0 + iw, y0: 0, y1: 2.15 }], { collide: true });
+      k.wall(Lh.x0, vz + 0.1, Lh.x1, vz + 0.1, 0, L.fh, st.wall, 1, [{ s0: ix - Lh.x0, s1: ix - Lh.x0 + iw, y0: 0, y1: 2.15 }], { collide: false });
       k.door(`${u.id}:inner`, ix, 0, vz + 0.05, iw, 2.15, 0, -1, { glazed: true, locked: u.locked && r.chance(0.5), cellA: cell, cellB: cell, mat: st.door });
-      P.mailboxes(k, { x: L.x0 + 0.02, z: WALL_T + 0.3, yaw: -Math.PI / 2 }, Math.min(6, Math.floor((L.vest - 0.4) / 0.14)), 3);
+      P.mailboxes(k, { x: Lh.x0 + 0.02, z: WALL_T + 0.3, yaw: -Math.PI / 2 }, Math.min(6, Math.floor((L.vest - 0.4) / 0.14)), 3);
       k.box(L.x1 - 0.06, 1.3, WALL_T + 0.6, L.x1 - 0.01, 1.6, WALL_T + 0.8, tint(M.chrome, '#b08a4a'), { occlude: false }); // buzzer panel
-      k.slot('resident_stoop', (L.x0 + L.x1) / 2, 0, vz + 1.0, Math.PI);
+      k.slot('resident_stoop', (Lh.x0 + Lh.x1) / 2, 0, vz + 1.0, Math.PI);
     } else {
       // slab with the stair well open behind the front landing
       k.box(L.x0, y0 - 0.25, WALL_T, L.x1, y0, L.zs + L.landing, M.concrete, { collide: true, faces: 0b001100 });
-      k.floor(L.x0, WALL_T, L.x1, L.zs + L.landing, y0 + 0.002, st.floor);
+      if (narrow) { k.floor(Lh.x0, WALL_T, L.x1, L.zs, y0 + 0.002, st.floor); k.floor(L.x0, L.zs, L.x1, L.zs + L.landing, y0 + 0.002, st.floor); }
+      else k.floor(L.x0, WALL_T, L.x1, L.zs + L.landing, y0 + 0.002, st.floor);
     }
     // ceiling under the next slab (hall part only)
-    k.ceiling(L.x0, WALL_T, L.x1, L.zs + L.landing, y0 + L.fh - 0.25, st.ceil);
+    if (narrow) { k.ceiling(Lh.x0, WALL_T, L.x1, L.zs, y0 + L.fh - 0.25, st.ceil); k.ceiling(L.x0, L.zs, L.x1, L.zs + L.landing, y0 + L.fh - 0.25, st.ceil); }
+    else k.ceiling(L.x0, WALL_T, L.x1, L.zs + L.landing, y0 + L.fh - 0.25, st.ceil);
     // side walls, back wall, with apartment doors on upper floors
     const aptDoors: { side: 'x0' | 'x1'; z: number; open: boolean; label: string }[] = [];
     if (f > 0 && mode === 'tenement') {
       const hallZ0 = WALL_T + 0.6, hallZ1 = L.zs - 0.2;
-      const zs = hallZ1 - hallZ0 > 3.2 ? [hallZ0 + 0.9, hallZ1 - 0.6] : [(hallZ0 + hallZ1) / 2];
+      const zs = narrow ? Array.from({ length: narrow.perSide }, (_, q) => hallZ0 + 0.9 + (q * (hallZ1 - 0.6 - hallZ0 - 0.9)) / Math.max(1, narrow.perSide - 1))
+        : hallZ1 - hallZ0 > 3.2 ? [hallZ0 + 0.9, hallZ1 - 0.6] : [(hallZ0 + hallZ1) / 2];
       let n = 0;
       for (const side of ['x0', 'x1'] as const) for (const z of zs) {
         const label = `${f + 1}${doors[n++]}`;
         const wantOpen = openApts < 2 && r.chance(sro ? 0.12 : 0.16);
-        const open = wantOpen && apartment(c, side, z, y0, L.fh, cell, L, label, avoid);
+        const open = wantOpen && apartment(c, side, z, y0, L.fh, cell, Lh, label, avoid);
         if (open) openApts++;
         aptDoors.push({ side, z, open, label });
       }
@@ -224,11 +250,15 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
       ...lp.filter((q) => q.side === side).map((q) => side === 'x1' ? { s0: q.dz - 0.7 - WALL_T, s1: q.dz + 0.7 - WALL_T, y0, y1: y0 + 2.4, depth: 0.12 } : { s0: L.ze - (q.dz + 0.7), s1: L.ze - (q.dz - 0.7), y0, y1: y0 + 2.4, depth: 0.12 }),
     ];
     k.wall(L.x1, WALL_T, L.x1, L.ze, y0, y0 + L.fh, st.wall, 1, ops('x1'));
-    k.wall(L.x0, L.ze, L.x0, WALL_T, y0, y0 + L.fh, st.wall, 1, ops('x0'));
+    if (narrow) {   // the corridor's x0 wall (doors measured from zs), the stair compartment's, and the return between them
+      k.wall(Lh.x0, L.zs, Lh.x0, WALL_T, y0, y0 + L.fh, st.wall, 1, ops('x0').map((q) => ({ ...q, s0: q.s0 - (L.ze - L.zs), s1: q.s1 - (L.ze - L.zs) })));
+      k.wall(L.x0, L.ze, L.x0, L.zs, y0, y0 + L.fh, st.wall, 1);
+      k.wall(L.x0, L.zs, Lh.x0, L.zs, y0, y0 + L.fh, st.wall, 1);
+    } else k.wall(L.x0, L.ze, L.x0, WALL_T, y0, y0 + L.fh, st.wall, 1, ops('x0'));
     k.wall(L.x1, L.ze, L.x0, L.ze, y0, y0 + L.fh, st.wall, 1);
     if (f > 0) {
       // facade end of the upper hall: a window onto the street (engine facade has no hole here; its back face is culled)
-      const sp = bayWindowSpans(c, L.x0, L.x1)[0] ?? [(L.x0 + L.x1) / 2 - 0.45, (L.x0 + L.x1) / 2 + 0.45];
+      const sp = bayWindowSpans(c, Lh.x0, Lh.x1)[0] ?? [(Lh.x0 + Lh.x1) / 2 - 0.45, (Lh.x0 + Lh.x1) / 2 + 0.45];
       const [hy0, hy1] = floorWindowY(c, f);
       const wo = [{ s0: sp[0], s1: sp[1], y0: Math.max(y0 + 0.3, hy0), y1: Math.min(y0 + L.fh - 0.35, hy1), depth: WALL_T }];
       k.wall(0, WALL_T, u.w, WALL_T, y0, y0 + L.fh, st.wall, 1, wo.map((q) => ({ ...q, depth: 0 })));
@@ -237,12 +267,18 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
       k.portalRect(cell, -1, wo[0].s0, 0, wo[0].s1, 0, wo[0].y0, wo[0].y1);
     }
     for (const d of aptDoors) {
-      const x = d.side === 'x1' ? L.x1 : L.x0;
+      const x = d.side === 'x1' ? Lh.x1 : Lh.x0;
       // door leaf: hinge on the near edge, closed along the wall
       const hz = d.side === 'x1' ? d.z - 0.45 : d.z + 0.45;
-      k.door(`${u.id}:apt${d.label}`, x + (d.side === 'x1' ? -0.03 : 0.03), y0, hz, 0.9, 2.05, d.side === 'x1' ? -Math.PI / 2 : Math.PI / 2, 1, { locked: !d.open, cellA: cell, cellB: -1, mat: st.door, key: `key.${u.id}.${d.label}` });
+      k.door(`${u.id}:apt${d.label}`, x + (d.side === 'x1' ? -0.03 : 0.03), y0, hz, 0.9, 2.05, d.side === 'x1' ? -Math.PI / 2 : Math.PI / 2, 1, { locked: !d.open, cellA: cell, cellB: -1, mat: narrow ? k.wr.pick(narrow.doorMats) : st.door, key: `key.${u.id}.${d.label}`, ...(narrow ? { hw: { kick: narrow.kick, peep: true, locks: k.wr.int(1, 3) } } : {}) });
       // brass numbers above the door
-      k.box(x + (d.side === 'x1' ? -0.015 : 0), y0 + 2.12, d.z - 0.08, x + (d.side === 'x1' ? 0 : 0.015), y0 + 2.22, d.z + 0.08, tint(M.chrome, '#b08a4a'), { occlude: false });
+      const ny = narrow ? 0.12 : 0;   // narrow halls: the numbers sit above the casing
+      k.box(x + (d.side === 'x1' ? -0.015 : 0), y0 + 2.12 + ny, d.z - 0.08, x + (d.side === 'x1' ? 0 : 0.015), y0 + 2.22 + ny, d.z + 0.08, tint(M.chrome, '#b08a4a'), { occlude: false });
+      if (narrow) {   // the casing: jambs and a head standing 3 cm proud of the wall, so each door reads down the corridor
+        const sg = d.side === 'x1' ? -1 : 1, xa = Math.min(x, x + sg * 0.03), xb = Math.max(x, x + sg * 0.03), CAS = narrow.casing;
+        for (const zz of [d.z - 0.53, d.z + 0.45]) k.box(xa, y0, zz, xb, y0 + 2.17, zz + 0.08, CAS, { occlude: false });
+        k.box(Math.min(x, x + sg * 0.04), y0 + 2.05, d.z - 0.53, Math.max(x, x + sg * 0.04), y0 + 2.19, d.z + 0.53, CAS, { occlude: false });   // the head, a hair deeper
+      }
     }
     // stair flights: A (front landing -> half landing, left half, +z), B (half landing -> next floor, right half, -z)
     const ya = y0, yb = y0 + half, yc = y0 + L.fh;
@@ -252,10 +288,14 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
     k.stair(L.x1 - fw, zBackL, 0, -1, fw, yb, yc, st.tread, { run: L.run / Math.ceil(Math.round(L.fh / 0.19) / 2), stringer: st.stringer, rail: 'right', railMat: st.rail });
     // newel post + bulb on the landing, half-landing window light
     k.box(L.x0 + fw - 0.06, ya, zFront + L.landing - 0.06, L.x0 + fw + 0.06, ya + 1.1, zFront + L.landing + 0.06, st.rail, { collide: true });
-    P.bareBulb(k, (L.x0 + L.x1) / 2, (WALL_T + L.zs) / 2 + 0.5, y0 + L.fh - 0.25, st.bulbI * (r.chance(0.12) ? 0.25 : 1));
-    if (r.chance(0.7)) P.bareBulb(k, (L.x0 + L.x1) / 2, (zBackL + L.ze) / 2, yb + 2.4 > yc + 1 ? yc : yb + 2.3, st.bulbI * 0.7);
-    k.at(y0, () => P.radiator(k, { x: L.x0 + 0.02, z: L.zs - 1.2, yaw: -Math.PI / 2 }, 0.6));
-    if (f > 0 && r.chance(0.3)) k.at(y0, () => P.trashCan(k, L.x1 - 0.35, L.zs - 0.4));
+    if (narrow) {   // pools down the corridor: a bulb by the landing and one at the street end (a dead one now and then), dark between
+      const dim = r.chance(0.12) ? 0.25 : 1, hxm = (Lh.x0 + Lh.x1) / 2;
+      P.bareBulb(k, hxm, L.zs - 1.0, y0 + L.fh - 0.25, st.bulbI * 1.25 * dim);
+      if (k.wr.chance(0.8)) P.bareBulb(k, hxm, WALL_T + 2.2, y0 + L.fh - 0.25, st.bulbI * 0.9);
+    } else P.bareBulb(k, (L.x0 + L.x1) / 2, (WALL_T + L.zs) / 2 + 0.5, y0 + L.fh - 0.25, st.bulbI * (r.chance(0.12) ? 0.25 : 1));
+    if (r.chance(0.7)) { const bx = (L.x0 + L.x1) / 2, bz = (zBackL + L.ze) / 2, by = yb + 2.4 > yc + 1 ? yc : yb + 2.3; k.tube([bx, by, bz], [bx, yb + L.fh - 0.2, bz], 0.004, M.black, 4); P.bareBulb(k, bx, bz, by, st.bulbI * 0.7); }   // on a drop cord from the next half landing (validator: it hung from nothing)
+    if (!narrow) k.at(y0, () => P.radiator(k, { x: L.x0 + 0.02, z: L.zs - 1.2, yaw: -Math.PI / 2 }, 0.6));   // narrow: the hero dresses its corridor
+    if (f > 0 && r.chance(0.3) && !narrow) k.at(y0, () => P.trashCan(k, L.x1 - 0.35, L.zs - 0.4));
     if (prevCell >= 0) k.portalFloor(prevCell, cell, L.x0, L.zs + L.landing, L.x1, L.ze, y0);
     k.marker('hide', L.x1 - 0.4, y0, L.ze - 0.4, `under stair ${f}`);
     if (f === 0) k.marker('stash', L.x1 - 0.3, 0, L.ze - 0.3, 'behind the stair radiator');
@@ -266,6 +306,7 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
     prevCell = cell;
   }
   if (sro) k.slot('desk_clerk', (L.x0 + L.x1) / 2, 0, WALL_T + L.vest + 0.8, Math.PI);
+  return { L, Lh };
 }
 
 /** Loft building: freight lobby, stair to every floor and the roof, open loft floors on 1-2 levels. */
@@ -360,7 +401,9 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     const dx0 = L.x0 + 0.2, dx1 = dx0 + 0.9;
     // front wall (toward the lobby / floor) with the stair door, both faces
     k.wall(L.x1, L.zs, L.x0, L.zs, y0, y0 + L.fh, wall, 1, [{ s0: L.x1 - dx1, s1: L.x1 - dx0, y0, y1: y0 + 2.1, depth: 0.15 }]);
-    k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0, y0 + L.fh, f === 0 ? M.marble : wall, -1, [{ s0: dx0 - L.x0, s1: dx1 - L.x0, y0, y1: y0 + 2.1 }], { collide: false });
+    // the face toward the floor beyond: only where a floor is built to see it from (a locked floor has no hall behind its door;
+    // the climb itself goes through the compartment, which stays whole)
+    if (f === 0 || open.includes(f)) k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0, y0 + L.fh, f === 0 ? M.marble : wall, -1, [{ s0: dx0 - L.x0, s1: dx1 - L.x0, y0, y1: y0 + 2.1 }], { collide: false });
     k.wall(L.x1, L.zs, L.x1, L.ze, y0, y0 + L.fh, wall, 1);
     k.wall(L.x0, L.ze, L.x0, L.zs, y0, y0 + L.fh, wall, 1);
     k.wall(L.x1, L.ze, L.x0, L.ze, y0, y0 + L.fh, wall, 1);
@@ -374,6 +417,8 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     k.box(L.x0, y0 + half - 0.2, zBackL, L.x1, y0 + half, L.ze, tread, { collide: true });
     k.stair(L.x1 - fw, zBackL, 0, -1, fw, y0 + half, y0 + L.fh, tread, { run, stringer: M.paintGrey, rail: 'right', railMat: M.paintGrey });
     P.bareBulb(k, (L.x0 + L.x1) / 2, L.zs + 0.5, y0 + L.fh - 0.2, 1.2);
+    // the top floor has no landing slab above it (the next floor's provides it lower down): the bulb hung from nothing
+    if (f === L.floors - 1) k.box(L.x0, y0 + L.fh - 0.2, L.zs, L.x1, y0 + L.fh, L.zs + L.landing, tread, { collide: true, faces: 0b010100 });   // NY | NZ
     if (prev >= 0) k.portalFloor(prev, cell, L.x0, L.zs + L.landing, L.x1, L.ze, y0);
     if (f === L.floors - 1) roofTop(c, L, cell);
     prev = cell;

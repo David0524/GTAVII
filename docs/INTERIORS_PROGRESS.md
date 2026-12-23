@@ -531,3 +531,834 @@ Plan in docs/interiors/GRAND_CENTRAL_PLAN.md: 1974 content list, engine/interior
    - Taxi bureau: a dispatcher's wire cage with the radio set, mic and chalk call board, staff lockers, a coffee urn on a cart, queue rails.
    - The taxi bureau's new pieces sit near the door, behind the default camera, so the board under-shows them.
 5. **Lighting:** unchanged by design. The `shade` cone, `priority` and `haze` records stay clean for the engine's probe path (ENGINE_REQUESTS 13).
+
+## Lisle office, M19 shaft, payphones, story-state decor, texture tiers (2026-12-02)
+- **Lisle & Associates** (`interior.lisle_office`, gen/heroes/lisle.ts; board docs/interiors/lisle_office_v1.jpg).
+  - Placement: tallest pre-war building on Fifth Ave, at least 12 floors (the buildIndex fallback is now minFloors-aware). No street number on any sign (narrative).
+  - Ground-floor lobby: terrazzo with a border, marble pilasters, bronze sconces, a mail chute and box, floor dials, a three-car bank, a cigar stand, palms, sand urns, a bench, a clock and a hose cabinet.
+  - Suite on 11: reception with a switchboard, a corridor, conference, the records room and the private office.
+  - M20 stealth markup: a reception post, a guard patrol loop, `interior.lisle_records` (restricted) and `interior.lisle_conference`.
+  - Narrative art ids: `int.lisle_lobby_directory`, `int.lisle_nameplate`, `int.lisle_door_goldleaf`, `int.lisle_photo_ribboncut`.
+- **M19 Corwin shaft** (gen/heroes/corwinShaft.ts; board docs/interiors/corwin_shaft_v1.jpg).
+  - Spaces: basement and pit (y −2.8), the dead elevator shaft `interior.corwin_elevator_shaft` with named traversal marks, the machine room on 5 and the floor-5 rear hall. The cab is parked dead (`MoverOut.deadY`).
+  - The MAIN POWER marker `corwin_main_power` is the o2b completion action.
+  - Art ids: `int.corwin_gus_calendar`, `int.corwin_main_power_sign`, `int.corwin_floor_closed_notice`. Accepted by narrative.
+  - Waiting on the engine: below-grade support (request 12), cab render at deadY with a roof collider, named traversal.
+  - Ladder silhouette fixed: flat-bar stiles on wall standoffs, worn-bright rungs (docs/interiors/corwin_shaft_ladder_v2.jpg, debug fill).
+- **Ringable payphones:**
+  - `MarkerOut.yaw/src/ring` and `Kit.payphoneMarker`, used by every payphone prop (booth, wall and drugstore).
+  - `Interiors.payphones()` returns the live interiors' phones in world space, using the engine heading convention.
+- **Story-state decor:**
+  - `Kit.variant(id, {quest, show, all, none}, fn)` emits `CellOut.variant`. Variant cells are lit from their parent, have no colliders, and toggle in culling from `Interiors.setWorldState({flag, quest})`.
+  - 13 of the 22 content/foreshadow.json items are placed (foreshadow.ts). Their quest ids are `mission.side_<key>`; their art ids are `int.fs_<key>_<state>`.
+  - Open:
+    - the three rooftop items wait on a roof hero;
+    - `three_am_phone` is probably the engine's street payphone;
+    - `rent_day` needs a building;
+    - `buyers_banquet` waits on the Pennsylvanian hero.
+  - setWorldState wiring is on the engine.
+- **Texture tiers (oversight option A):**
+  - Rule: 2K colour, 1K data, a 512 phone tier; masters stay out of git (docs/interiors/TEXTURE_TIERS.md, sent to the engine for docs/TEXTURES.md).
+  - The 20 sets are being encoded to KTX2 with the engine's tools/textures/ktx2.ts.
+  - The runtime keeps 1K/512 RGBA arrays until engine step 2 (KTX2 array assembly) lands.
+
+## Pennington ER v2: screening and ambulance entrance (2026-12-02)
+- **Board:** docs/interiors/pennington_er_v2.jpg (waiting room, ambulance recess from the kerb, hall into the bays, clock). Stress: 0 failures.
+- **Screening** (v1 critique: the waiting room saw straight into the bays):
+  - The real cause was the waiting room's back wall, which faced the hall, so from the seats you looked through its back face. It now faces the room, and walls are owned by the cell they face (they had baked dark).
+  - The triage window is frosted below eye height, with a pass slot.
+  - The swing doors are solid steel.
+  - A screen wall now stands between the hall and the bays. It has two openings, at the far end and on the stretcher line in front of trauma, and neither lines up with the swing doors.
+- **Ambulance entrance:**
+  - `facadeOpenings()` returns an ER-only `alcove` (3 × 3 m, at the end of the frontage away from the door), so the world's facade cut matches.
+  - The recess has concrete, yellow kerb paint, rubber bumper rails, caged bulkheads, `int.pennington_ambulance_sign` over wire-glass doors, and an `int.pennington_ambulances_only` plate.
+  - A stretcher corridor (parked gurney, oxygen, linen hamper) leads into the hall opposite trauma.
+  - The `ambulance_kerb` slot serves narrative's respawn walk-out and the cardiac_fare arrival (mission.side_cardiac_fare).
+- **Kit:** `wallClock` is now a round schoolroom clock (rim, ticks, hands at 10:10) everywhere.
+- **vs GTA V/VI:** GTA V's hospitals are exterior-only respawn points. Here the respawn walks out past a dressed ER and a staffed kerb, which is closer to GTA VI's lived-in interiors. Still below that bar: flat lighting from the baked material (no specular on the lino or tile), and the recess shows the test scene's missing exterior around it.
+
+## Hero homes: dining split and reachability fix (2026-12-02)
+- **Board:** docs/interiors/homes_dining_v1.jpg (Nick's living room and dining room, Delphine's living room and dining alcove). Stress: 0 failures.
+- **Bug found:**
+  - In both `genHomeTower` homes, the living room and bedroom connected only through their window portals. The foyer never overlapped the living room, so the arch never formed, and the player couldn't walk from the foyer to the front rooms.
+  - The bath door was also misaligned: the kitchen-side opening was at the back, the bath's portal at the front, and the bath wall had no opening.
+  - A portal-reachability check (scratch tool) now passes for every hero; only roofs are unreachable, and those use hatch traversal.
+- **Plan change:**
+  - A deep back strip (over 5.2 m) splits into a dining room behind the living room, with the kitchen and bath behind that. The dining room has a cased opening to the living room at the foyer end of its back wall, double doors to the foyer, and a pantry door to the kitchen.
+  - Shallow strips get a kitchen door into the living room instead.
+  - Nick's back strip went from an 8.5 × 8.8 m kitchen to a dining room (10.8 × 4.4) plus a kitchen (8.5 × 4.3), which answers the critique.
+- **Dressing:**
+  - Nick gets a formal dining room: damask green walls, a table for seven under a chandelier, a sideboard with candlesticks, a china cabinet and a rug.
+  - Delphine (modest co-op) gets a dinette alcove: a chrome table for four, a maple hutch with the good plates, a calendar.
+  - Delphine's sofa moved to the party wall, and her green-notebook stash sits on the alcove table.
+- **Critique:** Nick's dining room is wider than it needs to be (10.8 m across both columns); a library or study could take the party-wall end. The kitchens are still bare runs (counter and fridge only), so a kitchen dressing pass comes next.
+
+## Penn Station v1: concourse, IND platform, two exits (2026-12-03)
+- **Ids:** `interior.penn_station_concourse` (the root unit) and child `interior.penn_ind_platform`. Board: docs/interiors/penn_station_v1.jpg (concourse, IND mezzanine, IND platform, 7th Ave stair). Stress: 0 failures.
+- **Placement:**
+  - The Garden's 8th Ave frontage, building 4188 (a 1968 strip). The data's footprint for that block doesn't front W 33rd, so `HERO_PLACEMENT.building` pins it.
+  - The 8th Ave stair stays inside the footprint.
+  - The 7th Ave stair rises to the west sidewalk near W 32nd. Its ground cut-out is baked by tools/interiors/bakeBelow.ts, which buildIndex now runs, to public/data/interiors/below/-4_-4.json at world y −0.02.
+- **Plan:** local frame, s along 8th Ave and d toward 7th.
+  - Vestibule with double doors and a newsstand, then a stair down 5 m to the junction.
+  - West: the IND Eighth Ave mezzanine under the avenue. Token booth; a turnstile line closed by railings, so fare evasion means vaulting; a stair down to the island platform at −9.6 with the third-rail hazard and solid tunnel mouths.
+  - East: the main concourse, 44 × 54 m:
+    - split-flap departures board, Amtrak and LIRR windows with queue stanchions, information booth;
+    - benches (the M09 o10 breather), closed track gates with stair heads, coin lockers (loc.penn_station_lockers, locker 1147 stash), Nadine's hot-dog counter, shoeshine stand, payphone bank, transit police post;
+    - porter, commuter and sleeper slots, baggage carts, hanging direction signs;
+    - the M09 o9 safe zone.
+  - Then a 175 m passage (shuttered shops, a stair up halfway) to the 7th Ave stair hall.
+- **Runtime:** `ensure(childId)` builds the parent via `HERO_CHILDREN`: the IND platform, the Corwin basement and shaft, and the 33rd St passage (renamed to `interior.passage_33rd`).
+- **Tooling:** the gallery camera clamps to terrain height, so below-grade captures need `&lift=14`. probe.ts prints per-cell triangles (`TRIS=1`, `Q=high`).
+- **Critique:**
+  - Triangles on High: concourse 85k, passage 64k, platform 52k. Mostly the bake tessellation over long surfaces; portal culling shows one or two of these cells at a time.
+  - The concourse is still a big open hall: real 1974 Penn had retail islands, low soffits and a cramped LIRR side. A density pass with partitions comes next.
+  - The 7th Ave sidewalk kiosk and railings are the engine's (request 12).
+- **Art ids for narrative:** int.penn_station_sign, int.penn_wayfinding, int.penn_departures_board, int.penn_amtrak_tickets, int.penn_lirr_tickets, int.penn_track_0..2, int.penn_police_post, int.penn_information, int.penn_7th_ave_exit, int.penn_ind_tablet.
+
+## Kitchen dressing pass (2026-12-03)
+- **Board:** docs/interiors/homes_kitchens_v1.jpg (Nick's kitchen, left; Delphine's, right).
+- **New kit module kit/kitchen.ts.** `kitchenRun` lays out one wall: refrigerator, gas range, base cabinets and a porcelain sink with a gooseneck faucet, then wall cabinets and a hood shelf. Its parts:
+  - the gas range has a backguard and clock panel, four grates, knobs and a chrome oven handle;
+  - the base cabinets have a formica top with a steel edge band, door seams and knobs;
+  - grade-aware clutter: canisters, bread box, toaster, dish rack, a pot on the front burner, a dish towel on the oven handle.
+- **Homes:**
+  - Nick's grand flat: white enamel and chrome, plus a breakfast table.
+  - Delphine's co-op: mint cabinets and maple uppers.
+  - Kitchens over 3.2 m deep get a dinette.
+- **Earlier the same day (cutscene set dressing for UI):**
+  - Corwin lobby armchairs by the street window (m30).
+  - The m22 broadcast rows and radio, shown only while the `cine.m22_lobby` flag is set.
+  - The beauty shop's vacant state before `mission.lease` (FOR LEASE, dust sheets), plus a shampoo sink.
+  - Kit: foldingChair, cardTable, tableRadio.
+
+## Hotel Pennsylvania v1: lobby, ballroom, service corridor (2026-12-03)
+- **Id:** `interior.pennsylvania_ballroom` at 401 7th Ave (1919, 22 floors), on the 7th Ave face. Board: docs/interiors/pennsylvanian_v1.jpg. Stress: 0 failures.
+- **Used by:** M06 (the staff entrance), Brownout's opening scene, the M15 opener, M22's lobby deals, and side.buyers_banquet. The hotel is the real Hotel Pennsylvania; the ballroom is the invented Carmine Room (narrative 3 Dec).
+- **Lobby:**
+  - marble floor with a red border band, square marble columns, a panelled dado, three chandeliers;
+  - the front desk with pigeonholes and a key rack, bell and register book;
+  - a three-car elevator bank, a cigar and newspaper counter, seating groups, palms and sand urns, a clock over the gallery.
+- **Gallery:** framed big-band photographs.
+- **Ballroom (Café Rouge grammar):**
+  - red carpet, mirrored pilasters with gilt capitals and sconces, red banquettes;
+  - a parquet dance floor and round tables in white cloth with settings and carnations, each table with a `wait` marker;
+  - the bandstand: scalloped riser, six music stands with logo slots, a drum kit, an upright piano, CAFÉ ROUGE over it, shade lights;
+  - the champagne station (coupe tower, ice buckets) beside the service doors.
+- **Service corridor:** inside the hero's frontage. Carts with plates, a linen hamper (the quiet takedown `hide` spot), a restricted zone `interior.pennsylvania_service`, and a STAFF ONLY notice.
+- **Not built:**
+  - M06's staff entrance on W 33rd is another face of the building, which facade openings can't cut. The corridor carries a prop marker toward it; the exterior door is the engine's.
+  - interior.garden_lobby is blocked: the Garden building isn't in the world data. Engine has been asked.
+- **Art ids:** int.pennsylvanian_desk_sign, int.pennsylvanian_cafe_rouge, int.pennsylvanian_bandstand_logo.
+- **Penn v2 density** (board docs/interiors/penn_station_v1v2.jpg, v1 top-left against v2):
+  - A retail island between the columns: a coffee shop, a lunch counter and Nadine's, with glass fronts on both long sides, brand signs, counters behind the glass and a `hide` corner.
+  - Low soffit bulkheads around all four walls.
+  - Narrative queued all 12 Penn art ids. The ticket headers read INTERCITY / LONG ISLAND TICKETS under the invented-brands rule; the ids are unchanged.
+
+## Velvet Moon v1: lobby, auditorium, projection booth (2026-12-03)
+- **Ids:** `interior.velvet_moon_lobby`, with child `interior.velvet_moon_auditorium` (HERO_CHILDREN). Building: 229 W 42nd St (1918), the building's only unit. Board: docs/interiors/velvet_moon_v1.jpg (house and back views use the `amb` debug fill). Stress: 0 failures.
+- **Generator:** a dedicated one (gen/heroes/velvetMoon.ts) replaces the generic cinema base. The content-hero wrapper keeps its placement and condition.
+- **Lobby:** ticket booth, concession, poster frames, the film-can foreshadow.
+- **Auditorium:**
+  - The full building width (23 m) behind the lobby, about 21 m deep.
+  - A cross aisle, then raked rows stepping down 1.6 m to the stage, in three banks with two aisles. Some seats are folded or torn.
+  - Proscenium with gilt and red curtains, the glowing screen, amber sconces, exit signs and fire doors.
+  - The closed balcony overhead: slab, parapet, stepped seats, rats.
+  - Markers: row M's aisle seat (side.the_lost_husband) and hide spots.
+- **Projection booth:**
+  - Reached by a staff stair from the lobby.
+  - Two projectors on pedestals at their ports, a rewind bench and film cans. The stash reads "reel 4 of 12 is missing" (side.projectionist).
+  - Outward shells keep the booth and stair from reading as holes when seen from the house.
+- **Critique:**
+  - The theatre is very dark without the fill (by design: the screen and sconces are the light). The engine's GI and probes will matter here.
+  - The film reels are flat stand-ins; edge-on discs would need a rotated cylinder primitive.
+
+## Fifth Ave tower v1 (side.stuck_elevator) (2026-12-03)
+- **Id:** `interior.fifth_ave_tower` at 366 5th Ave (1908, 12 floors), by the corner resolver on "5th Ave & W 35th St". Board: docs/interiors/fifth_ave_tower_v1.jpg. Stress: 0 failures.
+- **Lobby at brownout:** marble with a dark dado, three elevator cars with bronze dials (car 2's needle stopped between 9 and 10, a taped OUT OF ORDER card), the doorman's desk with a battery lantern (the o2 marker), the directory, a bench. The ceiling fixtures are dead; two battery emergency lamps give the light.
+- **Stair tower:** from vertical.ts, lobby to the roof bulkhead.
+- **Machine-room penthouse on the roof:** brick shell with a tar cap, owned by the roof cell. Inside:
+  - three hoist machines (motor, gearbox, sheave, ropes, brake drum);
+  - car 2 with the yellow brake-release lever and handwheel (the o4 service marker);
+  - the governor, controller boards and a workbench, under the doorman's battery work light.
+- **Not working cars:** the cars are decor (no mover), because the upper floors aren't built. The quest runs on markers: o2 doorman, o4 handwheel, o5 "car 2 doors".
+- **Address mismatch:** the side quest's text says E 34th & 5th, which would be the Empire State Building. content/interiors.json says W 35th, west side; I followed interiors.json and flagged it to narrative.
+- **Foreshadow tells in generated units (3 Dec):**
+  - `buildIndex` resolves four of narrative's newer interior tells to Tier B units (the same pass as the collectibles; `tellsByUnit` in public/data/interiors/collectibles.json). The runtime passes them into the build, and foreshadow.ts `UNIT_TELLS` draws each as a story-state variant:
+    - tin birds on wire perches in a clothing-shop window, E 31st;
+    - hats on wooden heads with one bare, in a W 39th garment showroom;
+    - the freight-gate plate (int.fs_lost_shoe_before) at a W 37th showroom near 7th Ave;
+    - a cartoon wall with the empty NEXT WEEK frame (int.fs_caption_before) in a W 44th bar.
+  - Foreshadow is now 19 of 25. Left: the three rooftop items, which wait for the pigeon roof.
+  - The postcard resolve now places 15 cards in interiors, with 0 unmatched after narrative's moves.
+
+## Ashgrove Trust, 34th St branch v1 (M16 Margin Call) (2026-12-03)
+- **Id:** `interior.bank_branch` at 358 5th Ave (1920, 13 floors). Board: docs/interiors/bank_branch_v1.jpg. Stress: 0 failures.
+- **Banking hall:** marble with a dark dado, a coffered ceiling with bronze pendants, and:
+  - the teller line (marble counter, brass grille, glazed windows, pen stands, number plates, a teller slot at each window);
+  - check-writing stands down the middle with deposit slips;
+  - the guard post, a clock, the ASHGROVE TRUST COMPANY sign;
+  - the officers' platform behind a bronze rail (two desks, a secretary, a bench);
+  - the vault door open on its hinge behind the locked day gate.
+- **Whitlock's corner office:** walnut panelling, the desk with the file on the blotter, a green-shaded banker's lamp, two client chairs, a bookcase, glass onto the hall. Markers: `whitlock` slot, M16 o2 service marker.
+- **Fixes during review:** the office first z-fought with the hall's floor and walls (now inset), and the partition above it baked dark (now owned by the hall).
+- **Art ids:** int.ashgrove_trust_sign, int.ashgrove_whitlock_nameplate.
+
+## Carmen's apartment v1 (2026-12-03)
+- **Id:** `interior.carmen_apartment`, flat 5D. Board: docs/interiors/carmen_apartment_v1.jpg. Stress: 0 failures.
+- **Placement:**
+  - Pinned to building 2445, a 1962 slab on the W 26th St face (`HERO_PLACEMENT.building` + `face`). The data's address for it is 407 W 25th St.
+  - The 8th Ave corner buildings have cruciform plans or narrow ends that squeeze `genHomeTower`'s flat to unwalkable widths. I tested each Penn South-era candidate with the reachability check before choosing.
+  - Placement gained `minYear` (skip pre-Penn South buildings) and `face`.
+- **Dressing (homes.json portrait):**
+  - living room: the sewing machine by the window with a mending basket, the sofa with a crocheted throw, a console TV, the saint candles (five glass novena candles lit, a framed saint, Teddy's academy photo face-up);
+  - kitchen: the kit run with the pot on the front burner, the red oilcloth kitchen table;
+  - bedroom: a chenille bed and a dresser.
+  - The kitchen kit's dinette now takes a per-home tabletop (`finishes.kitchenTable`).
+- **Critique:** `genHomeTower` still assumes the flat grows toward −x from the stair tower. A layout that picks the side with room would let the 8th Ave buildings work; noted for the homes pass.
+
+## The Commodore's roof v1, and the rooftop foreshadow (2026-12-03)
+- **Id:** `interior.pigeon_roof` at 207 W 28th St (1925, 6 floors), fronting W 29th through the block. Board: docs/interiors/pigeon_roof_v1.jpg; the gallery has no roof surface (the engine draws it), so the floor below shows. Stress: 0 failures.
+- **Placement:** gained `maxFloors`. Walk-ups only; the first pick was a 21-floor tower.
+- **Build:** a walk-up tenement base (genTenement: hall, stair, bulkhead, tar), plus:
+  - the Commodore's coop: a loft on legs with chicken-wire front, tar-paper roof, perches, landing board, about 14 birds, a feed bin;
+  - his folding chair and coffee can (`the_commodore` slot, `wait` marker) and a bamboo flagging pole with its rag;
+  - a tar beach (two beach chairs, a towel, a transistor radio);
+  - a plank across the nearest non-street parapet to the next roof (`roof_gap` traversal `tv.pigeon_roof_plank`).
+- **Foreshadow:**
+  - pigeon_commodore before/after: the IF FOUND sign, then CHAMPIONS ALL HOME (int.fs_pigeon_commodore_before/after), on the coop.
+  - coop_thief: an empty wire basket with feathers on a W 35th tenement's parapet.
+  - water_tank_radio: chalk hearts and an arrow toward a water tank on a W 36th tenement near 9th, with the after-state second set pointing back.
+  - Both are UNIT_TELLS roof tells resolved by buildIndex.
+  - **All 25 interiors-owned foreshadow items are now placed.**
+
+## Quality pass: precinct front room (2026-12-03)
+- **Desk:** the desk front was a featureless dark slab at eye level. It now has raised panels with a dark plinth and top moulding, and a brass DESK OFFICER plate (int.precinct_desk_officer).
+- **Room:** the flag on its staff behind the desk (moved off the gate passage), a wall clock and the MIDTOWN CENTRAL PRECINCT plaque over the desk (int.precinct_plaque), a patrol-notice cork board, a radiator, a coat rack.
+- **Housekeeping:** Whitlock's nameplate comment corrected to G. R. (Gordon). Narrative's brand renames (Manhattan Tomes, Shuffler, Valmonde, Halvorsen) need no change, because interiors reference brands by id only.
+
+## Art upgrade, first four heroes (3 Dec)
+
+Oversight's directive: real meshes, trim on every wall and ceiling, practicals that emit, nothing black, and a measured prop density. Boards: `docs/interiors/velvet_moon_v1v2.jpg`, `bank_branch_v1v2.jpg`, `station_house_v1v2.jpg`, `carmen_apartment_v1v2.jpg`.
+
+**New kit**
+- `kit/arch.ts`: wallBreakup (pilasters, panel mouldings, frieze and cornice), ceilingCoffers with rosettes, theatreRow (shaped seats).
+- `kit/civic.ts`: potted palm, rug, stanchions, big clock, flag stand, pedestal desk, banker's lamp, bookcase, sconce, globe pendant.
+- `kit/domestic.ts`: panelled bed, nightstand, table and floor lamps, curtains, picture rail, coffee table, crucifix, calendar, hall tree, telephone bench, bath fittings.
+- Low tier simplifies palms, grilles, flutes, books, rosette beads and clock ticks.
+
+**Tooling and lighting**
+- `tools/interiors/density.ts` prints props/m² and tris per room. Targets: public ≥6, homes ≥8, back-of-house ≥4. Circulation is exempt.
+- Bake: an absolute fill floor, so no face bakes to black.
+
+**Per room** (tris are High / Low; draws are the gallery's draw calls for the whole interior)
+
+| Interior | Room | m² | props/m² (v1 → v2) | tris High / Low | Draws |
+|---|---|---|---|---|---|
+| Velvet Moon | lobby | 70 | 2.4 → 6.7 | 12.7k / 6.6k | 6–13 |
+| | auditorium | 485 | 9.5 | 99.6k / 31.8k | |
+| | booth | 27 | 1.1 → 6.5 | 4.2k / 1.8k | |
+| Bank | hall | 347 | 1.1 → 7.4 | 82.4k / 38.1k | 10 |
+| | Whitlock's office | 23 | 2.0 → 16.4 | 8.0k / 4.0k | |
+| Precinct | public room | 83 | 1.5 → 7.9 | 18.7k / 9.4k | 10–14 |
+| | booking | 75 | 1.4 → 4.1 | 9.9k / 6.8k | |
+| | corridor | 19 | 0.2 → 3.7 | 2.5k / 1.5k | |
+| Carmen 5D | living | 21 | 2.5 → 13.4 | 7.2k / 4.3k | 24–34 |
+| | bedroom | 15 | 0.9 → 9.2 | 4.8k / 2.8k | |
+| | kitchen | 17 | 5.4 → 7.6 | 4.4k / 2.8k | |
+| | bath | 11 | 2.1 → 6.0 | 2.8k / 1.8k | |
+| | foyer | 10 | 0.4 → 4.7 | 2.0k / 1.3k | |
+
+**Still short**
+- Carmen's foyer and bath are under the homes target of 8. Both are small rooms that hold their fixtures.
+- Velvet Moon's auditorium is the heaviest room at 31.8k Low tris. Seat rows beyond the screen's falloff could drop to the Low seat on mid tiers.
+- No engine number for the phone tier exists yet. The working target is ≤60k Low tris per resident interior, and all four heroes are under it. I've asked the engine to confirm.
+
+**The Corwin and the ER (3 Dec)**
+
+Boards: `docs/interiors/corwin_sro_v1v2.jpg` and `pennington_er_v2v3.jpg`.
+
+- **Corwin SRO rooms:** a shared `sroDress` pass runs on top of each story dressing. It adds a picture rail, a shelf over the bed (cans, a coffee jar, paperbacks, a clock), coat hooks with a coat, a curtain on a wire, a rag rug, a cardboard suitcase, empties and a calendar. Nothing goes within a metre of the door.
+  - Props/m²: 9F 2.8 → 6.6, 1104 1.8 → 5.5, 1112 2.4 → 6.1.
+  - Each room is about 2k tris High.
+- **Pennington ER:** bays 1.1 → 4.4 props/m², corridor 0.4 → 3.7. Bays are about 17k tris High / 10k Low; the whole ER is about 33k High.
+  - Bays: cabinets, wall gas panels with gauges and a BP gauge, exam lamps, dispensers, sharps boxes, dressing shelves, visitors' chairs, pedal bins, blankets and charts.
+  - Equipment: a crash cart with a defibrillator and a wheelchair.
+  - Trauma room: instruments, an anesthesia machine, O2 cylinders, a scrub sink, supply shelving, and a lit X-ray viewbox that is a practical light.
+  - Corridor: the station is dressed (chart rack, phone, typewriter, stools) and there is a parked gurney, a handrail and notices.
+  - Both ceilings have a suspended T-bar grid.
+- **Still short:** the ER bays (4.4) and the Corwin corridors (1.5, counted as circulation) are under the public target of 6.
+
+## v3 light and materials (3 Dec)
+
+Oversight's v3 notes. Boards: `docs/interiors/bank_branch_v2v3.jpg`, `velvet_moon_v2v3.jpg`, `pennington_er_v3v4.jpg`, `corwin_sro_v2v3.jpg`.
+
+**Bake, all interiors**
+- Contact shadows: every prop's box darkens the surfaces under and around it, crisp at the base and softer the higher it stands. Kit.contacts feeds the bake through a 0.5 m bucket grid.
+- The one-bounce fill now carries the vertex AO and the contact term.
+- The absolute floor drops from 0.20 to 0.13, so fixtures pool light instead of sitting on a flat fill.
+- Floors tessellate at about 0.25 m on High so the shadows resolve.
+
+**Materials**
+- Terrazzo chips are about 4× finer (tile 1.0 → 0.28 m).
+- Terrazzo and marble floors get a polished grazing-angle sheen, cut by the wear amount and by scuffs.
+- Ceiling water stains and peeling plaster are soft tide marks and darker patches, not hard cut-outs.
+
+**Bank**
+- Globe pendants put most of their light in a pool below, with a weak omni part.
+- A worn, dull traffic path runs from the doors to the teller line.
+- The flag stand in Whitlock's office (the stray red sheet) is gone.
+
+**Velvet Moon**
+- The screen runs a projected film (Pat.Film): our own procedural night footage in three shots (skyline, a hat-and-coat silhouette in a doorway, headlights on a wet street), with 18 fps gate weave, grain, scratches, flicker and vignette.
+- The screen casts a cool, flickering light onto the front rows, far rows, side walls and ceiling.
+- A projector beam (Pat.Beam, `Kit.beam`) runs from the booth port to the screen through house haze. It is brightest at the port, has soft edges and drifting motes, and flickers with the shutter.
+- Seats: brighter house half-lights, amber aisle step lights at the seat ends, and a darker aisle runner.
+- Lobby: lightbox poster cases, a fluorescent over the concession, and sconces down both walls and flanking the house doors.
+
+**ER and the Corwin:** they pick up the same contact shadows, AO and pooled light from the bake.
+
+## v4: edge detail, floor gloss, shadows (3 Dec)
+
+Boards: `docs/interiors/bank_branch_v3v4.jpg`, `velvet_moon_v3v4.jpg`, `pennington_er_v4v5.jpg`, `corwin_sro_v3v4.jpg`.
+
+**All hero rooms**
+- `Kit.rich` is on for every hero unit. Each room() wall now gets a chair rail broken at openings, a stepped cornice, outlet plates along the floor runs, a vent grille on long walls, and a riser pipe in worn rooms. These sit on top of the existing baseboards, casings and switch plates.
+- The ER corridor and the Corwin corridors were plain `k.wall` planes. They now call `trimEdge` explicitly.
+- Fix: trimEdge compared opening heights as if relative to the floor, but callers pass absolute heights. On upper floors, baseboards ran across doorways. It now compares against the wall's own floor.
+- Shadows: solid props (≥25 cm in plan, ≥10 cm tall) now also join the bake's occupancy grid, so the lamps cast real shadows from desks, counters, gurneys and seat rows. The contact shadows stay as well.
+
+**Bank floor**
+- Terrazzo tile is 0.5 m (between v2 and v3), and the chip contrast is boosted ×1.55.
+- Each pendant has a floor glint decal (Pat.Glint): its soft reflection, stronger at grazing angles and weaker where worn.
+- The worn path is the same stone with the sheen removed.
+- The pendants put more light into the pool below them (shade ×1.5, omni ×0.25).
+- I asked the engine for SSR on High. The glints remain as the Low-tier stand-in.
+
+**Velvet Moon**
+- Film: soft building silhouettes, rounded windows with halation, a glowing horizon, and lighter grain.
+- Seat backs: a thin cool rim line from the screen, stronger near the screen.
+- Lobby: lighter wallpaper and higher fixture output. The concession now has a lit menu board, a red REFRESHMENTS fascia, a counter strip light and lit poster frames.
+- The old "lobby_back" frame was the gallery's `view=back`, which in this building lands in the auditorium. It is relabelled `house_from_screen`, and a real lobby reverse shot (`lobby_rev`) is added.
+- Art slots (one-sheets, menus) only render in the engine, not in the interiors gallery, so the lightboxes show their glow without the poster.
+- Fallen-plaster debris is now flat chunks instead of 18 cm slabs.
+
+**Triangles, High / Low**
+
+| Interior | High | Low |
+|---|---|---|
+| Velvet Moon | 138.6k | 49.4k |
+| Bank | 97.7k | 43.0k |
+| Corwin | 74.1k | 41.6k |
+| Precinct | 73.9k | 37.6k |
+| Carmen | 50.4k | 25.7k |
+| ER | 36.3k | 20.8k |
+
+All six are within the 60k Low budget.
+
+## v4.1 fixes and queue top-ups (3 Dec)
+
+Board: `docs/interiors/v4_1_fixes.jpg`. The left column is v4; frames that are new in v4.1 have no left image.
+
+**Velvet Moon**
+- Seat rims are dropped because they striped. The front three rows get extra screen spill instead.
+- The film's roofline has setbacks, water tanks on legs and a spire.
+- Fix: the booth stair grew toward −x from the centre of its cell, so 0.6 m of stair and soffit stuck into the lobby. That was the black diagonal.
+- The standee now faces the doors on a strut, beside the ticket booth.
+- The concession has menu and one-sheet art slots and its own camera (`cam=4.6,1.6,3.4,270,-4`).
+
+**Gallery**
+- Art slots render a placeholder card (poster, menu, photo or notice) titled from the art id, in the gallery only.
+
+**Bank**
+- Floor glints are a stretched reflection, long toward the camera and narrow across. The decal's local axes are mapped to world space with screen derivatives, so the streak follows any building yaw.
+
+**Corwin**
+- Each room gets one riser, tucked into the corner with wall brackets (it was one per wall).
+- Corridors: one piece in each wall gap between doors (radiator, framed notice, fire-hose cabinet, extinguisher, butt can or folding chair), papers and milk at some doors, and a lit EXIT over the stair door. Corridors go from 1.5 to 3.5 props/m².
+
+**ER bays**
+- New: CRT monitors on wall arms, pillows, step stools, gowns on hooks, call cords, wall diagnostic sets, chart holders, tissue and glove boxes, bedpans and thermometers.
+- New: a glass-front instrument cabinet in trauma, a supply cart, a linen hamper, and a hand-wash sink with notices and a clock.
+- Density goes from 4.4 to 5.9 props/m².
+
+**Triangles, Low tier:** Velvet Moon 43.4k, ER 23.2k, Corwin 43.7k.
+
+## Phone budget, per interior (engine, 3 Dec)
+
+Per resident interior on Low: ≤150k tris, ≤80 draws, ≤16 MB textures (KTX2, lightmaps included), ≤4 dynamic lights with 1 shadowed. I keep my own ≤60k Low tris target.
+
+| Interior | Low tris | Draws (all cells resident; portals cull most) | Textures | Dynamic lights | Shadow candidates (`shade`) | Baked lights |
+|---|---|---|---|---|---|---|
+| Velvet Moon | 43.4k | ~9 | shared 10.5 MB | 0 | 0 | 66 |
+| Bank | 43.0k | ~5 | shared 10.5 MB | 0 | 26 | 62 |
+| ER | 23.4k | ~12 | shared 10.5 MB | 0 | 2 | 22 |
+| Corwin (36 cells) | 44.4k | ~76 (one floor's cells are about 12) | shared 10.5 MB | 0 | 1 | 62 |
+| Precinct | 37.7k | ~11 | shared 10.5 MB | 0 | 0 | 20 |
+| Carmen 5D (28 cells incl. stair) | 25.7k | ~55 (the flat alone is about 10) | shared 10.5 MB | 0 | 4 | 42 |
+
+- **Textures:** every interior shares one 20-layer surface array (albedo plus detail). Each costs 2 × 20 × S² × 4 B: at 512² that is 42 MB, over budget. Low and phones now load 256² (10.5 MB, downsampled from the 512 files). Medium is 512² on desktop and High/Ultra 1024² on desktop. Lighting is baked into vertices, so there are no lightmap textures. KTX2 compression of the array is open for the engine and would cut it further.
+- **Lights:** all interior light is baked, so none is dynamic. Only `shade` lights are shadow candidates; LightOut says the engine promotes the 2 nearest the camera per cell. On Low it should take 1, which keeps the bank's 26 globe pools within budget.
+- **Draws:** the interior material is shared, so each cell costs one opaque and one glass draw, plus doors and models. The Corwin and Carmen's tower stay under 80 only because portal culling keeps a single floor resident.
+
+## The Varelas and Delphine flats, lived-in pass (3 Dec)
+
+Boards: `docs/interiors/varelas_apartment_v1v2.jpg` and `delphine_apartment_v1v2.jpg`. Oversight's references: Franklin's aunt's house and Floyd's apartment.
+
+**Shared helpers in homes.ts**
+- `bedroomExtras`: panelled bed, nightstands with lamps and a book, a chair with a cardigan and folded slacks, a hamper with a shirt spilling out, slippers, curtains, a picture rail and a rosette.
+- `bathExtras`: toilet, medicine cabinet with bottles, towels, shower curtain, mat, hamper, toothbrush glass and toilet roll.
+- `kitchenExtras`: calendar, clock, radio, dishes stacked and drying, glasses, cereal and coffee on the fridge, a fruit bowl and mail on the table.
+- `foyerExtras`: hall tree with coat and hat, telephone bench, runner, shoes by the door and a framed photo.
+
+**Delphine 7C**
+- A console TV with a doily, folded laundry on the sofa, a basket still to fold, magazines by the set, a floor lamp, framed photos over the TV, curtains, and a coffee table when the plan has a dining room.
+- Props/m²: living 10.6, bedroom 8.7, kitchen 11.6, bath 10.9, foyer 3.6.
+- Triangles: 52.3k High / 27.9k Low.
+
+**Varelas 11A**
+- Living room: a console TV, a floor lamp by Eleni's chair, a palm, a drinks cart with metaxa and ouzo, a lace runner with framed photos and a vase on the piano, the Greek paper on the coffee table, worry beads, and curtains.
+- Bedroom: Eleni's icon corner (shelf, icon, a burning red-glass kandili), a dresser with cologne and a jewellery box, a rug, and Nick's suit on a valet stand.
+- Gallery foyer: a console table with a mirror and a vase, a bench, two framed paintings, an urn of umbrellas and walking sticks, and a rug.
+- Props/m²: living 6.7, bedroom 4.7, kitchen 5.3, bath 6.2, foyer 1.4, dining 1.8. The bedroom and the 40 m² gallery foyer are under the homes target of 8. The flat is meant to read sparse and kept, and I have not padded it.
+- Triangles: 68.0k High / 30.6k Low.
+
+**Kit fix:** chenille rows on the bed are a shade lighter than the spread, so they no longer read as stripes.
+
+## Flat fixes and the interior validator (3 Dec)
+
+Boards: `docs/interiors/varelas_apartment_v2v3.jpg` and `delphine_apartment_v2v3.jpg`. The living and bedroom rows use the new opposite-corner camera (`view=cell2:<cell>`); the v2 shots from the first corner showed the bed's foot and missed the clutter.
+
+**Validator** (`src/interiors/validate.ts`)
+- Run it with `npx tsx tools/interiors/validate.ts [ids]` (the default is the art-pass heroes), or add `&validate=1` to a gallery URL for counts in the overlay plus the full list in the console.
+- It works from debug builds, which return every prop box and typed scale records (`Kit.record`).
+- Checks:
+  - **floating:** support propagates from the floor, ceiling and walls, through resting, hanging and side contact; a box with no grounded chain is flagged. Results are sorted biggest first.
+  - **scale:** real-world ranges for lamp shades, beds, nightstands, towels, doors, chairs and sofas.
+  - **camera:** a board camera (cell corners and camera marks) inside or within 10 cm of a prop.
+  - **door:** the closed leaf must lie in its portal (or, for a mid-cell gate, in its cell).
+- The CLI exits with code 1 on any camera, scale or door issue. Floating is advisory.
+
+**Real bugs it found and I fixed**
+- Doors with the leaf on the wrong side of the hinge, so a closed door covered the wall and left the doorway open. Found in every tower flat (bedroom and bath), the Corwin pit, the Arden boiler room, the Varelas & Co. compressor room and the Herald Square passage gate.
+- Theatre seat pans hovering between their standards.
+- Corwin coats hanging 8 cm off their hooks.
+- ER gowns and sharps boxes hung on the curtain line.
+- The ER anesthesia machine floating 10 cm (it now has casters).
+- The bank platform's front rail had no posts.
+- The chandelier ring hung free of its body (now held by six arms).
+- The booth film cans hovered in a staggered stack.
+- Long kitchens: after the counter run was shortened, the radio, dishes and glasses were left standing where no counter was. Caught before render.
+
+**Flats**
+- Beds: no more slat-like chenille rows. They now show a turned-down sheet, the spread over the foot, pillows and a blanket.
+- Lamp shades are true size: 28 cm across, base 13 cm.
+- The shower curtain has folds, rings, a print and a rod, drawn back to the tap end.
+- The sewing machine has a fitted cover.
+- The piano top has a 60 cm runner and standing frames.
+- Long kitchens get a 4.6 m run plus a pantry corner: cupboard, jars, radiator, wall phone, broom and pail.
+- The gallery renders doors closed, as in game; add `?doorsOpen` to show them open.
+
+**Remaining validator counts** (floating is mostly attachment the boxes can't see, such as glass-topped cases)
+- Floating: bank 4, Velvet Moon 77, precinct 5, Carmen 4, Corwin 8, ER 4, Varelas 19, Delphine 1.
+- Camera: only the kitchen opposite-corner views, which stand in the fridge. Boards don't use that camera.
+
+## Scanned plants and validator clean-up (3 Dec)
+
+Board: `docs/interiors/plants_concession_v1.jpg`.
+
+**Plants.** The procedural "folded paper" fronds are gone on Medium and up. `CV.pottedPalm` and the flats' `plantAt` now seat
+a CC0 Poly Haven leaf crown (alpha-masked leaf cards) in the kit urn or terracotta pot:
+
+| Key | Source | Tris | Used for |
+|---|---|---|---|
+| `fern` | fern_02 (variant b) | 2.4k | lobby urns, h >= 1.6 (bank, scale 1.8) |
+| `calathea` | calathea_orbifolia_01 (variant a) | 5.9k | room plants (homes, precinct, bank office) |
+| `fern_small` | fern_02 (variant a) | 0.8k | small sill and table pots |
+| `potted_plant` | potted_plant_04 | 6.1k | tabletop succulent (fetched, not yet placed) |
+
+- `fetchProps.ts` has two new options. `--only k1,k2` merges into the existing manifest and ledger without refetching the rest. A `node` entry keeps one variant of a multi-variant scan, moved to the origin.
+- All four are logged in `docs/licenses/ASSETS.md`.
+- The light-weight scans were the only option. potted_plant_01/02 and pachira are 70–96k tris.
+- Low (phones) keeps the procedural fronds, so the Low tri counts are unchanged.
+
+**Validator.**
+- Every plant records a `plant` box (leaf volume). The camera check now tests board cameras against it; thin tubes and model cards never reached the contact list.
+- Glass boxes are now supports (glass shelves, case tops). They are not reported themselves.
+- Thin glass panes now register their contact.
+
+**Fixes.**
+- Varelas living plant: moved off the board-camera corner to the window wall.
+- Flat kitchens: the run stops 0.45 m short of the corner, with a pedal bin and broom in the gap, so the fridge no longer contains the opposite-corner camera. The cereal box and coffee can follow the fridge.
+- Corwin SRO: the window AC is centred in the sash.
+- Velvet Moon, 77 → 0 floating:
+  - The concession counter stands 0.9 m off the back bar with a staff aisle. The popcorn machine previously hung in the air past the counter's end; it and the cartons now sit on the counter. The lip strip light is on the counter face.
+  - Aisle step lights are on the end standards. `theatreRow` now closes every run with a standard, not only the row's last.
+  - The screen frame has wall brackets.
+
+Validator (High, all art-pass heroes): camera 0, scale 0, door 0. Floating residuals:
+
+| Hero | Floating |
+|---|---|
+| Velvet Moon | 0 |
+| Delphine | 1 |
+| Bank | 4 |
+| Carmen | 4 |
+| ER | 4 |
+| Precinct | 5 |
+| Corwin | 8 |
+| Varelas | 19 |
+
+## Penn Station art pass v2 (3 Dec)
+
+Board: `docs/interiors/penn_station_v1v2.jpg`. Dressing lives in `gen/heroes/pennDress.ts`, called at the end of
+`genPennStation`.
+
+**Concourse**
+- Every clad column carries one of three things:
+  - a backlit ad box with a glowing edge and an AMBIENT brand poster;
+  - a fire extinguisher on its bracket under a red FIRE plate;
+  - a blade direction sign hung from the ceiling, lettered both faces (wayfinding and 7th Ave exit art).
+- Gum and butts gather at the column bases.
+- Litter drifts to the ticket windows, lockers, payphones and gates; the walked middle stays sparse.
+- The waiting rows get luggage, newspapers, the sleepers' cardboard, bags and bottles, and concrete planters at the row ends with fern crowns (CC0 scans on Medium+).
+- Benches face the track gates.
+- A newsstand kiosk stands on the floor: papers, magazine racks, canopy, sign, tube light.
+- About a quarter of the troffers are dead (grey tubes, no light), so the light pools instead of washing evenly.
+
+**Elsewhere**
+- 7th Ave passage: lit poster frames between the shopfronts, trash cans, a grime band at the wall foot, wall-side litter, two sleepers' alcoves.
+- IND platform and mezzanine: trash cans, newspapers, litter, a sleeper.
+- 8th Ave vestibule: a door-width rubber mat.
+
+**Fixes**
+- The 8th Ave stair's lower fluorescent hung a metre below the stair ceiling.
+
+**Validator**
+- `k.floor`, `k.ceiling` and every stair flight now register as validator-only supports, so fixtures under dropped ceilings and rail posts on stairs no longer read as floating. The camera check uses props only.
+- Penn floating went from 76 to 0.
+- Penn is now in the validator CLI's default list.
+
+**Budget:** High 337k tris (v1 317k); Low 105k (v1 92k). That is under the 150k phone cap, but over the interiors' own 60k target. Penn is about 5,200 m² across seven streamed cells, and the largest (the concourse) is 43k on Low.
+
+**Gallery:** the free-fly camera clamps to the terrain, so below-grade heroes need `&lift=14` with an explicit `cam=` (cells taller than 5.5 m skip the corner views).
+
+**Next pass:** ceiling eggcrate depth and stains, crowd slots, a second shop wall on the passage.
+
+## Velvet Moon projector light state (UI request, 3 Dec)
+
+Board: `docs/interiors/velvet_moon_projector_states.jpg`.
+
+- **Switched spill.** `Interiors.screen(id).setPlaying(false)` now drops the screen's spill on the house and the projector beam as well as darkening the screen. That gives UI shot s10, "the empty house from the screen's side, the beam off".
+- **How it works.**
+  - Screen-spill lights carry `LightOut.screen`, and the auditorium cell carries `CellOut.screenLit`.
+  - The bake puts that spill into the cell's window channel (`light.w`, unused there: the auditorium has no windows).
+  - The runtime gives screen-lit cells a look (`screenLook`) whose window colour is the screen's cool spill times the projector state.
+  - The beam shader scales by the same uniform.
+- **Gallery:** `?projector=off` shows the off state.
+- **Screening slots** (UI blocking):
+  - The aisle seat is kept empty and marked as a prop.
+  - `screening_cho` sits one seat in, `screening_lead` beside her.
+  - The `faces_lit_by_screen` camera mark is centred between them.
+
+## Penn Station v3 (oversight 3 Dec: "still a vast, clean, empty floor")
+
+Board: `docs/interiors/penn_station_v2v3.jpg`. The work is in `dressPennV3` in `pennDress.ts`.
+
+**Floor wear at hall scale**
+- Worn traffic lanes run from the 8th Ave connector to each track gate, to the 7th Ave passage and to the LIRR windows. There is also a queue strip in front of the windows.
+- Each lane is three stacked matte strips, stepping only slightly darker toward its middle. A single dark strip read as paint.
+- Two-ring patches break up the terrazzo, and glazed puddles sit at the two mouths.
+
+**Sightline breakers**
+- A back-to-back bank of eight phone booths under a lit sign.
+- A line of parked redcap carts by the gates, some with luggage.
+- A lit gate sign over each stair head, carrying the TRACK art.
+
+**Ceiling depth**
+- Soffit beams on the column lines.
+- Two duct runs with seams and diffusers.
+- Water stains on the tiles.
+
+**Validator and budget:** 0 issues. Low is 111k tris; oversight accepted this hero under the 150k phone cap.
+
+## Penn Station v3.2: shader wear and puddles (oversight 3 Dec: "real wear has no edges")
+
+Board: `docs/interiors/penn_station_v3_wear.jpg`.
+
+The lanes, patches and puddles are now shader decals in the glass (transparent) pass, alongside the beam and glint decals. They are drawn with `k.quad(..., { glass: true })` and need no geometry beyond one quad each.
+
+**`Pat.Wear` (30).** The decal's uv runs along the lane in metres; the length is in `pat.w` and the half-width in `pat.y`.
+- Opacity is a wide Gaussian across the lane. Its centre line and width wander with low-frequency world noise, mid-frequency noise breaks it up, and it fades at the ends.
+- The colour is a darker, lit grime.
+- Opacity rises at grazing angles, where it cancels the floor's polish. That is the reduced-sheen term.
+
+**`Pat.Puddle` (31).** The decal's uv is in metres from its centre; the radius is in `pat.y`.
+- The outline is noisy and wandering, with a thin wet ring around it.
+- The surface is dark water with a sharp Fresnel reflection of the room's baked light, giving a low-roughness look.
+
+**Penn uses them for:**
+- lanes from the 8th Ave connector to the gates, the passage and the LIRR windows;
+- the queue strip;
+- 16 random wear patches;
+- three puddles at the two mouths.
+
+## The Pennsylvanian, art pass v2 (3 Dec)
+
+Board: `docs/interiors/pennsylvanian_v1v2.jpg`. The work is in `hpDress` in `pennsylvanian.ts`.
+
+**Lobby**
+- A coffered ceiling.
+- Pilasters, panel mouldings and a cornice on the three inner walls, skipping the pigeonholes, the gallery opening and the elevators.
+- Sconces.
+- A rug under the seating, with lamp tables at the sofa ends.
+- Brass stanchions at the front desk and a banker's lamp on it.
+- A brass birdcage luggage cart with cases and a hatbox.
+- A hotel directory notice.
+- The palms are now CC0 scanned plants in green-glazed urns. The corner plant moved out of the board camera.
+
+**Ballroom**
+- A coffered ceiling with gilt rosettes, and a stepped gilt cornice.
+- Gilt panel mouldings between the mirrored pilasters.
+- A pleated red drape and valance behind the bandstand.
+- Table settings: napkins, cutlery, candle pairs, an ashtray and a menu card.
+- A waiter's sideboard with plate stacks, and corner plants.
+- The drum toms are on stands.
+
+**Service corridor**
+- Linen shelving, spare banquet chairs, a mop and bucket, a time clock.
+- The carts are on wheels.
+
+**Validator and budget:** 0 issues (it was 11 floating and 1 camera). Low is 54k tris, inside the 60k target. The Pennsylvanian is now in the validator's default list.
+
+## Velvet Moon seats v2 (oversight 3 Dec: "flat maroon slabs")
+
+Board: `docs/interiors/velvet_moon_seats_v1v2.jpg`.
+
+**The seat.** `arch.theatreRow` now builds a 1970s movie-house seat:
+- a lofted back, reclined and bowed toward the sitter, on a wooden rear shell;
+- a rounded cushion (about 12% tipped up, for UI's empty-seat beat) with a darker sat-in patch;
+- worn seats are a darker velour, not black;
+- cast-iron standards (foot, leg, arm bracket) shared between neighbours, with rounded wooden armrests;
+- on aisle ends, an octagonal cast ornament and a brass row plate.
+
+**Cost.** About 170 tris a seat on High, fewer on Medium; Low keeps the box seats. The Velvet Moon is 238k on High and unchanged at 44k on Low.
+
+**Not GPU-instanced.** The house is lit by baked screen spill that the projector switches (`screenLook`). Instanced models are lit by up to two point lights per cell, so they would receive neither the spill nor the switch. This should be revisited once the engine offers per-instance baked light.
+
+**Rows.** Sticky soda spills (small `Pat.Puddle` decals), gum and spilled popcorn under the seats. A red glow from the exit signs. The raked floor, aisle runners, sconces and step lights were already there.
+
+**Reference.** No RDR2 frames are in the board: third-party game captures cannot go into the CC0 repository.
+
+## The Pennsylvanian v3 (oversight 3 Dec: what still read "blockout")
+
+Board: `docs/interiors/pennsylvanian_v2v3.jpg`.
+
+**Lighting.** A darker mood: lobby chandeliers at 1.6 and 2.1, ballroom chandeliers at 2.8. Warm glint pools (`Pat.Glint`) sit under the lobby chandeliers in the marble, and the sconces are stronger. Contact shadows and AO come from the bake.
+
+**Walls.**
+- Lobby: striped paper above the panelled dado.
+- Ballroom: a red trellis damask.
+- The panel mouldings stay.
+
+**Mirrors.** The mirror material is now smoked, antiqued silver: a view-dependent band, foxing spots and a self-lit term carrying the room's light. They were rendering as black slabs.
+
+**Tablecloths.** A draped skirt: a loft whose folds deepen toward a slightly flared hem (32 segments; 16 on Low).
+
+**Seating.**
+- New `civic.chesterfield`: bun feet, a plinth with piping, loose cushions, a back as high as the rolled arms, button tufting.
+- New `civic.clubChair`: rolled arms, a rolled and tufted back, piping, short legs.
+- Both replace the lobby's box sofas and armchairs.
+
+**Floor.**
+- Marble veining at higher contrast: sharp primary veins, fine secondary veins, a cloudy body. This applies to all marble.
+- Black inlay lines on both edges of the red border band.
+- The lobby rug has a patterned field and a knotted fringe (`civic.rug` fringe option; a single strip on Low).
+
+**Validator and budget:** 0 issues. Low is 57k tris.
+
+## Velvet Moon house lights (oversight 3 Dec: "house lights up must read")
+
+Board: `docs/interiors/velvet_moon_house_lights.jpg`.
+
+- **API.** `Interiors.screen(id).setHouseLights(up)` lifts the screen-lit cells' baked house lamps and their glow together (×3.4) and warms the tint: sconces, under-balcony downlights, rosette pendants and step lights.
+- **Independent of the projector.** House up with the projector off is "between shows". House down with the projector on is the show.
+- **Gallery:** `?house=up`.
+- **How it works:** the switch rides on the same `screenLook` as the projector spill (getters on `lampPower` and `lampTint`), so it costs nothing to switch.
+
+## Marble and leather v3.1 (oversight 3 Dec)
+
+Board: `docs/interiors/marble_leather_v31.jpg`. Both changes affect every marble and leather surface in the game.
+
+**Marble (`Pat.Terrazzo` variant 2).**
+- Veins come from domain-warped ridged noise, so they branch and wander.
+- Their width varies along each vein, and a low-frequency mask fades them out. A faint secondary web sits over a warm, cloudy body.
+- Contrast is lower: at most 60% toward the vein tone.
+- The polish term is higher for marble (0.85, against 0.55 for terrazzo), and the lobby's chandelier glints reflect in it.
+
+**Leather (`Pat.Vinyl`).**
+- The leather texture is tiled at 0.2 m, and its luminance modulation is clamped and damped to 22%. It had read as mottled camouflage.
+- Tufted vinyl (variant 0) keeps its diamonds and gains darker creases along the diamond seams and in the button hollows.
+- New variant 1 is plain leather: grain, sheen, and lighter rubbed wear on upward faces such as arm tops and seat fronts. The chesterfields and club chairs use it; their buttons are geometry.
+
+## Fifth Ave tower (lobby and machine-room penthouse), art pass v2 (3 Dec)
+
+Board: `docs/interiors/fifth_ave_v1v2.jpg`.
+
+**Lobby** (a 1908 lobby re-clad in deco bronze in the '30s):
+- Ceiling coffers with bronze rosettes.
+- Marble pilasters with bronze panel mouldings on the side walls.
+- A stepped bronze ziggurat header and fluted jambs on each car.
+- A marble floor with a black border band, and a rubber mat at the doors.
+- A bronze mail chute and box between the cars.
+- A CC0 plant in a bronze urn.
+- An out-of-service sawhorse by car 2, and a flashlight on the doorman's desk.
+
+**Machine room**
+- A lighter machinery green and a brighter battery work light, so the hoists read in the brownout.
+- Brass nameplates, rope slots and an oil can.
+
+**Fixes**
+- Roof dressing could put a chimney through the penthouse. `Kit.roofKeepOut` now lists roof footprints the dressing keeps clear of, and the chimney's fallback spot is skipped if it isn't clear.
+- The penthouse's exterior shell is built under the new `Kit.asArch`, so it no longer reads as a room-sized prop to the validator.
+- `Kit.contact` now keeps cords and poles (any box at least 1.2 cm in some dimension) and drops only hairline wires (thinner than 6 mm in two dimensions). This made the work light's cord a support, and Corwin's floating count fell from 5 to 3.
+
+**Validator and budget:** 0 issues on Fifth Ave, which is now in the default list. Low is 16k tris.
+
+**Next:** the doorman's desk as a real piece; floor marble exposure.
+
+**Fifth Ave v2.1** (board `docs/interiors/fifth_ave_v21_desk.jpg`):
+- The doorman's desk is now a deco reception desk: black marble plinth, walnut body with bronze fluting and a band, an overhanging marble top, bronze end columns, an open logbook and a desk phone.
+- The lobby's marble floor is a step darker, so its veining reads under the emergency light.
+
+## The Commodore's pigeon roof, art pass v2 (3 Dec)
+
+Board: `docs/interiors/pigeon_roof_v1v2.jpg`.
+
+**Dressing** (all on the tar near the coop):
+- Tar patches, puddles (`Pat.Puddle`) and droppings.
+- The coop's regulars on its roof and on the feed bin, with feed scattered in front of the landing board.
+- Burlap feed sacks and a galvanized fountain on a brick.
+- The Commodore's corner: a weathered club chair, a crate table with his radio, and tomato buckets planted with the CC0 small fern on Medium and up.
+- A line of washing.
+
+**Fixes**
+- The tenement's back half-landing bulb hung from nothing; it now has a drop cord from the next landing (`vertical.ts`).
+- The validator skips corner cameras in the generic `floorN` stair halls of walk-ups.
+
+**Gallery**
+- The engine draws a building's roof in the game. The gallery now draws a tar plane at the roof cell's level, so roof heroes stand on something in boards.
+- The dressing's `y` was checked against the building's real top: both are 21.86 here.
+
+**Validator and budget:** 0 issues; the pigeon roof is in the default list. Low is 16k tris.
+
+## The pigeon roof v3, judged in-engine (oversight 3 Dec)
+
+Board: `docs/interiors/pigeon_roof_v3_engine.jpg`. It is shot in the real game with the sky, the city and neighbors' water towers, at golden hour (7:40 pm) and at dusk (8:40 pm) on the game date, June 21.
+
+**How to shoot in-engine:** `?cam=x,y,z,yaw,pitch&time=HH:MM&timescale=0&at=x,z,h&title=0` (world coordinates).
+
+**Shared rock dove** (`src/shared/pigeon.ts`, with `pigeonThree.ts` for three.js):
+- Procedural, so no asset and no licence: a bird silhouette, blue-grey body, paler wings with two dark bars, an iridescent green and purple neck, coral feet.
+- 448 tris on High, 336 on Low.
+- Four poses (stand, peck, preen, flap) share one topology, so they work as morph targets for idles. `createPigeon()` returns a mesh with `morphTargetInfluences` = [peck, preen, flap].
+- `Kit.rawMesh` bakes it into interiors.
+
+**Roof surface**
+- `Kit.polyFloor` lays our own membrane over the footprint (ear-clipped; collinear points are dropped, with a fan fallback).
+- `Pat.Tar` gives it rolled-roofing courses with laps and shadow lines, sun-faded areas, gravel ballast in patches, fresh-tar repairs with noisy edges, and grit.
+- Puddles reflect the sky by time of day: the glass material now has the window-colour uniform.
+
+**Architecture**
+- A brick parapet on every footprint edge, with tar flashing and a stone coping cap, gapped where the chase plank crosses.
+- Cast-iron vent stacks and a hipped wire-glass skylight.
+- The fire escape's gooseneck ladder over the rear parapet.
+
+**Coop**
+- Posts and rails, board walls with gaps and battens, a braced underside, a deep roof with rafter ends.
+- Diagonal chicken wire with real gaps, a wire door, nest boxes, perches, and a bob-wire trap over the landing board.
+- Birds on the board, inside, on the roof and on the tar.
+
+**Validator and budget:** 0 issues. Low is 25k tris.
+
+**Pigeon roof v3.1** (board `docs/interiors/pigeon_roof_v31_engine.jpg`, in-engine at golden hour):
+- The roof membrane's albedo is now weathered grey-brown with a sun-bleached top. It read near-black.
+- Scale check: the shared rock dove measured 0.416 m long, against a real bird's 32 cm. It is now exactly 0.320 m long and 0.220 m tall. The birds read small because they are small at roof distances; close shots show them properly.
+
+## Hotel Arden, art pass v2 (9 Dec)
+
+Board: `docs/interiors/arden_v1v2.jpg`. The lobby already had its lived-in pass at 6.6 props/m².
+
+**Lobby**
+- Rita's bar gets a brass foot rail on brackets and a leather armrest bead.
+- A ceiling fan over the tables, water stains on the tin ceiling, and peeling paper on the side wall.
+- A sagging tufted sofa and a tired CC0 plant by the desk wall.
+
+**Boiler room** (validator, 20 floating to 0)
+- The workbench had no legs; it now stands on four.
+- The boiler kit's feed-water line hung beside the shell; it now has brackets down to it.
+- The valve wheels have stems and spokes. This fixes every boiler that uses `dress.boiler`.
+
+**Validator and budget:** 0 issues; Arden is in the default list. Low is 27k tris.
+
+## Herald Square station, art pass v2 (9 Dec)
+
+Board: `docs/interiors/herald_square_v1v2.jpg`.
+
+**`dressStationHall`** (new in `pennDress.ts`) is Penn's grammar for any rectangular station hall:
+- litter drifting to the long walls and gathering at column feet;
+- newspapers, gum, worn lanes (`Pat.Wear`) and puddles (`Pat.Puddle`);
+- an optional sleeper's corner.
+
+It is applied to the mezzanine, the island platform and the 33rd St passage.
+
+**Mezzanine mid-height:** lit ad frames on the far wall, hung blade signs, trash cans at the columns, and a wall bench.
+
+**Validator**
+- Axis-aligned `k.wall` planes are now supports, so ad frames on the track walls no longer float. This also cleared Corwin's last 3.
+- Closed door leaves are now supports: a padlock on the passage gate, signs on doors.
+
+**Results:** 0 issues on all 14 heroes in the default list; Herald Square is now in it. Low is 26k tris.
+
+## Hotel Arden and Herald Square, v3 (9 Dec, oversight review of v2)
+
+Boards: `docs/interiors/arden_v2v3_r2.jpg`, `docs/interiors/herald_square_v2v3.jpg` (gallery, v2 left, v3 right).
+
+- **Arden.**
+  - Lobby and bar pendants now cast shaded pools; a warm neon spill comes off the bar back; the corners fall off to dark.
+  - The tufted chesterfield is now in view north of the desk run, under a new brass floor lamp (its own pool).
+  - The boiler header valves are rebuilt: a short vertical stem, a bonnet, a gland nut and a spoked handwheel.
+- **Herald Square.**
+  - The mezzanine and track walls carry 14 distinct parody ads from the ambient brand list, each aged: a torn corner, a peeled strip and grime at the foot.
+  - Grime bands and thin water streaks run on the white tile. The token booth is lit inside.
+  - The platform shows its edge strip, the track bed and the third-rail cover. Litter is tabloid-sized, folded or crumpled.
+  - 33rd St passage: the old black shop windows alternate between lit plywood boarding (battens and a posted notice) and tiled ad frames with torn posters. Caged ceiling fixtures cast pools, and every third one is dead.
+- **Gallery.**
+  - Placeholder cards now show the brand name, not the raw id.
+  - The cell view takes `ceye`, `cyaw` and `cpitch` framing overrides.
+- **Validator:** both heroes are at 0 floating, scale, camera and door issues.
+
+## Arden and Herald Square v3.1 (9 Dec, oversight's four v3 follow-ups)
+
+Board: `docs/interiors/arden_herald_v3_v31.jpg` (v3 left, v3.1 right).
+
+- **Arden boiler.**
+  - The "stray rods" were the feed-line brackets. The line used to hang 0.2 m off the shell on long diagonal stays.
+  - The feed line now runs along the shell crown on short saddle straps (`dress.ts boiler`, also used in the Corwin basement).
+  - A close shot shows the valves: handwheel, stem, gland nut and bonnet.
+- **Herald track bed.**
+  - The platform slab is now full depth, so there is no void under the lip.
+  - Track: grey ballast with an oil-dark centre strip, ties under the third rail, and running rails (base, web and a bright head).
+  - The third rail sits on insulator chairs under its board, which rests on brackets.
+  - Fixtures over each track light it, with tabloid litter on the bed.
+  - Herald is now 83k tris on High. That is inside the 150k phone budget but over my own 60k target; the ties and litter are the cost.
+- **Ad variety (gallery stand-ins).**
+  - Six 1970s car-card layouts: type-led, soda bottle, face illustration, cigarette pack with surgeon-general box, airline sky, beer glass.
+  - Each parody brand gets a layout by product category. Titles shrink to fit their column.
+- **"Blown-out stair opening" (mezzanine reverse).**
+  - The white hole was the 33rd St passage mouth cut 7 m off. `k.room` measures x0-wall openings from the z1 end, so it was a hole into nothing, and the real mouth was walled up. Now fixed.
+  - The street stair itself drew nothing usable. `k.stair` with a falling rise collapsed to two giant steps, and the entrance cell box stopped short of the lower flight.
+  - `Kit.stair` now builds descending flights ascending from the far end, on the same footprint. Penn (5 flights) and Corwin (1) benefit.
+  - The street stair flights now sit in the shaft, with dim globes and cool daylight from the door.
+- **Gallery bug found on the way.** The poster hash used a signed shift, so some titles indexed `undefined` and the page hung. Fixed with `>>>`.
+- **Validator:** Arden and Herald are both at 0 floating, scale, camera and door issues.

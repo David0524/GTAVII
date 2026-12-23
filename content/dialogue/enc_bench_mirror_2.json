@@ -1,0 +1,24 @@
+{
+  "id": "dlg.enc_bench_mirror_2",
+  "context": "The woman on the next bench, a compact open in her hand, angled at Sol's board.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chess_shill",
+      "emotion": "innocent",
+      "text": "It's a compact. A lady powders her nose. Is that a crime now?"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chess_hustler",
+      "emotion": "triumphant",
+      "text": "Powder, with the mirror on my rook? Thirty dollars back, the both of you."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.chess_hustler",
+      "emotion": "warm",
+      "text": "Ten for you. Sit down sometime. I'll teach you to lose honest."
+    }
+  ]
+}

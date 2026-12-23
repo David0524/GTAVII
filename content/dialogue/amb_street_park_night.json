@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_park_night",
+  "context": "Bryant Park bench, a sleeper and a reader under one lamp.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.park_sleeper",
+      "emotion": "grumpy",
+      "text": "Turn the page quieter. Some of us got an early bench.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_reader",
+      "emotion": "dry",
+      "text": "Reading's quiet. Snoring isn't. Go back to sleep.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}
