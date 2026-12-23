@@ -95,7 +95,7 @@ npx tsx tools/perf/run.ts --quality=ultra --out=perf-out/<name>
 ```
 
 - For an iPhone, use Safari Web Inspector timelines on the same route. The `__T74` hooks and `?seed=` are the same.
-- The Ultra GPU budget (≈ 11 ms) can only be checked there: SwiftShader has no WebGPU here, and the harness forces WebGL2 (`?webgl=1`).
+- The Ultra GPU budget (≈ 11 ms) can only be checked there: the harness forces WebGL2 (`?webgl=1`). WebGPU does start here on SwiftShader with extra browser flags (docs/perf/spike-bundles.md), which could give CPU figures but not real GPU times.
 
 ### What the user's real-GPU report needs to contain (`?bench=1`)
 
