@@ -128,3 +128,19 @@ Draws per frame, with owner attribution from renderer.info around each renderObj
 - **CORRECTION: this is frame-rate dependent.** The queue drains per frame, so at ~1 fps it stays busy for minutes, at 60 fps perhaps for a second at a time. Section 2b's x2.5 is therefore not a prediction for real desktops. One sampled frame in the walk fell to 906 draws, still about 50% over 9.3.4.
 - Other growth, by owner: world shadow casters 54 -> 515 (hero facades cast 12+ materials each, including neon, wire and sign meshes); crowd shadows 18 -> 83; street furniture shadows 9 -> 65; in the walk's main pass street-light poles 0 -> 81 and world 163 -> 203.
 - Links in play, NG_EMU, 83fe5015: 12 (earlier 9.4 runs 36 and 41). 7 are the parked car `static-car:tiverton` (veh-*-paint-worn-shaped-seehigh, vehicles), 5 are crowd peds' `hairMH` and its shadow (characters).
+
+### Control: ShadowWarmer off (12-23, High, local copies of 83fe5015, one run each)
+`drawby-nowarm-high` = `begin()` disabled. `warmlog-83fe-high` = behaviour unchanged, queue logged every frame, 6 min longer.
+
+| | 9.3.4 | 83fe5015 | 83fe5015, warmer off | warmer off vs 9.3.4 |
+|---|---|---|---|---|
+| play start: shadow + main = total draws | 146 + 457 = 604 | 831 + 468 = 1299 | 250 + 474 = 725 | **+20%** |
+| walk: shadow + main = total | 165 + 457 = 622 | 743 + 646 = 1389 | 250 + 645 = 895 | **+44%** |
+| play median frame, ms | 1017 | 1475 | **1425** | **+40%** |
+| main-loop CPU median, ms | 46.8 | 68.5 | 70.1 | **+50%** |
+
+- **The warmer explains the shadow draws** (831 -> 250) and is confirmed as the cause. It does **not** explain the slower frames or the CPU.
+- **Drain:** from the first cutscene the queue stayed busy for 132 frames (242 s here), peak 83 meshes. Then, over 6 min of standing play: 1, 1, 13, 4, 1, 13, 1 and 19 frames. At 60 fps 132 frames is 2.2 s and 19 frames 0.3 s, if meshes arrive at the same rate per frame; they arrive by game time, so this is an estimate. Each busy frame costs about 580 extra draws.
+- Peds entering the near ring feed it in play: 49 of the 57 jobs in the soak.
+- **Lasting growth, warmer off, by owner:** world shadow casters 54 -> 145 (start) and 62 -> 146 (walk); street-light poles in the main pass 3 -> 83 (walk); world main 163 -> 198 (walk); street furniture main 10 -> 32, shadow 9 -> 21; crowd main 31 -> 50, **crowd shadow 18 -> 27**; parks main 7 -> 18. Traffic shadows fell, 48 -> 27.
+- Triangles did not grow: 4.4 -> 3.3 M at play start, 4.7 -> 4.1 M in the walk.
