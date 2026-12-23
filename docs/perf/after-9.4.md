@@ -7,6 +7,12 @@
 
 Working list. Figures here are the owners' own unless marked PERF; nothing below has been re-measured by PERF yet.
 
+## 9.4 gate decisions (oversight, 12-23)
+- **Draw limits, 9.4 only:** Medium 665, Low 415 (a warning only). High keeps 664 at play start and 685 in the walk, plus up to 30 for near people. CPU, frame, link and memory gates are unchanged: a CPU fail is a fail even if draws pass.
+- **Facades:** only "no neon or light patches in the shadow casters" is for 9.4. The main-pass cut (Medium 35, Low 10), warming per tier and values as uniforms move to 9.5.
+- **vehicle:bancroft:** check on the next head. If the 128 draws repeat, find the cause and send it to vehicles.
+- **Order on the next head:** High, Ultra, Medium, then a short Low check. The bundle spike waits for the gate (spike-bundles.md).
+
 ## Commits
 - vehicles 42d7f70a2 (idle hero GPU buffers drop; expect heroCache <= ~64 MB / ~400 buffers vs 103 MB / 793) + 771643960 (box truck)
 - exteriors b490613f (KTX2 atlases via extAtlas; needs engine line in ExteriorHeroes.material): measure Low atlas bytes (~48 MB -> ~3.1 MB), names ext:*
