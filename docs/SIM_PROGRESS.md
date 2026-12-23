@@ -2512,3 +2512,24 @@ planted in front of him every 12 s, and the tackle.
 
 **vs GTA V / RDR2:** tailing works as in GTA V, with a longer leash and a way to blend in. A tackled man goes down with a fixed
 animation; both of their games use physics for the fall, and he doesn't struggle or try to crawl off.
+
+## The cab chase (hack o6b)
+
+He was caught 3-7 s after the player jumped out of the cab. Now it's 63-71 s on foot, on six seeds, against a scripted player who sprints at
+6 m/s until his stamina goes. What changed in `src/sim/agents.ts`:
+
+- **He looks further:** crosstown blocks are 250 m and he only planned 170 m ahead, so with traffic at a crossing he had nowhere to go and stopped.
+- **He isn't cut off:** a turn counts against him if the player could cut the corner, and so does any way that runs past the player.
+- **Away first:** with someone at his heels, where the mission sends him matters less than getting clear.
+- **No dithering:** he keeps to his choice while he rounds a corner.
+- **A car drawing level:** he stops short and doubles back, and the car has to turn round (event `missionAgent {what: 'doubledBack'}`).
+- **Fresh legs:** 13 s of sprint when the player gets out (was 9).
+
+In the gate: he must last 8 s on foot and be catchable.
+
+**vs GTA V / RDR2:** the length is right for a foot chase in GTA V. Theirs has more in it: fences, alleys, shoved bystanders, a stumble. Ours is
+mostly one long run down a crosstown block, and it goes much the same way on every seed. That's the next thing to improve.
+
+**Shut in at a light:** the runner's car could stand for 43-47 s with a way out in front of it. It had decided to back up, its tail touched a cab
+as it steered, and it kept trying. Now it backs up straight when steering won't fit, and gives up at once if that fails too. Over 24 chases
+(8 seeds, 3 levels) the longest total standing time is 3.7 s.

@@ -130,6 +130,15 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     const w = s.agentStates[0]; (report.tail ??= {})[crowd ? 'close' : 'back'] = { state: w.state, peak: +peak.toFixed(2), ev };
     if (crowd ? w.state !== 'made' : w.state !== 'arrived') problems.push(`tail, player ${crowd ? '4 m' : '24 m'} behind: ${w.state} (notice ${peak.toFixed(2)})`);
   }
+  { // the cab chase: the player drives up beside him, jumps out (1.2 s) and runs. He isn't caught in the first few strides, and he is catchable
+    const o = spots[0][1]!, at = { x: o.x + 10, z: o.z + 9 }, s = await make(20), r = { x: at.x - 4, z: at.z, vx: 0, vz: 0 }; warm(s, at.x, at.z); let out = -1, caught = -1, stam = 100, spent = false, back = 0; s.on('missionAgent', (e) => { if (e.what === 'doubledBack') back++; });
+    s.startAgent({ id: 'f', role: 'quarry', body: 'foot', x: at.x, z: at.z + 12, route: [corner(/^West 38th/, /^(8th|Eighth) Avenue/)!] });
+    for (let k = 0; k < 140 / SIM_DT; k++) { const T = k * SIM_DT, q = s.agentStates[0]; if (!q) break; const dx = q.x - r.x, dz = q.z - r.z, d = Math.hypot(dx, dz) || 1; let v = 0;
+      if (out < 0) { r.x = q.x - 5; /* (the kerb lane, west of his sidewalk) */ v = T < 3 ? 0 : Math.min(12, (T - 3) * 3.5); r.vx = 0; r.vz = Math.abs(dz) > 1 ? Math.sign(dz) * v : 0; if (T > 6 && d < 9) { out = T; r.x += dx / d * 1.6; r.z += dz / d * 1.6; } }
+      else { v = T < out + 1.2 ? 0 : spent ? 3.4 : 6; if (v) stam += (spent ? 2 : -11) * SIM_DT; if (stam <= 0) spent = true; else if (stam > 30) spent = false; r.vx = dx / d * v; r.vz = dz / d * v; if (d < 2.5 && T > out + 1.2) { caught = T; break; } }
+      r.x += r.vx * SIM_DT; r.z += r.vz * SIM_DT; s.setExternalActors(actor(r, out < 0)); s.setView(r.x, r.z, dx, dz); s.update(SIM_DT, { x: r.x, z: r.z }); }
+    report.cab = { jumpedOut: +out.toFixed(1), onFoot: +(caught - out).toFixed(1), doubledBack: back }; if (out < 0 || caught < 0 || caught - out < 8) problems.push(`cab chase: ${JSON.stringify(report.cab)}`);
+  }
   { // tail, someone planted dead in his way every 12 s: he steps round and gets there, the short way (gameplay's M4 o2)
     const s = await make(20), r = { x: -806, z: -1142, vx: 0, vz: 0 }; warm(s, r.x, r.z); let last = 0, near = 0, walked = 0, t = 0;
     s.startAgent({ id: 't', role: 'tail', body: 'foot', oblivious: true, x: -788.8, z: -1136.3, route: [{ x: -606.7, z: -1071.7 }, { x: -605.5, z: -992.1 }] });
