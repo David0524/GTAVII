@@ -28,5 +28,6 @@ test('only being in it counts: not the diner downstairs, not another floor; a ro
   const at = rt.resolve('interior.feld_loft')!, p = (ids: string[], units: string[] = []) => ({ x: at.x, z: at.z, lead: '', inCar: false, interior: 'x', where: { ids, units } });
   assert.equal(rt.inInterior('interior.feld_loft', p(['u.1489_0'])), false, 'a shop at the same address'); assert.equal(rt.inInterior('interior.feld_loft', p(['interior.feld_loft'])), true);
   assert.equal(rt.inInterior('interior.corwin_floor11', p(['interior.corwin_lobby'], ['interior.corwin_floor11'])), false); assert.equal(rt.inInterior('interior.corwin_floor11', p(['interior.corwin_floor11'], ['interior.corwin_floor11'])), true);
-  assert.equal(rt.inInterior('interior.arden_back_stairs', p(['interior.arden_lobby'])), true); assert.equal(rt.inInterior('interior.arden_back_stairs', p(['u.9_0'])), false);
+  // (interiors f26acecf on: the back stairs are a room of their own; before it, being in the Arden is as near as the build can tell)
+  assert.equal(rt.inInterior('interior.arden_back_stairs', p(['interior.arden_lobby'])), !HERO_CHILDREN['interior.arden_back_stairs']); assert.equal(rt.inInterior('interior.arden_back_stairs', p(['u.9_0'])), false);
 });
