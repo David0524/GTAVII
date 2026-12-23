@@ -423,6 +423,11 @@ export class Gameplay {
     const m = this.clock.clock.minutes; const [a, b] = d.hours.map((h) => { const [H, M] = h.split(':').map(Number); return H * 60 + (M || 0); });
     return a <= b ? m >= a && m < b : m >= a || m < b;
   }
+  /** Shut for the night: the prompt says until when, rather than a door that does nothing. Null: open, or no hours on it. */
+  private doorShut(d: DoorInfo): string | null {
+    if (!d.hours || d.hours[0] === d.hours[1] || (d.hours[0] === '00:00' && d.hours[1] === '24:00') || this.doorOpenNow(d)) return null;
+    const [h, m] = d.hours[0].split(':').map(Number); return `Closed. Opens ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h % 24 < 12 ? 'a.m.' : 'p.m.'}`;
+  }
   bindDoors(d: DoorsBinding) { this.doors = d; }
   bindTalk(t: TalkBinding) { this.talkers = t; }
   /** Nearest door within r metres (searches the player's chunk and its neighbours). */
@@ -2190,7 +2195,7 @@ export class Gameplay {
     const t = this.nearestTalkable(p[0], p[2]);
     if (t && !t.ped) return { kind: 'talk', label: `Talk`, target: t.id };
     const d = this.nearestDoor(p[0], p[2]);
-    if (d) return { kind: 'door', label: d.locked ? (this.doorOpenNow(d) ? 'Knock' : 'Locked') : 'Go in', target: d.id };
+    if (d) return { kind: 'door', label: this.doorShut(d) ?? (d.locked ? (this.doorOpenNow(d) ? 'Knock' : 'Locked') : 'Go in'), target: d.id };
     { const sp = this.nearestSpill(p[0], p[2]); if (sp && this.pc.carrying === 'none') { const g = this.spills.get(sp)!; return { kind: 'grabSpill', label: `Grab ${this.goodName(g.good)}`, target: sp }; } }
     { const v = this.vendorNear(p[0], p[2]); if (v && this.pc.carrying === 'none' && this.vendors.open(v, this.economy.nowH()) && !(v.kind === 'monte' && this.copNear(this.vendorPos.get(v.id)!.x, this.vendorPos.get(v.id)!.z, Gameplay.MONTE_LOOKOUT))) return v.kind === 'shoeshine' ? { kind: 'shine', label: `Shine ${this.shinePrice()}¢`, target: v.id } : v.kind === 'monte' ? { kind: 'monte', label: 'Find the lady', target: v.id } : { kind: 'buy', label: 'Buy', target: v.id }; }
     // on foot with nobody to fight and nothing else here: say hello to a passer-by (hold / alt: mouth off)

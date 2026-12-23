@@ -400,6 +400,8 @@ export class MissionRuntime {
     if (!p.interior) return false;
     const tgt = this.where(ref), near = !tgt || Math.hypot(tgt.x - p.x, tgt.z - p.z) < 60;
     if (!ref || !p.where) return near;
+    // ids: the building, the room of it that he is in, the cell. The Corwin's lobby is the building's id too, and the 11th floor is not the lobby
+    if (p.where.ids[0] === ref && p.where.ids[1] !== ref && p.where.ids[1]?.startsWith('interior.')) return false;
     if (p.where.ids.includes(ref)) return true;
     if (p.where.units.includes(ref)) return false;
     // a room this build has is that room and no other: a diner at Feld's address is not his loft on nine (story run, M4)
@@ -552,7 +554,7 @@ export class MissionRuntime {
       if (this.triggered.has(m.id)) continue;
       const held = this.carryOn.blocks(m.id, p.x, p.z, this.absMinute()); // asked every scan: it notices the walk away
       if (m.start.type === 'talk') {
-        const room = [m.start.marker, m.start.at].find((r) => r?.startsWith('interior.')), who = m.start.who;
+        const who = m.start.who, room = [m.start.marker, m.start.at].find((r) => r?.startsWith('interior.')) ?? this.giverRoom(m) ?? undefined;
         // nobody is in two places: he offers one job at a time, and the story comes before any of them
         const other = who && !giver && d < 150 ? [...this.givers].find(([, g]) => g.who === who) : undefined;
         if (other && isMain(m) && this.missions.get(other[0])?.kind === 'side') { other[1].remove(); this.givers.delete(other[0]); }
@@ -657,7 +659,7 @@ export class MissionRuntime {
   /** What a dialogue waits for before it begins: the police off his back, and the player in the room it is set in. */
   private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
     if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
-    const room = o.marker?.startsWith('interior.') ? o.marker : null;
+    const room = this.roomHere(a.def, a.def.objectives.indexOf(o));
     if (!room && this.apart(a, p, dt)) return true;
     if (!room || !this.host.switchLead || this.inInterior(room, p)) return false; // (a host without leads and rooms: tests, tools)
     const at = this.where(room); if (!at) return false;
@@ -771,6 +773,35 @@ export class MissionRuntime {
   }
   private letPeopleGo() { const s = this.staged; this.staged = null; s?.release(); }
   /** where the job is by objective `i`: the last place an objective before it went to, else its start */
+  /**
+   * The room a scene, a fight or a wait takes place in, whether content says it or only means it: its own marker; the place
+   * narrative staged it at; else the room the job has just gone into, as long as nothing since has led out of it. 48 steps of
+   * the main story name no room ("Stop the stick-up at the desk") and played on the sidewalk if that is where he stood.
+   */
+  private roomHere(m: MissionDef, i: number): string | null {
+    const inside = (r?: string) => (r?.startsWith('interior.') ? r : null), o = m.objectives[i]; if (!o || !['dialogue', 'combat', 'wait'].includes(o.type)) return null;
+    const own = o.marker ?? o.at ?? o.to; if (own) return inside(own);
+    const st = o.type === 'dialogue' ? this.host.staging?.(m.id, o.id)?.place : undefined; if (st) return inside(st);
+    for (let k = i - 1; k >= 0; k--) {
+      const q = m.objectives[k], w = q.marker ?? q.at ?? q.to;
+      if (q.type === 'enter_interior') return inside(q.marker ?? q.to ?? q.at);
+      if (!['dialogue', 'combat', 'wait', 'photo'].includes(q.type)) return null; // a walk, a drive, a chase: out of doors again
+      if (w) return inside(w);
+    }
+    return m.start.type === 'enter_interior' ? inside(m.start.marker) ?? inside(m.start.at) : null;
+  }
+  /** a fight or a wait that belongs in a room, and he is not in it yet: the marker sends him in, its clock stands, its words come back once he is */
+  private outside(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
+    if (!this.roomHere(a.def, a.idx)) return false;
+    if (this.notYet(a, o, p, dt)) { a.t = 0; return true; }
+    if (a.said) { a.said = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id, hint: o.hint, teach: o.teach }); }
+    return false;
+  }
+  /** Whoever gives a job at a building's address but tells it in a room there waits in the room: Mr. Feld in his loft, not on the sidewalk below it. */
+  private giverRoom(m: MissionDef): string | null {
+    const o = m.objectives[0], room = o?.type === 'dialogue' ? this.roomHere(m, 0) : null, st = room ? this.host.staging?.(m.id, o.id) : null, a = this.where(m.start.at), b = this.where(room ?? undefined);
+    return room && this.host.room && a && b && Math.hypot(a.x - b.x, a.z - b.z) < 90 && (!st?.people || st.people.some((q) => q.who === m.start.who)) ? room : null;
+  }
   private placeBefore(m: MissionDef, i: number): string | undefined {
     for (let k = i - 1; k >= 0; k--) { const q = m.objectives[k], w = q.type === 'enter_interior' ? q.marker ?? q.to ?? q.at : q.route?.at(-1) ?? q.to ?? q.at ?? q.marker; if (w && this.where(w)) return w; }
     return [m.start.marker?.startsWith('interior.') ? m.start.marker : undefined, m.start.at, m.start.marker].find((r) => this.where(r));
@@ -916,6 +947,7 @@ export class MissionRuntime {
       case 'goto': done = near(o.radius ?? 15); break;
       case 'enter_interior': done = this.inAnyInterior([o.to, o.marker, o.at], p); break;
       case 'wait':
+        if (!a.asked && this.outside(a, o, p, dt)) return; // waiting at the desk is done at the desk
         if (!o.until && o.seconds) { done = this.waited(a, o, p, dt); break; }
         // once per objective: ask (UI waitPrompt) or, headless, skip after 2 s
         if (o.until && a.t > 2 && !a.asked && this.host.waitTo && !inWindow(this.host.clock().minutes, [o.until, o.until])) {
@@ -931,6 +963,7 @@ export class MissionRuntime {
       case 'deliver': case 'follow': case 'escort': case 'evade': done = tgt ? near(o.radius ?? 20) : a.t > 3; break;
       case 'combat':
         if (this.host.combatBegin) {
+          if (!this.combatLive && a.spawnT === undefined && this.outside(a, o, p, dt)) return; // the fight at the desk is at the desk
           if (!this.combatLive && (a.spawnT === undefined || this.retryDue(a))) {
             a.spawnT ??= a.t + SPAWN_RETRY_S;
             this.combatLive = this.host.combatBegin(o, this.nudged(a, tgt));
