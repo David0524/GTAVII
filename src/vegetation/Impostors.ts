@@ -113,7 +113,17 @@ export class Impostors {
         cp.bark.material = pass === 'albedo' ? m.barkAlbedo : m.barkNormal; cp.leaves.material = pass === 'albedo' ? m.leafAlbedo : m.leafNormal;
       }
       renderer.setRenderTarget(rt); renderer.setClearColor(c, 0);
+      // the depth buffer only serves this one render: own it explicitly and free it straight after, so a bake holds one
+      // depth buffer at a time and none afterwards
+      const depth = new THREE.DepthTexture(W, H, renderer.reversedDepthBuffer ? THREE.FloatType : THREE.UnsignedIntType);
+      rt.depthTexture = depth;
       renderer.render(scene, cam);
+      renderer.setRenderTarget(prev.rt);
+      rt.depthTexture = null; rt.depthBuffer = false; // false: nothing may allocate it again (the atlases are only sampled now)
+      // WebGL2: three (r187) keeps the target's framebuffer, and a texture attached to a live framebuffer keeps its memory
+      // after deleteTexture, so the framebuffer goes first (three makes a new one if the target is ever drawn to again)
+      (renderer.backend as unknown as { textureUtils?: { deallocateRenderBuffers?(rt: THREE.RenderTarget): void } }).textureUtils?.deallocateRenderBuffers?.(rt);
+      depth.dispose();
     }
     renderer.setRenderTarget(prev.rt); renderer.autoClear = prev.autoClear; renderer.setClearColor(prev.clear, prev.alpha); renderer.toneMapping = prev.tone;
     this.buildMaterial(rows, px);
