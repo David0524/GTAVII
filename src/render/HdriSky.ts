@@ -61,10 +61,12 @@ export class HdriSky {
 
   /** `dir`: a subfolder of the keyframe images; Low loads the 1024x256 set in low/ (tools/textures/sky_low.py) */
   constructor(private base: string, private dir = '') {
-    const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
-    blank.needsUpdate = true;
+    // two, never one: three merges texture nodes that hold the same texture when a material is compiled, and the sky then
+    // shows one photograph for both halves of every later cross-fade (a game begun at noon had no afternoon clouds)
+    const blank = () => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); t.needsUpdate = true; return t; };
+    const none = this.none = blank();
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, transparent: true, fog: false });
-    this.nodeA = texture(blank); this.nodeB = texture(blank);
+    this.nodeA = texture(blank()); this.nodeB = texture(none);
     const { rgb, band } = this.radiance(normalize(positionLocal), true);
     m.colorNode = rgb;
     m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
@@ -100,7 +102,7 @@ export class HdriSky {
     return { rgb: seen ? col.add(vec3(this.sunDisc as any).mul(disc.add(glow))) : col, band };
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private nodeA: any; private nodeB: any;
+  private nodeA: any; private nodeB: any; private none: THREE.Texture;
 
   private get(id: string): THREE.Texture | null {
     const c = this.cache.get(id);
@@ -138,7 +140,7 @@ export class HdriSky {
     for (const [id, tx] of this.cache) if (!keep.has(id) && tx !== 'loading' && id !== this.curA && id !== this.curB) { tx.dispose(); this.cache.delete(id); }
     const ready = !!(ta && tb);
     if (ready && (this.curA !== a.id || this.curB !== b.id)) {
-      this.nodeA.value = ta; this.nodeB.value = tb; this.curA = a.id; this.curB = b.id; this.dirty = true;
+      this.nodeA.value = ta; this.nodeB.value = tb === ta ? this.none : tb; /* (t is 0 then) */ this.curA = a.id; this.curB = b.id; this.dirty = true;
     }
     // level: the analytic sky's mean, but soft-limited once exposed (x / (1 + x / knee)). The analytic noon sky is
     // several stops hotter than its twilight and blooms the whole frame white; a photographed noon sky reads blue.
