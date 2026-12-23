@@ -1251,7 +1251,15 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       return geo;
     };
     // foam under vinyl has no square edges: every edge of the box rolls over a radius
-    const soften = (geo: THREE.BufferGeometry, w: number, h: number, dp: number, r: number) => {
+    // (the mesh's rows bunch up in the rounding, 3 to a radius: the flat between needs few)
+    const soften = (w: number, h: number, dp: number, r: number, nx: number, ny: number, nz: number) => {
+      const geo = new THREE.BoxGeometry(w, h, dp, nx, ny, nz);
+      const bunch = (x: number, size: number, n: number) => {
+        const k = Math.round((x / size + 0.5) * n), t = Math.min(k, n - k), hs = size / 2;
+        const from = t <= 3 ? hs - r * (1 - Math.cos((t / 3) * Math.PI / 2)) : (hs - r) * (1 - (t - 3) / (n / 2 - 3));
+        return k * 2 < n ? -from : from;
+      };
+      { const q = geo.getAttribute('position'); for (let i = 0; i < q.count; i++) { q.setY(i, bunch(q.getY(i), h, ny)); q.setZ(i, bunch(q.getZ(i), dp, nz)); } }
       const p = geo.getAttribute('position'), v = new THREE.Vector3(), c = new THREE.Vector3(), half = new THREE.Vector3(w / 2 - r, h / 2 - r, dp / 2 - r);
       for (let i = 0; i < p.count; i++) {
         v.fromBufferAttribute(p, i); c.copy(v).clamp(half.clone().negate(), half); v.sub(c);
@@ -1260,7 +1268,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       }
       return geo;
     };
-    if (hero) b.add('seat', sagGeo(seamUV(soften(new THREE.BoxGeometry(hw * 2, 0.15, 0.52, 64, 8, 32), hw * 2, 0.15, 0.52, 0.045).translate(0, belt - 0.24, back - 0.27), (_x, _y, z) => clamp(1 - (back - 0.07 - z) / 0.08, 0, 1))), new THREE.Matrix4());
+    if (hero) b.add('seat', sagGeo(seamUV(soften(hw * 2, 0.15, 0.52, 0.045, 48, 6, 18).translate(0, belt - 0.24, back - 0.27), (_x, _y, z) => clamp(1 - (back - 0.07 - z) / 0.08, 0, 1))), new THREE.Matrix4());
     else b.box('seat', 0, belt - 0.24, back - 0.27, hw * 2, 0.15, 0.52); // cushion (mostly below the belt)
     // the back's top leans 0.06 m rearward: check the glass there, keep 7 cm of clearance
     const bottom = belt - 0.25, top = Math.min(belt + 0.33, ghTop(back + 0.06) - 0.07);
@@ -1274,7 +1282,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       for (let i = 0; i < p.count; i++) { const t = clamp((p.getY(i) + hb / 2) / hb, 0, 1); p.setX(i, p.getX(i) * lerp(1, kTop, t * t)); }
       p.needsUpdate = true; geo.computeVertexNormals(); return geo;
     };
-    if (hero) b.add('seat', taper(seamUV(soften(new THREE.BoxGeometry(hw * 2, hb, 0.13, 64, 24, 8), hw * 2, hb, 0.13, 0.05), (_x, y) => clamp(1 - (y + hb / 2) / 0.08, 0, 1))), backM.clone());
+    if (hero) b.add('seat', taper(seamUV(soften(hw * 2, hb, 0.13, 0.05, 48, 10, 6), (_x, y) => clamp(1 - (y + hb / 2) / 0.08, 0, 1))), backM.clone());
     else b.add('seat', taper(new THREE.BoxGeometry(hw * 2, hb, 0.13, 6, 4, 1)), backM.clone());
     if (hero) {
       // tuck-and-roll: each passenger's panel is a row of sewn rolls running across the seat, with a
