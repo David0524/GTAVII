@@ -450,7 +450,7 @@ export class CinematicPlayer {
     if (this.castShot !== si) { this.castShot = si; if (this.recast) { this.recast = false; for (const id of Object.keys(this.scene!.cast ?? {})) this.host.actors?.despawn(id); this.spawnActors(); } }
     const gp = this.gameplayPose(), joins = !!gp && !!(shot.camera?.fromGameplay || shot.camera?.toGameplay);
     const pose = tl.camera(this.t, joins ? { ...gp!, apart: this.isApart(shot, gp!.pos) } : gp); this.pose = pose;
-    this.aimAtHead(pose, kindOf(shot.type));
+    if (!shot.camera?.free) this.aimAtHead(pose, kindOf(shot.type));
     const cam = this.cam;
     if (cam) {
       cam.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);

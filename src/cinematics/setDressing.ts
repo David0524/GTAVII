@@ -212,7 +212,17 @@ function beer(): THREE.Object3D {
   const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.0365, 0.036, 0.008, 20), new THREE.MeshStandardMaterial({ color: 0xf3ead2, roughness: 0.95 })); foam.position.y = 0.09; g.add(foam);
   const ear = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.007, 8, 18, Math.PI), glass); ear.rotation.z = -Math.PI / 2; ear.position.set(0.038, 0.068, 0); g.add(ear); return g;
 }
-const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer };
+/** The stock count (m18): a clipboard with the ruled sheet, most of its rows struck through. Lies in local x/z, the clip at -z. */
+function clipboard(): THREE.Object3D {
+  const g = new THREE.Group(), board = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.004, 0.32), new THREE.MeshStandardMaterial({ color: 0x6a4a2c, roughness: 0.75 })); g.add(board);
+  const tex = canvasTex(420, 580, (x) => { x.fillStyle = '#efe8d2'; x.fillRect(0, 0, 420, 580); x.fillStyle = '#2a2a30'; x.font = 'bold 24px "Courier New", monospace'; x.fillText('COLD STORAGE  COUNT', 26, 44); x.strokeStyle = 'rgba(70,90,150,0.45)';
+    x.font = 'italic 21px Georgia, serif'; ['Mink, full', 'Mink, stole', 'Persian lamb', 'Beaver', 'Fox', 'Muskrat', 'Sable', 'Seal', 'Raccoon', 'Broadtail', 'Nutria', 'Squirrel'].forEach((t, i) => { const y = 92 + i * 36; x.beginPath(); x.moveTo(20, y + 9); x.lineTo(400, y + 9); x.stroke(); x.fillStyle = '#23304e'; x.fillText(t, 26, y); x.fillText(String([140, 96, 118, 82, 74, 90, 22, 41, 60, 38, 77, 62][i]), 250, y); x.fillStyle = '#a02a20'; x.fillText(String([61, 40, 52, 38, 31, 44, 3, 17, 33, 12, 48, 33][i]), 330, y); });
+    x.strokeStyle = '#a02a20'; x.lineWidth = 4; x.strokeRect(318, 536, 76, 34); x.font = 'bold 25px Georgia, serif'; x.fillText('412', 332, 562); x.fillStyle = '#23304e'; x.fillText('900', 246, 562); });
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.205, 0.283), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); sheet.rotation.x = -Math.PI / 2; sheet.position.set(0, 0.0026, 0.012); g.add(sheet);
+  const clip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.012, 0.03), new THREE.MeshStandardMaterial({ color: 0x9a9a96, roughness: 0.35, metalness: 0.5 })); clip.position.set(0, 0.007, -0.145); g.add(clip);
+  const hold = new THREE.Group(); g.rotation.x = 0.55; hold.add(g); return hold;
+}
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer, 'prop:clipboard': clipboard };
 
 /** Split a scene's props: the ones built here, and the rest (for the engine). */
 export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {

@@ -624,6 +624,34 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       },
     };
   },
+  /**
+   * M18 "The count": the fur vault behind the dock (probed: x -465.39..-461.74, the door's opening x -462.24..-463.44 at
+   * z -610.1, deeper is -z; rails at x -462.19, -463.56 and -464.94 with the aisle between the first two). Yiannis in the
+   * aisle with his clipboard, Nick just inside, Eleni in the doorway.
+   */
+  m18_the_count: () => {
+    const Y = -0.63, yi: Mark = { at: [-462.87, -614.0], y: Y }, nick: Mark = { at: [-463.1, -612.05], y: Y, second: true }, eleni: Mark = { at: [-462.8, -610.65], y: Y, second: true };
+    const board: V3 = [-462.88, r2(Y + 1.14), -613.68];
+    const Yi = (extra: Record<string, unknown> = {}) => actor(yi, nick, 'idle_relaxed', 'nick', { ik: [{ t: 0, chain: 'hand_l', at: [r2(board[0] + 0.13), r2(board[1] - 0.05), r2(board[2] - 0.08)], blend: 0 }, { t: 0, chain: 'hand_r', at: [r2(board[0] - 0.13), r2(board[1] - 0.03), r2(board[2] - 0.08)], blend: 0 }], ...extra });
+    const N = (extra: Record<string, unknown> = {}) => actor(nick, yi, 'idle_relaxed', 'yiannis', extra), E = (extra: Record<string, unknown> = {}) => actor(eleni, yi, 'idle_relaxed', 'nick', extra);
+    return {
+      interior: 'interior.varelas_office', anchor: { x: yi.at[0], z: yi.at[1] },
+      cast: { yiannis: { cast: 'char.yiannis_doukas', height: 1.72 }, nick: { cast: 'char.nick_varelas', height: 1.8 }, eleni: { cast: 'char.eleni_varelas', height: 1.65 } },
+      props: [{ kind: 'prop:clipboard', at: { x: board[0], y: board[1], z: board[2] }, heading: Math.PI }], // reading from his side
+      shots: {
+        // high in the corner by the door, over the two of them, down the vault to the old man
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-465.0, r2(Y + 2.35), -610.5], look: [-463.0, r2(Y + 1.05), -613.9], lensMm: 24, focusM: 4, fStop: 5.6 }, { t: 5, pos: [-464.9, r2(Y + 2.25), -610.7], look: [-463.0, r2(Y + 1.05), -613.9], lensMm: 24, focusM: 3.8, fStop: 5.6, ease: 'linear' }] },
+          actors: { yiannis: Yi({ look: [{ t: 0, at: board, blend: 0 }, { t: 3.4, at: { actor: 'nick' }, blend: 0.6 }] }), nick: N(), eleni: E() }, cards: [{ t: 1.1, text: 'Varelas & Co. · 3:05 AM', style: 'lower', seconds: 2.6 }] },
+        // his hands on the count, then his face with it
+        s2: { camera: { free: true, keys: [{ t: 0, pos: [-462.62, r2(Y + 1.62), -612.5], look: [board[0], r2(Y + 1.14), r2(board[2] - 0.05)], lensMm: 85, focusM: 1.3, fStop: 4 }, { t: 2.2, pos: [-462.62, r2(Y + 1.62), -612.5], look: [board[0], r2(Y + 1.14), r2(board[2] - 0.05)], lensMm: 85, focusM: 1.3, fStop: 4, ease: 'linear' },
+            { t: 3.6, pos: [-462.62, r2(Y + 1.6), -612.5], look: [yi.at[0], r2(Y + 1.54), yi.at[1]], lensMm: 85, focusM: 1.52, fStop: 2.8, ease: 'inOut' }, { t: 9.4, pos: [-462.64, r2(Y + 1.6), -612.56], look: [yi.at[0], r2(Y + 1.54), yi.at[1]], lensMm: 85, focusM: 1.46, fStop: 2.8, ease: 'linear' }] },
+          actors: { yiannis: Yi({ look: [{ t: 0, at: board, blend: 0 }, { t: 2.4, at: { actor: 'nick' }, blend: 0.7 }], expr: [{ t: 2.4, name: 'sad', w: 0.35, blend: 0.6 }] }), nick: N(), eleni: E() } },
+        s3: { camera: { keys: shot('close', nick, yi, -1, 85, 5.2, { push: 0.08 }) }, actors: { yiannis: Yi(), nick: N({ look: [{ t: 0, at: { actor: 'yiannis' }, blend: 0 }, { t: 1.2, at: [-463.56, r2(Y + 1.2), -613.6], blend: 0.8 }], expr: [{ t: 0, name: 'sad', w: 0.3, blend: 0 }, { t: 0, name: 'brow_furrow', w: 0.35, blend: 0 }] }), eleni: E() } },
+        s4: { cross: true, film: { fadeOut: 1.4 }, camera: { toGameplay: true /* under the fade */, keys: [{ t: 0, pos: [-463.35, r2(Y + 1.5), -612.95], look: [eleni.at[0], r2(Y + 1.45), eleni.at[1]], lensMm: 50, focusM: 2.4, fStop: 2.8 }, { t: 5, pos: [-463.2, r2(Y + 1.5), -612.8], look: [eleni.at[0], r2(Y + 1.47), eleni.at[1]], lensMm: 50, focusM: 2.2, fStop: 2.8, ease: 'linear' }] },
+          actors: { yiannis: Yi(), nick: { ...N(), keys: [{ t: 0, x: -464.1, z: -612.4, y: Y, heading: r2(facing([-464.1, -612.4], eleni.at)) }], look: [{ t: 0, at: { actor: 'eleni' }, blend: 0 }] }, eleni: E() } },
+      },
+    };
+  },
   m02_shipmate: () => {
     const Y = 46.2;
     // (probed: room 1112 x -273.96..-271.08, z -679.42..-675.62; its passage x -273.53..-272.52 runs to the corridor door at z -686.15)
