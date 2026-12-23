@@ -463,3 +463,16 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Gate:** 118 entries down to 71. One named exception: M1's witness. If he can't be placed it counts as the call being made, the worse outcome for the player, and is logged.
 - **Tested headless only.** Not yet played in the built game.
 - **Left, 71:** photo 20, chase/follow/evade 33, fail rules 15 (`target_lost` 8, `spotted` 4, `caught` 2, the_car's timer), deliver 1, escort 1, rhythm 1.
+
+## 2026-12-23: 34. Dialogue conditions and effects were ignored; M29 played all four endings (P1)
+
+- **Patch:** `docs/requests/patches/34_dialogue_conditions.patch`, after 31 to 33. Also on `claude/gameplay-74-missions`.
+- **What was wrong:** the mission runner read only `if` and `goto` on a line, and only `goto` and `setFlags` on a choice.
+  - `requires` on 40 lines in 7 scenes was ignored. In M29's hand-over all four endings played one after another, and M32's last scene said every version of each line.
+  - `requires` on 8 choices was ignored, so an ending could be picked without earning it.
+  - Changes in how characters feel about each other (55 choices, 8 lines) and flags set by lines (9) never happened.
+- **Now:** all of these are read. A closed choice stays on screen, greyed, with narrative's reason. A test fails if content uses a condition the runner doesn't know.
+- **Also fixed:** after a failed retry, the next job didn't save its own checkpoint.
+- **Not read yet:** `bluffOk` on M20's washroom choices. `ifGrade` plays the "B" lines until the rhythm game has a screen.
+- **For whoever wires cutscenes into missions:** CinematicPlayer shows choices without their `requires`. Today the game itself starts only m01_opening, so nothing is affected yet, but m29_the_choice would let the player pick any ending.
+- **Tested headless only,** on the shipped dialogue files.
