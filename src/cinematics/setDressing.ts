@@ -174,7 +174,45 @@ function medal(): THREE.Object3D {
   for (let i = 0; i < 80; i++) { const s = i < 40 ? -1 : 1, u = (i % 40) / 39; beads.setMatrixAt(i, m4.makeTranslation(s * (0.002 + 0.05 * u), 0.019 + 0.105 * u, -0.004 + 0.012 * Math.sin(u * 2))); } g.add(beads);
   return g;
 }
-const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal };
+/** Delphine's photograph (m07 s5a): Mayhew and a man in a good suit over lunch, shot across a hotel dining room. 5x7 glossy, reading from local +z. */
+function photograph(): THREE.Object3D {
+  const tex = canvasTex(512, 366, (x) => {
+    x.fillStyle = '#ece9e2'; x.fillRect(0, 0, 512, 366); x.save(); x.beginPath(); x.rect(18, 18, 476, 330); x.clip();
+    const bg = x.createLinearGradient(0, 18, 0, 348); bg.addColorStop(0, '#6e6c68'); bg.addColorStop(0.55, '#4a4845'); bg.addColorStop(1, '#2a2927'); x.fillStyle = bg; x.fillRect(0, 0, 512, 366);
+    for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#8b8984' : '#5a5854'; x.fillRect(20 + i * 82, 18, 38, 150); } // drapes and columns
+    x.fillStyle = '#d8d5cd'; x.beginPath(); x.ellipse(256, 316, 220, 62, 0, 0, 7); x.fill(); // the cloth
+    const man = (cx: number, suit: string, hair: string, turn: number) => {
+      x.fillStyle = suit; x.beginPath(); x.moveTo(cx - 74, 318); x.quadraticCurveTo(cx - 70, 206, cx - 20, 192); x.lineTo(cx + 20, 192); x.quadraticCurveTo(cx + 70, 206, cx + 74, 318); x.fill();
+      x.fillStyle = '#e8e4dc'; x.beginPath(); x.moveTo(cx - 13, 192); x.lineTo(cx + 13, 192); x.lineTo(cx + turn * 4, 246); x.fill(); x.fillStyle = '#26241f'; x.fillRect(cx - 4 + turn * 2, 198, 8, 46);
+      x.fillStyle = '#b9b3a8'; x.beginPath(); x.ellipse(cx + turn * 4, 156, 27, 35, 0, 0, 7); x.fill(); x.fillStyle = hair; x.beginPath(); x.ellipse(cx - turn * 2, 136, 30, 22, 0, Math.PI, 0); x.fill();
+      x.fillStyle = 'rgba(30,28,25,0.75)'; for (const e of [-9, 9]) x.fillRect(cx + turn * 9 + e - 4, 150, 8, 4); x.fillRect(cx + turn * 10 - 8, 172, 16, 3); };
+    man(168, '#57534c', '#cfcac0', 1); man(346, '#22211f', '#3a3833', -1);
+    for (const [gx, gy] of [[232, 286], [292, 292]]) { x.fillStyle = 'rgba(245,243,238,0.8)'; x.fillRect(gx - 7, gy - 24, 14, 26); } x.fillStyle = '#f4f1ea'; x.beginPath(); x.ellipse(200, 312, 30, 9, 0, 0, 7); x.ellipse(322, 316, 30, 9, 0, 0, 7); x.fill();
+    x.fillStyle = 'rgba(0,0,0,0.5)'; x.beginPath(); x.ellipse(40, 372, 130, 96, 0, 0, 7); x.fill(); x.restore(); // somebody's shoulder, near the lens
+  });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.178, 0.0008, 0.127), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.22 })), g = new THREE.Group(); g.add(m); return g;
+}
+/** Half the week and the list (m07 s6): a bank envelope with the edge of the bills showing, a folded sheet of names on it. */
+function payEnvelope(): THREE.Object3D {
+  const g = new THREE.Group(), box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, r = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.y = r; g.add(m); };
+  const bill = canvasTex(256, 110, (x) => { x.fillStyle = '#c9d0b4'; x.fillRect(0, 0, 256, 110); x.strokeStyle = '#3f5a3c'; x.lineWidth = 5; x.strokeRect(6, 6, 244, 98); x.fillStyle = '#3f5a3c'; x.font = 'bold 30px Georgia, serif'; x.fillText('20', 14, 38); x.fillText('20', 206, 98); x.beginPath(); x.ellipse(128, 55, 26, 34, 0, 0, 7); x.stroke(); });
+  const list = canvasTex(256, 360, (x) => { x.fillStyle = '#f0ead6'; x.fillRect(0, 0, 256, 360); x.fillStyle = 'rgba(90,80,60,0.18)'; x.fillRect(0, 178, 256, 5); x.fillStyle = '#23304e'; x.font = 'italic 21px Georgia, serif';
+    ['Golden Room  200', 'Bauer  150', 'Kelleher  175', 'Lucky Star  100', 'Zorba  225', 'Two Brothers  90', 'Pigalle  300', 'Ruby\'s  120'].forEach((t, i) => x.fillText(t, 20, 42 + i * 40)); });
+  const manila = new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.85 });
+  for (let i = 0; i < 3; i++) box(0.156, 0.0014, 0.066, new THREE.MeshStandardMaterial({ map: bill, roughness: 0.8 }), 0.03 + i * 0.006, 0.0035 + i * 0.0015, 0.002 * i, i * 0.03);
+  box(0.165, 0.009, 0.09, manila, 0, 0.0045, 0); box(0.085, 0.0012, 0.12, new THREE.MeshStandardMaterial({ map: list, roughness: 0.9 }), -0.085, 0.0105, 0.035, 0.35);
+  return g;
+}
+/** A mug of beer, two thirds down. */
+function beer(): THREE.Object3D {
+  const g = new THREE.Group(), glass = new THREE.MeshStandardMaterial({ color: 0xdfe6e4, roughness: 0.08, transparent: true, opacity: 0.32, side: THREE.DoubleSide });
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.13, 20, 1, true), glass); cup.position.y = 0.065; g.add(cup);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.012, 20), glass); base.position.y = 0.006; g.add(base);
+  const ale = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.034, 0.075, 20), new THREE.MeshStandardMaterial({ color: 0xc98a24, roughness: 0.25, emissive: 0x4a2a04, emissiveIntensity: 0.35 })); ale.position.y = 0.05; g.add(ale);
+  const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.0365, 0.036, 0.008, 20), new THREE.MeshStandardMaterial({ color: 0xf3ead2, roughness: 0.95 })); foam.position.y = 0.09; g.add(foam);
+  const ear = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.007, 8, 18, Math.PI), glass); ear.rotation.z = -Math.PI / 2; ear.position.set(0.038, 0.068, 0); g.add(ear); return g;
+}
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer };
 
 /** Split a scene's props: the ones built here, and the rest (for the engine). */
 export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {
