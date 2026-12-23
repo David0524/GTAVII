@@ -59,7 +59,7 @@ for (const [name, h] of Object.entries(SLICE)) test(`slice building ${name} is p
 });
 
 test("Penn Station's 7th Ave stair comes up beside 7th Avenue", () => {
-  const cuts = fs.readdirSync('public/data/interiors/below').flatMap((f) => (JSON.parse(fs.readFileSync(`public/data/interiors/below/${f}`, 'utf8')) as { cutouts: { interior: string; poly: [number, number][] }[] }).cutouts).filter((c) => c.interior === 'interior.penn_station_concourse');
+  const cuts = (JSON.parse(fs.readFileSync('public/data/interiors/below.json', 'utf8')) as { cutouts: { interior: string; kind: string; poly: [number, number][] }[] }).cutouts.filter((c) => c.interior === 'interior.penn_station_concourse' && c.kind === 'subway_stair');
   assert.equal(cuts.length, 1);
   for (const [x, z] of cuts[0].poly) { const s = near('7th Avenue', x, z); assert.ok(s.d > 9 && s.d < 16 && x < s.x, `(${x}, ${z}) is ${s.d.toFixed(1)} m from 7th Avenue`); }
 });
