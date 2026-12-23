@@ -679,3 +679,10 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Seen in the browser:** 61 and 62 in a full run of M1 (seed 1974), played without a skipped step or a jump. 63 is being played now.
 - **Checked:** 848 tests, 842 pass, 0 fail; tsc clean.
 - **On the combined set** (engine b24863fa, interiors 5af3a4cc, sim 56bc8efe, narrative 12e1a61a) four tests still fail: the two debt lists, which shrink when the content is merged, and two cutscene tests that UI has been asked about.
+
+## 2026-12-23: 64. Chairs, and a check of every indoor scene
+
+- **`tools/gameplay/sceneCheck.ts`** stages every indoor scene of the story with the game's own code in the rooms the build really has, headless, in a few seconds. It looks for people on the wrong floor, inside furniture or each other, more than 3 m from the lead, or not visible to the scene camera. It does not see scenes out of doors, moving people or crowds, and a pass is not a picture.
+- **`64_places_and_chairs.patch`** fixes what it found on our side: people stood in chairs (Lisle, Marjorie, Marcus and others), and two ladies had one seat in M19. A scene person who sits now uses the chair that is there, one who stands steps beside furniture, and nobody shares a seat. An indoor talk begins within 3 m (was 4.2).
+- **Result** on engine b24863fa, interiors 5af3a4cc, narrative 12e1a61a: 121 indoor scenes with people, 109 without a fault. The other 12 are in `docs/scene_check/2026-12-23_faults.json`.
+- **Checked:** the test suite has 0 failures and tsc is clean. **Not seen in the browser yet.**
