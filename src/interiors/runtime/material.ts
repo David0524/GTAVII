@@ -234,6 +234,15 @@ function albedoNode(ultra = false) {
       const q = uvv.div(vec2(0.152, 0.076)); const row = floor(q.y); const qq = vec2(q.x.add(mod(row, 2).mul(0.5)), q.y);
       const g = lines(fract(qq), float(0.04)); const t = h21(floor(qq)).mul(0.06).add(0.95);
       col.assign(mix(c.mul(0.62), c.mul(t), g));
+      // variant 1: Guastavino vault tile, 0.305 x 0.152 m, laid herringbone on the diagonal. Cell (i, j) of a tile-width grid:
+      // (i - j) mod 4 = 0, 1 are the halves of a flat tile, 3, 2 the halves of an upright one
+      If(variant.greaterThan(0.5), () => {
+        const r = vec2(uvv.x.add(uvv.y), uvv.y.sub(uvv.x)).mul(0.7071 / 0.152).add(512), ci = floor(r), cf = fract(r), m4 = mod(ci.x.sub(ci.y), 4);
+        const flat = m4.lessThan(1.5), a = select(flat, cf.x.add(m4), cf.y.add(float(3).sub(m4))), b = select(flat, cf.y, cf.x);   // along the tile 0..2, across 0..1
+        const tid = select(flat, vec2(ci.x.sub(m4), ci.y), vec2(ci.x, ci.y.sub(float(3).sub(m4))).add(vec2(0.37, 0.61)));
+        const e = min(min(a, float(2).sub(a)), min(b, float(1).sub(b))), j = smoothstep(0.018, 0.045, e), sh = h21(tid), dome = smoothstep(0.03, 0.3, e).mul(0.1).add(0.93);
+        col.assign(mix(c.mul(vec3(0.6, 0.59, 0.57)), c.mul(sh.mul(0.26).add(0.86)).mul(mix(vec3(1.03, 1.0, 0.96), vec3(0.97, 1.0, 1.04), fract(sh.mul(7.3)))).mul(dome), j));
+      });
     });
     // 8 two-tone dado: dark lower wall, a stripe, light upper (variant 1: higher line)
     If(id.equal(8), () => {
@@ -388,13 +397,14 @@ function albedoNode(ultra = false) {
     // terrazzo chips or brick mortar (oversight v2b: the wainscot and ashlar read flat beige on High at room distance)
     feat = select(id.equal(5).and(variant.greaterThan(1.5)), float(0.09), feat);
     feat = select(id.equal(10).and(variant.greaterThan(1.5)), float(0.07), feat);
+    feat = select(id.equal(7).and(variant.greaterThan(0.5)), float(0.03), feat);
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
     // CC0 surface textures (surfaceTextures.ts): pattern -> slot, tile size (m), mode (1 replace: texture structure tinted
     // by the authored colour; 0 detail: procedural layout keeps, texture luminance modulates). Cavity from normal + AO.
     const MAP: [number, string, number, number, (() => N) | null][] = [
       [0, 'plaster_painted', 1.2, 0, null], [6, 'plaster_painted', 1.2, 0, null], [8, 'plaster_painted', 1.2, 0, null], [12, 'plaster_painted', 1.0, 0, null],
-      [2, 'tile_hex_mosaic', 0.7, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, null],
+      [2, 'tile_hex_mosaic', 0.7, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, () => variant.lessThan(0.5)],
       [5, 'terrazzo', 0.5, 1, () => variant.lessThan(0.5)], [5, 'terrazzo', 0.32, 1, () => variant.greaterThan(0.5).and(variant.lessThan(1.5))], [10, 'brick_painted', 1.2, 1, () => variant.lessThan(1.5)], [10, 'plaster_painted', 1.2, 0, () => variant.greaterThan(1.5)], [11, 'wood_paneling', 1.0, 0, null],
       [14, 'leather_worn', 0.2, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],

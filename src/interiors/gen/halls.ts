@@ -2,6 +2,7 @@
  * Big rooms: office and hotel lobbies, garages, churches, union halls, cinemas, and the
  * upstairs trades (pool hall, boxing gym) reached by a straight stair from a street door.
  */
+import type { Opening } from '../kit/Kit';
 import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import { type GenCtx, WALL_T, PARTY, fitRect, revealBox } from './common';
@@ -12,13 +13,13 @@ import { smokeStain } from '../kit/wear';
 import { sconce } from '../kit/civic';
 import { wornLane } from './heroes/pennDress';
 
-function bigRoom(c: GenCtx, name: string, H: number, m: { floor: Mat; wall: Mat; ceiling: Mat; frame?: Mat; door?: Mat }) {
+export function bigRoom(c: GenCtx, name: string, H: number, m: { floor: Mat; wall: Mat; ceiling: Mat; frame?: Mat; door?: Mat }, ops: { z1?: Opening[] } = {}) {
   const { k, unit: u } = c;
   const x0 = PARTY, x1 = u.w - PARTY, z1 = u.d - PARTY;
   const cell = k.cell(name, [x0, 0, WALL_T, x1, H, z1], 0);
   const L = { ...coreLayout(u, c.b), fh: H };
   coreFacade(c, cell, L, m.wall, m.frame ?? M.chrome, m.door ?? M.woodDark, true);
-  k.room(x0, WALL_T, x1, z1, 0, H, { floor: m.floor, wall: m.wall, ceiling: m.ceiling }, {}, { skip: ['z0'] });
+  k.room(x0, WALL_T, x1, z1, 0, H, { floor: m.floor, wall: m.wall, ceiling: m.ceiling }, ops, { skip: ['z0'] });
   // strip between the facade wall and z0 is part of the room already (room starts at WALL_T)
   return { cell, x0, x1, z0: WALL_T, z1, H };
 }

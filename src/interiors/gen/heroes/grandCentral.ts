@@ -27,6 +27,7 @@ import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { phoneBooth } from '../../kit/dress';
 import { wornLane } from './pennDress';
+import { gcLower, corridorX, RAMP_DOOR } from './gcLower';
 import { type GenCtx, WALL_T } from '../common';
 
 const FLOOR = tint(M.marble, '#b8ab96');          // Tennessee marble, grubby
@@ -229,11 +230,12 @@ function body(c: GenCtx) {
     { s0: px0, s1: px1, y0: yC, y1: yC + 5.5 },
     ...winS.map((x) => ({ s0: x - 5, s1: x + 5, y0: yC + 11, y1: SPR - 0.6, depth: 1.2 })),
   ];
-  const banks: [number, number][] = [[9, cx - 7], [cx + 7, W - 9]];
+  const banks: [number, number][] = [[13, cx - 7], [cx + 7, W - 13]];   // the bays beyond are the doorways down the two ramps (gcLower.ts)
   const winX = (t0: number, t1: number) => { const n = Math.floor((t1 - t0) / 2); return Array.from({ length: n }, (_, i) => t0 + 1 + i * ((t1 - t0 - 2) / Math.max(1, n - 1))); };
   for (const [t0, t1] of banks) for (const x of winX(t0, t1)) opsS.push({ s0: x - 0.55, s1: x + 0.55, y0: yC + 1.1, y1: yC + 2.3, depth: 0.3 });
   const wrX = ex(4.2); opsS.push({ s0: wrX - 3.0, s1: wrX + 3.0, y0: yC + 1.1, y1: yC + 2.4, depth: 0.3 });
   const opsN: Opening[] = gates.map((x) => ({ s0: W - x - 1.3, s1: W - x + 1.3, y0: yC, y1: yC + 3.2, depth: 0.6 }));   // z1 wall runs x1 -> x0
+  for (const e of [1, -1]) { const a = cx + e * RAMP_DOOR.d0, b = cx + e * RAMP_DOOR.d1; opsS.push({ s0: Math.min(a, b), s1: Math.max(a, b), y0: yC, y1: yC + RAMP_DOOR.h }); }
   const stairDownX = ex(3.5), lexZ = [Z0 + 2.2, Z0 + 6.2];
   opsN.push({ s0: W - stairDownX - 2.2, s1: W - stairDownX + 2.2, y0: yC, y1: yC + 3.0 });
   const endWin = [ZC - 11.5, ZC, ZC + 11.5];
@@ -251,7 +253,7 @@ function body(c: GenCtx) {
   };
   band(0, Z0, W, Z0, SPR, opsS);
   // the ticket clerks' offices behind the windows (and Western Reunion's back counter): dim, warm, a desk lamp glow each
-  const offices = [[1, px0 - 0.3], [px1 + 0.3, W - 1]].map(([o0, o1], i) => {
+  const offices = [[cx - RAMP_DOOR.d0 + 0.35, px0 - 0.3], [px1 + 0.3, cx + RAMP_DOOR.d0 - 0.35], [wrX - 3.2, wrX + 3.2]].map(([o0, o1], i) => {
     const oc = k.cell(`gc_ticket_office_${i}`, [o0, yC, Z0 - 1.6, o1, yC + 2.8, Z0], 0);
     k.portalRect(main, oc, o1, Z0, o0, Z0, yC + 1.1, yC + 2.4);
     k.room(o0, Z0 - 1.6, o1, Z0 - 0.3, yC, yC + 2.8, { floor: tint(M.lino, '#5a5040'), wall: tint(M.plasterCream, '#8a7a5a'), ceiling: tint(M.ceilingPlaster, '#9a8a6a') }, {}, { collide: true, skip: ['z1'] });
@@ -445,7 +447,7 @@ function body(c: GenCtx) {
     k.box(x - 3.0, yC + 1.1, z + 0.02, x + 3.0, yC + 2.4, z + 0.04, M.glass, { glass: true, occlude: false });
     for (let q = 0; q < 4; q++) k.box(x - 2.4 + q * 1.6 - 0.25, yC + 1.1, z + 0.15, x - 2.4 + q * 1.6 + 0.25, yC + 1.12, z + 0.5, M.paper, { occlude: false });   // blank pads on the counter
     k.artSlot('sign', x, yC + 2.8, z + 0.05, 2.6, 0.5, 0, 1, undefined, undefined, 'int.gc.sign_atlas_wire');
-    k.use(offices[x < cx ? 0 : 1]); k.slot('clerk', x, yC, z - 0.6, 0, { hours: ['07:00', '23:00'] }); k.use(main);
+    k.use(offices[2]); k.slot('clerk', x, yC, z - 0.6, 0, { hours: ['07:00', '23:00'] }); k.use(main);
     k.light(x, yC + 2.4, z + 0.9, [1, 0.9, 0.7], 1.2, 'tube');
     k.marker('shop', x, yC, z + 1.6, 'Western Reunion Telegrams', { shop: 'biz.gc_atlas_wire' }); }
 
@@ -474,7 +476,9 @@ function body(c: GenCtx) {
   for (const g of [2, 5, 8]) { const x = (gates[g] + gates[g + 1]) / 2; k.at(yC, () => P.bench(k, { x, z: Z1 - 0.7, yaw: Math.PI }, 2.4, tint(M.wood, '#5a4028'))); k.at(yC, () => k.benchSlots('commuter', { x, z: Z1 - 0.7, yaw: Math.PI }, 2.4, { hours: ['06:00', '01:00'] })); }
 
   // ---- stair down to the lower level (under the east balcony) and its landing: The Commuter's Counter, Last Train Liquors
-  lowerLanding(k, main, stairDownX, Z1, yC, eSgn);
+  const land = lowerLanding(k, main, stairDownX, Z1, yC, eSgn, corridorX(stairDownX, cx));
+  gcLower(k, { cx, W, yC, Z0, Z1, main, stairX: stairDownX, landing: land.cell, landZ: land.z });
+  for (const e of [1, -1]) { const x = cx + e * (RAMP_DOOR.d0 + RAMP_DOOR.d1) / 2; k.box(x - 1.95, yC + RAMP_DOOR.h, Z0, x + 1.95, yC + RAMP_DOOR.h + 0.3, Z0 + 0.12, BRONZE, { occlude: false }); k.artSlot('sign', x, yC + RAMP_DOOR.h + 0.15, Z0 + 0.13, 3.0, 0.26, 0, 1, undefined, undefined, 'int.gc.ramp_down'); text('LOWER LEVEL TRAINS'); }
 
   // crowds by hour (rush 07:30-09:30 and 16:30-18:30 are densest): standing slots across the floor
   for (let i = 0; i < (k.low ? 24 : 48); i++) {
@@ -697,7 +701,7 @@ function kiosk(k: Kit, x: number, z: number, y0: number, w: number, d: number, m
 }
 
 /** Stair down through the north wall to a small lower-level landing (Phase 1 stops here) with two shopfronts at its foot. */
-function lowerLanding(k: Kit, main: number, sx: number, z1: number, yC: number, eSgn: number) {
+function lowerLanding(k: Kit, main: number, sx: number, z1: number, yC: number, eSgn: number, cor: [number, number]): { cell: number; z: number } {
   const drop = 4.4, yL = yC - drop, n = Math.round(drop / 0.19), run = 0.3, L = n * run, sw = 3.6;
   const lz0 = z1 + L, lz1 = lz0 + 9, lx0 = Math.min(sx - 2.2, sx - 2.2 + eSgn * 8), lx1 = Math.max(sx + 2.2, sx + 2.2 + eSgn * 8);
   const st = k.cell('gc_lower_stair', [sx - 2.2, yL, z1, sx + 2.2, yC + 3.0, lz0], -1);
@@ -711,7 +715,7 @@ function lowerLanding(k: Kit, main: number, sx: number, z1: number, yC: number, 
   P.globeLight(k, sx, z1 + L * 0.5, yC + 3.0, 2.0);
   k.use(land);
   const TILE = tint(M.subway, '#c8b890');
-  k.room(lx0, lz0, lx1, lz1, yL, yL + 3.6, { floor: FLOOR, wall: TILE, ceiling: tint(M.subway, '#d0c4a0') }, { z0: [{ s0: sx - 2.2 - lx0, s1: sx + 2.2 - lx0, y0: yL, y1: yC + 3.0 }] }, { collide: true });
+  k.room(lx0, lz0, lx1, lz1, yL, yL + 3.6, { floor: FLOOR, wall: TILE, ceiling: tint(M.subway, '#d0c4a0') }, { z0: [{ s0: sx - 2.2 - lx0, s1: sx + 2.2 - lx0, y0: yL, y1: yC + 3.0 }, { s0: cor[0] - lx0, s1: cor[1] - lx0, y0: yL, y1: yL + 2.9 }] }, { collide: true });
   // The Commuter's Counter on the far wall, Last Train Liquors on the side wall away from the stair
   const fz = lz1, cxm = (lx0 + lx1) / 2;
   k.box(cxm - 3.2, yL, fz - 1.5, cxm + 3.2, yL + 1.05, fz - 0.9, tint(M.formicaCream, '#c8b890'), { collide: 'cover' });
@@ -726,5 +730,5 @@ function lowerLanding(k: Kit, main: number, sx: number, z1: number, yC: number, 
   k.artSlot('sign', lwx + inX * 0.03, yL + 2.85, lzc, 2.2, 0.5, inX, 0, undefined, undefined, 'int.gc.sign_last_train_liquor');
   k.marker('shop', lwx + inX * 2, yL, lzc, 'Last Train Liquors', { shop: 'biz.gc_last_train_liquor' });
   for (const x of [cxm - 2, cxm + 2]) P.fluorescent(k, x, (lz0 + lz1) / 2, yL + 3.6, 1.22, 2.0, 0);
-  k.use(main);
+  k.use(main); return { cell: land, z: lz0 };
 }
