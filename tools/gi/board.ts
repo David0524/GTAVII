@@ -28,6 +28,7 @@ const SHOTS: Record<string, { label: string; from: number[]; to: number[] }> = {
   corner: { label: 'facade corner, 5th & 23rd', from: [-28.2, 1.6, -20.6], to: [-32.7, 3.2, -16.3] },
   wide: { label: 'Flatiron from 23rd St', from: [9, 1.7, -52], to: [3, 20, 0] },
   canyon: { label: 'W 23rd St, looking west', from: [-30, 1.7, -30], to: [-110, 9, -27] },
+  crossing: { label: '23rd St at Fifth, looking east with the low sun behind', from: [-52, 1.7, -33], to: [40, 9, -29] },
   park: { label: 'Madison Square Park, under the trees', from: [62, 1.65, -92], to: [30, 4, -62] },
   broadway: { label: 'Broadway & 23rd, looking east', from: [20, 1.7, -24], to: [70, 6, -34] },
 };

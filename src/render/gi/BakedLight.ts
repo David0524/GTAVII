@@ -63,6 +63,9 @@ export class BakedLight {
    * in open shade, where 5 to 8 is real: the shade was black from materials and a weak sun, not a weak sky.)
    */
   skyGain = 1;
+  /** how much of the night sky fill goes: it was set for streets without lamp bounce, and lit tower tops evenly with no source
+   *  (oversight, m3b). Down in the street the bake's lamp bounce takes its place, and fades upward by itself. */
+  nightDim = 0.55;
 
   private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas) {
     this.light = new GiLightSource(this);
@@ -124,7 +127,7 @@ export class BakedLight {
 
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
-    const k = i * this.skyGain;
+    const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
     return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn };
   }
   private moved(a: GiLight, b: GiLight) {

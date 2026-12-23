@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import { CachedCSM } from '../render/CachedCSM';
 import { HdriSky } from '../render/HdriSky';
-import { preetham, hemisphereMean } from './skyModel';
+import { preetham, hemisphereMean, sunTint } from './skyModel';
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
@@ -170,6 +170,7 @@ export class Atmosphere {
     this.sun.position.copy(this.lightDir).multiplyScalar(1000);
     // sun / moon light
     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
+    if (this.neutralFill) this.sun.color.setRGB(...sunTint(el)); // HDR look: warm from the air the light crosses, not a film cast
     if (moonUp > 0.5) this.sun.color.set(0.55, 0.62, 0.85);
     this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * this.sunK * day * (1 - 0.45 * golden);
     // street bounce from the anti-sun side (moonlight bounces too little to matter): a lower sun lights more wall
