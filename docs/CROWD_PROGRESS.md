@@ -187,3 +187,13 @@ Same frozen street, High, WebGL2 software renderer, one run; every person is a m
 - **Skirts:** the walk atlas uses the toe, root and lower-spine slots as skirt bones; baked bodies now do too (`onSkirtBones`). Before, shoes of people in skirts stretched from 0.28 to 0.82 m.
 - **Open:** very long hair hangs as a stiff slab; ballooning hems and a white band at one waist (the source garments, before ae1b1fa1b); briefcase picture streaked at 3 m; police, vendors, workers and the far ring still old.
 - `claude/characters-74` ae1b1fa1b (new garments) is merged. The full pool is baking from it: 250 candidates, so about 200 people after the age limit and checks.
+
+## WebGPU: the baked crowd draws correctly (2026-12-23)
+
+High, 1120x630, SwiftShader through `wgpuProbe.js`, device limit 16 inter-stage variables (the default): **0 validation errors, 0 failed pipelines, device not lost.** People, hair, shadows and walk look the same as on WebGL2. The batch was 54 crowd draws on camera 1 against 65 for the old crowd, 28 against 39 on camera 2, with 44 and 27 visible bodies. Scene draw totals are not comparable in this run (the street was still arriving in the first shot). Real canvas presentation and GPU speed can't be judged here.
+
+A frame here takes 10 s or more of software GPU time. Without waiting for it the game queues frames for minutes; `probe.ts` now waits (`onSubmittedWorkDone`).
+
+## Arm swing
+
+The stock walk swings wide: people with a gait swing over ~1.1 carried their hands to 70% of their height. 11 of 45 people had hands above 62%; with `crowdSwing` 1 of 45. Characters is asked to do the same in Animator, for the near ring; ours goes then.
