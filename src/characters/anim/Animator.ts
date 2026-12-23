@@ -19,6 +19,9 @@ interface Action { clip: number; t: number; w: number; target: number; loop: boo
 /** Public action names → clips and layers. UAL clip names are accepted directly as well. */
 /** spine pitch-back per gait (radians, split over spine_01/02/03), calibrated with tools/characters/posture.ts */
 export const UPRIGHT = { walk: 0.25, jog: 0.62, sprint: 0.8 };
+/** forward pelvis tilt a walker keeps (rad), and how much of the rest is taken out */
+export const PELVIS = { keep: 0.1, ease: 0.85 };
+const OLD_PELVIS = typeof location !== 'undefined' && location.search.includes('oldpelvis');
 /** pelvis lift (share of rest pelvis height) by gait: the walk's knees nearly straight at contact */
 export const WALK_LIFT = { walk: 0.032, jog: 0.012 };
 
@@ -343,6 +346,12 @@ export class Animator {
     // clips' pelvis tilt further), the Quaternius walk/jog/sprint stooped the trunk 11-15 degrees past the
     // source's own lean (tools/characters/posture.ts). Pitch the spine back by gait, toward an upright
     // GTA/RDR2-style walk (~6 deg trunk lean), jog (~12) and sprint (~18).
+    // the clips tip the pelvis forward (the walk ~20 degrees), and pitching the spine back over it hollowed the back and pushed the
+    // belly out (oversight on board 168): the pelvis comes back toward level, legs and trunk keep their own pitch. ?oldpelvis
+    if (!OLD_PELVIS) {
+      const q = out.q, o = JI.pelvis * 4, tip = 2 * Math.atan2(q[o], q[o + 3]), a = Math.max(0, tip - PELVIS.keep) * PELVIS.ease * this.locoUpright * (this.uprightW.walk + this.uprightW.jog);
+      if (a > 1e-3) { rotLocal(out, JI.pelvis, -a, 0, 0); rotLocal(out, JI.thigh_l, a, 0, 0); rotLocal(out, JI.thigh_r, a, 0, 0); rotLocal(out, JI.spine_01, a, 0, 0); }
+    }
     const up = this.locoUpright * (this.uprightW.walk * UPRIGHT.walk + this.uprightW.jog * UPRIGHT.jog + this.uprightW.sprint * UPRIGHT.sprint);
     rotLocal(out, JI.spine_01, this.lean.pitch * 0.5 + slump * 0.3 + this.drunk * 0.06 - up * 0.4, 0, this.lean.roll * 0.5 + dr);
     rotLocal(out, JI.spine_02, this.lean.pitch * 0.3 + slump * 0.3 - up * 0.35, 0, this.lean.roll * 0.3);

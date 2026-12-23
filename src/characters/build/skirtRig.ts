@@ -84,14 +84,14 @@ export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | '
     for (let k = 0; k < 4; k++) { main.skinIndex[v * 4 + k] = js[k] ?? 0; main.skinWeight[v * 4 + k] = ws[k] ?? 0; }
   });
   // skin well up under the cloth can only be seen by coming through it: its triangles go (the kits' hide lists leave patches
-  // of thigh in, the simplified LODs most). Near: 12 cm above the hem stays, for a low camera (7 under a long skirt's); crowd: 5 cm
+  // of thigh in, the simplified LODs most). Near: 12 cm above the hem stays, for a low camera (7 under a long skirt's); crowd: 5 cm, and none inside an ankle-length skirt, whose hem reaches the shoe
   let hem = Infinity; for (const v of cloth) hem = Math.min(hem, P[v * 3 + 1]);
-  const above = hem + (long ? 0.07 : ring === 'near' ? 0.12 : 0.05), isLeg = new Uint8Array(n);
+  const above = hem + (long ? 0.07 : ring === 'near' ? 0.12 : hem < 0.25 ? -0.06 : 0.05), isLeg = new Uint8Array(n);
   for (const v of leg) if (P[v * 3 + 1] > above && P[v * 3 + 1] < hipY) { let w = 0; for (let k = 0; k < 4; k++) { const j = main.skinIndex[v * 4 + k]; if (j === JI.thigh_l || j === JI.thigh_r || j === JI.calf_l || j === JI.calf_r || j === JI.pelvis) w += main.skinWeight[v * 4 + k]; } if (w > 0.5) isLeg[v] = 1; }
   const I = main.index; let o = 0;
   for (let i = 0; i < I.length; i += 3) { if (isLeg[I[i]] && isLeg[I[i + 1]] && isLeg[I[i + 2]]) continue; I[o++] = I[i]; I[o++] = I[i + 1]; I[o++] = I[i + 2]; }
   // and what stays drawn under the hem (a triangle across it) tucks in toward the leg's axis by up to 30%
-  const tuck0 = hem + (ring === 'near' && !long ? 0.05 : 0.01), tuck1 = above + 0.03;
+  const tuck0 = hem + (ring === 'near' && !long ? 0.05 : long ? -0.045 : 0.01), tuck1 = above + (long ? 0 : 0.03); // (ankle-length and mid ring: from just under the hem, where a lifted calf met it)
   for (let v = 0; v < n; v++) {
     const y = P[v * 3 + 1]; if (y <= tuck0 || y >= hipY || (main.m1[v * 4] !== KIND.skin && main.m1[v * 4] !== KIND.hosiery)) continue;
     let wl = 0, wr = 0; for (let k = 0; k < 4; k++) { const j = main.skinIndex[v * 4 + k], w = main.skinWeight[v * 4 + k]; if (j === JI.thigh_l || j === JI.calf_l) wl += w; else if (j === JI.thigh_r || j === JI.calf_r) wr += w; }

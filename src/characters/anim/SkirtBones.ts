@@ -116,7 +116,7 @@ export class SkirtBones {
     const L = this.low!, dirs = this.skin.dirs, B = dirs.length, F = L.floor.fill(0), h = Math.min(dt, 1 / 30);
     for (let i = 0; i < this.ptsJ.length; i++) {
       const p = _v.fromArray(this.pts, i * 3).applyMatrix4(this.jm[this.ptsJ[i]]).sub(piv).applyQuaternion(finv); if (-p.y < L.d * 0.6) continue;
-      const ask = this.lowAsk(p.x, -p.y, p.z) - L.need[i]; if (ask <= 0) continue;
+      const ask = this.lowAsk(p.x, -p.y, p.z) - L.need[i] * 0.3; if (ask <= 0) continue;
       const { k0, k1, w1 } = _k, w0 = 1 - w1, s0 = Math.min(1, 2 * w0), s1 = Math.min(1, 2 * w1), span = (dirs[k1] - dirs[k0] + Math.PI * 2) % (Math.PI * 2);
       const ang = Math.min(LOW_MAX, ask / Math.max(0.5, w0 * s0 * Math.cos(w1 * span) + w1 * s1 * Math.cos(w0 * span)));
       F[k0] = Math.max(F[k0], ang * s0); F[k1] = Math.max(F[k1], ang * s1);

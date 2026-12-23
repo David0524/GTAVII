@@ -333,23 +333,31 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
       }
     }
   }
-  // trouser legs below the knee hang straight and flare only toward the hem: a kit's own wide leg, scaled by this body's
-  // hips, ballooned into a cone (oversight: "flared trousers ballooning"). Radius about the shin axis capped at a 1974
-  // bell-bottom's: ~6 cm at the knee to ~9.5 cm at the hem (plus the style's flare). Skirt-boned cloth (dresses, coats) is
-  // left alone. ?legcap=0 for comparison.
+  // trouser legs: one line from the seat to the hem. The kit's own leg is wide, and scaled by this body's hips it ballooned; a cap
+  // on the shin alone stepped in at the knee (full thigh, 6 cm knee: riding breeches, oversight on board 168). The radius about
+  // the leg's axis runs from the seat's own, straight down to the knee, then opens a little to the hem, and the cloth is
+  // held to it from both sides near and below the knee. Skirt-boned cloth (dresses, coats) is left alone. ?legcap=0, ?oldleg
   if (!style.skirt && !(typeof location !== 'undefined' && location.search.includes('legcap=0'))) {
     const J = body.joints, jp = (j: number) => [J[j * 3], J[j * 3 + 1], J[j * 3 + 2]];
-    for (const [calf, foot] of [[JI.calf_l, JI.foot_l], [JI.calf_r, JI.foot_r]]) {
-      const k = jp(calf), f = jp(foot), ax = norm([f[0] - k[0], f[1] - k[1], f[2] - k[2]]), len = Math.hypot(f[0] - k[0], f[1] - k[1], f[2] - k[2]);
+    for (const [thigh, calf, foot] of [[JI.thigh_l, JI.calf_l, JI.foot_l], [JI.thigh_r, JI.calf_r, JI.foot_r]]) {
+      const h = jp(thigh), k = jp(calf), f = jp(foot), sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const lo = norm(sub(f, k) as [number, number, number]), up = norm(sub(k, h) as [number, number, number]), len = Math.hypot(...sub(f, k)), lenT = Math.hypot(...sub(k, h)), size = Math.min(1.08, Math.max(0.84, len / 0.42));
+      const rKnee = LEG.knee * size, rHem = LEG.hem * size + (style.flare ?? 0) * 0.5, rSeat = LEG.seat * size;
       for (let v = 0; v < n; v++) {
-        let w = 0; for (let c = 0; c < 4; c++) if (g.sj[v * 4 + c] === calf || g.sj[v * 4 + c] === foot) w += g.sw[v * 4 + c] / 255;
-        if (w < 0.5) continue;
-        const d = [Q[v * 3] - k[0], Q[v * 3 + 1] - k[1], Q[v * 3 + 2] - k[2]], t = d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2];
-        if (t < 0) continue;
-        const u = Math.min(1, t / (len + 0.06)), px = d[0] - ax[0] * t, py = d[1] - ax[1] * t, pz = d[2] - ax[2] * t, r = Math.hypot(px, py, pz) || 1e-3;
-        const cap = 0.06 + (0.035 + (style.flare ?? 0) * 0.5) * u * u;
-        if (r <= cap) continue;
-        const sc = cap / r;
+        let w = 0, wl = 0; for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c], x = g.sw[v * 4 + c] / 255; if (j === calf || j === foot) { w += x; wl += x; } else if (j === thigh) w += x; }
+        if (OLD_LEG ? wl < 0.5 : w < 0.6) continue;
+        const d = [Q[v * 3] - k[0], Q[v * 3 + 1] - k[1], Q[v * 3 + 2] - k[2]], t0 = d[0] * lo[0] + d[1] * lo[1] + d[2] * lo[2], ax = t0 < 0 && !OLD_LEG ? up : lo, t = t0 < 0 ? d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2] : t0;
+        if (t < 0 && OLD_LEG) continue;
+        const px = d[0] - ax[0] * t, py = d[1] - ax[1] * t, pz = d[2] - ax[2] * t, r = Math.hypot(px, py, pz) || 1e-3;
+        let want = r;
+        if (OLD_LEG) { const u = Math.min(1, t / (len + 0.06)); want = Math.min(r, 0.06 + (0.035 + (style.flare ?? 0) * 0.5) * u * u); }
+        else if (t >= 0) { const u = Math.min(1, t / (len + 0.06)), c = rKnee + (rHem - rKnee) * Math.pow(u, 1.4); want = Math.max(c * 0.93, Math.min(c, r)); }
+        else {
+          const u = -t / (lenT * 0.8); if (u >= 1) continue;
+          const c = rKnee + (rSeat - rKnee) * u, hold = 1 - Math.min(1, u / 0.45); // (the thigh's own shape comes back above it)
+          want = Math.max(r + (Math.max(r, c * 0.93) - r) * hold, 0); want = Math.min(want, c + Math.max(0, r - c) * u * u);
+        }
+        if (Math.abs(want - r) < 1e-5) continue; const sc = want / r;
         Q[v * 3] = k[0] + ax[0] * t + px * sc; Q[v * 3 + 1] = k[1] + ax[1] * t + py * sc; Q[v * 3 + 2] = k[2] + ax[2] * t + pz * sc;
       }
     }
@@ -564,6 +572,9 @@ const NONE: number[] = [];
  *  lies under another at 75% or more of their shared area, the rest of it goes under too, easing out over the
  *  vertices round it (past the outer piece's hem) so it leaves no step (the source offsets are ambiguous at the seat: Teddy's trousers showed through his shirt's
  *  back as a dark notch). ?oldlayer */
+/** a 1974 trouser leg's radius (m) at the seat's end of the thigh, the knee and the hem (22 cm across there) */
+const LEG = { seat: 0.105, knee: 0.08, hem: 0.092 };
+const OLD_LEG = typeof location !== 'undefined' && location.search.includes('oldleg');
 const OLD_FOLDS = typeof location !== 'undefined' && location.search.includes('oldfolds');
 const OLD_LAYER = typeof location !== 'undefined' && location.search.includes('oldlayer');
 function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number, ax0: [number, number]): Generator<void, { pushed: number; maxPush: number }> {
