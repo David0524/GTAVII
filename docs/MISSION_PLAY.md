@@ -8,13 +8,13 @@ Branch `claude/mission-play-74`. Gameplay keeps M1, M2, M4 and the shared missio
 | Part | Commit |
 |---|---|
 | engine | d8ce430f |
-| gameplay (merged) | 6140c13a |
+| gameplay (merged) | 55031563 |
 | interiors | a47533dd |
 | sim | e85aa73b |
 | crowd (brings characters 792250e2e) | c3077b8a |
 | narrative | 4b8440e9 |
 | UI and cutscenes (brings gameplay's patches up to 62) | a42eeb91 |
-| gameplay patches on top | 63 to 74 |
+| gameplay patches on top | 63 to 75 |
 
 Merged in this order onto the engine. Conflicts, and what was kept:
 - `IK.ts`, `CrowdRenderer.ts`, `src/gameplay/**`: this side (newer versions of the same fixes; `src/gameplay` is identical to the gameplay branch).
@@ -39,7 +39,7 @@ Changed here on 23 Dec, because these jumps were not written down and a mission 
 - the mission's giver: it walks the last 14 m to them. It was put beside them.
 - `photo`: it walks to the place and round the subject. It was put 11 m from it.
 If the walk fails, the old way is used and written as JUMPED.
-The way to a mission's start is still a jump, and cars are driven by the sim's debug driver, not by a player's hands.
+Gameplay took this and made the way to a mission's start walked too (55031563). Cars are driven by the sim's debug driver, not by a player's hands.
 
 ## Missions
 
