@@ -19,9 +19,21 @@ export interface SkinPanel { z0: number; z1: number; y0: number; y1: number; hw0
 export function skinPanel(m: ModelSpec): SkinPanel | null {
   const mid = sMid(m), c = m.cargo?.[0];
   if (m.cls === 'boxtruck' && c?.kind === 'box') return { z0: c.s0 - mid, z1: c.s1 - mid, y0: c.y0, y1: c.y1, hw0: c.hw, hw1: c.hw, region: 'box' };
-  if (m.cls === 'stepvan') return { z0: 1.6 - mid, z1: 6.24 - mid, y0: 1.29, y1: 2.62, hw0: 1.115, hw1: 1.085, region: 'van' };
+  if (m.cls === 'stepvan') return { z0: 2.04 - mid, z1: 6.24 - mid, y0: 1.29, y1: 2.62, hw0: 1.115, hw1: 1.085, region: 'van' };
   if (m.cls === 'van') return { z0: 1.8 - mid, z1: 4.74 - mid, y0: 1.05, y1: 1.89, hw0: 0.969, hw1: 0.928, region: 'van' };
   return null;
+}
+/** Ways the one painted skin is laid on a truck: started at another sheet, and mirrored, so no two in a row wear the same marks. */
+export const SKIN_LAYS = 10;
+export const skinLay = (seed: number) => (Math.imul(seed | 0, 0x9e3779b1) >>> 8) % SKIN_LAYS;
+/** paintSide as truck `lay` wears it (0: as painted). LOD0's canvas; traffic.ts does the same to its atlas coordinate. */
+export function paintSideLay(g: G, L: number, H: number, kind: 'box' | 'van', r: () => R, lay: number) {
+  const off = (lay % 5) / 5 * L;
+  for (const x of off ? [-off, L - off] : [0]) {
+    g.save(); if (lay >= 5) { g.translate(L, 0); g.scale(-1, 1); }
+    g.beginPath(); g.rect(Math.max(0, x), 0, Math.min(L, x + L) - Math.max(0, x), H); g.clip();
+    g.translate(x, 0); paintSide(g, L, H, kind, r()); g.restore();
+  }
 }
 /** Where the lettering sits on the skin: fractions of its width and height, measured from the top left. */
 export const LETTER = {
@@ -57,7 +69,7 @@ export function paintSide(g: G, L: number, H: number, kind: 'box' | 'van', r: R)
   // shallow dents: a lit lip over a shaded hollow
   for (let k = 0; k < (kind === 'box' ? 9 : 5); k++) {
     const x = r() * L, y = H * (0.35 + r() * 0.6), a = 0.05 + r() * 0.16, b = a * (0.5 + r() * 0.6);
-    for (const [dy, c, o] of [[-b * 0.35, '20,18,16', 0.3], [b * 0.45, '248,248,240', 0.26]] as const) {
+    for (const [dy, c, o] of [[-b * 0.35, '20,18,16', 0.3], [b * 0.45, '248,248,240', kind === 'box' ? 0.26 : 0.1]] as const) {
       g.save(); g.translate(x, y + dy); g.scale(a, b);
       const f = g.createRadialGradient(0, 0, 0, 0, 0, 1); f.addColorStop(0, `rgba(${c},${o})`); f.addColorStop(1, `rgba(${c},0)`);
       g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore();
@@ -115,6 +127,8 @@ export function skinAtlas(half: boolean, door: (g: G) => void): THREE.Texture {
 /** The van lettering's place in the atlas, uv with v up: x, y of its lower left corner, width, height. */
 export const VAN_LETTER_UV = (() => { const a = AREA.van, l = LETTER.van; return [(a.x + l.x * a.w) / 1024, 1 - (a.y + (l.y + l.h) * a.h) / 1024, (l.w * a.w) / 1024, (l.h * a.h) / 1024] as const; })();
 
+/** The box side's place in the atlas, as VAN_UV. */
+export const BOX_UV = (() => { const a = AREA.box; return [a.x / 1024, 1 - (a.y + a.h) / 1024, (a.x + a.w) / 1024, 1 - a.y / 1024] as const; })();
 /** Added to the atlas u of a van's side: its triangles run past the panel, so the shader trims them to VAN_UV. */
 export const VAN_U = 2;
 /** The van panel's place in the atlas, uv with v up: lower left and upper right corners. */

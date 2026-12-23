@@ -1,4 +1,4 @@
-import { LETTER, paintSide, seeded } from './boxSkin';
+import { LETTER, paintSideLay, skinLay, seeded } from './boxSkin';
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
@@ -194,7 +194,7 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       fleetLivery(tg, id, r2, onDark); signWriterWear(tg, 1024, 256, r2);
       g.drawImage(t, l.x * W, l.y * H, l.w * W, l.h * H);
       const L = k === 'box' ? 5.8 : 4.64, D = k === 'box' ? 2.43 : 1.33;
-      g.scale(W / L, H / D); paintSide(g, L, D, k, seeded(k === 'box' ? 41 : 97));
+      g.scale(W / L, H / D); paintSideLay(g, L, D, k, () => seeded(k === 'box' ? 41 : 97), skinLay(seed));
       return { c, emissive: false };
     }
     case 'rollDoor': {

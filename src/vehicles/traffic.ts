@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, vehicleSkyNode, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
-import { skinAtlas, skinUV, skinPanel, seeded, VAN_LETTER_UV, VAN_U, VAN_UV } from './gen/boxSkin';
+import { skinAtlas, skinUV, skinPanel, seeded, skinLay, VAN_LETTER_UV, VAN_U, VAN_UV, BOX_UV } from './gen/boxSkin';
 import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
 import { sMid } from './gen/spec';
 import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
@@ -395,7 +395,7 @@ export class TrafficRenderer {
       const v = spec ? variantOf(spec, variant) : null;
       const paint = new THREE.Color(x.paint);
       const boxed = !!spec && !!skinPanel(spec);
-      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) : spec?.cls === 'taxi' ? CAB_ROUNDEL_SLOT : v?.whitewall ? WHITEWALL : -1 };
+      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) + LAY_STEP * skinLay(v.seed) : spec?.cls === 'taxi' ? CAB_ROUNDEL_SLOT : v?.whitewall ? WHITEWALL : -1 };
       byV.set(variant, r);
     }
     return r;
@@ -998,16 +998,26 @@ function boxAttr(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   const kind = geo.getAttribute('kind'), part = geo.getAttribute('part'), box = spec?.cls === 'boxtruck';
   geo.setAttribute('vbox', new THREE.Float32BufferAttribute(skinUV(geo, spec, (i) => (box ? !!kind && Math.abs(kind.getX(i) - 4) < 0.5 : !!part && part.getX(i) < 0.5)), 2));
 }
+/** A truck's 'instLivery' is its livery slot plus LAY_STEP times its skin lay; these read them back (negatives pass through). */
+const LAY_STEP = 64;
+const layOf = (li: any): any => li.add(0.5).max(0).div(LAY_STEP).floor();
+const liveryOf = (li: any): any => li.sub(layOf(li).mul(LAY_STEP));
 /** The truck skin over a color: seams, rivets, rails, streaks and the roll-up door. One texture read. */
 function skinned(col: any, half: boolean): any {
   const vb: any = at('vbox', 'vec2'), van: any = step(float(VAN_U - 0.5), vb.x), uv: any = vb.sub(vec2(van.mul(VAN_U), float(0)));
-  const [x0, y0, x1, y1] = VAN_UV, t: any = texture(skinAtlas(half, (g) => rollDoor(g, seeded(5))), uv.clamp(0.001, 0.999));
+  const [x0, y0, x1, y1] = VAN_UV;
+  // this truck's lay: the side mirrored and started at another sheet, inside its own area of the atlas; the roll-up door stays
+  const lay: any = layOf(at('instLivery', 'float')), ax: any = mix(float(BOX_UV[0]), float(x0), van), aw: any = mix(float(BOX_UV[2] - BOX_UV[0]), float(x1 - x0), van);
+  const s: any = uv.x.sub(ax).div(aw), mir: any = step(float(4.5), lay);
+  const moved: any = ax.add(mix(s, float(1).sub(s), mir).add(lay.sub(mir.mul(5)).mul(0.2)).fract().mul(aw));
+  const onSide: any = van.max(step(float(BOX_UV[1] - 0.002), uv.y)).mul(step(float(0.5), lay));
+  const t: any = texture(skinAtlas(half, (g) => rollDoor(g, seeded(5))), vec2(mix(uv.x, moved, onSide), uv.y).clamp(0.001, 0.999));
   const inside: any = (step(float(x0), uv.x) as any).mul(step(uv.x, float(x1))).mul(step(float(y0), uv.y)).mul(step(uv.y, float(y1)));
   return mix(col, t.rgb, t.a.mul(step(float(-0.5), vb.x)).mul(mix(float(1), inside, van)));
 }
 /** A van's lettering on its own paint: the fleet atlas's slot, in cream on dark paint as gen/decals draws it. */
 function vanLetters(col: any, luma: any, half: boolean): any {
-  const vb: any = at('vbox', 'vec2'), li: any = at('instLivery', 'float'), [x, y, w, h] = VAN_LETTER_UV, N = FLEET_ATLAS_SLOTS;
+  const vb: any = at('vbox', 'vec2'), li: any = liveryOf(at('instLivery', 'float')), [x, y, w, h] = VAN_LETTER_UV, N = FLEET_ATLAS_SLOTS;
   const u: any = vb.sub(vec2(x + VAN_U, y)).div(vec2(w, h));
   const on: any = (step(float(0), u.x) as any).mul(step(u.x, float(1))).mul(step(float(0), u.y)).mul(step(u.y, float(1))).mul(step(float(-0.5), li));
   const t: any = texture(fleetAtlas(half), vec2(u.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(u.y.clamp(0.01, 0.99)) as any).div(N)));
@@ -1042,7 +1052,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const base: any = mix((attribute('color', 'vec3') as any).mul(mix(float(1), woodTint, wood)).mul(ribK), vec3(0.42, 0.42, 0.4), bars);
   // a box truck's fleet livery from the shared atlas: 'livUV' maps the box-side panel onto the LOD0 decal's rect
   // (outside it, or on any other part, it is -1), 'instLivery' picks the slot (-1 none); canvas rows run top-down
-  const lu: any = at('livUV', 'vec2'), li: any = at('instLivery', 'float');
+  const lu: any = at('livUV', 'vec2'), li: any = liveryOf(at('instLivery', 'float'));
   const inR: any = (step(float(0), lu.x) as any).mul(step(lu.x, float(1))).mul(step(float(0), lu.y)).mul(step(lu.y, float(1))).mul(step(float(-0.5), li));
   const N = FLEET_ATLAS_SLOTS;
   const lt: any = texture(fleetAtlas(halfAtlas), vec2(lu.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(lu.y.clamp(0.01, 0.99)) as any).div(N)));
