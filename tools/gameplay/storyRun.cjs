@@ -113,7 +113,10 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         let talked = '';
         if (r.type === 'talk') { let g = null; for (let i = 0; i < 60 && !g; i++) { await sleep(1500); const a = await around(60); g = a?.[r.who] !== undefined ? a : null; } talked = g ? `${r.who.slice(5)} stands ${g[r.who]} m off; ` : `${r.who} NOT in the world; `;
           await ev((mid) => { const m = window.__T74.missions, g = m.givers.get(mid); if (g) window.__T74.player.teleport(g.x + 1.4, window.__T74.player.pos.y, g.z, 0); }, id); await sleep(3000); const lab = await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null); talked += `context ${lab}; `; if (lab === 'talk') await tap('KeyE'); await sleep(2500); if ((await state()).mission !== id) { await ev((mid) => window.__T74.missions.talk(mid), id); talked += 'begun by missions.talk (bot) ; '; } }
-        for (let i = 0; i < 40 && (await state()).mission !== id; i++) { await sleep(1500); await modals(); }
+        for (let i = 0; i < 40 && (await state()).mission !== id; i++) {
+          await sleep(1500); await modals(); const o = (await state()).mission;
+          if (o && o !== id) { talked += `${o} had begun instead (dropped by the bot); `; await ev(() => window.__T74.missions.abandon()); if (r.type === 'talk') await ev((mid) => window.__T74.missions.talk(mid), id); }
+        }
         s = await state(); await step(`M${num} ${id.slice(8)} begins`, s.mission === id, `${talked}${r.status}, act ${r.act}, ${r.date}${r.rigged.length ? `; NOT played before it: ${r.rigged}` : ''}`);
         if (s.mission !== id) continue;
       }
@@ -132,8 +135,10 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         const T = await target(); const gs0 = await gameT(); let notes = police + back, ok = true; const left = async () => { const q = await state(); return q.mission !== id || q.idx !== s.idx || q.leg !== s.leg; };
         const until = async (sec, each) => { for (const w = Date.now(); Date.now() - w < sec * 1000;) { if (await left()) return true; await modals(); if (each) await each(); await sleep(1500); } return left(); };
         if (s.type === 'dialogue') {
-          if (s.held) { const w = await jump(T.at ?? [s.x, s.z], T.room); notes += `HUD "${s.hud}"; into ${T.room} (${w}); `; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
+          if (s.held && T.room) { const w = await jump(T.at ?? [s.x, s.z], T.room); notes += `HUD "${s.hud}"; into ${T.room} (${w}); `; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
           const want = needs(id, s, s.lead);
+          for (let i = 0; i < 12 && (await state()).held && !T.room; i++) { const q = await ev(() => { const m = window.__T74.missions, P = window.__T74.player.pos, L = [...(m.staged?.who ?? [])].map((w) => m.host.stagedAt?.(w)).filter(Boolean).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); return L[0] ? { ...L[0], d: Math.hypot(L[0].x - P.x, L[0].z - P.z) } : null; });
+            if (!q) { await sleep(2000); continue; } if (i === 0) notes += `the scene waited; walked up from ${q.d.toFixed(0)} m; `; await face(q.x, q.z); await hold('KeyW', Math.min(6, Math.max(0.6, (q.d - 4) / 3.4)), async () => !(await state()).held || (await ev(([x, z]) => Math.hypot(x - window.__T74.player.pos.x, z - window.__T74.player.pos.z) < 4, [q.x, q.z])) === true); if (i > 8 && q.d > 5) await jump([q.x + 2, q.z + 2]); }
           const caught = await ev(() => window.__T74.missions.heldAgent ?? null), R = s.inCar ? 32 : 16; let seen = {}, looks = 0; for (let i = 0; i < 24 && (i === 0 || !(await left())); i++) { const was = !(await left()); seen = { ...(await around(R)) }; if (was) looks++; if (want.every((q) => seen[q] !== undefined)) break; await sleep(1500); }
           const miss = want.filter((q) => seen[q] === undefined), held = caught, really = miss.filter((q) => q !== held); await shot(`${name} people`);
           notes += `${want.length ? want.map((q) => `${q} ${seen[q] !== undefined ? `${seen[q]} m` : q === held ? 'is the one caught' : looks ? 'MISSING' : 'not looked for in time'}`).join(', ') : 'nobody to see'}; `; ok = !really.length || !looks;

@@ -590,3 +590,9 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **What it does:** `src/engine/ShopTalk.ts`. Someone who serves greets the player once as they come up. Somebody near says something every 16 to 34 s. If the player is wanted, hurt, well dressed or has just driven a wreck, they get those lines first. Nobody talks over a scene or a fight. No line of a bag repeats until all have been heard, and the save remembers.
 - **`tests/tailLive.test.ts`** walks every foot tail of the main story in the real sim. It skips without mission agents. With sim 96d01965, M4 o2 can stop dead: Dwayne stands in front of the player for good. Sim has the details.
 - **Tested headless only.**
+
+## 2026-12-23: 49. Nobody talks across an avenue
+
+- **Patch:** `docs/requests/patches/49_scene_near.patch`, after 48.
+- **Seen in the built game (M4 o7):** a step ends within 20 m of a crossing's centre, so the scene after it began with Teddy in the roadway and Augie on the far sidewalk.
+- **Now:** a scene on the street waits until the player is within 6.5 m of one of its people (11 m in a car), with the marker on that person. It plays anyway after 60 s close by, or after 12 s if nobody could be placed.
