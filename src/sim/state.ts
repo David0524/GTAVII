@@ -33,12 +33,17 @@ export interface Vehicle {
   x: number; z: number; yaw: number; px: number; pz: number; pyaw: number;
   /** LOD beat: stepped every lodN sim steps, last at sim time lodT (views interpolate over the beat) */
   lodN?: number; lodT?: number;
+  /** horn chain this car joined (incidents.ts) */
+  _chain?: { c: number; d: number; t: number };
   fare: boolean; fareT: number; hail: Hail | null; stopAt: number; stopLink: number; stopKind: string;
   dpDone: boolean; /** made its delivery stop (deliveries.ts) */ dvDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
   why: string;
   /** wrong-way run in a siren pursuit (contraflow.ts) */
   contra?: import('./contraflow').Contra;
+  /** driving in a chase, off the lane rules (chasedrive.ts) */
+  chase?: import('./chasedrive').ChaseDrive;
+  /** a chase car is on its bumper, leaning on the horn: until then it'll go on a red if the junction's clear */ scaredT: number;
   /** PIT run under way (contraflow.ts) */
   ram?: { target: string; t: number; side: number; giveUp?: boolean };
   /** race pace (Simulation.setVehicleSpeedMul) */
@@ -72,6 +77,12 @@ export interface Ped {
   goal: PedGoal | null; path: number[];
   /** 0..1 courage (gameplay: who runs to a call box, who freezes) */
   nerve: number; actName: string; actPrev: string; doorId: string;
+  /** turning back short of a cutscene's lens: the heading to end the pause on (turned to over the last 0.9 s) */
+  cutTurn?: number;
+  /** an act's facing (a shop window): turned to at the walkers' turn rate from the act's start, not in a frame */
+  faceYaw?: number;
+  /** the heading a walker is turning to (placeOnEdge's rate limit): PedView.turnTo */
+  yawGoal?: number;
   /** police officer state (src/sim/police.ts) */
   cop2: CopState | null;
   /** bump reactions (bump.ts) */
@@ -123,11 +134,18 @@ export interface CopState {
   block?: boolean;
   /** siren goto: the lane group chosen to stop on for this scene (police.ts goalGroupFrom) */
   goalGroup?: number;
-  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
+  id: number; kind: 'foot' | 'car'; role?: 'police' | 'ambulance' | 'fire' | 'tow' | 'mission'; precinct: string; mode: 'patrol' | 'goto' | 'search' | 'pursue' | 'boxIn' | 'ram' | 'roadblock' | 'idle';
   /** ram: earliest next attempt */
   ramCd?: number;
   x: number; z: number; cx: number; cz: number; radius: number; yaw: number; target: string | null; urgent: boolean; siren: boolean; maxSpeed: number;
   route: number[]; arrived: boolean; stuckT: number; blockIds: number;
+  /** mission cars (agents.ts), role 'mission': quiet = the siren's junction manners without the siren (no lights, nobody
+   *  pulls over, no wrong-way runs); flee = who to get away from; pace = x the limit; ghost = the actor it stands in for */
+  quiet?: boolean;
+  /** mission pursuer close behind its target on the same road: keeps to its lane */
+  hold?: boolean; flee?: { x: number; z: number; vx: number; vz: number } | null; pace?: number; ghost?: string; /** the actor this one is after (chasedrive.ts) */ chaseId?: string;
+  /** seconds left of squeezing past a standing queue (down the gutter side, as a siren would) */
+  jamT?: number;
   /** passed the scene at speed with no room on that block: pull in on the next one */
   pullInNext?: boolean;
 }
@@ -141,6 +159,8 @@ export interface PedGoal {
   until?: number;
   /** urgent: cross against the light when traffic allows (police, panicked owners) */
   urgent?: boolean;
+  /** a chase (agents.ts): across through the traffic whenever no car is inside its stopping distance, light or no light */
+  dash?: boolean; /** held up by someone in the way: 1 tries the other side, 2 squeezes past */ balked?: number;
   /** goto: what to do on arrival ('subway' = go down the stairs and leave the street) */
   then?: 'subway' | 'door'; doorId?: string;
   x?: number; z?: number; speed?: number;
@@ -186,6 +206,8 @@ export interface SimCore {
   cut?: { marks: { x: number; z: number; r: number }[]; lens: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null;
   /** places gameplay keeps traffic business away from (active mission markers, role cars): Simulation.setKeepClear */
   keepClear?: { x: number; z: number }[];
+  /** share of the usual traffic on the streets: 1, less while a car chase is on (agents.ts) */
+  thin: number;
   /** the kerb hydrants near a point (Parking's, the same ones the kerb rules use): delivery stops keep clear of them */
   hydrantsNear?: (x: number, z: number, r: number) => { x: number; z: number }[];
   /** deliveries.ts: a delivery driver reached a way point */
@@ -205,6 +227,8 @@ export interface SimCore {
   hails: Hail[]; spotOwner: Int32Array;
   focus: { x: number; z: number };
   maxVehicles: number; maxPeds: number;
+  /** off-screen walker cut 0..1 (SimOptions.offscreenCut) and where the camera is turning to (setView) */
+  offCut: number; viewPred: { dx: number; dz: number } | null;
   ringV: [number, number]; ringP: [number, number];
   /** Camera (engine `setView`): position, unit forward on the ground and cos of half the horizontal FOV. */
   view: { x: number; z: number; dx: number; dz: number; cosHalf: number; fade: number } | null;
@@ -268,6 +292,17 @@ export function edgeDistanceCoarse(x: number, z: number, exact: (x: number, z: n
   const i = Math.round(x / 10), j = Math.round(z / 10), k = (i + 4096) * 8192 + (j + 4096);
   let d = edgeGrid.get(k); if (d === undefined) { d = exact(i * 10, j * 10); edgeGrid.set(k, d); }
   return d;
+}
+/** In the off-screen cut zone (SimOptions.offscreenCut): out of view (with the hiddenSpawn margin), more than 40 m
+ *  from the camera, and not in the cone it's turning toward. Always false with the cut off. */
+export function inOffCut(S: { view: SimCore['view']; offCut: number; viewPred: SimCore['viewPred'] }, x: number, z: number): boolean {
+  const v = S.view; if (!S.offCut || !v) return false;
+  const dx = x - v.x, dz = z - v.z, d2 = dx * dx + dz * dz;
+  if (d2 <= 1600) return false;
+  const d = Math.sqrt(d2), lim = v.cosHalf - 0.15;
+  if ((dx * v.dx + dz * v.dz) / d >= lim) return false;
+  const pv = S.viewPred; if (pv && (dx * pv.dx + dz * pv.dz) / d >= lim) return false;
+  return true;
 }
 export function hiddenSpawn(S: { view: SimCore['view'] }, x: number, z: number, minOut: number): boolean {
   const v = S.view; if (!v) return false;
