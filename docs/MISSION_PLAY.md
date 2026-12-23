@@ -8,7 +8,7 @@ Branch `claude/mission-play-74`. Gameplay keeps M1, M2, M4 and the shared missio
 | Part | Commit |
 |---|---|
 | engine | d8ce430f |
-| gameplay (merged) | 786e7689 |
+| gameplay (merged) | 40bc8de5 |
 | interiors | a47533dd |
 | sim | e85aa73b |
 | crowd (brings characters 792250e2e) | c3077b8a |

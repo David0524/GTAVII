@@ -226,6 +226,27 @@ test('close up to the counter and facing it: the gunman gets open floor to one s
   assert.ok(!(a.pos[0] > 0.6 && a.pos[0] < 2 && Math.abs(a.pos[2]) < 2.2), `in the desk: ${a.pos.map((v) => v.toFixed(2))}`); assert.ok(Math.hypot(a.pos[0], a.pos[2]) > 1.3);
 });
 
+test('the net: a man shut in a counter, whom no blow reaches, is out on open floor after 20 s; one who can be fought is left alone', () => {
+  const r = rig(); r.g.beginCombatObjective({ id: 'x', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 1 }] }, [0, 0, 0]); const a = [...r.g.ai.agents.values()][0]; let freed = 0; r.g.on('notice', (e) => { if (e.kind === 'fighterFreed') freed++; });
+  // four walls round him, 2.6 m off
+  Object.assign(a.pos, [0, 0, -2.6]); for (const [i, c, h] of [[0, [0, 1, -2.1], [0.6, 1, 0.05]], [1, [0, 1, -3.1], [0.6, 1, 0.05]], [2, [0.55, 1, -2.6], [0.05, 1, 0.5]], [3, [-0.55, 1, -2.6], [0.05, 1, 0.5]]] as [number, [number, number, number], [number, number, number]][]) r.g.world.add({ id: `w${i}`, c, h, yaw: 0, material: 'wood' });
+  for (let t = 0; t < 15; t++) { r.g.meleeAttack('light'); r.step(1); } assert.equal(freed, 0, 'not at once'); for (let t = 0; t < 10 && !freed; t++) { r.g.meleeAttack('light'); r.step(1); } assert.equal(freed, 1);
+  let close = 99; r.step(5, 1 / 30, () => { close = Math.min(close, Math.hypot(a.pos[0], a.pos[2])); }); assert.ok(close < 1.6, `he comes: ${close.toFixed(1)} m`);
+  const q = rig(); q.g.beginCombatObjective({ id: 'x', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]); q.g.on('notice', (e) => { if (e.kind === 'fighterFreed') freed++; }); for (let t = 0; t < 40; t++) q.step(1); assert.equal(freed, 1, 'nobody else was moved');
+});
+
+test('two movers in a corridor: on its floor, not in its walls, facing him, and they come to him who stands still', () => {
+  // M2's corridor in small: 1.7 m wide, 46 m up, shut at one end 2 m behind him
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const r = rig(); r.pos[1] = 46; r.dir[0] = dx; r.dir[2] = dz; const W = r.g.world, wall = (id: string, c: [number, number, number], h: [number, number, number]) => W.add({ id, c, h, yaw: 0, material: 'brick' });
+    wall('floor', [8, 45.9, 0], [11, 0.1, 0.85]); wall('n', [8, 47.5, -1.05], [11, 1.6, 0.2]); wall('s', [8, 47.5, 1.05], [11, 1.6, 0.2]); wall('w', [-2.2, 47.5, 0], [0.2, 1.6, 1]); wall('box', [3, 46.6, -0.6], [0.4, 0.6, 0.25]);
+    r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] }, [0, 0, 0]); const A = [...r.g.ai.agents.values()]; assert.equal(A.length, 2);
+    for (const a of A) { assert.ok(Math.abs(a.pos[2]) < 0.6 && a.pos[0] > -1.8, `in the corridor: ${a.pos.map((v) => v.toFixed(2))}`); assert.ok(Math.abs(a.pos[1] - 46) < 0.05); assert.ok(!(Math.abs(a.pos[0] - 3) < 0.6 && a.pos[2] < -0.1), 'in the box'); assert.ok(Math.hypot(a.pos[0], a.pos[2]) >= 0.9); assert.ok(-Math.sin(a.yaw) * -a.pos[0] + -Math.cos(a.yaw) * -a.pos[2] > 0, 'faces him'); }
+    assert.ok(Math.hypot(A[0].pos[0] - A[1].pos[0], A[0].pos[2] - A[1].pos[2]) > 0.5, 'not in each other');
+    let close = 99; r.step(6, 1 / 30, () => { for (const a of A) close = Math.min(close, Math.hypot(a.pos[0] - r.pos[0], a.pos[2] - r.pos[2])); }); assert.ok(close < 1.6, `nearest ${close.toFixed(1)} m`);
+  }
+});
+
 test('a nervous stick-up man still holds you up: low morale does not send him off to cover', () => {
   const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
   r.g.addCover('outside', [0, 0.65, -9], [2.3, 0.65, 0.9], 0); // cover he could reach, away from the player
