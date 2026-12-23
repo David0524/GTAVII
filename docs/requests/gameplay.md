@@ -686,3 +686,11 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **`64_places_and_chairs.patch`** fixes what it found on our side: people stood in chairs (Lisle, Marjorie, Marcus and others), and two ladies had one seat in M19. A scene person who sits now uses the chair that is there, one who stands steps beside furniture, and nobody shares a seat. An indoor talk begins within 3 m (was 4.2).
 - **Result** on engine b24863fa, interiors 5af3a4cc, narrative 12e1a61a: 121 indoor scenes with people, 109 without a fault. The other 12 are in `docs/scene_check/2026-12-23_faults.json`.
 - **Checked:** 849 tests, 843 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
+
+## 2026-12-23: 65 and 66. In the frame, at the desk
+
+- **`65_glance_game_time.patch`:** the turn towards a hold-up lasts 2.5 s of game time. On a slow machine 2.5 s of real time was half a turn.
+- **`66_in_the_frame.patch`:** the scene camera only counts a side as good if the speaker is also well inside the picture. In room 1112 it had turned past Mr. Hollis. The desk telephone and "use the desk to wait" start at the desk, on the side people come to, with the marker there. A step that names another room of the same floor (the movers in the corridor) puts the marker on that room.
+- **Scene check** on engine 70fa1d27, UI 4c021527 + 174513b7, interiors e0fe3e1d, narrative 3c748339, gameplay 66: 124 indoor scenes, 110 without a fault.
+- **Merging with UI's `claude/ui-cutscene-triggers`** conflicts in one line of `src/main.ts` (the mission host). Keep UI's `scene:` line and my newest `stage:` line.
+- **Checked:** 853 tests, 847 pass, 0 fail; tsc clean. **Not seen in the browser yet.**

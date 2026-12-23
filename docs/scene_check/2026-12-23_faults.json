@@ -32,6 +32,22 @@
   "what": "yiannis_doukas is well in the picture from 4 of 12 spots"
  },
  {
+  "mission": "M14",
+  "step": "o4c",
+  "text": "See if Yiannis is all right",
+  "room": "interior.varelas_vault",
+  "kind": "lens",
+  "what": "yiannis_doukas is well in the picture from 11 of 24 spots"
+ },
+ {
+  "mission": "M19",
+  "step": "o5",
+  "text": "Room 1112",
+  "room": "interior.corwin_floor11 / room_1112",
+  "kind": "lens",
+  "what": "odessa_pruitt is well in the picture from 6 of 13 spots"
+ },
+ {
   "mission": "M20",
   "step": "o3",
   "text": "The partners' meeting",

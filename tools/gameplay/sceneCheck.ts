@@ -51,9 +51,9 @@ const faults: Fault[] = [], say = console.error; let scenes = 0, clean = 0;
 interface Obj { id: string; type: string; text?: string; script?: string; marker?: string; at?: string; to?: string; place?: string; room?: string; offstage?: string[]; seats?: Record<string, string>; voice?: string }
 
 async function check(m: { id: string; number?: number; start: { type: string; who?: string }; objectives: Obj[] }, o: Obj, i: number, st: { place?: string; mode?: string; people?: { who: string; slot?: string; pose?: string; faces?: string }[] } | null, lead: string) {
-  const place = o.marker ?? o.at ?? o.to ?? o.place ?? st?.place; if (!place?.startsWith('interior.') || o.voice || st?.mode === 'voice') return;
+  const place = o.marker ?? o.at ?? o.to ?? o.place ?? st?.place; if (!place?.startsWith('interior.')) return; const phone = !!o.voice || st?.mode === 'voice';
   const f = path.join(W, 'content/dialogue', `${o.script?.slice(4)}.json`), lines = o.script && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).lines : [];
-  const every = { flags: new Proxy({}, { get: () => true }) } as never, people = peopleFor(st, st?.people ? [] : speakersOf(lines, every), o.offstage ?? [], new Set([lead]), every).map((p: { who: string }) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p)); if (!people.length) return;
+  const every = { flags: new Proxy({}, { get: () => true }) } as never, people = phone ? [] : peopleFor(st, st?.people ? [] : speakersOf(lines, every), o.offstage ?? [], new Set([lead]), every).map((p: { who: string }) => (o.seats?.[p.who] ? { ...p, slot: o.seats[p.who] } : p)); const atDesk = /\bdesk\b/i.test(o.text ?? '') && !people.length; if (!people.length && !atDesk) return;
   scenes++; const mine: [string, string][] = [], bad = (kind: string, what: string) => { mine.push([kind, what]); }, parent = HERO_CHILDREN[place] ?? place, R = build(parent), n = (w: string) => w.replace(/^(char|npc)\./, '');
   const done = () => { for (const [kind, what] of mine) faults.push({ mission: m.number ? `M${m.number}` : m.id.replace('mission.', ''), step: o.id, text: o.text ?? '', room: place + (o.room ? ` / ${o.room}` : ''), kind, what }); if (!mine.length) clean++; };
   if (!R) { bad('nobody', 'the build has no such room'); return done(); }
@@ -70,16 +70,17 @@ async function check(m: { id: string; number?: number; start: { type: string; wh
     spawn: async (who: string) => { const b = { object: new THREE.Object3D(), seat: false }; bodies.set(who, b); return { object: b.object, setDowned() {}, update() {}, dispose() {}, act() {}, lookAt() {}, setSeat: (q: unknown) => { b.seat = !!q; } }; }, bind: () => ({ down: false, release() {} }),
   });
   const tick = async () => { for (let k = 0; k < 4; k++) { stage.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  if (atDesk) { here = true; const q = stage.deskSpot(place) as V | null; if (!q) bad('apart', 'no open floor in front of a desk'); else say(`${m.id} ${o.id}: at the desk ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`); return done(); }
   const giver = i === 0 && m.start.type === 'talk' ? people.filter((p: { who: string }) => p.who === m.start.who) : [], rest = people.filter((p: { who: string }) => !giver.includes(p));
   if (giver.length) stage.stage(giver, pl, place, o.room); await tick(); if (rest.length) stage.stage(rest, pl, place, o.room); await tick();
   if (people.some((p: { who: string }) => !stage.where(p.who))) { // the room waits for him
     here = true; const c = mid(target); let spot: V | null = null; for (let r = 0; r < 6 && !spot; r += 0.5) for (let k = 0; k < 12 && !spot; k++) { const q = { x: c.x + Math.sin(k * 0.524) * r, y: c.y, z: c.z + Math.cos(k * 0.524) * r }; const y = free(q); if (y !== null && cellAt(R, { ...q, y: q.y + 0.1 }) === target) spot = { ...q, y }; } pl = spot ?? c; await tick();
   }
-  const at = people.map((p: { who: string }) => ({ who: p.who, q: stage.where(p.who) as V | null, seat: !!bodies.get(p.who)?.seat }));
+  const at: { who: string; q: V | null; seat: boolean }[] = people.map((p: { who: string }) => ({ who: p.who, q: stage.where(p.who) as V | null, seat: !!bodies.get(p.who)?.seat }));
   // in a ticket booth: behind its window, inside its solid part. Seen well enough in play, and nothing here can tell
   const booth = (q: V) => R.slots.some((s) => s.booth && Math.hypot(s.x - q.x, s.z - q.z) < 0.3 && Math.abs(s.y - q.y) < 1);
   for (const a of at) if (!a.q) bad('nobody', `${n(a.who)} gets no place`);
-  const there = at.filter((a: { q: V | null }): a is { who: string; q: V; seat: boolean } => !!a.q);
+  const there = at.filter((a): a is { who: string; q: V; seat: boolean } => !!a.q);
   for (const a of there) {
     const c = cellAt(R, { ...a.q, y: a.q.y + 0.1 }); if (!own(c)) bad('floor', `${n(a.who)} stands in ${c?.name ?? 'no room at all'} at ${a.q.y.toFixed(1)} m`); else if (o.room && c!.name !== o.room && c!.unit !== o.room) bad('floor', `${n(a.who)} is in ${c!.name}, not ${o.room}`);
     if (!a.seat && !booth(a.q)) { const y = floor(a.q.x, a.q.z, a.q.y + 1.7, 2.6); if (y === null) bad('inside', `${n(a.who)} stands over nothing`); else if (y - a.q.y > 0.15) bad('inside', `${n(a.who)} stands in something ${(y - a.q.y).toFixed(2)} m high`); }
@@ -99,7 +100,7 @@ async function check(m: { id: string; number?: number; start: { type: string; wh
 const what = process.argv[2] ?? 'main', staging = new Map<string, never>(read('content/scene_staging.json').scenes.map((s: { mission: string; objective: string }) => [`${s.mission}#${s.objective}`, s]));
 const list = (d: string) => fs.readdirSync(path.join(W, 'content', d)).filter((f) => f.endsWith('.json')).map((f) => read(`content/${d}/${f}`)).filter((m) => m.objectives);
 for (const m of [...(what !== 'side' ? list('missions') : []), ...(what !== 'main' ? list('side') : [])].sort((a, b) => (a.number ?? 99) - (b.number ?? 99))) {
-  let lead: string = m.lead ?? m.start?.lead ?? 'char.teddy_arce'; for (const [i, o] of (m.objectives as (Obj & { character?: string; target?: string })[]).entries()) { if (o.type === 'switch_to') lead = o.character ?? o.target ?? lead; if (o.type === 'dialogue') { const st = staging.get(`${m.id}#${o.id}`) as { lead?: string } | undefined; try { await check(m, o, i, (st ?? null) as never, st?.lead ?? lead); } catch (e) { say(`${m.id} ${o.id}:`, e); } } }
+  let lead: string = m.lead ?? m.start?.lead ?? 'char.teddy_arce'; for (const [i, o] of (m.objectives as (Obj & { character?: string; target?: string })[]).entries()) { if (o.type === 'switch_to') lead = o.character ?? o.target ?? lead; if (o.type === 'dialogue' || (o.type === 'wait' && /\bdesk\b/i.test(o.text ?? ''))) { const st = staging.get(`${m.id}#${o.id}`) as { lead?: string } | undefined; try { await check(m, o, i, (st ?? null) as never, st?.lead ?? lead); } catch (e) { say(`${m.id} ${o.id}:`, e); } } }
 }
 for (const f of faults) console.log(`${f.mission} ${f.step} [${f.kind}] ${f.room.replace(/interior\./g, '')}: ${f.what}`);
 const kinds = new Map<string, number>(); for (const f of faults) kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1);
