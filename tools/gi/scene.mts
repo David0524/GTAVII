@@ -17,6 +17,8 @@ import { sliceBays } from '../../src/interiors/slice';
 import { EXT_MATS } from '../../src/world/exteriors/materials';
 import { PROP_BUILDERS, SLICE_SUBWAYS, setSubwayCut } from '../../src/world/exteriors/props';
 import { speciesByKind } from '../../src/vegetation/gen/species';
+import { Lawns } from '../../src/vegetation/Lawn';
+import { hedgePlan } from '../../src/vegetation/Shrubs';
 import { Kit, frame, type Arrays, type MatKey } from '../../src/world/exteriors/kit';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -84,9 +86,23 @@ function drawnTrees(d: { trees: number[][]; benches: number[][]; lamps: number[]
   });
 }
 
+/** a lit shop window: middle of the glass at the pavement, half width, outward normal, light colour x strength (exteriors' pavespill quads:
+ *  there is one only for a bay that is lit; uv = metres from the bay's middle and out from the glass, r strength, g half width - 0.1, b cool share) */
+export interface ShopWindow { x: number; y: number; z: number; hw: number; nx: number; nz: number; rgb: [number, number, number] }
+const WARM = [1, 0.68, 0.38], COOL = [0.85, 0.92, 1];
+function shopWindows(a: Arrays | undefined, out: Map<string, ShopWindow>) {
+  if (!a) return; const P = a.position, U = a.uv, C = a.color;
+  for (let t = 0; t < a.index.length; t += 3) {
+    const [i, j, k] = [a.index[t], a.index[t + 1], a.index[t + 2]], u1 = U[j * 2] - U[i * 2], v1 = U[j * 2 + 1] - U[i * 2 + 1], u2 = U[k * 2] - U[i * 2], v2 = U[k * 2 + 1] - U[i * 2 + 1], det = u1 * v2 - u2 * v1; if (Math.abs(det) < 1e-6) continue;
+    const g = (e: number): [number, number] => { const d1 = P[j * 3 + e] - P[i * 3 + e], d2 = P[k * 3 + e] - P[i * 3 + e]; return [(d1 * v2 - d2 * v1) / det, (d2 * u1 - d1 * u2) / det]; }; // metres per u, per v
+    const [xu, xv] = g(0), [zu, zv] = g(2), x = P[i * 3] - xu * U[i * 2] - xv * U[i * 2 + 1], z = P[i * 3 + 2] - zu * U[i * 2] - zv * U[i * 2 + 1], l = Math.hypot(xv, zv) || 1, b = C[i * 3 + 2];
+    const key = `${x.toFixed(1)},${z.toFixed(1)}`; if (!out.has(key)) out.set(key, { x, y: P[i * 3 + 1], z, hw: C[i * 3 + 1] + 0.1, nx: xv / l, nz: zv / l, rgb: WARM.map((w, e) => (w + (COOL[e] - w) * b) * C[i * 3]) as [number, number, number] });
+  }
+}
+
 /** region: the baked footprint [x0, x1, z0, z1]; context: metres of city round it that can block or bounce light */
-export async function buildScene(region: [number, number, number, number], context: number, seed: number): Promise<{ soup: Soup; log: string[] }> {
-  const log: string[] = [], net = globalThis.fetch;
+export async function buildScene(region: [number, number, number, number], context: number, seed: number): Promise<{ soup: Soup; log: string[]; shops: ShopWindow[] }> {
+  const log: string[] = [], shops = new Map<string, ShopWindow>(), net = globalThis.fetch;
   globalThis.fetch = (async (u: string | URL) => { const p = String(u); if (!p.startsWith('/')) return net(u); return new Response(fs.readFileSync(p)); }) as typeof fetch;
   await loadTerrain(path.join(DATA, 'terrain.bin')); await loadOpenings(path.join(DATA, 'interiors/index.json'));
   globalThis.fetch = net;
@@ -113,9 +129,9 @@ export async function buildScene(region: [number, number, number, number], conte
   let n0 = acc.f.length;
   for (const parts of Object.values(HERO_GROUPS)) {
     const oy = heroBaseY(HERO_BUILDINGS[parts[0]]);
-    for (const pid of parts) addKit(acc, buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish());
+    for (const pid of parts) { const kit = buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy : heroBaseY(HERO_BUILDINGS[pid]), { night: true, seed: 7, lod: 1, clearGlass: true, bays: (f) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } } }).kit.finish(); addKit(acc, kit); shopWindows(kit.pavespill, shops); }
   }
-  log.push(`heroes: ${acc.f.length - n0} triangles`); n0 = acc.f.length;
+  log.push(`heroes: ${acc.f.length - n0} triangles, ${shops.size} lit shop windows`); n0 = acc.f.length;
   // street furniture big enough to shade its surroundings on the grid's scale
   setSubwayCut(true);
   const furn = JSON.parse(fs.readFileSync(path.join(DATA, 'furniture.json'), 'utf8')) as { items: [string, number, number, number][] };
@@ -151,6 +167,16 @@ export async function buildScene(region: [number, number, number, number], conte
     }
     acc.add(pos, idx, 0, 0, 0, () => [0.09, 0.14, 0.05], LEAF | TWO_SIDED);
   }
-  log.push(`${trees.length} trees: ${acc.f.length - n0} triangles`);
-  return { soup: acc.finish(), log };
+  log.push(`${trees.length} trees: ${acc.f.length - n0} triangles`); n0 = acc.f.length;
+  // the hedges' tall corner bushes (the rest stay under a probe's height): their leafy core as a box, 5 sides
+  const lb = fs.readFileSync(path.join(ROOT, 'public/vegetation/lawns.bin')), lawns = (Lawns as unknown as { parse(b: ArrayBuffer): { minX: number; minZ: number; w: number; h: number; mask: Uint8Array }[] }).parse(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.length) as ArrayBuffer);
+  const lawnAt = (x: number, z: number) => lawns.some((l) => { const i = Math.floor(x - l.minX), j = Math.floor(z - l.minZ); return i >= 0 && j >= 0 && i < l.w && j < l.h && l.mask[j * l.w + i] > 127; });
+  let bushes = 0;
+  for (const h of hedgePlan((parks as unknown as { rails: number[][] }).rails, lawnAt, trees.map(([x, z]) => [x, z]))) {
+    if (h.v !== 3) continue; bushes++;
+    const c = Math.cos(h.yaw), s = Math.sin(h.yaw), hx = h.sx * 0.42, hz = h.sz * 0.42, H = h.sy * 0.9, V = [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => [0, H].map((y) => [h.x + a * hx * c + b * hz * s, h.y + y, h.z - a * hx * s + b * hz * c])), Q = [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6], [6, 7, 1, 0], [1, 7, 5, 3]];
+    acc.add(new Float32Array(V.flat()), new Uint32Array(Q.flatMap(([a, b, d, e]) => [a, b, d, a, d, e])), 0, 0, 0, () => [0.06, 0.09, 0.035], TWO_SIDED);
+  }
+  log.push(`${bushes} tall bushes`);
+  return { soup: acc.finish(), log, shops: [...shops.values()] };
 }

@@ -52,7 +52,7 @@ if (!isMainThread) {
 } else {
   const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
   const [W, H] = arg('size', '320x180').split('x').map(Number), time = arg('time', '15:00'), min = Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), sunK = Number(arg('sun', '1.7')), expo = Number(arg('exp', '0.72')), t0 = Date.now();
-  const { soup } = await buildScene([-136, 184, -144, 80], 150, 1974), sf = (n: number) => new Float32Array(new SharedArrayBuffer(n * 4));
+  const { soup } = await buildScene([-136, 184, -284, 80], 150, 1974), sf = (n: number) => new Float32Array(new SharedArrayBuffer(n * 4));
   const albedo = sf(soup.albedo.length); albedo.set(soup.albedo); const flags = new Uint8Array(new SharedArrayBuffer(soup.flags.length)); flags.set(soup.flags);
   const from = [-28.2, 1.6, -20.6], to = [-32.7, 3.2, -16.3], d = to.map((v, i) => v - from[i]), l = Math.hypot(...d), F = d.map((v) => v / l), hl = Math.hypot(F[0], F[2]), R = [-F[2] / hl, F[0] / hl], U = [-F[1] * F[0] / hl, hl, -F[1] * F[2] / hl];
   const el = sunPosition(GI_DATE, min).elevation, sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, day = sm(-4, 12, el), gold = 1 - sm(2, 18, el), mix = (a: number[], b: number[]) => a.map((v, i) => v + (b[i] - v) * gold);

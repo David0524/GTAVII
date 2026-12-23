@@ -22,7 +22,7 @@ import { GI_MAGIC, probeCount, type GiGrid, type GiHeader } from '../../src/rend
 
 const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
 const final = arg('quality', 'final') === 'final', seed = Number(arg('seed', '1974')), threads = Number(arg('threads', String(os.cpus().length))), out = path.resolve(ROOT, arg('out', 'public/data/gi/madison.bin'));
-const REGION: [number, number, number, number] = [-136, 184, -144, 80], SP = 4;
+const REGION: [number, number, number, number] = arg('region', '-136,184,-284,80').split(',').map(Number) as [number, number, number, number] /* to the park's north end */, SP = 4;
 // --cell 1: a story block. --cell 2: an ordinary one, about an eighth of the probes (the whole-map estimate)
 const cell = Number(arg('cell', '1')), [x0, x1, z0, z1] = REGION, cover = (a: number, b: number, s: number) => Math.ceil((b - a) / s - 1e-6);
 const GRIDS: GiGrid[] = [
@@ -33,7 +33,7 @@ const surfelRays = final ? 128 : 48, probeRays = final ? 320 : 96, bounces = 5;
 const t00 = performance.now(), log = (s: string) => console.log(`${((performance.now() - t00) / 1000).toFixed(1).padStart(6)} s  ${s}`);
 const sF = (n: number) => new Float32Array(new SharedArrayBuffer(n * 4)), sU = (n: number) => new Uint8Array(new SharedArrayBuffer(n));
 
-const { soup, log: sl } = await buildScene(REGION, 150, seed); sl.forEach(log);
+const { soup, log: sl, shops } = await buildScene(REGION, 150, seed); sl.forEach(log);
 const nt = soup.index.length / 3, P = soup.position, I = soup.index, normal = sF(nt * 3), flags = sU(nt), area = new Float32Array(nt); flags.set(soup.flags);
 for (let t = 0; t < nt; t++) {
   const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
@@ -66,11 +66,11 @@ for (let s = 0; s < ns; s++) for (let e = 0; e < 3; e++) alb[s * 3 + e] /= wgt[s
 log(`${ns} surfels`);
 
 // ---- lights
-const suns = GI_SUN_KEYS.map((m) => sunVector(GI_DATE, m)), layerNames = ['skyB', ...GI_SUN_KEYS.map((_, k) => `sun${k}`), 'lamps'], L = layerNames.length;
+const suns = GI_SUN_KEYS.map((m) => sunVector(GI_DATE, m)), layerNames = ['skyB', ...GI_SUN_KEYS.map((_, k) => `sun${k}`), 'lamps', 'shops'], L = layerNames.length;
 const { placeStreetLights, lampsOf } = await import('../../src/world/StreetLights');
 const { heightAt, CURB_HEIGHT } = await import('../../src/shared/terrain');
 const J = (f: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data', f), 'utf8'));
-const TINT = [[0.66, 0.9, 0.84], [1, 0.56, 0.2], [1, 0.72, 0.42]], inR = (x: number, z: number) => x > REGION[0] - 40 && x < REGION[1] + 40 && z > REGION[2] - 40 && z < REGION[3] + 40;
+const TINT = [[0.73, 0.87, 0.83], [1, 0.56, 0.2], [1, 0.72, 0.42]], inR = (x: number, z: number) => x > REGION[0] - 40 && x < REGION[1] + 40 && z > REGION[2] - 40 && z < REGION[3] + 40;
 const lamps = [...lampsOf(placeStreetLights(J('streets.json'))), ...(J('parks.json').lamps as number[][]).map(([x, z]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 }))]
   .filter((l) => inR(l.x, l.z)).map((l) => [l.x, l.y, l.z, l.kind, l.ax, l.az, ...TINT[l.kind].map((v) => v * 520)]);
 log(`${lamps.length} lamps, ${suns.length} sun keys`);
@@ -79,7 +79,7 @@ log(`${lamps.length} lamps, ${suns.length} sun keys`);
 const np = GRIDS.reduce((s, g) => s + probeCount(g), 0), pPos = sF(np * 3);
 { let o = 0; for (const g of GRIDS) for (let k = 0; k < g.dims[2]; k++) for (let j = 0; j < g.dims[1]; j++) for (let i = 0; i < g.dims[0]; i++) { pPos[o++] = g.origin[0] + i * g.cell[0] + 0.0137; pPos[o++] = g.origin[1] + j * g.cell[1] + 0.0091; pPos[o++] = g.origin[2] + k * g.cell[2] + 0.0173; } }
 const sPoints = sF(ns * SP * 6), sCount = sU(ns), sLeaf = sU(ns), hits = new Int32Array(new SharedArrayBuffer(ns * surfelRays * 4)); sPoints.set(pts); sCount.set(cnt); sLeaf.set(leafs); pts.length = 0;
-const shared = { bvh, flags, normal, table, sPoints, sCount, sLeaf, hits, surfelRays, sSky: sF(ns), sSun: sF(ns * suns.length), suns, sLamp: sF(ns * 3), lamps, sOut: sF(ns * L * 3), sPrev: sF(ns * L * 3), direct: sF(ns * L * 3), albedo: sF(ns * 3), layers: L, missOut: [] as number[], pPos, probeRays, pSky: sF(np * 4), pA: sF(np * L * 3), pB: sF(np * L * 3), pValid: sU(np) };
+const shared = { bvh, flags, normal, table, sPoints, sCount, sLeaf, hits, surfelRays, sSky: sF(ns), sSun: sF(ns * suns.length), suns, sLamp: sF(ns * 3), lamps, sShop: sF(ns * 3), shops: shops.map((w) => [w.x, w.y, w.z, w.hw, w.nx, w.nz, ...w.rgb]), sOut: sF(ns * L * 3), sPrev: sF(ns * L * 3), direct: sF(ns * L * 3), albedo: sF(ns * 3), layers: L, missOut: [] as number[], pPos, probeRays, pSky: sF(np * 4), pA: sF(np * L * 3), pB: sF(np * L * 3), pValid: sU(np) };
 const pool = Array.from({ length: threads }, () => new Worker(new URL('./worker.mts', import.meta.url), { workerData: shared }));
 shared.albedo.set(alb);
 const run = (kind: 'surfels' | 'bounce' | 'probes', n: number, missOut?: number[]) => new Promise<void>((res, rej) => {
@@ -90,8 +90,8 @@ await run('surfels', ns); log(`surfel rays: ${((ns * surfelRays) / 1e6).toFixed(
 
 // ---- bounces. direct[layer] in irradiance; out = albedo × (direct + gathered)
 const O = shared.sOut, Z = L * 3, direct = shared.direct, K = suns.length;
-for (let s = 0; s < ns; s++) { const o = s * Z; direct.fill(shared.sSky[s], o, o + 3); for (let k = 0; k < K; k++) direct.fill(shared.sSun[s * K + k], o + 3 + k * 3, o + 6 + k * 3); for (let e = 0; e < 3; e++) direct[o + (K + 1) * 3 + e] = shared.sLamp[s * 3 + e]; }
-const missOut = [0.1, 0.1, 0.1, ...suns.flatMap((d) => Array(3).fill(0.1 * d[1] * 0.6)), 0, 0, 0]; // off the edge of the map: plain grey ground
+for (let s = 0; s < ns; s++) { const o = s * Z; direct.fill(shared.sSky[s], o, o + 3); for (let k = 0; k < K; k++) direct.fill(shared.sSun[s * K + k], o + 3 + k * 3, o + 6 + k * 3); for (let e = 0; e < 3; e++) { direct[o + (K + 1) * 3 + e] = shared.sLamp[s * 3 + e]; direct[o + (K + 2) * 3 + e] = shared.sShop[s * 3 + e]; } }
+const missOut = [0.1, 0.1, 0.1, ...suns.flatMap((d) => Array(3).fill(0.1 * d[1] * 0.6)), 0, 0, 0, 0, 0, 0]; // off the edge of the map: plain grey ground
 for (let s = 0; s < ns; s++) for (let i = 0; i < Z; i++) O[s * Z + i] = alb[s * 3 + (i % 3)] * direct[s * Z + i];
 let lost = 0; for (const h of hits) if (h === -4) lost++;
 for (let b = 1; b < bounces; b++) { shared.sPrev.set(O); await run('bounce', ns, missOut); }

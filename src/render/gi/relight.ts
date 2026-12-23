@@ -19,6 +19,8 @@ export interface GiLight {
   minutes: number;
   /** street lamps, 0..1 */
   lamps: number;
+  /** lit shop windows' radiance (layer 'shops': their direct and bounced light; older bakes have none) */
+  shops?: number;
   /** how much of the sky's light is gone at FADE[1] metres up (night: the city's glow comes from the streets; 0 by day) */
   skyFade?: number;
 }
@@ -39,6 +41,7 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
   const use: [number, number, number, number][] = [[li('skyB'), ...L.sky]];
   if (L.sun[1] > 1e-5) { use.push([li(`sun${bl.i}`), L.sun[0] * (1 - bl.t), L.sun[1] * (1 - bl.t), L.sun[2] * (1 - bl.t)]); if (bl.t > 0) use.push([li(`sun${bl.j}`), L.sun[0] * bl.t, L.sun[1] * bl.t, L.sun[2] * bl.t]); }
   if (L.lamps > 0) use.push([li('lamps'), L.lamps, L.lamps, L.lamps]);
+  if (L.shops) use.push([li('shops'), L.shops, L.shops, L.shops]);
   const on = use.filter(([i]) => i >= 0), a = [0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0, 0, 0], S = [0, 0, 0], fade = L.skyFade ?? 0, lg = 255 / A_STOPS;
   h.grids.forEach((g, gi) => {
     const { mask, sky, layers } = rec[gi], [nx, ny] = g.dims, n = probeCount(g), base = at.base[gi], st = at.step[gi];
