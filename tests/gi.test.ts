@@ -57,4 +57,5 @@ test('surfels: both sides of a wall on a cell border are different cells, one si
 test('the light node adds no varying: garments sit at the WebGPU limit of 16 fragment inputs', async () => {
   const src = (await import('node:fs')).readFileSync(new URL('../src/render/gi/BakedLight.ts', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
   for (const bad of ['normalWorldGeometry', 'attribute(', 'varying', 'uv(']) assert.ok(!src.includes(bad), `BakedLight.ts uses ${bad}`);
+  assert.ok(!/positionWorld/.test(src.slice(src.indexOf('  irradiance()'), src.indexOf('  private now()'))), 'the light reads position from positionView');
 });

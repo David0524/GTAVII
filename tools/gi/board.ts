@@ -80,7 +80,8 @@ async function one(gi: string): Promise<{ tiles: Tile[]; boot: any; errs: string
       say(`job ${done} done`);
     }
   } else await shoot(shots, times, weathers, name);
-  const boot = await page.evaluate(() => { const T = (window as any).__T74; return { marks: T.load.marks.filter((m: [string, number]) => /baked/.test(m[0])), gi: T.gi?.stats ?? null, errors: T.frameGuard?.total }; });
+  const boot = await page.evaluate(() => { const T = (window as any).__T74; return { marks: T.load.marks.filter((m: [string, number]) => /baked/.test(m[0])), gi: T.gi?.stats ?? null, inputs: (globalThis as any).__wgpu?.inputCounts?.() ?? null, errors: T.frameGuard?.total }; });
+  if (boot.inputs) for (const [k, v] of Object.entries(boot.inputs)) console.log(`inputs gi=${gi} ${k}: ${JSON.stringify(v)}`);
   await page.close(); return { tiles, boot, errs };
 }
 let res: Awaited<ReturnType<typeof one>>[] = [];

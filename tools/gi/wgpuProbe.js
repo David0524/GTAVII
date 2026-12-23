@@ -27,12 +27,16 @@
   };
   // [start ms, phase, blocking ms, label] for the sync call; [start ms, phase, ms until resolved, label] for the async one
   const D = GPUDevice.prototype, cs = D.createRenderPipeline, ca = D.createRenderPipelineAsync, cb = D.createRenderBundleEncoder;
-  D.createRenderPipeline = function (d) { const t = performance.now(), r = cs.call(this, d); W.sync.push([Math.round(t), ph(), +(performance.now() - t).toFixed(2), d.label ?? '']); return r; };
+  D.createRenderPipeline = function (d) { tally(d); const t = performance.now(), r = cs.call(this, d); W.sync.push([Math.round(t), ph(), +(performance.now() - t).toFixed(2), d.label ?? '']); return r; };
   // failed pipelines keep their shader: the object draws nothing, and three only logs a label. three reuses (and resets) the
   // descriptor, so read it before returning
   const code = new WeakMap(), sm = D.createShaderModule; W.failed = [];
   D.createShaderModule = function (d) { const m = sm.call(this, d); code.set(m, d.code); return m; };
+  // fragment inputs of every material's shader (user-defined + front_facing), by label without its id: gi=0 against gi=1
+  const inputs = (W.inputs = {}), tally = (d) => { const c = code.get(d.fragment?.module), i = c?.indexOf('fn main(') ?? -1; if (i < 0) return; const a = c.slice(i, c.indexOf('->', i)), n = (a.match(/@location/g) ?? []).length, f = /front_facing/.test(a) ? 1 : 0, k = (d.label ?? '').replace(/_\d+$/, '').replace('renderPipeline_', ''); ((inputs[k] ??= {})[n + (f ? '+1' : '')] ??= new Set()).add(c); };
+  W.inputCounts = () => Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([n, s]) => [n, s.size]))]));
   D.createRenderPipelineAsync = function (d) {
+    tally(d);
     const t = performance.now(), label = d.label ?? '', vs = code.get(d.vertex?.module), fs = code.get(d.fragment?.module), r = ca.call(this, d), w = [Math.round(t), ph(), -1, label]; W.async.push(w);
     r.then(() => { w[2] = Math.round(performance.now() - t); }, (e) => { w[2] = -2; if (W.failed.length < 20) W.failed.push({ t: w[0], phase: w[1], label, message: e.message.slice(0, 500), vertex: vs, fragment: fs }); });
     return r;

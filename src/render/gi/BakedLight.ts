@@ -12,7 +12,7 @@
  * ?gi=0, or no bake file: none of this is made and the old lights stay in the scene.
  */
 import * as THREE from 'three/webgpu';
-import { cameraViewMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionWorld, smoothstep, texture3D, uniform, vec3 } from 'three/tsl';
+import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import type { GiReply, GiRequest } from './relightWorker';
@@ -93,8 +93,8 @@ export class BakedLight {
   }
 
   private box() { const [a, b] = this.header.grids, hi = (g: typeof a, e: number) => g.origin[e] + (g.dims[e] - 1) * g.cell[e]; return { x0: a.origin[0], x1: hi(a, 0), z0: a.origin[2], z1: hi(a, 2), y0: a.origin[1], top: hi(b ?? a, 1) }; }
-  private weight(): N {
-    const { x0, x1, z0, z1 } = this.box(), P: N = positionWorld, F: (v: number) => N = float;
+  private weight(P: N = positionWorld): N {
+    const { x0, x1, z0, z1 } = this.box(), F: (v: number) => N = float;
     const d: N = min(min(P.x.sub(x0), F(x1).sub(P.x)) as N, min(P.z.sub(z0), F(z1).sub(P.z)) as N);
     return (smoothstep as N)(F(0), F(EDGE), d).mul(this.on);
   }
@@ -108,9 +108,12 @@ export class BakedLight {
   /** the light node's irradiance (added like the hemisphere light's) */
   irradiance(): N {
     return Fn(() => {
-      const n: N = normalWorld, w: N = this.weight().toVar(), E: N = vec3(0).toVar();
+      // world position from the view position (already passed for shadows and lamps): positionWorld is a varying of its own,
+      // one more than the fullest garments can take
+      const P: N = (cameraWorldMatrix as N).mul(vec4(positionView, 1)).xyz.toVar();
+      const n: N = normalWorld, w: N = this.weight(P).toVar(), E: N = vec3(0).toVar();
       If(w.greaterThan(0.001), () => {
-        const P: N = positionWorld, ng: N = (normalViewGeometry as N).transformNormalByInverseViewMatrix(cameraViewMatrix).normalize(), k: N = smoothstep(BLEND[0], BLEND[1], P.y).toVar(), a: N = vec3(0).toVar(), b: N = vec3(0).toVar();
+        const ng: N = (normalViewGeometry as N).transformNormalByInverseViewMatrix(cameraViewMatrix).normalize(), k: N = smoothstep(BLEND[0], BLEND[1], P.y).toVar(), a: N = vec3(0).toVar(), b: N = vec3(0).toVar();
         If(k.lessThan(0.999), () => { a.assign(this.sample(0, P.add(ng.mul(OFFSET[0])), n)); });
         If(k.greaterThan(0.001), () => { b.assign(this.sample(1, P.add(ng.mul(OFFSET[1])), n)); });
         E.assign(mix(a, b, k));
