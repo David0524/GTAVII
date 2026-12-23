@@ -12,3 +12,12 @@ test('knocked out on eleven: Retry puts him back on eleven, where that step bega
   rt.begin(def); Object.assign(p, { x: 40, y: 45.4 }); await run(4); assert.equal(fights.length, 1); assert.equal(fights[0].level, 'normal', 'no number, no act: neither easy nor hard'); const at = { ...p };
   Object.assign(p, { x: 44, y: 45.4 }); (rt as unknown as { fail(r: string): void }).fail('player_down'); Object.assign(p, { x: -600, y: 0 }); assert.ok(rt.retry()); assert.deepEqual([back.at(-1)?.x, back.at(-1)?.y], [at.x, 45.4]);
 });
+
+test('Retry asks for the step\'s own save; a step first reached after a retry has a place and a save of its own', async () => {
+  const def = { id: 'm', title: 'M', start: { type: 'auto' }, checkpoints: ['b', 'c'], objectives: [{ id: 'a', type: 'wait', seconds: 1, text: 'a' }, { id: 'b', type: 'wait', seconds: 2, text: 'b' }, { id: 'c', type: 'wait', seconds: 90, text: 'c' }] } as unknown as MissionDef;
+  const p = { x: 5, y: 0, z: 5, lead: 'char.teddy_arce', inCar: false, interior: null }, back: number[] = [], saved: string[] = [], asked: string[] = [];
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, putBack: (at: { x: number }) => back.push(at.x), stepCheckpoint: (k: string) => saved.push(k), retryStep: (k: string) => { asked.push(k); return true; } } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()), fail = () => (rt as unknown as { fail(r: string): void }).fail('player_down'); const until = async (i: number) => { for (let t = 0; t < 60 && rt.active?.idx !== i; t++) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } assert.equal(rt.active?.idx, i); };
+  rt.begin(def); p.x = 10; await until(1); assert.deepEqual(saved, ['m#0', 'm#1']); fail(); assert.ok(rt.retry()); assert.deepEqual(asked, ['m#1']); assert.deepEqual(saved, ['m#0', 'm#1'], 'the save of that step is kept as it was');
+  p.x = 20; await until(2); assert.deepEqual(saved, ['m#0', 'm#1', 'm#2']); p.x = 99; fail(); assert.ok(rt.retry()); assert.deepEqual(asked, ['m#1', 'm#2']); assert.deepEqual(back, [10, 20]);
+});

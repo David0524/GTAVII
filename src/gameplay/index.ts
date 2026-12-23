@@ -1790,7 +1790,16 @@ export class Gameplay {
    *  a mission, the UI offers Retry (restore this, nothing lost) or Give up (the consequences stand). */
   checkpoint() { this.checkpointSave = JSON.parse(JSON.stringify(this.serialize())); }
   retryCheckpoint() { const c = this.checkpointSave; if (!c) return false; const r = this.retryState.serialize(); this.deserialize(JSON.parse(JSON.stringify(c))); this.retryState.restore(r); this.retryState.retrying = true; this.retryState.mid = null; return true; }
-  clearCheckpoint() { this.checkpointSave = null; this.retryState.clear(); }
+  clearCheckpoint() { this.checkpointSave = null; this.stepSaves.clear(); this.retryState.clear(); }
+  /** the whole state as each step of the running job began (money, pockets, rounds in the gun, health), as text: a retry goes back to the step */
+  private stepSaves = new Map<string, string>();
+  stepCheckpoint(key: string) { this.stepSaves.set(key, JSON.stringify(this.serialize())); }
+  /** Back to how it was when that step began; false: no such save. Nobody starts again on his last legs: at least 60% of his health. */
+  retryStep(key: string): boolean {
+    const c = this.stepSaves.get(key); if (!c) return false; const r = this.retryState.serialize(); this.deserialize(JSON.parse(c)); this.retryState.restore(r); this.retryState.retrying = true; this.retryState.mid = null;
+    const h = this.player ? this.healthSys.state(this.player.id) : null; if (h && h.hp < h.maxHp * 0.6) this.healthSys.heal(this.player!.id, h.maxHp * 0.6 - h.hp);
+    return true;
+  }
   /** mid-objective checkpoints and skip-on-retry (missions/runtime.ts RetryState) */
   readonly retryState = new RetryState();
   /**
