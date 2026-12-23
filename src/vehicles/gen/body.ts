@@ -249,8 +249,10 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   for (let i = 0; i <= n; i++) st.add(L * i / n);
   for (const a of axles) {
     if (ph) for (let i = 0; i <= 26; i++) st.add(a.s + archR * Math.cos((i / 26) * Math.PI));
-    const k = ph ? 0 : lod === 0 ? 8 : 2;
-    for (let i = -k; i <= k; i++) st.add(a.s + (archR * i) / k);
+    const k = ph || lod === 1 ? 0 : 8;
+    for (let i = -k; i <= k; i++) st.add(a.s + (archR * i) / Math.max(k, 1));
+    // the coarse car: even steps round the arch (four even steps along the body cut it square)
+    if (!ph && lod === 1) for (let i = 0; i <= 8; i++) st.add(a.s + archR * Math.cos((i / 8) * Math.PI));
     st.add(a.s - archR - 0.01); st.add(a.s + archR + 0.01);
   }
   for (const [s] of m.top) st.add(s);
@@ -269,6 +271,10 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   // are dropped instead (a dropped seam station left the cut ragged: slivers hanging in the gap)
   const keep = new Set<number>([0, L, ...(m.bed ? [m.bed.s0, m.bed.s1] : [])].map((s) => Math.round(s * 1000) / 1000));
   if (lod === 1) for (const sd of doorSeams) for (const k of [sd - 0.004, sd + 0.004]) keep.add(Math.round(k * 1000) / 1000);
+  if (lod === 1 && !ph) for (const a of axles) { // the arch keeps its ends and its curve (dropped ends left a slanted cut behind the wheel)
+    for (let i = 0; i <= 8; i++) keep.add(Math.round((a.s + archR * Math.cos((i / 8) * Math.PI)) * 1000) / 1000);
+    for (const k of [-1, 1]) keep.add(Math.round((a.s + k * (archR + 0.01)) * 1000) / 1000);
+  }
   if (lod === 0) for (const sd of [...doorSeams, ...(PASSENGER.has(m.cls) ? (ph ? LID_X : DECK) : [])]) for (const k of [sd - SEAM_W, sd, sd + SEAM_W]) keep.add(Math.round(k * 1000) / 1000);
   const minGap = lod === 0 ? 0.004 : 0.07;
   const cand = [...new Set([...st].filter((s) => s >= 0 && s <= L).map((s) => Math.round(s * 1000) / 1000))].sort((a, b) => a - b);
@@ -1752,7 +1758,8 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
   const slot: Slot = bp.kind === 'chrome' || bp.kind === '5mph' ? 'chrome' : bp.kind === 'painted' ? 'trim' : 'rubber';
   if (lod === 1) {
     const pts: [number, number][] = [];
-    const half: [number, number][] = [[-hw + 0.01, wrapS], [-hw + 0.12, -d * 0.8], [0, -d]];
+    const side = (ds: number) => (over ? hw : Math.max(hw, halfW(end === 'front' ? ds : L - ds) + 0.01)); // clear of the fender it wraps
+    const half: [number, number][] = [[-side(wrapS), wrapS], [-hw + 0.005, 0], [-hw + 0.12, -d * 0.85], [0, -d]];
     for (const p of half) pts.push(p);
     for (const p of half.slice(0, -1).reverse()) pts.push([-p[0], p[1]]);
     const path: V3[] = pts.map(([x, ds]) => [end === 'front' ? x : -x, bp.y, Z(end === 'front' ? sEdge + ds : sEdge - ds)]);
