@@ -389,6 +389,8 @@ export async function runInteriorsTest() {
     mode = 'onfoot'; player.teleport(x, y, z, yaw); orbit.snap({ x, y, z }, yaw); orbit.pitch = -0.12;
     return { x, y, z, yaw };
   };
+  // the engine's title warm pass: the shared interior materials and the card pages are drawn once before any room streams in
+  { const g = new THREE.Group(); scene.add(g); const end = interiors.warmProvider(g); renderer.render(scene, camera); scene.remove(g); end(); }
   debug.ready = true;
   renderer.setAnimationLoop((t) => {
     timer.update(t); const dt = Math.min(timer.getDelta(), 0.1); frames.push(dt * 1000);

@@ -15,7 +15,7 @@ import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
 import { acquireCardTexture, releaseCardTexture, isLitSign } from './artCards';
-import { cardVerts, atlasCard, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial } from './cardAtlas';
+import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial } from './cardAtlas';
 import { goodsTexCap } from '../goodsAtlas';
 import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP, viewAdapt } from './material';
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
@@ -78,7 +78,7 @@ export class Interiors {
   private base: string;
   camera: THREE.Camera | null = null;
   /** debug / measurement */
-  stats = { nearMs: 0, nearSwaps: 0, live: 0, pending: 0, built: 0, buildMsAvg: 0, buildMsMax: 0, streamMsAvg: 0, streamMsMax: 0, visibleCells: 0, drawCalls: 0, cullMs: 0, colliders: 0, lightmapMB: 0, installMsMax: 0, installMsLast: 0, lightmapJobs: 0, lightmapMsAvg: 0, lightmapMsMax: 0 };
+  stats = { nearMs: 0, nearSwaps: 0, live: 0, pending: 0, built: 0, buildMsAvg: 0, buildMsMax: 0, streamMsAvg: 0, streamMsMax: 0, visibleCells: 0, drawCalls: 0, cullMs: 0, colliders: 0, lightmapMB: 0, installMsMax: 0, installMsLast: 0, cardMsMax: 0, lightmapJobs: 0, lightmapMsAvg: 0, lightmapMsMax: 0 };
   /** true when the camera is inside an interior and no street portal is in view (engine may cull the exterior) */
   exteriorHidden = false;
   readonly onBuilt = new Set<(id: string, b: BuiltInterior) => void>();
@@ -187,6 +187,7 @@ export class Interiors {
           if (d < best && d > 1e-3 && (dx * fwd.x + dz * fwd.z) / d > 0.5 && (ax * u.nx + az * u.nz) < 0.5) { best = d; want = L.id; }   // facing it, and not behind the frontage line
         }
       }
+      if (want && !this.live.get(want)?.group.userData.cardsReady) want = null;   // its cards are still being drawn
       type NearFn = ((m: Map<THREE.Texture, unknown> | null) => void) | undefined;
       if (want !== this.nearId) { const prev = this.nearId ? this.live.get(this.nearId) : undefined; if (this.nearReady) (prev?.group.userData.cardsNear as NearFn)?.(null); nearAtlasEnd();
         this.nearId = want; this.nearReady = false; this.nearMsAcc = 0; const L = want ? this.live.get(want) : undefined; (L?.group.userData.cardsNearStart as (() => void) | undefined)?.(); }
@@ -204,9 +205,20 @@ export class Interiors {
     const t0 = performance.now();
     if (this.camera) this.cull(this.camera);
     this.stats.cullMs = performance.now() - t0;
-    if (typeof document !== 'undefined') syncCardAtlas();
-    this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length;
+    if (typeof document !== 'undefined') { this.stepCards(player); syncCardAtlas(); }
+    this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length + this.cardJobs.size;
     void now;
+  }
+
+  /** units whose art cards are still being drawn: draws until the given time, true when done */
+  private cardJobs = new Map<string, (until: number) => boolean>();
+  /** a few ms of card drawing a frame, the unit nearest the player first */
+  private stepCards(player: { x: number; z: number }) {
+    if (!this.cardJobs.size) return;
+    let best = Infinity, id = '';
+    for (const k of this.cardJobs.keys()) { const u = this.units.get(k)?.u, d = u ? Math.hypot(u.ox + u.ux * u.door.t - player.x, u.oz + u.uz * u.door.t - player.z) : 1e9; if (d <= best) { best = d; id = k; } }
+    const t = performance.now(); if (this.cardJobs.get(id)!(t + 3)) this.cardJobs.delete(id);
+    this.stats.cardMsMax = Math.max(this.stats.cardMsMax, performance.now() - t);
   }
 
   colliders(world: RAPIER.World) {
@@ -435,7 +447,7 @@ export class Interiors {
     g.setIndex([0, 1, 2]);
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
     const grp = new THREE.Group(); grp.name = 'interiors_warmup';
-    if (typeof document !== 'undefined') { const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, nearAtlasMaterial()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
+    if (typeof document !== 'undefined') { const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.onBeforeRender = atlasRenderer; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); if (nearAtlasEnabled() && NEAR_ON) { const nc = new THREE.Mesh(this.cardGeo, nearAtlasMaterial()); nc.name = 'card_near_warm'; nc.position.y = -1e4; nc.frustumCulled = false; grp.add(nc); } const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
     for (const [m, order, name] of [[this.mat, 0, 'cell_warm'], [this.mat, 0, 'door_warm'], [this.glass, 2, 'glass_warm'], [(this.sunMat ??= createSunMaterial()), 1, 'sun_warm']] as [THREE.Material, number, string][]) {
       const me = new THREE.Mesh(g, m); me.name = name; me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
     }
@@ -562,12 +574,6 @@ export class Interiors {
       const cardTex: THREE.Texture[] = [];
       type CardE = { a: BuiltInterior['art'][number]; t: THREE.Texture; lit: boolean; at: { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] } };
       const entries: CardE[] = [];
-      for (const a of built.art) {
-        if (a.when && !a.when.lod && !a.when.from && !a.when.until) continue;
-        const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
-        const lit = isLitSign(a.art), at = atlasCard(t, lit); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
-        entries.push({ a, t, lit, at });
-      }
       // all of a unit's cards on one atlas page merge into ONE mesh (perf, 15x pass: 36 card draws from the street on High).
       // near: the near page's rects for the cards on it (Low, camera inside this unit), else every card on its normal page
       const meshCards = (near: Map<THREE.Texture, CardE['at']> | null) => {
@@ -580,10 +586,24 @@ export class Interiors {
         }
         for (const acc of byKey.values()) {
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(acc.nrm, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(acc.col, 3));
-          g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; me.userData.cardLook = cardLook; if (acc.lod) { me.userData.lod = acc.lod; me.visible = (acc.lod === 'near') === !!group.userData.goodsNear; } if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
+          g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; me.onBeforeRender = atlasRenderer; me.userData.cardLook = cardLook; if (acc.lod) { me.userData.lod = acc.lod; me.visible = (acc.lod === 'near') === !!group.userData.goodsNear; } if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
         }
       };
-      meshCards(null);
+      // Drawing the cards was most of an install (up to half a second for a pawnshop), so it runs a few ms a frame in update();
+      // the card meshes appear once every card is on the GPU.
+      let next = 0;
+      this.cardJobs.set(id, (until) => {
+        while (next < built.art.length) {
+          const a = built.art[next++];
+          if (a.when && !a.when.lod && !a.when.from && !a.when.until) continue;
+          const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
+          const lit = isLitSign(a.art), at = atlasCard(t, lit); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
+          entries.push({ a, t, lit, at });
+          if (performance.now() >= until) return false;
+        }
+        if (!atlasUploaded(cardTex)) return false;
+        meshCards(null); group.userData.cardsReady = true; return true;
+      });
       // 9.5 near page (cardAtlas.ts): Low re-packs this unit's paper cards at full size while the camera is inside it
       // start: begin packing this unit's paper cards (time-sliced by nearAtlasStep in update); apply: re-mesh onto the near page
       // (or back onto the normal pages with null)
@@ -615,7 +635,7 @@ export class Interiors {
     for (const d of (L.group.userData.lightPropsDispose as (() => void)[] | undefined) ?? []) d();
     for (const d of (L.group.userData.shaftsDispose as (() => void)[] | undefined) ?? []) d();
     if (this.nearId === L.id) { this.nearId = null; this.nearReady = false; nearAtlasEnd(); }
-    (L.group.userData.cardsDispose as (() => void) | undefined)?.();
+    this.cardJobs.delete(L.id); (L.group.userData.cardsDispose as (() => void) | undefined)?.();
     L.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); else if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
     // perf soak 3a883d02 (cell_stair +16.5 MB, never entered): drop the CPU arrays too, so an outside reference to the group,
     // a mesh or the built interior can't keep the vertex buffers alive (worker arrays on built.cells, never-drawn cells'

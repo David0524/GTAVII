@@ -4,13 +4,15 @@
  * pages; every card on a page shares that page's single material (created and warmed up front), and each card mesh gets
  * its own small plane whose UVs point at its rect. A page whose cards are all released is cleared and reused.
  * A card whose canvas is redrawn later (a magazine cover's photo arriving) is copied again on the next sync().
+ * Uploads are spread out (entry spike): a page is made on the GPU empty, and only the changed cards go up, at most one STAGE square of them a frame, copied into the page on the GPU. The page canvas keeps the full picture, for
+ * a lost context and for callers without a renderer.
  */
 import * as THREE from 'three/webgpu';
 import { createCardMaterial } from './material';
 
 type Rect = { x: number; y: number; w: number; h: number };
 interface Entry { tex: THREE.Texture; page: Page; rect: Rect; refs: number; version: number }
-interface Page { lit: boolean; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture; mat: THREE.MeshBasicNodeMaterial; x: number; y: number; row: number; live: number; dirty: boolean }
+interface Page { lit: boolean; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture; mat: THREE.MeshBasicNodeMaterial; x: number; y: number; row: number; live: number; dirty: boolean; gpu?: boolean; whole?: boolean }
 
 let SIZE = 2048;
 const pages: Page[] = [];
@@ -33,7 +35,7 @@ function newPage(lit = false): Page {
  *  (lit signs: letters glow, the ground stays dark). */
 export function cardAtlasMaterial(lit = false): THREE.MeshBasicNodeMaterial { return (pages.find((p) => p.lit === lit) ?? newPage(lit)).mat; }
 
-function place(p: Page, w: number, h: number, S = SIZE): Rect | null {
+function place(p: { x: number; y: number; row: number }, w: number, h: number, S = SIZE): Rect | null {
   if (w > S || h > S) return null;
   if (p.x + w > S) { p.x = 0; p.y += p.row + PAD; p.row = 0; }
   if (p.y + h > S) return null;
@@ -42,7 +44,45 @@ function place(p: Page, w: number, h: number, S = SIZE): Rect | null {
 function draw(e: Entry) {
   const img = e.tex.image as CanvasImageSource & { width: number; height: number };
   e.page.g.clearRect(e.rect.x, e.rect.y, e.rect.w, e.rect.h);
-  e.page.g.drawImage(img, e.rect.x, e.rect.y, e.rect.w, e.rect.h); e.page.dirty = true; e.version = e.tex.version;
+  e.page.g.drawImage(img, e.rect.x, e.rect.y, e.rect.w, e.rect.h); e.page.dirty = true; e.version = e.tex.version; waiting.add(e);
+}
+/** cards drawn on their page's canvas but not on the GPU yet */
+const waiting = new Set<Entry>();
+/** has every one of these cards reached the GPU? (their mesh stays off until then) */
+export function atlasUploaded(texs: Iterable<THREE.Texture>): boolean { if (waiting.size) for (const t of texs) { const e = entries.get(t); if (e && waiting.has(e)) return false; } return true; }
+interface Copier { initTexture(t: THREE.Texture): void; copyTextureToTexture(src: THREE.Texture, dst: THREE.Texture, region: THREE.Box2, at: THREE.Vector2): void }
+let copier: Copier | null = null;
+/** Card meshes carry this as onBeforeRender: the first one drawn (the warm-up card) hands the atlas its renderer. */
+export function atlasRenderer(this: unknown, renderer: unknown) { const c = renderer as Partial<Copier>; if (c?.copyTextureToTexture && c.initTexture) copier = c as Copier; }
+const STAGE = 512;
+let stageCv: { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture } | null = null;
+function stageOf(S: number) {
+  if (!stageCv) { const cv = document.createElement('canvas'); cv.width = cv.height = S; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.name = 'interiors.cardAtlas.stage'; stageCv = { cv, g: cv.getContext('2d')!, tex }; }
+  return stageCv;
+}
+function flushWaiting() {
+  if (!copier) { for (const p of pages) if (p.dirty) { p.tex.needsUpdate = p.whole = true; p.dirty = false; } waiting.clear(); return; }   // no renderer yet: whole pages, on their next draw
+  for (const p of pages) if (!p.gpu) {   // first time: make the texture without uploading the page (unless its cards were left to a whole upload above)
+    p.tex.source.dataReady = !!p.whole; p.tex.needsUpdate = true; copier.initTexture(p.tex); p.tex.source.dataReady = true; p.gpu = true;
+  }
+  if (!waiting.size) return;
+  const S = Math.min(STAGE, SIZE / 2);
+  const stage = stageOf(S);
+  stage.g.clearRect(0, 0, S, S);
+  const sh = { x: 0, y: 0, row: 0 }, todo: { e: Entry; x: number; y: number }[] = [];
+  for (const e of waiting) {
+    if (entries.get(e.tex) !== e) { waiting.delete(e); continue; }   // released before it went up
+    const r = place(sh, e.rect.w, e.rect.h, S); if (!r) break;
+    stage.g.drawImage(e.page.cv, e.rect.x, e.rect.y, e.rect.w, e.rect.h, r.x, r.y, r.w, r.h); todo.push({ e, x: r.x, y: r.y }); waiting.delete(e);
+  }
+  if (!todo.length) return;
+  stage.tex.needsUpdate = true;
+  todo.sort((a, b) => pages.indexOf(a.e.page) - pages.indexOf(b.e.page));
+  todo.forEach(({ e: { page, rect }, x, y }, i) => {
+    // both textures are flipped on upload, so row 0 is the bottom; mipmaps once per page, after its last card
+    page.tex.mipmapsAutoUpdate = todo[i + 1]?.e.page !== page; page.dirty = false;
+    copier!.copyTextureToTexture(stage.tex, page.tex, new THREE.Box2(new THREE.Vector2(x, S - y - rect.h), new THREE.Vector2(x + rect.w, S - y)), new THREE.Vector2(rect.x, SIZE - rect.y - rect.h));
+  });
 }
 
 /** Put a card's canvas texture into the atlas (refcounted): returns the material to use and the UV rect (0..1, v up).
@@ -73,7 +113,7 @@ export function syncCardAtlas() {
   for (const e of entries.values()) if (e.tex.version !== e.version) draw(e);
   if (nearPg && !nearJob) for (const [t, e] of nearCards) if (t.version !== e.version) { const { x, y, w, h } = e.rect; nearPg.g.clearRect(x, y, w, h); nearPg.g.drawImage(t.image as CanvasImageSource, x, y, w, h); e.version = t.version; nearPg.dirty = true; }
   if (nearPg?.dirty && !nearJob) { nearPg.tex.needsUpdate = true; nearPg.dirty = false; }
-  for (const p of pages) if (p.dirty) { p.tex.needsUpdate = true; p.dirty = false; }
+  flushWaiting();
 }
 /** A unit-size plane whose UVs map onto [u0, v0, u1, v1]. */
 export function cardPlane(uv: [number, number, number, number]): THREE.PlaneGeometry {
@@ -105,7 +145,7 @@ export function nearAtlasMaterial(): THREE.MeshBasicNodeMaterial { return nearPa
 type NearMap = Map<THREE.Texture, { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] }>;
 /** what is on the near page now, so a picture that loads later (salon prints, magazine photographs) is copied there too */
 const nearCards = new Map<THREE.Texture, { rect: Rect; version: number }>();
-let nearJob: { texs: THREE.Texture[]; i: number; out: NearMap; fit: number } | null = null;
+let nearJob: { texs: THREE.Texture[]; i: number; out: NearMap; fit: number; tile: number } | null = null;
 const nearSize = (t: THREE.Texture, fit: number): [number, number] => { const im = t.image as { width: number; height: number } | undefined; if (!im?.width) return [0, 0]; const s = Math.min(1, (NEAR / 4) / Math.max(im.width, im.height)) * fit; return [Math.max(4, Math.round(im.width * s)), Math.max(4, Math.round(im.height * s))]; };
 /** Start packing these (paper) card textures into the near page at full size. The GPU texture keeps its old (4x4) image
  *  until nearAtlasStep finishes, so a half-packed page is never shown. */
@@ -115,7 +155,7 @@ export function nearAtlasStart(texs: THREE.Texture[]) {
   // and costs its own draw. The trial is placement only (no canvas work)
   const list = [...new Set(texs)].sort((a, b) => nearSize(b, 1)[1] - nearSize(a, 1)[1]); let fit = 1;
   for (; fit > 0.4; fit *= 0.94) { p.x = p.y = p.row = 0; if (list.every((t) => { const [w, h] = nearSize(t, fit); return !w || place(p, w, h, NEAR); })) break; }
-  p.x = p.y = p.row = 0; nearJob = { texs: list, i: 0, out: new Map(), fit };
+  p.x = p.y = p.row = 0; nearJob = { texs: list, i: 0, out: new Map(), fit, tile: 0 };
 }
 /** Pack cards for up to budgetMs (oversight: spread the entry cost over frames). Returns the material and UV rects once every
  *  card is placed (and flags the upload), else null. Cards that don't fit are left out (they stay on their normal page). */
@@ -129,6 +169,15 @@ export function nearAtlasStep(budgetMs: number): NearMap | null {
     j.out.set(t, { mat: p.mat, uv: [r.x / NEAR, 1 - (r.y + r.h) / NEAR, (r.x + r.w) / NEAR, 1 - r.y / NEAR] });
   }
   if (j.i < j.texs.length) return null;
+  if (copier && budgetMs < Infinity) {   // the page goes up in squares, one a frame; its cards show it after the last
+    const S = Math.min(STAGE, SIZE / 2), n = NEAR / S, tx = (j.tile % n) * S, ty = Math.floor(j.tile / n) * S;
+    if (j.tile === 0) { p.tex.dispose(); p.tex.source.dataReady = false; p.tex.needsUpdate = true; copier.initTexture(p.tex); p.tex.source.dataReady = true; }
+    const st = stageOf(S); st.g.clearRect(0, 0, S, S); st.g.drawImage(p.cv, tx, ty, S, S, 0, 0, S, S); st.tex.needsUpdate = true;
+    p.tex.mipmapsAutoUpdate = j.tile === n * n - 1;
+    copier.copyTextureToTexture(st.tex, p.tex, new THREE.Box2(new THREE.Vector2(0, 0), new THREE.Vector2(S, S)), new THREE.Vector2(tx, NEAR - ty - S));
+    if (++j.tile < n * n) return null;
+    nearJob = null; return j.out;
+  }
   nearJob = null; p.tex.dispose(); p.tex.needsUpdate = true;   // new size: the GPU texture is re-created
   return j.out;
 }

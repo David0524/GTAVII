@@ -37,10 +37,24 @@ first and update it last.
 - Layout: `src/interiors/slice.ts` row(), from exteriors' `docs/exteriors/row_bays.json`: the narrow bay is a stair door, the wide one a shop with its door in the middle. No reveals of ours; the fronts are exteriors'.
 - Built (`src/interiors/gen/rowShops.ts`, board `docs/interiors/w23_shops_v1.jpg`, gallery only): No. 14 hardware, No. 16 shoe repair, No. 18 coffee shop. High 45k / Low 20k vertices a shop at most.
 - Laid out with the generic interiors, not yet dressed: No. 20 clothing (pool hall upstairs), No. 22 barber.
-- Next, in exteriors' order: buildings 2814, 1462, 2833, 1865, 2105 ...
+- Next, in exteriors' order: buildings 1462, 2833, 1865, 2105 ...
 
 ## Story rooms
 - **Every story room can be walked to** (2026-12-23): `npx tsx tools/interiors/reachRooms.ts origin/claude/sharp-maxwell-jnb6hr` walks each of the 49 rooms from its street door and lists shut-off, hollow or floorless places; `--cams file.json` then `capture.ts rooms file.json outdir` takes one picture per room (`docs/interiors/room_check_1.jpg` to `_3.jpg`). It does not cover the street or engine's ground.
+- **Feld loft v2** (2026-12-23): sewing stations, cutting table, work bins and a dressed hall. Board `docs/interiors/feld_loft_v2.jpg`.
+- **Brick, tile and mirrors** (2026-12-23): brick is laid in common bond at true size, subway tile is 6 x 3 in, and shop mirrors show a soft reflection that moves with the camera. Building 2814 (E 23rd St) is a vacant lot with no rooms.
+- **Entry spike** (2026-12-23): drawing a room's cards and sending whole 2048 pages to the GPU used to land in one frame. Cards are now drawn about 3 ms a frame, card pages are made empty, and only changed cards go up, at most one 512 square (High) or 256 square (Low) a frame. The card mesh appears once all its cards are up; `stats.pending` counts rooms still drawing. `npx tsx tools/interiors/entrySpike.ts <unit id>` measures it (byte counts are exact; its ms are software GL and only good for comparing).
+
+  | worst single frame | before | after |
+  |---|---|---|
+  | W 23rd hardware shop, High: textures, streaming in | 209.7 MB (includes the shared arrays, which the title warm pass normally sends) | 1.05 MB |
+  | same, walking to the door | 33.6 MB | 1.05 MB |
+  | same, install | 526 to 762 ms | 12 ms |
+  | same, Low: textures, any phase | 15.2 MB | 0.52 MB |
+  | Shamrock Rail, High: textures / install | 33.6 MB / 49 ms | 1.05 MB / 4 ms |
+  | Penn concourse, High: textures / install | not measured / 190 ms of card drawing | 1.05 MB / 22 ms |
+
+  Left over: one card can still take 30 to 40 ms to draw in the software canvas (packaging fronts with soft shadows), vertex buffers reach 7.8 MB in a frame when a block of shops first shows, and Penn's install is 22 ms (its cells).
 - Moved since f26acecf: Corner Pocket to building 2092 (W 40th St, 8th-9th Aves, south side), Herald Square's entrance behind its doorway. Both in `movedRooms.ts`.
 - Abend's street door keeps hours, 10:00 to 02:00 (`HERO_HOURS` in `indexFormat.ts`), with a `clerk` slot for the same hours.
 - Known, for later: 597 units have a step of more than 3 cm between the floor and the pavement at the door (engine's count).
