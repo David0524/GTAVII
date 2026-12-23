@@ -27,7 +27,7 @@ import { Character, yieldTask, type CharacterDesc, type GroundFn } from './Chara
 import { HEROES } from './heroes';
 import { CrowdRenderer, type AgentView } from './crowd/CrowdRenderer';
 import { charUniforms, setFabricMaps, setSkinMaps, hairStrandsReady } from './render/materials';
-import { ArchetypeRegistry, type ArchetypeDef } from './archetypes';
+import { ArchetypeRegistry, personSeed, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
 import { HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
@@ -321,6 +321,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (opts.quality === 'low' && !cine && desc.overrides?.rbGarment === undefined) desc = { ...desc, overrides: { ...desc.overrides, rbGarment: false } };
       if (desc.overrides?.rbHead === false) { const { rbHead: _x, ...rest } = desc.overrides; void _x; desc = { ...desc, overrides: rest }; }
       const forceLod = typeof location !== 'undefined' && /[?&]lod=\d/.test(location.search) ? +new URLSearchParams(location.search).get('lod')! : null; // test: ?lod=N for every spawn
+      if (desc.archetype) { const ps = personSeed(desc.archetype, desc.seed); if (ps !== desc.seed) desc = { ...desc, seed: ps }; }
       const ch = new Character(cine ? cineBody! : body, anims, desc, { lod: forceLod ?? (cine ? CINE_LOD : hero ? heroLod : pedLod), build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype), deferBuild: defer });
       return { ch, finish: () => {
       if (build && desc.act) ch.setWardrobe(`act${desc.act}`);
