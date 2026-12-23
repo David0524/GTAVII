@@ -33,8 +33,9 @@ export interface GiHeader {
   layers: { name: string; peak: number }[];
 }
 export const SKY_BYTES = 4, LAYER_BYTES = 6;
+/** (steps of 1 and 1.6 mostly stored ray noise: 7.27 MB for an rms error of 1.5%, against 4.77 MB at 1.7%) */
 /** quantizer budgets (in 1/255) per channel: [a, bx, by, bz] of the sky, [r, g, b, bx, by, bz] of a layer */
-export const QUANT = { sky: [1, 2, 2, 2], layer: [1.6, 1.6, 1.6, 4, 4, 4] };
+export const QUANT = { sky: [1.5, 3, 3, 3], layer: [2.4, 2.4, 2.4, 6, 6, 6] };
 /** a layer whose brightest probe is dim (dawn's sun) gets coarser steps in proportion: its light is lost in the sky's anyway */
 export const quantOf = (l: { peak: number }) => { const k = Math.min(6, Math.max(1, 0.1 / l.peak)); return QUANT.layer.map((q) => q * k); };
 /** a bit per probe, in probe order */

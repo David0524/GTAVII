@@ -10,7 +10,8 @@ type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 export interface Mover { x: number; y: number; z: number; yaw?: number }
 const CAP = 160, FAR = 48;
 /** how much of the ground's light is gone under the middle, and the soft edge outside the outline (m) */
-const CAR = { k: 0.8, edge: 0.35 }, PERSON = { k: 0.5, half: 0.2, edge: 0.32 };
+// (a standing pose keeps the feet some 10 cm off the root: a person's shade is wide and soft enough not to show it)
+const CAR = { k: 0.8, edge: 0.35 }, PERSON = { k: 0.42, half: 0.2, edge: 0.45 };
 
 export class ContactShade {
   readonly mesh: THREE.InstancedMesh;
