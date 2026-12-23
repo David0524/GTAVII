@@ -248,6 +248,8 @@ export interface MissionHost {
   systemState?(): { done: boolean; failed: string | null } | null;
   systemEnd?(o: Objective): void;
   pickup?(item: string): void;
+  /** a retry: the player back at a spot he stood on, on its floor, however high */
+  putBack?(at: { x: number; y: number; z: number }): void;
   /** gameplay retry (request 20): a checkpoint at mission start, cleared on pass; mid-objective saves gameplay throttles */
   checkpoint?(): void;
   clearCheckpoint?(): void;
@@ -614,10 +616,14 @@ export class MissionRuntime {
 
   private current() { const a = this.active!; return a.def.objectives[a.idx]; }
 
+  /** where the player stood when each step of the running job began, his floor included: a retry puts him back there */
+  private stood = { id: '', at: new Map<number, { x: number; y: number; z: number }>() };
+
   /** Set up the current objective (HUD line, target). */
   private enter() {
     const a = this.active!, o = this.current();
     if (!o) { this.finish(true); return; }
+    { const p = this.host.player(); if (this.stood.id !== a.def.id) this.stood = { id: a.def.id, at: new Map() }; if (!this.retrying && p.y !== undefined) this.stood.at.set(a.idx, { x: p.x, y: p.y, z: p.z }); }
     // conditional objectives: only when the flag is set
     const st = this.host.state();
     if (o.if && !st.flags[o.if]) { a.idx++; this.enter(); return; }
@@ -795,6 +801,8 @@ export class MissionRuntime {
   get scenePartner(): string | null { return this.active?.busy ? this.facing : null; }
   /** The room the running job needs the player in now: its door stays open to him whatever the hour. */
   get roomWanted(): string | null { const a = this.active, o = a ? this.current() : null; if (!a || !o) return null; const e = o.type === 'enter_interior' ? o.marker ?? o.to ?? o.at : null; return e?.startsWith('interior.') ? e : this.roomHere(a.def, a.idx); }
+  /** how hard its chases and its fights are */
+  private levelOf(m: MissionDef): 'easy' | 'normal' | 'hard' { const n = m.number; return n === undefined || m.kind === 'side' ? (m.acts?.includes(1) ? 'easy' : 'normal') : n <= 9 ? 'easy' : n >= 24 ? 'hard' : 'normal'; }
   /**
    * A chase, tail, escape or race with someone really in it. False: there can be nobody (a hat, a build without the
    * sim's agents), and the old rules hold.
@@ -802,7 +810,7 @@ export class MissionRuntime {
   private pursue(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number }, dt: number): boolean {
     if (!this.host.agentBegin || o.witness) return false;
     const minds = !!o.onSpotted || !!a.def.fail?.some((f) => f.type === 'spotted' && (!f.by || f.by === o.target));
-    const n = a.def.number, level = n === undefined || a.def.kind === 'side' ? (a.def.acts?.includes(1) ? 'easy' : 'normal') : n <= 9 ? 'easy' : n >= 24 ? 'hard' : 'normal'; // the first act forgives, the last does not
+    const level = this.levelOf(a.def); // the first act forgives, the last does not
     const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; return c; };
     // it is out on the street and he is still in the building (nine floors up in Feld's loft, and Dwayne was lost in half a minute): it sets off
     // when he comes out, with the marker on the door. A build that never says he is out gives it five minutes
@@ -1034,7 +1042,7 @@ export class MissionRuntime {
           if (!this.combatLive && (a.spawnT === undefined || this.retryDue(a))) {
             a.spawnT ??= a.t + SPAWN_RETRY_S;
             const room = this.roomHere(a.def, a.idx), spot = room && o.mode === 'takedown' && !a.spawnTries ? this.host.holdUpSpot?.(room) ?? null : null;
-            this.combatLive = this.host.combatBegin(o, spot ?? this.nudged(a, room ? p : tgt));
+            this.combatLive = this.host.combatBegin({ ...o, level: this.levelOf(a.def) } as Objective, spot ?? this.nudged(a, room ? p : tgt));
           }
           const cs = this.combatLive ? this.host.combatState?.() : null;
           if (cs?.failed) { this.fail(cs.failed === 'protect_down' ? `${o.protect ? this.host.nameOf?.(o.protect) ?? o.protect : 'They'} went down` : 'Failed'); return; }
@@ -1208,6 +1216,7 @@ export class MissionRuntime {
   skip(): boolean {
     const id = this.lastFailed, m = id ? this.missions.get(id) : undefined, to = this.skipTo; if (!m || to === null || this.active) return false;
     this.failsAt = null; this.skipTo = null; this.retrying = true; this.resumeAt = null; this.lastFailed = null;
+    const back = this.stood.id === m.id ? this.stood.at.get(to) ?? this.stood.at.get(to - 1) : undefined; if (back) this.host.putBack?.(back);
     this.regrant(m.id, to); this.begin(m, to); return true;
   }
   private combatLive = false;
@@ -1225,6 +1234,8 @@ export class MissionRuntime {
     if (mid) { const k = m.objectives.findIndex((o) => o.id === mid.objective); if (k >= 0) idx = k; }
     this.retrying = true;
     if (!mid) this.regrant(id, idx); // a mid-objective save kept the pockets as they were
+    // the hospital and the precinct are across town; the job goes on where that step began, on that floor. (A mid-step save put him back itself)
+    const back = !mid && this.stood.id === id ? this.stood.at.get(idx) : undefined; if (back) this.host.putBack?.(back);
     this.begin(m, idx);
     const act = this.active as { t: number } | null; // set by begin()
     if (mid && act) act.t = mid.elapsed;

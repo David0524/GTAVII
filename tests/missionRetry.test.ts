@@ -1,0 +1,14 @@
+/** A retry goes on where the step began, on its floor, not where the hospital left him. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MissionRuntime, type MissionDef, type MissionHost } from '../src/mission/MissionRuntime';
+import { Places } from '../src/mission/places';
+
+test('knocked out on eleven: Retry puts him back on eleven, where that step began', async () => {
+  const def = { id: 'm', title: 'M', start: { type: 'auto' }, checkpoints: ['b'], objectives: [{ id: 'a', type: 'wait', seconds: 1, text: 'a' }, { id: 'b', type: 'combat', mode: 'melee', targets: [], text: 'b' }, { id: 'c', type: 'wait', seconds: 9, text: 'c' }] } as unknown as MissionDef;
+  const p = { x: 5, y: 0, z: 5, lead: 'char.teddy_arce', inCar: false, interior: null }, back: { x: number; y: number }[] = [], fights: { level?: string }[] = [];
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, combatBegin: (o: { level?: string }) => { fights.push(o); return true; }, combatState: () => ({ remaining: 1 }), combatEnd() {}, putBack: (q: { x: number; y: number }) => { back.push(q); } } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); const run = async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } };
+  rt.begin(def); Object.assign(p, { x: 40, y: 45.4 }); await run(4); assert.equal(fights.length, 1); assert.equal(fights[0].level, 'normal', 'no number, no act: neither easy nor hard'); const at = { ...p };
+  Object.assign(p, { x: 44, y: 45.4 }); (rt as unknown as { fail(r: string): void }).fail('player_down'); Object.assign(p, { x: -600, y: 0 }); assert.ok(rt.retry()); assert.deepEqual([back.at(-1)?.x, back.at(-1)?.y], [at.x, 45.4]);
+});

@@ -295,3 +295,16 @@ test('running into a dead end: he gives up there instead of jogging on the spot'
   const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; a.holdUp = false; a.state = 'flee'; for (let i = 0; i < 80; i++) r.step(0.1);
   assert.equal(a.state, 'surrender'); assert.ok(a.pos[0] < p[0] + 5.5); assert.equal(a.stance, 'crouch'); assert.deepEqual(a.vel, [0, 0]);
 });
+
+/** two movers and a man with his fists: how long he lasts, and whether he wins */
+function brawl(level: 'easy' | 'normal' | 'hard', every: number) {
+  const r = rig('char.teddy_arce', { armed: false }); r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }], level }, [0, 0, 0], 0);
+  const men = [...r.g.ai.agents.values()], hp = () => r.g.health.get('player') as unknown as { hp: number; dead: boolean }; for (const a of men) { a.target = 'player'; a.lastKnown = [0, 0]; a.state = 'charge'; } let t = 0, sw = 0, low = 100, down = 0;
+  for (; t < 90; t += 1 / 30) { r.step(1 / 30); if (every && t - sw > every) { sw = t; const near = men.filter((a) => a.alive && !a.knockedOut && a.state !== 'surrender' && a.state !== 'flee').sort((a, b) => Math.hypot(a.pos[0], a.pos[2]) - Math.hypot(b.pos[0], b.pos[2]))[0]; if (near) { const L = Math.hypot(near.pos[0], near.pos[2]) || 1; r.dir[0] = near.pos[0] / L; r.dir[2] = near.pos[2] / L; (r.g as unknown as { melee: { attack(id: string, k: string): void } }).melee.attack('player', 'light'); } }
+    const h = hp(); low = Math.min(low, h.hp); if (h.dead || h.hp <= 0 || r.has('wasted')) { down = t; break; } if (men.every((a) => !a.alive || a.knockedOut || a.state === 'surrender' || a.state === 'flee')) return { won: true, t, low }; }
+  return { won: false, t: down || t, low };
+}
+test("a fight of the first act can be won with bare fists and lost by standing there; the last act's is another matter", () => {
+  const idle = brawl('easy', 0), idleHard = brawl('hard', 0), easy = brawl('easy', 0.6), hard = brawl('hard', 0.6);
+  assert.ok(!idle.won && idle.t > 12 && idle.t < 45, `he lasts ${idle.t.toFixed(1)} s with his hands in his pockets`); assert.ok(idleHard.t < idle.t * 0.7); assert.ok(easy.won && easy.low > 40, 'fists win'); assert.ok(!hard.won || hard.low < easy.low);
+});
