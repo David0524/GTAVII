@@ -521,6 +521,51 @@ export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   k.col = null;
 }
 
+const CARD: [number, number, number][] = [[0.36, 0.25, 0.14], [0.3, 0.2, 0.11], [0.42, 0.31, 0.19]];
+/** Shop cartons put out at the curb: one or two boxes with their flaps open, a third on its side, and a sheaf of flattened ones. */
+export function cartons(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const f0 = k.f, h = (i: number) => { const s = Math.sin((seed + 1) * 12.9 + i * 78.2) * 43758.5; return s - Math.floor(s); };
+  const at = (x: number, z: number, r: number) => { const c = Math.cos(r), s = Math.sin(r); k.f = { ox: f0.ox + f0.tx * x + f0.nx * z, oy: f0.oy, oz: f0.oz + f0.tz * x + f0.nz * z, tx: f0.tx * c - f0.nx * s, tz: f0.tz * c - f0.nz * s, nx: f0.tx * s + f0.nx * c, nz: f0.tz * s + f0.nz * c }; };
+  const n = 1 + (seed % 3);
+  for (let i = 0; i < n; i++) {
+    const w = 0.2 + h(i) * 0.1, d = 0.16 + h(i + 5) * 0.08, t = 0.26 + h(i + 9) * 0.2; at((i - (n - 1) / 2) * 0.52, (h(i + 3) - 0.5) * 0.14, (h(i + 7) - 0.5) * 0.9);
+    k.col = CARD[(seed + i) % 3]; k.grime = 1; k.box('roofkit', -w, w, 0, t, -d, d, ['top', 'bottom'], 1, 0.72);
+    k.col = [0.07, 0.05, 0.03]; k.poly('roofkit', [[-w, t - 0.05, d], [w, t - 0.05, d], [w, t - 0.05, -d], [-w, t - 0.05, -d]], [0, 1, 0]); // the dark inside
+    k.col = CARD[(seed + i) % 3];
+    if (lod < 2) for (const sd of [-1, 1]) { const o = 0.07 + h(i + sd + 11) * 0.09; for (const nl of [1, -1]) { const q: [number, number, number][] = [[-w, t, sd * d], [w, t, sd * d], [w, t + 0.08, sd * (d + o)], [-w, t + 0.08, sd * (d + o)]]; k.poly('roofkit', sd * nl > 0 ? q : [...q].reverse(), [0, nl * 0.6, -sd * nl * 0.8]); } } // flaps
+    if (lod === 0) { k.col = [0.5, 0.42, 0.27]; k.wall('roofkit', -0.03, 0.03, 0.02, t, d + 0.002); } // packing tape
+  }
+  // flattened ones, leaning on the pile
+  at(n * 0.26 + 0.1, -0.02, 0.35 + h(20)); k.col = CARD[(seed + 1) % 3]; for (let i = 0; i < (lod === 0 ? 4 : 2); i++) k.box('roofkit', -0.3 + i * 0.015, 0.28 - i * 0.02, 0, 0.5 - i * 0.05, 0.03 * i, 0.03 * i + 0.012, ['bottom'], 1, 0.7);
+  k.f = f0; k.col = null; k.grime = 1;
+}
+/** Yesterday's newspapers tied with string for the paper drive: one to three bundles, a front page up. */
+export function bundles(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const n = 1 + (seed % 3);
+  for (let i = 0; i < n; i++) {
+    const cx = i === 2 ? 0.02 : (i - (Math.min(n, 2) - 1) / 2) * 0.42, y0 = i === 2 ? 0.2 : 0, t = 0.17 + ((seed + i * 5) % 4) * 0.02, w = 0.17, d = 0.125;
+    k.col = [0.5, 0.47, 0.39]; k.grime = 0.95; k.box('roofkit', cx - w, cx + w, y0, y0 + t, -d, d, ['top', 'bottom'], 1, 0.7);
+    if (lod === 0) { k.col = [0.33, 0.31, 0.26]; for (let q = 1; q < 6; q++) k.box('roofkit', cx - w - 0.001, cx + w + 0.001, y0 + (t * q) / 6, y0 + (t * q) / 6 + 0.003, -d - 0.001, d + 0.001, ['top', 'bottom']); }
+    const [u0, v0] = tile((seed + i * 3) % 8); k.col = null; k.rgb = [0.8, 0.78, 0.72]; k.uvMap = (s, _y, dd) => [u0 + ((s - cx + w) / (2 * w)) * 0.25, v0 + ((d - dd) / (2 * d)) * 0.25];
+    k.poly('papers', [[cx - w, y0 + t, d], [cx + w, y0 + t, d], [cx + w, y0 + t, -d], [cx - w, y0 + t, -d]], [0, 1, 0]); k.rgb = null; k.uvMap = null;
+    if (lod < 2) { k.col = [0.55, 0.48, 0.34]; k.box('roofkit', cx - 0.006, cx + 0.006, y0, y0 + t + 0.005, -d - 0.005, d + 0.005, ['bottom']); k.box('roofkit', cx - w - 0.005, cx + w + 0.005, y0, y0 + t + 0.005, -0.006, 0.006, ['bottom']); }
+  }
+  k.col = null; k.grime = 1;
+}
+/** Slatted wooden produce crates, stacked, the top one tipped open. */
+export function crates(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const n = 1 + (seed % 3), w = 0.25, d = 0.17, t = 0.24;
+  for (let i = 0; i < n; i++) {
+    const x = i === 2 ? 0.05 : i * 0.56 - (Math.min(n, 2) - 1) * 0.28, y = i === 2 ? t : 0; k.grime = 0.95;
+    const c = 0.8 + ((seed * 3 + i) % 4) * 0.1; k.col = [0.34 * c, 0.25 * c, 0.15 * c];
+    if (lod === 2) { k.box('roofkit', x - w, x + w, y, y + t, -d, d, ['bottom'], 1, 0.7); continue; }
+    for (const sx of [-1, 1]) k.box('roofkit', x + sx * w - 0.012, x + sx * w + 0.012, y, y + t, -d, d, ['bottom'], 1, 0.75);
+    for (const q of [0.0, 0.085, 0.17]) for (const sz of [-1, 1]) k.box('roofkit', x - w, x + w, y + q, y + q + 0.065, sz * d - 0.006, sz * d + 0.006, ['left', 'right']);
+    k.col = [0.1, 0.075, 0.05]; k.poly('roofkit', [[x - w, y + 0.02, d], [x + w, y + 0.02, d], [x + w, y + 0.02, -d], [x - w, y + 0.02, -d]], [0, 1, 0]);
+  }
+  k.col = null; k.grime = 1;
+}
+
 /** The Madison Square Park bench: three cast-iron end frames (bars), green-painted oak slats, three on the seat and
  *  two on the back, 1.8 m long. Local: the sitter faces +z. */
 export function bench(k: Kit, lod: 0 | 1 | 2) {
@@ -767,16 +812,24 @@ export function pennentrance(k: Kit, lod: 0 | 1 | 2) {
   k.col = null; k.grime = 1;
 }
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, pennentrance, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, cartons, bundles, crates, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, pennentrance, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
 
 /** One-off fronts outside the slice, for engine to place once near them (y = interiors' door sill): Penn Station's 8th Ave
  *  doors in building 4188 (facing 8th Ave: local +z → (sin yaw, cos yaw)) */
 export const PLACED_FRONTS: PropPlacement[] = [{ id: 'pennentrance', x: -863.07, y: -2.75, z: -727.06, yaw: Math.atan2(-0.9936, 0.1127) }];
 
+/** Everything engine places for the slice beyond its furniture data, one static group per chunk key (CHUNK_SIZE 200): the fronts above
+ *  and the curb's trash. `ground` is the terrain (the kerb is added here). */
+export function placedGroups(ground: (x: number, z: number) => number): { id: string; key: string; items: PropPlacement[] }[] {
+  const key = (x: number, z: number) => `${Math.floor(x / 200)}_${Math.floor(z / 200)}`, by = new Map<string, PropPlacement[]>();
+  SLICE_CLUTTER.forEach(([id, x, z, yaw], i) => { const q = key(x, z), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
+  return [...PLACED_FRONTS.map((f) => ({ id: f.id as string, key: key(f.x, f.z), items: [f] })), ...[...by].map(([q, items]) => ({ id: `clutter_${q}`, key: q, items }))];
+}
+
 /** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */
 export function buildSliceProps(items: [string, number, number, number][], hf: (x: number, z: number) => number, bbox: [number, number, number, number], lod: 0 | 1 | 2, kerb = 0.15) {
   const k = new Kit(); let n = 0;
-  for (const [type, x, z, yaw] of [...items, ...SLICE_CLUTTER]) {
+  for (const [type, x, z, yaw] of items) {
     const b = PROP_BUILDERS[type]; if (!b) continue;
     if (x < bbox[0] || x > bbox[1] || z < bbox[2] || z > bbox[3]) continue;
     // local +z (front) rotated by yaw about +y: three's rotation maps z → (sin yaw, cos yaw); s axis = (cos yaw, -sin yaw)

@@ -101,10 +101,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const pane: N = step(0, uv().x); // either side of the centre mullion (glass uv x = metres from the bay's middle)
       const bend: N = sin(h.mul(2.7).add(pane.mul(1.7)).add(sin(along.mul(0.31)).mul(1.3))), bendY: N = sin(along.mul(0.55).add(pane.mul(2.3)));
       const tone: N = sin(along.mul(0.23)).mul(sin(along.mul(0.071).add(1.3))).mul(0.3).add(0.8); // one front in sun, the next in shade
-      const far22: N = texture(strip, vec2(along.add(bend.mul(0.2)).div(120), fy.add(bendY.mul(0.13)).div(30).clamp(0.002, 0.998))).level(px).rgb.mul(tone);
+      const far22: N = texture(strip, vec2(along.add(bend.mul(0.2)).div(120), fy.add(bendY.mul(0.13)).div(30).clamp(0.002, 0.998))).level(px).rgb.mul(tone).toVar();
+      const mute = (c: N): N => mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.6); // the strip's drawn walls are stronger colours than sooty brick: they read mustard in the glass
       const gx: N = h.div(max(R.y.negate(), 0.02)).mul(front);             // metres out where a falling ray lands
       const ground: N = mix(vec3(0.07, 0.068, 0.064), vec3(0.035, 0.035, 0.037), smoothstep(4.5, 6.5, gx)); // pavement in the building's own shade, road: dark enough that the window goods show through
-      reflD = mix(mix(ground, far22, smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(15, 21, fy));
+      reflD = mix(mix(ground, mute(far22), smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(15, 21, fy));
     }
     // a grimy film: vertical run-down streaks and broad blotches
     const along2: N = positionWorld.x.add(positionWorld.z);

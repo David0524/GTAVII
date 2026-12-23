@@ -86,7 +86,7 @@ export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: Building
     // a narrow house: one shop the width of the front beside a stair door
     const own = SHOPS[f.id], one = narrow && L > 5 && L < 10, stairA = own ? own.stair === 'a' : f.id % 2 === 0, pe = 0.3, st = 1.65;
     const kind = own?.kind ?? (q[4].find((d) => d[2] && d[2] !== LOBBY)?.[2] || undefined), sEdges = stairA ? [pe, pe + st, L - pe] : [pe, L - pe - st, L - pe], mid = stairA ? pe + st / 2 : L - pe - st / 2;
-    const c0 = stairA ? sEdges[1] : sEdges[0], c1 = stairA ? sEdges[2] : sEdges[1], shopS = L > 7.5 ? (c0 + c1) / 2 : stairA ? c0 + 0.95 : c1 - 0.95; // a central door in a wide front, else beside the stair
+    const c0 = stairA ? sEdges[1] : sEdges[0], c1 = stairA ? sEdges[2] : sEdges[1], shopS = (c0 + c1) / 2; // the shop door in the middle of its bay, as interiors' slice.ts lays the room
     if (one) return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin, shopEdges: sEdges.map((v) => +v.toFixed(3)), doors: [{ s: +mid.toFixed(3), w: 1.0, kindId: LOBBY }, { s: +shopS.toFixed(3), w: 1.0, kindId: kind }], ...(fe ? { fireEscape: { bays: n >= 3 ? [1] : [0], fromFloor: 1 } } : {}) };
     return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin, shopBay: L < 5 ? L : L < 10 ? Math.max(2.9, (L - 2 * margin) / 2) : 3.7, doors: q[4].map((d) => ({ s: d[0], w: Math.max(0.95, d[1]), kindId: d[2] || undefined })), ...(fe ? { fireEscape: { bays: n >= 3 ? [1] : [0], fromFloor: 1 } } : {}) };
   });

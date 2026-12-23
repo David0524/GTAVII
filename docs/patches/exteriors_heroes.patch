@@ -1,18 +1,19 @@
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index a301fef14..d3f97358a 100644
+index a301fef14..78fc5fa21 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
-@@ -15,7 +15,9 @@ import * as THREE from 'three/webgpu';
+@@ -15,7 +15,10 @@ import * as THREE from 'three/webgpu';
  import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
  import { EXT_MATS, extAtlas } from './exteriors/materials';
  import { buildExtMaterial } from './exteriors/nodes';
 +import { mergeHeroes, type MergedHeroes } from './exteriors/heroMerge';
  import type { Arrays, MatKey } from './exteriors/kit';
-+import { PLACED_FRONTS, buildPlacedProps } from './exteriors/props';
++import { placedGroups, buildPlacedProps } from './exteriors/props';
++import { heightAt, loadTerrain } from '../shared/terrain';
  import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
  import { SHADOW_ONLY_LAYER } from '../render/warmup';
  import type { HeroCut, Rect } from './heroCut';
-@@ -49,15 +51,24 @@ export function heroCuts(): HeroCut[] {
+@@ -49,15 +52,24 @@ export function heroCuts(): HeroCut[] {
    const out: HeroCut[] = [];
    for (const [id, parts] of Object.entries(HERO_GROUPS)) {
      const spec = HERO_BUILDINGS[parts[0]]; if (!spec) continue;
@@ -39,11 +40,12 @@ index a301fef14..d3f97358a 100644
  
  export class ExteriorHeroes {
    readonly heroIds = new Set<string>();
-@@ -67,6 +78,11 @@ export class ExteriorHeroes {
+@@ -67,6 +79,12 @@ export class ExteriorHeroes {
    private worker: Worker;
    private mats = new Map<MatKey, Promise<THREE.Material>>();
    private road: THREE.Group | null = null;
-+  /** one-off fronts outside the slice (Penn Station's 8th Ave doors), each shown with its chunk's lod0 */
++  /** exteriors' placed groups: one-off fronts outside the slice (Penn Station's 8th Ave doors) and the curb's trash, each shown with its
++   *  chunk's lod0 */
 +  private fronts: { group: THREE.Group; key: string }[] = [];
 +  private merged: { group: THREE.Group; m: MergedHeroes; shown: string } | null = null;
 +  private mergeRun = 0;
@@ -51,7 +53,7 @@ index a301fef14..d3f97358a 100644
    stats = { built: 0, tris: 0, failed: 0 };
  
    constructor(private host: HeroHost) {
-@@ -77,6 +93,15 @@ export class ExteriorHeroes {
+@@ -77,6 +95,16 @@ export class ExteriorHeroes {
      // draws its lod1 shell until the hero is installed (World), so the wait is visible as lower detail
      for (const key of Object.keys(EXT_MATS) as MatKey[]) if (!(host.lod === 2 && key === 'roadgrime')) void this.material(key).catch(() => undefined);
      this.worker.postMessage({ kind: 'road', lod: host.lod, terrainUrl, streetsUrl: new URL(`${host.base}streets.json`, location.href).href, bbox: ROAD_BBOX } satisfies HeroJob);
@@ -59,15 +61,16 @@ index a301fef14..d3f97358a 100644
 +  }
 +
 +  private async placeFronts() {
-+    for (const f of PLACED_FRONTS) {
-+      const group = await this.meshes(`exteriors_${f.id}`, buildPlacedProps([f], this.host.lod).finish(), false);
++    await loadTerrain();
++    for (const p of placedGroups(heightAt)) {
++      const group = await this.meshes(`exteriors_${p.id}`, buildPlacedProps(p.items, this.host.lod).finish(), false);
 +      group.visible = false; this.host.parent.add(group);
-+      this.fronts.push({ group, key: `${Math.floor(f.x / 200)}_${Math.floor(f.z / 200)}` }); // CHUNK_SIZE
++      this.fronts.push({ group, key: p.key });
 +    }
    }
  
    /** Warm-up provider (render/warmup): one small quad per exteriors material at this LOD, so a hero coming into view
-@@ -126,13 +151,51 @@ export class ExteriorHeroes {
+@@ -126,13 +154,51 @@ export class ExteriorHeroes {
    /** Per frame: a hero shows while one of its chunks draws lod0. */
    update(lod0: (key: string) => boolean) {
      for (const h of this.heroes.values()) if (h.group) h.group.visible = [...h.chunks].some(lod0);
@@ -120,7 +123,7 @@ index a301fef14..d3f97358a 100644
      if (this.heroIds.delete(h.id)) this.changed();
    }
  
-@@ -168,7 +231,7 @@ export class ExteriorHeroes {
+@@ -168,7 +234,7 @@ export class ExteriorHeroes {
      return p;
    }
  
@@ -129,7 +132,7 @@ index a301fef14..d3f97358a 100644
      const group = new THREE.Group(); group.name = name;
      for (const [key, a] of Object.entries(arrays) as [MatKey, Arrays][]) {
        const g = new THREE.BufferGeometry();
-@@ -178,7 +241,7 @@ export class ExteriorHeroes {
+@@ -178,7 +244,7 @@ export class ExteriorHeroes {
        g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
        g.setIndex(new THREE.BufferAttribute(a.index, 1));
        g.computeBoundingSphere(); g.computeBoundingBox();
@@ -138,7 +141,7 @@ index a301fef14..d3f97358a 100644
        mesh.receiveShadow = true;
        if (road) mesh.renderOrder = 2;
        else {
-@@ -188,7 +251,8 @@ export class ExteriorHeroes {
+@@ -188,7 +254,8 @@ export class ExteriorHeroes {
        }
        group.add(mesh);
      }
@@ -148,7 +151,7 @@ index a301fef14..d3f97358a 100644
      return group;
    }
  
-@@ -206,6 +270,12 @@ export class ExteriorHeroes {
+@@ -206,6 +273,12 @@ export class ExteriorHeroes {
      const group = await this.meshes(`exteriors_${r.id}`, r.arrays, false);
      if (h.gone || this.heroes.get(r.id) !== h) { group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); return; }
      group.visible = false; // update() shows it with its chunks' lod0

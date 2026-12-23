@@ -22,7 +22,8 @@ const boardId = arg('board', 'wu_facade');
 const forceWebGL = args.includes('--webgl');
 const noHero = args.includes('--no-hero');
 /** --hook: the build already has engine's hero-block hook (a local merge with the engine branch): don't inject heroes or
- *  road dressing, only the street props (not in the hook yet) */
+ *  road dressing or props: the game places its own (until 2026-12-23 this injected the street props again, with curb trash the game
+ *  did not have) */
 const useHook = args.includes('--hook');
 /** --only low:23:00 (one frame; repeatable as a comma list), --q interiors=0 (extra URL params), --tag split (output suffix): split tests */
 const onlyArg = arg('only', ''), extraQ = Object.fromEntries(arg('q', '').split('&').filter(Boolean).map((kv) => kv.split('=') as [string, string])), tag = arg('tag', '');
@@ -74,7 +75,7 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
       try { await page.waitForFunction(`(() => { const ids = window.__T74.world.heroes?.heroIds; return !!ids && ${need}.every((i) => ids.has(i)); })()`, null, { timeout: 420000, polling: 1000 }); }
       catch { console.warn(`[board] ${q.quality} ${q.time}: heroes still missing after 7 min (have ${await page.evaluate('[...(window.__T74.world.heroes?.heroIds ?? [])].join()')})`); }
     }
-    heroStats = useHook ? await page.evaluate(`(async () => ({ hook: true, heroes: [...(window.__T74.world.heroes?.heroIds ?? [])], props: await window.__EXT.installProps(${lodN}) }))()`) : await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}, ${board.clearGlass ? 'true' : 'false'}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); const props = await window.__EXT.installProps(${lodN}); return { ...r, road, props }; })()`);
+    heroStats = useHook ? await page.evaluate(`(async () => ({ hook: true, heroes: [...(window.__T74.world.heroes?.heroIds ?? [])], props: 'the game\'s own' }))()`) : await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}, ${board.clearGlass ? 'true' : 'false'}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); const props = await window.__EXT.installProps(${lodN}); return { ...r, road, props }; })()`);
     await page.waitForTimeout(1500); // KTX2 transcode + first frames
   }
   await page.evaluate(() => (window as any).__T74.frames.reset());
