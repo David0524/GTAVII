@@ -61,7 +61,9 @@ export function groundWater(o: { n2: any; n3: any; n4: any; fine: any; onRoad: a
       const w: any = wetU.wet;
       // dry under an awning, a marquee, a scaffold; the edge wanders with the drips and the splash
       const cover: any = shelterAt(xz.add(vec2(o.n4.sub(0.5), o.n2.sub(0.5)).mul(0.9)).add(o.n3.sub(0.5).mul(0.12)), positionWorld.y), open: any = float(1).sub(cover.mul(0.92));
-      out.x.assign(open.mul(clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.35), 0, 1)));
+      // while it rains the whole street is damp within seconds, high spots too; the relief decides only what stays wet after
+      const falling: any = clamp(w.mul(4), 0, 1).mul(smoothstep(0, 0.25, wetU.rain)).mul(0.65);
+      out.x.assign(open.mul(max(falling, clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.35), 0, 1))));
       // z: how thick the film is (the mirror's strength), 0.35 .. 1: patches a metre or two across, thin in the wheel paths
       out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.75, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.5)).sub(select(o.onRoad, track.mul(0.4), float(0))), 0.35, 1));
       out.y.assign(step(cover, 0.5).mul(smoothstep(0.0, 0.05, w.mul(0.8).sub(0.4).sub(h))));
