@@ -1,5 +1,10 @@
 # To measure after the 9.4 gate
 
+## Priority (user, 12-23, relayed by oversight)
+- **Desktop first:** High and Ultra are the main targets and are measured first, in the 9.4 gate and in the 15x work. Then Medium.
+- **Low must keep working:** it loads, plays, does not crash and does not run away on memory. Its current limits are warnings to oversight, not release blocks. No more detailed Low studies.
+- The 9.4 gate so far has no Ultra run. A 9.3.4 Ultra baseline (WebGL2 on SwiftShader, so no WebGPU figures) is queued: base-934-ultra-1 and -2.
+
 Working list. Figures here are the owners' own unless marked PERF; nothing below has been re-measured by PERF yet.
 
 ## Commits
