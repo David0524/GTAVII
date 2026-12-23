@@ -35,7 +35,8 @@ export const offscreenGlow = Fn(([P, R]: any[]) => {
   });
   Loop({ start: int(0), end: lamps, type: 'int', condition: '<' }, ({ i }: any) => {
     const v: any = U.lamp.element(i).xyz.sub(P), t: any = dot(v, R);
-    const r: any = float(0.2).add(max(t, 0).mul(0.012)), d: any = v.sub(R.mul(t)).length();
+    const r: any = float(0.11).add(max(t, 0).mul(0.005)), // a cobra head's bowl, ~25 cm
+      d: any = v.sub(R.mul(t)).length();
     out.rgb.addAssign(U.lampC.element(i).rgb.mul(smoothstep(r.mul(1.5), r.mul(0.5), d)).mul(step(0, t)));
   });
   return out;

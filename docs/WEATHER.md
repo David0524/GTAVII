@@ -31,15 +31,37 @@ section; a save from before it existed settles from its `world.weather`.
   **Anything additive must not touch alpha:** use `additiveLight()` (`src/render/additive.ts`), not `AdditiveBlending`, for light that
   lies on the street, or it dries the ground under it.
 - **Low and Medium.** No extra pass: darker ground with a plain sky sheen.
-- **Shelter.** The static city from straight above, twice at 384 x 384 (all roofs for the drops, only what hangs below 9 m for the ground), drawn again only after 16 m of walking or when a building streams in.
+- **Shelter.** The static city from straight above in 64 m tiles, 3 x 3 round the camera, two maps (all roofs for the drops, only what
+  hangs below 9 m for the ground). A tile is drawn once and again only if the city under it changed; at most one tile and one map every
+  6 frames.
 - **Rain.** Three instanced draws while it rains (drops, splashes, drips); the drips alone go on while the street is soaked.
 - **Outside the frame.** A reflected ray that leaves the screen is tested against the 20 nearest shops ahead (sign and lit window) and
   the 8 nearest lamps (`src/render/streetGlow.ts`), so neon and lamps above the frame still run down the road.
+
+## Making other things wet
+
+Read two uniforms from `src/render/wetness.ts`: `wetU.wet` (0..1, the street) and `wetU.rain` (0..1, falling now). Both are 0 with
+`?wet=0`, so an effect built on them switches off with the rest. On the CPU: `weather` in `src/world/weather.ts`. Put the wet part
+behind `If(wetU.wet.greaterThan(0.001), ...)` so dry costs one compare. `roofAt(xz)` in `src/render/RainShelter.ts` gives the height of
+whatever is overhead: a point is out of the rain where `roofAt(p.xz) > p.y + 0.3`.
+
+| Material | Colour x | Roughness | Where |
+|---|---|---|---|
+| Wool, cotton, denim | 0.5 to 0.6 | 0.95 to 0.7 | shoulders, hat, upper back first (normal.y > 0.3); the rest slowly |
+| Leather, vinyl, raincoat, umbrella | 0.9 | to 0.15 | everywhere it faces up; beads |
+| Hair | 0.6 | to 0.35 | top |
+| Car paint, chrome, glass | 1 | unchanged | beads (small normal bumps) on level panels, streaks on sides; tires and lower sills 0.6 |
+| Brick, brownstone | 0.55 to 0.65 | -0.15 | below ledges and near the ground; dry bands stay under cornices |
+| Limestone, terracotta | 0.75, glazed 0.95 | -0.1, glazed to 0.2 | sills and ledge tops, runs under them |
+
+Never tint, only darken. People and cars dry in a few minutes, not the street's fifteen: ease your own copy down faster.
 
 ## Boards
 
     npx vite build --outDir <dist>
     npx tsx tools/weather/shots.ts <dist> <out> dry@18:00@clear,rain@18:00@rain,after@18:00@overcast@0.9
+    npx tsx tools/weather/boot.ts <dist>      (does it start at all: before every push)
+    npx tsx tools/weather/change.ts <dist> <out> [first | soaked | save | drive]
     python3 tools/weather/board.py <board.jpg> 3 <out>/dry="18:00 dry" <out>/rain="18:00 rain" <out>/after="18:00 after"
 
 `--gpu` runs WebGPU and records refused pipelines in the .json. Frame times from this container mean nothing.
