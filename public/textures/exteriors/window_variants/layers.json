@@ -1,0 +1,22 @@
+{
+ "size": 256,
+ "layers": [
+  "blind_25",
+  "blind_45",
+  "blind_70",
+  "blind_95",
+  "venetian_55",
+  "venetian_100",
+  "curtain_open",
+  "curtain_half",
+  "curtain_sheer",
+  "boarded",
+  "ac_unit",
+  "broken",
+  "newspaper",
+  "sash_open",
+  "grime",
+  "plants"
+ ],
+ "note": "stacked top to bottom; A = opacity/inset mask over the glass; no lighting baked"
+}

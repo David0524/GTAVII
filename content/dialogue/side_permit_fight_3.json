@@ -1,0 +1,21 @@
+{
+  "id": "dlg.side_permit_fight_3",
+  "context": "Herald Square, with Pop's old permit: both their names on it, in their father's hand.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cart_vendor",
+      "emotion": "quiet",
+      "text": "Both names. He put both names. Thirty years we fought over a corner he gave us both."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cart_vendor",
+      "emotion": "gruff",
+      "text": "Alright, Cyrus. One umbrella. Your franks, my kraut. Don't make me regret it.",
+      "setFlags": [
+        "flag.brothers_reunited"
+      ]
+    }
+  ]
+}

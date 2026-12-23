@@ -1,0 +1,137 @@
+/**
+ * Skirt bones: a fan of SKIRT_BONES bones round the hip centre, children of the pelvis, that carry the
+ * loose cloth below the hips (dress skirts, coat skirts; weights from garmentFit.skirtSkin).
+ *
+ * Why not leave that cloth on the thighs: LBS between two legs that swing opposite ways tears the
+ * cloth between them (the dress and trench measured 32 mm p99 edge change in the run, suits 11-15).
+ * Why not cloth simulation: 7 leads at 60 fps on phones, and no self-collision budget. This is the
+ * usual game answer (spring bones): each bone is pushed out just far enough for the cloth to clear our
+ * body's surface under it (~100 points on the legs and seat, carried rigidly by their joints), then
+ * follows that target on a damped spring, and the pelvis's acceleration
+ * swings the whole hem back (inertia) so a run start or stop shows the skirt lag and settle.
+ */
+import * as THREE from 'three/webgpu';
+import { JOINT_INDEX as JI } from '../rig';
+import { SKIRT_BONES, SKIRT_SAMPLES, type FitResult } from '../build/garmentFit';
+
+export { SKIRT_BONES };
+const ENV = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
+const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _ax = new THREE.Vector3();
+
+export class SkirtBones {
+  readonly bones: THREE.Bone[] = [];
+  readonly skeleton: THREE.Skeleton;
+  private tOut = new Float32Array(SKIRT_BONES); private tSide = new Float32Array(SKIRT_BONES);
+  private ang = new Float32Array(SKIRT_BONES * 2); // out-swing about each bone's tangent (rad), and side-swing (rad)
+  private vel = new Float32Array(SKIRT_BONES * 2);
+  private kneeRest: [THREE.Vector3, THREE.Vector3];
+  private len: number;
+  private prevPos = new THREE.Vector3(); private prevVel = new THREE.Vector3(); private started = false;
+  private frameQ = new THREE.Quaternion();
+  private pts: Float32Array; private ptsJ: Uint8Array; private joints: number[]; private jm: THREE.Matrix4[];
+  /** 0: the skirt's frame is the heading (the cloth hangs under gravity), 1: the pelvis */
+  follow = 0;
+  /** spring (rad/s) and damping ratio: a cotton-jersey dress is quicker than a gabardine trench; inertia: rad per m/s² */
+  stiff = 11; damp = 0.55; inertia = 0.03;
+  /** clearance kept between the cloth and the body surface (m) */
+  gap = Number(ENV?.SKIRT_GAP ?? 0.006);
+  /** the most two neighbouring bones' out-swing may differ (rad) */
+  maxStep = Number(ENV?.SKIRT_STEP ?? 0.2);
+  /** the most a bone swings out for collision (rad) */
+  maxOut = Number(ENV?.SKIRT_MAXOUT ?? 0.55);
+
+  /** skin: garmentFit's skirt data; lift: the shoe-sole lift the meshes are built with */
+  constructor(body: THREE.Bone[], base: THREE.Skeleton, pivotOffset: [number, number, number], private skin: NonNullable<FitResult['skin']>, lift: number) {
+    const pelvis = body[JI.pelvis];
+    for (let k = 0; k < SKIRT_BONES; k++) {
+      const b = new THREE.Bone(); b.name = `skirt_${k}`;
+      b.position.set(...pivotOffset);
+      pelvis.add(b); this.bones.push(b);
+    }
+    pelvis.updateMatrixWorld(true);
+    this.skeleton = new THREE.Skeleton([...body, ...this.bones], [...base.boneInverses, ...this.bones.map((b) => b.matrixWorld.clone().invert())]);
+    this.kneeRest = (['l', 'r'] as const).map((s) => this.joint(body, `calf_${s}`, new THREE.Vector3())) as [THREE.Vector3, THREE.Vector3];
+    this.len = Math.max(0.2, -(this.kneeRest[0].y + this.kneeRest[1].y) / 2);
+    this.pts = Float32Array.from(skin.pts); for (let i = 1; i < this.pts.length; i += 3) this.pts[i] += lift;
+    this.ptsJ = skin.ptsJ; this.joints = [...new Set(skin.ptsJ)]; this.jm = body.map(() => new THREE.Matrix4());
+  }
+
+  /** a joint relative to the skirt pivot, in the skirt's frame */
+  private joint(body: THREE.Bone[], name: string, out: THREE.Vector3) {
+    const piv = _v.setFromMatrixPosition(this.bones[0].matrixWorld);
+    _q.copy(this.frameQ).invert();
+    return out.setFromMatrixPosition(body[JI[name]].matrixWorld).sub(piv).applyQuaternion(_q);
+  }
+
+  /** after the pose and leg IK (bones' world matrices current) */
+  update(body: THREE.Bone[], dt: number) {
+    if (dt <= 0) return;
+    this.bones[0].updateMatrixWorld(true);
+    const pq = body[JI.pelvis].getWorldQuaternion(new THREE.Quaternion());
+    const frame = body[JI.root].getWorldQuaternion(new THREE.Quaternion()).slerp(pq, this.follow), finv = frame.clone().invert();
+    this.frameQ.copy(frame);
+    const kn = (['l', 'r'] as const).map((s) => this.joint(body, `calf_${s}`, new THREE.Vector3()));
+    // pivot acceleration in the skirt's frame (inertia: the hem lags the hips)
+    const piv = new THREE.Vector3().setFromMatrixPosition(this.bones[0].matrixWorld);
+    const vel = piv.clone().sub(this.prevPos).divideScalar(dt);
+    const acc = this.started ? vel.clone().sub(this.prevVel).divideScalar(dt) : new THREE.Vector3();
+    this.prevPos.copy(piv); this.prevVel.copy(vel); this.started = true;
+    acc.applyQuaternion(finv).clampLength(0, 25);
+    // collision: each body point, carried by its joint, pushes the bone it sits under out until the cloth clears it
+    const tOut = this.tOut.fill(0), tSide = this.tSide, R = this.skin.radius, H = this.skin.heights, S = SKIRT_SAMPLES, B = SKIRT_BONES;
+    for (const j of this.joints) this.jm[j].multiplyMatrices(body[j].matrixWorld, this.skeleton.boneInverses[j]);
+    for (let i = 0; i < this.ptsJ.length; i++) {
+      const p = _v.fromArray(this.pts, i * 3).applyMatrix4(this.jm[this.ptsJ[i]]).sub(piv).applyQuaternion(finv);
+      const depth = -p.y; if (depth < 0.03) continue;
+      // the cloth radius this point must clear: at its rest height (the cloth over it), round its direction
+      const restY = this.skin.pts[i * 3 + 1]; // fit coords, as the heights
+      let hs = ((restY - H[0]) / ((H[S - 1] - H[0]) || -1)) * (S - 1); hs = Math.max(0, Math.min(S - 1, hs));
+      const h0 = Math.floor(hs), h1 = Math.min(S - 1, h0 + 1), hf = hs - h0;
+      const a = ((Math.atan2(p.x, p.z) / (2 * Math.PI) + 1) % 1) * B, k0 = Math.floor(a) % B, k1 = (k0 + 1) % B, kf = a - Math.floor(a);
+      const r = Math.hypot(p.x, p.z) + this.gap;
+      for (const [k, w] of [[k0, 1 - kf], [k1, kf]] as const) {
+        if (w < 0.25) continue;
+        const cr = R[h0 * B + k] * (1 - hf) + R[h1 * B + k] * hf;
+        if (r > cr) tOut[k] = Math.max(tOut[k], Math.atan2(r - cr, depth) * Math.min(1, w * 1.6));
+      }
+    }
+    // neighbours may differ by at most maxStep: the hem is ~0.5 m from the pivot, so two bones 0.3 rad apart put 15 cm
+    // between cloth blended across them. Raise the lower one (never lower: the collision clearance stays).
+    // One pass from the collision targets, not iterated: iterating cascades a lifted knee's push round the whole hem (a disc).
+    // Capped at maxOut: cloth rides up over a high knee rather than the skirt lifting as a rigid cone.
+    for (let k = 0; k < B; k++) tOut[k] = Math.min(this.maxOut, tOut[k]);
+    const raw = Float32Array.from(tOut);
+    for (let k = 0; k < B; k++) tOut[k] = Math.max(raw[k], raw[(k + 1) % B] - this.maxStep, raw[(k + B - 1) % B] - this.maxStep);
+    for (let k = 0; k < B; k++) {
+      const th = (k / B) * Math.PI * 2, ux = Math.sin(th), uz = Math.cos(th), tx = Math.cos(th), tz = -Math.sin(th);
+      // tangential: cloth over a knee is dragged along with it, by how much the knee faces this bone
+      let side = 0;
+      for (let i = 0; i < 2; i++) {
+        const wgt = Math.max(0, Math.cos(Math.atan2(kn[i].x, kn[i].z) - th)) ** 2;
+        side += wgt * ((kn[i].x - this.kneeRest[i].x) * tx + (kn[i].z - this.kneeRest[i].z) * tz);
+      }
+      tOut[k] -= Math.max(-0.35, Math.min(0.35, (acc.x * ux + acc.z * uz) * this.inertia));
+      tSide[k] = Math.atan2(side * 0.5, this.len) - Math.max(-0.25, Math.min(0.25, (acc.x * tx + acc.z * tz) * this.inertia * 0.6));
+    }
+    for (let k = 0; k < B; k++) {
+      const th = (k / B) * Math.PI * 2, ux = Math.sin(th), uz = Math.cos(th), tx = Math.cos(th), tz = -Math.sin(th);
+      // a leg pushes a broad patch of cloth, not one bone: smooth the targets round the hem (less hoop stretch);
+      // the collision target itself is a floor (never smoothed below what clears the body)
+      const kp = (k + 1) % B, km = (k + B - 1) % B;
+      const targetOut = Math.max(tOut[k], 0.25 * tOut[km] + 0.5 * tOut[k] + 0.25 * tOut[kp]), targetSide = 0.25 * tSide[km] + 0.5 * tSide[k] + 0.25 * tSide[kp];
+      const w = this.stiff, h = Math.min(dt, 1 / 30);
+      for (const [c, tgt] of [[0, targetOut], [1, targetSide]] as const) {
+        const i = k * 2 + c;
+        this.vel[i] += (w * w * (tgt - this.ang[i]) - 2 * this.damp * w * this.vel[i]) * h;
+        this.ang[i] += this.vel[i] * h;
+      }
+      // the cloth may lag a spring, but never sit inside the body: the collision target is a hard floor
+      if (this.ang[k * 2] < tOut[k]) { this.ang[k * 2] = tOut[k]; this.vel[k * 2] = Math.max(0, this.vel[k * 2]); }
+      // in the skirt's frame: out-swing about the tangent (down axis toward +u), side-swing about the radial axis;
+      // then into the pelvis's frame (the bone's parent)
+      _q.setFromAxisAngle(_ax.set(tx, 0, tz), -this.ang[k * 2]).multiply(_q2.setFromAxisAngle(_ax.set(ux, 0, uz), this.ang[k * 2 + 1]));
+      this.bones[k].quaternion.copy(pq).invert().multiply(frame).multiply(_q);
+    }
+    for (const b of this.bones) b.updateMatrixWorld(true);
+  }
+}

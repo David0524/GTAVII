@@ -1,0 +1,131 @@
+{
+  "id": "mission.side_monte",
+  "kind": "side",
+  "title": "Three-Card Monte",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "goto",
+      "text": "The box game, W 42nd & 8th",
+      "to": "W 42nd St & 8th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o2",
+      "type": "wait",
+      "text": "Watch the crowd and the shills",
+      "seconds": 15
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Play, or call the shill",
+      "script": "dlg.side_monte_1"
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Collect or take the aftermath",
+      "script": "dlg.side_monte_2"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o1"
+  ],
+  "rewards": {
+    "text": "Cash or information",
+    "money": 700,
+    "payNote": "Cash, or information instead."
+  },
+  "where": "W 42nd St, the Deuce",
+  "systems": [
+    "tells",
+    "crews",
+    "betting"
+  ],
+  "mobile": "Tap-to-pick.",
+  "rank": 27,
+  "slice": false,
+  "durationMin": 10,
+  "heat": 2,
+  "discoveryNotify": "toast",
+  "readRoom": {
+    "scene": "monte_crowd",
+    "subjects": [
+      {
+        "id": "m0",
+        "name": "The dealer",
+        "truth": "the dealer (the queen is never where you think)",
+        "tells": [
+          {
+            "text": "The bent corner moves between cards",
+            "subtle": 0.7
+          },
+          {
+            "text": "Lifts with two fingers on the second throw, every time",
+            "subtle": 0.9
+          }
+        ]
+      },
+      {
+        "id": "m1",
+        "name": "The lucky winner in the cap",
+        "truth": "a shill",
+        "tells": [
+          {
+            "text": "Wins twice, never pockets the money",
+            "subtle": 0.4
+          },
+          {
+            "text": "Same cap as the lookout",
+            "subtle": 0.6
+          }
+        ]
+      },
+      {
+        "id": "m2",
+        "name": "The tourist with the camera",
+        "truth": "a real mark",
+        "tells": [
+          {
+            "text": "Out-of-town shoes, counting singles",
+            "subtle": 0.1
+          }
+        ]
+      },
+      {
+        "id": "m3",
+        "name": "The man at the lamppost",
+        "truth": "the lookout",
+        "tells": [
+          {
+            "text": "Watches the corner, not the cards",
+            "subtle": 0.5
+          },
+          {
+            "text": "Whistles two notes when a cop turns onto 42nd",
+            "subtle": 0.8
+          }
+        ]
+      }
+    ],
+    "note": "gameplay Read the Room; the palm's tell window uses the better of stealth and perception.",
+    "answers": {
+      "shills": [
+        "m1",
+        "m3"
+      ],
+      "dealer": "m0"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "dlg.side_sully_week_2",
+  "context": "Sunday, Bryant Park bench. Sully has a crossword he isn't doing.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "wistful",
+      "text": "My wife did these. Nine across, 'regret', six letters. I always knew that one."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "low",
+      "text": "The roof on Forty-First? The door's locked now. Somebody talked. Use the fire escape."
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "id": "barks.park",
+  "core": false,
+  "note": "Bryant Park and Madison Square Park: sleepers, readers, small dealers (no drug detail).",
+  "lines": [
+    {
+      "context": "idle",
+      "emotion": "tired",
+      "text": "Bench is mine till sunrise. Then it's the pigeons'."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Library's the only building that never asked me to leave."
+    },
+    {
+      "context": "idle",
+      "emotion": "low",
+      "text": "Park's empty by nine. Everybody in it is buying or watching."
+    },
+    {
+      "context": "idle",
+      "emotion": "weary",
+      "text": "Chess, mister? Quarter a game. I win, you learn."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Cops rousted me twice tonight. Where'm I supposed to sleep?"
+    },
+    {
+      "context": "rain",
+      "emotion": "tired",
+      "text": "Rain. Under the trees. Trees leak."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Hot night. Grass is cooler than my room was."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Hey! Watch the feet! These are all I got!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Run! Run! Nobody runs through the park for fun."
+    },
+    {
+      "context": "brownout",
+      "emotion": "worried",
+      "text": "Lights out. Stay where people can see you."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Keep walking, mister. Nothing here for you."
+    },
+    {
+      "context": "idle",
+      "emotion": "friendly",
+      "text": "Pigeons know me. Pigeons are good people."
+    },
+    {
+      "context": "greet",
+      "emotion": "wry",
+      "text": "Evening. Bench is taken. All the benches are taken. By me, mostly."
+    },
+    {
+      "context": "greet",
+      "emotion": "low",
+      "text": "Spare a quarter? No? A dime? A spare word, then?"
+    },
+    {
+      "context": "greet",
+      "emotion": "friendly",
+      "text": "Nice night. The library lions are watching. They don't miss much."
+    },
+    {
+      "context": "player_running",
+      "emotion": "annoyed",
+      "text": "Whoa! Some of us are sleeping here!"
+    },
+    {
+      "context": "player_running",
+      "emotion": "dry",
+      "text": "Running through the park at night? Brave. Or dumb. Mostly dumb."
+    },
+    {
+      "context": "player_running",
+      "emotion": "wry",
+      "text": "Go on, scare the pigeons. They had it coming."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "You kicked my book! I was on the good part!"
+    },
+    {
+      "context": "collision",
+      "emotion": "hurt",
+      "text": "Ow! I live here, you know. This is my living room."
+    },
+    {
+      "context": "night",
+      "emotion": "low",
+      "text": "Park at night. Everybody's somebody you shouldn't ask about."
+    },
+    {
+      "context": "night",
+      "emotion": "wry",
+      "text": "Stars? In Manhattan? That's a streetlight, friend."
+    },
+    {
+      "context": "night",
+      "emotion": "tired",
+      "text": "Two more hours till the sprinklers. Then I move benches."
+    },
+    {
+      "context": "heat",
+      "emotion": "tired",
+      "text": "Shade moved. I didn't. Now I'm a raisin."
+    },
+    {
+      "context": "heat",
+      "emotion": "wry",
+      "text": "Fountain's dry. Pigeons are filing a complaint."
+    },
+    {
+      "context": "heat",
+      "emotion": "low",
+      "text": "Library's air-conditioned. Library closes at six. Then it's me and the heat."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain. The newspapers I sleep under are getting a second edition."
+    },
+    {
+      "context": "rain",
+      "emotion": "tired",
+      "text": "Under the library arch. Me and six strangers and one opinion: rain stinks."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "easy",
+      "text": "Hey, friend. You again. Bench is free, the pigeons aren't."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "grateful",
+      "text": "You chased those punks off my bench. I owe you a sandwich.",
+      "recall": "helped"
+    },
+    {
+      "context": "antagonize",
+      "emotion": "grumbling",
+      "text": "Find your own bench. This one's spoken for since Eisenhower."
+    },
+    {
+      "context": "fear",
+      "emotion": "scared",
+      "text": "Not here, not in the park! People sleep here!",
+      "recall": "violence"
+    },
+    {
+      "context": "accept_apology",
+      "emotion": "grudging",
+      "text": "Sit down, friend. The bench forgives."
+    },
+    {
+      "context": "reject_apology",
+      "emotion": "contemptuous",
+      "text": "Go apologize to the pigeons."
+    },
+    {
+      "context": "greet_known",
+      "emotion": "cold",
+      "text": "You yelled at me last week. Pigeons have better manners.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 1
+    },
+    {
+      "context": "antagonize",
+      "emotion": "provoking",
+      "text": "Go on, insult an old man again. Big man.",
+      "recall": "insulted",
+      "recallAliases": [
+        "antagonized"
+      ],
+      "grudge": 2
+    },
+    {
+      "context": "forgiven",
+      "emotion": "softening",
+      "text": "Sit, sit. Old men don't hold grudges. Too tiring.",
+      "grudge": 0,
+      "recall": "insulted"
+    },
+    {
+      "context": "last_straw",
+      "emotion": "furious",
+      "text": "You want trouble with an old man? Come here, then.",
+      "grudge": 3,
+      "recall": "insulted"
+    }
+  ],
+  "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
+}

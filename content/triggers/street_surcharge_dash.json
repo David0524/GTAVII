@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_surcharge_dash",
+  "volume": {
+    "at": "W 37th St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [
+      "flag.saw_surcharge"
+    ],
+    "time": [
+      "08:00",
+      "18:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_surcharge_dash",
+      "at": "W 37th St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

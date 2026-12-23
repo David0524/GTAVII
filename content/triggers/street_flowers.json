@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_flowers",
+  "volume": {
+    "at": "W 28th St & 6th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "04:30",
+      "08:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_flowers",
+      "at": "W 28th St & 6th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

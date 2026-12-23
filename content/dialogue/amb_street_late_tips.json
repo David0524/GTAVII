@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_late_tips",
+  "context": "A hatcheck clerk and a waitress walking home after the club.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.club_hatcheck",
+      "emotion": "flat",
+      "text": "Fourteen dollars in tips and a phone number on a matchbook. Big night.",
+      "voice": "woman",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.club_waitress",
+      "emotion": "tired",
+      "text": "Call him. Maybe he's got a car. My feet would like a car.",
+      "voice": "woman",
+      "age": "young",
+      "part": "b"
+    }
+  ]
+}

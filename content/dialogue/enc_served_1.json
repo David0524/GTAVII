@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_served_1",
+  "context": "E 27th St, by the courthouse steps. A process server with an envelope and a famous face.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.process_server",
+      "emotion": "fed up",
+      "text": "Every barber on Madison knows my face. He's in the second chair, half-shaved."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.process_server",
+      "emotion": "brisk",
+      "text": "Hand him this. Say his name. Say 'you've been served.' Then walk. Don't run."
+    }
+  ]
+}

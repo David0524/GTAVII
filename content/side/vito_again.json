@@ -1,0 +1,70 @@
+{
+  "id": "mission.side_vito_again",
+  "kind": "side",
+  "title": "Vito, a Summer Later",
+  "number": null,
+  "leads": [
+    "char.teddy_arce",
+    "char.delphine_moore"
+  ],
+  "acts": [
+    3
+  ],
+  "requires": {
+    "any": [
+      "flag.vito_told",
+      "flag.vito_paid",
+      "flag.vito_works"
+    ],
+    "missionsDone": [
+      "mission.side_cart_racket"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "goto",
+      "text": "Mama Lucchese's cart, 23rd & Eighth",
+      "to": "W 23rd St & 8th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o2",
+      "type": "dialogue",
+      "text": "Vito has something to say",
+      "script": "dlg.side_vito_again"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [],
+  "rewards": {
+    "text": "Told: his thanks. Paid: $40 back now, $40 by Labor Day. Works: free ices for good",
+    "deferred": [
+      {
+        "money": 40,
+        "date": "1974-09-02",
+        "flag": "flag.vito_paid",
+        "note": "Vito's second instalment, handed over at the Labor Day crowd"
+      }
+    ],
+    "money": 40,
+    "payNote": "Paid path: $40 back now (more at Labor Day)."
+  },
+  "where": "Eighth Ave & W 23rd St",
+  "systems": [
+    "flags",
+    "dialogue variants"
+  ],
+  "mobile": "No timers.",
+  "rank": 60,
+  "slice": false,
+  "twist": "Ten a Week's choice comes back: whichever path you chose, Vito is out of Lonnie's debt, and says so.",
+  "vsReference": "vs GTA V strangers: a returning character whose state reflects your choice. Match: three variants keyed to your choice.",
+  "durationMin": 5,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "auto",
+    "at": "W 23rd St & 8th Ave"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "npc.office_lunch_crowd",
+  "behaviour": "commuter",
+  "palette": [
+    "#2F4F4F",
+    "#FFFFFF",
+    "#8B4513",
+    "#B0C4DE"
+  ],
+  "wardrobe": "Men in short-sleeve dress shirts and wide ties, jackets over arms; women in A-line dresses, shirtwaists, pantsuits.",
+  "props": [
+    "briefcase",
+    "newspaper",
+    "paper lunch bag"
+  ],
+  "schedule": [
+    {
+      "from": "08:00",
+      "to": "18:00",
+      "area": "Herald Square",
+      "activity": "work",
+      "where": "Fifth Ave, Madison Sq, Herald Sq, Madison Ave"
+    },
+    {
+      "from": "08:00",
+      "to": "18:00",
+      "area": "Madison Square",
+      "activity": "work",
+      "where": "Fifth Ave, Madison Sq, Herald Sq, Madison Ave"
+    },
+    {
+      "from": "08:00",
+      "to": "18:00",
+      "area": "Murray Hill",
+      "activity": "work",
+      "where": "Fifth Ave, Madison Sq, Herald Sq, Madison Ave"
+    },
+    {
+      "from": "12:00",
+      "to": "13:30",
+      "area": "Herald Square",
+      "activity": "eat",
+      "where": "lunch counters"
+    },
+    {
+      "from": "12:00",
+      "to": "13:30",
+      "area": "Madison Square",
+      "activity": "eat",
+      "where": "lunch counters"
+    }
+  ],
+  "density": {
+    "day": 0.7,
+    "night": 0.05
+  },
+  "barks": "barks.office",
+  "scripted": false,
+  "note": "",
+  "pronouns": "mixed"
+}

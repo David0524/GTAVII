@@ -1,0 +1,105 @@
+{
+  "id": "mission.side_ev_mugging",
+  "kind": "side",
+  "title": "In the Doorway",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "goto",
+      "text": "The shout from the doorway",
+      "to": "W 40th St & 8th Ave",
+      "radius": 25,
+      "note": "Two men have a third backed into a shop doorway, one with a straight razor low at his side (no cutting is ever shown)."
+    },
+    {
+      "id": "o2",
+      "type": "combat",
+      "text": "Break up the mugging",
+      "mode": "melee",
+      "targets": [
+        {
+          "archetype": "npc.mugger",
+          "count": 2
+        }
+      ],
+      "enemyWeapons": [
+        "item.straight_razor"
+      ],
+      "lawful": true,
+      "note": "Uses the combat driver: they surrender or flee at low nerve (archetype combat block). Running at them shouting also scatters them (intimidate)."
+    },
+    {
+      "id": "o3",
+      "type": "dialogue",
+      "text": "Check on the man",
+      "script": "dlg.ev_mugging_after"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o1"
+  ],
+  "rewards": {
+    "text": "The man's thanks and $20; ignoring it costs nothing",
+    "money": 0,
+    "payNote": "Repeatable street event: The man's thanks and $20; ignoring it costs nothing"
+  },
+  "where": "W 40th St & 8th Ave; W 43rd St & 8th Ave; W 27th St & 8th Ave; W 24th St & 7th Ave",
+  "systems": [
+    "melee",
+    "intimidate",
+    "surrender"
+  ],
+  "mobile": "Two weak opponents; intimidation ends it without a fight.",
+  "rank": 92,
+  "slice": false,
+  "durationMin": 2,
+  "heat": 0,
+  "systemic": true,
+  "repeatable": true,
+  "randomEvent": true,
+  "archetypes": [
+    "npc.mugger",
+    "npc.mug_victim"
+  ],
+  "barks": {
+    "start": [
+      "npc.mug_victim",
+      "Take it! Take the watch! Just take it!"
+    ],
+    "flee": [
+      "npc.mugger",
+      "Forget it! Forget it, he's crazy! Go, go!"
+    ],
+    "ignored": [
+      "npc.mug_victim",
+      "Thanks for nothing, pal! Thanks a lot!"
+    ]
+  },
+  "outcomes": {
+    "save": {
+      "tip": [
+        20,
+        20
+      ],
+      "completeWhen": "all_enemies_fled_or_surrendered"
+    },
+    "ignore": {}
+  },
+  "spotNote": "Objectives written for the first spot; at another spot, every place equal to the first spot is that spot.",
+  "reference": "GTA V random events: repeatable, a few minutes, a moral beat (return or keep), ignorable.",
+  "discoveryNotify": "silent",
+  "start": {
+    "type": "auto",
+    "at": "W 40th St & 8th Ave"
+  }
+}

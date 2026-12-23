@@ -5,7 +5,7 @@
  */
 import type { Input } from '../input/Input';
 
-export interface NavItem { el: HTMLElement; activate?: () => void; dec?: () => void; inc?: () => void }
+export interface NavItem { el: HTMLElement; activate?: () => void; dec?: () => void; inc?: () => void; /** called when focus lands here (a shop's preview follows the row) */ focus?: () => void }
 
 export class MenuNav {
   items: NavItem[] = [];
@@ -26,7 +26,7 @@ export class MenuNav {
     this.paint();
   }
 
-  focus(i: number) { this.index = i; this.paint(); }
+  focus(i: number) { this.index = i; this.paint(); this.items[i]?.focus?.(); }
   private paint() {
     this.items.forEach((it, i) => it.el.classList.toggle('is-focus', i === this.index));
     this.items[this.index]?.el.scrollIntoView?.({ block: 'nearest' });

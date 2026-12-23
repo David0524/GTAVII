@@ -1,0 +1,43 @@
+{
+  "id": "npc.office_cleaner",
+  "behaviour": "worker",
+  "palette": [
+    "#708090",
+    "#FFFFFF"
+  ],
+  "wardrobe": "Grey work dress or coveralls.",
+  "props": [
+    "mop bucket"
+  ],
+  "schedule": [
+    {
+      "from": "19:00",
+      "to": "03:00",
+      "area": "5th Ave & W 34th St",
+      "activity": "work",
+      "where": "Office buildings, Fifth Ave"
+    },
+    {
+      "from": "19:00",
+      "to": "03:00",
+      "area": "5th Ave & W 40th St",
+      "activity": "work",
+      "where": "Office buildings, Fifth Ave"
+    },
+    {
+      "from": "19:00",
+      "to": "03:00",
+      "area": "Murray Hill",
+      "activity": "work",
+      "where": "Office buildings, Fifth Ave"
+    }
+  ],
+  "density": {
+    "day": 0.0,
+    "night": 0.1
+  },
+  "barks": "barks.service",
+  "scripted": false,
+  "note": "",
+  "pronouns": "mixed"
+}

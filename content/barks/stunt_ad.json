@@ -1,0 +1,52 @@
+{
+  "id": "barks.stunt_ad",
+  "core": false,
+  "note": "The first A.D. on the Kettle & Crane night shoot (side.night_rate_stunts). context = beat label missed, or print/again/crash. Adults only.",
+  "lines": [
+    {
+      "context": "print",
+      "emotion": "elated",
+      "text": "Cut! Print it! Somebody get this man a coffee and a contract!"
+    },
+    {
+      "context": "print",
+      "emotion": "pleased",
+      "text": "That's the one. Print! Moving on!"
+    },
+    {
+      "context": "again",
+      "emotion": "weary",
+      "text": "Again! From the top! The sun's not coming up for another six hours!"
+    },
+    {
+      "context": "speed",
+      "emotion": "bullhorn",
+      "text": "Faster on Forty-First! You're driving like it's a funeral scene!"
+    },
+    {
+      "context": "skid",
+      "emotion": "bullhorn",
+      "text": "The slide! At the hydrant! On the horn, not after the horn!"
+    },
+    {
+      "context": "mark",
+      "emotion": "panicked",
+      "text": "You nearly ate the camera car! That camera costs more than my house!"
+    },
+    {
+      "context": "stop",
+      "emotion": "bullhorn",
+      "text": "Stop on the X! The X! The tape is there for a reason!"
+    },
+    {
+      "context": "frame",
+      "emotion": "bullhorn",
+      "text": "Stay in the shot! The audience can't see you from Jersey!"
+    },
+    {
+      "context": "crash",
+      "emotion": "despairing",
+      "text": "That's a picture car! We have two! Now we have one!"
+    }
+  ]
+}

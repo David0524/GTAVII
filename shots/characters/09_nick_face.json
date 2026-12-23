@@ -1,0 +1,90 @@
+{
+  "backend": "webgl2",
+  "scene": "leads",
+  "note": "Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.",
+  "people": [
+    {
+      "seed": 1,
+      "hero": "char.teddy_arce",
+      "sex": 1,
+      "age": 34,
+      "hair": "sidePart",
+      "facialHair": "stubble",
+      "top": "dressShirt",
+      "bottom": "trousers",
+      "outer": null,
+      "shoes": "oxford",
+      "hat": null,
+      "props": [],
+      "tris": 19961,
+      "draws": 2,
+      "buildMs": 173.1
+    },
+    {
+      "seed": 1,
+      "hero": "char.delphine_moore",
+      "sex": 0,
+      "age": 29,
+      "hair": "afroShort",
+      "facialHair": "none",
+      "top": "blouse",
+      "bottom": "skirt",
+      "outer": null,
+      "shoes": "pump",
+      "hat": null,
+      "props": [
+        "shoulderBag"
+      ],
+      "tris": 21940,
+      "draws": 2,
+      "buildMs": 72.8
+    },
+    {
+      "seed": 1,
+      "hero": "char.nick_varelas",
+      "sex": 1,
+      "age": 51,
+      "hair": "slick",
+      "facialHair": "none",
+      "top": "dressShirt",
+      "bottom": "trousers",
+      "outer": "suitJacket",
+      "shoes": "loafer",
+      "hat": null,
+      "props": [],
+      "tris": 31624,
+      "draws": 2,
+      "buildMs": 137.9
+    }
+  ],
+  "updateMs": [
+    0.1,
+    0,
+    0
+  ],
+  "toneProbes": [
+    {
+      "hero": "char.nick_varelas",
+      "seed": 1,
+      "rb": "lead_nick",
+      "tone": "#c8a17e",
+      "cheek": [
+        0.5702,
+        0.3606
+      ],
+      "neck": [
+        0.543,
+        0.4128
+      ],
+      "hand": [
+        0.3403,
+        1.1505
+      ]
+    }
+  ],
+  "renderMsSoftware": [
+    2.6000000000931323,
+    1.3999999999068677,
+    0.7999999998137355
+  ]
+}

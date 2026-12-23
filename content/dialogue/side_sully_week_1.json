@@ -1,0 +1,18 @@
+{
+  "id": "dlg.side_sully_week_1",
+  "context": "Sunday, Bryant Park bench. Sully and the sparrows.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "dry",
+      "text": "Big Cyrus raised the frank a nickel. Forty cents. I remember when it was a dime."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.off_duty_cop",
+      "emotion": "low",
+      "text": "Watch the plainclothes on Forty-Second this week. New fella. Too eager."
+    }
+  ]
+}

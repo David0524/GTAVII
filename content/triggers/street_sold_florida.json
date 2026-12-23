@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_sold_florida",
+  "volume": {
+    "at": "W 31st St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [
+      "flag.corwin_sold"
+    ],
+    "time": [
+      "09:00",
+      "16:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_sold_florida",
+      "at": "W 31st St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

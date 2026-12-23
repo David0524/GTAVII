@@ -1,0 +1,487 @@
+{
+ "keyframes": {
+  "qwantani_noon_puresky": {
+   "id": "qwantani_noon_puresky",
+   "file": "qwantani_noon_puresky.jpg",
+   "scale": 0.61682,
+   "mean": [
+    0.09758,
+    0.15009,
+    0.25214
+   ],
+   "zenith": [
+    0.06972,
+    0.11288,
+    0.20469
+   ],
+   "horizon": [
+    0.32324,
+    0.35458,
+    0.39212
+   ],
+   "sun": {
+    "found": true,
+    "el": 49.83,
+    "u": 0.6001,
+    "az": 216.12,
+    "peakOverRing": 116512.1
+   },
+   "source": "https://polyhaven.com/a/qwantani_noon_puresky",
+   "licence": "CC0 1.0"
+  },
+  "qwantani_night_puresky": {
+   "id": "qwantani_night_puresky",
+   "file": "qwantani_night_puresky.jpg",
+   "scale": 11.53158,
+   "mean": [
+    0.64956,
+    0.64114,
+    0.64392
+   ],
+   "zenith": [
+    0.48166,
+    0.4484,
+    0.45441
+   ],
+   "horizon": [
+    1.75449,
+    2.3221,
+    2.339
+   ],
+   "sun": {
+    "found": false,
+    "el": 0.09,
+    "u": 0.62549,
+    "az": 225.26,
+    "peakOverRing": 8.1
+   },
+   "source": "https://polyhaven.com/a/qwantani_night_puresky",
+   "licence": "CC0 1.0"
+  },
+  "qwantani_dawn_puresky": {
+   "id": "qwantani_dawn_puresky",
+   "file": "qwantani_dawn_puresky.jpg",
+   "scale": 7.56591,
+   "mean": [
+    0.96386,
+    1.08938,
+    1.40614
+   ],
+   "zenith": [
+    0.33362,
+    0.46028,
+    0.7308
+   ],
+   "horizon": [
+    1.16994,
+    1.07128,
+    1.13422
+   ],
+   "sun": {
+    "found": false,
+    "el": 8.53,
+    "u": 0.59668,
+    "az": 214.89,
+    "peakOverRing": 2.3
+   },
+   "source": "https://polyhaven.com/a/qwantani_dawn_puresky",
+   "licence": "CC0 1.0"
+  },
+  "qwantani_sunrise_puresky": {
+   "id": "qwantani_sunrise_puresky",
+   "file": "qwantani_sunrise_puresky.jpg",
+   "scale": 6.87702,
+   "mean": [
+    0.87635,
+    1.09927,
+    1.48423
+   ],
+   "zenith": [
+    0.3648,
+    0.56952,
+    0.95137
+   ],
+   "horizon": [
+    1.58622,
+    1.27195,
+    1.18325
+   ],
+   "sun": {
+    "found": true,
+    "el": 2.2,
+    "u": 0.6001,
+    "az": 216.12,
+    "peakOverRing": 50.3
+   },
+   "source": "https://polyhaven.com/a/qwantani_sunrise_puresky",
+   "licence": "CC0 1.0"
+  },
+  "qwantani_morning_puresky": {
+   "id": "qwantani_morning_puresky",
+   "file": "qwantani_morning_puresky.jpg",
+   "scale": 2.77198,
+   "mean": [
+    0.25988,
+    0.35564,
+    0.50446
+   ],
+   "zenith": [
+    0.09979,
+    0.15343,
+    0.25824
+   ],
+   "horizon": [
+    0.92947,
+    0.92182,
+    0.84965
+   ],
+   "sun": {
+    "found": true,
+    "el": 20.13,
+    "u": 0.6001,
+    "az": 216.12,
+    "peakOverRing": 15977.2
+   },
+   "source": "https://polyhaven.com/a/qwantani_morning_puresky",
+   "licence": "CC0 1.0"
+  },
+  "qwantani_mid_morning_puresky": {
+   "id": "qwantani_mid_morning_puresky",
+   "file": "qwantani_mid_morning_puresky.jpg",
+   "scale": 1.08751,
+   "mean": [
+    0.17243,
+    0.24706,
+    0.37624
+   ],
+   "zenith": [
+    0.10354,
+    0.15923,
+    0.26409
+   ],
+   "horizon": [
+    0.45853,
+    0.47985,
+    0.50213
+   ],
+   "sun": {
+    "found": true,
+    "el": 40.17,
+    "u": 0.6001,
+    "az": 216.12,
+    "peakOverRing": 50017.1
+   },
+   "source": "https://polyhaven.com/a/qwantani_mid_morning_puresky",
+   "licence": "CC0 1.0"
+  },
+  "qwantani_late_afternoon_puresky": {
+   "id": "qwantani_late_afternoon_puresky",
+   "file": "qwantani_late_afternoon_puresky.jpg",
+   "scale": 2.74833,
+   "mean": [
+    0.31829,
+    0.41969,
+    0.56864
+   ],
+   "zenith": [
+    0.13314,
+    0.19801,
+    0.31541
+   ],
+   "horizon": [
+    0.84498,
+    0.80259,
+    0.71785
+   ],
+   "sun": {
+    "found": true,
+    "el": 19.07,
+    "u": 0.6001,
+    "az": 216.12,
+    "peakOverRing": 13271.8
+   },
+   "source": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+   "licence": "CC0 1.0"
+  },
+  "qwantani_sunset_puresky": {
+   "id": "qwantani_sunset_puresky",
+   "file": "qwantani_sunset_puresky.jpg",
+   "scale": 5.04147,
+   "mean": [
+    0.55788,
+    0.75509,
+    1.08827
+   ],
+   "zenith": [
+    0.2121,
+    0.34621,
+    0.59923
+   ],
+   "horizon": [
+    2.14645,
+    1.69452,
+    1.21961
+   ],
+   "sun": {
+    "found": true,
+    "el": 6.06,
+    "u": 0.59961,
+    "az": 215.95,
+    "peakOverRing": 2572.1
+   },
+   "source": "https://polyhaven.com/a/qwantani_sunset_puresky",
+   "licence": "CC0 1.0"
+  },
+  "qwantani_dusk_1_puresky": {
+   "id": "qwantani_dusk_1_puresky",
+   "file": "qwantani_dusk_1_puresky.jpg",
+   "scale": 3.65462,
+   "mean": [
+    0.98529,
+    1.20921,
+    1.67264
+   ],
+   "zenith": [
+    0.45499,
+    0.67583,
+    1.10818
+   ],
+   "horizon": [
+    0.60215,
+    0.67844,
+    0.8322
+   ],
+   "sun": {
+    "found": false,
+    "el": 19.95,
+    "u": 0.5957,
+    "az": 214.54,
+    "peakOverRing": 1.8
+   },
+   "source": "https://polyhaven.com/a/qwantani_dusk_1_puresky",
+   "licence": "CC0 1.0"
+  },
+  "qwantani_dusk_2_puresky": {
+   "id": "qwantani_dusk_2_puresky",
+   "file": "qwantani_dusk_2_puresky.jpg",
+   "scale": 5.04675,
+   "mean": [
+    1.18143,
+    1.06626,
+    1.58578
+   ],
+   "zenith": [
+    0.53506,
+    0.63225,
+    1.13116
+   ],
+   "horizon": [
+    0.92616,
+    0.64704,
+    0.80477
+   ],
+   "sun": {
+    "found": false,
+    "el": 11.16,
+    "u": 0.60449,
+    "az": 217.71,
+    "peakOverRing": 1.7
+   },
+   "source": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+   "licence": "CC0 1.0"
+  },
+  "kloppenheim_07_puresky": {
+   "id": "kloppenheim_07_puresky",
+   "file": "kloppenheim_07_puresky.jpg",
+   "scale": 1.18236,
+   "mean": [
+    0.29554,
+    0.33164,
+    0.38711
+   ],
+   "zenith": [
+    0.26579,
+    0.32651,
+    0.40259
+   ],
+   "horizon": [
+    0.33649,
+    0.32284,
+    0.31885
+   ],
+   "sun": {
+    "found": false,
+    "el": 38.23,
+    "u": 0.59961,
+    "az": 215.95,
+    "peakOverRing": 12.2
+   },
+   "source": "https://polyhaven.com/a/kloppenheim_07_puresky",
+   "licence": "CC0 1.0"
+  },
+  "kloppenheim_01_puresky": {
+   "id": "kloppenheim_01_puresky",
+   "file": "kloppenheim_01_puresky.jpg",
+   "scale": 4.49804,
+   "mean": [
+    0.83905,
+    0.9451,
+    1.23865
+   ],
+   "zenith": [
+    0.60672,
+    0.79245,
+    1.1808
+   ],
+   "horizon": [
+    0.66728,
+    0.65739,
+    0.75042
+   ],
+   "sun": {
+    "found": false,
+    "el": 3.6,
+    "u": 0.59814,
+    "az": 215.42,
+    "peakOverRing": 12.1
+   },
+   "source": "https://polyhaven.com/a/kloppenheim_01_puresky",
+   "licence": "CC0 1.0"
+  },
+  "overcast_soil_puresky": {
+   "id": "overcast_soil_puresky",
+   "file": "overcast_soil_puresky.jpg",
+   "scale": 2.92493,
+   "mean": [
+    1.49644,
+    1.48316,
+    1.48987
+   ],
+   "zenith": [
+    1.80085,
+    1.8107,
+    1.84444
+   ],
+   "horizon": [
+    0.82787,
+    0.74849,
+    0.67174
+   ],
+   "sun": {
+    "found": false,
+    "el": 34.54,
+    "u": 0.46826,
+    "az": 168.66,
+    "peakOverRing": 3.2
+   },
+   "source": "https://polyhaven.com/a/overcast_soil_puresky",
+   "licence": "CC0 1.0"
+  },
+  "kloofendal_overcast_puresky": {
+   "id": "kloofendal_overcast_puresky",
+   "file": "kloofendal_overcast_puresky.jpg",
+   "scale": 4.20729,
+   "mean": [
+    1.18801,
+    1.28905,
+    1.51843
+   ],
+   "zenith": [
+    0.81438,
+    0.97445,
+    1.26373
+   ],
+   "horizon": [
+    0.64604,
+    0.6784,
+    0.7487
+   ],
+   "sun": {
+    "found": false,
+    "el": 22.94,
+    "u": 0.58154,
+    "az": 209.44,
+    "peakOverRing": 3.4
+   },
+   "source": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+   "licence": "CC0 1.0"
+  }
+ },
+ "sets": {
+  "clear": [
+   {
+    "id": "qwantani_night_puresky",
+    "el": -18,
+    "side": "any"
+   },
+   {
+    "id": "qwantani_dawn_puresky",
+    "el": -4,
+    "side": "am"
+   },
+   {
+    "id": "qwantani_sunrise_puresky",
+    "el": 2,
+    "side": "am"
+   },
+   {
+    "id": "qwantani_morning_puresky",
+    "el": 15,
+    "side": "am"
+   },
+   {
+    "id": "qwantani_mid_morning_puresky",
+    "el": 35,
+    "side": "am"
+   },
+   {
+    "id": "qwantani_noon_puresky",
+    "el": 65,
+    "side": "any"
+   },
+   {
+    "id": "qwantani_late_afternoon_puresky",
+    "el": 25,
+    "side": "pm"
+   },
+   {
+    "id": "qwantani_sunset_puresky",
+    "el": 3,
+    "side": "pm"
+   },
+   {
+    "id": "qwantani_dusk_1_puresky",
+    "el": -2,
+    "side": "pm"
+   },
+   {
+    "id": "qwantani_dusk_2_puresky",
+    "el": -6,
+    "side": "pm"
+   }
+  ],
+  "overcast": [
+   {
+    "id": "kloppenheim_07_puresky",
+    "el": -18,
+    "side": "any"
+   },
+   {
+    "id": "kloppenheim_01_puresky",
+    "el": 1,
+    "side": "any"
+   },
+   {
+    "id": "overcast_soil_puresky",
+    "el": 20,
+    "side": "any"
+   },
+   {
+    "id": "kloofendal_overcast_puresky",
+    "el": 45,
+    "side": "any"
+   }
+  ]
+ },
+ "note": "Generated by tools/textures/hdri.py from content/sky.json. Poly Haven CC0 pure-sky HDRIs, sun removed, upper hemisphere, value = (jpg/255)^2.2 * scale."
+}

@@ -1,0 +1,1 @@
+{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":35438,"1024":102301,"2048":295400},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/textures/masters/packed/subway_tile/albedo.png","size":[2048,2048]}

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_rain_racks",
+  "context": "Under a loading-dock awning, rain hammering a covered rack.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_pushboy",
+      "emotion": "worried",
+      "text": "Rain on a rack of silk. That's my whole paycheck, drowning.",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "weary",
+      "text": "Throw the plastic over it and pray. Same as every summer.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

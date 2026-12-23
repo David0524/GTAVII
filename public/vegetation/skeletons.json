@@ -1,0 +1,118 @@
+{
+ "version": 1,
+ "floatsPerNode": 5,
+ "variants": [
+  {
+   "kind": 0,
+   "key": "plane",
+   "seed": 1,
+   "offset": 0,
+   "nodes": 1378
+  },
+  {
+   "kind": 0,
+   "key": "plane",
+   "seed": 18,
+   "offset": 6890,
+   "nodes": 1345
+  },
+  {
+   "kind": 0,
+   "key": "plane",
+   "seed": 35,
+   "offset": 13615,
+   "nodes": 1405
+  },
+  {
+   "kind": 0,
+   "key": "plane",
+   "seed": 52,
+   "offset": 20640,
+   "nodes": 1390
+  },
+  {
+   "kind": 1,
+   "key": "elm",
+   "seed": 1,
+   "offset": 27590,
+   "nodes": 1982
+  },
+  {
+   "kind": 1,
+   "key": "elm",
+   "seed": 18,
+   "offset": 37500,
+   "nodes": 1968
+  },
+  {
+   "kind": 1,
+   "key": "elm",
+   "seed": 35,
+   "offset": 47340,
+   "nodes": 1935
+  },
+  {
+   "kind": 1,
+   "key": "elm",
+   "seed": 52,
+   "offset": 57015,
+   "nodes": 1856
+  },
+  {
+   "kind": 2,
+   "key": "locust",
+   "seed": 1,
+   "offset": 66295,
+   "nodes": 553
+  },
+  {
+   "kind": 2,
+   "key": "locust",
+   "seed": 18,
+   "offset": 69060,
+   "nodes": 538
+  },
+  {
+   "kind": 2,
+   "key": "locust",
+   "seed": 35,
+   "offset": 71750,
+   "nodes": 503
+  },
+  {
+   "kind": 2,
+   "key": "locust",
+   "seed": 52,
+   "offset": 74265,
+   "nodes": 509
+  },
+  {
+   "kind": 3,
+   "key": "pinoak",
+   "seed": 1,
+   "offset": 76810,
+   "nodes": 909
+  },
+  {
+   "kind": 3,
+   "key": "pinoak",
+   "seed": 18,
+   "offset": 81355,
+   "nodes": 888
+  },
+  {
+   "kind": 3,
+   "key": "pinoak",
+   "seed": 35,
+   "offset": 85795,
+   "nodes": 838
+  },
+  {
+   "kind": 3,
+   "key": "pinoak",
+   "seed": 52,
+   "offset": 89985,
+   "nodes": 837
+  }
+ ]
+}

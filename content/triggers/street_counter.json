@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_counter",
+  "volume": {
+    "at": "W 36th St & 6th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "04:30",
+      "08:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_counter",
+      "at": "W 36th St & 6th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

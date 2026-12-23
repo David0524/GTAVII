@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_bench_mirror_1",
+  "context": "Madison Square Park, the chess tables by the Madison Ave side. Sol has lost six straight.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chess_hustler",
+      "emotion": "indignant",
+      "text": "Six games. Six! I'm seventy-one, not senile. Somebody's helping him."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chess_hustler",
+      "emotion": "low",
+      "text": "Every time he's stuck he looks over my shoulder. At the next bench. Look for me."
+    }
+  ]
+}

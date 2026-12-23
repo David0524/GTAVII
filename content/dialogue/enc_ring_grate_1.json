@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_ring_grate_1",
+  "context": "E 33rd St, a block from the Empire State. A man on his knees over a subway grate.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.proposer",
+      "emotion": "stricken",
+      "text": "She's on the eighty-sixth floor. The ring's down there. Under a subway grate."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.proposer",
+      "emotion": "stricken",
+      "text": "Gum on a string. My uncle fished tokens that way. Chew fast, please."
+    }
+  ]
+}

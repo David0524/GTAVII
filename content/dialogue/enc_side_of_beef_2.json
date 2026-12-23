@@ -1,0 +1,12 @@
+{
+  "id": "dlg.enc_side_of_beef_2",
+  "context": "The butcher's walk-in cooler. Sawdust on the floor.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.butcher",
+      "emotion": "impressed",
+      "text": "Two hundred pounds and you didn't drop it. Five dollars, and a steak for the road."
+    }
+  ]
+}
