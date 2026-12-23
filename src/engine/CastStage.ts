@@ -191,18 +191,22 @@ export function createCastStage(d: CastStageDeps) {
     /** where one of them stands; null: not in the world (yet) */
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && !a.ending) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
     holdUpSpot: (room: string) => (d.inside(room) ? holdUpSpot(d, d.player(), d.streetDoors(room)[0] ?? null, d.slots(room)) : null),
-    /** open floor in front of the room's desk, on the side people come to it */
+    /** open floor in front of the room's desk, on the side people come to it, and with room behind him for the camera: a pillar at his back had the
+     *  lens in his neck, and he was not in the picture of his own telephone call */
     deskSpot(room: string): V3 | null {
       const slots = d.slots(room), door = d.streetDoors(room)[0], desk = slots.find((q) => /desk/.test(q.role)); if (!desk) return null;
       // the clerk may be behind a grille: the public's side is the one that is seen from the door and from the other places of the room
       const from = [...(door ? [door] : []), ...slots.filter((q) => q !== desk && Math.abs(q.y - desk.y) < 1.5 && Math.hypot(q.x - desk.x, q.z - desk.z) > 2)].slice(0, 6); let best: V3 | null = null, bd = 1e9;
+      const roomBehind = (q: V3) => { const ux = q.x - desk.x, uz = q.z - desk.z, L = Math.hypot(ux, uz) || 1; return [0, 0.5, -0.5].filter((a) => { const c = Math.cos(a), s = Math.sin(a); return d.clear(q, { x: q.x + (ux * c + uz * s) / L * 1.9, y: q.y, z: q.z + (uz * c - ux * s) / L * 1.9 }); }).length; };
       const flat = (x: number, z: number) => { const y = d.ground(x, z, desk.y + 1.2); return y !== null && Math.abs(y - desk.y) < 0.15; };
       for (const r of [1.1, 1.4, 1.7, 2, 2.4, 2.8]) for (let k = 0; k < 24; k++) {
         const a = (k / 24) * Math.PI * 2, q = { x: desk.x + Math.sin(a) * r, y: desk.y, z: desk.z + Math.cos(a) * r }; if (r > bd || (door && Math.hypot(q.x - door.x, q.z - door.z) < 1.8)) continue;
-        if (flat(q.x, q.z) && flat(q.x + 0.3, q.z) && flat(q.x - 0.3, q.z) && flat(q.x, q.z + 0.3) && flat(q.x, q.z - 0.3) && (!from.length || from.some((f) => d.clear({ ...f, y: f.y + 0.5 }, q)))) { bd = r; best = q; }
+        if (flat(q.x, q.z) && flat(q.x + 0.3, q.z) && flat(q.x - 0.3, q.z) && flat(q.x, q.z + 0.3) && flat(q.x, q.z - 0.3) && (!from.length || from.some((f) => d.clear({ ...f, y: f.y + 0.5 }, q)))) { const cost = r + (3 - roomBehind(q)) * 0.5; if (cost < bd) { bd = cost; best = q; } }
       }
       return best;
     },
+    /** where the clerk's place behind the desk is */
+    deskAt(room: string): V3 | null { const q = d.slots(room).find((s) => /desk/.test(s.role)); return q ? { x: q.x, y: q.y, z: q.z } : null; },
     /** a scene's person has this place: whoever the room had put there is not drawn (Mrs. Pruitt sat inside a lobby resident) */
     takes(x: number, y: number, z: number) { for (const a of actors) if (a.at && a.ch && Math.abs(a.at.y - y) < 1.2 && Math.hypot(a.at.x - x, a.at.z - z) < 0.6) return true; return false; },
     /** who is in the world now (tests, __T74) */
