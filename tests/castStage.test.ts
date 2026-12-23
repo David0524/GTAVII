@@ -92,3 +92,12 @@ test('places on furniture: who is to sit sits on that chair, who is to stand ste
   await run(make([{ who: 'char.marjorie', pose: 'stand' }])); { const p = at.get('char.marjorie')!.position; assert.ok(!chair(p.x, p.z) && Math.hypot(p.x - 56, p.z) < 1.7, `${p.x} ${p.z}`); assert.ok(!seat.get('char.marjorie')); }
   await run(make([{ who: 'char.marjorie', pose: 'sit' }, { who: 'char.wurtz', pose: 'sit' }])); assert.equal(at.get('char.wurtz')!.position.x, 54, 'the free chair next to her'); assert.ok(seat.get('char.wurtz'));
 });
+
+test('the next scene is in the corridor outside his room: he comes to his door, he is not left on his bed', async () => {
+  const at = new Map<string, THREE.Object3D>(), near: unknown[] = [], cells: Record<string, { x: number; z: number }> = { room_1112: { x: 5, z: 0 }, corridor: { x: 60, z: 4 } };
+  const s = createCastStage({ ready: () => true, player: () => ({ x: 20, y: 0, z: 4 }), road: () => -99, ground: () => 0, slots: (_r, cell) => (cell === 'room_1112' ? [{ role: 'hollis_bed', x: 6, y: 0, z: 0, yaw: 0, pose: 'sit', seat: 0.5 }] : []), streetDoors: () => [], inside: () => true, clear: () => true, bind: () => ({ down: false, release() {} }),
+    cellSpot: (_r, cell, from) => { near.push(from); const c = cells[cell]; return c ? { x: from && cell === 'corridor' ? from.x : c.x, y: 0, z: c.z } : null; }, spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, update() {}, dispose() {}, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  const run = async () => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  s.stage([{ who: 'char.hollis', slot: 'hollis_bed', pose: 'sit' }], { x: 0, z: 0 }, 'interior.eleven', 'room_1112'); await run(); assert.equal(at.get('char.hollis')!.position.x, 6);
+  s.stage([{ who: 'char.hollis', pose: 'lean' }], { x: 0, z: 0 }, 'interior.eleven', 'corridor'); await run(); const p = s.where('char.hollis')!; assert.ok(Math.hypot(p.x - 6, p.z - 4) < 2.5, `${p.x} ${p.z}`);
+});
