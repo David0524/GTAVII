@@ -232,8 +232,8 @@ export class CinematicPlayer {
     this.apartShot = shot.id; if (!k) return (this.apart = false);
     const d: V3 = [gp[0] - k.pos[0], gp[1] - k.pos[1], gp[2] - k.pos[2]], L = Math.hypot(...d);
     const hit = L > 0.3 ? this.host.cameraRay?.(k.pos, [d[0] / L, d[1] / L, d[2] / L], L) ?? null : null;
-    // the play camera may hang outside a small room (nothing solid there to stop the ray)
-    if (this.scene?.interior && this.host.indoors && !this.host.indoors(gp[0], gp[1] - 0.9, gp[2])) return (this.apart = true);
+    // the play camera may hang outside a small room or in the one next door (nothing solid there to stop the ray)
+    if (this.scene?.interior && this.host.indoors && this.host.indoors(gp[0], gp[1] - 0.9, gp[2]) !== this.host.indoors(k.pos[0], k.pos[1] - 0.9, k.pos[2])) return (this.apart = true);
     return (this.apart = Math.abs(d[1]) > 3 && !!this.scene?.interior || (hit !== null && hit < L - 0.3) || L > (this.scene?.interior ? 12 : 60));
   }
   private gameplayPose() {

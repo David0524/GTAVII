@@ -153,7 +153,7 @@ function businessCard(): THREE.Object3D {
     x.textAlign = 'center'; x.fillStyle = '#8a2a22'; x.font = 'bold 44px Georgia, serif'; x.fillText('VIC PRENTISS', 256, 104);
     x.fillStyle = '#2a2622'; x.font = 'italic 27px Georgia, serif'; x.fillText('Residential Management', 256, 148); x.font = '23px Georgia, serif'; x.fillText('HOTEL CORWIN  ·  NEW YORK 1', 256, 206); x.fillText('“A friend in the building”', 256, 244);
   });
-  const m = new THREE.Mesh(new THREE.BoxGeometry(0.122, 0.0012, 0.082), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })), g = new THREE.Group(); m.position.y = 0.001; g.add(m); return g;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.0012, 0.0705), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })), g = new THREE.Group(); m.position.y = 0.001; g.add(m); return g;
 }
 /** Teddy's St. Christopher (opening s4): a worn silver disc on a bead chain, a man with a staff and a child on his shoulder. Faces local +z. */
 function medal(): THREE.Object3D {

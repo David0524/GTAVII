@@ -352,7 +352,7 @@ export interface UiHost {
   /** Distance along a ray to the first wall, floor or building (static world only, not people or cars); null if clear.
    *  Cinematics pull the camera in front of whatever stands between it and the subject. */
   cameraRay?(o: [number, number, number], dir: [number, number, number], max: number): number | null;
-  /** the interior a point is in, by id, or null outdoors */
+  /** the room a point is in (interior and cell), or null outdoors */
   indoors?(x: number, y: number, z: number): string | null;
   actors?: ActorHost;
   post?: PostHost;
