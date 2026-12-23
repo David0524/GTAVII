@@ -688,7 +688,7 @@ export class Interiors {
     // lamps: on while open (shops), always (cores); a dim night light in closed shops; brownout states
     // closed shops after dusk leave the window display lit (exteriors 5d / oversight: the night shopfront glows, goods in
     // silhouette; matches exteriors' far-bay shop glass at ~30%); by day a closed shop is just dark inside
-    let lamp = shop ? (open ? 1 : day < 0.5 ? 0.35 : 0.12) : (m > 23 * 60 || m < 6 * 60 ? 0.75 : 1);
+    let lamp = shop ? (open ? 1 : day < 0.5 ? L.built.cells[0]?.lampShut ?? 0.35 : 0.12) : (m > 23 * 60 || m < 6 * 60 ? 0.75 : 1);
     if (pw === 'dim') lamp *= 0.45; else if (pw === 'off') lamp = 0;
     setDayLights(L.group.userData.dayLights, day);
     L.look.day = day; L.look.lampPower = lamp; L.look.flicker = pw === 'dim' ? 1 : 0;

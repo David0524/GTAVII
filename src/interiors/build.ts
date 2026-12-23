@@ -76,7 +76,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const ctx: GenCtx = makeCtx(k, u, req.building, req.quality, ring, req.street);
   (GENERATORS[u.kind] ?? genGenericShop)(ctx);
   if (u.kind !== 'hero') dressCells(k); // heroes are hand-dressed
-  if (isSliceShopUnit(u.id)) { windowDisplay(ctx); shopAge(ctx); if (u.kind === 'bodega') k.lampDayOf(0, DAY.lamps, { tint: DAY.sky, amb: DAY.fill }); if (HERO_SHOPS.has(u.kind)) shadeArtCards(k, 0, k.cells[0].box, 0.34, 0.62); }   // slice shopfronts: a lit window display behind the glass (local hashes only)
+  if (isSliceShopUnit(u.id)) { windowDisplay(ctx); shopAge(ctx); if (HERO_SHOPS.has(u.kind)) k.lampDayOf(0, DAY.lamps, { tint: DAY.sky, amb: DAY.fill }); if (HERO_SHOPS.has(u.kind)) shadeArtCards(k, 0, k.cells[0].box, 0.34, 0.62); }   // slice shopfronts: a lit window display behind the glass (local hashes only)
   if (req.collectibles?.length) placeCollectibles(k, req.collectibles);
   if (req.tells?.length) { const pv = k.cur; k.use(0); for (const t of req.tells) UNIT_TELLS[t.tell]?.(k, t.key, u.w, u.d); k.use(pv); }
   sunPatches(k);   // floor decals the runtime sun lights through each street window (kit/sun.ts)

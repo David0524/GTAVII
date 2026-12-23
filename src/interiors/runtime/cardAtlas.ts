@@ -71,6 +71,8 @@ export function releaseAtlasCard(tex: THREE.Texture) {
 /** Once a frame: re-copy cards whose canvas changed (late photos) and upload the pages that changed. */
 export function syncCardAtlas() {
   for (const e of entries.values()) if (e.tex.version !== e.version) draw(e);
+  if (nearPg && !nearJob) for (const [t, e] of nearCards) if (t.version !== e.version) { const { x, y, w, h } = e.rect; nearPg.g.clearRect(x, y, w, h); nearPg.g.drawImage(t.image as CanvasImageSource, x, y, w, h); e.version = t.version; nearPg.dirty = true; }
+  if (nearPg?.dirty && !nearJob) { nearPg.tex.needsUpdate = true; nearPg.dirty = false; }
   for (const p of pages) if (p.dirty) { p.tex.needsUpdate = true; p.dirty = false; }
 }
 /** A unit-size plane whose UVs map onto [u0, v0, u1, v1]. */
@@ -101,11 +103,13 @@ function nearPageOf(): Page {
 /** the near page's material, for the warm-up (so the first shop entered builds nothing) */
 export function nearAtlasMaterial(): THREE.MeshBasicNodeMaterial { return nearPageOf().mat; }
 type NearMap = Map<THREE.Texture, { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] }>;
+/** what is on the near page now, so a picture that loads later (salon prints, magazine photographs) is copied there too */
+const nearCards = new Map<THREE.Texture, { rect: Rect; version: number }>();
 let nearJob: { texs: THREE.Texture[]; i: number; out: NearMap } | null = null;
 /** Start packing these (paper) card textures into the near page at full size. The GPU texture keeps its old (4x4) image
  *  until nearAtlasStep finishes, so a half-packed page is never shown. */
 export function nearAtlasStart(texs: THREE.Texture[]) {
-  const p = nearPageOf(); p.cv.width = p.cv.height = NEAR; p.x = p.y = p.row = 0;   // resizing clears the canvas
+  nearCards.clear(); const p = nearPageOf(); p.cv.width = p.cv.height = NEAR; p.x = p.y = p.row = 0;   // resizing clears the canvas
   nearJob = { texs, i: 0, out: new Map() };
 }
 /** Pack cards for up to budgetMs (oversight: spread the entry cost over frames). Returns the material and UV rects once every
@@ -117,7 +121,7 @@ export function nearAtlasStep(budgetMs: number): NearMap | null {
     const t = j.texs[j.i++], img = t.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) continue;
     const s = Math.min(1, (NEAR / 4) / Math.max(img.width, img.height)), w = Math.max(4, Math.round(img.width * s)), h = Math.max(4, Math.round(img.height * s));
     const r = place(p, w, h, NEAR); if (!r) continue;
-    p.g.drawImage(img, r.x, r.y, r.w, r.h);
+    p.g.drawImage(img, r.x, r.y, r.w, r.h); nearCards.set(t, { rect: r, version: t.version });
     j.out.set(t, { mat: p.mat, uv: [r.x / NEAR, 1 - (r.y + r.h) / NEAR, (r.x + r.w) / NEAR, 1 - r.y / NEAR] });
   }
   if (j.i < j.texs.length) return null;
@@ -127,7 +131,7 @@ export function nearAtlasStep(budgetMs: number): NearMap | null {
 /** Pack all at once (gallery). */
 export function nearAtlasBegin(texs: THREE.Texture[]): NearMap { nearAtlasStart(texs); return nearAtlasStep(Infinity)!; }
 /** Shrink the near page back to 4x4 (frees its GPU memory). */
-export function nearAtlasEnd() { nearJob = null; if (!nearPg || nearPg.cv.width === 4) return; nearPg.cv.width = nearPg.cv.height = 4; nearPg.tex.dispose(); nearPg.tex.needsUpdate = true; }
+export function nearAtlasEnd() { nearJob = null; nearCards.clear(); if (!nearPg || nearPg.cv.width === 4) return; nearPg.cv.width = nearPg.cv.height = 4; nearPg.tex.dispose(); nearPg.tex.needsUpdate = true; }
 
 /**
  * A card's triangles in the unit's frame, for the merged card mesh: a flat plane, or (ArtSlotOut.curve) a label wrapped

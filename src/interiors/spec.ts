@@ -38,6 +38,8 @@ export interface CellOut {
   /** lamp level at full daylight, as a fraction of the night level (1 or absent = lamps the same all day). A home whose
    *  lamps are off by day (Teddy's 9F: the airshaft light only at 07:00, the fringed lamp at 23:00) */
   lampDay?: number;
+  /** first cell only: the lamps' level while the shop is shut at night (default 0.35, the window display left on) */
+  lampShut?: number;
   /** day look of such a cell (oversight 10 Dec: 07:00 read darker than 23:00): the window light's colour multiplier
    *  (a cool airshaft) and a flat ambient fill added in proportion to daylight (soft, poolless morning light) */
   winTint?: [number, number, number];

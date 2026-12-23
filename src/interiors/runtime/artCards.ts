@@ -166,8 +166,14 @@ function drawCover(g: CanvasRenderingContext2D, W: number, H: number, title: str
 const refs = new Map<THREE.Texture, number>();
 /** a hero-shop panel (shopCards.ts), painted at ~420 px a metre so a 30 cm row of jars doesn't take a wall panel's atlas space */
 function shopTexture(art: string, text: string, aspect: number, metres: number): THREE.Texture {
-  const px = /shop_pack/.test(art) ? Math.round(metres * 900 / 16) * 16 : Math.round(Math.max(96, Math.min(512, metres * 420)) / 32) * 32, key = `shop:${art}:${text}:${aspect.toFixed(2)}:${px}`, hit = cache.get(key); if (hit) return hit;
-  const tex = new THREE.CanvasTexture(drawShopArt(art, text, aspect, px)); if (/shop_pack/.test(art)) tex.userData.lowScale = 0.45; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
+  const px = /shop_(pack|gear)/.test(art) ? Math.round(metres * 900 / 16) * 16 : Math.round(Math.max(96, Math.min(512, metres * 420)) / 32) * 32, key = `shop:${art}:${text}:${aspect.toFixed(2)}:${px}`, hit = cache.get(key); if (hit) return hit;
+  const tex = new THREE.CanvasTexture(drawShopArt(art, text, aspect, px)); tex.userData.lowScale = /shop_pack/.test(art) ? 0.45 : /shop_gear/.test(art) ? 0.6 : 0.8; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex);
+  if (/shop_hair/.test(art) && typeof Image !== 'undefined') {   // the salon prints (tools/interiors/salon_prints.py): one sheet of eight
+    const cv = tex.image as HTMLCanvasElement, i = +text.replace(/\D/g, '') % 8, img = new Image();
+    img.onload = () => { const w = img.width / 4, h = img.height / 2, m = cv.width * 0.075, dw = cv.width - 2 * m, dh = cv.height - 2 * m, sh = Math.min(h, w * dh / dw); cv.getContext('2d')!.drawImage(img, (i % 4) * w, Math.floor(i / 4) * h, w, sh, m, m, dw, dh); tex.needsUpdate = true; };
+    img.src = `${COVER_BASE}textures/interiors/salon/portraits.webp`;
+  }
+  return tex;
 }
 export function acquireCardTexture(a: { art?: string; text?: string; w: number; h: number }): THREE.Texture | null {
   const aspect = a.w / Math.max(0.05, a.h);

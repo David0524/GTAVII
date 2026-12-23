@@ -12,7 +12,7 @@ import type { Kit } from '../kit/Kit';
 import type { GenCtx, ShopShell } from './common';
 
 import { paperLitter, PENN_MAGS } from './heroes/pennDress';
-import { PACKS } from '../runtime/shopCards';
+import { PACKS, SALON, GEAR } from '../runtime/shopCards';
 
 type Side = 'x0' | 'x1';
 export const HERO_SHOPS = new Set(['beauty', 'pawn', 'bodega']);
@@ -30,7 +30,7 @@ function finish(k: Kit, s: ShopShell, dado: Mat, rail: Mat) {
   for (const [a, b] of runs) if (b - a > 0.1) { k.box(a, 0, s.z1 - 0.02, b, h, s.z1, dado, { occlude: false }); k.box(a, h, s.z1 - 0.035, b, h + 0.05, s.z1, rail, { occlude: false }); k.box(a, 0, s.z1 - 0.024, b, 0.14, s.z1, grime, { occlude: false }); }
 }
 /** how many different paintings of each panel a city needs: shops share them, so the card atlas stays small */
-const VARIANTS: Record<string, number> = { shop_salon: 5, shop_snacks: 4, shop_candy: 3, shop_hair: 9, shop_pegboard: 3, shop_brass: 3, shop_guitars: 3 };
+const VARIANTS: Record<string, number> = { shop_salon: 5, shop_snacks: 4, shop_candy: 3, shop_hair: 8, shop_mirror: 3, shop_pegboard: 3, shop_brass: 3, shop_guitars: 3 };
 /** a painted panel (shopCards.ts 'shop_<kind>', or a goods row) centred at (x, y, z), facing (nx, nz) */
 function card(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, art: string, text: string) {
   const n = VARIANTS[art]; if (n) { let v = 0; for (const ch of text) v = (v * 31 + ch.charCodeAt(0)) >>> 0; text = `v${v % n}`; }   // shared paintings: the atlas holds one of each
@@ -72,20 +72,15 @@ export function realGoods(k: Kit, f: { x: number; z: number; yaw: number }, len:
   for (let l = 0; l < o.levels; l++) {
     const y = 0.121 + l * step, room = step - 0.05;
     for (let x = a + 0.05; x < b - 0.12;) {
-      const pi = Math.floor(R() * PACKS.length), p = PACKS[pi]; if (p.h > room || pi === last || pi === prev) { if (R() < 0.02) x += 0.05; continue; }
+      const pi = Math.floor(R() * SALON), p = PACKS[pi]; if (p.h > room || pi === last || pi === prev) { if (R() < 0.02) x += 0.05; continue; }
       prev = last; last = pi;
-      const run = 3 + Math.floor(R() * 3.99), body = tint(p.k === 'can' && p.t !== 'COFFEE' ? M.steel : p.k === 'box' ? M.paper : M.porcelain, p.c), stack = p.h * 2 < room && p.k !== 'bottle' ? 2 : 1;
+      const run = 3 + Math.floor(R() * 3.99), stack = p.h * 2 < room && p.k !== 'bottle' ? 2 : 1;
       for (let q = 0; q < run && x < b - p.w; q++, x += p.w + 0.006 + R() * 0.01) for (const rank of [0, 1]) {
         if (rank === 0 && R() < 0.2) continue;                                      // sold: the next one back shows
         if (rank === 1 && R() < 0.35) continue;
-        const depth = p.k === 'box' ? Math.min(0.09, p.w * 0.45) : p.w, lz = 0.045 + rank * (Math.max(0.11, depth + 0.03)) + R() * 0.02 + depth / 2, [wx, wz] = P.toWorld(f, x + p.w / 2, lz), yw = f.yaw + (R() - 0.5) * (p.k === 'box' ? 0.22 : 0.9), nx = -Math.sin(yw), nz = -Math.cos(yw);
+        const depth = p.k === 'box' ? Math.min(0.09, p.w * 0.45) : p.w, lz = 0.045 + rank * (Math.max(0.11, depth + 0.03)) + R() * 0.02 + depth / 2, [wx, wz] = P.toWorld(f, x + p.w / 2, lz), yw = f.yaw + (R() - 0.5) * (p.k === 'box' ? 0.22 : 0.9);
         for (let u = 0; u < (rank === 0 ? (R() < 0.7 ? stack : 1) : stack); u++) { const y0 = y + u * p.h;
-          if (p.k === 'box') { k.obox(wx, y0 + p.h / 2, wz, p.w / 2, p.h / 2, depth / 2, yw, body, { occlude: false }); card(k, wx + nx * (depth / 2 - 0.004), y0 + p.h / 2, wz + nz * (depth / 2 - 0.004), p.w, p.h, nx, nz, 'shop_pack', `${pi}`); }
-          else { const r = p.w / 2, solid = p.k !== 'can', bh = p.k === 'bottle' ? p.h * 0.6 : p.k === 'jar' ? p.h * 0.89 : p.h, lh = p.k === 'can' ? p.h * 0.9 : bh * 0.62;
-            k.cyl(wx, y0, wz, r, bh, body, seg, { top: !solid }); if (p.k === 'can') k.cyl(wx, y0 + p.h - 0.003, wz, r + 0.0015, 0.004, M.chrome, seg);
-            if (p.k === 'jar') { k.cyl(wx, y0 + bh, wz, r, p.h * 0.04, body, seg, { r1: r * 0.86, top: false }); k.cyl(wx, y0 + p.h * 0.93, wz, r * 0.88, 0.011, tint(M.chrome, '#a89a72'), seg); }
-            if (p.k === 'bottle') { k.cyl(wx, y0 + bh, wz, r, p.h * 0.18, body, seg, { r1: r * 0.38, top: false }); k.cyl(wx, y0 + p.h * 0.78, wz, r * 0.38, p.h * 0.14, body, 8, { top: false }); k.cyl(wx, y0 + p.h * 0.91, wz, r * 0.46, p.h * 0.09, tint(M.porcelain, '#e8e0cc'), 8); }
-            card(k, wx, y0 + (p.k === 'can' ? p.h / 2 : bh * 0.5), wz, r * 2.5, lh, nx, nz, 'shop_pack', `${pi}`); k.art[k.art.length - 1].curve = r; }
+          packItem(k, pi, wx, y0, wz, yw, seg, depth);
         }
       }
       if (R() < 0.12) { const [wx, wz] = P.toWorld(f, x + 0.09, 0.12), c = PACKS[8 + Math.floor(R() * 5)]; if (x < b - 0.3) { const e = (h: number, r: number, m: Mat) => k.tube([wx - Math.cos(f.yaw) * h / 2, y + c.w / 2 + 0.001, wz + Math.sin(f.yaw) * h / 2], [wx + Math.cos(f.yaw) * h / 2, y + c.w / 2 + 0.001, wz - Math.sin(f.yaw) * h / 2], r, m, seg); e(c.h, c.w / 2, M.steel); e(c.h * 0.88, c.w / 2 + 0.0012, tint(M.paper, c.ink)); }; x += 0.2; }   // knocked over
@@ -94,6 +89,30 @@ export function realGoods(k: Kit, f: { x: number; z: number; yaw: number }, len:
   }
 }
 
+/** one modelled packet, can, jar or bottle (PACKS[pi]) standing at (wx, y0, wz), its front along -z turned by yw */
+function packItem(k: Kit, pi: number, wx: number, y0: number, wz: number, yw: number, seg: number, depth = PACKS[pi].w * 0.45) {
+  const p = PACKS[pi], nx = -Math.sin(yw), nz = -Math.cos(yw), body = tint(p.k === 'can' && p.t !== 'COFFEE' ? M.steel : p.k === 'box' ? M.paper : M.porcelain, p.c);
+  if (p.k === 'box') { k.obox(wx, y0 + p.h / 2, wz, p.w / 2, p.h / 2, depth / 2, yw, body, { occlude: false }); card(k, wx + nx * (depth / 2 - 0.004), y0 + p.h / 2, wz + nz * (depth / 2 - 0.004), p.w, p.h, nx, nz, 'shop_pack', `${pi}`); }
+  else { const r = p.w / 2, solid = p.k !== 'can', bh = p.k === 'bottle' ? p.h * 0.6 : p.k === 'jar' ? p.h * 0.89 : p.h, lh = p.k === 'can' ? p.h * 0.9 : bh * 0.62;
+    k.cyl(wx, y0, wz, r, bh, body, seg, { top: !solid }); if (p.k === 'can') k.cyl(wx, y0 + p.h - 0.003, wz, r + 0.0015, 0.004, M.chrome, seg);
+    if (p.k === 'jar') { k.cyl(wx, y0 + bh, wz, r, p.h * 0.04, body, seg, { r1: r * 0.86, top: false }); k.cyl(wx, y0 + p.h * 0.93, wz, r * 0.88, 0.011, tint(M.chrome, '#a89a72'), seg); }
+    if (p.k === 'bottle') { k.cyl(wx, y0 + bh, wz, r, p.h * 0.18, body, seg, { r1: r * 0.38, top: false }); k.cyl(wx, y0 + p.h * 0.78, wz, r * 0.38, p.h * 0.14, body, 8, { top: false }); k.cyl(wx, y0 + p.h * 0.91, wz, r * 0.46, p.h * 0.09, tint(M.porcelain, '#e8e0cc'), 8); }
+    card(k, wx, y0 + (p.k === 'can' ? p.h / 2 : bh * 0.5), wz, r * 2.5, lh, nx, nz, 'shop_pack', `${pi}`); k.art[k.art.length - 1].curve = r; }
+}
+/** Pledged goods on the pawnshop's shelves in front of z = `to` (inside a 'near' variant): each one different, ticketed, a
+ *  little askew, close-packed as a pawnbroker keeps them. */
+export function pledges(k: Kit, f: { x: number; z: number; yaw: number }, len: number, o: { h: number; d: number; levels: number }, to: number, seed: string) {
+  const R = rng(seed + 'pledge'), step = (o.h - 0.25) / o.levels; let last = -1;
+  for (let l = 0; l < o.levels; l++) for (let x = 0.06; x < len - 0.2;) {
+    const gi = Math.floor(R() * GEAR.length), g = GEAR[gi], [wx, wz] = P.toWorld(f, x + g.w / 2, 0.03 + g.d / 2 + R() * 0.03); if (gi === last || g.h > step - 0.05) { x += 0.004; last = -1; continue; } last = gi;
+    if (wz < to && x + g.w < len) { const yw = f.yaw + (R() - 0.5) * 0.3, nx = -Math.sin(yw), nz = -Math.cos(yw), y = 0.121 + l * step, wood = /^#(5a3820|6a4426|6e4524)/.test(g.c), m = tint(wood ? M.wood : g.t === 'toaster' ? M.chrome : M.paintGrey, g.c, { wear: 0.7 });
+      k.obox(wx, y + g.h / 2, wz, g.w / 2, g.h / 2, g.d / 2, yw, m, { occlude: false }); card(k, wx + nx * (g.d / 2 - 0.004), y + g.h / 2, wz + nz * (g.d / 2 - 0.004), g.w * 0.985, g.h * 0.97, nx, nz, 'shop_gear', `${gi}`);
+      if (g.t === 'tv') { const e = 0.32; k.tube([wx, y + g.h, wz], [wx + e * 0.45, y + g.h + e * 0.5, wz + e * 0.2], 0.003, M.chrome, 4); k.tube([wx, y + g.h, wz], [wx - e * 0.4, y + g.h + e * 0.5, wz + e * 0.25], 0.003, M.chrome, 4); }
+      if ((g.t === 'radio' || g.t === 'case') && R() < 0.6) { const [hx, hz] = [Math.cos(yw) * g.w * 0.3, -Math.sin(yw) * g.w * 0.3]; k.tube([wx - hx, y + g.h + 0.025, wz - hz], [wx + hx, y + g.h + 0.025, wz + hz], 0.008, M.black, 5); }
+      if (R() < 0.35 && g.h < 0.2 && step - g.h > 0.24) { const q = 1 + Math.floor(R() * 2), t = GEAR[q]; k.obox(wx, y + g.h + t.h / 2, wz, t.w / 2, t.h / 2, Math.min(t.d, g.d) / 2, yw + 0.15, tint(M.paintGrey, t.c), { occlude: false }); const n2 = [-Math.sin(yw + 0.15), -Math.cos(yw + 0.15)], dd = Math.min(t.d, g.d) / 2 - 0.004; card(k, wx + n2[0] * dd, y + g.h + t.h / 2, wz + n2[1] * dd, t.w * 0.98, t.h * 0.97, n2[0], n2[1], 'shop_gear', `${q}`); } }
+    x += g.w + 0.012 + R() * 0.03;
+  }
+}
 /** a soft grime gradient (Pat.Smoke), heaviest along the far edge of `rise`: skirtings, shelf feet, ceiling edges */
 function grime(k: Kit, at: [number, number, number], along: [number, number, number], rise: [number, number, number], n: [number, number, number]) {
   k.quad(at, along, rise, n, { c: [1, 1, 1], pat: Pat.Smoke, p: Math.hypot(...rise), wear: 0, e: Math.hypot(...along) } as Mat, { glass: true, tess: 99 });
@@ -137,9 +156,10 @@ function hoodDryer(k: Kit, x: number, z: number, back: number, m: Mat) {
 /** a vanity: framed mirror, bulbs up both sides, a formica shelf crowded with product; wall face at x, normal n */
 function vanity(k: Kit, x: number, n: number, z: number, seed: string, R: () => number) {
   const b = (d0: number, d1: number, y0: number, y1: number, z0: number, z1: number, m: Mat) => k.box(Math.min(x + n * d0, x + n * d1), y0, z + z0, Math.max(x + n * d0, x + n * d1), y1, z + z1, m, { occlude: false });
-  b(0, 0.03, 0.98, 2.02, -0.52, 0.52, tint(M.enamelWhite, '#e2d8c4')); b(0.03, 0.035, 1.03, 1.97, -0.4, 0.4, tint(M.steel, '#a4aca8')); b(0, 0.34, 0.9, 0.94, -0.66, 0.66, tint(M.formicaCream, '#d9a0a4')); b(0, 0.3, 0.62, 0.9, -0.6, 0.6, tint(M.enamelWhite, '#cfc6b2')); b(0.3, 0.312, 0.74, 0.77, -0.2, 0.2, M.chrome);
+  b(0, 0.03, 0.98, 2.02, -0.52, 0.52, tint(M.enamelWhite, '#e2d8c4')); card(k, x + n * 0.031, 1.5, z, 0.82, 0.96, n, 0, 'shop_mirror', seed); b(0, 0.34, 0.9, 0.94, -0.66, 0.66, tint(M.formicaCream, '#d9a0a4')); b(0, 0.3, 0.62, 0.9, -0.6, 0.6, tint(M.enamelWhite, '#cfc6b2')); b(0.3, 0.312, 0.74, 0.77, -0.2, 0.2, M.chrome);
   for (const zz of [-0.46, 0.46]) for (let q = 0; q < 4; q++) k.obox(x + n * 0.055, 1.18 + q * 0.23, z + zz, 0.03, 0.03, 0.03, 0.785, M.bulb, { occlude: false });
-  card(k, x + n * 0.06, 0.941 + 0.11, z, 1.0, 0.22, n, 0, 'shop_salon', seed);
+  k.variant('salon', { lod: 'near' }, () => { for (let zz = -0.4; zz < 0.42;) { const pi = SALON + Math.floor(R() * 6), w = PACKS[pi].w; if (R() < 0.3) { zz += 0.07; continue; } packItem(k, pi, x + n * (0.08 + R() * 0.12), 0.941, z + zz + w / 2, Math.atan2(-n, 0) + (R() - 0.5) * 0.9, k.low ? 6 : 10); zz += w + 0.015 + R() * 0.03; } });
+  card(k, x + n * 0.06, 0.941 + 0.11, z, 1.0, 0.22, n, 0, 'shop_salon', seed); k.art[k.art.length - 1].when = { lod: 'far' };
   k.cyl(x + n * 0.2, 0.94, z - 0.5, 0.04, 0.17, tint(M.glass, '#2f7a94'), 10); for (let q = 0; q < 3; q++) k.cyl(x + n * (0.19 + q * 0.01), 1.05, z - 0.52 + q * 0.018, 0.005, 0.13, M.black, 4);   // combs in blue disinfectant
   k.cyl(x + n * 0.22, 0.94, z + 0.5, 0.055, 0.03, M.chrome, 10); if (R() < 0.6) k.cyl(x + n * 0.24, 0.94, z + 0.3, 0.035, 0.08, M.porcelain, 8);
   k.light(x + n * 0.45, 1.55, z, [1.0, 0.86, 0.68], 1.5, 'bulb', undefined, 2, true);
@@ -176,6 +196,7 @@ export function beautyHero(c: GenCtx, s: ShopShell, side: Side) {
     for (const y of [0.18, 0.48, 0.78]) { k.box(tx - 0.2, y, tz - 0.16, tx + 0.2, y + 0.02, tz + 0.16, tint(M.enamelCream, '#d8c8a4'), { collide: y > 0.7 ? 'cover' : false }); card(k, tx, y + 0.09, tz - 0.12, 0.36, 0.14, 0, -1, 'shop_salon', `${id}t${tz}${y}`); card(k, tx + n * 0.17, y + 0.09, tz, 0.28, 0.14, n, 0, 'shop_salon', `${id}u${tz}${y}`); }
     for (const a of [-0.19, 0.19]) for (const b of [-0.15, 0.15]) k.cyl(tx + a, 0, tz + b, 0.01, 0.8, M.chrome, 5); }
   P.pendant(k, dx + n * 0.4, dz + 0.4, s.H, 0.8, 1.6, tint(M.enamelCream, '#d8a8a0')); P.pendant(k, ox - n * 1.4, s.z0 + 2.4, s.H, 0.8, 1.7, tint(M.enamelCream, '#d8a8a0')); P.pendant(k, cx, s.z1 - 1.8, s.H, 0.8, 1.7, tint(M.enamelCream, '#d8a8a0'));
+  useWear(k, s, id, { tiles: tint(M.subway, '#d8c4bc'), ledges: [[bx, 1.752, s.z1 - 0.34, bx + len, s.z1 - 0.05]] });
 }
 
 export function pawnHero(c: GenCtx, s: ShopShell, side: Side) {
@@ -194,16 +215,17 @@ export function pawnHero(c: GenCtx, s: ShopShell, side: Side) {
   if (il > 0.9 && W > 4.4) {
     P.displayCase(k, { x: ix + 0.3, z: z0, yaw: -Math.PI / 2 }, il, { goods: 'jewelry', d: 0.6 });
     P.tableRadio(k, ix, 1.0, z0 + il * 0.2, 0); D.typewriter(k, ix, 1.0, z0 + il * 0.55, 0.3); card(k, ix, 1.15, z0 + il * 0.88, 0.34, 0.22, 0, -1, 'shop_board', 'NO REFUNDS|CASH ONLY');
-    for (let q = 0; q < 3; q++) { const y = q * 0.43, x = ix - 0.02 + (R() - 0.5) * 0.06, zf = z0 - 0.27, hw = 0.31 - q * 0.03;   // the stack that faces the door
-      k.box(x - hw, y, zf - 0.2, x + hw, y + 0.42, zf + 0.2, [tint(M.black, '#1f1d1b'), tint(M.wood, '#6a4428'), tint(M.paintGrey, '#4e4a44')][q], { collide: q === 0 ? true : false });
-      if (q === 0) { k.box(x - hw + 0.03, 0.04, zf - 0.206, x + hw - 0.03, 0.32, zf - 0.2, tint(M.fabricBrown, '#6a5a44'), { occlude: false }); k.box(x - hw + 0.03, 0.34, zf - 0.208, x + hw - 0.03, 0.39, zf - 0.2, M.chrome, { occlude: false }); }   // a guitar amplifier
-      else { k.box(x - hw + 0.03, y + 0.05, zf - 0.215, x + hw - 0.14, y + 0.37, zf - 0.2, tint(M.steel, '#4a5450'), { occlude: false }); for (const yy of [0.12, 0.24]) k.box(x + hw - 0.1, y + yy, zf - 0.22, x + hw - 0.05, y + yy + 0.05, zf - 0.2, M.chrome, { occlude: false }); } }   // portable televisions
+    let y = 0; for (const [q, gi] of [11, 3, 9, 4].entries()) {   // the stack that faces the door: a trunk case, two televisions, a tape deck
+      const g = GEAR[gi], w = g.w * 1.25, h = g.h * 1.15, d = Math.max(0.2, g.d), x = ix + (R() - 0.5) * 0.07, yw = (R() - 0.5) * 0.16, zf = z0 - 0.27, nx = -Math.sin(yw), nz = -Math.cos(yw);
+      k.obox(x, y + h / 2, zf, w / 2, h / 2, d / 2, yw, tint(gi === 9 ? M.wood : M.paintGrey, g.c, { wear: 0.7 }), { collide: q === 0 ? true : false }); card(k, x + nx * (d / 2 - 0.004), y + h / 2, zf + nz * (d / 2 - 0.004), w * 0.985, h * 0.97, nx, nz, 'shop_gear', `${gi}`); y += h; }
   }
   // a drum kit's worth of cases and tool chests under the counter's street end, pledges on the counter glass
   for (let q = 0; q < 5; q++) { const z = s.z0 + 1.75 + q * 0.55, x = cx + n * 1.2; card(k, x, 1.0 + 0.11, z, 0.3, 0.22, n, 0, q % 2 ? 'goods_row7' : 'goods_row10', `${id}c${q}`); }
   card(k, cx + n * 1.4, 1.12, s.z0 + 1.38, 0.5, 0.24, 0, -1, 'goods_row7', `${id}s`);
   const g = tint(M.enamelGreen, '#2f5a40'); P.pendant(k, cx + n * 1.3, s.z0 + 2.0, s.H, 0.95, 3.2, g); P.pendant(k, cx + n * 1.3, s.z0 + 4.4, s.H, 0.95, 3.2, g); P.pendant(k, wx - n * 1.3, s.z0 + 2.4, s.H, 0.95, 3.0, g); P.pendant(k, wx - n * 1.3, s.z0 + 5.4, s.H, 0.95, 3.0, g); P.pendant(k, (s.x0 + s.x1) / 2, s.z1 - 1.5, s.H, 0.95, 3.2, g);
   k.light(cx + n * 1.2, 1.25, s.z0 + 3, [1.0, 0.9, 0.74], 0.9, 'tube', undefined, 2, true);   // the case lights
+  k.lampShutOf(0, 0.62);   // a pawnbroker leaves lights burning over the cases at night
+  useWear(k, s, id);
 }
 
 export function bodegaHero(c: GenCtx, s: ShopShell, side: Side) {

@@ -143,6 +143,7 @@ export async function runInteriorsTest() {
         const lx = w.x * f.ux + w.z * f.uz, lz = w.x * f.nx + w.z * f.nz, ln = Math.hypot(lx, w.y, lz) || 1;
         look.sun = new THREE.Vector4(lx / ln, w.y / ln, lz / ln, params.get('sun') === '0' ? 0 : Math.max(0, Math.min(1, sp.elevation / 8)));
       }
+      if (look.lampPower === 0.35 && built.cells[0]?.lampShut) look.lampPower = built.cells[0].lampShut;   // as the runtime: lamps left on in a shut shop
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);

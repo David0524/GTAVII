@@ -133,12 +133,14 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // adapts to the room, so contrast has to come from albedo: walls a good shade darker, floors a little, as decades of smoke
   // and mopping leave them (the lamps then pool and the corners fall away)
   let ceilS = ceil;
+  if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'pawn') wall = tint(M.plasterGreen, '#b0ab88', { wear: 0.9 });   // the old block pattern read as a game texture
+  if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'beauty') wall = tint(M.plasterCream, '#dcc3a4', { wear: 0.75 });
   if (/^b\d+s\d+$/.test(c.unit.id) && kind === 'bodega') wall = tint(M.plasterCream, '#cfc09a', { wear: 0.9 });   // painted plaster, decades of grime (the room's reference finish)
   if (/^b\d+s\d+$/.test(c.unit.id)) {
     // hero slice shops (oversight, live boards: "flat untextured colour; scuffed lino, pressed tin"): a period floor per kind and
     // a pressed-tin ceiling, the walls and floors a shade down as before
     if (!o.floor) floor = kind === 'beauty' || kind === 'barber' ? M.checkerBW : kind === 'pawn' ? M.planksWorn : kind === 'bodega' || kind === 'deli' ? tint(M.lino, '#a3907a', { wear: 0.8 }) : floor;
-    if (!o.ceil) ceilS = tint(M.tin, '#c8bea4', kind === 'bodega' ? { wear: 0.85 } : {});
+    if (!o.ceil) ceilS = tint(M.tin, '#c8bea4', { wear: 0.85 });
     wall = { ...wall, c: [wall.c[0] * 0.72, wall.c[1] * 0.68, wall.c[2] * 0.6] }; floor = { ...floor, c: [floor.c[0] * 0.85, floor.c[1] * 0.82, floor.c[2] * 0.78] };
   }
   const backDepth = o.back === false ? 0 : (o.back ?? (D > 9 ? Math.min(4.5, D * 0.28) : 0));
