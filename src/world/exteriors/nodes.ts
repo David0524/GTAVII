@@ -60,7 +60,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const top: N = float(1).sub(v).pow(0.6);
     const edges: N = smoothstep(0, 0.12, u).mul(smoothstep(1, 0.88, u));
     const fine: N = hash(floor(u.mul(width).mul(40)).add(floor(v.mul(30)).mul(3.7))).mul(0.25).add(0.75);
-    m.colorNode = K3(def.color ?? [0.03, 0.026, 0.022]);
+    m.colorNode = K3(def.color ?? [0.03, 0.026, 0.022]).mul(mix(float(1), float(0.12), ctx.lightsOn)); // unlit film: at its day value it outshone the brick after dark (pale streaks)
     m.opacityNode = clamp(strength.mul(dens).mul(fall).mul(top).mul(edges).mul(fine).mul(0.9), 0, 0.9);
     return m;
   }
@@ -269,7 +269,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const isTV: N = isShop ? float(0) : step(0.9, kind), isFl: N = isShop ? step(0.5, kind) : step(0.72, kind).mul(float(1).sub(isTV));
     const warm: N = mix(mix(incand, fluor, isFl), tv, isTV).mul(bright);
     // by day the room lights read weak against the street (and most are off): scale with the lights wave
-    const Ein: N = warm.mul(float(isShop ? 1.2 : 1.3).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.12), float(1), ctx.lightsOn));
+    const Ein: N = warm.mul(float(isShop ? 1.2 : 1.3).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.04), float(1), ctx.lightsOn)); // by day a lit room barely shows from the street
     const Eamb: N = vec3(0.05, 0.052, 0.058).mul(float(1).sub(ctx.lightsOn.mul(0.95))); // daylight through the window, gone at night
     let interior: N = albedoR.mul(Ein.add(Eamb));
     if (isShop) {
@@ -297,7 +297,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const bk: N = fract(seed.mul(3.1));
     const blindBase: N = mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk));
     const blindC: N = blindBase.mul(select(seed.greaterThan(0.6), float(0.85).add(step(0.5, fract(py.mul(20))).mul(0.15)), float(1)));
-    const blindE: N = blindC.mul(lit.mul(warm).mul(0.55).add(Eamb.mul(2)));
+    const litW: N = lit.mul(mix(float(0.2), float(1), ctx.lightsOn)); // drawn shades and curtains: a lamp behind them hardly shows at noon
+    const blindE: N = blindC.mul(litW.mul(warm).mul(0.55).add(Eamb.mul(2)));
     const crook: N = px.div(max(halfW, 0.2)).mul(fract(seed.mul(11.3)).sub(0.5).mul(0.16)).mul(step(0.7, fract(seed.mul(4.7))));
     const inBlind: N = step(blindY.add(crook), py);
     // curtains (a plane 8 cm in): none, side drapes, a cafe curtain across the lower pane, sheer nets, or newspaper
@@ -306,14 +307,14 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const fab: N = fract(seed.mul(13.7));
     const curtBase: N = mix(mix(mix(vec3(0.42, 0.12, 0.08), vec3(0.5, 0.4, 0.18), step(0.2, fab)), mix(vec3(0.22, 0.3, 0.38), vec3(0.55, 0.5, 0.42), step(0.6, fab)), step(0.4, fab)), vec3(0.3, 0.42, 0.22), step(0.85, fab));
     const curtC: N = curtBase.mul(sin(cx.mul(38)).mul(0.18).add(0.82));
-    const curtE: N = curtC.mul(lit.mul(warm).mul(0.45).add(Eamb.mul(2)));
+    const curtE: N = curtC.mul(litW.mul(warm).mul(0.45).add(Eamb.mul(2)));
     const side: N = step(halfW.mul(0.62), abs(cx)).mul(step(0.45, ck)).mul(step(ck, 0.65));
     const cafe: N = step(py, 0.72).mul(step(0.65, ck)).mul(step(ck, 0.78));
     const inCurt: N = max(side, cafe);
     const net: N = step(0.78, ck).mul(step(ck, 0.9));
-    const netC: N = vec3(0.78, 0.77, 0.72).mul(sin(cx.mul(90)).mul(0.06).add(0.94)).mul(lit.mul(warm).mul(0.35).add(Eamb.mul(2)));
+    const netC: N = vec3(0.78, 0.77, 0.72).mul(sin(cx.mul(90)).mul(0.06).add(0.94)).mul(litW.mul(warm).mul(0.35).add(Eamb.mul(2)));
     const newsp: N = step(0.965, ck);
-    const paperC: N = vec3(0.55, 0.53, 0.48).mul(step(0.5, fract(py.mul(9).add(step(0.5, fract(px.mul(2.2))).mul(0.5)))).mul(0.18).add(0.72)).mul(lit.mul(warm).mul(0.25).add(Eamb.mul(2.5)));
+    const paperC: N = vec3(0.55, 0.53, 0.48).mul(step(0.5, fract(py.mul(9).add(step(0.5, fract(px.mul(2.2))).mul(0.5)))).mul(0.18).add(0.72)).mul(litW.mul(warm).mul(0.25).add(Eamb.mul(2.5)));
     if (!isShop) interior = mix(mix(mix(mix(interior, netC, net.mul(0.7)), curtE, inCurt), paperC, newsp), blindE, inBlind);
     // Fresnel reflection: sky above the horizon (dusk violet → night blue with the lights wave), dark street below
     const cosT: N = clamp(vz.negate(), 0, 1);

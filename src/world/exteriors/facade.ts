@@ -78,6 +78,11 @@ export interface BuildingSpec {
   /** 'corbel' brick and terracotta (default), 'bracket' pressed metal on paired brackets, 'parapet' the cornice gone by 1974: a patched
    *  scar and a coping */
   crown?: 'corbel' | 'bracket' | 'parapet';
+  /** blade signs: the atlas tiles this building may hang (0 BAR 1 HOTEL 2 LOANS 3 SHOES), one blade in all; absent = the named
+   *  buildings' density */
+  blades?: number[];
+  /** shifts which shop bays are lit and which gated (rows: not every house alike) */
+  phase?: number;
   /** oriel projection (m), default 0.55 */
   orielDepth?: number;
 }
@@ -308,7 +313,7 @@ function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: num
 /** Pressed-metal cornice on paired brackets (Italianate walk-ups), sheet metal in the shopfront's enamel: frieze, brackets
  *  at the ends and over the piers, dentils, a two-step crown. */
 function bracketCornice(k: Kit, L: number, y: number, h: number, proj: number, at: number[]) {
-  const M: MatKey = 'shopfront', yb = y + h * 0.62;
+  const M: MatKey = 'paint', yb = y + h * 0.62;
   k.grime = 0.75; k.box(M, 0, L, y, yb, 0, 0.07, ['back']);
   k.box(M, 0, L, y, y + 0.09, 0, 0.13, ['back']);
   for (const c of LOD < 2 ? at : []) for (const s of at.length > 4 ? [c] : [c - 0.17, c + 0.17]) {
@@ -382,7 +387,7 @@ const LETTER_ROW: Record<number, number> = { 6: 0, 8: 0, 16: 1, 23: 2, 17: 3 };
 const FASCIA_BY_KIND: Record<number, number[]> = { 6: [1, 3], 7: [3], 8: [3, 1, 2], 11: [6], 21: [4], 23: [5] };
 const CARDS_BY_KIND: Record<number, number[]> = { 1: [8, 0], 2: [5, 0], 3: [4, 5], 4: [8, 9], 5: [15, 1], 6: [10, 11], 7: [8, 10], 8: [11, 10], 9: [0, 1], 10: [14, 2], 11: [8, 9], 12: [9, 0], 14: [6, 7], 16: [12, 13], 17: [15, 2], 21: [13, 1], 22: [6, 1], 23: [1, 2] };
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
-function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0) {
+function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0) {
   const pier = 0.55, glassD = -0.35;
   const edges = bays;
   for (let i = 0; i < edges.length; i++) {
@@ -398,7 +403,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null;
     }
     if (LOD === 2) {
-      const lit2 = (i * 7) % 3 !== 1; // as the higher tiers: two bays in three open
+      const lit2 = ((i + phase) * 7) % 3 !== 1; // as the higher tiers: two bays in three open
       k.rgb = shopRGB(lit2, (i * 0.618 + salt) % 1, (b - a) / 2, entries?.[i]?.kindId ?? 0); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
       // 2 cm proud of the wall line: interiors' unit fronts sit on d = 0 and z-fought this glass into white noise
       k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null;
@@ -422,8 +427,8 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // plate glass + transom; mullion in wide bays. A bay with an interiors unit behind gets clear glass (their room shows);
     // a door bay gets a door leaf + transom in place of the bulkhead and lower glass.
     const E = entries?.[i] ?? null, unit = !!E?.unit, door = E?.door ?? null;
-    const lit = (i * 7) % 3 !== 1, // two bays in three open with the lights up at 20:50; the rest shut, display lit
-      gated = !unit && !door && !lit && i % 2 === 1, seed = ((i * 0.618 + salt) % 1); // salted per building and face: bay i of every shop front no longer shares a layout
+    const lit = ((i + phase) * 7) % 3 !== 1, // two bays in three open with the lights up at 20:50; the rest shut, display lit
+      gated = !unit && !door && !lit && (i + phase) % 2 === 1, seed = ((i * 0.618 + salt) % 1); // salted per building and face: bay i of every shop front no longer shares a layout
     const gTop = h - 1.75, mid = (a + b) / 2, hw = (b - a) / 2;
     // shopRoomNode sizes its room to the glass (sill at uv y 0, top passed in vertex blue): the transom included
     const ry = 0.55, gTopUV = h - 1.05 - ry;
@@ -639,7 +644,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           const kindId = known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind); prevKind = kindId;
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId };
         });
-        shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt);
+        shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.275, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]); k.wall('brick_paint', edgesS[nS] + 0.275, L, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]);
         continue;
@@ -757,8 +762,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       // per the DOCUMERICA reference), its top lower so neighbours don't read as one row
       for (let i = 1; i < edges.length - 1; i++) {
         const odd = i % 2 === 1;
-        if (odd && (i + fIdx) % 3 !== 2) continue;
-        const t = (Math.floor(i / 2) + fIdx + (odd ? 2 : 0)) % 4, c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
+        if (spec.blades ? !spec.blades.length || i !== 1 + (spec.phase ?? 0) % Math.max(1, edges.length - 2) : odd && (i + fIdx) % 3 !== 2) continue;
+        const t = spec.blades ? spec.blades[0] : (Math.floor(i / 2) + fIdx + (odd ? 2 : 0)) % 4, c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
         k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
         k.rgb = [1, 1, 1];
         // +s face: seen from +s, +d runs to the viewer's left, so u runs with (d1 - d) to keep the letters unmirrored
@@ -772,7 +777,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     }
     // signs painted straight onto the brick between the windows of the first two storeys, on the piers the blades skip
     // (the stacked wall signs of the 1973 street: signs atlas row 2 read flat, faded by the 'signs' material's grime)
-    if (LOD < 2 && spec.floors[0].kind === 'shop') {
+    if (LOD < 2 && spec.floors[0].kind === 'shop' && !spec.blades) {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
       for (let i = 1; i < edges.length - 1; i += 2) {
         if ((i + fIdx) % 3 === 2) continue;

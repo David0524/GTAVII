@@ -6,9 +6,9 @@ import { loadTerrain, heightAt } from '../../src/shared/terrain';
 type View = { at: [number, number, number]; to: [number, number, number] };
 export const GROUPS: { time: string; weather: string; views: Record<string, View> }[] = [
   { time: '19:20', weather: 'clear', views: { prow: { at: [8, 1.7, -62], to: [6, 24, 0] }, skyline: { at: [-16, 1.7, -135], to: [2, 34, -5] } } },
-  { time: '21:50', weather: 'clear', views: { shops23: { at: [-90, 1.7, -41.8], to: [-104, 2.2, -45.6] } } },
+  { time: '21:50', weather: 'clear', views: { row23n: { at: [-90, 1.7, -36], to: [-93, 8, -16] }, pennn: { at: [-868.4, 1.7, -719.5], to: [-864, 2.6, -727.5] }, shops23: { at: [-90, 1.7, -41.8], to: [-104, 2.2, -45.6] } } },
   { time: '18:00', weather: 'rain', views: { wet: { at: [-22, 1.7, -33], to: [-60, 5, -30] } } },
-  { time: '12:00', weather: 'clear', views: { trees: { at: [62, 1.7, -92], to: [20, 6, -60] }, busy: { at: [-52, 1.7, -42.5], to: [-100, 2.2, -43.5] }, curb: { at: [-58, 1.5, -20.5], to: [-70, 0.9, -28] } } },
+  { time: '12:00', weather: 'clear', views: { row23: { at: [-90, 1.7, -36], to: [-93, 8, -16] }, row23w: { at: [-68, 1.7, -24.5], to: [-104, 5, -16] }, penn: { at: [-868.4, 1.7, -719.5], to: [-864, 2.6, -727.5] }, trees: { at: [62, 1.7, -92], to: [20, 6, -60] }, busy: { at: [-52, 1.7, -42.5], to: [-100, 2.2, -43.5] }, curb: { at: [-58, 1.5, -20.5], to: [-70, 0.9, -28] } } },
 ];
 const tier = process.argv[2] ?? 'high', only = process.argv[3]?.split(',') ?? null, extra = process.argv[4] ?? '', PORT = 8798, OUT = 'shots/exteriors/survey';
 fs.mkdirSync(OUT, { recursive: true });
@@ -22,6 +22,7 @@ try {
     const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(1_200_000);
     await p.goto(`http://localhost:${PORT}/?webgl=1&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${g.time}&weather=${g.weather}&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0][1]).join(',')}${extra ? '&' + extra : ''}`);
     await p.waitForFunction('window.__T74');
+await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' }); // the HUD off, as photo mode would
     for (const [name, v] of vs) {
       await p.evaluate(`window.__T74.setCamera(${pose(v).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(15000);
       const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 5}`);
