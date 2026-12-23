@@ -5,6 +5,7 @@
  * Phase 1: untextured. Vertex colours encode surface kind / building style so the
  * city reads clearly; Phase 3 replaces these with PBR facade materials.
  */
+import { outsideSinks, sinkPanels, sinkQuads, type SinkQuad, type UnitFloor } from './groundSink';
 import earcut from 'earcut';
 import { type ChunkData, type BuildingRec, type DoorRecC, GroundKind, Style, BuildingFlag } from '../shared/chunkFormat';
 import { buildingCondition } from '../shared/condition';
@@ -223,7 +224,14 @@ function extrude(b: Builder, rec: BuildingRec, col: RGB, roofCol: RGB, hf: Heigh
   }
 }
 
-function groundPoly(b: Builder, rings: Float32Array[], yOff: number, col: RGB, skirt: boolean, half: number, hf: HeightFn) {
+/** A convex, upward-facing piece of ground (x, z pairs). */
+function groundFan(b: Builder, p: number[], y: HeightFn, col: RGB) {
+  const v = b.vcount, n = p.length / 2;
+  for (let k = 0; k < n; k++) b.vert(p[2 * k], y(p[2 * k], p[2 * k + 1]), p[2 * k + 1], 0, 1, 0, col);
+  for (let k = 2; k < n; k++) b.idx.push(v, v + k - 1, v + k);
+}
+
+function groundPoly(b: Builder, rings: Float32Array[], yOff: number, col: RGB, skirt: boolean, half: number, hf: HeightFn, sinks: SinkQuad[] = []) {
   const flat: number[] = []; const holes: number[] = [];
   for (let r = 0; r < rings.length; r++) { if (r > 0) holes.push(flat.length / 2); for (const v of rings[r]) flat.push(v); }
   const tris = earcut(flat, holes, 2);
@@ -239,9 +247,7 @@ function groundPoly(b: Builder, rings: Float32Array[], yOff: number, col: RGB, s
       const l01 = (x1 - x0) ** 2 + (z1 - z0) ** 2, l12 = (x2 - x1) ** 2 + (z2 - z1) ** 2, l20 = (x0 - x2) ** 2 + (z0 - z2) ** 2;
       const m = Math.max(l01, l12, l20);
       if (m <= MAX_EDGE * MAX_EDGE || depth > 14) {
-        const v = b.vcount;
-        b.vert(x0, hf(x0, z0) + yOff, z0, 0, 1, 0, col); b.vert(x1, hf(x1, z1) + yOff, z1, 0, 1, 0, col); b.vert(x2, hf(x2, z2) + yOff, z2, 0, 1, 0, col);
-        b.idx.push(v, v + 1, v + 2);
+        for (const p of sinks.length ? outsideSinks([x0, z0, x1, z1, x2, z2], sinks) : [[x0, z0, x1, z1, x2, z2]]) groundFan(b, p, (x, z) => hf(x, z) + yOff, col);
         return;
       }
       if (m === l01) { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; emit(x0, z0, mx, mz, x2, z2, depth + 1); emit(mx, mz, x1, z1, x2, z2, depth + 1); }
@@ -278,7 +284,26 @@ function groundPoly(b: Builder, rings: Float32Array[], yOff: number, col: RGB, s
   b.curFac = prevFac;
 }
 
-export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn; doorNear?: (buildingId: number, x: number, z: number, r: number) => boolean } = {}): ChunkMeshes {
+/** Roads, pavements and lots. sinks: the shop floors the ground must stay under (groundSink.ts). */
+function buildGround(g: Builder, data: ChunkData, half: number, hf: HeightFn, sinks: SinkQuad[]) {
+  for (const gr of data.ground) {
+    const col = GROUND_COLORS[gr.kind] ?? GROUND_COLORS[GroundKind.Sidewalk];
+    g.curFac = [gr.kind, 0, 0, 0];
+    if (gr.kind === GroundKind.Road) groundPoly(g, gr.rings, 0, col, false, half, hf, sinks);
+    else if (gr.kind === GroundKind.Lot) groundPoly(g, gr.rings, SIDEWALK_H + 0.04, col, false, half, hf, sinks); // 4 cm: different tessellation from the sidewalk below must not z-fight on slopes
+    else groundPoly(g, gr.rings, SIDEWALK_H, col, true, half, hf, sinks);
+  }
+  g.curFac = [GroundKind.Sidewalk, 0, 0, 0];
+  for (const p of sinkPanels(sinks)) groundFan(g, p.poly, () => p.top, GROUND_COLORS[GroundKind.Sidewalk]);
+}
+/** The ground of one chunk alone (the shop-floor check builds every chunk's). */
+export function groundMesh(data: ChunkData, chunkSize: number, hf: HeightFn, floors: UnitFloor[], ox: number, oz: number): MeshArrays {
+  const g = new Builder(); g.facadeMode = true;
+  buildGround(g, data, chunkSize / 2, hf, sinkQuads(floors, ox, oz));
+  return g.finish();
+}
+
+export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn; floors?: (x0: number, z0: number, x1: number, z1: number) => UnitFloor[]; doorNear?: (buildingId: number, x: number, z: number, r: number) => boolean } = {}): ChunkMeshes {
   // facade cuts: a decorative pipeline door on top of (or beside) an interiors opening goes; interiors draw the real one
   if (opts.openings && opts.doorNear) { const dn = opts.doorNear, oz = opts.oz ?? 0; data = { ...data, doors: data.doors.filter((d) => !dn(d.buildingId, d.x + ox, d.z + oz, 2.5)) }; }
   const bAll = new Builder(); bAll.facadeMode = true;
@@ -296,13 +321,7 @@ export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = ()
     maxHeight = Math.max(maxHeight, rec.height);
   }
   const half = chunkSize / 2;
-  for (const gr of data.ground) {
-    const col = GROUND_COLORS[gr.kind] ?? GROUND_COLORS[GroundKind.Sidewalk];
-    g.curFac = [gr.kind, 0, 0, 0];
-    if (gr.kind === GroundKind.Road) groundPoly(g, gr.rings, 0, col, false, half, hf);
-    else if (gr.kind === GroundKind.Lot) groundPoly(g, gr.rings, SIDEWALK_H + 0.04, col, false, half, hf); // 4 cm: different tessellation from the sidewalk below must not z-fight on slopes
-    else groundPoly(g, gr.rings, SIDEWALK_H, col, true, half, hf);
-  }
+  buildGround(g, data, half, hf, opts.floors ? sinkQuads(opts.floors(ox - half, (opts.oz ?? 0) - half, ox + half, (opts.oz ?? 0) + half), ox, opts.oz ?? 0) : []);
   // road paint: thin quads on the road surface (terrain-following), kind 20 white / 21 yellow
   for (const st of data.paint) {
     g.curFac = [st.kind === 2 ? 21 : 20, 0, 0, 0];

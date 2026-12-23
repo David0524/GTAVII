@@ -92,7 +92,7 @@ import { shopDoors, nearestDoor, nearestCounter, type ShopDoor } from './engine/
 import { variantOf } from './vehicles/assets';
 import { PrebuildPool } from './characters/prebuild';
 import { goodsTexCap } from './interiors/goodsAtlas';
-import { createVehicleFactory, renderThumbnailBlob, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar, setVehicleEnvironment, setVehicleEnvironmentIntensity, vehicleEnvironmentTexture, setVehicleShadowWarm } from './vehicles';
+import { createVehicleFactory, renderThumbnailBlob, addFireLight, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar, setVehicleEnvironment, setVehicleEnvironmentIntensity, vehicleEnvironmentTexture, setVehicleShadowWarm } from './vehicles';
 
 /**
  * URL parameters (all optional):
@@ -244,7 +244,7 @@ async function main() {
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
       // their programs (instanced, per material) in the shared warm passes: one instance of each kit mesh
       registerWarmup('propkits', (g) => {
-        const ms = furniture.kitMeshes().map((m) => { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); c.castShadow = m.castShadow; c.receiveShadow = true; g.add(c); return c; });
+        const ms = furniture.kitMeshes().map((m) => { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; c.layers.mask = m.layers.mask; g.add(c); return c; });
         return () => { for (const c of ms) { c.removeFromParent(); c.dispose(); } };
       });
     }).catch((e) => console.warn('[furniture] prop kits', e));
@@ -363,7 +363,6 @@ async function main() {
       : (() => { const v = o.visible; o.visible = true; try { return (renderer as unknown as { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> }).compileAsync(o, camera, scene).catch(() => undefined); } finally { o.visible = v; } })(); };
     // vehicles 3a32c64a (request 15): cars reflect their own street-canyon panorama, on every tier
     try { setVehicleEnvironment(vehicleEnvironmentTexture(renderer)); } catch (e) { console.warn('[vehicles] reflection env', e); }
-    if (quality.name === 'high' || quality.name === 'ultra') carLights = new CarLightPool(scene, quality.name, false);
     // vehicles e2f369a4 (PERF request 1): one of each car program; registered late, so the next warm pass runs it alone
     // (vehicles 8b1ea442) the pass's abort signal goes through, so no provider work runs after the pass
     const vw = (vf as unknown as { warmup?(g: THREE.Group, o: { scene: THREE.Scene; shadows: boolean; signal?: AbortSignal }): () => void }).warmup;
@@ -384,6 +383,10 @@ async function main() {
   let gunFx: ReturnType<typeof createGunplayFx> | null = null, lightsOnLevel = 0;
   // gunplay's flash/fire lights join the scene now, before the first warm pass, so the light set never changes in play
   const fxLights = gunplayLights(scene, quality.name);
+  // the car lights and the burning-car light too: made with the vehicle factory after the title, they changed the light set,
+  // so every lit program the title warmed was linked again at New Game and once more at the first car (PERF 3b977d43)
+  if (quality.name === 'high' || quality.name === 'ultra') carLights = new CarLightPool(scene, quality.name, false);
+  addFireLight(scene);
   const vehEuler = new THREE.Euler();
   let beatPosts = false;
   const crowdFeed: NonNullable<typeof sim>['peds'][number][] = []; // street peds + interior occupants (their pose: sit/lie floor-root anchors), one array reused per frame
@@ -424,7 +427,7 @@ async function main() {
       if (crowd) scene.add(crowd.object);
       loadReport.mark('characters');
     });
-  }).catch((e) => { charsFailed = true; loadReport.mark('characters-failed'); console.warn('characters', e); });
+  }).catch((e) => { charactersFailed(); loadReport.mark('characters-failed'); console.warn('characters', e); });
   const simActors = [{ id: 'player', x: 0, z: 0, vx: 0, vz: 0, radius: 0.4, kind: 'player' as const }];
 
   // ---------------------------------------------------------------- input
@@ -441,7 +444,8 @@ async function main() {
   const player = new PlayerController(physics, start.x, startY, start.z, start.heading);
   // The stand-in shows until the characters factory resolves (it loads in the background, never gating
   // the title), then the active lead's real body replaces it. Lead switches respawn the body.
-  let body: PlayerBody = new StandInBody();
+  // never drawn here (?standin=1 shows it), except as the fallback when the characters cannot load (charactersFailed)
+  let body: PlayerBody = new StandInBody(undefined, params.get('standin') === '1');
   // the weapon/aim half of the characters API (the stand-in has none of it)
   type ArmedBody = { setHeldWeapon(id: string | null): void; setAim(on: boolean, pitch: number): void; fire(): boolean; reload(): Promise<unknown>; melee(k: 'light' | 'heavy'): Promise<unknown> };
   let heldWeapon: string | null = null;
@@ -461,6 +465,7 @@ async function main() {
   /** the lead's real body has its pipelines compiled (it draws on its first frame, no stall, no capsule); and the
    *  factory failed for good (the gate then opens on the stand-in rather than hold the card forever) */
   let leadCompiled = false, charsFailed = false;
+  const charactersFailed = () => { charsFailed = true; if (body instanceof StandInBody) body.setDrawn(true); }; // a capsule beats an invisible player
   /** oversight 2026-12-10: the red stand-in capsule was on screen 30 s into M1 on a slow device. UI holds the new game
    *  under its period card until this says the lead's real body and the cast are in (UI polls; 20 s ceiling there). */
   // oversight 2026-12-10 (346 s new game → play on 403194aa): the card waits for the LEAD truly drawn and the opening's
@@ -567,7 +572,7 @@ async function main() {
         });
       body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset(); body.object.visible = vis;
       old.object.removeFromParent(); old.dispose();
-    }).catch((e) => { if ((e as Error)?.name !== 'AbortError') { console.warn('[characters] lead spawn', e); charsFailed = true; } });
+    }).catch((e) => { if ((e as Error)?.name !== 'AbortError') { console.warn('[characters] lead spawn', e); charactersFailed(); } });
   };
   // Gameplay cameras write into director.gameplay; the director owns the real camera (cutscene hand-off).
   const director = new CameraDirector(camera);
@@ -1064,10 +1069,12 @@ async function main() {
   settings.subscribe((_s, k) => { if (k === 'resolutionScale') applyResCeiling(); });
   const frames = new FrameStats();
   const clock = new THREE.Timer();
-  let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
+  let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
     backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
+    get drawnFrames() { return drawnFrames; },
     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && links.pending() === 0 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -1704,7 +1711,7 @@ async function main() {
     if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
     lastUiState = ui.state;
     // the stand-in capsule must never be on screen in play (castReady holds the card); report it once if it is
-    if (!standInSeen && ui.state === 'play' && mode !== 'photo' && !skipTitle && body instanceof StandInBody && body.object.visible) { standInSeen = true; loadReport.mark('standin-in-play'); console.warn('[cast] the stand-in capsule was drawn in play'); }
+    if (!standInSeen && ui.state === 'play' && mode !== 'photo' && !skipTitle && body instanceof StandInBody && body.drawn && body.object.visible) { standInSeen = true; loadReport.mark('standin-in-play'); console.warn('[cast] the stand-in capsule was drawn in play'); }
     // a photo / board camera (?cam=, setCamera) never shows the stand-in capsule left at the spawn (oversight, prow_plaza
     // board: "a tall red capsule"); it comes back if the view returns to the player while the stand-in is still the body
     if (body instanceof StandInBody) {
@@ -2000,7 +2007,7 @@ async function main() {
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
       const draw = () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); };
-      try { shadowWarm.begin(); if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); }
+      try { shadowWarm.begin(); if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); drawnFrames++; }
       finally {
         shadowWarm.end();
         if (w) {
