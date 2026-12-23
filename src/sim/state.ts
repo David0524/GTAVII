@@ -160,7 +160,7 @@ export interface PedGoal {
   /** urgent: cross against the light when traffic allows (police, panicked owners) */
   urgent?: boolean;
   /** a chase (agents.ts): across through the traffic whenever no car is inside its stopping distance, light or no light */
-  dash?: boolean;
+  dash?: boolean; /** held up by someone in the way: 1 tries the other side, 2 squeezes past */ balked?: number;
   /** goto: what to do on arrival ('subway' = go down the stairs and leave the street) */
   then?: 'subway' | 'door'; doorId?: string;
   x?: number; z?: number; speed?: number;

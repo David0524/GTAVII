@@ -2488,3 +2488,27 @@ the same seed drifted apart. It no longer does.
 **vs GTA V / VI / RDR2:** This is GTA V's kind of chase now: weaving, oncoming lanes, reds, near misses and mistakes. GTA V's cars still have more:
 they ram, spin, take damage and lose parts, and send street furniture flying. Ours don't knock over trash cans, and a crash is a
 stop and a shove, with no wreck.
+
+## Tails that get there, and the tackle
+
+Gameplay found M4 stuck: Dwayne walked up to the player and stood there for good. Five faults, in `src/sim/agents.ts` and the walking code:
+
+- **Wrong way round:** the route planner stopped at the nearer end of the destination block and ignored the walk along it. M4 o2 is now
+  about 370 m (was 540-830 m). Pursuers use the same planner.
+- **Stuck behind the player:** people always stepped to one side of someone in their way, even with no room there. They now take the
+  side that has room, which applies to everyone on the street. A tail held up for over a second shoulders through, then tries the other side, then squeezes past.
+- **Vanishing:** for one step after each look over his shoulder he had no orders, so he could be thinned out with the crowd, or hail a
+  cab and leave in it. Mission people are now exempt from both.
+- **Slow:** he walks at 1.55 m/s (was 1.4), about 1.28 m/s with the kerb waits (was about 1.05). Planning his way again every 8 s also
+  restarted his patience at the kerb, so one run stood 168 s. He now keeps his place, and after 10 s goes in the first gap.
+- **Spotted from too far:** outside his notice distance he only reacts to someone running, or someone straight in front of him for over 3 s.
+  Someone standing still more than 4 m away doesn't alarm him, so the player can stop and blend in.
+
+**Tackle:** `setGoal(ped, { act: 'tackled' })` puts anyone on the ground for 4 s, then he gets up. A mission's man then stays where he fell,
+state `cornered`, event `missionAgent {what: 'tackled'}`, and `stopAgent(id, 'hold')` straight after doesn't stand him up early.
+
+Checked: 18 tails (3 routes, 6 seeds) all arrive; gameplay's `tailLive` test passes on all six story tails. In the gate: a tail with someone
+planted in front of him every 12 s, and the tackle.
+
+**vs GTA V / RDR2:** tailing works as in GTA V, with a longer leash and a way to blend in. A tackled man goes down with a fixed
+animation; both of their games use physics for the fall, and he doesn't struggle or try to crawl off.

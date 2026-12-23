@@ -1067,7 +1067,7 @@ function endDwell(S: SimCore, v: Vehicle) {
   if (st === 'curb') {
     if (v.stopKind === 'pickup' && v.hail) {
       const p = S.pedById.get(v.hail.ped);
-      if (p && p.alive) { p.alive = false; S.stats.boardings++; }
+      if (p && p.alive && !p.scriptId) { p.alive = false; S.stats.boardings++; }
       const hi = S.hails.indexOf(v.hail); if (hi >= 0) S.hails.splice(hi, 1);
       v.hail = null; v.fare = true; v.fareT = S.rng.range(60, 200);
     } else if (v.stopKind === 'dropoff') { v.fare = false; S.stats.dropoffs++; S.spawnPedAt(v.x, v.z, 'cabAlight'); }

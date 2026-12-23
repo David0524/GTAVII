@@ -130,6 +130,21 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     const w = s.agentStates[0]; (report.tail ??= {})[crowd ? 'close' : 'back'] = { state: w.state, peak: +peak.toFixed(2), ev };
     if (crowd ? w.state !== 'made' : w.state !== 'arrived') problems.push(`tail, player ${crowd ? '4 m' : '24 m'} behind: ${w.state} (notice ${peak.toFixed(2)})`);
   }
+  { // tail, someone planted dead in his way every 12 s: he steps round and gets there, the short way (gameplay's M4 o2)
+    const s = await make(20), r = { x: -806, z: -1142, vx: 0, vz: 0 }; warm(s, r.x, r.z); let last = 0, near = 0, walked = 0, t = 0;
+    s.startAgent({ id: 't', role: 'tail', body: 'foot', oblivious: true, x: -788.8, z: -1136.3, route: [{ x: -606.7, z: -1071.7 }, { x: -605.5, z: -992.1 }] });
+    for (; t < 480; t += SIM_DT) { const q = s.agentStates[0]; if (!q || q.state === 'arrived') break; near = q.distance < 1.2 && s.peds.find((p) => p.id === q.agentId)?.state !== 'waitCross' ? near + SIM_DT : 0; /* (at a red light he'd stand there anyway) */ (report.tailBlocked ??= { held: 0 }).held = Math.max(report.tailBlocked.held, +near.toFixed(1)); walked += q.speed * SIM_DT;
+      if (t - last > 12 && q.speed > 1) { last = t; r.x = q.x - Math.sin(q.yaw) * 2.5; r.z = q.z - Math.cos(q.yaw) * 2.5; } s.setExternalActors(actor(r)); s.setView(r.x, r.z, 0, 1); s.update(SIM_DT, { x: r.x, z: r.z }); }
+    const w = s.agentStates[0]; Object.assign(report.tailBlocked, { state: w?.state ?? 'gone', t: Math.round(t), walked: Math.round(walked) });
+    if (w?.state !== 'arrived' || walked > 480 || report.tailBlocked.held > 8) problems.push(`tail with someone in his way: ${JSON.stringify(report.tailBlocked)}`);
+  }
+  for (const wait of [0, 1]) { // tackled (gameplay: setGoal act 'tackled', then stopAgent hold): down about 4 s, up, and he stays there
+    const at = spots[0][1]!, s = await make(20), r = new Runner(at.x, at.z); warm(s, at.x, at.z); const id = s.startAgent({ id: 'k', role: 'quarry', body: 'foot', x: at.x + 6, z: at.z }); let down = 0, up = 0, moved = 0, x = 0, z = 0;
+    for (let k = 0; k < 40 / SIM_DT; k++) { const T = k * SIM_DT, q = s.agentStates[0]; if (T < 8) r.step(SIM_DT, q, 5, 5); else r.vx = r.vz = 0;
+      if (k === Math.round(8 / SIM_DT)) { s.setGoal(id, { act: 'tackled' }); x = q.x; z = q.z; } if (k === Math.round(8 / SIM_DT) + wait) s.stopAgent('k', 'hold');
+      s.setExternalActors(actor(r)); s.setView(r.x, r.z, 1, 0); s.update(SIM_DT, { x: r.x, z: r.z }); if (T >= 8) { const st = s.peds.find((p) => p.id === id)?.state; if (st === 'down') down += SIM_DT; else if (st === 'getUp') up += SIM_DT; const w = s.agentStates[0]; moved = w ? Math.max(moved, Math.hypot(w.x - x, w.z - z)) : 999; } }
+    report[`tackled${wait}`] = { down: +down.toFixed(1), up: +up.toFixed(1), moved: +moved.toFixed(2) }; if (down < 3.5 || down > 4.6 || up < 1 || moved > 0.5) problems.push(`tackled: ${JSON.stringify(report[`tackled${wait}`])}`);
+  }
   if (cars) { // debug driver: refused unless switched on; then drives a route through traffic
     const at = spots[2][1]!, s = await make(20); warm(s, at.x, at.z); const to = spots[1][1]!;
     const ev: string[] = []; s.on('missionAgent', (e) => ev.push(e.what)); if (s.startAgent({ id: 'd', role: 'driver', ghost: true, body: 'car', x: at.x, z: at.z, route: [to] }) !== -1) problems.push('debug driver started without the switch'); s.update(SIM_DT, at); if (ev[0] !== 'failed') problems.push('no failed event for a driver refused');

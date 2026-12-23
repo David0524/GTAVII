@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T16:57:17.154Z",
+  "generated": "2026-12-23T17:56:03.385Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 0.821,
-      "p95": 1.277,
-      "max": 76.387
+      "avg": 0.907,
+      "p95": 1.373,
+      "max": 125.277
     },
     "failures": {
       "vehOffRoad": 0,
@@ -231,9 +231,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.251,
-      "p95": 0.498,
-      "max": 19.327
+      "avg": 0.312,
+      "p95": 0.411,
+      "max": 33.165
     },
     "failures": {
       "vehOffRoad": 0,
@@ -646,7 +646,7 @@
       "cast": "lefkowitz"
     },
     "alive": true,
-    "again": 281,
+    "again": 276,
     "one": 1,
     "gone": true,
     "left": 0
@@ -656,7 +656,7 @@
     "followGap": 2.6
   },
   "wrongWay": {
-    "wallSec": 22.7,
+    "wallSec": 27,
     "runs": [
       {
         "run": 0,
@@ -696,8 +696,8 @@
       },
       {
         "run": 6,
-        "legalGap": 158.1,
-        "withWrongWay": 128.9,
+        "legalGap": 138,
+        "withWrongWay": 125.3,
         "wrongWayRuns": 1
       },
       {
@@ -731,8 +731,8 @@
         "wrongWayRuns": 0
       }
     ],
-    "meanGapLegal": 192,
-    "meanGapWrongWay": 184.8,
+    "meanGapLegal": 190.3,
+    "meanGapWrongWay": 184.5,
     "wrongWayRuns": 8,
     "overlaps": 0
   },
@@ -967,17 +967,17 @@
   "memory": {
     "contexts": {
       "greet_known": 18,
-      "greet": 5,
+      "greet": 4,
       "idle": 1,
-      "fear": 8,
+      "fear": 11,
       "antagonize": 1,
-      "complain": 1,
+      "complain": 3,
       "last_straw": 1,
       "forgiven": 1
     },
     "robbedRep": -4,
     "helpedRep": 2.69,
-    "greetings": 35
+    "greetings": 39
   },
   "incidents": {
     "events": {
@@ -1065,16 +1065,16 @@
             "id": 678,
             "added": 1,
             "toRoute": null,
-            "caught": 62.5,
+            "caught": 62.4,
             "far": 20,
-            "ran": 251,
+            "ran": 252,
             "stuckMax": 0,
             "cornered": 0,
             "corners": 2,
             "visible": 1,
             "off": 0,
-            "d3s": "6 14 15 13 12 15 16 14 17 17 15 12 15 18 19 13 12 14 14 10 11",
-            "hash": 2127982185
+            "d3s": "6 14 15 13 12 15 16 14 17 17 15 12 15 18 19 13 12 13 14 11 12",
+            "hash": 1209822359
           },
           "stood": {
             "far": 127,
@@ -1097,7 +1097,7 @@
             "visible": 1,
             "off": 0,
             "d3s": "6 12 13 11 9 12 14 12 15 14 12 10 13 16 17 10 9 11 11 8 9 5",
-            "hash": 2562391619
+            "hash": 1634155858
           },
           "stood": {
             "far": 129,
@@ -1142,8 +1142,8 @@
           "corners": 2,
           "visible": 1,
           "off": 0,
-          "d3s": "7 15 16 14 9 7 6",
-          "hash": 4097558057
+          "d3s": "7 15 16 14 10 6 6",
+          "hash": 560548673
         },
         "stood": {
           "far": 258,
@@ -1151,8 +1151,8 @@
         }
       },
       "determinism": [
-        2127115234,
-        2127115234
+        1530862169,
+        1530862169
       ],
       "car": {
         "id": 717,
@@ -1199,7 +1199,7 @@
           "x": -41.48635116452716
         },
         "hard": {
-          "ran": 707,
+          "ran": 709,
           "top": 23.1,
           "furthest": 76,
           "within12m": 19,
@@ -1209,7 +1209,7 @@
             "late": 2
           },
           "pedHits": 0,
-          "x": -324.9295697569968
+          "x": -324.78275717477715
         }
       },
       "pursuer": {
@@ -1247,6 +1247,22 @@
           ]
         }
       },
+      "tailBlocked": {
+        "held": 3.3,
+        "state": "arrived",
+        "t": 279,
+        "walked": 342
+      },
+      "tackled0": {
+        "down": 4,
+        "up": 1.4,
+        "moved": 0.17
+      },
+      "tackled1": {
+        "down": 4,
+        "up": 1.4,
+        "moved": 0.17
+      },
       "driver": {
         "arrivedAt": 174,
         "state": "arrived"
@@ -1270,16 +1286,16 @@
       },
       "cpu": {
         "quarryFoot": {
-          "msPerStep": 0.0088,
-          "worst": 0.12
+          "msPerStep": 0.0099,
+          "worst": 0.16
         },
         "quarryCar": {
-          "msPerStep": 0.0064,
-          "worst": 0.09
+          "msPerStep": 0.0073,
+          "worst": 0.1
         },
         "pursuerFoot": {
-          "msPerStep": 0.0041,
-          "worst": 0.04
+          "msPerStep": 0.0054,
+          "worst": 0.06
         }
       }
     },
@@ -1291,16 +1307,16 @@
             "id": 666,
             "added": 1,
             "toRoute": null,
-            "caught": 62.4,
-            "far": 19,
-            "ran": 251,
+            "caught": 62.6,
+            "far": 18,
+            "ran": 250,
             "stuckMax": 0,
             "cornered": 0,
-            "corners": 1,
+            "corners": 2,
             "visible": 1,
             "off": 0,
-            "d3s": "6 14 15 13 11 14 16 14 17 16 14 12 15 17 19 12 11 13 13 10 11",
-            "hash": 600953654
+            "d3s": "6 14 15 13 11 14 16 14 17 16 14 10 13 16 17 11 9 11 12 9 9",
+            "hash": 2403668054
           },
           "stood": {
             "far": 130,
@@ -1337,16 +1353,16 @@
             "id": 662,
             "added": 1,
             "toRoute": null,
-            "caught": 62.9,
+            "caught": 63.5,
             "far": 20,
-            "ran": 252,
+            "ran": 254,
             "stuckMax": 0,
             "cornered": 0,
             "corners": 1,
             "visible": 1,
             "off": 0,
-            "d3s": "6 14 15 13 12 15 17 15 18 17 15 13 16 18 20 13 12 14 14 11 12",
-            "hash": 577321637
+            "d3s": "6 14 15 13 12 15 17 15 18 17 15 13 16 19 19 13 12 14 14 11 12 5",
+            "hash": 3519687970
           },
           "stood": {
             "far": 130,
@@ -1377,17 +1393,17 @@
         }
       },
       "determinism": [
-        130389472,
-        130389472
+        687088721,
+        687088721
       ],
       "car": {
         "id": 761,
-        "ran": 675,
+        "ran": 654,
         "far": 63,
         "stuckMax": 2.3,
-        "blocks": 8,
+        "blocks": 6,
         "reached": 53.6,
-        "d5s": "14 35 53 63 43 25 9 8 7 9 6 9 9 6 9 18 38 50",
+        "d5s": "14 35 53 63 43 25 9 8 7 9 6 9 9 6 9 18 38 30",
         "collisions": 0,
         "pedHits": 0
       },
@@ -1475,8 +1491,24 @@
           ]
         }
       },
+      "tailBlocked": {
+        "held": 5.7,
+        "state": "arrived",
+        "t": 281,
+        "walked": 367
+      },
+      "tackled0": {
+        "down": 4,
+        "up": 1.4,
+        "moved": 0.17
+      },
+      "tackled1": {
+        "down": 4,
+        "up": 1.4,
+        "moved": 0.17
+      },
       "driver": {
-        "arrivedAt": 173,
+        "arrivedAt": 174,
         "state": "arrived"
       },
       "race": {
@@ -1498,16 +1530,16 @@
       },
       "cpu": {
         "quarryFoot": {
-          "msPerStep": 0.0052,
-          "worst": 0.11
+          "msPerStep": 0.0053,
+          "worst": 0.1
         },
         "quarryCar": {
-          "msPerStep": 0.005,
-          "worst": 0.14
+          "msPerStep": 0.0044,
+          "worst": 0.08
         },
         "pursuerFoot": {
           "msPerStep": 0.0025,
-          "worst": 0.09
+          "worst": 0.18
         }
       }
     }
