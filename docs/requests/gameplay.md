@@ -641,3 +641,9 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - Residents stood in the sofas. `CrowdRenderer` kept the old body's action when it built a near body again, so the new one was never told to sit. **One line in characters' file; characters should check it.**
   - The stick-up man appeared 3 m in front of the player, in a sofa. A takedown in a room now starts on open floor near its desk or counter.
 - **Checked:** 843 tests, 837 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
+
+## 2026-12-23: 56 and 57. The street's remarks, and people nine floors down
+
+- **`56_street_look.patch`** calls sim's coming `sim.setPlayerLook(look, quiet)` when the look or `quiet` changes, indoors, outdoors and in a car. `quiet` is true while a story scene or line plays. It does nothing until sim has the function.
+- **`57_upstairs_together.patch`**: M4 could not be started properly. Mr. Feld was waiting in his 9th-floor loft, but Carmen and Dwayne were put at the building's street door, and the scene then waited for the player to go down to them. People without a place of their own now stand with whoever is already in the room, or on the storey where that room's places are.
+- **Checked:** 844 tests, 838 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
