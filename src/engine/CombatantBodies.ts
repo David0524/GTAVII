@@ -23,7 +23,7 @@ import { applyHit, applyPose, type GameplayHit } from '../characters/gameplayHoo
 interface AgentLike {
   id: string; faction: string; squad: string; pos: [number, number, number]; yaw: number; vel: [number, number];
   gun: { def: { id: string } } | null; state: string; stance: 'stand' | 'crouch' | 'down'; target: string | null;
-  firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
+  gaveUpFor?: number; firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
 }
 interface GameplayLike {
   ai: { agents: Map<string, AgentLike> };
@@ -180,7 +180,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
         // down states
         const downed = !a.alive || a.knockedOut ? 'lie' : a.wounded ? 'crawl' : ms === 'down' ? 'lie' : null;
         if (downed !== b.downed) { b.downed = downed; c.setDowned(downed as 'lie' | 'crawl' | null); }
-        applyPose(c, a.alive && a.state === 'surrender' ? 'handsUp' : a.alive && a.state === 'flee' && speed < 0.2 ? 'cower' : 'idle');
+        applyPose(c, a.alive && a.state === 'surrender' ? ((a.gaveUpFor ?? 0) > 3.5 ? 'cower' : 'handsUp') : a.alive && a.state === 'flee' && speed < 0.2 ? 'cower' : 'idle');
         c.update(dt);
       }
       for (const [id, b] of bodies) if (!seen.has(id)) { b.c.dispose(); bodies.delete(id); }

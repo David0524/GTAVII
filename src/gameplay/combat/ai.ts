@@ -54,6 +54,8 @@ export interface Agent {
   wounded?: boolean; spared?: boolean;
   /** unaware agents build suspicion before they notice someone (stealth) */
   suspicion: number; knockedOut: boolean;
+  /** seconds since he gave up */
+  gaveUpFor?: number;
   /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
   holdUp?: boolean;
   /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
@@ -351,10 +353,17 @@ export class CombatAI extends Emitter<AiEvents> {
         break;
       }
       case 'flee': {
-        if (tgt) { const dx = a.pos[0] - tgt.pos[0], dz = a.pos[2] - tgt.pos[2], L = Math.hypot(dx, dz) || 1; this.moveTo(a, [a.pos[0] + (dx / L) * 10, a.pos[2] + (dz / L) * 10], 5.5 * legMul, dt, ctx); }
+        const from = tgt ?? ctx.targets.find((t) => t.team === 'player'); a.vel = [0, 0]; // (nobody after him any more: he does not run on the spot)
+        if (from) { const dx = a.pos[0] - from.pos[0], dz = a.pos[2] - from.pos[2], L = Math.hypot(dx, dz) || 1; if (tgt || L < 30) this.moveTo(a, [a.pos[0] + (dx / L) * 10, a.pos[2] + (dz / L) * 10], 5.5 * legMul, dt, ctx); }
         break;
       }
-      case 'surrender': a.stance = 'stand'; break;
+      case 'surrender': {
+        // hands up, a step or two back from whoever beat him, then down on the floor till it is over (he stood a foot from Teddy to the end of M1)
+        a.gaveUpFor = (a.gaveUpFor ?? 0) + dt; a.stance = a.gaveUpFor > 3.5 ? 'crouch' : 'stand'; a.vel = [0, 0];
+        const by = ctx.targets.find((t) => t.team === 'player'); if (!by || a.gaveUpFor > 3.5) break;
+        const dx = a.pos[0] - by.pos[0], dz = a.pos[2] - by.pos[2], L = Math.hypot(dx, dz); if (L < 1.7) this.moveTo(a, L > 0.05 ? [a.pos[0] + (dx / L) * 2, a.pos[2] + (dz / L) * 2] : [a.pos[0] + 2, a.pos[2]], 0.9, dt, ctx); this.face(a, by.pos, dt);
+        break;
+      }
       case 'down': {
         // wounded: crawl away from whoever shot them, slowly, pleading now and then (knocked-out ones lie still)
         if (!a.wounded || a.spared) break;
