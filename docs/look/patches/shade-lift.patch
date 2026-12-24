@@ -1,5 +1,5 @@
 diff --git a/src/main.ts b/src/main.ts
-index 5004cca4..1b4bf480 100644
+index 5004cca4..6d18ea95 100644
 --- a/src/main.ts
 +++ b/src/main.ts
 @@ -106,7 +106,7 @@ import { Locator } from './world/Districts';
@@ -11,30 +11,26 @@ index 5004cca4..1b4bf480 100644
  import { BakedLight, bakedWeight } from './render/gi/BakedLight';
  import { setBakedWeight } from './vegetation/gi';
  import { Simulation, type ArchetypeDef } from './sim';
-@@ -180,8 +180,8 @@ async function main() {
+@@ -180,7 +180,7 @@ async function main() {
    });
    // request 27: the run seed (sim + gameplay), carried on every bug report as __T74.seed; ?seed= to replay one
    const runSeed = Number(params.get('seed') ?? 1974) >>> 0;
 -  const adaptOn = params.get('adapt') === '1' || params.get('adapt') === '2'; // ?adapt=1 (2: the sky left out): eye adaptation from the baked light, at most a stop (render/gi)
--  const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
 +  const adaptMode = () => params.get('adapt') ?? (lookLevels.adapt ? '2' : '0'), adaptOn = () => adaptMode() === '1' || adaptMode() === '2'; // ?adapt=1 (2: the sky left out): eye adaptation from the baked light, at most a stop (render/gi)
-+  const expMul = () => Number(params.get('exp') ?? lookLevels.exposure) || 1; // ?exp=: exposure multiplier for look A/B
+   const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
    const trackGpu = (params.get('hud') === '1' || params.get('gpu') === '1' || params.has('bench')) && params.get('gpu') !== '0';
  
-   const scene = new THREE.Scene();
-@@ -1857,9 +1857,9 @@ async function main() {
+@@ -1857,8 +1857,8 @@ async function main() {
      setStreetLightsOn(light.lightsOn);
      guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
      updateStreetLightShadows(streetLights, camera.position);
 -    const eye = gi && adaptOn ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
 -    if (params.get('adapt') === '2') atmosphere.eye = eye;
--    renderer.toneMappingExposure = light.exposure * expMul * eye;
 +    const eye = gi && adaptOn() ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
 +    atmosphere.eye = adaptMode() === '2' ? eye : 1;
-+    renderer.toneMappingExposure = light.exposure * expMul() * eye;
+     renderer.toneMappingExposure = light.exposure * expMul * eye;
      { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
      postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
-     postfx?.setTimeOfDay(light.night, light.blueHour);
 diff --git a/src/render/PostFX.ts b/src/render/PostFX.ts
 index b534d785..c21bc82a 100644
 --- a/src/render/PostFX.ts
@@ -106,7 +102,7 @@ index b534d785..c21bc82a 100644
      this.renderer.toneMapping = tone;
      this.build(this.glow.bloom, this.glow.halation);
 diff --git a/src/render/look.ts b/src/render/look.ts
-index 6131764f..bca21e5e 100644
+index 6131764f..0c991d7b 100644
 --- a/src/render/look.ts
 +++ b/src/render/look.ts
 @@ -6,7 +6,7 @@
@@ -114,7 +110,7 @@ index 6131764f..bca21e5e 100644
   *   - the sky fades into the haze at the horizon (film keeps the hard edge it shipped with);
   *   - colours pushed the other way so they would survive the grade: sky chroma ×1.3, mercury lamps pre-cooled.
 - * Levels (exposure, lamp power) are not changed here. Not covered: the lens colour baked into the street-lamp glare
-+ * Sun, exposure and eye adaptation: lookLevels below. Lamp power is not changed here. Not covered: the lens colour baked into the street-lamp glare
++ * Sun, noon exposure and eye adaptation: applyLook below. Lamp power is not changed here. Not covered: the lens colour baked into the street-lamp glare
   * sprites, and the cutscenes' own grades (UI's film controls), which still apply on top.
   */
  import * as THREE from 'three/webgpu';
@@ -122,10 +118,10 @@ index 6131764f..bca21e5e 100644
    hdr: { post: NEUTRAL, tone: THREE.AgXToneMapping, punch: { pow: 1.2, sat: 1.25 } },
    'hdr-neutral': { post: NEUTRAL, tone: THREE.NeutralToneMapping, punch: null },
  } as const;
-+/** the light the HDR look is seen in: the levels the baked light was tuned for, and the exposure that goes with them (oversight
-+ *  2026-12-24, docs/look/CRITIQUE.md). The film look keeps the shipped ones. ?sun=, ?exp= and ?adapt= still win. */
++/** the light the HDR look is seen in: the levels the baked light was tuned for, with noon opened x1.8 at high sun only
++ *  (Atmosphere.noonOpen; oversight 2026-12-24, docs/look/CRITIQUE.md). The film look keeps the shipped ones. ?sun= and ?adapt= still win. */
 +const Q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
-+export const lookLevels = { exposure: 1, adapt: false };
++export const lookLevels = { adapt: false };
  export type LookName = keyof typeof LOOKS;
  export const isLook = (n: string | null): n is LookName => !!n && Object.hasOwn(LOOKS, n);
  
@@ -134,7 +130,53 @@ index 6131764f..bca21e5e 100644
    postfx.setBase(l.post, l.tone, l.punch);
    atmosphere.neutralFill = !film;
 +  if (!Q.has('sun')) atmosphere.sunK = film ? 1 : 1.5;
-+  lookLevels.exposure = film ? 1 : 1.6; lookLevels.adapt = !film;
++  atmosphere.noonOpen = film || Q.get('daylook') === '0' ? 1 : 1.8; lookLevels.adapt = !film;
    if (atmosphere.hdri) { atmosphere.hdri.saturation.value = film ? 1.3 : 1; atmosphere.hdri.hazeK.value = film ? 0 : 1; }
    MERCURY_RGB.copy(film ? MERCURY_FILM : MERCURY_TRUE);
  }
+diff --git a/src/world/Atmosphere.ts b/src/world/Atmosphere.ts
+index a8fde638..83809dde 100644
+--- a/src/world/Atmosphere.ts
++++ b/src/world/Atmosphere.ts
+@@ -33,8 +33,11 @@ export interface LightState {
+   blueHour: number;
+ }
+ 
+-/** a cloud deck's mean brightness after exposure (noon's level, as judged on board m3b) */
+-const CLOUD_ON = 0.47;
++/** a cloud deck's mean brightness after exposure. Three times the first value (0.47): open sidewalk at middle gray, the road
++ *  a bit darker, the sky bright but with tone (oversight, 2026-12-24; board cloudexp) */
++const CLOUD_ON = 1.41;
++/** how far the camera opens for the deck at most, so dusk still falls (noon itself needs 3, late afternoon up to 2.6 times that) */
++const CLOUD_IRIS = 7.8;
+ 
+ /**
+  * Atmosphere driven by the world clock: real NYC solar position for the in-game date and 1974 EDT time,
+@@ -160,6 +163,8 @@ export class Atmosphere {
+   /** weather's cloud cover, 0..1, set each frame after update() (overcast 1, broken 0.4, thin high cloud 0.25). Between clouds the
+    *  sun keeps its strength (cloud shadows are weather's, on the sun light itself); the sky gets a little brighter and whiter. */
+   cloudCover = 0;
++  /** test (?daylook=1): noon exposure against today's; engine owns the real number (oversight 2026-12-24: 1.8) */
++  noonOpen = 1;
+   readonly state: LightState = { sunElevation: 0, night: 0, lightsOn: 0, exposure: 1, blueHour: 0 };
+ 
+   /** Recompute sun, sky, lights and haze from the world clock. Cheap; call every frame. */
+@@ -213,6 +218,7 @@ export class Atmosphere {
+     this.twilight.sunDir.value.copy(this.sunDir);
+     this.state.sunElevation = el; this.state.night = night * late; this.state.lightsOn = smooth(6, -1, el);
+     this.state.exposure = 0.6 + 0.5 * golden + 0.6 * night;
++    this.state.exposure *= 1 + (this.noonOpen - 1) * smooth(15, 35, el);
+     // weather (oversight 9.4, exteriors' High boards: an overcast sky with a hard sun disc and its glare): under
+     // overcast or rain the cloud deck takes the direct sun. The sun light and its street bounce go,
+     // the sky fill rises by a third (the deck is a big, even light), and the analytic sun disc goes; the photographed
+@@ -244,8 +250,8 @@ export class Atmosphere {
+     const broken = this.neutralFill ? Math.min(1, Math.max(0, this.cloudCover)) * (1 - this.overcast) * day : 0;
+     if (broken > 0) { const c = this.hemi.color, y = lumOf(c); this.hemi.intensity *= 1 + 0.35 * broken; c.lerp(this.tmp.a.setRGB(0.95 * y, 1.0 * y, 1.09 * y), 0.6 * broken); }
+     const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) : 1;
+-    // the camera holds the deck at one brightness on screen (CLOUD_ON), so 18:00 is not a stop darker than noon; 2.6x at most, so dusk still falls
+-    if (cloudW > 0) cloudIris = Math.pow(Math.min(2.6, Math.max(1, CLOUD_ON / Math.max(1e-4, cloudOpen * this.state.exposure * cloudEv))), cloudW);
++    // the camera holds the deck at one brightness on screen (CLOUD_ON), so 18:00 is not a stop darker than noon; CLOUD_IRIS at most, so dusk still falls
++    if (cloudW > 0) cloudIris = Math.pow(Math.min(CLOUD_IRIS, Math.max(1, CLOUD_ON / Math.max(1e-4, cloudOpen * this.state.exposure * cloudEv))), cloudW);
+     this.state.exposure *= cloudIris; // (not in cloudEv: the photographed sky keeps its level on screen)
+     this.state.exposure *= cloudEv; // a camera (or an eye) opens up under a cloud deck
+     this.sky.showSunDisc.value = 1 - this.overcast;

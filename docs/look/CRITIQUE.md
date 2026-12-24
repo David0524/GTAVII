@@ -49,9 +49,11 @@ graphics card, so nothing here is a measured frame time.
 | sidewalk in open shade | 0.9% | 7.6% | 11.0 | 6.9 |
 | park under the trees | 3.1% | 11.7% | 8.8 | 5.1 |
 
-**Decided by oversight, 24 December:** the levels become part of `?look=hdr`, with the lift starting at 0.7. The patch now does
-exactly that, so no extra switches are needed. The numbers above were taken with a lift of 1.0. (The first version of the
-patch, in 62bfe0d3, did not pass the type check; use the current one.)
+**Decided by oversight, 24 December:** the levels become part of `?look=hdr`, with the lift starting at 0.7. The patch does that
+without extra switches. The table above was taken with a lift of 1.0 and `exp=1.6` at every hour. The patch now uses the
+baked-light chat's better rule from their f80a5fa3 instead: exposure x1.8 at high sun only, and a brighter view under full cloud.
+Use only the newest version of the patch: the one in 62bfe0d3 failed the type check, and the ones in 7f489f30 and ce8b3560
+brighten every hour, and noon twice once f80a5fa3 is merged.
 
 Nothing clips. The lift may now be slightly too strong in the park, where shadows lose depth: try 0.6 to 0.8 (`?shadelift=`).
 It fades out at night. Golden hour, rain, rooms, WebGPU and Low have not been checked with it.
