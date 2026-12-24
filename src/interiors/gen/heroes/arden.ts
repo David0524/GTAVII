@@ -52,7 +52,7 @@ export function genArden(c: GenCtx) {
   P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95, tint(M.mirror, '#3a2e26'));   // smoked, desilvered bar mirror (~0.2 of a clean one; the shader now honours the tint)
   k.at(2.0, () => P.consoleTV(k, { x: x0 + 0.3, z: bz1 - 0.3, yaw: -Math.PI / 2 }, true));
   P.register(k, { x: barX - 0.35, z: bz1 - 0.6, yaw: -Math.PI / 2 }, 1.05);
-  k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2);
+  k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2); k.slot('bartender', x0 + 0.9, 0, (bz0 + bz1) / 2 + 1.7, Math.PI / 2, ['11:00', '04:00']);   // Rita's scenes; whoever has the shift
   D.wallFrames(k, { x: u.w - PARTY - 0.02, z: zl - 1.6, yaw: Math.PI / 2 }, 2.6, 1.7, 4);                       // fighters and old Broadway, faded
   D.letterBoard(k, { x: barX + 1.4, z: zl - 0.02, yaw: 0 }, 0.9, 0.6, 1.9);
   // the floor: three small tables with odd chairs (1974: a hotel bar with tables, not a lounge), a jukebox, a coat rack
