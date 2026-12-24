@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_dq_letout",
+  "context": "After midnight, a theater lobby door propped open.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.arcade_patron",
+      "emotion": "tired",
+      "text": "What time does it let out?",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "dry",
+      "text": "It doesn't let out. It lets you leave.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

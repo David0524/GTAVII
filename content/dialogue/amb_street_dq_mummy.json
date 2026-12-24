@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_dq_mummy",
+  "context": "Under the Comet's marquee, two tenants from the same bad building.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "amused",
+      "text": "This mummy's three thousand years behind on the rent.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "sharp",
+      "text": "And he's still in the building? Who's his lawyer?",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

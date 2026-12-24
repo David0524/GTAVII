@@ -1,0 +1,528 @@
+{
+  "_note": "Built by narrative/tools/build_event_ads.py; edit there. First line largest. The exact wall is the exteriors teams' choice. Printed about 0.7 x 1.0 m and pasted in rows. `fight`: show the poster whose `issue` is the newspaper now on sale; when the issue changes, paste the new one over the old. `requires` as in newspapers.json. Shows are invented; performers are adults.",
+  "posters": [
+    {
+      "id": "poster.fight_w01",
+      "kind": "fight",
+      "issue": "news.w01",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "'IRON' EDDIE MALLORY",
+        "vs.",
+        "RAY 'SAILOR' DEMPSTER",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w02",
+      "kind": "fight",
+      "issue": "news.w02",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "RAY 'SAILOR' DEMPSTER",
+        "vs.",
+        "LUIS 'CHA-CHA' ORTIZ",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w03",
+      "kind": "fight",
+      "issue": "news.w03",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "BENNY 'THE BELL' OKORO",
+        "vs.",
+        "LUIS 'CHA-CHA' ORTIZ",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w04",
+      "kind": "fight",
+      "issue": "news.w04",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "BENNY 'THE BELL' OKORO",
+        "vs.",
+        "'IRON' EDDIE MALLORY",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w05",
+      "kind": "fight",
+      "issue": "news.w05",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "BENNY 'THE BELL' OKORO",
+        "vs.",
+        "LUIS 'CHA-CHA' ORTIZ",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w06",
+      "kind": "fight",
+      "issue": "news.w06",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "BENNY 'THE BELL' OKORO",
+        "vs.",
+        "LUIS 'CHA-CHA' ORTIZ",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w07",
+      "kind": "fight",
+      "issue": "news.w07",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "BENNY 'THE BELL' OKORO",
+        "vs.",
+        "'IRON' EDDIE MALLORY",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w08",
+      "kind": "fight",
+      "issue": "news.w08",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "RAY 'SAILOR' DEMPSTER",
+        "vs.",
+        "'IRON' EDDIE MALLORY",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w09",
+      "kind": "fight",
+      "issue": "news.w09",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "LUIS 'CHA-CHA' ORTIZ",
+        "vs.",
+        "'IRON' EDDIE MALLORY",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w10",
+      "kind": "fight",
+      "issue": "news.w10",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "LUIS 'CHA-CHA' ORTIZ",
+        "vs.",
+        "RAY 'SAILOR' DEMPSTER",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w11_ledger_to_prosecutor",
+      "kind": "fight",
+      "issue": "news.w11_ledger_to_prosecutor",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor"
+        ]
+      },
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "BENNY 'THE BELL' OKORO",
+        "vs.",
+        "LUIS 'CHA-CHA' ORTIZ",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w11_ledger_to_press",
+      "kind": "fight",
+      "issue": "news.w11_ledger_to_press",
+      "requires": {
+        "all": [
+          "flag.ledger_to_press"
+        ]
+      },
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "'IRON' EDDIE MALLORY",
+        "vs.",
+        "RAY 'SAILOR' DEMPSTER",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w11_ledger_kept",
+      "kind": "fight",
+      "issue": "news.w11_ledger_kept",
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      },
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "RAY 'SAILOR' DEMPSTER",
+        "vs.",
+        "BENNY 'THE BELL' OKORO",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w11_ledger_burned",
+      "kind": "fight",
+      "issue": "news.w11_ledger_burned",
+      "requires": {
+        "all": [
+          "flag.ledger_burned"
+        ]
+      },
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "BENNY 'THE BELL' OKORO",
+        "vs.",
+        "'IRON' EDDIE MALLORY",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.fight_w12",
+      "kind": "fight",
+      "issue": "news.w12",
+      "requires": null,
+      "text": [
+        "FRIDAY · TEN ROUNDS",
+        "RAY 'SAILOR' DEMPSTER",
+        "vs.",
+        "BENNY 'THE BELL' OKORO",
+        "MADISON SQUARE GARDEN"
+      ],
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_ice",
+      "kind": "show",
+      "acts": [
+        1,
+        2
+      ],
+      "condition": "new",
+      "text": [
+        "ICE FOIBLES OF 1974",
+        "40 SKATERS · ONE LARGE PUDDLE",
+        "AIR-CONDITIONED BY NECESSITY",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "Skaters in feather headdresses, one already falling. Pale blue and pink.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_circus",
+      "kind": "show",
+      "acts": [
+        1,
+        2,
+        3
+      ],
+      "condition": "old",
+      "text": [
+        "TUMBLEDOWN BROS. CIRCUS",
+        "APRIL ONLY · THREE RINGS, TWO WORKING",
+        "THE ELEPHANTS KNOW THE WAY OUT",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "A spring poster, half torn. Red and yellow, an elephant looking at the exit.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_wrestling",
+      "kind": "show",
+      "acts": [
+        1,
+        2
+      ],
+      "condition": "new",
+      "text": [
+        "WRASSLING! TUESDAY NIGHT",
+        "THE TAX ASSESSOR vs. BARON VON HERNIA",
+        "LOSER BUYS A NEW CHAIR",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "Two huge men in trunks, black photos on yellow stock.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_roller",
+      "kind": "show",
+      "acts": [
+        2,
+        3
+      ],
+      "condition": "new",
+      "text": [
+        "ROLLER MAYHEM",
+        "QUEENS CRUSHERS vs. JERSEY TOLLS",
+        "ELBOWS INCLUDED WITH TICKET",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "Adult skaters in helmets, mid-shove. Orange and brown.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_dogs",
+      "kind": "show",
+      "acts": [
+        1,
+        2,
+        3
+      ],
+      "condition": "old",
+      "text": [
+        "THE UPPER CRUST DOG SHOW",
+        "2,900 DOGS · ONE HYDRANT",
+        "FEBRUARY. STILL AIRING OUT",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "A winter poster, sun-faded. A poodle in profile on dark green.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_horses",
+      "kind": "show",
+      "acts": [
+        1,
+        2
+      ],
+      "condition": "new",
+      "text": [
+        "SUMMER HORSE SHOW",
+        "JUMPING · DRESSAGE · SHOVELING",
+        "PLEASE HOLD THE RAMP DOOR SHUT",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "A chestnut horse in midair. The joke pays off in the side job The Runaway from the Garden.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_soul",
+      "kind": "show",
+      "acts": [
+        2,
+        3
+      ],
+      "condition": "new",
+      "text": [
+        "CALVIN ROOK & THE MIDNIGHTS",
+        "WITH GLORIA MAE TRENT",
+        "ONE NIGHT · TWO SHOWS · THREE ENCORES",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "Purple and gold, the band in silhouette. Artists heard on the game's radio.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_salsa",
+      "kind": "show",
+      "acts": [
+        1,
+        2,
+        3
+      ],
+      "condition": "new",
+      "text": [
+        "NOCHE DE SALSA",
+        "ORQUESTA BRISA NUEVA · CELIA RUBIO",
+        "TRAIGA ZAPATOS. LOS VA A PERDER",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "Hot red and turquoise, a trumpet and conga. Artists heard on the game's radio.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_rock",
+      "kind": "show",
+      "acts": [
+        2,
+        3
+      ],
+      "condition": "new",
+      "text": [
+        "THE GLASS ELEVATORS",
+        "LOUDER THAN THE TRAINS UNDERNEATH",
+        "EAR COTTON 10¢ IN LOBBY",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "Swirling hand lettering, orange on black. Artists heard on the game's radio.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    },
+    {
+      "id": "poster.show_psychic",
+      "kind": "show",
+      "acts": [
+        3
+      ],
+      "condition": "new",
+      "text": [
+        "THE ASTOUNDING LAZLO",
+        "HE READS MINDS. BRING ONE",
+        "CANCELED DUE TO UNFORESEEN EVENTS",
+        "MADISON SQUARE GARDEN"
+      ],
+      "look": "A mentalist in a tuxedo, fingers to temples. The CANCELED line is a pasted strip.",
+      "areas": [
+        "Penn Station",
+        "8th Ave, W 30th-34th Sts",
+        "7th Ave, W 31st-34th Sts",
+        "plywood hoardings, W 33rd St"
+      ]
+    }
+  ]
+}

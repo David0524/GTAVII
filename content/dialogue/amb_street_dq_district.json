@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_dq_district",
+  "context": "Two visitors with a folded map, a cabbie at the curb.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_fare_tourist",
+      "emotion": "hopeful",
+      "text": "Is this the theater district?",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_driver",
+      "emotion": "dry",
+      "text": "Lady, this is it. The theater's mostly on the sidewalk now.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

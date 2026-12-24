@@ -97,7 +97,7 @@
         {
           "slot": "marquee",
           "text": "MADISON SQUARE GARDEN",
-          "note": "Name band over a three-row changeable-letter board. The renderer sets the card: FRIDAY · 'IRON' EDDIE MALLORY vs. BENNY CRUZ · 10 RDS",
+          "note": "Name band over a three-row changeable-letter board. The renderer sets the card: FRIDAY · 'IRON' EDDIE MALLORY vs. BENNY OKORO · 10 RDS",
           "animate": {
             "night": "lit",
             "effect": "chaser bulbs, 0.4 s step; letterboard static"
