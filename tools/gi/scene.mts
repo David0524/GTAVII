@@ -50,8 +50,12 @@ const COVER: Record<number, number> = { 1: 0.23, 2: 0.44, 3: 0.44, 6: 0.38, 9: 0
 function facadeAlbedo(m: MeshArrays, v: number): [number, number, number] {
   if (m.normal[v * 3 + 1] > 0.6) return [0.112, 0.103, 0.099]; // tar
   const c = COVER[Math.round(m.facade![v * 4])] ?? 0.23, dirt = (4 - m.facade![v * 4 + 1]) / 4, k = 0.9 * (1 - 0.35 * dirt) * (1 - c);
-  return [m.color[v * 3] * k + 0.12 * c, m.color[v * 3 + 1] * k + 0.12 * c, m.color[v * 3 + 2] * k + 0.12 * c];
+  // three tenements in ten are drawn as brownstone, whatever their brick colour (FacadeMaterial `brown`)
+  const seed = Math.floor(m.facade![v * 4 + 3] * 65521 + 0.5), brown = Math.round(m.facade![v * 4]) === 1 && pcg(seed + 911) < 0.3, t = pcg(seed + 77) * 0.35 + 0.8, w = brown ? [0.15 * t, 0.085 * t, 0.06 * t] : [m.color[v * 3], m.color[v * 3 + 1], m.color[v * 3 + 2]];
+  return [w[0] * k + 0.12 * c, w[1] * k + 0.12 * c, w[2] * k + 0.12 * c];
 }
+/** three's TSL hash() */
+function pcg(seed: number): number { const s = (Math.imul(seed, 747796405) + 2891336453) >>> 0, w = Math.imul((s >>> ((s >>> 28) + 4)) ^ s, 277803737) >>> 0; return ((w >>> 22) ^ w) / 4294967296 + ((((w >>> 22) ^ w) < 0) ? 1 : 0); }
 /** films, glows and lettering that block no light */
 const SKIP = new Set<MatKey>(['streak', 'lettering', 'roadgrime', 'roadpatch', 'manhole', 'walkgrime', 'papers', 'wire', 'spikes', 'ghostad', 'upperletters', 'neon', 'hoopcard', 'winsigns', 'spill', 'pavespill', 'halo', 'subwaygraf', 'shadow', 'signs', 'fascia', 'propsigns', 'rail']);
 const SETS = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'albedo.json'), 'utf8')) as Record<string, [number, number, number]>;
