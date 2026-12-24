@@ -33,17 +33,17 @@ spot since 1.1. The bar is docs/briefs/PHOTOREAL_STANDARD.md; no line here has h
 
 ## The eight views
 
-Every camera stands on a sidewalk, a crossing or a path. The sim runs; nothing is hidden or moved but the HUD.
+Every camera stands on a sidewalk, a crossing, a path or a roof with a way up, in today's streets and in streets' 1974 plan for the square (mad74.png). The sim runs; nothing is hidden or moved but the HUD.
 
 | View | Where (x, z), time | Waits for |
 |---|---|---|
-| Flatiron prow at golden hour | -31, -58, 18:20 (`goldw`): the evening sun is on its Fifth Avenue side. From 8, -62 at 19:20 it is all shade | 1, 7 |
+| Flatiron prow at golden hour | -28.8, -60, 18:45 to 19:30 (`gold1845`, `gold1910`, `gold1930`): the evening sun is on its Fifth Avenue side. From 8, -62 at 19:20 it is all shade. At 18:20 the sunlit stone was still pale: sun color is with the look critic | 1, 7 |
 | 23rd St shops at night with neon | -90, -41.8, 21:50 | 5 (the pawnshop is the nearest window) |
 | Wet street after rain | -22, -33, 18:00 rain | the wet street is in integration's build; not judged by exteriors yet |
 | Under the plane trees at noon | 62, -92, 12:00 | 1; the lawn and bark are new in integration's build, not judged yet |
 | A doorway looking out | a new place: No. 14's shop was laid out anew; asked interiors for their best one | 5 |
 | A taxi at the curb | W 23rd north curb about -98, -20, 14:00, seed 1974 | 1, 2, 4 |
 | A busy sidewalk at eye level | -52, -42.5 or -27, 48, 12:00 | 1, 2, 3 |
-| A wide skyline | -16, -135, 19:20 | 1, 7 |
+| A wide skyline | Met Life over the park's trees with Fifth Avenue's traffic in front: -28.8, -84, 18:45 (`met1845`), or from 184 Fifth's roof (its fire escape and ladder go up there) | 1, 7 |
 
 Penn Station's Seventh Avenue stair railings wait for engine to cut the ground there; they are not in any of the eight views.
