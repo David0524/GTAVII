@@ -10,6 +10,7 @@ export const VIEWS: Record<string, { at: P3; to: P3 }> = {
   esb33: { at: [-7, 1.7, -808], to: [-70, 62, -862] }, esb33_up: { at: [-9, 1.7, -812], to: [-88, 160, -860] }, esb_door: { at: [-9, 1.7, -863], to: [-37, 9, -863] }, esb_close: { at: [-28, 1.7, -846], to: [-37, 4, -857] },
   esb34: { at: [-150, 1.7, -920], to: [-105, 20, -880] }, esb_madsq: { at: [20, 1.7, -87], to: [-101, 215, -860] }, esb_herald: { at: [-320, 1.7, -923], to: [-101, 130, -860] }, esb_34w: { at: [-620, 1.7, -923], to: [-101, 150, -860] },
   esb_mad34: { at: [143, 1.7, -924], to: [-101, 160, -860] }, esb_bryant: { at: [-292, 1.7, -1558], to: [-101, 210, -860] },
+  store: { at: [-30, 1.7, -897], to: [15, 20, -945] }, store_door: { at: [-10, 1.7, -940], to: [-3, 4.5, -954] }, mad34: { at: [130, 1.7, -830], to: [128, 24, -940] }, mad31: { at: [147, 1.7, -640], to: [120, 26, -760] }, mad28: { at: [130, 1.7, -400], to: [150, 24, -520] }, fifth28: { at: [-26, 1.7, -400], to: [-8, 28, -520] },
   fifth31: { at: [-7, 1.7, -640], to: [-30, 22, -790] }, fifth34s: { at: [-26, 1.7, -905], to: [-14, 16, -740] },
 };
 const [out, time, names, port = '8811', tier = 'high', extra = ''] = process.argv.slice(2), PORT = +port, PROBE = process.env.WGPU_PROBE;
@@ -29,7 +30,7 @@ try {
   await p.waitForFunction('window.__T74'); await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' });
   for (const n of vs) {
     const t0 = Date.now(); await p.evaluate(`window.__T74.setCamera(${pose(n).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(4000);
-    await p.waitForFunction(`(() => { const h = window.__T74.world.heroes; if (!h) return true; const n = h.heroIds.size + '/' + !!h.nextBuild, w = window.__hw ??= { n: '', t: 0 }; if (n !== w.n) { w.n = n; w.t = performance.now(); } return !h.nextBuild && performance.now() - w.t > 6000; })()`);
+    await p.waitForFunction(`(() => { const h = window.__T74.world.heroes; if (!h) return true; const n = h.heroIds.size + '/' + !!h.nextBuild, w = window.__hw ??= { n: '', t: 0 }; if (n !== w.n) { w.n = n; w.t = performance.now(); } return !h.nextBuild && !h.next && [...h.heroes.values()].every((q) => q.group && q.pending === undefined) && performance.now() - w.t > 6000; })()`);
     const f0 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${f0 + 4}`);
     const file = `${out}/${n}_${time.replace(':', '')}${PROBE ? '_webgpu' : ''}.jpg`;
     if (!PROBE) await p.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 300_000 });

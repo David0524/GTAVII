@@ -76,7 +76,7 @@ function strip(c: number, n: number, from: number, top: number, crown: boolean):
     const s0 = Math.max(from, f.y) + 0.82, s1 = f.y + f.h - 0.78; if (run <= 0) run = rnd() < 0.045 ? 1 + Math.floor(rnd() * 3) : 0; const suite = run-- > 0;
     if (FAR) { // only the windows that light up, or catch the eye by day; the strip between them is one long quad in the mean of glass and metal
       if (rnd() > 0.15) continue;
-      paint(MEAN); K.wall('paint', a, b, y, s0, d); pane(a, b, s0, s1, d, rnd() < 0.8, rnd()); y = s1; continue;
+      paint(MEAN); K.wall('paint', a, b, y, s0, d); const v = 0.22 + rnd() * 0.3; if (rnd() < 0.7) { paint(rnd() < 0.25 ? [v * 0.85, v * 0.95, v] : [v, v * 0.76, v * 0.45]); K.wall('globe', a, b, s0, s1, d); } else pane(a, b, s0, s1, d, false, rnd()); y = s1; continue; // (lit after dusk; by day a pale blind)
     }
     if (fine) { paint(SPANDREL, 0.85 + rnd() * 0.25); K.wall('paint', a, b, y, s0, d); } y = s1;
     if (!fine) pane(a, b, s0, s1, d, suite || rnd() < 0.08 * n, rnd());
@@ -133,7 +133,7 @@ const roof = (r: { x0: number; x1: number; z0: number; z1: number; h: number }, 
 function drum(hx: number, hz: number, y0: number, y1: number, oy: number, win: [number, number] | null, ribs: number) {
   for (const s of ['E', 'W', 'N', 'S'] as const) {
     const [a, b] = ends({ x0: CX - hx, x1: CX + hx, z0: CZ - hz, z1: CZ + hz }, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr;
-    if (win) { paint(MAST, 0.9); K.wall('paint', 0, len, y0, win[0]); K.wall('paint', 0, len, win[1], y1); const n = FAR ? 1 : L === 2 ? 5 : 11, w = len / n; for (let i = 0; i < n; i++) { pane(i * w, (i + 1) * w, win[0], win[1], 0, true, rnd()); if (L < 2) { paint(STEEL); K.box('paint', i * w - 0.08, i * w + 0.08, win[0], win[1], 0, 0.1, ['back', 'top', 'bottom']); } } }
+    if (win) { paint(MAST, 0.9); K.wall('paint', 0, len, y0, win[0]); K.wall('paint', 0, len, win[1], y1); const n = FAR ? 1 : L === 2 ? 5 : 11, w = len / n; for (let i = 0; i < n; i++) { if (FAR) { paint([0.34, 0.27, 0.17]); K.wall('globe', 0, len, win[0], win[0] + 1.7); paint(MEAN); K.wall('paint', 0, len, win[0] + 1.7, win[1]); } else pane(i * w, (i + 1) * w, win[0], win[1], 0, true, rnd()); if (L < 2) { paint(STEEL); K.box('paint', i * w - 0.08, i * w + 0.08, win[0], win[1], 0, 0.1, ['back', 'top', 'bottom']); } } }
     else { paint(MAST, 0.95); K.wall('paint', 0, len, y0, y1); }
     if (L < 2) for (let i = 0; i < ribs; i++) { const y = y0 + ((i + 0.7) * (y1 - y0)) / ribs; paint(STEEL, 0.9); K.box('paint', 0, len, y - 0.12, y + 0.12, 0, 0.18, ['back', 'left', 'right']); }
   }
@@ -164,14 +164,14 @@ function mast(oy: number) {
   const sq = (m: MatKey, r: number, y0: number, y1: number) => K.box(m, -r, r, y0, y1, -r, r, ['bottom']);
   for (const [r, y0, y1] of [[1.15, 381.4, 396], [0.9, 396, 412], [0.62, 412, 430], [0.24, 430, 448.7]] as V3[]) { paint(ANTENNA, 1); sq('paint', r, y0, y1); }
   if (!FAR) for (let y = 384; y < 429; y += L === 2 ? 5 : 2.6) { const w = y < 412 ? 2.3 : 1.7; paint(ANTENNA, 1.3); K.box('paint', -w, w, y, y + 0.35, -0.12, 0.12, []); K.box('paint', -0.12, 0.12, y, y + 0.35, -w, w, []); }
-  paint([1.0, 0.07, 0.04]); const e = FAR ? 0.75 : 0.5; for (const [y, r] of [[448.7, 0], [430.5, 0.75], [412.5, 1.05], [396.5, 1.3]]) if (r) for (const g of [-1, 1]) K.box('globe', g * r - e / 2, g * r + e / 2, y, y + e, g * r - e / 2, g * r + e / 2, []); else K.box('globe', -e / 2, e / 2, y, y + e, -e / 2, e / 2, []);
+  paint([1.25, 0.08, 0.05]); const e = FAR ? 1.7 : L === 2 ? 1.1 : 0.5; for (const [y, r] of [[448.7, 0], [430.5, 0.75], [412.5, 1.05], [396.5, 1.3]]) if (r) for (const g of [-1, 1]) K.box('globe', g * r - e / 2, g * r + e / 2, y, y + e, g * r - e / 2, g * r + e / 2, []); else K.box('globe', -e / 2, e / 2, y, y + e, -e / 2, e / 2, []);
   K.resetState();
 }
 
 // ---------------------------------------------------------------- the five-storey base
 const SHOP = 4.72, BAND = 5.72, W0 = 6.45, W1 = 16.75, A0 = 18.1, A1 = 20.35, TOP = BASE.h + 1.0, OUT = 0.92;
-/** what the shops sell, lettered on the black band; the kind picks the goods in the window (interiors' shop kinds) */
-const TRADES: [string, number][] = [['LUGGAGE', 5], ['CAMERAS RADIOS', 14], ['SHOES', 16], ['COFFEE SHOP', 6], ['SOUVENIRS', 12], ['MENS WEAR', 5], ['CIGARS', 4], ['DRUGS', 23], ['JEWELRY', 22], ['HATS', 3], ['TRAVEL', 9], ['CARDS GIFTS', 9]];
+/** the shops' names (narrative, content/signs_fifth.json), lettered on the black band; the kind picks the goods in the window (interiors' shop kinds) */
+const TRADES: [string, number][] = [['BAGGAGE CLAIMED', 5], ['FINAL DAYS', 14], ['SNOW GLOBE KING', 12], ['THIRD REFILL', 6], ['TINY LIBERTY', 12], ['HANDLES & SONS', 5], ['STOGIEWORTH', 4], ['NEARLY PARIS', 23], ['TWO HAND GLOVES', 3], ['WISH YOU WERE', 9], ['SHUTTERMONGER', 14], ['VOLTAGERIA', 14]];
 type Bay = { k: 'end' | 'half' | 'bay' | 'door'; a: number; b: number };
 function layout(s: Side, len: number): Bay[] {
   const seq: [Bay['k'], number][] = s === 'E' ? [['end', 1.6], ['half', 2.4], ['bay', 5.9], ['bay', 5.9], ['bay', 5.9], ['half', 2.4], ['door', 10], ['half', 2.4], ['bay', 5.9], ['bay', 5.9], ['bay', 5.9], ['half', 2.4], ['end', 1.6]]
@@ -238,7 +238,7 @@ function entrance(a: number, b: number, main: boolean) {
   if (L < 2) {
     for (const q of [-1, 1]) { const x = c + q * (hw + (main ? 0.95 : 0.6)), w = main ? 1.5 : 0.9; paint(null, 0.98); K.box(LIME, x - w / 2, x + w / 2, -1.2, main ? 17.6 : 17.2, 0, P, ['back', 'bottom'], 1, 0.8); for (const r of [-0.27, 0, 0.27]) K.box(LIME, x + r * w - 0.09, x + r * w + 0.09, 1.2, main ? 17.0 : 16.6, P, P + 0.09, ['back'], 1, 0.75); if (main) eagle(x, 17.6); }
   }
-  if (main && L < 2) { paint([0.33, 0.25, 0.12], 1); letters(K, 'roofkit', 'EMPIRE STATE', c, 21.15, 0, 0.92, 0.07, L, 0.22); paint([0.07, 0.065, 0.055], 1); letters(K, 'roofkit', 'EMPIRE STATE BUILDING', c, 4.85, 0, 0.3, 0.03, 2, 0.14); }
+  if (main && L < 2) { paint([0.33, 0.25, 0.12], 1); letters(K, 'roofkit', 'EMPIRE STATE', c, 21.15, 0, 0.92, 0.07, L, 0.22); }
   // the doors, set back: two in the middle, a revolving door each side, light behind them
   const D = L === 2 ? 0 : -1.5, room = (s0: number, s1: number, u: number, v: number, d: number) => { K.rgb = T.shopRGB(true, main ? 0.42 : 0.17, hw, 13, dy); K.uvMap = (s, y) => [s - c, y]; K.wall('shopglass', s0, s1, u, v, d); K.rgb = null; K.uvMap = null; };
   room(c - hw, c + hw, 0.04, dy, D);
@@ -310,13 +310,32 @@ function annex(oy: number) {
   roof(ANNEX, oy, 0.9);
 }
 
-function build(k: Kit, oy: number, lod: Lod, t: FacadeTools, distant = false) {
+function build(k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: 'distant' | 'flood') {
+  const distant = part === 'distant';
   K = k; T = t; L = distant ? 2 : lod; FAR = distant; n0 = 1931; k.resetState();
   k.tint = { limestone_smooth: [0.86, 0.85, 0.83], brick_soot: [1.1, 1.1, 1.1] }; // soot of twelve years since the washing of 1962
+  if (part === 'flood') { flood(oy); return; }
   for (const s of ['E', 'N', 'S', 'W'] as const) (distant ? baseFar : base)(s, oy);
   roof(BASE, oy, 1.0); annex(oy);
   for (const st of STEPS) { for (const s of ['E', 'N', 'W', 'S'] as const) { k.resetState(); side(st, s, oy); } if (!distant || st.h > 100 || st.h < 93) roof(st, oy, 1.1); }
   mast(oy);
+}
+/** The floodlights, white, from the 72nd floor up (since 1964; off from November 1973 to early July 1974): the stone between the window strips and the metal of
+ *  the mast again, lit, half a metre in front of themselves. Lamps stand on every setback and shine up, so each step is brightest at its foot. */
+function flood(oy: number) {
+  const W: V3 = [1.0, 0.95, 0.82], P = 0.5, glow = (v: number): V3 => [W[0] * v, W[1] * v, W[2] * v];
+  const quad = (s0: number, s1: number, y0: number, y1: number, v0: number, v1: number, d: number) => { K.col = glow(1); K.grime = 1; K.wall('globe', s0, s1, y0, y1, d, [v0, v0, v1, v1]); };
+  for (const st of STEPS) { if (st.h <= 264) continue; for (const s of ['E', 'N', 'W', 'S'] as const) {
+    const [a, b] = ends(st, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; const at = (q: number) => under(fr.ox + fr.tx * q + fr.nx * 0.45, fr.oz + fr.tz * q + fr.nz * 0.45);
+    const bays = st.bays?.[s] ?? '', bw = (len - 1.2) / Math.max(1, bays.length), xs = [0, ...[...bays].flatMap((ch, i) => { const c = 0.6 + (i + 0.5) * bw, w = WIDTH[+ch] / 2; return [c - w, c + w]; }), len];
+    for (let i = 0; i + 1 < xs.length; i++) { const m = (xs[i] + xs[i + 1]) / 2, from = Math.max(264, at(m)); if (from >= st.h - 0.8) continue; const top = st.h + 1.1;
+      if (i % 2) quad(xs[i], xs[i + 1], st.h - 0.3, top, 0.3, 0.26, P); else { const mid = from + (top - from) * 0.4; quad(xs[i], xs[i + 1], from, mid, 0.72, 0.42, P); quad(xs[i], xs[i + 1], mid, top, 0.42, 0.26, P); } } } }
+  // the mast: its foot, the shaft's corners and wings, the cone
+  for (const [hx, hz, y0, y1] of [[17.7, 10.5, 326.4, 328], [11.4, 8.4, 328, 331.2], [9.2, 7.6, 331.2, 334]]) for (const s of ['E', 'W', 'N', 'S'] as const) { const [a, b] = ends({ x0: CX - hx, x1: CX + hx, z0: CZ - hz, z1: CZ + hz }, s), { fr, L: len } = T.frameFor(a, b, oy); K.f = fr; quad(0, len, y0, y1, 0.6, 0.5, 0.4); }
+  K.f = frame(CX, oy, CZ, 1, 0, 0, 1); K.col = glow(1); const N = 16, ring = (r: number, y: number): V3[] => Array.from({ length: N + 1 }, (_, i) => [Math.cos((i / N) * Math.PI * 2) * r, y, Math.sin((i / N) * Math.PI * 2) * r]);
+  for (const [r0, r1, y0, y1, v] of [[5.95, 5.8, 374.6, 375.6, 0.5], [4.6, 4.4, 375.6, 377.7, 0.55], [4.4, 2.0, 377.7, 381.5, 0.45]]) { K.grime = v; K.strip('globe', ring(r0, y0), ring(r1, y1), true); }
+  for (let i = 0; i < N; i++) if (Math.round(((i + 0.5) / N) * 8) % 2) { const p = ring(5.6, 334), q = ring(5.6, 371.4); K.grime = 0.5; K.strip('globe', p.slice(i, i + 2), q.slice(i, i + 2), true); }
+  for (let c = 0; c < 4; c++) { const a = Math.PI / 4 + (c * Math.PI) / 2; K.f = frame(CX, oy, CZ, Math.sin(a), -Math.cos(a), Math.cos(a), Math.sin(a)); for (const [w, d, y] of [[2.3, 6.2, 357], [1.7, 7.4, 351.5], [1.1, 8.7, 345]] as V3[]) K.box('globe', -w / 2 - 0.3, w / 2 + 0.3, 334, y + 0.3, 3.6, d + 0.35, ['back', 'bottom'], 0.4, 0.7); }
 }
 /** shadows: the steps as plain boxes */
 function proxy(k: Kit, oy: number) {
@@ -329,5 +348,5 @@ export const EMPIRE: BuildingSpec = {
   id: 'empire', name: 'Empire State Building', address: '350 Fifth Avenue', gameId: 4155, bbox: [ANNEX.x0 - 0.15, BASE.x1 + 0.15, BASE.z0 - 0.15, BASE.z1 + 0.15],
   floors: [{ kind: 'single', h: BASE.h }], cornice: { h: 0, proj: 0 }, roofH: BASE.h, reveal: 0.3, ownSigns: true, seat: corners(BASE), roof: corners(BASE),
   faces: (['E', 'N', 'S'] as const).map((s) => { const [a, b] = ends(BASE, s); return { a, b, kind: 'street' as const }; }),
-  build, proxy, distant: true,
+  build, proxy, distant: true, flood: true,
 };

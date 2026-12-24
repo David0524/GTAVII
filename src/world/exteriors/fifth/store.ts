@@ -1,5 +1,6 @@
 /**
- * The department store that fills the block between Fifth and Madison, 34th and 35th St (B. Altman in life; its name in the game is narrative's).
+ * The department store that fills the block between Fifth and Madison, 34th and 35th St (B. Altman in life, B. Alderman & Co. here: small bronze letters by
+ * the doors, dark green awnings, no big sign).
  *
  * Source, for content only: the Landmarks Preservation Commission's report LP-1274 (1985). An Italian palazzo in limestone, eight storeys, begun in 1906:
  * two storeys behind a giant order of columns with an arch in every bay, a plain third storey with square panels, three storeys of wide windows, a frieze,
@@ -9,6 +10,7 @@
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, Hole } from '../facade';
 import type { Kit, MatKey } from '../kit';
+import { letters } from '../props';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const LIME: MatKey = 'limestone_smooth', IRON: V3 = [0.05, 0.05, 0.045], BRONZE: V3 = [0.1, 0.075, 0.045], SASH: V3 = [0.1, 0.1, 0.085], GRANITE: V3 = [0.2, 0.195, 0.185];
@@ -68,8 +70,11 @@ function run(S: Side, i0: number, i1: number, oy: number) {
     paint(BRONZE, show && !door ? 0.7 : 1); K.wall('roofkit', h.s0, h.s1, Y.shop1 - (L < 2 ? 0.2 : 0), 5.7, d + (L < 2 ? 0.05 : 0)); K.resetState(0.9); if (L < 2) K.box(LIME, h.s0, h.s1, 5.7, Y.up, d, d + 0.3, ['back', 'left', 'right'], 1, 0.5); else K.wall(LIME, h.s0, h.s1, 5.7, Y.up);
     triple(h, D, Y.up, Y.spring); lunette(c, Y.spring, hw, d); if (L < 2) { paint(SASH, 1); K.box('sash', h.s0, h.s1, Y.spring - 0.09, Y.spring + 0.09, d, d + 0.13, ['back', 'left', 'right']); for (const q of [-0.23, 0.23]) K.box('sash', c + q * 2 * hw - 0.08, c + q * 2 * hw + 0.08, Y.spring, Y.spring + hw * 0.86, d, d + 0.1, ['back', 'top', 'bottom']); K.col = null; K.grime = 0.95; K.box(LIME, c - 0.25, c + 0.25, Y.spring + hw - 0.1, Y.arch, 0, 0.22, ['back'], 1, 0.7); }
     if (door) canopy(c, bw - 0.9, proj(i) + 0.15);
+    else if (show) { // the awning, let down over the window
+      const w = hw + 0.1, y = 5.75, out = 1.45, drop = 1.35; K.rgb = [0.02, 0.055, 0.03]; K.uvMap = (q) => [q * 0.02, 0]; K.strip('awning', [[c - w, y, 0.05], [c + w, y, 0.05]], [[c - w, y - drop, out], [c + w, y - drop, out]], true); if (L < 2) K.strip('awning', [[c - w, y - drop, out], [c + w, y - drop, out]], [[c - w, y - drop, 0.05], [c + w, y - drop, 0.05]], true); K.wall('awning', c - w, c + w, y - drop - 0.24, y - drop, out); K.rgb = null; K.uvMap = null; }
     K.rgb = [0.9, hw, 0]; K.uvMap = (s, _y, dd) => [s - c, dd]; if (show) T.pavePool(K, c - hw - 1.6, c + hw + 1.6, 0.02, 3.4); K.rgb = null; K.uvMap = null;
   });
+  if (L < 2 && S.doors.length) for (const i of S.round ? [S.doors[0], S.doors[2] + 1] : [S.doors[0]]) if (i >= i0 && i <= i1) { paint([0.23, 0.155, 0.07], 1); const x = i * bw, d = 1.02 + 0.7 * (S.portico ? 1 : 0); letters(K, 'roofkit', 'B ALDERMAN', x, 1.02, d, 0.13, 0.015, 2, 0.12); letters(K, 'roofkit', '& CO', x, 0.8, d, 0.13, 0.015, 2, 0.12); K.col = null; } // small capitals on the pedestals beside the doors
   // the order, one at every bay line; the architrave it carries steps out with the portico
   for (let i = i0; i <= i1; i++) { if (i === i1 && i < S.bays) continue; const s = i * bw, p = Math.max(i < S.bays ? proj(i) : 0, i > 0 ? proj(i - 1) : 0), x = i === 0 ? 0.98 : i === S.bays ? len - 0.98 : s; order(x, S.round || p > 0, p); }
   const steps: [number, number, number][] = []; for (let i = i0; i < i1; i++) { const p = proj(i), q = steps[steps.length - 1]; if (q && q[2] === p) q[1] = (i + 1) * bw; else steps.push([i * bw, (i + 1) * bw, p]); }
@@ -102,8 +107,8 @@ const SIDES: Record<string, Side> = {
   madison: { a: NE, b: SE, bays: 9, portico: null, doors: [4], show: () => true, round: false, tower: [0, 9], brick: true },
 };
 SIDES.madison.a = SE; SIDES.madison.b = NE; // (left to right for someone standing on Madison)
-/** each run is a front of its own, so it changes detail by its own distance: about 60 m */
-const RUNS: [string, string, number, number, BuildingSpec['lots']?][] = [['store_fifth', 'fifth', 0, 9], ['store_34a', 'e34', 0, 8], ['store_34b', 'e34', 8, 17, [{ a: [91.5, -983], b: [91.5, -923.4], from: 44.3 }]], ['store_35a', 'e35', 0, 9], ['store_35b', 'e35', 9, 17], ['store_madison', 'madison', 0, 9]];
+/** one front a street side: the shell cutter takes a wall only when all of it lies inside one front, and engine's walls here run the whole block */
+const RUNS: [string, string, number, number, BuildingSpec['lots']?][] = [['store_fifth', 'fifth', 0, 9], ['store_34', 'e34', 0, 17, [{ a: [91.5, -983], b: [91.5, -923.4], from: 44.3 }]], ['store_35', 'e35', 0, 17], ['store_madison', 'madison', 0, 9]];
 export const STORE: BuildingSpec[] = RUNS.map(([id, side, i0, i1, lots]) => {
   const S = SIDES[side], at = (q: number): P2 => [S.a[0] + (S.b[0] - S.a[0]) * q, S.a[1] + (S.b[1] - S.a[1]) * q], a = at(i0 / S.bays), b = at(i1 / S.bays), face: FaceSpec = { a, b, kind: 'street' };
   return { id, name: 'Department store', address: '355 Fifth Avenue', gameId: 4369, bbox: [Math.min(a[0], b[0]) - 0.02, Math.max(a[0], b[0]) + 0.02, Math.min(a[1], b[1]) - 0.02, Math.max(a[1], b[1]) + 0.02], collapse: 'faces' as const, floors: [{ kind: 'single' as const, h: Y.top }], cornice: { h: 0, proj: 0 }, roofH: Y.tower, reveal: 0.4,
