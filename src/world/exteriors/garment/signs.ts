@@ -17,8 +17,18 @@ const BOARDS: [V3, V3][] = [[[0.035, 0.036, 0.038], [0.5, 0.36, 0.13]], [[0.03, 
 export interface FloorSign { /** the street wall */ a: P2; b: P2; /** centre along it, foot, width, height */ s: number; y: number; w: number; h: number; text: string; look: number }
 export interface TradeWall { a: P2; b: P2; s: number; y: number; w: number; h: number; lines: string[]; ground: V3; ink: V3; faded?: boolean }
 const wear = (i: number, j: number, q: number) => { const v = Math.sin(i * 12.9 + j * 78.2 + q) * 43758.5; return 0.74 + 0.26 * (v - Math.floor(v)); };
-export function signs(id: string, of: BuildingSpec, boards: FloorSign[], walls: TradeWall[]): BuildingSpec {
-  const all = [...boards, ...walls], xs = all.flatMap((g) => [g.a[0], g.b[0]]), zs = all.flatMap((g) => [g.a[1], g.b[1]]);
+/** a tall sign standing out from the wall on iron arms, its letters one under the other, read from both sides */
+export interface Blade { a: P2; b: P2; s: number; y: number; h: number; text: string; ground: V3; ink: V3 }
+function blade(k: Kit, g: Blade, lod: 0 | 1 | 2) {
+  const T = set(g.text), d0 = 0.3, d1 = 1.35, step = (g.h - 0.3) / T.length, H = Math.min(step * 0.78, 0.8); k.resetState(); k.col = g.ground; k.box('roofkit', g.s - 0.11, g.s + 0.11, g.y, g.y + g.h, d0, d1, [], 0.95, 0.75); k.col = null; k.grime = 0.7;
+  if (lod < 2) for (const y of [g.y + 0.5, g.y + g.h - 0.5]) k.bar('iron', [g.s, y, 0], [g.s, y, d0 + 0.05], 0.07);
+  if (lod === 2) return; k.col = g.ink; k.grime = 1;
+  [...T].forEach((c, n) => { const q = GLYPHS[c]; if (!q || c === ' ') return; const f = H / 1000, w = q[0] * f, y = g.y + g.h - 0.15 - (n + 1) * step + (step - H) / 2;
+    // +s side: seen from +s, d runs to the viewer's left
+    for (const side of [1, -1]) for (let i = 0; i < q[2].length; i += 3) k.poly('roofkit', [0, 1, 2].map((j): V3 => { const v = q[2][i + j] * 2, u = q[1][v] * f - w / 2, m = (d0 + d1) / 2; return [g.s + side * 0.118, y + q[1][v + 1] * f, side > 0 ? m - u : m + u]; }), [side, 0, 0]); });
+}
+export function signs(id: string, of: BuildingSpec, boards: FloorSign[], walls: TradeWall[], blades: Blade[] = []): BuildingSpec {
+  const all = [...boards, ...walls, ...blades], xs = all.flatMap((g) => [g.a[0], g.b[0]]), zs = all.flatMap((g) => [g.a[1], g.b[1]]);
   return { id, name: 'garment trade signs', address: '', gameId: of.gameId, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], blades: [], seat: of.seat ?? of.faces.flatMap((q) => [q.a, q.b]),
     build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
       for (const g of boards) { const [ground, ink] = BOARDS[g.look % BOARDS.length]; k.f = t.frameFor(g.a, g.b, oy).fr; k.resetState(); k.col = ground; k.box('roofkit', g.s - g.w / 2, g.s + g.w / 2, g.y, g.y + g.h, 0, 0.24, ['back'], 0.95, 0.7); if (lod < 2) { k.col = ink; k.grime = 0.95; line(k, g.text, g.s, g.y + g.h * 0.22, 0.25, g.h * 0.56, g.w * 0.92); } }
@@ -28,7 +38,8 @@ export function signs(id: string, of: BuildingSpec, boards: FloorSign[], walls: 
         for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) k.wall('roofkit', s0 + (g.w * i) / n, s0 + (g.w * (i + 1)) / n, g.y + (g.h * j) / m, g.y + (g.h * (j + 1)) / m, D, lod === 2 ? [0.87, 0.87, 0.87, 0.87] : [wear(i, j, g.s), wear(i + 1, j, g.s), wear(i + 1, j + 1, g.s), wear(i, j + 1, g.s)]);
         k.col = soot(g.ink); k.grime = 0.95; const size = g.lines.map((_, i) => [1, 0.62, 0.34][i] ?? 0.3), u = (g.h * 0.86) / size.reduce((p, q) => p + q * 1.42, 0); let y = g.y + g.h * 0.93; // the painter's last line is his joke, small
         g.lines.forEach((l, i) => { const h = size[i] * u; y -= h; if (lod < 2 || i < 2) line(k, l, g.s, y, D + 0.012, h, g.w * 0.9); y -= h * 0.42; });
-      } k.resetState(); } };
+      }
+      for (const g of blades) { k.f = t.frameFor(g.a, g.b, oy).fr; blade(k, g, lod); } k.resetState(); } };
 }
 /** a closed shop: brown paper taped over the inside of the window and the door's glass, FOR LEASE soaped across it */
 export function papered(id: string, of: BuildingSpec, f: FaceSpec, bay: number, edges: number[]): BuildingSpec {

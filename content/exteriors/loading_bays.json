@@ -114,18 +114,6 @@
    "clear": 4
   },
   {
-   "id": "bay_1711_1",
-   "gameId": 1711,
-   "x": -857.88,
-   "z": -1376.08,
-   "yaw": -0.0007,
-   "width": 2.73,
-   "floor": 0,
-   "building": "618 8 AVENUE",
-   "clear": 0.3,
-   "blockedBy": "payphone"
-  },
-  {
    "id": "bay_586_1",
    "gameId": 586,
    "x": -860.82,
