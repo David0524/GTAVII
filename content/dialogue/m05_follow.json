@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m05_follow",
+  "context": "M5 o6, past half way, 34th & Seventh. Teddy behind Lisle. It plays while they walk. Teddy's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "He could take a cab. He could buy the cab. He walks like he's pricing the block."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "The hotel, then. And he's already had his lunch."
+    }
+  ]
+}

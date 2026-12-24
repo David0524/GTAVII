@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_gun_real",
+  "context": "Two bystanders, a little after: gun.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "shaken",
+      "text": "Was that real? It looked real.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "low",
+      "text": "I didn't ask to hold it.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

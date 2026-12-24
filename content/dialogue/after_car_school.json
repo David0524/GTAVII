@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_car_school",
+  "context": "Two bystanders, a little after: car.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "Where do they learn to drive like that?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "flat",
+      "text": "New Jersey. I'm from there. We had a sidewalk course.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

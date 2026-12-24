@@ -510,6 +510,51 @@
       "context": "collision",
       "emotion": "angry",
       "text": "Hey! I just got upright!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Shots! Everybody in the back! Go, go!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Heels off and run! Off! Run!"
+    },
+    {
+      "context": "shot",
+      "emotion": "whispering",
+      "text": "Get in the doorway. Get small."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Oh, honey, no. You lead with the elbow."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Take it off the avenue! We're working!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "Prizefight hour. Every night, same time."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Somebody get Marcus! Somebody's hurt out here!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "I got you, baby. Look at me. Look at my earrings."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Don't you take that wallet. I see your hand. Put it back."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

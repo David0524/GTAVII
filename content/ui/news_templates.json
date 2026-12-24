@@ -68,32 +68,32 @@
   ],
   "officer": [
     {
-      "head": "Officer shot near {street}",
-      "body": "A police officer was shot near {street} {when}. Officers went door to door through {place} until morning. Off-duty men came in without being called."
+      "head": "Officer hurt near {street}",
+      "body": "A police officer was hurt near {street} {when}. Officers went door to door through {place} until morning. Off-duty men came in without being called."
     },
     {
-      "head": "Police seek gunman in {place}",
-      "body": "An officer was hit by gunfire at {street} {when}. The department has put every man it has on the street. In {place} they are easy to count: one to a corner."
+      "head": "Attack on officer in {place}",
+      "body": "Somebody went after an officer at {street} {when}. The department has put every man it has on the street. In {place} they are easy to count: one to a corner."
     }
   ],
   "shop_wrecked": [
     {
-      "head": "Store smashed on {street}",
-      "body": "A shop near {street} was left in pieces {when}. The owner swept until noon and opened at one. A sign in what used to be the window reads: STILL HERE."
+      "head": "Window broken on {street}",
+      "body": "A shop window near {street} was broken {when}. The owner swept until noon and opened at one. A sign in what used to be the window reads: STILL HERE."
     },
     {
-      "head": "Window, counter, clock broken in {place}",
-      "body": "Somebody took a store apart near {street} {when}. Neighbors brought brooms. The clock is stopped at the time it happened, and the owner says it stays that way."
+      "head": "Glass on the sidewalk in {place}",
+      "body": "Somebody put in a store window near {street} {when}. Neighbors brought brooms. The glazier says he can come in a week. He has said so on this block before."
     }
   ],
   "shop_robbed": [
     {
       "head": "Holdup at {street}",
-      "body": "A shopkeeper near {street} was robbed {when}. The thief was in and out before the kettle boiled. The shopkeeper finished making the tea."
+      "body": "A street seller near {street} was robbed {when}. The thief was gone before the change stopped rolling. The seller finished serving the line."
     },
     {
       "head": "Till emptied in {place}",
-      "body": "A store near {street} was held up {when}. It is the third time this year, says the owner, who now keeps two tills and will not say which is the real one."
+      "body": "Somebody selling an honest lunch near {street} was held up {when}. It is the third time this year, says the victim, who now keeps two cash boxes and will not say which is the real one."
     }
   ],
   "hero": [
@@ -118,12 +118,12 @@
   ],
   "crash": [
     {
-      "head": "Pileup snarls {place}",
-      "body": "Cars met at {street} {when}, more of them than the corner has room for. Traffic was turned around as far as the river. A bus driver read his paper twice."
+      "head": "Wreck snarls {place}",
+      "body": "A car was wrecked at {street} {when}. Traffic was turned around as far as the river. A bus driver read his paper twice."
     },
     {
       "head": "Wreck at {street}",
-      "body": "A wreck near {street} blocked traffic {when}. Two drivers blamed each other. A third blamed the city, and was believed."
+      "body": "A wreck near {street} blocked traffic {when}. Two witnesses blamed the driver. A third blamed the city, and was believed."
     }
   ]
 }

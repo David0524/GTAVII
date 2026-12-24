@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_car_cart",
+  "context": "Two bystanders, a little after: car.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "shaken",
+      "text": "There was a pretzel cart right there. Right there, a minute ago.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "relieved",
+      "text": "There's the man. He's fine. He's pricing them.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "dlg.after_body_coat",
+  "context": "Two bystanders, a little after: body.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "practical",
+      "text": "That's my good coat under there.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "gentle",
+      "text": "You want it back?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.passerby_witness",
+      "emotion": "quiet",
+      "text": "No. Leave it.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

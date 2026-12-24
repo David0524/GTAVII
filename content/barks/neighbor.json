@@ -435,6 +435,51 @@
       "context": "bad_driving",
       "emotion": "alarmed",
       "text": "Get back from the curb! It isn't a curb anymore!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Did you hear that? I heard that. Get inside!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Close the shutters! Close them! Forget the wash!"
+    },
+    {
+      "context": "shot",
+      "emotion": "whispering",
+      "text": "Turn the radio down. No. Turn it up."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Shame on you! Both of you! I know both your mothers!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Stop it! There's people eating!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "They'll be friends by Sunday. They always are."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "God help us, somebody's hurt! Bring a pillow!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Stay with me, dear. The siren's two blocks off. I know my sirens."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Who's got ice? Everybody's got ice! Bring ice!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

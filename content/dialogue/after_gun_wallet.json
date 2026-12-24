@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_gun_wallet",
+  "context": "Two bystanders, a little after: gun.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "embarrassed",
+      "text": "I had my wallet out already. Nobody even asked me.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "gentle",
+      "text": "It's good to be prepared, dear.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

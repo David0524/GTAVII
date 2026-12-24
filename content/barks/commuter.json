@@ -620,6 +620,51 @@
       "context": "bad_driving",
       "emotion": "alarmed",
       "text": "That's a curb! It's the only thing we have!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That's a shot! I'm taking the next one! The next anything!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Down the stairs! Go, go, down the stairs!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Nobody shoots before the five-forty. There's a schedule!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Hey, hey! There's a line for the bus and you're IN it!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "Two grown people. And I'm the one who'll be late."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Ooh. I felt that from here."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Are you all right? Can you hear me? Which train were you on?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Somebody's down on the sidewalk! Get the cop from the corner!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "The train can go without me. I'll stay. Go on, get help!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

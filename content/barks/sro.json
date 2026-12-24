@@ -590,6 +590,51 @@
       "context": "bad_driving",
       "emotion": "dry",
       "text": "They'll do anything to get us out of this building."
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That's a shot. I know a shot. Get off the landing!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Lock the door! Which one? All of them!"
+    },
+    {
+      "context": "shot",
+      "emotion": "dry",
+      "text": "Third floor or the street? Street. Good. Stay up here."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Ding ding! That's the round! Go home!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "I used to do that for a living. It wasn't one."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Easy, easy! The bones don't grow back at our age!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Somebody's down. Don't walk by. I been down. Don't walk by."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Get water. Not from the hall tap. Water you'd drink."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hey, buddy. What's your name? Say your name for me."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

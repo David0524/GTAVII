@@ -778,7 +778,8 @@
           "faces": "teddy_arce"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "watch": 16
     },
     {
       "mission": "mission.independence_day",

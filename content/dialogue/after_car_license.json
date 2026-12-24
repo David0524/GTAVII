@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_car_license",
+  "context": "Two bystanders, a little after: car.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "angry",
+      "text": "Did anybody get the plate?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "apologetic",
+      "text": "I got the hood ornament. It was very close.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}
