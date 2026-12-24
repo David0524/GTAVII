@@ -7,6 +7,7 @@ import { loadTerrain, heightAt } from '../../src/shared/terrain';
 import { createGroundMaterial } from '../../src/render/GroundMaterial';
 import { createStreetDecalMaterial } from '../../src/render/streetDecals';
 import { buildDressing } from '../../src/world/streets/dressing';
+import { acDrips } from '../../src/world/props';
 import { STEAM_VENTS } from '../../src/world/steamVents';
 import { edgeOpenings, loadOpenings } from '../../src/world/openings';
 import { WetMap, wetU } from '../../src/render/wetness';
@@ -20,13 +21,14 @@ await loadTerrain('/data/terrain.bin');
 const world = await (await get('world.json')).json(), streets = await (await get('streets.json')).json(), S = world.chunkSize;
 const ground = createGroundMaterial(), wall = new THREE.MeshStandardMaterial({ color: 0x8a7f72, roughness: 0.9 }), wet = new WetMap(streets);
 await ground.detail.load(renderer as never, 'high'); const decal = createStreetDecalMaterial(ground.detail); await decal.load(renderer as never, 'high'); await loadOpenings('/data/interiors/index.json'); ground.side = decal.side = q.has('two') ? THREE.DoubleSide : THREE.FrontSide;
+const furn = (await (await get('furniture.json')).json()).items as [string, number, number][], avoid = [...furn.map(([, x, z]) => ({ x, z, r: 0.35 })), ...((await (await get('parks.json')).json()).trees as number[][]).map(([x, z]) => ({ x, z, r: 0.9 }))], marks = furn.filter(([t]) => t === 'hydrant' || t === 'busstop').map(([kind, x, z]) => ({ x, z, kind: kind as 'hydrant' | 'busstop' }));
 const have = new Set<string>(), geo = (m: MeshArrays) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); if (m.facade) g.setAttribute('facade', new THREE.BufferAttribute(m.facade, 4)); g.setIndex(new THREE.BufferAttribute(m.index, 1)); return g; };
 export const extra: ((x: number, z: number, scene: THREE.Scene, sources: { data: ReturnType<typeof readChunk>; ox: number; oz: number; key: string }[]) => Promise<void> | void)[] = [];
 const fresh: { data: ReturnType<typeof readChunk>; ox: number; oz: number; key: string }[] = [];
 async function around(x: number, z: number, r = 130) {
   for (const c of world.chunks) { const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S; if (have.has(c.key) || Math.abs(x - ox) > S / 2 + r || Math.abs(z - oz) > S / 2 + r) continue; have.add(c.key);
     const data = readChunk(await (await get(`chunks/${c.key}.bin`)).arrayBuffer()), m = buildChunk(data, S, (a, b) => heightAt(ox + a, oz + b), ox, { oz });
-    const g = new THREE.Mesh(geo(m.ground), ground), b = new THREE.Mesh(geo(m.buildings), wall); for (const o of [g, b]) { o.position.set(ox, 0, oz); o.receiveShadow = o.castShadow = true; scene.add(o); } { const t0 = performance.now(), d = buildDressing(data, S, (a, b) => heightAt(ox + a, oz + b), ox, oz, { streets, vents: STEAM_VENTS.filter((v) => v.kind === 'manhole'), openings: edgeOpenings }); console.log('TSLinfo', c.key, `${(performance.now() - t0) | 0} ms, curb ${d.curb.index.length / 3} tris, decals ${d.decals.index.length / 3}`, JSON.stringify(d.counts));
+    const g = new THREE.Mesh(geo(m.ground), ground), b = new THREE.Mesh(geo(m.buildings), wall); for (const o of [g, b]) { o.position.set(ox, 0, oz); o.receiveShadow = o.castShadow = true; scene.add(o); } { const t0 = performance.now(), d = buildDressing(data, S, (a, b) => heightAt(ox + a, oz + b), ox, oz, { streets, avoid, marks, drips: acDrips, ground: m.ground, vents: STEAM_VENTS.filter((v) => v.kind === 'manhole'), openings: edgeOpenings }); console.log('TSLinfo', c.key, `${(performance.now() - t0) | 0} ms, curb ${d.curb.index.length / 3} tris, decals ${d.decals.index.length / 3}`, JSON.stringify(d.counts));
       const cg = new THREE.Mesh(geo(d.curb), ground), dg = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3], ['decal', 4]] as const) dg.setAttribute(k, new THREE.BufferAttribute(d.decals[k], n)); dg.setIndex(new THREE.BufferAttribute(d.decals.index, 1));
       const dm = new THREE.Mesh(dg, decal); dm.renderOrder = 1; for (const o of [cg, dm]) { o.position.set(ox, 0, oz); o.receiveShadow = true; scene.add(o); } }
     fresh.push({ data, ox, oz, key: c.key }); }

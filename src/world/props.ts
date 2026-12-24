@@ -107,9 +107,12 @@ class UVGeo {
   finish(): MeshArrays { return { position: new Float32Array(this.p), normal: new Float32Array(this.n), color: new Float32Array(this.c), index: new Uint32Array(this.idx), uv: new Float32Array(this.uv) }; }
 }
 
+/** Window air conditioners of the last chunk built, chunk-local [x, z, outward x, outward z]*: the street under them is dripped on (streets/dressing.ts). */
+export const acDrips: number[] = [];
+
 /** `roof` hears what was put on each roof (tests, tools). */
 export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, roof?: (b: BuildingRec, top: number, bulkhead: Bulkhead | null, tanks: TankSpec[]) => void): { props: MeshArrays; detail: MeshArrays[]; spill: MeshArrays; marquee: MeshArrays; windows: Float32Array } {
-  const g = new Geo();
+  const g = new Geo(); acDrips.length = 0;
   /** residential street windows, floors 2-5, on the shader's grid (sim's leaning peds): [x, y, z, yaw, buildingId, floor] chunk-local */
   const win: number[] = [];
   const dq = [new Geo(), new Geo(), new Geo(), new Geo()];
@@ -206,6 +209,7 @@ export function buildProps(data: ChunkData, hf: HeightFn, cuts = false, roof?: (
             continue;
           }
           const sx = x0 + ux * s + wx * 0.24, sz = z0 + uz * s + wz * 0.24;
+          if (f < 9) acDrips.push(sx, sz, wx, wz);
           D(sx, sz, 'ac unit').box(sx, gAvg + (f + sill) * floorH + 0.2, sz, 0.3, 0.2, 0.26, uxs, uzs, [0.22, 0.21, 0.19], true);
         }
       }

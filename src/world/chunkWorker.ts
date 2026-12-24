@@ -3,7 +3,8 @@ import { readChunk } from '../shared/chunkFormat';
 import { buildChunk, type ChunkMeshes, type MeshArrays } from './meshBuilder';
 import { loadTerrain, heightAt } from '../shared/terrain';
 import { loadOpenings, edgeOpenings, unitDoorNear, unitFloorsIn } from './openings';
-import { buildDressing, type Avoid, type Dressing, type DressStreet } from './streets/dressing';
+import { acDrips } from './props';
+import { buildDressing, type Avoid, type Dressing, type DressStreet, type Mark } from './streets/dressing';
 import { STEAM_VENTS } from './steamVents';
 import { applyHeroCuts, type HeroCut, type CutShell } from './heroCut';
 
@@ -15,7 +16,7 @@ export type ChunkResponse = { ok: true; mesh: ChunkMeshes; parseMs: number; hero
 const transfer = (m: MeshArrays) => [m.position.buffer, m.normal.buffer, m.color.buffer, m.index.buffer, ...(m.uv ? [m.uv.buffer] : []), ...(m.facade ? [m.facade.buffer] : []), ...(m.wallAO ? [m.wallAO.buffer] : [])];
 
 /** the streets and what stands on them, sent once before the first chunk; without it chunks come undressed */
-export interface DressInit { dress: { streets: DressStreet[]; avoid: Avoid[] } }
+export interface DressInit { dress: { streets: DressStreet[]; avoid: Avoid[]; marks?: Mark[] } }
 let dress: DressInit['dress'] | null = null;
 
 self.onmessage = async (ev: MessageEvent<ChunkRequest | DressInit>) => {
@@ -30,7 +31,7 @@ self.onmessage = async (ev: MessageEvent<ChunkRequest | DressInit>) => {
     const ox = (i + 0.5) * chunkSize, oz = (j + 0.5) * chunkSize;
     const mesh = buildChunk(data, chunkSize, (x, z) => heightAt(ox + x, oz + z), ox, { oz, openings: interiorsUrl ? edgeOpenings : undefined, doorNear: interiorsUrl ? unitDoorNear : undefined, floors: interiorsUrl ? unitFloorsIn : undefined });
     const cut = heroCuts?.length ? applyHeroCuts(mesh, heroCuts, ox, oz) : null;
-    const dressing = dress ? buildDressing(data, chunkSize, (x, z) => heightAt(ox + x, oz + z), ox, oz, { ...dress, vents: STEAM_VENTS.filter((v) => v.kind === 'manhole'), openings: interiorsUrl ? edgeOpenings : undefined }) : null;
+    const dressing = dress ? buildDressing(data, chunkSize, (x, z) => heightAt(ox + x, oz + z), ox, oz, { ...dress, drips: acDrips, ground: mesh.ground, vents: STEAM_VENTS.filter((v) => v.kind === 'manhole'), openings: interiorsUrl ? edgeOpenings : undefined }) : null;
     const msg: ChunkResponse = { ok: true, mesh, parseMs: performance.now() - t0, heroes: cut?.heroes, heroShell: cut?.shell, dressing };
     (self as unknown as Worker).postMessage(msg, [...(dressing ? [dressing.curb.position.buffer, dressing.curb.normal.buffer, dressing.curb.facade!.buffer, dressing.curb.index.buffer, ...Object.values(dressing.decals).map((a) => a.buffer)] : []), ...(cut?.shell ? [cut.shell.position.buffer, cut.shell.index.buffer] : []), ...transfer(mesh.buildings), ...transfer(mesh.ground), ...transfer(mesh.buildingsLod1), ...transfer(mesh.props), ...mesh.detail.flatMap(transfer), ...transfer(mesh.spill), ...transfer(mesh.marquee), ...transfer(mesh.plugs), mesh.windows.buffer] as Transferable[]);
   } catch (e) {

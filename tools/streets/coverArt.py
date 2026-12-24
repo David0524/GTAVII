@@ -52,7 +52,45 @@ h = ring(0.33, 0.47, 0.02) * 1.0 + (1 - st(0.27, 0.29, r)) * 0.8; h *= 1 - 0.8 *
 wob = 0.008 * field(3, 1.6, 40) + 0.0012 * field(20, 0.8); e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) + wob; body = st(0.022, 0.034, e); tar = st(0.012, 0.024, e) * (1 - st(0.045, 0.07, e + 0.4 * wob))
 save('7_patch', body * 0.5 + tar * 0.45, np.clip(0.30 + 0.03 * wear + 0.02 * grit - 0.19 * tar, 0.05, 1), np.maximum(body * 0.94, tar), 1.6, 0.012, 1.5)
 wave = lambda lo, hi, sl: (lambda q: q / q.std())(np.fft.ifft(np.fft.fft(rng.normal(size=M)) * np.where((np.abs(np.fft.fftfreq(M) * M) >= lo) & (np.abs(np.fft.fftfreq(M) * M) < hi), np.maximum(np.abs(np.fft.fftfreq(M) * M), 1) ** -sl, 0)).real)[None, :]
-c = 0.10 * wave(1, 14, 1.6); w = 0.12 + 0.03 * wave(2, 40, 1.0); s = 1 - st(0.8, 1, np.abs(cy - c) / np.maximum(w, 0.03)); save('8_tar', s, 0.10 + 0.02 * wear * s, s, 0.3, 0.003, 1.5)
+# a thin crack that forks, with tar run into only some of it: broad and glossy where filled, a dark hairline where not
+fill = st(-0.1, 0.5, field(2, 1.7, 14)); a = np.zeros_like(r); lum = np.full_like(r, 0.05)
+def crack_(g, on, w0): # where the smooth field g crosses zero: a line of even width however it turns
+    global a, lum
+    gx, gy = (np.roll(g, -1, 1) - np.roll(g, 1, 1)) * M / 2, (np.roll(g, -1, 0) - np.roll(g, 1, 0)) * M / 2; d = np.abs(g) / np.maximum(np.hypot(gx, gy), 0.35)
+    hair = (1 - st(0.002, 0.0065, d)) * on * 0.85; w = (0.006 + 0.017 * fill * (1 + 0.25 * field(6, 1.0, 40))) * w0; tarred = (1 - st(np.maximum(w - 0.004, 0), w + 0.003, d)) * st(0.15, 0.4, fill) * on
+    a = np.maximum(a, np.maximum(hair, tarred)); lum = np.where(tarred > 0.3, 0.085 + 0.02 * wear, lum)
+bend = cy + 0.05 * field(1, 2.6, 9) + 0.0036 * field(8, 1.4, 44); crack_(bend, np.ones_like(r), 1.0)
+for x0, dr, ln in ((0.2, 1, 0.34), (0.5, -1, 0.3), (0.74, 1, 0.22)): # forks leave it at a slant and die out
+    q = np.clip((X - x0) / ln, 0, 1); crack_(bend - dr * (X - x0) * 0.9 + 0.0036 * field(7, 1.4, 44), ((X > x0) & (q < 1)) * st(1.0, 0.55, q), 0.55)
+a *= np.abs(cy) < 0.47; save('8_tar', a, np.clip(lum, 0.02, 1), a, 0.9, 0.003, 0.8)
 e = 0.33 + 0.05 * field(2, 1.8, 24) + 0.004 * field(20, 0.7) - r; pit = st(0, 0.05, e); stones = field(30, 0.2, 120); save('9_pothole', 1 - pit + 0.10 * stones * pit, np.clip(0.20 - 0.09 * st(0.0, 0.03, e) * (1 - st(0.05, 0.1, e)) + 0.05 * stones * pit, 0.03, 1), st(-0.03, 0.0, e), 0.7, 0.045, 1.2)
 e = 0.30 + 0.08 * field(2, 1.9, 60) - r * 0.95; run = field(5, 1.0); save('10_stain', np.zeros_like(r), 0.12 + 0.03 * run, st(-0.02, 0.24, e) * (0.62 + 0.08 * run) * st(0.5, 0.42, r), 1.2, 0)
 h = ring(0.42, 0.49, 0.01) + (1 - st(0.40, 0.41, r)) * (0.35 + 0.5 * (st(0.3, 0.5, np.cos(th * 8)) * (r > 0.12) * (r < 0.36)) + 0.5 * (1 - st(0.08, 0.09, r))); save('11_chute', h, iron(h), 1 - st(0.488, 0.497, r), 0.42, 0.006)
+
+# 12 soot at the foot of a wall: repeats every 2 m along x, the wall at the picture's top (v 1), ragged where it thins out
+v1 = 1 - Y; reach = 0.45 + 0.13 * wave(1, 12, 1.0) + 0.06 * field(5, 1.0); save('12_soot', np.zeros_like(r), 0.10 + 0.02 * run, np.clip(st(1 - reach - 0.4, 0.93, v1) * (0.74 + 0.14 * field(4, 0.9)), 0, 0.92) * st(0, 0.06, v1), 2, 0)
+def blobs(n, rad, spread, lo=0.4, power=1.0): # scattered soft-edged spots, denser in the middle
+    o = np.zeros((M, M))
+    for _ in range(n):
+        q = spread * rng.random() ** power; t = rng.random() * 2 * np.pi; px, py = (0.5 + q * np.cos(t)) * M, (0.5 + q * np.sin(t)) * M; R0 = rad * M * (0.55 + 0.9 * rng.random() ** 2); b = int(R0 * 1.8) + 2; xa, xb, ya, yb = int(max(0, px - b)), int(min(M, px + b)), int(max(0, py - b)), int(min(M, py + b)); yy, xx = np.mgrid[ya:yb, xa:xb]
+        th_ = np.arctan2(yy - py, xx - px); R1 = R0 * (1 + 0.16 * np.sin(2 * th_ + t) + 0.1 * np.sin(3 * th_ + 5 * t)); o[ya:yb, xa:xb] = np.maximum(o[ya:yb, xa:xb], np.clip((R1 - np.hypot(xx - px, yy - py)) / (R0 * 0.35 + 1), 0, 1) * (lo + (1 - lo) * rng.random()))
+    return o
+# 13 drips: a dark core of rust and lime under an air conditioner, splashes round it. 14 trodden gum, black, 1.2 m of it
+core = st(0.0, 0.2, 0.16 + 0.04 * field(2, 1.6, 30) - r); dr = np.maximum(blobs(90, 0.013, 0.36, 0.3, 0.8), core * 0.75); halo = st(0.14, 0.17, r + 0.02 * field(3, 1.4, 30)) * (1 - st(0.17, 0.22, r + 0.02 * field(3, 1.4, 30)))
+save('13_drips', np.zeros_like(r), np.where(halo * 0.5 > dr, 0.5, 0.11 + 0.02 * run), np.maximum(dr * 0.8, halo * 0.3), 0.8, 0)
+gm = blobs(46, 0.0125, 0.46, 0.55, 0.75); save('14_gum', gm * 0.4, np.clip(0.075 + 0.05 * rng.random() + 0.01 * run, 0.03, 1), gm * 0.85, 1.2, 0.001)
+# 15 worn patch: no outline, edges feathered into the old road, sagging in the middle. 16 sawn patch: straight edges, a hairline joint, one side lipped with tar
+wob = 0.030 * field(2, 1.7, 30) + 0.006 * field(12, 0.9); e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) + wob - 0.02; body = st(0.0, 0.075, e); save('15_patch_worn', 1 - 0.8 * st(0.0, 0.28, e), np.clip(0.30 + 0.05 * wear + 0.02 * grit + 0.05 * st(0.1, 0.0, e), 0.05, 1), body * (0.80 + 0.08 * field(4, 1.0)), 1.6, 0.014, 3)
+e = 0.5 - np.maximum(np.abs(cx), np.abs(cy)) - 0.006 + 0.0012 * field(8, 1.0); joint = st(0, 0.003, e) * (1 - st(0.005, 0.009, e)); side = st(0.012, 0.0, np.abs(0.5 + cx + 0.0 - 0.012 - 0.007 * wave(2, 40, 0.9).T)) ; save('16_patch_sawn', 1 - joint - 0.5 * st(0.0, 0.22, e), np.clip(0.30 + 0.028 * wear + 0.025 * grit - 0.24 * np.maximum(joint, side), 0.04, 1), np.maximum(st(0, 0.004, e) * 0.95, side * 0.9), 1.6, 0.010, 1.0)
+# 17 trodden paper, matchbooks and butts   18 leaves gone flat and brown
+def scraps(n, w, h_, tones):
+    a_, l_ = np.zeros((M, M)), np.full((M, M), 0.3)
+    for _ in range(n):
+        px, py, t, ww, hh, tone = rng.random() * M, (0.5 + 0.4 * (rng.random() - 0.5) * 2) * M, rng.random() * np.pi, w * M * (0.5 + rng.random()), h_ * M * (0.5 + rng.random()), rng.choice(tones); u_, v_ = (X * M - px) * np.cos(t) + (Y * M - py) * np.sin(t), -(X * M - px) * np.sin(t) + (Y * M - py) * np.cos(t)
+        near_ = (np.abs(u_) < ww) & (np.abs(v_) < hh); m_ = near_ & (np.maximum(np.abs(u_) / ww, np.abs(v_) / hh) < 0.86 + 0.09 * tear); a_[m_] = 1; l_[m_] = tone * (0.82 + 0.1 * run[m_] + 0.12 * np.sign(u_[m_] - ww * (rng.random() - 0.5)))
+    return a_, l_
+tear = field(18, 0.6, 160); a1, l1 = scraps(9, 0.045, 0.032, [0.42, 0.34, 0.5, 0.26]); a2, l2 = scraps(34, 0.014, 0.0035, [0.5, 0.36, 0.3]); save('17_scraps', np.maximum(a1, a2), np.clip(np.where(a2 > 0, l2, l1), 0.04, 0.6), np.maximum(a1, a2) * 0.96, 1.4, 0.002)
+a_, l_ = np.zeros((M, M)), np.full((M, M), 0.2)
+for _ in range(34): # an ellipse nipped to a point at both ends, with a midrib
+    px, py, t, L_ = rng.random() * M, (0.5 + 0.38 * (rng.random() - 0.5) * 2) * M, rng.random() * np.pi, M * (0.022 + 0.022 * rng.random()); u_, v_ = ((X * M - px) * np.cos(t) + (Y * M - py) * np.sin(t)) / L_, (-(X * M - px) * np.sin(t) + (Y * M - py) * np.cos(t)) / L_; m_ = (np.abs(u_) < 1) & (np.abs(v_) < 0.55 * (1 - u_ ** 2) * (1 + 0.12 * np.sin(u_ * 9 + t))); a_[m_] = 1; l_[m_] = (0.12 + 0.16 * rng.random()) * np.where(np.abs(v_[m_]) < 0.04, 1.35, 1)
+save('18_leaves', a_, np.clip(l_ * (1 + 0.1 * run), 0.03, 1), a_ * 0.95, 1.2, 0.002)
