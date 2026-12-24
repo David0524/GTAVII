@@ -27,7 +27,7 @@ export interface AsyncLinks {
   pending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
-  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
+  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; /** the last 32 links as [ms, material @ object], for probes */ recent: [number, string][]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
 type Pl = { usedTimes?: number };
@@ -43,7 +43,7 @@ const STALE_MS = 15_000;
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0 };
+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0, recent: [] };
   const inFlight = new Map<Promise<unknown>, number>();
   type Entry = { ro: unknown; pl: Pl | undefined; layouts: [object, unknown][] };
   const queue: Entry[] = [];
@@ -115,6 +115,8 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     try { link(ro); } finally { if (pl && cur !== pl) r.pipeline = cur; }
   };
   const link = (ro: unknown) => {
+    const nm = ro as { material?: THREE.Material; object?: THREE.Object3D };
+    stats.recent.push([Math.round(performance.now()), `${nm.material ? nm.material.name || nm.material.type : '?'} @ ${nm.object?.name || nm.object?.parent?.name || '?'}`]); if (stats.recent.length > 32) stats.recent.shift();
     if (parallel()) {
       const ps: Promise<unknown>[] = [], pl = (ro as { pipeline?: Pl }).pipeline;
       try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }

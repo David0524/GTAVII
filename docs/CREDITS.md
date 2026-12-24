@@ -4,7 +4,9 @@ This file starts with the exteriors stream. Other streams keep their own source 
 
 ## Exteriors (content/exteriors/materials.json)
 
-All CC0 1.0 (public domain dedication); credit given as courtesy.
+Sign-letter shapes (src/world/exteriors/glyphs.ts, Penn Station's canopy): outlines of Liberation Sans Bold, SIL Open Font License 1.1.
+
+The material sets below are all CC0 1.0 (public domain dedication); credit given as courtesy.
 
 | Set id | Source | Author(s) | Licence |
 |---|---|---|---|
@@ -28,7 +30,8 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Used for | Source | Author | Licence |
 |---|---|---|---|
 | London plane leaves | ambientCG "LeafSet010" (ambientcg.com/a/LeafSet010) | ambientCG (Lennart Demes) | CC0 |
-| American elm leaves | ambientCG "LeafSet014" | ambientCG | CC0 |
+| streets ground layers (public/textures/streets/0..3) | ambientCG "Asphalt015", "Asphalt031", "PavingStones070" (ambientcg.com); layers 4 and 5 and every cover_* picture are drawn by tools/streets/groundTextures.py and coverArt.py | ambientCG (Lennart Demes) | CC0 |
+| American elm leaves, privet hedges | ambientCG "LeafSet014" | ambientCG | CC0 |
 | Honey locust leaflets | ambientCG "LeafSet002" | ambientCG | CC0 |
 | Pin oak leaves | ambientCG "LeafSet016" | ambientCG | CC0 |
 | London plane bark | ambientCG "Bark009" | ambientCG | CC0 |
@@ -43,3 +46,5 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Litter drift: dried leaves | ambientCG "LeafSet030" | ambientCG | CC0 |
 | Litter drift: torn cardboard | ambientCG "CardboardSet001" | ambientCG | CC0 |
 | Litter drift: newspaper and paper scraps | ambientCG "Paper001", "Paper002", "Paper003", "Paper005" | ambientCG | CC0 |
+| Flower beds: marigold-like and vinca bedding plants | Poly Haven "flower_gazania", "periwinkle_plant" (texture scans) | Poly Haven | CC0 |
+| Ivy on park rails and lamp bases | ambientCG "LeafSet017" | ambientCG | CC0 |

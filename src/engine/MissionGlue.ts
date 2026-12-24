@@ -106,7 +106,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     notify: (text) => d.ui.emit('notify', { kind: 'toast', text }),
     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
-    missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', e); },
+    missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', { ...e, cash: e.cash === undefined ? undefined : e.cash / 100 }); }, // the runtime counts cents, the card dollars ("Your cut $38,000" for M3's $380)
     addMoney: d.addMoney, waitTo: d.waitTo,
     missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
     missionLines: () => d.gameplay()?.missionLines() ?? [],

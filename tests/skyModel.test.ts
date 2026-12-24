@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { preetham, hemisphereMean, luminance } from '../src/world/skyModel';
+import { clearSkyFill, preetham, hemisphereMean, luminance } from '../src/world/skyModel';
 
 const P = { turbidity: 6, rayleigh: 1.6, mieCoefficient: 0.012, mieDirectionalG: 0.9 };
 const mean = (el: number) => {
@@ -22,4 +22,16 @@ describe('analytic sky (CPU Preetham, the HDRI level reference)', () => {
     preetham(0.99, 0.1, 0, 1, 0.05, 0, P, o);
     assert.ok(zen[2] / zen[0] > o[2] / o[0]);
   });
+});
+
+it('sunTint: noon is near white, a low sun turns gold then orange, never bluer than it was', async () => {
+  const { sunTint } = await import('../src/world/skyModel'); let last = 1;
+  const noon = sunTint(69).slice(), seven = sunTint(14.6).slice(); assert.ok(noon[2] > 0.84); assert.ok(Math.abs(seven[1] - 0.8) < 0.02 && Math.abs(seven[2] - 0.5) < 0.02);
+  for (const el of [80, 60, 40, 25, 15, 10, 6, 3, 0, -3]) { const b = sunTint(el)[2]; assert.ok(b <= last + 1e-9 && b > 0.1); last = b; }
+});
+
+it('the sky\'s light only falls after a late sun, and turns blue before the lamps have it', () => {
+  const E = (el: number) => { const f = clearSkyFill(el); return (f.rgb[0] * 0.2126 + f.rgb[1] * 0.7152 + f.rgb[2] * 0.0722) * f.level; };
+  for (let el = 11; el > -20; el -= 0.25) assert.ok(E(el) <= E(el + 0.25) * 1.001, `rises at ${el}: ${E(el + 0.25)} ${E(el)}`);
+  assert.ok(Math.abs(E(60) - 1.159) < 0.01); const c = clearSkyFill(0).rgb; assert.ok(c[2] / c[0] > 1.8); const n = clearSkyFill(45).rgb; assert.ok(n[2] / n[0] < 1.45);
 });
