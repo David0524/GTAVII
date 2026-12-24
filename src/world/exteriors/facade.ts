@@ -51,6 +51,8 @@ export interface FaceSpec {
   trade?: number;
   /** shop storey: one store holds the whole front; every window without a door of its own shows this kind (SHOP_KIND_ID) */
   shopKind?: number;
+  /** shop storey: how each bay's shop is dressed, by bay index (absent: the kit's own striped awnings and shut gates) */
+  dress?: ShopDress[];
   /** shop storey: these bays (by index) carry a name board of the area's own: no stock board, no planned sign */
   named?: number[];
   /** shop storey: these bays (by index) are freight entrances, level with the sidewalk: steel doors, no glass, no shop sign or awning */
@@ -67,6 +69,9 @@ export interface FaceSpec {
   /** bay indices that project as shallow oriels on storeys marked `oriel` */
   oriels?: number[];
 }
+export interface ShopDress { /** 'plain' canvas of one color, 'metal' a fixed sheet-metal canopy */ awning?: 'none' | 'stripe' | 'plain' | 'metal'; color?: [number, number, number];
+  /** a roll-down gate stopped this high over the sidewalk (m); 0 shut. Only over a window without a door or a live room */ gate?: number; /** the show window painted over from inside, in this color */ painted?: [number, number, number];
+  /** what the window shows (a SHOP_KIND_ID) where neither a door nor interiors' index says */ kind?: number }
 export interface BuildingSpec {
   /** a long low building with a row of shops: each shop (two bays) paints its own front in the next of these */
   enamels?: [number, number, number][];
@@ -509,6 +514,7 @@ function cardAt(k: Kit, s: number, kind: number, c: number): number {
 let ENAMELS: [number, number, number][] | null = null; // the building's `enamels`, likewise
 let QUIET: [number, number] | null = null; // the face's `quiet` stretch, while its shop storey is built
 let NAMED: number[] = [];
+let DRESS: ShopDress[] | null = null; // the face's `dress`, while its shop storey is built
 let OPEN: number[] = [];
 let FREIGHT: number[] = []; // the face's `freight` bays, while its shop storey is built
 /** a freight entrance from pier to pier: a roll-down door or a pair of steel leaves 22 cm deep, iron guards on the corners the trucks and racks
@@ -626,7 +632,8 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // a door bay gets a door leaf + transom in place of the bulkhead and lower glass.
     const E = entries?.[i] ?? null, unit = !!E?.unit, door = E?.door ?? null;
     const lit = quiet || ((i + phase) * 7) % 3 !== 1, // two bays in three open with the lights up at 20:50; the rest shut, display lit
-      gated = !unit && !door && !lit && (i + phase) % 2 === 1, seed = ((i * 0.618 + salt) % 1); // salted per building and face: bay i of every shop front no longer shares a layout
+      D = DRESS?.[i], half = !unit && !door ? D?.gate : undefined, painted = !unit && !door ? D?.painted : undefined,
+      gated = !unit && !door && (half !== undefined ? half < 0.05 : !D && !lit && (i + phase) % 2 === 1), seed = ((i * 0.618 + salt) % 1); // salted per building and face: bay i of every shop front no longer shares a layout
     const gTop = h - 1.75, mid = (a + b) / 2, hw = (b - a) / 2;
     // shopRoomNode sizes its room to the glass (sill at uv y 0, top passed in vertex blue): the transom included
     const ry = 0.55, gTopUV = h - 1.05 - ry;
@@ -663,9 +670,11 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.grime = 0.6;
     k.box('shopfront', a, b, gTop, gTop + 0.08, glassD, glassD + 0.06, ['back']);
     if (b - a > 2.4 && !door) k.box('shopfront', mid - 0.04, mid + 0.04, 0.55, h - 1.05, glassD, glassD + 0.06, ['back']);
-    if (gated) {
-      // roll-down steel gate, pulled down for the night, its box under the fascia and side guides
-      k.grime = 0.85; k.box('gate', a, b, 0.0, h - 1.2, -0.06, -0.02, ['back']);
+    if (painted) { k.col = painted; k.grime = 0.9; k.wall('paint', a, b, 0.55, gTop, glassD + 0.008, [0.8, 0.72, 1, 0.92]); k.col = null; k.grime = 0.6; } // whitewash or old enamel over the plate glass, the transom left clear
+    if (gated || half !== undefined) {
+      // roll-down steel gate, pulled down for the night (or stopped halfway by someone at work), its box under the fascia and side guides
+      const foot = gated ? 0 : Math.min(half!, h - 1.6); if (foot) { k.grime = 0.6; k.box('iron', a + 0.05, b - 0.05, foot - 0.06, foot, -0.07, -0.01, []); }
+      k.grime = 0.85; k.box('gate', a, b, foot, h - 1.2, -0.06, -0.02, ['back']);
       k.grime = 0.6; k.box('iron', a - 0.03, b + 0.03, h - 1.2, h - 1.0, -0.06, 0.05, ['back']);
       k.box('iron', a, a + 0.05, 0.0, h - 1.2, -0.07, 0.0, ['back']); k.box('iron', b - 0.05, b, 0.0, h - 1.2, -0.07, 0.0, ['back']);
     }
@@ -677,7 +686,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.rgb = null; k.uvMap = null;
     }
     // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
-    if (!gated && !quiet && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
+    if (!gated && !painted && !quiet && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
       const cards = (i + Math.round(L)) % 3 === 0 ? 2 : 1;
       for (let c = 0; c < cards; c++) {
         const e = cardAt(k, mid, E?.kindId ?? 0, c), cw = 0.42 + ((i + c) % 3) * 0.06, cy0 = 0.72 + ((i * 3 + c) % 4) * 0.12;
@@ -690,7 +699,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     }
     if (gated) {
       // (gate drawn above)
-    } else if (!quiet && i % 3 === 2) {
+    } else if (!quiet && !painted && i % 3 === 2) {
       // a neon in the window (neon atlas: 2 × 4 tiles; the gas colour in the vertex colour), on the glass
       const opts = NEON_BY_KIND[E?.kindId ?? 0] ?? [2], e = opts[(i + Math.round(L * 3)) % opts.length], nw = Math.min(1.4, b - a - 0.4), nh = nw / 2, n0 = mid - nw / 2, ny0 = 1.35;
       const gas: [number, number, number][] = [[1.0, 0.16, 0.12], [0.25, 0.45, 1.0], [1.0, 0.3, 0.7], [0.3, 1.0, 0.45], [1.0, 0.62, 0.18]];
@@ -700,14 +709,15 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       // hand-painted gold-leaf lettering on the plate glass (atlas row by bay), just proud of the glass
       // only the trade the bay really is (interiors' kind): the live-unit boards showed SHOE REPAIR on a beauty parlor
       const row = LETTER_ROW[E?.kindId ?? 0] ?? -1, lw = Math.min(b - a - 0.3, 2.6), l0 = mid - lw / 2, ly0 = 1.55, lh = lw / 8;
-      if (row >= 0 && b - a > 1.6) { k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
+      if (row >= 0 && !painted && b - a > 1.6) { k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
       k.wall('lettering', l0, l0 + lw, ly0, ly0 + lh, glassD + 0.004); k.rgb = null; k.uvMap = null; }
       // both street tiers draw it (Ultra swaps tiers with distance: an awning must not pop in); half the shops have one, a stair door never
-      if (!quiet && b - a > 2 && (i + phase) % 2 === 0) {
+      if (!quiet && b - a > 2 && (D?.awning ? D.awning !== 'none' : (i + phase) % 2 === 0)) {
       // canvas awning on iron arms, rolled out (striped canvas: rgb = stripe colour)
       const ya = h - 1.05, out = 1.25, drop = 0.55;
       const pal: [number, number, number][] = [[0.32, 0.07, 0.05], [0.08, 0.2, 0.12], [0.09, 0.1, 0.2], [0.35, 0.22, 0.05]];
-      k.rgb = pal[((i + phase) >> 1) % pal.length]; k.uvMap = (s2, y, d) => [s2 - a, y + d];
+      k.rgb = D?.color ?? pal[((i + phase) >> 1) % pal.length]; const one = D?.awning === 'plain' || D?.awning === 'metal'; k.uvMap = (s2, y, d) => [one ? 0.03 + ((s2 - a) / (b - a)) * 0.1 : s2 - a, y + d]; // (one color: every point falls in the shader's first stripe)
+      if (D?.awning === 'metal') { k.col = k.rgb; k.rgb = null; k.uvMap = null; k.grime = 0.85; k.box('paint', a, b, ya - 0.2, ya - 0.06, 0.05, 0.95, ['back'], 1, 0.6); k.col = null; k.grime = 0.6; k.bar('iron', [a + 0.1, h - 0.3, 0.17], [a + 0.1, ya - 0.06, 0.9], 0.03); k.bar('iron', [b - 0.1, h - 0.3, 0.17], [b - 0.1, ya - 0.06, 0.9], 0.03); continue; } // a flat tin canopy on two rods
       k.strip('awning', [[a, ya, 0.05], [b, ya, 0.05]], [[a, ya - drop, out], [b, ya - drop, out]], true);
       k.strip('awning', [[a, ya - drop, out], [b, ya - drop, out]], [[a, ya - drop, 0.05], [b, ya - drop, 0.05]], true); // underside (dark)
       k.wall('awning', a, b, ya - drop - 0.25, ya - drop, out);
@@ -930,7 +940,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           const kindId = kinds[b];
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
-        QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? []; NAMED = face.named ?? []; OPEN = face.freightOpen ?? [];
+        QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null; FREIGHT = face.freight ?? []; NAMED = face.named ?? []; DRESS = face.dress ?? null; OPEN = face.freightOpen ?? [];
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.265, footAt(k, 0), f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.265, L, footAt(k, L), f.h, 0, [0.72, 0.72, 0.9, 0.9]);
@@ -1189,7 +1199,7 @@ export function bayKinds(spec: BuildingSpec, fI: number, live: BayEntry[] | null
   let prev = 0;
   return Array.from({ length: e.length - 1 }, (_, b) => {
     const known = live?.[b]?.kindId ?? face.doors?.find((d) => d.s >= e[b] && d.s < e[b + 1])?.kindId ?? face.shopKind ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
-    return (prev = face.trade ?? (known || fallbackShopKind((b * 0.618 + salt) % 1, prev)));
+    return (prev = face.trade ?? (known || face.dress?.[b]?.kind || fallbackShopKind((b * 0.618 + salt) % 1, prev)));
   });
 }
 
