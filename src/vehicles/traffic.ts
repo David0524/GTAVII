@@ -1,3 +1,4 @@
+import { shadeInHaze } from '../render/additive';
 import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
@@ -740,7 +741,7 @@ let trafficShadow: THREE.MeshBasicNodeMaterial | null = null;
 /** The share tiers' traffic contact shadow: black, alpha from the drawn mesh's own bake, faded per instance. */
 function sharedTrafficShadow() {
   if (!trafficShadow) {
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
     m.colorNode = vec4(0, 0, 0, (objTextureNode() as { a: unknown }).a as never);
     fadeMask(m);
     m.name = 'veh-shared-traffic-shadow'; m.userData.pinBuilds = true;
