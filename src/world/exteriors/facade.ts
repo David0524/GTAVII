@@ -41,8 +41,10 @@ export interface FaceSpec {
   shopEdges?: number[];
   /** shop storey: doors at these places along the face (m from a), e.g. the interiors index's street doors */
   doors?: { s: number; w: number; kindId?: number }[];
-  /** shop storey: no awnings, painted boards or roll-down shutters between these two places (m from a): an entrance with its own architecture stands there */
+  /** shop storey: no awnings, painted boards, window cards, neon or roll-down shutters between these two places (m from a): an entrance with its own architecture stands there */
   quiet?: [number, number];
+  /** shop storey: one tenant along the whole face (a SHOP_KIND_ID): every bay shows its rooms, not a street of small shops */
+  trade?: number;
   /** mansard hips at the start / end corner (street corner) */
   hipA?: boolean; hipB?: boolean;
   /** party walls: exposed from this height (the neighbour's roof) */
@@ -556,7 +558,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.rgb = null; k.uvMap = null;
     }
     // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
-    if (!gated && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
+    if (!gated && !quiet && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
       const cards = (i + Math.round(L)) % 3 === 0 ? 2 : 1;
       for (let c = 0; c < cards; c++) {
         const co = CARDS_BY_KIND[E?.kindId ?? 0] ?? [0, 1, 2, 3], e = co[(i * 5 + Math.round(L * 7) + c) % co.length], cw = 0.42 + ((i + c) % 3) * 0.06, cy0 = 0.72 + ((i * 3 + c) % 4) * 0.12;
@@ -569,13 +571,13 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     }
     if (gated) {
       // (gate drawn above)
-    } else if (i % 3 === 2) {
+    } else if (!quiet && i % 3 === 2) {
       // a neon in the window (neon atlas: 2 × 4 tiles; the gas colour in the vertex colour), on the glass
       const opts = NEON_BY_KIND[E?.kindId ?? 0] ?? [2], e = opts[(i + Math.round(L * 3)) % opts.length], nw = Math.min(1.4, b - a - 0.4), nh = nw / 2, n0 = mid - nw / 2, ny0 = 1.35;
       const gas: [number, number, number][] = [[1.0, 0.16, 0.12], [0.25, 0.45, 1.0], [1.0, 0.3, 0.7], [0.3, 1.0, 0.45], [1.0, 0.62, 0.18]];
       k.rgb = gas[(i * 3 + e) % gas.length]; k.uvMap = (s2, y) => [(e % 2) * 0.5 + ((s2 - n0) / nw) * 0.5, 1 - (Math.floor(e / 2) + 1) * 0.25 + ((y - ny0) / nh) * 0.25];
       k.wall('neon', n0, n0 + nw, ny0, ny0 + nh, glassD + 0.012); k.rgb = null; k.uvMap = null;
-    } else if (i % 3 !== 2 && LOD < 2) {
+    } else if (!quiet && LOD < 2) {
       // hand-painted gold-leaf lettering on the plate glass (atlas row by bay), just proud of the glass
       // only the trade the bay really is (interiors' kind): the live-unit boards showed SHOE REPAIR on a beauty parlor
       const row = LETTER_ROW[E?.kindId ?? 0] ?? -1, lw = Math.min(b - a - 0.3, 2.6), l0 = mid - lw / 2, ly0 = 1.55, lh = lw / 8;
@@ -777,7 +779,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           const D = ents0?.[b] ? null : face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1]), dl = edgesS[b] + 0.32 + (D?.w ?? 0) / 2, dr = edgesS[b + 1] - 0.32 - (D?.w ?? 0) / 2;
           const door = D && dl <= dr ? { s: Math.min(dr, Math.max(dl, D.s)), w: D.w, h: 2.25 } : null;
           const known = ents0?.[b]?.kindId ?? face.doors?.find((d) => d.s >= edgesS[b] && d.s < edgesS[b + 1])?.kindId ?? (SLICE_KIND.get(`${spec.id}:${fI}:${b}`) || (face.shopEdges ? 0 : BAY_KINDS[`${spec.id}:${fI}`]?.[b])) ?? 0;
-          const kindId = known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind); prevKind = kindId;
+          const kindId = face.trade ?? (known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind)); prevKind = kindId;
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
         QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null;

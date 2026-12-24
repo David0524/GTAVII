@@ -16,7 +16,7 @@ const base = { name: 'Fumbels', address: '1275 Broadway', gameId: 402, bbox: [-4
 const H = (TOP - SHOP - 2.1 - 5.2) / 8, up = (i: number): FloorSpec => ({ kind: 'paired', h: H, mat: i < 1 ? STONE : BUFF, trim: STONE, w: 1.55, sill: 0.75, head: H - 0.7, surround: false, ...(i === 0 || i === 7 ? { courseAbove: 0.5 } : {}) });
 const front = (i: number): BuildingSpec => {
   const [a, b] = FACES[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), xs = [a[0], b[0]], zs = [a[1], b[1]];
-  const face: FaceSpec = { a, b, kind: 'street', bay: 5.0, margin: 0.9, shopBay: 5.0, quiet: [0, L], hipA: i > 0, hipB: i < 2, doors: DOORS[i].flatMap((s) => [{ s, w: 1.9, kindId: 13 }]) };
+  const face: FaceSpec = { a, b, kind: 'street', bay: 5.0, margin: 0.9, shopBay: 5.0, quiet: [0, L], trade: 5, hipA: i > 0, hipB: i < 2, doors: DOORS[i].flatMap((s) => [{ s, w: 1.9, kindId: 13 }]) };
   return { ...base, id: `fumbels_${i}`, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], floors: [{ kind: 'shop', h: SHOP, mat: STONE, courseAbove: 0.35, trim: STONE }, ...Array.from({ length: 8 }, (_, q) => up(q)), { kind: 'arched', h: 5.2, mat: STONE, trim: STONE, w: 2.46, sill: 0.8, head: 4.463 }],
     cornice: { h: 2.1, proj: 1.5, frieze: STONE, corbel: STONE, cap: STONE }, roofH: TOP, faces: [face], piers: { fromFloor: 2, toFloor: 8, mat: BUFF, w: 1.05, proj: 0.22 },
     ...(i === 0 ? { lots: [{ a: RING[3], b: RING[0], from: 22 }] } : {}) };
@@ -27,7 +27,7 @@ const signs = (i: number): BuildingSpec => ({ ...base, id: `fumbels_sign${i}`, f
     for (const s of DOORS[i]) { const p = k.w(s, 0, 0.5), g = t.groundAt(p[0], p[2]); canopy(s, 7, Math.max(3.7, (g === null ? 0 : g + 0.15 - oy) + 3.5), 3.2, 'FUMBELS'); }
     // blue serif capitals on a pale band that runs along the whole front, where the shops' painted frieze would be
     paint([0.6, 0.57, 0.5] as V3, 1); k.box('roofkit', 0, L, SHOP - 1.02, SHOP - 0.08, 0, 0.19, ['back'], 1, 0.75);
-    for (const s of i === 1 ? [L * 0.15, L / 2, L * 0.85] : [0.08, 0.26, 0.44, 0.62, 0.8, 0.95].map((q) => q * L)) { paint([0.03, 0.055, 0.2] as V3, 1); letters(k, 'paint', 'FUMBELS', s, SHOP - 0.86, 0.19, 0.6, 0.04, lod ? 2 : 0, 0.16, GLYPHS_SLAB); } paint(null, 1);
+    for (const s of [[0.08, 0.21, 0.5, 0.65, 0.93], [0.15, 0.85], [0.07, 0.34, 0.5, 0.8, 0.93]][i].map((q) => q * L)) /* clear of the canopies */ { paint([0.03, 0.055, 0.2] as V3, 1); letters(k, 'paint', 'FUMBELS', s, SHOP - 0.86, 0.19, 0.6, 0.04, lod ? 2 : 0, 0.16, GLYPHS_SLAB); } paint(null, 1);
   },
   proxy: (k: Kit, oy: number, t: FacadeTools) => { const { fr } = t.frameFor(...FACES[i], oy); k.f = fr; for (const s of DOORS[i]) k.box('shadow', s - 3.4, s + 3.4, 3.8, 4.2, 0, 3.1, []); } });
 export const FUMBELS: Record<string, BuildingSpec> = Object.fromEntries([0, 1, 2].flatMap((i) => [front(i), signs(i)]).map((s) => [s.id, s]));
