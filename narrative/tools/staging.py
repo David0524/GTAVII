@@ -24,7 +24,7 @@ OFFSTAGE = {
     "dlg.m02_carmen_phone": ["char.carmen_arce"],
     "dlg.m20_eleni_call": ["char.eleni_varelas"],
     "dlg.m22_lisle_call": [LISLE],
-    "dlg.m24_villalba": ["char.hector_villalba"],
+    "dlg.m24_augie": ["char.hector_villalba"],
     "dlg.m26_false_alarm": ["char.delphine_moore"],          # on a payphone
     "dlg.m27_locker": ["char.claudette_bijou"],              # on a payphone
     "dlg.m32_call": ["char.teddy_arce"],                     # on the telephone
@@ -101,8 +101,8 @@ INSERT = {
     ("partners_meeting", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Eleni outside the loft", "script": "dlg.m20_eleni_note"},
     ("lease", "o2b"): {"id": "o2a", "type": "dialogue", "text": "Talk to Lonnie at the shop door", "script": "dlg.m31_twenty"},
     ("partners_meeting", "o5b"): {"id": "o5a", "type": "dialogue", "text": "Ask the waiter for the check", "script": "dlg.m20_waiter"},
-    ("cold_storage", None): {"id": "o10b", "type": "dialogue", "text": "Talk to Miss Moore by the dock door", "script": "dlg.m18_negatives", "requireNoHeat": True},
-    ("cold_storage", "o10b"): {"id": "o10a", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
+    ("cold_storage", None): {"id": "o10b", "type": "dialogue", "text": "Hear Miss Moore out at the dock door", "script": "dlg.m18_negatives", "requireNoHeat": True},
+    ("cold_storage", "o10b"): {"id": "o10a", "type": "goto", "text": "Down to the dock. Someone's at the door", "to": "loc.varelas_loft", "radius": 15},
     ("exposure", "o4"): {"id": "o3b", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
     ("flip", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Eleni outside the loft", "script": "dlg.m24_message"},
     ("flip", None): {"id": "o7", "type": "dialogue", "text": "Talk to Eleni at the street door", "script": "dlg.m24_eleni", "requireNoHeat": True},

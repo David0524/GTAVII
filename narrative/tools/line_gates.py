@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 
-PAUSE = {"m07_revolver#l5": 1}   # `pause`: seconds of silence after the line, only when no voice clip played (the clip has its own)
+PAUSE = {"m07_revolver#l5": 1, "m32_call#l4e": 2}   # `pause`: seconds of silence after the line, only when no voice clip played (the clip has its own)
 
 
 def expr(rq):

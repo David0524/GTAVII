@@ -20,7 +20,7 @@
     "notFlags": [],
     "act": 2,
     "timeWindow": [
-      "12:20",
+      "10:00",
       "14:00"
     ],
     "weather": [
@@ -35,17 +35,30 @@
     ]
   },
   "start": {
-    "type": "talk",
-    "who": "char.ruth_calloway",
-    "at": "loc.herald_sq_store",
-    "note": "A note at the Corwin desk: 'Lunch counter. 12:30. Bring an appetite. R.C.'"
+    "type": "auto",
+    "at": "loc.corwin_hotel",
+    "note": "Calloway's note, slid under his door (content/ui/phone.json). It begins in the morning so the walk to Herald Square fits before 12:30."
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Read the note left for you, the Corwin",
+      "script": "dlg.m12_note",
+      "place": "loc.corwin_hotel"
+    },
     {
       "id": "o1",
       "type": "enter_interior",
       "text": "Herald Square store, lunch counter",
       "marker": "interior.herald_lunch_counter"
+    },
+    {
+      "id": "o1b",
+      "type": "wait",
+      "until": "12:30",
+      "text": "Take a stool, Mercy's. Wait for 12:30",
+      "place": "interior.herald_lunch_counter"
     },
     {
       "id": "o2",
@@ -86,7 +99,7 @@
       "keepWithinM": 60,
       "midCheckpoint": {
         "atProgress": 0.5,
-        "at": "Fifth Ave & W 35th St"
+        "at": "5th Ave & W 35th St"
       },
       "to": "loc.calloway_car"
     },

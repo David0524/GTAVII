@@ -1,0 +1,12 @@
+{
+  "id": "dlg.m12_note",
+  "context": "M12 o0. The Corwin, morning. A note was slid under Teddy's door. His inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "'Mercy's lunch counter. Twelve-thirty. Come alone. R.C.' I don't know any R.C."
+    }
+  ]
+}

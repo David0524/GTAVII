@@ -191,7 +191,7 @@
         "knower": true,
         "inspectM": 4,
         "post": {
-          "at": "W 30th St loading dock (Varelas & Co. vault door)",
+          "at": "loc.varelas_loft",
           "yaw": 90
         },
         "barks": "barks.plainclothes"

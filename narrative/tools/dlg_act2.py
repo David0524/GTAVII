@@ -91,14 +91,15 @@ S("dlg.m11_rounds", "M11 o1. Rita's bar, afternoon. Delphine sets out her day.",
   (D, "brisk", "Then we move it today, while he watches the wrong door. Every dollar, counted twice."),
   (RIT, "dry", "Where to? Under the bed? Under my bed?"),
   (D, "brisk", "Boiler room. Marcus's boiler room. Nobody steals from a boiler."),
-  (RIT, "warm", "Collect the Royal first. Tina's always late. Today, be early."))
+  (RIT, "warm", "It's under my bar. Take it. And collect the Royal first. Tina's always late."))
 S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.",
   (TIN, "funny", "Del! Rule twelve: there is no rule twelve. I'm tired of rules."),
   (D, "quiet", "Two weeks behind, Tina. That isn't like you. Look at me."),
   (TIN, "deflecting", "Family stuff. My cousin. Lawyers cost money. I'll catch up."),
   (D, "noticing", "Lonnie's at the window, Tina. Waving like somebody in here owes him."),
   (LON, "smooth", "Del, baby. A bank needs a guard. I'm offering to be the guard."),
-  (D, "cold", "Rule seven: nobody guards my money but me. Excuse me."))
+  (D, "cold", "Rule seven: nobody guards my money but me. Excuse me."),
+  (D, "inner", "Lose him in the crowd at Seventh, then double back. Ray Bauer has an arcade."))
 S("dlg.m11_bauer", "M11 o5. Bauer's office above the arcade. Fluorescent hum. Bauer sweats.",
   (BAU, "nervous", "Del! Ha! Running from Lonnie? Everybody runs from Lonnie. Sit, sit."),
   (BAU, "nervous", "I sell quarters. What people watch for a quarter is between them and God."),
@@ -114,6 +115,8 @@ S("dlg.m11_marcus", "M11 o7. The Arden's boiler room. Marcus holds a lamp while 
   ("char.marcus_teague", "gentle", "That's everybody you trust."),
   (D, "quiet", "Lonnie knew what day we'd move it, Marcus. He heard it from somebody I trust."))
 # ---------------- M12 Lunch Counter
+S("dlg.m12_note", "M12 o0. The Corwin, morning. A note was slid under Teddy's door. His inner voice.",
+  (T, "inner", "'Mercy's lunch counter. Twelve-thirty. Come alone. R.C.' I don't know any R.C."))
 S("dlg.m12_calloway", "M12 o2. Herald Square lunch counter. Calloway two stools from the end, accordion file at her elbow. **Branch A.**",
   (CAL, "crisp", "Mr. Arce. I've watched you walk past my car four times. Tuna or egg salad?"),
   (T, "flat", "You're the woman in the parked car on Fifth."),
@@ -185,6 +188,7 @@ S("dlg.m14_after", "M14 o4c. The cold room after the stick-up. Garment bags on t
   (YIA, "low", "The way you stood in front of my door? That isn't 'used to be.' Take the envelope."))
 S("dlg.m14_mayhew", "M14 o6. Kafeneio Kastoria, W 29th & 8th. Backgammon clacks. Mayhew sweats over Greek coffee.",
   (MAY, "warm", "Furs paid? Good. Kallis is a gentleman. Varelas is a gentleman with a bank problem."),
+  L("l1b", T, "flat", "One door. One compressor. Four hundred coats. Tell your lieutenant."),
   (T, "flat", "Carl. What was in H. Lisle's briefcase?"),
   (MAY, "shaken", "What brief— He's a lawyer. Lawyers have briefcases.", {"setRelationships": r((T, MAY, -1))}),
   L("l3b", MAY, "cold", "You showed me his picture once already, kid. Don't make it a habit.", **{"if": "flag.mayhew_saw_photo"}),
@@ -296,11 +300,13 @@ S("dlg.m18_plan", "M18 o1. Nick's dark office, second brownout. Eleni, Yiannis a
   (N, "low", "Everybody gets paid, Yiannis. Tonight, everybody gets paid twice."),
   (YIA, "blunt", "No. That's theft with a payroll. I'll load the truck. Don't ask me to count."))
 S("dlg.m18_teddy", "M18 o5. (Teddy.) W 30th St in the dark. A box truck at the Varelas dock. Plainclothes on the corner.",
+  L("l0", T, "inner", "Mayhew's note said Thirtieth Street, midnight. It didn't say why."),
   (T, "inner", "Nobody loads furs at midnight in a blackout. Unless the furs aren't the point."),
   (T, "inner", "Wurtz's green sedan on the corner. Brannock smoking. Watching the dock, not the street."),
   (BRA, "flat", "Collector. Envelope's at the car tonight. Lieutenant's collecting personal."),
   (T, "inner", "Wurtz never collects personal. Unless it's big."))
 S("dlg.m18_after", "M18 o6b. The Varelas dock after the hijack. Yiannis comes out with the lantern.",
+  L("l0", YIA, "blunt", "Villalba's men. He runs the truckers' radio. Nights, he robs their trucks."),
   (YIA, "blunt", "You saved a truck that was never here."),
   (T, "winded", "I noticed. What was never in it?"),
   (YIA, "low", "Five thousand dollars. That's what he'll pay you not to ask me twice."),
@@ -347,7 +353,7 @@ S("dlg.m19_wake", "M19 o7. Lobby, evening. Folding chairs. Hollis's radio on the
   (ODE, "cold", "Take your flowers outside, Mr. Prentiss. This room is full."),
   (T, "quiet", "Hollis's radio stays on the desk. Nobody turns it off."))
 # ---------------- M20 Partners' Meeting
-S("dlg.m18_negatives", "M18 o10b. (Nick.) The Varelas dock before dawn. Delphine is waiting by the door with her bag.",
+S("dlg.m18_negatives", "M18 o10b. (Nick.) The Varelas dock before dawn. Delphine already leans in the dock door with her bag as he comes down.",
   (D, "cool", "You pay your cops in the street, Mr. Varelas. The light's bad, but I manage."),
   (N, "tired", "How much for the negatives?"),
   (D, "cool", "Thirty-five hundred. You're buying film. You're not buying me."),

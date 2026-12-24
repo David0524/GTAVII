@@ -397,6 +397,17 @@
       "placeNotEntered": true
     },
     {
+      "mission": "mission.contact_sheet",
+      "number": 5,
+      "objective": "o9",
+      "script": "dlg.m05_close",
+      "lead": "char.teddy_arce",
+      "place": "loc.herald_sq_store",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
       "mission": "mission.the_club",
       "number": 6,
       "objective": "o1",
@@ -461,7 +472,12 @@
           "faces": "player"
         }
       ],
-      "placeNotEntered": true
+      "placeNotEntered": true,
+      "car": {
+        "vclass": "sedan",
+        "model": "bancroft",
+        "paint": "#1c222c"
+      }
     },
     {
       "mission": "mission.the_club",
@@ -936,6 +952,17 @@
           "faces": "player"
         }
       ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.lunch_counter",
+      "number": 12,
+      "objective": "o0",
+      "script": "dlg.m12_note",
+      "lead": "char.teddy_arce",
+      "place": "loc.corwin_hotel",
+      "mode": "voice",
+      "people": [],
       "placeNotEntered": true
     },
     {
@@ -1504,7 +1531,7 @@
       "people": [
         {
           "who": "char.delphine_moore",
-          "spot": "by the dock door with her bag",
+          "spot": "in the dock door with her bag",
           "pose": "lean",
           "faces": "player"
         }
@@ -1988,6 +2015,17 @@
     {
       "mission": "mission.shoebox",
       "number": 23,
+      "objective": "o7b",
+      "script": "dlg.m23_platform",
+      "lead": "char.delphine_moore",
+      "place": "interior.herald_sq_station",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.shoebox",
+      "number": 23,
       "objective": "o10",
       "script": "dlg.m23_mi_sook",
       "lead": "char.delphine_moore",
@@ -2069,23 +2107,6 @@
           "slot": "dispatcher",
           "pose": "stand",
           "faces": "player"
-        }
-      ]
-    },
-    {
-      "mission": "mission.flip",
-      "number": 24,
-      "objective": "o5",
-      "script": "dlg.m24_villalba",
-      "lead": "char.nick_varelas",
-      "place": "interior.carriers_garage",
-      "mode": "live",
-      "people": [
-        {
-          "who": "char.augie_lomax",
-          "slot": "dispatcher",
-          "pose": "stand",
-          "faces": "the radio"
         }
       ],
       "offstage": [
@@ -2727,6 +2748,21 @@
       "offstage": [
         "char.harold_cho",
         "char.pier17_detective"
+      ]
+    },
+    {
+      "mission": "mission.side_projectionist",
+      "objective": "o7",
+      "script": "dlg.side_projectionist_2",
+      "place": "interior.velvet_moon_auditorium",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.lou_ferraro",
+          "slot": "house_lou",
+          "pose": "stand",
+          "faces": "player"
+        }
       ]
     },
     {

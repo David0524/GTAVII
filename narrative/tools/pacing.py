@@ -10,7 +10,7 @@ Applied last in conventions.apply. Five parts:
 Every change is additive and keyed by mission and objective id. Remove the import in conventions.py to revert."""
 
 MID = {  # (mission, objective): (atProgress, where)
- ("lunch_counter", "o5"): (0.5, "Fifth Ave & W 35th St"),
+ ("lunch_counter", "o5"): (0.5, "5th Ave & W 35th St"),
  ("cold_storage", "o3"): (0.5, "W 34th St & 9th Ave (half way to 39th & Ninth)"),
  ("surcharge", "o2"): (0.5, "W 37th St & 7th Ave"), ("surcharge", "o3"): (0.5, "W 35th St & 7th Ave"),
  ("surcharge", "o4"): (0.5, "W 32nd St & 7th Ave"),

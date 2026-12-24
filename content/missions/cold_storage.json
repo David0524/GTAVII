@@ -168,14 +168,14 @@
     {
       "id": "o10a",
       "type": "goto",
-      "text": "Down to the loading dock",
+      "text": "Down to the dock. Someone's at the door",
       "to": "loc.varelas_loft",
       "radius": 15
     },
     {
       "id": "o10b",
       "type": "dialogue",
-      "text": "Talk to Miss Moore by the dock door",
+      "text": "Hear Miss Moore out at the dock door",
       "script": "dlg.m18_negatives",
       "requireNoHeat": true,
       "place": "loc.varelas_loft"

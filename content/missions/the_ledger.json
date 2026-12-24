@@ -79,6 +79,10 @@
         "atProgress": 0.5,
         "at": "half of Wurtz's men down"
       },
+      "waves": [
+        2,
+        2
+      ],
       "place": "interior.corwin_lobby"
     },
     {

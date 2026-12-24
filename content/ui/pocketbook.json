@@ -1173,7 +1173,7 @@
       "title": "Lunch Counter",
       "giver": "char.ruth_calloway",
       "at": "loc.herald_sq_store",
-      "note": "Herald Square lunch counter, 12:20. Calloway.",
+      "note": "Herald Square lunch counter, 12:30. R.C.?",
       "done": "Decided. The counter knows what I said.",
       "when": {
         "missionOpen": "mission.lunch_counter"
