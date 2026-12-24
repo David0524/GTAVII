@@ -20,9 +20,9 @@ export function terraceSolids(): { name: string; x: [number, number]; z: [number
 /** The empty corner of Broadway and 42nd Street (corner.ts): its three buildings are drawn, and solid, once this is true */
 export const CORNER_SOLID: boolean = true;
 export const CORNER_ID = { office: 6140, low: 6141, back: 6142 };
-export const OFFICE_RING: [number, number][] = [[-512, -1564.7], [-535, -1564.7], [-541, -1567.3], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1594], [-512, -1594]];
+export const OFFICE_RING: [number, number][] = [[-512, -1564.7], [-535, -1564.7], [-538.3, -1565.5], [-541.2, -1567], [-543.6, -1569.2], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1594], [-512, -1594]];
 /** the lot's street line as one closed wall: 42nd Street, the round corner, Broadway, the gap to the wedge building, 43rd Street */
-export const CORNER_WALLS: [number, number][][] = [[[-489.4, -1566.8], [-511.7, -1567], [-512, -1564.7], [-535, -1564.7], [-541, -1567.3], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1625.2], [-489.4, -1625.6]]];
+export const CORNER_WALLS: [number, number][][] = [[[-489.4, -1566.8], [-511.7, -1567], [-512, -1564.7], [-535, -1564.7], [-538.3, -1565.5], [-541.2, -1567], [-543.6, -1569.2], [-545, -1571.8], [-550.2, -1588.7], [-550.2, -1625.2], [-489.4, -1625.6]]];
 /** the northwest corner of 42nd Street and Vanderbilt Avenue (vanderbilt.ts): open ground in the map, a building of 18 storeys until long after 1974 */
 export const VANDERBILT_WALLS: [number, number][][] = [[[209.8, -1626], [210.5, -1565.5], [189.2, -1565.3], [189.6, -1626], [209.8, -1626]]];
 type StaticBox = { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number };
