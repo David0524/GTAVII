@@ -11,7 +11,7 @@ import { begin, paint, rnd } from './mercys';
 import { POST_RINGS } from './postRings';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
-const S: MatKey = 'limestone_smooth', STONE: V3 = [0.86, 0.9, 1.02], DARK: V3 = [0.6, 0.63, 0.71], BRONZE: V3 = [0.1, 0.085, 0.055];
+const S: MatKey = 'limestone_smooth', /** pale warm granite: 0.45 / 0.42 / 0.38 as drawn, before the soot */ STONE: V3 = [0.84, 0.835, 0.9], DARK: V3 = [0.56, 0.55, 0.58], /** bronze gone green */ BRONZE: V3 = [0.075, 0.1, 0.072];
 /** along the front from 31st (s = 0) to 33rd: pavilion, colonnade, pavilion [s0, s1, how far it stands out] */
 const A: P2 = [-909.25, -685.2], B: P2 = [-909.25, -803.2], PAV: [number, number, number][] = [[1.9, 14.5, 0.75], [103.7, 115.7, 0.55]], COL: P2 = [14.5, 101.6];
 /** heights over the sidewalk: the portico's floor, the columns' foot and top, the entablature, the attic */
@@ -52,8 +52,9 @@ const run = (k: Kit, a: number, b: number, y0: number, y1: number, str: number, 
 function front(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   begin(k, lod, t, 5491); const { fr, L } = t.frameFor(A, B, oy); k.f = fr; k.resetState(); const [c0, c1] = COL, pitch = (c1 - c0) / N;
   // the portico: back wall with a window behind every opening, floor, coffered ceiling, end walls
-  paint(STONE, 0.72); k.wall(S, c0, c1, F, C1, DEEP, [0.75, 0.75, 0.55, 0.55]); for (let i = 0; i < N - 1; i++) { const c = c0 + (i + 1) * pitch; tall(k, t, lod, c, 2.05, F + 0.9, F + 7.4, DEEP); if (lod < 2) tall(k, t, lod, c, 2.05, F + 9.6, F + 13, DEEP); }
-  paint(DARK, 0.7); k.poly(S, [[c0, F, DEEP], [c0, F, 0.9], [c1, F, 0.9], [c1, F, DEEP]], [0, 1, 0]); paint(STONE, 0.42); k.poly(S, [[c0, C1, 0.95], [c0, C1, DEEP], [c1, C1, DEEP], [c1, C1, 0.95]], [0, -1, 0]);
+  paint(STONE, 0.6); k.wall(S, c0, c1, F, F + 6, DEEP, [0.85, 0.85, 0.7, 0.7]); k.wall(S, c0, c1, F + 6, C1, DEEP, [0.7, 0.7, 0.34, 0.34]); // (in the columns' shade, darker toward the ceiling)
+  for (let i = 0; i < N - 1; i++) { const c = c0 + (i + 1) * pitch; tall(k, t, lod, c, 2.05, F + 0.9, F + 7.4, DEEP); if (lod < 2) tall(k, t, lod, c, 2.05, F + 9.6, F + 13, DEEP); }
+  paint(DARK, 0.7); k.poly(S, [[c0, F, DEEP], [c0, F, 0.9], [c1, F, 0.9], [c1, F, DEEP]], [0, 1, 0]); paint(STONE, 0.3); k.poly(S, [[c0, C1, 0.95], [c0, C1, DEEP], [c1, C1, DEEP], [c1, C1, 0.95]], [0, -1, 0]);
   if (lod < 2) { paint(STONE, 0.5); for (let i = 0; i <= N; i++) k.box(S, c0 + i * pitch - 0.3, c0 + i * pitch + 0.3, C1 - 0.45, C1, DEEP, 0, ['top', 'back', 'left', 'right'].slice(0, 1)); }
   paint(STONE, 0.65); k.poly(S, [[c0, F, 0], [c0, F, DEEP], [c0, C1, DEEP], [c0, C1, 0]], [1, 0, 0]); k.poly(S, [[c1, F, DEEP], [c1, F, 0], [c1, C1, 0], [c1, C1, DEEP]], [-1, 0, 0]);
   for (let i = 0; i < N; i++) column(k, lod, c0 + (i + 0.5) * pitch, 0);
@@ -108,7 +109,7 @@ const common = { name: 'General Post Office', address: '421 Eighth Avenue', game
 const JOGS: [P2, P2][] = [[[-909.25, -685.2], [-908.5, -687.1]], [[-908.5, -687.1], [-908.5, -699.7]], [[-909.25, -699.7], [-909.3, -788.3]], [[-908.7, -788.9], [-908.7, -800.9]], [[-909.4, -800.9], [-909.4, -803.2]]];
 /** 31st, 33rd and Ninth: pilasters over a plain foot, three tiers of windows */
 const floors: FloorSpec[] = [{ kind: 'single', h: F, mat: 'limestone', trim: S, w: 1.7, sill: 1.5, head: 3.7, courseAbove: 0.4 }, { kind: 'single', h: 7.6, mat: S, trim: S, w: 2.1, sill: 0.9, head: 6.6 }, { kind: 'single', h: 4.6, mat: S, trim: S, w: 2.1, sill: 0.7, head: 3.7 }, { kind: 'single', h: 3.9, mat: S, trim: S, w: 2.1, sill: 0.6, head: 3.1 }];
-const wall = (id: string, gameId: number, runs: [P2, P2][]): BuildingSpec => ({ ...common, id, gameId, seat: POST_RINGS[gameId], bbox: box(runs.flat()), floors, cornice: { h: E1 - 20.8, proj: 1.5, frieze: S, corbel: S, cap: S }, roofH: E1, reveal: 0.45, heads: 'lintel', tint: { limestone_smooth: STONE, limestone: [0.84, 0.88, 1] },
+const wall = (id: string, gameId: number, runs: [P2, P2][]): BuildingSpec => ({ ...common, id, gameId, seat: POST_RINGS[gameId], bbox: box(runs.flat()), floors, cornice: { h: E1 - 20.8, proj: 1.5, frieze: S, corbel: S, cap: S }, roofH: E1, reveal: 0.45, heads: 'lintel', tint: { limestone_smooth: STONE, limestone: [0.8, 0.795, 0.86] },
   piers: { fromFloor: 1, toFloor: 3, mat: S, w: 1.3, proj: 0.38 }, phase: 2, faces: runs.map(([a, b]): FaceSpec => ({ a, b, kind: 'street', bay: 5.3, margin: 0.83 })) });
 /** the attic over a side wall: set back on the cornice, a square window over every bay, a coping level with the front's */
 const attic = (w: BuildingSpec): BuildingSpec => ({ ...w, id: `${w.id}_attic`, floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: TOP, piers: undefined, faces: [],
