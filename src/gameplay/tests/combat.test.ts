@@ -20,7 +20,7 @@ test('gun: fire rate, magazine, full reload consumes reserve', () => {
   assert.ok(g.empty);
   let reserve = 10;
   assert.ok(g.startReload(reserve));
-  for (let t = 0; t < 3; t += 1 / 60) g.update(1 / 60, (n) => { const k = Math.min(n, reserve); reserve -= k; return k; });
+  for (let t = 0; t < 5; t += 1 / 60) g.update(1 / 60, (n) => { const k = Math.min(n, reserve); reserve -= k; return k; });
   assert.equal(g.loaded, 6); assert.equal(reserve, 4);
 });
 

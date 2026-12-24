@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_cold_room",
+  "context": "The day after 'Cold Room'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fur_worker",
+      "emotion": "plain",
+      "text": "They tried the vault. In shirtsleeves.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_watchman",
+      "emotion": "plain",
+      "text": "July outside, January inside. Nobody plans for that.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

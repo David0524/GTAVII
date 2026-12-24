@@ -13,26 +13,9 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "The burning cart",
-      "to": "W 37th St & 6th Ave",
-      "radius": 25,
-      "note": "A frank cart's charcoal tray has caught; flames lick the umbrella. The vendor is beating it with his apron."
-    },
-    {
-      "id": "o2",
-      "type": "goto",
-      "text": "Grab an extinguisher from the diner",
-      "to": "W 37th St & 6th Ave",
-      "radius": 30,
-      "pickup": "item.fire_extinguisher",
-      "note": "The nearest lunch counter or diner door; the counterman holds it out. Any open shop works."
-    },
-    {
       "id": "o3",
       "type": "wait",
-      "text": "Put out the fire",
+      "text": "Smother the fire with the umbrella",
       "seconds": 8,
       "note": "Hold the extinguisher on the base of the flames. If it takes more than 40 s from the start, the umbrella goes up and the cart is a loss (no fail; the vendor just sits down on the curb).",
       "place": "here"
@@ -47,7 +30,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o1"
+    "o3"
   ],
   "rewards": {
     "text": "Free franks at that vendor for the rest of the week (or nothing, if the cart's lost)",

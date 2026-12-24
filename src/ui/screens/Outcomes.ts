@@ -49,6 +49,8 @@ export function takenList(items: { id: string; qty: number }[] | undefined) {
 let failedJob: { title: string; at: number; canSkip: boolean } | null = null;
 const justFailed = () => (failedJob && performance.now() - failedJob.at < 1500 ? failedJob : null);
 const jobJustFailed = () => justFailed()?.title ?? null;
+/** the job an arrest ended: kept through the cell, so the way out offers Retry as the hospital does (playtest: M1 was gone until the next evening) */
+let bookedJob: string | null = null;
 const clock12 = (min: number) => { const h = Math.floor(min / 60) % 24, m = Math.floor(min % 60); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}${h < 12 ? 'A' : 'P'}`; };
 
 /* ------------------------------------------------------------------ receipt */
@@ -96,7 +98,7 @@ export class CustodyScreen extends Modal {
   private canSkip = false;
   constructor(input: Input, private host: UiHost) {
     super(input, 'dimbg u-custody');
-    host.on('arrested', (e) => queueMicrotask(() => { this.arrest = e; this.msg = ''; this.job = jobJustFailed(); this.canSkip = !!justFailed()?.canSkip && !!host.skipObjective; this.fresh = true; this.openCustody(); })); // the job's missionEnd lands in the same emit, before or after
+    host.on('arrested', (e) => queueMicrotask(() => { this.arrest = e; this.msg = ''; this.job = bookedJob = jobJustFailed(); this.canSkip = !!justFailed()?.canSkip && !!host.skipObjective; this.fresh = true; this.openCustody(); })); // the job's missionEnd lands in the same emit, before or after
     host.on('inventory', () => remember(host)); remember(host);
     setInterval(() => remember(host), 3000); // not every pickup emits 'inventory'; names are cheap to keep
     host.on('missionEnd', (e) => { if (e.result === 'failed' && handedOff(e.reason)) failedJob = { title: e.title, at: performance.now(), canSkip: !!e.canSkip }; });
@@ -168,7 +170,9 @@ export class ReelCard extends Modal {
     if (e.cents) rows.push([e.how === 'desk' ? 'The envelope' : e.how === 'lawyer' ? 'Lawyer and fine' : e.how === 'bail' ? 'Bail' : 'Fine', usd(e.cents)]);
     rows.push(['Your things', e.propertyBack ? 'Returned' : 'Kept by the property clerk']);
     const w = cardWords('released', { precinct: e.at.name, fine: e.cents ? usd(e.cents) : 0 });
-    this.card('released', later(e.hoursLost, this.host.clock().minutes), w.head, w.sub ? `${w.sub}. ${how}` : how, rows, null);
+    const job = bookedJob; bookedJob = null;
+    this.card('released', later(e.hoursLost, this.host.clock().minutes), w.head, w.sub ? `${w.sub}. ${how}` : how, rows,
+      job && this.host.retryCheckpoint ? () => { window.dispatchEvent(new Event('t74-retry')); this.host.retryCheckpoint!(); } : null, job);
   }
 
   private card(kind: string, place: string, when: string, line: string, rows: [string, string][], retry: (() => void) | null, job: string | null = null, skip: (() => void) | null = null) {

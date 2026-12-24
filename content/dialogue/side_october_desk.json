@@ -1,0 +1,78 @@
+{
+  "id": "dlg.side_october_desk",
+  "context": "1 October 1974, morning. The Varelas office. Eleni at her desk with the mail. (Only if the Corwin was not sold on.)",
+  "lines": [
+    {
+      "id": "l1a",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "The Housing Council wrote. They framed the dollar and sent a picture of it.",
+      "requires": {
+        "all": [
+          "flag.corwin_to_council"
+        ]
+      },
+      "if": "flag.corwin_to_council"
+    },
+    {
+      "id": "l2a",
+      "speaker": "char.nick_varelas",
+      "emotion": "wry",
+      "text": "Best price I ever got. Don't tell Kallis.",
+      "requires": {
+        "all": [
+          "flag.corwin_to_council"
+        ]
+      },
+      "if": "flag.corwin_to_council"
+    },
+    {
+      "id": "l1b",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "Eleven complaints from the Corwin. All hot water. All signed, in ink.",
+      "requires": {
+        "all": [
+          "flag.corwin_kept"
+        ]
+      },
+      "if": "flag.corwin_kept"
+    },
+    {
+      "id": "l2b",
+      "speaker": "char.nick_varelas",
+      "emotion": "thoughtful",
+      "text": "Nine-oh-four has a bad hip. Do that one first. …Why are you looking at me?",
+      "requires": {
+        "all": [
+          "flag.corwin_kept"
+        ]
+      },
+      "if": "flag.corwin_kept"
+    },
+    {
+      "id": "l3",
+      "speaker": "char.eleni_varelas",
+      "emotion": "warm",
+      "text": "You know who lives there, Nikos. In June you didn't know anybody lived there.",
+      "requires": {
+        "none": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "!flag.corwin_sold_on"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "Go. Take the cookies. The fresh ones. She'll say they're stale.",
+      "requires": {
+        "none": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "!flag.corwin_sold_on"
+    }
+  ]
+}

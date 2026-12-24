@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_floor11_view",
+  "context": "The window at the end of the hall, where the air is.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.night_reader",
+      "emotion": "quiet",
+      "text": "Can't sleep. I came out to look at the Empire State.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "gentle",
+      "text": "It isn't going anywhere, dear. That's what I like about it.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

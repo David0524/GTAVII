@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tl_ferns",
+  "context": "A florist and a driver, the sidewalk full of palms.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.florist_wholesaler",
+      "emotion": "brisk",
+      "text": "Forty ferns for a bank lobby. They'll be dead by Labor Day. Then forty more.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.flower_truck_driver",
+      "emotion": "admiring",
+      "text": "Best customer there is. A bank with no windows.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

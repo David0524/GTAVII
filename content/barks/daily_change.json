@@ -1,0 +1,1087 @@
+{
+  "id": "barks.daily_change",
+  "core": false,
+  "note": "Shops and vendors through the day. Context \"<kind>.<morning|sold_out|rain|blackout>\", two lines each. Kinds: the 11 types of vendors.json, shop roles of barks.shops, and shop types of shops.json (pawn, hardware, liquor, drugstore, token_booth). morning = the first hour open; sold_out = after the last sale, until closing; rain = instead of the usual call; blackout = the block's power is out (peddlers then sell flashlights and candles, not on the menu yet). Empty context: fall back to the kind's usual call. New lines: no voices yet.",
+  "lines": [
+    {
+      "context": "hot_dog.morning",
+      "emotion": "brisk",
+      "text": "First pot of the day. The water's still clean. Say that for me."
+    },
+    {
+      "context": "hot_dog.morning",
+      "emotion": "brisk",
+      "text": "Umbrella's up, water's on. Give it five minutes."
+    },
+    {
+      "context": "hot_dog.sold_out",
+      "emotion": "wry",
+      "text": "That's it. No more franks. I've got a bun and mustard. Half price."
+    },
+    {
+      "context": "hot_dog.sold_out",
+      "emotion": "wry",
+      "text": "All gone! I'll be back at ten. So will the franks."
+    },
+    {
+      "context": "hot_dog.rain",
+      "emotion": "calling",
+      "text": "Rain's fine. Steam goes up, rain comes down. Step under."
+    },
+    {
+      "context": "hot_dog.rain",
+      "emotion": "calling",
+      "text": "Room for two under the umbrella! Three if you buy!"
+    },
+    {
+      "context": "hot_dog.blackout",
+      "emotion": "low",
+      "text": "Lights out? I run on a can of fire. Who's hungry?"
+    },
+    {
+      "context": "hot_dog.blackout",
+      "emotion": "low",
+      "text": "Only hot supper on the block! Follow the steam!"
+    },
+    {
+      "context": "pretzel_knish.morning",
+      "emotion": "brisk",
+      "text": "First batch. Mind your fingers. They've been hotter than you all night."
+    },
+    {
+      "context": "pretzel_knish.morning",
+      "emotion": "brisk",
+      "text": "Pretzels up! Nobody's touched one yet!"
+    },
+    {
+      "context": "pretzel_knish.sold_out",
+      "emotion": "wry",
+      "text": "No more pretzels. There's salt. I can sell you salt."
+    },
+    {
+      "context": "pretzel_knish.sold_out",
+      "emotion": "wry",
+      "text": "Last knish just walked off with that fella in the hat."
+    },
+    {
+      "context": "pretzel_knish.rain",
+      "emotion": "calling",
+      "text": "Wet pretzel's a sponge. Eat it fast. Eat it here."
+    },
+    {
+      "context": "pretzel_knish.rain",
+      "emotion": "calling",
+      "text": "Lid's down for the rain. Knock and I'll open."
+    },
+    {
+      "context": "pretzel_knish.blackout",
+      "emotion": "low",
+      "text": "Charcoal don't need a plug! Knishes! Still hot!"
+    },
+    {
+      "context": "pretzel_knish.blackout",
+      "emotion": "low",
+      "text": "Can't see your change. You'll have to trust me. I'll have to trust you."
+    },
+    {
+      "context": "italian_ice.morning",
+      "emotion": "brisk",
+      "text": "Just packed the ice. It'll never be this hard again. Neither will I."
+    },
+    {
+      "context": "italian_ice.morning",
+      "emotion": "brisk",
+      "text": "Too early for lemon? It's never too early for lemon."
+    },
+    {
+      "context": "italian_ice.sold_out",
+      "emotion": "wry",
+      "text": "Out of cherry. Out of lemon. I've got blue. Don't ask what blue is."
+    },
+    {
+      "context": "italian_ice.sold_out",
+      "emotion": "wry",
+      "text": "Tub's empty! Same time tomorrow!"
+    },
+    {
+      "context": "italian_ice.rain",
+      "emotion": "calling",
+      "text": "Ices in the rain. I know. I've got a mortgage."
+    },
+    {
+      "context": "italian_ice.rain",
+      "emotion": "calling",
+      "text": "Nobody? Fine. I'll eat the cherry myself."
+    },
+    {
+      "context": "italian_ice.blackout",
+      "emotion": "low",
+      "text": "Lights are out and it's all melting! Two for a quarter!"
+    },
+    {
+      "context": "italian_ice.blackout",
+      "emotion": "low",
+      "text": "Eat it now! In an hour it's soup!"
+    },
+    {
+      "context": "nut_roaster.morning",
+      "emotion": "brisk",
+      "text": "Pan's cold. Give it a minute. You'll smell when."
+    },
+    {
+      "context": "nut_roaster.morning",
+      "emotion": "brisk",
+      "text": "First sugar of the day. That's the good burn."
+    },
+    {
+      "context": "nut_roaster.sold_out",
+      "emotion": "wry",
+      "text": "Cashews are gone. Peanuts are gone. The smell's staying."
+    },
+    {
+      "context": "nut_roaster.sold_out",
+      "emotion": "wry",
+      "text": "Sold out! You're smelling yesterday!"
+    },
+    {
+      "context": "nut_roaster.rain",
+      "emotion": "calling",
+      "text": "Rain keeps the smell low. It'll follow you home."
+    },
+    {
+      "context": "nut_roaster.rain",
+      "emotion": "calling",
+      "text": "Dry nuts! Only dry thing on the street!"
+    },
+    {
+      "context": "nut_roaster.blackout",
+      "emotion": "low",
+      "text": "No lights, no signs. Just use your nose!"
+    },
+    {
+      "context": "nut_roaster.blackout",
+      "emotion": "low",
+      "text": "Hold the bag up to the flame if you want to count them."
+    },
+    {
+      "context": "coffee_cart.morning",
+      "emotion": "brisk",
+      "text": "Coffee, regular! It's hot, it's brown, it's five in the morning!"
+    },
+    {
+      "context": "coffee_cart.morning",
+      "emotion": "brisk",
+      "text": "Buttered roll, still warm! Next! Who's awake?"
+    },
+    {
+      "context": "coffee_cart.sold_out",
+      "emotion": "wry",
+      "text": "Urn's dry. That's all she wrote till tomorrow."
+    },
+    {
+      "context": "coffee_cart.sold_out",
+      "emotion": "wry",
+      "text": "No more rolls. The cutters got here first. They always do."
+    },
+    {
+      "context": "coffee_cart.rain",
+      "emotion": "calling",
+      "text": "Lids are on. Hold it under your coat, it'll warm you."
+    },
+    {
+      "context": "coffee_cart.rain",
+      "emotion": "calling",
+      "text": "Rain's in the milk. No charge for the rain."
+    },
+    {
+      "context": "coffee_cart.blackout",
+      "emotion": "low",
+      "text": "Gas ring, no plug. Coffee's the last thing that quits in this city."
+    },
+    {
+      "context": "coffee_cart.blackout",
+      "emotion": "low",
+      "text": "Walk toward the blue flame! Coffee, twenty cents!"
+    },
+    {
+      "context": "fruit_stand.morning",
+      "emotion": "brisk",
+      "text": "Came off the truck at four. Still got the morning on it."
+    },
+    {
+      "context": "fruit_stand.morning",
+      "emotion": "brisk",
+      "text": "Don't squeeze. It's early. Let them wake up."
+    },
+    {
+      "context": "fruit_stand.sold_out",
+      "emotion": "wry",
+      "text": "Peaches went by noon. You should've met them."
+    },
+    {
+      "context": "fruit_stand.sold_out",
+      "emotion": "wry",
+      "text": "All I've got left is lemons. Make your own joke."
+    },
+    {
+      "context": "fruit_stand.rain",
+      "emotion": "calling",
+      "text": "Washed for free today. Everything's washed."
+    },
+    {
+      "context": "fruit_stand.rain",
+      "emotion": "calling",
+      "text": "Mind the awning, it's holding a bathtub."
+    },
+    {
+      "context": "fruit_stand.blackout",
+      "emotion": "low",
+      "text": "Pick by feel. That's how my mother did it anyway."
+    },
+    {
+      "context": "fruit_stand.blackout",
+      "emotion": "low",
+      "text": "Pay by the piece tonight. I can't read the scale."
+    },
+    {
+      "context": "flower_stand.morning",
+      "emotion": "brisk",
+      "text": "In from Twenty-Eighth Street an hour ago. They don't know they're cut yet."
+    },
+    {
+      "context": "flower_stand.morning",
+      "emotion": "brisk",
+      "text": "Daisies, a dollar. They open with the light."
+    },
+    {
+      "context": "flower_stand.sold_out",
+      "emotion": "wry",
+      "text": "Out of roses. Somebody out there is very sorry about something."
+    },
+    {
+      "context": "flower_stand.sold_out",
+      "emotion": "wry",
+      "text": "Last bunch. A little tired. Aren't we all?"
+    },
+    {
+      "context": "flower_stand.rain",
+      "emotion": "calling",
+      "text": "They like it. Look at them. It's us that hate it."
+    },
+    {
+      "context": "flower_stand.rain",
+      "emotion": "calling",
+      "text": "Rain's free water. Carnations, twenty-five cents!"
+    },
+    {
+      "context": "flower_stand.blackout",
+      "emotion": "low",
+      "text": "Can't see the color? Smell it. That one's red."
+    },
+    {
+      "context": "flower_stand.blackout",
+      "emotion": "low",
+      "text": "Take her flowers. She's sitting in the dark, too."
+    },
+    {
+      "context": "newsstand.morning",
+      "emotion": "brisk",
+      "text": "Morning papers! Ink's still wet! Don't lean on your shirt!"
+    },
+    {
+      "context": "newsstand.morning",
+      "emotion": "brisk",
+      "text": "Ticker's up! Dispatch is still asleep! Get your Ticker!"
+    },
+    {
+      "context": "newsstand.sold_out",
+      "emotion": "wry",
+      "text": "Ticker's gone. I can tell you what it said. It wasn't good."
+    },
+    {
+      "context": "newsstand.sold_out",
+      "emotion": "wry",
+      "text": "All out! Buy a magazine. Same news, more teeth."
+    },
+    {
+      "context": "newsstand.rain",
+      "emotion": "calling",
+      "text": "Papers under the plastic! Ask, don't lift!"
+    },
+    {
+      "context": "newsstand.rain",
+      "emotion": "calling",
+      "text": "Fifteen cents. Read it or wear it, I don't judge."
+    },
+    {
+      "context": "newsstand.blackout",
+      "emotion": "low",
+      "text": "Lights are out? It'll be in the Ticker. Fifteen cents tomorrow."
+    },
+    {
+      "context": "newsstand.blackout",
+      "emotion": "low",
+      "text": "I've got matches, candy and rumors. No papers, no light."
+    },
+    {
+      "context": "shoeshine.morning",
+      "emotion": "brisk",
+      "text": "First shine of the day's the lucky one. Fifty cents."
+    },
+    {
+      "context": "shoeshine.morning",
+      "emotion": "brisk",
+      "text": "Brushes are fresh, arms are fresh. Sit down."
+    },
+    {
+      "context": "shoeshine.sold_out",
+      "emotion": "wry",
+      "text": "Out of black. I've got brown and I've got conversation."
+    },
+    {
+      "context": "shoeshine.sold_out",
+      "emotion": "wry",
+      "text": "Tin's empty. That's my day. Mind the step."
+    },
+    {
+      "context": "shoeshine.rain",
+      "emotion": "calling",
+      "text": "Shine in the rain's like church. You do it for later."
+    },
+    {
+      "context": "shoeshine.rain",
+      "emotion": "calling",
+      "text": "No shine today. Wax and water don't speak."
+    },
+    {
+      "context": "shoeshine.blackout",
+      "emotion": "low",
+      "text": "I've done this forty years. I don't need to see it."
+    },
+    {
+      "context": "shoeshine.blackout",
+      "emotion": "low",
+      "text": "It's dark. Nobody'll know. You'll know. Fifty cents."
+    },
+    {
+      "context": "peddler.morning",
+      "emotion": "brisk",
+      "text": "Just opened. Case is full. So's my conscience."
+    },
+    {
+      "context": "peddler.morning",
+      "emotion": "brisk",
+      "text": "Sunglasses! The sun's coming, I heard it's coming!"
+    },
+    {
+      "context": "peddler.sold_out",
+      "emotion": "wry",
+      "text": "Last watch went. Ask me tomorrow. Ask me what time."
+    },
+    {
+      "context": "peddler.sold_out",
+      "emotion": "wry",
+      "text": "Case is empty. That never happened. You never saw it."
+    },
+    {
+      "context": "peddler.rain",
+      "emotion": "calling",
+      "text": "Umbrellas! Two dollars! It's not a gift, it's a rescue!"
+    },
+    {
+      "context": "peddler.rain",
+      "emotion": "calling",
+      "text": "Two bucks dry or free wet! Umbrellas!"
+    },
+    {
+      "context": "peddler.blackout",
+      "emotion": "low",
+      "text": "Flashlights! Three dollars! Batteries, ask your mother!"
+    },
+    {
+      "context": "peddler.blackout",
+      "emotion": "low",
+      "text": "Candles! Dollar a candle! Romance is extra!"
+    },
+    {
+      "context": "monte.morning",
+      "emotion": "brisk",
+      "text": "Nice and early. Fresh eyes. Find the lady!"
+    },
+    {
+      "context": "monte.morning",
+      "emotion": "brisk",
+      "text": "She's just got up! Find the lady while she's sleepy!"
+    },
+    {
+      "context": "monte.sold_out",
+      "emotion": "wry",
+      "text": "That's the bank, folks. The lady's gone home."
+    },
+    {
+      "context": "monte.sold_out",
+      "emotion": "wry",
+      "text": "No more tonight. You cleaned me out. Tell your friends."
+    },
+    {
+      "context": "monte.rain",
+      "emotion": "calling",
+      "text": "Cards are damp! She can't hide! Find the lady!"
+    },
+    {
+      "context": "monte.rain",
+      "emotion": "calling",
+      "text": "Fold the box. Cardboard doesn't swim."
+    },
+    {
+      "context": "monte.blackout",
+      "emotion": "low",
+      "text": "In the dark? Even I couldn't tell you where she is."
+    },
+    {
+      "context": "monte.blackout",
+      "emotion": "low",
+      "text": "Lights are out, folks. Hold on to your wallets. I would."
+    },
+    {
+      "context": "counterman.morning",
+      "emotion": "brisk",
+      "text": "Grill's on. Coffee's fresh. It won't be either by noon."
+    },
+    {
+      "context": "counterman.morning",
+      "emotion": "brisk",
+      "text": "Morning. Eggs any way you like. I like scrambled."
+    },
+    {
+      "context": "counterman.sold_out",
+      "emotion": "wry",
+      "text": "Special's gone. Next special's a surprise. To me, too."
+    },
+    {
+      "context": "counterman.sold_out",
+      "emotion": "wry",
+      "text": "No pie. There was pie. There's a plate."
+    },
+    {
+      "context": "counterman.rain",
+      "emotion": "calling",
+      "text": "Drip on the mat. That's what it's for. It's a big day for the mat."
+    },
+    {
+      "context": "counterman.rain",
+      "emotion": "calling",
+      "text": "Everybody's hungry when it rains. Sit, sit."
+    },
+    {
+      "context": "counterman.blackout",
+      "emotion": "low",
+      "text": "Grill's gas. Lights aren't. I'll cook, you guess."
+    },
+    {
+      "context": "counterman.blackout",
+      "emotion": "low",
+      "text": "Eat the ice cream, it's dying. On the house. Fast."
+    },
+    {
+      "context": "waitress.morning",
+      "emotion": "brisk",
+      "text": "You're early, hon. The coffee isn't even bitter yet."
+    },
+    {
+      "context": "waitress.morning",
+      "emotion": "brisk",
+      "text": "Morning. Don't talk to the cook till he's had his."
+    },
+    {
+      "context": "waitress.sold_out",
+      "emotion": "wry",
+      "text": "Meat loaf's gone, hon. You wouldn't have thanked me."
+    },
+    {
+      "context": "waitress.sold_out",
+      "emotion": "wry",
+      "text": "We're out of everything on the left side of the menu."
+    },
+    {
+      "context": "waitress.rain",
+      "emotion": "calling",
+      "text": "Shake it outside, hon. The umbrella, not you."
+    },
+    {
+      "context": "waitress.rain",
+      "emotion": "calling",
+      "text": "Sit by the window. It's a good rain. It's free."
+    },
+    {
+      "context": "waitress.blackout",
+      "emotion": "low",
+      "text": "Hold the candle, I'll write. What are you having?"
+    },
+    {
+      "context": "waitress.blackout",
+      "emotion": "low",
+      "text": "Register's stuck. Eat slow. Maybe it'll unstick."
+    },
+    {
+      "context": "cashier.morning",
+      "emotion": "brisk",
+      "text": "Just opened. I've got ones, no fives. Be kind."
+    },
+    {
+      "context": "cashier.morning",
+      "emotion": "brisk",
+      "text": "Morning. First sale's good luck. For me."
+    },
+    {
+      "context": "cashier.sold_out",
+      "emotion": "wry",
+      "text": "Sold the last one ten minutes ago. It's always ten minutes ago."
+    },
+    {
+      "context": "cashier.sold_out",
+      "emotion": "wry",
+      "text": "Shelf's bare. Truck comes Thursday. Some Thursday."
+    },
+    {
+      "context": "cashier.rain",
+      "emotion": "calling",
+      "text": "Mind the floor. I mopped it. Then everybody came in."
+    },
+    {
+      "context": "cashier.rain",
+      "emotion": "calling",
+      "text": "Umbrellas are by the door. They moved there this morning."
+    },
+    {
+      "context": "cashier.blackout",
+      "emotion": "low",
+      "text": "Register's dead. Exact change and a kind face."
+    },
+    {
+      "context": "cashier.blackout",
+      "emotion": "low",
+      "text": "One at a time, please! I'm counting in the dark!"
+    },
+    {
+      "context": "cigar_stand.morning",
+      "emotion": "brisk",
+      "text": "Humidor's open, paper's up. That's a morning."
+    },
+    {
+      "context": "cigar_stand.morning",
+      "emotion": "brisk",
+      "text": "First cigar before nine? I admire that."
+    },
+    {
+      "context": "cigar_stand.sold_out",
+      "emotion": "wry",
+      "text": "Out of the good ones. I can sell you a regular one with respect."
+    },
+    {
+      "context": "cigar_stand.sold_out",
+      "emotion": "wry",
+      "text": "No more matches. In a cigar stand. I know."
+    },
+    {
+      "context": "cigar_stand.rain",
+      "emotion": "calling",
+      "text": "Damp's bad for people, good for cigars."
+    },
+    {
+      "context": "cigar_stand.rain",
+      "emotion": "calling",
+      "text": "Stand in here till it passes. Buy a mint. We're even."
+    },
+    {
+      "context": "cigar_stand.blackout",
+      "emotion": "low",
+      "text": "Everybody wants matches all of a sudden."
+    },
+    {
+      "context": "cigar_stand.blackout",
+      "emotion": "low",
+      "text": "Follow the red dot. That's me. I'm smoking the stock."
+    },
+    {
+      "context": "concession.morning",
+      "emotion": "brisk",
+      "text": "Popcorn's first batch. It's from today. That's not always so."
+    },
+    {
+      "context": "concession.morning",
+      "emotion": "brisk",
+      "text": "Nobody's up yet but us and the projector."
+    },
+    {
+      "context": "concession.sold_out",
+      "emotion": "wry",
+      "text": "Out of popcorn. The picture's bad enough to need it, too."
+    },
+    {
+      "context": "concession.sold_out",
+      "emotion": "wry",
+      "text": "Last chocolate went to the balcony."
+    },
+    {
+      "context": "concession.rain",
+      "emotion": "calling",
+      "text": "Rain's the best picture we ever had. Full house."
+    },
+    {
+      "context": "concession.rain",
+      "emotion": "calling",
+      "text": "Wipe your feet. It won't help. Wipe them."
+    },
+    {
+      "context": "concession.blackout",
+      "emotion": "low",
+      "text": "Picture's stopped. Nobody's noticed but me."
+    },
+    {
+      "context": "concession.blackout",
+      "emotion": "low",
+      "text": "Stay in your seats, folks! It's the same dark as before!"
+    },
+    {
+      "context": "salesman.morning",
+      "emotion": "brisk",
+      "text": "You've got the whole floor. Enjoy it. By noon it's a war."
+    },
+    {
+      "context": "salesman.morning",
+      "emotion": "brisk",
+      "text": "Good morning. Everything's folded. It won't last."
+    },
+    {
+      "context": "salesman.sold_out",
+      "emotion": "wry",
+      "text": "Gone in your size. Everything's gone in everybody's size."
+    },
+    {
+      "context": "salesman.sold_out",
+      "emotion": "wry",
+      "text": "That was the last one. It looked better in the window."
+    },
+    {
+      "context": "salesman.rain",
+      "emotion": "calling",
+      "text": "Raincoats are on two. So is everybody."
+    },
+    {
+      "context": "salesman.rain",
+      "emotion": "calling",
+      "text": "You're dripping on the worsted. It forgives you."
+    },
+    {
+      "context": "salesman.blackout",
+      "emotion": "low",
+      "text": "It's navy. I think it's navy. Let's go to the window."
+    },
+    {
+      "context": "salesman.blackout",
+      "emotion": "low",
+      "text": "Hold on to the rail. The escalator's just stairs now."
+    },
+    {
+      "context": "tailor.morning",
+      "emotion": "brisk",
+      "text": "Good light in the morning. That's when I do the black cloth."
+    },
+    {
+      "context": "tailor.morning",
+      "emotion": "brisk",
+      "text": "Pins, chalk, coffee. In that order."
+    },
+    {
+      "context": "tailor.sold_out",
+      "emotion": "wry",
+      "text": "Out of lining. I can give you a pocket with no bottom."
+    },
+    {
+      "context": "tailor.sold_out",
+      "emotion": "wry",
+      "text": "That cloth's finished. The mill's finished. I'm nearly finished."
+    },
+    {
+      "context": "tailor.rain",
+      "emotion": "calling",
+      "text": "Wool in the rain gets a temper. Hang it. Don't iron it."
+    },
+    {
+      "context": "tailor.rain",
+      "emotion": "calling",
+      "text": "Everybody's hem comes down in the rain."
+    },
+    {
+      "context": "tailor.blackout",
+      "emotion": "low",
+      "text": "I've got a pedal machine from 1911. It never heard of electricity."
+    },
+    {
+      "context": "tailor.blackout",
+      "emotion": "low",
+      "text": "Hold still. I'm doing this by thumb."
+    },
+    {
+      "context": "cobbler.morning",
+      "emotion": "brisk",
+      "text": "Glue's warm. Who's first?"
+    },
+    {
+      "context": "cobbler.morning",
+      "emotion": "brisk",
+      "text": "Morning. Leave them by ten, walk out by four."
+    },
+    {
+      "context": "cobbler.sold_out",
+      "emotion": "wry",
+      "text": "Out of heels. This whole town's worn out on the left side."
+    },
+    {
+      "context": "cobbler.sold_out",
+      "emotion": "wry",
+      "text": "No more soles till Monday. Walk softly."
+    },
+    {
+      "context": "cobbler.rain",
+      "emotion": "calling",
+      "text": "Rain! Bless it. Every puddle's a customer."
+    },
+    {
+      "context": "cobbler.rain",
+      "emotion": "calling",
+      "text": "Stuff them with newspaper. Not near the radiator!"
+    },
+    {
+      "context": "cobbler.blackout",
+      "emotion": "low",
+      "text": "Hammer works in the dark. It's the thumb I worry about."
+    },
+    {
+      "context": "cobbler.blackout",
+      "emotion": "low",
+      "text": "Machine's down. I'll sew it by hand. Like a person."
+    },
+    {
+      "context": "beautician.morning",
+      "emotion": "brisk",
+      "text": "First chair of the day. You get the clean towels."
+    },
+    {
+      "context": "beautician.morning",
+      "emotion": "brisk",
+      "text": "Coffee first, then scissors. Trust me."
+    },
+    {
+      "context": "beautician.sold_out",
+      "emotion": "wry",
+      "text": "Out of the red. Half of Eighth Avenue's wearing it."
+    },
+    {
+      "context": "beautician.sold_out",
+      "emotion": "wry",
+      "text": "No more setting lotion. We're using beer. It's an old trick."
+    },
+    {
+      "context": "beautician.rain",
+      "emotion": "calling",
+      "text": "You had it set and you walked here in this? Sit down."
+    },
+    {
+      "context": "beautician.rain",
+      "emotion": "calling",
+      "text": "Rain bonnets, a quarter. Vanity's free."
+    },
+    {
+      "context": "beautician.blackout",
+      "emotion": "low",
+      "text": "Dryers are dead. Everybody stay calm and stay curly."
+    },
+    {
+      "context": "beautician.blackout",
+      "emotion": "low",
+      "text": "Half a cut's a style, hon. Wait for the lights."
+    },
+    {
+      "context": "desk_clerk.morning",
+      "emotion": "brisk",
+      "text": "Morning. Mail's not in. Hot water is, for now."
+    },
+    {
+      "context": "desk_clerk.morning",
+      "emotion": "brisk",
+      "text": "You're up before the pipes."
+    },
+    {
+      "context": "desk_clerk.sold_out",
+      "emotion": "wry",
+      "text": "No rooms. I've got a chair in the lobby with a history."
+    },
+    {
+      "context": "desk_clerk.sold_out",
+      "emotion": "wry",
+      "text": "Full up. Somebody's cousin got the last one."
+    },
+    {
+      "context": "desk_clerk.rain",
+      "emotion": "calling",
+      "text": "There's a bucket on three. Leave the bucket on three."
+    },
+    {
+      "context": "desk_clerk.rain",
+      "emotion": "calling",
+      "text": "Wet umbrellas in the stand. Not the elevator."
+    },
+    {
+      "context": "desk_clerk.blackout",
+      "emotion": "low",
+      "text": "Elevator's stuck. He's fine. He's singing."
+    },
+    {
+      "context": "desk_clerk.blackout",
+      "emotion": "low",
+      "text": "Candles at the desk. One each. Don't read in bed."
+    },
+    {
+      "context": "doorman.morning",
+      "emotion": "brisk",
+      "text": "Morning. Sidewalk's washed. You're the first feet on it."
+    },
+    {
+      "context": "doorman.morning",
+      "emotion": "brisk",
+      "text": "Quiet yet. Give it an hour."
+    },
+    {
+      "context": "doorman.sold_out",
+      "emotion": "wry",
+      "text": "No cabs. Not one. I've been whistling since six."
+    },
+    {
+      "context": "doorman.sold_out",
+      "emotion": "wry",
+      "text": "They're all taken. I waved at the same one twice."
+    },
+    {
+      "context": "doorman.rain",
+      "emotion": "calling",
+      "text": "Wait under the canopy. I'll get wet, that's the job."
+    },
+    {
+      "context": "doorman.rain",
+      "emotion": "calling",
+      "text": "It's coming in sideways. Stay by the door."
+    },
+    {
+      "context": "doorman.blackout",
+      "emotion": "low",
+      "text": "Stairs, I'm afraid. I'll count the floors with you."
+    },
+    {
+      "context": "doorman.blackout",
+      "emotion": "low",
+      "text": "Mind the step. There's a step. I can't see it either."
+    },
+    {
+      "context": "pawn.morning",
+      "emotion": "brisk",
+      "text": "Gate's up. Mondays they bring it. Fridays they take it back."
+    },
+    {
+      "context": "pawn.morning",
+      "emotion": "brisk",
+      "text": "Morning. Don't tell me the story. Tell me the ring."
+    },
+    {
+      "context": "pawn.sold_out",
+      "emotion": "wry",
+      "text": "No more watches. Everybody wants to know the time all of a sudden."
+    },
+    {
+      "context": "pawn.sold_out",
+      "emotion": "wry",
+      "text": "Case is empty. I must be too kind."
+    },
+    {
+      "context": "pawn.rain",
+      "emotion": "calling",
+      "text": "Rain brings in the saxophones. Don't know why."
+    },
+    {
+      "context": "pawn.rain",
+      "emotion": "calling",
+      "text": "Dry off. I don't lend on wet."
+    },
+    {
+      "context": "pawn.blackout",
+      "emotion": "low",
+      "text": "Nothing changes hands till I can see it."
+    },
+    {
+      "context": "pawn.blackout",
+      "emotion": "low",
+      "text": "Door stays locked till the lights come back. Nothing personal."
+    },
+    {
+      "context": "hardware.morning",
+      "emotion": "brisk",
+      "text": "Morning. If it's broke, it broke last night. It always does."
+    },
+    {
+      "context": "hardware.morning",
+      "emotion": "brisk",
+      "text": "Coffee's by the nails."
+    },
+    {
+      "context": "hardware.sold_out",
+      "emotion": "wry",
+      "text": "No fans. No fans till August. Everybody's got the same idea."
+    },
+    {
+      "context": "hardware.sold_out",
+      "emotion": "wry",
+      "text": "Sold the last padlock this morning. Think about that."
+    },
+    {
+      "context": "hardware.rain",
+      "emotion": "calling",
+      "text": "Buckets, tar, plastic sheet. The rainy-day special."
+    },
+    {
+      "context": "hardware.rain",
+      "emotion": "calling",
+      "text": "Roof leaks? Everybody's roof leaks. Aisle two."
+    },
+    {
+      "context": "hardware.blackout",
+      "emotion": "low",
+      "text": "Flashlights by the door! One to a customer!"
+    },
+    {
+      "context": "hardware.blackout",
+      "emotion": "low",
+      "text": "Fuses won't help. It's the whole block. It's always the whole block."
+    },
+    {
+      "context": "liquor.morning",
+      "emotion": "brisk",
+      "text": "Early, but the sign says open."
+    },
+    {
+      "context": "liquor.morning",
+      "emotion": "brisk",
+      "text": "Morning. I sell a lot of tomato juice at this hour."
+    },
+    {
+      "context": "liquor.sold_out",
+      "emotion": "wry",
+      "text": "Cold beer's gone. It went with the heat."
+    },
+    {
+      "context": "liquor.sold_out",
+      "emotion": "wry",
+      "text": "Out of rye. Ask me about gin. Gin's lonely."
+    },
+    {
+      "context": "liquor.rain",
+      "emotion": "calling",
+      "text": "Rainy night's a whiskey night. I only sell it."
+    },
+    {
+      "context": "liquor.rain",
+      "emotion": "calling",
+      "text": "Mind the boxes. They're wet, too."
+    },
+    {
+      "context": "liquor.blackout",
+      "emotion": "low",
+      "text": "Beer's warm in an hour. Do your duty."
+    },
+    {
+      "context": "liquor.blackout",
+      "emotion": "low",
+      "text": "Cash only. The register's on strike."
+    },
+    {
+      "context": "drugstore.morning",
+      "emotion": "brisk",
+      "text": "Fountain opens at eight. Aspirin's open now."
+    },
+    {
+      "context": "drugstore.morning",
+      "emotion": "brisk",
+      "text": "Morning. You look like a bicarbonate."
+    },
+    {
+      "context": "drugstore.sold_out",
+      "emotion": "wry",
+      "text": "No more suntan oil. You'll have to use shade."
+    },
+    {
+      "context": "drugstore.sold_out",
+      "emotion": "wry",
+      "text": "Out of lemon syrup. We've got cherry and we've got regrets."
+    },
+    {
+      "context": "drugstore.rain",
+      "emotion": "calling",
+      "text": "Cough drops, second shelf. You'll be back for them."
+    },
+    {
+      "context": "drugstore.rain",
+      "emotion": "calling",
+      "text": "Rain hats, twenty-nine cents. Nobody looks good. Everybody's dry."
+    },
+    {
+      "context": "drugstore.blackout",
+      "emotion": "low",
+      "text": "Ice cream's going fast. I mean it's going. Bring a spoon."
+    },
+    {
+      "context": "drugstore.blackout",
+      "emotion": "low",
+      "text": "Prescriptions tomorrow. I won't count pills in the dark."
+    },
+    {
+      "context": "token_booth.morning",
+      "emotion": "brisk",
+      "text": "Thirty-five cents. Good morning. That part's free."
+    },
+    {
+      "context": "token_booth.morning",
+      "emotion": "brisk",
+      "text": "Five for a dollar seventy-five. Same as one, five times."
+    },
+    {
+      "context": "token_booth.sold_out",
+      "emotion": "wry",
+      "text": "Out of tokens. Go through the gate. Look honest."
+    },
+    {
+      "context": "token_booth.sold_out",
+      "emotion": "wry",
+      "text": "No more singles. Exact change or a long wait."
+    },
+    {
+      "context": "token_booth.rain",
+      "emotion": "calling",
+      "text": "Stairs are a waterfall. Hold the rail."
+    },
+    {
+      "context": "token_booth.rain",
+      "emotion": "calling",
+      "text": "Trains are running. Swimming, some of them."
+    },
+    {
+      "context": "token_booth.blackout",
+      "emotion": "low",
+      "text": "No power, no trains. Go up. There's air up there."
+    },
+    {
+      "context": "token_booth.blackout",
+      "emotion": "low",
+      "text": "Stay behind the line, please. I've only got the one flashlight."
+    }
+  ]
+}

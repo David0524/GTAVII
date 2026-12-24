@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_ms_actuary",
+  "volume": {
+    "at": "Madison Ave & E 26th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:30",
+      "14:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_ms_actuary",
+      "at": "Madison Ave & E 26th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

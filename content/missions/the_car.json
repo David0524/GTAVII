@@ -64,6 +64,15 @@
       "type": "dialogue",
       "text": "Get in the car. Same seat as 1971.",
       "script": "dlg.m25_the_car",
+      "car": {
+        "id": "m25.car",
+        "vclass": "sedan",
+        "x": -857,
+        "z": -996.1,
+        "yaw": 1.57,
+        "driver": "char.carl_mayhew",
+        "since": "o3"
+      },
       "place": "W 35th St & 8th Ave"
     },
     {

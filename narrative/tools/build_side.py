@@ -133,7 +133,7 @@ piece(32, "three_am_phone", "The Three A.M. Phone", "arc", [ANY], [2, 3], "Payph
 piece(33, "old_beat", "Old Beat Favors", "lead", [T], [1, 2, 3], "Midtown Central; the old foot posts", "Kearney asks for things he can't do in uniform.",
       "Small off-book favours (find a missing ledger page, sit with a dying informant, return a stolen bike to the right stoop) that build the 'Old Beat' special.",
       ["Teddy's specials", "relationships", "police system"], "Relationship with Kearney (unlocks report downgrades)", "Short walks and talks.")
-piece(34, "hack_license", "Getting Licensed", "lead", [T], [2], "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth", "Teddy wants his hack licence back. The city wants seven forms.",
+piece(34, "hack_license", "Getting Licensed", "lead", [T], [2], "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth", "Teddy wants his hack license back. The city wants seven forms.",
       "A comic bureaucracy crawl across the small map: each office needs something from another. Shortcut with a bribe, or do it straight and earn Kehoe's respect.",
       ["bribes", "interiors", "the clock (office hours)"], "Licensed hack (+50% fares)", "Each step is a short walk.")
 piece(35, "club_crisis", "The Club's Emergencies", "lead", [D], [1, 2, 3], "Club members' homes and workplaces", "A member's rent is due, a member's son (adult) is in the Tombs, a member's landlord changed the lock.",
@@ -172,7 +172,7 @@ piece(46, "wanted_1971", "The Posters of '71", "collectible", [T], [2, 3], "Stat
       "Collect 8. Together they show who was on the street the night of Mayhew's meet, adding lore to M25.", ["interiors", "Teddy's past"], "Lore; a hidden line in M25", "Tap to read.")
 piece(47, "marquee_letters", "Marquee Letters", "collectible", [ANY], [1, 2, 3], "Around the Deuce", "Someone stole the Velvet Moon's marquee letters.",
       "Find 20 letters; the owner spells a message on the marquee chosen by you (from marqueeMessages in content/signs_deuce.json), visible for the rest of the game.", ["street text", "the Deuce"], "A marquee message of your choice", "Letters glint.")
-piece(48, "club_ious", "The Club's Last IOUs", "collectible", [D], [3], "Bus terminal lockers, a church, a train station", "Women who left the city left IOUs with the club.",
+piece(48, "club_ious", "The Club's Last IOUs", "collectible", [D], [3], "Penn Station lockers, a church, a mailbox", "Women who left the city left IOUs with the club.",
       "Find their last addresses and send their savings home by money order. Bittersweet, and it changes the club's vote.", ["items", "post office"], "Club trust; epilogue postcards", "Short walks.")
 piece(49, "fire_escape_gardens", "Fire-Escape Gardens", "collectible", [ANY], [1, 2], "Fire escapes across the core", "Tomato plants on fire escapes all over the West Side.",
       "Photograph 15. Moretti pays for the best, and the last belongs to Carmen.", ["photo mode", "rooftops"], "Moretti flowers for the march; Carmen +1", "Auto-frame.")

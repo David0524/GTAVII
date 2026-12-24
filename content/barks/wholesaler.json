@@ -370,6 +370,126 @@
       "context": "fear",
       "emotion": "tense",
       "text": "Pull the gate down. Pull it, pull it!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "That's a gross of ashtrays! It WAS a gross of ashtrays!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "You broke it, you bought twelve dozen of it!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "To the trade only. That includes my foot."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Watch the carton. It says fragile in four languages."
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "You want to touch the merchandise, there's a minimum order."
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Oh! My back! I sell trusses and I'm not wearing one!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Careful! That's six dozen glass eyes!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "You scared the change right out of my apron!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "I'm closed. My shins are closed."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "One a.m. inventory. I just lost count. Thank you."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "dry",
+      "text": "You're either lost or stealing. Either way, minimum's a dozen."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Umbrellas! Wholesale! Six dozen or nothing! All right, one!"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "My cartons are on the sidewalk. My cartons are now a pudding."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Rain on Broadway. Everybody looks. Nobody buys."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Water damage. Twenty percent off. It was fifteen yesterday."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! And I just made the deposit! Thank God, I just made the deposit!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Take the novelties! Take them! I've been trying for years!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Under the counter! There's a cat under there! Move over, cat!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Don't run. Something in here will fall on us."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Everything's marked down! Look! I'm marking it down!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "The sidewalk display! That's my whole summer on that sidewalk!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "You owe me four hundred key chains!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Finally, a customer, and it's a fender."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Off the curb! You're in Novelties! You're in NOVELTIES!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

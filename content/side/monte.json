@@ -13,13 +13,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "The box game, W 42nd & 8th",
-      "to": "W 42nd St & 8th Ave",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "wait",
       "text": "Watch the crowd and the shills",
@@ -43,7 +36,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o1"
+    "o2"
   ],
   "rewards": {
     "text": "Cash or information",

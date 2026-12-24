@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_ms_bench",
+  "volume": {
+    "at": "Madison Ave & E 25th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "15:00",
+      "19:00"
+    ],
+    "weather": [
+      "clear"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_ms_bench",
+      "at": "Madison Ave & E 25th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

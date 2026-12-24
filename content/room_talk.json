@@ -1,0 +1,816 @@
+{
+  "_note": "Built by narrative/tools/room_talk.py; edit there. What other people in a story room say to each other while the player looks around. Play one only while the player is inside `room` (that part of the building), never from the sidewalk, and never while a scene, phone or fight is on. `after`/`until`: a flag that must be set / not yet set. `people`: who says each line and where they stand; `slot` is an interiors slot, `spot` is words. If nobody stands there, skip the exchange rather than play a voice from nowhere. Wait `firstS` after the player walks in, `gapS` between exchanges, and use every exchange that fits once before any repeats. A line stops when a scene starts.",
+  "rules": {
+    "firstS": 8,
+    "gapS": [
+      25,
+      50
+    ],
+    "radiusM": 9,
+    "duringMission": true
+  },
+  "talk": [
+    {
+      "id": "roomtalk.corwin_lobby_elevator",
+      "room": "interior.corwin_lobby",
+      "script": "dlg.room_corwin_lobby_elevator",
+      "time": [
+        "00:00",
+        "24:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_lobby_mail",
+      "room": "interior.corwin_lobby",
+      "script": "dlg.room_corwin_lobby_mail",
+      "time": [
+        "06:00",
+        "11:00"
+      ],
+      "after": null,
+      "until": "flag.vacate_notices",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "slot": "resident_tenant"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_lobby_crossword",
+      "room": "interior.corwin_lobby",
+      "script": "dlg.room_corwin_lobby_crossword",
+      "time": [
+        "08:00",
+        "18:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.night_reader",
+          "slot": "resident_tenant"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        },
+        {
+          "line": "l3",
+          "who": "npc.night_reader",
+          "slot": "resident_tenant"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_lobby_fan",
+      "room": "interior.corwin_lobby",
+      "script": "dlg.room_corwin_lobby_fan",
+      "time": [
+        "17:00",
+        "23:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_lobby_paper",
+      "room": "interior.corwin_lobby",
+      "script": "dlg.room_corwin_lobby_paper",
+      "time": [
+        "00:00",
+        "24:00"
+      ],
+      "after": "flag.vacate_notices",
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        },
+        {
+          "line": "l2",
+          "who": "npc.night_reader",
+          "slot": "resident_tenant"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_lobby_sold",
+      "room": "interior.corwin_lobby",
+      "script": "dlg.room_corwin_lobby_sold",
+      "time": [
+        "17:00",
+        "23:00"
+      ],
+      "after": "flag.corwin_sold",
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        },
+        {
+          "line": "l3",
+          "who": "npc.sro_resident",
+          "slot": "resident_lobby"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_floor11_bathroom",
+      "room": "interior.corwin_floor11",
+      "script": "dlg.room_corwin_floor11_bathroom",
+      "time": [
+        "06:00",
+        "11:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "spot": "outside the shared bathroom"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "spot": "in the doorway of 1108"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_floor11_hotplate",
+      "room": "interior.corwin_floor11",
+      "script": "dlg.room_corwin_floor11_hotplate",
+      "time": [
+        "17:00",
+        "23:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "spot": "in the doorway of 1108"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "spot": "in the doorway of 1109"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_floor11_ballgame",
+      "room": "interior.corwin_floor11",
+      "script": "dlg.room_corwin_floor11_ballgame",
+      "time": [
+        "17:00",
+        "23:00"
+      ],
+      "after": null,
+      "until": "flag.hollis_dead",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "spot": "in the doorway of 1109"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "spot": "in the doorway of 1108"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_floor11_view",
+      "room": "interior.corwin_floor11",
+      "script": "dlg.room_corwin_floor11_view",
+      "time": [
+        "21:00",
+        "04:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.night_reader",
+          "spot": "at the corridor window"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "spot": "outside the shared bathroom"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_floor11_movers",
+      "room": "interior.corwin_floor11",
+      "script": "dlg.room_corwin_floor11_movers",
+      "time": [
+        "00:00",
+        "24:00"
+      ],
+      "after": "flag.vacate_notices",
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "spot": "behind the door of 1108"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "spot": "in the doorway of 1109"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.corwin_floor11_his_radio",
+      "room": "interior.corwin_floor11",
+      "script": "dlg.room_corwin_floor11_his_radio",
+      "time": [
+        "17:00",
+        "23:00"
+      ],
+      "after": "flag.hollis_dead",
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.sro_resident",
+          "spot": "in the doorway of 1108"
+        },
+        {
+          "line": "l2",
+          "who": "npc.sro_resident",
+          "spot": "in the doorway of 1109"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.feld_loft_needles",
+      "room": "interior.feld_loft",
+      "script": "dlg.room_feld_loft_needles",
+      "time": [
+        "07:00",
+        "19:00"
+      ],
+      "after": null,
+      "until": "flag.feld_left",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.garment_cutter",
+          "slot": "garment_worker"
+        },
+        {
+          "line": "l2",
+          "who": "npc.garment_cutter",
+          "slot": "garment_worker"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.feld_loft_radio",
+      "room": "interior.feld_loft",
+      "script": "dlg.room_feld_loft_radio",
+      "time": [
+        "07:00",
+        "19:00"
+      ],
+      "after": null,
+      "until": "flag.feld_left",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.garment_cutter",
+          "slot": "garment_worker"
+        },
+        {
+          "line": "l2",
+          "who": "npc.garment_cutter",
+          "slot": "garment_worker"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.feld_loft_cutter",
+      "room": "interior.feld_loft",
+      "script": "dlg.room_feld_loft_cutter",
+      "time": [
+        "07:00",
+        "19:00"
+      ],
+      "after": null,
+      "until": "flag.feld_left",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.garment_cutter",
+          "slot": "cutter"
+        },
+        {
+          "line": "l2",
+          "who": "npc.garment_pushboy",
+          "spot": "by the freight elevator"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.feld_loft_clock",
+      "room": "interior.feld_loft",
+      "script": "dlg.room_feld_loft_clock",
+      "time": [
+        "08:00",
+        "18:00"
+      ],
+      "after": null,
+      "until": "flag.feld_left",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.garment_cutter",
+          "slot": "garment_worker"
+        },
+        {
+          "line": "l2",
+          "who": "npc.garment_cutter",
+          "slot": "garment_worker"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.feld_loft_hem",
+      "room": "interior.feld_loft",
+      "script": "dlg.room_feld_loft_hem",
+      "time": [
+        "07:00",
+        "19:00"
+      ],
+      "after": null,
+      "until": "flag.feld_left",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.fit_model",
+          "spot": "on the fitting box"
+        },
+        {
+          "line": "l2",
+          "who": "npc.garment_cutter",
+          "slot": "cutter"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.feld_loft_heat",
+      "room": "interior.feld_loft",
+      "script": "dlg.room_feld_loft_heat",
+      "time": [
+        "08:00",
+        "18:00"
+      ],
+      "after": "flag.saw_surcharge",
+      "until": "flag.feld_left",
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.garment_cutter",
+          "slot": "garment_worker"
+        },
+        {
+          "line": "l2",
+          "who": "npc.garment_cutter",
+          "slot": "garment_worker"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_lobby_bar_ice",
+      "room": "interior.arden_lobby",
+      "script": "dlg.room_arden_lobby_bar_ice",
+      "time": [
+        "00:00",
+        "24:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.hotel_bar_regular",
+          "slot": "public_bar"
+        },
+        {
+          "line": "l2",
+          "who": "npc.hotel_bar_regular",
+          "slot": "public_bar"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_lobby_convention",
+      "room": "interior.arden_lobby",
+      "script": "dlg.room_arden_lobby_convention",
+      "time": [
+        "17:00",
+        "23:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.wholesaler",
+          "slot": "public_guest_lobby"
+        },
+        {
+          "line": "l2",
+          "who": "npc.wholesaler",
+          "slot": "public_guest_lobby"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_lobby_bags",
+      "room": "interior.arden_lobby",
+      "script": "dlg.room_arden_lobby_bags",
+      "time": [
+        "08:00",
+        "18:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.hotel_bellhop",
+          "slot": "staff_bellhop"
+        },
+        {
+          "line": "l2",
+          "who": "npc.penn_porter",
+          "slot": "staff_porter"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_lobby_shoes",
+      "room": "interior.arden_lobby",
+      "script": "dlg.room_arden_lobby_shoes",
+      "time": [
+        "17:00",
+        "23:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.club_waitress",
+          "slot": "public_guest_lobby"
+        },
+        {
+          "line": "l2",
+          "who": "npc.club_hatcheck",
+          "slot": "public_guest_lobby"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_lobby_jukebox",
+      "room": "interior.arden_lobby",
+      "script": "dlg.room_arden_lobby_jukebox",
+      "time": [
+        "21:00",
+        "04:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.hotel_bar_regular",
+          "slot": "public_bar"
+        },
+        {
+          "line": "l2",
+          "who": "npc.hotel_bar_regular",
+          "slot": "public_bar"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_lobby_quiet_car",
+      "room": "interior.arden_lobby",
+      "script": "dlg.room_arden_lobby_quiet_car",
+      "time": [
+        "21:00",
+        "04:00"
+      ],
+      "after": "flag.tax_raised",
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.club_hatcheck",
+          "slot": "public_guest_lobby"
+        },
+        {
+          "line": "l2",
+          "who": "npc.club_waitress",
+          "slot": "public_guest_lobby"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_back_stairs_laundry",
+      "room": "interior.arden_back_stairs",
+      "script": "dlg.room_arden_back_stairs_laundry",
+      "time": [
+        "08:00",
+        "18:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.club_maid",
+          "slot": "back_stairs_a"
+        },
+        {
+          "line": "l2",
+          "who": "npc.hotel_bellhop",
+          "slot": "back_stairs_b"
+        },
+        {
+          "line": "l3",
+          "who": "npc.club_maid",
+          "slot": "back_stairs_a"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_back_stairs_boiler",
+      "room": "interior.arden_back_stairs",
+      "script": "dlg.room_arden_back_stairs_boiler",
+      "time": [
+        "00:00",
+        "24:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.penn_porter",
+          "slot": "back_stairs_b"
+        },
+        {
+          "line": "l2",
+          "who": "npc.club_maid",
+          "slot": "back_stairs_a"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_back_stairs_smoke",
+      "room": "interior.arden_back_stairs",
+      "script": "dlg.room_arden_back_stairs_smoke",
+      "time": [
+        "17:00",
+        "23:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.club_waitress",
+          "slot": "back_stairs_a"
+        },
+        {
+          "line": "l2",
+          "who": "npc.club_hatcheck",
+          "slot": "back_stairs_b"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_back_stairs_tips",
+      "room": "interior.arden_back_stairs",
+      "script": "dlg.room_arden_back_stairs_tips",
+      "time": [
+        "21:00",
+        "04:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.club_waitress",
+          "slot": "back_stairs_a"
+        },
+        {
+          "line": "l2",
+          "who": "npc.club_hatcheck",
+          "slot": "back_stairs_b"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.arden_back_stairs_bulb",
+      "room": "interior.arden_back_stairs",
+      "script": "dlg.room_arden_back_stairs_bulb",
+      "time": [
+        "21:00",
+        "04:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.hotel_bellhop",
+          "slot": "back_stairs_b"
+        },
+        {
+          "line": "l2",
+          "who": "npc.club_maid",
+          "slot": "back_stairs_a"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.seoul_star_dozen",
+      "room": "interior.seoul_star",
+      "script": "dlg.room_seoul_star_dozen",
+      "time": [
+        "07:00",
+        "19:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.wholesaler",
+          "spot": "at the wholesale counter"
+        },
+        {
+          "line": "l2",
+          "who": "npc.importer",
+          "spot": "by the handbag shelves"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.seoul_star_wigs",
+      "room": "interior.seoul_star",
+      "script": "dlg.room_seoul_star_wigs",
+      "time": [
+        "07:00",
+        "19:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.importer",
+          "spot": "by the wig stands"
+        },
+        {
+          "line": "l2",
+          "who": "npc.wholesaler",
+          "spot": "at the wholesale counter"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.seoul_star_clasp",
+      "room": "interior.seoul_star",
+      "script": "dlg.room_seoul_star_clasp",
+      "time": [
+        "07:00",
+        "19:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.wholesaler",
+          "spot": "by the handbag shelves"
+        },
+        {
+          "line": "l2",
+          "who": "npc.importer",
+          "spot": "at the wholesale counter"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.seoul_star_delivery",
+      "room": "interior.seoul_star",
+      "script": "dlg.room_seoul_star_delivery",
+      "time": [
+        "06:00",
+        "11:00"
+      ],
+      "after": null,
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.truck_driver",
+          "spot": "inside the door with a hand truck"
+        },
+        {
+          "line": "l2",
+          "who": "npc.wholesaler",
+          "spot": "at the wholesale counter"
+        },
+        {
+          "line": "l3",
+          "who": "npc.truck_driver",
+          "spot": "inside the door with a hand truck"
+        }
+      ]
+    },
+    {
+      "id": "roomtalk.seoul_star_sticker",
+      "room": "interior.seoul_star",
+      "script": "dlg.room_seoul_star_sticker",
+      "time": [
+        "07:00",
+        "19:00"
+      ],
+      "after": "flag.saw_surcharge",
+      "until": null,
+      "people": [
+        {
+          "line": "l1",
+          "who": "npc.wholesaler",
+          "spot": "by the handbag shelves"
+        },
+        {
+          "line": "l2",
+          "who": "npc.importer",
+          "spot": "by the wig stands"
+        }
+      ]
+    }
+  ]
+}

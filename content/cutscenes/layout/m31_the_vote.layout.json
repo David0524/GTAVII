@@ -430,6 +430,363 @@
     }
    }
   },
+  "s4b": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -709.1,
+       1.22,
+       -1169.69
+      ],
+      "look": [
+       -708.75,
+       0.76,
+       -1161.04
+      ],
+      "lensMm": 28,
+      "focusM": 8.6,
+      "fStop": 4
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       -709.1,
+       1.22,
+       -1169.69
+      ],
+      "look": [
+       -708.75,
+       0.76,
+       -1161.04
+      ],
+      "lensMm": 28,
+      "focusM": 8.6,
+      "fStop": 4,
+      "ease": "linear"
+     }
+    ]
+   },
+   "actors": {
+    "delphine": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -708.75,
+       "z": -1161.04,
+       "heading": -0.06,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "misook": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -708.3,
+       "z": -1169.49,
+       "heading": 3.09,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s4ca": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -708.37,
+       1.16,
+       -1162.53
+      ],
+      "look": [
+       -708.75,
+       1.16,
+       -1161.04
+      ],
+      "lensMm": 65,
+      "focusM": 1.54,
+      "fStop": 2.8
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       -708.37,
+       1.16,
+       -1162.53
+      ],
+      "look": [
+       -708.75,
+       1.16,
+       -1161.04
+      ],
+      "lensMm": 65,
+      "focusM": 1.54,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ],
+    "heard": [
+     "rita"
+    ]
+   },
+   "actors": {
+    "delphine": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -708.75,
+       "z": -1161.04,
+       "heading": -0.06,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "misook": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -708.3,
+       "z": -1169.49,
+       "heading": 3.09,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s4cb": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -708.37,
+       1.16,
+       -1162.53
+      ],
+      "look": [
+       -708.75,
+       1.16,
+       -1161.04
+      ],
+      "lensMm": 65,
+      "focusM": 1.54,
+      "fStop": 2.8
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       -708.37,
+       1.16,
+       -1162.53
+      ],
+      "look": [
+       -708.75,
+       1.16,
+       -1161.04
+      ],
+      "lensMm": 65,
+      "focusM": 1.54,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ],
+    "heard": [
+     "rita"
+    ]
+   },
+   "actors": {
+    "delphine": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -708.75,
+       "z": -1161.04,
+       "heading": -0.06,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "misook": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -708.3,
+       "z": -1169.49,
+       "heading": 3.09,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
+  "s4cc": {
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -708.37,
+       1.16,
+       -1162.53
+      ],
+      "look": [
+       -708.75,
+       1.16,
+       -1161.04
+      ],
+      "lensMm": 65,
+      "focusM": 1.54,
+      "fStop": 2.8
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       -708.37,
+       1.16,
+       -1162.53
+      ],
+      "look": [
+       -708.75,
+       1.16,
+       -1161.04
+      ],
+      "lensMm": 65,
+      "focusM": 1.54,
+      "fStop": 2.8,
+      "ease": "linear"
+     }
+    ],
+    "heard": [
+     "rita"
+    ]
+   },
+   "actors": {
+    "delphine": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -708.75,
+       "z": -1161.04,
+       "heading": -0.06,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
+    },
+    "misook": {
+     "keys": [
+      {
+       "t": 0,
+       "x": -708.3,
+       "z": -1169.49,
+       "heading": 3.09,
+       "y": -0.44
+      }
+     ],
+     "clips": [
+      {
+       "t": 0,
+       "clip": "idle_relaxed",
+       "loop": true
+      }
+     ],
+     "lips": "auto"
+    }
+   }
+  },
   "s5a": {
    "camera": {
     "keys": [
@@ -752,14 +1109,15 @@
   },
   "s6": {
    "camera": {
+    "free": true,
     "toGameplay": true,
     "keys": [
      {
       "t": 0,
       "pos": [
-       -709.2,
-       1.26,
-       -1170.29
+       -709.05,
+       1.16,
+       -1167.24
       ],
       "look": [
        -708.75,
@@ -773,9 +1131,9 @@
      {
       "t": 4,
       "pos": [
-       -709.15,
-       1.26,
-       -1169.99
+       -709.02,
+       1.16,
+       -1166.99
       ],
       "look": [
        -708.75,
@@ -851,5 +1209,6 @@
     }
    }
   }
- }
+ },
+ "_todo": "s4b, s4ca, s4cb, s4cc: stand-in cameras (s1's and s3's own places) until UI stages the hands and Rita's count"
 }

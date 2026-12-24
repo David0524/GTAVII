@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createTalkCuts, faceSeen, talkShot, HOLD, OWN, type Talker } from '../src/engine/talkShot';
+
+const open = () => null;
+const A: Talker = { x: 0, y: 0, z: 0, head: 1.6 }, B: Talker = { x: 0, y: 0, z: 1.4, head: 1.6 };
+/** a wall along x = `at`, on its far side */
+const wall = (at: number) => (x: number, _y: number, _z: number, dx: number, _dy: number, _dz: number, len: number) => { const t = (at - x) / dx; return dx !== 0 && t >= 0 && t <= len ? t : null; };
+
+test('two who talk: over the shoulder of who listens, from the same side of them', () => {
+  const a = talkShot(open, A, B, 1)!, b = talkShot(open, B, A, -a.side as 1 | -1)!;
+  assert.ok(a.over && b.over && a.hide.length === 0); assert.ok(Math.sign(a.eye.x) === Math.sign(b.eye.x), 'the lens has crossed the line between them');
+  for (const [s, q] of [[A, a], [B, b]] as const) { const d = Math.hypot(q.eye.x - s.x, q.eye.z - s.z); assert.ok(d > 1.35 && d < 3.3, `${d} m from the face`); }
+  assert.ok(faceSeen(open, A, a.eye, 0));
+});
+test('a wall on that side: the other side', () => { const first = talkShot(open, A, B, 1)!, sg = Math.sign(first.eye.x), q = talkShot(wall(sg * 0.35), A, B, 1)!; assert.ok(q); assert.equal(Math.sign(q.eye.x), -sg); });
+test('who stands before the lens is left out if a passer-by, and shot round if of the scene', () => {
+  const free = talkShot(open, A, B, 1)!, mid = { x: free.eye.x / 2, y: 0, z: free.eye.z / 2 };
+  const everywhere = Array.from({ length: 24 }, (_, i) => ({ x: Math.sin(i / 24 * 6.283) * 0.9, y: 0, z: Math.cos(i / 24 * 6.283) * 0.9, id: i }));
+  assert.ok(talkShot(open, A, B, 1, everywhere)!.hide.length > 0); assert.equal(talkShot(open, A, B, 1, everywhere.map((q) => ({ ...q, id: -1 - q.id }))), null);
+  const own = talkShot(open, A, B, 1, [{ ...mid, id: -1 }])!; assert.ok(Math.hypot(own.eye.x - free.eye.x, own.eye.z - free.eye.z) > 0.1);
+});
+test('cuts: with the speaker, held for a while, given back when he looks round or it is over', () => {
+  const c = createTalkCuts(), place = (w: string) => (w === 'a' ? A : w === 'b' ? B : null), go = (dt: number, looked: number, s: string | null, l: string | null) => c.update(dt, looked, s, l, place, open, () => []);
+  const a = go(0.1, 9, 'a', 'b')!; assert.ok(a); assert.equal(go(0.1, 9, 'b', 'a'), a, 'cut away too soon'); const b = go(HOLD, 9, 'b', 'a')!; assert.notEqual(a, b); assert.equal(Math.sign(a.eye.x), Math.sign(b.eye.x));
+  assert.equal(go(0.1, 0, 'b', 'a'), null); assert.equal(go(1, 1, 'b', 'a'), null); assert.ok(go(OWN, 4, 'b', 'a')); assert.equal(go(0.1, 9, null, null), null);
+  assert.equal(go(0.1, 9, 'nobody', 'a'), null);
+});
+test('he has just walked up, his hand still on the camera: the shot comes all the same, and a new look takes it away', () => {
+  const c = createTalkCuts(), place = (w: string) => (w === 'a' ? A : B); let looked = 0.05, on = 0;
+  for (let i = 0; i < 40; i++) { looked += 0.05; if (c.update(0.05, looked, 'a', 'b', place, open, () => [])) on++; } assert.equal(on, 40);
+});

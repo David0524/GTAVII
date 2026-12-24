@@ -77,5 +77,10 @@
   "start": {
     "type": "system",
     "by": "activity.collections"
+  },
+  "requires": {
+    "flags": [
+      "flag.branch_a_wire"
+    ]
   }
 }

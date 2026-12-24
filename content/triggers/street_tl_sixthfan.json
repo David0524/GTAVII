@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_tl_sixthfan",
+  "volume": {
+    "at": "W 28th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "17:00",
+      "21:00"
+    ],
+    "weather": [
+      "clear"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tl_sixthfan",
+      "at": "W 28th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

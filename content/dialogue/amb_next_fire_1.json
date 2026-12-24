@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_fire_1",
+  "context": "The day after, near where it happened.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.stoop_husband",
+      "emotion": "plain",
+      "text": "I can still smell it in the curtains.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "That's your cigar.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

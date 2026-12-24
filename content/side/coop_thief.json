@@ -13,13 +13,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Hallisey's coop, W 29th St roofs",
-      "to": "W 29th St & 8th Ave",
-      "radius": 25
-    },
-    {
       "id": "o2",
       "type": "chase",
       "text": "Catch the coop thief on the roofs",

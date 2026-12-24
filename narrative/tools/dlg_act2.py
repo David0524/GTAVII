@@ -141,12 +141,16 @@ S("dlg.m12_delphine_calloway", "M12 o6. Fifth Ave & W 36th. Calloway stands by h
   (D, "cool", "Maybe. They're mine. Not evidence. Not yet."),
   (CAL, "crisp", "Everybody in that district is a witness. Most just don't know it yet."))
 # ---------------- M13 Contact Prints
+S("dlg.m12_watching", "M12 o3b. Delphine two stools down, a camera in her bag. Why she is here. Her inner voice.",
+  (D, "inner", "There's my new collector. Lunch with a lady who hasn't touched her sandwich."),
+  (D, "inner", "Rule five: know where my money's going. And who it's eating with."))
 S("dlg.m13_earl", "M13 o2. Earl's stand in the rain under an awning. He opens a small cloth-bound book.",
   (EAR, "slow", "Rain's good for business. Nobody looks up from under an umbrella."),
   (EAR, "slow", "Thirty years I've written down who I pay. Dates. Amounts. Badge numbers."),
   (D, "careful", "Why show me, Earl? Nobody gives a woman anything free on this corner."),
   (EAR, "slow", "State's got a lottery and I'm still here. I want to be here when they're not."),
-  (EAR, "slow", "Brannock never comes before eleven. His face or his lieutenant's, twelve hundred."))
+  (EAR, "slow", "Brannock never comes before eleven. His face or his lieutenant's, twelve hundred."),
+  (EAR, "slow", "After that the lieutenant sees a Ricky. Bryant Park, west terrace. I pay for both."))
 S("dlg.m13_ricky", "M13 o5. Bryant Park, west terrace, rain on the leaves. Ricky shakes.",
   (RIC, "jittery", "Fifteen to life, man. For a bag. So yeah, I talk to cops. You would too."),
   (D, "gentle", "Who do you talk to, Ricky? Names. One at a time. I'll keep the count."),

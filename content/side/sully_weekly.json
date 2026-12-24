@@ -26,14 +26,6 @@
   },
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Sully's bench, Bryant Park, 41st",
-      "to": "W 41st St & 6th Ave",
-      "radius": 20,
-      "weekday": "sunday"
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "Sit with Sully a while",

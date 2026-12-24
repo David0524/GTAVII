@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_gd_night",
+  "context": "Two cleaners outside a loft building.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_cleaner",
+      "emotion": "weary",
+      "text": "I swept up enough pins tonight to stand by themselves.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_cleaner",
+      "emotion": "dry",
+      "text": "I take them home. I haven't bought a pin since Truman.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

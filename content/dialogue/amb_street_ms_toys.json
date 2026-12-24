@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_ms_toys",
+  "context": "Two toy buyers outside a showroom building.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "serious",
+      "text": "It's July. If you haven't ordered Christmas, Christmas is over.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.wholesaler",
+      "emotion": "tired",
+      "text": "I spent all morning in a room with four hundred teddy bears. They stare.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

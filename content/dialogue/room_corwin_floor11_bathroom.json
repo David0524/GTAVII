@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_floor11_bathroom",
+  "context": "The shared bathroom at the end of the hall. A queue of two.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "tired",
+      "text": "Who's in there?",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "dry",
+      "text": "Mrs. Abel. She took a magazine. Go have breakfast.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

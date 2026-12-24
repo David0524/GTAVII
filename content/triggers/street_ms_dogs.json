@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_ms_dogs",
+  "volume": {
+    "at": "Madison Ave & E 26th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "18:00",
+      "21:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_ms_dogs",
+      "at": "Madison Ave & E 26th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ const NAME: Record<number, string> = { 0: 'skin', 1: 'shirt', 2: 'trousers', 3: 
 export async function init(fs: { readFileSync(f: string): Buffer }) {
   if (body) return; THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-  body = new BodyModel(rd('public/characters/body.bin')); lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+  body = new BodyModel(rd('public/characters/body.bin')); lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 }
 export interface Through { pose: string; pair: string; n: number; worst: number; y: number }
 /** seed: a street person; or a lead's name */

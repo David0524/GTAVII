@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_hack",
+  "context": "The day after 'Hack'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_driver",
+      "emotion": "plain",
+      "text": "Guy grabs the cash box at Forty-Second and runs.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_driver",
+      "emotion": "plain",
+      "text": "They all run. This one got caught.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_fm_evening",
+  "volume": {
+    "at": "Madison Ave & E 35th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "19:00",
+      "22:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_fm_evening",
+      "at": "Madison Ave & E 35th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

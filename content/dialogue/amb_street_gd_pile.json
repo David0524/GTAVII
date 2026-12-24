@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_gd_pile",
+  "context": "Two men sorting a mountain of scraps at the curb.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_pushboy",
+      "emotion": "picky",
+      "text": "Don't throw the green. My wife makes quilts out of the green.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_pushboy",
+      "emotion": "amused",
+      "text": "Your whole house is last year's fall line.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

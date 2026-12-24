@@ -476,6 +476,96 @@
       "context": "bad_driving",
       "emotion": "dry",
       "text": "Nice parking. My seams are straighter, and I'm drunk."
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "Watch the rack! You break the line, you bought the line!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Pins! I'm full of pins! Stand back!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Night shift. I've got two hundred collars to go. Move."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "dry",
+      "text": "You're up late. So's my hem."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Watch where you lean. That's pressed."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Cover the rack! That's silk! It'll be a handkerchief by Thirty-Eighth!"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Thirty dresses and one garbage bag. Pray for thirty dresses."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "Preshrunk. Now it's shrunk."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Under the awning! Not you, the coats! The coats first!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! Behind the bolts! Get behind the wool!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Take the samples! They're all size eight!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Not in the showroom! The buyers are upstairs!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Hold still. Be a mannequin."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I only sew the pockets! I don't know what goes in them!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Racks have the right of way! RACKS!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "That's a loading zone! You're not loading! You're UNloading!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Push a rack once in your life. Then you can drive."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "Mind the steam pipe! Mind the pushcart! Mind EVERYTHING!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

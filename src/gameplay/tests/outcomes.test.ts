@@ -170,6 +170,6 @@ test('retry goes back to the step: money, pockets, rounds in the gun and health 
     assert.ok(!r.g.retryStep('m#5')); r.g.clearCheckpoint(); assert.ok(!r.g.retryStep('m#2'), 'the job is over');
   }
 });
-test('retry: who began the step on his last legs gets 60% of his health', () => {
-  const r = rig(); r.g.healthSys.state('player')!.hp = 12; r.g.stepCheckpoint('m#1'); assert.ok(r.g.retryStep('m#1')); assert.ok(Math.abs(r.g.healthSys.state('player')!.hp - 60) < 1, `${r.g.healthSys.state('player')!.hp}`);
+test('retry: who tries again does so with his whole health, whatever he had when the step began', () => {
+  const r = rig(); r.g.healthSys.state('player')!.hp = 12; r.g.stepCheckpoint('m#1'); assert.ok(r.g.retryStep('m#1')); assert.ok(Math.abs(r.g.healthSys.state('player')!.hp - 100) < 1, `${r.g.healthSys.state('player')!.hp}`);
 });

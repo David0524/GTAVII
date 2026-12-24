@@ -1,0 +1,12 @@
+{
+  "id": "dlg.side_club_crisis_3",
+  "context": "The club table, afterwards.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.rita_haines",
+      "emotion": "warm",
+      "text": "I heard already, sugar. Everybody heard. Her mama sent a cake. The cake did the stairs."
+    }
+  ]
+}

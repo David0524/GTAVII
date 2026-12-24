@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tq_musicians",
+  "context": "Two pit musicians with instrument cases.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "weary",
+      "text": "Eight shows a week I play the same waltz. My wife hums it to be cruel.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "wry",
+      "text": "You could play it faster. We all noticed. We all go home sooner.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_ms_clock",
+  "context": "Two insurance clerks hurrying under the tower clock.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.bank_teller",
+      "emotion": "breathless",
+      "text": "The biggest clock in the city, right over my desk, and I'm still late.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.bank_teller",
+      "emotion": "dry",
+      "text": "You can't see it from inside. That's how they get you.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

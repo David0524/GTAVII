@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_hp_convention",
+  "context": "Two men with name tags outside the big hotel.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.cab_fare_businessman",
+      "emotion": "hopeful",
+      "text": "Four hundred plumbing men in one hotel. And no hot water on eleven.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.cab_fare_businessman",
+      "emotion": "dry",
+      "text": "Forty of us went up to look. Nobody brought a wrench.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

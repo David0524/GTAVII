@@ -18,12 +18,12 @@
 import { npcSeed } from './npcSeed';
 import * as THREE from 'three/webgpu';
 import type { Character, CharacterDesc } from '../characters/Character';
-import { showBlow, showReload, type Blow } from './fightShow';
+import { clubOf, showBlow, showReload, type Blow } from './fightShow';
 import { applyHit, applyPose, type GameplayHit } from '../characters/gameplayHooks';
 
 interface AgentLike {
   id: string; faction: string; squad: string; pos: [number, number, number]; yaw: number; vel: [number, number];
-  gun: { def: { id: string }; reloading?: { dur: number; perRound: boolean } | null } | null; state: string; stance: 'stand' | 'crouch' | 'down'; target: string | null;
+  gun: { def: { id: string; family?: string; magazine?: number }; loaded?: number; reloading?: { dur: number; perRound: boolean } | null } | null; melee?: string | { id: string }; state: string; stance: 'stand' | 'crouch' | 'down'; target: string | null;
   gaveUpFor?: number; firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
 }
 interface GameplayLike {
@@ -93,7 +93,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
   };
 
   g.on('hit', ((e: GameplayHit) => { const b = bodies.get(e.target) ?? cops.get(e.target); if (b) applyHit(b.c, e); }) as never);
-  g.melee.on?.('windup', (e) => { const b = bodies.get(e.id); if (b) showBlow(b.c as never, e.kind, e.duration); });
+  g.melee.on?.('windup', (e) => { const b = bodies.get(e.id); const a = g.ai.agents.get(e.id); if (b) showBlow(b.c as never, a && !a.gun && clubOf(typeof a.melee === 'string' ? a.melee : a.melee?.id) ? 'heavy' : e.kind, e.duration); }); // (a club is swung, not jabbed)
   g.on('shot', ((e: { shooter?: string; player?: boolean; jammed?: boolean }) => {
     if (e.player || e.jammed || !e.shooter) return;
     (bodies.get(e.shooter)?.c as unknown as { fire?(): boolean })?.fire?.();
@@ -169,6 +169,8 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
         // weapon in hand (gameplay weapon ids; characters map them to their rigs)
         const w = a.alive ? a.gun?.def.id ?? null : null;
         if (w !== b.weapon) { b.weapon = w; (c as unknown as { setHeldWeapon?(id: string | null): void }).setHeldWeapon?.(w); }
+        // no gun: what he hits with; and nobody fights with his briefcase in his hand
+        c.setCarried(false); c.holdClub(w || !a.alive || a.knockedOut ? null : clubOf(typeof a.melee === 'string' ? a.melee : a.melee?.id));
         // aim: firing, peeking/suppressing from cover, or holding the player up
         const aiming = a.alive && !!a.gun && (a.firing || a.holdUp || a.state === 'peek' || a.state === 'suppress' || a.state === 'engage');
         if (aiming) {
@@ -176,7 +178,8 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
           if (tp) aimAt.set(tp[0], tp[1] + 1.3, tp[2]); else aimAt.copy(o.playerPos()).setY(o.playerPos().y + 1.3);
           c.setAim(aimAt);
         } else c.setAim(null);
-        // (his blows: the 'windup' handler above)
+        // (his blows: the 'windup' handler above); his fists are up while he is at it
+        c.setGuard(a.alive && !a.knockedOut && !a.wounded && !a.gun && a.state === 'charge');
         b.loading = showReload(c, a.alive && !a.knockedOut ? a.gun : null, !!b.loading);
         const ms = g.melee.fighters.get(a.id)?.state ?? 'idle';
         // down states

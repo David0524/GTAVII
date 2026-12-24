@@ -13,13 +13,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Bryant Park benches",
-      "to": "loc.bryant_park",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "combat",
       "text": "Break up the fight",
@@ -50,7 +43,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o1"
+    "o2"
   ],
   "rewards": {
     "text": "Reputation",

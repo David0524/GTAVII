@@ -14,6 +14,7 @@ import { armGirth } from '../Character';
 import { bakeTemplate } from './bake';
 import { JOINT_INDEX as JI } from '../rig';
 import { rigSkirt, OLD_SKIRT } from '../build/skirtRig';
+import { carries } from '../anim/walks';
 import type { GarmentAsset } from '../build/garmentFit';
 
 export interface TemplateSpec { i: number; seed: number; kind: string; ctx: Record<string, unknown>; police: boolean; actions: number; kits: boolean }
@@ -37,7 +38,7 @@ export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSp
   // skirts on baked skirt bones: the leg weights let every stepping knee through the cloth
   const rig = outfit.bottom.kind === 'skirt' && !OLD_SKIRT ? rigSkirt(lod2.main, lod2.joints, 'crowd') : null;
   if (rig) rigSkirt(lod3.main, lod3.joints, 'crowd');
-  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance) }, s.kind, { index: s.i, extra: s.actions }, rig);
+  const baked = bakeTemplate(lib, lod2.joints, { stride: appearance.gait.stride, swing: crowdSwing(appearance.gait.swing), bounce: appearance.gait.bounce, slump: appearance.slump, age: appearance.age, heat: 0.6, formal: !!outfit.tie, girth: armGirth(appearance), sex: appearance.sex > 0.5 ? 'm' : 'f', carry: carries(outfit.props), skirt: outfit.dress || outfit.bottom.kind === 'skirt' }, s.kind, { index: s.i, extra: s.actions }, rig);
   return { appearance, outfit, kit: !!(kc && kg),
     /** the walk atlas's skirt bones are in use (rigSkirt): hip height and waist centre, for the baked body's own skirt */
     skirt: rig ? { hipY: (lod2.joints[JI.thigh_l * 3 + 1] + lod2.joints[JI.thigh_r * 3 + 1]) / 2, x: lod2.joints[JI.pelvis * 3], z: lod2.joints[JI.pelvis * 3 + 2] } : null, lods: [{ main: lod2.main, hair: lod2.hair }, { main: lod3.main, hair: lod3.hair }], baked };

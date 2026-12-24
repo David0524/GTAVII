@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tq_usher",
+  "context": "Two ushers in short jackets before the house opens.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "amused",
+      "text": "Air-conditioning's out again. The balcony's fanning itself with the program.",
+      "voice": "man",
+      "age": "young",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "wise",
+      "text": "From the stage it looks like applause. The cast loves it.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

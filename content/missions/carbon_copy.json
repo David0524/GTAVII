@@ -108,7 +108,7 @@
       "script": "dlg.m21_copy",
       "if": "flag.branch_a_wire",
       "place": "interior.lisle_office",
-      "room": "lisle_corridor"
+      "room": "interior.lisle_records"
     },
     {
       "id": "o8b",
