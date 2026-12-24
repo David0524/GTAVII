@@ -713,7 +713,13 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         if (f.kind === 'shop') {
           // the rounded corners carry shop glass too (the prow shop wraps the nose): plate glass over a bulkhead, fascia
           k.grime = 0.7; k.wall(f.mat ?? 'brick_paint', 0, L, -0.5, 0.55); k.wall(f.mat ?? 'brick_paint', 0, L, f.h - 1.0, f.h);
-          k.rgb = glassRGB(false, 0.4, Math.max(0.2, L / 2), 0); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('glass', 0, L, 0.55, f.h - 1.0, -0.36);
+          k.rgb = glassRGB(false, 0.4, Math.max(0.2, L / 2), 0); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('glass', -0.05, L + 0.05, 0.5, f.h - 0.95, -0.36);
+          { // the recess closed all round: sill, head, and a jamb where the run of glass begins and ends
+            k.rgb = null; k.uvMap = null; const q = -0.4, hh = f.h - 1.0, M = f.mat ?? 'brick_paint', R = runOf.get(face); k.grime = 0.55;
+            k.poly(M, [[0, 0.55, 0], [L, 0.55, 0], [L, 0.55, q], [0, 0.55, q]], [0, 1, 0]); k.poly(M, [[0, hh, q], [L, hh, q], [L, hh, 0], [0, hh, 0]], [0, -1, 0]);
+            if (!R || R.off < 1e-3) k.poly(M, [[0, 0.55, 0], [0, 0.55, q], [0, hh, q], [0, hh, 0]], [1, 0, 0]);
+            if (!R || R.off + L > R.len - 1e-3) k.poly(M, [[L, 0.55, q], [L, 0.55, 0], [L, hh, 0], [L, hh, q]], [-1, 0, 0]);
+          }
           // shades drawn (window glass, blind from the sill): a lit room traced per short segment glowed as a stretched checker (5b), an unlit one as a saturated sky-blue column (prow_plaza fa3a783d+)
           k.rgb = null; k.uvMap = null; // (a comment once swallowed this reset: the glass colour leaked onto the round above the shop and blackened the prow)
         } else {
@@ -727,6 +733,9 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
             k.wall(m, 0, L, yy, wy0); k.wall(m, 0, L, wy1, yy + f.h); k.wall(m, 0, s0, wy0, wy1); k.wall(m, s1, L, wy0, wy1);
             k.grime = 0.6; k.poly(f.trim ?? m, [[s0, wy0, 0], [s1, wy0, 0], [s1, wy0, dIn], [s0, wy0, dIn]], [0, 1, 0]); // sill bed
             k.grime = 0.4; k.poly(f.trim ?? m, [[s0, wy1, dIn], [s1, wy1, dIn], [s1, wy1, 0], [s0, wy1, 0]], [0, -1, 0]); // head soffit
+            // jambs at the window's two ends (the glass is 14 cm in: without them the sky, and the sun, came through beside it)
+            k.grime = 0.5; if (s0 === c - ww / 2) k.poly(f.trim ?? m, [[s0, wy0, 0], [s0, wy0, dIn - 0.01], [s0, wy1, dIn - 0.01], [s0, wy1, 0]], [1, 0, 0]);
+            if (s1 === c + ww / 2) k.poly(f.trim ?? m, [[s1, wy0, dIn - 0.01], [s1, wy0, 0], [s1, wy1, 0], [s1, wy1, dIn - 0.01]], [-1, 0, 0]);
             const fi = spec.floors.indexOf(f), seed = fract(fi * 0.618 + 0.31), lit = fract(fi * 0.377 + 0.2) < 0.2;
             k.rgb = glassRGB(lit, seed, ww / 2, fract(seed * 7.7) < 0.5 ? (wy1 - wy0) * 0.6 : 99); k.uvMap = (s2, y) => [s2 - c, y - wy0];
             k.wall('glass', s0, s1, wy0, wy1, dIn); k.rgb = null; k.uvMap = null;
