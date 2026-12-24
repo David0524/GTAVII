@@ -241,7 +241,7 @@ export function genFeldLoft(c: GenCtx) {
     if (row === 2 && s > 0 && q === 1) k.slot('carmen_machine', x, y0, z, yaw, { pose: 'sit', seat: 0.5 });   // row three, facing the windows
     else if (h2(seed, 21) < 0.5) k.slot('garment_worker', x, y0, z, yaw, { ...sit, tag: 'sewing' });
   }
-  k.slot('dwayne_freight', ex - 1.35, y0, zl - 0.75, Math.PI); k.slot('cutter', cut0 + 1.3, y0, WALL_T + 3.0, -Math.PI / 2, HRS); k.slot('presser', a + 5.0, y0, zl - 2.0, 0, HRS);
+  k.slot('dwayne_freight', ex - 1.35, y0, zl - 0.75, Math.PI); k.slot('cutter', cut0 + 1.09, y0, WALL_T + 0.58 + cutL * 0.56, -Math.PI / 2, HRS); k.slot('presser', a + 4.6, y0, zl - 1.72, 0, HRS);   // hands on the straight knife; at the first press
   k.marker('service', cut1 + 1.4, y0, WALL_T + cutL * 0.72, 'Mr. Feld'); k.marker('spawn', L.x0 + 0.65, y0, zl - 1.0, 'Feld Frocks, 9th floor'); k.marker('hide', a + 10.6, y0, zl - 0.55, 'behind the dress racks');
   k.use(hall);
 }

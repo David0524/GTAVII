@@ -122,6 +122,8 @@ export function steamPress(k: Kit, f: Frame) {
   bb(k, f, -0.55, 1.1, -0.2, 0.55, 1.2, 0.2, M.chrome, 0.04);
   k.tube(W(f, 0.3, 1.2, 0.15), W(f, 0.3, 1.5, 0.25), 0.03, M.steel, 6); k.tube(W(f, 0.3, 1.5, 0.25), W(f, 0.3, 0.8, 0.35), 0.03, M.steel, 6);
   k.tube(W(f, -0.3, 1.15, 0.2), W(f, -0.6, 2.2, 0.5), 0.015, M.rubber, 5);                    // steam hose up to the line
+  k.tube(W(f, -0.24, 1.24, -0.26), W(f, 0.24, 1.24, -0.26), 0.014, M.steel, 6); for (const x of [-0.24, 0.24]) k.tube(W(f, x, 1.24, -0.26), W(f, x, 1.17, -0.18), 0.012, M.steel, 5);   // the bar the presser pulls the head down by
+  bb(k, f, -0.16, 0.05, -0.46, 0.16, 0.08, -0.3, M.steel, 0.008);                              // the pedal
 }
 /** Exposed sprinkler and steam lines across a ceiling (rect in world x/z), with heads every ~3 m. */
 export function ceilingPipes(k: Kit, x0: number, z0: number, x1: number, z1: number, ceil: number) {
