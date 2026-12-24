@@ -153,6 +153,14 @@
       const o = GP[k]; if (o) GP[k] = function (...a) { F.draws++; return o.apply(this, a); };
     }
   }
+  // --linktext: the shader text of the last 48 programs linked, to see why two of them are not one [t, vertex, fragment]
+  if (globalThis.__perfLinkText) {
+    const GP = WebGL2RenderingContext.prototype, src = new WeakMap(), parts = new WeakMap(), ss = GP.shaderSource, as = GP.attachShader, lp0 = GP.linkProgram;
+    P.linkText = [];
+    GP.shaderSource = function (s, t) { src.set(s, t); return ss.call(this, s, t); };
+    GP.attachShader = function (p, s) { const l = parts.get(p) || []; l.push(s); parts.set(p, l); return as.call(this, p, s); };
+    GP.linkProgram = function (p) { P.linkText.push([performance.now(), ...(parts.get(p) || []).map((s) => src.get(s) || '')]); if (P.linkText.length > 48) P.linkText.shift(); return lp0.call(this, p); };
+  }
   // the drawing object/material when a program's link is issued (async link paths read its status later, outside it)
   const linkOf = new WeakMap(), lpo = WebGL2RenderingContext.prototype.linkProgram;
   WebGL2RenderingContext.prototype.linkProgram = function (prog) {

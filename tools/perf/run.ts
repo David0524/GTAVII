@@ -69,6 +69,7 @@ if (process.argv.includes('--counts')) await page.addInitScript('globalThis.__pe
 if (process.argv.includes('--drawby')) await page.addInitScript('globalThis.__perfDrawBy = true;'); // renderObject calls per owner in play (P.drawBy / P.drawByN frames)
 if (process.argv.includes('--promo')) await page.addInitScript('globalThis.__perfPromo = true;'); // parked LOD0 promotion count per second // GL object counters only on soaks (they wrap hot GL calls)
 await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
+if (process.argv.includes('--linktext')) await page.addInitScript('globalThis.__perfLinkText = true;'); // shader text of the last programs linked -> linktext.json
 if (process.argv.includes('--popin')) await page.addInitScript({ path: path.join(import.meta.dirname, 'popinProbe.js') }); // time from asked for to drawn, by object (popin.py)
 if (WEBGPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
 // --wgpu-limits: ask for the adapter's own maxInterStageShaderVariables from outside the game (stands in for a build that requests it)
@@ -442,6 +443,7 @@ await ev(() => (window as any).__perf?.popinEnd?.()).catch(() => {});
 notes.pointerLocked = String(await ev(() => !!document.pointerLockElement).catch(() => 'unknown'));
 const data = await Promise.race([new Promise<Record<string, unknown>>((res) => setTimeout(() => res({ frames: [], phases: [], hung: true }), 30000)), ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, wgpu: (globalThis as any).__wgpu, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; })]);
 const meta = { build: buildInfo, sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), glErrors: glErr, consoleNotes: consoleNote.slice(0, 60), phases: PHASES };
+{ const d = data as { linkText?: unknown }; if (d.linkText) { fs.writeFileSync(path.join(OUT, 'linktext.json'), JSON.stringify({ text: d.linkText, notes: notes.linkStats })); delete d.linkText; } }
 fs.writeFileSync(path.join(OUT, 'probe.json'), JSON.stringify({ meta, ...data }));
 let traceFile = '';
 if (TRACE && !(data as { hung?: boolean }).hung) {
