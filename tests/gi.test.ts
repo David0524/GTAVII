@@ -100,3 +100,7 @@ test('grids stand on the ground: heights survive the file to 1/16 m, the texture
   for (const [i, k] of [[0, 0], [4, 5], [2, 3]]) assert.equal(t[((k * at.height + at.ground) * at.width + i) * 4], code[k * 5 + i]);
   assert.ok(at.ground >= 3 * g.dims[1], 'the row is clear of the light');
 });
+test('relight reports the sun share a cloud can take: none at night, all of it with the sky off, in between by day', () => {
+  const h = H(), at = atlasOf(h.grids), go = (o: Partial<GiLight>) => relight(h, flat(h), at, L(o), new Uint8Array(at.width * at.height * at.depth * 4));
+  assert.equal(go({}), 0); near(go({ sky: [0, 0, 0], sun: [3, 3, 3] }), 1, 1e-6); near(go({ sun: [3, 3, 3] }), 0.3 / (0.6 + 0.3), 0.02);
+});

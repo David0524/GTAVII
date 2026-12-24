@@ -62,6 +62,7 @@ export const unlessBaked = (v: N): N => (weightFn ? mix(v, float(1), weightFn())
 const viewWorld = (): N => (cameraWorldMatrix as N).mul(vec4(positionView, 1)).xyz;
 /** the lamp intensity (render/lampLight.ts) the bake was made with: its bounce follows when that changes */
 const LAMP_BAKED = 520;
+const smooth01 = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const LUM: [number, number, number] = [0.2126, 0.7152, 0.0722];
 /** Shared per-frame uniforms, like three's own lights: three does not refresh a plain material's own uniforms while its mesh
  *  stands still, and the far skyline kept the noon light all night. */
@@ -70,7 +71,7 @@ const perFrame = (v: unknown): N => (uniform as N)(v).setGroup(renderGroup);
 export class BakedLight {
   readonly light: GiLightSource;
   readonly stats = { downloadMB: 0, gpuMB: 0, unpackMs: 0, relights: 0, relightMs: 0, slices: 0, uploadMs: 0, ready: false };
-  private on: N = perFrame(0);
+  private on: N = perFrame(0); private dim: N = perFrame(1); private sunShare = 0;
   private sky: N = perFrame(new THREE.Color()); private ground: N = perFrame(new THREE.Color()); private bounce: N = perFrame(new THREE.Color()); private bounceDir: N = perFrame(new THREE.Vector3());
   private tex!: THREE.Data3DTexture; private worker!: Worker;
   private spare: ArrayBuffer | null = null; private pending: Uint8Array | null = null; private z = 0;
@@ -89,9 +90,10 @@ export class BakedLight {
   /** how much of the night sky fill goes everywhere (0.55 until the lamps came down from 520 to 170: brick fell to 4/255) */
   nightDim = 0;
   /** how much of the night sky fill is gone by 60 m up: the glow over the city comes from its streets (oversight, m3a/m3b) */
-  nightFade = 0.9;
+  nightFade = 0.9; // only once the sky itself is dark, sun 6 to 11 deg down: with the lamps' switch-on it blacked out tower tops under a bright 20:40 sky
 
-  /** share of the direct sun a passing cloud takes from the block, 0..1, slowly averaged (weather's blockShade): the bounce dims with it */
+  /** share of the direct sun a passing cloud takes from the block, 0..1 (weather's blockShade). The baked light dims by the sun's average share
+   *  of it, one uniform: a cloud never starts a remix (oversight 2026-12-24) */
   sunShade = 0;
 
   /** radiance of a lit shop window at night (scene units): about 1.2 on the pavement a metre out, half a lamp's pool */
@@ -158,7 +160,7 @@ export class BakedLight {
         E.assign(mix(a, b, k));
       });
       const fill = (d: N): N => mix(this.ground, this.sky, d.y.mul(0.5).add(0.5)).add(vec3(this.bounce as N).mul(max(dot(d, this.bounceDir), 0)));
-      const lit: N = mix(fill(n), E.xyz, w);
+      const lit: N = mix(fill(n), E.xyz.mul(this.dim), w);
       return r ? vec4(lit, mix(float(1), clamp(E.w.div(max(dot(fill(r), vec3(...LUM)), 1e-4).mul(PANORAMA)), 0, 1), w)) : lit;
     })();
   }
@@ -174,13 +176,13 @@ export class BakedLight {
     } catch (e) { console.warn('[gi] fine light volume missing, the coarse one stays:', e); }
   }
   private now(): GiLight {
-    const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity * (1 - Math.min(1, Math.max(0, this.sunShade))) : 0, c = A.sun.color; // the moon's bounce is nothing
+    const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
-    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * A.state.lightsOn, shops: this.shopGain * A.state.lightsOn };
+    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * smooth01((-6 - A.state.sunElevation) / 5), shops: this.shopGain * A.state.lightsOn };
   }
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
-    return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
+    return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1, Math.abs((a.skyFade ?? 0) - (b.skyFade ?? 0)) * b.sky[1]) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
   }
   /** mix again now, whatever has changed (after a gain or a new bake: tools/gi) */
   refresh() { this.last = null; }
@@ -189,7 +191,7 @@ export class BakedLight {
     if (m.kind === 'error') { console.warn('[gi]', m.error); this.busy = false; return; }
     if (m.kind === 'ready') { this.masks = m.masks; this.groundMap = m.ground; this.fineReady = true; this.stats.unpackMs = m.ms; return; }
     if (m.kind !== 'lit') return;
-    this.stats.relights++; this.stats.relightMs = m.ms;
+    this.sunShare = m.sunShare; this.stats.relights++; this.stats.relightMs = m.ms;
     const d = new Uint8Array(m.buffer);
     if (!this.stats.ready) { this.stats.ready = true; this.tex.image.data = d; this.tex.needsUpdate = true; this.on.value = 1; this.busy = false; return; } // the first one goes up whole, before play
     this.pending = d; this.z = 0;
@@ -200,6 +202,7 @@ export class BakedLight {
     const A = this.atmosphere, h = A.hemi, b = A.bounce;
     this.sky.value.copy(h.color).multiplyScalar(h.intensity); this.ground.value.copy(h.groundColor).multiplyScalar(h.intensity);
     this.bounce.value.copy(b.color).multiplyScalar(b.intensity); this.bounceDir.value.copy(b.position).normalize();
+    this.dim.value = 1 - Math.min(1, Math.max(0, this.sunShade)) * this.sunShare;
     if (this.pending) this.upload(renderer);
     if (!this.busy && this.stats.ready && this.fineReady && this.mix < 1) { this.mix = Math.min(1, this.mix + 1 / STEPS); this.request(this.now()); }
     if (!this.busy) { const L = this.now(); if (!this.last || this.moved(this.last, L)) this.request(L); }

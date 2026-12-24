@@ -6,7 +6,7 @@ import { atlasOf, relight, spread, writeGround, type GiAtlas, type GiLight, type
 
 /** 'load' twice: the coarse boot file, then the fine one. `mix`: how far the light has gone from coarse to fine (1: fine alone; the coarse data is dropped) */
 export type GiRequest = { kind: 'load'; file: ArrayBuffer } | { kind: 'light'; light: GiLight; buffer?: ArrayBuffer; mix?: number };
-export type GiReply = { kind: 'ready'; header: GiHeader; atlas: GiAtlas; masks: Uint8Array[]; ground: Uint8Array; ms: number } | { kind: 'lit'; buffer: ArrayBuffer; ms: number } | { kind: 'error'; error: string };
+export type GiReply = { kind: 'ready'; header: GiHeader; atlas: GiAtlas; masks: Uint8Array[]; ground: Uint8Array; ms: number } | { kind: 'lit'; buffer: ArrayBuffer; ms: number; sunShare: number } | { kind: 'error'; error: string };
 let ground: Uint8Array, street: GiGrid; let atlas: GiAtlas; // the texture's layout: the fine file's, from the start
 type Bake = { head: GiHeader; at: GiAtlas; rec: GiRecords };
 let fine: Bake | null = null, coarse: Bake | null = null;
@@ -30,14 +30,14 @@ self.onmessage = async (ev: MessageEvent<GiRequest>) => {
     } else {
       const buf = ev.data.buffer ?? new ArrayBuffer(atlas.width * atlas.height * atlas.depth * 4);
       const out = new Uint8Array(buf), k = fine ? (coarse ? ev.data.mix ?? 1 : 1) : 0;
-      if (fine && k > 0) relight(fine.head, fine.rec, atlas, ev.data.light, out);
+      let sunShare = 0; if (fine && k > 0) sunShare = relight(fine.head, fine.rec, atlas, ev.data.light, out);
       if (coarse && k < 1) {
         const c = coarse, t = new Uint8Array(c.at.width * c.at.height * c.at.depth * 4), far = k > 0 ? new Uint8Array(out.length) : out;
-        relight(c.head, c.rec, c.at, ev.data.light, t); spread(c.head.grids, c.at, t, c.rec.map((r) => r.mask), c.head.fine!, atlas, far);
+        const s = relight(c.head, c.rec, c.at, ev.data.light, t); spread(c.head.grids, c.at, t, c.rec.map((r) => r.mask), c.head.fine!, atlas, far); if (k === 0) sunShare = s;
         if (k > 0) for (let i = 0; i < out.length; i++) out[i] = far[i] + (out[i] - far[i]) * k + 0.5;
       } else coarse = null;
       writeGround(street, atlas, ground, out);
-      post({ kind: 'lit', buffer: buf, ms: performance.now() - t0 }, [buf]);
+      post({ kind: 'lit', buffer: buf, ms: performance.now() - t0, sunShare }, [buf]);
     }
   } catch (e) { post({ kind: 'error', error: String(e) }); }
 };

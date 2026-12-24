@@ -39,13 +39,15 @@ export function writeGround(g: GiGrid, at: GiAtlas, ground: Uint8Array, out: Uin
   for (let k = 0; k < g.dims[2]; k++) for (let i = 0; i < g.dims[0]; i++) out[((k * at.height + at.ground) * at.width + i) * 4] = ground[k * g.dims[0] + i];
 }
 const jitter = (p: number) => { let h = Math.imul(p ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, out: Uint8Array): void {
+/** Returns the sun's share of the light in the volume (street probes the light reaches, luminance): what a cloud over the block takes away. */
+export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, out: Uint8Array): number {
   const li = (n: string) => h.layers.findIndex((l) => l.name === n), bl = sunBlend(h.sunKeys, L.minutes);
   // [layer, r, g, b]: what each bounce layer is multiplied by now
   const use: [number, number, number, number][] = [[li('skyB'), ...L.sky]];
   if (L.sun[1] > 1e-5) { use.push([li(`sun${bl.i}`), L.sun[0] * (1 - bl.t), L.sun[1] * (1 - bl.t), L.sun[2] * (1 - bl.t)]); if (bl.t > 0) use.push([li(`sun${bl.j}`), L.sun[0] * bl.t, L.sun[1] * bl.t, L.sun[2] * bl.t]); }
   if (L.lamps > 0) use.push([li('lamps'), L.lamps, L.lamps, L.lamps]);
   if (L.shops) use.push([li('shops'), L.shops, L.shops, L.shops]);
+  const suns = new Set(use.slice(1).filter(([i]) => h.layers[i]?.name.startsWith('sun')).map(([i]) => i)); let sunY = 0, allY = 0;
   const on = use.filter(([i]) => i >= 0), a = [0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0, 0, 0], S = [0, 0, 0], fade = L.skyFade ?? 0, lg = 255 / A_STOPS;
   h.grids.forEach((g, gi) => {
     const { mask, sky, layers } = rec[gi], [nx, ny] = g.dims, n = probeCount(g), base = at.base[gi], st = at.step[gi];
@@ -61,8 +63,10 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
       for (let c = 0; c < 3; c++) { a[c] = v * S[c]; b[c * 3] = vx * S[c]; b[c * 3 + 1] = vy * S[c]; b[c * 3 + 2] = vz * S[c]; }
       for (let k = 0; k < on.length; k++) {
         const u = on[k], q = layers[u[0]], o = p * LAYER_BYTES, pk = h.layers[u[0]].peak / 65025, dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]);
+        if (gi === 0 && suns.has(u[0])) sunY += q[o + 1] * q[o + 1] * pk * u[2];
         for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * pk * u[1 + c]; a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; }
       }
+      if (gi === 0) allY += a[1];
       }
       const i = p % nx, r = (p - i) / nx, j = r % ny, k = (r - j) / ny, t = ((k * at.height + j) * at.width + i) * 4, jt = jitter(p);
       for (let c = 0; c < 3; c++) {
@@ -72,6 +76,7 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
       }
     }
   });
+  return allY > 0 ? sunY / allY : 0;
 }
 /**
  * A coarse bake's light spread over the fine one's texture, so the picture starts from a few hundred KB and the shader never knows.
