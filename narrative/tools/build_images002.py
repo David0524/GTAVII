@@ -24,6 +24,8 @@ KINDS = {
  "poster": ("Create a printed street poster.", "Any people are drawn or painted adults with invented faces. Large title, thick simple lines; it must stay readable when shrunk to 200 pixels wide.", ["drawn or printed look, not a photograph", "any people are clearly adults"]),
  "cover": ("Create the front cover of an invented American magazine, summer 1974, with a bold masthead across the top and one illustrated picture.",
            "The picture is a painted or drawn illustration with thick, simple shapes. The masthead must stay readable when the cover is shrunk to 250 pixels wide. No bar code.", ["masthead first and largest", "illustration, not a photograph", "no bar code"]),
+ "front": ("Create the upper half of an invented New York newspaper's front page, folded once, summer 1974: black ink on clean off-white newsprint.",
+           "The headline must stay readable when the page is shrunk to 250 pixels wide. The columns of small type are only thin gray horizontal bars, never letters. The picture is a pen drawing; no people in it.", ["headline largest", "columns are plain gray bars, no small lettering", "drawing, not a photograph", "no people"]),
  "card": ("Create a printed advertising card for the side of a bus or the inside of a subway car, long and low.", "", ["readable at a glance"]),
  "sleeve": ("Create the front of an LP record sleeve, square.", "", ["no real record label or artist"]),
  "label": ("Create the flat, unrolled front of a product label.", "", ["the label fills the frame; no bottle, can or box around it"]),

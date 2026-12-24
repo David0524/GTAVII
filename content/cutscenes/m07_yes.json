@@ -36,6 +36,22 @@
       ]
     },
     {
+      "id": "s2b",
+      "type": "insert",
+      "lensMm": 100,
+      "move": "static",
+      "framing": "The bartender's knuckles on the wood, twice; a full glass set beside Mayhew's empty one",
+      "blocking": "No charge rung up",
+      "beats": [
+        "l1b"
+      ],
+      "durationSec": 4.6,
+      "dialogue": [
+        "dlg.m07_yes#l1b"
+      ],
+      "notes": "audio: two raps on wood before the line"
+    },
+    {
       "id": "s3",
       "type": "two-shot",
       "lensMm": 40,

@@ -37,6 +37,12 @@
       "text": "Take this. Two thousand. Anybody asks, I never paid you a dime."
     },
     {
+      "id": "l0b",
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "That's your third, Carl. He didn't knock."
+    },
+    {
       "id": "l1",
       "speaker": "char.carl_mayhew",
       "emotion": "frightened",

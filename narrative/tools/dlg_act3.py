@@ -66,6 +66,7 @@ S("dlg.m22_mayhew", "M22 o3. The Shamrock Rail. Every cop at the bar staring at 
     **{"if": "flag.branch_a_burned"}),
   L("l2b", T, "cold", "Then everybody knows who to be nice to.", **{"if": "flag.branch_a_burned"}),
   L("l0", MAY, "panicked", "Take this. Two thousand. Anybody asks, I never paid you a dime."),
+  L("l0b", T, "quiet", "That's your third, Carl. He didn't knock."),
   (MAY, "frightened", "He's going down tonight, the President. Everybody's going down. Who's next, kid?"),
   (T, "flat", "Go home, Carl. Park on Thirty-Fifth. See how it feels to wait."))
 S("dlg.m22_crowd", "M22 o6. (Delphine.) W 42nd & Seventh. A crowd around a cab with the radio up. Tina at a payphone nearby.",
@@ -142,6 +143,7 @@ S("dlg.m24_augie", "M24 o4. Carriers' garage, dispatch booth. Augie grey in the 
   (N, "direct", "Augie, my friend. Lisle says you sell the Association. To him. Tell me he lies."),
   (AUG, "tired", "I'm sick, Varelas. Doctor gives me a year. Who gets my drivers? A lawyer."),
   (AUG, "bitter", "Forty years I fought the old rackets off these streets. Look what I built instead."),
+  L("l4a", AUG, "proud", "See that board? Every truck, every block, in my chalk. Forty years, one eraser."),
   L("l4b", AUG, "gruff", "Eight thousand. What I skimmed off your coats. Take it before the lawyer gets it."),
   (N, "honest", "Same as me, Augie. Same as all of us."),
   # Villalba breaks in on the dispatch radio, too calm (one talk since 24 Dec; it was a step of its own, dlg.m24_villalba)
@@ -196,6 +198,8 @@ S("dlg.m26_false_alarm", "M26 o7. (Teddy.) 02:40. Fire bells. Engines on W 31st.
   ("npc.firefighter", "annoyed", "Who pulled the box? Somebody pulled the box. Building's fine."),
   L("l1b", ODE, "steady", "I pulled it, sir. In July I waited to be sure. Not this time."),
   (ODE, "steady", "Everybody out. Slowly. Mr. Ostrow, your teeth are in your pocket."),
+  L("l2b", BER, "dignified", "And my typewriter in my arms, Mrs. Pruitt. The shoes I can replace."),
+  L("l2c", T, "inner", "Nobody took money. A hot plate. A birdcage. One good suit on a hanger."),
   (GUS, "panicked", "It wasn't me! I left the door locked! I locked it, Teddy!", {"ifRelationship": {f"{T}/{GUS}": ">-3"}}),
   L("l3b", GUS, "ashamed", "I left the service door open. Prentiss paid me. I'm sorry. I'm sorry.", ifRelationship={f"{T}/{GUS}": "<=-3"}),
   (D, "radio", "(Payphone) Teddy. Your firebug's walking east on Thirty-First. Two cans. Tan jacket."),

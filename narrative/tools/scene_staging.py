@@ -62,7 +62,7 @@ ROWS = """
 11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand
 11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
 12 o0 | loc.corwin_hotel | -
-12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
+12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit; npc.counterwoman: behind the counter, stand
 12 o3b | interior.herald_lunch_counter | -
 12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand
 13 o2 | loc.poole_shine | earl_poole: at his stand under the street lamp, stand
@@ -126,7 +126,7 @@ ROWS = """
 25 o2 | interior.station_house_desk | pat_kearney: slot:staff_desk_sergeant, sit
 25 o4 | W 35th St & 8th Ave | carl_mayhew: driver's seat of his car, sit, faces the windshield
 26 o1 | interior.corwin_lobby | manny_soto: slot:staff_desk_clerk, stand; inez_rivera: by the desk with laundry, stand
-26 o7 | loc.corwin_hotel | odessa_pruitt: on the sidewalk in a robe, stand; gus_wilkie: on the sidewalk, stand; npc.firefighter: at the hotel door, stand
+26 o7 | loc.corwin_hotel | odessa_pruitt: on the sidewalk in a robe, stand; gus_wilkie: on the sidewalk, stand; npc.firefighter: at the hotel door, stand; bernard_ostrow: on the sidewalk barefoot with a typewriter, stand
 26 o9 | W 31st St & 5th Ave | vic_prentiss: beside a parked car, stand
 27 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; dennis_wurtz: slot:public_bar, sit
 27 o3 | interior.varelas_office | dennis_wurtz: slot:cutter, stand
@@ -178,7 +178,7 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 
 # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
 # lead_slot: the seat the player's own character takes for the talk (missions 3, 24 Dec); within 4 m of where they stand
-EXTRA = {(31, "o5"): {"lead_slot": "kye_guest"},
+EXTRA = {(31, "o5"): {"lead_slot": "kye_guest"}, (30, "o6"): {"lead_slot": "resident_lobby"}, (31, "o1"): {"lead_slot": "public_guest_lobby"},
          (9, "o7"): {"watch": 16},
          (18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
          (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black

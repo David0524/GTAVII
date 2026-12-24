@@ -4,7 +4,7 @@
 
 **Our rules.** A joke name must be plainly a parody, must not contain a whole real mark, must not be a one-letter swap, and must use its own colors, lettering and slogan. When we found that an original name matched a real business, we changed it. **Read first:** the 14 rows marked ▲, then the real places at the end.
 
-## 1. Parodies of real companies (43)
+## 1. Parodies of real companies (44)
 
 Why these should be safe: each jokes on the real name in different words, does not contain it whole, and has its own artwork.
 
@@ -38,6 +38,7 @@ Why these should be safe: each jokes on the real name in different words, does n
 | Knell Telephone | New York Telephone / the Bell System | telephone company / building | |
 | Kodger Color | Kodak (the Grand Central Colorama) | film and cameras | |
 | Krumpette's | Korvettes (E. J. Korvette) | discount department store | |
+| La Quijada | El Quijote | Spanish restaurant | |
 | Long Isle Railway | Long Island Rail Road (LIRR) | commuter railroad | |
 | Metroflyer | Metroliner (Penn Central/Amtrak high-speed service) | train service name | |
 | Moribund Oil | Mobil | gasoline | |
@@ -54,13 +55,13 @@ Why these should be safe: each jokes on the real name in different words, does n
 | Unanimous Cigar Stores | United Cigar Stores (the chain's Flatiron prow store) | cigar store chain | |
 | Western Reunion | Western Union | telegrams and money orders | |
 
-## 2. Names made up from nothing (122)
+## 2. Names made up from nothing (136)
 
 None was written to refer to a real business. Why they should be safe: they are invented surnames or plain descriptive words. One can still match a real firm by chance, so each needs a register search. Good Hearth, True Confidences and Tele-Week are the nearest in feel to real magazine titles.
 
 - **Shops, hotels, theaters, firms:** Ardito Novelty Co., Ashgrove Trust Company, Bodega La Esquina, Botánica San Lázaro, Corwin Residential Associates, Dorfman Dye Works, Earl's Shine, Eastbound Cigar & Pipe, Eighth Avenue Loan Office, Feld Frocks, Gate Thirty Shine, Halpern Pleating & Stitching, Hanyang House, Hotel Arden, Hotel Corwin, Kafeneio Kastoria, Kallis Fur Salon, Kaplowitz Hangers, Kettle & Crane Pictures, Krause Hardware, Last Train Liquors, Lisle & Associates, Lucky Quarter Amusements, Ludwick Opticians, Manhattan Evening Dispatch, Marlowe Import House, Moretti & Sons Wholesale Florists, Mr. Lucky's Lunch, Papadakis Pelts, Pinsky Bros. Notions, Platform Flowers, Rivkin Buttons & Trims, Royal Cafeteria, Seoul Star Imports, Seventh Avenue Carriers' Association, Silverglass Luggage, The Comet, The Commuter's Counter, The Concourse Oyster Room, The Cormorant, The Fifth Avenue Luncheonette, The Gilded Lyre, The Iron Gate Chop House, The Orbit Lounge, The Penny Lantern Diner, The Pharaoh, The Shamrock Rail, The Velvet Moon, Trackside News, Varelas & Co., West Midtown Housing Council, Zissis Cold Storage.
 - **Makers and products:** Abramowitz & Son, Akers, All-night drugstore, Arden lobby bar, Big Cyrus Franks, Boone, Corn Crunchies, Delacroix, Dominick's Red Hots, Eighth Avenue Clothing Outlet, Emberly, Ferrante Arms, Fleetshoe, Halvorsen, Hartwell Arms, Herald Square newsstand (sidewalk kiosk), Herald Square station newsstand, Herald Square token booth, Hot Nuts Harry, Hotel Pennsylvania cigar counter, Ketchwell, Lyle-Brandt, Mama Lucchese Italian Ices, Ninth Avenue Wines & Liquors, Ostrander Motor Car Co., Penn Station Eighth Avenue newsstand, Penn Station IND token booth, Penn Station concourse coffee shop, Penn Station concourse newsstand, Peppy's Pretzels, Radiolux, Snapwell, Sunrise Coffee & Roll, The Also-Ran, Tomasic Custom Shoes, Valmonde, Velvet Moon concession stand, Wexler Sporting Arms (licensed), Whitcomb, Zephyrtone.
-- **Newsstand magazines:** Ballpark, Casebook Detective, Gloss, Good Hearth, Gotham Nights, Manhattan Now, Nest Egg, Prize Fight, Rod & Creel, Screen Whispers, Shop & Bench, Speed & Spark, Stargazer, Tele-Week, The Picture Monthly, The Saturday Courier, True Confidences, Wingnut Monthly.
+- **Newsstand magazines:** Ballpark, Cab Driver, Casebook Detective, Chess, Cornice, Counter & Stool, Crosswords, Fire & Rescue, Garden Gate, Gloss, Good Hearth, Gotham Nights, Jazz Notes, Manhattan Now, Nest Egg, Paddock, Prize Fight, Rod & Creel, Sails, Screen Whispers, Shop & Bench, Snapshot, Speed & Spark, Stargazer, Stitch, Tele-Week, The Picture Monthly, The Saturday Courier, Truck & Haul, True Confidences, Two Wheels, Wingnut Monthly.
 - **Toys and games:** Brightwell Novelty Co., Cottontail Plush Co., Gemini Model Rockets, Halyard Sporting Goods, Maple Leaf Doll Corp., Merriweather Dolls, Paragon Puzzle Co., Pewter Drum Toys, Pinwheel Games, Ridgeway Hobby Kits, Starling Trains Inc., Whirligig Mfg. Co.
 
 ## 3. Shop signs and films (302)

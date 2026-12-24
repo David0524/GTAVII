@@ -6,25 +6,25 @@
       "id": "l1",
       "speaker": "npc.fare_runner",
       "emotion": "friendly",
-      "text": "Nice cab. Yours?"
+      "text": "Eighth? At this hour? Tenth. The lights are timed."
     },
     {
       "id": "l2",
       "speaker": "char.teddy_arce",
       "emotion": "dry",
-      "text": "A friend's. I'm keeping it warm for him."
+      "text": "You drive one of these?"
     },
     {
       "id": "l3",
       "speaker": "npc.fare_runner",
       "emotion": "sly",
-      "text": "That his cash box up front? Smart. Right where he can see it."
+      "text": "Two years. We kept the cash box under the seat. Yours is right out front."
     },
     {
       "id": "l4",
       "speaker": "char.teddy_arce",
       "emotion": "flat",
-      "text": "That's the idea."
+      "text": "It's my friend's box. He likes to see it."
     }
   ]
 }
