@@ -96,7 +96,7 @@ function curbs(data: ChunkData, half: number, hf: HeightFn, ox: number, oz: numb
             });
           });
           const P = PROFILE.length;
-          for (let c = 0; c + 1 < st.length; c++) for (let j = 0; j + 1 < P; j++) { const A = v0 + c * P + j, B = A + 1, D = A + P, F = D + 1; if (sg > 0) idx.push(A, B, F, A, F, D); else idx.push(A, F, B, A, D, F); }
+          for (let c = 0; c + 1 < st.length; c++) for (let j = 0; j + 1 < P; j++) { const A = v0 + c * P + j, B = A + 1, D = A + P, F = D + 1; if (sg > 0) idx.push(A, F, B, A, D, F); else idx.push(A, B, F, A, F, D); }
           counts.stones = (counts.stones ?? 0) + 1;
         }
         along += e.L;

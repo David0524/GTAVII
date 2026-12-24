@@ -9,6 +9,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, positionWorld, vec3, vec2, float, floor, fract, cos, sin, smoothstep, mix, select, step, normalWorld, cameraPosition, Fn, If, hash, fwidth, min, abs, max, clamp, normalize, transformNormalToView, normalView, uniform, output, vec4, specularColor, specularColorBlended, specularF90 } from 'three/tsl';
 import { ASPHALT_OPEN, ASPHALT_TIGHT, BLOCK, CONCRETE, FEATURES, LAYER_TILE, NOISE, groundDetail } from './groundDetail';
+import { CURB_TOP } from '../world/streets/dressing';
 import { FILM_MASK } from './WetReflections';
 import { WET_SPAN, decodeKerb, groundWater, skySheen, wetMap, wetU } from './wetness';
 import { lampGlint, lampUniforms } from './lampLight';
@@ -29,7 +30,7 @@ export const groundSkyView = uniform(1);
 export function createGroundMaterial(): GroundMaterial {
   const m = new THREE.MeshStandardNodeMaterial() as GroundMaterial;
   const det = m.detail = groundDetail();
-  const kind: any = attribute('facade', 'vec4').x, k = kind;
+  const fac: any = attribute('facade', 'vec4').toVar(), k: any = fac.x;
   const p: any = positionWorld, x = p.x, z = p.z, xz: any = p.xz;
   const px: any = fwidth(x).add(fwidth(z)).add(fwidth(p.y)).toVar(); // meters per pixel
   const fine: any = smoothstep(0.08, 0.02, px); // 1 near, 0 far
@@ -72,7 +73,7 @@ export function createGroundMaterial(): GroundMaterial {
   const slabTone: any = h2.sub(0.5).mul(0.06);
 
   // ---- surface detail: two looks at the photographs, turned and scaled against each other, patched together by noise
-  const cobbled = bare.greaterThan(0.001), curbUV: any = vec2(x.add(z), p.y);
+  const cobbled = bare.greaterThan(0.001), isStone = k.greaterThan(10.5).and(k.lessThan(19.5)), curbUV: any = select(isStone, fac.yz, vec2(x.add(z), p.y));
   const layA: any = select(onRoad, float(ASPHALT_OPEN), float(CONCRETE)), layB: any = select(cobbled, float(BLOCK), select(onRoad, float(ASPHALT_TIGHT), float(CONCRETE)));
   const uvA: any = select(isCurb, curbUV, vec2(x, z.negate())).div(select(onRoad, float(LAYER_TILE[ASPHALT_OPEN]), float(LAYER_TILE[CONCRETE])));
   const R = [0.7986, 0.6018], rq: any = vec2(x.mul(R[0]).add(z.mul(R[1])), x.mul(R[1]).sub(z.mul(R[0])));
@@ -102,8 +103,13 @@ export function createGroundMaterial(): GroundMaterial {
   const concrete: any = vec3(0.348, 0.333, 0.31).mul(age).mul(float(1).sub(dirt)).mul(float(1).sub(kerbWear)).mul(float(1).add(trowel.mul(0.05))).mul(float(1).sub(joint.mul(0.68))).mul(float(1).sub(gum.mul(0.62)));
   const lot: any = vec3(0.04, 0.038, 0.036).mul(float(1).sub(smoothstep(0.5, 0.75, n2).mul(0.5)));
   const park: any = mix(vec3(0.05, 0.065, 0.022), vec3(0.08, 0.065, 0.04), smoothstep(0.42, 0.6, big.r)); // olive grass / worn dirt
-  // curb stones about 1.8 m long, granite on the side streets, steel-nosed concrete along the wide ones
-  const stone: any = hash(floor(x.add(z).div(1.83)).add(50000)), curb: any = vec3(0.178, 0.17, 0.16).mul(float(0.82).add(stone.mul(0.36))).mul(float(0.75).add(low.r.mul(0.5)));
+  // curbstones (world/streets/dressing.ts): granite, each its own gray, or concrete with a steel nose; rubbed at the nose, stained
+  // toward the gutter, the ends of a stone dark. Plain curb faces (park beds) keep one tone
+  const steel: any = B(isStone.and(fac.w.lessThan(0))), nose: any = smoothstep(0.075, 0.0, abs(fac.z.sub(CURB_TOP + 0.005))).toVar(), face: any = smoothstep(CURB_TOP + 0.03, CURB_TOP + 0.19, fac.z);
+  const tone: any = fract(fac.w.abs()), scrape: any = smoothstep(0.5, 0.62, low.r.mul(0.5).add(height.mul(0.5))).mul(nose);
+  const iron: any = steel.mul(smoothstep(0.055, 0.05, abs(fac.z.sub(CURB_TOP + 0.012)))).toVar();
+  const granite: any = vec3(0.2, 0.196, 0.189).mul(float(0.82).add(tone.mul(0.36))).mul(float(0.8).add(low.r.mul(0.4))).mul(float(1).add(scrape.mul(0.35))).mul(float(1).sub(face.mul(low.g.mul(0.35).add(0.32))));
+  const curb: any = select(isStone, mix(mix(granite, concrete.mul(0.8).mul(float(1).sub(face.mul(0.45))), steel), mix(vec3(0.1, 0.075, 0.058), vec3(0.15, 0.142, 0.135), scrape), iron), vec3(0.178, 0.17, 0.16).mul(float(0.75).add(low.r.mul(0.5))));
   // paint: thin, scuffed to the stones where tires cross it, cracked with the road
   const keep: any = smoothstep(-0.12, 0.22, float(0.78).sub(height.mul(0.45)).sub(low.r.mul(0.35)).sub(track.mul(0.22)).sub(mid.g.sub(0.5).mul(0.9))).mul(float(1).sub(crack)).mul(0.9);
   const paintCol: any = select(k.greaterThan(20.5), vec3(0.42, 0.29, 0.07), vec3(0.44, 0.425, 0.39)).mul(float(0.72).add(n4.mul(0.45)));
@@ -123,7 +129,7 @@ export function createGroundMaterial(): GroundMaterial {
   m.colorNode = col.mul(mix(float(1), drunk, water.x)).mul(float(1).sub(water.y.mul(0.2)))
     .mul(mix(float(1), clamp(d.r.mul(3).sub(0.5), 0.25, 1.35), near.mul(water.x).mul(select(onRoad, float(0.8), float(0.35))))); // wet stone: the gaps between the stones go near black, the stones keep their tone
   // polished stone in the tracks, slick oil, a smooth trowelled edge; open asphalt and old concrete stay matt
-  const dryRough: any = clamp(select(onRoad, float(0.93).sub(smoothA.mul(0.07)).sub(track.mul(0.09)).sub(oil.mul(0.2)).sub(bare.mul(0.12)), select(isCurb, float(0.8), float(0.92).sub(trowel.mul(0.08)).sub(gum.mul(0.15)))).add(height.sub(0.5).mul(-0.12)), 0.5, 1);
+  const dryRough: any = clamp(select(onRoad, float(0.93).sub(smoothA.mul(0.07)).sub(track.mul(0.09)).sub(oil.mul(0.2)).sub(bare.mul(0.12)), select(isCurb, float(0.82).sub(iron.mul(0.25)).sub(nose.mul(0.1)), float(0.92).sub(trowel.mul(0.08)).sub(gum.mul(0.15)))).add(height.sub(0.5).mul(-0.12)), 0.5, 1);
   // direct light only (sun, lamp spots, headlights); the mirror image comes from the reflection pass
   // where the pass draws the mirror image there is no direct highlight as well: a water film has a sharp one (the lamp's own
   // picture), and a broad one only greys the asphalt back to its dry tone
@@ -133,14 +139,14 @@ export function createGroundMaterial(): GroundMaterial {
     specular.call(this, b);
     for (const p of [specularColor, specularColorBlended, specularF90] as any[]) p.assign(p.mul(direct));
   };
-  m.metalnessNode = float(0);
+  m.metalnessNode = iron.mul(0.4);
   m.aoNode = mix(float(1), smoothstep(-0.1, 0.55, height), near.mul(0.6)).mul(float(1).sub(crack.mul(0.4))).mul(unlessBaked(groundSkyView));
   // level ground: x east, y up, z south. A settled flag leans up to half a degree, which is what the low sun picks out
   const ns: any = near.mul(select(onRoad, select(cobbled, float(1), float(0.75)), float(0.8))).mul(float(1).sub(water.x.mul(0.45))).mul(float(1).sub(water.y)).toVar();
   const lean: any = vec2(h1, h2).sub(0.5).mul(0.02).mul(isWalk).mul(float(1).sub(water.y));
   const nx: any = nd.x.mul(ns), ny: any = nd.y.mul(ns);
   const nWorld: any = normalize(vec3(nx.add(lean.x), 1, ny.negate().add(lean.y)));
-  m.normalNode = select(isCurb.or(isPark), normalView, transformNormalToView(nWorld));
+  m.normalNode = select(isCurb.or(isPark), normalize((normalView as any).add(vec3(nd.x, nd.y, 0).mul(near).mul(B(isCurb)).mul(0.6))), transformNormalToView(nWorld));
   // what the reflection pass reads back: 1 dry .. 1 - FILM_MASK a shiny film .. 0 standing water
   const mask: any = max(water.x.mul(water.z).mul(FILM_MASK), water.y).mul(shine).mul(step(0.5, normalWorld.y)).mul(wetU.ssr);
   m.outputNode = vec4((output as any).rgb, float(1).sub(mask));
