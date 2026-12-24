@@ -7,25 +7,30 @@
  * than nothing: physics builds its ground from the same mesh, so a unit whose interior has not streamed in still has
  * something to stand on. The front strip, as deep as the facade wall, is level with the floor instead, because at a
  * flush door the pavement is the threshold.
+ *
+ * Where a stair goes down from the street (Penn Station's two, ENGINE_REQUESTS 12) interiors publish the opening and the
+ * ground is simply gone, collider included: interiors own the stair, its walls and its railing.
  */
 import { WALL_T } from '../interiors/layout';
 
 /** The parts of interiors' UnitRec used here: a rectangle [0,w] along u, [0,d] along n (into the building), floor at y. */
 export interface UnitFloor { ox: number; oz: number; ux: number; uz: number; nx: number; nz: number; w: number; d: number; y: number }
-/** A convex quad (chunk-local x, z) and the height of the ground inside it. */
+/** An opening in the ground over a stair down: a convex polygon in world x, z (public/data/interiors/below.json). */
+export interface GroundOpening { poly: [number, number][] }
+/** A convex polygon (chunk-local x, z) and the height of the ground inside it; -Infinity: none. */
 export interface SinkQuad { q: number[]; top: number; minX: number; maxX: number; minZ: number; maxZ: number }
 
 /** How far below the floor the ground sits inside a unit (m). */
 export const SINK = 0.12;
 
-/** An opening down (interiors' below.json): four corners, world x and z in pairs. */
-export type GroundHole = number[];
-
-/** `holes`: stairs, ramps and sunken floors. The ground is cut there as in a unit, but no panel takes its place: with one, nobody
- *  could go down into Herald Square station or Grand Central's main hall (M23, M24; ENGINE_REQUESTS 12). */
-export function sinkQuads(units: UnitFloor[], ox: number, oz: number, holes: GroundHole[] = []): SinkQuad[] {
+export function sinkQuads(units: UnitFloor[], ox: number, oz: number, openings: GroundOpening[] = []): SinkQuad[] {
   const out: SinkQuad[] = [];
-  for (const h of holes) { const p = h.map((v, i) => v - (i % 2 ? oz : ox)), xs = [p[0], p[2], p[4], p[6]], zs = [p[1], p[3], p[5], p[7]]; out.push({ q: area2(p) < 0 ? [p[0], p[1], p[6], p[7], p[4], p[5], p[2], p[3]] : p, top: -Infinity, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) }); }
+  for (const o of openings) {
+    let p = o.poly.flatMap(([x, z]) => [x - ox, z - oz]); if (p.length < 6) continue;
+    if (area2(p) < 0) p = o.poly.slice().reverse().flatMap(([x, z]) => [x - ox, z - oz]);
+    const xs = p.filter((_, k) => k % 2 === 0), zs = p.filter((_, k) => k % 2 === 1);
+    out.push({ q: p, top: -Infinity, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) });
+  }
   for (const u of units) {
     const add = (n0: number, n1: number, top: number) => {
       if (n1 - n0 < 1e-3) return;
@@ -36,7 +41,7 @@ export function sinkQuads(units: UnitFloor[], ox: number, oz: number, holes: Gro
     const t = Math.min(WALL_T, u.d);
     add(0, t, u.y); add(t, u.d, u.y - SINK);
   }
-  return out.sort((a, b) => (a.top === b.top ? 0 : a.top - b.top)); // (two holes: -Infinity less -Infinity is no number)  where two units overlap the lower floor wins
+  return out.sort((a, b) => a.top - b.top); // where two overlap the lower wins, an opening over everything
 }
 
 const area2 = (p: number[]) => { let a = 0; for (let k = 0, n = p.length; k < n; k += 2) { const j = (k + 2) % n; a += p[k] * p[j + 1] - p[j] * p[k + 1]; } return a; };
@@ -62,8 +67,8 @@ export function outsideSinks(tri: number[], sinks: SinkQuad[]): number[][] {
     const next: number[][] = [];
     for (const poly of rest) {
       let inside = poly; const cut: number[][] = [];
-      for (let e = 0; e < 4 && inside.length; e++) {
-        const f = (e + 1) % 4, ax = s.q[2 * e], az = s.q[2 * e + 1], bx = s.q[2 * f], bz = s.q[2 * f + 1];
+      for (let e = 0, n = s.q.length / 2; e < n && inside.length; e++) {
+        const f = (e + 1) % n, ax = s.q[2 * e], az = s.q[2 * e + 1], bx = s.q[2 * f], bz = s.q[2 * f + 1];
         const o = half(inside, ax, az, bx, bz, -1); if (Math.abs(area2(o)) > 1e-5) cut.push(o);
         inside = half(inside, ax, az, bx, bz, 1); if (Math.abs(area2(inside)) <= 1e-5) inside = [];
       }

@@ -4,17 +4,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { readChunk } from '../src/shared/chunkFormat';
 import { groundMesh } from '../src/world/meshBuilder';
-import { groundHolesIn, setGroundHoles, setOpeningsIndex, unitFloorsIn } from '../src/world/openings';
+import { groundOpeningsIn, setGroundOpenings, setOpeningsIndex, unitFloorsIn } from '../src/world/openings';
 import { decodeIndex } from '../src/interiors/indexFormat';
 import { setTerrainData, heightAt } from '../src/shared/terrain';
 setTerrainData(new Uint8Array(fs.readFileSync('public/data/terrain.bin')).buffer as ArrayBuffer);
 const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')), S = read('public/data/world.json').chunkSize as number;
 setOpeningsIndex(decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings);
-const below = read('public/data/interiors/below.json') as { cutouts: { interior: string; kind: string; poly: [number, number][] }[] }; setGroundHoles(below);
+const below = read('public/data/interiors/below.json') as { cutouts: { interior: string; kind: string; poly: [number, number][] }[] }; setGroundOpenings(below);
 const file = fs.readdirSync('public/data/chunks'), meshes = new Map<string, { p: Float32Array; ix: Uint16Array | Uint32Array; ox: number; oz: number } | null>();
 function chunk(x: number, z: number) {
   const i = Math.floor(x / S), j = Math.floor(z / S), k = `${i}_${j}`;
-  if (!meshes.has(k)) { const f = file.find((n) => n.startsWith(`${k}.`) || n === k); if (!f) meshes.set(k, null); else { const ox = (i + 0.5) * S, oz = (j + 0.5) * S, h = S / 2, b = fs.readFileSync(`public/data/chunks/${f}`), g = groundMesh(readChunk(new Uint8Array(b).buffer as ArrayBuffer), S, (a, c) => heightAt(ox + a, oz + c), unitFloorsIn(ox - h, oz - h, ox + h, oz + h), ox, oz, groundHolesIn(ox - h, oz - h, ox + h, oz + h)); meshes.set(k, { p: g.position as Float32Array, ix: g.index as Uint32Array, ox, oz }); } }
+  if (!meshes.has(k)) { const f = file.find((n) => n.startsWith(`${k}.`) || n === k); if (!f) meshes.set(k, null); else { const ox = (i + 0.5) * S, oz = (j + 0.5) * S, h = S / 2, b = fs.readFileSync(`public/data/chunks/${f}`), g = groundMesh(readChunk(new Uint8Array(b).buffer as ArrayBuffer), S, (a, c) => heightAt(ox + a, oz + c), unitFloorsIn(ox - h, oz - h, ox + h, oz + h), ox, oz, groundOpeningsIn(ox - h, oz - h, ox + h, oz + h)); meshes.set(k, { p: g.position as Float32Array, ix: g.index as Uint32Array, ox, oz }); } }
   return meshes.get(k)!;
 }
 /** pieces of ground over a point */
