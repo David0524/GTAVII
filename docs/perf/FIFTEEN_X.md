@@ -73,6 +73,12 @@ The shadow pass is inside the draws above: about 15% of the loop, of it about 1 
 - **In hand:** BC1 for opaque colour textures -65 MB (**E**). The bake adds 3.8 MB of download and 13 MB of texture, the new crowd 6.4 MB of files (owners' figures).
 - 15x here would mean about 9 MB to first play. Not reachable with this city; loading less before the first frame is the lever (**U**).
 
+## To measure after the 9.4 gate: 15X's replay of finished draws (claude/fifteen-x-74)
+- **Commit:** 15X names the final one before the start; nothing before f0debbc2 (WebGL2 shadows were wrong).
+- **Switches:** `?recorded=1` everything (replay, lean refresh, matrix skipping), `?lean=1` only the lean refresh. With neither, two changes stay on (clock and sun in a shared buffer, plug upload removed), so **"before" is engine's head without the branch**. In one page: set `__T74.lean.on` and `__T74.recorded.on` together and leave a few frames. **`__T74.lean.fault` must be null at the end, or the run doesn't count.**
+- **15X's own figures (High, WebGPU, five interleaved pairs, an earlier commit):** render 21.4 -> 16.0 ms, loop 29.4 -> 23.4.
+- **Plan:** budget.ts pairs on both backends, three views plus a dense street of cars and people. Pictures against two unmodified sets: 13:00, 22:00, rain, shop windows, lamps switching on, streaming on a drive, doors and signs, a car hit and pushed (matrices), interiors entered and left.
+
 ## The three steps that bring most, after what is already built
 1. **Merge the city's draws.** Up to 5 ms of 19, both backends.
 2. **Draw in a worker,** or build draw lists on the card. The only known way past about 2.7x on the main thread.
