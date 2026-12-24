@@ -171,8 +171,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const gum: N = step(0.965, hash(cell)).mul(smoothstep(0.09, 0.05, vec2(fract(u.mul(6)).sub(0.5), fract(v.mul(6)).sub(0.5)).length())).mul(0.7);
     const blot: N = smoothstep(0.55, 0.95, hash(floor(u.mul(0.7)).add(floor(v.mul(0.9)).mul(13.1)))).mul(hash(floor(u.mul(3.1)).add(floor(v.mul(2.7)).mul(7.9))).mul(0.25)).mul(0.9);
     const kerbW: N = smoothstep(0.5, 0, v).mul(0.45);
-    w.colorNode = K3(def.color ?? [0.03, 0.028, 0.026]);
-    w.opacityNode = clamp(max(max(jU, jV), max(gum, max(blot, kerbW))), 0, 0.85);
+    w.colorNode = vec3(0, 0, 0); // a dark film lets less light back; a color of its own would glow in the shade (unlit material)
+    w.opacityNode = clamp(max(max(jU, jV), max(gum, max(blot, kerbW))).mul(0.9), 0, 0.765);
     return w;
   }
   if (def.kind === 'roadgrime') {
@@ -180,8 +180,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     g.polygonOffset = true; g.polygonOffsetFactor = -3; g.polygonOffsetUnits = -3;
     const across: N = clamp(uv().y, 0, 1), along: N = uv().x;
     const blot: N = hash(floor(along.mul(1.7))).mul(0.5).add(0.5).mul(hash(floor(along.mul(6.3)).add(floor(across.mul(5)).mul(11.1))).mul(0.35).add(0.65));
-    g.colorNode = K3(def.color ?? [0.025, 0.022, 0.02]);
-    g.opacityNode = clamp(vc.r.mul(pow(float(1).sub(across), 1.6)).mul(blot).mul(0.6), 0, 0.8);
+    g.colorNode = vec3(0, 0, 0); // (as walkgrime: black film, three quarters as strong)
+    g.opacityNode = clamp(vc.r.mul(pow(float(1).sub(across), 1.6)).mul(blot).mul(0.45), 0, 0.6);
     return g;
   }
   if (def.kind === 'roadpatch') {

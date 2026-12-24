@@ -266,7 +266,7 @@ index 76ac6f2be..f2288f5be 100644
      for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
      upgrade.sort((a, b) => a.d - b.d);
 diff --git a/src/world/heroCut.ts b/src/world/heroCut.ts
-index 746f8d9df..7624c0304 100644
+index 746f8d9df..fd7fa0e57 100644
 --- a/src/world/heroCut.ts
 +++ b/src/world/heroCut.ts
 @@ -10,7 +10,9 @@
@@ -323,12 +323,13 @@ index 746f8d9df..7624c0304 100644
 +  const c = cutPolys(mesh.buildings, mine.flatMap((q) => (q.polys ?? []).map((p) => ({ h: p.h, ring: p.ring.map((v, i) => v - (i % 2 ? oz : ox)) }))));
 +  const b = cutMesh(c.m, rects); b.removed.push(...c.removed);
    mesh.buildings = b.m;
-   mesh.props = cutMesh(mesh.props, detailRects).m; // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
+-  mesh.props = cutMesh(mesh.props, detailRects).m; // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
++  const outlines = mine.flatMap((q) => (q.polys ?? []).map((p) => p.ring.map((v, i) => v - (i % 2 ? oz : ox))));
++  mesh.props = cutNear(cutMesh(mesh.props, detailRects).m, outlines, 1.2); // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
    mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched
    mesh.spill = cutMesh(mesh.spill, rects).m;
    mesh.marquee = cutMesh(mesh.marquee, rects).m;
 -  mesh.detail = mesh.detail.map((d) => cutMesh(d, detailRects).m);
-+  const outlines = mine.flatMap((q) => (q.polys ?? []).map((p) => p.ring.map((v, i) => v - (i % 2 ? oz : ox))));
 +  mesh.detail = mesh.detail.map((d) => cutNear(cutMesh(d, detailRects).m, outlines, 1.2)); // sills, air conditioners and pipes hung on side walls too
    const w = mesh.windows, keepW: number[] = [];
    for (let k = 0; k < w.length; k += 6) {
