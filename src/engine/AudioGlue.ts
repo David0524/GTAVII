@@ -27,8 +27,6 @@ export interface AudioGlue {
   cover(c: { amount: number; kind: 'canvas' | 'solid' }): void;
   /** audio 31: a door that moved (Interiors.onDoor) */
   door(e: DoorSound): void;
-  /** a car's door at `at`: opened, and shut again a moment later */
-  carDoor(at: THREE.Vector3, gettingIn: boolean): void;
 }
 
 export function createAudio(o: { quality: QualityName; streets: unknown; sim: Simulation | null; /** the gust that moves the papers and flags at the player (Windblown.gust) */ gust?: () => number }): AudioGlue {
@@ -70,6 +68,5 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
     footstep(e) { if (loaded) audio.footstep({ position: [e.position.x, e.position.y, e.position.z], surface: e.surface, run: e.speed > 3, who: 'player' }); },
     cover(c) { if (loaded) audio.setCover(c.amount, c.kind); },
     door(e) { if (loaded) audio.door(e.action, e.at, { material: e.material, old: e.old, bell: e.bell }); },
-    carDoor(p, gettingIn) { if (!loaded) return; const at: [number, number, number] = [p.x, p.y, p.z]; audio.door('open', at, { material: 'car' }); audio.after(gettingIn ? 0.9 : 0.6, () => audio.door('close', at, { material: 'car' })); },
   };
 }

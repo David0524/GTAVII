@@ -397,8 +397,7 @@ async function main() {
       quality: quality.name, physics, scene, input, player, camera: director.gameplay as THREE.PerspectiveCamera, factory: vf, sim,
       gameplay: () => gp?.g ?? null, lead: () => party.activeId,
       parked: () => parkedList,
-      attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb), brake: () => (v.brakeLight ? v.physics.input.brake : 0) }, vclass),
-      carDoor: (at, gettingIn) => audioGlue?.carDoor(at, gettingIn),
+      attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb), brake: () => (v.brakeLight ? v.physics.input.brake : 0), doorOpen: (seat) => v.doorOpen(seat) }, vclass),
       // seated (characters 396a88c): setSeat with the hip seat point starts the drive loop and places the root
       seat: (m) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean }) => void }).setSeat?.(m, { hip: true }); },
       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },

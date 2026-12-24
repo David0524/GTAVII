@@ -5,7 +5,7 @@
  *  2. wind: the wind bed's gust follows Windblown's at the player;
  *  3. storm: every strike the game draws is one thunder, distance / 343 s later, and audio adds none of its own;
  *  4. cover: under a real awning in the rain the cover reads 1, in the open street 0;
- *  5. car: a door opens and shuts when the player gets in, and the brake pedal reaches audio;
+ *  5. car: its door is heard as it opens and as it shuts, and the brake pedal reaches audio;
  *  6. doors: interiors' onDoor reaches audio (skipped, and said so, until interiors have it).
  */
 import { chromium } from 'playwright';
@@ -49,14 +49,19 @@ try {
     out.open = await read(P.x, P.z); return out;
   });
   console.log(`4. cover: ${JSON.stringify(c)}`); if (!c.awning) fail('no awning found near the player'); else if (c.awning.amount !== 1 || c.awning.kind !== 'canvas') fail('an awning overhead is not heard'); if (c.open.amount !== 0) fail('covered in the open');
-  // 5 car
+  // 5 car: sit in the nearest parked car, swing its door as movement's getting-in does, press the brake
   const v = await page.evaluate(async () => {
-    const T = (window as any).__T74, A = T.audio, w = (ms: number) => new Promise((r) => setTimeout(r, ms)), said: string[] = [], d0 = A.door.bind(A); A.door = (x: string, at: unknown, o: any) => { said.push(`${x}:${o?.material}`); d0(x, at, o); };
-    const P = T.player.pos, near = [...T.sim.parkedCars(P.x, P.z, 80)].sort((p: any, q: any) => Math.hypot(p.x - P.x, p.z - P.z) - Math.hypot(q.x - P.x, q.z - P.z)).slice(0, 12);
-    for (const p of near) { for (const s of [1.6, -1.6]) { const yaw = p.yaw ?? 0, x = p.x + Math.cos(yaw) * s, z = p.z - Math.sin(yaw) * s; T.player.teleport(x, T.surfaceAt(x, z) + 0.05, z, 0); await w(2500); if (T.driving.tryEnter()) { await w(4000); const st = [...A.debug.vehicles.attached.values()].find((q: any) => q.v.id === T.driving.drivingId) as any; T.driving.car.v.setInput({ throttle: 0, brake: 0.8, steer: 0, handbrake: false }); const brake = st?.v.brake?.(); return { said, brake, entered: true }; } } }
-    return { said, entered: false, near: near.length };
+    const T = (window as any).__T74, A = T.audio, w = (ms: number) => new Promise((r) => setTimeout(r, ms)), P = T.player.pos;
+    const near = [...T.sim.parkedCars(P.x, P.z, 80)].sort((p: any, q: any) => Math.hypot(p.x - P.x, p.z - P.z) - Math.hypot(q.x - P.x, q.z - P.z)).slice(0, 12);
+    for (const p of near) for (const s of [1.6, -1.6]) {
+      const yaw = p.yaw ?? 0, x = p.x + Math.cos(yaw) * s, z = p.z - Math.sin(yaw) * s; T.player.teleport(x, T.surfaceAt(x, z) + 0.05, z, 0); await w(1500);
+      if (!T.driving.tryEnter()) continue; await w(1500); const car = T.driving.car.v, st = [...A.debug.vehicles.attached.values()].find((q: any) => q.v.id === car.id) as any, n0 = A.debug.vehicles.stats.doors;
+      const swung = car.setDoor('driver', 1); await w(1500); const open = car.doorOpen('driver'); car.setDoor('driver', 0); await w(2000);
+      car.setInput({ throttle: 0, brake: 0.8, steer: 0, handbrake: false }); return { entered: true, swung, open, heard: A.debug.vehicles.stats.doors - n0, brake: st?.v.brake?.() };
+    }
+    return { entered: false, near: near.length };
   });
-  console.log(`5. car: ${JSON.stringify(v)}`); if (!v.entered) fail('no car to get into'); else { if (v.said.join() !== 'open:car,close:car') fail('the car door is silent'); if (!(v.brake! > 0.5)) fail('the brake pedal does not reach audio'); }
+  console.log(`5. car: ${JSON.stringify(v)}`); if (!v.entered) fail('no car to get into'); else { if (v.heard !== 2) fail('the car door is not heard once each way'); if (!(v.brake! > 0.5)) fail('the brake pedal does not reach audio'); }
   const od = await page.evaluate(() => !!(window as any).__T74.interiors?.onDoor); console.log(`6. doors: ${od ? 'interiors report them' : 'not yet: interiors have no onDoor'}`);
 } finally { await browser.close(); stop(); }
 console.log(fails ? `game hooks check FAILED (${fails})` : 'game hooks check passed'); process.exit(fails ? 1 : 0);
