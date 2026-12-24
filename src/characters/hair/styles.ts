@@ -1,6 +1,6 @@
 /** The haircuts (groom.ts): a comb field and layers each. Lengths and heights in mm on a standard head. */
 import { HAIRLINES, norm, mad, smooth, clamp, type V3 } from './scalp';
-import { away, field, type Style, type Spot } from './groom';
+import { away, field, toPart, type Style, type Spot, type Part } from './groom';
 
 const DOWN: V3 = [0, -1, 0];
 const mix = (a: V3, b: V3, t: number): V3 => norm([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
@@ -11,8 +11,48 @@ const wisps = (n: number, len: [number, number] = [9, 22]) => ({ n, soft: true, 
 const edge = (n: number, len: [number, number] = [14, 28], w: [number, number] = [9, 14]) => ({ n, soft: true, tiles: [2, 3, 3, 4], len, w, h: [0.6, 2.6] as [number, number], segs: 4, jit: 0.3, past: 6, edge: 1.5, depth: [0.4, 0.85] as [number, number], where: (s: Spot) => smooth(26, 14, s.inside) * (0.25 + 0.75 * smooth(-1, 8, s.inside)) });
 const flyaways = (n: number, h: [number, number], len: [number, number]) => ({ n, tiles: [4], len, w: [10, 18] as [number, number], h, segs: 7, jit: 0.4, past: 8, depth: [0.9, 1] as [number, number], tuck: -0.3 });
 
-export type StyleId = 'perm' | 'crop' | 'back' | 'fringe';
+/** a man's sideburns: the patch before the ear, its hairs growing down */
+const burn = (s: Spot) => smooth(12, -2, s.up) * smooth(58, 66, s.az) * smooth(97, 90, s.az);
+const sideburns = (n: number, len: [number, number] = [10, 17]) => ({ n, soft: true, tiles: [2, 3, 3], len, w: [8, 12] as [number, number], h: [0.6, 2.4] as [number, number], segs: 3, jit: 0.25, past: 7, edge: 1, depth: [0.45, 0.85] as [number, number], where: burn });
+/** combed away from a parting, falling with the head's sides, a little back */
+const fromPart = (p: Part, back = 0.3) => (s: Spot): V3 => {
+  const t = toPart(s.d, p), a = away(s.d, [t.q]), side = smooth(48, 95, s.az) * smooth(75, 5, s.up);
+  let f = mix(a, DOWN, 0.55 * side); f = norm(mad(f, [0, 0, -1], back * (0.35 + 0.65 * smooth(20, 70, s.az))));
+  return mix(f, DOWN, burn(s));
+};
+/** short root hairs along the parting, leaning over it */
+const partRoots = (p: Part, n: number) => ({ n, soft: true, tiles: [2, 3], len: [16, 30] as [number, number], w: [8, 12] as [number, number], h: [1, 4] as [number, number], segs: 4, jit: 0.3, depth: [0.5, 0.9] as [number, number], where: (s: Spot) => { const t = toPart(s.d, p); return s.d[1] > 0 ? smooth(15, 5, Math.abs(t.mm)) * t.along : 0; } });
+
+export type StyleId = 'parted' | 'combover' | 'perm' | 'crop' | 'back' | 'fringe';
 export const STYLES: Record<StyleId, () => Style> = {
+  // the early-seventies man's cut: thick, side-parted, a soft wave across the forehead, over the tops of the ears, to the collar
+  parted: () => {
+    const p: Part = { x: 0.4, back: -0.2 }, lift = (s: Spot) => { const t = toPart(s.d, p); return 0.35 + 0.65 * smooth(2, 34, Math.abs(t.mm)) * (t.mm > 0 ? 1 : 0.75) * (1 - 0.3 * smooth(-0.1, -0.5, s.d[2])); };
+    return {
+      part: p, sway: 2, line: HAIRLINES.man, front: -3, shine: 0.45, coil: 0.08, cap: () => 0.97, flow: fromPart(p),
+      vol: (s) => (0.3 + 0.7 * smooth(0, 20, s.inside)) * (0.25 + 0.75 * (s.up > 40 ? lift(s) : 1)) * (0.6 + 0.4 * smooth(-60, 50, s.up)) * (1 - 0.6 * smooth(70, 88, s.az) * smooth(124, 108, s.az) * smooth(40, 5, s.up)), len: (s) => 0.55 + 0.45 * smooth(-70, 30, s.up),
+      layers: [
+        { n: 560, tiles: [0, 1], len: [50, 75], w: [11, 16], h: [2, 6], segs: 5, jit: 0.14, depth: [0.05, 0.4], where: (s) => smooth(2, 11, s.inside) * (1 - burn(s)), over: true, core: true },
+        { n: 540, tiles: [0, 1, 2], len: [70, 100], w: [9, 14], h: [7, 13], segs: 8, jit: 0.17, wave: { a: 3, l: 62 }, depth: [0.4, 0.8], past: 12, where: (s) => 1 - burn(s), over: true, core: true },
+        { n: 420, tiles: [2, 3, 6, 7], len: [75, 110], w: [8, 13], h: [11, 17], segs: 9, jit: 0.22, wave: { a: 4, l: 58 }, depth: [0.75, 1], past: 15, where: (s) => 1 - burn(s), over: true },
+        partRoots(p, 2600), sideburns(5200), wisps(520), edge(1700, [18, 34]), flyaways(26, [12, 17], [45, 70]),
+      ],
+    };
+  },
+  // thinning hair kept long on one side and combed over the top: the scalp shows through, the sides are full
+  combover: () => {
+    const p: Part = { x: 0.62, back: -0.35 }, thin = (s: Spot) => smooth(22, 52, s.up) * smooth(165, 120, s.az) * smooth(-9, 4, toPart(s.d, p).mm), keep = (k: number) => (s: Spot) => (1 - thin(s) * (1 - k)) * (1 - burn(s));
+    return {
+      part: p, sway: 1.5, line: HAIRLINES.receding, shine: 0.35, coil: 0, cap: (s) => (0.95 - 0.68 * thin(s)) * (0.35 + 0.65 * smooth(0, 16, -toPart(s.d, p).mm + 30 * thin(s) + 30 * smooth(20, 40, Math.abs(toPart(s.d, p).mm)))), flow: fromPart(p, 0.12),
+      vol: (s) => (0.35 + 0.65 * smooth(0, 16, s.inside)) * (0.55 + 0.45 * smooth(-60, 40, s.up)) * (1 - 0.45 * thin(s)), len: (s) => 0.35 + 0.65 * smooth(-60, 40, s.up),
+      layers: [
+        { n: 620, tiles: [0, 1, 2], len: [45, 70], w: [9, 14], h: [1.5, 4], segs: 5, jit: 0.12, depth: [0.1, 0.45], where: (s) => keep(0.1)(s) * smooth(2, 10, s.inside), core: true },
+        { n: 620, tiles: [2, 3], len: [80, 125], w: [8, 13], h: [3, 7], segs: 8, jit: 0.12, depth: [0.5, 0.9], past: 4, where: keep(0.55), wave: { a: 1.5, l: 70 }, core: true },
+        { n: 260, tiles: [4, 5, 3], len: [90, 130], w: [9, 15], h: [4, 8], segs: 8, jit: 0.16, depth: [0.8, 1], past: 5, where: keep(0.9) },
+        partRoots(p, 3200), sideburns(4600), wisps(420), edge(1500, [16, 30]), flyaways(40, [6, 11], [50, 80]),
+      ],
+    };
+  },
   // a short permanent, brushed off the face: curls set all over, fullest at the crown and sides
   perm: () => ({
     sway: 5, line: HAIRLINES.woman, shine: 0.4, coil: 0.35, front: -5, cap: () => 0.97,
@@ -42,13 +82,13 @@ export const STYLES: Record<StyleId, () => Style> = {
   // thick hair combed straight back with tonic
   back: () => ({
     sway: 0.8, line: HAIRLINES.man, shine: 0.75, coil: 0, cap: () => 0.96,
-    flow: (s) => mix(away(s.d, [norm([0, 0.2, 1])]), DOWN, 0.1 + 0.45 * smooth(75, 150, s.az) * smooth(70, -20, s.up)),
+    flow: (s) => mix(mix(away(s.d, [norm([0, 0.2, 1])]), DOWN, 0.1 + 0.45 * smooth(75, 150, s.az) * smooth(70, -20, s.up)), DOWN, burn(s)),
     vol: (s) => (0.18 + 0.82 * smooth(0, 26, s.inside)) * (0.35 + 0.65 * smooth(-30, 60, s.up)), len: (s) => 0.4 + 0.6 * smooth(-60, 40, s.up),
     layers: [
       { n: 560, tiles: [0, 1], len: [50, 80], w: [10, 15], h: [1.5, 4], segs: 5, jit: 0.1, where: (s) => smooth(2, 12, s.inside), depth: [0.05, 0.4], core: true },
       { n: 560, tiles: [0, 1, 2], len: [75, 110], w: [8, 13], h: [4, 8], segs: 7, jit: 0.13, depth: [0.4, 0.8], past: 3, core: true },
       { n: 460, tiles: [2, 3, 5, 5], len: [80, 120], w: [7, 12], h: [6.5, 10], segs: 7, jit: 0.17, wave: { a: 1.4, l: 60 }, depth: [0.75, 1], past: 4 },
-      wisps(650), edge(2300, [18, 36]), flyaways(22, [7, 10], [60, 90]),
+      sideburns(5200), wisps(600), edge(2100, [18, 36]), flyaways(22, [7, 10], [60, 90]),
     ],
   }),
   // bald on top: a soft white fringe round the sides and back, a few last hairs over the crown

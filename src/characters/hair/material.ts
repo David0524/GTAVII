@@ -23,6 +23,8 @@ const Q2PI = Math.sqrt(2 * Math.PI);
 const gauss = (B: N, x: N) => exp(x.mul(x).div(B.mul(B).mul(-2))).div(B.mul(Q2PI));
 const fres = (c: N) => float(1).sub(c).clamp(0, 1).pow(5).mul(1 - 0.046).add(0.046);
 
+/** positions are stored as 16-bit fractions of this many metres round the head (index.ts) */
+export const POS_SCALE = 0.32;
 export interface HairLook { color: THREE.Vector3; greyColor: THREE.Vector3; /** grey share, shine 0..1, coil 0..1, share of grey kept to the temples */ look: THREE.Vector4; /** how far the tips trail the head just now (m, in the mesh's own space) */ sway: THREE.Vector3 }
 const DEF: HairLook = { color: new THREE.Vector3(0.05, 0.03, 0.02), greyColor: new THREE.Vector3(0.42, 0.41, 0.39), look: new THREE.Vector4(0, 0.3, 0, 0), sway: new THREE.Vector3() };
 const of = (o: any): HairLook => o?.userData?.hair ?? DEF;
@@ -81,7 +83,10 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   // ---- cover. Strands thinner than a pixel average out in the mips: the cut-off falls with them so far hair keeps its mass
   const raw = t.a.mul(mip.mul(0.1).add(1)), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1)).add(wet.mul(0.1));
   const sharp = raw.sub(cut).div(max(fwidth(raw).mul(1.4), 0.3)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.15).clamp(0, 1), mip.sub(0.6).mul(0.5).clamp(0, 0.6)).mul(smoothstep(1.0, 0.8, along)).mul(smoothstep(-0.02, 0.1, along));
-  const fuzz = mx_noise_float(P.mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), scalp = smoothstep(0.0, 1.0, along.mul(1.55).sub(fuzz.mul(0.55)));
+  const fuzz = mx_noise_float(P.mul(POS_SCALE).mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), 
+    // a parting: a thread of scalp, a millimetre or two, never a clean stripe (uv: signed distance from it, and how far it runs)
+    parting = mix(float(1), smoothstep(0.5, 2.1, uv().x.sub(0.5).mul(100).add(fuzz.sub(0.5).mul(1.6)).abs()), uv().y.mul(0.8)),
+    scalp = smoothstep(0.0, 1.0, along.mul(1.55).sub(fuzz.mul(0.55))).mul(parting);
   // the hairline's single hairs are thinner than a pixel: their share of it, never a cut-out chip
   const fine = smoothstep(0.1, 0.2, A.w), across = fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus(), thin = raw.mul(1.25).clamp(0, 0.9).mul(smoothstep(0.05, 0.6, across)).mul(smoothstep(1.0, 0.55, along)).mul(smoothstep(-0.02, 0.15, along));
   const ign = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))))), a0 = select(cap, scalp, mix(card, thin, fine)) as N;
