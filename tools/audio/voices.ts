@@ -48,7 +48,7 @@ const FFMPEG = ffmpegPath as unknown as string;
 if (!FFMPEG || !existsSync(FFMPEG)) bail('ffmpeg-static has no binary for this platform');
 const SR_TTS: number = espeak.get_samplerate();
 /** Voice banks: sample rate, the longest bank (s) and the silence between lines (s). */
-const BANK_SR = 16000, BANK_MAX = 380, BANK_GAP = 0.15; // 380 s for both sets (oversight: keep headroom under 400 files with both shipping)
+const BANK_SR = 16000, BANK_MAX = 470, BANK_GAP = 0.15; // 470 s for both sets (oversight: under 400 files with both shipping)
 import { BANK_MARK_AT, BANK_LEAD, bankMarker } from '../../src/audio/dialogue/bankMarker';
 const VOL_DB: Record<string, number> = { soft: -3, medium: 0, loud: 2 };
 /** Dispatch fragment order inside a register (0 template words, then 1 one-word fills, then 2 the rest). */
@@ -146,6 +146,7 @@ for (const f of readdirSync(join(CONTENT, 'dialogue')).filter((x) => x.endsWith(
   const sexOf = (x: any) => (x.voice === 'man' || x.voice === 'woman' ? x.voice : undefined);
   const aSex = sexOf(ls.find((x: any) => x.part === 'a') ?? {});
   for (const l of ls) {
+    if (l.pause > 0) BEATS[`${d.id}/${l.id}`] = [BEATS[`${d.id}/${l.id}`]?.[0] ?? 0, l.pause]; // engine waits for the clip, so the script's silence is in it
     turn = pair && l.speaker === prev ? 1 - turn : 0; prev = l.speaker;
     const role = l.part === 'a' || l.part === 'b' ? l.part : pair && ls.filter((x: any) => x.speaker === l.speaker).length > 1 ? (turn ? 'b' : 'a') : undefined;
     add(l.speaker, l.emotion, l.text, `${d.id}/${l.id}`, sexOf(l), role);

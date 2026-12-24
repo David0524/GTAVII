@@ -16,6 +16,8 @@ export const GROUPS: Record<string, string[]> = {
   combat: ['gun.snub', 'gun.pistol', 'gun.sawnoff', 'gun.rifle', 'gun.smg', 'gun.far.handgun', 'gun.far.shotgun', 'gun.far.rifle', 'gun.tail', 'bullet.crack', 'impact.flesh', 'impact.water', 'shell.brass', 'shell.hull', 'gun.cheap', 'gun.service', 'gun.magnum', 'gun.shotgun', 'gun.pump', 'gun.dry', 'gun.reload', 'bullet.whiz', 'bullet.ricochet', 'impact.brick', 'impact.metal', 'impact.wood', 'impact.dirt', 'glass', 'test.click'],
   movement: ['door.latch', 'door.creak', 'door.shut', 'door.glass', 'door.metal', 'door.locked', 'fight.body', 'fight.head', 'fight.block', 'fight.swing', 'fight.grab', 'step.granite', 'step.subwaytile', 'step.stoop', 'step.iron', 'step.rung', 'step.gravel', 'fence.rattle', 'foley.cloth', 'foley.vault', 'foley.climb', 'foley.land', 'foley.roll', 'foley.ragdoll', 'foley.tackle', 'foley.sprawl', 'foley.breath.in', 'foley.breath.out', 'camera.shutter', 'camera.wind', 'camera.instant', 'paper.crumple'],
   interior: ['step.carpet', 'step.lino', 'monitor.beep', 'radiator.knock', 'flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
+  /** Racks and hand trucks, theatre fronts, the flower market: wanted when one is near (world/trade.ts). */
+  trade: ['trade.roll', 'trade.rack', 'trade.truck', 'trade.marquee', 'trade.neon', 'trade.pail', 'trade.pour', 'trade.snip'],
   garment: ['cart.rattle', 'dock.bang', 'jackhammer', 'truck.compactor'],
   district: ['bed.idle', 'bed.arcade', 'bed.leaves'],
   /** Horses (hansom cabs, mounted police): wanted while one is bound to audio. */
