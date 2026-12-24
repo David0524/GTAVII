@@ -111,6 +111,7 @@ lie in the folder before that: what is not listed is never fetched.
 | madison | `{"id":"madison","box":[-136,-284,184,80]}` (listed) | bake tree of 12-24: integration ced196e98 + 42nd, Garment, Herald, Tenderloin, streets | 3.23 / 0.25 MB |
 | corwin | `{"id":"corwin","box":[-440,-808,-120,-552]}` | same tree | 1.87 / 0.17 MB |
 | w23 | `{"id":"w23","box":[-440,-284,-136,80]}` | same tree | 2.34 / 0.23 MB |
+| times42 | `{"id":"times42","box":[-712,-1676,-424,-1328]}` | same tree | 2.50 / 0.22 MB |
 
 ## What a probe says (T74GI5, 2026-12-24)
 E(n) = a + b·n + c (n.y² - 1/3) + d (n.x² - n.z²). The first two terms alone left everything that looks up in a street 30 to 34% too dark, pavement, road, shoulders,
