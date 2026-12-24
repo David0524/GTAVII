@@ -706,5 +706,969 @@
   "grade": 2,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-8",
+   "today": "1-759-8"
+  },
+  "gameId": 1772,
+  "address": "357 West 35th Street",
+  "name": "Midtown South police station",
+  "built": "1968 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Police station (Midtown South precinct house)",
+  "front": {
+   "all": "Low, wide modern building: three floors of narrow windows set between close-spaced vertical concrete fins, pale spandrels, a deep blank concrete band at the roof. Dark entrance canopy with a sign toward the west end, flagpole, raised planters at the corner of the forecourt."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 8",
+    "date": "1983-88",
+    "shows": "Front and side, with forecourt",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Precinct name in 1974 not checked (the station is the one the 2004 environmental study calls a mid to late 20th century police station)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Three stories, as in the game. The game draws painted brick with 5 and 9 bays and a parapet; the real building is a modern concrete front with many narrow finned windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-14",
+   "today": "1-759-14"
+  },
+  "gameId": 659,
+  "address": "345 West 35th Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "14 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tall dark brown brick loft with windows in close groups between piers, a wide shop and showroom base of two floors, setbacks near the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 14",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game has 13 stories, 7 bays; a brick loft of about that height. The wall is darker brown than the game's buff terra cotta.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-18",
+   "today": "1-759-18"
+  },
+  "gameId": 3136,
+  "address": "335 West 35th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; about that many in the photo, setbacks hide the top)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tan brick loft with paired and triple windows in even bays, a stone ground floor with several dark openings, setbacks at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 18",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game 11 stories, 6 bays, brick over limestone; the real building is about one floor taller. Fire escape on part of the upper front not drawn.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-23",
+   "today": "1-759-23"
+  },
+  "gameId": 2178,
+  "address": "331 West 35th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house (old-law tenement)",
+  "front": {
+   "all": "Pale painted or light stone and brick front, one of three matching houses (327, 329, 331). Rusticated ground floor with round-arched windows and a dark doorway; square windows with lintels on floors 2 to 4; top floor with a row of round arches; bracketless flat cornice. Iron fire escape with a stair ladder across the middle."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0023.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 23",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Date: the arched front looks 1880s to 1890s"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 stories, pale front, arched ground and top floors, fire escape. Game: 4 stories, plain red brick, 2 bays, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-24",
+   "today": "1-759-24"
+  },
+  "gameId": 830,
+  "address": "329 West 35th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house (old-law tenement)",
+  "front": {
+   "all": "Middle house of the three matching pale fronts: rusticated base with round-arched windows and doorway, three floors of square windows, arched top floor, fire escapes at both sides."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 24",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 stories, pale, arched base and top, fire escapes. Game: 4 stories of painted brick, 2 bays, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-25",
+   "today": "1-759-25"
+  },
+  "gameId": 1228,
+  "address": "327 West 35th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house (old-law tenement)",
+  "front": {
+   "all": "East house of the three matching pale fronts: arched ground floor with the doorway at the right, three floors of square windows, arched top floor, fire escape on the left."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 25",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 stories, pale, fire escape. Game: 4 red brick stories, 2 bays, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-26",
+   "today": "1-759-26"
+  },
+  "gameId": 3411,
+  "address": "325 West 35th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Garage",
+  "front": {
+   "all": "One story yellow-brown brick garage with a wide roll-up metal door and a second, higher brick section at the right with a dark doorway."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 26",
+    "date": "1983-88",
+    "shows": "Garage front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the garage was already standing in summer 1974 (a lot without any building is also possible before it)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game draws a 9 story limestone building with 4 bays. The 1980s photo shows a one story brick garage; the 25 story building on the lot today is new (2014).",
+  "grade": 1,
+  "visibility": 0.017,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-29",
+   "today": "1-759-29"
+  },
+  "gameId": 3529,
+  "address": "319 West 35th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Old apartment house with a shop at street level",
+  "front": {
+   "all": "White painted brick front with dark window hoods on floors 2 to 5, a dark green bracketed cornice, iron fire escape on the left bays. Shop with a striped red and yellow awning. The house at the right is a similar, slightly taller one."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced since by the 25 story hotel now on the lot (date not checked).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 29",
+    "date": "1983-88",
+    "shows": "Front, with the neighbor",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether lot 29 covers both of the white houses in the photo (the lot is 50 feet wide)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game draws the present 25 story hotel as a 19 story terra cotta tower. In the 1980s the lot held a 5 story white tenement with a fire escape and cornice.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-31",
+   "today": "1-759-31"
+  },
+  "gameId": 142,
+  "address": "315 West 35th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "14 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Dark brick loft with broad windows in even bays between piers, stepped setbacks near the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 31",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game 13 stories, 4 bays, brick over limestone; matches a tall brick loft with setbacks.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-32",
+   "today": "1-759-32"
+  },
+  "gameId": 2898,
+  "address": "311 West 35th Street",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "6 (city tax record; no photo)",
+  "footprint": null,
+  "use": "Small commercial or hotel building (city class)",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "No photo found"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No 1980s photo (the server has none for this lot). Game 6 stories, 1 bay, terra cotta.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-759-37",
+   "today": "1-759-37"
+  },
+  "gameId": 704,
+  "address": "501-507 Eighth Avenue, corner of W 35th",
+  "name": "Hoover Building",
+  "built": "1929-30 (Chester James Storm, per the 2004 environmental study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "25 (landmark study; not countable in the photo)",
+  "footprint": null,
+  "use": "Garment loft building, offices and showrooms over shops",
+  "front": {
+   "eighthAvenue": "Light brick tower with bays of three window columns between brick piers, a four story showroom base clad in richly patterned terra cotta, setbacks above with Art Deco stone details and corbelled brick arches. Ground floor modernized."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "A shop sign band runs along the ground floor in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 37",
+    "date": "1983-88",
+    "shows": "Corner view up the whole tower",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-24"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass adding up to 25 or 26 floors, limestone and brick. Real base is patterned terra cotta and the shaft light brick.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-41",
+   "today": "1-759-41"
+  },
+  "gameId": null,
+  "address": "Eighth Avenue (sliver lot without a number)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "A strip half a foot wide, no building",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 41",
+    "date": "1983-88",
+    "shows": "Wall and a fruit stand",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "City record: a vacant strip 0.5 by 80 feet inside the Eighth Avenue frontage. The 1980s photo shows only a wall and a fruit stand.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-45",
+   "today": "1-759-45"
+  },
+  "gameId": 634,
+  "address": "509-519 Eighth Avenue, corner of W 36th",
+  "name": null,
+  "built": "1925-26 (George and Edward Blum, per the 2004 environmental study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "25 (landmark study; not countable in the photo)",
+  "footprint": null,
+  "use": "Garment loft building over shops",
+  "front": {
+   "eighthAvenue": "Buff and tan brick Art Deco loft with Gothic details: three story base of large showroom windows, shaft of six bays of three windows between brick piers, arched windows and corbelled arch cornice at each setback, four setbacks above the 16th floor and a pointed corner tower at the northeast."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: white sign fascias over the shops.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 45",
+    "date": "1983-88",
+    "shows": "Whole tower from the south",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-23"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: setback mass of 25 floors in terra cotta buff with a corbel cornice; agrees. The corner tower and white shop band were not checked in the game.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-49",
+   "today": "1-759-49"
+  },
+  "gameId": 746,
+  "address": "308-312 West 36th Street",
+  "name": "New York Edison Company distribution station",
+  "built": "1925-26 (William Whitehill, per the 2004 environmental study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 (landmark study; the photo shows a tall base and four rows of windows)",
+  "footprint": null,
+  "use": "Electric substation of the New York Edison Company (later Con Edison)",
+  "front": {
+   "all": "Tan brick Beaux Arts front: a very tall base with a large entrance and metal doors, a stone cornice with small shields, then the narrow central bay of three windows per row, topped by a row of round arches. A side bay of mostly blank brick with narrow lancet windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 49",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-47"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The study says four stories, the photo shows more window rows; draw from the photo",
+   "The study says the central entrance was later partly glazed; date unknown"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: a power substation with a tall blank base and arcaded center, about 4 stories. Game: 7 stories of ordinary terra cotta windows, 4 bays.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-759-52",
+   "today": "1-759-52"
+  },
+  "gameId": 748,
+  "address": "314 West 36th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house (old-law tenement), one of three matching houses (314-318)",
+  "front": {
+   "all": "Plain smooth gray painted front with square windows and no cornice, plain ground floor. One small iron balcony low on the left. A small shop sign hangs from the front; goods and a delivery truck in front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 52",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count against the tax record's 5",
+   "Whether the front was already stripped and painted in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 6 stories counted (tax record says 5), a plain gray painted front with long iron balconies on 316 and 318. Game: 4 stories.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-759-53",
+   "today": "1-759-53"
+  },
+  "gameId": 1062,
+  "address": "316 West 36th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house (old-law tenement), one of three matching houses (314-318)",
+  "front": {
+   "all": "Plain smooth gray painted front with square windows and no cornice, plain ground floor. Iron fire balconies run across the middle bays of floors 2 to 5 and more. Gas cylinders on a truck in front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 53",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count against the tax record's 5",
+   "Whether the front was already stripped and painted in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 6 stories counted (tax record says 5), a plain gray painted front with long iron balconies on 316 and 318. Game: 4 stories.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-759-54",
+   "today": "1-759-54"
+  },
+  "gameId": 766,
+  "address": "318 West 36th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Apartment house (old-law tenement), one of three matching houses (314-318)",
+  "front": {
+   "all": "Plain smooth gray painted front with square windows and no cornice, plain ground floor. Iron fire balconies run across the middle bays of floors 2 to 5 and more. Shops at street level with a pale awning at the right."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 54",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count against the tax record's 5",
+   "Whether the front was already stripped and painted in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 6 stories counted (tax record says 5), a plain gray painted front with long iron balconies on 316 and 318. Game: 4 stories.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-759-55",
+   "today": "1-759-55"
+  },
+  "gameId": 2681,
+  "address": "320-328 West 36th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Parking garage",
+  "front": {
+   "all": "Two story garage faced in pale gray brick with a sign band, a row of small upper windows, a wide open vehicle entrance and a hanging PARK sign. High blank brick wall toward the west."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 55",
+    "date": "1983-88",
+    "shows": "Garage entrance, partly hidden by vans",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-40: two parking garages on the block"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Date of the garage"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "Game: a 5 story sooty brick block, 10 bays. Real: a low parking garage of about 2 stories. The 26 story building there today is new (2015).",
+  "grade": 1,
+  "visibility": 0.015,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-59",
+   "today": "1-759-59"
+  },
+  "gameId": 2463,
+  "address": "330 West 36th Street",
+  "name": "Former Barbour Dormitory",
+  "built": "1915-16 (Hill and Stout, per the 2004 environmental study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "7 (landmark study; tax record says 8)",
+  "footprint": null,
+  "use": "Settlement house and residence for working girls, later uses not checked",
+  "front": {
+   "all": "English Gothic, brick with stone trim, three bays: central entrance between windows in stone frames, a carved terra cotta band, windows in stone frames with Gothic tracery spandrels on floors 3 to 6, a top floor of stone lancet windows and spires."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 59",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-41"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Who occupied it in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 7 stories, 3 bays, limestone. Real: 7 stories, 3 bays, but dark brick with stone trim, not all limestone.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-61",
+   "today": "1-759-61"
+  },
+  "gameId": 315,
+  "address": "334-344 West 36th Street",
+  "name": "Christ Church Memorial Buildings",
+  "built": "1904-05 (Parish and Schroeder)",
+  "demolished": "about 2015; the front church wall was to be kept in a new hotel",
+  "heightM": null,
+  "storeys": "4 (church tower; nave about 2 tall stories, parish house behind)",
+  "footprint": null,
+  "use": "Church and parish house buildings (Christ Church Memorial). Brick Presbyterian's mission church until 1970; the Postgraduate Center for Mental Health took over in 1975",
+  "front": {
+   "all": "English Gothic in dark brick and granite with limestone trim. The nave runs along the street, set back behind a one story aisle of five bays with triple-light stone windows between buttresses; steep slate gable roof; Tudor arched entrance with two stone spires at the east end; a square tower at the west end with a two story stone oriel, an angel below a battlemented parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "26 story hotel built after 2015.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 61",
+    "date": "1983-88",
+    "shows": "Nave, aisle and tower",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-44"
+   },
+   {
+    "what": "Daytonian in Manhattan, The 1905 Christ Church Bldgs, 344 W 36th",
+    "link": "https://daytoninmanhattan.blogspot.com/2015/01/the-1905-christ-church-bldgs-344-w-36th.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Who used the buildings in summer 1974, between the church leaving (1970) and the Postgraduate Center (1975)"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "Game: a 7 story painted brick loft, 5 bays, fire escape (and only covering part of the lot). Real: the low Gothic church with a tower, about 38 m wide.",
+  "grade": 1,
+  "visibility": 0.028,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-759-67",
+   "today": "1-759-67"
+  },
+  "gameId": 2484,
+  "address": "346 West 36th Street",
+  "name": null,
+  "built": "1889 (Martin V. B. Ferdon, per the 2004 environmental study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Apartment house (tenement)",
+  "front": {
+   "all": "Italianate, pale stone and brick: rusticated stone ground floor with segmental arched windows and carved tympanums, columned entrance, stone sill and lintel bands on the upper floors, iron fire escape on the middle bays, a dark bracketed cornice with recessed panels."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 67",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards final environmental impact statement, chapter 9, Architectural Historic Resources",
+    "link": "local text copy hy9.txt (study folder)",
+    "page": "9-40"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Real: 5 stories, 4 window bays, fire escape and heavy bracketed cornice. Game: 4 stories of red brick, 2 bays, plain parapet.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-68",
+   "today": "1-759-68"
+  },
+  "gameId": 83,
+  "address": "348 West 36th Street",
+  "name": null,
+  "built": "1936 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (counted roughly in the photo; setbacks at the top)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Narrow dark brick tower with a wide ribbon-like window in each floor, two narrow setbacks and a roof tank; a low shop base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 68",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game 12 stories, 2 bays; matches the height. The real wall is very dark brick with wide windows, not buff terra cotta.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-759-72",
+   "today": "1-759-72"
+  },
+  "gameId": 3184,
+  "address": "356-360 West 36th Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; about 11 or 12 in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Dark brick loft with strong continuous brick piers, broad windows between them, setbacks at the top, a pale shop band at street level."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00759/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 759 lot 72",
+    "date": "1983-88",
+    "shows": "Street front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game 11 stories, 5 bays; close. The real wall is dark brick with piers, not limestone base and light brick.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }
 ]
