@@ -13,6 +13,7 @@
   {"building": 4081, "name": "Block in Bryant Park behind the Library", "now": "26 m", "remove": true, "source": "No building of this size is known in the park in 1974; probably a part of the source data in the wrong place", "certainty": "assumed"},
   {"building": 4082, "name": "Block in Bryant Park behind the Library", "now": "15 m", "remove": true, "source": "As 4081", "certainty": "assumed"},
   {"building": 4083, "name": "Block on the park's south side", "now": "40 m on a footprint of 7 by 7 m", "remove": true, "source": "As 4081", "certainty": "assumed"},
+  {"building": 3971, "name": "Black box on the park's 42nd St sidewalk", "now": "10 m", "remove": true, "source": "Looks like a later subway entrance; seen in the game, not looked up", "certainty": "assumed"},
   {"building": 3557, "name": "Kiosk in Bryant Park", "now": "3 to 5 m", "remove": true, "source": "The park's kiosks date from its rebuilding round 1990 (from memory, not looked up)", "certainty": "assumed"},
   {"building": 3562, "name": "Kiosk in Bryant Park", "now": "3 to 5 m", "remove": true, "source": "The park's kiosks date from its rebuilding round 1990 (from memory, not looked up)", "certainty": "assumed"},
   {"building": 4084, "name": "Kiosk in Bryant Park", "now": "3 to 5 m", "remove": true, "source": "The park's kiosks date from its rebuilding round 1990 (from memory, not looked up)", "certainty": "assumed"},
