@@ -13,6 +13,18 @@ What they taught: at a few metres the outline is smooth and soft, with very few 
 silver hair shows broad bands of light and shade, not single white strands. Heads in the subway pictures are 60-120 px, too small to
 judge strands. Colour is not used (faded film).
 
+## How real hair looks: modern photographs (public domain, NASA; cropped here to the hair, no faces)
+The user's rule: old film settles which cut, modern photographs settle how hair looks.
+| Crop (`references/hair/`) | Source, date, photographer | Shows |
+|---|---|---|
+| `coils_daylight.jpg` | [jsc2017e067121](https://images-assets.nasa.gov/image/jsc2017e067121/jsc2017e067121~orig.jpg), 2017, Robert Markowitz | short natural hair in daylight: brown light on every coil, a fine haze round it, a hairline of single coils |
+| `irongrey_studio.jpg` | [jsc2025e074864](https://images-assets.nasa.gov/image/jsc2025e074864/jsc2025e074864~orig.jpg), 2025, Josh Valcarcel | iron grey: bright hairs over dark ones, darkest on top, lightest at the temples |
+| `white_studio.jpg` | [jsc2015e107904](https://images-assets.nasa.gov/image/jsc2015e107904/jsc2015e107904~orig.jpg), 2015, Bill Stafford | white hair combed back, lit from behind: the outline glows, single hairs stand off it |
+| `sandy_studio.jpg` | [MSFC-20171120-1701420](https://images-assets.nasa.gov/image/MSFC-20171120-1701420/MSFC-20171120-1701420~orig.jpg), 2017, Emmett Given | thinning sandy hair: skin between the locks, no edge anywhere |
+| `black_daylight.jpg` | [jsc2017e067113](https://images-assets.nasa.gov/image/jsc2017e067113/jsc2017e067113~orig.jpg), 2017, Robert Markowitz | thick black hair in daylight: a soft broad sheen, skin showing through over the last centimetre |
+What they taught: strands differ from their neighbours down to the pixel; every outline has a haze of single hairs a few mm deep; hairlines thin
+out over about 10 mm. All three are now in `material.ts` and `styles.ts` (streaks, `haze`, `edge`).
+
 ## Looked for, not usable or not found
 - Wikimedia Commons, reference only (CC BY-SA, never shipped; the image server refused this machine on 24 Dec 2026, so the pages were read and
   the pictures not seen): [back of a permed black head](https://commons.wikimedia.org/wiki/File:HK_WanChai_woman_paasenger_black_head_hair_style_November_2018_SSG_01.jpg) (Hukoeu Cimhra, CC BY-SA 4.0),

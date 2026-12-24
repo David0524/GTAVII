@@ -1,13 +1,13 @@
-"""Board H2: grown hair by the photoreal standard. python3 -I tools/hair/board_h2.py <scratch folder with h2/ and after/> <out.jpg>"""
+"""Board H2: grown hair by the photoreal standard. python3 -I tools/hair/board_h2.py <scratch folder whose h2/ holds the shots> <out.jpg>"""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 S, O = sys.argv[1:3]; F = lambda n, b='': ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{b}.ttf', n)
 C = [('teddy_arce', 'Teddy, parted cut'), ('mi_sook_baek', 'Mi-sook, permanent'), ('delphine_moore', 'Delphine, cropped'), ('nick_varelas', 'Nick, combed back'), ('bernard_ostrow', 'Ostrow, fringe'), ('carl_mayhew', 'Mayhew, comb-over')]
-R = [('NOON, sun behind', 'h2/sunback', 1), ('NOON, sun in face', 'h2/sunface', 1), ('RAIN, noon', 'h2/rain', 1), ('SHADE, 18:00', 'h2/shade', 1), ('NIGHT, 22:30', 'night', 1), ('4 m, 35° lens, cropped', 'h2/m4', 4), ('20 m, 35° lens, cropped', 'h2/m20', 20)]
+R = [('LOW SUN behind', 'h2/lowsun', 1), ('NOON, sun in face', 'h2/sunface', 1), ('RAIN, noon', 'h2/rain', 1), ('SHADE, 18:00', 'h2/shade', 1), ('NIGHT, 22:30', 'night', 1), ('4 m, 35° lens, cropped', 'h2/m4', 4), ('20 m, 35° lens, cropped', 'h2/m20', 20)]
 W, H = 420, 500; X0 = 0; HD = 120
-P = Image.open('references/img/documerica_556823.jpg').convert('RGB'); REF = {'mi_sook_baek': (520, 372, 620, 452), 'nick_varelas': (346, 368, 446, 428), 'bernard_ostrow': (400, 455, 550, 600), 'delphine_moore': (742, 236, 802, 290), 'teddy_arce': (0, 312, 90, 392)}
+REF = {'teddy_arce': 'black_daylight', 'mi_sook_baek': 'coils_daylight', 'delphine_moore': 'coils_daylight', 'nick_varelas': 'irongrey_studio', 'bernard_ostrow': 'white_studio', 'carl_mayhew': 'sandy_studio'}
 o = Image.new('RGB', (W * 6, HD + (H + 4) * len(R) + 420), '#15130f'); d = ImageDraw.Draw(o)
-d.text((12, 8), 'H2  Grown hair by the photoreal standard', font=F(36, '-Bold'), fill='#e8e0cc'); d.text((12, 56), 'The real game, High, WebGL2, look=hdr, nothing retouched. 1 m unless marked. Skin and brows: the faces chat.', font=F(20), fill='#cfc7b4')
+d.text((12, 8), 'H2b  Grown hair by the photoreal standard', font=F(36, '-Bold'), fill='#e8e0cc'); d.text((12, 56), 'The real game, High, WebGL2, look=hdr, nothing retouched. 1 m unless marked. Skin and brows: the faces chat.', font=F(20), fill='#cfc7b4')
 for i, (_, n) in enumerate(C): d.text((i * W + 12, 88), n, font=F(22, '-Bold'), fill='#a8d088')
 miss = []
 for r, (t, f, dist) in enumerate(R):
@@ -20,6 +20,6 @@ for r, (t, f, dist) in enumerate(R):
     d.text((10, y + 8), t, font=F(20, '-Bold'), fill='#fff', stroke_width=2, stroke_fill='#000')
 y = HD + len(R) * (H + 4)
 for i, (c, _) in enumerate(C):
-    if c in REF: m = P.crop(REF[c]); m.thumbnail((40, 40)) if False else None; m = m.convert('L').convert('RGB'); s = min((W - 4) / m.width, 380 / m.height); o.paste(m.resize((int(m.width * s), int(m.height * s)), Image.LANCZOS), (i * W, y + 34))
-d.text((10, y + 4), 'PHOTOGRAPHS: New York subway, July 1974 (Jim Pickerell, EPA DOCUMERICA 556823, public domain), for shape, outline and tone; colour removed (faded film)', font=F(19), fill='#e8b070')
+    m = Image.open(f'references/hair/{REF[c]}.jpg').convert('RGB'); s = min((W - 4) / m.width, 380 / m.height); o.paste(m.resize((int(m.width * s), int(m.height * s)), Image.LANCZOS), (i * W, y + 34))
+d.text((10, y + 4), 'PHOTOGRAPHS: NASA portraits 2015-2025, public domain, cropped to the hair (docs/refs/hair.md). For strand, outline and light, not for the cut', font=F(19), fill='#e8b070')
 o.save(O, quality=88); print(O, o.size, 'missing', len(miss))
