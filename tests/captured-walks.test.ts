@@ -67,3 +67,19 @@ test('coming to a halt, gently or at once: a few steps, no dragged feet, no snap
     assert.ok(slide < 0.14, `${what}: feet dragged ${(slide * 100).toFixed(0)} cm`); assert.ok(steps >= 1 && steps <= 5, `${what}: ${steps} steps`); c.dispose();
   }
 });
+
+test('off again right after a halt, at any moment: no foot jumps back to an old spot', async () => {
+  const THREE = await import('three/webgpu'); THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
+  const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored'), { Character } = await import('../src/characters/Character'), { formatReady } = await import('../src/characters/format');
+  await formatReady(); const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
+  const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib); const DT = 1 / 60;
+  const c = new Character(body, lib, { seed: 5 } as never, { lod: 3 } as never); c.setGround(() => ({ y: 0, surface: 'concrete' })); let z = 0;
+  for (const w of ['walk_neutral', 'walk_belly', 'walk_brisk']) for (let wait = 2; wait < 100; wait += 7) {
+    c.animator.setWalk(w); const last: Record<string, InstanceType<typeof THREE.Vector3>> = {};
+    for (let f = 0; f < 60 + wait + 40; f++) {
+      const v = f < 60 ? Math.min(1, f * 0.03) : f < 60 + wait ? 0 : Math.min(1.2, (f - 60 - wait) * 0.1); z += v * DT; c.object.position.set(0, 0, z); c.setLocomotion({ velocity: [0, 0, v], grounded: true, heading: 0, mode: 'walk' }, DT); c.update(DT); if (f < 58) { last.l = undefined as never; last.r = undefined as never; continue; }
+      for (const s of ['l', 'r'] as const) { const p = c.jointWorld(`foot_${s}`).clone(); if (last[s]) assert.ok(p.distanceTo(last[s]) < 0.14, `${w}, off after ${wait} frames: ${s} foot moved ${(p.distanceTo(last[s]) * 100).toFixed(0)} cm in one frame`); last[s] = p; }
+    }
+  }
+  c.dispose();
+});

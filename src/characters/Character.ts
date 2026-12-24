@@ -1189,7 +1189,7 @@ export class Character {
       const pick = turning && this.turnFoot ? (errs[this.turnFoot] >= 0.5 ? this.turnFoot : null)
         : errs.l >= 1 || errs.r >= 1 ? (errs.l > errs.r * 1.15 ? 'l' : errs.r > errs.l * 1.15 ? 'r' : lead) : null;
       if (pick && turning) this.turnFoot = pick === 'l' ? 'r' : 'l';
-      if (pick) { const L = this.footLock[pick]; L.step = { t: 0, dur: stepDur(turnRate), from: L.pos.clone(), fromYaw: L.yaw }; }
+      if (pick) { const L = this.footLock[pick]; L.step = { t: 0, dur: stepDur(turnRate), from: L.pos.clone(), fromYaw: L.yaw }; L.sx = L.pos.x; L.sz = L.pos.z; L.sy = 0; }
     }
     // lower the pelvis so the lower foot can reach (never raise above the animated height)
     const targetDrop = Math.max(-0.35, need);
