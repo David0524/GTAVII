@@ -180,7 +180,8 @@ export function createCastStage(d: CastStageDeps) {
     // 'at his stand', 'under the streetlight': in the light of the nearest lamp, a step off its post (Earl Poole was a voice out of the dark behind a mailbox)
     const post = !atBench && s.actors.some((a) => LIT.test(a.person.spot ?? '')) ? lampNear(d.lamps?.() ?? [], s.at) : null, lit = post && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => on(post.x + Math.sin(k * Math.PI / 4) * 1.5, post.z + Math.cos(k * Math.PI / 4) * 1.5)).filter((q): q is V3 => !!q && !d.street?.taken(q)).sort((u, v) => Math.hypot(u.x - s.at.x, u.z - s.at.z) - Math.hypot(v.x - s.at.x, v.z - s.at.z))[0];
     const c = stays ? { x: stays.x, y: stays.y, z: stays.z } : lit ? { ...lit } : (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z, d.crossing?.(s.at.x, s.at.z) ? OFF_CORNER : 0, pl); if (!c) return false;
-    const had = [...actors].filter((a) => a.at && a.ch && !a.scene.room).map((a) => a.at!), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
+    // who is still here from another scene counts as well, where he stands now (M6: Tina was put inside Brannock, who had not left the corner)
+    const had: { x: number; z: number }[] = [...s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), ...[...actors].filter((a) => a.scene !== s && a.ch && !a.scene.room).map((a) => a.ch!.object.position)], free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
     // a step and a half from one to the next: the driver and Mr. Baek argued across two and a half metres
     const n = s.actors.length, r = n < 2 ? 1.7 : Math.max(0.75, Math.min(2.2, 0.7 / Math.sin(Math.PI * 0.4 / (n - 1))));
     halfCircle(c, pl, n, r).forEach((q, i) => {

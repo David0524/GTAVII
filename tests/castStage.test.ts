@@ -170,3 +170,9 @@ test("'at his stand' is in the light of the nearest lamp, a step off its post; w
   const go = s.stage([{ who: 'char.e', spot: 'at his stand' }], { x: 8, z: 0 }, null); await tick(); const e = bodies.get('char.e')!.position; assert.ok(Math.hypot(e.x - 6.5, e.z - 12) < 3.6 && Math.hypot(e.x - 6.5, e.z - 12) > 0.5, `${e.x}, ${e.z}`);
   go(); s.stage([{ who: 'char.b', faces: 'away' }], { x: 8, z: 0 }, null); await tick(); const b = bodies.get('char.b')!.position, D = Math.hypot(b.x - e.x, b.z - e.z); assert.ok(D > 0.7 && D < 4.5, `${D} m`);
 });
+
+test('somebody of the last scene is still on the corner: the next one is not put inside him (M6, Tina and Brannock)', async () => {
+  const r = rig(); Object.assign(r.player, { x: 8, z: 6 }); const go = r.s.stage([{ who: 'char.brannock' }], { x: 8, z: 0 }, null); await r.tick(); go();
+  r.s.stage([{ who: 'char.tina' }], { x: 8, z: 0 }, null); for (let i = 0; i < 4 && !r.bodies.has('char.tina'); i++) await r.tick(1);
+  const t = r.bodies.get('char.tina')!.o.position; for (const w of ['char.brannock']) { const q = r.bodies.get(w)!.o.position; assert.ok(Math.hypot(t.x - q.x, t.z - q.z) > 0.6, `${w} ${Math.hypot(t.x - q.x, t.z - q.z).toFixed(2)} m`); }
+});
