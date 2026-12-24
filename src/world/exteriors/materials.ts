@@ -90,6 +90,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   globe: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.15, kind: 'globe' }, // lamp globes (alarm box, subway): glass colour in the vertex colour, lit after dusk
   hoopcard: { set: null, tile: 1, color: [0.03, 0.03, 0.03], roughness: 0.6, kind: 'hoopcard', doubleSide: true }, // park hoop fence as an alpha card (Low, distance)
   winsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/winsigns.png', roughness: 0.9, metalness: 0, kind: 'lettering' }, // hand-lettered cards taped inside shop glass
+  bronze: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.34, metalness: 0.85 }, // polished bronze or steel at a door: the vertex color is the metal's own
   roofkit: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.85 }, // rooftop kit: plain vertex colour (one draw a chunk), seen from far
   rail: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.4, metalness: 0.9, kind: 'rail' }, // steel pipe handrail: polished on top by hands
   halo: { set: null, tile: 1, color: [1, 0.74, 0.45], kind: 'halo' }, // additive glow on the tile round a caged bulb
@@ -108,7 +109,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
 const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow', 'relief', 'shadowiron'];
 const NOT_AT: Record<0 | 1 | 2, readonly MatKey[]> = {
   0: ['spill'], 1: ['spikes', 'spill'],
-  2: ['sash', 'roofkit', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
+  2: ['sash', 'bronze', 'roofkit', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
 };
 /** The materials a tier really draws (heroes, street and park props, road dressing), for warming only those: Ultra 48,
  *  High and Medium 47, Low 33. Listed from the builders' output (2026-12-23); a new part must be checked against it. */

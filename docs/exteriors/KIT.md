@@ -64,6 +64,12 @@ To change a card, change the JSON and run the tool; do not edit the sheet or `wi
 **A room built into the front** (a lobby, a dressed window) shows through at any distance if its pane's red is raised by 2: `k.rgb = t.shopRGB(...); k.rgb[0] += 2`.
 Other clear panes fade to the stocked room between 32 and 45 m, because interiors' rooms are not there yet.
 
+- **A door with a room behind it needs free depth.** The player collides with the map's own wall, not with your front. Where your 1974 front
+  stands off the map's line, the old wall can stay behind the door. `tests/exteriorsDoorDepth.test.ts` looks 2 m in behind every such door; a story room's
+  stretch is left out by `npx tsx tools/interiors/bakeCuts.ts` (run it again when a front or room moves).
+- **Polished metal at a door:** `bronze` (no texture; the vertex color is the metal's own). One more draw where it appears, folded into `shopfront` on Low.
+- **One sheet of show-window glass:** `glassRGB` with height 0 draws no sash.
+
 ## Walls and glass from afar (KIT 1.4)
 
 - Brick and stone don't fade to a flat average. Past 22 m the wall is laid piece by piece in the shader (`grain`, `grainAmp`, `mean` in materials.ts), with a real
