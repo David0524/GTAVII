@@ -1,0 +1,28 @@
+How the Kokoro voices say the names and foreign words. One game line for each.
+
+0:00.5  Delphine  -  "Delphine! Hold it right there!"
+0:03.6  Brannock  -  "And Brannock?"
+0:05.6  Wurtz  -  "Wurtz never collects personal. Unless it's big."
+0:10.2  Calloway  -  "Carl's been talking to Calloway two weeks. She ran out of tape."
+0:15.4  Eleni  -  "All right. Nobody tells Eleni about that one."
+0:19.4  Nikos  -  "This one asked how you were, Nikos. Go."
+0:23.0  Niko  -  "Niko, the lights. Even the hotel is losing faith in you."
+0:27.5  Yiannis  -  "…Yiannis, pay the man. What's your name, collector?"
+0:31.4  Kallis  -  "Mr. Kallis says you forgot to say good night."
+0:35.0  Baek  -  "There's no receipt, Mr. Baek."
+0:37.9  Mei-lin  -  "Mijo! The Local came. Feld owes us. Mei-lin brought the whole floor."
+0:44.1  Hanyang  -  "Half of Hanyang House. Four thousand. You keep the books honest or you keep nothing."
+0:50.2  kye  -  "Kye is twelve families, one pot. Same as your friend's club, Miss Moore."
+0:55.5  Kehoe  -  "Kehoe. Don't say anything. Not even 'hello'. Which precinct?"
+1:01.0  Laci  -  "Laci, the corner! …Ah. Good. Twenty-five dollars. And our phone number, for next time."
+1:08.7  Abend  -  "Tell Abend I said Tuesday! I'm good for Tuesday!"
+1:12.7  Okoro  -  "Okoro to win in six. A poet with a left hook. Put me down for fifty."
+1:18.0  Marseille  -  "Shipmate! Two of 'em! Like the old days in Marseille!"
+1:24.3  Moretti  -  "Just the usual, Mrs. Moretti."
+1:27.5  Ahora  -  "Then turn it the other way. Ahora, Gus. And I'll remember this."
+1:32.9  viejo  -  "Mr. Hollis? Soy yo, Teddy. I'm coming in, viejo."
+1:38.4  viejitos  -  "Notices under the doors, Ma. Thirty days. To viejitos."
+1:44.2  pernil  -  "Who made the pernil? Whoever made the pernil, marry me."
+1:48.7  Arroz, pollo  -  "Sunday, two o'clock. Arroz con pollo. You come in a clean shirt."
+
+Never spoken in any line, so not here: Mi-sook, Jung-ho.

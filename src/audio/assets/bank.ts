@@ -11,11 +11,11 @@ import { Rng } from '../worklets/dsp';
 
 export const GROUPS: Record<string, string[]> = {
   boot: ['ui.move', 'ui.select', 'ui.back', 'ui.map', 'ui.switch', 'ui.pickup', 'ui.coins', 'step.concrete', 'step.asphalt', 'step.grating', 'step.park', 'door.slam', 'impact.light', 'signal.click', 'whistle.hail', 'brake.squeal', 'manhole.clank', 'drip'],
-  traffic: ['impact.heavy', 'glass', 'bus.door', 'impact.fender', 'exhaust.pop', 'gear.clunk', 'air.hiss', 'flasher.on', 'flasher.off', 'dash.tick', 'cabin.rattle', 'splash.foot', 'splash.tyre', 'tin.bird'],
+  traffic: ['crash.thud', 'crash.crumple', 'crash.debris', 'crash.scrape', 'crash.lamp', 'crash.crack', 'tyre.burst', 'tyre.flap', 'engine.crank', 'engine.stall', 'impact.heavy', 'glass', 'bus.door', 'impact.fender', 'exhaust.pop', 'gear.clunk', 'air.hiss', 'flasher.on', 'flasher.off', 'dash.tick', 'cabin.rattle', 'splash.foot', 'step.wet', 'splash.tyre', 'tin.bird'],
   vendors: ['vendor.steam', 'vendor.sizzle', 'vendor.roaster', 'vendor.bell', 'vendor.chime', 'vendor.change', 'vendor.spill', 'vendor.rag', 'cart.rattle'],
   combat: ['gun.snub', 'gun.pistol', 'gun.sawnoff', 'gun.rifle', 'gun.smg', 'gun.far.handgun', 'gun.far.shotgun', 'gun.far.rifle', 'gun.tail', 'bullet.crack', 'impact.flesh', 'impact.water', 'shell.brass', 'shell.hull', 'gun.cheap', 'gun.service', 'gun.magnum', 'gun.shotgun', 'gun.pump', 'gun.dry', 'gun.reload', 'bullet.whiz', 'bullet.ricochet', 'impact.brick', 'impact.metal', 'impact.wood', 'impact.dirt', 'glass', 'test.click'],
-  movement: ['step.granite', 'step.subwaytile', 'step.stoop', 'step.iron', 'step.rung', 'step.gravel', 'fence.rattle', 'foley.cloth', 'foley.vault', 'foley.climb', 'foley.land', 'foley.roll', 'foley.ragdoll', 'paper.crumple'],
-  interior: ['monitor.beep', 'radiator.knock', 'flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
+  movement: ['door.latch', 'door.creak', 'door.shut', 'door.glass', 'door.metal', 'door.locked', 'fight.body', 'fight.head', 'fight.block', 'fight.swing', 'fight.grab', 'step.granite', 'step.subwaytile', 'step.stoop', 'step.iron', 'step.rung', 'step.gravel', 'fence.rattle', 'foley.cloth', 'foley.vault', 'foley.climb', 'foley.land', 'foley.roll', 'foley.ragdoll', 'foley.tackle', 'foley.sprawl', 'foley.breath.in', 'foley.breath.out', 'camera.shutter', 'camera.wind', 'camera.instant', 'paper.crumple'],
+  interior: ['step.carpet', 'step.lino', 'monitor.beep', 'radiator.knock', 'flap.clack', 'pa.chime', 'billiard.click', 'register.ring', 'teleprinter', 'air.ratchet', 'clipper.buzz', 'keycut', 'step.wood', 'step.tile', 'phone.ring', 'elevator.call', 'elevator.doors', 'elevator.gate', 'elevator.ding', 'elevator.ride'],
   garment: ['cart.rattle', 'dock.bang', 'jackhammer', 'truck.compactor'],
   district: ['bed.idle', 'bed.arcade', 'bed.leaves'],
   /** Horses (hansom cabs, mounted police): wanted while one is bound to audio. */
@@ -24,7 +24,7 @@ export const GROUPS: Record<string, string[]> = {
   night: ['ship.horn', 'train.distant'],
   power: ['power.down', 'power.up'],
   calendar: ['bell', 'firework'],
-  rain: ['thunder.near', 'thunder.far'],
+  rain: ['thunder.near', 'thunder.far', 'drain.gurgle', 'foley.umbrella.open', 'foley.umbrella.close'],
 };
 /** Families whose content needs the full band; the rest bake at the lower rate to save memory. Distant reports and
  *  canyon tails are low-passed by the air already, so they don't need it. */

@@ -37,6 +37,8 @@ export interface DrivingDeps {
   /** parked cars currently drawn (engine list); the one taken is hidden through `takenParked` */
   parked: () => readonly ParkedRef[];
   attachAudio?: (v: Vehicle, vclass: string) => (() => void) | undefined;
+  /** a door of the car the player gets into or out of (sound) */
+  carDoor?: (at: THREE.Vector3, gettingIn: boolean) => void;
   /** seat the lead (Character.setSeat) or stand it up (null) */
   seat: (m: THREE.Matrix4 | null) => void;
   /** hands on the wheel (Character.setWheel), world space; null releases */
@@ -296,6 +298,7 @@ export class Driving {
       if (method === 'smash') owned.v.breakWindow('left');
     }
     if (!this.hotwiring) owned.v.ignition(true, { key: true });
+    this.d.carDoor?.(owned.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door.clone() ?? owned.v.object.position.clone(), true);
     owned.v.isPlayer = true; (owned.v as unknown as { driverId?: string }).driverId = 'player';
     owned.v.setParked(false);
     this.car = owned; this.camInit = false;
@@ -308,6 +311,7 @@ export class Driving {
     const o = this.car; if (!o || o.v.speed > GET_OUT_SPEED) return null;
     const door = o.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? o.v.object.position.clone();
     o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); o.v.ignition(false); o.v.setParked(true);
+    this.d.carDoor?.(door.clone(), false);
     o.v.isPlayer = false;
     this.car = null;
     this.d.wheel?.(null, 0);

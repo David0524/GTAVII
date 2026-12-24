@@ -16,6 +16,12 @@ const env = (t: number, a: number, d: number) => (t < a ? t / a : Math.exp(-(t -
 function normalize(x: Float32Array, peak = 0.9) { let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i])); if (m > 0) { const k = peak / m; for (let i = 0; i < x.length; i++) x[i] *= k; } return x; }
 function fadeOut(x: Float32Array, sr: number, s = 0.01) { const n = Math.min(x.length, Math.round(s * sr)); for (let i = 0; i < n; i++) x[x.length - 1 - i] *= i / n; return x; }
 
+function breath(s: number, sr: number, out: boolean) {
+  const r = new Rng(s), d = out ? r.range(0.38, 0.48) : r.range(0.26, 0.34), o = new Float32Array(Math.round((out ? 0.55 : 0.4) * sr)), k = r.range(0.92, 1.08);
+  const a = new Biquad().set('bp', (out ? 620 : 1050) * k, 1.6, sr), b = new Biquad().set('bp', (out ? 1500 : 2300) * k, 2, sr), hp = new OnePole(250, sr);
+  for (let i = 0; i < d * sr; i++) { const u = i / (d * sr), e = out ? Math.min(1, u * 9) * (1 - u) ** 1.3 : Math.sin(Math.PI * Math.pow(u, 0.75)) ** 1.2, n = r.bi(); o[i] = hp.hp(a.run(n) + b.run(n) * 0.6 + n * 0.05) * e; }
+  return fadeOut(normalize(o, 0.6), sr);
+}
 /** Sum of decaying modes excited by a short noise/impulse burst. */
 function modal(out: Float32Array, sr: number, r: Rng, at: number, modes: [number, number, number][], strike = 0.002) {
   const ms = modes.map(([f, dec, a]) => { const m = new Mode(); m.start(f * (1 + r.bi() * 0.01), dec, a, sr); return m; });
@@ -54,6 +60,80 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     const bp = new Biquad().set('bp', 1600, 0.8, sr); for (let i = Math.round(0.01 * sr); i < 0.16 * sr; i++) { const t = i / sr; o[i] += bp.run(r.bi()) * 0.35 * Math.exp(-(t - 0.01) / 0.05) * (r.next() < 0.3 ? 1.6 : 1); }
     for (let k = 0; k < 4; k++) modal(o, sr, r, r.range(0.25, 0.9), [[r.range(1800, 4000), 0.02, r.range(0.04, 0.12)]], 0.0005);
     return fadeOut(normalize(o, 0.8), sr);
+  } },
+  // Fights (world/fights.ts). A punch is a dull thing: weight and cloth, with a little skin on top.
+  /** To the body: ribs and a jacket. */
+  'fight.body': { variants: 6, dur: 0.32, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.32, sr), lp = new OnePole(r.range(480, 700), sr), bp = new Biquad().set('bp', r.range(900, 1300), 0.8, sr); for (let i = 0; i < o.length; i++) { const t = i / sr, n = r.bi(); o[i] = lp.lp(n) * Math.min(1, t / 0.002) * Math.exp(-t / 0.022) * 2.6 + bp.run(n) * Math.exp(-t / 0.009) * 0.5; }
+    modal(o, sr, r, 0, [[r.range(72, 100), 0.05, 0.9], [r.range(150, 200), 0.03, 0.5]], 0.004); cloth(r, o, sr, 0.01, 0.16, 0.35); return fadeOut(normalize(o, 0.85), sr);
+  } },
+  /** To the head: harder, shorter, knuckles on bone. */
+  'fight.head': { variants: 6, dur: 0.24, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.24, sr), bp = new Biquad().set('bp', r.range(1500, 2100), 0.9, sr), lp = new OnePole(800, sr); for (let i = 0; i < o.length; i++) { const t = i / sr, n = r.bi(); o[i] = bp.run(n) * Math.exp(-t / 0.007) * 1.5 + lp.lp(n) * Math.min(1, t / 0.001) * Math.exp(-t / 0.014) * 1.9; }
+    modal(o, sr, r, 0, [[r.range(110, 150), 0.03, 0.7], [r.range(420, 560), 0.014, 0.6], [r.range(950, 1200), 0.008, 0.35]], 0.0015); return fadeOut(normalize(o, 0.85), sr);
+  } },
+  /** Caught on the forearms: a slap of sleeve, no weight behind it. */
+  'fight.block': { variants: 4, dur: 0.26, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.26, sr); hit(o, sr, r, 0, 0.8, 1300); modal(o, sr, r, 0, [[r.range(180, 240), 0.02, 0.5]], 0.002); cloth(r, o, sr, 0, 0.2, 1.1); return fadeOut(normalize(o, 0.7), sr);
+  } },
+  /** An arm through the air: soft, more felt than heard. */
+  'fight.swing': { variants: 5, dur: 0.24, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.24, sr), bp = new Biquad(), pk = r.range(0.09, 0.12); for (let i = 0; i < o.length; i++) { const t = i / sr, e = Math.exp(-(((t - pk) / 0.035) ** 2)); if (i % 32 === 0) bp.set('bp', 320 + 620 * e, 1.1, sr); o[i] = bp.run(r.bi()) * e; } return fadeOut(normalize(o, 0.5), sr);
+  } },
+  /** Two fists in a coat: the seams take it. */
+  'fight.grab': { variants: 4, dur: 0.55, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.55, sr); hit(o, sr, r, 0, 0.45, 1000); hit(o, sr, r, r.range(0.05, 0.09), 0.35, 1100); cloth(r, o, sr, 0, 0.24, 1.5); cloth(r, o, sr, 0.2, 0.32, 1.1); return fadeOut(normalize(o, 0.65), sr);
+  } },
+  // Crashes, in layers mixed by how hard (vehicles/carEvents.ts): the shells meeting, the sheet metal folding, what comes loose.
+  /** Two car bodies (or one and a wall) meeting: a deep, short thud with the panels' boom behind it. */
+  'crash.thud': { variants: 4, dur: 0.9, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.9, sr), lp = new OnePole(260, sr), b = new Brown(r); for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = lp.lp(b.next()) * Math.min(1, t / 0.002) * Math.exp(-t / 0.07) * 4; }
+    modal(o, sr, r, 0, [[r.range(48, 66), 0.13, 1], [r.range(92, 130), 0.1, 0.8], [r.range(210, 290), 0.07, 0.4], [r.range(480, 640), 0.04, 0.2]], 0.004); return fadeOut(normalize(o, 0.9), sr);
+  } },
+  /** Sheet metal folding: a dense run of buckles, each a small bent-panel ring, thinning out as the energy goes. */
+  'crash.crumple': { variants: 4, dur: 1.1, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.1, sr), bp = new Biquad().set('bp', 1500, 0.6, sr); let t = 0.003;
+    while (t < 0.75) { const a = Math.exp(-t / 0.22) * r.range(0.3, 1), f = r.range(260, 900); modal(o, sr, r, t, [[f, 0.03, a * 0.5], [f * r.range(2.1, 2.9), 0.022, a * 0.4], [f * r.range(4.2, 6), 0.012, a * 0.3]], 0.0012); t += r.exp(85 * Math.exp(-t / 0.3) + 8); }
+    for (let i = 0; i < 0.6 * sr; i++) { const q = i / sr; o[i] += bp.run(r.bi()) * Math.min(1, q / 0.005) * Math.exp(-q / 0.12) * 0.5; } return fadeOut(normalize(o, 0.85), sr);
+  } },
+  /** What comes loose and lands: trim, clips and lens bits skipping on the road, a hubcap circling down. */
+  'crash.debris': { variants: 4, dur: 2.4, bake: (s, sr) => {
+    const r = new Rng(s), o = len(2.4, sr); for (let k = 0; k < 14; k++) { let t = r.range(0.15, 0.7), gap = r.range(0.09, 0.2), a = r.range(0.08, 0.3); const f = r.range(1700, 5200); for (let j = 0; j < 5 && t < 2.2; j++) { modal(o, sr, r, t, [[f * r.range(0.97, 1.03), 0.025, a], [f * 1.7, 0.012, a * 0.5]], 0.0004); t += gap; gap *= 0.68; a *= 0.6; } }
+    if (r.next() < 0.6) { let t = r.range(0.5, 0.8), gap = 0.16; const f = r.range(620, 900); while (t < 2.25 && gap > 0.018) { modal(o, sr, r, t, [[f, 0.09, 0.22], [f * 2.32, 0.06, 0.15], [f * 4.1, 0.03, 0.08]], 0.001); t += gap; gap *= 0.9; } }
+    return fadeOut(normalize(o, 0.6), sr, 0.05);
+  } },
+  /** Bodywork dragged along something: stick-slip metal, never a clean tone. */
+  'crash.scrape': { variants: 4, dur: 0.9, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.9, sr), b1 = new Biquad(), b2 = new Biquad(); let g = 0, f = r.range(1500, 2300);
+    for (let i = 0; i < o.length; i++) { const t = i / sr; if (i % 64 === 0) { f = Math.max(900, Math.min(3200, f + r.bi() * 130)); b1.set('bp', f, 5, sr); b2.set('bp', f * 2.3, 6, sr); } if (r.next() < 0.004) g = r.range(0.4, 1); g *= 0.9992; const n = r.bi(); o[i] = (b1.run(n) + b2.run(n) * 0.6) * (0.3 + g) * Math.sin(Math.PI * Math.min(1, t / 0.9)) ** 0.5; }
+    return fadeOut(normalize(o, 0.6), sr);
+  } },
+  /** A headlamp or tail lens: a small pop and a few bits. */
+  'crash.lamp': { variants: 3, dur: 0.6, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.6, sr); modal(o, sr, r, 0, [[r.range(1300, 1800), 0.012, 0.5], [r.range(3800, 5200), 0.02, 0.5]], 0.0004); for (let k = 0; k < 11; k++) modal(o, sr, r, r.range(0.005, 0.4) ** 1.2, [[r.range(3500, 9500), r.range(0.01, 0.05), r.range(0.08, 0.3)]], 0.0002); return fadeOut(normalize(o, 0.6), sr);
+  } },
+  /** Laminated glass cracking without falling out: a split and the crack running. */
+  'crash.crack': { variants: 3, dur: 0.35, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.35, sr); for (let k = 0, t = 0; k < 9 && t < 0.25; k++) { modal(o, sr, r, t, [[r.range(2600, 6400), 0.008, r.range(0.4, 1) * Math.exp(-t / 0.1)], [r.range(900, 1400), 0.01, 0.35 * Math.exp(-t / 0.05)]], 0.0002); t += r.range(0.004, 0.04); } return fadeOut(normalize(o, 0.7), sr);
+  } },
+  /** A tyre letting go: the crack, then the air. */
+  'tyre.burst': { variants: 3, dur: 1.0, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.0, sr), lp = new OnePole(900, sr), hp = new OnePole(1800, sr); for (let i = 0; i < o.length; i++) { const t = i / sr, n = r.bi(); o[i] = lp.lp(n) * Math.exp(-t / 0.018) * 2.4 + hp.hp(r.bi()) * Math.min(1, t / 0.01) * Math.exp(-t / 0.2) * 0.35; }
+    modal(o, sr, r, 0, [[r.range(80, 110), 0.05, 0.8]], 0.002); return fadeOut(normalize(o, 0.95), sr);
+  } },
+  /** One slap of a flat tyre's casing on the road. */
+  'tyre.flap': { variants: 4, dur: 0.16, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.16, sr), bp = new Biquad().set('bp', r.range(320, 460), 0.9, sr); for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = bp.run(r.bi()) * Math.min(1, t / 0.003) * Math.exp(-t / 0.028); } modal(o, sr, r, 0, [[r.range(90, 120), 0.03, 0.4]], 0.003); return fadeOut(normalize(o, 0.7), sr);
+  } },
+  /** The starter: a whining motor dragged down by each compression, about five to the second. */
+  'engine.crank': { variants: 3, dur: 1.4, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.4, sr), bp = new Biquad().set('bp', 1900, 1.2, sr), lp = new OnePole(420, sr), rate = r.range(4.6, 5.6); let ph = 0, q = 0;
+    for (let i = 0; i < o.length; i++) { const t = i / sr, c = 0.5 + 0.5 * Math.cos(TAU * rate * t), f = 245 * (1 - 0.17 * c) * Math.min(1, 0.4 + t / 0.12); ph += f / sr; q += f * 7.02 / sr; const saw = (ph % 1) * 2 - 1, e = Math.min(1, t / 0.03) * Math.min(1, (1.4 - t) / 0.05); o[i] = (lp.lp(saw) * 0.8 + Math.sin(TAU * q) * 0.12 + bp.run(r.bi()) * (0.12 + 0.2 * c ** 3)) * (0.7 + 0.3 * c) * e; }
+    for (let k = 0; k < 1.4 * rate; k++) modal(o, sr, r, k / rate, [[r.range(75, 95), 0.05, 0.5]], 0.006); modal(o, sr, r, 0, [[r.range(1700, 2300), 0.01, 0.4]], 0.0005); return fadeOut(normalize(o, 0.7), sr);
+  } },
+  /** The engine dying: a few uneven last beats and the whole car rocking on its mounts. */
+  'engine.stall': { variants: 3, dur: 1.0, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.0, sr); let t = 0.01, gap = 0.07; for (let k = 0; k < 6 && t < 0.8; k++) { modal(o, sr, r, t, [[r.range(52, 70), 0.05, 0.9 * 0.8 ** k], [r.range(130, 170), 0.04, 0.5 * 0.8 ** k]], 0.006); t += gap; gap *= r.range(1.2, 1.5); } modal(o, sr, r, t, [[r.range(300, 420), 0.03, 0.25], [r.range(900, 1200), 0.015, 0.12]], 0.002); return fadeOut(normalize(o, 0.75), sr);
   } },
   'impact.light': { dur: 1.0, bake: (s, sr) => {
     const r = new Rng(s), o = len(1.0, sr), p = new Pink(r), lp = new OnePole(2200, sr);
@@ -133,7 +213,24 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
   'step.grating': { dur: 0.35, bake: (s, sr) => stepLevel(step(s, sr, 1200, 0.012, 0.25, 1), sr, -23) },
   'step.park': { dur: 0.25, bake: (s, sr) => step(s, sr, 2600, 0.02, 0.8, 2) },
   'step.wood': { dur: 0.25, bake: (s, sr) => step(s, sr, 700, 0.02, 0.2, 3) },
-  'step.tile': { dur: 0.2, bake: (s, sr) => step(s, sr, 2000, 0.008, 0.2, 4) },
+  /** Worn carpet over a hard floor: the heel's weight and almost no click. */
+  'step.carpet': { variants: 5, dur: 0.26, bake: (s, sr) => { const r = new Rng(s), o = len(0.26, sr), lp = new OnePole(r.range(240, 340), sr), hp = new OnePole(2600, sr); for (let i = 0; i < o.length; i++) { const t = i / sr, u = Math.max(0, t - 0.05); o[i] = lp.lp(r.bi()) * Math.min(1, t / 0.004) * Math.exp(-t / 0.03) * 2.6 + hp.hp(r.bi()) * (Math.exp(-t / 0.02) * 0.05 + (u > 0 ? Math.min(1, u / 0.02) * Math.exp(-u / 0.035) * 0.045 : 0)); } modal(o, sr, r, 0, [[r.range(70, 95), 0.035, 0.35]], 0.005); return stepLevel(fadeOut(o, sr), sr, -23); } },
+  /** Linoleum: a flat rubbery tap, now and then a squeak. */
+  'step.lino': { variants: 6, dur: 0.24, bake: (s, sr) => { const o = step(s, sr, 1150, 0.01, 0.14, 0), r = new Rng(s + 9), lp = new OnePole(3200, sr); for (let i = 0; i < o.length; i++) o[i] = lp.lp(o[i]); if (r.next() < 0.18) { const f = r.range(1500, 2300), a = Math.round(0.03 * sr), n = Math.round(0.05 * sr); let ph = 0; for (let i = 0; i < n; i++) { ph += f * (1 + 0.12 * i / n) / sr; o[a + i] += Math.sin(TAU * ph) * Math.sin(Math.PI * i / n) * 0.05; } } return stepLevel(fadeOut(o, sr), sr, -20); } },
+  // Doors (index.ts door()): the hand on the latch, the leaf on its hinges, the way it shuts.
+  /** A knob turned and the latch drawn. */
+  'door.latch': { variants: 4, dur: 0.3, bake: (s, sr) => { const r = new Rng(s), o = len(0.3, sr); modal(o, sr, r, 0, [[r.range(1500, 2000), 0.01, 0.3], [r.range(3200, 4200), 0.006, 0.2]], 0.0006); const t = r.range(0.07, 0.12); modal(o, sr, r, t, [[r.range(700, 1000), 0.014, 0.7], [r.range(2100, 2900), 0.01, 0.5], [r.range(4500, 6000), 0.005, 0.25]], 0.0005); return fadeOut(normalize(o, 0.6), sr); } },
+  /** Old hinges: a short dry groan, never the film cliche. */
+  'door.creak': { variants: 5, dur: 0.75, bake: (s, sr) => { const r = new Rng(s), o = len(0.75, sr), b1 = new Biquad(), b2 = new Biquad(); let f = r.range(330, 520), ph = 0; const up = r.range(0.75, 1.35); for (let i = 0; i < o.length; i++) { const t = i / sr / 0.75; if (i % 64 === 0) { b1.set('bp', f * 2.1, 6, sr); b2.set('bp', f * 5.3, 7, sr); } const fr = f * (1 + (up - 1) * t) * 0.12; ph += fr / sr; let x = 0; if (ph >= 1) { ph -= 1 + r.bi() * 0.25; x = r.range(0.5, 1); } o[i] = (b1.run(x) + b2.run(x) * 0.5) * Math.sin(Math.PI * t) ** 0.7; if (i % 4096 === 0) f *= r.range(0.96, 1.05); } return fadeOut(normalize(o, 0.4), sr); } },
+  /** A wooden door pushed to: the leaf meets the stop, the latch springs over. */
+  'door.shut': { variants: 4, dur: 0.45, bake: (s, sr) => { const r = new Rng(s), o = len(0.45, sr), lp = new OnePole(380, sr); for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = lp.lp(r.bi()) * Math.min(1, t / 0.003) * Math.exp(-t / 0.035) * 1.8; } modal(o, sr, r, 0, [[r.range(110, 150), 0.06, 0.7], [r.range(260, 340), 0.04, 0.45]], 0.004); modal(o, sr, r, 0.014, [[r.range(1400, 1900), 0.01, 0.4], [r.range(3000, 4000), 0.007, 0.3]], 0.0005); return fadeOut(normalize(o, 0.75), sr); } },
+  /** A plate-glass and metal shop door: the closer's sigh, the frame, a shiver in the glass. */
+  'door.glass': { variants: 3, dur: 0.9, bake: (s, sr) => { const r = new Rng(s), o = len(0.9, sr), bp = new Biquad().set('bp', 2400, 0.8, sr); for (let i = 0; i < 0.35 * sr; i++) { const t = i / sr / 0.35; o[i] = bp.run(r.bi()) * Math.sin(Math.PI * t) * 0.1; } modal(o, sr, r, 0.34, [[r.range(150, 190), 0.05, 0.7], [r.range(520, 680), 0.06, 0.4], [r.range(1500, 2100), 0.05, 0.25], [r.range(2900, 3700), 0.09, 0.12]], 0.003); return fadeOut(normalize(o, 0.7), sr); } },
+  /** A steel door: the boom of the sheet and a hard latch. */
+  'door.metal': { variants: 3, dur: 1.0, bake: (s, sr) => { const r = new Rng(s), o = len(1.0, sr); modal(o, sr, r, 0, [[r.range(78, 98), 0.16, 0.9], [r.range(170, 215), 0.14, 0.6], [r.range(390, 470), 0.12, 0.4], [r.range(820, 990), 0.08, 0.25]], 0.004); modal(o, sr, r, 0.018, [[r.range(1700, 2300), 0.02, 0.6], [r.range(3600, 4700), 0.012, 0.35]], 0.0005); return fadeOut(normalize(o, 0.85), sr); } },
+  /** Locked: the knob gives a quarter turn and the leaf knocks in its frame. */
+  'door.locked': { variants: 3, dur: 0.5, bake: (s, sr) => { const r = new Rng(s), o = len(0.5, sr); let t = 0; for (let k = 0; k < 3; k++) { modal(o, sr, r, t, [[r.range(1300, 1800), 0.01, 0.5], [r.range(2700, 3500), 0.007, 0.3], [r.range(170, 230), 0.03, 0.55]], 0.001); t += r.range(0.09, 0.14); } return fadeOut(normalize(o, 0.6), sr); } },
+  'step.tile': { dur: 0.2, gain: 2.6, bake: (s, sr) => step(s, sr, 2000, 0.008, 0.2, 4) },
   // ---------------------------------------------------------------- combat (gunfire by invented period model/tier)
   // Near-field (~1-2 m) dry shots; distance, air absorption, canyon echoes and the long tail are added live
   // (world/gunfire.ts). Tiers: a cheap .22/.25 pocket pistol is thin and snappy; a .38 service revolver is the
@@ -206,6 +303,20 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = lp.lp(r.bi()) * Math.exp(-t / 0.008) * 1.4 + hp.hp(r.bi()) * Math.min(1, t / 0.004) * Math.exp(-t / 0.07) * 0.5; }
     const nb = 2 + (r.next() * 4 | 0); for (let k = 0; k < nb; k++) { const rad = r.range(0.8, 3), f = 3260 / rad, t0 = r.range(0.01, 0.12); modal(o, sr, r, t0, [[f, 0.012 + rad * 0.004, 0.25]], 0.0002); }
     return fadeOut(normalize(o, 0.7), sr); } },
+  /** A sole on a wet sidewalk: the film squeezed out (a short bright slap) and let go again (a softer peel). */
+  'step.wet': { variants: 5, dur: 0.22, bake: (s, sr) => { const r = new Rng(s), o = len(0.22, sr), bp = new Biquad().set('bp', r.range(2600, 3600), 0.8, sr), hp = new OnePole(3500, sr), t1 = r.range(0.07, 0.11);
+    for (let i = 0; i < o.length; i++) { const t = i / sr, a = Math.min(1, t / 0.002) * Math.exp(-t / 0.016), u = (t - t1) / 0.03, b = u > 0 ? u * Math.exp(1 - u) : 0; o[i] = bp.run(r.bi()) * a * 1.4 + hp.hp(r.bi()) * b * 0.16; }
+    return fadeOut(normalize(o, 0.6), sr); } },
+  /** A storm drain swallowing the last of the water: air coming back up in fat bubbles, slowing and dropping in pitch. */
+  'drain.gurgle': { variants: 4, dur: 1.5, bake: (s, sr) => { const r = new Rng(s), o = len(1.5, sr); let t = 0.02, gap = r.range(0.05, 0.08); const f0 = r.range(230, 340);
+    while (t < 1.3) { const f = f0 * (1.15 - 0.45 * t) * r.range(0.8, 1.25), m = new Mode(); m.start(f, r.range(0.03, 0.06), r.range(0.4, 1) * (1 - 0.5 * t), sr, r.range(3, 7)); const a = Math.round(t * sr); for (let i = a; i < Math.min(o.length, a + 0.2 * sr); i++) o[i] += m.run(); t += gap * r.range(0.6, 1.5); gap *= 1.09; }
+    const res = new Biquad().set('peak', 160, 2, sr, 6); for (let i = 0; i < o.length; i++) o[i] = res.run(o[i]); return fadeOut(normalize(o, 0.6), sr, 0.05); } },
+  /** An umbrella: the runner up the shaft, the ribs snapping out, the cloth going taut; and shut again. */
+  'foley.umbrella.open': { variants: 3, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr), bp = new Biquad().set('bp', 2400, 1.2, sr); for (let i = 0; i < 0.16 * sr; i++) o[i] += bp.run(r.bi()) * 0.18 * (i / (0.16 * sr));
+    modal(o, sr, r, 0.16, [[r.range(1700, 2200), 0.008, 0.45], [r.range(4200, 5200), 0.004, 0.3]], 0.0005); const lp = new OnePole(420, sr), mid = new Biquad().set('bp', 900, 0.7, sr);
+    for (let i = Math.round(0.15 * sr); i < 0.45 * sr; i++) { const t = i / sr - 0.15, n = r.bi(); o[i] += (lp.lp(n) * 1.6 + mid.run(n) * 0.5) * Math.min(1, t / 0.008) * Math.exp(-t / 0.045); }
+    for (let k = 0; k < 4; k++) modal(o, sr, r, 0.17 + r.range(0, 0.04), [[r.range(2600, 4000), 0.005, 0.12]], 0.0004); return fadeOut(normalize(o, 0.65), sr); } },
+  'foley.umbrella.close': { variants: 2, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr); modal(o, sr, r, 0, [[r.range(1500, 1900), 0.007, 0.4]], 0.0005); cloth(r, o, sr, 0.03, 0.35, 0.8); modal(o, sr, r, 0.42, [[r.range(1200, 1600), 0.009, 0.45], [r.range(3200, 4000), 0.004, 0.25]], 0.0006); return fadeOut(normalize(o, 0.5), sr); } },
   /** A tyre through standing water: the bow wave's swish rising and falling as the wheel crosses, under a low slosh. */
   'splash.tyre': { variants: 4, dur: 1.1, bake: (s, sr) => { const r = new Rng(s), o = len(1.1, sr), lp = new OnePole(300, sr), bp = new Biquad(); const pk = r.range(0.3, 0.45);
     for (let i = 0; i < o.length; i++) { const t = i / sr, e = Math.exp(-Math.pow((t - pk) / 0.16, 2)); if (i % 64 === 0) bp.set('bp', 1500 + 2500 * e, 0.7, sr);
@@ -374,6 +485,41 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     const r = new Rng(s), o = len(1.3, sr); for (const [t, a] of [[0, 0.8], [0.22, 0.6], [0.45, 0.5], [0.7, 0.7]] as [number, number][]) body(o, sr, r, t + r.range(-0.02, 0.02), a);
     const hp = new OnePole(1800, sr); for (let i = 0; i < sr * 0.9; i++) o[i] += hp.hp(r.bi()) * 0.12 * Math.sin(Math.PI * i / (sr * 0.9));
     cloth(r, o, sr, 0, 1.1, 1.2); return fadeOut(normalize(o, 0.8), sr);
+  } },
+  /** Foot-chase tackle: the shoulder going in (cloth and a dull chest thump), then two bodies on the pavement with a
+   *  scrape of shoes and coats. No voices: gameplay's grunts and barks are theirs. */
+  'foley.tackle': { variants: 4, dur: 1.5, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.5, sr); body(o, sr, r, 0, 0.8); cloth(r, o, sr, 0, 0.3, 1.3);
+    const t1 = r.range(0.24, 0.34); body(o, sr, r, t1, 1.25); hit(o, sr, r, t1 + 0.012, 0.35, 1100); body(o, sr, r, t1 + r.range(0.1, 0.17), 0.8); hit(o, sr, r, t1 + r.range(0.2, 0.28), 0.4, 1500);
+    const bp = new Biquad().set('bp', 1500, 0.8, sr), lp = new OnePole(3500, sr); for (let i = Math.round((t1 + 0.05) * sr); i < Math.round((t1 + 0.75) * sr) && i < o.length; i++) { const u = (i / sr - t1 - 0.05) / 0.7; o[i] += lp.lp(bp.run(r.bi())) * 0.3 * (1 - u) ** 1.6 * (0.7 + 0.3 * Math.sin(u * 40)); }
+    cloth(r, o, sr, t1, 0.8, 1); return fadeOut(normalize(o, 0.88), sr);
+  } },
+  /** A tackle that misses: hands and knees down, shoes skidding. */
+  'foley.sprawl': { variants: 3, dur: 1.0, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.0, sr); cloth(r, o, sr, 0, 0.4, 0.9); hit(o, sr, r, 0.1, 0.6, 1700); hit(o, sr, r, r.range(0.13, 0.17), 0.55, 1600); body(o, sr, r, 0.2, 0.75);
+    const bp = new Biquad().set('bp', 2100, 0.9, sr); for (let i = Math.round(0.18 * sr); i < Math.round(0.75 * sr); i++) { const u = (i / sr - 0.18) / 0.57; o[i] += bp.run(r.bi()) * 0.3 * (1 - u) ** 1.4; }
+    return fadeOut(normalize(o, 0.75), sr);
+  } },
+  /** Hard breath while sprinting: in (short, bright) and out (longer, darker). Noise through mouth-and-throat bands, no voicing. */
+  'foley.breath.in': { variants: 4, dur: 0.4, bake: (s, sr) => breath(s, sr, false) },
+  'foley.breath.out': { variants: 4, dur: 0.55, bake: (s, sr) => breath(s, sr, true) },
+  /** A 1970s 35 mm SLR: the mirror slaps up, the focal-plane curtains run, the mirror drops back. */
+  'camera.shutter': { variants: 4, dur: 0.3, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.3, sr); const slap = (t: number, a: number) => modal(o, sr, r, t, [[r.range(420, 560), 0.018, 0.7 * a], [r.range(1500, 1900), 0.01, 0.6 * a], [r.range(3300, 4200), 0.006, 0.5 * a], [r.range(6200, 7600), 0.003, 0.3 * a]], 0.0008);
+    slap(0, 0.8); const t1 = r.range(0.034, 0.042); modal(o, sr, r, t1, [[r.range(4800, 6200), 0.004, 0.45], [r.range(2400, 3000), 0.006, 0.4]], 0.0004); modal(o, sr, r, t1 + 0.016, [[r.range(4200, 5600), 0.004, 0.4]], 0.0004); slap(t1 + r.range(0.03, 0.04), 1);
+    return fadeOut(normalize(o, 0.75), sr);
+  } },
+  /** Thumbing the film on: the lever's ratchet, the sprockets, the lever springing home. */
+  'camera.wind': { variants: 3, dur: 0.75, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.75, sr); const n = 13; for (let k = 0; k < n; k++) { const u = k / n, t = 0.03 + 0.34 * Math.pow(u, 0.85) + r.range(0, 0.004); modal(o, sr, r, t, [[r.range(2300, 2900), 0.004, 0.35], [r.range(5200, 6400), 0.002, 0.22], [r.range(700, 900), 0.006, 0.2]], 0.0004); }
+    const bp = new Biquad().set('bp', 1800, 1, sr); for (let i = Math.round(0.03 * sr); i < 0.38 * sr; i++) o[i] += bp.run(r.bi()) * 0.05;
+    modal(o, sr, r, r.range(0.5, 0.56), [[r.range(1100, 1400), 0.012, 0.6], [r.range(3000, 3600), 0.005, 0.4]], 0.0008); return fadeOut(normalize(o, 0.5), sr);
+  } },
+  /** An instant camera: a flat click, then the little motor pushing the print out through the rollers. */
+  'camera.instant': { variants: 2, dur: 1.9, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.9, sr); modal(o, sr, r, 0, [[r.range(900, 1200), 0.008, 0.7], [r.range(2800, 3400), 0.005, 0.5]], 0.0006); modal(o, sr, r, 0.09, [[r.range(700, 900), 0.01, 0.5]], 0.0006);
+    const bp = new Biquad().set('bp', 1300, 1.4, sr), f0 = r.range(148, 162); let ph = 0; for (let i = Math.round(0.16 * sr); i < 1.6 * sr; i++) { const u = (i / sr - 0.16) / 1.44, e = Math.min(1, u * 14, (1 - u) * 18), f = f0 * (0.8 + 0.2 * Math.min(1, u * 10) - (u > 0.35 && u < 0.8 ? 0.07 : 0)); ph += f / sr; const saw = 2 * (ph % 1) - 1; o[i] += (Math.tanh(saw * 2) * 0.16 + Math.sin(TAU * ph * 9.3) * 0.05 + bp.run(r.bi()) * 0.28 * (0.7 + 0.3 * Math.sin(TAU * ph / 4))) * e; }
+    modal(o, sr, r, 1.61, [[r.range(1100, 1500), 0.008, 0.45]], 0.0006); return fadeOut(normalize(o, 0.6), sr);
   } },
   /** Ragdoll body impact (hit by a car, fall): dull, heavy, no bones-snap gore. */
   'foley.ragdoll': { dur: 0.8, bake: (s, sr) => { const r = new Rng(s), o = len(0.8, sr); body(o, sr, r, 0, 1.2); body(o, sr, r, r.range(0.12, 0.25), 0.6); cloth(r, o, sr, 0, 0.6, 0.9); return fadeOut(normalize(o, 0.85), sr); } },

@@ -29,6 +29,36 @@ export function makeNoise(ctx: BaseAudioContext): Noise {
 }
 export const noiseBytes = (n: Noise) => Object.values(n).reduce((s, b: AudioBuffer) => s + b.length * 4, 0);
 
+/**
+ * A bed that never comes round again: pieces of one buffer from random points, each crossfaded into the next, each at a slightly
+ * different speed (8% for noise, 1.5% for recordings), in place of a plain loop (the noise tables are 2.5 s long and the recorded beds 5 to 9 s: on a 3 a.m. street the ear finds the
+ * pattern; tools/audio/mix-check.ts C). Pieces are scheduled LOOK_S ahead by tickDrifts(), from AudioSystem.update.
+ */
+const LOOK_S = 3, FADE_IN = new Float32Array(33), FADE_OUT = new Float32Array(33);
+for (let i = 0; i < 33; i++) { FADE_IN[i] = Math.sin(i / 32 * Math.PI / 2); FADE_OUT[i] = Math.cos(i / 32 * Math.PI / 2); }
+const drifts = new Set<Drift>(); let driftSeed = 1;
+class Drift {
+  out: GainNode; private next = -1; private end = Infinity; private live: { s: AudioBufferSourceNode; g: GainNode; until: number }[] = []; private rng = new Rng(7919 * driftSeed++);
+  constructor(readonly ctx: BaseAudioContext, private buf: AudioBuffer, private rate: number, private vary = 0.08) { this.out = ctx.createGain(); }
+  start(when: number) { this.next = Math.max(when, this.ctx.currentTime); drifts.add(this); this.tick(); }
+  tick() {
+    const now = this.ctx.currentTime, D = this.buf.duration / this.rate, fade = Math.min(0.4, D * 0.12);
+    while (this.live.length && this.live[0].until < now) { const o = this.live.shift()!; o.s.disconnect(); o.g.disconnect(); }
+    if (this.next < 0) return; if (this.next < now) this.next = now; // (a stall longer than LOOK_S)
+    while (this.next < now + LOOK_S && this.next < this.end) {
+      const len = D * this.rng.range(0.55, 0.92), v = 1 + this.vary * this.rng.bi(), s = this.ctx.createBufferSource(), g = this.ctx.createGain(), t = this.next;
+      s.buffer = this.buf; s.loop = true; s.playbackRate.value = this.rate * v; g.gain.value = 0; g.gain.setValueCurveAtTime(FADE_IN, t, fade); g.gain.setValueCurveAtTime(FADE_OUT, t + len - fade, fade);
+      s.connect(g).connect(this.out); s.start(t, this.rng.next() * this.buf.duration); s.stop(t + len); this.live.push({ s, g, until: t + len + 0.1 }); this.next = t + len - fade;
+    }
+  }
+  stop(when: number) { this.end = when; for (const o of this.live) try { o.s.stop(when); } catch { /* */ } }
+  dispose() { drifts.delete(this); for (const o of this.live) { try { o.s.stop(); } catch { /* */ } o.s.disconnect(); o.g.disconnect(); } this.live = []; this.out.disconnect(); }
+}
+/** Keep every drifting bed scheduled ahead (call each update). */
+export function tickDrifts(ctx: BaseAudioContext) { for (const d of drifts) if (d.ctx === ctx) d.tick(); }
+/** A recorded bed, drifting (see Drift). */
+export function driftSource(ctx: BaseAudioContext, buf: AudioBuffer, rate = 1): SourceGraph { const g = new Graph(ctx); g.drift(buf, rate, 0.015).connect(g.output); return g; }
+
 class Graph implements SourceGraph {
   output: GainNode;
   srcs: AudioScheduledSourceNode[] = []; nodes: AudioNode[] = []; worklets: AudioWorkletNode[] = [];
@@ -39,12 +69,16 @@ class Graph implements SourceGraph {
   gain(v = 1) { const g = this.ctx.createGain(); g.gain.value = v; this.nodes.push(g); return g; }
   filter(type: BiquadFilterType, f: number, q = 0.7, gainDb = 0) { const b = this.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = gainDb; kRate(b); this.nodes.push(b); return b; }
   loop(buf: AudioBuffer, rate = 1) { const s = this.ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate; this.srcs.push(s); return s; }
+  /** Like loop(), but the pattern never repeats. */
+  drift(buf: AudioBuffer, rate = 1, vary?: number) { const d = new Drift(this.ctx, buf, rate, vary); this.drifts.push(d); return d.out; }
+  private drifts: Drift[] = [];
   osc(type: OscillatorType | PeriodicWave, f: number) { const o = this.ctx.createOscillator(); if (type instanceof PeriodicWave) o.setPeriodicWave(type); else o.type = type; o.frequency.value = f; this.srcs.push(o); return o; }
   shaper(k: number) { const w = this.ctx.createWaveShaper(); const c = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = (i / 512 - 1) * k; c[i] = Math.tanh(x) / Math.tanh(k); } w.curve = c; this.nodes.push(w); return w; }
   worklet(name: string, opts: AudioWorkletNodeOptions) { const w = new AudioWorkletNode(this.ctx, name, opts); this.worklets.push(w); return w; }
-  start(when: number, offset: number) { for (const s of this.srcs) { if (s instanceof AudioBufferSourceNode && s.buffer) s.start(when, s.loop ? offset % s.buffer.duration : offset); else s.start(when); } }
-  stop(when: number) { for (const s of this.srcs) try { s.stop(when); } catch { /* */ } for (const w of this.worklets) w.port.postMessage('stop'); }
+  start(when: number, offset: number) { for (const d of this.drifts) d.start(when); for (const s of this.srcs) { if (s instanceof AudioBufferSourceNode && s.buffer) s.start(when, s.loop ? offset % s.buffer.duration : offset); else s.start(when); } }
+  stop(when: number) { for (const d of this.drifts) d.stop(when); for (const s of this.srcs) try { s.stop(when); } catch { /* */ } for (const w of this.worklets) w.port.postMessage('stop'); }
   dispose() {
+    for (const d of this.drifts) d.dispose(); this.drifts = [];
     for (const s of this.srcs) { try { s.stop(); } catch { /* not started */ } try { s.disconnect(); } catch { /* */ } }
     for (const n of this.nodes) try { n.disconnect(); } catch { /* */ }
     for (const w of this.worklets) { try { w.port.postMessage('stop'); w.disconnect(); } catch { /* */ } w.port.onmessage = null; }
@@ -76,7 +110,9 @@ export const ENGINE_DEBUG = { layer: 'both' as 'both' | 'synth' | 'grains' };
 /** Recorded layer's muffler and level per class (level-matched to the synthesis by vehicle-check L). */
 /** `fk`: the recording's own rise toward full load, taken back (gain x 1 - fk * load^2): the worn six's recording
  *  grows much more with load than its synthesis does (vehicle-check L: +3.3 dB at 3,500 rpm full load; the check's "full load" reaches the layer as ~0.6). */
-export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number; fk?: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.54, k: 0.6, tilt: 9 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6, fk: 0.7 } };
+/** `cut`: how much of the synthesis gives way to the recording (0.5 unless set). `lump`: the idle's unevenness from cycle
+ *  to cycle (0.25 unless set; the worn six's recording is uneven enough by itself). */
+export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number; fk?: number; cut?: number; lump?: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.52, k: 0.5, tilt: 9, cut: 0.1 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6, fk: 0.7, lump: 0.12 } };
 export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: string, seed: number, gain = 1): EngineHandle {
   // (seed also seeds the grain player)
   const g = new Graph(ctx);
@@ -85,7 +121,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   // Synthesis (and, in the hybrid, the recorded layer) sum here, then go out directly or through the cabin.
   const sum = g.gain(1), wsyn = g.gain(1); w.connect(wsyn).connect(sum);
   const eg = g.gain(gain * 0.9); sum.connect(eg);
-  let cab = 0, sp = 0, wt = 0;
+  let cab = 0, sp = 0, wt = 0, on = 1; // on: 0 once the revs are gone (switched off, stalled): the synthesis never idles below half its idle speed
   // Tyre/road roar and wet spray: dominate above ~40 km/h.
   const road = g.loop(noise.pink, 1); const rlp = g.filter('lowpass', 500, 0.5); const rg = g.gain(0); road.connect(rlp).connect(rg);
   const spray = g.loop(noise.white, 1); const sbp = g.filter('bandpass', 4500, 0.6); const sg = g.gain(0); spray.connect(sbp).connect(sg);
@@ -94,29 +130,32 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   const rb = g.filter('lowpass', 140, 0.9), rbp = g.filter('peaking', 45, 1.5, 6), rbg = g.gain(0); road.connect(rb).connect(rbp).connect(rbg);
   // Each path joins the output only while it's heard: an AI car never uses the cabin paths, a dry road has no spray.
   const bEng = new Branch(ctx, eg, g.output), bRoad = new Branch(ctx, rg, g.output), bSpray = new Branch(ctx, sg, g.output), bCab = new Branch(ctx, cg, g.output), bBoom = new Branch(ctx, rbg, g.output);
-  const hook = () => { const v = Math.min(sp / 25, 1.4); bEng.want(cab < 1); bRoad.want(v > 0.02); bSpray.want(wt * v > 1e-3); bCab.want(cab > 0); bBoom.want(cab > 0 && v > 0.02); };
+  const hook = () => { const v = Math.min(sp / 25, 1.4); bEng.want(cab < 1 && on > 0); bRoad.want(v > 0.02); bSpray.want(wt * v > 1e-3); bCab.want(cab > 0 && on > 0); bBoom.want(cab > 0 && v > 0.02); };
   const rpm = w.parameters.get('rpm')!, load = w.parameters.get('load')!, pitch = w.parameters.get('pitch')!;
   w.parameters.get('gain')!.value = 1;
   g.pitchFn = (p) => { pitch.value = p; road.playbackRate.value = p; };
   const h = g as unknown as EngineHandle;
   const mix = () => {
     const t = ctx.currentTime, v = Math.min(sp / 25, 1.4);
-    eg.gain.setTargetAtTime(gain * 0.9 * (1 - cab), t, 0.08); cg.gain.setTargetAtTime(gain * 1.25 * cab, t, 0.08);
+    eg.gain.setTargetAtTime(gain * 0.9 * (1 - cab) * on, t, 0.08); cg.gain.setTargetAtTime(gain * 1.25 * cab * on, t, 0.08);
     rg.gain.setTargetAtTime(v * v * 0.35 * (1 - 0.85 * cab), t, 0.1); rbg.gain.setTargetAtTime(v * v * 0.6 * cab, t, 0.1);
-    sg.gain.setTargetAtTime(wt * v * 0.05 * (1 - 0.7 * cab), t, 0.1);
+    sg.gain.setTargetAtTime(wt * v * 0.09 * (1 - 0.7 * cab), t, 0.1);
   };
   // Hybrid: recorded pulses re-timed to the rpm, brighter and louder with load (the recording is a free-revving
   // engine), fading back toward the synthesis far above the recording's own rpm where re-timing stops sounding real.
-  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number; fk: number } | null = null;
+  // The recording owns the firing note: a dip that follows the rpm takes it out of the synthesis. With both playing it at
+  // a phase that differs from car to car, it cancelled in some cars and doubled in others (11 dB apart, same class).
+  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; dip: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number; fk: number; cut: number } | null = null;
   (h as { hybrid: boolean }).hybrid = false;
   h.setGrains = (src, trim = 1) => {
     if (grains || !src) return;
-    const node = g.worklet('t74-grains', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { data: src.data, marks: src.marks, seed } });
+    const node = g.worklet('t74-grains', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { data: src.data, marks: src.marks, seed, lump: GRAIN_MIX[profileId]?.lump } });
     const mix = GRAIN_MIX[profileId] ?? { lp: 3000, trim: 1, k: 0.6, tilt: 9 };
     const tilt = g.filter('highshelf', 900, 0.7, 0), mlp = g.filter('lowpass', mix.lp, 0.7), gg = g.gain(0);
     node.connect(tilt).connect(mlp).connect(gg).connect(sum);
     node.parameters.get('gain')!.value = 1;
-    grains = { node, tilt, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt, fk: mix.fk ?? 0 };
+    const dip = g.filter('peaking', 100, 1, 0); w.disconnect(wsyn); w.connect(dip).connect(wsyn);
+    grains = { node, tilt, dip, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt, fk: mix.fk ?? 0, cut: mix.cut ?? 0.5 };
     (h as { hybrid: boolean }).hybrid = true;
     wsyn.gain.setTargetAtTime(0.5, ctx.currentTime, 0.05);
     lastR = -1; h.set(rpm.value, load.value, sp, wt);
@@ -129,6 +168,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
       grains.node.parameters.get('rate')!.setTargetAtTime(rate, t, 0.01);
       const w = ratio <= 2.4 ? 1 : Math.max(0.35, 1 - (ratio - 2.4) / 1.6 * 0.65);
       const solo = ENGINE_DEBUG.layer;
+      grains.dip.frequency.setTargetAtTime(rate, t, 0.01); grains.dip.gain.setTargetAtTime(-16 * w * w, t, 0.03);
       // Pulse strength follows the synthesis's own model (load^0.8, rpm/redline), normalised at 2,000 rpm half load;
       // the pulse count per second already follows the rpm.
       const amp = (x: number, y: number) => (0.22 + 0.78 * Math.pow(y, 0.8)) * (0.45 + 0.55 * x / profile.redline);
@@ -136,9 +176,10 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
       // the synthesis's rpm curve; normalised at 2,000 rpm.
       const rr = Math.pow(ratio / (2000 / 60 * grains.order / grains.f0), grains.k);
       grains.gg.gain.setTargetAtTime(solo === 'synth' ? 0 : grains.trim * w * rr * amp(r, l) / amp(2000, 0.5) * (1 - grains.fk * l * l), t, 0.03); grains.tilt.gain.setTargetAtTime(-6 + grains.span * l, t, 0.03);
-      wsyn.gain.setTargetAtTime(solo === 'grains' ? 0 : 1 - 0.5 * w, t, 0.05);
+      wsyn.gain.setTargetAtTime(solo === 'grains' ? 0 : 1 - grains.cut * w, t, 0.05);
     }
-    if (Math.abs(speed - sp) > 0.2 || wet !== wt) { sp = speed; wt = wet; mix(); }
+    const run = Math.max(0, Math.min(1, (r - 120) / 280));
+    if (Math.abs(speed - sp) > 0.2 || wet !== wt || Math.abs(run - on) > 0.02 || (run !== on && (run === 0 || run === 1))) { sp = speed; wt = wet; on = run; mix(); }
     hook();
   };
   h.setCabin = (a) => { a = Math.max(0, Math.min(1, a)); if (a !== cab) { cab = a; mix(); hook(); } };
@@ -147,19 +188,22 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
 }
 
 /** Period horns: dual-tone vibrating-disc car horn, nasal single-tone, and air horns. */
-const HORNS: Record<string, { f: number[]; q: number; drive: number; bp: number; breath: number }> = {
-  car: { f: [415, 520], q: 2.5, drive: 3.5, bp: 1400, breath: 0 },
-  taxi: { f: [470], q: 3, drive: 5, bp: 1700, breath: 0 },
-  compact: { f: [760], q: 3, drive: 1.2, bp: 1000, breath: 0 }, // a small import's thin, clean 'meep'
+const HORNS: Record<string, { f: number[]; q: number; drive: number; bp: number; breath: number; /** the resonance's height (dB, 9) and a level trim (1) */ pk?: number; g?: number }> = {
+  // Pitches from CC0 recordings of American horns (USC library, Freesound 438609, 438616, 438617, 675207, 675263): singles
+  // near 278 and 378 Hz, pairs about a minor third apart (334+405, 344+419), a triple (292+346+453). They differ more in
+  // tone than in pitch: a 1941 Buick's sound sits at 1-1.4 kHz, a beeping one's near 2 kHz, the 378 Hz one's in its note.
+  car: { f: [340, 412], q: 2, drive: 3, bp: 1230, breath: 0, pk: 17, g: 0.62 },
+  taxi: { f: [366, 446], q: 2, drive: 5, bp: 1650, breath: 0, pk: 14, g: 0.8 },
+  compact: { f: [440], q: 3, drive: 0.7, bp: 900, breath: 0, pk: 5 }, // a small import's thin single note
   bus: { f: [212, 267], q: 1.8, drive: 2.5, bp: 900, breath: 0.08 },
   truck: { f: [156, 196, 248], q: 1.6, drive: 2.2, bp: 800, breath: 0.1 },
-  // More 1970s variety (vehicles pick by id): big-car dual-tone a third apart, a single low note, a worn reedy horn,
-  // a high dual on small imports, a police car's heavier pair.
-  car_low: { f: [294, 370], q: 1.8, drive: 2, bp: 850, breath: 0 }, // a big sedan's deep, mellow pair
-  car_single: { f: [380], q: 2.8, drive: 4.5, bp: 1300, breath: 0 },
-  car_worn: { f: [300], q: 5, drive: 9, bp: 2400, breath: 0.04 }, // a single buzzy reed on a tired car
-  compact_dual: { f: [523, 659], q: 3, drive: 6.5, bp: 1900, breath: 0 }, // a buzzy dual on a small import
-  police: { f: [349, 440], q: 2, drive: 8, bp: 2700, breath: 0 }, // heavy-duty pair, driven hard: brassy and bright
+  // More 1970s variety (vehicles pick by id): a big sedan's low pair, a single note, a tired one with most of its sound in
+  // the rattle around 2 kHz, a buzzy pair on a small import, a police car's triple.
+  car_low: { f: [292, 346], q: 1.6, drive: 2, bp: 850, breath: 0 },
+  car_single: { f: [378], q: 1, drive: 1.6, bp: 760, breath: 0, pk: 3 },
+  car_worn: { f: [278], q: 3, drive: 9, bp: 2000, breath: 0.04, pk: 19, g: 0.6 },
+  compact_dual: { f: [405, 492], q: 2, drive: 6.5, bp: 2600, breath: 0, pk: 15, g: 0.85 },
+  police: { f: [292, 346, 453], q: 2, drive: 7, bp: 2600, breath: 0 },
 };
 /** Horn kinds per vehicle class; a vehicle keeps one (picked by its id). */
 export const HORN_KINDS: Record<string, string[]> = {
@@ -170,14 +214,15 @@ export function hornSource(ctx: BaseAudioContext, noise: Noise, kind: string, se
   const g = new Graph(ctx); const h = HORNS[kind] ?? HORNS.car; const r = new Rng(seed);
   const real = new Float32Array(16), imag = new Float32Array(16); for (let k = 1; k < 16; k++) imag[k] = (k % 2 ? 1 : 0.45) / k;
   const wave = ctx.createPeriodicWave(real, imag);
-  const sum = g.gain(1 / h.f.length); const sh = g.shaper(h.drive); const bp = g.filter('peaking', h.bp, h.q, 9); const lp = g.filter('lowpass', 5000, 0.7);
-  const oscs = h.f.map((f) => { const o = g.osc(wave, f * (1 + r.bi() * 0.015)); o.connect(sum); return o; });
-  sum.connect(sh).connect(bp).connect(lp).connect(g.output);
+  const bp = g.filter('peaking', h.bp, h.q, h.pk ?? 9); const lp = g.filter('lowpass', 5000, 0.7);
+  const sum = g.gain((h.g ?? 1) / h.f.length);
+  const oscs = h.f.map((f) => { const o = g.osc(wave, f * (1 + r.bi() * 0.015)); o.connect(g.shaper(h.drive)).connect(sum); return o; }); // each horn of a pair is its own diaphragm
+  sum.connect(bp).connect(lp).connect(g.output);
   if (h.breath > 0) { const n = g.loop(noise.white); const nf = g.filter('bandpass', 1200, 1); const ng = g.gain(h.breath); n.connect(nf).connect(ng).connect(g.output); }
   // Attack/release envelope over the honk length.
   const env = g.output.gain; const base = g.output;
   const origStart = g.start.bind(g);
-  g.start = (when, offset) => { env.setValueAtTime(0, when); env.linearRampToValueAtTime(0.5, when + 0.012); env.setValueAtTime(0.5, when + Math.max(0.02, dur - 0.05)); env.linearRampToValueAtTime(0, when + dur); origStart(when, offset); for (const o of g.srcs) try { o.stop(when + dur + 0.05); } catch { /* */ } };
+  g.start = (when, offset) => { env.setValueAtTime(0, when); env.linearRampToValueAtTime(0.5, when + 0.03); env.setValueAtTime(0.5, when + Math.max(0.02, dur - 0.05)); env.linearRampToValueAtTime(0, when + dur); origStart(when, offset); for (const o of g.srcs) try { o.stop(when + dur + 0.05); } catch { /* */ } };
   g.pitchFn = (p) => { for (const o of oscs) o.detune.value = 1200 * Math.log2(p); };
   void base;
   return g;
@@ -299,8 +344,8 @@ export function drainSource(ctx: BaseAudioContext, noise: Noise, seed: number): 
 /** An opened fire hydrant: a high-pressure jet hissing and a heavy sheet of water slapping the street. */
 export function hydrantSource(ctx: BaseAudioContext, noise: Noise, seed: number): FlowHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
-  const j = g.loop(noise.white, 1), jh = g.filter('highpass', 2500, 0.7), jg = g.gain(0); j.connect(jh).connect(jg).connect(g.output);
-  const w = g.loop(noise.pink, 0.9 + r.next() * 0.2), wb = g.filter('bandpass', 700, 0.6), wm = g.gain(1), wg = g.gain(0); w.connect(wb).connect(wm).connect(wg).connect(g.output);
+  const j = g.drift(noise.white, 1), jh = g.filter('highpass', 2500, 0.7), jg = g.gain(0); j.connect(jh).connect(jg).connect(g.output);
+  const w = g.drift(noise.pink, 0.9 + r.next() * 0.2), wb = g.filter('bandpass', 700, 0.6), wm = g.gain(1), wg = g.gain(0); w.connect(wb).connect(wm).connect(wg).connect(g.output);
   const s = g.loop(noise.brown, 10 + r.next() * 4), sgn = g.gain(0.5); s.connect(sgn).connect(wm.gain); // the sheet breaking up
   const h = g as unknown as FlowHandle;
   h.set = (f) => { const t = ctx.currentTime, x = Math.max(0, Math.min(1, f)); jg.gain.setTargetAtTime(0.35 * x, t, 0.3); wg.gain.setTargetAtTime(0.8 * x, t, 0.3); };
@@ -312,12 +357,12 @@ export interface GratingHandle extends SourceGraph { set(rumble: number, air: nu
 /** Subway ventilation grating: rumble from below, the air push ahead of a train, flange squeal. */
 export function gratingSource(ctx: BaseAudioContext, noise: Noise, seed: number): GratingHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
-  const b = g.loop(noise.brown, 0.9 + r.next() * 0.2); const lp = g.filter('lowpass', 160, 0.9); const res = g.filter('peaking', 55 + r.next() * 15, 2, 8); const rg = g.gain(0);
+  const b = g.drift(noise.brown, 0.9 + r.next() * 0.2); const lp = g.filter('lowpass', 160, 0.9); const res = g.filter('peaking', 55 + r.next() * 15, 2, 8); const rg = g.gain(0);
   b.connect(lp).connect(res).connect(rg);
   // Rail joints: amplitude flutter on the rumble.
   const clack = g.osc('square', 4.5 + r.next()); const cg = g.gain(0); clack.connect(cg).connect(rg.gain);
-  const p = g.loop(noise.pink, 1); const abp = g.filter('bandpass', 380, 0.6); const ag = g.gain(0); p.connect(abp).connect(ag);
-  const w = g.loop(noise.white2); const sbp = g.filter('bandpass', 2900 + r.next() * 700, 14); const so = g.osc('sine', 3100 + r.next() * 500); const sg = g.gain(0);
+  const p = g.drift(noise.pink, 1); const abp = g.filter('bandpass', 380, 0.6); const ag = g.gain(0); p.connect(abp).connect(ag);
+  const w = g.drift(noise.white2); const sbp = g.filter('bandpass', 2900 + r.next() * 700, 14); const so = g.osc('sine', 3100 + r.next() * 500); const sg = g.gain(0);
   w.connect(sbp).connect(sg); so.connect(sg);
   const bR = new Branch(ctx, rg, g.output, 1.6), bA = new Branch(ctx, ag, g.output, 1.6), bS = new Branch(ctx, sg, g.output); // no train under the street: nothing to render
   const h = g as unknown as GratingHandle;
@@ -330,11 +375,17 @@ export function gratingSource(ctx: BaseAudioContext, noise: Noise, seed: number)
   return h;
 }
 
-export function steamSource(ctx: BaseAudioContext, noise: Noise, seed: number) {
+/**
+ * Con Ed steam: a soft hiss with a slow swell, over the low rumble of the leak in the vault. A stack (the orange and white
+ * chimney) adds its own pipe note: an open tube 2.9 m long sounds near 59 Hz and its octaves.
+ */
+export function steamSource(ctx: BaseAudioContext, noise: Noise, seed: number, stack = false) {
   const g = new Graph(ctx); const r = new Rng(seed);
-  const n = g.loop(noise.pink, 0.95 + r.next() * 0.1); const hp = g.filter('highpass', 900, 0.7); const bp = g.filter('peaking', 2600 + r.next() * 800, 0.8, 6); const out = g.gain(0.6);
+  const low = g.drift(noise.brown, 0.95 + r.next() * 0.1), llp = g.filter('lowpass', 170, 0.7), lp1 = g.filter('peaking', stack ? 118 : 90 + r.next() * 30, stack ? 5 : 1.5, stack ? 10 : 5), lg0 = g.gain(stack ? 0.45 : 0.6);
+  low.connect(llp).connect(lp1).connect(lg0).connect(g.output);
+  const n = g.drift(noise.pink, 0.95 + r.next() * 0.1); const hp = g.filter('highpass', 900, 0.7); const bp = g.filter('peaking', 2600 + r.next() * 800, 0.8, 4), soft = g.filter('lowpass', 6500, 0.5); const out = g.gain(0.6);
   const lfo = g.osc('sine', 0.21 + r.next() * 0.2); const lg = g.gain(0.18); lfo.connect(lg).connect(out.gain);
-  n.connect(hp).connect(bp).connect(out).connect(g.output);
+  n.connect(hp).connect(bp).connect(soft).connect(out).connect(g.output);
   return g;
 }
 
@@ -368,8 +419,8 @@ export function roarSource(ctx: BaseAudioContext, noise: Noise): RoarHandle {
   const g = new Graph(ctx);
   const merger = ctx.createChannelMerger(2); g.nodes.push(merger);
   const chan = (buf: AudioBuffer, pbuf: AudioBuffer, ch: number, rate: number) => {
-    const b = g.loop(buf, rate); const lp = g.filter('lowpass', 220, 0.6); const bg = g.gain(1.2);
-    const p = g.loop(pbuf, rate * 1.01); const plp = g.filter('lowpass', 800, 0.5); const php = g.filter('highpass', 120, 0.5); const pg = g.gain(0.7);
+    const b = g.drift(buf, rate); const lp = g.filter('lowpass', 220, 0.6); const bg = g.gain(1.2);
+    const p = g.drift(pbuf, rate * 1.01); const plp = g.filter('lowpass', 800, 0.5); const php = g.filter('highpass', 120, 0.5); const pg = g.gain(0.7);
     b.connect(lp).connect(bg).connect(merger, 0, ch); p.connect(plp).connect(php).connect(pg).connect(merger, 0, ch);
     return { plp, pg };
   };
@@ -389,14 +440,14 @@ export interface WindHandle extends SourceGraph { set(gust: number, whistle: num
  */
 export function windSource(ctx: BaseAudioContext, noise: Noise, seed: number): WindHandle {
   const g = new Graph(ctx); const r = new Rng(seed);
-  const n = g.loop(noise.pink, 0.8); const bp = g.filter('bandpass', 350, 0.5); const out = g.gain(0.25);
+  const n = g.drift(noise.pink, 0.8); const bp = g.filter('bandpass', 350, 0.5); const out = g.gain(0.25);
   n.connect(bp).connect(out).connect(g.output);
   const w = g.loop(noise.white2, 1), wb = g.filter('bandpass', 700 + r.next() * 300, 12), wg = g.gain(0); w.connect(wb).connect(wg).connect(g.output);
   const f0 = wb.frequency.value;
   const h = g as unknown as WindHandle;
   // Buffeting: the low, irregular pressure thump of a downdraft wrapping a corner (felt as much as heard); only where
   // the ambience says so (the Flatiron's prow). Pink noise under 140 Hz, gated by the gust.
-  const bn = g.loop(noise.pink, 0.5), bl = g.filter('lowpass', 140, 0.7), bg = g.gain(0); bn.connect(bl).connect(bg).connect(g.output);
+  const bn = g.drift(noise.pink, 0.5), bl = g.filter('lowpass', 140, 0.7), bg = g.gain(0); bn.connect(bl).connect(bg).connect(g.output);
   h.set = (gust, whistle, buffet = 0) => { const t = ctx.currentTime, x = Math.max(0, gust); out.gain.setTargetAtTime(0.25 * x, t, 0.25); bg.gain.setTargetAtTime(0.45 * buffet * Math.max(0, x - 0.7) ** 1.5, t, 0.08); bp.frequency.setTargetAtTime(250 + 220 * x, t, 0.3); wg.gain.setTargetAtTime(0.5 * Math.max(0, whistle), t, 0.2); wb.frequency.setTargetAtTime(f0 * (0.85 + 0.25 * x), t, 0.3); };
   return h;
 }

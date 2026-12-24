@@ -79,6 +79,12 @@ async function main() {
     const ok = Math.abs(got / exp - 1) < 0.08; if (!ok) fail(`${p}: firing peak ${got.toFixed(1)} Hz, expected ${exp.toFixed(1)}`);
     console.log(`  ${p.padEnd(13)} expected ${exp.toFixed(1).padStart(6)} Hz  measured ${got.toFixed(1).padStart(6)} Hz  ${ok ? 'OK' : 'FAIL'}`);
   }
+  // The hybrid's two layers must not cancel: the firing note's level across six cars of one class (each its own phase).
+  for (const [p, order] of [['v8_big', 4], ['v8_small', 4], ['i6_worn', 3]] as const) {
+    const v: number[] = [];
+    for (const id of ['test.car', 'a1', 'b2', 'c3', 'd4', 'e5']) { const { M, sr } = await render({ drive: { profile: p, id, keys: [[0, 2000, 0.5], [9, 2000, 0.5]] } }, 4, '^veh\\.'); const f = order * 2000 / 60; v.push(welch(seg(M, sr, 1.5, 3.5), sr, f - 9, f + 9)); }
+    const d = Math.max(...v) - Math.min(...v); console.log(`  ${p.padEnd(13)} firing note across six cars: ${d.toFixed(1)} dB apart (pass <= 5)`); if (d > 5) fail(`${p}: firing note ${d.toFixed(1)} dB apart between cars`);
+  }
   console.log('B. load (v8_small, 1,600 rpm)');
   { const { M, sr } = await render({ drive: { profile: 'v8_small', keys: [[0, 1600, 0.1], [3, 1600, 0.1], [3.2, 1600, 0.9], [7, 1600, 0.9]] } }, 6.5, '^veh\\.', [], true);
     const lo = seg(M, sr, 1, 2.8), hi = seg(M, sr, 4, 6); const dl = rms(hi) - rms(lo);
@@ -123,13 +129,13 @@ async function main() {
     // Level comparisons through the uncompressed (home theatre) mix: mobile's 2:1 bus compressor would halve the difference.
     const ho = await render({ ...drive(false), profile: 'homeTheatre' }, 5, '^horn\\.', horn), hi = await render({ ...drive(true), profile: 'homeTheatre' }, 5, '^horn\\.', horn);
     const ue = upperShare(seg(eo.M, eo.sr, 1, 2.8), eo.sr), ui = upperShare(seg(ei.M, ei.sr, 1, 2.8), ei.sr), le = rms(seg(ei.M, ei.sr, 1, 2.8));
-    const hb = (r: { M: Float32Array; sr: number }) => welch(seg(r.M, r.sr, 3.05, 4.3), r.sr, 1000, r.sr / 2);
+    const hb = (r: { M: Float32Array; sr: number }) => welch(seg(r.M, r.sr, 3.05, 4.3), r.sr, 1500, r.sr / 2); // (from 1.5 kHz: the car horn's own peak is at 1.23 kHz, on the edge of the old 1 kHz limit)
     if (process.env.DBG) for (const [lo, h2] of [[200, 500], [500, 1000], [1000, 2000], [2000, 4000], [4000, 8000]]) console.log(`   ${lo}-${h2} Hz: outside ${welch(seg(ho.M, ho.sr, 3.05, 4.3), ho.sr, lo, h2).toFixed(1)}, seat ${welch(seg(hi.M, hi.sr, 3.05, 4.3), hi.sr, lo, h2).toFixed(1)}`);
     const hd = hb(ho) - hb(hi), hl = rms(seg(ho.M, ho.sr, 3.1, 4)) - rms(seg(hi.M, hi.sr, 3.1, 4));
     console.log(`  own engine, energy share above 500 Hz: outside ${ue.toFixed(1)} dB, driver's seat ${ui.toFixed(1)} dB (${(ui - ue).toFixed(1)} dB; level in the seat ${le.toFixed(1)} dB)`);
-    console.log(`  street horn from the seat: ${hl.toFixed(1)} dB quieter overall, ${hd.toFixed(1)} dB quieter above 1 kHz`);
+    console.log(`  street horn from the seat: ${hl.toFixed(1)} dB quieter overall, ${hd.toFixed(1)} dB quieter above 1.5 kHz`);
     if (ui - ue > -6) fail('the firewall should take >= 6 dB off the engine\'s upper share'); if (le < -40) fail('own engine inaudible in the cabin');
-    if (hd < 10 || hl < 4) fail('the body and glass should muffle street sounds (>= 10 dB above 1 kHz, >= 4 dB overall)');
+    if (hd < 10 || hl < 4) fail('the body and glass should muffle street sounds (>= 10 dB above 1.5 kHz, >= 4 dB overall)');
     await render({ drive: { profile: 'v8_small', cabin: true, indicator: [4, 9], keys: [[0, 750, 0.2, 0], [2, 750, 0.2, 0], [3, 2600, 0.8, 6], [6, 1900, 0.5, 13], [7, 1200, 0.05, 11], [9, 900, 0.1, 6]] } }, 10, '.', [], true); // to listen to: a drive from the seat
   }
   if (want('H')) {
@@ -186,8 +192,8 @@ async function main() {
         const lv = async (o: Record<string, unknown>) => { const r = await render({ drive: { profile: p, keys: [[0, rpm, load], [9, rpm, load]], ...o } }, 3.5, '^veh\\.'); return { db: rms(seg(r.M, r.sr, 1, 3.3)), r }; };
         // The two layers fire at the same rate from whatever phase they started in, so one render is one phase (+-2 dB): the
         // power mean over six cars (seeds) is the class's level.
-        const syn = await lv({ hybrid: false }), hs = []; for (let c = 0; c < 6; c++) hs.push((await lv({ id: `test.car${c}` })).db); const hy = { db: 10 * Math.log10(hs.reduce((s, v) => s + 10 ** (v / 10), 0) / hs.length) }, gl = await lv({ layer: 'grains' }), sl = await lv({ layer: 'synth' });
-        const d = hy.db - syn.db; row.push(`${label}: synth layer ${sl.db.toFixed(1)}, recorded layer ${gl.db.toFixed(1)}, hybrid ${hy.db.toFixed(1)} vs all-synth ${syn.db.toFixed(1)} dB (${d >= 0 ? '+' : ''}${d.toFixed(1)})`);
+        const syn = await lv({ hybrid: false }), hs = []; for (let c = 0; c < 6; c++) hs.push((await lv({ id: `test.car${c}` })).db); const spread = Math.max(...hs) - Math.min(...hs); const hy = { db: 10 * Math.log10(hs.reduce((s, v) => s + 10 ** (v / 10), 0) / hs.length) }, gl = await lv({ layer: 'grains' }), sl = await lv({ layer: 'synth' });
+        const d = hy.db - syn.db; row.push(`${label}: synth layer ${sl.db.toFixed(1)}, recorded layer ${gl.db.toFixed(1)}, hybrid ${hy.db.toFixed(1)} vs all-synth ${syn.db.toFixed(1)} dB (${d >= 0 ? '+' : ''}${d.toFixed(1)}; car to car ${Math.min(...hs).toFixed(1)}..${Math.max(...hs).toFixed(1)}, spread ${spread.toFixed(1)})`); if (spread > 6) fail(`${p} ${label}: cars of one class ${spread.toFixed(1)} dB apart (pass <= 6)`);
         if (Math.abs(d) > 2) fail(`${p} ${label}: hybrid ${d.toFixed(1)} dB off the all-synth loudness (pass +-2)`);
         if (gl.db < sl.db - 10) fail(`${p} ${label}: recorded layer too quiet to matter`);
       }

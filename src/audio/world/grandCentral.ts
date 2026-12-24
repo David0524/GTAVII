@@ -19,9 +19,29 @@ import { workletSource } from '../synth/live';
 import { Rng } from '../worklets/dsp';
 import type { Vec3 } from '../config';
 import { setTimeoutAudio } from './ambience';
+import { curve } from './cityMap';
 
 export const GC_CONCOURSE = 'interior.grand_central_concourse', GC_WAITING = 'interior.grand_central_waiting_room';
-type Room = 'concourse' | 'waiting';
+export const GC_LOWER = 'interior.grand_central_lower', GC_WHISPER = 'interior.gc_whispering_gallery', PENN = 'interior.penn_station_concourse';
+type Room = 'concourse' | 'waiting' | 'lower' | 'whisper' | 'penn';
+/**
+ * What differs hall to hall. `gain` and `talkers`: the crowd; `steps` a second [quiet, full] at `dist` metres; `board`
+ * and `pa` levels (0 = none here); `far`: they come through a passage from the next hall; `pool`: the announcer's copy.
+ *  - lower level: suburban gates and the subway links under the concourse, half its crowd under a low tiled ceiling;
+ *  - whispering arches: a passage crossing; the dining level murmurs behind it, so a whisper has room to carry;
+ *  - Penn, 1974 (the 1968 station under the Garden): never closes, a low eggcrate ceiling, terrazzo, its own board. No
+ *    announcer until narrative writes Penn's copy (pool pa_penn_station): Grand Central's trains don't leave from Penn.
+ */
+interface Hall { id: string; gain: number; talkers: number; steps: [number, number]; dist: [number, number]; stepGain: number; board: number; pa: number; far: boolean; pool: string | null; crowd: (hour: number) => number; deep: boolean }
+const HALLS: Record<Room, Hall> = {
+  concourse: { id: GC_CONCOURSE, gain: 0.75, talkers: 12, steps: [1, 10], dist: [3, 30], stepGain: 1, board: 0.4, pa: 0.35, far: false, pool: 'pa_grand_central', crowd: gcCrowd, deep: true },
+  waiting: { id: GC_WAITING, gain: 0.22, talkers: 5, steps: [0.2, 1], dist: [3, 14], stepGain: 1, board: 0.12, pa: 0.12, far: true, pool: 'pa_grand_central', crowd: gcCrowd, deep: true },
+  lower: { id: GC_LOWER, gain: 0.42, talkers: 8, steps: [0.6, 5], dist: [3, 18], stepGain: 1.1, board: 0, pa: 0.14, far: true, pool: 'pa_grand_central', crowd: gcCrowd, deep: true },
+  whisper: { id: GC_WHISPER, gain: 0.09, talkers: 4, steps: [0.15, 0.9], dist: [5, 14], stepGain: 0.7, board: 0, pa: 0.05, far: true, pool: 'pa_grand_central', crowd: gcCrowd, deep: true },
+  penn: { id: PENN, gain: 0.85, talkers: 12, steps: [0.1, 8], dist: [2.5, 20], stepGain: 1.05, board: 0.42, pa: 0, far: false, pool: null, crowd: pennCrowd, deep: true },
+};
+/** Penn runs all night: sleepers and the 3 a.m. trains at the bottom, the Long Island rush at the top. */
+export function pennCrowd(hour: number): number { return curve([[0, 0.2], [2, 0.06], [4.5, 0.05], [6, 0.35], [7.5, 0.95], [9, 0.8], [10, 0.45], [12, 0.5], [15, 0.5], [16.5, 0.8], [17.6, 1], [19, 0.7], [21, 0.4], [24, 0.25]], hour); }
 
 /** The terminal's crowd by the hour (0 closed .. 1 the evening rush). */
 export function gcCrowd(hour: number): number {
@@ -37,52 +57,54 @@ export class GrandCentral {
   private stepT = 0; private boardT = 0; private rowT = 0; private paT = 0; private anchor: Vec3 = [0, 0, 0];
   /** `announce`: a line from narrative's PA pool by context (false if the pool isn't there); `say`: speak given text;
    *  `preload`: load the PA voice's bank (entering the station, so the first announcement isn't late). */
-  constructor(private env: Env, private announce: (context: string, at: Vec3, far: boolean) => Promise<boolean>, private say: (text: string, at: Vec3, far: boolean) => void, private preload: () => void) {}
+  constructor(private env: Env, private announce: (pool: string, context: string, at: Vec3, far: boolean) => Promise<boolean>, private say: (text: string, at: Vec3, far: boolean) => void, private preload: () => void) {}
 
   set(id: string | null) {
-    const room: Room | null = id === GC_CONCOURSE ? 'concourse' : id === GC_WAITING ? 'waiting' : null;
+    const room = (Object.keys(HALLS) as Room[]).find((k) => HALLS[k].id === id) ?? null;
     if (room === this.room) return;
-    this.crowd?.stop(0.6); this.crowd = null; this.room = room; if (!room) return; this.preload();
+    this.crowd?.stop(0.6); this.crowd = null; this.room = room; if (!room) return; const H = HALLS[room]; if (H.pa) this.preload();
     // The board hangs over the passage: anchored where you came in, ahead and high.
     const l = this.env.vm.listener.position, f = this.env.vm.listener.forward;
     this.anchor = [l[0] + f[0] * 22, l[1] + 9, l[2] + f[2] * 22];
     this.boardT = this.rng.range(4, 20); this.rowT = this.rng.range(3, 10); this.paT = this.rng.range(8, 30);
-    const talkers = room === 'concourse' ? 12 : 5;
+    const talkers = H.talkers;
     this.crowd = this.env.vm.play({ name: `gc.crowd`, bus: 'ambience', category: 'bed', priority: 5, loop: true, gain: 0, room: true,
       build: (ctx) => { const w = workletSource(ctx, 't74-walla', 2, { seed: 1913 + talkers, talkers }); w.node.parameters.get('excite')!.value = 0.3; w.node.parameters.get('gain')!.value = 1; (this as unknown as { wn: AudioWorkletNode }).wn = w.node; return w.graph; } });
   }
 
   update(dt: number) {
     if (!this.room || !this.env.live) return;
-    const h = this.env.clock.hour, c = gcCrowd(h), conc = this.room === 'concourse';
+    const H = HALLS[this.room], h = this.env.clock.hour, c = H.crowd(h);
     const wn = (this as unknown as { wn?: AudioWorkletNode }).wn; if (wn) { wn.parameters.get('density')!.value = Math.min(1, 0.15 + c); }
-    this.crowd?.setGain((conc ? 0.75 : 0.22) * Math.sqrt(c)); // (walla output barely scales with talkers: set the level)
+    this.crowd?.setGain(H.gain * Math.sqrt(c)); // (walla output barely scales with talkers: set the level)
     const l = this.env.vm.listener.position;
     // Footsteps: a few a second at the rush in the concourse; in a long room each one rings.
     if (c > 0 && (this.stepT -= dt) <= 0) {
-      const perS = conc ? 1 + 9 * c : 0.2 + 0.8 * c; this.stepT = -Math.log(1 - this.rng.next()) / perS;
-      const a = this.rng.range(0, Math.PI * 2), d = conc ? this.rng.range(3, 30) : this.rng.range(3, 14), heel = this.rng.next() < 0.4;
-      this.env.oneShot('step.granite', { category: 'emitter', bus: 'ambience', room: true, gain: (heel ? 0.22 : 0.16), at: [l[0] + Math.cos(a) * d, l[1] - 1.6, l[2] + Math.sin(a) * d], rate: heel ? this.rng.range(1.15, 1.35) : this.rng.range(0.85, 1.05) });
+      const perS = H.steps[0] + (H.steps[1] - H.steps[0]) * c; this.stepT = -Math.log(1 - this.rng.next()) / perS;
+      const a = this.rng.range(0, Math.PI * 2), d = this.rng.range(H.dist[0], H.dist[1]), heel = this.rng.next() < 0.4;
+      this.env.oneShot('step.granite', { category: 'emitter', bus: 'ambience', room: true, gain: (heel ? 0.22 : 0.16) * H.stepGain, at: [l[0] + Math.cos(a) * d, l[1] - 1.6, l[2] + Math.sin(a) * d], rate: heel ? this.rng.range(1.15, 1.35) : this.rng.range(0.85, 1.05) });
       this.stats.steps++;
     }
-    const far = !conc, boardGain = far ? 0.12 : 0.4, at = this.anchor;
+    const far = H.far, boardGain = H.board, at = this.anchor;
     // The board turning over: 2-4 s of cascading flaps; single rows between.
-    if (c > 0 && (this.boardT -= dt) <= 0) {
+    if (c > 0 && H.board > 0 && (this.boardT -= dt) <= 0) {
       this.boardT = this.rng.range(45, 120) * (1.4 - 0.6 * c); const n = 2 + (this.rng.next() * 3 | 0); this.stats.boardCascades++;
       for (let k = 0; k < n; k++) this.env.oneShot('flap.clack', { category: 'emitter', bus: 'ambience', room: true, gain: boardGain, at: [at[0] + this.rng.range(-4, 4), at[1], at[2]], rate: this.rng.range(0.95, 1.06), delay: k * this.rng.range(0.5, 0.9) });
     }
-    if (c > 0 && (this.rowT -= dt) <= 0) { this.rowT = this.rng.range(8, 25); this.stats.boardRows++; this.env.oneShot('flap.clack', { category: 'emitter', bus: 'ambience', room: true, gain: boardGain * 0.5, at: [at[0] + this.rng.range(-4, 4), at[1], at[2]], rate: this.rng.range(1.05, 1.15) }); }
+    if (c > 0 && H.board > 0 && (this.rowT -= dt) <= 0) { this.rowT = this.rng.range(8, 25); this.stats.boardRows++; this.env.oneShot('flap.clack', { category: 'emitter', bus: 'ambience', room: true, gain: boardGain * 0.5, at: [at[0] + this.rng.range(-4, 4), at[1], at[2]], rate: this.rng.range(1.05, 1.15) }); }
     // The PA: chime, then the announcement from a horn high in the vault.
-    if (c > 0 && (this.paT -= dt) <= 0) {
+    if (c > 0 && H.pa > 0 && H.pool && (this.paT -= dt) <= 0) {
       this.paT = this.rng.range(70, 150); this.stats.announcements++;
       const a = this.rng.range(0, Math.PI * 2), p: Vec3 = [l[0] + Math.cos(a) * 14, l[1] + 10, l[2] + Math.sin(a) * 14];
-      this.env.oneShot('pa.chime', { category: 'emitter', bus: 'ambience', room: true, gain: far ? 0.12 : 0.35, at: p });
+      this.env.oneShot('pa.chime', { category: 'emitter', bus: 'ambience', room: true, gain: H.pa, at: p });
       // narrative's copy (content/barks/pa_grand_central.json): boarding calls through the evening, a late train now and
       // then, the night trains and closing after eleven; the generic lines below only if the pool isn't there.
       const ctxt = h >= 23 || h < 1.5 ? 'night' : this.rng.next() < 0.3 ? 'late' : 'boarding';
-      setTimeoutAudio(this.env, 2.6, () => { if (!this.room) return; void this.announce(ctxt, p, far).then((ok) => { if (!ok && this.room) this.say(PA_LINES[this.rng.next() * PA_LINES.length | 0], p, far); }); });
+      setTimeoutAudio(this.env, 2.6, () => { if (!this.room) return; void this.announce(H.pool!, ctxt, p, far).then((ok) => { if (!ok && this.room) this.say(PA_LINES[this.rng.next() * PA_LINES.length | 0], p, far); }); });
     }
   }
+  /** The listener is under the whispering arches (dialogue there crosses the vault: index.ts say/play). */
+  get whispering() { return this.room === 'whisper'; }
   dispose() { this.crowd?.stop(0.2); this.crowd = null; this.room = null; }
 }
 

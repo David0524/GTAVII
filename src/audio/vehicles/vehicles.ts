@@ -18,13 +18,15 @@ import { VehicleLights, type TrafficVehicleView } from '../../shared/traffic';
 import { CLASS_ENGINE, ENGINE_PROFILES } from '../worklets/engineProfile';
 import type { EngineGrains, GrainSource } from './engineGrains';
 import { RAIN_SHARE, recRainGain } from '../world/rainRec';
-import { HORN_KINDS, bufferSource, brakeSource, cabinSource, engineSource, hornSource, sirenSource, skidSource, workletSource, type BrakeHandle, type CabinHandle, type EngineHandle, type SkidHandle } from '../synth/live';
+import { HORN_KINDS, driftSource, brakeSource, cabinSource, engineSource, hornSource, sirenSource, skidSource, workletSource, type BrakeHandle, type CabinHandle, type EngineHandle, type SkidHandle } from '../synth/live';
 /** Traffic horns wait for scene lines at any distance; within HORN_NEAR they're capped at one per 20 s; beyond HORN_SOFT they're the soft variant. */
 const HORN_NEAR = 40, HORN_SOFT = 60;
 import { Rng } from '../worklets/dsp';
 import { CURVE, curve } from '../world/cityMap';
 import { heightAt as gh } from '../../shared/terrain';
 import { hyp } from '../core/hyp';
+import { CarEvents } from './carEvents';
+import { rainHush } from '../world/rainRec';
 
 export interface AttachedVehicle {
   id: string; rpm: () => number; load: () => number; position: () => Vec3; speed?: () => number; velocity?: () => Vec3; on?: (type: string, cb: (e: any) => void) => void;
@@ -38,6 +40,8 @@ export interface AttachedVehicle {
 interface Attached {
   v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; prof: string;
   skid?: { voice: Voice; level: number; h: () => SkidHandle | null };
+  /** tyres gone flat, and the next slap of the casing (turns of the wheel) */
+  flats?: number; flapT?: number;
   prevRpm?: number; prevLoad?: number; popT?: number; shiftT?: number; shiftEvents?: boolean;
   /** Brake squeal (worn brakes on light, slow stops) and the estimate's state. */
   squeals: boolean; brake?: { voice: Voice; h: () => BrakeHandle | null; quiet: number }; prevSp?: number; decel: number;
@@ -46,7 +50,7 @@ interface Attached {
 }
 /** Driveline for the whine: rear-axle ratio and pinion teeth (period sedan), tyre rolling radius (m). */
 const AXLE = 3.0, PINION_TEETH = 11, TYRE_R = 0.34, SUN_TEETH = 23;
-export interface SimLike { on(type: string, cb: (e: any) => void): void; vehicles: readonly unknown[]; peds: readonly unknown[] }
+export interface SimLike { on(type: string, cb: (e: any) => void): void; vehicles: readonly unknown[]; peds: readonly unknown[]; /** people inside the furnished rooms */ occupants?: readonly { id: number; x: number; y: number; z: number; role?: string; speed: number }[] }
 
 const HORN_FOR: Record<string, string> = { sedan: 'car', hardtop: 'car', wagon: 'car', compact: 'compact', taxi: 'taxi', police: 'car', bus: 'bus', box_truck: 'truck', step_van: 'car', garbage: 'truck' };
 const GEARS = [2.45, 1.45, 1.0];
@@ -71,6 +75,7 @@ export class VehicleAudio {
   stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0, hornsPlayed: 0, hornsSkipped: 0, hornsDeferred: 0, hornsReleased: 0, hornsDeferDropped: 0, hornsNearCapped: 0, hornsSoft: 0, hornsForcedInLine: 0 };
 
   constructor(private env: Env) {
+    this.events = new CarEvents(env);
     // Loose manhole covers along the avenue lanes (deterministic).
     const r = new Rng(77);
     for (const s of env.geo.streets) {
@@ -109,7 +114,10 @@ export class VehicleAudio {
     v.on?.('skid', (e) => this.onSkid(v.id, e));
     // An explicit gear change from the vehicles stream (ENGINE_REQUESTS 18) replaces the rpm-drop guess from then on.
     v.on?.('shift', () => { st.shiftEvents = true; this.shifted(v.position(), st.prof, st.prof === 'diesel_bus'); });
-    v.on?.('impact', (e) => this.impact(e?.position ?? v.position(), num(e?.impulse, num(e?.speed, 5) * 1500)));
+    v.on?.('impact', (e) => { this.events.impact(v.id, e ?? {}, v.position()); });
+    v.on?.('component', (e) => { if (!e) return; this.events.component(v.id, e, v.position()); if (e.kind === 'tyre') st.flats = (st.flats ?? 0) + 1; });
+    v.on?.('engine', (e) => { if (e) this.events.engine(e, v.position()); });
+    v.on?.('theft', (e) => { if (e) this.events.theft(e, v.position()); });
     this.attached.set(v.id, st);
     return () => { st.voice.stop(0.3); st.skid?.voice.stop(0.1); st.brake?.voice.stop(0.1); if (this.cabin?.id === v.id) this.setCabin(null); this.attached.delete(v.id); };
   }
@@ -146,7 +154,7 @@ export class VehicleAudio {
     if (c.rain) { c.rain.holder.node?.parameters.get('intensity')!.setTargetAtTime(rain, this.env.ctx.currentTime, 0.5); if (rain <= 0.01) { c.rain.v.stop(1.5); c.rain = undefined; } }
     // The recorded roof (CC0, rain on a car roof from inside) takes RAIN_SHARE of the roof's power; the synthesis the rest.
     { const buf = this.env.recordings && rain > 0.01 ? this.env.bank.get('rec.rain.carroof', 0) : null;
-      if (buf && !c.recRain) c.recRain = this.env.vm.play({ name: 'cabin.rrain', bus: 'sfx', category: 'weather', priority: 5, loop: true, gain: 0, own: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
+      if (buf && !c.recRain) c.recRain = this.env.vm.play({ name: 'cabin.rrain', bus: 'sfx', category: 'weather', priority: 5, loop: true, gain: 0, own: true, build: (ctx) => driftSource(ctx, buf) });
       if (c.recRain && (!buf || rain <= 0.01)) { c.recRain.stop(1.5); c.recRain = undefined; }
       const share = this.rainRecSolo ? 1 : RAIN_SHARE;
       c.recRain?.setGain(recRainGain('roof', 1, rain, share));
@@ -197,7 +205,9 @@ export class VehicleAudio {
 
   private onSkid(id: string, e: any) {
     const st = this.attached.get(id); if (!st) return;
-    const level = Math.max(0.2, Math.min(1, num(e?.intensity, num(e?.slip, 0.6))));
+    // The event lists each sliding wheel and its slip (m/s): a hard slide is several wheels far off the road's speed.
+    const ws = e?.wheels as { slip: number; locked?: boolean }[] | undefined; let slip = 0; if (ws) for (const w of ws) slip += Math.min(8, w.slip) * (w.locked ? 1.15 : 1);
+    const level = Math.max(0.12, Math.min(1, ws ? 0.12 + slip / 40 : num(e?.intensity, num(e?.slip, 0.6))));
     if (!st.skid) {
       let h: SkidHandle | null = null;
       // Surface: the vehicles stream's skid event may say (asphalt | wet | steel | cobble); otherwise wet roads hiss.
@@ -262,7 +272,7 @@ export class VehicleAudio {
       else if (act === 'enterCar') this.env.oneShot('door.slam', { category: 'impact', at: p, gain: 0.45, rate: this.rng.range(0.95, 1.05), priority: 4 });
     });
     sim.on('collision', (e) => {
-      this.stats.collisions++; const p = pos(e); this.impact(p, num(e?.impulse, num(e?.speed, 6) * 1400));
+      this.stats.collisions++; const p = pos(e); this.events.crash(p, num(e?.speedChange, num(e?.speed, num(e?.impulse, 8400) / 1400) * 0.55), true, true); // (two cars of like weight: each loses about half the closing speed)
       if (near(p, 50)) this.env.emit('bark', { pool: pool(vclassOf(e)), context: 'collision', at: [p[0], 1.5, p[2]], delay: 1.2 });
     });
     sim.on('nearMiss', (e) => {
@@ -320,12 +330,9 @@ export class VehicleAudio {
     return true;
   }
 
-  impact(at: Vec3, impulse: number) {
-    const heavy = impulse > 9000; const g = Math.min(1, 0.35 + impulse / 20000);
-    this.env.oneShot(heavy ? 'impact.heavy' : 'impact.light', { category: 'impact', gain: g, at, priority: 8 });
-    if (heavy || impulse > 6000) this.env.oneShot('glass', { category: 'impact', gain: g * 0.7, at, priority: 7 });
-    if (!heavy && !this.env.bank.has('impact.light')) void 0;
-  }
+  impact(at: Vec3, impulse: number) { this.events.crash(at, impulse / 1500, false, true); }
+  /** Crashes, glass, tyres, parts and the starter, from the vehicles stream's events. */
+  readonly events: CarEvents;
 
   /** Short tyre squeal at a point (near misses, hard stops). */
   tyreChirp(at: Vec3, level: number) {
@@ -393,6 +400,7 @@ export class VehicleAudio {
       this.updateBrake(st, dt, load, sp);
       this.tyreSplash(p[0], p[1], p[2], sp, dt);
       if (this.cabin?.id === st.v.id) this.updateCabin(st, dt, rpm, load, sp, now);
+      if (st.flats && sp > 0.8 && (st.flapT = (st.flapT ?? 0) - sp * dt / 2.07) <= 0) { st.flapT = 1; env.oneShot('tyre.flap', { category: 'tyre', at: p, gain: Math.min(0.8, 0.25 + sp / 22), priority: 5, rate: this.rng.range(0.92, 1.08) }); }
       if (st.skid) {
         st.skid.level *= Math.exp(-dt / 0.15); st.skid.h()?.setIntensity(st.skid.level, sp);
         if (st.skid.level < 0.03) { st.skid.voice.stop(0.1); st.skid = undefined; }
@@ -452,7 +460,7 @@ export class VehicleAudio {
       const D = sectorD[s], S = D > 0 ? sectorS[s] / D : 0, Hh = D > 0 ? sectorH[s] / D : 0;
       // Inside a park the traffic is across lawns and trees: open, further, lower.
       const parkK = 1 - 0.45 * (env.parkWeight ?? 0);
-      h.v.setGain(D > 0.005 ? Math.min(1.5, 0.7 + 0.3 * Math.sqrt(D)) * parkK : 0);
+      h.v.setGain(D > 0.005 ? Math.min(1.5, 0.7 + 0.3 * Math.sqrt(D)) * parkK * rainHush(env.weather.rain) : 0);
       if (h.v.src && h.node) {
         const t = env.ctx.currentTime, P = h.node.parameters;
         P.get('density')!.setTargetAtTime(Math.min(6, D * 2.2), t, 0.4); P.get('speed')!.setTargetAtTime(S, t, 0.5); P.get('heavy')!.setTargetAtTime(Hh, t, 0.5);

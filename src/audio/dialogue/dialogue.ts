@@ -17,10 +17,9 @@
  */
 import { ShuffleBags } from './shuffleBag';
 import type { Env } from '../env';
-import type { SourceGraph, Voice } from '../core/voices';
+import type { Voice } from '../core/voices';
 import type { Vec3 } from '../config';
 import { syllableScript, speakerVoice, readingTime, type SpeakerVoice } from './voice';
-import { hash } from '../vehicles/vehicles';
 import type { VoiceLibrary } from './voiceLibrary';
 import { hyp } from '../core/hyp';
 
@@ -38,9 +37,9 @@ let lineSerial = 0;
 export class DialogueSystem {
   private scripts = new Map<string, Script>();
   private handlers: { subtitle: ((e: SubtitleEvent) => void)[]; subtitleEnd: ((e: SubtitleEndEvent) => void)[] } = { subtitle: [], subtitleEnd: [] };
-  private overheard: { at: Vec3; radius: number; cancel: () => void; voice: Voice | null; cutReq: boolean; ducked: boolean }[] = [];
+  private overheard: { at: Vec3; radius: number; cancel: () => void; voice: Voice | null; cutReq: boolean; ducked: boolean; showing: boolean }[] = [];
   speakers: Record<string, Partial<SpeakerVoice>> = {};
-  stats = { lines: 0, cut: 0, placeholder: 0, rendered: 0, subtitleOnly: 0, barks: 0, settledBy: {} as Record<string, number>, overheardHeld: 0, overheardDucked: 0, overheardCut: 0 };
+  stats = { /** lines that crossed the whispering arches */ archCarried: 0, lines: 0, cut: 0, placeholder: 0, rendered: 0, subtitleOnly: 0, barks: 0, settledBy: {} as Record<string, number>, overheardHeld: 0, overheardDucked: 0, overheardCut: 0 };
   /** Rendered speech; null = placeholder voice only. */
   lib: VoiceLibrary | null = null;
   /** false = never fetch content/ (hermetic tests); registered scripts still work. */
@@ -64,34 +63,34 @@ export class DialogueSystem {
     return null;
   }
 
-  /** Build the voice for one line. Returns the voice, its duration and a way to cut it. */
-  private speak(line: Line, o: { at?: Vec3 | (() => Vec3); unkeyed: boolean; filter?: 'phone' | 'radio' | 'pa' | 'pa_far'; gain?: number; onDone: () => void }, buf: AudioBuffer | null = null) {
-    const speaker = line.speaker ?? 'unknown'; const sv = speakerVoice(speaker, this.speakers);
-    const ph = syllableScript(line.text ?? '', line.emotion, sv); const script = ph.script;
-    const duration = buf ? buf.duration : ph.duration;
-    if (buf) this.stats.rendered++; else this.stats.placeholder++;
-    const filter = o.filter; const env = this.env;
+  /**
+   * Build the voice for one line. Returns the voice, its duration and a way to cut it. Without its clip (missing, or late)
+   * a line has no voice: its subtitle runs for the clip's length and nothing is heard. (A synthetic mumble used to stand
+   * in; beside real voices it sounded like a fault.)
+   */
+  private speak(line: Line, o: { at?: Vec3 | (() => Vec3); unkeyed: boolean; filter?: 'phone' | 'radio' | 'pa' | 'pa_far'; gain?: number; onDone: () => void }, buf: AudioBuffer | null = null): { voice: Voice | null; duration: number } {
+    const speaker = line.speaker ?? 'unknown';
+    // A line whose clip is missing or late keeps the length its clip has, so the scene and its subtitles keep their time.
+    const duration = buf ? buf.duration : this.lib?.duration(speaker, line.emotion, line.text ?? '') ?? syllableScript(line.text ?? '', line.emotion, speakerVoice(speaker, this.speakers)).duration;
+    if (!buf) { this.stats.placeholder++; return { voice: null, duration }; }
+    this.stats.rendered++;
+    const env = this.env;
+    // Narrative marks how a line is heard in front of it: a payphone, a radio.
+    if (!o.filter) { const m = /^\s*\((Payphone|Phone|Radio)\)/.exec(line.text ?? ''); if (m) o = { ...o, filter: m[1] === 'Radio' ? 'radio' : 'phone' }; }
+    // Under the whispering arches a voice from the far corner runs along the tile and arrives at yours: heard close, in
+    // front of the face you have to the wall, thin and bright, with the vault's comb on it, however softly it was said.
+    const far = o.at && !o.filter && env.whisperingArch?.() ? (typeof o.at === 'function' ? o.at() : o.at) : null, L = env.vm.listener;
+    const arch = !!far && hyp(far[0] - L.position[0], far[2] - L.position[2]) > ARCH_NEAR; if (arch) { this.stats.archCarried++; o = { ...o, at: () => { const l = env.vm.listener; return [l.position[0] + l.forward[0] * 0.9, l.position[1] + 0.5, l.position[2] + l.forward[2] * 0.9]; } }; }
+    const filter = arch ? 'arch' as const : o.filter;
     // Inner thoughts (Teddy's) are dry and in the head: no room, no position.
     const dry = line.emotion === 'inner';
     const voice = env.vm.play({ name: `dlg.${line.id}`, bus: 'dialogue', category: 'voice', priority: o.unkeyed ? 6 : 9, duration: duration + 0.3, gain: o.gain ?? 1, at: dry ? undefined : o.at, occlude: !dry && !!o.at, ...(dry ? { wet: 0 } : {}), unkeyed: o.unkeyed, pinned: !o.at,
       onEnd: o.onDone,
       build: (ctx) => {
-        if (buf) {
-          // Rendered speech (eSpeak NG, normalised to -20 LUFS offline); same speaker filters as the placeholder.
-          const src = ctx.createBufferSource(); src.buffer = buf; const out = ctx.createGain(); out.gain.value = 1.4; const nodes: AudioNode[] = [src, out];
-          let n: AudioNode = src; for (const x of speakerChain(ctx, filter, nodes)) { n.connect(x); n = x; } n.connect(out);
-          return { output: out, start: (w, off) => src.start(w, Math.min(off, buf.duration)), stop: (w) => { try { src.stop(w); } catch { /* */ } }, dispose: () => { try { src.stop(); } catch { /* */ } for (const x of nodes) try { x.disconnect(); } catch { /* */ } }, setPitch: (p) => { src.playbackRate.value = p; } };
-        }
-        const w = new AudioWorkletNode(ctx, 't74-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { seed: hash(speaker + line.id), f0: sv.f0, scale: sv.scale, range: sv.range } });
-        const out = ctx.createGain(); out.gain.value = 1.8; const nodes: AudioNode[] = [w, out];
-        { let n: AudioNode = w; for (const x of speakerChain(ctx, filter, nodes)) { n.connect(x); n = x; } n.connect(out); }
-        const graph: SourceGraph = {
-          output: out,
-          start: (_when, offset) => { w.port.postMessage({ cmd: 'say', script: script.filter((s) => s.t >= offset).map((s) => ({ ...s, t: s.t - offset })) }); },
-          stop: () => { w.port.postMessage({ cmd: 'stop' }); },
-          dispose: () => { w.port.postMessage({ cmd: 'dispose' }); for (const x of nodes) try { x.disconnect(); } catch { /* */ } },
-        };
-        return graph;
+        // Rendered speech (eSpeak NG, normalised to -20 LUFS offline).
+        const src = ctx.createBufferSource(); src.buffer = buf; const out = ctx.createGain(); out.gain.value = 1.4; const nodes: AudioNode[] = [src, out];
+        let n: AudioNode = src; for (const x of speakerChain(ctx, filter, nodes)) { n.connect(x); n = x; } n.connect(out);
+        return { output: out, start: (w, off) => src.start(w, Math.min(off, buf.duration)), stop: (w) => { try { src.stop(w); } catch { /* */ } }, dispose: () => { try { src.stop(); } catch { /* */ } for (const x of nodes) try { x.disconnect(); } catch { /* */ } }, setPitch: (p) => { src.playbackRate.value = p; } };
       }, resumable: true });
     return { voice, duration };
   }
@@ -114,7 +113,7 @@ export class DialogueSystem {
   private sceneEndedAt = -1e9;
   /** A scene line starting: an overheard line already speaking ducks 12 dB, or is cut (trailing ellipsis) when the listener is further than half its radius away. */
   private sceneStarted() {
-    for (const e of this.overheard) { const v = e.voice; if (!v || v.stopped) continue; if (this.dist(e.at) > e.radius / 2) { e.cutReq = true; this.stats.overheardCut++; } else if (!e.ducked) { e.ducked = true; v.setGain(v.gain * 0.25); this.stats.overheardDucked++; } }
+    for (const e of this.overheard) { const v = e.voice; if (!v && e.showing) { e.cutReq = true; this.stats.overheardCut++; continue; } if (!v || v.stopped) continue; if (this.dist(e.at) > e.radius / 2) { e.cutReq = true; this.stats.overheardCut++; } else if (!e.ducked) { e.ducked = true; v.setGain(v.gain * 0.25); this.stats.overheardDucked++; } }
   }
   /** The scene went quiet: ducked overheard lines come back up. */
   private sceneMaybeEnded() { if (this.sceneBusy()) return; this.sceneEndedAt = performance.now(); for (const e of this.overheard) { if (e.ducked && e.voice && !e.voice.stopped) e.voice.setGain(e.voice.gain * 4); e.ducked = false; } }
@@ -128,20 +127,15 @@ export class DialogueSystem {
     if (s?.voiced === false || line.voiced === false) {
       // Subtitle only: held for its reading time on the wall clock; cut() ends it like any other line.
       this.stats.subtitleOnly++;
-      return new Promise((resolve) => {
-        let settled = false; const hold = readingTime(line.text!);
-        const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(t); this.pending.delete(finish); this.sceneMaybeEnded(); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; this.fire('subtitleEnd', { id, cut }); resolve(); };
-        const t = setTimeout(() => finish(false, 'ended'), hold * 1000); this.pending.add(finish);
-        this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
-      });
+      return this.subtitleOnly(line, id, 0, at, opts);
     }
     const buf = this.lib ? await Promise.race([this.lib.get(line.speaker ?? '', line.emotion, line.text, 2, 1), cut]) : null; // tier 1: a scene's bank outranks barks
     if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     if (s && this.lib) { const i = s.lines.indexOf(line as Line); if (i >= 0) this.lib.prefetch(s.lines.slice(i + 1, i + 4)); }
+    if (!buf) return this.subtitleOnly(line, id, this.speak(line, { at, unkeyed: false, onDone: () => {} }).duration, at, opts);
     // Every line settles, whatever happens to the audio: the voice ending (plus reading time), a wall-clock watchdog
     // (a suspended or interrupted context or a stopped frame loop freezes the audio clock the voice end and sleepAudio
-    // run on), or cut() (skip, preempt, dispose). Missing clips and banks never reach here as a hang: lib.get times out
-    // and the placeholder voice plays.
+    // run on), or cut() (skip, preempt, dispose). A missing or late clip never gets here: it is a subtitle alone (above).
     return new Promise((resolve) => {
       const t0 = this.env.ctx.currentTime; let settled = false; let voice: Voice | null = null;
       const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(wd); this.pending.delete(finish); this.sceneMaybeEnded(); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; if (cut) voice?.stop(0.08); this.fire('subtitleEnd', { id, cut }); resolve(); };
@@ -157,10 +151,20 @@ export class DialogueSystem {
     });
   }
 
+  /** A line with nothing to hear: on screen for `dur` or its reading time, whichever is longer, on the wall clock; cut() ends it like any other. */
+  private subtitleOnly(line: Line, id: string, dur: number, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }): Promise<void> {
+    return new Promise((resolve) => {
+      let settled = false; const hold = Math.max(dur, readingTime(line.text!));
+      const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(t); this.pending.delete(finish); this.sceneMaybeEnded(); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; this.fire('subtitleEnd', { id, cut }); resolve(); };
+      const t = setTimeout(() => finish(false, 'ended'), hold * 1000); this.pending.add(finish);
+      this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
+    });
+  }
+
   /** N3: overheard conversation. Returns a handle; lines play in order while the listener is in range. */
   overhear(o: { script: string; at: Vec3; radius: number; loop?: boolean; falloff?: 'soft' | 'hard' }) {
     const env = this.env; let cancelled = false; let current: Voice | null = null; let currentId = '';
-    const entry = { at: o.at, radius: o.radius, cancel: () => { cancelled = true; }, voice: null as Voice | null, cutReq: false, ducked: false };
+    const entry = { at: o.at, radius: o.radius, cancel: () => { cancelled = true; }, voice: null as Voice | null, /** a line is on screen */ showing: false, cutReq: false, ducked: false };
     this.overheard.push(entry);
     const run = async () => {
       const s = await this.script(o.script); if (!s) return;
@@ -178,19 +182,20 @@ export class DialogueSystem {
           while (!cancelled && this.sceneBusy()) await sleepAudio(env, 0.25); // a scene may have started while the line loaded
           if (cancelled) return;
           entry.cutReq = false; entry.ducked = false;
+          let over = false, settleNow = () => {};
           const done = new Promise<void>((res) => {
-            let ok = false; const settle = () => { if (!ok) { ok = true; res(); } };
+            const settle = () => { if (!over) { over = true; res(); } }; settleNow = settle;
             const { voice, duration } = this.speak(line, { at: o.at, unkeyed: true, gain: o.falloff === 'hard' ? 1.2 : 1, onDone: settle }, buf);
-            setTimeout(settle, (Math.max(duration, readingTime(line.text!)) + LINE_GRACE_S) * 1000); // a frozen audio clock can't stall the conversation
-            current = voice; entry.voice = voice;
+            setTimeout(settle, (Math.max(duration, readingTime(line.text!)) + (voice ? LINE_GRACE_S : 0)) * 1000); // a frozen audio clock can't stall the conversation
+            current = voice; entry.voice = voice; entry.showing = true;
             this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: Math.max(duration, readingTime(line.text!)), channel: 'ambient', overheard: true, at: o.at });
           });
           // Watch for the listener leaving: cut cleanly with a trailing ellipsis.
           let cut = false;
-          const watch = (async () => { while (!cancelled && current && !current.stopped && env.vm.voices.includes(current)) { if (entry.cutReq || this.dist(o.at) > o.radius * 1.12) { cut = true; current.stop(0.25); this.stats.cut++; break; } await sleepAudio(env, 0.1); } })();
+          const watch = (async () => { while (!cancelled && (current ? !current.stopped && env.vm.voices.includes(current) : !over)) { if (entry.cutReq || this.dist(o.at) > o.radius * 1.12) { cut = true; if (current) current.stop(0.25); else settleNow(); this.stats.cut++; break; } await sleepAudio(env, 0.1); } })();
           await done; await watch;
           this.fire('subtitleEnd', { id, cut, text: cut ? `${line.text!.slice(0, Math.max(8, Math.round(line.text!.length * 0.6)))}…` : undefined });
-          current = null; entry.voice = null;
+          current = null; entry.voice = null; entry.showing = false;
           if (!cut) await sleepAudio(env, 0.35);
         }
       } while (o.loop && !cancelled);
@@ -215,10 +220,14 @@ export class DialogueSystem {
   async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[], filter?: 'pa' | 'pa_far'): Promise<boolean> {
     if (!this.ambientBarks) return false;
     const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? ""))) ?? [];
+    // A shop role with nothing for the moment: staff fall back to the service pool, customers to the passers-by.
+    if (!lines.length && /^(barks\.)?shops$/.test(pool) && context.includes('.')) { const [role, ev] = context.split('.'); return this.barkFrom(/^customer|^(parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait)$/.test(role) ? 'passerby' : 'service', ev, at, undefined, subtitle, emotions, filter); }
     if (!lines.length) return false;
     // No-repeat shuffle bag per (pool, context, emotion filter): every line once before any repeats (narrative's BARK_PASS).
     const bagKey = (c: string) => `${pool}|${c}|${emotions?.join(',') ?? ''}`, sigOf = (ls: typeof lines) => ls.map((x) => x.text).join('\u0001');
     const l = lines[this.bags.draw(bagKey(context), lines.length, sigOf(lines), this.env.rng)];
+    // Who says it: a lead's line in a shared pool is marked "(Teddy)"; a shop's belongs to the role in its context.
+    const mark = LEAD_MARK[/^\((\w+)\)/.exec(l.text)?.[1] ?? '']; if (mark) speaker = mark; else if (/^(barks\.)?shops$/.test(pool) && !speaker.startsWith('npc.occupant.')) speaker = `npc.occupant.${context.split('.')[0]}`;
     // While this bark's bank is loaded: the next picks this pool will make (this context's next 3; the next of its other
     // common contexts), both voices of the archetype, go into the line cache, so they don't load the bank again.
     const also: { speaker: string; emotion?: string; text?: string }[] = []; const base = speaker.replace(/\.b$/, '');
@@ -258,8 +267,17 @@ const waiters: { until: number; res: () => void; ctx: BaseAudioContext }[] = [];
 export function runAudioSleepers(ctx: BaseAudioContext) { for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].ctx === ctx && ctx.currentTime >= waiters[i].until) { const w = waiters[i]; waiters.splice(i, 1); w.res(); } }
 
 /** Speaker treatment: none, a 1974 telephone (carbon mic, 300-3400 Hz, grit) or a radio speaker. */
-function speakerChain(ctx: BaseAudioContext, filter: 'phone' | 'radio' | 'pa' | 'pa_far' | undefined, nodes: AudioNode[]): AudioNode[] {
+const LEAD_MARK: Record<string, string> = { Teddy: 'char.teddy_arce', Delphine: 'char.delphine_moore', Nick: 'char.nick_varelas' };
+/** Beyond this (m) a line under the whispering arches came across the vault, not from beside you. */
+const ARCH_NEAR = 4;
+function speakerChain(ctx: BaseAudioContext, filter: 'phone' | 'radio' | 'pa' | 'pa_far' | 'arch' | undefined, nodes: AudioNode[]): AudioNode[] {
   if (!filter) return [];
+  if (filter === 'arch') {
+    // Sound hugging a tiled vault: the low end radiates away, the presence band carries; three grazing paths 3-8 ms late.
+    const g = (v: number) => { const x = ctx.createGain(); x.gain.value = v; nodes.push(x); return x; }; const b = (type: BiquadFilterType, hz: number, q = 0.7, gain = 0) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = hz; x.Q.value = q; x.gain.value = gain; nodes.push(x); return x; };
+    const hp = b('highpass', 260, 0.7), pk = b('peaking', 2800, 0.8, 5), out = g(1), into = g(1); into.connect(out); for (const [d, v] of [[0.0031, 0.45], [0.0053, 0.35], [0.0082, 0.28]]) { const dl = ctx.createDelay(0.02); dl.delayTime.value = d; nodes.push(dl); const k = g(v); into.connect(dl).connect(k).connect(out); }
+    return [hp, pk, into, out];
+  }
   const f = (type: BiquadFilterType, hz: number, q = 0.7, g = 0) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = hz; b.Q.value = q; b.gain.value = g; nodes.push(b); return b; };
   const sh = ctx.createWaveShaper(); const c = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 3) / Math.tanh(3); } sh.curve = c; nodes.push(sh);
   // 'pa': a 1970s re-entrant horn loudspeaker high in a hall (narrow band, a 2 kHz horn peak, driven a little hard);

@@ -31,6 +31,120 @@
    "speed": 0.95,
    "pitch": -3,
    "why": "Grand Central's PA announcer: one voice for every announcement, a flat reading pace; puck (minor elsewhere) pitched down 3 st and behind a horn loudspeaker in a 5.9 s vault"
+  },
+  "char.nick_varelas": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": -1,
+   "why": "51, a lead who shares scenes with Teddy (am_michael): puck reads lower (115 Hz median against michael's 125), a semitone lower again"
+  },
+  "char.walter_hollis": {
+   "voice": "am_onyx",
+   "speed": 0.94,
+   "pitch": 0,
+   "why": "74; the deepest stock voice (89 Hz median), unshifted; shares scenes with Teddy and Prentiss"
+  },
+  "char.augie_lomax": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "pitch": 1,
+   "why": "58; the fourth man in m20_meeting, so the fourth voice"
+  },
+  "char.jung_ho_baek": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "pitch": 2,
+   "why": "41; the fourth man in m04_baek_envelope; raised so he is not Hollis"
+  },
+  "char.delroy_tate": {
+   "voice": "am_fenrir",
+   "speed": 1.0,
+   "pitch": 0,
+   "why": "40; apart from Teddy"
+  },
+  "char.dennis_wurtz": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "pitch": -1,
+   "why": "49; apart from Lisle, Augie and Nick"
+  },
+  "char.dwayne_little": {
+   "voice": "am_puck",
+   "speed": 1.04,
+   "pitch": 2,
+   "why": "25; apart from Teddy, Feld, Baek"
+  },
+  "char.earl_poole": {
+   "voice": "am_fenrir",
+   "speed": 0.94,
+   "pitch": -3,
+   "why": "61; apart from Dwayne"
+  },
+  "char.gordon_whitlock": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "pitch": 1,
+   "why": "55; apart from Nick"
+  },
+  "char.gus_wilkie": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": -2,
+   "why": "55; apart from Teddy and Lisle"
+  },
+  "char.hector_villalba": {
+   "voice": "am_fenrir",
+   "speed": 1.0,
+   "pitch": -2,
+   "why": "50; apart from Teddy, Nick, Baek, Augie"
+  },
+  "char.jimmy_brannock": {
+   "voice": "am_fenrir",
+   "speed": 1.0,
+   "pitch": 1,
+   "why": "33; apart from Lonnie and Nick"
+  },
+  "char.luis_navarro": {
+   "voice": "am_fenrir",
+   "speed": 1.0,
+   "pitch": 2,
+   "why": "27; apart from Teddy"
+  },
+  "char.otto_krause": {
+   "voice": "am_fenrir",
+   "speed": 0.94,
+   "pitch": -1.5,
+   "why": "64; apart from Teddy"
+  },
+  "char.ray_bauer": {
+   "voice": "am_fenrir",
+   "speed": 1.02,
+   "pitch": 1.5,
+   "why": "44; apart from Nick, Augie, Teddy"
+  },
+  "char.tina_mercado": {
+   "voice": "af_kore",
+   "speed": 1.04,
+   "pitch": 1,
+   "why": "26; twelve scenes with Delphine (af_heart)"
+  },
+  "char.carmen_arce": {
+   "voice": "af_bella",
+   "speed": 0.94,
+   "pitch": -2,
+   "why": "61; apart from Delphine"
+  },
+  "char.mi_sook_baek": {
+   "voice": "af_bella",
+   "speed": 1.0,
+   "pitch": -1,
+   "why": "38; apart from Delphine"
+  },
+  "char.nora_finch": {
+   "voice": "af_heart",
+   "speed": 1.0,
+   "pitch": 1,
+   "why": "35; apart from Ruth Calloway and Odessa"
   }
  },
  "crowd": {

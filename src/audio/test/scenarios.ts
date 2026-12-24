@@ -93,6 +93,9 @@ export const SCENARIOS: Scenario[] = [
     start: () => ({ x: 58, z: -150, dx: 0, dz: -1 }), walk: 0 },
   { id: 'madison_night', title: 'Flatiron prow north across 23rd St into Madison Square Park, Saturday 1:40 a.m.', clock: { minutes: 1 * 60 + 40, date: '1974-06-22' }, weather: 'clear', traffic: 0.35, peds: 0.15, extra: true,
     start: () => ({ x: 2, z: -6, dx: 0.25, dz: -0.97 }), walk: 1.3 },
+  // The mix check's four minutes at 23rd St and Fifth (tools/audio/mix-check.ts), standing at the Flatiron's prow.
+  ...([['mix_noon', 'Tuesday noon', 12 * 60, '1974-06-25', 0.85, 0.9], ['mix_rush', 'Friday 5:40 p.m.', 17 * 60 + 40, '1974-06-21', 1, 1], ['mix_rain', 'Friday 9:50 p.m., rain', 21 * 60 + 50, '1974-06-21', 0.6, 0.4], ['mix_3am', 'Saturday 3 a.m.', 3 * 60, '1974-06-22', 0.14, 0.04]] as const).map(([id, title, minutes, date, traffic, peds]): Scenario =>
+    ({ id, title: `23rd St and Fifth, ${title}`, clock: { minutes, date }, weather: id === 'mix_rain' ? 'rain' : 'clear', traffic, peds, extra: true, start: () => ({ x: 2, z: -6, dx: 0.25, dz: -0.97 }), walk: 0 })),
   // Walks across district edges (stepping check): into the Garment District at dawn, into the Deuce at night.
   { id: 'walk_into_garment', title: '7th Ave north across W 34th St into the Garment District, 6:40 a.m.', clock: { minutes: 6 * 60 + 40, date: '1974-06-26' }, weather: 'clear', traffic: 0.5, peds: 0.4, extra: true,
     start: (m) => ({ x: m.x('7th Avenue') + 13, z: m.z(33) - 10, dx: 0, dz: -1 }), walk: 2.0 },

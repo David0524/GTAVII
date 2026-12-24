@@ -1,6 +1,7 @@
 {
- "note": "Per-speaker voice overrides for tools/audio/voices.ts. Variants: eSpeak NG m1-m7, f1-f5, klatt-klatt6; pitch 0-99; speed words/min; gap = extra word gap (10 ms units). Re-run npm run audio:voices after editing. aliases: speaker id -> the cast id whose voice it uses (one person, two ids).",
+ "note": "Per-speaker voice overrides for tools/audio/voices.ts. Variants: eSpeak NG m1-m7, f1-f5, klatt-klatt6; pitch 0-99; speed words/min; gap = extra word gap (10 ms units). Re-run npm run audio:voices after editing. aliases: speaker id -> the cast id whose voice it uses (one person, two ids). pronouns: characters whose cast entry has no `pronouns` field and whose description is not clear by count; read from the content, never from a name. Entries with only a variant keep the automatic pitch and speed: they part two people who share a scene (voices.ts --cast).",
  "speakers": {
+    "char.dwayne_little": { "variant": "m7" },
   "char.teddy_arce": {
    "variant": "m2",
    "pitch": 44,
@@ -66,9 +67,96 @@
    "pitch": 30,
    "speed": 150,
    "gap": 2
+  },
+  "char.delroy_tate": {
+   "variant": "m4"
+  },
+  "char.carmen_arce": {
+   "variant": "f3"
+  },
+  "char.dennis_wurtz": {
+   "variant": "klatt3"
+  },
+  "char.sam_feld": {
+   "variant": "m4"
+  },
+  "char.vic_prentiss": {
+   "variant": "m1"
+  },
+  "char.nora_finch": {
+   "variant": "f3"
+  },
+  "char.augustus_kitt": {
+   "variant": "m1"
   }
  },
  "aliases": {
   "shop.krause_hardware.keeper": "char.otto_krause"
+ },
+ "pronouns": {
+  "char.ray_bauer": {
+   "is": "he",
+   "because": "Bounces on his heels; jingles coins in his changer belt"
+  },
+  "char.tina_mercado": {
+   "is": "she",
+   "because": "Lonnie Gage is her cousin. Under threat, she's been passing him the club's meeting times"
+  },
+  "char.vic_prentiss": {
+   "is": "he",
+   "because": "clicks his pen; spoken to as \"Mr. Prentiss\""
+  },
+  "char.marcus_teague": {
+   "is": "he",
+   "because": "Only he and she (Delphine) know; hands behind his back"
+  },
+  "char.gordon_whitlock": {
+   "is": "he",
+   "because": "golf tees in his pocket; hands in his pockets"
+  },
+  "char.maureen_kehoe": {
+   "is": "she",
+   "because": "a briefcase older than her clients; She cross-examined him in 1969"
+  },
+  "char.bondsman_rizzo": {
+   "is": "he",
+   "because": "a .38 he never draws"
+  },
+  "char.ida_lorne": {
+   "is": "she",
+   "because": "a cane she resents"
+  },
+  "char.dr_osei": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.sgt_bauman": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.det_fisk": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.albert_pruss": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.cas_wojcik": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.dutch_galloway": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.sully_garage": {
+   "is": "he",
+   "because": "pronouns field, narrative 288167365"
+  },
+  "char.sgt_greer": {
+   "is": "she",
+   "because": "pronouns field, narrative 288167365"
+  }
  }
 }

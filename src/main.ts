@@ -99,6 +99,7 @@ import { windiness } from './world/gusts';
 import { STEAM_VENTS } from './world/steamVents';
 import { Lightning } from './render/Lightning';
 import { storm, stormy, updateStorm } from './world/storm';
+import { coverOf, type DoorSound } from './engine/audioHooks';
 import { mirrorSky } from './render/WetReflections';
 import { registerSection } from './save/schema';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
@@ -265,7 +266,7 @@ async function main() {
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
   setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps]));
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
-  const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
+  const wetMap = new WetMap(streets), rain = new Rain(quality), shelter = new RainShelter(world.root, heightAt), streetGlow = new StreetGlow(streetLights.userData.lamps); let rainOutside = 1, coverT = 0, coverBusy = false; scene.add(rain.object); const lightning = new Lightning(); scene.add(lightning.object); storm.pinned = params.get('storm') === '1';
   const windblown = new Windblown(streets as unknown as { p: number[]; w: number }[], quality.name === 'low' ? 8 : quality.name === 'medium' ? 16 : 26, () => storefronts.list); if (params.get('wind') !== '0') scene.add(windblown.object);
   weatherParams(params);
   const steam = new Steam(streetLights.userData.lamps, quality.name === 'low' ? 1 : quality.name === 'medium' ? 2 : 4), steamCars: { x: number; y: number; z: number; yaw: number; speed: number }[] = []; steam.enabled = params.get('steam') !== '0';
@@ -396,7 +397,8 @@ async function main() {
       quality: quality.name, physics, scene, input, player, camera: director.gameplay as THREE.PerspectiveCamera, factory: vf, sim,
       gameplay: () => gp?.g ?? null, lead: () => party.activeId,
       parked: () => parkedList,
-      attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb) }, vclass),
+      attachAudio: (v, vclass) => audioGlue?.audio.attachVehicle({ id: v.id, rpm: () => v.rpm, load: () => v.load, speed: () => v.speed, position: () => { const p = v.object.position; return [p.x, p.y, p.z]; }, on: (t, cb) => v.on(t as never, cb), brake: () => (v.brakeLight ? v.physics.input.brake : 0) }, vclass),
+      carDoor: (at, gettingIn) => audioGlue?.carDoor(at, gettingIn),
       // seated (characters 396a88c): setSeat with the hip seat point starts the drive loop and places the root
       seat: (m) => { (body as unknown as { setSeat?: (m: THREE.Matrix4 | null, o?: { hip?: boolean }) => void }).setSeat?.(m, { hip: true }); },
       wheel: (w, steer) => { (body as unknown as { setWheel?: (w: unknown, s: number) => void }).setWheel?.(w, steer); },
@@ -427,7 +429,7 @@ async function main() {
     if (vw) registerWarmup('vehicles', (g, ctx) => vw.call(vf, g, { scene, shadows: false, signal: ctx.signal }));
   }).finally(() => { vehiclesWarmRegistered = true; });
   // ---------------------------------------------------------------- audio (wiring step 7); ?sound=0 leaves it out (?audio= is the audio test scene)
-  const audioGlue = params.get('sound') === '0' ? null : createAudio({ quality: quality.name, streets, sim });
+  const audioGlue = params.get('sound') === '0' ? null : createAudio({ quality: quality.name, streets, sim, gust: () => windblown.gust });
   // audio f2e41f7f: the bark banks of where play starts (the Flatiron prow: commuters, the garment blocks, Chelsea) load
   // during the title, so the first bark isn't the placeholder voice on a slow network (optional until that merge)
   void (audioGlue?.audio as unknown as { preloadBarks?(p: string[]): Promise<void> } | undefined)?.preloadBarks?.(['commuter', 'garment', 'chelsea'])?.catch?.(() => undefined);
@@ -714,6 +716,7 @@ async function main() {
     // hero interior occupancy (sim 8f27893b, interiors 58edfceb): the sim staffs and fills a built hero from its slots
     // and leaves by its street doors; the crowd renderer draws occupants with the street peds
     sim?.setInteriorTier(quality.name === 'low' ? 'low' : quality.name === 'medium' ? 'medium' : 'high');
+    (it as unknown as { onDoor?: Set<(e: DoorSound) => void> }).onDoor?.add((e) => audioGlue?.door(e)); // audio 31, once interiors report their doors
     it.onBuilt.add((id) => { try { sim?.interiorShown(id, it.slots(id) as never, it.streetDoors(id)); } catch (e) { guard.report('occupancy', e); } });
     it.onUnloaded.add((id) => sim?.interiorHidden(id));
     it.onBuilt.add((id, b) => { world.setInteriorLive(id, true); unitsByBuild.set(id, [...new Set(b.cells.flatMap((c) => (c.unit ? [c.unit] : [])))]); });
@@ -1831,6 +1834,8 @@ async function main() {
       if (storm.flash > 0) { const c = wetU.sky.value as THREE.Color, f = storm.flash * 1.5; c.r += 0.78 * f; c.g += 0.86 * f; c.b += f; } // drops, steam and the street's own sheen catch it
       if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; wetMap.update(camera.position.x, camera.position.z, frameCount < 2); }
       if (wet > 0 && frameCount > 1) shelter.update(renderer, camera.position, (x, z, r) => world.stamp(x, z, r));
+      // audio 28: what is over the player's head while it rains, three times a second
+      if (audioGlue && (coverT -= dt) <= 0) { coverT = 0.33; if (!(weather.rain > 0.02) || insideKind || driving?.driving) audioGlue.cover({ amount: 0, kind: 'canvas' }); else if (!coverBusy) { coverBusy = true; const y = player.pos.y; shelter.canopyTops(renderer, player.pos.x, player.pos.z).then((t) => audioGlue.cover(coverOf(t ?? [], y)), () => undefined).finally(() => { coverBusy = false; }); } }
       if (wet > 0 && wetU.ssr.value > 0) streetGlow.update(dt, camera, storefronts.list, lightsOnLevel, light.lightsOn);
       rain.update(rainOutside, wetU.sky.value as THREE.Color, 0.8);
       if (steam.enabled && rainOutside > 0.5) {

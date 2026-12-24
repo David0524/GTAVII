@@ -81,8 +81,10 @@ export class Windblown {
       this.e.set(0, p.yaw, p.roll, 'YXZ'); this.paperMesh.setMatrixAt(n++, this.m.compose(this.at.set(p.x, p.y + Math.abs(Math.sin(p.roll)) * 0.16, p.z), this.q.setFromEuler(this.e), this.one));
     }
     this.segs = all; this.paperMesh.count = n; this.paperMesh.instanceMatrix.needsUpdate = true;
-    const g = gustAt(this.t, eye.x, eye.z, strength); this.lift.value += (Math.min(1, g * (1 - wet * 0.45)) - this.lift.value) * Math.min(1, dt * 1.4);
+    const g = this.gust = gustAt(this.t, eye.x, eye.z, strength); this.lift.value += (Math.min(1, g * (1 - wet * 0.45)) - this.lift.value) * Math.min(1, dt * 1.4);
   }
+  /** the gust at the eye now, 0..1.6 (the sound of the wind follows it) */
+  gust = 0;
   private near: number[] = [];
   private layFlags(eye: THREE.Vector3) {
     let n = 0; const X = new THREE.Vector3(), Z = new THREE.Vector3();

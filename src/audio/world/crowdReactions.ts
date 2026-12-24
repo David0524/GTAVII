@@ -80,7 +80,7 @@ export class CrowdReactions {
     const now = this.env.ctx.currentTime;
     if (e.ambient) { if (now - this.lastAmbient < 20) return; this.lastAmbient = now; } else { if (now - this.lastLine < 4) return; this.lastLine = now; }
     const pool = e.pool.replace(/^barks\./, ''), head: Vec3 = [e.x, this.ground(e.x, e.z) + 1.6, e.z];
-    const FALLBACK: Record<string, string> = { greet_known: 'greet', antagonize: 'complain', fear: 'collision', rain: 'idle', heat: 'idle', brownout: 'idle', night: 'idle' };
+    const FALLBACK: Record<string, string> = { greet_known: 'greet', antagonize: 'complain', rain: 'idle', heat: 'idle', brownout: 'idle', night: 'idle' };
     void (async () => {
       const ok = (await this.bark(pool, e.context!, () => head)) || (FALLBACK[e.context!] ? await this.bark(pool, FALLBACK[e.context!], () => head) : false);
       if (ok) { this.stats.greets++; if (e.ambient) this.stats.ambient++; }

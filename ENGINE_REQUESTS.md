@@ -471,6 +471,43 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Why:** a call waits at most 0.8 s for its voice fragments, then plays the placeholder voice. A voice whose bank isn't resident yet missed that window on its first call; route-check B had one placeholder call out of five. With the preload, all five are stitched and audible.
 - **Fallback:** without it, a voice's first call can be the placeholder; the later calls are stitched.
 
+## From audio: 26. A camera's click, and landlords who speak
+- **Camera:** when a character takes a picture on screen, call `audio.camera('slr', [x, y, z])` (Rita's 35 mm: mirror, shutter, film wound on) or `audio.camera('instant', at)`. Gameplay's `notice` kinds `evidencePhoto` and `photoNothing` already play the instant camera; nothing to do for those. The missions that need the call are Rita's: M05 Contact Sheet, M13 Contact Prints, M08.
+- **Landlords:** gameplay's `bark` with `bark: 'landlord'` carries `speaker` and `text`, and nothing speaks it. Call `audio.say(e.speaker, e.text, <listener position>, { subtitle: false })`. All 24 lines are rendered under exactly that speaker string.
+- **Fallback:** without these, the photos are silent and the landlord is a caption.
+
+## From audio: 27. The stall guard needs the audio update every frame
+- **What:** keep calling `audio.update()` every frame while the game is live (main.ts does), and `audio.suspend()` when a menu holds it (AudioGlue does).
+- **Why:** if a second passes with no update, the audio thread takes it as a freeze and fades to silence. It fades back as soon as updates return. A new game mode that skips the call would go quiet after a second.
+- **Kill switch:** `audio.setStallGuard(false)`.
+
+## From audio: 28. Tell audio when the listener is under an awning
+- **What:** a few times a second (4 Hz is enough; audio eases it), only while it rains and the player is outdoors on foot:
+  `audio.setCover(hit === null ? 0 : 1, kind)`, where `hit = physics.ray(cam.x, cam.y + 0.3, cam.z, 0, 1, 0, 9, player.collider)`. Use the camera position, since that is the listener.
+- **`kind`:** `'canvas'` for an awning (rain drums on it overhead), `'solid'` for a marquee, scaffold or bridge (only quieter). If the ray can't tell them apart, pass `'canvas'` for a hit under 4 m and `'solid'` above.
+- **Please check:** that awnings are in the static colliders on every tier. If they aren't, the ray never hits and nothing changes.
+- **Until it is wired:** nobody hears an awning overhead, and the street rain stays at its open level. Nothing breaks.
+- **Also needed:** `audio.followWeather(weather)`, already on claude/weather-74.
+
+## From audio: 29. Steam vents and crowd umbrellas
+- **Steam, once claude/weather-74 is in:** one line after `audio.load()` resolves, next to `followWeather`:
+  `audio.setSteamVents(STEAM_VENTS, steamAmount)` (both from `src/world/steamVents.ts`). Until then audio plays steam at places with no plume.
+- **Umbrellas, once the crowd has them:** `audio.umbrella(open, [x, y, z])` when a walker near the player opens or shuts one (within about 15 m is enough), and `audio.setUmbrella(open)` for the player's own.
+
+## From audio: 30. More from the player's car in `attachAudio`
+- **What:** in main.ts's `attachAudio`, beside `rpm`, `load` and `speed`, also pass (each optional, each already understood by audio):
+  - `brake: () => <pedal 0..1>`: brake squeal follows the pedal instead of a guess from the car slowing;
+  - `indicator: () => -1 | 0 | 1`: the turn-signal flasher clicks;
+  - `surface: () => 'asphalt' | 'wet' | 'steel' | 'cobble'`: what the wheels are on, if anything knows. Skids and trim rattles already use it; tyre roar by surface comes once it exists.
+- **Nothing to do for crashes:** `on` already passes every vehicle event through, and audio now listens to `impact`, `component`, `engine` and `theft`. If anything else plays a crash or glass sound for the player's car, drop it so it isn't heard twice.
+
+## From audio: 31. Doors: one call when a door moves
+- **What:** `audio.door('open' | 'close' | 'locked', [x, y, z], { material, old, bell, hard })`, the position at the middle of the leaf.
+- **Where:** in `Interiors.update` (interiors' file), where each door's `target` and `open` are worked out: `'open'` when `target` goes 0 to 1; `'close'` when `open` comes back under about 0.02; `'locked'` when the player comes within reach of a locked door (once per approach). A callback like `onBuilt` that main.ts passes to audio would do.
+- **`material`:** `'glass'` for a glazed street door (`DoorOut.glazed && street`), `'metal'` for lofts, basements and fire doors, otherwise `'wood'`. `old: true` for the Corwin, the Arden and tenements; `bell: true` for small shops' street doors.
+- **Cars:** `audio.door('open' | 'close', at, { material: 'car' })` when someone gets in or out.
+- **Footsteps:** nothing needed. `setGround` can go on saying `'concrete'`; audio takes that as "unknown" and looks the surface up.
+
 ## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
 - **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
 - **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):

@@ -18,7 +18,7 @@ async function main() {
   const b = await chromium.launch(); const p = await b.newPage(); await p.goto('http://127.0.0.1:5199/?audio=offline');
   await p.waitForFunction(() => (window as any).__T74AUDIO?.ready);
   const ev = [{ t: T0, play: 'elevator.call', offset: [0.8, 0] }, { t: T0, play: 'elevator.doors', offset: [0.8, 0] }, { t: DING, play: 'elevator.ding', offset: [0.8, 0] }];
-  const res = await p.evaluate((e) => (window as any).__T74AUDIO.render('side_3am', { seconds: 7, still: true, interior: 'apartment_lobby', only: '^elevator\\.', events: e }), ev); // inside, as in the game: entering loads the lift's sounds
+  const res = await p.evaluate((e) => (window as any).__T74AUDIO.render('side_3am', { seconds: 7, still: true, interior: 'apartment_lobby', only: '^elevator\\.', events: e }), ev); // Indoors on purpose: the lift's sounds are in the 'interior' group, which the game loads when the player walks in. Nobody can ride a lift from the street, and starting there tested only that the group wasn't loaded yet.
   await b.close(); await server.close();
   const buf = Buffer.from(res.pcm, 'base64'); const f = new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4);
   const sr = res.sr, n = f.length / 2, L = new Float32Array(n), R = new Float32Array(n); for (let i = 0; i < n; i++) { L[i] = f[i * 2]; R[i] = f[i * 2 + 1]; }

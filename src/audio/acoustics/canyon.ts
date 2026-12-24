@@ -80,6 +80,9 @@ export class CanyonAnalyzer {
     // a few bounces. 0.35 is an empirical scale toward published street-canyon RTs (~0.8-2.5 s).
     let rt60 = Math.max(0.35, Math.min(2.6, (0.161 * V) / A * 0.35));
     let wet = Math.pow(1 - openness, 1.3) * Math.min(0.9, Math.max(0.08, hEff / (W + hEff))) * 0.42 + 0.03;
+    // The sky over the street is where the sound goes, so the build-up falls with the street's width (energy ~ 1 / W): a
+    // side street 20 m across is the reference, an avenue of 31 m is 2 dB quieter (echo-check).
+    wet *= Math.max(0.6, Math.min(1.25, Math.sqrt(20 / Math.max(6, W))));
     const park = g.inPark(x, z);
     const wide = ns ? ns.street.w >= 17 || /Avenue|Broadway/.test(ns.street.n) : false;
     let near = Infinity;
@@ -144,6 +147,12 @@ export const INTERIORS: Record<string, { rt60: number; damp: number; size: numbe
   /** Its main waiting room (60 x 15.7 m under a 14 m coffered ceiling, marble wainscot, oak benches): the coffers and
    *  benches break it up; a long hall's slow flutter between the side walls. Measured mid-band T20 2.8 s. */
   gc_waiting: { rt60: 4.8, damp: 0.38, size: 1.7, predelay: 0.035, wet: 0.5, walls: 8, flutter: 0.15 },
+  /** Penn, 1968: wide and low (about 60 x 30 m under 4 m), terrazzo and glazed tile against an eggcrate ceiling. */
+  penn: { rt60: 1.9, damp: 0.42, size: 1.5, predelay: 0.014, wet: 0.42, walls: 11, flutter: 0.3 },
+  /** Grand Central's lower level: tile and terrazzo ramps under low vaults. */
+  gc_lower: { rt60: 2.4, damp: 0.33, size: 1.4, predelay: 0.014, wet: 0.45, walls: 8, flutter: 0.3 },
+  /** The whispering arches: a ~9 m square of low Guastavino-style tile, hard and small: short, bright, fluttering. */
+  gc_whisper: { rt60: 1.5, damp: 0.22, size: 0.8, predelay: 0.008, wet: 0.36, walls: 4.5, flutter: 0.5 },
   /** Not an interior acoustically: open air above the canyons (no muffling; see OUTDOOR_KINDS). */
   rooftop: { rt60: 0.6, damp: 0.5, size: 1.8, predelay: 0.05, wet: 0.08, walls: 30, flutter: 0 },
 };
