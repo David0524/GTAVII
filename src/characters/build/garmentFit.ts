@@ -258,7 +258,7 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
   } }
   if (g.hung) {
     const N = weldedNormals(Q, g.idx, null); if (performance.now() - tS > SLICE_MS) yield;
-    return { pos: Q, nrm: N, // (its folds are the cloth's own: none generated)
+    return { pos: Q, nrm: N, skin: style.skirt ? skirtSkin(Q, g, body, style.skirt) : undefined, // (its folds are the cloth's own: none generated)
       stats: { ms: performance.now() - t0, pushed: 0, maxPush: 0 } };
   }
   tag('fit: slots/weights');

@@ -81,7 +81,10 @@ def shade(x, nrm, tri, blockers, rays=40, far=0.09):
         out[i] = s / tot if tot > 0 else 1
     return out
 def polyline(d, c): """distance of texel places d (n x 2) to a curve"""; return cKDTree(resample(c, max(2, int(length(c) / 0.0008)))).query(d, workers=-1)[0]
-def save_maps(id, col, nrm, rough):
+def save_maps(id, col, nrm, rough, size=None):
+    """size: the maps' width (a lead's kit 2048; KITTEX=1024 for the kits everybody shares)"""
+    size = size or int(os.environ.get('KITTEX', 2048)); box = lambda a: a if a.shape[0] <= size else a.reshape(size, a.shape[0] // size, size, a.shape[1] // size, *a.shape[2:]).mean((1, 3))
+    col, rough = box(col), box(rough); nrm = box(nrm); nrm = nrm / np.linalg.norm(nrm, axis=2, keepdims=True)
     P = f'{ROOT}/public/characters/rbg/{id}'; f = lambda a: Image.fromarray(np.clip(np.round(a[::-1] * 255), 0, 255).astype(np.uint8)) # (v up)
     f(col).save(P + '_c.webp', quality=92, method=6); f(nrm * 0.5 + 0.5).save(P + '_n.webp', quality=96, method=6); f(np.repeat(rough[..., None], 3, 2)).save(P + '_r.webp', quality=88, method=6)
 def write_kit(tmp, o, meta, parts, uv, hide):
