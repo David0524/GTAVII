@@ -738,8 +738,9 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   // keyed to the window colour so it follows day, dusk and the sodium night. Analytic: no probe, no extra pass
   const upright = float(1).sub(smoothstep(0.3, 0.6, abs(normalWorld.y)));
   const azR = atan(gRv.x, gRv.z), sash = step(0.55, fract(azR.mul(38))).mul(step(0.45, fract(gRv.y.mul(26))));
-  const facing = winG.mul(mix(float(0.22), float(0.42), sash)).mul(mix(float(1), float(0.8), h21(floor(vec2(azR.mul(6), 1.3)))));
-  const reflC = select(gRv.y.greaterThan(0), mix(facing, winG.mul(0.75), smoothstep(0.18, 0.5, gRv.y)), winG.mul(0.1));
+  const streetG = min(winG, vec3(1.52));   // what the pane mirrors: the street as the eye meets it, not the traced rooms' stronger daylight
+  const facing = streetG.mul(mix(float(0.22), float(0.42), sash)).mul(mix(float(1), float(0.8), h21(floor(vec2(azR.mul(6), 1.3)))));
+  const reflC = select(gRv.y.greaterThan(0), mix(facing, streetG.mul(0.75), smoothstep(0.18, 0.5, gRv.y)), streetG.mul(0.1));
   // the authored tint scales the pane (oversight Arden v4: booth panes "flat white cards"): the kit's default glass colour
   // (#9fb0aa) is 1, so untinted panes are as before; a smoky pane darkens its body and, less, its reflection
   // only a clearly darkened tint counts (oversight sweep, 17 Dec): grade value shifts and light tints leave panes exactly as
