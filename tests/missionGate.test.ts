@@ -120,3 +120,13 @@ test('an open side job never keeps the story from beginning: its giver comes, th
   assert.deepEqual(play({ type: 'talk', who: 'char.rita_haines', at: 'loc.p20' }, true), { put: ['char.rita_haines'], offered: 'mission.m', said: ['side.cart: later'], now: 'mission.m', side: 'available' });
   const a = play({ type: 'auto', at: 'loc.p20' }, false); assert.deepEqual([a.now, a.said, a.side], ['mission.m', ['side.cart: later'], 'available']);
 });
+
+test('who waits with a side job of her own steps aside when the scene brings her (M10: two Mrs. Baeks at the shop door)', () => {
+  const gone: string[] = [], put: string[] = [], staged: string[] = [];
+  const m = { id: 'm', title: 'M', number: 10, start: { type: 'auto', at: 'here' }, objectives: [{ id: 'a', type: 'dialogue', script: undefined, place: 'here', text: 'a' }] } as never;
+  const host = { player: () => ({ x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-10' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: () => new Promise(() => {}),
+    staging: () => ({ people: [{ who: 'char.mi_sook_baek' }] }), stage: (l: { who: string }[]) => { staged.push(...l.map((q) => q.who)); return () => {}; } };
+  const rt = new MissionRuntime(host as never, new Places([] as never, new Map(), new Map()), new Map([['m', m]]) as never, [], new Map()) as unknown as { givers: Map<string, { remove(): void; x: number; z: number; who: string }>; begin(m: unknown): void };
+  for (const [id, who] of [['side.a', 'char.mi_sook_baek'], ['side.b', 'char.sam_feld']]) { put.push(who); rt.givers.set(id, { remove: () => { gone.push(who); }, x: 0, z: 0, who }); }
+  rt.begin(m); assert.deepEqual(staged, ['char.mi_sook_baek']); assert.deepEqual(gone, ['char.mi_sook_baek'], 'she, and nobody else'); assert.ok(rt.givers.has('side.b'));
+});

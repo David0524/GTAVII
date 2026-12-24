@@ -483,6 +483,16 @@ export class Driving {
     if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
     const k = this.camInit ? 1 - Math.exp(-dt * (this.talk ? 3 : 6)) : 1;
     this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9) : 1); this.camInit = true;
-    cam.position.copy(this.camPos); cam.lookAt(this.camLook);
+    cam.position.copy(this.camPos); cam.lookAt(this.camLook); this.lens(cam, dt, !!this.talk && speed < 1);
+  }
+  private wide: number | null = null;
+  /** the one who speaks at the car's window fills the picture, not the house behind him (M10: Mr. Baek a hand high on the screen); wide again after it, at once
+   *  when he gets out in the middle of it (dt 0) */
+  lens(cam: THREE.PerspectiveCamera, dt: number, close: boolean) {
+    if (this.wide === null) { if (!close) return; this.wide = cam.fov; }
+    const to = close ? Math.min(this.wide, TALK_FOV) : this.wide, f = dt > 0 ? cam.fov + (to - cam.fov) * (1 - Math.exp(-dt * 4)) : to;
+    cam.fov = Math.abs(f - to) < 0.1 ? to : f; cam.updateProjectionMatrix(); if (!close && cam.fov === to) this.wide = null;
   }
 }
+/** the lens for a talk out of the car, 3 to 6 m off (degrees, vertical) */
+export const TALK_FOV = 30;

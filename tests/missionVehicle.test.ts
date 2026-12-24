@@ -174,3 +174,9 @@ test('the camera behind a car: a sedan as ever, a van, a truck and a bus from ou
     const e = chaseEye({ top, half }, speed); assert.ok(e.back > half + 2, `${name}: ${e.back} m back`); assert.ok(e.roof > top && e.up > e.roof, `${name}: the way back begins over the roof and rises`);
   }
 });
+
+test('a talk out of the car: the lens closes in on who speaks, and is as it was afterwards, and at once when he gets out in the middle of it (M10: Mr. Baek a hand high)', () => {
+  const d = new Driving({ input: { isTouch: false }, player: { pos: { x: 0, z: 0 } }, sim: null, parked: () => [] } as never), cam = { fov: 60, updateProjectionMatrix() {} } as never as import('three').PerspectiveCamera;
+  d.lens(cam, 0.1, false); assert.equal(cam.fov, 60); for (let i = 0; i < 40; i++) d.lens(cam, 0.1, true); assert.equal(cam.fov, 30); for (let i = 0; i < 40; i++) d.lens(cam, 0.1, false); assert.equal(cam.fov, 60);
+  d.lens(cam, 0.1, true); assert.ok(cam.fov < 60); d.lens(cam, 0, false); assert.equal(cam.fov, 60); cam.fov = 72; d.lens(cam, 0.1, false); assert.equal(cam.fov, 72, 'the player\'s own setting is left alone');
+});
