@@ -372,13 +372,14 @@ function vehiclesBeforePoint(S: SimCore, link: number, sPoint: number, margin: n
 
 /** Free road (m) from the start of lane `out` to the first vehicle, looking through short lanes into the
  *  next junction when its light is green (a 3 m stub between two junctions must not hold a car in the box). */
-function roomFrom(S: SimCore, out: number): number {
+function roomFrom(S: SimCore, out: number, eta = 0): number {
   const net = S.net;
   const first = S.occ[out][0];
   if (first) return first.s - first.len / 2;
   const len = net.len[out];
   if (len > 14) return len;
   if (net.laneSignalAt(out, S) === Sig.Red || net.laneSignalAt(out, S) === Sig.Yellow) return len;
+  { const then = net.laneSignal(out, S.t + eta); if (then === Sig.Red || then === Sig.Yellow) return len; } // (nor if it'll have turned by the time I'm there: they stood on a 3 m piece between two lights, across the crosswalk behind them)
   let best = 0;
   for (const c of net.g.links[out].next) {
     const fc = S.occ[c][0];
@@ -529,7 +530,8 @@ const LONG = 7;
 function wideTail(S: SimCore, c: number, long: boolean, wid: number): boolean {
   const net = S.net, a_o = wideOf(S, c);
   for (let i_o = 0; i_o < a_o.length; i_o++) {
-    let nl = net.g.links[a_o[i_o]].next[0] ?? -1, off = 0;
+    const O = net.g.links[a_o[i_o]], M = net.g.links[c]; if (O.turn === Turn.Straight && M.turn === Turn.Straight && O.startArm === M.startArm && Math.abs(net.len[a_o[i_o]] - net.len[c]) < 1.5) continue; // (straight on beside me, lane for lane)
+    let nl = O.next[0] ?? -1, off = 0;
     for (let hop = 0; hop < 2 && nl >= 0; hop++) {
       for (let i_w = 0, a_w = S.occ[nl], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) if ((long || w.len > LONG || (wid >= 2.2 && w.wid >= 2.2)) && off + w.s < w.len / 2 + 1) return true;
       off += net.len[nl]; if (off > 6) break; nl = net.g.links[nl].next[0] ?? -1;
@@ -548,8 +550,10 @@ function canEnter(S: SimCore, v: Vehicle): string {
   if (pathObstructed(S, v, c) || gutterTurnBlocked(S, v, c)) return 'box';
   // don't block the box: room on the exit lane (siren units go: traffic makes way for them)
   if (!v.force && !v.cop?.siren) {
-    let room = roomFrom(S, out);
-    for (let i_w = 0, a_w = S.occ[c], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) if (w !== v) room = Math.min(room, -1); // someone still on my connector: car-following handles, but keep a queue
+    let room = roomFrom(S, out, net.len[c] / 5 + (v.v < 2 ? 2.5 : 1));
+// whoever is still crossing ahead of me on my way takes their share of it; behind one that's rolling I follow on across (waiting
+    // at the line for each car to clear the junction let one through every 4.5 s of green, where a street manages one every 2)
+    for (let i_w = 0, a_w = S.occ[c], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) if (w !== v) room = w.v < 1.5 ? Math.min(room, -1) : room - w.len - 2;
     if (room < v.len + 1.5 && !((S.occ[out][0]?.v ?? 0) >= 3 || (v.waitT > 15 && (S.occ[out][0]?.v ?? 0) >= 1.5 && room >= 4))) return 'box'; // (a long wait behind a queue that's moving: a start of room is enough; a bus never gets a whole bus-length)
   }
   // conflicting movements already in the junction
@@ -557,7 +561,7 @@ function canEnter(S: SimCore, v: Vehicle): string {
   // long vehicles swing wide: keep the neighbouring turn paths clear (either one long), and don't start a
   // turn with someone at the line in the next lane (the rear swings over them; lower id goes first)
   const long = v.len > LONG;
-  for (let i_o = 0, a_o = wideOf(S, c), o = a_o[0]; i_o < a_o.length; o = a_o[++i_o]) for (let i_w = 0, a_w = S.occ[o], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) if (long || w.len > LONG) return 'conflict';
+  for (let i_o = 0, a_o = wideOf(S, c), o = a_o[0]; i_o < a_o.length; o = a_o[++i_o]) for (let i_w = 0, a_w = S.occ[o], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) if (long || w.len > LONG) { const O = net.g.links[o]; if (C.turn === Turn.Straight && O.turn === Turn.Straight && O.startArm === C.startArm) continue; return 'conflict'; } // (both straight on, side by side: neither swings)
   if (!v.cop?.siren && wideTail(S, c, long, v.wid)) return 'conflict';
   if (long && C.turn !== 0) {
     const L = net.g.links[v.link];

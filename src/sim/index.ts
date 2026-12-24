@@ -461,13 +461,14 @@ export class Simulation {
     for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.alive && !p.goal && !p.cop2 && !p.castId && !p.scriptId && p.state !== 'dead' && p.state !== 'external' && !(p.vendor && p.state === 'vendor') && (p.x - S.focus.x) ** 2 + (p.z - S.focus.z) ** 2 > (rP + 20) ** 2) { despawnPed(S, p); S.stats.despawnedP++; }
     // compact
     // (in place, order kept: a filter() per step made new arrays for the crowd and every sidewalk's list)
-    compactAlive(S.vehicles);
+    const nV = S.vehicles.length; compactAlive(S.vehicles);
     let deadP = false; for (let k = 0; k < S.peds.length; k++) if (!S.peds[k].alive) { deadP = true; break; }
     if (deadP) {
       for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (!p.alive) { S.pedById.delete(p.id); if (p.spot >= 0 && S.spotOwner[p.spot] === p.id) S.spotOwner[p.spot] = -1; }
       compactAlive(S.peds);
       S.onWalk.forEach(keepOnEdge); // (forEach, not for-of over entries: a [k, l] array per sidewalk)
     }
+    if (deadP || S.vehicles.length !== nV) buildGrids(S); // (they hold places in these lists: what's put down next in this step looked up the wrong people, and a bus came down on a man crossing)
   }
   private footSeen = new Set<number>();
   private walkSet = new Set<number>();
@@ -516,7 +517,7 @@ export class Simulation {
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       let dy = p.yaw - p.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-      o.yaw = p.pyaw + dy * pa; o.speed = p.v; o.variant = p.variant; o.turnTo = p.faceYaw ?? p.cutTurn ?? p.yawGoal ?? o.yaw;
+      o.yaw = p.pyaw + dy * pa; o.speed = p.state === 'walk' && p.v < 0.7 && p.got < 0.15 && p.v > p.got + 0.2 ? p.got : p.v; o.variant = p.variant; o.turnTo = p.faceYaw ?? p.cutTurn ?? p.yawGoal ?? o.yaw;
       if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;

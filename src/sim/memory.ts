@@ -197,7 +197,7 @@ export class Memory {
     const sp = hyp(pl.vx, pl.vz);
     S.pGrid.query(pl.x, pl.z, 4, (i) => {
       const p = S.peds[i];
-      if (!p || !p.alive || p.cop2 || (p.greetCd ?? 0) > S.t || !['walk', 'loiter', 'vendor', 'waitCross', 'hail', 'waitBus', 'queue'].includes(p.state)) return;
+      if (!p || !p.alive || p.cop2 || (p.greetCd ?? 0) > S.t || !(['walk', 'loiter', 'vendor', 'waitCross', 'hail', 'waitBus', 'queue'].includes(p.state) || (p.state === 'act' && p.forgive && !p.goal && p.scriptId === undefined && !p.regular))) return; // (stopped at a window, he can still say it's all right)
       const dx = pl.x - p.x, dz = pl.z - p.z, d = hyp(dx, dz); if (d > 3.5 || d < 0.3) return;
       p.greetCd = S.t + 45;
       const personal = p.memKind && S.t - (p.memT ?? -1e9) < PERSONAL ? (p.memKind as MemKind) : null;
@@ -207,7 +207,7 @@ export class Memory {
       if (grudge === 3) { context = 'last_straw'; mood = 'furious'; shove = true; p.greetCd = S.t + 20; }
       else if (grudge === 2) { context = 'antagonize'; mood = 'angry'; }
       else if (grudge === 1) { context = 'greet_known'; mood = 'cold'; }
-      else if (p.forgive) { context = 'forgiven'; mood = 'grudging'; p.forgive = false; }
+      else if (p.forgive) { context = 'forgiven'; mood = 'grudging'; }
       else if (personal && WEIGHT[personal] > 0) { context = 'greet_known'; mood = 'grateful'; }
       else if (personal && WEIGHT[personal] < 0) {
         if (S.t - (p.memT ?? -1e9) > 20 && !S.rng.chance(SOUR_CHANCE)) { p.eyesT = S.t + 2; if (p.state === 'walk') p.v *= 0.5; return; } // (most only look, and slow a step)
@@ -219,7 +219,7 @@ export class Memory {
       else if (S.rng.chance(TALK_CHANCE)) { context = 'greet'; mood = S.minute < 11 * 60 ? 'brisk' : 'neutral'; } // most say nothing
       if (!context) return;
       if (!shove && !this.voice()) { p.greetCd = S.t + 6; p.eyesT = S.t + 2; return; } // (enough people talking: a look, and perhaps later)
-      this.greetings++;
+      this.greetings++; if (context === 'forgiven') p.forgive = false; // (once it's been said: not when too many others were talking)
       if (context === 'fear' && p.state === 'walk') p.v *= 0.4; // a hesitation as the player passes
       if (context === 'antagonize' || context === 'greet_known' || context === 'greet') p.yaw = Math.atan2(dx, dz) + Math.PI; // a look at the player
       const recallTag = grudge > 0 ? 'insulted' : !personal ? undefined : personal === 'helped' || personal === 'tipped' ? 'helped' : personal === 'theft' || personal === 'robbed' ? 'robbed' : personal === 'assault' || personal === 'gunfire' || personal === 'killed' || personal === 'knockdown' ? 'violence' : personal === 'insulted' ? 'insulted' : undefined;

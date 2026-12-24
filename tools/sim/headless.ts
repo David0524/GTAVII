@@ -594,6 +594,18 @@ async function main() {
     sim.setCalendar(3, 0); const st = F.started; for (let k = 0; k < 30 / SIM_DT; k++) sim.update(SIM_DT, at); report.racks.sunday = F.started - st;
     if (F.started < 5 || F.delivered < 3 || hit > n * 0.08 || wall > n * 0.01 || report.racks.sunday) problems.push(`garment racks: ${JSON.stringify(report.racks)}`);
   }
+  // nobody walks on the spot: the speed shown against the ground covered, over 4 s (2.9% of walkers before 24 Dec, 0.2% after)
+  {
+    let all = 0, spot = 0;
+    for (const f of [FOCI[0], FOCI[2]]) {
+      const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 100, maxPeds: 300, fetchBinary }); await sim.load(); sim.setClock(17 * 60 + 30);
+      const at = new Map<number, [number, number, number][]>();
+      for (let k = 0; k < 150 / SIM_DT; k++) { sim.setView(f.x + 25, f.z, -1, 0, 60); sim.update(SIM_DT, f); if (k * SIM_DT < 30 || k % 15) continue;
+        for (const p of sim.peds) { if (p.state !== 'walk') { at.delete(p.id); continue; } const h = at.get(p.id) ?? []; h.push([p.x, p.z, p.speed]); if (h.length > 9) h.shift(); at.set(p.id, h); if (h.length < 9) continue;
+          let went = 0, shown = 0; for (let i = 1; i < 9; i++) { went += Math.hypot(h[i][0] - h[i - 1][0], h[i][1] - h[i - 1][1]); shown += h[i][2] * 15 * SIM_DT; } all++; if (shown > 1.2 && went < shown * 0.35) spot++; } }
+    }
+    report.onTheSpot = { pct: +(100 * spot / Math.max(1, all)).toFixed(2), samples: all }; if (spot / Math.max(1, all) > 0.01 || all < 3000) problems.push(`walking on the spot: ${JSON.stringify(report.onTheSpot)}`);
+  }
   // two streams meeting where a newsstand fills the walking strip (gameplay: mission 4 stood still for good at W 37th & 7th): it always comes apart
   {
     const sim = new Simulation({ archetypes: GAME_PEOPLE, simHz: SIM_HZ, seed: SEED, maxVehicles: 30, maxPeds: 450, fetchBinary }); await sim.load(); sim.setObstacles([{ x: -622.12, z: -1142.1, r: 1.5 }]); sim.setClock(8 * 60 + 20);

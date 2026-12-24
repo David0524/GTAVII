@@ -2791,57 +2791,29 @@ traffic that flows.
 
 **vs GTA V / VI / RDR2:** all from memory, not measured. In GTA V people jammed at an obstacle tend to push on the spot or turn back; ours find the way round. Its cabs have no off-duty state that I know of. Where they still lead: turning sideways to squeeze by is a position here, not yet an animation.
 
-## The runner doesn't cut across you
+## Traffic moves better, and nobody walks on the spot
 
-On some seeds the cab-chase runner was caught within 3-8 s of the player jumping out: he turned across their path at the first corner. Now:
+- **Avenues at 17:30** (150 vehicles, own measurement, cars within reach of the camera): 2.4 → 3.7 mph overall, 7th Avenue 4.2.
+  With 70 vehicles 2.5 → 4.8. Target: 7.1 mph (Midtown, 1971). **Not there yet.** Cars across per hour of green with a queue
+  waiting, 7th Avenue around 42nd St: 336 → about 550, where a real lane manages some 1,800.
+- **What held them up:** a truck or bus going straight on stopped the lanes on both sides of it, as if it were turning; a car waited
+  for room beyond the junction although the one ahead was already rolling; people stepped off the curb against the light in front of
+  cars that were about to get green; and people were turned round out of sight at each end of a crosswalk, so they went to and fro
+  across the avenue for minutes.
+- **Still in the way:** Fifth and Broadway near W 23rd run into the edge of the map (four lanes into one), so they will stay slow;
+  on 7th it is queues beyond the junction, people in front of turning cars, and red (44% of the time).
+- **Walking on the spot:** 2.9% of walkers moved their legs without getting anywhere (stuck behind someone standing); now 0.3%.
+  In the gate as `onTheSpot` (limit 1%).
+- **A bus came down on a man crossing.** Whenever someone far off was removed, the list of who is where was wrong for the rest of
+  that step, so new cars and people were placed without seeing who was there. An old fault, now fixed.
+- **Police:** a patrol car coming back from the wrong side of the road looks beside it first (it swung into a cab).
+- **Chases:** a chase car shut in at a light no longer rocks to and fro behind the cars; it leans on the horn until they let it out.
+- **Forgiven means said:** someone who forgives the player tells them, also when others were talking at that moment.
 
-- **He looks along the first 45 m of each way out** and works out how near someone running straight at him would get. A way that swings back in front of them loses to any
-  that doesn't; if every way is bad, he takes the widest gap.
-- **Boxed in, he also considers the long crosstown blocks.** He used to see only the next 170 m, so with traffic on the crossing ahead his one idea was to turn back.
-- **People give way to someone sprinting.** He used to share every shove equally with those waiting at the corner, and it held him to about 2 m/s.
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's traffic flows more freely than ours because there is far less of it and
+hardly anyone on its crosswalks; ours is denser and slower than the real avenue. Behind them: flow. Ahead: people and cars that
+really wait for one another at the corner.
 
-Caught after, on 69 seeds: 63 s at the soonest, 80 s at the latest (before, three of the first 30 seeds were under 8 s). The gate's limit is now 30 s (was 8). The test's player runs straight at him; one who
-reads the street and cuts corners will do better.
-
-**vs GTA V / RDR2:** their runners mostly follow a set route. Ours picks his way by where you are, so it differs every time.
-
-## Cars steer
-
-Cars used to slide sideways with the nose straight ahead, both changing lanes and at the kerb.
-
-- **The body points where it's going**, in the views only; the sim's own heading is still the lane's.
-- **A lane change takes about 27 m of driving** (it was a fixed 2.2 s, even standing still), and is finished by the stop line. A car starts one only with room to roll across.
-- **Cabs come in to the kerb while still rolling** and stop with the wheels by it, or beside the parked cars where there's no gap. They used to stop in the lane, then slide 2 m.
-- Two older flaws came up and are fixed: cars leaving the same lane to opposite sides didn't see each other, and a car changing lanes at the edge of the map stood still for a moment.
-
-| | before | now |
-|---|---|---|
-| Moving more than 5 degrees off the nose (cars above 2 m/s) | 13-15% of the time | about 1% |
-| Sideways slides while stopped at the kerb (5 minutes) | about 1,100 steps | 0 |
-| Steepest angle in a lane change, typical | 0 | 11 degrees |
-
-Still open: in thick traffic a car can be caught halfway across by the queue and stand over two lanes. After 8 s held like that it still eases over without rolling.
-
-**vs GTA V:** its cars have real front-wheel steering and suspension. Ours follow the path and turn the body to match, which looks right from the sidewalk; the front wheels
-themselves don't turn yet.
-
-## A cart that shut the sidewalk
-
-Gameplay's M26 tail stopped arriving. Replayed from the Hotel Corwin along W 31st by Broadway, he failed 11 times in 12 at busy hours. A hot-dog cart and the man behind it filled the whole
-1.5 m walking strip on that side street, and everyone behind them stood there for good, ordinary walkers too. It could happen before, but the packed-corner change made it far more
-common. Vendors now set up only where there's room to pass behind them (about one stall in forty was somewhere too narrow). He now arrives in every replay (18 on the final code, in 225-282 s). If a crowd
-still stops a tailed man for 12 s within 25 m of a point on his route, that counts as reaching it. The gate walks this route on every seed.
-
-**vs RDR2:** its tails are scripted walks through a crowd that is kept clear of them. Ours goes through the same street as everyone else, so the street itself has to work.
-
-## Room to change lanes, and ambulances
-
-- **A car starts a lane change only with room on the other side:** 14 m behind a slow car, 9 m otherwise. Held up for 6 s or more before a turn it must make, its own length and a metre will do.
-- **Drivers let a siren through better.** A cab pulling in to the kerb leaves the gutter free. Drivers near a siren move over at once. If the unit is stuck, the car boxed in ahead of it may
-  change lanes, and a double-parked driver runs back and pulls off.
-
-First unit to an off-peak call by the Flatiron, 60 runs or more each: 65 s at worst before the cars learned to steer, 34 s now; the average is about 18 s in both.
-
-Still open: in thick traffic about 2-3% of car time is spent stopped partway across, and a car held like that for 8 s still eases over without rolling (roughly 0.4% of car time).
-
-**vs GTA V:** its traffic mostly stops dead for sirens. Here drivers make room by where they are, as New York drivers do.
+**State of the test gate for this push (work in progress):** seeds 7 and 23 pass. Seed 1974 fails two mission-car checks: a chase car
+entering a junction beside a cab jumps to and fro and overlaps it by 1.1 m (an older fault, not from this push), and the man being
+tailed is held 8.6 s by people planted in his way (limit 8). Both are next.
