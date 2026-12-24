@@ -61,7 +61,7 @@ import { createInteriors, type Interiors } from './interiors';
 import { Driving, parkedId } from './engine/Driving';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
-import type { MissionRuntime } from './mission/MissionRuntime';
+import type { MissionRuntime, SavedMission } from './mission/MissionRuntime';
 import { GpuPasses } from './engine/debug/GpuPasses';
 import { warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted, ShadowWarmer, setShadowWarmer, queueShadowWarm } from './render/warmup';
 import { Bench, type BenchCase } from './engine/debug/Bench';
@@ -334,6 +334,7 @@ async function main() {
   /** each companion spawn: asked/shown times (performance.now ms) or the error (the first-hour bot and perf read __T74.companionLog) */
   const companionLog: { id: string; asked: number; shown?: number; error?: string }[] = [];
   let missions: MissionRuntime | null = null;
+  let savedMission: SavedMission | null = null;
   let keepClearT = 0, keepClearKey = '';
   let randomEvents: ReturnType<typeof bindRandomEvents> | null = null;
   let randomT = 0;
@@ -631,11 +632,14 @@ async function main() {
       }
       party.switchTo(s.party.activeCharacter); spawnLeadBody();
       narrativeState = s.narrative;
+      savedMission = null; missions?.loaded(null); // the 'mission' section, restored after this, says where it was
       const a = party.active.at;
       player.teleport(a.x, a.y, a.z, a.heading); player.active = false; // re-activates once colliders exist there
       orbit.snap(a, a.heading);
     },
   });
+  // the running mission's objective; a save from before this section has none and starts its mission again
+  saves.provideSection({ name: 'mission', capture: () => missions?.capture() ?? null, restore: (d) => { savedMission = d as SavedMission | null; missions?.loaded(savedMission); } });
   // ---------------------------------------------------------------- gameplay core (wiring step 6)
   let gp: GameplayGlue | null = null;
   const pendingPay: [string, number][] = []; // mission pay before gameplay loaded (paid in on bind)
@@ -1633,6 +1637,7 @@ async function main() {
         return () => { ac.abort(); clearInterval(tick); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
       },
     });
+    if (savedMission) missions.loaded(savedMission); // Continue can load the save before this exists
     loadReport.mark('missions');
   });
   if (!skipTitle) mode = 'photo';

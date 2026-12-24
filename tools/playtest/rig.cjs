@@ -40,7 +40,7 @@ fs.mkdirSync(OUT, { recursive: true });
     open: (qs = QS) => p.goto(base + (qs ? '?' + qs : ''), { waitUntil: 'commit' }),
     /** text on the page a player could read, and the buttons */
     text: () => ev(() => document.body.innerText.replace(/\s*\n\s*/g, ' | ').slice(0, 2500)),
-    click: async (re, n = 0) => { const b = p.getByText(new RegExp(re, 'i')).nth(n); const x = await b.boundingBox({ timeout: 4000 }); if (!x) throw new Error('not on screen: ' + re); await p.mouse.click(x.x + x.width / 2, x.y + x.height / 2); return x; },
+    click: async (re, n = 0) => { const b = p.getByText(new RegExp(re, 'i')).nth(n); const x = await b.boundingBox({ timeout: 15000 }); if (!x) throw new Error('not on screen: ' + re); await p.mouse.click(x.x + x.width / 2, x.y + x.height / 2); return x; },
     tap: async (k, s = 0.15) => { await p.keyboard.down(k); await sleep(s); await p.keyboard.up(k); },
     /** hold keys for s seconds of the game's own frames (dt is capped, so wall time runs ahead of the game here) */
     hold: async (ks, s) => { ks = [].concat(ks); for (const k of ks) await p.keyboard.down(k); await sleep(s); for (const k of ks.reverse()) await p.keyboard.up(k); },
