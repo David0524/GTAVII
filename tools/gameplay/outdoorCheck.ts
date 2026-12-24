@@ -24,7 +24,7 @@ const W = process.cwd(), imp = (f: string) => import(pathToFileURL(path.join(W, 
 const bin = (f: string) => { const b = fs.readFileSync(path.join(W, 'public/data', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
 const { Physics } = await imp('src/physics/Physics.ts'), { readChunk } = await imp('src/shared/chunkFormat.ts'), { buildChunk } = await imp('src/world/meshBuilder.ts'), { setTerrainData, heightAt } = await imp('src/shared/terrain.ts');
 const { setOpeningsIndex, edgeOpenings, unitDoorNear, unitFloorsIn } = await imp('src/world/openings.ts'), { decodeIndex, unitDoor } = await imp('src/interiors/indexFormat.ts'), { HERO_CHILDREN } = await imp('src/interiors/heroChildren.ts');
-const { createCastStage } = await imp('src/engine/CastStage.ts'), { frameSide } = await imp('src/engine/sceneFrame.ts'), { peopleFor, speakersOf } = await imp('src/mission/staging.ts'), { placeStreetLights } = await imp('src/world/StreetLights.ts');
+const { createCastStage } = await imp('src/engine/CastStage.ts'), { frameSide } = await imp('src/engine/sceneFrame.ts'), { peopleFor, speakersOf } = await imp('src/mission/staging.ts'), { placeStreetLights, lampsOf } = await imp('src/world/StreetLights.ts');
 const { Places } = await imp('src/mission/places.ts'), { MissionRuntime, leadAt } = await imp('src/mission/MissionRuntime.ts'), { Simulation } = await imp('src/sim/index.ts'), { subwayStairBoxes } = await imp('src/world/StreetFurniture.ts');
 type V = { x: number; y: number; z: number };
 interface Person { who: string; pose?: string; spot?: string }
@@ -53,6 +53,7 @@ const doors = new Map<string, { x: number; z: number }>(); for (const b of idx.b
 const home = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, vehicleId: null, interior: null };
 const rt = new MissionRuntime({ player: () => home, state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), clock: () => ({ minutes: 840, date: '1974-06-26' }), room: (id: string) => { const d = doors.get(HERO_CHILDREN[id] ?? id); return d ? { ...d, exact: true } : null; } } as never, places, new Map(), interiors, recs) as { where(r?: string): { x: number; z: number; name: string } | null; placeBefore(m: Def, i: number): string | undefined };
 
+const parks = read('public/data/parks.json'), at2 = (q: number[]) => ({ x: q[0], z: q[1] }), benches = parks.benches.map(at2), lamps = [...lampsOf(placeStreetLights(streets)), ...parks.lamps.map(at2)];
 /** how much room each kind of thing takes on the sidewalk, from its middle (m): the game's own figures (world/StreetFurniture obstacles) */
 const SIZE_OF: Record<string, number> = { hydrant: 0.22, meter: 0.15, callbox: 0.25, trash: 0.35, mailbox: 0.4, payphone: 0.7, newsstand: 1.5, busstop: 0.15 }, BODY = 0.25;
 const items = read('public/data/furniture.json'), furniture: [string, number, number, number][] = [...items.items.filter((q: [string]) => SIZE_OF[q[0]]), ...items.signals.map((q: number[]) => ['signal pole', q[0], q[1], 0])]; SIZE_OF['signal pole'] = 0.2;
@@ -76,7 +77,7 @@ async function check(m: Def, o: Obj, i: number, st: { place?: string; mode?: str
     bad.clear(); const a0 = (side + 0.5) * Math.PI / 2, px = at.x + Math.sin(a0) * 40, pz = at.z + Math.cos(a0) * 40, pl: V = { x: px, y: heightAt(px, pz) + 0.15, z: pz };
     const turned = new Map<string, THREE.Object3D>(), acts = new Map<string, string>(), stage = createCastStage({ ready: () => true, player: () => pl, inside: () => false, road: (x: number, z: number) => heightAt(x, z), ground, slots: () => [], cellSpot: () => null, streetDoors: () => [], clear: () => true,
       spawn: async (who: string) => ({ object: turned.set(who, new THREE.Object3D()).get(who)!, setDowned() {}, update() {}, dispose() {}, act(name: string) { acts.set(who, name); }, lookAt() {}, setSeat() {} }), bind: () => ({ down: false, release() {} }),
-      ...(spots ? { street: spots } : {}) } as never);
+      ...(spots ? { street: spots } : {}), benches: () => benches, lamps: () => lamps } as never);
     stage.stage(people, at, null); for (let k = 0; k < 3; k++) { stage.update(0.1); await new Promise((r) => setImmediate(r)); }
     const all = people.map((p) => ({ p, q: stage.where(p.who) as V | null })); for (const a of all) if (!a.q) bad.add(`nobody|${n(a.p.who)} gets no place`);
     const there = all.filter((a): a is { p: Person; q: V } => !!a.q);
@@ -90,7 +91,7 @@ async function check(m: Def, o: Obj, i: number, st: { place?: string; mode?: str
       if (p.pose === 'lean' && acts.get(p.who) !== 'lean_wall') say(`  ${w} is to lean (${p.spot ?? 'no word where'}): no wall near, he stands`); else if (p.pose === 'lean') { const yaw = turned.get(p.who)!.rotation.y, bx = -Math.sin(yaw), bz = -Math.cos(yaw); if (ray(q.x, q.y + 1.1, q.z, bx, 0, bz, 0.6) === null && !carAt({ ...q, x: q.x + bx * 0.4, z: q.z + bz * 0.4 }, cars)) bad.add(`lean|${w} leans on nothing (${p.spot ?? 'no word where'})`); }
     }
     if (there.length) {
-      const far = Math.min(...there.map((a) => Math.hypot(a.q.x - at.x, a.q.z - at.z))); if (far > 20) bad.add(`far|${Math.round(far)} m from ${at.name}`);
+      const far = Math.min(...there.map((a) => Math.hypot(a.q.x - at.x, a.q.z - at.z))); if (far > (people.some((p) => /\bbench\b/i.test(p.spot ?? '')) ? 38 : 20)) bad.add(`far|${Math.round(far)} m from ${at.name}`);
       const from: V[] = []; for (const a of there.slice(0, 1)) for (const r of [1.4, 2, 2.6]) for (let k = 0; k < 16; k++) { const x = a.q.x + Math.sin(k * Math.PI / 8) * r, z = a.q.z + Math.cos(k * Math.PI / 8) * r, y = ground(x, z, a.q.y + 1.8), s = { x, y: y ?? 0, z }; if (y === null || Math.abs(y - a.q.y) > 0.35 || thingAt(s) || carAt(s, cars) || there.some((b) => Math.hypot(b.q.x - x, b.q.z - z) < 0.6)) continue; from.push(s); }
       if (!from.length) bad.add(`apart|nowhere to stand within 3 m of ${n(there[0].p.who)}`);
       else for (const a of there) { const near = from.filter((s) => Math.hypot(s.x - a.q.x, s.z - a.q.z) <= 3.5); if (!near.length) continue; const ok = near.filter((s) => { const g = frameSide(ray, s, a.q, 0); return g.clear && g.arm >= 0.6; }).length; if (ok / near.length < 0.5) bad.add(`lens|${n(a.p.who)} is mostly out of the picture`); }

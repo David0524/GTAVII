@@ -34,7 +34,7 @@ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './en
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
-import { frameSide, inFull } from './engine/sceneFrame';
+import { arrivalYaw, frameSide, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
@@ -71,7 +71,7 @@ import { createInteriors, type Interiors } from './interiors';
 import { Driving, parkedId } from './engine/Driving';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
-import type { MissionRuntime } from './mission/MissionRuntime';
+import type { MissionRuntime, SavedMission } from './mission/MissionRuntime';
 import { GpuPasses } from './engine/debug/GpuPasses';
 import { warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted, ShadowWarmer, setShadowWarmer, queueShadowWarm } from './render/warmup';
 import { Bench, type BenchCase } from './engine/debug/Bench';
@@ -234,7 +234,8 @@ async function main() {
   // vegetation 3: the parks' acorn globes join the field (kind 2, dim and warm), after the street lamps so lamp ids
   // (lampSpots' exclusion) are unchanged; Parks or vegetation's ParkDressing draws the fixtures themselves
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
-  setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps]));
+  const outdoorLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
+  setLampGrid(buildLampGrid(outdoorLamps));
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
@@ -346,6 +347,7 @@ async function main() {
   /** each companion spawn: asked/shown times (performance.now ms) or the error (the first-hour bot and perf read __T74.companionLog) */
   const companionLog: { id: string; asked: number; shown?: number; error?: string }[] = [];
   let missions: MissionRuntime | null = null;
+  let savedMission: SavedMission | null = null;
   let keepClearT = 0, keepClearKey = '';
   let randomEvents: ReturnType<typeof bindRandomEvents> | null = null;
   let randomT = 0;
@@ -654,11 +656,14 @@ async function main() {
       }
       party.switchTo(s.party.activeCharacter); spawnLeadBody();
       narrativeState = s.narrative;
+      savedMission = null; missions?.loaded(null); // the 'mission' section, restored after this, says where it was
       const a = party.active.at;
       player.teleport(a.x, a.y, a.z, a.heading); player.active = false; // re-activates once colliders exist there
       orbit.snap(a, a.heading);
     },
   });
+  // the running mission's objective; a save from before this section has none and starts its mission again
+  saves.provideSection({ name: 'mission', capture: () => missions?.capture() ?? null, restore: (d) => { savedMission = d as SavedMission | null; missions?.loaded(savedMission); } });
   // ---------------------------------------------------------------- gameplay core (wiring step 6)
   let gp: GameplayGlue | null = null;
   const pendingPay: [string, number][] = []; // mission pay before gameplay loaded (paid in on bind)
@@ -767,7 +772,13 @@ async function main() {
         x.g.on('wasted', () => M.fail('Wasted')); x.g.on('arrested', () => M.fail('Arrested')); // the respawn itself is below, mission or not
         // stealth objectives: detected → the objective's onSpotted (fail unless it says otherwise); a bluff is
         // offered as a choice (talk your way out / give it up) until narrative scripts bluff dialogue
-        x.g.on('tackle', (e: { target: string | null; hit: boolean }) => { if (e.hit && e.target && e.target === tackling.id) tackling.hit = true; });
+        // he goes for him: up to the man's back, both hands on it (characters' shove_run, the touch 0.2 s in), then two stumbling steps; a miss is the
+        // same run with nobody at the end of it
+        x.g.on('tackle', (e: { target: string | null; hit: boolean; run?: { yaw: number; touchIn: number; speed: number; after: number } }) => {
+          if (driving?.driving) return; const r = e.run ?? { yaw: player.heading, touchIn: 0.2, speed: 4, after: 2 }, act = (n: string) => void (body as { play?(n: string, o?: object): Promise<void> }).play?.(n, { blendIn: 0.08 })?.catch?.(() => undefined);
+          player.rushTo(r.yaw, r.speed, r.touchIn, e.hit ? r.after : r.speed * 0.6, e.hit ? 1.1 : 0.8, e.hit && e.target ? () => { const q = (x.g as unknown as { actors?: Map<string, { pos(): [number, number, number] }> }).actors?.get(e.target!)?.pos(); return q ? { x: q[0], z: q[2] } : null; } : null); tackleAct = { name: e.hit ? 'shove_run' : 'stumble', t: e.hit ? r.touchIn - 0.2 : r.touchIn, play: act };
+        });
+        x.g.on('notice', (e: { kind: string; target?: string }) => { if (e.kind !== 'tackleLanded' || !e.target) return; if (e.target === tackling.id) tackling.hit = true; if (e.target.startsWith('ped:')) (crowd as unknown as { pushedForward?(id: number): void } | null)?.pushedForward?.(Number(e.target.slice(4))); });
         x.g.on('stealth', (e: { kind: string; resolution?: string }) => {
           if (e.kind !== 'spotted') return;
           if (e.resolution === 'detected') M.fail('Spotted');
@@ -1244,9 +1255,12 @@ async function main() {
     player: () => player.pos, road: (x, z) => heightAt(x, z),
     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
     street: streetSpots((x, y, z, dx, dy, dz, len) => physics.ray(x, y, z, dx, dy, dz, len, player.collider), thingsOnSidewalk),
+    benches: () => parks.benches, lamps: () => outdoorLamps,
   });
   /** the man a mission has the player chasing, for gameplay's tackle */
   const tackling: { id: string | null; hit: boolean } = { id: null, hit: false };
+  /** the player's part of a tackle, due in `t` game seconds */
+  let tackleAct: { name: string; t: number; play(n: string): void } | null = null;
   let openChoice: ((id: string | null) => void) | null = null;
   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
@@ -1666,6 +1680,7 @@ async function main() {
       payLead,
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
+      setWeather: (w) => { worldClock.weather = w; },
       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
       stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return frameSide(ray, player.pos, at, orbit.yaw).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
@@ -1744,6 +1759,7 @@ async function main() {
     });
     // the objective before a scene gets it ready (UI prepareScene), so the cut has nothing left to load
     uiEvents.on('objective', () => { const a = missions?.active, n = a?.def.objectives[a.idx + 1]; if (a && n?.type === 'dialogue' && n.script) ui.prepareScene(a.def.id, n.id, n.script); });
+    if (savedMission) missions.loaded(savedMission); // Continue can load the save before this exists
     loadReport.mark('missions');
   });
   if (!skipTitle) mode = 'photo';
@@ -1774,13 +1790,45 @@ async function main() {
     const key = `${a!.def.id}#${a!.idx}`; if (desk.key !== key) { desk.key = key; desk.at = castStage.deskAt(room); }
     return desk.at && Math.hypot(desk.at.x - player.pos.x, desk.at.z - player.pos.z) < 4 ? desk.at : null;
   };
+  const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider);
+  /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
+  type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
+  const call = { key: '', at: null as { x: number; y: number; z: number } | null, t: 0, who: null as Caller | null };
+  /** the telephone nearest to him in the rooms that are up, on his floor (interiors mark every one: 'payphone') */
+  const phoneBy = (r: number) => {
+    let best: { x: number; y: number; z: number } | null = null, bd = r;
+    for (const L of (interiors as unknown as { live?: Map<string, { matrix: THREE.Matrix4; built: { markers?: { type: string; x: number; y: number; z: number }[] } }> } | null)?.live?.values() ?? []) for (const m of L.built.markers ?? []) {
+      if (m.type !== 'payphone') continue; const v = new THREE.Vector3(m.x, m.y, m.z).applyMatrix4(L.matrix), d = Math.hypot(v.x - player.pos.x, v.z - player.pos.z); if (Math.abs(v.y - player.pos.y - 0.6) < 1.4 && d < bd) { bd = d; best = { x: v.x, y: v.y, z: v.z }; }
+    }
+    return best;
+  };
+  const onCall = (dt: number) => {
+    const a = missions?.active, o = a?.def.objectives[a.idx], on = !!o && a!.busy && o.type === 'dialogue' && /\bphone\b/i.test(o.text ?? '') && !missions!.scenePartner && !driving?.driving && uiRef.ui?.state === 'play', key = on ? `${a!.def.id}#${a!.idx}` : '';
+    if (key !== call.key) {
+      if (call.who) { call.who.stopAct?.('phone'); call.who.attachProp?.(null, 'hand_r'); call.who = null; }
+      call.key = key; call.t = 0; call.at = on ? phoneBy(6) : null; orbit.calling = !!call.at;
+      if (call.at) { // up to it, on the side he comes from and can stand on: open floor at arm's length
+        const q = call.at, from = Math.atan2(player.pos.x - q.x, player.pos.z - q.z); let to: { x: number; z: number } | null = null;
+        for (const r of [0.6, 0.75, 0.95]) for (const k of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6]) {
+          if (to) break; const x = q.x + Math.sin(from + k) * r, z = q.z + Math.cos(from + k) * r, down = physics.ray(x, player.pos.y + 1, z, 0, -1, 0, 1.6, player.collider), dx = x - player.pos.x, dz = z - player.pos.z, L = Math.hypot(dx, dz);
+          if (down !== null && Math.abs(1 - down) < 0.12 && [0.25, -0.25].every((e) => { const g = physics.ray(x + e, player.pos.y + 1, z + e, 0, -1, 0, 1.6, player.collider); return g !== null && Math.abs(1 - g) < 0.12; }) && (L < 0.3 || physics.ray(player.pos.x, player.pos.y + 0.6, player.pos.z, dx / L, 0, dz / L, L, player.collider) === null)) to = { x, z };
+        }
+        if (to && Math.hypot(to.x - player.pos.x, to.z - player.pos.z) > 0.25) player.guideTo([to], 4);
+      }
+    }
+    if (!call.at || call.who) return;
+    if ((call.t += dt) > 0.3 && !player.guided) { const w = body as unknown as Caller; call.who = w; w.act?.('phone'); w.attachProp?.('phone_handset', 'hand_r', RECEIVER.at, RECEIVER.turn); }
+  };
+  /** the receiver in his fist, one end at the ear and the other at the mouth in the 'phone' act (measured on the body, tests/phoneCall.test.ts) */
+  const RECEIVER = { at: [0.022, 0.045, -0.012], turn: [0.3, -0.9, 0.7] } as const;
   const frameSpeaker = (dt: number) => {
-    const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : atDesk(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
+    onCall(dt);
+    const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? castStage.where(who!) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? null; if (!at) return;
-    const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < 0.5 || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
+    const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
-    orbit.talking = L < 6; player.heading = turn(player.heading, to, 3);
-    if (orbit.sinceLooked < (at === desk.at && missions?.active?.def.objectives[missions.active.idx]?.type === 'wait' ? 0.4 : 2)) return; // (the wait at the desk is over in two seconds)
+    orbit.talking = L < (insideWhere ? 12 : 6); // (in a room across it too: Dwayne spoke from six metres off, and Teddy was a head behind a bolt of cloth) player.heading = turn(player.heading, to, 3);
+    if (orbit.sinceLooked < (at === call.at || at === desk.at && missions?.active?.def.objectives[missions.active.idx]?.type === 'wait' ? 0.4 : 2)) return; // (the wait at the desk is over in two seconds)
     // far enough round that a man at arm's length stands beside him in the picture and not behind him; on the side, and as far round, as there is
     // room for the lens (against the lobby wall it showed the sofa next to her)
     if (framed.who !== (who ?? 'glance')) { framed.bad.length = 0; framed.tight = 0; }
@@ -1788,7 +1836,7 @@ async function main() {
     framed.tight = orbit.debug.arm < 1.3 && Math.abs(Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw))) < 0.2 ? framed.tight + dt : 0;
     if (framed.tight > 0.6 && framed.bad.length < 5) { framed.bad.push(framed.k); framed.tight = 0; framed.t = 0; }
     if (framed.who !== (who ?? 'glance') || (framed.t -= dt) <= 0) {
-      const best = frameSide((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at, orbit.yaw, framed.bad).k;
+      const best = at === call.at ? phoneSide(aroundHim, player.pos, at).k : frameSide(aroundHim, player.pos, at, orbit.yaw, framed.bad).k;
       Object.assign(framed, { who: who ?? 'glance', t: framed.bad.length ? 1e9 : 2, k: best });
     }
     const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.12) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8);
@@ -1801,7 +1849,7 @@ async function main() {
     if (driving?.driving) return;
     if (!sim?.occupants.length || !insideWhere) return;
     if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
-    const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || a.busy));
+    const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || o?.type === 'wait' || a.busy)); // (a wait: the clerk's 'Room's nine dollars' was still up while the stick-up man had his gun on Teddy)
     if (!l) return;
     const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean; emotion?: string }): Promise<void> } | undefined;
     if (A?.say) void A.say(l.speaker, l.text, l.at, { subtitle: false, emotion: l.emotion }).catch(() => undefined);
@@ -1827,7 +1875,7 @@ async function main() {
       return ins ? elevatorBanks(interiors, ins.interiorId, (f) => !!(narrativeState.flags as Record<string, unknown>)[f]) : [];
     },
     player: () => player.pos,
-    teleport: (x, y, z, h) => { player.teleport(x, y, z, h); orbit.snap(player.pos, h); },
+    teleport: (x, y, z, h) => { player.teleport(x, y, z, h); orbit.snap(player.pos, arrivalYaw(aroundHim, player.pos, h)); }, // (he came out with the car's doors at his back, the lens in his neck: he was not in his own picture)
     freeze: (f) => { elevFrozen = f; },
     fade: (a) => { elevFade.style.opacity = String(a); },
     choose: (prompt, choices) => new Promise((resolve) => uiEvents.emit('choices', { prompt, choices, resolve })),
@@ -1956,6 +2004,7 @@ async function main() {
       // paused: world frozen, camera holds
     } else if (mode === 'onfoot') {
       const inCar = !!driving?.driving;
+      if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
       physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
       const rp = player.renderPos(physics.alpha);
@@ -2019,7 +2068,7 @@ async function main() {
           const mk = ins ? interiors!.markers(ins.interiorId) : [];
           const home = isHome(ins, party.activeId, HOMES);
           if (home !== restAtHome) { restAtHome = home; gp?.g.setContext({ atHome: home }); }
-          if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
+          if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot?.kind === 'wait' && missions?.active) restSpot = null; /* nobody waits an hour in the middle of a job; the chair by the Arden's door took E from the door (M23) */ if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
           // a shop's door on foot, out of a job's way (board 16): "Go in" opens its counter (shops.json, all 11)
           // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
           const ctr = !elevPrompt && !inCar && !missions?.active && ins ? nearestCounter(mk as never, player.pos) : null;

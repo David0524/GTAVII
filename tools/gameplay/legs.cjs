@@ -6,7 +6,7 @@
  * What is not a player's hand: the camera is turned by script once a frame (a mouse would do it), and the car is driven by
  * the sim (AI-driven: streets, lights and traffic as any cab, no jump).
  */
-module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
+module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null }) {
   /** the pilot in the page: picks the way each frame and turns the camera to it; the keys are pressed from outside */
   const install = async () => { await ev((src) => { window.__sidewalk ??= (0, eval)(`(${src})`); }, require('./sidewalk.cjs').toString()); return ev(() => {
     if (window.__pilot) return true;
@@ -22,14 +22,14 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
     /** indoors: round the furniture, as anybody would. A search over the floor, 0.35 m apart, on what the physics world says is bare floor;
      *  the points to walk by, or null when there is no way (a shut door) */
     A.way = (t, R = 1) => {
-      const P = T.player.pos, G = 0.35, c = T.player.collider, key = (i, j) => i * 4096 + j, floor = (x, y, z) => { const d = T.physics.ray(x, y + 1.6, z, 0, -1, 0, 2.2, c); return d === null ? null : y + 1.6 - d; };
+      const P = T.player.pos, deep = t.y !== undefined && Math.abs(t.y - P.y) > 1.5, G = deep ? 0.5 : 0.35, c = T.player.collider, /* with another floor to reach (a ramp down under a bridge), a spot is told from the one above it */ key = (i, j, y) => (i * 4096 + j) * 32 + (deep ? Math.max(0, Math.min(31, Math.round((y - P.y) / 2.2) + 16)) : 0), floor = (x, y, z) => { const d = T.physics.ray(x, y + 1.6, z, 0, -1, 0, 2.2, c); return d === null ? null : y + 1.6 - d; };
       const free = (x, y, z) => { const f = floor(x, y, z); if (f === null || Math.abs(f - y) > 0.3) return null; for (const [a, b] of [[0.27, 0], [-0.27, 0], [0, 0.27], [0, -0.27]]) { const q = floor(x + a, f, z + b); if (q === null || Math.abs(q - f) > 0.3) return null; } return f; };
       let y0 = floor(P.x, P.y, P.z) ?? P.y; if (Math.abs(y0 - P.y) > 0.4) y0 = P.y;
-      const open = [[0, 0, 0, y0]], less = (a, b) => open[a][0] < open[b][0], swap = (a, b) => { const q = open[a]; open[a] = open[b]; open[b] = q; }, put = (e) => { open.push(e); let k = open.length - 1; while (k && less(k, (k - 1) >> 1)) { swap(k, (k - 1) >> 1); k = (k - 1) >> 1; } }, take = () => { const top = open[0], e = open.pop(); if (open.length) { open[0] = e; for (let k = 0; ;) { let m = k; for (const c of [2 * k + 1, 2 * k + 2]) if (c < open.length && less(c, m)) m = c; if (m === k) break; swap(k, m); k = m; } } return top; }, seen = new Map([[key(2048, 2048), { g: 0, from: null, i: 0, j: 0, y: y0 }]]), h = (i, j) => Math.hypot(P.x + i * G - t.x, P.z + j * G - t.z) / G; let end = null, near = null, nd = 1e9, n = 0;
-      while (open.length && n++ < 24000) {
-        const [, i, j, y] = take(); const me = seen.get(key(i + 2048, j + 2048)); if (me.done) continue; me.done = true;
-        const d = h(i, j) * G; if (d < nd) { nd = d; near = me; } if (d < Math.max(0.4, R * 0.8)) { end = me; break; }
-        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const I = i + a, J = j + b, k = key(I + 2048, J + 2048), g = me.g + Math.hypot(a, b), was = seen.get(k); if (was && was.g <= g) continue; const f = was ? was.y : free(P.x + I * G, y, P.z + J * G); if (f === null) continue; seen.set(k, { g, from: me, i: I, j: J, y: f }); put([g + h(I, J), I, J, f]); }
+      const open = [[0, 0, 0, y0]], less = (a, b) => open[a][0] < open[b][0], swap = (a, b) => { const q = open[a]; open[a] = open[b]; open[b] = q; }, put = (e) => { open.push(e); let k = open.length - 1; while (k && less(k, (k - 1) >> 1)) { swap(k, (k - 1) >> 1); k = (k - 1) >> 1; } }, take = () => { const top = open[0], e = open.pop(); if (open.length) { open[0] = e; for (let k = 0; ;) { let m = k; for (const c of [2 * k + 1, 2 * k + 2]) if (c < open.length && less(c, m)) m = c; if (m === k) break; swap(k, m); k = m; } } return top; }, seen = new Map([[key(2048, 2048, y0), { g: 0, from: null, i: 0, j: 0, y: y0 }]]), h = (i, j) => Math.hypot(P.x + i * G - t.x, P.z + j * G - t.z) / G; let end = null, near = null, nd = 1e9, n = 0;
+      while (open.length && n++ < (deep ? 90000 : 24000)) {
+        const [, i, j, y] = take(); const me = seen.get(key(i + 2048, j + 2048, y)); if (!me || me.done) continue; me.done = true;
+        const d = h(i, j) * G + (deep ? Math.abs(y - t.y) * 4 : 0); if (d < nd) { nd = d; near = me; } if (d < Math.max(0.4, R * 0.8)) { end = me; break; }
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const I = i + a, J = j + b, f0 = deep ? free(P.x + I * G, y, P.z + J * G) : 0; if (f0 === null) continue; const k = key(I + 2048, J + 2048, f0), g = me.g + Math.hypot(a, b), was = seen.get(k); if (was && was.g <= g) continue; const f = deep ? f0 : was ? was.y : free(P.x + I * G, y, P.z + J * G); if (f === null) continue; seen.set(k, { g, from: me, i: I, j: J, y: f }); put([g + h(I, J), I, J, f]); }
       }
       if (!end && nd < 2.5 && near) { const x = P.x + near.i * G, z = P.z + near.j * G, L = Math.hypot(t.x - x, t.z - z) || 1; if (T.physics.ray(x, near.y + 1.5, z, (t.x - x) / L, 0, (t.z - z) / L, Math.max(0.1, L - 0.2), c) === null) end = near; } if (!end) return null; const pts = []; for (let q = end; q; q = q.from) pts.unshift(P.x + q.i * G, P.z + q.j * G); return pts.length >= 4 ? pts : null; };
     let last = null; const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -38,7 +38,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
       const P = T.player.pos, t = typeof A.target === 'function' ? A.target() : A.target; if (!t) return;
       if (last) { const m = Math.hypot(P.x - last.x, P.z - last.z); if (m < 5) { A.path += m; A.moved += m; } } last = { x: P.x, z: P.z };
       A.d = Math.hypot(t.x - P.x, t.z - P.z); if (A.d < A.radius && (t.y === undefined || Math.abs(t.y - P.y) < 2)) { A.done = true; return; }
-      const r = T.ui?.model?.route?.pts, routed = A.useRoute && !A.arrived && r && r.length >= 4 && A.d > 14 && Math.hypot(r[r.length - 2] - t.x, r[r.length - 1] - t.z) < 60, near = !A.pts && A.d < 32 && !T.interiors?.inside(P.x, P.y, P.z) && (A.nearT ?? 0) < (T.gameplay?.g?.time ?? 0) ? ((A.nearT = (T.gameplay?.g?.time ?? 0) + 3), (A.pts = A.way(t, Math.max(A.radius, 0.6)))) : null, q = A.pts ? ahead(A.pts, P.x, P.z, 0.9) : routed ? (Math.hypot(r[r.length - 2] - P.x, r[r.length - 1] - P.z) < 5 && (A.arrived = true), window.__sidewalk(A.street ??= {}, P, r, up)) : [t.x, t.z];
+      const r = T.ui?.model?.route?.pts, routed = A.useRoute && !A.arrived && r && r.length >= 4 && A.d > 14 && Math.hypot(r[r.length - 2] - t.x, r[r.length - 1] - t.z) < 60, near = !A.pts && A.d < 32 && !T.interiors?.inside(P.x, P.y, P.z) && (A.nearT ?? 0) < (T.gameplay?.g?.time ?? 0) ? ((A.nearT = (T.gameplay?.g?.time ?? 0) + 3), (A.pts = A.way(t, Math.max(A.radius, 0.6)))) : null, q = A.pts ? ahead(A.pts, P.x, P.z, T.interiors?.inside(P.x, P.y, P.z) ? 0.5 : 0.9) /* indoors close along the way: with 0.9 m he cut the corner onto the Arden's back stairs and never got through the opening beside them (M23 o2) */ : routed ? (Math.hypot(r[r.length - 2] - P.x, r[r.length - 1] - P.z) < 5 && (A.arrived = true), window.__sidewalk(A.street ??= {}, P, r, up)) : [t.x, t.z];
       A.q = q; const want = Math.atan2(-(q[0] - P.x), -(q[1] - P.z)), now = T.gameplay?.g?.time ?? 0; let yaw = want;
       if (now < A.turnUntil) yaw = want + A.turn; // backing out of a corner
       else if (!A.pts) for (const o of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.45, -1.45, 1.9, -1.9]) { const a = want + (A.side < 0 ? -o : o); if (clear(P, a, Math.min(1.7, Math.max(0.6, A.d)))) { yaw = a; if (o) A.side = Math.sign(o) * (A.side < 0 ? -1 : 1); break; } }
@@ -52,11 +52,12 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
     await install(); budget ??= Math.max(420, Math.round(1.5 * Math.hypot(t.x - (await where()).x, t.z - (await where()).z))); // the time a long way takes: Delroy stands 940 m off as the crow flies, and 420 s ran out 101 m before him
     await draw(false); const g0 = await gameT(), w0 = Date.now();
     await ev(([q, r, u]) => { const A = window.__pilot, P = window.__T74.player.pos; Object.assign(A, { on: true, target: q, radius: r, path: 0, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: u, pts: null, street: null, nearT: 0, arrived: false }); if (window.__T74.interiors?.inside(P.x, P.y, P.z)) A.pts = A.way(q, r); }, [t, radius, route]);
-    await p.keyboard.down('KeyW'); let tr = 0, shift = false, tG = g0, stuck = 0, S = null;
+    await p.keyboard.down('KeyW'); let tr = 0, shift = false, tG = g0, stuck = 0, S = null, seenT = g0, seenAt = Date.now();
     try {
       while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 4000) {
         await sleep(400); if (stop && await stop()) return { ok: true, early: true, path: Math.round((await ev(() => window.__pilot.path)) ?? 0), s: Math.round((await gameT()) - g0) };
-        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved, people: (() => { const T = window.__T74, P = T.player.pos, y = T.orbit.yaw, fx = -Math.sin(y), fz = -Math.cos(y); for (const q of T.sim?.peds ?? []) { const dx = q.x - P.x, dz = q.z - P.z, a = dx * fx + dz * fz; if (a > -0.5 && a < 11 && Math.abs(dx * fz - dz * fx) < 2) return true; } return false; })() }; }); if (process.env.BOT_TRACE && Date.now() - tr > 5000) { tr = Date.now(); console.log('  trace', JSON.stringify(await ev(() => { const A = window.__pilot, P = window.__T74.player.pos; return [+P.x.toFixed(0), +P.y.toFixed(1), +P.z.toFixed(0), 'to', +A.d.toFixed(0), 'path', +A.path.toFixed(0), 'side', A.street?.walk ?? 0, 'piece', A.street?.at ?? '-', A.pts ? 'way' : '', 'aim', (A.q ?? []).map((v) => +v.toFixed(0)), 'route', (window.__T74.ui?.model?.route?.pts ?? []).slice(0, 14).map((v) => +v.toFixed(0))]; }))); } if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
+        S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved, people: (() => { const T = window.__T74, P = T.player.pos, y = T.orbit.yaw, fx = -Math.sin(y), fz = -Math.cos(y); for (const q of T.sim?.peds ?? []) { const dx = q.x - P.x, dz = q.z - P.z, a = dx * fx + dz * fz; if (a > -0.5 && a < 11 && Math.abs(dx * fz - dz * fx) < 2) return true; } return false; })() }; }); if (process.env.BOT_TRACE && Date.now() - tr > 5000) { tr = Date.now(); console.log('  trace', JSON.stringify(await ev(() => { const A = window.__pilot, P = window.__T74.player.pos; return [+P.x.toFixed(0), +P.y.toFixed(1), +P.z.toFixed(0), +(window.__T74.gameplay?.g?.time ?? 0).toFixed(1), window.__T74.screen ?? '', 'to', +A.d.toFixed(0), 'path', +A.path.toFixed(0), 'side', A.street?.walk ?? 0, 'piece', A.street?.at ?? '-', A.pts ? 'way' : '', 'aim', (A.q ?? []).map((v) => +v.toFixed(0)), 'route', (window.__T74.ui?.model?.route?.pts ?? []).slice(0, 14).map((v) => +v.toFixed(0))]; }))); } if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
+        { const now = await gameT(); if (now !== seenT) { seenT = now; seenAt = Date.now(); } else if (stopped && Date.now() - seenAt > 15000) { await p.keyboard.up('KeyW'); await stopped(`${S.d.toFixed(0)} m to go`); await p.keyboard.down('KeyW'); await draw(false); seenAt = Date.now(); } }
         const far = run && S.d > 18 && !S.people; /* nobody runs people over: ten reports of assault on the way to Delroy */ if (far !== shift) { shift = far; await p.keyboard[far ? 'down' : 'up']('ShiftLeft'); }
         const g = await gameT(); if (g - tG > 3) { if (S.moved < 0.8) { stuck++; const way = await ev((k) => { const A = window.__pilot; A.turn = (k % 2 ? 1 : -1) * (1.7 + 0.3 * (k % 4)); A.turnUntil = window.__T74.gameplay.g.time + 1 + 0.5 * (k % 4); A.side = k % 2 ? 1 : -1; if (A.pts || A.d < 17 || A.arrived) { A.pts = A.way(A.target, A.radius); A.nearT = 0; } else A.street = null; if (A.pts && k % 3) A.turnUntil = 0; return !!A.pts; }, stuck); if (way !== true) await tap('Space'); if (stuck > 14) return { ok: false, why: `stuck ${S.d.toFixed(1)} m short`, path: Math.round(S.path) }; } await ev(() => { window.__pilot.moved = 0; }); tG = g; }
       }
@@ -65,6 +66,8 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
   };
 
   /** The elevator to the floor at height `y`, as a player takes it: to its doors, E, the floor in the list. */
+  /** down or up on foot, by the ramps and stairs of the house, when there is one way without a shut door */
+  const onFoot = async (pt) => { const n = await ev((t) => { const A = window.__pilot, w = A?.way?.(t, 1.5); return w ? w.length / 2 : 0; }, pt); return n > 0; };
   const ride = async (y) => {
     const bank = await ev((y) => { const T = window.__T74, P = T.player.pos; let best = null; for (const b of T.elevators?.d?.banks?.() ?? []) { const near = (h) => b.stops.reduce((bi, s, i) => (Math.abs(s.y - h) < Math.abs(b.stops[bi].y - h) ? i : bi), 0), from = near(P.y), to = near(y), r = b.d / 2 + 0.7, x = b.x - Math.sin(b.yaw) * r, z = b.z - Math.cos(b.yaw) * r, d = Math.hypot(x - P.x, z - P.z); if (Math.abs(b.stops[to].y - y) < 2 && (!best || d < best.d)) best = { x, z, d, from, to, label: String(b.stops[to].label), toY: b.stops[to].y, n: b.stops.length }; } return best; }, y);
     if (!bank) return { ok: false, why: 'no elevator here that goes there' }; if (bank.from === bank.to) return { ok: true };
@@ -88,11 +91,14 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
   /** Out of whatever building he is in, by its street door. */
   const goOut = async () => {
     let w = await where(); if (!w.in) return { ok: true }; const door = await ev((id) => { const T = window.__T74, d = T.interiors.streetDoors(id), P = T.player.pos; return d.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0] ?? null; }, w.in.id); if (!door) return { ok: false, why: 'no street door' };
-    let note = ''; if (Math.abs(door.y - w.y) > 2) { const r = await ride(door.y); if (!r.ok) return r; note = r.note ?? ''; }
+    const inId = w.in.id; let note = ''; if (Math.abs(door.y - w.y) > 2) { const r = await ride(door.y); if (!r.ok) return r; note = r.note ?? ''; }
     const a = await walkTo({ x: door.x, z: door.z }, { radius: 0.8, budget: 90, run: false, route: false }); if (!a.ok) return { ok: false, why: `the way out: ${a.why}` };
     if ((await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null)) === 'door') { await tap('KeyE'); await sleep(3000); }
     w = await where(); if (w.in) { const out = await ev((id) => { const e = window.__T74.interiors.entrance(id); return e ? { x: e.x, z: e.z } : null; }, w.in.id); if (out) await walkTo(out, { radius: 0.9, budget: 30, run: false, route: false }); }
-    return (await where()).in ? { ok: false, why: 'could not get out of the door' } : { ok: true, note };
+    if ((await where()).in) return { ok: false, why: 'could not get out of the door' };
+    // and out of the doorway onto the sidewalk: from inside its recess nobody on the street is to be seen (M4: he walked into its side)
+    const step = await ev(([d, id]) => { const T = window.__T74, e = T.interiors.entrance(id); if (!e) return null; const L = Math.hypot(e.x - d.x, e.z - d.z); if (L < 0.3) return null; return { x: e.x + (e.x - d.x) / L * 2.2, z: e.z + (e.z - d.z) / L * 2.2 }; }, [door, inId]); if (step) await walkTo(step, { radius: 0.9, budget: 12, run: false, route: false });
+    return { ok: true, note };
   };
 
   /** Into a room by its street door, and to its floor. */
@@ -111,7 +117,7 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
     }
     for (let i = 0; i < 20 && !(await roomPoint(ref)); i++) await sleep(1000);
     const pt = await roomPoint(ref); if (await inRoom(ref)) return { ok: true, path, s, note }; if (!pt) return { ok: false, why: 'the building has no such room', path };
-    if (Math.abs(pt.y - (await where()).y) > 2) { const r = await ride(pt.y); if (!r.ok) return { ...r, path }; note += r.note ?? ''; }
+    if (Math.abs(pt.y - (await where()).y) > 2) { await install(); if (await onFoot(pt)) note += 'down or up on foot; '; else { const r = await ride(pt.y); if (!r.ok) return { ...r, path }; note += r.note ?? ''; } }
     const w = await walkTo(pt, { radius: 1.5, budget: 90, run: false, route: false, stop: () => inRoom(ref) }); path += w.path ?? 0; s += w.s ?? 0;
     return (await inRoom(ref)) ? { ok: true, path, s, note } : { ok: false, why: `inside, but not in the room (${w.why ?? 'walked to its middle'})`, path };
   };

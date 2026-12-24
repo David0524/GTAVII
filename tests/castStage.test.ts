@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { createCastStage, holdUpSpot, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { benchNear, createCastStage, holdUpSpot, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
 import { peopleFor } from '../src/mission/staging';
 
 /** a street: roadway for |x| < 6, sidewalks 0.15 m up out to 10, buildings 20 m high beyond */
@@ -117,4 +117,15 @@ test('the spot at the desk has room behind it for the camera, where there is any
   const clear = (a: { x: number; z: number }, b: { x: number; z: number }) => { for (let t = 0; t <= 1.15; t += 0.05) if (pillar(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)) return false; return true; };
   const s = createCastStage({ ready: () => true, player: () => ({ x: -3, y: 0, z: 2 }), road: () => 0, ground: (x, z) => (x > 1 ? 1 : pillar(x, z) ? 3 : 0), slots: () => [desk], streetDoors: () => [{ x: -6, y: 0, z: 3 }], inside: () => true, clear, spawn: async () => { throw new Error('nobody'); }, bind: () => ({ down: false, release() {} }) });
   const q = s.deskSpot('interior.x')!, L = Math.hypot(q.x - 2, q.z), back = { x: q.x + (q.x - 2) / L * 1.9, z: q.z + q.z / L * 1.9 }; assert.ok(q.x < 1 && L < 3, JSON.stringify(q)); assert.ok(clear(q, back), `a pillar at his back: ${JSON.stringify(q)}`); assert.deepEqual(s.deskAt('interior.x'), { x: 2, y: 0, z: 0 });
+});
+
+test('he was placed facing the player a street away: as the player comes up from another side, he turns to him', async () => {
+  const r = rig(); r.player.z = 60; r.s.stage([{ who: 'char.a', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(); const o = r.bodies.get('char.a')!.o, p = o.position;
+  const off = () => { const w = Math.atan2(r.player.x - p.x, r.player.z - p.z) - o.rotation.y; return Math.abs(Math.atan2(Math.sin(w), Math.cos(w))); };
+  Object.assign(r.player, { x: p.x, z: p.z - 20 }); await r.tick(30); assert.ok(off() > 1, 'not from 20 m'); r.player.z = p.z - 4; await r.tick(30); assert.ok(off() < 0.1, `off by ${off()}`);
+});
+
+test('a scene at a bench takes the lit one, not the nearest in the dark', () => {
+  const benches = [{ x: 10, z: 0 }, { x: 24, z: 0 }, { x: 60, z: 0 }], lamps = [{ x: 27, z: 0 }, { x: 61, z: 0 }];
+  assert.equal(benchNear(benches, lamps, { x: 0, z: 0 })?.x, 24); assert.equal(benchNear(benches, [], { x: 0, z: 0 })?.x, 10); assert.equal(benchNear(benches, lamps, { x: 200, z: 0 }), null);
 });

@@ -755,9 +755,12 @@ export class CrowdRenderer {
       void ch.animator.play(action, { blendIn: 0.15 }).then(() => { if (p && st.near === ch) ch.holdProp(null); }).catch(() => {});
     }
   }
+  /** somebody has just been pushed over from behind (gameplay's tackle): he goes down on his front, however slowly he walked */
+  pushedForward(id: number) { this.pushed.set(id, this.clock); }
+  private readonly pushed = new Map<number, number>();
   /** Off their feet: forward from a run (onto the front), else as before. What they hold falls: near, onto the ground; further off it is just gone */
   private knockDown(id: number, st: AgentState) {
-    st.prone = Math.hypot(st.vx, st.vz) >= RUN_FALL; const ch = st.near;
+    const pushed = this.pushed.get(id); this.pushed.delete(id); st.prone = Math.hypot(st.vx, st.vz) >= RUN_FALL || (pushed !== undefined && this.clock - pushed < 1); const ch = st.near;
     ch?.dropCarried([st.vx, 0, st.vz]); st.dropped = true;
     if (!ch || !st.prone) { this.trigger(id, 'fall_down'); return; }
     st.oneShot = { action: 'fall_down', until: this.clock + VENDOR_ONE_SHOTS.fall_down.seconds, start: this.clock };
