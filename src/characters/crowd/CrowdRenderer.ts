@@ -148,8 +148,13 @@ export function stateAction(kind: string, a: AgentView): { crowd: string; near: 
   return null;
 }
 
+/** What someone with a bag in the right hand does: nobody smokes or hails with a briefcase before their face (they stand); under an umbrella, eating
+ *  or drinking the bag is put away (`tuck`) */
+const RIGHT_BAG = new Set(['briefcase', 'shoppingBag', 'paperBag', 'umbrella']);
+export const withBag = (crowd: string | undefined, bag: boolean): 'no' | 'tuck' | null => (!bag || !crowd ? null : /^(smoke|hail)$/.test(crowd) ? 'no' : /^(walk_umb|idle_umb|walk_eat|walk_sip)$/.test(crowd) ? 'tuck' : null);
+
 interface Template {
-  /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number; /** the baked body holds something */ holds?: boolean; /** its body in the shadow batch, and how much taller or shorter it is */ shadow?: number; shadowScale?: number;
+  /** the baked mid body (bakedPool.ts), also in lods */ baked?: Template['lods'][number]; /** its shape in the batch (crowdBatch.ts) */ shape?: number; /** the baked body holds something */ holds?: boolean; /** in the right hand: a bag */ bag?: boolean; /** its body in the shadow batch, and how much taller or shorter it is */ shadow?: number; shadowScale?: number;
   archetype?: string;
   index: number; appearance: Appearance; outfit: Outfit; kind: string;
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
@@ -395,6 +400,7 @@ export class CrowdRenderer {
   /** open umbrellas in the batch, by cloth; where each template's fist is in each frame of its umbrella clips; the atlas's one frame at rest */
   private umbrellas: number[] = []; private grips = new Map<number, { f0: number; xyz: Float32Array }>(); private restFrame = -1;
   private umbrellaAt(id: number, x: number, y: number, z: number) { const s = this.umbrellas; if (s.length) this.batch!.push(s[hash2(id, 0x0b) % s.length], x, y, z, (hash2(id, 7) % 628) / 100, this.restFrame, this.restFrame, 0, 1); }
+  private does(T: Template, a: AgentView) { const r = stateAction(T.kind, a); return r && withBag(r.crowd, !!T.bag) === 'no' ? null : r; }
   private umbrellaOf(a: AgentView, T: Template, f0: number, f1: number, t: number) {
     const g = this.grips.get(T.index); if (!g) return; const at = (f: number, c: number) => g.xyz[(T.frameBase + f - g.f0) * 3 + c], m = (c: number) => at(f0, c) + (at(f1, c) - at(f0, c)) * t, w = a.yaw + this.yawOff, s = Math.sin(w), k = Math.cos(w), x = m(0), z = m(2);
     this.umbrellaAt(a.id, a.x + x * k + z * s, a.y + m(1), a.z + z * k - x * s);
@@ -555,7 +561,7 @@ export class CrowdRenderer {
     }
     const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
     const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
-    const T: Template = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
+    const T: Template = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, bag: r.outfit.props.some((p) => RIGHT_BAG.has(p)), kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
     if (sp.bare) this.waiting.set(sp.i, T); else this.templates[sp.i] = T;
     if (r.skirt && this.poolIdx.has(sp.i)) this.skirts.set(sp.i, r.skirt); // (joinPool gives the template its baked body)
     this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
@@ -936,12 +942,12 @@ export class CrowdRenderer {
           // continuous vendor/customer states (one-shots are started by trigger())
           // falling: the fall plays out before the lying pose takes over
           // (it hands over to lying a moment before it ends: a clip fades back to standing over its last 0.2 s)
-          const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until - 0.25 ? st.nearAction ?? '' : onTheirFront(st.hold ?? stateAction(T.kind, a)?.near ?? '', st.prone);
+          const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until - 0.25 ? st.nearAction ?? '' : onTheirFront(st.hold ?? this.does(T, a)?.near ?? '', st.prone);
           if (want !== (st.nearAction ?? '')) {
             if (st.nearAction) st.near.animator.stop();
             if (want) void st.near.animator.play(want, { loop: !want.startsWith('get_up') && want !== 'pick_up', blendIn: want === 'get_up_prone' ? 0.2 : 0.3 }).catch(() => {});
             st.nearAction = want;
-            st.near.holdProp(propFor(want, a.carry));
+            st.near.holdProp(propFor(want, a.carry)); if (T.bag && !st.dropped) st.near.setCarried(!/^(umbrella|eat_walk|sip_walk)$/.test(want));
           }
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
           // the head turns to whoever the sim says (not lying down, falling or getting up)
@@ -970,7 +976,7 @@ export class CrowdRenderer {
       const off = TD.clipOff[cD];
       const fp = cc.loop ? st.phase * cc.frames : Math.min(st.phase, 1) * (cc.frames - 1), f0 = Math.floor(fp) % cc.frames, f1 = cc.loop ? (f0 + 1) % cc.frames : Math.min(f0 + 1, cc.frames - 1);
       if (inBatch) {
-        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped ? 1 + EMPTY_HANDS : 1)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
+        if (this.batch!.push(T.shape!, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), st.dropped || withBag(c.name, !!T.bag) === 'tuck' ? 1 + EMPTY_HANDS : 1)) { mid++; if (a.umbrella && c.name.endsWith('_umb')) this.umbrellaOf(a, T, off + f0, off + f1, fp - Math.floor(fp)); if (this.shadowBatch && T.shadow !== undefined) this.shadowBatch.push(T.shadow, a.x, a.y, a.z, a.yaw + this.yawOff, TD.frameBase + off + f0, TD.frameBase + off + f1, fp - Math.floor(fp), T.shadowScale!); } else { culled++; this.stats.overflow++; }
         continue;
       }
       let lod = own ? T.baked! : TD.lods[isMid ? 0 : 1];
@@ -1038,7 +1044,7 @@ export class CrowdRenderer {
       const i = idx(st.prone && st.oneShot.action === 'fall_down' ? 'fall_run' : VENDOR_ONE_SHOTS[st.oneShot.action].crowd);
       if (i >= 0) { if (i !== st.clip) st.clip = i; st.phase = Math.min(0.999, (this.clock - st.oneShot.start) / T.clips[i].cycle); return i; }
     } else if (st.oneShot) st.oneShot = null;
-    const va = st.hold ? { crowd: HOLD_CROWD[st.hold], near: st.hold } : stateAction(T.kind, a);
+    const va = st.hold ? { crowd: HOLD_CROWD[st.hold], near: st.hold } : this.does(T, a);
     if (va?.crowd && idx(va.crowd) >= 0) name = onTheirFront(va.crowd, st.prone);
     else if (a.speed > 0.15 && !/sit|lean|cower/.test(s)) {
       name = a.speed < 1.05 ? 'walk_slow' : a.speed < 1.55 ? 'walk' : a.speed < 2.4 ? 'walk_brisk' : a.speed < 4.8 ? 'run' : 'sprint';
@@ -1046,7 +1052,7 @@ export class CrowdRenderer {
     } else {
       const map: [RegExp, string][] = [[/argu|fight|shout/, 'argue'], [/talk|chat|convers/, 'talk'], [/smok/, 'smoke'], [/read|paper/, 'read'], [/sit|stoop|bench/, 'sit'], [/lean|loiter|wait/, (a.variant & 1) ? 'lean' : 'idle'],
         [/hail|cab|taxi/, 'hail'], [/cower|panic|hide/, 'cower'], [/rubber|watch|gawk|look/, 'rubberneck'], [/wave|turn_back|block|barric/, 'wave_off'], [/push|cart/, 'push']];
-      name = map.find(([r]) => r.test(s))?.[1] ?? ((a.variant % 4 === 0) ? 'idle_heat' : 'idle');
+      name = map.find(([r, n]) => r.test(s) && withBag(n, !!T.bag) !== 'no')?.[1] ?? ((a.variant % 4 === 0) ? 'idle_heat' : 'idle');
     }
     let i = idx(name);
     // an action this template didn't bake (CORE_CLIPS + a share of the rest): the nearest it has

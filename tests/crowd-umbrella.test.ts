@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLOTHS, TINTS, umbrellaMesh } from '../src/characters/crowd/umbrella';
 import { CROWD_SET, CORE_CLIPS } from '../src/characters/crowd/bake';
-import { stateAction } from '../src/characters/crowd/CrowdRenderer';
+import { stateAction, withBag } from '../src/characters/crowd/CrowdRenderer';
 
 test('an umbrella is small, upright, closed over the head and faces outward', () => {
   const m = umbrellaMesh(1), n = m.pos.length / 3; let top = -9, wide = 0;
@@ -18,4 +18,8 @@ test('people under an umbrella hold it, walking or standing, and drop the pose t
   const at = (speed: number, state = 'walk') => stateAction('general', { id: 1, x: 0, y: 0, z: 0, yaw: 0, speed, state, archetype: 'npc.commuter', variant: 0, umbrella: true } as never);
   assert.equal(at(1.3)?.crowd, 'walk_umb'); assert.equal(at(0)?.crowd, 'idle_umb'); assert.equal(at(3.5), null); assert.equal(at(0, 'down')?.crowd, 'down');
   for (const c of ['walk_umb', 'idle_umb']) { assert.ok(CORE_CLIPS.has(c)); assert.ok(CROWD_SET.some((d) => d.name === c)); }
+});
+test('a bag in the right hand never goes to the face', () => {
+  assert.equal(withBag('smoke', true), 'no'); assert.equal(withBag('hail', true), 'no'); assert.equal(withBag('walk_sip', true), 'tuck'); assert.equal(withBag('walk_umb', true), 'tuck');
+  assert.equal(withBag('smoke', false), null); assert.equal(withBag('walk', true), null); assert.equal(withBag(undefined, true), null);
 });
