@@ -2,7 +2,7 @@
 
 Compared with local 9.3.4 (ea523d31). WebGL2, SwiftShader, New Game, dialogue + walk, no profiler, no per-draw logging. Runs interleaved, one machine, 12-23 and 12-24. Tool: `tools/perf/gate.py`. Frame times here are software drawing and only compare builds with each other.
 
-**Status: no verdict; the main-thread figures below are in doubt (12-24, 11:40 UTC).** `budget.ts` left its timing hooks on while it measured the loop, and they probably cost more on 9.4. Profiles without hooks show script time about level at 14:00 (44 / 49 -> 52 / 45 ms a frame) and Herald Square (37 / 27 -> 37 / 31), and higher at 22:00 (36 / 32 -> 59 / 44). A direct test is running. The build budget is cleared: about 1 ms, and `?buildbudget=0` saves nothing. The sprint-freeze fix is in be4d3a18 (9.4.1).
+**Status: High does not pass.** The main thread takes 46-70% longer than 9.3.4 when GPU work is left out (limit +10%); see "Main thread without GPU work". The loop CPU rows in the first table hide it: 9.3.4 spent 25-30 ms a frame there in GL calls, against 7 ms on 9.4. The sprint-freeze fix is in be4d3a18 (9.4.1).
 
 ## High: three runs per build
 
@@ -45,10 +45,20 @@ Compared with local 9.3.4 (ea523d31). WebGL2, SwiftShader, New Game, dialogue + 
 - **Dialogue:** three's own work 21-24 ms on both builds, GL calls 25 / 30 -> 7 ms.
 - `render:buildBudget.ts` in the tool's output is three's normal render time under a new name (engine wraps the call), not a new cost.
 
-### WITHDRAWN: main thread without GPU work
-**Withdrawn 12-24.** The loop figures and the cost per system in this section were taken with the tool's own timing hooks left on, or timed through them. Counts (draws, MB sent) stand; milliseconds don't.
+### Main thread without GPU work: 46-70% slower (fails)
+**Clean figures, 12-24, no timing hooks on** (`budget.ts --loop`, WebGL2, High, two interleaved pairs, five rounds per view), loop medians in ms:
 
-`budget.ts --draws` drops the GPU work and times only the main thread. WebGL2, High, three runs per build, the last two pairs interleaved (old, new, new, old). Loop medians, ms:
+| | 9.3.4 | 2dc7a0e1 | means |
+|---|---|---|---|
+| start 14:00 | 26.1 / 27.3 | 45.5 / 45.0 | 26.7 -> 45.3, +70% |
+| start 22:00 | 27.8 / 28.8 | 41.7 / 45.4 | 28.3 -> 43.6, +54% |
+| Herald Sq 14:00 | 19.8 / 22.2 | 30.5 / 30.6 | 21.0 -> 30.6, +46% |
+
+The render section makes up nearly all of it (14:00: 16.9 / 18.2 -> 33.2 / 33.9 ms).
+
+*Correction history.* These figures were withdrawn for an hour because `budget.ts` had left its own hooks on while timing the loop. Measured with and without them on the same page, the hooks change either build by at most about 4 ms, so the older runs below stand. The profiles that raised the doubt had been taken before the page warmed up (9.3.4's first round: 45.7 ms, then 27). The tool now refuses to time the loop with a hook on.
+
+**Older runs:** `budget.ts --draws` drops the GPU work and times only the main thread. WebGL2, High, three runs per build, the last two pairs interleaved (old, new, new, old). Loop medians, ms:
 
 | | 9.3.4 | 2dc7a0e1 | means |
 |---|---|---|---|
