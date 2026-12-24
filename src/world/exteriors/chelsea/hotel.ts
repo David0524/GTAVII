@@ -19,9 +19,9 @@ const F2 = 4.6, FL = 3.66, F = (n: number) => F2 + (n - 2) * FL; // a storey's f
 const CORN = 29.75, TOP = 30.7, EAVE = 37.2, RIDGE = 43.3;
 const PAIRS = [1.165, 2.695, 4.665, 6.195, 8.135, 9.665, 11.635, 13.165];
 const IRON: V3 = [0.036, 0.04, 0.04], ATTIC: V3 = [0.125, 0.14, 0.145], RED: V3 = [0.33, 0.028, 0.02], BONE: V3 = [0.62, 0.57, 0.45];
-/** real reflectances over the sets' own clean ones (materials.ts): brick (0.26, 0.135, 0.12), 16%, red a good twice blue; stone (0.5, 0.45, 0.39) under fifty
+/** real reflectances over the sets' own clean ones (materials.ts): brick (0.245, 0.127, 0.09), 15%: with more blue than this it looked pink under the morning sky; stone (0.5, 0.45, 0.39) under fifty
  *  years of soot; terra cotta a shade darker than the brick */
-const TINT: BuildingSpec['tint'] = { brick: [0.7, 0.63, 0.88], stone: [2.0, 2.1, 2.2], terracotta: [0.42, 0.4, 0.5], slate: [1.0, 1.0, 1.04], wire: [0.8, 0.8, 0.8] };
+const TINT: BuildingSpec['tint'] = { brick: [0.66, 0.59, 0.67], stone: [2.0, 2.1, 2.2], terracotta: [0.42, 0.4, 0.5], slate: [1.0, 1.0, 1.04], wire: [0.8, 0.8, 0.8] };
 
 const lintel = (k: Kit, l: Lod, a: number, b: number, y: number, d: number) => { if (l < 2) { paint(null, 0.92); k.box('stone', a, b, y, y + 0.3, d, d + 0.035, ['back', 'left', 'right'], 1, 0.7); } };
 const door = (c: number, n: number, w = 1.02): Win => ({ c, w, y0: F(n) + 0.02, y1: F(n) + 2.86, door: true });
@@ -167,7 +167,7 @@ function street(k: Kit, l: Lod, t: FacadeTools) {
   balcony(M0 - 0.4, M1 + 0.4, F2, 0, PORCH + 0.95);
   const bulb = (s: number, y: number, d: number, r: number) => { paint([1.25, 0.82, 0.42], 1); k.lathe('globe', [s, y, d], [0, -1, 0], [[r * 0.5, 0], [r, r * 0.7], [r * 0.8, r * 1.5], [0, r * 1.9]], l === 2 ? 4 : l ? 7 : 12, [false, false]); };
   for (const s of [M0 + 1.5, MC - 0.55, MC + 1.55, M1 - 1.5]) bulb(s, H + 0.09, 0.55, 0.13); for (let i = 0; i < 6; i++) for (const e of [-1.1, 1.1]) if (l < 2 || i % 2) bulb(MC + 0.5 + e, 2.62, 1.6 + i * 0.5, 0.06);
-  const mid = MC + 0.5; k.rgb = [1.9, 1.7, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - mid), 0.35 + Math.abs(d - 1.6) * 0.42]; t.pavePool(k, M0 - 0.6, M1 + 0.6, 0.02, 5.2); k.rgb = null; k.uvMap = null;
+  const mid = MC + 0.5; k.rgb = [1.7, 2.6, 0]; k.uvMap = (q, _y, d) => [q - mid, 0.5 + Math.abs(d - 1.9)]; t.pavePool(k, M0 - 1.4, M1 + 1.4, 0.02, 4.8); k.rgb = null; k.uvMap = null;
   // floor 2 of the porch
   const w2 = [-2.55, -0.85, 0.85, 2.55].map((e): Win => ({ c: MC + e, w: 1.05, y0: F2 + 0.35, y1: F2 + 2.1, rise: 0.45 })); paint(IRON, 0.8); wallWith('paint', M0, M1, F2, F(3), w2, 0.35); for (const q of w2) win(q, 'paint', 0.35, 0.2, 0.5); k.poly('paint', [[M0, F2, -1], [M0, F2, 0.35], [M0, F(3), 0.35], [M0, F(3), -1]], [-1, 0, 0], 0.7); k.poly('paint', [[M1, F2, 0.35], [M1, F2, -1], [M1, F(3), -1], [M1, F(3), 0.35]], [1, 0, 0], 0.7);
   for (const s of [M0 + 0.42, MC - 1.7, MC + 1.7, M1 - 0.42]) cluster(s, PORCH - 0.5, F2 - 0.55, F(3) - 0.55, 0); paint(IRON, 1); k.box('paint', M0 - 0.05, M1 + 0.05, F(3) - 0.55, F(3) - 0.15, 0, PORCH + 0.1, ['back', 'top'], 1, 0.35); balcony(M0 - 0.4, M1 + 0.4, F(3), 0, PORCH + 0.95);
@@ -212,7 +212,7 @@ function rest(k: Kit, l: Lod, t: FacadeTools, oy: number) {
   k.resetState();
 }
 const farBox = (k: Kit, a: number, b: number, y0: number, y1: number, d: number, bays: number, rows: number, seed: number, c: V3) => { k.col = c; k.grime = 1; k.uvMap = (s, y) => [64 * seed + ((s - a) / (b - a)) * bays, 400 + ((y - y0) / (y1 - y0)) * rows]; k.wall('farwall', a, b, y0, y1, d); k.uvMap = null; k.col = null; };
-const BRICK: V3 = [0.125, 0.062, 0.054];
+const BRICK: V3 = [0.12, 0.06, 0.042];
 function distant(k: Kit, oy: number, t: FacadeTools) {
   const flat = () => { k.uvMap = () => [0, -5]; }, dark: V3 = [0.045, 0.02, 0.017], slate: V3 = [0.075, 0.08, 0.085]; k.f = t.frameFor([X0, Z0], [X1, Z0], oy).fr;
   farBox(k, 0, LEN, 0, F2, 0, 10, 1, 3, [0.05, 0.045, 0.04]); [[0, PAV, 0, 3], [PAV, M0, D, 8], [M0, M1, 0, 3], [M1, W0, D, 8], [W0, LEN, 0, 3]].forEach(([a, b, d, n], i) => farBox(k, a, b, F2, i === 2 ? 41.95 : TOP, d, n, i === 2 ? 10 : 7, 5 + i, BRICK));
