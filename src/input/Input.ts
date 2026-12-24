@@ -177,6 +177,8 @@ export class Input {
     return d === 'kbm' ? 'keyboard' : d === 'touch' ? 'touch' : d === 'playstation' ? 'playstation' : 'xbox';
   }
 
+  /** Take the mouse back after a screen of ours let it go (keyboard and mouse only; a refusal leaves the click to do it). */
+  capture() { if (this.activeDevice !== 'kbm' || document.pointerLockElement === this.dom) return; try { void Promise.resolve(this.dom.requestPointerLock?.()).catch(() => {}); } catch { /* the next click */ } }
   addLook(dyaw: number, dpitch: number) { this.look.yaw += dyaw; this.look.pitch += dpitch; }
   tap(a: ButtonAction) { this.edges.add(a); }
 

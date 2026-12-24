@@ -9,9 +9,10 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B09 | **The first scene of the game is broken to look at.** The camera flies down into a park tree and the screen is all leaves; the medal close-up shows Teddy's belt; Mayhew's first line is over a headless back with his face hidden | 5/5 runs for the tree (Low and High), close-ups 4/4; also on 9.4. The torn shirt is Low only | cinematics, vegetation, characters | open |
 | B10 | **Die or get arrested and wake in the road, or outside the city.** Both hospitals and the Gramercy station house are bad points; the hospital nearest to the start is 87 m outside the playable area | car hit 3/4 loads at the west hospital; the east one from map data | engine, gameplay | patched `7577a1cb`, test; not yet died in the patched build |
 | B11 | **Continue indoors puts you inside the floor or through it** | 4/5 loads wrong (1 fell through) | engine | patched `7577a1cb`, right 4/4 |
-| B13 | **Get arrested in a mission and there is no Retry.** The mission fails; the way out offers only "Carry on". Mission 1 then starts again only the next evening at 8:15 PM, about 43 real minutes away, and nothing says so | 1/1, and certain from the code | UI | patched, being tried in play |
+| B13 | **Get arrested in a mission and there is no Retry.** The mission fails; the way out offers only "Carry on". Mission 1 then starts again only the next evening at 8:15 PM, about 43 real minutes away, and nothing says so | 1/1, and certain from the code | UI | patched `291e5abb`, seen fixed: arrest, bail, Retry, back on the walk with Mayhew |
 | B14 | **11 of the 21 working shops have their door in the middle of a crossing**, 9 to 10 m from the kerb; 8 have no counter indoors either; no shop serves during a mission | door list and street map; stood at two: Krause Hardware and the Penny Lantern, no prompt at either (a mission or a side job was on) | engine, interiors | reported |
-| B15 | On a second visit to a shop, Enter walks you out: the focus stays on Leave from last time while the first item looks chosen. With the mouse buying works | 2/2 repeat visits | UI | patched, not yet seen fixed |
+| B15 | On a second visit to a shop, Enter walks you out: the focus stays on Leave from last time while the first item looks chosen. With the mouse buying works | 2/2 repeat visits | UI | patched `2f2ed1fc`, not yet seen fixed (first retest spoiled by the mouse resting on Leave) |
+| B16 | **A quick tap of Tab, the weapon wheel, opens the map**, and after a longer hold the mouse no longer turns the view until you click | short taps 2/2, long hold: map 0/1, mouse left free 1/1 | UI, engine (input) | patched, being tried in play |
 | B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
 | B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
@@ -33,6 +34,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - A save made at the wheel comes back on foot in the middle of the road, the car gone (1 try; money, health, place and time right). Engine, gameplay.
 - "Go in" at a street-point shop is a menu read while standing in the traffic; there is no room to walk into. Interiors.
 - Buying a second meal at full health for the moment takes the money and heals nothing. Gameplay.
+- The camera ends up inside the newsstand by the Flatiron (2 games). `img/P_camera_in_newsstand.jpg`. Engine (camera).
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
 
 - Gridlock at Fifth Ave and 23rd St: a bus, a wagon and a van stand in the crossing from about 8:56 to at least 9:12 PM on the clock (checked by vehicle id from 9:08), the player standing still at the curb. `img/P_gridlock_910.jpg`. Sim.
@@ -45,6 +47,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - A phoned cab stops 56 m away round the corner and nothing says where it is. Gameplay, UI, sim.
 
 ## Steps
+- **B16** The wheel lets go of the mouse itself; the browser reports it a moment later, and if the wheel is closed by then `src/ui/index.ts` takes it for the player's Esc and pauses to the map. Nothing took the mouse back. Fix: `Modal.ts`, `ui/index.ts`, `Input.capture()`.
 - **B13** `Outcomes.ts`: the hospital card gets a Retry, the release card was passed `null`. `img/B13_custody_no_retry.jpg`, `img/B13_after_arrest_map.jpg`.
 - **B14** In the road: royal_cafeteria, penny_lantern, baxter_lowe_menswear, eighth_ave_outlet, eighth_ave_loan, krause_hardware, newsstand_herald, drugstore_34, liquor_9th, gun_shop_38, pennsylvania_cigar. The address resolves to the intersection (`doorsOfShops` in `main.ts`, `ShopDoors.ts`).
 - **B09** New game, touch nothing. Shot numbers are from `content/cutscenes/m01_opening.json`. s1 at 6.5 to 8.5 s: in the tree. s4 (scripted: his hand on the medal through the shirt): his belt, with the shirt cutting through the trousers. s5 (scripted: over his shoulder, Mayhew's grin): Teddy's back from belt to neck, Mayhew hidden from the chest up. `img/B09_opening_low.jpg`.
