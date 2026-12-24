@@ -143,6 +143,8 @@ async function main() {
     if (wgpu) await page.waitForFunction(() => { const w = (window as any).__wgpu; return performance.now() > 60000 && w.async.every((a: any) => a[2] !== -1); }, null, { polling: 1000, timeout: 240000 }).catch(() => console.log('pipelines still pending'));
     await page.evaluate(() => { const T = (window as any).__T74, c = (window as any).__crowd; T.freeze(true); c.frozen = true; c.q = { ...c.q, near: +(new URLSearchParams(location.search).get('abnear') ?? 0) }; for (const e of document.body.querySelectorAll('*')) if (!e.querySelector('canvas') && e.tagName !== 'CANVAS' && e.tagName !== 'SCRIPT') (e as HTMLElement).style.visibility = 'hidden'; });
     const frames = async (n: number) => { const f0 = await page.evaluate(() => (window as any).__T74.drawnFrames); await page.waitForFunction((k) => (window as any).__T74.drawnFrames >= k, f0 + n, { polling: 200, timeout: 600000 }); };
+    // --settle n: frames drawn before the first picture (WebGPU draws few by then: parts of the city may still be arriving)
+    if (args.includes('--settle')) { await page.evaluate(() => { const c = (window as any).__crowd; c.bakedOn = c.batchOn = c.shadowOn = true; }); await frames(+arg('settle', '0')); console.log('settled', el(), await page.evaluate(() => (window as any).__T74.drawnFrames), 'frames'); }
     const info: any = {};
     // --ab3: also the baked bodies as one instanced draw each (?crowdbatch=both), to compare with the batch
     // --cam2 x,z,yaw: the same moment from a second place

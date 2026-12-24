@@ -322,3 +322,12 @@ Simple shadow bodies against full ones at 17:15: no visible difference, 3.86 / 3
 Found in the scene, missed on the sheets: a woman (108) whose blouse and skirt cut through each other, in the full-detail model too. All 175 measured for it: 108, 343 and 432 are out (172 left), 220 took her place in the game's files. For characters: blouse over skirt, seeds 4065002811, 2722071171, 3946070243.
 
 Not checked yet: Medium and Low with the switch on, a real graphics card, hitches on real hardware.
+
+## Holes in the baked bodies (found 2026-12-24, after the switch)
+
+`tests/neck-seam` passes (0 fail; Mei-lin's two known items), but it covers the written cast, not the crowd's own meshes. Looked at those from all sides, `tools/crowd/bake/neck.py`:
+
+- **Slits at the neck** (median 3.3 cm2 seen through from the worst side, worst 16) and **gaps in short sleeves**, through the chest to the other side. The bake keeps only what is seen from outside, and simplifying draws the open edges back. `cores.py` puts plain tubes of the person's own skin or cloth inside neck, upper arms and chest (60 to 170 triangles): median 0.6.
+- **Hats without side walls or brim** (25, 114, probably the peaks of caps). The rule that leaves spectacles out of the mesh took every hat triangle that starts at eye height. Now all three corners must be at the eyes and within the width of the face.
+
+All 172 are being baked again with this. The people in 58416a8b7 still have these faults.

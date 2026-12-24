@@ -11,6 +11,7 @@ EYE = {  # looked at front and side, one by one
    9, 97, # (seen in the street from behind)
    104, 116, 335, 374, 380, 435, # (from behind: ponytail and a short skirt, or small in a plain white dress)
    69, 71, 129, 184, 249, 269, 272, 277, 284, 286, 320, 326, 329, 333, 376, 395, 396, 397, 405, 424, 427, 433, 443, 452],
+ 'torn hem: the shirt and the skirt or trousers cut through each other': [108, 343, 432], # (108 seen in the street, all measured for it)
  'all in white (whites are to be rare)': [132],
  'face another colour than the arms': [138],
  'stripes swirl': [29, 41, 176, 205],

@@ -40,7 +40,9 @@ async function main() {
   p.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error') console.log('con', m.text().slice(0, 300)); });
   await p.goto(`http://localhost:${port}/tools/crowd/bake/index.html?${arg('q', '')}`); await p.waitForFunction(() => (window as any).ready, null, { timeout: 60000 });
   // --skip: people already in --out stay as they are (a stopped run goes on)
-  for (let i = +arg('from', '0'); i < +arg('from', '0') + +arg('n', '4'); i++) {
+  // --ids 3,17,25: these people only
+  const ids = arg('ids', '') ? arg('ids', '').split(',').map(Number) : Array.from({ length: +arg('n', '4') }, (_, k) => +arg('from', '0') + k);
+  for (const i of ids) {
     const seed = hash2(i * 7 + 1, 0xc0ffee); if (args.includes('--skip') && fs.existsSync(path.join(out, `${i}.json`))) continue; const who = generateAppearance(seed); if (EXCLUDE.has(seed) || who.age < MIN_AGE || (args.includes('--kept') && rejected[seed]) || (args.includes('--women') && who.sex >= 0.5)) { console.log(i, 'excluded'); continue; }
     const r = await p.evaluate(([s, a, d]) => (window as any).bake(s, a, d), [seed, ARCH[i % 4], arg('preview', '').split(',').filter(Boolean).map(Number)] as const) as any;
     if (pool) { fs.writeFileSync(path.join(pool, `${i}.bin`), Buffer.from(r.game.bin, 'base64')); fs.writeFileSync(path.join(pool, `${i}.webp`), Buffer.from(r.game.rgb, 'base64')); fs.writeFileSync(path.join(pool, `${i}_m.webp`), Buffer.from(r.game.mask, 'base64')); }

@@ -42,7 +42,8 @@ export function collect(root: THREE.Object3D, hipY: number, eye: THREE.Vector3, 
       const a = ix.getX(k), b = ix.getX(k + 1), d = ix.getX(k + 2);
       if (LASH[a + base]) continue;
       // spectacles are in the picture; as mesh they crumple at this budget
-      if (kinds && HD[a + base] && Math.abs(P[(a + base) * 3 + 1] - eye.y) < 0.045 && NOT_FACE.has(Math.round(kinds.getX(a)))) continue;
+      // (all three corners at the eyes and no wider than the face: a hat's side wall or low brim only starts there)
+      if (kinds && HD[a + base] && NOT_FACE.has(Math.round(kinds.getX(a))) && [a, b, d].every((q) => { const o = (q + base) * 3, y = P[o + 1] - eye.y; return y > -0.045 && y < 0.034 && Math.abs(P[o]) < 0.095; })) continue;
       I.push(a + base, b + base, d + base);
     }
   });
