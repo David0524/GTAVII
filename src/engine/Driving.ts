@@ -45,6 +45,8 @@ export interface DrivingDeps {
 }
 
 const ENTER_R = 3.2, GET_OUT_SPEED = 3;
+/** not takeable yet: Driving seats the lead in cars only (vehicles' TwoWheeler has its own spawnBike and controls) */
+export const TWO_WHEELS = new Set(['motorcycle', 'police_motorcycle', 'bicycle']);
 /** prepare range (vehicles request 24): PERF's walk-up stands ~8 m from the car it takes */
 const PREP_R = 8;
 type Cand = { kind: 'own'; o: Owned } | { kind: 'traffic'; id: number; vclass: string; variant: number; x: number; z: number; yaw: number } | { kind: 'parked'; p: ParkedRef };
@@ -112,10 +114,10 @@ export class Driving {
     for (const o of this.cars) { const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r) out.push({ c: { kind: 'own', o }, d: dd }); }
     for (const v of this.d.sim?.vehicles ?? []) {
       const dd = Math.hypot(v.x - p.x, v.z - p.z) - 1.2;
-      if (dd < r && v.speed < 6 && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
+      if (dd < r && v.speed < 6 && !TWO_WHEELS.has(v.vclass) && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
     }
     for (const q of this.d.parked()) {
-      if (this.takenParked.has(q.id)) continue;
+      if (this.takenParked.has(q.id) || TWO_WHEELS.has(q.vclass)) continue;
       const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r) out.push({ c: { kind: 'parked', p: q }, d: dd });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.c);

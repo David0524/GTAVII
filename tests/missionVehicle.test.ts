@@ -130,3 +130,10 @@ test('when the mission lets go of its car, a wreck puts the player out beside it
     assert.equal(d.car === null, out, stage); assert.equal(d.roleState(cab), null);
   }
 });
+
+test('a two-wheeler is never offered: taking one threw, and it had already left the traffic (mission play, 24 Dec)', () => {
+  const at = (id: number, vclass: string) => ({ id, vclass, variant: 0, x: 1.5, z: 0, yaw: 0, speed: 0 });
+  const offer = (v: unknown[], p: unknown[] = []) => new Driving({ input: { isTouch: false }, player: { pos: { x: 0, z: 0 } }, sim: { vehicles: v }, parked: () => p } as never).nearestCar()?.kind ?? null;
+  for (const c of ['motorcycle', 'police_motorcycle', 'bicycle']) { assert.equal(offer([at(1, c)]), null, c); assert.equal(offer([], [at(1, c)]), null, `parked ${c}`); }
+  assert.equal(offer([at(1, 'motorcycle'), { ...at(2, 'sedan'), x: 2.5 }]), 'traffic', 'the car behind it still is');
+});
