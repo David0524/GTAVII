@@ -1410,7 +1410,7 @@ export class Vehicle implements Lightable {
       if (hs.length) y = hs.reduce((a, p) => a + p[1], 0) / hs.length;
       // just ahead of the bumper, so the car's own nose doesn't shadow the beam
       this.object.localToWorld(this.candHead.pos.set(0, y + 0.05, g.minZ - 0.4));
-      this.object.localToWorld(this.candHead.target.set(1.0, y - 0.45, g.minZ - 20)); // down the road, a touch to the kerb (right)
+      this.object.localToWorld(this.candHead.target.set(1.0, y - 0.2, g.minZ - 20)); // down the road, a touch to the kerb (right)
       c.head = this.candHead;
     } else c.head = null;
     if (brake || tail || reverse) {
