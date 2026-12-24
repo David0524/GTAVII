@@ -183,19 +183,45 @@
    ]
   },
   "999": {
-   "address": "Park Avenue Viaduct, Pershing Square (E 40th to E 42nd St)",
-   "storeys": "1 (records)",
-   "use": "road viaduct",
-   "front": null,
-   "confidence": "D",
-   "verdict": "mass ok, front not compared",
+   "address": "Park Avenue Viaduct, Park Avenue from E 40th St over E 41st and E 42nd St to Grand Central",
+   "name": "Pershing Square Viaduct (Park Avenue Viaduct)",
+   "storeys": 1,
+   "use": "elevated roadway; under the middle arch a city information office (before 1980; in 1980 temporarily an employment office)",
+   "built": "1917-1919; middle arch enclosed 1939",
+   "builtSource": "landmark report LP-1127 (1980)",
+   "front": "Three low steel arches between granite piers, with a granite ramp and stone balustrade up from E 40th. Arch spandrels covered with panels of sheet metal; iron railing above them of plain and leaf-pattern panels; a plaque \"Pershing Square\" at the crown of each arch on both sides; carved leaf frieze on the pier fronts and one large iron lamp post on each pier. The middle arch, E 41st to E 42nd, is closed: on the sides a wall of tall many-paned metal windows follows the curve of the arch; facing E 42nd a rounded glass bay under a curved metal band with \"CITY OF NEW YORK\" and the city seal in raised letters, between two light, fluted door blocks marked \"INFORMATION\".",
+   "sides": "Seen from below: riveted plate girders with curved brackets, a bare bulb. In 1980: the north end of the E 41st arch closed with cement block, a wire fence at its south end, part of the west railing over E 42nd replaced by metal bars, arches \"recently\" painted green.",
+   "changes": "Announced 1938, opened December 1939; a rebuilding after water damage was announced in 1960. The green paint is \"recent\" in 1980, so in 1974 the steel probably had an older coat: color not known.",
+   "confidence": "B",
+   "verdict": "wrong front",
+   "why": "The game has a low shell of 3.7 m (game 207) in place of the viaduct. The real one is a steel and granite bridge with a glazed, lettered office under its middle arch.",
    "photos1980s": false,
-   "name": "Park Avenue Viaduct",
-   "built": "1917-1919, Warren & Wetmore",
-   "builtSource": "landmark building database (LPC)",
-   "noMass": "a road viaduct, not a building block",
+   "gameIds": [
+    207
+   ],
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/1127.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-1127, last page",
+     "callNumber": "LP-1127",
+     "date": "about 1979-1980 (report of September 1980)",
+     "shows": "west side road looking north: closed middle arch, railing, Grand Central, Pan Am",
+     "rights": "photograph by Bernard Askienazy; reference only"
+    },
+    {
+     "link": "https://www.oldnyc.org/#1507891-a",
+     "archive": "New York Public Library, via OldNYC",
+     "callNumber": "1507891-a",
+     "date": "1939-12-18",
+     "shows": "E 42nd St front of the information office under the arch, at night",
+     "rights": "New York Public Library; reference only"
+    }
+   ],
    "open": [
-    "No photograph. The record is 1 floor, 3.7 m; what the viaduct and any front under it looked like is not seen."
+    "Was the 1939 front on E 42nd unchanged in 1974? The 1980 report only says the 1939 structure stands and has a \"contemporary glass enclosure on its north side\".",
+    "Was it in use in summer 1974, and what did its sign say then?",
+    "Paint color of the steel in 1974.",
+    "Height and span: exteriors 4 has them from the laser survey."
    ]
   },
   "5": {

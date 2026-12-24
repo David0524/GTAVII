@@ -1,0 +1,592 @@
+{
+ "intro": "Sixth to Fifth Avenue, W 36th to W 37th St: 38 records of what stood there around 1974. **The game has invented buildings on a dozen of these sites, one site with nothing and one invented building on a parking lot; real buildings of up to 13 storeys stood on several of them.**",
+ "checkedBy": "helper",
+ "worst": [
+  24,
+  42,
+  47,
+  38,
+  54,
+  10,
+  45,
+  46,
+  74,
+  66,
+  83
+ ],
+ "seen": {
+  "8": {
+   "address": "63 West 36th Street",
+   "storeys": 12,
+   "use": "offices and lofts, shops below",
+   "front": "Gray-beige masonry shaft with paired windows, three pairs across as far as it can be read; a band of wide windows over the ground storey; no heavy cornice seen. Dark blank side wall on the west above the low neighbor.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Photograph is taken at an angle: the storey count (12 in the records) and the bays are approximate."
+   ]
+  },
+  "10": {
+   "address": "59-61 West 36th Street",
+   "storeys": 2,
+   "use": "parking garage",
+   "front": "Low dark brick garage: one wide open vehicle entrance with strip lights inside, a brick band, one long ribbon window on the floor above and a plain brick parapet. No ornament.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has two invented buildings (8 floors, 29.2 m, and 5 floors, 18.7 m). A two-storey brick garage of 6.7 m stood here.",
+   "open": [
+    "The records give no building year: was the garage there in 1974?",
+    "The lot runs through to West 37th Street: what faced that side was not photographed (game building 3390 there also covers lot 83)."
+   ]
+  },
+  "12": {
+   "address": "53 West 36th Street",
+   "storeys": 12,
+   "use": "offices and lofts, shops below",
+   "front": "Beige-gray masonry with banded lower floors, paired windows in rows above, a band cornice low down and a projecting top cornice; carved arched doorway at the west end of the base. Dark blank side wall on the west.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s signs: vertical parking sign and a second vertical sign at the west corner.",
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "15": {
+   "address": "43 West 36th Street",
+   "storeys": 12,
+   "use": "offices and lofts",
+   "front": "Wide dark masonry front of many close-set windows between continuous piers, a taller-windowed base of about three storeys. The picture is dim and hazed.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'.",
+    "Color and ornament cannot be read."
+   ]
+  },
+  "20": {
+   "address": "41 West 36th Street",
+   "storeys": 5,
+   "use": "shop, showrooms above",
+   "front": "One bay wide: four floors of wide windows in a dark frame, ending in a small pointed pediment with a light emblem; roll-down shutter shop front under a deep sign. No fire escape.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph shows 5 storeys (ground and four window floors, counted twice); the game has 4 floors at the same 13.9 m.",
+    "1980s sign: Korean-language shop sign and two small vertical signs."
+   ]
+  },
+  "24": {
+   "address": "29-33 West 36th Street",
+   "storeys": 13,
+   "use": "offices and lofts, shops below",
+   "front": "Tall masonry building with pale continuous piers and dark spandrels between the windows, on a three-storey base of larger openings closed by a band cornice; shop fronts at the sidewalk.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 5-storey tenement of 18.7 m. A tall pale-piered loft building of about 13 storeys (record height 58 m) stood here.",
+   "open": [
+    "About 13 storeys as counted in a steep view; not certain.",
+    "The records give 1930 (footprint) and 1988 (tax lot): confirm that the building in the 1980s photograph is the one that stands on the lot now and that it stood in 1974.",
+    "Bays not countable."
+   ]
+  },
+  "27": {
+   "address": "25 West 36th Street",
+   "storeys": 12,
+   "use": "offices and lofts, shops below",
+   "front": "Narrow masonry loft building darker than its west neighbor: a tall base with wide glazing in a light stone frame, close rows of windows above.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "29": {
+   "address": "23 West 36th Street",
+   "storeys": 6,
+   "use": "shop, lofts above",
+   "front": "Light stone, one wide bay: four floors of three-part windows with dark frames between two plain piers, and a top floor of three small arched windows; plain light band over a shop with a dark red awning. No fire escape.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: signs in the second-floor windows."
+   ]
+  },
+  "30": {
+   "address": "19 West 36th Street",
+   "storeys": 12,
+   "use": "offices and lofts, shops below",
+   "front": "Light-brown or gray masonry: a tall framed base with large dark glazed bays about three storeys high, a row of small arched windows above, then the upper shaft of close-set windows. Shop shutters at the sidewalk.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'.",
+    "Which of the framed bays belong to No. 19 and which to the neighbor is hard to tell."
+   ]
+  },
+  "32": {
+   "address": "15 West 36th Street",
+   "storeys": 16,
+   "use": "offices and lofts",
+   "front": "Tall narrow masonry shaft rising well above both neighbors, continuous piers with rows of windows, stepped back near the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'.",
+    "Colors cannot be read; the base is hidden in shadow."
+   ]
+  },
+  "34": {
+   "address": "13 West 36th Street",
+   "storeys": 8,
+   "use": "shop, showrooms above",
+   "front": "Light gray stone, three bays: a wide projecting centre bay with awnings on five floors, one narrow window each side; an arched centre window on the second floor under a dark ornamented band; a cornice near the top with a small storey above it.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: Mikada.",
+    "Count of storeys (8) includes the small top storey, which is hard to read."
+   ]
+  },
+  "35": {
+   "address": "11 West 36th Street",
+   "storeys": 6,
+   "use": "shops and showrooms",
+   "front": "Light gray masonry, three bays (single window, wide three-part window, single window), a cornice line under a top floor that is a continuous row of small windows; lower two floors covered by large signs. No fire escape.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph and the records give 6 storeys; the game has 7 floors at 23.4 m.",
+    "1980s signs: Lorelei; a yellow sign across the third-floor line."
+   ]
+  },
+  "36": {
+   "address": "7 West 36th Street",
+   "storeys": 16,
+   "use": "offices and lofts",
+   "front": "Tall dark gray-brown masonry: a three-storey base with wide windows between heavy piers, a shaft with continuous piers and banks of windows, stepped setbacks at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "38#1": {
+   "address": "3 West 36th Street",
+   "storeys": 6,
+   "use": "shop, lofts above",
+   "front": "Brown brick house, only partly in the picture: rows of dark double-hung windows with light lintels, a cornice in line with No. 5's; shop with a yellow-orange sign.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    156
+   ],
+   "outline": [
+    [
+     -75.4,
+     -1106.6
+    ],
+    [
+     -75.3,
+     -1098.7
+    ],
+    [
+     -75.1,
+     -1082
+    ],
+    [
+     -75.1,
+     -1080.5
+    ],
+    [
+     -82.3,
+     -1080.4
+    ],
+    [
+     -82.7,
+     -1107
+    ],
+    [
+     -81.6,
+     -1108.1
+    ],
+    [
+     -80.4,
+     -1108.1
+    ],
+    [
+     -76.5,
+     -1108.2
+    ],
+    [
+     -75.4,
+     -1106.6
+    ]
+   ],
+   "outlineFrom": "footprint of the building of 2011 that replaced it on the same half of the lot: assumed",
+   "why": "The game has an invented 1-storey commercial building of 4.7 m. A 6-storey old house stood here (demolished 2009).",
+   "open": [
+    "The city's footprint records do not list this building; the 1980s photograph of lot 38 and the 2009 demolition filing (No. 3: 6 storeys, 60 ft; No. 5: 5 storeys, 45 ft) show it.",
+    "Only the western part is in the picture."
+   ]
+  },
+  "38#2": {
+   "address": "5 West 36th Street",
+   "storeys": 5,
+   "use": "shop, lofts above",
+   "front": "Light tan brick, three bays on the upper floors with a light top cornice and arched-looking top windows; a wide window group on the second floor; a white fire escape across the front; shop and side door at the sidewalk.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    156
+   ],
+   "outline": [
+    [
+     -82.7,
+     -1107
+    ],
+    [
+     -82.3,
+     -1080.4
+    ],
+    [
+     -82.7,
+     -1080.4
+    ],
+    [
+     -89.8,
+     -1080.3
+    ],
+    [
+     -89.9,
+     -1089.4
+    ],
+    [
+     -90,
+     -1099.1
+    ],
+    [
+     -88.3,
+     -1099.2
+    ],
+    [
+     -88.4,
+     -1108.1
+    ],
+    [
+     -82.7,
+     -1108.1
+    ],
+    [
+     -82.7,
+     -1107
+    ]
+   ],
+   "outlineFrom": "footprint of the building of 2011 that replaced it on the same half of the lot: assumed",
+   "why": "The game has an invented 1-storey commercial building of 4.7 m. A 5-storey old house stood here (demolished 2009).",
+   "open": [
+    "The city's footprint records do not list this building; the 1980s photograph of lot 38 and the 2009 demolition filing (No. 3: 6 storeys, 60 ft; No. 5: 5 storeys, 45 ft) show it."
+   ]
+  },
+  "42": {
+   "address": "392-394 Fifth Avenue, NW corner of W 36th St",
+   "storeys": 11,
+   "use": "offices and lofts, shops below",
+   "front": "Narrow light stone front of three bays on Fifth and a long front on 36th Street: eight floors of windows above a three-storey dark-glazed base; flat top with a small cornice.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 6-storey tenement (22.2 m) and part of an invented 13-storey loft. An 11-storey light stone corner building stood here.",
+   "name": "Movie Star Building",
+   "open": [
+    "The records give no building year; the 2005 demolition filing gives 11 storeys, 120 ft."
+   ]
+  },
+  "45": {
+   "address": "396 Fifth Avenue",
+   "storeys": 5,
+   "use": "shops and showrooms",
+   "front": "White terra cotta or stone, one wide bay forming the south half of a twin front shared with No. 398: tall dark glazing above the shop, a floor of four small arched windows, a dentilled cornice and a gabled ornamental parapet.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 6-storey tenement of 22.2 m. An ornate white 5-storey commercial front (half of a twin) stood here.",
+   "open": [
+    "About 5 storeys under the parapet; the floor divisions inside the tall glazing cannot be counted for certain.",
+    "The 2004-05 demolition filing gives only 1 storey: the upper floors were probably removed after the photograph.",
+    "The records give no building year."
+   ]
+  },
+  "46": {
+   "address": "398 Fifth Avenue",
+   "storeys": 5,
+   "use": "shops and showrooms",
+   "front": "White terra cotta or stone, one wide bay forming the north half of a twin front shared with No. 396: tall dark glazing above the shop, a floor of four small arched windows, a dentilled cornice and a gabled ornamental parapet.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 6-storey tenement of 22.2 m. An ornate white 5-storey commercial front (half of a twin) stood here.",
+   "open": [
+    "About 5 storeys under the parapet; the floor divisions inside the tall glazing cannot be counted for certain.",
+    "The 2004-05 demolition filing gives only 1 storey: the upper floors were probably removed after the photograph.",
+    "The records give no building year.",
+    "1980s sign: San Michel."
+   ]
+  },
+  "47": {
+   "address": "400 Fifth Avenue",
+   "storeys": 6,
+   "use": "shop, floors above",
+   "front": "Narrow plain front, one bay of wide ribbon windows: five floors of metal-framed windows, pale above and dark below, a dark panel above the roof line, and a tall shop front under a long sign.",
+   "confidence": "C",
+   "verdict": "missing",
+   "why": "The game has nothing here. A narrow building of about 6 storeys stood between the twin front and the corner of the Stewart building.",
+   "open": [
+    "About 6 storeys counted in the photograph; the 2004 demolition filing gives 1 storey, 20 ft, so it was probably cut down later.",
+    "The records give no building year or height.",
+    "1980s sign: Jimmy's Music World."
+   ]
+  },
+  "48": {
+   "address": "402-404 Fifth Avenue, SW corner of W 37th St",
+   "storeys": 9,
+   "use": "shops, offices above",
+   "front": "Cream terra cotta: five bays on Fifth, seven floors of wide windows over a second floor with a row of round medallions and shops at the sidewalk; a strong flat cornice. On 37th Street many narrow bays with a tall arcade of arches at the base.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "name": "Stewart & Company Building",
+   "built": "1914",
+   "builtSource": "landmark record (LPC): Warren & Wetmore",
+   "open": [
+    "The photograph shows 9 storeys (counted twice), as the records do; the game has 12 floors at the same 44.9 m.",
+    "1980s sign: medallion panels over the shops."
+   ]
+  },
+  "54#1": {
+   "address": "4 West 37th Street",
+   "storeys": 6,
+   "use": "lofts and showrooms",
+   "front": "Old stone-fronted loft of the pair: masonry piers with toothed quoins, large divided windows, a cornice over the upper floor; the base is hidden behind a truck.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1015939"
+   ],
+   "why": "The game has one invented 1-storey building of 4.7 m. Two 6-storey lofts (about 23 m) stood here.",
+   "open": [
+    "Storeys (6) are from the 2015 demolition filings; the base is hidden.",
+    "Which part of the photograph is No. 4 is read from the street direction (east half): check.",
+    "The top of the picture is cut off."
+   ]
+  },
+  "54#2": {
+   "address": "6 West 37th Street",
+   "storeys": 6,
+   "use": "lofts and showrooms",
+   "front": "Old loft of the pair: darker front with a pale central pier, tall dark windows in two bays, a band cornice near the top; the base is hidden behind a truck.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1015940"
+   ],
+   "why": "The game has one invented 1-storey building of 4.7 m. Two 6-storey lofts (about 23 m) stood here.",
+   "open": [
+    "Storeys (6) are from the 2015 demolition filings; the base is hidden.",
+    "Which part of the photograph is No. 6 is read from the street direction (west half): check.",
+    "The top of the picture is cut off."
+   ]
+  },
+  "56": {
+   "address": "8 West 37th Street",
+   "storeys": 10,
+   "use": "offices and lofts",
+   "front": "Light stone or terra cotta, three tall bays of dark windows between continuous pale piers, a cornice with two floors above it and a small shaped crest at the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The floors in the dark bays cannot be counted; 10 is the records' number."
+   ]
+  },
+  "58": {
+   "address": "12 West 37th Street",
+   "storeys": 12,
+   "use": "offices and lofts",
+   "front": "Light stone, three bays of paired windows: a base with a tall two-storey stone frame, a floor with round ornaments between two cornices, a regular shaft and a top cornice.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "60": {
+   "address": "16 West 37th Street",
+   "storeys": 4,
+   "use": "shop, lofts above",
+   "front": "Light painted masonry, one wide bay: three floors of wide many-paned windows in projecting frames, window air conditioners; dark shop front with a sign band.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: a hair goods importer."
+   ]
+  },
+  "61": {
+   "address": "18 West 37th Street",
+   "storeys": 5,
+   "use": "shop, floors above",
+   "front": "Narrow dark brick house with a Flemish stepped gable and a small attic window; two floors of two double-hung windows under it; a later flat front with signs covers the lower two storeys.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: V.C.C. Deli & Grocery."
+   ]
+  },
+  "62": {
+   "address": "20 West 37th Street",
+   "storeys": 12,
+   "use": "offices and lofts",
+   "front": "Light stone or terra cotta: three bays divided by continuous pale piers, a base of several storeys under a cornice, blank pale side wall on one side.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "65": {
+   "address": "26 West 37th Street",
+   "storeys": 2,
+   "use": "shop",
+   "front": "Modern two-storey front: a screen of dark vertical fins at the top, recessed dark glazing on the second floor, a band of cream ribbed panels and a glass shop front.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: grand opening banner; the front looks newly fitted, so its 1974 look may differ (records: built 1931)."
+   ]
+  },
+  "66": {
+   "address": "28-30 West 37th Street",
+   "storeys": 0,
+   "use": "parking lot",
+   "front": "Open parking lot with rows of cars and a two-level car rack at the back; blank side walls on both sides.",
+   "confidence": "C",
+   "verdict": "should not exist",
+   "noRecord": true,
+   "built": null,
+   "gameIds": [
+    4007
+   ],
+   "open": [
+    "Was it already a parking lot in 1974?",
+    "The records have a new building of 1996 here and nothing older."
+   ]
+  },
+  "68": {
+   "address": "32 West 37th Street",
+   "storeys": 5,
+   "use": "lofts, garage or shop below",
+   "front": "Dark masonry with rows of round-headed windows in three bays under a heavy dark cornice, a large dark second-floor opening, plain blank side wall; open ground-floor entrance.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "1980s sign: vertical PARK sign."
+   ]
+  },
+  "69": {
+   "address": "34 West 37th Street",
+   "storeys": 4,
+   "use": "shops, floors above",
+   "front": "White painted masonry, three windows on the top floor under a tall ornamented shaped parapet; black fire escape; lower floors refaced with a modern dark glazed front and shop fronts.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The photograph may show 5 storeys (the glazed front could hold two floors); the records and the game have 4."
+   ]
+  },
+  "70": {
+   "address": "36-38 West 37th Street",
+   "storeys": 10,
+   "use": "offices and lofts",
+   "front": "Light stone front richly modelled with arched openings in the two-storey base and near the top, a band cornice over the base and a heavy projecting top cornice; large blank pale side wall on the east.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "The game has 13 floors, the records 10 (same 49.3 m); the floors cannot be counted for certain in the steep view."
+   ]
+  },
+  "72": {
+   "address": "40-42 West 37th Street",
+   "storeys": 13,
+   "use": "offices and lofts, shops below",
+   "front": "Masonry loft tower: a two-storey base with wide openings under a cornice, a darker shaft of close-set windows with many air conditioners between pale edge piers.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "74#1": {
+   "address": "44 West 37th Street",
+   "storeys": 4,
+   "use": "shop, showroom, floors above",
+   "front": "The east half of one low front: white painted brick with two double-hung windows on each of the third and fourth floors, under a flat dark cornice; a full-width glass and dark metal showroom front on the second floor; shops and awnings below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1080729"
+   ],
+   "why": "The game has one invented 6-storey tenement of 22.2 m over both houses and their neighbor's lot. A low white 4-storey house stood here.",
+   "open": [
+    "1980s sign: heros and hot plates."
+   ]
+  },
+  "74#2": {
+   "address": "46 West 37th Street",
+   "storeys": 4,
+   "use": "shop, showroom, floors above",
+   "front": "The west half of one low front: white painted brick with two double-hung windows on each of the third and fourth floors, under a flat dark cornice; a full-width glass and dark metal showroom front on the second floor; shops and awnings below.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1080730"
+   ],
+   "why": "The game has one invented 6-storey tenement of 22.2 m over both houses and their neighbor's lot. A low white 4-storey house stood here.",
+   "open": [
+    "Nos. 44 and 46 read as one front in the photograph."
+   ]
+  },
+  "76": {
+   "address": "48 West 37th Street",
+   "storeys": 18,
+   "use": "offices and lofts",
+   "front": "Tall beige-gray masonry tower with a two-storey base of wide glazing under a light band, a long side wall with single windows and stepped setbacks near the top.",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "open": [
+    "Seen only at a steep angle down the street: bays and storeys cannot be counted for certain; the storey number is the records'."
+   ]
+  },
+  "83": {
+   "address": "62 West 37th Street",
+   "storeys": 5,
+   "use": "shops, apartments or lofts above",
+   "front": "Red-brown brick walk-up, three bays of arched-headed double-hung windows, dark bracketed cornice, black fire escape down the middle, wider windows on the second floor, shop fronts with signs.",
+   "confidence": "C",
+   "verdict": "wrong building",
+   "why": "The game has an invented 5-storey tenement of 18.7 m (the same invented building also covers part of lot 10); the real house was 17.1 m.",
+   "open": [
+    "The records give no building year."
+   ]
+  },
+  "7503": {
+   "address": "35 West 36th Street",
+   "storeys": 12,
+   "use": "offices and lofts",
+   "front": null,
+   "confidence": "D",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "open": [
+    "No photograph of its own. It shows partly at the edge of the photographs of lots 20 and 24: beige-gray masonry with wide windows."
+   ]
+  }
+ }
+}
