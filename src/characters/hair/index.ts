@@ -10,14 +10,14 @@ export { loadHairAtlas, setHairHashed } from './material';
 export interface HairSheet { style: StyleId; color: string; /** share of grey strands, 0..1 */ grey?: number; greyColor?: string; /** more grey at the temples, 0..1 */ temples?: number; front?: number; shine?: number }
 /** the pilots; ?oldhair draws the hair as it was */
 const CAST: Record<string, HairSheet> = {
-  'char.mi_sook_baek': { style: 'perm', color: '#19120f', grey: 0.03 },
-  'char.delphine_moore': { style: 'crop', color: '#1e130d' },
+  'char.mi_sook_baek': { style: 'perm', color: '#211713', grey: 0.03 },
+  'char.delphine_moore': { style: 'crop', color: '#352218' },
   // (measured on a portrait: iron grey is a fifth as bright as the skin beside it, its dark hairs a twentieth, its light ones over half)
-  'char.nick_varelas': { style: 'back', color: '#262220', grey: 0.52, temples: 0.25, greyColor: '#8f8a85' },
+  'char.nick_varelas': { style: 'back', color: '#24201e', grey: 0.47, temples: 0.25, greyColor: '#8f8a85' },
   // the lead's: an early-seventies cut, thick and dark with a wave, parted on his left, the tops of the ears covered
   'char.teddy_arce': { style: 'parted', color: '#1c1613', grey: 0.02, temples: 0.07, greyColor: '#8f8a84' },
   'char.carl_mayhew': { style: 'combover', color: '#8d7450', grey: 0.42, greyColor: '#b3aba0' },
-  'char.bernard_ostrow': { style: 'fringe', color: '#8f8b84', grey: 0.85, greyColor: '#dedad2' },
+  'char.bernard_ostrow': { style: 'fringe', color: '#bdb8af', grey: 0.85, greyColor: '#f4f0e8' },
 };
 /** a film rendered slower than it plays sets __filmTime (s), so the hair moves at the film's speed (tools/hair/film.ts) */
 const clock = () => (globalThis as { __filmTime?: number }).__filmTime ?? performance.now() / 1000;

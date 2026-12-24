@@ -103,7 +103,7 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   const grey = select(cap, g, gk) as N, body = mix(uC, uG.mul(mix(0.9, 1.08, fract(id.mul(7.3)))), grey);
   // light hair carries light from strand to strand and fills its own shadows: the paler, the less any of this shows
   const pale: N = (mix(uC, uG, uL.x) as N).dot(vec3(0.3, 0.6, 0.1)).mul(2.6).clamp(0, 0.8), toneP = mix(tone, float(0.6), pale.mul(0.2)), underP = mix(under, float(0.95), pale.mul(0.72)), lock = fract(sin(rnd.mul(91.7)).mul(437.5)).sub(0.5).mul(mix(0.26, 0.04, pale.mul(1.25))).add(1), rooty = mix(pale.mul(0.45).add(0.62), float(1), smoothstep(0, 0.35, along));
-  const deepen = mix(mix(float(0.42), float(1.08), dep), float(1.06), pale.mul(0.85));
+  const deepen = mix(mix(uL.z.mul(0.25).add(0.42), float(1.08), dep), float(1.06), pale.mul(0.85));
   m.colorNode = body.mul(wet.mul(-0.45).add(1)).mul(select(cap, float(0.55).add(pale.mul(0.5)), toneP.add(0.45).mul(underP.mul(0.75).add(0.42)).mul(lock).mul(rooty).mul(deepen)) as N);
   m.roughness = 0.75; m.metalness = 0; m.specularIntensity = 0.15;
   (m as any).aoNode = select(cap, pale.mul(0.45).add(0.5), mix(pale.mul(0.45).add(0.4), float(1), dep).mul(underP.mul(0.6).add(0.4)));

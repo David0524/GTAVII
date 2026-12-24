@@ -23,12 +23,12 @@ The user's rule: old film settles which cut, modern photographs settle how hair 
 | `sandy_studio.jpg` | [MSFC-20171120-1701420](https://images-assets.nasa.gov/image/MSFC-20171120-1701420/MSFC-20171120-1701420~orig.jpg), 2017, Emmett Given | thinning sandy hair: skin between the locks, no edge anywhere |
 | `black_daylight.jpg` | [jsc2017e067113](https://images-assets.nasa.gov/image/jsc2017e067113/jsc2017e067113~orig.jpg), 2017, Robert Markowitz | thick black hair in daylight: a soft broad sheen, skin showing through over the last centimetre |
 Measured (linear brightness of the hair as a share of the forehead beside it; darkest tenth / middle / lightest tenth):
-| | photograph | ours on board H1, noon |
-|---|---|---|
-| iron grey | 0.05 / 0.21 / 0.59 | Nick 0.55 / 0.77 / 0.98: far too bright and flat, changed after H2 |
-| black, straight | 0.02 / 0.03 / 0.12 | (Teddy not measured yet) |
-| black, coils | 0.01 / 0.02 / 0.05, red 1.5 times green | Mi-sook 0.01 / 0.02 / 0.05, red 1.1 times green: right depth, too neutral |
-| white | 1.03 / 1.37 / 1.68 | (Ostrow not measured yet) |
+| | photograph | ours at noon, sun in the face | then changed |
+|---|---|---|---|
+| iron grey | 0.05 / 0.21 / 0.59 | Nick: H1 0.55 / 0.77 / 0.98; fbd94db4b 0.17 / 0.39 / 0.64 | a little darker still |
+| black, straight | 0.02 / 0.03 / 0.12 | Teddy, fbd94db4b 0.02 / 0.07 / 0.20 | less shine |
+| black, coils | 0.01 / 0.02 / 0.05, red 1.5 times green | Mi-sook 0.01 / 0.04 / 0.12; Delphine 0.03 / 0.06 / 0.10 (on much darker skin), both neutral grey | browner and lighter base |
+| white | 1.03 / 1.37 / 1.68 | Ostrow 0.48 / 0.88 / 1.12 | whiter |
 At 22:30 the hair is no brighter against the skin than at noon (Nick 0.87 against 0.77) and takes the lamp's green: mostly the lamp, not the hair.
 The photographs are studio or bright daylight with their own tone curve, so these are guides, not exact targets.
 

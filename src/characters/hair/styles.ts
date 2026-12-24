@@ -32,7 +32,7 @@ export const STYLES: Record<StyleId, () => Style> = {
   parted: () => {
     const p: Part = { x: 0.4, back: -0.2 }, lift = (s: Spot) => { const t = toPart(s.d, p); return 0.35 + 0.65 * smooth(2, 34, Math.abs(t.mm)) * (t.mm > 0 ? 1 : 0.75) * (1 - 0.3 * smooth(-0.1, -0.5, s.d[2])); };
     return {
-      part: p, sway: 2, line: HAIRLINES.man, front: -7, shine: 0.45, coil: 0.08, cap: () => 0.97, flow: fromPart(p),
+      part: p, sway: 2, line: HAIRLINES.man, front: -7, shine: 0.32, coil: 0.08, cap: () => 0.97, flow: fromPart(p),
       vol: (s) => (0.3 + 0.7 * smooth(0, 20, s.inside)) * (0.25 + 0.75 * (s.up > 40 ? lift(s) : 1)) * (0.6 + 0.4 * smooth(-60, 50, s.up)) * (1 - 0.6 * smooth(70, 88, s.az) * smooth(124, 108, s.az) * smooth(40, 5, s.up)), len: (s) => 0.55 + 0.45 * smooth(-70, 30, s.up),
       layers: [
         { n: 560, tiles: [0, 1], len: [50, 75], w: [11, 16], h: [2, 6], segs: 5, jit: 0.14, depth: [0.05, 0.4], where: (s) => smooth(2, 11, s.inside) * (1 - burn(s)), over: true, core: true },
