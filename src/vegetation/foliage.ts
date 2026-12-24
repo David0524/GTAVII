@@ -34,5 +34,8 @@ export function natural(rgb: THREE.Node, key: keyof typeof SCAN_MEAN, shared = f
   const c = rgb as Vec3Node;
   return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, float(KEEP)).mul(shared ? uniform(new THREE.Vector3(g[0], g[1], g[2])) : vec3(g[0], g[1], g[2])) as never as Vec3Node;
 }
+/** the gain natural() applies for a species: for materials that look it up per tree */
+export const naturalGain = (key: keyof typeof SCAN_MEAN): V3 => { if (LEAF_OLD) return [1, 1, 1]; const m = SCAN_MEAN[key], l = Y(m), t = TARGET[key]; return m.map((c, i) => t[i] / (l + (c - l) * KEEP)) as never as V3; };
+export const naturalBy = (rgb: THREE.Node, gain: THREE.Node): Vec3Node => (LEAF_OLD ? rgb as Vec3Node : mix(vec3(dot(rgb as Vec3Node, vec3(0.2126, 0.7152, 0.0722))), rgb as Vec3Node, float(KEEP)).mul(gain as Vec3Node) as never as Vec3Node);
 /** luminance of a scan texel over its mean (~1): a second octave of detail that does not square the colour */
 export const relLum = (rgb: THREE.Node, key: keyof typeof SCAN_MEAN) => dot(rgb as Vec3Node, vec3(0.2126, 0.7152, 0.0722)).div(Y(SCAN_MEAN[key]));
