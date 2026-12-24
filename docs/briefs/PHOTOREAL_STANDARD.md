@@ -9,7 +9,7 @@ User, 2026-12-24: "Make sure the cars and NPCs and literally everything in the g
 1. **Real pictures.** From the running game, from where a player stands, with nothing in them that isn't in the game. `?look=hdr`, High first, then Ultra; WebGPU and WebGL2.
 2. **Four lights.** Noon in sun and in shade, golden hour, night, rain. Rooms: day and night.
 3. **Three distances.** Close (people 1 m, cars 2 m, walls and props 1 m), middle (4 to 15 m), far (30 m and more). No visible pop between them.
-4. **Beside a photograph** of the same kind of thing under similar light. Period photos for content only, never for color. Measured values where they exist: reflectance, brightness, size, repetition.
+4. **Beside a modern, high-quality photograph** of the same kind of thing under similar light. 1970s pictures only settle what was there, never how good the picture looks. Measured values where they exist: reflectance, brightness, size, repetition.
 5. **In motion**, if it moves: a film of at least 10 seconds at play speed. Weight, foot contact, suspension, cloth, hair, eyes.
 6. **Within budget.** It meets its frame, memory and download limits. The game also has to become 15 times lighter without losing quality. Low stays as cheap as today.
 
@@ -21,7 +21,10 @@ User, 2026-12-24: "really across the board, everyone should be using references.
 - **At least five per thing**, from more than one source, and for anything that moves at least two pieces of footage of real movement. Name what you take from each: timing, weight, shape, material, wear, layout.
 - **Keep a list**: `docs/refs/<your area>.md` with link, source, date, license, what it shows, and what you used it for. Boards show the reference beside the result where its license allows; otherwise they link to it.
 - **Study everything, ship only what is free.** Files that go into the game (scans, textures, motion capture, sounds) are CC0 or CC-BY with credit, license checked at its source. No NC, no "free for personal use", nothing ripped from games or films. Copy nothing from Rockstar. No real person's face or signature movement.
-- Period pictures for content only, never for color.
+- **Two kinds of reference, never mixed** (user, 2026-12-24: 1970s cameras were not as good, and photorealistic is not what 1970s footage looks like):
+  - *What was there*: 1970s photos and film. Buildings, cars, clothes, hair, signs, clutter, behavior. Nothing else.
+  - *How it looks*: modern, high-quality photographs and video of comparable subjects, and measured values. Color, contrast, sharpness, brightness, shadow detail, skin, materials, haze.
+  - The picture we want: standing on that street in 1974 with today's best camera, or your own eyes. No grain, faded or yellow color, soft focus, crushed blacks, blown skies or jerky motion because old footage has them. Film footage often runs at the wrong speed: check it before taking timing from it.
 
 ## Automatic rejects
 
