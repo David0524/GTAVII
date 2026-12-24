@@ -100,7 +100,7 @@ export class TeachCards {
   private named(text: string) {
     const inp = this.host.input, pad = inp.activeDevice !== 'kbm';
     return text.replace(/\{(\w+)\}/g, (_m, a: string) => a === 'move' ? (pad ? 'Left stick' : 'W A S D') : a === 'look' ? (pad ? 'Right stick' : 'Move the mouse') : a === 'drive' ? (pad ? 'Squeeze the right trigger' : 'Hold W')
-      : inp.glyph(a as Parameters<typeof inp.glyph>[0], pad ? 'pad' : 'mouse') ?? a.charAt(0).toUpperCase() + a.slice(1));
+      : inp.glyph(a as Parameters<typeof inp.glyph>[0], pad ? 'pad' : 'mouse')?.replace(/^(Shift|Control|Alt)(Left|Right)$/, (_k, m: string) => (m === 'Control' ? 'Ctrl' : m)) ?? a.charAt(0).toUpperCase() + a.slice(1));
   }
 
   private open(e: UiEvents['teach']) {

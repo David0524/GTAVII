@@ -78,6 +78,7 @@ export class Pockets implements Tab {
       const acts = d.querySelector('.acts')!;
       const btn = (l: string, fn: () => void, primary = false) => { const b = document.createElement('button'); b.className = `u-btn${primary ? ' primary' : ''}`; b.textContent = l; acts.appendChild(b); items.push({ el: b, activate: fn }); };
       if (it.kind === 'weapon') btn(it.equipped ? 'Put away' : 'Take in hand', () => { this.host.act({ kind: 'equip', item: it.equipped ? null : it.id }); }, true);
+      if (it.kind === 'food') btn('Use it', () => { const r = this.host.act({ kind: 'use', item: it.id }); if (r.text) this.onToast?.(r.text); if (it.qty <= 1) this.sel = null; this.render(true); }, true);
       if (it.kind !== 'key' && it.kind !== 'evidence') btn('Drop it', () => { const r = this.host.act({ kind: 'drop', item: it.id }); this.sel = null; if (r.text) this.onToast?.(r.text); this.render(true); });
       btn('Back', () => { this.sel = null; this.render(true); });
     } else {

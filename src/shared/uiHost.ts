@@ -205,6 +205,7 @@ export type UiAction =
   | { kind: 'buy'; shop: string; item: string; qty?: number }
   | { kind: 'sell'; shop: string; item: string; qty?: number }
   | { kind: 'equip'; item: string | null }
+  | { kind: 'use'; item: string }
   | { kind: 'drop'; item: string }
   | { kind: 'switchLead'; lead: LeadId }
   | { kind: 'buyBusiness'; id: string }
