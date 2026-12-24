@@ -32,7 +32,7 @@ function floorsFor(style: Style, h: number, ground: boolean): { floors: FloorSpe
 
 /** A glass wall: a spandrel band and a window band a floor, mullions the full height, a louvred plant floor every 20 or so. The panes span five
  *  mullion bays and share a light switch, as open-plan floors do: about 1 triangle a window instead of 27 */
-export function curtainWall(faces: { a: P2; b: P2 }[], from: number, to: number) {
+function curtainWall(faces: { a: P2; b: P2 }[], from: number, to: number) {
   return (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
     const n = Math.max(1, Math.round((to - from) / 3.7)), h = (to - from) / n; let q = 0x51ed;
     const rnd = () => { q = (Math.imul(q ^ (q >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return ((q ^ (q >>> 13)) >>> 0) / 4294967296; };
