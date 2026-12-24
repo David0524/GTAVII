@@ -144,6 +144,8 @@ HERO_BUILDINGS.b1107 = {
     { a: [-51.0, -131.47], b: [-67.06, -169.3], kind: 'street', bay: 3.6, margin: 0.8 },
     { a: [-67.06, -169.3], b: [-99.66, -169.28], kind: 'street', bay: 3.7, margin: 0.9 },
   ],
+  // the penthouse behind (4355) loses its east wall to this front's cut: seen from the square and from this roof
+  lots: [{ a: [-65.1, -133.65], b: [-65.1, -153.4], from: 67.8, to: 71.4, plain: true }],
 };
 
 /** The five-storey walk-up west of the Western Union on 23rd St (game id 669; 1859 by PLUTO, 21 m LiDAR), in frame on the
