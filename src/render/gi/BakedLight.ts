@@ -273,6 +273,8 @@ export class BakedLight {
   /** is this point in the sun? (main.ts: a ray against the buildings). The volume holds no direct sun, and an eye in shade that looks at a sunlit street does not
    *  open: Fifth at 23rd came out twice as bright as Broadway (integration and streets, 2026-12-24) */
   sunAt: ((x: number, y: number, z: number, dir: THREE.Vector3) => boolean) | null = null;
+  /** the most the eye opens by day: 0.3 stops under a high sun (look critic, docs/look/CRITIQUE.md: more brightens the sunlit street too), a stop at golden hour and under cloud */
+  private sunnyStops(): number { const A = this.atmosphere; return 1 - 0.7 * smooth01((A.state.sunElevation - 12) / 20) * (1 - A.overcast); }
   /** share of the ground ahead, 5 to 45 m, that lies in the sun */
   private sunAhead(e: ArrayLike<number>, p: THREE.Vector3): number {
     const A = this.atmosphere, l = Math.hypot(e[8], e[10]); if (!this.sunAt || A.overcast > 0.5 || A.state.sunElevation < 1 || l < 0.05) return 0;
@@ -281,7 +283,7 @@ export class BakedLight {
   }
   private ev = 0; private evT = 0;
   /**
-   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most a stop over ~3 s): 1 in the open,
+   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most 0.3 stops in high sun, a stop at golden hour and under cloud, over ~3 s): 1 in the open,
    * outside the block and when `on` is false; at night by up to 1.5 stops away from the lamps (nightStops) (indoors, cutscenes). Read from the volume's CPU copy: no pass, no readback.
    */
   adaptation(cam: THREE.Camera, on: boolean, dt: number): number {
@@ -289,7 +291,7 @@ export class BakedLight {
       this.evT = 0.2; const e = cam.matrixWorld.elements, p = cam.position, L = this.last;
       // where one stands, and up to 12 m along the view
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, p.y - e[9] * d, p.z - e[10] * d]);
-      this.evWant = on && L && this.openBits && !this.pending ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, 0.3 + 0.7 * this.atmosphere.overcast /* 0.3 stops in sunshine: look critic, docs/look/CRITIQUE.md */) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
+      this.evWant = on && L && this.openBits && !this.pending ? eyeStops(this.tex.image.data as Uint8Array, this.openBits, this.place!, pts, L, this.sunnyStops()) * (1 - this.atmosphere.state.lightsOn) * Math.max(0, 1 - 2 * this.sunAhead(e, p))
         + (this.lamps.length ? nightStops(this.tex.image.data as Uint8Array, this.place!, pts, this.lamps, lampUniforms.intensity.value as number) * this.atmosphere.state.lightsOn * smooth01((-3 - this.atmosphere.state.sunElevation) / 5) : 0) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
