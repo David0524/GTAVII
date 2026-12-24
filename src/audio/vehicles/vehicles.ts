@@ -39,6 +39,8 @@ export interface AttachedVehicle {
   /** How far a seat's door stands open, 0..1 (null: none). Audio hears it unlatch and shut, harder the faster it swings. Seats that share a door may both answer. */
   doorOpen?: (seat: 'driver' | 'passenger' | 'rearLeft' | 'rearRight') => number | null;
 }
+/** How much of the traffic one hears as a mass, against cars one can tell apart (24 Dec: recorded in the game, a steady layer 2 dB over all the rest; the 1970 walk on 39th St swings 8 to 12 dB). Power. */
+const MASS = 0.35;
 const SEATS = ['driver', 'rearLeft', 'passenger', 'rearRight'] as const;
 interface Attached {
   v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; prof: string;
@@ -472,7 +474,8 @@ export class VehicleAudio {
         const perp = Math.abs(dx * -c.az + dz * c.ax);
         const w = (perp < Math.max(12, c.width * 0.6) ? 1 : 0.3) / (1 + (d / 35) ** 2);
         const s = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 0 : 1) : (dz > 0 ? 2 : 3);
-        sectorD[s] += w; sectorS[s] += w * v.speed; if (v.vclass === 'bus' || v.vclass === 'box_truck' || v.vclass === 'garbage') sectorH[s] += w;
+        // A car with its own engine is out of the mass (it was in both, and the mass drowned the cars going by).
+        const own = this.engines.has(v.id) ? 0 : MASS; sectorD[s] += w * own; sectorS[s] += w * own * v.speed; if (v.vclass === 'bus' || v.vclass === 'box_truck' || v.vclass === 'garbage') sectorH[s] += w * own;
         if (d < 60) { near += 1 / (1 + d / 20); nearSpeed += v.speed; if (v.vclass === 'bus' || v.vclass === 'box_truck') nearHeavy++; }
         this.vehicleEvents(v, now, dt);
         if (d < 35) this.tyreSplash(v.x, gh(v.x, v.z) + 0.2, v.z, v.speed, dt);
