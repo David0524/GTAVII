@@ -20,6 +20,7 @@ import type { Env } from '../env';
 import type { Vec3 } from '../config';
 import type { CanyonState } from '../acoustics/canyon';
 import { setTimeoutAudio } from './ambience';
+import { hyp3 } from '../core/hyp';
 
 export type GunTier = 'cheap' | 'service' | 'magnum' | 'shotgun' | 'auto';
 
@@ -135,7 +136,7 @@ export class Gunfire {
    */
   private fire(at: Vec3, w: WeaponSound, o: { indoors?: boolean; suppressEchoes?: boolean; family?: string; label: string; auto?: boolean }): ShotReport {
     const env = this.env, l = env.vm.listener.position;
-    const d = Math.hypot(at[0] - l[0], at[1] - l[1], at[2] - l[2]);
+    const d = hyp3(at[0] - l[0], at[1] - l[1], at[2] - l[2]);
     const gain = Math.pow(10, w.levelDb / 20), fam = o.family ?? w.family, delay = d / C;
     const rate = o.family ? 1 : o.auto ? env.rng.range(1.0, 1.06) : env.rng.range(0.97, 1.03);
     const listenerIn = !!env.interior, shooterIn = !!o.indoors || (listenerIn && d < 10);
@@ -149,14 +150,14 @@ export class Gunfire {
     this.eject(at, w, d, o.auto);
     if (!shooterIn && !listenerIn && !o.suppressEchoes) {
       // Analyse the canyon at the shooter without disturbing the listener's reverb state.
-      const keep = env.canyon.state, keepRays = env.canyon.lastRays.slice(); const c = env.canyon.analyze(at[0], at[2], 24); env.canyon.state = keep; env.canyon.lastRays = keepRays;
+      const keep = env.canyon.state, keepRays = env.canyon.lastRays.map((r) => ({ ...r })); /* analyze reuses the ray objects */ const c = env.canyon.analyze(at[0], at[2], 24); env.canyon.state = keep; env.canyon.lastRays = keepRays;
       let maxN = env.q.name === 'low' ? 4 : env.q.name === 'medium' ? 6 : 8;
       // Rapid fire: the canyon smears a burst together anyway; later rounds get the strongest few echoes only.
       const now = env.ctx.currentTime; if (now - this.lastShotT < 0.3) maxN = Math.min(maxN, 3); this.lastShotT = now;
       for (const im of this.images(at, c, maxN * 2)) {
         if (rep.echoes.length >= maxN) break;
         if (!this.open(at, l, im)) { this.stats.blocked++; continue; }
-        const path = Math.hypot(im.p[0] - l[0], im.p[1] - l[1], im.p[2] - l[2]);
+        const path = hyp3(im.p[0] - l[0], im.p[1] - l[1], im.p[2] - l[2]);
         const ed = path / C; if (ed - delay < 0.012) continue; // fused with the direct sound (precedence effect)
         // Echoes lose highs at each bounce (rate drop is a cheap tilt) on top of the voice manager's air absorption.
         env.oneShot(d > 60 && !o.family ? w.far : fam, { category: 'gunfire', at: im.p, gain: gain * im.g * (d > 60 ? Math.max(farG, 0.5) : nearG), rate: o.family ? 1 : rate * (1 - 0.03 * im.order), priority: 7, delay: ed, wet: 1.3, occlude: false });
@@ -209,12 +210,12 @@ export class Gunfire {
     const v = [to[0] - from[0], to[1] - from[1], to[2] - from[2]], L2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2] || 1;
     const t = Math.max(0, Math.min(1, ((l[0] - from[0]) * v[0] + (l[1] - from[1]) * v[1] + (l[2] - from[2]) * v[2]) / L2));
     const p: Vec3 = [from[0] + v[0] * t, from[1] + v[1] * t, from[2] + v[2] * t];
-    const d = Math.hypot(p[0] - l[0], p[1] - l[1], p[2] - l[2]);
+    const d = hyp3(p[0] - l[0], p[1] - l[1], p[2] - l[2]);
     const now = this.env.ctx.currentTime;
     if (speed > C * 1.02) {
       if (d > 15 || now - this.lastWhiz < 0.06) return; this.lastWhiz = now; this.stats.cracks++;
       const tb = Math.sqrt(L2) * t / speed, delay = tb + d / C; // bullet to the closest point, then the shock to the ear
-      this.lastCrack = { delay, report: Math.hypot(from[0] - l[0], from[1] - l[1], from[2] - l[2]) / C };
+      this.lastCrack = { delay, report: hyp3(from[0] - l[0], from[1] - l[1], from[2] - l[2]) / C };
       // A round going by within a few metres is the loudest thing in the moment: louder than its own distant report.
       this.env.oneShot('bullet.crack', { category: 'gunfire', at: p, gain: 0.5 + 1.2 * (1 - d / 15), priority: 9, delay, occlude: false });
       return;

@@ -24,7 +24,7 @@ export const skinPost = uniform(0);
 const SKIN_NR = 0.1;
 /** ?darkspec0: no dark-skin specular lift (A/B) */
 /** ?deepwrap=: the deep-skin wrap's strength (0 = off) */
-const DEEP_WRAP = typeof location !== 'undefined' && location.search.includes('deepwrap=') ? +new URLSearchParams(location.search).get('deepwrap')! : 0.3;
+const DEEP_WRAP = typeof location !== 'undefined' && location.search.includes('deepwrap=') ? +new URLSearchParams(location.search).get('deepwrap')! : 0.5;
 const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.25; // 0.6 read as oiled plastic on Odessa (board 101)
 const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.includes('noskinlight');
 /** Set before the first frame when the frame is drawn through a pass with an `sss` MRT target (skinSSS.ts): skin
@@ -43,13 +43,20 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   indirect(builder: any) {
     super.indirect(builder);
     const m = builder.material as SkinNodeMaterial;
-    if (!NIGHT_RIM || !m.skinWeightNode) return;
     const { irradiance, reflectedLight } = builder.context;
+    // the eye's catch-light: the sky's reflection in the wet cornea, sized as a soft window (eyeCatchNode: 0..1 where the
+    // mirror direction meets it). From the irradiance, so it dims with the sky at night; with no environment map the
+    // cornea's clearcoat reflected nothing and the eyes read as black dots (oversight on board 127)
+    if (m.eyeCatchNode) reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(m.eyeCatchNode).mul(EYE_CATCH_K).mul(OLD_CATCH ? 1 : catchGain));
+    if (!NIGHT_RIM || !m.skinWeightNode) return;
     const sw: N = m.skinWeightNode;
     const nv: N = normalView.dot(positionViewDirection).clamp(0, 1);
     const fr: N = float(1).sub(nv).pow(3).mul(0.85).add(0.04);
     const dark: N = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1))));
-    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(fr).mul(dark.mul(0.75).add(0.25)).mul(sw).mul(RIM_K).mul(float(1).sub(smoothstep(0.15, 0.6, eyeLight))));
+    // (in the skin's own hue: colourless, it drew gray rims on Walter and Odessa in every lit room at night, where the sky is dark but
+    // the room's fill is strong: WS9's face_light board. ?oldashen)
+    const hue: N = OLD_ASHEN ? vec3(1) : mix(vec3(1), diffuseContribution.div(diffuseContribution.r.max(diffuseContribution.g).max(diffuseContribution.b).max(1e-4)), 0.85);
+    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(hue).mul(fr).mul(dark.mul(0.75).add(0.25)).mul(sw).mul(RIM_K).mul(float(1).sub(smoothstep(0.15, 0.6, eyeLight))));
   }
   direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any) {
     const m = builder.material as SkinNodeMaterial;
@@ -106,12 +113,60 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
 export const eyeLight = uniform(1);
 /** ?nightrim0: no sky-fill sheen on skin (A/B) */
 const NIGHT_RIM = !(typeof location !== 'undefined' && location.search.includes('nightrim0'));
+/** The catch-light's window (view space), set per frame by updateCatchLight: its centre direction, its half-extent across and up
+ *  (radians, about; wider than tall), and a strength scale (a tight sun window is brighter than a broad sky one). */
+export const catchDir = uniform(new THREE.Vector3(-0.16, 0.11, 0.98).normalize());
+export const catchSize = uniform(new THREE.Vector2(0.07, 0.045));
+export const catchGain = uniform(1);
+/** the dominant directional light, view space, unclamped, and its colour x intensity (hair highlights: build/mhHair.ts);
+ *  a default key up and to the left when the scene has none */
+export const keyDirView = uniform(new THREE.Vector3(-0.35, 0.75, 0.55).normalize());
+export const keyColour = uniform(new THREE.Color(1, 0.97, 0.92));
+const sunsOf = new WeakMap<THREE.Object3D, THREE.DirectionalLight[]>();
+let catchFrame = -1;
+const _l = new THREE.Vector3(), _u = new THREE.Vector3(), _t = new THREE.Vector3();
+/** The catch-light follows the dominant light: the brightest directional light (the sun, a key) when it is on the viewer's
+ *  side of the face, else the sky above the camera; kept inside the lids' opening, where a reflection can show. ?oldcatch: the
+ *  fixed window of board 130. */
+export function updateCatchLight(scene: THREE.Object3D, camera: THREE.Camera, frame: number) {
+  if (frame === catchFrame) return; catchFrame = frame;
+  let ds = sunsOf.get(scene);
+  if (!ds) { ds = []; scene.traverse((o) => { if ((o as THREE.DirectionalLight).isDirectionalLight) ds!.push(o as THREE.DirectionalLight); }); sunsOf.set(scene, ds); }
+  let best: THREE.DirectionalLight | null = null, bi = 0;
+  for (const d of ds) { if (!d.visible) continue; const i = d.intensity * (0.2126 * d.color.r + 0.7152 * d.color.g + 0.0722 * d.color.b); if (i > bi) { bi = i; best = d; } }
+  camera.updateMatrixWorld();
+  const vi = camera.matrixWorldInverse;
+  _u.set(0, 1, 0).transformDirection(vi); // world up, in view space
+  // the sky's brightest band as the cornea sees it: above the camera, toward the viewer
+  _t.set(0, 0, 1).addScaledVector(_u, 0.35).normalize();
+  let sunW = 0;
+  if (best) {
+    best.updateMatrixWorld(); best.target.updateMatrixWorld();
+    _l.setFromMatrixPosition(best.matrixWorld).sub(_l.clone().setFromMatrixPosition(best.target.matrixWorld)).normalize().transformDirection(vi);
+    // a sun behind the head reflects nowhere the viewer can see; the share of the light that is the sun's (vs the sky's fill)
+    keyDirView.value.copy(_l); keyColour.value.copy(best.color).multiplyScalar(Math.min(4, best.intensity));
+    sunW = 0.6 * Math.min(1, Math.max(0, (_l.z + 0.1) / 0.5)) * Math.min(1, bi / (bi + eyeLight.value * 1.2 + 1e-3)); // (at most 0.6: a full pull put the glint off the visible cornea on half the faces)
+    _t.lerp(_l, sunW).normalize();
+  }
+  const x = Math.min(0.3, Math.max(-0.3, _t.x)), y = Math.min(0.06, Math.max(-0.04, _t.y)); // (0.15 put a high sun under the upper lid)
+  if (OLD_CATCH) return;
+  catchDir.value.set(x, y, Math.sqrt(Math.max(0.5, 1 - x * x - y * y))).normalize();
+  // a broad sky window, soft and dimmer per area; a sun window smaller and a little brighter
+  catchSize.value.set(0.09 - 0.03 * sunW, 0.056 - 0.018 * sunW);
+  catchGain.value = 0.85 + 0.35 * sunW;
+}
+const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
+/** catch-light strength over the irradiance (?eyecatch=k; 0 = off) */
+const EYE_CATCH_K = typeof location !== 'undefined' && new URLSearchParams(location.search).has('eyecatch') ? +new URLSearchParams(location.search).get('eyecatch')! : OLD_CATCH ? 2.2 : 1.0; // (1.0: about half the board-130 brightness, oversight)
+const OLD_ASHEN = typeof location !== 'undefined' && location.search.includes('oldashen');
 /** strength of the sky-fill sheen (fraction of the irradiance, at grazing, on the darkest skin) */
-const RIM_K = typeof location !== 'undefined' && location.search.includes('rimk=') ? +new URLSearchParams(location.search).get('rimk')! : 0.35;
+const RIM_K = typeof location !== 'undefined' && location.search.includes('rimk=') ? +new URLSearchParams(location.search).get('rimk')! : OLD_ASHEN ? 0.35 : 0.22;
 
 export class SkinNodeMaterial extends THREE.MeshSSSNodeMaterial {
   /** 1 = skin (pre-integrated diffuse, dual-lobe specular), 0 = stock physical. */
   skinWeightNode: N = null;
+  /** the eye's catch-light mask (render/materials.ts), added as sky reflection in the indirect pass */
+  eyeCatchNode: N = null;
   /** flags skin pixels for the SSS pass (an `sss` MRT output; ignored when the pass has no such target) */
   setup(builder: any) {
     if (skinMRT.enabled && this.skinWeightNode && !(this as any).mrtNode) (this as any).mrtNode = mrt({ output, sss: vec4(this.skinWeightNode, 0, 0, 1) });

@@ -10,7 +10,7 @@ interface Def { id: string; title?: string; number?: number; act?: number; kind?
 // the same eager glob the engine's mission glue makes, so the bundle holds the files once
 const FILES = import.meta.glob('/content/missions/*.json', { eager: true, import: 'default' }) as Record<string, Def>;
 const DEFS = new Map(Object.values(FILES).filter((d) => d?.id).map((d) => [d.id, d]));
-const ACT = ['', 'Act One', 'Act Two', 'Act Three', 'Act Four'];
+const ACT = ['', 'Act One', 'Act Two', 'Act Three', 'Epilogue']; // three acts and an epilogue (narrative)
 
 export const HOLD = 3.6;
 

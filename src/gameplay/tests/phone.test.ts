@@ -136,3 +136,13 @@ test("whyNot (narrative 50e1cba2): cooldown splits at 720 min; empty text hides 
   assert.equal(whyNotText({}, 'night'), "Too late. Nobody's up.");
   assert.equal(whyNotText({}, 'uses'), 'Luis has done enough for now.');
 });
+
+test('book names (UI: Carl showed as char.carl_mayhew): cast name without rank or nickname, capitalised service names, never a raw id', async () => {
+  const { bookName } = await import('../meta/phoneDirectory');
+  assert.equal(bookName('Sgt. Carl Mayhew'), 'Carl Mayhew');
+  assert.equal(bookName('Teodoro “Teddy” Arce'), 'Teodoro Arce');
+  assert.equal(bookName('radio cab dispatcher'), 'Radio cab dispatcher');
+  assert.equal(bookName('Sol Weintraub, Bail Bonds'), 'Sol Weintraub, Bail Bonds');
+  assert.equal(bookName('char.carl_mayhew'), 'Carl Mayhew');
+  assert.equal(bookName('Mr. Lefkowitz'), 'Mr. Lefkowitz', 'a lone surname keeps its Mr.');
+});

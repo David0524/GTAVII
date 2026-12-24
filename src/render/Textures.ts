@@ -25,20 +25,80 @@ export function ktx2Loader(renderer: THREE.Renderer): Promise<KTX2LoaderT> {
     const r = renderer as unknown as { init?(): Promise<void> };
     await r.init?.();
     l.detectSupport(renderer as never);
+    // every KTX2 texture is named from its URL unless its owner names it (PERF 9.4: 56 unnamed 512² uploads could not be
+    // attributed): 'ktx2:<parent dir>/<file>'. Wraps load(), which loadAsync() goes through, so direct users are covered.
+    const load = l.load.bind(l);
+    l.load = ((url: string, onLoad?: (t: THREE.Texture) => void, ...rest: unknown[]) =>
+      (load as (...a: unknown[]) => unknown)(url, (t: THREE.Texture) => { if (!t.name) t.name = ktx2Name(url); onLoad?.(t); }, ...rest)) as typeof l.load;
     return l;
   })();
 }
+
+/** 'ktx2:<parent dir>/<file>' from a texture URL (query and BASE_URL dropped) */
+export function ktx2Name(url: string): string { const p = url.split('?')[0].split('/').filter(Boolean); return 'ktx2:' + p.slice(-2).join('/'); }
 
 const metaCache = new Map<string, Promise<{ kind: TextureKind; tiers: number[] } | null>>();
 const meta = (base: string) => metaCache.get(base) ?? metaCache.set(base, fetch(`${base}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)).get(base)!;
 
 /** Load a texture by encoder base path (relative to BASE_URL or absolute). */
-export async function loadTexture(renderer: THREE.Renderer, base: string, o: { quality: QualityName; kind?: TextureKind; fallbackExt?: string[] }): Promise<THREE.Texture> {
+/**
+ * A KTX2 texture's transcoded mips stay on the CPU after the GPU has them (three keeps `mipmaps[].data`). PERF heap
+ * diff 05e75c7f: +10.9 MB of them on Low, reached from exteriors' ORM aoNode. Once uploaded (onUpdate), the data goes
+ * (sizes kept); a texture never uploaded keeps it (MaterialLibrary assembles its arrays from these, then drops them
+ * itself). ?keepcpu keeps everything, as in MaterialLibrary.
+ */
+function releaseAfterUpload(t: THREE.Texture) {
+  const c = t as THREE.CompressedTexture;
+  if (!c.isCompressedTexture || typeof location !== 'undefined' && location.search.includes('keepcpu')) return;
+  const prev = t.onUpdate;
+  t.onUpdate = (tex: THREE.Texture) => {
+    prev?.call(t, tex);
+    if (c.mipmaps?.length) c.mipmaps = c.mipmaps.map((m) => ({ ...m, data: new Uint8Array(0) })) as never;
+    t.onUpdate = null;
+  };
+}
+
+/**
+ * Low-tier size cap by path (oversight 9.4 gate, PERF gate-9.4-fe5e9c27: 56 × 512² KTX2 on Low, ~16 MB, were exteriors'
+ * facade PBR sets and vegetation's tex/ maps). A compressed texture whose path starts with one of `prefixes` loses its
+ * leading mips until it is no wider than `px` (a 512 file serves 256: a quarter of the GPU bytes, no new files). Set
+ * before the loads start; ?texcap=0 turns it off. Heads and garments are not on the list; `except` keeps
+ * lettering atlases (exteriors' signs) at full size.
+ */
+let cap: { px: number; prefixes: string[]; except: string[] } | null = null;
+export function setTextureCap(px: number, prefixes: string[], except: string[] = []) { cap = { px, prefixes, except }; }
+function applyCap(base: string, t: THREE.Texture) {
+  const c = t as THREE.CompressedTexture;
+  if (!cap || !c.isCompressedTexture || !c.mipmaps?.length || !cap.prefixes.some((p) => base.startsWith(p)) || cap.except.some((p) => base.startsWith(p))) return;
+  if (c.mipmaps[0].width <= cap.px) return; // already capped (KTX2Loader shares one texture between concurrent loads)
+  const keep = c.mipmaps.filter((m) => m.width <= cap!.px);
+  if (!keep.length) return;
+  c.mipmaps = keep as never;
+  c.image = { width: keep[0].width, height: keep[0].height } as never;
+  c.name = (c.name || ktx2Name(base)) + `@${keep[0].width}`;
+}
+
+export async function loadTexture(renderer: THREE.Renderer, base: string, o: { quality: QualityName; kind?: TextureKind; fallbackExt?: string[]; /** false: a source that is never drawn (MaterialLibrary's array layers): keep its CPU data, no GPU copy */ upload?: boolean }): Promise<THREE.Texture> {
   const url = /^(https?:)?\//.test(base) ? base : `${import.meta.env.BASE_URL}${base}`;
   const m = await meta(url), kind = m?.kind ?? o.kind ?? 'color';
   const finish = (t: THREE.Texture) => {
+    applyCap(base, t);
     t.colorSpace = kind === 'color' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = o.quality === 'low' ? 2 : 8;
+    // KTX2Loader hands concurrent loads of one file the SAME texture (its task cache is keyed by the fetched buffer): a
+    // drawn caller's release above then emptied MaterialLibrary's array layers before it stacked them (P0 2026-12-17:
+    // 34 x GL_INVALID_VALUE compressedTexSubImage3D on WebGL, roof/cast-iron arrays short). A source-only caller gets
+    // its own object (the mip list is copied; the releases replace lists, never the shared mip records; the upload waits a
+    // task so the copy is taken first).
+    if (o.upload === false) return (t as THREE.CompressedTexture).isCompressedTexture ? t.clone() : t;
+    {
+      releaseAfterUpload(t);
+      // upload now rather than on first draw, so the CPU copy goes now: a material not yet drawn (a hero round the
+      // corner) held its maps' data indefinitely (PERF 05e75c7f: 5 MB of them on Low after the release above)
+      // One task later: every caller sharing this texture (KTX2Loader's task cache, below) has run its finish by then, so
+      // a source-only caller has taken its copy before the release empties the data
+      if ((t as THREE.CompressedTexture).isCompressedTexture) setTimeout(() => { try { (renderer as unknown as { initTexture?(t: THREE.Texture): void }).initTexture?.(t); } catch { /* uploads on first draw instead */ } }, 0);
+    }
     return t;
   };
   if (m) {

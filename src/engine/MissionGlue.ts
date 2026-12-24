@@ -26,7 +26,7 @@ const dialogueFiles = import.meta.glob('/content/dialogue/*.json', { import: 'de
 export interface MissionGlueDeps {
   streets: StreetRec[]; heroes: { id: string; name: string; x: number; z: number }[];
   ui: Emitter<UiEvents>;
-  player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null };
+  player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
   /** ground height at a world point (combat-objective anchors) */
   groundY?: (x: number, z: number) => number;
   clock: () => { minutes: number; date: string };
@@ -43,7 +43,7 @@ export interface MissionGlueDeps {
     missionBegin(id: string): void; missionLines(): { label: string; value: string }[];
     questState?(id: string, s: 'discovered' | 'after'): void; beginStealth?(o: unknown): void; endStealth?(): void;
     storyEvent?(kind: 'missionOpen' | 'missionDone' | 'sideFound' | 'placeFound', id: string): unknown;
-    missionWitness?(key: string, o: { ped: string; to?: string; catchDistanceM?: number }): boolean; missionWitnessOutcome?(key: string): 'pending' | 'stopped' | 'called' | null;
+    missionWitness?(key: string, o: { ped: string; to?: string; catchDistanceM?: number }): boolean; missionWitnessOutcome?(key: string): 'pending' | 'stopped' | 'called' | null; missionWitnessInfo?(key: string): { timeoutS?: number } | null;
   } | null;
   /** audio's voice banks (4b3a5071): load a mission's dialogue scripts as it begins, so its first line isn't late */
   preloadDialogue?: (scriptIds: string[]) => void;
@@ -55,6 +55,9 @@ export interface MissionGlueDeps {
   witnessPed?: (x: number, z: number) => string | null;
   /** spawn a cast character standing at x,z facing the street; returns a remover */
   spawnCast?: (castId: string, x: number, y: number, z: number) => (() => void) | null;
+  /** mission cars (vehicle_role.*): Driving.placeRole / releaseRole */
+  placeMissionVehicle?: (role: string, x: number, z: number) => string | null;
+  releaseMissionVehicle?: (role: string) => void;
 }
 
 interface HorseApi {
@@ -103,7 +106,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     notify: (text) => d.ui.emit('notify', { kind: 'toast', text }),
     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
-    missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', e); },
+    missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', { ...e, cash: e.cash === undefined ? undefined : e.cash / 100 }); }, // the runtime counts cents, the card dollars ("Your cut $38,000" for M3's $380)
     addMoney: d.addMoney, waitTo: d.waitTo,
     missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
     missionLines: () => d.gameplay()?.missionLines() ?? [],
@@ -115,7 +118,9 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       return g.missionWitness(key, { ped, catchDistanceM: (o as { catchDistanceM?: number }).catchDistanceM });
     },
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
+    witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
+    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle,
     placeGiver: d.spawnCast ? (castId, x, z) => d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {}) : undefined,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),
     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post

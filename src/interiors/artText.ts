@@ -6,7 +6,7 @@
  */
 export interface ArtText {
   /** layout the stand-in uses: typed notice, WANTED/MISSING sheet with a photo, union flyer, wall map with pins */
-  kind: 'typed' | 'wanted' | 'flyer' | 'map';
+  kind: 'typed' | 'wanted' | 'flyer' | 'map' | 'letterboard';
   title: string;
   lines?: string[];
   /** paper tone */
@@ -70,4 +70,8 @@ export const ART_TEXT: Record<string, ArtText> = {
   'int.delphine_calendar': { kind: 'typed', title: 'JUNE 1974', lines: ['COMPLIMENTS OF HANYANG HOUSE', 'THURS 27 — MONEY ORDER HOME', 'SAT 29 — CALL WILMINGTON', 'SUN 30 — R.'] },
   'int.delphine_fridge': { kind: 'typed', title: 'TO GET', lines: ['1. MONEY ORDERS (3)', '2. STOCKINGS', '3. RICE, BEANS', '4. STAMPS'], paper: '#f4f0e0' },
   'int.delphine_mail': { kind: 'typed', title: 'MUTUAL REDEVELOPMENT HOUSES', lines: ['WATER OFF THURS 9-12'], paper: '#e0e8f0' },
+  // diner menu letter boards (oversight 10 Dec): white plastic push-in letters on black grooved felt, slightly crooked, a
+  // letter or two missing; Manhattan coffee-shop prices, June 1974
+  'int.diner_menu_breakfast': { kind: 'letterboard', title: 'BREAKFAST', paper: '#141412', lines: ['2 EGGS ANY STYLE ........ .85', 'W/ HAM BACON OR SAUSAGE . 1.35', 'PANCAKES (3) ............ .75', 'FRENCH TOAST ............ .80', 'HOME FRIES .............. .35', 'TOAST & JELLY ........... .25', 'COFFEE .................. .25', 'TEA ..................... .20', 'ORANGE JUICE ....... .35  .50'] },
+  'int.diner_menu_lunch': { kind: 'letterboard', title: 'LUNCH', paper: '#141412', lines: ['HAMBURGER ............... .95', 'CHEESEBURGER ........... 1.10', 'B.L.T. .................. .95', 'TUNA SALAD SANDWICH ..... .90', 'GRILLED CHEESE .......... .70', 'HOT TURKEY PLATTER ..... 2.25', 'SOUP OF THE DAY ......... .45', 'FRENCH FRIES ............ .40', 'EGG CREAM ............... .35', 'HOMEMADE PIE .45  A LA MODE .65'] },
 };

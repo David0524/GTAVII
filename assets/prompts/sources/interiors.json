@@ -1001,5 +1001,940 @@
       "1974-plausible materials only"
     ],
     "priority": 2
+  },
+  {
+    "id": "int.er_triage_sign",
+    "file": "int_er_triage_sign.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: sign over the triage window (1.0 × 0.30 m); ingest to art/interiors/er_triage_sign.png",
+    "aspect": "3.33:1",
+    "size": "2000×600",
+    "sizeFinal": true,
+    "prompt": "Create a 1974 hospital sign: white engraved-plastic letters on a dark blue laminate panel, screwed to a cream painted wall above a window, scuffed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"REGISTER HERE / EMERGENCIES SEEN FIRST — PLEASE BE SEATED\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3.33:1.",
+    "text": "REGISTER HERE / EMERGENCIES SEEN FIRST — PLEASE BE SEATED",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_poster_bp",
+    "file": "int_er_poster_bp.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: public-health poster (0.50 × 0.70 m); ingest to art/interiors/er_poster_bp.png",
+    "aspect": "0.71:1",
+    "size": "714×1000",
+    "sizeFinal": true,
+    "prompt": "Create a 1970s offset-printed public poster: bold sans-serif headline, two-color print on pale blue stock (#d8e4ec) in navy and red, with a simple line drawing of a blood-pressure cuff, taped to a cream painted hospital wall, corners curling, slightly faded. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"HIGH BLOOD PRESSURE / THE SILENT KILLER / FREE SCREENING / TUESDAYS — CLINIC B\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.71:1.",
+    "text": "HIGH BLOOD PRESSURE / THE SILENT KILLER / FREE SCREENING / TUESDAYS — CLINIC B",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_poster_vd",
+    "file": "int_er_poster_vd.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: public-health poster (0.50 × 0.70 m); ingest to art/interiors/er_poster_vd.png",
+    "aspect": "0.71:1",
+    "size": "714×1000",
+    "sizeFinal": true,
+    "prompt": "Create a 1970s offset-printed public poster: bold sans-serif headline, two-color print on mustard-cream stock (#f0e0b0) in black and orange, plain typographic layout, taped to a cream painted hospital wall, corners curling, slightly faded. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"V.D. IS NO JOKE / FREE, CONFIDENTIAL / CLINIC MON-FRI 9-5 / ASK AT THE DESK\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.71:1.",
+    "text": "V.D. IS NO JOKE / FREE, CONFIDENTIAL / CLINIC MON-FRI 9-5 / ASK AT THE DESK",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_memo_1",
+    "file": "int_er_memo_1.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: small typed memo (0.14 × 0.22 m); ingest to art/interiors/er_memo_1.png",
+    "aspect": "0.64:1",
+    "size": "640×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on a white index card, taped to a cream painted wall, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"CASHIER / CLOSES 9 P.M. / PAYMENT DUE / AT DISCHARGE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.64:1.",
+    "text": "CASHIER / CLOSES 9 P.M. / PAYMENT DUE / AT DISCHARGE",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_memo_2",
+    "file": "int_er_memo_2.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: small typed memo (0.14 × 0.22 m); ingest to art/interiors/er_memo_2.png",
+    "aspect": "0.64:1",
+    "size": "640×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on a white index card, taped to a cream painted wall, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"WE ACCEPT / MEDICAID / MEDICARE / MOST INSURANCE PLANS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.64:1.",
+    "text": "WE ACCEPT / MEDICAID / MEDICARE / MOST INSURANCE PLANS",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_memo_3",
+    "file": "int_er_memo_3.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: small typed memo (0.14 × 0.22 m); ingest to art/interiors/er_memo_3.png",
+    "aspect": "0.64:1",
+    "size": "640×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on a white index card, taped to a cream painted wall, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"VISITING HOURS / 2-4 P.M. / 7-8 P.M.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.64:1.",
+    "text": "VISITING HOURS / 2-4 P.M. / 7-8 P.M.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_memo_4",
+    "file": "int_er_memo_4.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: small typed memo (0.14 × 0.22 m); ingest to art/interiors/er_memo_4.png",
+    "aspect": "0.64:1",
+    "size": "640×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on a pale pink index card (#f0d8d0), taped to a cream painted wall, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"NO SMOKING / NEAR OXYGEN\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.64:1.",
+    "text": "NO SMOKING / NEAR OXYGEN",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_memo_5",
+    "file": "int_er_memo_5.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: small typed memo (0.14 × 0.22 m); ingest to art/interiors/er_memo_5.png",
+    "aspect": "0.64:1",
+    "size": "640×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on a white index card, taped to a cream painted wall, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"LOST PROPERTY / AT SECURITY / GROUND FLOOR\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.64:1.",
+    "text": "LOST PROPERTY / AT SECURITY / GROUND FLOOR",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_doors",
+    "file": "int_er_doors.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: sign above the swing doors (0.90 × 0.24 m); ingest to art/interiors/er_doors.png",
+    "aspect": "3.75:1",
+    "size": "1875×500",
+    "sizeFinal": true,
+    "prompt": "Create a 1974 hospital door header sign: white engraved-plastic letters on a red laminate panel, screwed above stainless swing doors, scuffed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"TREATMENT AREA / PATIENTS AND STAFF ONLY\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3.75:1.",
+    "text": "TREATMENT AREA / PATIENTS AND STAFF ONLY",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_take_number",
+    "file": "int_er_take_number.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: take-a-number sign (0.28 × 0.20 m); ingest to art/interiors/er_take_number.png",
+    "aspect": "1.4:1",
+    "size": "1400×1000",
+    "sizeFinal": true,
+    "prompt": "Create a printed take-a-number sign: black letters on bright yellow enameled sheet metal (#e8d860), a hand-drawn arrow pointing down, chipped corners. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"TAKE A NUMBER / WAIT TO BE CALLED\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.4:1.",
+    "text": "TAKE A NUMBER / WAIT TO BE CALLED",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_nursing_schedule",
+    "file": "int_er_nursing_schedule.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: nursing schedule (0.50 × 0.66 m); ingest to art/interiors/er_nursing_schedule.png",
+    "aspect": "0.76:1",
+    "size": "760×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white ruled office paper, pinned to a cork board with two thumbtacks, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"NURSING SCHEDULE — JUNE 1974 / 7-3 . . . . RN O'HARA / RN BAPTISTE / 3-11 . . . RN KOWALSKI / LPN ADEYEMI / 11-7 . . . RN FERRER / CHARGE: MRS. LINDQVIST\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.76:1.",
+    "text": "NURSING SCHEDULE — JUNE 1974 / 7-3 . . . . RN O'HARA / RN BAPTISTE / 3-11 . . . RN KOWALSKI / LPN ADEYEMI / 11-7 . . . RN FERRER / CHARGE: MRS. LINDQVIST",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_oxygen",
+    "file": "int_er_oxygen.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: oxygen warning (0.40 × 0.30 m); ingest to art/interiors/er_oxygen.png",
+    "aspect": "1.33:1",
+    "size": "1333×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on pale pink card stock (#f0d8d0) with a red border, taped to a cream painted wall, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"OXYGEN IN USE / NO SMOKING / NO OPEN FLAMES\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.33:1.",
+    "text": "OXYGEN IN USE / NO SMOKING / NO OPEN FLAMES",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.er_clinic",
+    "file": "int_er_clinic.png",
+    "owner": "interiors",
+    "use": "interior.pennington_er: outpatient clinic notice (0.50 × 0.40 m); ingest to art/interiors/er_clinic.png",
+    "aspect": "1.25:1",
+    "size": "1250×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white card stock, taped to a cream painted wall, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"OUTPATIENT CLINIC / 2ND FLOOR — ELEVATOR B / MON-FRI 9 A.M. - 5 P.M. / BRING YOUR CLINIC CARD\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.25:1.",
+    "text": "OUTPATIENT CLINIC / 2ND FLOOR — ELEVATOR B / MON-FRI 9 A.M. - 5 P.M. / BRING YOUR CLINIC CARD",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.bank_rates",
+    "file": "int_bank_rates.png",
+    "owner": "interiors",
+    "use": "interior.bank_branch: rate board (1.44 × 0.98 m); ingest to art/interiors/bank_rates.png",
+    "aspect": "1.47:1",
+    "size": "1470×1000",
+    "sizeFinal": true,
+    "prompt": "Create a bank rate board: white plastic changeable letters pressed into grooved black felt (#1e1e1c) in a brass frame, letters slightly uneven in the grooves, a little dust. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"INTEREST RATES / REGULAR SAVINGS . . . . . . 5% / 90-DAY NOTICE . . . . . . . 5 1/2% / 1-YEAR CERTIFICATE . . . . 6% / 4-YEAR CERTIFICATE . . . . 7 1/4% / CHRISTMAS CLUB . . . ASK INSIDE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.47:1.",
+    "text": "INTEREST RATES / REGULAR SAVINGS . . . . . . 5% / 90-DAY NOTICE . . . . . . . 5 1/2% / 1-YEAR CERTIFICATE . . . . 6% / 4-YEAR CERTIFICATE . . . . 7 1/4% / CHRISTMAS CLUB . . . ASK INSIDE",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.bank_wait_here",
+    "file": "int_bank_wait_here.png",
+    "owner": "interiors",
+    "use": "interior.bank_branch: sign on a bronze stand (0.44 × 0.28 m); ingest to art/interiors/bank_wait_here.png",
+    "aspect": "1.57:1",
+    "size": "1570×1000",
+    "sizeFinal": true,
+    "prompt": "Create a bank queue sign: cream enamel panel with hand-painted dark green serif lettering in a bronze frame on a stanchion, polished and slightly worn. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"PLEASE WAIT HERE / FOR THE NEXT / AVAILABLE TELLER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.57:1.",
+    "text": "PLEASE WAIT HERE / FOR THE NEXT / AVAILABLE TELLER",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.bank_next_window",
+    "file": "int_bank_next_window.png",
+    "owner": "interiors",
+    "use": "interior.bank_branch: teller tent card (0.24 × 0.14 m); ingest to art/interiors/bank_next_window.png",
+    "aspect": "1.71:1",
+    "size": "1710×1000",
+    "sizeFinal": true,
+    "prompt": "Create a teller-window tent card: printed black serif letters on cream card stock, slightly bent, on a marble counter. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"NEXT WINDOW / PLEASE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.71:1.",
+    "text": "NEXT WINDOW / PLEASE",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.bank_notice_id",
+    "file": "int_bank_notice_id.png",
+    "owner": "interiors",
+    "use": "interior.bank_branch: typed card (0.30 × 0.20 m); ingest to art/interiors/bank_notice_id.png",
+    "aspect": "1.5:1",
+    "size": "1500×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed notice: black typewriter capitals (period office typewriter, slightly uneven strike) on cream card stock, in a small brass easel frame, aged and slightly yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"NO CHECKS CASHED / WITHOUT PROPER I.D. / THE MANAGEMENT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.5:1.",
+    "text": "NO CHECKS CASHED / WITHOUT PROPER I.D. / THE MANAGEMENT",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.bank_fdic",
+    "file": "int_bank_fdic.png",
+    "owner": "interiors",
+    "use": "interior.bank_branch: gilt door decal (0.32 × 0.22 m); ingest to art/interiors/bank_fdic.png",
+    "aspect": "1.45:1",
+    "size": "1450×1000",
+    "sizeFinal": true,
+    "prompt": "Create a gilt-on-glass door decal: gold leaf letters with a thin black outline on clear plate glass, a dark lobby behind, faint fingerprints. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"F.D.I.C. / EACH DEPOSITOR INSURED / TO $20,000\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.45:1.",
+    "text": "F.D.I.C. / EACH DEPOSITOR INSURED / TO $20,000",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.bank_hours",
+    "file": "int_bank_hours.png",
+    "owner": "interiors",
+    "use": "interior.bank_branch: gilt door decal (0.34 × 0.26 m); ingest to art/interiors/bank_hours.png",
+    "aspect": "1.31:1",
+    "size": "1310×1000",
+    "sizeFinal": true,
+    "prompt": "Create a gilt-on-glass door decal: gold leaf letters with a thin black outline on clear plate glass, a dark lobby behind, faint fingerprints. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"BANKING HOURS / MON - THU 9 A.M. - 3 P.M. / FRIDAY 9 A.M. - 6 P.M. / CLOSED SATURDAY\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.31:1.",
+    "text": "BANKING HOURS / MON - THU 9 A.M. - 3 P.M. / FRIDAY 9 A.M. - 6 P.M. / CLOSED SATURDAY",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.bank_xmas_club",
+    "file": "int_bank_xmas_club.png",
+    "owner": "interiors",
+    "use": "interior.bank_branch: promotional poster (0.50 × 0.70 m); ingest to art/interiors/bank_xmas_club.png",
+    "aspect": "0.71:1",
+    "size": "714×1000",
+    "sizeFinal": true,
+    "prompt": "Create a 1970s offset-printed public poster: bold sans-serif headline, two-color print on deep red stock (#c83a2a) in white and gold, with a simple drawing of a wrapped gift, in a brass poster frame on a marble wall, slightly faded. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"CHRISTMAS CLUB / $2 A WEEK / OPEN YOURS TODAY / ASK ANY TELLER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.71:1.",
+    "text": "CHRISTMAS CLUB / $2 A WEEK / OPEN YOURS TODAY / ASK ANY TELLER",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the sign fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_wanted_1",
+    "file": "int_precinct_wanted_1.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): WANTED sheet, station-house cork board (0.36 × 0.50 m); ingest to art/interiors/precinct_wanted_1.png",
+    "aspect": "0.72:1",
+    "size": "720×1000",
+    "sizeFinal": true,
+    "prompt": "Create a 1974 police WANTED sheet: offset-printed black on cheap white paper, big condensed WANTED headline, a coarse halftone front-on mugshot of an invented white man of 34 (short dark hair, open collar) against a height chart, typed lines below. Taped at the corners with yellowed cellophane tape, one corner torn. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"WANTED / ARMED ROBBERY / RAYMOND \"RAY\" COLTON / M/W 34  5'10\"  170 LBS / CALL MIDTOWN CENTRAL\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.72:1.",
+    "text": "WANTED / ARMED ROBBERY / RAYMOND \"RAY\" COLTON / M/W 34  5'10\"  170 LBS / CALL MIDTOWN CENTRAL",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only",
+      "the person reads as an invented adult, front-on, against a height chart"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_wanted_2",
+    "file": "int_precinct_wanted_2.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): MISSING sheet, station-house cork board (0.36 × 0.50 m); ingest to art/interiors/precinct_wanted_2.png",
+    "aspect": "0.72:1",
+    "size": "720×1000",
+    "sizeFinal": true,
+    "prompt": "Create a 1974 police MISSING PERSON sheet: offset-printed black on cream paper, big condensed MISSING headline, a coarse halftone front-on photo of an invented adult woman of 24 with medium skin and shoulder-length hair against a height chart, typed lines below. Pinned with one red pushpin, slightly faded by window light. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"MISSING / DENISE WALCOTT, 24 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.72:1.",
+    "text": "MISSING / DENISE WALCOTT, 24 / LAST SEEN 8 AVE & W 34 ST / MAY 30, 1974 / ANY INFORMATION: KLONDIKE 5-0100",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only",
+      "the person reads as an invented adult, front-on, against a height chart"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_wanted_3",
+    "file": "int_precinct_wanted_3.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): WANTED sheet, station-house cork board (0.36 × 0.50 m); ingest to art/interiors/precinct_wanted_3.png",
+    "aspect": "0.72:1",
+    "size": "720×1000",
+    "sizeFinal": true,
+    "prompt": "Create a 1974 police WANTED sheet: offset-printed black on cheap white paper, big condensed WANTED headline, a coarse halftone front-on mugshot of an invented thin Black man of about 28 with a mustache against a height chart, typed lines below. Pinned with two steel thumbtacks, a fold crease across the middle. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"WANTED / FOR QUESTIONING / HOMICIDE — W 29 ST / M/B 25-30, THIN, MUSTACHE / DO NOT APPROACH\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.72:1.",
+    "text": "WANTED / FOR QUESTIONING / HOMICIDE — W 29 ST / M/B 25-30, THIN, MUSTACHE / DO NOT APPROACH",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only",
+      "the person reads as an invented adult, front-on, against a height chart"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_duty_roster",
+    "file": "int_precinct_duty_roster.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): duty roster, station-house cork board (0.42 × 0.56 m); ingest to art/interiors/precinct_duty_roster.png",
+    "aspect": "0.75:1",
+    "size": "750×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed police station-house notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white onionskin-weight office paper with ruled columns, pinned to a cork board with two steel thumbtacks, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"MIDTOWN CENTRAL — DUTY ROSTER / WEEK OF JUNE 17, 1974 / DAY TOUR 0800-1600 . . SGT. KEARNEY (DESK) / SECTOR A . . PTL. OSTROWSKI / PTL. NAVARRO / SECTOR B . . PTL. HALLORAN / PTL. WEBB / 4 TO 12 . . . . . LT. MARCHETTI / MIDNIGHTS . . . . SGT. RUIZ / NO SWAPS WITHOUT C.O. APPROVAL\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.75:1.",
+    "text": "MIDTOWN CENTRAL — DUTY ROSTER / WEEK OF JUNE 17, 1974 / DAY TOUR 0800-1600 . . SGT. KEARNEY (DESK) / SECTOR A . . PTL. OSTROWSKI / PTL. NAVARRO / SECTOR B . . PTL. HALLORAN / PTL. WEBB / 4 TO 12 . . . . . LT. MARCHETTI / MIDNIGHTS . . . . SGT. RUIZ / NO SWAPS WITHOUT C.O. APPROVAL",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_bail_schedule",
+    "file": "int_precinct_bail_schedule.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): station-house bail list, painted wall by the desk (0.46 × 0.64 m); ingest to art/interiors/precinct_bail_schedule.png",
+    "aspect": "0.72:1",
+    "size": "720×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed police station-house notice: black typewriter capitals (period office typewriter, slightly uneven strike) on cream card stock (#e8e2cc), framed behind scratched plexiglass screwed to a pale green painted wall, pinned to a cork board with two steel thumbtacks, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"STATION HOUSE BAIL / SET BY THE DESK OFFICER / DISORDERLY CONDUCT . . . . . $25 / LOITERING . . . . . . . . . $25 / CRIM. TRESPASS 3RD DEG. . . . $50 / PETIT LARCENY . . . . . . . $100 / ASSAULT 3RD DEG. . . . . . . $250 / FELONIES: NO BAIL AT THE DESK\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.72:1.",
+    "text": "STATION HOUSE BAIL / SET BY THE DESK OFFICER / DISORDERLY CONDUCT . . . . . $25 / LOITERING . . . . . . . . . $25 / CRIM. TRESPASS 3RD DEG. . . . $50 / PETIT LARCENY . . . . . . . $100 / ASSAULT 3RD DEG. . . . . . . $250 / FELONIES: NO BAIL AT THE DESK",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_pba_flyer",
+    "file": "int_precinct_pba_flyer.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): union flyer, station-house cork board (0.30 × 0.40 m); ingest to art/interiors/precinct_pba_flyer.png",
+    "aspect": "0.75:1",
+    "size": "750×1000",
+    "sizeFinal": true,
+    "prompt": "Create a mimeographed union meeting flyer: slightly smeared black ink on bright yellow paper (#e8d860), bold hand-drawn headline, uneven lines below. Stapled to a cork board, one staple pulled loose. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"P.B.A. MEETING / THURSDAY 7 P.M. / CONTRACT TALK — ALL TOURS / HALL OVER THE SHAMROCK RAIL, W 31 ST / COFFEE AND DONUTS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.75:1.",
+    "text": "P.B.A. MEETING / THURSDAY 7 P.M. / CONTRACT TALK — ALL TOURS / HALL OVER THE SHAMROCK RAIL, W 31 ST / COFFEE AND DONUTS",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_notice_desk",
+    "file": "int_precinct_notice_desk.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): notice on the front of the desk (0.36 × 0.26 m); ingest to art/interiors/precinct_notice_desk.png",
+    "aspect": "1.38:1",
+    "size": "1380×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed police station-house notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white card, taped to the varnished oak front of a high police desk instead of a cork board, pinned to a cork board with two steel thumbtacks, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"ALL COMPLAINTS TO THE DESK OFFICER / STATE YOUR BUSINESS / WAIT BEHIND THE RAIL\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.38:1.",
+    "text": "ALL COMPLAINTS TO THE DESK OFFICER / STATE YOUR BUSINESS / WAIT BEHIND THE RAIL",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_notice_loiter",
+    "file": "int_precinct_notice_loiter.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): notice in the public room (0.50 × 0.38 m); ingest to art/interiors/precinct_notice_loiter.png",
+    "aspect": "1.32:1",
+    "size": "1320×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed police station-house notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white card, taped to a pale green painted plaster wall, pinned to a cork board with two steel thumbtacks, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"NO LOITERING / IN THE PUBLIC ROOM / BY ORDER OF THE / COMMANDING OFFICER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.32:1.",
+    "text": "NO LOITERING / IN THE PUBLIC ROOM / BY ORDER OF THE / COMMANDING OFFICER",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_notice_property",
+    "file": "int_precinct_notice_property.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): property clerk notice (0.36 × 0.46 m); ingest to art/interiors/precinct_notice_property.png",
+    "aspect": "0.78:1",
+    "size": "780×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed police station-house notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white card, pinned to a cork board with two steel thumbtacks, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"PROPERTY CLERK / CLAIMS 9 A.M. - 4 P.M. / MONDAY - FRIDAY / BRING YOUR VOUCHER AND I.D.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.78:1.",
+    "text": "PROPERTY CLERK / CLAIMS 9 A.M. - 4 P.M. / MONDAY - FRIDAY / BRING YOUR VOUCHER AND I.D.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_notice_booking",
+    "file": "int_precinct_notice_booking.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): booking-room notice (0.42 × 0.56 m); ingest to art/interiors/precinct_notice_booking.png",
+    "aspect": "0.75:1",
+    "size": "750×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed police station-house notice: black typewriter capitals (period office typewriter, slightly uneven strike) on white card, screwed to a scuffed tan painted wall with four screws, pinned to a cork board with two steel thumbtacks, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"PRISONERS / EMPTY ALL POCKETS / BELTS AND LACES TO THE DESK / ONE PHONE CALL\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.75:1.",
+    "text": "PRISONERS / EMPTY ALL POCKETS / BELTS AND LACES TO THE DESK / ONE PHONE CALL",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_pin_map",
+    "file": "int_precinct_pin_map.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): sector wall map with pins (1.3 × 0.95 m); ingest to art/interiors/precinct_pin_map.png",
+    "aspect": "1.37:1",
+    "size": "1370×1000",
+    "sizeFinal": true,
+    "prompt": "Create a hand-drawn precinct sector wall map: a simple street grid inked on large yellowed drafting paper, sectors outlined in grease pencil, a typed title strip at the top, six street labels only, dozens of red, blue and yellow map pins clustered on corners. Mounted on cork with thumbtacks, edges torn and taped. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"MIDTOWN CENTRAL — SECTORS / W 34 / W 31 / W 28 / 8 AV / 7 AV / 6 AV\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.37:1.",
+    "text": "MIDTOWN CENTRAL — SECTORS / W 34 / W 31 / W 28 / 8 AV / 7 AV / 6 AV",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_memo_1",
+    "file": "int_precinct_memo_1.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): small cork-board memo 1 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_1.png",
+    "aspect": "0.73:1",
+    "size": "730×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on white index card, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"LOST AND FOUND / BLACK UMBRELLA, BROWN SATCHEL / SEE PROPERTY CLERK\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.",
+    "text": "LOST AND FOUND / BLACK UMBRELLA, BROWN SATCHEL / SEE PROPERTY CLERK",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_memo_2",
+    "file": "int_precinct_memo_2.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): small cork-board memo 2 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_2.png",
+    "aspect": "0.73:1",
+    "size": "730×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on pale blue paper, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"SOFTBALL / MIDTOWN CENTRAL vs. MADISON SQ. / SAT 10 A.M. / RANDALL'S ISLAND\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.",
+    "text": "SOFTBALL / MIDTOWN CENTRAL vs. MADISON SQ. / SAT 10 A.M. / RANDALL'S ISLAND",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_memo_3",
+    "file": "int_precinct_memo_3.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): small cork-board memo 3 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_3.png",
+    "aspect": "0.73:1",
+    "size": "730×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on pink paper, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"RETIREMENT RACKET / SGT. F. DOLAN — 22 YEARS / FRI. AFTER THE 4 TO 12 / $5 A HEAD\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.",
+    "text": "RETIREMENT RACKET / SGT. F. DOLAN — 22 YEARS / FRI. AFTER THE 4 TO 12 / $5 A HEAD",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_memo_4",
+    "file": "int_precinct_memo_4.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): small cork-board memo 4 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_4.png",
+    "aspect": "0.73:1",
+    "size": "730×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on white typing paper, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"REMINDER / MEMO BOOKS SIGNED BY THE / DESK OFFICER EVERY TOUR\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.",
+    "text": "REMINDER / MEMO BOOKS SIGNED BY THE / DESK OFFICER EVERY TOUR",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_memo_5",
+    "file": "int_precinct_memo_5.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): small cork-board memo 5 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_5.png",
+    "aspect": "0.73:1",
+    "size": "730×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on manila tag stock, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"CAR 1104 / BRAKES PULL LEFT / DO NOT ASSIGN / — MOTOR POOL\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.",
+    "text": "CAR 1104 / BRAKES PULL LEFT / DO NOT ASSIGN / — MOTOR POOL",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_memo_6",
+    "file": "int_precinct_memo_6.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): small cork-board memo 6 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_6.png",
+    "aspect": "0.73:1",
+    "size": "730×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on white paper with a red cross drawn in marker, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"BLOOD DRIVE / JUNE 26 / BASEMENT GYM / GIVE ONE PINT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.",
+    "text": "BLOOD DRIVE / JUNE 26 / BASEMENT GYM / GIVE ONE PINT",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_memo_7",
+    "file": "int_precinct_memo_7.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): small cork-board memo 7 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_7.png",
+    "aspect": "0.73:1",
+    "size": "730×1000",
+    "sizeFinal": true,
+    "prompt": "Create a typed small station-house memo: black typewriter capitals (period office typewriter, slightly uneven strike) on white typing paper, pinned to a cork board with one thumbtack, edges curled, faint coffee ring, aged and yellowed. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"PLAINCLOTHES DETAIL / REPORTS TO LT. WURTZ ONLY / NO QUESTIONS AT THE DESK\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.",
+    "text": "PLAINCLOTHES DETAIL / REPORTS TO LT. WURTZ ONLY / NO QUESTIONS AT THE DESK",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.precinct_memo_8",
+    "file": "int_precinct_memo_8.png",
+    "owner": "interiors",
+    "use": "Midtown Central station house (interior.station_house_desk): small cork-board memo 8 (0.22 × 0.30 m); ingest to art/interiors/precinct_memo_8.png",
+    "aspect": "0.73:1",
+    "size": "730×1000",
+    "sizeFinal": true,
+    "prompt": "Create a small handwritten memo: blue ballpoint capitals on lined notebook paper, handwritten in ballpoint, pinned to a cork board with one thumbtack, aged. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"FOR SALE / '68 OSTRANDER, 41,000 MI. / $900 OR BEST / SEE PTL. WEBB\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.73:1.",
+    "text": "FOR SALE / '68 OSTRANDER, 41,000 MI. / $900 OR BEST / SEE PTL. WEBB",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the paper fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.carmen_calendar",
+    "file": "int_carmen_calendar.png",
+    "owner": "interiors",
+    "use": "interior.carmen_apartment (Carmen's flat, 5D, Penn South): parish wall calendar (0.30 × 0.44 m); ingest to art/interiors/carmen_calendar.png",
+    "aspect": "0.68:1",
+    "size": "680×1000",
+    "sizeFinal": true,
+    "prompt": "Create a parish giveaway wall calendar page: a small printed devotional picture of a plain church facade at the top, a June grid below with the lines printed and the events written in blue ballpoint in a neat older woman's hand, hung on a nail on a pale yellow kitchen wall. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"JUNE 1974 / ST. JUDE OF THE PIERS / SUN 23 — RUMMAGE SALE / AFTER THE 10:30 / FRI 28 — NOVENA 7 P.M.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.68:1.",
+    "text": "JUNE 1974 / ST. JUDE OF THE PIERS / SUN 23 — RUMMAGE SALE / AFTER THE 10:30 / FRI 28 — NOVENA 7 P.M.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.carmen_fridge",
+    "file": "int_carmen_fridge.png",
+    "owner": "interiors",
+    "use": "interior.carmen_apartment (Carmen's flat, 5D, Penn South): note under a magnet (0.16 × 0.20 m); ingest to art/interiors/carmen_fridge.png",
+    "aspect": "0.8:1",
+    "size": "800×1000",
+    "sizeFinal": true,
+    "prompt": "Create a handwritten note: blue ballpoint, looping careful handwriting of a Puerto Rican mother in her sixties, on a torn square of cream notepad paper (#f4f0e0), held to a white enamel refrigerator door by a small plastic fruit magnet. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"TEDDY — / LLAMA A TU MADRE. / — MAMÁ\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.8:1.",
+    "text": "TEDDY — / LLAMA A TU MADRE. / — MAMÁ",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.carmen_mail",
+    "file": "int_carmen_mail.png",
+    "owner": "interiors",
+    "use": "interior.carmen_apartment (Carmen's flat, 5D, Penn South): utility final-notice envelope (0.24 × 0.12 m); ingest to art/interiors/carmen_mail.png",
+    "aspect": "2:1",
+    "size": "2000×1000",
+    "sizeFinal": true,
+    "prompt": "Create a utility bill window envelope: pale lavender paper (#e8e0f0), the company name printed small in the corner in plain blue sans-serif, FINAL NOTICE stamped in red ink at an angle, a glassine window with no readable address, lying on a formica table. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"CONFUSED EDISON / FINAL NOTICE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+    "text": "CONFUSED EDISON / FINAL NOTICE",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.carmen_tv",
+    "file": "int_carmen_tv.png",
+    "owner": "interiors",
+    "use": "interior.carmen_apartment (Carmen's flat, 5D, Penn South): TV listings magazine cover (also used in Delphine's flat as int.delphine_tv) (0.16 × 0.23 m); ingest to art/interiors/carmen_tv.png",
+    "aspect": "0.7:1",
+    "size": "700×1000",
+    "sizeFinal": true,
+    "prompt": "Create a digest-size weekly TV listings magazine cover: mustard-yellow cover (#e8d860), the title in black rounded letters inside a drawn TV-screen outline, a generic illustration of a 1970s living-room TV set, a little coffee stain, a dog-eared corner. Never a red box logo. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"TV GLUED / JUNE 22-28 / 25¢\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.7:1.",
+    "text": "TV GLUED / JUNE 22-28 / 25¢",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.delphine_calendar",
+    "file": "int_delphine_calendar.png",
+    "owner": "interiors",
+    "use": "interior.delphine_apartment (Delphine's flat, Penn South): giveaway wall calendar (0.30 × 0.44 m); ingest to art/interiors/delphine_calendar.png",
+    "aspect": "0.68:1",
+    "size": "680×1000",
+    "sizeFinal": true,
+    "prompt": "Create a restaurant giveaway wall calendar page: a small printed picture of a red lacquer gate at the top, a June grid below with the lines printed and the events written in a neat looped hand in blue ink, numbers circled, hung on a pushpin on a white kitchen wall. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"JUNE 1974 / COMPLIMENTS OF HANYANG HOUSE / THURS 27 — MONEY ORDER HOME / SAT 29 — CALL WILMINGTON / SUN 30 — R.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.68:1.",
+    "text": "JUNE 1974 / COMPLIMENTS OF HANYANG HOUSE / THURS 27 — MONEY ORDER HOME / SAT 29 — CALL WILMINGTON / SUN 30 — R.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.delphine_fridge",
+    "file": "int_delphine_fridge.png",
+    "owner": "interiors",
+    "use": "interior.delphine_apartment (Delphine's flat, Penn South): shopping list under a magnet (0.16 × 0.20 m); ingest to art/interiors/delphine_fridge.png",
+    "aspect": "0.8:1",
+    "size": "800×1000",
+    "sizeFinal": true,
+    "prompt": "Create a handwritten shopping list: neat looped handwriting in blue ink, the numbers circled, on cream notepad paper (#f4f0e0), held to a white enamel refrigerator door by a plain round magnet. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"TO GET / 1. MONEY ORDERS (3) / 2. STOCKINGS / 3. RICE, BEANS / 4. STAMPS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.8:1.",
+    "text": "TO GET / 1. MONEY ORDERS (3) / 2. STOCKINGS / 3. RICE, BEANS / 4. STAMPS",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.delphine_mail",
+    "file": "int_delphine_mail.png",
+    "owner": "interiors",
+    "use": "interior.delphine_apartment (Delphine's flat, Penn South): co-op notice envelope (0.24 × 0.12 m); ingest to art/interiors/delphine_mail.png",
+    "aspect": "2:1",
+    "size": "2000×1000",
+    "sizeFinal": true,
+    "prompt": "Create a co-op management notice: a pale blue envelope (#e0e8f0) with the sender printed in plain black type, a typed slip tucked half out of it, lying on a formica table. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"MUTUAL REDEVELOPMENT HOUSES / WATER OFF THURS 9-12\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+    "text": "MUTUAL REDEVELOPMENT HOUSES / WATER OFF THURS 9-12",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.hoarder_hart_calendar_old",
+    "file": "int_hoarder_hart_calendar_old.png",
+    "owner": "interiors",
+    "use": "interior.delphine_apartment dining alcove: an old automat giveaway calendar left up, brand.hoarder_hart (0.30 × 0.44 m); ingest to art/interiors/hoarder_hart_calendar_old.png",
+    "aspect": "0.68:1",
+    "size": "680×1000",
+    "sizeFinal": true,
+    "prompt": "Create an old restaurant giveaway wall calendar left up for a year: at the top a painted illustration of a generic chrome automat wall, 4 by 3 small glazed doors each with a dish, a coin slot and a knob, a slice of cherry pie behind the middle door; below it the name in plain Art Deco sans-serif capitals (no script), the address line, then a December 1973 month grid with weekday headers and the dates 1 to 31 in plain type, December 1 falling on a Saturday. Paper yellowed by a year of kitchen air, the bottom-right sheets curling off the wall, hung on a nail, no handwriting. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no real brands or real logos, never the real automat chain's script logo or facade, no modern materials. EXACT TEXT: \"HOARDER & HART AUTOMAT\", \"W 34TH ST NEAR 7TH AVE · NEW YORK\", \"DECEMBER 1973\", weekday headers SUN MON TUE WED THU FRI SAT, and the dates 1 to 31. Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.68:1.",
+    "text": "HOARDER & HART AUTOMAT / W 34TH ST NEAR 7TH AVE · NEW YORK / DECEMBER 1973 / SUN MON TUE WED THU FRI SAT / 1–31",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "December 1 on a Saturday; 31 days",
+      "no handwriting",
+      "yellowed paper, bottom-right corner curling",
+      "no real brand or logo"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.corwin_notice_rules",
+    "file": "int_corwin_notice_rules.png",
+    "owner": "interiors",
+    "use": "Corwin upper-floor corridor house rules (0.28 × 0.36 m); ingest to art/interiors/corwin_notice_rules.png",
+    "aspect": "0.78:1",
+    "size": "780×1000",
+    "sizeFinal": true,
+    "prompt": "Create an old printed hotel rules card in a cheap black dime frame with a cracked glass corner: black letterpress capitals on a cream card gone tea-brown with age, a thin printed border, one line per rule with \"CORWIN HOTEL\" large at the top. Fly specks, a water ring at the bottom edge. Each \" / \" in the text below is a line break. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"CORWIN HOTEL / HOUSE RULES / NO COOKING IN ROOMS / NO HOT PLATES / NO VISITORS AFTER 11 P.M. / RADIOS OFF BY 10 P.M. / NOTHING ON THE WINDOW LEDGES / RENT DUE MONDAY BY NOON / — THE MANAGEMENT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.78:1.",
+    "text": "CORWIN HOTEL / HOUSE RULES / NO COOKING IN ROOMS / NO HOT PLATES / NO VISITORS AFTER 11 P.M. / RADIOS OFF BY 10 P.M. / NOTHING ON THE WINDOW LEDGES / RENT DUE MONDAY BY NOON / — THE MANAGEMENT",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the card fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 1
+  },
+  {
+    "id": "int.corwin_notice_bath",
+    "file": "int_corwin_notice_bath.png",
+    "owner": "interiors",
+    "use": "Corwin shared-bathroom door notice (0.30 × 0.22 m); ingest to art/interiors/corwin_notice_bath.png",
+    "aspect": "1.36:1",
+    "size": "1360×1000",
+    "sizeFinal": true,
+    "prompt": "Create a hand-lettered notice on a grey shirt-laundry cardboard: the first four lines in black marker capitals, slightly crooked, thumbtacked at the corners, curled with steam damp. The last line, \"WHAT HOT WATER?\", is a different hand in soft pencil, small and slanted, squeezed under the rest. Each \" / \" in the text below is a line break. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people (unless stated), no logos, no real brands, no modern materials. EXACT TEXT: \"BATH IS FOR ALL ON THIS FLOOR / 20 MIN. — KNOCK FIRST / CLEAN THE TUB AFTER YOU / HOT WATER 6 TO 9 A.M. / WHAT HOT WATER?\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1.36:1.",
+    "text": "BATH IS FOR ALL ON THIS FLOOR / 20 MIN. — KNOCK FIRST / CLEAN THE TUB AFTER YOU / HOT WATER 6 TO 9 A.M. / WHAT HOT WATER?",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the card fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 1
   }
 ]

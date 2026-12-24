@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_stayed_up",
+  "volume": {
+    "at": "W 31st St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [
+      "flag.arson_stopped"
+    ],
+    "time": [
+      "22:00",
+      "04:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_stayed_up",
+      "at": "W 31st St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

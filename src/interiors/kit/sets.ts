@@ -22,6 +22,13 @@ const lowN = (k: Kit, n: number) => (k.low ? Math.max(1, Math.round(n * 0.5)) : 
 /** Is a disc of radius r at (x, z) clear of every collider footprint (conservative, ignores yaw) and inside b? */
 export function freeAt(k: Kit, b: Box, x: number, z: number, r: number): boolean {
   if (x - r < b[0] + 0.02 || x + r > b[3] - 0.02 || z - r < b[2] + 0.02 || z + r > b[5] - 0.02) return false;
+  // the street door's path (validator doorway rule): the leaf's width plus a 0.35 m capsule margin each side, 1.3 m deep
+  for (const d of k.doors) {
+    if (!d.street) continue;
+    const ux = Math.cos(d.yaw), uz = -Math.sin(d.yaw), mx = d.hinge[0] + ux * d.w / 2, mz = d.hinge[2] + uz * d.w / 2;
+    const dx = x - mx, dz = z - mz, along = Math.abs(dx * ux + dz * uz), across = Math.abs(-dx * uz + dz * ux);
+    if (along < d.w / 2 + 0.35 + r && across < 1.3 + r) return false;
+  }
   for (const c of k.colliders) {
     if (c.c[1] + c.h[1] < b[1] + 0.05 || c.c[1] - c.h[1] > b[1] + 1.9) continue;   // other floors / ceiling stuff
     const cs = Math.abs(Math.cos(c.yaw)), sn = Math.abs(Math.sin(c.yaw));

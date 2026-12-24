@@ -56,7 +56,9 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const legal = routeCost(S, L.group, tg);
   const jx = net.g.junctions[J].x, jz = net.g.junctions[J].z, dJ = hyp(gx - jx, gz - jz);
   // close behind the suspect a smaller saving is worth it (gameplay's chases: the tail is 60-120 m back)
-  const need = hyp(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
+  // the tail (mode 'pursue': the car on his bumper, the one the player sees) takes a one-way for 25 m: the movie moment
+  // (gameplay, 9 Dec: the other roles chase role targets ahead of him, where the legal way is already short)
+  const need = v.cop?.mode === 'pursue' ? 25 : hyp(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
   let best: { lane: number; exit: number; cost: number } | null = null;
   let cand = 0, reason = 'noOneWayIntoThisCorner';
   for (const [g, lanes] of net.groups) {
@@ -101,6 +103,7 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const len = cum[cum.length - 1];
   v.contra = { pts, cum, len, slow: [[0, cum[sJ1 - 1] + 6], [cum[sJ2i - 1] - 15, len]], exitLane: best.exit, exitS: 3, stuck: 0 };
   occRemoveV(S, v);
+  (v as any).clat = v.lat; // (out in the gutter beside the queue: it stays there until it swings out, not snapped onto the lane line beside a car)
   v.state = 'contraflow'; v.next = -1; v.want = -1; v.lat = 0; v.latTarget = 0;
   (v as any).cs = -(net.len[v.link] - v.s); // negative: still on its own lane, catching up to the path start
   S.emit('policeWrongWay', { id: v.id, street: net.roadName(net.g.links[best.lane].owner), x: v.x, z: v.z, saved: Math.round(legal - best.cost) });
@@ -113,7 +116,10 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   let s = (v as any).cs as number;
   // pose: before the path starts, still on its own lane
   const poseAt = (ss: number, o: number[]) => {
-    if (ss < 0) { const L = net.g.links[v.link], len = net.len[v.link]; sampleLane(L.pts, net.cum[v.link], len + ss, o); return; }
+    if (ss < 0) {
+      const L = net.g.links[v.link], len = net.len[v.link]; sampleLane(L.pts, net.cum[v.link], len + ss, o);
+      const lat = ((v as any).clat ?? 0) * Math.min(1, -ss / 6); o[0] -= o[3] * lat; o[1] += o[2] * lat; return;
+    }
     sampleLane(C.pts, C.cum, Math.min(ss, C.len), o);
   };
   const o = [0, 0, 0, 0];
@@ -122,11 +128,21 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   // what's on the path ahead (cars, people in the road, the player): gap to the nearest
   let gap = Infinity;
   const latTol = (C.stuck > 3 ? 0.1 : 0.6);
-  S.vGrid.query(v.x + fx * 12, v.z + fz * 12, 16, (i) => {
+  S.vGrid.query(v.x + fx * 16, v.z + fz * 16, 20, (i) => {
     const w = S.vehicles[i]; if (!w || w === v || !w.alive) return;
     const rx = w.x - v.x, rz = w.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
-    if (ahead > 0 && side < (w.wid + v.wid) / 2 + latTol) gap = Math.min(gap, ahead - (w.len + v.len) / 2);
+    if (ahead > 0 && side < (w.wid + v.wid) / 2 + latTol) { const cl = Math.max(0, -(-Math.sin(w.yaw) * fx - Math.cos(w.yaw) * fz) * w.v); gap = Math.min(gap, ahead - (w.len + v.len) / 2 - cl * 1.2); } // (oncoming: its closing speed eats the gap)
   });
+  // the path itself, 2-10 m on (it curves back toward the exit lane: a truck pulled in at the kerb beside a bend isn't
+  // straight ahead of the bonnet, but the bend runs into it)
+  if (s >= 0) for (let a = 2; a <= 10; a += 2) {
+    const pp = [0, 0, 0, 0]; poseAt(s + a, pp);
+    S.vGrid.query(pp[0], pp[1], 6, (i) => {
+      const w = S.vehicles[i]; if (!w || w === v || !w.alive) return;
+      const rx = w.x - pp[0], rz = w.z - pp[1], al = Math.abs(rx * pp[2] + rz * pp[3]), sd = Math.abs(rx * pp[3] - rz * pp[2]);
+      if (al < (w.len + v.len) / 2 && sd < (w.wid + v.wid) / 2 + 0.2) gap = Math.min(gap, a - v.len / 2 - 0.5);
+    });
+  }
   S.pGrid.query(v.x + fx * 8, v.z + fz * 8, 10, (i) => {
     const p = S.peds[i]; if (!p || !p.onRoad) return;
     const rx = p.x - v.x, rz = p.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
@@ -142,11 +158,12 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   v.v = want > v.v ? Math.min(want, v.v + 3 * dt) : Math.max(want, v.v - 7 * dt);
   C.stuck = v.v < 0.3 ? C.stuck + dt : 0;
   s += v.v * dt; (v as any).cs = s;
+  if (s < 0) v.s = net.len[v.link] + s; // (still in its own lane: its place there, for the occupancy lists)
   poseAt(s, o);
   v.x = o[0]; v.z = o[1]; v.yaw = Math.atan2(-o[2], -o[3]); v.acc = 0;
   if (s >= C.len - 3) {
     // rejoin traffic on the exit lane
-    v.link = C.exitLane; v.s = C.exitS; v.prevLink = -1; v.state = 'drive'; v.contra = undefined; (v as any).cs = undefined;
+    v.link = C.exitLane; v.s = C.exitS; v.prevLink = -1; v.state = 'drive'; v.contra = undefined; (v as any).cs = undefined; (v as any).clat = undefined;
     v.lcFrom = -1; v.lcT = 1; v.atLine = false;
     occInsertV(S, v); chooseRouteFor(S, v);
     S.emit('policeWrongWayEnd', { id: v.id, x: v.x, z: v.z });
@@ -165,9 +182,9 @@ function sampleLane(pts: ArrayLike<number>, cum: ArrayLike<number>, s: number, o
 
 // ------------------------------------------------------------------ PIT ("ram" goal)
 /**
- * A `ram` unit tails like `pursue`; when the target is fast (> 6 m/s), 8-22 m ahead on roughly the same line,
+ * A `ram` unit tails like `pursue`; when the target is fast (> 6 m/s), 5-22 m ahead on roughly the same line,
  * and nothing else is between, it leaves its lane and drives for the target's rear quarter (state `ramming`),
- * closing >= 3 m/s, angle 10-50 deg off his line. On contact: `policeRam {id, target, x, z, relSpeed, angleDeg, side}`
+ * closing 3-7 m/s (by distance), angle 10-50 deg off his line. On contact: `policeRam {id, target, x, z, relSpeed, angleDeg, side}`
  * (gameplay classifies pit / tbone / shunt; the spin is physics); then it rejoins the nearest lane. Gives up after
  * 4 s, or if anything else gets in the way. One try per 10 s.
  */
@@ -179,7 +196,7 @@ export function considerRam(S: SimCore, v: Vehicle, target: string): boolean {
   const tx = a.vx / sp, tz = a.vz / sp, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
   if (tx * fx + tz * fz < 0.75) return false; // same way
   const rx = a.x - v.x, rz = a.z - v.z, ahead = rx * fx + rz * fz, side = rx * fz - rz * fx;
-  if (ahead < 8 || ahead > 22 || Math.abs(side) > 4) return false;
+  if (ahead < 5 || ahead > 22 || Math.abs(side) > 4) return false; // (from 5 m: a unit right on his bumper goes for the quarter too)
   if (blocked(S, v, a.x, a.z, target)) { c.ramCd = S.t + 2; return false; }
   c.ramCd = S.t + 10;
   occRemoveV(S, v);
@@ -235,7 +252,8 @@ export function stepRam(S: SimCore, v: Vehicle, dt: number) {
   let dy = want - v.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
   v.yaw += Math.max(-1.4 * dt, Math.min(1.4 * dt, dy));
   const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
-  v.v = Math.min(sp + 5, Math.max(v.v, sp + 3));
+  const close = Math.max(3, Math.min(7, d / 3)); // (closing 3-7 m/s by distance: from 22 m back it lands inside the 4 s try)
+  v.v = Math.min(sp + close + 2, Math.max(v.v, sp + close));
   // anything else in the way: abort
   if (blocked(S, v, v.x + fx * 6, v.z + fz * 6, R.target)) return end('blocked');
   v.x += fx * v.v * dt; v.z += fz * v.v * dt;

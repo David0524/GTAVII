@@ -9,6 +9,7 @@ import type { Env } from '../env';
 import type { Vec3 } from '../config';
 import type { Grating } from './subway';
 import { Rng } from '../worklets/dsp';
+import { hyp } from '../core/hyp';
 
 /** Footstep surfaces; the last six come from the movement brief (characters/engine pass them explicitly). */
 export type Surface = 'concrete' | 'asphalt' | 'grating' | 'park' | 'wood' | 'tile' | 'granite' | 'subwaytile' | 'stoop' | 'iron' | 'rung' | 'gravel';
@@ -59,14 +60,17 @@ export class Footsteps {
   }
 
   /** Procedural steps for the nearest ambient pedestrians. */
+  private nP: PedLike[] = new Array(8); private nD = new Float64Array(8);
   update(dt: number, peds: readonly unknown[] | null) {
     if (!peds || !this.env.live) return;
-    const [lx, , lz] = this.env.vm.listener.position;
+    const __p1 = this.env.vm.listener.position, lx = __p1[0], lz = __p1[2];
     const K = this.env.q.name === 'low' ? 2 : this.env.q.name === 'medium' ? 3 : 5;
-    const near: { p: PedLike; d: number }[] = [];
-    for (const q of peds as PedLike[]) { const d = Math.hypot(q.x - lx, q.z - lz); if (d < 16 && q.speed > 0.3) near.push({ p: q, d }); }
-    near.sort((a, b) => a.d - b.d);
-    for (const { p } of near.slice(0, K)) {
+    // The K nearest walkers, by insertion into fixed scratch arrays (no per-frame allocation: PERF's churn sampling).
+    const nP = this.nP, nD = this.nD; let nn = 0;
+    for (const q of peds as PedLike[]) { const d = hyp(q.x - lx, q.z - lz); if (d >= 16 || q.speed <= 0.3) continue;
+      if (nn < K) nn++; else if (d >= nD[K - 1]) continue;
+      let i = nn - 1; while (i > 0 && nD[i - 1] > d) { nD[i] = nD[i - 1]; nP[i] = nP[i - 1]; i--; } nD[i] = d; nP[i] = q; }
+    for (let k = 0; k < nn; k++) { const p = nP[k];
       const cad = 1.6 + p.speed * 0.25; let ph = (this.phase.get(p.id) ?? this.rng.next()) + cad * dt;
       if (ph >= 1) { ph -= 1; this.step([p.x, p.y, p.z], this.surfaceAt(p.x, p.z), Math.min(1, 0.4 + p.speed * 0.25), 3); }
       this.phase.set(p.id, ph);

@@ -24,7 +24,12 @@ export interface CharacterLike {
   setLocomotion?(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: string }): void;
   dispose(): void;
 }
-export interface CharacterFactoryLike { spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string }): CharacterLike }
+export interface CharacterFactoryLike {
+  spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string; cine?: boolean }): CharacterLike;
+  /** characters bbf68d16: the cutscene (hero) detail for these cast, on every tier; releaseCine drops it after the scene */
+  preloadCine?(castIds: readonly string[]): Promise<void>;
+  releaseCine?(): void;
+}
 
 interface Live { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; floorY?: number }
 type Pose = { x: number; y?: number; z: number; heading: number };
@@ -52,7 +57,7 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
   return {
     spawn(id, cast, pose) {
       if (live.has(id)) return;
-      const ch = chars.spawn(scene, { seed: seedOf(cast), hero: cast });
+      const ch = chars.spawn(scene, { seed: seedOf(cast), hero: cast, cine: true });
       const a: Live = { ch, cast, full: '', upper: '' }; live.set(id, a); place(a, pose);
     },
     pose(id, pose, anim) {
@@ -99,6 +104,8 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
     update(dt) { for (const a of live.values()) a.ch.update(dt); },
     /** Debug (capture rig): where each cast body is and whether it has anything to draw. */
     list() { return [...live.entries()].map(([id, a]) => { let meshes = 0; a.ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; }); const p = a.ch.object.position; const ch = a.ch as unknown as { yaw?: number }; return { id, cast: a.cast, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)), rotY: +a.ch.object.rotation.y.toFixed(2), yaw: ch.yaw !== undefined ? +ch.yaw.toFixed(2) : null, visible: a.ch.object.visible, inScene: !!a.ch.object.parent, meshes, full: a.full }; }); },
+    preload: async (castIds) => { await chars.preloadCine?.(castIds); },
+    release() { chars.releaseCine?.(); },
     dispose() { for (const id of [...live.keys()]) this.despawn(id); },
   };
 }

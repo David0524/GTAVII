@@ -116,10 +116,17 @@ export interface BuildingSpec {
   mass?: MassSpec;
   /** a landmark front the grammar can't say: its own builder draws everything, with the kit's walls, openings and glass (FacadeTools).
    *  `faces` still lists the street walls: the shell's cut and its distance box come from them */
-  build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, distant?: boolean) => void;
-  /** a landmark seen across the city: `build` also has a very light version (its last argument) that stands at any distance, wherever the building
+  build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'distant' | 'flood') => void;
+  /** a landmark seen across the city: `build` also has a very light version (its last argument, 'distant') that stands at any distance, wherever the building
    *  itself is not drawn; the plain far shell inside its outline is cut */
   distant?: boolean;
+  /** `build` draws its own version for past 260 m too (its last argument 'distant'; far.ts takes it), without standing at any distance: a building whose
+   *  outline from afar is not its street faces */
+  ownFar?: boolean;
+  /** keeps its LOD 2 past 260 m: a sign or slab tower whose face is more than windows, light enough as it is */
+  keepFar?: boolean;
+  /** and a floodlit layer ('flood'): lit surfaces standing a little proud of the walls, shown after dusk only when the host says so */
+  flood?: boolean;
   /** its stand-in for the far shadow cascades ('shadow' buffer, with opts.shadowProxy): behind the deepest lit surface, closed at the corners,
    *  the true outline at the cornices. The roof and the back are the shell's, which goes on casting */
   proxy?: (k: Kit, oy: number, t: FacadeTools) => void;
@@ -476,6 +483,9 @@ const LETTER_ROW: Record<number, number> = { 6: 0, 8: 0, 16: 1, 23: 2, 17: 3 };
 /** blade and wall-sign tiles (signs2 atlas row 2, eight across: 0 BAR 1 HOTEL 2 LOANS 3 SHOES 4 DRUGS 5 LUNCH 6 CLEANERS 7 DELI) by the
  *  trade of the shop below; other trades hang none. Bays with no known shop take one by position */
 const BLADE_BY_KIND: Record<number, number> = { 1: 0, 14: 2, 16: 3, 23: 4, 6: 5, 8: 5, 17: 6, 10: 6, 7: 7, 4: 7 };
+/** the boards and blades one building already shows: nobody hangs LUNCH three times on one front */
+let HUNG = new Set<string>();
+const once = (k: string): boolean => (HUNG.has(k) ? false : (HUNG.add(k), true));
 const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefined => { const kd = SLICE_KIND.get(`${spec.id}:${fI}:${i}`); return kd ? BLADE_BY_KIND[kd] : [5, 1, 4, 0, 6, 7, 3][(i * 3 + fI) % 7]; };
 /** painted fascia boards (fascia atlas, tools/exteriors/storesigns.py: 0 Nadine's 1 Chock Full 2 Hoarder & Hart 3 Mr. Lucky's
  *  4 Krause Hardware 5 CUT RATE DRUGS 6 LIQUORS 7 CAMERAS) by kind. A known shop with no board of its trade gets none (the
@@ -498,10 +508,21 @@ function freightBay(k: Kit, a: number, b: number, h: number, i: number, pierMat:
   k.poly(pierMat, [[a, F, 0], [a, F, D], [a, top, D], [a, top, 0]], [1, 0, 0], 0.5); k.poly(pierMat, [[b, F, D], [b, F, 0], [b, top, 0], [b, top, D]], [-1, 0, 0], 0.5); k.poly(pierMat, [[a, top, 0], [a, top, D], [b, top, D], [b, top, 0]], [0, -1, 0], 0.35);
   k.grime = 0.55; k.col = [0.13, 0.12, 0.11]; k.box('roofkit', a, b, F, y0 + 0.012, D - 0.02, 0.03, ['back', 'bottom', 'left', 'right']); k.col = null; // (plain: the iron set's flakes stretched into bright slivers along the sill)
   if (OPEN.includes(i)) { // open for the racks: a bare hall 2 m deep, whitewash gone gray, a concrete floor, the freight elevator's gate shut at the back; a tube light, unlit by day's measure
-    const B = -2.05, E = D + 0.012; k.col = [0.42, 0.42, 0.4]; k.poly('roofkit', [[a, y0, E], [a, y0, B], [a, top, B], [a, top, E]], [1, 0, 0], [0.5, 0.16, 0.12, 0.36]); k.poly('roofkit', [[b, y0, B], [b, y0, E], [b, top, E], [b, top, B]], [-1, 0, 0], [0.16, 0.5, 0.36, 0.12]);
-    k.poly('roofkit', [[a, top, E], [a, top, B], [b, top, B], [b, top, E]], [0, -1, 0], [0.22, 0.08, 0.08, 0.22]); k.col = null; const lie = (q: number) => (terrainLoaded() ? Math.max(y0 - 0.12, Math.min(y0 + 0.12, heightAt(k.f.ox + k.f.tx * q + k.f.nx * 0.2, k.f.oz + k.f.tz * q + k.f.nz * 0.2) + 0.15 - k.f.oy)) : y0) + 0.014, ya = lie(a), yb = lie(b);
-    k.poly('stone', [[a, ya, B], [a, ya, E + 0.24], [b, yb, E + 0.24], [b, yb, B]], [0, 1, 0], [0.18, 0.55, 0.55, 0.18]); // the floor lies with the sidewalk across the door, or its uphill end comes in as a wedge
-    k.col = [0.2, 0.2, 0.19]; k.wall('roofkit', a - 0.02, b + 0.02, y0 - 0.02, top + 0.02, B + 0.01, [0.2, 0.2, 0.12, 0.12]); k.col = [0.12, 0.12, 0.12]; const c = m0, q = Math.min(0.95, (b - a) / 2 - 0.2); k.wall('roofkit', c - q, c + q, y0, y0 + 2.4, B + 0.02, [0.35, 0.35, 0.3, 0.3]); k.col = [0.9, 0.95, 0.9]; k.box('roofkit', c - 0.6, c + 0.6, top - 0.2, top - 0.14, -1.3, -1.22, [], 0.9, 0.9); k.col = null; k.grime = 0.6;
+    const B = -2.05, E = D + 0.012, W0: [number, number, number] = [0.5, 0.49, 0.45]; k.col = W0; k.poly('roofkit', [[a, y0, E], [a, y0, B], [a, top, B], [a, top, E]], [1, 0, 0], [0.8, 0.5, 0.42, 0.72]); k.poly('roofkit', [[b, y0, B], [b, y0, E], [b, top, E], [b, top, B]], [-1, 0, 0], [0.5, 0.8, 0.72, 0.42]);
+    k.poly('roofkit', [[a, top, E], [a, top, B], [b, top, B], [b, top, E]], [0, -1, 0], [0.6, 0.4, 0.4, 0.6]); k.col = null; const lie = (q: number) => (terrainLoaded() ? Math.max(y0 - 0.12, Math.min(y0 + 0.12, heightAt(k.f.ox + k.f.tx * q + k.f.nx * 0.2, k.f.oz + k.f.tz * q + k.f.nz * 0.2) + 0.15 - k.f.oy)) : y0) + 0.014, ya = lie(a), yb = lie(b);
+    k.poly('stone', [[a, ya, B], [a, ya, E + 0.24], [b, yb, E + 0.24], [b, yb, B]], [0, 1, 0], [0.5, 0.85, 0.85, 0.5]); // the floor lies with the sidewalk across the door, or its uphill end comes in as a wedge
+    // dado of battleship gray, scraped by racks; the back wall round the elevator
+    k.col = [0.16, 0.17, 0.165]; for (const [x, nx] of [[a + 0.004, 1], [b - 0.004, -1]]) { const P: [number, number, number][] = [[x, y0, E], [x, y0, B], [x, y0 + 1.15, B], [x, y0 + 1.15, E]]; k.poly('roofkit', nx > 0 ? P : P.reverse(), [nx, 0, 0], 0.7); }
+    k.col = W0; k.wall('roofkit', a - 0.02, b + 0.02, y0 - 0.12, top + 0.02, B + 0.01, [0.5, 0.5, 0.4, 0.4]);
+    // the freight elevator: a dark shaft behind a gate of upright wooden slats in a steel frame, halved for lifting
+    const c = m0 - 0.12, q = Math.min(0.95, (b - a) / 2 - 0.35), g1 = y0 + 2.35, zg = B + 0.05; k.col = [0.035, 0.035, 0.038]; k.wall('roofkit', c - q, c + q, y0, g1, B + 0.02);
+    k.col = [0.27, 0.19, 0.11]; const sl = LOD === 0 ? 11 : 8; for (let i2 = 0; i2 < sl; i2++) { const x = c - q + 0.08 + ((2 * q - 0.16) * (i2 + 0.5)) / sl, w = (q / sl) * 0.62; k.wall('roofkit', x - w, x + w, y0 + 0.08, g1 - 0.06, zg, [0.6, 0.6, 0.5, 0.5]); }
+    k.col = [0.11, 0.11, 0.105]; for (const yy of [y0 + 0.05, y0 + 1.12, y0 + 1.22, g1 - 0.08]) k.box('roofkit', c - q, c + q, yy, yy + 0.07, zg, zg + 0.03, ['back'], 0.7, 0.5); for (const x of [c - q, c + q - 0.06]) k.box('roofkit', x, x + 0.06, y0, g1, zg, zg + 0.035, ['back', 'top', 'bottom'], 0.6, 0.6);
+    // a tube under the ceiling and the elevator's bare bulb over the gate
+    k.col = [0.95, 1, 0.94]; k.box('roofkit', m0 - 0.6, m0 + 0.6, top - 0.2, top - 0.14, -1.1, -1.02, [], 1, 1); k.col = [1.5, 1.2, 0.75]; k.box('roofkit', c - 0.045, c + 0.045, g1 + 0.12, g1 + 0.23, zg, zg + 0.09, ['back'], 1, 1);
+    // the platform scale by the other wall: deck, post, round dial
+    { const x = a + 0.42, z = -0.95; k.col = [0.12, 0.15, 0.13]; k.box('roofkit', x - 0.28, x + 0.28, ya, ya + 0.11, z - 0.34, z + 0.34, ['bottom'], 0.8, 0.6); k.box('roofkit', x - 0.05, x + 0.05, ya + 0.11, ya + 1.12, z - 0.34, z - 0.25, ['bottom'], 0.8, 0.7); const R = 0.17, dial = (r: number, d: number) => k.poly('roofkit', Array.from({ length: LOD ? 8 : 14 }, (_, n2): [number, number, number] => { const t = (n2 / (LOD ? 8 : 14)) * Math.PI * 2; return [x + Math.cos(t) * r, ya + 1.26 + Math.sin(t) * r, d]; }), [0, 0, 1], 0.85); dial(R, z - 0.24); k.col = [0.55, 0.54, 0.48]; dial(R * 0.82, z - 0.236); k.col = [0.06, 0.05, 0.05]; k.wall('roofkit', x - 0.008, x + 0.008, ya + 1.25, ya + 1.38, z - 0.232); }
+    k.col = null; k.grime = 0.6;
     // cartons along one wall, waiting for the elevator: out of the way of the racks
     for (const [z0, z1, h0, h1] of [[-1.95, -1.5, 0, 0.42], [-1.45, -1.02, 0, 0.36], [-1.9, -1.52, 0.42, 0.74]]) { const w = 0.46 + h0 * 0.1; k.col = h0 ? [0.31, 0.21, 0.12] : [0.36, 0.25, 0.14]; k.box('roofkit', b - 0.05 - w, b - 0.05, y0 + h0, y0 + h1, z0, z1, ['back', 'right', 'bottom'], 0.7, 0.5); k.col = [0.46, 0.33, 0.17]; k.box('roofkit', b - 0.08 - w * 0.55, b - 0.08 - w * 0.42, y0 + h1 - 0.1, y0 + h1 + 0.003, z0, z1 + 0.003, ['back', 'left', 'right', 'bottom'], 0.7, 0.7); } k.col = null;
     if (roll) { k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.grime = 0.8; k.wall('gate', a, b, top - 0.52, top - 0.33, D + 0.02); for (const [p, r] of [[a, a + 0.07], [b - 0.07, b]]) { k.grime = 0.6; k.box('iron', p, r, y0, top - 0.34, D, D + 0.08, ['back']); } }
@@ -530,9 +551,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     const board = entries?.[i]?.board;
     const quiet = !!QUIET && b > QUIET[0] && a < QUIET[1];
     if (!quiet && !NAMED.includes(i) && (board !== undefined || (fRows.length && (i * 5 + Math.round(L * 7)) % 4 !== 3))) {
-      const row = board ?? fRows[(i * 3 + Math.round(L * 13)) % fRows.length], fy0 = h - 0.93, fy1 = h - 0.15;
-      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
-      k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null;
+      const j0 = (i * 3 + Math.round(L * 13)) % Math.max(1, fRows.length), row = board ?? [...fRows.slice(j0), ...fRows.slice(0, j0)].find((r) => !HUNG.has(`f${r}`)), fy0 = h - 0.93, fy1 = h - 0.15;
+      if (row !== undefined) { HUNG.add(`f${row}`); k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
+      k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null; }
     }
     if (LOD === 2) {
       const lit2 = quiet || ((i + phase) * 7) % 3 !== 1; // as the higher tiers: two bays in three open
@@ -741,18 +762,18 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   clearGlass?: boolean;
   /** also emit the 'shadow' proxy buffer (opt-in: draw it shadow-only, and stop the detailed meshes casting) */
   shadowProxy?: boolean;
-  /** the landmark's version for any distance (BuildingSpec.distant) */
-  distant?: boolean;
+  /** only the landmark's version for any distance, or its floodlit layer (BuildingSpec.distant, flood) */
+  part?: 'distant' | 'flood';
   /** also emit 'relief': the wall planes round every opening, as a caster for the nearest fronts */
   relief?: boolean;
 } = {}): BuildResult {
   const k = new Kit();
-  LOD = opts.lod ?? 0; RELIEF = !!opts.relief;
+  LOD = opts.lod ?? 0; RELIEF = !!opts.relief; HUNG = new Set();
   const oy = oy0 + (spec.base ?? 0) + (spec.lift ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); if (opts.shadowProxy) massShadow(k, spec, oy); return { kit: k, holes: 0 }; }
-  if (spec.build) { spec.build(k, oy, LOD, TOOLS, opts.distant); k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
+  if (spec.build) { spec.build(k, oy, LOD, TOOLS, opts.part); if (opts.part) { k.resetState(); return { kit: k, holes: 0 }; } k.resetState(); (spec.lots ?? []).forEach((w, n) => { k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr; lotWall(k, spec, w, n); }); k.resetState(); if (opts.shadowProxy) { spec.proxy?.(k, oy, TOOLS); if (spec.proxy) lotShadow(k, spec, oy); } return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);
@@ -994,7 +1015,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       for (let i = 1; i < edges.length - 1; i++) {
         const odd = i % 2 === 1;
         if (spec.blades ? !spec.blades.length || i !== 1 + (spec.phase ?? 0) % Math.max(1, edges.length - 2) : odd && (i + fIdx) % 3 !== 2) continue;
-        const t = spec.blades ? spec.blades[0] : bladeTile(spec, fIdx, i); if (t === undefined) continue;
+        const t = spec.blades ? spec.blades[0] : bladeTile(spec, fIdx, i); if (t === undefined || !once(`b${t}`)) continue;
         const c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
         k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
         k.rgb = [1, 1, 1];
@@ -1013,7 +1034,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
       for (let i = 1; i < edges.length - 1; i += 2) {
         if ((i + fIdx) % 3 === 2) continue;
-        const t = bladeTile(spec, fIdx, i - 1); if (t === undefined) continue;
+        const t = bladeTile(spec, fIdx, i - 1); if (t === undefined || !once(`b${t}`)) continue;
         const c = edges[i], w = 0.62, y0p = sh + 0.45, y1p = sh + 3.2;
         k.grime = 0.75; k.rgb = null; k.uvMap = (s2, y) => [t / 8 + ((s2 - (c - w / 2)) / w) * 0.125, 0.25 + ((y - y0p) / (y1p - y0p)) * 0.25];
         k.wall('signs', c - w / 2, c + w / 2, y0p, y1p, 0.012); k.uvMap = null;

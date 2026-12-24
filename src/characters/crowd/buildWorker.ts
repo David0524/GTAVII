@@ -5,9 +5,11 @@
  * → {type:'built', id, asm, appearance, outfit} with the geometry buffers transferred.
  */
 import { BodyModel } from '../body/BodyModel';
-import { generateAppearance } from '../body/appearance';
+import { generateAppearance, dutyFit } from '../body/appearance';
 import { generateOutfit } from '../wardrobe/outfit';
-import { assemble } from '../build/assemble';
+import { mhHairFor } from '../build/hairMap';
+import { assemble, setStrandLod } from '../build/assemble';
+import { setCardHair } from '../build/hair';
 import { fitHead, neckProfileData, headFaceExtents } from '../heads/rocketbox';
 import { kitFor } from '../wardrobe/kits';
 import { lin } from '../build/garments';
@@ -15,16 +17,17 @@ import type { GarmentAsset } from '../build/garmentFit';
 import { AnimLibrary } from '../anim/AnimLibrary';
 import { registerAuthored } from '../anim/authored';
 import { computeTemplate } from './templateBuild';
+import { prepareLod } from './lodPrep';
 
 /** modelled garment kits (geometry only) posted once by the main thread ({type:'kits'}) */
 const kits = new Map<string, GarmentAsset>();
 
-let model: BodyModel | null = null;
+let model: BodyModel | null = null, initError: string | null = null;
 let lib: AnimLibrary | null = null;
 self.onmessage = async (e: MessageEvent) => {
   const m = e.data;
   if (m.type === 'kits') { for (const g of m.kits as GarmentAsset[]) kits.set(g.meta.id, g); return; }
-  if (m.type === 'init') { model = await BodyModel.load(m.url); (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
+  if (m.type === 'init') { if (m.strands === false) setStrandLod(false); if (m.cards === false) setCardHair(false); try { model = await BodyModel.load(m.url); } catch (err) { initError = `body model: ${(err as Error)?.message ?? err}`; return; } (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
   if (m.type === 'anims') {
     try {
       lib = await AnimLibrary.load(m.url); registerAuthored(lib);
@@ -39,14 +42,44 @@ self.onmessage = async (e: MessageEvent) => {
     while (!model || !lib) await new Promise((r) => setTimeout(r, 20));
     const t0 = performance.now();
     const result = computeTemplate(model, lib, m.spec, (id) => kits.get(id));
+    // merge the hair and simplify here, off the main thread (lodPrep)
+    let simplified = 0;
+    if (m.lodp) for (let k = 0; k < result.lods.length; k++) {
+      const l = result.lods[k] as { main: any; hair: any; prepared?: boolean };
+      const r = await prepareLod(l.main, l.hair, k > 0 ? m.lodp.far : m.lodp.mid, m.lodp);
+      l.main = r.g; l.hair = null; l.prepared = true; if (r.simplified) simplified++;
+    }
+    (result as { simplified?: number }).simplified = simplified;
     const transfer: Transferable[] = [result.baked.data.buffer];
     for (const l of result.lods) for (const g of [l.main, l.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     (self as unknown as Worker).postMessage({ type: 'template', spec: m.spec, result, ms: performance.now() - t0 }, transfer);
     return;
   }
-  if (m.type === 'build' && model) {
-    const appearance = generateAppearance(m.seed);
-    const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, archetype: m.archetype });
+  // a cast/hero body for factory.spawnAsync: the same assemble Character.build runs (its final appearance and outfit, its
+  // head fit and garment-kit options), off the main thread; the main thread finishes with { prebuilt, prebuiltHead }
+  if (m.type === 'assemble') {
+    try {
+    for (let k = 0; !model; k++) { if (initError || k > 1500) throw new Error(initError ?? 'body model not loaded in 30 s'); await new Promise((r) => setTimeout(r, 20)); }
+    // the main thread's no-reply timeout runs from here, not from the post: requests queue behind each other on this one
+    // worker (a beat cop timed out waiting behind two cast assemblies, then built on the main thread)
+    (self as unknown as Worker).postMessage({ type: 'started', id: m.id });
+    const shape = model.evaluate({ ...m.appearance.body, stature: m.appearance.stature });
+    const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
+    const ict = !!m.head?.packed;
+    const asm = assemble(model, shape, m.appearance, m.outfit, m.lod, false, fit ? { headCutY: fit.cutY, headRing: fit.ringY, ...(ict ? { headBand: m.ictBand } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), keepHair: !!m.keepHair, headFace: headFaceExtents({ meta: m.head }, fit), ...(ict && m.keepHair ? { keepShape: true } : {}), ...m.mg } : m.mg);
+    const head = fit ? { joints: Float32Array.from(shape.joints), neck: ict ? neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) : null } : null;
+    const transfer: Transferable[] = [];
+    for (const g of [asm.main, asm.hair, asm.hairNear]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
+    (self as unknown as Worker).postMessage({ type: 'assembled', id: m.id, asm, head }, transfer);
+    } catch (err) { (self as unknown as Worker).postMessage({ type: 'assembleFailed', id: m.id, error: String((err as Error)?.stack ?? err).slice(0, 500) }); }
+    return;
+  }
+  if (m.type === 'build') {
+    // every request gets an answer: a throw here was a person stuck at mid detail with nothing logged
+    try {
+    for (let k = 0; !model; k++) { if (initError || k > 1500) throw new Error(initError ?? 'body model not loaded in 30 s'); await new Promise((r) => setTimeout(r, 20)); }
+    const app0 = generateAppearance(m.seed);
+    const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, archetype: m.archetype }), appearance = dutyFit(app0, outfit.uniform);
     const shape = model.evaluate({ ...appearance.body, stature: appearance.stature });
     // a Rocketbox or ICT head (near ring, Medium+; ICT: packed, our neck kept, see Character.build): assemble headless and return what the main thread needs to fit it
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
@@ -55,10 +88,15 @@ self.onmessage = async (e: MessageEvent) => {
       const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? outfit.tie : null;
       return f ? lin(f.color) : null;
     } } } : {};
-    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.022 } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : kit);
+    // (near-ring peds: card hair only, no strand LOD: perf, High heap). A generated head whose style has an authored hair the
+    // main thread has loaded (m.mhHairs): ours keeps facial hair, brows and lashes, the Character adds the authored scalp
+    const hid = mhHairFor(appearance.hair.style, appearance.sex < 0.5, !!outfit.glasses), mh = !fit && m.lod <= 1 && !!hid && (m.mhHairs ?? []).includes(hid);
+    const mho = mh ? { noScalpHair: true, keepShape: true } : {};
+    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.01 /* as Character's ICT_BAND */ } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, ...mho, noStrands: true });
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     const head = fit ? { joints: Float32Array.from(shape.joints), neck: neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) } : null;
     (self as unknown as Worker).postMessage({ type: 'built', id: m.id, asm, appearance, outfit, head }, transfer);
+    } catch (err) { (self as unknown as Worker).postMessage({ type: 'buildFailed', id: m.id, seed: m.seed, error: String((err as Error)?.stack ?? err).slice(0, 600) }); }
   }
 };
