@@ -3,8 +3,9 @@
 import type { BuildingSpec } from '../facade';
 import { EIGHTH, EIGHTH_GROUPS } from './eighth';
 import { HOTEL_CHELSEA, HOTEL_GROUPS } from './hotel';
+import { MASSES_IN, PENDING, PENDING_GROUPS } from './pending';
 import { W23_NORTH, W23_NORTH_GROUPS } from './w23north';
 import { W23_SOUTH, W23_SOUTH_GROUPS } from './w23south';
 
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([HOTEL_CHELSEA, ...W23_SOUTH, ...EIGHTH, ...W23_NORTH].map((s) => [s.id, s]));
-export const AREA_GROUPS: Record<string, string[]> = { ...HOTEL_GROUPS, ...W23_SOUTH_GROUPS, ...EIGHTH_GROUPS, ...W23_NORTH_GROUPS };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([HOTEL_CHELSEA, ...W23_SOUTH, ...EIGHTH, ...W23_NORTH, ...(MASSES_IN ? PENDING : [])].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...HOTEL_GROUPS, ...W23_SOUTH_GROUPS, ...EIGHTH_GROUPS, ...W23_NORTH_GROUPS, ...(MASSES_IN ? PENDING_GROUPS : {}) };
