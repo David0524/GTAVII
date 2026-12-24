@@ -15,7 +15,7 @@ test('night: lamps, neon and lit windows (scene 0.6 and up) glow at full strengt
 });
 
 test('the shadow lift: deep shade up, sunlight alone, nothing changes order, less at night', async () => {
-  const { shadowGain, liftAmount } = await import('../src/render/PostFX');
-  const a = liftAmount(0); assert.ok(shadowGain(0.005, a) > 2.3 && shadowGain(0.5, a) < 1.01); assert.ok(liftAmount(1) < a / 2);
+  const { shadowGain, LIFT } = await import('../src/render/PostFX');
+  const a = LIFT; assert.ok(shadowGain(0.005, a) > 1.6 && shadowGain(0.5, a) < 1.01);
   let last = 0; for (let x = 0.0005; x < 1; x *= 1.03) { const y = x * shadowGain(x, a); assert.ok(y > last, `x ${x}`); last = y; }
 });

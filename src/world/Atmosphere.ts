@@ -216,7 +216,7 @@ export class Atmosphere {
     this.sun.intensity *= 1 - 0.75 * oc;
     this.bounce.intensity *= 1 - 0.75 * oc;
     this.hemi.intensity *= 1 + 0.33 * oc * day;
-    const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) * (1 + (this.noonEv - 1) * day * (1 - 0.4 * golden)) : 1;
+    const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) * (1 + (this.noonEv - 1) * smooth(15, 35, el)) : 1;
     this.state.exposure *= cloudEv; // a camera (or an eye) opens up under a cloud deck
     this.sky.showSunDisc.value = 1 - this.overcast;
     if (this.hdri) {

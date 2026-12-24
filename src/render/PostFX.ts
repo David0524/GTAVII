@@ -61,8 +61,8 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
 /** The gain on a pixel of exposed scene luminance `x`: 1 + a well under `knee`, 1 far above it. Monotonic for a < 8, so nothing changes order. */
 export const LIFT_KNEE = 0.03;
 export const shadowGain = (x: number, a: number) => 1 + a / (1 + (x / LIFT_KNEE) ** 2);
-/** how much, over the day: more in a noon canyon than at night, when the dark is meant */
-export const liftAmount = (lightsOn: number) => 1.5 - 0.9 * lightsOn;
+/** how much (look critic and baked lighting, 24 Dec, measured with the baked light: paving under trees 45, darkest 1% 14 of 255; 1.5 made recesses gray) */
+export const LIFT = 0.7;
 
 /** what passes into the glow, in scene units, and how strong it is by day (the lamps bring it up) */
 export function glowLevels(night: number, lightsOn: number, exposure: number) {
@@ -217,7 +217,7 @@ export class PostFX {
     const l = glowLevels(night, lightsOn, this.renderer.toneMappingExposure); this.glowDay = l.strength;
     if (this.glowNode) { this.glowNode.threshold.value = l.threshold; this.glowNode.ceiling.value = l.ceiling; }
     this.applyFilm();
-    postUniforms.lift.value = this.liftK * liftAmount(lightsOn);
+    postUniforms.lift.value = this.liftK * LIFT;
     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
     P.coolDesat.value = 0.58 + 0.37 * k;
     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);

@@ -1,6 +1,6 @@
 /**
- * The look as one switch. 'hdr' is the default (the user, 23 and 24 Dec: neutral, "not today's best camera, real life"):
- * what an eye sees, with no camera in between. 'film' is the 1974 stock the game shipped with until 9.4, for photo mode and
+ * The look as one switch. 'hdr' is where the game goes (the user, 23 and 24 Dec: neutral, "not today's best camera, real life"):
+ * what an eye sees, with no camera in between. 'film' is the 1974 stock the game shipped with, later for photo mode and
  * comparison (?look=film). Against 'film', 'hdr':
  *   - has no split tone, rose mids, lifted warm black, cream roll-off, grain, vignette or red halation, and doesn't compute
  *     them (PostFX builds its graph without). Bloom stays, small, for lamps and the sun's glints. There is no lens flare,
@@ -28,7 +28,8 @@ const LOOKS = {
   'hdr-neutral': { post: NEUTRAL, tone: THREE.NeutralToneMapping, punch: null },
 } as const;
 export type LookName = keyof typeof LOOKS;
-export const DEFAULT_LOOK: LookName = 'hdr';
+/** 'hdr' once the look critic has picked its numbers with the baked light in (oversight, 24 Dec) */
+export const DEFAULT_LOOK: LookName = 'film';
 export const isLook = (n: string | null): n is LookName => !!n && Object.hasOwn(LOOKS, n);
 
 export function applyLook(name: LookName, postfx: PostFX, atmosphere: Atmosphere) {
