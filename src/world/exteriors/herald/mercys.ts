@@ -436,8 +436,8 @@ function standIn(walls: Wall[]) {
 const SLABS: V3[] = [[Y.cornice1, Y.brick, 0.95], [Y.cornice2, Y.arcade, 1.15], [Y.entab, Y.balustrade, 1.0]], RAILS: V3 = [Y.balustrade, Y.rail, 0.55];
 const bbox = (qs: [P2, P2][]): BuildingSpec['bbox'] => { const p = qs.flat(); return [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))]; };
 /** `h`: the height the closed-facade test walks up from the sidewalk; the steps, the attic and the corner sign start in the air and have their own (tests/heraldClosed.test.ts) */
-const part = (id: string, qs: [P2, P2][], build: NonNullable<BuildingSpec['build']>, gameId = 1948, h = 46.1): BuildingSpec => ({
-  id, name: `Mercy's: ${id}`, address: '151 West 34th Street', gameId, bbox: bbox(qs), collapse: 'faces', floors: [{ kind: 'single', h }], cornice: { h: 0, proj: 0 }, roofH: 47, reveal: 0.3, tint: TINT,
+const part = (id: string, qs: [P2, P2][], build: NonNullable<BuildingSpec['build']>, gameId = 1948, h = 46.1, /** its top: also how tall it stands past 260 m (far.ts) */ roofH = 47): BuildingSpec => ({
+  id, name: `Mercy's: ${id}`, address: '151 West 34th Street', gameId, bbox: bbox(qs), collapse: 'faces', floors: [{ kind: 'single', h }], cornice: { h: 0, proj: 0 }, roofH, reveal: 0.3, tint: TINT,
   seat: RING, ownSigns: gameId === 1948, faces: qs.map(([a, b]) => ({ a, b, kind: 'street' as const })), build,
 });
 const stepFaces = STEPS.flatMap(([x0, x1, z0, z1]): [P2, P2][] => [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]]);
@@ -446,13 +446,13 @@ export const MERCYS: Record<string, BuildingSpec> = Object.fromEntries([
   part('mercys_bway', [PB], broadway),
   part('mercys_corner', [PCH, PRET], chamfer),
   part('mercys_34e', [P34E], east34),
-  part('mercys_34w', [P34W, P7C], (k, oy, lod, t) => { west(k, oy, lod, t, P34W, [3, 10], 341); west(k, oy, lod, t, P7C, [], 342); }),
-  part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701)),
+  part('mercys_34w', [P34W, P7C], (k, oy, lod, t) => { west(k, oy, lod, t, P34W, [3, 10], 341); west(k, oy, lod, t, P7C, [], 342); }, 1948, 46.1, 61.5),
+  part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701), 1948, 46.1, 61.5),
   part('mercys_35e', PN, (k, oy, lod, t) => PN.forEach((q, i) => back35(k, oy, lod, t, q, { top: Y.rail, floors: E35, seed: 351 + i, crown: true }))),
-  part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false }))),
+  part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false })), 1948, 46.1, 61.5),
   part('mercys_steps', stepFaces, (k, oy, lod, t) => steps(k, oy, lod === 1 ? 2 : lod, t) /* 60 m up and more: the far version is enough at High */, 1948, 0.12),
-  part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.12),
-  { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.12), seat: undefined },
+  part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.12, 59.5),
+  { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.12, 22.5), seat: undefined },
   { // its street storeys, from the grammar
     id: 'corner2519', name: 'The corner building', address: '1313 Broadway', gameId: 2519, bbox: bbox([HB, H34]), collapse: 'faces' as const, blades: [], phase: 0,
     floors: [{ kind: 'shop' as const, h: 4.3, mat: 'brick_paint' as MatKey, courseAbove: 0.2 }, { kind: 'paired' as const, h: 3.5, mat: 'brick_soot' as MatKey, w: 1.05, sill: 0.7, head: 2.8 }], cornice: { h: 0.35, proj: 0.25 }, crown: 'parapet' as const, roofH: 22.1, reveal: 0.22,
