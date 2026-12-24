@@ -253,7 +253,7 @@
       "id": "loc.arden_hotel",
       "name": "Hotel Arden (and its lobby bar)",
       "at": "W 39th St & 8th Ave",
-      "side": "ne_corner",
+      "side": "sw_corner",
       "invented": true,
       "kind": "sro",
       "discovery": {

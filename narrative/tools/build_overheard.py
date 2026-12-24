@@ -172,6 +172,10 @@ X2 = [
  ("next_year", "W 34th St & 8th Ave", EVE, "October dusk, two commuters folding the sports page.",
   [("evening_commuter", "sour", "Yankees two games short. Two! Playing in a borrowed park."),
    ("evening_commuter", "wry", "Next year. It's a whole city of next years.")], {"flags": ["flag.epilogue_started"]}),
+ ("tower_lights", "W 34th St & 5th Ave", NIGHT, "Fifth Avenue at night, two people looking up at the lit tower.",
+  [("evening_commuter", "pleased", "They lit the Empire State again. First time since November."),
+   ("evening_commuter", "curious", "Fuel shortage is over?"),
+   ("evening_commuter", "wry", "No. They just missed it.")], {"flags": ["flag.act2_started"]}),
  # 42nd St ticket lines (oversight, 24 Dec): the invented films in signs_deuce.json. One window per corner, no overlaps.
  ("dq_clam", "W 42nd St & 7th Ave", ["10:00", "14:00"], "The Palisade's ticket line, two people reading the marquee.",
   [("deuce_crowd", "curious", "The Giant Clam. What's it about?"),

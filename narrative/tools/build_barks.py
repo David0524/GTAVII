@@ -337,7 +337,7 @@ pool("barks.office", True, "Office workers, lunch crowds, buyers, trade-dinner g
  ("brownout", "wry", "Power's out. Guess we're closing early. Shame."),
  ("night", "tired", "Working late. The building sighs at night. You hear it?"),
  ("idle", "smug", "Lunch at the counter. Tuna on rye. Same as every day."),
- ("idle", "friendly", "Did you see the Empire State lit up last night? Beautiful."),
+ ("idle", "friendly", "My desk faces the Empire State. My chair faces the wall."),
  ("idle", "low", "My cousin's moving to Jersey. Says the city's finished."),
  ("greet", "formal", "Good afternoon. Lovely day for a deal."),
  ("complain", "weary", "Phone company says two weeks for a new line. Two weeks!"),
