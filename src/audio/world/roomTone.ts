@@ -50,7 +50,10 @@ const BED_UNDER = 8;
 const LEGACY = new Set(['cinema', 'subway', 'rooftop', 'stairwell']);
 
 /** Sounds a member of staff makes, and sounds anyone in the room makes; the rest belong to the building. */
-const BY_STAFF = /^(register\.ring|vendor\.(change|bell|steam)|ui\.move|impact\.(light|metal)|glass|keycut|clipper\.buzz|cart\.rattle|air\.ratchet)$/, BY_ANYONE = /^(paper\.crumple|foley\.cloth|billiard\.click|fence\.rattle)$/;
+const BY_STAFF = /^food\.(egg|scrape|passbell|pour)|^(register\.ring|vendor\.(change|bell|steam)|ui\.move|impact\.(light|metal)|glass|keycut|clipper\.buzz|cart\.rattle|air\.ratchet)$/, BY_ANYONE = /^food\.(plate|spoon)|^(paper\.crumple|foley\.cloth|billiard\.click|fence\.rattle)$/;
+/** Who is at work, as sim decides it (sim/occupancy.ts isStaff): `staff_*`, and the older plain names (counterman, cook, barber) that aren't the public's. */
+const PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper|parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait|bettor|resident_stoop|waiting|messenger|pigeon_keeper|sunbather|garment_worker/;
+export const worksHere = (role: string) => /^staff_|^garment_worker$/.test(role) || (!/^(public_|resident)/.test(role) && !PUBLIC.test(role));
 interface Person { id: number; x: number; y: number; z: number; role?: string; speed: number }
 
 export class RoomTone {
@@ -83,7 +86,7 @@ export class RoomTone {
     if ((this.peopleT -= dt) > 0) return; this.peopleT = 0.5; const occ = this.sim?.occupants, l = this.env.vm.listener.position, t = this.env.ctx.currentTime;
     // Only the furnished main rooms are peopled by the sim; elsewhere (a small shop) nobody is known either way.
     this.known = !!occ && !!this.id?.startsWith('interior.'); this.staff.length = this.folk.length = 0;
-    if (this.known) for (const p of occ!) if (hyp(p.x - l[0], p.z - l[2]) < 30 && Math.abs(p.y - l[1] + 1.6) < 3) { this.folk.push(p); if (p.role?.startsWith('staff')) this.staff.push(p); }
+    if (this.known) for (const p of occ!) if (hyp(p.x - l[0], p.z - l[2]) < 30 && Math.abs(p.y - l[1] + 1.6) < 3) { this.folk.push(p); if (p.role && worksHere(p.role)) this.staff.push(p); }
     const n = this.folk.length;
     for (const w of this.talk) w.g.gain.setTargetAtTime(this.known ? Math.min(1, Math.sqrt(Math.max(0, n - 1) / (w.talkers * 1.5))) : 1, t, 0.8); // (one person alone doesn't talk)
     for (const g of this.work) g.gain.setTargetAtTime(this.known ? Math.min(1, Math.sqrt(this.staff.length / 6)) : 1, t, 0.8);

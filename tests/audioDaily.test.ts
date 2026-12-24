@@ -1,4 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
+import { worksHere } from '../src/audio/world/roomTone';
 import { dayPart } from '../src/audio/world/dayPart'; import { Vendors } from '../src/audio/world/vendors'; import { CrowdReactions } from '../src/audio/world/crowdReactions'; import { runAudioTimers } from '../src/audio/world/ambience'; import { roleSpeaker } from '../src/audio/dialogue/voiceKey';
 const world = (o: { rain?: number; power?: string; hour?: number }) => { const said: string[] = [], env = { live: true, weather: { rain: o.rain ?? 0 }, power: () => o.power ?? 'on', clock: { hour: o.hour ?? 14, minutes: (o.hour ?? 14) * 60 }, rng: { next: () => 0.4, range: (a: number) => a }, ctx: { currentTime: 100 }, vm: { listener: { position: [0, 1.6, 0] } }, bank: { groupsLoaded: new Set(['vendors']) }, oneShot() {} }; return { env, said }; };
 const has = (re: RegExp, said: string[]) => async (pool: string, context: string, _at: unknown, emotions?: readonly string[]) => { if (!re.test(`${pool}:${context}`)) return false; said.push(`${pool}:${context}${emotions ? ':mood' : ''}`); return true; };
@@ -30,3 +31,4 @@ test('a shot: three people shout, not ten; the next lot three seconds later; fro
   shot(); w.env.ctx.currentTime += 1; runAudioTimers(w.env.ctx as never); await rest(); assert.equal(w.said.length, 3); shot(); w.env.ctx.currentTime += 1; runAudioTimers(w.env.ctx as never); await rest(); assert.equal(w.said.length, 3);
   w.env.ctx.currentTime += 3; shot(); w.env.ctx.currentTime += 1; runAudioTimers(w.env.ctx as never); await rest(); assert.equal(w.said.length, 6);
 });
+test('who works in a room: staff_ roles and the plain trades, not the public', () => { for (const r of ['staff_register', 'counterman', 'cook', 'barber', 'bartender']) assert.ok(worksHere(r), r); for (const r of ['public_patron', 'customer', 'customer_counter', 'customer_booth', 'resident_1']) assert.ok(!worksHere(r), r); });
