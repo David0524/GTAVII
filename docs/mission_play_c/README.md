@@ -36,3 +36,6 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
   left W 31st 75 m from the door (M24 run 2; the bot followed it into a yard between the houses and got no further). Patch c4, with tests; not yet seen in the game.
 - M24 o0 (Low, run 2, pictures 004 and 005): Nick and Eleni in the picture on W 30th, the right line under it. The way there was jumped, so it proves the scene only.
 - Vite serves one preview per folder: two runs from one folder and the second has no server. `tools/gameplay/playRun.sh` gives each run its own.
+- M23 run 6 (Medium, build 29be12bb), stopped at o3: at the Arden's street door E opened "Kill some time" (a chair in reach), not the door, although nobody can wait in the
+  middle of a job. Patch c5: no "Wait" prompt while a job runs; not yet seen. o2 played with neither speaker in the picture: the bot's fault, it stood still while
+  the scene waited for it to walk up to Marcus. The street is dry although the weather is set to rain: no rain is drawn in this set.
