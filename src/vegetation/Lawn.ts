@@ -15,7 +15,7 @@ import {
   length, sin, cameraViewMatrix, vec4, normalize, normalMap, mx_cell_noise_float, floor, fract, dot, clamp, max, varying,
 } from 'three/tsl';
 import { whereBaked } from './gi';
-import { soak, wetGround } from './wet';
+import { pools, soak, wetGround } from './wet';
 import { natural, relLum, LEAF_OLD } from './foliage';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
@@ -273,6 +273,9 @@ export class Lawns {
     const mat = new THREE.MeshLambertNodeMaterial({ alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const w = positionWorld.xz;
     const WORN = !WORN_OLD;
+    /** trodden city soil, and how high the ground lies (for pools): the same function of place for lawn and walk */
+    const soilAt = (p: typeof w) => vec3(0.112, 0.087, 0.062).mul(clamp(dot(texture(tex.wear, p.div(1.7)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.6, 1.4));
+    const lie = (p: typeof w) => mx_noise_float(vec3(p.x.mul(0.27), 51.3, p.y.mul(0.27))).mul(0.55).add(mx_noise_float(vec3(p.x.mul(1.05), 53.9, p.y.mul(1.05))).mul(0.3)).sub(0.03);
     // two scales of the lawn scan break up its tiling; worn patches where the noise dips (summer 1974: scruffy turf)
     const l1 = texture(tex.lawn, w.div(2.7)).rgb, l2 = texture(tex.lawn, w.div(11.3).add(0.37)).rgb;
     // (the old product of the two samples squared the scan's green: blue/green ~0.01 and half the luminance of real turf)
@@ -330,12 +333,18 @@ export class Lawns {
     const grain = clamp(dot(worn, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.55, 1.5);
     const earth = mix(vec3(0.125, 0.098, 0.07), vec3(0.088, 0.066, 0.046), scale2.mul(0.5).add(0.5)).mul(grain);
     const straw = vec3(0.15, 0.132, 0.075).mul(relLum(l1, 'lawn').mul(0.7).add(0.3));
-    mat.colorNode = WORN ? mix(mix(base, straw, thatch.mul(0.55)), earth, bald.mul(0.93)) : base;
+    // the last half metre or so is the same trodden soil that lies on the walk's blocks (rim, below): both surfaces show one ground there,
+    // so the line between them cannot be seen, and the soil thins out over the paving instead of being cut
+    const rim = WORN ? smoothstep(0.72, 0.58, m.g.add(scale2.mul(0.09))).max(smoothstep(0.86, 0.6, m.r)) : float(0);
+    mat.colorNode = WORN ? mix(mix(mix(base, straw, thatch.mul(0.55)), earth, bald.mul(0.93)), soilAt(w), rim) : base;
     if (typeof location !== 'undefined' && location.search.includes('vegdbg=bald')) mat.colorNode = mix(vec3(0, 1, 0), vec3(1, 0, 0), bald);
-    // broken outline: soil and clumps spill 0.1-0.5 m over the paving instead of ending on the mask's smooth curve
-    const ragged = (LOW ? clumpA.sub(0.35).mul(0.9) : mx_noise_float(vec3(w.x.mul(2.3), 31.7, w.y.mul(2.3))).mul(0.34).add(mx_noise_float(vec3(w.x.mul(8.5), 12.1, w.y.mul(8.5))).mul(0.2))).add(clumpB.sub(0.35).mul(0.35)).add(0.1).max(0); // outward only: pulled back, the engine's plain ground showed through
-    mat.opacityNode = WORN ? m.r.add(ragged.mul(smoothstep(0.02, 0.3, m.r))) : m.r;
-    wetGround(mat, { drink: 0.68, gloss: 0 });
+    // laps 0.2 m over the paving, so the engine's plain ground never shows between the two
+    mat.opacityNode = WORN ? m.r.add(smoothstep(0.02, 0.3, m.r).mul(0.2)) : m.r;
+    // rain: bare earth turns to mud, darker than turf, with small pools in the hollows beside the walks (High, Ultra: a pool is its reflection)
+    const POOLS = this.quality === 'high' || this.quality === 'ultra';
+    mat.colorNode = vec3(mat.colorNode as never).mul(soak(0.78, bald.max(rim)));
+    const muddy = bald.max(rim), mudPool = POOLS && WORN ? pools(() => lie(w).add(clumpB.sub(0.35).mul(0.2).mul(float(1).sub(rim)))).mul(smoothstep(0.75, 0.98, muddy)) : null;
+    wetGround(mat, mudPool ? { drink: 0.68, gloss: 0, mirror: 0.85, film: muddy.mul(0.12), pool: mudPool } : { drink: 0.68, gloss: 0 });
     mat.emissiveNode = skyFill(mat.colorNode as TslNode) as never;
     applyLampLight(mat as never); // the overlay covers the engine ground: carry the lamp-field pools (night)
     const overlay = new THREE.Mesh(g, mat);
@@ -364,14 +373,14 @@ export class Lawns {
       // patchy: two noise octaves break the band into clods and gaps (0.2-0.5 m deep where it lands)
       const patch = smoothstep(-0.1, 0.35, mx_noise_float(vec3(pw.x.mul(0.9), 4.4, pw.y.mul(0.9))).add(mx_noise_float(vec3(pw.x.mul(3.1), 8.8, pw.y.mul(3.1))).mul(0.6)));
       const lip = WORN_OLD ? smoothstep(0.06, 0.4, wm.b).mul(patch)
-        : smoothstep(0.02, 0.42, wm.b.add(this.quality === 'low' ? patch.sub(0.5).mul(0.2) : mx_noise_float(vec3(pw.x.mul(1.6), 14.4, pw.y.mul(1.6))).mul(0.22))).mul(patch.mul(0.6).add(0.4)).mul(smoothstep(0.004, 0.05, wm.b));
-      const soilAmt = clamp(lip.mul(joint.mul(0.4).add(0.7)), 0, 0.92);
+        : smoothstep(0.05, 0.38, wm.b.add(this.quality === 'low' ? patch.sub(0.5).mul(0.2) : mx_noise_float(vec3(pw.x.mul(1.6), 14.4, pw.y.mul(1.6))).mul(0.22))).mul(patch.mul(0.5).add(0.5)).mul(smoothstep(0.004, 0.05, wm.b)).max(smoothstep(0.24, 0.4, wm.b)); // whole at the lawn's rim
+      const soilAmt = WORN_OLD ? clamp(lip.mul(joint.mul(0.4).add(0.7)), 0, 0.92) : lip.add(lip.mul(float(1).sub(lip)).mul(joint.mul(1.6).sub(0.3))).clamp(0, 1); // joints fill first, then the blocks go under
       // damp, compacted soil ~sRGB (70, 58, 45): keep only the wear scan's light/dark variation, not its ochre
       const wl = dot(texture(tex.wear, pw.div(1.7)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22);
-      const soil = (WORN_OLD ? vec3(0.061, 0.042, 0.026) : vec3(0.108, 0.084, 0.06)).mul(clamp(wl, 0.6, 1.4));
+      const soil = WORN_OLD ? vec3(0.061, 0.042, 0.026).mul(clamp(wl, 0.6, 1.4)) : soilAt(pw);
       // weeds in the joints: patchy, mostly near the edges where feet don't grind them out (June: fresh green)
       const weedPatch = smoothstep(0.15, 0.55, mx_noise_float(vec3(pw.x.mul(1.7), 9.1, pw.y.mul(1.7))));
-      const weed = joint.mul(weedPatch).mul(smoothstep(0.98, 0.7, wm.g).mul(0.7).add(0.3)).mul(0.8);
+      const weed = joint.mul(float(1).sub(soilAmt)).mul(weedPatch).mul(smoothstep(0.98, 0.7, wm.g).mul(0.7).add(0.3)).mul(0.8);
       // moss and seedlings in the gaps: dark green to olive, low value (tufts give them form near the camera)
       const weedCol = mix(vec3(0.022, 0.034, 0.010), vec3(0.045, 0.052, 0.016), mx_noise_float(vec3(pw.x.mul(6.0), 1.3, pw.y.mul(6.0))).mul(0.5).add(0.5));
       // fallen leaves: a few per square metre, drifted toward the edges; one ellipse per 0.2 m cell, faded with distance
@@ -391,9 +400,13 @@ export class Lawns {
       pm.colorNode = mix(mix(mix(paverCol, soil, soilAmt), weedCol, weed), leafCol, leaf.mul(0.9));
       if (typeof location !== 'undefined' && location.search.includes('vegdbg=lip')) pm.colorNode = vec3(wm.b, soilAmt, weed);
       pm.roughnessNode = max(float(0.85), soilAmt.add(weed).mul(0.95));
-      if (tex.paverN) pm.normalNode = normalMap(pn as never, vec2(0.8, 0.8).mul(float(1).sub(soilAmt.mul(0.7)).sub(leaf.mul(0.8))));
+      // rain lies where the blocks have settled: hollows 2 to 5 m long, single sunk blocks, the joints, and against the soil at the edge
+      const dry1 = float(1).sub(soilAmt), pool = POOLS ? pools(() => lie(pw).add(blk.mul(0.12).sub(joint.mul(0.05)).mul(dry1))) : null;
+      if (tex.paverN) pm.normalNode = normalMap(pn as never, vec2(0.8, 0.8).mul(float(1).sub(soilAmt).sub(leaf.mul(0.8)).max(0).mul(pool ? float(1).sub(pool) : float(1))));
       pm.opacityNode = wm.r;
-      wetGround(pm, { drink: 0.55, gloss: 0.42, mirror: 0.85 });
+      // the film is thin on the block tops and gone on the kicked-out soil, so the shine fades out before the lawn does
+      const film = mix(float(1), float(0.12), soilAmt).mul(blk.mul(0.9).add(0.62).add(joint.mul(0.3)).clamp(0.2, 1));
+      wetGround(pm, { drink: 0.55, gloss: 0.42, mirror: 0.85, film, ...(pool ? { pool } : {}) });
       pm.emissiveNode = skyFill(pm.colorNode as TslNode) as never;
       applyLampLight(pm as never);
       const walk = new THREE.Mesh(wg, pm); walk.receiveShadow = true; walk.name = 'vegetation:walks'; walk.renderOrder = -2;
