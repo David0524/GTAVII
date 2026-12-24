@@ -25,7 +25,7 @@ const SHRUB_FLATCORE = typeof location !== 'undefined' && location.search.includ
 const SLICE = { minX: -20, maxX: 140, minZ: -280, maxZ: -30 }; // Madison Square
 const RADIUS: Record<QualityName, number> = { ultra: 140, high: 90, medium: 60, low: 35 };
 /** sprigs per clump up close (Low has no near set) and beyond NEAR_M; far sprigs are larger, for the same cover */
-const NEAR: Record<QualityName, number> = { ultra: 260, high: 210, medium: 160, low: 0 }, FAR: Record<QualityName, number> = { ultra: 72, high: 64, medium: 56, low: 56 };
+const NEAR: Record<QualityName, number> = { ultra: 260, high: 210, medium: 160, low: 0 }, FAR: Record<QualityName, number> = { ultra: 72, high: 64, medium: 56, low: 88 }; // Low has only these, even at arm's length
 const NEAR_M = 20;
 /** build size (m) per kind: privet, privet, box/yew, lilac-like specimen; sprig size (m); how boxy the clipped form is */
 const PROP = [[1.95, 0.83, 0.92], [1.95, 0.83, 0.92], [1.4, 0.6, 0.8], [1.7, 2.05, 1.55]], SPRIG = [0.44, 0.44, 0.3, 0.46], BOXY = [3.6, 3.2, 3, 2.2];
@@ -37,31 +37,32 @@ export interface Placed { x: number; y: number; z: number; yaw: number; sx: numb
 /**
  * Where the clipped shrubs stand: base point (y on the park surface), yaw, and full size in metres (sx along the fence, sy tall,
  * sz deep); v 0/1 privet, 2 box/yew, 3 tall corner specimen. No textures or scene needed, so the light bake can read it too.
- * trunks: [x, z] of the trees that stand (after TreeField.thinPark); lawnAt: Lawns.lawnAt.
+ * overgrown: any map area, privet only, unclipped for years: 1.3-1.9 m tall. trunks: [x, z] of the trees that stand (after TreeField.thinPark); lawnAt: Lawns.lawnAt.
  */
-export function hedgePlan(rails: number[][], lawnAt: (x: number, z: number) => boolean, trunks: number[][] = []): Placed[] {
+export function hedgePlan(rails: number[][], lawnAt: (x: number, z: number) => boolean, trunks: number[][] = [], overgrown = false): Placed[] {
   const items: Placed[] = [];
   const nearTrunk = (x: number, z: number) => trunks.some(([tx, tz]) => Math.abs(tx - x) < 1.3 && Math.abs(tz - z) < 1.3 && Math.hypot(tx - x, tz - z) < 1.2);
   rails.forEach(([ax, az, bx, bz], k) => {
     const L = Math.hypot(bx - ax, bz - az); if (L < 3) return;
     const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-    if (mx < SLICE.minX || mx > SLICE.maxX || mz < SLICE.minZ || mz > SLICE.maxZ) return;
+    if (!overgrown && (mx < SLICE.minX || mx > SLICE.maxX || mz < SLICE.minZ || mz > SLICE.maxZ)) return;
     const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;
     const side = lawnAt(mx + nx, mz + nz) ? 1 : lawnAt(mx - nx, mz - nz) ? -1 : 0; if (!side) return;
     const rnd = mul(k * 911 + 5);
     // continuous hedge masses (oversight: ~90-100% fill): overlapping clumps every 1.1-1.6 m, gaps only at bed ends and
     // trunks; privet (v 0/1) with runs of low dark box/yew (v 2); taller lilac/forsythia-like specimens at the corners (v 3)
-    const boxRun = rnd() < 0.35;
+    const boxRun = rnd() < 0.35 && !overgrown;
     for (let s = 1.0 + rnd() * 0.4; s < L - 0.9; s += 1.1 + rnd() * 0.5) {
       const off = 0.6 + rnd() * 0.2, x = ax + dx * s + nx * off * side, z = az + dz * s + nz * off * side;
       if (!lawnAt(x, z) || nearTrunk(x, z)) continue;
-      const box = boxRun ? rnd() < 0.85 : rnd() < 0.12;
+      const box = boxRun ? rnd() < 0.85 : rnd() < 0.12 && !overgrown;
       const w = box ? 1.1 + rnd() * 0.6 : 1.5 + rnd() * 0.9;
       const v = box ? 2 : rnd() < 0.5 ? 0 : 1;
+      if (overgrown) { if (rnd() < 0.08) continue; items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: Math.atan2(-dz, dx) + (rnd() - 0.5) * 0.4, sx: w * 1.1, sy: 1.3 + rnd() * 0.6, sz: 1.15 + rnd() * 0.45, v }); continue; }
       items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: Math.atan2(-dz, dx) + (rnd() - 0.5) * 0.3, sx: w, sy: box ? 0.5 + rnd() * 0.2 : 0.65 + rnd() * 0.35, sz: box ? 0.7 + rnd() * 0.2 : 0.8 + rnd() * 0.25, v });
     }
     for (const s of [0.9, L - 0.9]) {
-      if (rnd() > 0.6) continue;
+      if (rnd() > 0.6 || overgrown) continue;
       const x = ax + dx * s + nx * 0.9 * side, z = az + dz * s + nz * 0.9 * side;
       if (!lawnAt(x, z) || nearTrunk(x, z)) continue;
       items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: rnd() * 6.28, sx: 1.4 + rnd() * 0.6, sy: 1.7 + rnd() * 0.7, sz: 1.3 + rnd() * 0.5, v: 3 });
@@ -80,9 +81,9 @@ export class Shrubs {
   tris = 0;
   constructor(private quality: QualityName) { this.root.name = 'vegetation:shrubs'; }
 
-  build(rails: number[][], leafTex: THREE.Texture, lawnAt?: (x: number, z: number) => boolean, trunks: number[][] = [], dirt?: THREE.Texture) {
+  build(rails: number[][], leafTex: THREE.Texture, lawnAt?: (x: number, z: number) => boolean, trunks: number[][] = [], dirt?: THREE.Texture, overgrown: number[][] = []) {
     if (!lawnAt) return;
-    this.items = hedgePlan(rails, lawnAt, trunks);
+    this.items = [...hedgePlan(rails, lawnAt, trunks), ...hedgePlan(overgrown, lawnAt, trunks, true)];
     if (!this.items.length) return;
 
     leafTex.wrapS = leafTex.wrapT = THREE.ClampToEdgeWrapping;
@@ -112,10 +113,11 @@ export class Shrubs {
     const coreMat = new THREE.MeshLambertNodeMaterial();
     // the core reads as leaf mass, not a dark ball: two slanted world-space projections of one atlas tile (slanted, so the flat top does not streak), dark gaps between leaves
     const leafAt = (q: never) => texture(leafTex, fract(q).mul(0.5));
-    const la = leafAt(vec2(positionWorld.x.add(positionWorld.z), positionWorld.y.mul(1.2).add(positionWorld.x.sub(positionWorld.z).mul(0.6))).mul(3.4) as never);
-    const lb = leafAt(vec2(positionWorld.x.sub(positionWorld.z), positionWorld.y.sub(positionWorld.x.add(positionWorld.z).mul(0.7))).mul(2.9).add(0.37) as never);
-    const gap = vec3(0.02, 0.03, 0.013);
-    const leafCol = (t: typeof la) => mix(gap, natural(t.rgb, 'privet').mul(0.55), t.a.mul(1.4).min(1));
+    const la = leafAt(vec2(positionWorld.x.add(positionWorld.z), positionWorld.y.mul(1.2).add(positionWorld.x.sub(positionWorld.z).mul(0.6))).mul(this.quality === 'low' ? 1.9 : 3.4) as never);
+    const lb = leafAt(vec2(positionWorld.x.sub(positionWorld.z), positionWorld.y.sub(positionWorld.x.add(positionWorld.z).mul(0.7))).mul(this.quality === 'low' ? 1.6 : 2.9).add(0.37) as never);
+    // on Low the core shows between the sprigs up close: lit inner leaves there, near black elsewhere
+    const LOWQ = this.quality === 'low', gap = LOWQ ? vec3(0.03, 0.05, 0.017) : vec3(0.02, 0.03, 0.013);
+    const leafCol = (t: typeof la) => mix(gap, natural(t.rgb, 'privet').mul(LOWQ ? 0.85 : 0.55), t.a.mul(1.4).min(1));
     coreMat.colorNode = SHRUB_FLATCORE ? gap : leafCol(la).max(leafCol(lb));
     applyLampLight(coreMat as never);
 
@@ -139,7 +141,7 @@ export class Shrubs {
     const cap = Math.max(1, ...counts); // one capacity, one program per material kind (the count is part of the shader, see TreeField)
     const casts = this.quality === 'ultra' || this.quality === 'high';
     for (const near of NEAR[this.quality] ? [true, false] : [null]) for (let v = 0; v < 4; v++) {
-      const { core, cards } = Shrubs.template(v, Math.round((near ? NEAR[this.quality] : FAR[this.quality]) * (v === 3 ? 1.6 : v === 2 ? 0.9 : 1)), near ? 1 : 1.6, near ? 2 : 1);
+      const { core, cards } = Shrubs.template(v, Math.round((near ? NEAR[this.quality] : FAR[this.quality]) * (v === 3 ? 1.6 : v === 2 ? 0.9 : 1)), near ? 1 : 1.6, near ? 2 : 1, this.quality === 'low' ? 0.76 : 0.72);
       const c = new THREE.InstancedMesh(core, coreMat, cap), d = new THREE.InstancedMesh(cards, mats[v], cap);
       for (const im of [c, d]) { im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.castShadow = casts; im.name = `vegetation:shrubs:${v}:${near ? 'near' : 'far'}`; this.root.add(im); }
       this.meshes.push({ core: c, cards: d, v, near });
@@ -148,13 +150,13 @@ export class Shrubs {
   }
 
   /** one clump in unit space (instance scale ~ PROP): the clipped form in metres, then divided by PROP */
-  private static template(v: number, nCards: number, cardScale: number, detail: number) {
+  private static template(v: number, nCards: number, cardScale: number, detail: number, coreK: number) {
     const rnd = mul(v * 7 + 3), [W, H, D] = PROP[v], e = BOXY[v], V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
     const c0 = V(0, H * 0.4, 0), hx = W / 2, hz = D / 2;
     // the rounded box along direction d, with slow bumps where shoots grew unevenly
     const surf = (d: THREE.Vector3) => { const hy = d.y > 0 ? H * 0.6 : H * 0.4, k = Math.pow(Math.abs(d.x / hx) ** e + Math.abs(d.y / hy) ** e + Math.abs(d.z / hz) ** e, -1 / e), b = 1 + 0.05 * Math.sin(d.x * 7 + v) * Math.cos(d.z * 6 + d.y * 5 + v * 2); return d.clone().multiplyScalar(k * b); };
     const core = mergeVertices(new THREE.IcosahedronGeometry(1, detail).deleteAttribute('uv').deleteAttribute('normal')), cp = core.attributes.position;
-    for (let i = 0; i < cp.count; i++) { const q = surf(V(cp.getX(i), cp.getY(i), cp.getZ(i)).normalize()).multiplyScalar(0.72).add(c0); cp.setXYZ(i, q.x / W, Math.max(0, q.y) / H, q.z / D); }
+    for (let i = 0; i < cp.count; i++) { const q = surf(V(cp.getX(i), cp.getY(i), cp.getZ(i)).normalize()).multiplyScalar(coreK).add(c0); cp.setXYZ(i, q.x / W, Math.max(0, q.y) / H, q.z / D); }
     core.computeVertexNormals();
     const pos: number[] = [], nrm: number[] = [], uvs: number[] = [], shade: number[] = [], jits: number[] = [], idx: number[] = [];
     const hulls = LEAF_HULLS.privet[4], faces = [W * D, H * W, H * W, H * D, H * D], sum = faces.reduce((a, b) => a + b);
