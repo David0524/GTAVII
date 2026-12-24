@@ -900,11 +900,14 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       for (const h of mainHoles) {
         k.grime = 0.9; opening(k, wide ? { ...h, part: 'pane' } : h, spec.reveal, WM, dress(), y0);
         if (wide) { holes++; continue; }
-        if (f.surround !== false) surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
+        // (high up a pair shares one sill and one lintel: from the street the 40 cm between them can't be told)
+        const twin = HIGH && f.kind === 'paired' && !orielBays.length ? mainHoles.indexOf(h) : -1; if (twin % 2 === 1) { holes++; continue; }
+        const dressed = twin >= 0 && mainHoles[twin + 1] ? { ...h, s1: mainHoles[twin + 1].s1 } : h;
+        if (f.surround !== false) surround(k, dressed, { lintel: 0.28, band: 0.14, proj: 0.035 });
         else if (LOD < 2) {
           // terracotta shafts: no applied surround, but every window keeps a projecting sill (a light top catching the sky
           // over a dark drip shadow) so the window reads as a hole at 100 m+, not a flat stripe
-          k.box(f.trim ?? WM, h.s0 - 0.06, h.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, HIGH ? ['back', 'top', 'left', 'right'] : ['back'], 1.0, 0.35);
+          k.box(f.trim ?? WM, dressed.s0 - 0.06, dressed.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, HIGH ? ['back', 'top', 'left', 'right'] : ['back'], 1.0, 0.35);
         }
         holes++;
       }
