@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ringOf } from './ringOf';
 import * as THREE from 'three/webgpu';
 
 const W = process.cwd(), imp = (f: string) => import(pathToFileURL(path.join(W, f)).href), read = (f: string) => fs.readFileSync(path.join(W, f), 'utf8');
@@ -20,7 +21,7 @@ const ids = [...new Set((said.match(/interior\.[a-z0-9_]+/g) ?? []).map((q) => (
 /** the rooms are put 100 m up: the camera keeps above the street's own height */
 const UP = 100; let views = 0, jammed = 0, idle = 0, sum = 0;
 for (const id of ids) {
-  const e = units.get(id)!, B = buildInterior({ unit: e.u, building: e.b, quality: 'low', ring: null, street: '', noBake: true }) as { colliders: Box[]; slots: { x: number; y: number; z: number }[] }, ph = await Physics.create();
+  const e = units.get(id)!, B = buildInterior({ unit: e.u, building: e.b, quality: 'low', ring: ringOf(e.b), street: '', noBake: true }) as { colliders: Box[]; slots: { x: number; y: number; z: number }[] }, ph = await Physics.create();
   for (const c of B.colliders) ph.world.createCollider(RAPIER.ColliderDesc.cuboid(c.h[0], c.h[1], c.h[2]).setTranslation(c.c[0], c.c[1] + UP, c.c[2]).setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(-(c.pitch ?? 0), c.yaw, 0, 'YXZ'))).setCollisionGroups(GROUPS.world));
   ph.world.step(); const cam = new ThirdPersonCamera(new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 500), null, ph); let n = 0, j = 0, p = 0;
   const flat = (x: number, y: number, z: number) => [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].every(([u, v]) => { const t = ph.ray(x + u, y + UP + 1.7, z + v, 0, -1, 0, 2.4); return t !== null && Math.abs(1.7 - t) < 0.2; });

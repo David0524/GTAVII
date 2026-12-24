@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ringOf } from './ringOf';
 
 const W = process.cwd(), imp = (f: string) => import(pathToFileURL(path.join(W, f)).href), read = (f: string) => JSON.parse(fs.readFileSync(path.join(W, f), 'utf8'));
 const { decodeIndex } = await imp('src/interiors/indexFormat.ts'), { buildInterior } = await imp('src/interiors/build.ts'), { HERO_CHILDREN } = await imp('src/interiors/heroChildren.ts'), { holdUpSpot } = await imp('src/engine/CastStage.ts'), { inFull } = await imp('src/engine/sceneFrame.ts'), { rig } = await imp('src/gameplay/tests/harness.ts');
@@ -26,7 +27,7 @@ interface Obj { id: string; type: string; mode?: string; room?: string; marker?:
 const units = new Map<string, { b: unknown; u: { id: string } }>(); for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) units.set(u.id, { b, u });
 
 function room(id: string) {
-  const e = units.get(id); if (!e) return null; const B = buildInterior({ unit: e.u, building: e.b, quality: 'low', ring: null, street: '', noBake: true }) as { colliders: Box[]; cells: Cell[]; slots: Slot[]; doors: { street: boolean; hinge: number[]; yaw: number; w: number; h: number }[] };
+  const e = units.get(id); if (!e) return null; const B = buildInterior({ unit: e.u, building: e.b, quality: 'low', ring: ringOf(e.b), street: '', noBake: true }) as { colliders: Box[]; cells: Cell[]; slots: Slot[]; doors: { street: boolean; hinge: number[]; yaw: number; w: number; h: number }[] };
   // the street doors are shut, as they are until somebody opens one
   for (const d of B.doors) if (d.street) B.colliders.push({ c: [d.hinge[0] + Math.cos(d.yaw) * d.w / 2, d.hinge[1] + d.h / 2, d.hinge[2] - Math.sin(d.yaw) * d.w / 2], h: [d.w / 2, d.h / 2, 0.05], yaw: d.yaw });
   // a turned box, pitched or not, as the plane it is cut by: the same slabs as the game's, found through a 1 m grid
