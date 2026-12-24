@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_two_sides_1",
+  "context": "The sidewalk by La Perla's open window. Manny Soto, low. Behind him two old cooks back to back at one grill.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.manny_soto",
+      "emotion": "low",
+      "text": "Thirty years at one grill, since Havana. A week now, and not a word."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.manny_soto",
+      "emotion": "sighing",
+      "text": "New menus. The printer asked which side the fried rice goes on. That's all she did."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.manny_soto",
+      "emotion": "apologetic",
+      "text": "They want me to be the umpire. I eat here. You do it."
+    }
+  ]
+}

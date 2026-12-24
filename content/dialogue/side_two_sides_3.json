@@ -1,0 +1,56 @@
+{
+  "id": "dlg.side_two_sides_3",
+  "context": "Voss Printing, a shop door on W 27th St. Irma Voss, ink on her glasses, the press running behind her.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.irma_voss",
+      "emotion": "brisk",
+      "text": "The fried rice people. Left, right or out the window?"
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Put it on the Cuban side.",
+          "goto": "l_left"
+        },
+        {
+          "text": "Put it on the Chinese side.",
+          "goto": "l_right"
+        },
+        {
+          "text": "Put it across the middle.",
+          "goto": "l_mid"
+        }
+      ]
+    },
+    {
+      "id": "l_left",
+      "speaker": "char.irma_voss",
+      "emotion": "dry",
+      "text": "Left. One of them will never forgive you. Sign here.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_right",
+      "speaker": "char.irma_voss",
+      "emotion": "dry",
+      "text": "Right. One of them will never forgive you. Sign here.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_mid",
+      "speaker": "char.irma_voss",
+      "emotion": "dry",
+      "text": "The middle. So neither will forgive you. Sign here.",
+      "goto": "l_end"
+    },
+    {
+      "id": "l_end",
+      "speaker": "char.irma_voss",
+      "emotion": "proud",
+      "text": "Two hundred menus. Thirty years, and I've never misspelled a word."
+    }
+  ]
+}

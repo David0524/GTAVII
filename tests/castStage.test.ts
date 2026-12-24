@@ -216,3 +216,11 @@ test('his next scene is in another corner of the room: he is seen where he was u
   const go = s.stage([{ who: 'char.sam' }], { x: 0, z: 0 }, 'interior.r'); await tick(); assert.ok(s.where('char.sam')); s.stage([{ who: 'char.sam' }], { x: 20, z: 0 }, 'interior.r'); go(); await tick(); assert.ok(s.where('char.sam'), 'still there'); assert.equal(gone, 0);
   slow!(null); await tick(); assert.ok(s.where('char.sam')); assert.equal(gone, 1, 'and only one of him in the end');
 });
+
+test('the lead has a seat in a scene that names one: near it, on his floor, and nobody of the scene on it', async () => {
+  const r = rig([{ role: 'host', x: 52, y: 1, z: 3, yaw: 1, pose: 'sit', seat: 0.45 }, { role: 'guest', x: 53.7, y: 1, z: 3, yaw: -1, pose: 'sit', seat: 0.46 }, { role: 'bar', x: 52, y: 1, z: 5, yaw: 0 }]);
+  Object.assign(r.player, { x: 53, y: 1, z: 4 }); r.w.built = true; assert.equal(r.s.leadSeat('interior.r', 'guest'), null, 'not in the room'); r.w.inside = true;
+  assert.deepEqual(r.s.leadSeat('interior.r', 'guest'), { x: 53.7, y: 1, z: 3, yaw: -1, seat: 0.46 }); assert.equal(r.s.leadSeat('interior.r', 'bar'), null, 'no seat');
+  r.s.stage([{ who: 'char.a', slot: 'host', pose: 'sit' }], { x: 50, z: 0 }, 'interior.r'); await r.tick(); assert.equal(r.s.leadSeat('interior.r', 'host'), null, 'taken'); assert.ok(r.s.leadSeat('interior.r', 'guest'));
+  r.player.y = 5; assert.equal(r.s.leadSeat('interior.r', 'guest'), null, 'a floor up'); r.player.y = 1; r.player.x = 60; assert.equal(r.s.leadSeat('interior.r', 'guest'), null, 'across the room');
+});

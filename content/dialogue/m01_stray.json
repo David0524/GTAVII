@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m01_stray",
+  "context": "M1 o2. The player has left the walk. One line at a time, each a while after the one before; with the last he goes on alone.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carl_mayhew",
+      "emotion": "dry",
+      "text": "Take your time. It's only my evening."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.carl_mayhew",
+      "emotion": "gruff",
+      "text": "Broadway's this way, kid. It hasn't moved."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.carl_mayhew",
+      "emotion": "irritated",
+      "text": "I'm sixty feet from a bar and I'm waiting for you."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.carl_mayhew",
+      "emotion": "flat",
+      "text": "Fine. Thirty-First and Broadway. I'll be the one who got there."
+    }
+  ]
+}

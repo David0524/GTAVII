@@ -285,6 +285,11 @@ export function createCastStage(d0: CastStageDeps) {
     },
     /** those who stand within `r` m of a point, on its floor */
     standing(p: V3, r: number): { x: number; z: number }[] { const out: { x: number; z: number }[] = []; for (const a of actors) if (a.ch && a.at?.seat === undefined && !a.at?.car && !a.cast?.down) { const q = a.ch.object.position; if (Math.abs(q.y - p.y) < 1.5 && Math.hypot(q.x - p.x, q.z - p.z) < r) out.push({ x: q.x, z: q.z }); } return out; },
+    /** The seat of that name in the room he is in, for the lead, if he stands near enough to sit down on it (4 m, his floor). Null: no such seat, or somebody has it. */
+    leadSeat(room: string, role: string): (V3 & { yaw: number; seat: number }) | null {
+      const pl = d.player(), q = d.inside(room) ? d.slots(room).find((s) => s.role === role && s.pose === 'sit' && s.seat !== undefined && Math.abs(s.y - pl.y) < 1 && Math.hypot(s.x - pl.x, s.z - pl.z) < 4) : undefined;
+      return q && ![...actors].some((a) => a.at && !a.ending && Math.abs(a.at.y - q.y) < 1 && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.5) ? { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.seat! } : null;
+    },
     /** whoever belongs to a scene that is over goes at once: the picture is black (Yiannis stood on behind Delphine, his back to her, minutes after he had
      *  talked with Teddy and in another lead's scene) */
     sweep() { for (const a of [...actors]) if (a.ending) leave(a); },

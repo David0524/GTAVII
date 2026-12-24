@@ -2269,9 +2269,9 @@ async function main() {
         if (ch.setHeldWeapon && gp && !inCar) {
           const w = (gp.g.pc as { weapon?: string } | undefined)?.weapon ?? null;
           if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); (body as unknown as { holdClub?(k: string | null): void }).holdClub?.(clubOf(w)); }
-          ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
+          const gunOut = clubGun(heldWeapon), aims = aimingNow && gunOut; ch.setAim!(aims, aims ? orbit.pitch : 0); // without a gun the button is his guard (GameplayGlue aimOrGuard)
           if (playing && !frozen && !elevFrozen) {
-            (body as unknown as { setGuard?(on: boolean): void }).setGuard?.(!!gp.g.inFight && !missions?.active?.busy && !clubGun(heldWeapon) && !aimingNow);
+            (body as unknown as { setGuard?(on: boolean): void }).setGuard?.((!!gp.g.inFight || aimingNow) && !missions?.active?.busy && !gunOut);
             loadingShown = showReload(ch as never, gp.g.currentGun(), loadingShown);
           }
         }
