@@ -255,7 +255,7 @@ async function main() {
     fetch(base + 'streets.json').then((r) => r.json() as Promise<StreetRec[]>),
   ]);
   scene.add(skyline);
-  const fringe = params.get('fringe') === '0' ? null : new Fringe(skyline.userData.boxes as SkyBox[]); if (fringe) scene.add(fringe.group); // the streets go on past the map's edge (?fringe=0: without, for timing)
+  const fringe = params.get('fringe') === '0' ? null : new Fringe(skyline.userData.boxes as SkyBox[], quality.name === 'low'); if (fringe) scene.add(fringe.group); // the streets go on past the map's edge (?fringe=0: without, for timing)
   const streetLights = buildStreetLights(streets);
   if (params.has('poleshadow')) setPoleShadowRadius(Number(params.get('poleshadow')) || 0); // ?poleshadow=<m>: pole cells within it cast (default 200, 0 = none, 1e9 = all)
   // vehicles request 18: the poles are solid (cars took the lamps' line straight through them). Ø 24 cm, 8 m tall, from the kerb top
