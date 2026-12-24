@@ -19,6 +19,8 @@ import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/p
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
 import { mergeCasters } from '../render/shadowCaster';
+import { buildSignPole, BLADE_H, BLADE_W, BLADE_Y } from './streets/poleKit';
+import { PoleSet, poleMatrices } from './streets/poleSet';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
 export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
@@ -209,6 +211,9 @@ export class StreetFurniture {
     return out;
   }
 
+  /** where the name-sign poles stand */
+  signPosts(): { x: number; z: number }[] { return (this.data?.signs ?? []).map(([x, z]) => ({ x, z })); }
+
   /** The OSM-placed poles (clock-driven lenses): hidden once the sim's SignalHeads take over. */
   readonly signalGroup = new THREE.Group();
   private buildSignals() {
@@ -242,6 +247,7 @@ export class StreetFurniture {
     lens(new THREE.Color(1, 0.12, 0.05), 3.9, 0); lens(new THREE.Color(1, 0.6, 0.05), 3.6, 1); lens(new THREE.Color(0.25, 1, 0.55), 3.3, 2);
   }
 
+  private signPoles: PoleSet | null = null;
   private buildSigns() {
     const S = this.data.signs; if (!S.length) return;
     // atlas of unique names, black on yellow
@@ -264,11 +270,10 @@ export class StreetFurniture {
     const tex = new THREE.DataTexture(r8, W, H, THREE.RedFormat, THREE.UnsignedByteType); tex.name = 'streetSigns:names'; tex.anisotropy = 4;
     tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
     const index = new Map(names.map((n, i) => [n, i]));
-    // pole
-    const poleGeo = merge([[cyl(0.04, 0.05, 3.3, 0, 1.65, 0, 6), POLE_GREEN]]);
-    const poles = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.3 }), S.length);
+    // the poles (streets/poleKit, three distance steps)
+    this.signPoles = new PoleSet('signPoles', buildSignPole(), poleMatrices(S.map(([x, z, yaw]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw }))));
     // blades: one double-sided quad per name, uv offset per instance into the atlas
-    const blade = new THREE.PlaneGeometry(0.95, 0.21);
+    const blade = new THREE.PlaneGeometry(BLADE_W, BLADE_H);
     const n2 = S.length * 2; const off = new THREE.InstancedBufferAttribute(new Float32Array(n2 * 2), 2);
     blade.setAttribute('cell', off);
     const bm = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.5 });
@@ -281,23 +286,22 @@ export class StreetFurniture {
     const blades = new THREE.InstancedMesh(blade, bm, n2);
     S.forEach(([x, z, yaw, a, b], i) => {
       const y = heightAt(x, z) + CURB_HEIGHT;
-      this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, y, z); this.m.compose(this.p, this.q, this.one); poles.setMatrixAt(i, this.m);
-      [[a, 3.25, yaw], [b, 3.03, yaw + Math.PI / 2]].forEach(([nm, h, ry], k) => {
+      [[a, BLADE_Y[0], yaw], [b, BLADE_Y[1], yaw + Math.PI / 2]].forEach(([nm, h, ry], k) => {
         const id = index.get(abbreviate(nm as string)) ?? 0, j = i * 2 + k;
         off.setXY(j, (id % cols) / cols, (rows - 1 - Math.floor(id / cols)) / Math.max(1, rows));
         this.q.setFromAxisAngle(this.up, (ry as number) + Math.PI / 2);
         this.p.set(x, y + (h as number), z); this.m.compose(this.p, this.q, this.one); blades.setMatrixAt(j, this.m);
       });
     });
-    for (const im of [poles, blades]) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); }
-    poles.name = 'signPoles'; blades.name = 'signBlades';
-    this.root.add(poles, blades);
+    blades.instanceMatrix.needsUpdate = true; blades.computeBoundingSphere(); blades.name = 'signBlades';
+    this.root.add(this.signPoles.root, blades);
     void float;
   }
 
   update(dt: number, cam: THREE.Vector3) {
     furnitureUniforms.time.value += dt;
     this.flashTick(dt);
+    this.signPoles?.update(cam, dt);
     if ((this.t -= dt) > 0 || !this.data) return;
     this.t = 0.5;
     const R = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380;

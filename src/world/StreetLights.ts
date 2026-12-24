@@ -10,26 +10,25 @@
  * furniture are lit as surfaces, not covered by an additive disc. What's visible here is the fixture itself:
  *   - an emissive refractor bowl under the housing;
  *   - a camera-facing glare billboard (bloom does the rest).
- * Three draw calls. Fixtures switch on in a wave at dusk (per-fixture jitter, shared with the field).
+ * The poles are streets/poleKit's lamp in three distance steps (streets/poleSet): at most three draws and one shadow
+ * caster, plus one draw each for the bowls and the glare. Fixtures switch on in a wave at dusk (per-fixture jitter, shared with the field).
  */
 import * as THREE from 'three/webgpu';
 import { attribute, cameraProjectionMatrix, cameraViewMatrix, exp, float, length, positionGeometry, smoothstep, uniform, uv, vec2, vec4, vec3, max, clamp } from 'three/tsl';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { StreetRec } from '../ui/Minimap';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { inModelled } from '../shared/geo';
 import type { Lamp } from './lampField';
 import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from '../render/lampLight';
-import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import { additiveLight } from '../render/additive';
+import { buildLampPole, HEAD_OUT, HEAD_Y } from './streets/poleKit';
+import { PoleSet, poleMatrices } from './streets/poleSet';
 
 export const streetLightUniforms = { lightsOn: uniform(0) };
 
 const AVENUE = /Avenue|Broadway|^(East|West) (14|23|34|42)(st|nd|rd|th) Street/;
 /** share of the avenues already converted to sodium by 1974 (whole avenues, by name) */
 const SODIUM_SHARE = 0.35;
-/** the bowl's height above the pole base, and its reach out over the road */
-const HEAD_Y = 8.38, HEAD_OUT = 2.45;
 
 function strHash(t: string) { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; }
 function jitterOf(i: number) { let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; }
@@ -71,38 +70,13 @@ export function lampsOf(poles: StreetLightPole[]): Lamp[] {
   });
 }
 
-/** pole, davit arm and cobra-head housing in the pole's frame (arm along −z) */
-function fixtureGeometry() {
-  const parts: THREE.BufferGeometry[] = [];
-  const strip = (g: THREE.BufferGeometry) => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; };
-  parts.push(new THREE.CylinderGeometry(0.075, 0.12, 8.1, 8).translate(0, 4.05, 0));    // octagonal tapered pole
-  parts.push(new THREE.CylinderGeometry(0.15, 0.17, 0.5, 8).translate(0, 0.25, 0));    // base collar
-  // davit: up and out in three straight pieces, ending at the housing's back
-  const seg = (a: THREE.Vector3, b: THREE.Vector3, r: number) => {
-    const d = b.clone().sub(a), g = new THREE.CylinderGeometry(r, r, d.length(), 6);
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()));
-    return g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
-  };
-  const p0 = new THREE.Vector3(0, 8.0, 0), p1 = new THREE.Vector3(0, 8.45, -0.35), p2 = new THREE.Vector3(0, 8.62, -1.0), p3 = new THREE.Vector3(0, 8.58, -2.05);
-  parts.push(seg(p0, p1, 0.06), seg(p1, p2, 0.055), seg(p2, p3, 0.05));
-  // cobra head: a long flattened teardrop housing
-  parts.push(new THREE.SphereGeometry(1, 14, 8).scale(0.2, 0.1, 0.44).translate(0, HEAD_Y + 0.14, -HEAD_OUT));
-  return mergeGeometries(parts.map(strip));
-}
-
-const POLE_CELL = 200, POLE_DRAW_CELL = 1200;
-/** cells within this distance of the camera cast pole shadows (?poleshadow=<m>, 0 = none) */
+/** poles within this distance of the camera cast shadows, as far as the mid step reaches (?poleshadow=<m>, 0 = none) */
 export let POLE_SHADOW_R = 200;
 export function setPoleShadowRadius(r: number) { POLE_SHADOW_R = r; }
-export type StreetLightsGroup = THREE.Group & { userData: { count: number; lamps: Lamp[]; poleCells: THREE.InstancedMesh[] } };
-const _box = new THREE.Box3();
-/** per frame: only pole cells near the camera cast (cheap: a box distance per cell) */
-export function updateStreetLightShadows(g: StreetLightsGroup, cam: THREE.Vector3) {
-  for (const c of g.userData.poleCells) {
-    if (!c.boundingBox) continue;
-    c.castShadow = POLE_SHADOW_R > 0 && _box.copy(c.boundingBox).distanceToPoint(cam) < POLE_SHADOW_R;
-  }
-}
+/** `poleCells`: the shadow casters (one mesh now) */
+export type StreetLightsGroup = THREE.Group & { userData: { count: number; lamps: Lamp[]; poleCells: THREE.InstancedMesh[]; poles: PoleSet } };
+/** per frame: the poles' distance steps and shadow casters follow the camera (streets/poleSet: twice a second) */
+export function updateStreetLightShadows(g: StreetLightsGroup, cam: THREE.Vector3, dt = 1 / 60) { g.userData.poles.update(cam, dt, POLE_SHADOW_R); }
 
 export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const pts = placeStreetLights(streets);
@@ -110,27 +84,7 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const n = pts.length;
   const g = new THREE.Group() as StreetLightsGroup; g.name = 'streetLights';
 
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0x3a3f37, roughness: 0.62, metalness: 0.35 });
-  // poles in POLE_CELL cells, each its own culled InstancedMesh (exteriors' wu_facade probe 2026-12-17: one city-wide
-  // unculled mesh put every pole into every cascade, ~700k caster tris). Cells past POLE_SHADOW_R stop casting
-  // (updateStreetLightShadows): a 0.2 m pole there is under a texel of the far cascades
-  const poleGeo = fixtureGeometry();
-  const cellPts = new Map<string, number[]>();
-  pts.forEach((pt, i) => { const k = `${Math.floor(pt.x / POLE_CELL)},${Math.floor(pt.z / POLE_CELL)}`; let a = cellPts.get(k); if (!a) cellPts.set(k, a = []); a.push(i); });
-  const poleCells: THREE.InstancedMesh[] = [], poleDraws: THREE.InstancedMesh[] = [];
-  for (const idx of cellPts.values()) {
-    const c = new THREE.InstancedMesh(poleGeo, poleMat, idx.length);
-    c.name = 'streetLights:pole-shadows'; c.userData.idx = idx; c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER);
-    poleCells.push(c);
-  }
-  // the picture draws them in far bigger cells: drawn per shadow cell they were 81 main-pass draws up the avenue (PERF 5c1504a4)
-  const drawPts = new Map<string, number[]>();
-  pts.forEach((pt, i) => { const k = `${Math.floor(pt.x / POLE_DRAW_CELL)},${Math.floor(pt.z / POLE_DRAW_CELL)}`; let a = drawPts.get(k); if (!a) drawPts.set(k, a = []); a.push(i); });
-  for (const idx of drawPts.values()) {
-    const c = new THREE.InstancedMesh(poleGeo, poleMat, idx.length);
-    c.name = 'streetLights:poles'; c.userData.idx = idx; c.castShadow = false;
-    poleDraws.push(c);
-  }
+  const poles = new PoleSet('streetLights', buildLampPole(), poleMatrices(pts));
 
   // the refractor bowl: a prismatic glass dome hanging under the housing, glowing when lit (bright enough to bloom)
   const bowlGeo = new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(0.165, 0.11, 0.36).translate(0, HEAD_Y + 0.1, -HEAD_OUT);
@@ -170,14 +124,11 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   }
   glare.geometry.setAttribute('glarePos', new THREE.InstancedBufferAttribute(gp, 3));
   for (const mesh of [bowls, glare]) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.frustumCulled = false; }
-  for (const c of [...poleCells, ...poleDraws]) {
-    (c.userData.idx as number[]).forEach((i, j) => { const pt = pts[i]; q.setFromAxisAngle(up, pt.yaw); p.set(pt.x, pt.y, pt.z); c.setMatrixAt(j, m.compose(p, q, one)); });
-    c.instanceMatrix.needsUpdate = true; c.computeBoundingSphere(); c.computeBoundingBox();
-  }
   glare.renderOrder = 3;
-  g.add(...poleCells, ...poleDraws, bowls, glare);
+  g.add(poles.root, bowls, glare);
   g.userData.count = n;
-  g.userData.poleCells = poleCells;
+  g.userData.poleCells = [poles.caster];
+  g.userData.poles = poles;
   g.userData.lamps = lamps;
   return g;
 }

@@ -77,6 +77,7 @@ import { Party } from './player/Party';
 import { SaveManager } from './save/SaveManager';
 import type { SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
+import { poleObstacles } from './world/streets/poleObstacles';
 import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
@@ -247,7 +248,7 @@ async function main() {
   ]);
   scene.add(skyline);
   const streetLights = buildStreetLights(streets);
-  if (params.has('poleshadow')) setPoleShadowRadius(Number(params.get('poleshadow')) || 0); // ?poleshadow=<m>: pole cells within it cast (default 200, 0 = none, 1e9 = all)
+  if (params.has('poleshadow')) setPoleShadowRadius(Number(params.get('poleshadow')) || 0); // ?poleshadow=<m>: near- and mid-step poles within it cast (default 200, 0 = none)
   // vehicles request 18: the poles are solid (cars took the lamps' line straight through them). Ø 24 cm, 8 m tall, from the kerb top
   physics.addPosts(placeStreetLights(streets).map((p) => ({ x: p.x, y: p.y, z: p.z, r: 0.12, h: 8 })));
   physics.addStatic(subwayStairBoxes()); // exteriors 7(b): the BMT stair flights in the cut wells
@@ -349,7 +350,7 @@ async function main() {
     if (!sim) return;
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
-    sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles()]);
+    sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts())]);
     (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));
@@ -1832,7 +1833,7 @@ async function main() {
     storefronts.update(dt, camera.position, lightsOnLevel);
     setStreetLightsOn(light.lightsOn);
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
-    updateStreetLightShadows(streetLights, camera.position);
+    updateStreetLightShadows(streetLights, camera.position, dt);
     const eye = gi && adaptOn ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
     if (params.get('adapt') === '2') atmosphere.eye = eye;
     renderer.toneMappingExposure = light.exposure * expMul * eye;
@@ -2023,7 +2024,7 @@ async function main() {
       const v = leaveV.set(o.x, o.y + 1, o.z).project(camera), inView = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
       if ((far && !inView) || c.t > 30) { c.ch.object.removeFromParent(); c.ch.dispose(); leaving.splice(i, 1); }
     });
-    if (signals && sim) guard.run('signals', () => { sigBuf = sim!.signalStates(sigBuf); signals!.update(dt, sigBuf); });
+    if (signals && sim) guard.run('signals', () => { sigBuf = sim!.signalStates(sigBuf); signals!.update(dt, sigBuf, camera.position); });
     // street cars to gameplay (cover, ballistics, carjack targets): traffic within 45 m, parked within 70 m, 2 Hz
     if (gp && sim && simReady && (carSyncT -= dt) <= 0) {
       carSyncT = 0.5;
