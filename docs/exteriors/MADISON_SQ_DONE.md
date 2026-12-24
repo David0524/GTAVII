@@ -90,3 +90,11 @@ The Met Life block (research 21dcb9fa):
 - **The clock tower after 1960-64:** smooth limestone, sills only every second storey, almost no old ornament but round the clocks; dials about 27 ft wide in white and turquoise mosaic; gold aluminum dome and
   lantern. To compare with metlife.ts.
 - **41 Madison:** 59 storeys in the map, 43 in the tax record; not proven finished by summer 1974. In the game: 170 and 176 m.
+
+Blocks 824, 827 and 854 (research 3c8c12a2):
+
+- **W 22nd to W 23rd near Sixth:** 3863 and 3864 (plain map houses) must go: pulled down in 1972 for a parking lot, open in 1974. Certain.
+- **Sixth Avenue, W 22nd to W 23rd** (3862) is exteriors 7's: the old McCreery store of about 1894 stood there until 1975. No picture, height or outline yet: not to be built from guesses.
+- **186 Fifth:** mass right; both fronts described in detail in 824.json, from the city's report of 1989. To compare line by line.
+- **Met Life North:** mass right; a very tall round-arched corner entrance to compare.
+- **14 W 23rd** (1197): 5 floors; the game has 6.
