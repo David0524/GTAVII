@@ -1,5 +1,5 @@
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index 5d4792822..1b3ccfdba 100644
+index 5d4792822..b73e9ee81 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
 @@ -94,12 +94,13 @@ const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchPar
@@ -27,13 +27,16 @@ index 5d4792822..1b3ccfdba 100644
    private boxOf(id: string): Rect {
      const bs = (HERO_GROUPS[id] ?? [id]).map((p) => HERO_BUILDINGS[p].bbox);
      return bs.reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])] as Rect, bs[0] as Rect);
-@@ -243,7 +247,9 @@ export class ExteriorHeroes {
+@@ -242,8 +246,11 @@ export class ExteriorHeroes {
+     for (const h of this.heroes.values()) {
        if (!h.group || !h.arrays) continue;
        const b = (h.box ??= this.boxOf(h.id)), d = Math.hypot(Math.max(b[0] - cam.x, 0, cam.x - b[1]), Math.max(b[2] - cam.z, 0, cam.z - b[3]));
-       h.mileShown = !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
+-      h.mileShown = !!h.mile && d > (h.mileShown ? MILE_OFF : MILE_ON);
 -      h.farShown = !!h.far && !h.mileShown && d > (h.farShown ? FAR_OFF : FAR_ON);
-+      // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m
-+      const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown ? 0.5 : -0.5));
++      // a house whose every street front faces away stands on the next street, behind the block: its far version (the side walls are in it) from 25 m,
++      // its very far one from 90 m
++      const back = AWAY && d > 25 && (h.fronts ??= this.frontsOf(h.id)).length > 0 && h.fronts.every(([x, z, nx, nz]) => (cam.x - x) * nx + (cam.z - z) * nz < (h.farShown || h.mileShown ? 0.5 : -0.5));
++      h.mileShown = !!h.mile && d > (back ? (h.mileShown ? FAR_OFF : FAR_ON) : h.mileShown ? MILE_OFF : MILE_ON);
 +      h.farShown = !!h.far && !h.mileShown && (back || d > (h.farShown ? FAR_OFF : FAR_ON));
        if (LIGHT_CAST) { for (const c of h.byPart ?? []) this.writeParts(c, cam, CAST_NEAR, CAST_FAR); }
        else { const now = h.mileShown ? 2 : h.farShown ? 1 : 0; for (const o of h.group.children) o.visible = (o.userData.far ?? 0) === now; }
