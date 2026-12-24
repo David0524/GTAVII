@@ -10,11 +10,11 @@ Updated with every push. "Newest" is the newest commit on the owner's branch whe
 | 0 | Madison Square, W 23rd | exteriors-madison-sq | a83d04358 | yes, KIT 1.3 (454bda82e) | | newer work waits for KIT 1.4; clash in tests/heroInstall.test.ts |
 | 1 | Tenderloin, W 27th to W 33rd, Fifth to Seventh | exteriors-tenderloin-74 | f22b843f1 | no; merged locally | 920 + 11 pass | our tests and pictures, after the present stack |
 | 2 | Herald Square, W 34th, Penn | exteriors-herald-74 | e04dd6da4 | no | not given yet | one sha with its test result |
-| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | 42052924c | no | not given yet | one sha with its test result; drops the doubled houses north of the middle of W 40th |
+| 3 | Garment District, W 35th to W 40th | exteriors-garment-74 | 42052924c | no | not given yet | one sha with its test result |
 | 4 | Fifth W 27th to 35th, Empire State, Madison Ave | exteriors-fifth-74 | 237a0b261 | no | not given yet | one sha with its test result |
-| 5 | 42nd St, Bryant Park, Fifth above 35th | exteriors-42nd-74 | 4a09fba65 | no | not given yet | one sha with its test result; clashes in src/main.ts and docs/CREDITS.md; drops the doubled houses south of the middle of W 40th |
+| 5 | 42nd St, Bryant Park, Fifth above 35th | exteriors-42nd-74 | 4a09fba65 | no | not given yet | one sha with its test result (after our next push); engine's word on its core files, the kit owner's on facade.ts |
 
-Doubled houses between Garment and 42nd: row64, row1344, row2631, row2653. The middle of W 40th divides: 42nd keeps north, Garment keeps south.
+Doubled houses between Garment and 42nd: row64, row1344, row2631, row2653. The middle of W 40th divides: 42nd keeps north, Garment keeps south. All four stand south; 42nd says they are out of its branch since d232322e4.
 
 ## Rooms and sound of those areas
 
@@ -44,5 +44,5 @@ W 33rd and its lanes (streets f76f126ba), baked light 4ef575e6 + 759d4f8f2, room
 | crowd release | not named | the owner names a sha |
 | faces, Teddy's new head | not named | the owner names a sha |
 | full clear air | not named | weather names a sha |
-| near streets ready before the opening | not named | engine and loading agree on one commit |
+| near streets ready before the opening | loading 93721177d | engine and loading agree on one commit |
 | look critic's light patch | not named | the owner names a sha |
