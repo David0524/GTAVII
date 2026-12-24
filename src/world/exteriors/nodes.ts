@@ -691,7 +691,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
         worn = smoothstep(0.78, 0.9, wn(vec2(hz.mul(0.9).add(31), y.mul(1.3)))).toVar();
         alb = mix(sound.mul(wn(vec2(hz.mul(9), y.mul(9))).mul(0.12).add(0.94)), alb, worn); }
       const blot: N = wn(vec2(hz.mul(0.22), y.mul(0.3))).mul(0.6).add(wn(vec2(hz.mul(0.7), y.mul(0.9))).mul(0.4));
-      const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.07))).sub(0.5).mul(smoothstep(110, 45, positionWorld.sub(cameraPosition).length()));
+      // (runs gather in places a few bays wide and die out: even from edge to edge they looked brushed on; gone by 110 m, where they wove a cloth of tall blank walls)
+      const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.11))).sub(0.5).mul(smoothstep(0.42, 0.78, wn(vec2(hz.mul(0.16).add(3.7), y.mul(0.075))))).mul(smoothstep(110, 45, positionWorld.sub(cameraPosition).length()));
       const storey: N = wn(vec2(hz.mul(0.06), y.div(3.4))).sub(0.5); // (soft: hard steps every storey and every 20 m crossed the streaks into a weave on tall blank walls)
       const wf: N = float(1).add(blot.sub(0.5).mul(-0.5)).add(streaks.mul(0.32)).add(storey.mul(0.22));
       alb = alb.mul(mix(float(1), clamp(wf, 0.5, 1.35), K(def.weather)));
