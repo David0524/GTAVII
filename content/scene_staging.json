@@ -2018,7 +2018,7 @@
       "objective": "o7b",
       "script": "dlg.m23_platform",
       "lead": "char.delphine_moore",
-      "place": "interior.herald_sq_station",
+      "place": "interior.penn_ind_platform",
       "mode": "voice",
       "people": [],
       "placeNotEntered": true

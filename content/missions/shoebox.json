@@ -156,6 +156,14 @@
       "enemyWeapons": [
         "item.nightstick"
       ],
+      "place": "interior.penn_ind_platform",
+      "room": "subway_platform"
+    },
+    {
+      "id": "o7b",
+      "type": "dialogue",
+      "text": "Catch your breath, Penn's platform",
+      "script": "dlg.m23_platform",
       "place": "interior.penn_ind_platform"
     },
     {

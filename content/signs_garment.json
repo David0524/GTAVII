@@ -1,5 +1,5 @@
 {
-  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign's last line is the sign painter's joke; set it small.",
+  "_note": "Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign's last line is the sign painter's joke; set it small. `repeat`: a plain neighborhood shop that may stand more than once, at least three blocks from its twin; `block` is empty, `street` is an area, and the exteriors of other districts may use it too. `windowCards`: its trade in window_cards.json.",
   "shops": [
     {
       "id": "shopsign.abelmar_dress_co",
@@ -1196,6 +1196,662 @@
         "OPEN THURSDAYS TOO"
       ],
       "style": "awning"
+    },
+    {
+      "id": "shopsign.cuppa_crust",
+      "name": "Cuppa & Crust",
+      "trade": "coffee, sandwiches",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "CUPPA & CRUST",
+      "wallSign": [
+        "CUPPA & CRUST",
+        "COFFEE · SANDWICHES",
+        "SIT IF YOU MUST"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "coffee_shop"
+    },
+    {
+      "id": "shopsign.nine_stools_lunch",
+      "name": "Nine Stools Lunch",
+      "trade": "coffee, sandwiches",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "NINE STOOLS LUNCH",
+      "wallSign": [
+        "NINE STOOLS",
+        "LUNCH COUNTER",
+        "THE TENTH MAN STANDS"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "diner"
+    },
+    {
+      "id": "shopsign.margin_stationers",
+      "name": "Margin Stationers",
+      "trade": "stationery",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "MARGIN STATIONERS",
+      "wallSign": [
+        "MARGIN",
+        "PENS · PADS · LEDGERS",
+        "WE RULE PAPER"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "any"
+    },
+    {
+      "id": "shopsign.inseam_tailor",
+      "name": "Inseam Tailor",
+      "trade": "tailor",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "INSEAM TAILOR",
+      "wallSign": [
+        "INSEAM",
+        "ALTERATIONS",
+        "IN BY 9, OUT AN INCH"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "tailor"
+    },
+    {
+      "id": "shopsign.zip_it_again",
+      "name": "Zip It Again",
+      "trade": "zipper repair",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "ZIP IT AGAIN · REPAIRS",
+      "wallSign": [
+        "ZIP IT AGAIN",
+        "ZIPPERS FIXED",
+        "BRING THE PANTS"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "notions"
+    },
+    {
+      "id": "shopsign.sprocketman_parts",
+      "name": "Sprocketman Parts",
+      "trade": "machine parts",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "SPROCKETMAN PARTS",
+      "wallSign": [
+        "SPROCKETMAN",
+        "SEWING MACHINE PARTS",
+        "IT'S NEVER THE BELT"
+      ],
+      "style": "ghost",
+      "repeat": true,
+      "windowCards": "any"
+    },
+    {
+      "id": "shopsign.eye_of_the_needle",
+      "name": "Eye of the Needle",
+      "trade": "thread, needles",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "EYE OF THE NEEDLE",
+      "wallSign": [
+        "EYE OF THE NEEDLE",
+        "THREAD · NEEDLES",
+        "CAMELS ASK INSIDE"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "notions"
+    },
+    {
+      "id": "shopsign.plain_goods",
+      "name": "Plain Goods",
+      "trade": "dry goods",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "PLAIN GOODS · DRY GOODS",
+      "wallSign": [
+        "PLAIN GOODS",
+        "SHEETS · TOWELS · TICKING",
+        "NOTHING FANCY"
+      ],
+      "style": "ghost",
+      "repeat": true,
+      "windowCards": "fabric"
+    },
+    {
+      "id": "shopsign.double_time_messengers",
+      "name": "Double Time Messengers",
+      "trade": "messenger service",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "DOUBLE TIME MESSENGERS",
+      "wallSign": [
+        "DOUBLE TIME",
+        "MESSENGERS",
+        "HE JUST LEFT"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "any"
+    },
+    {
+      "id": "shopsign.smudge_co_printers",
+      "name": "Smudge & Co. Printers",
+      "trade": "printer",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "SMUDGE & CO. PRINTERS",
+      "wallSign": [
+        "SMUDGE & CO.",
+        "FORMS · CARDS · TAGS",
+        "LET IT DRY"
+      ],
+      "style": "ghost",
+      "repeat": true,
+      "windowCards": "printer"
+    },
+    {
+      "id": "shopsign.second_key_locksmith",
+      "name": "Second Key Locksmith",
+      "trade": "locksmith",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "SECOND KEY LOCKSMITH",
+      "wallSign": [
+        "SECOND KEY",
+        "LOCKS · KEYS",
+        "YOUR WIFE HAS THE FIRST"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "hardware"
+    },
+    {
+      "id": "shopsign.last_tongue",
+      "name": "Last & Tongue",
+      "trade": "shoe repair",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "LAST & TONGUE · SHOES",
+      "wallSign": [
+        "LAST & TONGUE",
+        "HEELS WHILE YOU WAIT",
+        "SOLES BY FRIDAY"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "shoe_repair"
+    },
+    {
+      "id": "shopsign.the_crooked_hem",
+      "name": "The Crooked Hem",
+      "trade": "bar",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "THE CROOKED HEM · BAR",
+      "wallSign": [
+        "THE CROOKED HEM",
+        "BEER · WHISKEY",
+        "NOBODY'S MEASURING"
+      ],
+      "style": "neon",
+      "repeat": true,
+      "windowCards": "bar"
+    },
+    {
+      "id": "shopsign.mulhoolihans",
+      "name": "Mulhoolihan's",
+      "trade": "bar",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "MULHOOLIHAN'S BAR",
+      "wallSign": [
+        "MULHOOLIHAN'S",
+        "BAR · STEAM BEEF",
+        "DARK BY DESIGN"
+      ],
+      "style": "neon",
+      "repeat": true,
+      "windowCards": "bar"
+    },
+    {
+      "id": "shopsign.hotel_overnight",
+      "name": "Hotel Overnight",
+      "trade": "hotel, transients",
+      "street": "side streets 6th-9th",
+      "block": "",
+      "storefront": "HOTEL OVERNIGHT · ROOMS",
+      "wallSign": [
+        "HOTEL OVERNIGHT",
+        "TRANSIENTS WELCOME",
+        "SO ARE GOODBYES"
+      ],
+      "style": "ghost",
+      "repeat": true,
+      "windowCards": "hotel"
+    },
+    {
+      "id": "shopsign.bottom_shelf_liquors",
+      "name": "Bottom Shelf Liquors",
+      "trade": "liquor",
+      "street": "8th Ave",
+      "block": "",
+      "storefront": "BOTTOM SHELF LIQUORS",
+      "wallSign": [
+        "BOTTOM SHELF",
+        "WINES · LIQUORS",
+        "THE TOP SHELF IS LOCKED"
+      ],
+      "style": "neon",
+      "repeat": true,
+      "windowCards": "liquor"
+    },
+    {
+      "id": "shopsign.nevermind_pawnbroker",
+      "name": "Nevermind Pawnbroker",
+      "trade": "pawnshop",
+      "street": "8th Ave",
+      "block": "",
+      "storefront": "NEVERMIND PAWNBROKER",
+      "wallSign": [
+        "NEVERMIND",
+        "MONEY LOANED",
+        "WE DON'T ASK EITHER"
+      ],
+      "style": "neon",
+      "repeat": true,
+      "windowCards": "pawn"
+    },
+    {
+      "id": "shopsign.two_slice_sals",
+      "name": "Two Slice Sal's",
+      "trade": "pizza",
+      "street": "8th Ave",
+      "block": "",
+      "storefront": "TWO SLICE SAL'S PIZZA",
+      "wallSign": [
+        "TWO SLICE SAL'S",
+        "PIZZA",
+        "NOBODY HAS ONE"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "pizza"
+    },
+    {
+      "id": "shopsign.surplus_of_surplus",
+      "name": "Surplus of Surplus",
+      "trade": "army and navy goods",
+      "street": "8th Ave",
+      "block": "",
+      "storefront": "SURPLUS OF SURPLUS",
+      "wallSign": [
+        "SURPLUS OF SURPLUS",
+        "ARMY & NAVY GOODS",
+        "WE WON TOO MUCH"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "clothing"
+    },
+    {
+      "id": "shopsign.strapped_luggage",
+      "name": "Strapped Luggage",
+      "trade": "luggage",
+      "street": "8th Ave",
+      "block": "",
+      "storefront": "STRAPPED LUGGAGE",
+      "wallSign": [
+        "STRAPPED",
+        "TRUNKS · CASES",
+        "THE BUSES ARE THAT WAY"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "luggage"
+    },
+    {
+      "id": "shopsign.lobby_card_larry",
+      "name": "Lobby Card Larry",
+      "trade": "movie posters",
+      "street": "8th Ave",
+      "block": "",
+      "storefront": "LOBBY CARD LARRY",
+      "wallSign": [
+        "LOBBY CARD LARRY",
+        "MOVIE POSTERS · STILLS",
+        "HE'S SEEN THEM ALL"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "souvenirs"
+    },
+    {
+      "id": "shopsign.the_refill",
+      "name": "The Refill",
+      "trade": "coffee shop",
+      "street": "8th Ave",
+      "block": "",
+      "storefront": "THE REFILL · COFFEE SHOP",
+      "wallSign": [
+        "THE REFILL",
+        "COFFEE SHOP",
+        "THE FIRST CUP IS PRACTICE"
+      ],
+      "style": "neon",
+      "repeat": true,
+      "windowCards": "coffee_shop"
+    },
+    {
+      "id": "shopsign.the_long_pour",
+      "name": "The Long Pour",
+      "trade": "bar",
+      "street": "8th Ave",
+      "block": "",
+      "storefront": "THE LONG POUR · BAR",
+      "wallSign": [
+        "THE LONG POUR",
+        "COCKTAILS",
+        "SHORT CONVERSATION"
+      ],
+      "style": "neon",
+      "repeat": true,
+      "windowCards": "bar"
+    },
+    {
+      "id": "shopsign.thriftwood_savings",
+      "name": "Thriftwood Savings",
+      "trade": "savings and loan",
+      "street": "7th Ave / Broadway",
+      "block": "",
+      "storefront": "THRIFTWOOD SAVINGS",
+      "wallSign": [
+        "THRIFTWOOD",
+        "SAVINGS & LOAN",
+        "WE KEEP IT. YOU VISIT IT"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "any"
+    },
+    {
+      "id": "shopsign.lapel_nephew",
+      "name": "Lapel & Nephew",
+      "trade": "men's shop",
+      "street": "7th Ave / Broadway",
+      "block": "",
+      "storefront": "LAPEL & NEPHEW · MEN'S",
+      "wallSign": [
+        "LAPEL & NEPHEW",
+        "SUITS · SHIRTS · TIES",
+        "WIDER EVERY YEAR"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "clothing"
+    },
+    {
+      "id": "shopsign.tipped_brim_millinery",
+      "name": "Tipped Brim Millinery",
+      "trade": "millinery",
+      "street": "7th Ave / Broadway",
+      "block": "",
+      "storefront": "TIPPED BRIM MILLINERY",
+      "wallSign": [
+        "TIPPED BRIM",
+        "LADIES' HATS",
+        "FOR THOSE WHO STILL DO"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "hats"
+    },
+    {
+      "id": "shopsign.run_stopper_hosiery",
+      "name": "Run Stopper Hosiery",
+      "trade": "hosiery",
+      "street": "7th Ave / Broadway",
+      "block": "",
+      "storefront": "RUN STOPPER HOSIERY",
+      "wallSign": [
+        "RUN STOPPER",
+        "STOCKINGS · TIGHTS",
+        "NAIL POLISH IN BACK"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "clothing"
+    },
+    {
+      "id": "shopsign.the_steam_table",
+      "name": "The Steam Table",
+      "trade": "cafeteria",
+      "street": "7th Ave / Broadway",
+      "block": "",
+      "storefront": "THE STEAM TABLE",
+      "wallSign": [
+        "THE STEAM TABLE",
+        "CAFETERIA",
+        "POINT AND PAY"
+      ],
+      "style": "neon",
+      "repeat": true,
+      "windowCards": "diner"
+    },
+    {
+      "id": "shopsign.page_missing_books",
+      "name": "Page Missing Books",
+      "trade": "bookstall",
+      "street": "7th Ave / Broadway",
+      "block": "",
+      "storefront": "PAGE MISSING BOOKS",
+      "wallSign": [
+        "PAGE MISSING",
+        "USED BOOKS · MAPS",
+        "ENDINGS EXTRA"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "books"
+    },
+    {
+      "id": "shopsign.elsewhere_travel",
+      "name": "Elsewhere Travel",
+      "trade": "travel agent",
+      "street": "7th Ave / Broadway",
+      "block": "",
+      "storefront": "ELSEWHERE TRAVEL",
+      "wallSign": [
+        "ELSEWHERE",
+        "AIR · STEAMSHIP · BUS",
+        "ANYWHERE BUT HERE"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "travel"
+    },
+    {
+      "id": "shopsign.second_look_opticians",
+      "name": "Second Look Opticians",
+      "trade": "optician",
+      "street": "7th Ave / Broadway",
+      "block": "",
+      "storefront": "SECOND LOOK OPTICIANS",
+      "wallSign": [
+        "SECOND LOOK",
+        "EYES EXAMINED",
+        "READ THIS LINE"
+      ],
+      "style": "neon",
+      "repeat": true,
+      "windowCards": "optician"
+    },
+    {
+      "id": "shopsign.fern_frond",
+      "name": "Fern & Frond",
+      "trade": "flowers, plants",
+      "street": "6th Ave",
+      "block": "",
+      "storefront": "FERN & FROND · PLANTS",
+      "wallSign": [
+        "FERN & FROND",
+        "CUT FLOWERS · PLANTS",
+        "TALK TO THEM OUTSIDE"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "florist"
+    },
+    {
+      "id": "shopsign.frill_seeker_trimmings",
+      "name": "Frill Seeker Trimmings",
+      "trade": "trimmings",
+      "street": "6th Ave",
+      "block": "",
+      "storefront": "FRILL SEEKER TRIMMINGS",
+      "wallSign": [
+        "FRILL SEEKER",
+        "LACE · RIBBON · BRAID",
+        "BY THE YARD"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "notions"
+    },
+    {
+      "id": "shopsign.steady_work_agency",
+      "name": "Steady Work Agency",
+      "trade": "employment agency",
+      "street": "6th Ave",
+      "block": "",
+      "storefront": "STEADY WORK AGENCY",
+      "wallSign": [
+        "STEADY WORK",
+        "EMPLOYMENT",
+        "THIS WEEK ONLY"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "any"
+    },
+    {
+      "id": "shopsign.joy_buzzard_novelties",
+      "name": "Joy Buzzard Novelties",
+      "trade": "novelties",
+      "street": "6th Ave",
+      "block": "",
+      "storefront": "JOY BUZZARD NOVELTIES",
+      "wallSign": [
+        "JOY BUZZARD",
+        "JOKES · MASKS · TRICKS",
+        "NO REFUNDS. HA"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "novelty"
+    },
+    {
+      "id": "shopsign.eggs_any_way",
+      "name": "Eggs Any Way",
+      "trade": "luncheonette",
+      "street": "6th Ave",
+      "block": "",
+      "storefront": "EGGS ANY WAY · LUNCH",
+      "wallSign": [
+        "EGGS ANY WAY",
+        "LUNCHEONETTE",
+        "EXCEPT POACHED"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "diner"
+    },
+    {
+      "id": "shopsign.spin_sit",
+      "name": "Spin & Sit",
+      "trade": "laundromat",
+      "street": "9th Ave",
+      "block": "",
+      "storefront": "SPIN & SIT LAUNDROMAT",
+      "wallSign": [
+        "SPIN & SIT",
+        "COIN LAUNDRY",
+        "ONE SOCK COMES HOME"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "laundromat"
+    },
+    {
+      "id": "shopsign.la_buena_hora",
+      "name": "La Buena Hora",
+      "trade": "bodega",
+      "street": "9th Ave",
+      "block": "",
+      "storefront": "LA BUENA HORA GROCERY",
+      "wallSign": [
+        "LA BUENA HORA",
+        "BODEGA · CERVEZA FRIA",
+        "THE CAT IS STAFF"
+      ],
+      "style": "awning",
+      "repeat": true,
+      "windowCards": "bodega"
+    },
+    {
+      "id": "shopsign.bent_nail_hardware",
+      "name": "Bent Nail Hardware",
+      "trade": "hardware",
+      "street": "9th Ave",
+      "block": "",
+      "storefront": "BENT NAIL HARDWARE",
+      "wallSign": [
+        "BENT NAIL",
+        "PAINT · PIPE · KEYS",
+        "WE SELL STRAIGHT ONES TOO"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "hardware"
+    },
+    {
+      "id": "shopsign.whos_next_barbers",
+      "name": "Who's Next Barbers",
+      "trade": "barber",
+      "street": "9th Ave",
+      "block": "",
+      "storefront": "WHO'S NEXT BARBERS",
+      "wallSign": [
+        "WHO'S NEXT",
+        "HAIRCUTS · SHAVES",
+        "HE IS. SIT DOWN"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "barber"
+    },
+    {
+      "id": "shopsign.san_olvido_social_club",
+      "name": "San Olvido Social Club",
+      "trade": "social club",
+      "street": "9th Ave",
+      "block": "",
+      "storefront": "SAN OLVIDO SOCIAL CLUB",
+      "wallSign": [
+        "SAN OLVIDO",
+        "SOCIAL CLUB",
+        "MEMBERS AND THEIR COUSINS"
+      ],
+      "style": "wall",
+      "repeat": true,
+      "windowCards": "any"
     }
   ]
 }

@@ -68,7 +68,7 @@ S("dlg.m10_moretti", "M10 o2. W 28th St at 04:50. Moretti hoses palms on the sid
   L("l_slide", T, "quiet", "I'll tell them you weren't open yet. Get your tires fixed."),
   L("l_slide2", MOR, "surprised", "…Huh. You want to help? Grab a palm. Mind the fronds.", goto="l_end"),
   L("l_end", MOR, "low", "Ask the Carriers' boys about my tires. Ask the one with the radio voice."),
-  L("l_end2", MOR, "urgent", "There goes their truck. My cash box is down at Sixth. Take the van. Get there first!"))
+  L("l_end2", MOR, "urgent", "There goes their truck, after my cash box! Sixth and Thirty-Eighth. Take the van. Go!"))
 S("dlg.m10_baek", "M10 o4. Seoul Star Imports, W 29th. Mr. Baek at the counter, pocket calculator out. Mrs. Baek in back.",
   (BAE, "dry", "Again you. Last month a truck. This month a gentleman. Next month, what? A dog?"),
   (MIS, "sharp", "My husband talks. I count. Today we counted wrong."),
