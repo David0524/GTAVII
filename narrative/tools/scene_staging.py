@@ -177,7 +177,9 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 
 
 # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
-EXTRA = {(9, "o7"): {"watch": 16},
+# lead_slot: the seat the player's own character takes for the talk (missions 3, 24 Dec); within 4 m of where they stand
+EXTRA = {(31, "o5"): {"lead_slot": "kye_guest"},
+         (9, "o7"): {"watch": 16},
          (18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
          (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
 
