@@ -2756,3 +2756,37 @@ the next person what you did.
 
 **vs GTA V / VI / RDR2:** cabs stopping for hailers, blocking a lane and leaving is what makes GTA V's streets feel used; we had it built
 and switched off by a file. Still behind: no patrol cars passing by, no cyclists.
+
+## Getting into a cab, racks in the Garment District, 42nd St at night
+
+- **People get in and out of cabs.** On film the fare stood beside the cab for 7 seconds and was gone. Now they step over to the
+  curbside rear door, round the parked cars through a real gap in the row, get in (1.6 s), and the cab pulls out; people paying get
+  out the same way and walk off. `carDoor {vehicle, door, ped, act, duration, x, z}` is the cue for the door. Cabs look for a free
+  piece of curb within 11 m before stopping in the lane.
+- **Racks and hand trucks** (`src/sim/freight.ts`, `sim.setLoadingBays(bays)`, `sim.racks()`): from one freight entrance to another,
+  07:00-18:00, not on Sundays. A bay's `load` may also be `cartons` (Broadway's wholesale houses, a few closing up till 21:45) or
+  `flowers` (from 04:00). On W 37th a rack has a person's body in it 1-8% of the time by seed. Nothing draws them yet.
+- **42nd St in the evening** (`src/sim/marquees.ts`, 18:00-02:00): ticket lines of up to 8 and people about under nine marquees, some
+  75 of them at once, on top of the street's own; `ticketSold`.
+- **Patrolmen:** 15-17 stood within sight of W 23rd and of 42nd St; now 1-4, and none placed within 70 m of another (exteriors 3 saw
+  them in its pictures).
+- **Hydrants** are the ones that are drawn (970 of 970; before, 11 of the sim's own 883 matched). **Subway:** a station with drawn
+  stairs uses only those.
+- **A chase car that froze.** With the player close behind as it took a new block, it counted the player's car as standing in front
+  of it, and stood for 57 s. Now at most 5 s over five seeds.
+- **Real numbers** next to ours, with sources: docs/refs/behavior.md. The worst difference: traffic averages 2.8 mph where Midtown
+  managed about 7 in 1971. Cars roll at a normal speed but too few get across on each green. Three quick remedies made no difference
+  and are not in; it is the next big piece of traffic work.
+
+**vs GTA V / VI / RDR2:** GTA V's passengers get into cabs through a door that opens; ours reach the door and get in, but until
+vehicles opens it they go through it closed. Porters with a job from door to door are closer to RDR2's working towns. Behind all three:
+traffic that flows.
+
+### In the same push: a pinched sidewalk comes apart, cabs go off duty
+
+- **Pinched sidewalk (gameplay's mission 4, W 37th & 7th).** A newsstand 3 m across filled the walking strip and two streams stood before it for good: 22-30 people held over 10 s, the longest 258 s. Now people turn sideways after 3 s (couples too) and after 4 s go by along the curb, never over it. Same newsstand, seeds 1974, 7 and 23: longest hold 3.8-4.0 s, 20-32 people through in 160 s, nobody in the road. In the test gate as `pinch` (limit 10 s).
+- **Off-duty cabs** (`VehicleLights.OffDuty = 256`; the lamps are by VEHICLES). About one empty cab in ten, one in three from 15:30 to 17:00 while the day men hand over to the night men, one in five from 01:00 to 05:30. They stop for nobody. These shares are chosen, not taken from a source.
+- **Chases.** A driver could draw "takes the corner wide" with no corner coming, and then nothing happened for 7 s; now it misses a gear instead. A chased car no longer freezes when the player is right behind it as it enters a new block.
+- **Memory.** A comment in the middle of a line had switched off the code after it: a block forgot what was last done there and when (found by gameplay).
+
+**vs GTA V / VI / RDR2:** all from memory, not measured. In GTA V people jammed at an obstacle tend to push on the spot or turn back; ours find the way round. Its cabs have no off-duty state that I know of. Where they still lead: turning sideways to squeeze by is a position here, not yet an animation.
