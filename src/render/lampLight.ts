@@ -28,7 +28,7 @@ export const lampUniforms = {
   /** the dusk wave, 0..1 (Atmosphere's lightsOn) */
   on: uniform(0),
   /** intensity scale: E under a head at 8.3 m ≈ intensity / 69 */
-  intensity: uniform(520),
+  intensity: uniform(170), // (520 lit the road harder than the noon sun does: E 7.5 against 6.6)
   /** 1 on, 0 skips the whole field (a coherent branch, so the texel fetches really go): ?bench=1's ablation */
   enabled: uniform(1),
   /** lamps that hold a real SpotLight (lampSpots.ts), -1 empty, and how far each is faded out of the field */
@@ -81,6 +81,49 @@ export function lampIrradiance(normal: N = normalWorld): N {
     });
     return E.mul(lampUniforms.intensity);
   })();
+}
+
+/** the four listed lamps' highlight on wet ground (GroundMaterial): GGX for water over normal `n`, eye direction `V` (point -> eye).
+ *  Low on the street it stretches towards the viewer by itself; `n` carries the grit that breaks it up. Every tier, no pass */
+export function lampGlint(n: N, V: N, rough: N): N {
+  if (!field) return vec3(0);
+  const { grid, cells, lamps } = field, P: N = positionWorld;
+  const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
+  const sum: N = vec3(0).toVar(), ids: N = textureLoad(cells, ivec2(c)).toVar(), a2: N = rough.mul(rough).mul(rough).mul(rough), nv: N = max(dot(n, V), 0.08);
+  for (const k of ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS)) {
+    const id: N = ids[k], i: N = max(id, 0), row: N = floor(i.div(LAMP_ROW)), col: N = i.sub(row.mul(LAMP_ROW));
+    const a: N = textureLoad(lamps, ivec2(col.mul(2), row)), b: N = textureLoad(lamps, ivec2(col.mul(2).add(1), row));
+    const L: N = a.xyz.sub(P), d2: N = max(dot(L, L), 1), d: N = sqrt(d2), l: N = L.div(d), inc: N = step(1.5, a.w);
+    const H: N = normalize(l.add(V)), nh: N = max(dot(n, H), 0), q: N = nh.mul(nh).mul(a2.sub(1)).add(1), D: N = a2.div(q.mul(q).mul(Math.PI));
+    const f: N = float(1).sub(max(dot(V, H), 0)), F: N = float(0.02).add(f.mul(f).mul(f).mul(f).mul(f).mul(0.98));
+    const down: N = max(l.y, 0), I: N = mix(float(0.05).add(down.mul(down).mul(0.95)), float(0.6 * INCANDESCENT_GAIN), inc);
+    const r: N = d.div(mix(float(LAMP_RANGE), float(INCANDESCENT_RANGE), inc)), W: N = clamp(float(1).sub(r.mul(r).mul(r).mul(r)), 0, 1);
+    const jit: N = b.z.mul(0.35), on: N = smoothstep(jit, jit.add(0.08), lampUniforms.on);
+    const tint: N = mix(mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1)), vec3(INCANDESCENT_RGB.r, INCANDESCENT_RGB.g, INCANDESCENT_RGB.b), inc);
+    sum.addAssign(tint.mul(I.mul(D).mul(F).mul(down).mul(W.mul(W)).mul(on).mul(step(0, id)).div(d2.mul(4).mul(nv))));
+  }
+  return sum.mul(lampUniforms.intensity);
+}
+
+/** lamp light a falling raindrop or its splash sends to the eye (Rain.ts, vertex stage): the four lamps listed for its cell,
+ *  no surface normal, stronger when the lamp is behind it (a drop throws most light forward). `view`: eye -> point */
+export function lampScatter(P: N, view: N): N {
+  if (!field) return vec3(0);
+  const { grid, cells, lamps } = field;
+  const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
+  const E: N = vec3(0).toVar(), ids: N = textureLoad(cells, ivec2(c)).toVar();
+  for (const k of ['x', 'y', 'z', 'w'].slice(0, LAMP_SLOTS)) {
+    const id: N = ids[k], i: N = max(id, 0), row: N = floor(i.div(LAMP_ROW)), col: N = i.sub(row.mul(LAMP_ROW));
+    const a: N = textureLoad(lamps, ivec2(col.mul(2), row)), b: N = textureLoad(lamps, ivec2(col.mul(2).add(1), row));
+    const L: N = a.xyz.sub(P), d2: N = max(dot(L, L), 1), d: N = sqrt(d2), l: N = L.div(d), inc: N = step(1.5, a.w);
+    const down: N = max(l.y, 0), D: N = mix(float(0.05).add(down.mul(down).mul(0.95)).mul(smoothstep(-0.08, 0.3, l.y)), float(0.6 * INCANDESCENT_GAIN), inc);
+    const r: N = d.div(mix(float(LAMP_RANGE), float(INCANDESCENT_RANGE), inc)), W: N = clamp(float(1).sub(r.mul(r).mul(r).mul(r)), 0, 1);
+    const g: N = max(dot(view, l), 0), phase: N = float(0.12).add(g.mul(g).mul(g).mul(0.9));
+    const jit: N = b.z.mul(0.35), on: N = smoothstep(jit, jit.add(0.08), lampUniforms.on);
+    const tint: N = mix(mix(vec3(mercuryU as N), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1)), vec3(INCANDESCENT_RGB.r, INCANDESCENT_RGB.g, INCANDESCENT_RGB.b), inc);
+    E.addAssign(tint.mul(D.mul(W.mul(W)).mul(phase).mul(on).mul(step(0, id)).div(d2)));
+  }
+  return E.mul(lampUniforms.intensity);
 }
 
 /** add lamp light to a node material: emissive += albedo · E / π (albedo: the material's colorNode, or `albedo`) */

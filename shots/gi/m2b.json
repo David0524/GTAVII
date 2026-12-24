@@ -1,0 +1,298 @@
+{
+ "sha": "44770e13",
+ "built": "2026-12-23 19:00",
+ "quality": "high",
+ "gpu": false,
+ "res": [
+  {
+   "tiles": [
+    {
+     "gi": "0",
+     "key": "corner 15:00 overcast",
+     "stats": {
+      "draws": 526.7142857142857,
+      "passes": 55,
+      "prof": "cpu/frame: render submit 910.8 \u00b7 player+physics+gameplay 16.9 \u00b7 input+ui 6.5 \u00b7 atmosphere+env 3.4 \u00b7 interiors 2.0 \u00b7 missions+companions+parked 1.8 ms",
+      "mem": {
+       "attributes": 3160,
+       "attributesSize": 136087864,
+       "geometries": 693,
+       "indexAttributes": 739,
+       "indexAttributesSize": 19776744,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 205,
+       "programsSize": 6139198,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 30,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 177,
+       "texturesSize": 470075634,
+       "uniformBuffers": 1110,
+       "uniformBuffersSize": 454640,
+       "total": 632534080
+      },
+      "gi": null
+     }
+    },
+    {
+     "gi": "0",
+     "key": "wide 20:20 clear",
+     "stats": {
+      "draws": 400,
+      "passes": 55,
+      "prof": "cpu/frame: render submit 605.5 \u00b7 player+physics+gameplay 8.5 \u00b7 input+ui 3.6 \u00b7 atmosphere+env 1.2 \u00b7 interiors 1.2 \u00b7 combat bodies+fx+crowd 0.9 ms",
+      "mem": {
+       "attributes": 3071,
+       "attributesSize": 151284132,
+       "geometries": 685,
+       "indexAttributes": 743,
+       "indexAttributesSize": 20807970,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 195,
+       "programsSize": 6122937,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 30,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 179,
+       "texturesSize": 473906133,
+       "uniformBuffers": 1274,
+       "uniformBuffersSize": 510320,
+       "total": 652631492
+      },
+      "gi": null
+     }
+    }
+   ],
+   "boot": {
+    "marks": [],
+    "gi": null,
+    "inputs": null,
+    "errors": 0
+   },
+   "errs": [
+    "[characters] companion char.carl_mayhew not in the scene 15 s after it was asked for"
+   ]
+  },
+  {
+   "tiles": [
+    {
+     "gi": "1",
+     "key": "corner 15:00 overcast",
+     "stats": {
+      "draws": 508.5,
+      "passes": 55,
+      "prof": "cpu/frame: render submit 1033.8 \u00b7 player+physics+gameplay 24.8 \u00b7 input+ui 4.7 \u00b7 atmosphere+env 3.2 \u00b7 missions+companions+parked 2.0 \u00b7 interiors 1.3 ms",
+      "mem": {
+       "attributes": 3060,
+       "attributesSize": 136475680,
+       "geometries": 664,
+       "indexAttributes": 713,
+       "indexAttributesSize": 19804008,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 199,
+       "programsSize": 6565568,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 30,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 158,
+       "texturesSize": 457238762,
+       "uniformBuffers": 1079,
+       "uniformBuffersSize": 501072,
+       "total": 620585090
+      },
+      "gi": {
+       "downloadMB": 3.8266916275024414,
+       "gpuMB": 13.330078125,
+       "unpackMs": 2108.60000000149,
+       "relights": 2,
+       "relightMs": 248.40000000037253,
+       "slices": 280,
+       "uploadMs": 3,
+       "ready": true
+      }
+     }
+    },
+    {
+     "gi": "1",
+     "key": "wide 20:20 clear",
+     "stats": {
+      "draws": 402,
+      "passes": 55,
+      "prof": "cpu/frame: render submit 547.0 \u00b7 player+physics+gameplay 6.4 \u00b7 input+ui 2.1 \u00b7 atmosphere+env 1.5 \u00b7 interiors 0.7 \u00b7 combat bodies+fx+crowd 0.5 ms",
+      "mem": {
+       "attributes": 3073,
+       "attributesSize": 151215856,
+       "geometries": 686,
+       "indexAttributes": 744,
+       "indexAttributesSize": 20874654,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 199,
+       "programsSize": 6625739,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 30,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 180,
+       "texturesSize": 487883733,
+       "uniformBuffers": 1282,
+       "uniformBuffersSize": 581488,
+       "total": 667181470
+      },
+      "gi": {
+       "downloadMB": 3.8266916275024414,
+       "gpuMB": 13.330078125,
+       "unpackMs": 2108.60000000149,
+       "relights": 3,
+       "relightMs": 224.2000000011176,
+       "slices": 560,
+       "uploadMs": 4.199999999254942,
+       "ready": true
+      }
+     }
+    }
+   ],
+   "boot": {
+    "marks": [
+     [
+      "baked light: 3.8 MB, 13 MB on the GPU, unpacked in 2109 ms",
+      3117.5999999996275
+     ]
+    ],
+    "gi": {
+     "downloadMB": 3.8266916275024414,
+     "gpuMB": 13.330078125,
+     "unpackMs": 2108.60000000149,
+     "relights": 3,
+     "relightMs": 224.2000000011176,
+     "slices": 560,
+     "uploadMs": 4.199999999254942,
+     "ready": true
+    },
+    "inputs": null,
+    "errors": 0
+   },
+   "errs": [
+    "[characters] companion char.carl_mayhew not in the scene 15 s after it was asked for"
+   ]
+  },
+  {
+   "tiles": [
+    {
+     "gi": "1;sun=1.7",
+     "key": "corner 15:00 overcast",
+     "stats": {
+      "draws": 520.3333333333334,
+      "passes": 55,
+      "prof": "cpu/frame: render submit 1109.1 \u00b7 player+physics+gameplay 22.4 \u00b7 input+ui 5.4 \u00b7 atmosphere+env 4.7 \u00b7 missions+companions+parked 3.6 \u00b7 interiors 1.0 ms",
+      "mem": {
+       "attributes": 3174,
+       "attributesSize": 137104160,
+       "geometries": 694,
+       "indexAttributes": 743,
+       "indexAttributesSize": 19955124,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 209,
+       "programsSize": 6634642,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 30,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 178,
+       "texturesSize": 484053234,
+       "uniformBuffers": 1114,
+       "uniformBuffersSize": 519888,
+       "total": 648267048
+      },
+      "gi": {
+       "downloadMB": 3.8266916275024414,
+       "gpuMB": 13.330078125,
+       "unpackMs": 2135.4000000003725,
+       "relights": 2,
+       "relightMs": 493.80000000074506,
+       "slices": 280,
+       "uploadMs": 9.099999999627471,
+       "ready": true
+      }
+     }
+    },
+    {
+     "gi": "1;sun=1.7",
+     "key": "wide 20:20 clear",
+     "stats": {
+      "draws": 402,
+      "passes": 55,
+      "prof": "cpu/frame: render submit 561.4 \u00b7 player+physics+gameplay 6.2 \u00b7 input+ui 2.5 \u00b7 atmosphere+env 1.2 \u00b7 interiors 0.7 \u00b7 world streaming 0.5 ms",
+      "mem": {
+       "attributes": 3073,
+       "attributesSize": 151215856,
+       "geometries": 686,
+       "indexAttributes": 744,
+       "indexAttributesSize": 20874654,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 199,
+       "programsSize": 6625739,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 30,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 180,
+       "texturesSize": 487883733,
+       "uniformBuffers": 1282,
+       "uniformBuffersSize": 581488,
+       "total": 667181470
+      },
+      "gi": {
+       "downloadMB": 3.8266916275024414,
+       "gpuMB": 13.330078125,
+       "unpackMs": 2135.4000000003725,
+       "relights": 3,
+       "relightMs": 256.3999999985099,
+       "slices": 560,
+       "uploadMs": 3.5,
+       "ready": true
+      }
+     }
+    }
+   ],
+   "boot": {
+    "marks": [
+     [
+      "baked light: 3.8 MB, 13 MB on the GPU, unpacked in 2135 ms",
+      2843.699999999255
+     ]
+    ],
+    "gi": {
+     "downloadMB": 3.8266916275024414,
+     "gpuMB": 13.330078125,
+     "unpackMs": 2135.4000000003725,
+     "relights": 3,
+     "relightMs": 256.3999999985099,
+     "slices": 560,
+     "uploadMs": 3.5,
+     "ready": true
+    },
+    "inputs": null,
+    "errors": 0
+   },
+   "errs": [
+    "[characters] companion char.carl_mayhew not in the scene 15 s after it was asked for"
+   ]
+  }
+ ],
+ "note": "the picture caption says d95e4bc3; the build was made from 44770e13"
+}
