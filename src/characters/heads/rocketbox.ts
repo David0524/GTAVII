@@ -196,6 +196,10 @@ function seamNormals(qp: Uint16Array, idx: ArrayLike<number>, ext: number[]) {
   return out;
 }
 
+/** The two Rocketbox leads' photos are far more orange than the tone written down for them (their sheet's), so the tint started from the
+ *  wrong colour and left them orange. Median of the skin in the map itself (Teddy's a little less than
+ *  all the way: the full correction left his forehead mauve). */
+const SKIN_AS_IS: Record<string, number[]> = { lead_teddy: [199, 137, 93], lead_nick: [203, 150, 115] };
 async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id, tierMaps: string[] = [], tiered: ((urlBase: string) => Promise<THREE.Texture>) | null = null): Promise<HeadAsset> {
   const buf = await (await fetch(`${base}${id}.bin`)).arrayBuffer();
   await formatReady();
@@ -232,6 +236,7 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
     const t = await tl.loadAsync(`${base}${f}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.name = name; return t;
   };
   const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
+  if (SKIN_AS_IS[id] && !(typeof location !== 'undefined' && location.search.includes('sheettone'))) meta.skinRGB = SKIN_AS_IS[id];
   meta.face = faceOf(pos, kind, meta.landmarks);
   if (!meta.lead) { // (the leads and the cast's own heads are sized by their sheets: body.head)
     const L = meta.landmarks.LEye, R = meta.landmarks.REye, ey = (L[1] + R[1]) / 2, ez = (L[2] + R[2]) / 2, cx = (L[0] + R[0]) / 2; let top = -Infinity, chin = Infinity;

@@ -86,6 +86,7 @@ export class FaceRig {
     const { S, L } = this, k = S.scale[s] * this.scale * w;
     for (let i = S.start[s]; i < S.start[s + 1]; i++) { const x = S.d[i * 3] * k, y = S.d[i * 3 + 1] * k, z = S.d[i * 3 + 2] * k; for (let v = L.first[S.ids[i]]; v >= 0; v = L.next[v]) { const q = this.keep[v]; p[v * 3] += x * q; p[v * 3 + 1] += y * q; p[v * 3 + 2] += z * q; } }
   }
+  get weights(): Readonly<Mix> { return this.last; }
   /** the face at these shape weights; true if anything moved */
   set(w: Mix): boolean {
     let moved = false; for (const k in w) if (Math.abs((w[k] ?? 0) - (this.last[k] ?? 0)) > 0.002) { moved = true; break; } if (!moved) for (const k in this.last) if (!(k in w) && this.last[k] > 0.002) { moved = true; break; }

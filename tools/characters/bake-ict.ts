@@ -54,7 +54,7 @@ const P = Float32Array.from(neutral);
 //   fold: skin drawn over the inner corner (epicanthic fold)
 //   bridge: the nasal bridge and radix set back; midface: nose and the centre of the face flatter; cheek: zygomas wider
 if (spec.sculpt) {
-  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number };
+  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number };
   const ctr = (a: number, b: number) => { const c = [0, 0, 0]; for (let k = a; k < b; k++) for (let i = 0; i < 3; i++) c[i] += P[k * 3 + i] / (b - a); return c; };
   const EL = ctr(parts.eyeL[0], parts.irisL[0]), ER = ctr(parts.eyeR[0], parts.irisR[0]);
   const mx = (EL[0] + ER[0]) / 2, ey = (EL[1] + ER[1]) / 2, ez = (EL[2] + ER[2]) / 2;
@@ -85,6 +85,8 @@ if (spec.sculpt) {
       // midface: nose tip and the central face a little flatter
       const wm = (sc.midface ?? 0) * g(m, 0.022) * g(y - (ey - 0.038), 0.02) * (z > ez ? 1 : 0);
       dz -= 0.0025 * wm;
+      // a nose broken once and badly set: the bridge pushed to one side under a small hump, the tip a little back the other way
+      if (sc.broken) { const fz = z > ez ? 1 : 0; dx += sc.broken * fz * (0.0026 * g(m, 0.013) * g(y - (ey - 0.017), 0.011) - 0.0009 * g(m, 0.014) * g(y - (ey - 0.04), 0.009)); dz += sc.broken * fz * 0.0015 * g(m, 0.009) * g(y - (ey - 0.012), 0.007); }
       // cheekbones: wider and a touch forward under the outer eye
       const wc = (sc.cheek ?? 0) * g(m - 0.05, 0.014) * g(y - (ey - 0.022), 0.015) * (z > ez - 0.03 ? 1 : 0);
       dx += 0.0032 * wc * Math.sign(x - mx); dz += 0.0012 * wc;
@@ -381,7 +383,7 @@ const meta = {
 
 // --- textures (procedural; texture.py) -------------------------------------------------------
 const job = {
-  pattern: spec.pattern ?? null, flush: spec.flush, freckles: spec.freckles, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
+  pattern: spec.pattern ?? null, flush: spec.flush, freckles: spec.freckles, scars: spec.scars, moles: spec.moles, lipFull: spec.lipFull, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
   uv: vUV, orig: vOrig, region: vRegion, pos: Array.from(pos), tris,
   eyes: { L: LEye, R: REye }, lids, eyeY, mouthY,
   // CC0 MakeHuman skin for photographic micro-detail (data/raw, gitignored; licence in the .mhmat)

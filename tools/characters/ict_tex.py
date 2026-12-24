@@ -184,6 +184,13 @@ SK = 0.55 if job.get('grown', True) else 1.0  # (the scalp under a grown cut: it
 hd = SK * hairM * np.clip(0.55 + 0.6 * (stip - 0.4), 0, 1)
 col = col * (1 - hairM[:, None] * 0.35 * SK) * (1 - hd[:, None]) + lin(job['brow'])[None] * hd[:, None]
 
+# scars: [u0, v0, u1, v1, half width]: pale, hairless, a little shiny, slightly sunk
+scarM = np.zeros(N)
+for u0_, v0_, u1_, v1_, w_ in job.get('scars') or []:
+    t_ = np.clip(((u - u0_) * (u1_ - u0_) + (v - v0_) * (v1_ - v0_)) / ((u1_ - u0_) ** 2 + (v1_ - v0_) ** 2), 0, 1)
+    d_ = np.hypot(u - u0_ - t_ * (u1_ - u0_), v - v0_ - t_ * (v1_ - v0_)); scarM = np.maximum(scarM, ss(w_ * 1.3, w_ * 0.4, d_ + 0.0012 * (fbm(p, 700, 2) - 0.5)) * isF)
+col = col * (1 - scarM[:, None]) + (base * np.array([1.12, 1.06, 1.08]))[None] * scarM[:, None]
+
 # pore-level albedo (pits read slightly darker), uneven pigmentation (darker forehead band and
 # temples, lighter cheek centres), a few small dark macules
 pr_ = vnoise(p * 1100)
@@ -297,6 +304,7 @@ H += 0.12 * lipLines
 H += 0.05 * np.sin(2 * np.pi * v / 0.011 + 2 * vnoise(p * 150)) * ss(0.8, 0.83, v) * (1 - ss(0.87, 0.9, v)) * isF
 H += 0.15 * (stip - 0.5) * hairM
 H += 0.9 * H_detail  # the photo detail's pores also as relief
+H -= 1.1 * scarM
 Himg = np.zeros((W, W)); Himg[ii] = H
 # gradients only between filled texels (cells never see each other)
 gx = np.zeros((W, W)); gy = np.zeros((W, W))
@@ -326,7 +334,7 @@ rough -= 0.06 * tzone
 rough += 0.04 * cheekM
 rough = rough * (1 - lipM) + (0.42 - 0.12 * lipInner) * lipM
 rough += 0.06 * (fbm(p + 9.1, 120, 2) - 0.5) * skinMask
-rough = np.where(hairM > 0.5, 0.6, rough)
+rough = np.where(hairM > 0.5, 0.6, rough) - 0.12 * scarM
 rough[r == EYE] = 0.06
 rough[r == TEETH] = 0.22; rough[r == GUMS] = 0.28; rough[r == MOUTH] = 0.35; rough[r == SOCKET] = 0.25
 cav = np.ones(N)
