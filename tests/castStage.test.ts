@@ -216,3 +216,9 @@ test('his next scene is in another corner of the room: he is seen where he was u
   const go = s.stage([{ who: 'char.sam' }], { x: 0, z: 0 }, 'interior.r'); await tick(); assert.ok(s.where('char.sam')); s.stage([{ who: 'char.sam' }], { x: 20, z: 0 }, 'interior.r'); go(); await tick(); assert.ok(s.where('char.sam'), 'still there'); assert.equal(gone, 0);
   slow!(null); await tick(); assert.ok(s.where('char.sam')); assert.equal(gone, 1, 'and only one of him in the end');
 });
+
+test('spoken to out of a car in the traffic lane, 12 m off: he turns to it while the talk is on, and not before (M3: Navarro and Delroy spoke past the cab)', async () => {
+  const r = rig(); r.player.z = 60; r.s.stage([{ who: 'char.a', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(); const b = r.bodies.get('char.a')!.o, p = b.position;
+  Object.assign(r.player, { x: p.x, z: p.z - 12 }); const off = () => { const w = Math.atan2(r.player.x - p.x, r.player.z - p.z) - b.rotation.y; return Math.abs(Math.atan2(Math.sin(w), Math.cos(w))); };
+  await r.tick(20); assert.ok(off() > 1.5, 'nobody turns to every car'); r.s.talk({ by: 'char.a', to: 'char.t', lead: 'char.t' }); await r.tick(20); assert.ok(off() < 0.3, `${off().toFixed(2)} off`);
+});

@@ -35,7 +35,7 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 | Mission | Verdict | What is wrong or missing | Record |
 |---|---|---|---|
-| M3 Hack | plays through, **not passed** | Played start to end in one run with quit and Continue in the race; race won and lost; Retry seen. Three looks open: the fare hidden behind Teddy at o6c, Delroy's gray hair through his cap, Navarro's pale trousers | run 7, `m03_r7` |
+| M3 Hack | plays through, **not passed** | Run 8: 13 of 13 steps in one run, no jump, no Retry; the race won; the new talk with the fare runs over both legs of the way. Quit and Continue in the race: run 7. Pictures: Navarro and Delroy small and turned away while he talks out of the cab (lens and turning fixed, not yet seen); Navarro hardly lit at night (gameplay told). The sim's own driver stood over two minutes in the turn from 31st into Eighth, then went on | run 8, `m03_r8` |
 | M5 Contact Sheet | plays through, **not passed** | Run 7: 15 of 15 steps, no jump, the escape won. Run 8: quit and Continue in the middle of the tail works. The hotel picture failed there: Lisle went round by three crossings instead of up to Mayhew (measured, fixed, tested in the real street, not yet seen). Lisle's lunch has no window counter | run 7, `m05_r7`; run 9 plays |
 | M6 The Club | plays through, **not passed** | Brannock without shoes, coat and car; Marcus not seen at the service door; Tina inside Brannock (fixed, not yet seen); second answer not played | run 1, `m06_r1` |
 | M7 Yes | plays through, **not passed** | Vic Prentiss (o1) and Kearney (o5) not seen while they talk; answers 2 and 3 not played | run 1, `m07_r1` |
