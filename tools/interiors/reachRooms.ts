@@ -24,10 +24,13 @@ const ids = new Set<string>(only ?? files.flatMap((f) => read(f).match(/interior
 const idx = decodeIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/interiors/index.json'), 'utf8')) as WireIndex, () => undefined);
 const CIRC = /_stair|stair\d|^floor\d+$|bulkhead|^roof|shaft|^passage_|^(home|feld)_hall|_shaft|elevator|machine_room|^back$/;
 
-interface Flood { view(box: number[]): [number, number, number, number] | null; why(x: number, y: number, z: number): string; near(x: number, y: number, z: number, r?: number): boolean; within(box: number[]): boolean; floorAt(x: number, y: number, z: number): number | null; n: number }
+interface Flood { view(box: number[]): [number, number, number, number] | null; why(x: number, y: number, z: number): string; near(x: number, y: number, z: number, r?: number): boolean; within(box: number[]): boolean; floorAt(x: number, y: number, z: number): number | null; dist(x: number, y: number, z: number): number; n: number }
 function flood(B: BuiltInterior, start: [number, number, number], openLocked: boolean, theirs: ColliderOut[] = []): Flood {
   const cols: ColliderOut[] = [...B.colliders, ...theirs];
   for (const d of B.doors) if (d.locked && !d.street && !openLocked) { const c = Math.cos(d.yaw), s = Math.sin(d.yaw); cols.push({ c: [d.hinge[0] + c * d.w / 2, d.hinge[1] + d.h / 2, d.hinge[2] - s * d.w / 2], h: [d.w / 2, d.h / 2, 0.06], yaw: d.yaw }); }
+  // the roof itself is the engine's: lay it round the stairhead so what stands on it can be walked to
+  { const rf = B.cells.find((c) => c.outdoor && c.name === 'roof'), bk = B.cells.find((c) => c.name === 'bulkhead'); if (rf && bk) { const [x0, , z0, x1, , z1] = bk.box, y = bk.box[1] + 0.3, slab = (a: number, b: number, c: number, d: number) => cols.push({ c: [(a + c) / 2, y - 0.1, (b + d) / 2], h: [(c - a) / 2, 0.1, (d - b) / 2], yaw: 0 });
+    slab(x0 - 8, z0 - 12, x1 + 8, z0); slab(x0 - 8, z0, x0 - 0.12, z1 + 6); slab(x1 + 0.12, z0, x1 + 8, z1 + 6); } }
   const grid = new Map<number, ColliderOut[]>(), key = (i: number, j: number) => (i + 5000) * 10007 + j + 5000, trig = new Map(cols.map((c) => [c, [Math.cos(c.yaw), Math.sin(c.yaw), Math.cos(-(c.pitch ?? 0)), Math.sin(-(c.pitch ?? 0))]])), none: ColliderOut[] = [], R = (c: ColliderOut) => Math.hypot(c.h[0], c.h[2]) + (c.pitch ? c.h[1] : 0);
   for (const c of cols) { const r = R(c) + 0.3; for (let i = Math.floor(c.c[0] - r); i <= Math.floor(c.c[0] + r); i++) for (let j = Math.floor(c.c[2] - r); j <= Math.floor(c.c[2] + r); j++) { const k = key(i, j); (grid.get(k) ?? grid.set(k, []).get(k)!).push(c); } }
   const at = (x: number, z: number) => grid.get(key(Math.floor(x), Math.floor(z))) ?? none;
@@ -55,7 +58,9 @@ function flood(B: BuiltInterior, start: [number, number, number], openLocked: bo
     for (let q = 0; q < P.length; q += n) { const x = P[q][0] * G, y = P[q][1], z = P[q][2] * G, ray: number[] = []; for (let a = 0; a < 36; a++) { const w = a * Math.PI / 18, dx = -Math.sin(w), dz = -Math.cos(w); let d = 0.1; for (; d < 11; d += 0.2) { const X = x + dx * d, Z = z + dz * d; if (X < box[0] || X > box[3] || Z < box[2] || Z > box[5] || at(X, Z).some((c) => inside(c, X, y + 1.5, Z))) break; } ray.push(d); }
       for (let a = 0; a < 36; a++) { let s = 0; for (let k = -3; k <= 3; k++) { const d = ray[(a + k + 36) % 36]; s += d < 1 ? -3 : Math.sqrt(d); } if (s > b) { b = s; r = [x, y + 1.6, z, a * 10]; } } }
     return r; };
-  return { n: Q.length, floorAt, why, view, within: (b) => Q.filter(([i, y, j]) => i * G > b[0] + 0.1 && i * G < b[3] - 0.1 && j * G > b[2] + 0.1 && j * G < b[5] - 0.1 && y > b[1] - 0.3 && y < b[4] - 1).length > 3, near: (x, y, z, r = 1.1) => { const n = Math.ceil(r / G), ci = Math.round(x / G), cj = Math.round(z / G); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (a * a + b * b <= n * n && (seen.get(`${ci + a},${cj + b}`) ?? []).some((h) => h > y - 1.3 && h < y + 0.8)) return true; return false; } };
+  // how far the nearest standing place is, across the floor; places more than 2.8 m above or below don't count
+  const dist = (x: number, y: number, z: number) => Q.reduce((m, [i, h, j]) => (h > y - 2.8 && h < y + 0.8 ? Math.min(m, Math.hypot(i * G - x, j * G - z)) : m), Infinity);
+  return { n: Q.length, floorAt, why, view, dist, within: (b) => Q.filter(([i, y, j]) => i * G > b[0] + 0.1 && i * G < b[3] - 0.1 && j * G > b[2] + 0.1 && j * G < b[5] - 0.1 && y > b[1] - 0.3 && y < b[4] - 1).length > 3, near: (x, y, z, r = 1.1) => { const n = Math.ceil(r / G), ci = Math.round(x / G), cj = Math.round(z / G); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) if (a * a + b * b <= n * n && (seen.get(`${ci + a},${cj + b}`) ?? []).some((h) => h > y - 1.3 && h < y + 0.8)) return true; return false; } };
 }
 
 type Unit = { b: (typeof idx.buildings)[number]; u: (typeof idx.buildings)[number]['units'][number] };
@@ -73,11 +78,20 @@ function intruders(e: Unit, B: BuiltInterior): { c: ColliderOut; id: string; cel
   }
   return out;
 }
+if (args.includes('--shops')) {   // --shops N: the inside doors of every Nth ordinary shop, office and hall in the city, by kind
+  const N = +args[args.indexOf('--shops') + 1] || 10, tally = new Map<string, [number, number, number]>(), eg: string[] = []; let q = 0;
+  for (const e of every) { if (e.u.kind === 'hero' || q++ % N) continue; const B = build(e, 'low'), F = flood(B, [e.u.door.t, 0, 0.9], true); built.clear();
+    const t = tally.get(e.u.kind) ?? tally.set(e.u.kind, [0, 0, 0]).get(e.u.kind)!; t[0]++;
+    for (const d of B.doors) { if (d.street || !/:(back|staff|roof)$/.test(d.id)) continue; const ux = Math.cos(d.yaw), uz = -Math.sin(d.yaw), mx = d.hinge[0] + ux * d.w / 2, mz = d.hinge[2] + uz * d.w / 2, ok = [0.6, -0.6].map((o) => F.near(mx - uz * o, d.hinge[1], mz + ux * o, 0.45)); t[1]++; if (!ok[0] || !ok[1]) { t[2]++; const near = B.colliders.filter((c) => !c.pitch && c.c[1] + c.h[1] > d.hinge[1] + 0.45 && c.c[1] - c.h[1] < d.hinge[1] + 1.9 && Math.abs(c.c[0] - mx) < c.h[0] + 0.3 && Math.abs(c.c[2] - mz) < c.h[2] + 1.1).map((c) => `x ${(c.c[0] - c.h[0] - mx).toFixed(1)}..${(c.c[0] + c.h[0] - mx).toFixed(1)} z ${(c.c[2] - c.h[2] - mz).toFixed(1)}..${(c.c[2] + c.h[2] - mz).toFixed(1)} h ${(c.c[1] + c.h[1] - d.hinge[1]).toFixed(1)}`);
+      eg.push(`${e.u.kind} ${d.id} ${ok} at ${mx.toFixed(2)}, ${d.hinge[1].toFixed(2)}, ${mz.toFixed(2)}: ${near.slice(0, 4).join(' | ')}`); } } }
+  for (const [k, t] of tally) console.log(`${k}: ${t[0]} units, ${t[1]} inside doors, ${t[2]} blocked`); console.log(eg.sort().slice(0, 200).join('\n')); process.exit(eg.length ? 1 : 0);
+}
 const cams = args.includes('--cams') ? args[args.indexOf('--cams') + 1] : null, shots: string[][] = [];   // --cams file.json: a camera for one picture per room
 let bad = 0; const units = new Map<string, string[]>(); for (const id of [...ids].sort()) { const p = HERO_CHILDREN[id] ?? id; (units.get(p) ?? units.set(p, []).get(p)!).push(id); }
 for (const [parent, rooms] of units) {
   const e = idx.buildings.flatMap((b) => b.units.filter((u) => u.id === parent).map((u) => ({ b, u })))[0]; if (!e) { console.log(`${parent}: NOT BUILT`); bad++; continue; }
-  const B = build(e, 'high'), start: [number, number, number] = [e.u.door.t, 0, 0.9], theirs = intruders(e, B), F = flood(B, start, false), F2 = B.doors.some((d) => d.locked && !d.street) || (B.traversal ?? []).some((v) => v.kind === 'vault') ? flood(B, start, true) : F, F3 = theirs.length ? flood(B, start, true, theirs.map((t) => t.c)) : F2;
+  const B = build(e, 'high'), start = (process.env.START ? process.env.START.split(',').map(Number) : [e.u.door.t, 0, 0.9]) as [number, number, number],   /* START=x,y,z: from a place only a climb leads to */
+     theirs = intruders(e, B), F = flood(B, start, false), F2 = B.doors.some((d) => d.locked && !d.street) || (B.traversal ?? []).some((v) => v.kind === 'vault') ? flood(B, start, true) : F, F3 = theirs.length ? flood(B, start, true, theirs.map((t) => t.c)) : F2;
   if (process.env.WHY) { const [x, y, z] = process.env.WHY.split(',').map(Number); console.log('why', F2.why(x, y, z)); }
   for (const id of rooms) {
     const cells = B.cells.filter((c) => !c.variant && !c.outdoor && (id === parent ? !Object.keys(HERO_CHILDREN).some((q) => q !== id && (c.name === q || (c as { unit?: string }).unit === q)) : c.name === id || (c as { unit?: string }).unit === id)), real = cells.filter((c) => !CIRC.test(c.name));
@@ -87,7 +101,10 @@ for (const [parent, rooms] of units) {
     for (const c of real) { if (!reached(F, c)) out.push(`${reached(F2, c) ? 'past a locked door or turnstile' : 'CANNOT BE REACHED'}: ${c.name}`); if (size(c) > 6 && tris(c) / size(c) < 45) out.push(`nearly bare: ${c.name}, ${Math.round(size(c))} m2, ${Math.round(tris(c) / size(c))} triangles per m2`); }
     const inRoom = (x: number, y: number, z: number) => cells.some((c) => x >= c.box[0] - 0.2 && x <= c.box[3] + 0.2 && y >= c.box[1] - 0.4 && y <= c.box[4] && z >= c.box[2] - 0.2 && z <= c.box[5] + 0.2);
     for (const s of B.slots) if (s.z > 0 && !s.booth && inRoom(s.x, s.y, s.z)) { const low = s.pose === 'sit' || s.pose === 'lie' ? 0.9 : 0.25; if (F.floorAt(s.x, s.y, s.z) === null && F.floorAt(s.x, s.y - low, s.z) === null) out.push(`NO FLOOR under ${s.role}`); else if (!F.near(s.x, s.y, s.z, 1.5)) out.push(`${F2.near(s.x, s.y, s.z, 1.5) ? 'past a locked door or turnstile' : 'nobody can get to'}: ${s.role}`); }
-    for (const m of B.markers) if (inRoom(m.x, m.y, m.z) && !F2.near(m.x, m.y, m.z, 1.8)) out.push(`marker out of reach: ${m.name ?? m.type}`);
+    // every door inside: can the player stand on both sides of it? (upper floors' doors need the stairs, so they test those too)
+    for (const d of B.doors) { if (d.street) continue; const ux = Math.cos(d.yaw), uz = -Math.sin(d.yaw), mx = d.hinge[0] + ux * d.w / 2, mz = d.hinge[2] + uz * d.w / 2; if (!inRoom(mx, d.hinge[1], mz)) continue;
+      const side = [0.6, -0.6].map((o) => F2.near(mx - uz * o, d.hinge[1], mz + ux * o, 0.45)); if (!side[0] || !side[1]) out.push(`DOOR ${side[0] || side[1] ? 'with a side nobody can stand on' : 'nobody can get to'}: ${d.id} at ${mx.toFixed(1)}, ${d.hinge[1].toFixed(1)}, ${mz.toFixed(1)}`); }
+    for (const m of B.markers) if (inRoom(m.x, m.y, m.z) && F2.dist(m.x, m.y, m.z) > 1.2) { const d = F2.dist(m.x, m.y, m.z); out.push(`marker out of reach: ${m.type} "${m.name ?? ''}", ${d < 99 ? d.toFixed(1) + ' m from the nearest standing place' : 'no standing place on its level'}, ${m.y.toFixed(1)} m up`); }
     if (/_roof$/.test(id) && B.cells.some((c) => c.outdoor)) out.length = 0;   // a roof is the room
     for (const t of theirs) if (cells.some((c) => c.name === t.cell)) out.push(`INTRUDER: a wall or box of ${t.id} stands in ${t.cell}`);
     if (theirs.length) for (const m of [...B.slots.map((q) => ({ ...q, name: q.role })), ...B.markers.map((q) => ({ ...q, name: q.name ?? q.type }))]) if (inRoom(m.x, m.y, m.z) && F2.near(m.x, m.y, m.z, 1.5) && !F3.near(m.x, m.y, m.z, 1.5)) out.push(`BLOCKED by a neighbor: ${m.name}`);

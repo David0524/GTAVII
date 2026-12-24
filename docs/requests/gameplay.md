@@ -807,3 +807,14 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **`82_men_are_solid.patch`:** the player cannot walk into a man of a fight who is on his feet. He stops 0.7 m from his middle or slides round him; someone already inside is eased apart. Walls still come first. Men who are down, crawling, held, or on the player's side do not block. Seen in run pl17, picture 026: the robber's back came out of Teddy's shirt.
 - It covers the men of fights only, not passers-by or the people of a scene.
 - **Checked:** 880 tests, 874 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
+
+## 2026-12-24: 83. A tail ends in sight
+
+- **`83_tail_in_sight.patch`:** following somebody is over when he has stood still for 1.5 s where he was going and the player sees him, or is within 12 m. It ended 14 m short, with him still walking, and also round a corner. It cannot hang: 12 s at the place counts as stopped, 25 s as seen.
+- **Checked:** 881 tests, 875 pass, 0 fail; tsc clean. **Not seen in the browser.**
+
+## 2026-12-24: 84. One of him
+
+- **`84_one_of_him.patch`:** in a tail the man to follow was spawned twice, ahead of the player and at his shoulder as his companion. This concerns the tails of a person on foot: M4, M5, M9, M12, M26 and several side jobs. A test fails without the fix.
+- After a Retry on the spot, the companion who was let go no longer walks away beside the new one. That line is type-checked only.
+- **Checked:** 882 tests, 876 pass, 0 fail; tsc clean. **Not seen in the browser.**

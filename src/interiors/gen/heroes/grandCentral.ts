@@ -12,7 +12,7 @@
  *   departures board over the passage (24 rows of narrative's copy, content/grand_central.json).
  *   North wall: the upper-level track gates 23-34, each with its number plate and a time and destination indicator;
  *   coin lockers on the piers; Gate 30 Shine by gate 30; the redcaps' stand.
- *   East balcony: the Komodo Color Window (giant backlit transparency; our brand, never the real one), reached by the
+ *   East balcony: the Kodger Color Window (giant backlit transparency; our brand, never the real one), reached by the
  *   east stair; west balcony dark (offices). Under the east balcony: Eastbound Cigar & Pipe at the mouth of the
  *   Lexington passage (shuttered for Phase 1) and the stair down to the lower level, where The Commuter's Counter and
  *   Last Train Liquors face its foot. Under the west balcony: the telephone bank. South-east corner: Western Reunion.
@@ -327,7 +327,7 @@ function body(c: GenCtx) {
     for (let y = yC + 13; y < SPR - 0.6; y += 2.1) k.box(x - 5, y - 0.05, Z1 - 0.12, x + 5, y + 0.05, Z1 - 0.06, IRON, { occlude: false });
   }
 
-  // ---- the balconies (at 6.5 m) and their stairs; the Komodo Color Window on the east one
+  // ---- the balconies (at 6.5 m) and their stairs; the Kodger Color Window on the east one
   const BY = yC + 6.5, BD = 8;
   for (const east of [true, false]) {
     const wx = east ? ex(0) : ex(W), inX = east ? eSgn : -eSgn, bx0 = Math.min(wx, wx + inX * BD), bx1 = Math.max(wx, wx + inX * BD);
@@ -351,12 +351,12 @@ function body(c: GenCtx) {
     // balcony arcade lamps
     for (const z of endWin) k.light(wx + inX * 2.5, BY + 3.5, z, [1, 0.84, 0.6], 3.5, 'bulb');
     if (east) {
-      // the Komodo Color Window: an 18 x 5.5 m backlit transparency on the balcony's back wall (brand.komodo_color)
+      // the Kodger Color Window: an 18 x 5.5 m backlit transparency on the balcony's back wall (brand.komodo_color)
       const fx = wx + inX * 0.5;
       k.box(Math.min(wx, fx), BY + 0.6, ZC - 9.4, Math.max(wx, fx), BY + 6.5, ZC + 9.4, DARK, { collide: true });
       k.artSlot('poster', fx + inX * 0.02, BY + 3.55, ZC, 18, 5.5, inX, 0, undefined, 'brand.komodo_color');
       for (let z = ZC - 7.5; z <= ZC + 7.5; z += 5) k.light(fx + inX * 1.2, BY + 3.5, z, [1.0, 0.95, 0.86], 5, 'tube');
-      k.marker('prop', fx + inX * 3, BY, ZC, 'the Komodo Color Window (east balcony)');
+      k.marker('prop', fx + inX * 3, BY, ZC, 'the Kodger Color Window (east balcony)');
     } else {
       // dark: offices behind closed doors
       for (const z of endWin) k.box(Math.min(wx, wx + inX * 0.6), BY, z - 1.0, Math.max(wx, wx + inX * 0.6), BY + 2.6, z + 1.0, tint(M.woodDark, '#4a3624'), { collide: true });
@@ -630,7 +630,7 @@ function infoBooth(k: Kit, x: number, z: number, y0: number) {
       const ax = x + Math.cos(fa) * (R + 0.23), az = z + Math.sin(fa) * (R + 0.23);
       k.artSlot('sign', ax, y0 + 2.72 * S, az, 2.0, 0.3, Math.cos(fa), Math.sin(fa), undefined, undefined, 'int.gc.booth_fascia');
     }
-    k.slot('info_clerk', x + Math.cos(fa) * (R - 0.7), y0, z + Math.sin(fa) * (R - 0.7), Math.atan2(-Math.cos(fa), -Math.sin(fa)), { hours: ['05:30', '01:30'] });
+    k.slot('info_clerk', x + Math.cos(fa) * (R - 0.7), y0, z + Math.sin(fa) * (R - 0.7), Math.atan2(Math.cos(fa), Math.sin(fa)), { hours: ['05:30', '01:30'] });
   }
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; k.light(x + Math.cos(a) * 1.6, y0 + 2.2 * S, z + Math.sin(a) * 1.6, [1, 0.86, 0.62], 2.2, 'bulb'); }
   for (let i = 0; i < seg; i++) { const fa = (i + 0.5) * (Math.PI * 2 / seg) + Math.PI / seg - Math.PI / seg, fr = R * Math.cos(Math.PI / seg); k.collider({ c: [x + Math.cos(fa) * fr, y0 + 1.5 * S, z + Math.sin(fa) * fr], h: [R * Math.sin(Math.PI / seg) + 0.05, 1.5, 0.12], yaw: -fa - Math.PI / 2 }); }
@@ -697,7 +697,7 @@ function kiosk(k: Kit, x: number, z: number, y0: number, w: number, d: number, m
   k.box(x - sw / 2 - 0.05, y0 + 2.4, z - d / 2 - 0.06, x + sw / 2 + 0.05, y0 + 2.4 + sh + 0.1, z - d / 2, tint(M.black, '#1a1a18'), { occlude: false });
   k.artSlot('sign', x, y0 + 2.45 + sh / 2, z - d / 2 - 0.07, sw, sh, 0, -1, undefined, undefined, art);
   k.light(x, y0 + 2.1, z, [1, 0.88, 0.66], 1.2, 'bulb');
-  k.slot('vendor', x, y0 + 0.02, z + 0.15, 0, { hours: ['06:00', '23:00'] });   // faces the counter (-z)
+  k.slot('vendor', x, y0 + 0.02, z + 0.15, Math.PI, { hours: ['06:00', '23:00'] });   // faces the counter (-z)
 }
 
 /** Stair down through the north wall to a small lower-level landing (Phase 1 stops here) with two shopfronts at its foot. */
