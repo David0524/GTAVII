@@ -11,7 +11,7 @@ test('light from the ceiling: tops brighter than undersides', () => { const o = 
 test('Low builds a coarse volume for every room, so people there take its light too', async () => {
   const fs = await import('node:fs'), { decodeIndex } = await import('../src/interiors/indexFormat'), { buildInterior } = await import('../src/interiors/build');
   const idx = decodeIndex(JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')), () => undefined), b = idx.buildings.find((q) => q.units.some((u) => u.id === 'interior.corwin_lobby'))!, u = b.units.find((q) => q.id === 'interior.corwin_lobby')!;
-  const out = buildInterior({ unit: u, building: b, quality: 'low', ring: null, street: '' }), rooms = out.cells.filter((c) => !c.variant); let bytes = 0;
+  const out = buildInterior({ unit: u, building: b, quality: 'low', ring: null, street: '' }), rooms = out.cells.filter((c) => !c.variant && !c.outdoor); let bytes = 0;
   for (const c of rooms) { assert.ok(c.irradiance, c.name); assert.ok(c.irradiance.data.every(Number.isFinite), c.name); bytes += c.irradiance.data.byteLength; }
   assert.ok(bytes < 100_000, `${bytes} bytes`);
   const o = lightInVolume(rooms[0].irradiance!, 2.7, 1.6, 6, look(1, 0), personLight()); assert.ok(o.fillUp[0] > 0.02, `lobby at night ${o.fillUp[0]}`);

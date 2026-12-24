@@ -15,7 +15,7 @@ import {
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
   texture, sqrt, pow, exp, positionView, dFdx, dFdy, cos,
   mrt,
-  toneMappingExposure, atan, sign,
+  atan, sign,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
 import { lmTextures } from './lightmaps';
@@ -76,6 +76,11 @@ export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(
 /** Viewer adaptation (exteriors board 5d: lit rooms read as pale boxes from the bright street): 1 while the camera is inside an
  *  interior or at night, down to ~0.45 when looking in from the daytime street. Interiors.update eases it. */
 export const viewAdapt = uniform(1);
+/** 1 while the camera is inside a room with traced light (Interiors.update eases it) */
+export const viewInside = { value: 0 };
+/** The rooms' answer to the camera's exposure. They are lit at an absolute level: a higher exposure (night) is scaled back, and from
+ *  inside a traced room a lower one (noon in the street, 0.6) is made up for, as an eye does that has come in from the sun. */
+export const roomLevel = uniform(1).onRenderUpdate((frame) => { const r = 0.95 / Math.max(0.05, (frame as unknown as { renderer?: { toneMappingExposure: number } }).renderer?.toneMappingExposure ?? 1); return r < 1 ? r : 1 + (r - 1) * viewInside.value; });
 /** The look a screen-lit cell renders with: the interior's look, except the window colour is the screen's cool spill times
  *  the projector state (the cell has no windows; its window channel holds the baked screen spill). */
 const SCREEN_SPILL = new THREE.Color(0.9, 0.97, 1.13);
@@ -667,7 +672,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   // keeps lit walls and desks apart before the filmic tonemap; the fixtures themselves (16) and films (27) stay bright
   const lumO = dot(outC, vec3(0.3, 0.59, 0.11)), over = max(lumO.sub(0.6), float(0));
   const shoulder = select(pid.equal(16).or(pid.equal(27)), float(1), float(0.6).add(over.div(float(1).add(over.div(0.9)))).div(max(lumO, float(0.6))));
-  mat.colorNode = outC.mul(shoulder).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05))))).mul(select(pid.equal(16), float(1), viewAdapt));   // lamps keep their glow
+  mat.colorNode = outC.mul(shoulder).mul(roomLevel).mul(select(pid.equal(16), float(1), viewAdapt));   // lamps keep their glow
   // engine SSR (Ultra, 9.4): the scene pass's 'metalrough' MRT slot (metalness, roughness). Polished marble and terrazzo
   // floors 0.15, waxed lino 0.3; everything else 1.0, which SSR skips. Opt-in (o.ssrMRT): a pass without that slot broke the material
   { const flr = normalWorld.y.greaterThan(0.7), rough = select(flr.and(pid.equal(5)), float(0.15), select(flr.and(pid.equal(4)), float(0.3), float(1)));
@@ -886,7 +891,7 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
 const NO_WINDOW = new THREE.Color(0, 0, 0), LAMP_ON_PAPER = new THREE.Color(1.07, 0.98, 0.82), PAPER_LIT = new THREE.Color(), PAPER_PLAIN = new THREE.Color(1, 1, 1);
 export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial();
-  const tx = texture(map), ex = min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05))));
+  const tx = texture(map), ex = roomLevel;
   // lit = a backlit sign face (Penn m09: "lit faces"): the light letters emit (about 2.6x, into bloom), the dark ground stays
   // dark; an emitter, so no viewer adaptation
   // paper follows its room's lamps (a shut shop after dusk is at 0.35): without this, packaging and notices glowed in a dark
