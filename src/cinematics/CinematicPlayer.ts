@@ -553,6 +553,7 @@ export class CinematicPlayer {
     if (!dt) this.bars = lbTarget;
     const barH = Math.max(0, (innerHeight - innerWidth / 2.39) / 2) * this.bars;
     this.fx.style.setProperty('--bar', `${barH.toFixed(1)}px`);
+    (this.fx.querySelector('.cine-skiphint') as HTMLElement).style.opacity = settings.get('cutsceneLetterbox') ? Math.max(0, this.bars * 4 - 3).toFixed(2) : ''; // it stands in the bar and goes with it, not off the edge of the picture
     this.fx.style.setProperty('--grain', String(((film.grain ?? 0.7) * settings.get('filmGrain') * 0.13).toFixed(3)));
     const fadeIn = film.fadeIn ?? 0, fadeOut = film.fadeOut ?? 0;
     const fade = fadeIn && local < fadeIn ? 1 - local / fadeIn : fadeOut && shot.durationSec - local < fadeOut ? 1 - (shot.durationSec - local) / fadeOut : 0;
