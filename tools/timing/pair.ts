@@ -5,6 +5,8 @@
  *
  *   npx tsx tools/timing/pair.ts --a=<dist> --b=<dist> [--qa=..] [--qb=..] --tier=low --frames=120 --out=<json>
  *   more than two, each against the first: --sides='<dist>;<dist>?vehinst=0;<dist>?vehone=0'  (up to 4 on Low, 2 on High: memory)
+ *   --stations=4 stands still at 4 spots instead of walking, each warmed first: use it on High, where a walk of few frames streams and builds all the time
+ *   --warm=60 seconds of running with draws dropped after loading. The replay's own check (__T74.lean.fault) is printed for every side.
  *   --reps=2 runs every block twice; a side may end in #spin=10,gpu=100 for a known extra load
  *   proof: --spinB=10 (ms of main thread a frame on B), --gpuB=200 (extra pixel work on B)
  *
@@ -19,7 +21,7 @@ import fs from 'node:fs'; import http from 'node:http'; import path from 'node:p
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
-const TIER = opt.tier ?? 'low', N = +(opt.frames ?? 120), SEG = +(opt.seg ?? 12), MAIN = +(opt.mainrounds ?? 3), REPS = +(opt.reps ?? 1), HALF = Math.ceil(N / 2);
+const TIER = opt.tier ?? 'low', N = opt.stations ? 2 * +opt.stations * +(opt.seg ?? 4) : +(opt.frames ?? 120), ST = +(opt.stations ?? 0), SEG = +(opt.seg ?? (ST ? 4 : 12)), MAIN = +(opt.mainrounds ?? 3), REPS = +(opt.reps ?? 1), HALF = Math.ceil(N / 2);
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.svg': 'image/svg+xml' };
 const serve = async (dir: string) => {
   const DIST = path.resolve(dir);
@@ -53,6 +55,8 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
     const g = globalThis as any, E = (g.__ev = { cpu: 0, frozen: false, held: [] as FrameRequestCallback[], proof: false }), raf = g.requestAnimationFrame.bind(g);
     const run = (f: FrameRequestCallback) => raf((t: number) => { if (E.frozen) { E.held.push(f); return; } const a = performance.now(); try { f(t); } finally { E.cpu += performance.now() - a; } });
     g.requestAnimationFrame = (f: FrameRequestCallback) => run(f);
+    const DR = ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements'];
+    g.__drop = (on: boolean) => { const G = WebGL2RenderingContext.prototype as any; if (on && !g.__own) { g.__own = {}; for (const m of DR) { g.__own[m] = G[m]; G[m] = () => undefined; } } else if (!on && g.__own) { for (const m of DR) G[m] = g.__own[m]; g.__own = null; } };
     g.__freeze = (on: boolean) => { E.frozen = on; if (!on) for (const f of E.held.splice(0)) run(f); };
     let gl: WebGL2RenderingContext | null = null;
     g.__proof = () => { // the known extra load, once a drawn frame
@@ -68,24 +72,25 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
   const [x, y, z, yaw, p] = poses(0);
   await page.goto(`${base}/?webgl=1&quality=${TIER}&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&time=13:00&cam=${[x, y, z, yaw, p].join(',')}${q ? '&' + q : ''}`);
   await page.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0'); await page.evaluate('__T74.whenIdle()');
+  if (opt.warm) { await page.evaluate('__drop(true)'); await new Promise((r) => setTimeout(r, +opt.warm * 1000)); await page.evaluate('__drop(false)'); }
   await page.evaluate('__freeze(true)');
   return { name, page, gpu: gpuOf(server.process().pid!), errors, close: async () => { await Promise.race([server.kill(), new Promise((r) => setTimeout(r, 10_000))]); } };
 };
-const poses = (k: number) => { const t = (k % HALF) / HALF, [x, z, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)); return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x, -(z2 - z)) * 180 / Math.PI).toFixed(1), 2]; };
+const poses = (k: number) => { const t = ST ? (Math.floor((k % HALF) / SEG) + 0.5) / ST : (k % HALF) / HALF, [x, z, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)); return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x, -(z2 - z)) * 180 / Math.PI).toFixed(1), 2]; };
 /** one block: thaw, two frames thrown away, the timed frames, wait for the renderer to finish, freeze */
-const block = async (s: Side, ks: number[], night: boolean, real: boolean) => {
-  const settle = await s.page.evaluate(async ({ pose, night, real }) => {
+const block = async (s: Side, ks: number[], night: boolean, real: boolean, settleN = real ? 3 : 6) => {
+  const settle = await s.page.evaluate(async ({ pose, night, real, settleN }) => {
     const g = globalThis as any, T = g.__T74; g.__freeze(false); T.worldClock.minutes = night ? 22 * 60 + 30 : 13 * 60; T.setCamera(...pose);
-    const G = WebGL2RenderingContext.prototype as any; if (!real && !g.__own) { g.__own = {}; for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { g.__own[m] = G[m]; G[m] = () => undefined; } }
+    g.__drop(!real);
     g.__wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
     g.__finish = () => { const gl = T.renderer.backend?.gl ?? T.renderer.getContext?.(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!gl; };
-    await g.__wait(real ? 3 : 6); return g.__finish();
-  }, { pose: poses(ks[0]), night, real });
+    await g.__wait(settleN); return g.__finish();
+  }, { pose: poses(ks[0]), night, real, settleN });
   const p0 = ticks(s.gpu);
   const F = await s.page.evaluate(async ({ ks, P, night }) => {
     const g = globalThis as any, T = g.__T74, E = g.__ev, out: Frame[] = []; let last = performance.now(), cpu = E.cpu;
     for (let i = 0; i < ks.length; i++) { T.setCamera(...P[i]); g.__proof(); await g.__wait(1); const now = performance.now(); out.push({ k: ks[i], night, ms: now - last, cpu: E.cpu - cpu, draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles }); last = now; cpu = E.cpu; }
-    g.__finish(); if (g.__own) { const G = WebGL2RenderingContext.prototype as any; for (const m of Object.keys(g.__own)) G[m] = g.__own[m]; g.__own = null; }
+    g.__finish(); g.__drop(false);
     g.__freeze(true); return out;
   }, { ks, P: ks.map(poses), night });
   return { F, pix: (ticks(s.gpu) - p0) / ks.length, settle };
@@ -112,6 +117,15 @@ let turn = 0, finished = true;
 const order = () => { const n = S.length, t = turn++, l = S.map((_, i) => (i + (t >> 1)) % n); return t % 2 ? l.reverse() : l; };
 for (const night of [false, true]) {
   const segs = Array.from({ length: Math.ceil(HALF / SEG) }, (_, i) => Array.from({ length: Math.min(SEG, HALF - i * SEG) }, (_, j) => i * SEG + j));
+  if (ST) { // stand: warm every side at the spot, then its real and its main blocks, before moving on
+    for (const ks of segs) {
+      for (const i of order()) await block(S[i], ks.slice(0, 1), night, false, +(opt.settle ?? 60));
+      for (let n = 0; n < REPS; n++) for (const i of order()) { const r = await block(S[i], ks, night, true, 2); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
+      const mk = Array.from({ length: 10 }, (_, j) => ks[0] + (j % ks.length)); // ten frames a round at the same spot
+      for (let m = 0; m < MAIN; m++) for (const i of order()) R[i].main.push(...(await block(S[i], mk, night, false, 3)).F.map((f, j) => ({ ...f, k: ks[0] * 100 + j })));
+    }
+    continue;
+  }
   for (let n = 0; n < REPS; n++) for (const ks of segs) for (const i of order()) { const r = await block(S[i], ks, night, true); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
   for (let m = 0; m < MAIN; m++) for (const ks of segs) for (const i of order()) R[i].main.push(...(await block(S[i], ks, night, false)).F);
 }
@@ -126,8 +140,9 @@ const against = (a: Rec, b: Rec) => { const h = a.pix.length / 2; return {
   main: cmp(mainOf(a), mainOf(b)), mainDay: cmp(mainOf(a, false), mainOf(b, false)), mainNight: cmp(mainOf(a, true), mainOf(b, true)),
   pix: cmp(a.pix, b.pix), pixDay: cmp(a.pix.slice(0, h), b.pix.slice(0, h)), pixNight: cmp(a.pix.slice(h), b.pix.slice(h)),
   draws: cmp(a.real.map((f) => f.draws), b.real.map((f) => f.draws)), tris: cmp(a.real.map((f) => f.tris), b.real.map((f) => f.tris)) }; };
-const res = { sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), raw: R };
+const faults = await Promise.all(S.map((s) => s.page.evaluate(() => { const l = (globalThis as any).__T74.lean; return l ? String(l.fault ?? null) : 'no lean'; })));
+const res = { faults, stations: ST, sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), raw: R };
 if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res));
-console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, host took ${stolen}%, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}`);
+console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, host took ${stolen}%, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}, replay fault ${faults.join('/')}`);
 for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}\n  frame ratio by block: ${c.blocks.join(' ')}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'mainDay', 'mainNight', 'pix', 'draws', 'tris'] as const) { const x = c[k]; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
 await Promise.all(S.map((s) => s.close())); process.exit(finished && res.errors.every((e) => !e.length) ? 0 : 1);
