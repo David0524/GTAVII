@@ -43,7 +43,9 @@ OVER["activity.postcards", "o1"] = "{landmark}"
 ROOM = {("mission.night_desk", "o4"): "room_1112", ("mission.night_desk", "o4b"): "floor11_corridor", ("mission.night_desk", "o4c"): "floor11_corridor",
         ("mission.rewiring", "o5"): "room_1112", ("mission.partners_meeting", "o3"): "interior.lisle_conference",
         ("mission.partners_meeting", "o4"): "lisle_reception", ("mission.carbon_copy", "o8"): "lisle_corridor",
-        ("mission.carbon_copy", "o8b"): "lisle_private_office"}
+        ("mission.carbon_copy", "o8b"): "lisle_private_office",
+        ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.side_four_pianos", "o5"): "arden_trunk_room",
+        ("mission.side_tar_beach", "o5"): "arden_trunk_room"}
 
 
 def own(o):

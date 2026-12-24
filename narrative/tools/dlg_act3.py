@@ -87,7 +87,7 @@ S("dlg.m22_lobby_deals", "M22 o10. (Nick.) The Pennsylvania lobby at midnight. M
   (N, "low", "Not tonight, Miss Finch."),
   (N, "inner", "Everyone's selling everyone. And my name is the merchandise."))
 # ---------------- M23 Shoebox
-S("dlg.m23_marcus", "M23 o2. The Arden's boiler room, rain drumming on the street grate above.",
+S("dlg.m23_marcus", "M23 o2. The Arden's trunk room, next to the boiler room, rain drumming on the street grate above.",
   (MAR, "formal", "Miss Moore. Ricky talked. Brannock knows the box isn't at your place."),
   (MAR, "formal", "He doesn't know it's here. Yet. Ricky's still thinking."),
   (D, "decisive", "Then we move it tonight. Claudette knows a Mrs. Baek with a steel cabinet."),
