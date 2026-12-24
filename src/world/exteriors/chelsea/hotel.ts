@@ -6,9 +6,9 @@
  * s runs west from the wall of No. 214: pavilion, eight windows, middle pavilion with its bay, eight windows, pavilion.
  */
 import type { BuildingSpec, FacadeTools } from '../facade';
-import type { Kit, MatKey } from '../kit';
+import type { Kit } from '../kit';
 import { letters } from '../props';
-import { balcony, begin, chimney, cornice, fit, flowerRail, OUT, paint, plain, ring, rnd, sub, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
+import { script, soot, balcony, begin, chimney, cornice, fit, flowerRail, OUT, paint, plain, ring, rnd, sub, wallWith, win, type Lod, type P2, type V3, type Win } from './parts';
 
 const X0 = -678.6, X1 = -731.97, Z0 = -15.8, LEN = X0 - X1;
 const RING: P2[] = [[-678.6, -15.8], [-678.5, 10.56], [-686.44, 10.57], [-686.44, 9.6], [-707.65, 9.62], [-707.63, 13.85], [-724.38, 13.86], [-724.39, 10.51], [-731.93, 10.51], [-732.02, -15.8]];
@@ -19,8 +19,9 @@ const F2 = 4.6, FL = 3.66, F = (n: number) => F2 + (n - 2) * FL; // a storey's f
 const CORN = 29.75, TOP = 30.7, EAVE = 37.2, RIDGE = 43.3;
 const PAIRS = [1.165, 2.695, 4.665, 6.195, 8.135, 9.665, 11.635, 13.165];
 const IRON: V3 = [0.036, 0.04, 0.04], ATTIC: V3 = [0.125, 0.14, 0.145], RED: V3 = [0.33, 0.028, 0.02], BONE: V3 = [0.62, 0.57, 0.45];
-/** brick against stone as in the pictures of 2022 and 2025 (0.37 : 0.08 : 0.08 of the stone), the stone at about two thirds of today's: fifty years less cleaning */
-const TINT: BuildingSpec['tint'] = { brick: [0.6, 0.31, 0.29], stone: [3.0, 2.95, 2.85], terracotta: [0.3, 0.19, 0.18], slate: [1.05, 1.05, 1.1], wire: [0.8, 0.8, 0.8] };
+/** real reflectances over the sets' own clean ones (materials.ts): brick (0.26, 0.135, 0.12), 16%, red a good twice blue; stone (0.5, 0.45, 0.39) under fifty
+ *  years of soot; terra cotta a shade darker than the brick */
+const TINT: BuildingSpec['tint'] = { brick: [0.7, 0.63, 0.88], stone: [2.0, 2.1, 2.2], terracotta: [0.42, 0.4, 0.5], slate: [1.0, 1.0, 1.04], wire: [0.8, 0.8, 0.8] };
 
 const lintel = (k: Kit, l: Lod, a: number, b: number, y: number, d: number) => { if (l < 2) { paint(null, 0.92); k.box('stone', a, b, y, y + 0.3, d, d + 0.035, ['back', 'left', 'right'], 1, 0.7); } };
 const door = (c: number, n: number, w = 1.02): Win => ({ c, w, y0: F(n) + 0.02, y1: F(n) + 2.86, door: true });
@@ -44,7 +45,7 @@ function endPavilion(k: Kit, l: Lod, a: number, inner: 1 | -1) {
   const w8 = at.map((s) => door(s, 8)); paint(null, 0.95); wallWith('brick', a, b, F(8), TOP, w8); for (const q of w8) win(q, 'brick'); paint(null, 1); k.wall('stone', a, b, CORN - 0.28, CORN, 0.03);
   if (l < 2) { paint(null, 0.8); for (const [s, n] of [[a, 1], [b, -1]]) k.poly('brick', n > 0 ? [[s, F(2), D], [s, F(2), 0], [s, TOP, 0], [s, TOP, D]] : [[s, F(2), 0], [s, F(2), D], [s, TOP, D], [s, TOP, 0]], [-n, 0, 0], 0.8); } else { k.poly('brick', [[a, F(2), D], [a, F(2), 0], [a, TOP, 0], [a, TOP, D]], [-1, 0, 0], 0.7); k.poly('brick', [[b, F(2), 0], [b, F(2), D], [b, TOP, D], [b, TOP, 0]], [1, 0, 0], 0.7); }
   for (const n of [3, 4, 8]) balcony(a - 0.05, b + 0.05, F(n), 0, OUTB); for (const n of [5, 6]) balcony(n0 - 0.05, n1 + 0.05, F(n), 0, 0.95);
-  cornice('paint', ATTIC, a, b, CORN, TOP, 0, 0.78, 0.55, 0.06);
+  cornice('paint', ATTIC, a, b, CORN, TOP, 0, 0.78, 0.55, 0.06); soot(a, b, CORN - 0.28, 1.4, 0.8, 0); soot(a, n0, F(7) - 1.2, 3.5, 0.6, 0); soot(n1, b, F(7) - 1.2, 3.5, 0.6, 0);
 
   // over the cornice: a narrower brick house with a pointed window, sloped stone at its shoulders
   const p = c - 2.92, q = c + 2.92, eave = 42.1, apex = 45.35, half = (q - p) / 2, dw = -0.08;
@@ -75,10 +76,10 @@ function endPavilion(k: Kit, l: Lod, a: number, inner: 1 | -1) {
 /** a run of eight windows from s = a, floors 2 to 8, then the attic: hoods over pairs, boarded storey, slate with two dormers */
 function run(k: Kit, l: Lod, a: number) {
   const b = a + REC, at = PAIRS.map((v) => a + v), duo = [0, 2, 4, 6].map((i) => (at[i] + at[i + 1]) / 2);
-  for (let n = 2; n <= 8; n++) { const w = at.map((s, i) => (rnd() < 0.12 && i % 2 === 0 ? sash(s, F(n) + 0.62, F(n) + 2.86, 1.02) : door(s, n))); paint(null, 0.93); wallWith('brick', a, b, n === 2 ? F(2) - 0.06 : F(n), n === 8 ? TOP : F(n + 1), w, D); for (const q of w) win(q, 'brick', D); if (n < 8) for (const c of duo) lintel(k, l, c - 1.42, c + 1.42, F(n) + 2.88, D); }
+  for (let n = 2; n <= 8; n++) { const w = at.map((s, i) => (rnd() < 0.12 && i % 2 === 0 ? sash(s, F(n) + 0.62, F(n) + 2.86, 1.02) : door(s, n))); paint(null, 0.8 + rnd() * 0.16); wallWith('brick', a, b, n === 2 ? F(2) - 0.06 : F(n), n === 8 ? TOP : F(n + 1), w, D); for (const q of w) win(q, 'brick', D); if (n < 8) for (const c of duo) lintel(k, l, c - 1.42, c + 1.42, F(n) + 2.88, D); }
   paint(null, 1); k.wall('stone', a, b, CORN - 0.28, CORN, D + 0.03);
   for (let n = 3; n <= 8; n++) balcony(a, b, F(n), D, OUTB, [false, false]);
-  cornice('paint', ATTIC, a, b, CORN, TOP, D, 0.78, 0.55);
+  cornice('paint', ATTIC, a, b, CORN, TOP, D, 0.78, 0.55); soot(a, b, CORN - 0.28, 1.2, 0.8, D);
   // floor 9: brick, segment-headed windows in pairs under curved wooden hoods
   const w9 = at.map((s): Win => ({ c: s, w: 0.95, y0: 31.05, y1: 32.72, rise: 0.22 })); paint(null, 0.95); wallWith('brick', a, b, TOP - 0.1, 33.9, w9, D); for (const q of w9) win(q, 'brick', D);
   for (const c of duo) { const n = l === 2 ? 5 : 10, lo: V3[] = [], hi: V3[] = []; for (let i = 0; i <= n; i++) { const u = (i / n) * 2 - 1, y = 32.72 + 0.62 * (1 - u * u); lo.push([c + u * 1.62, y, D + 0.3]); hi.push([c + u * 1.74, y + 0.4, D + 0.3]); } paint(ATTIC, 1); k.strip('paint', lo, hi); if (l < 2) { k.strip('paint', hi, hi.map((p): V3 => [p[0], p[1], D])); k.grime = 0.45; k.strip('paint', lo.map((p): V3 => [p[0], p[1], D]), lo); k.grime = 0.6; k.poly('paint', Array.from({ length: l ? 6 : 10 }, (_, e): V3 => { const g = (e * 2 * Math.PI) / (l ? 6 : 10); return [c + 0.17 * Math.cos(g), 33.32 + 0.17 * Math.sin(g), D + 0.31]; }), OUT); } }
@@ -89,7 +90,9 @@ function run(k: Kit, l: Lod, a: number) {
   cornice('paint', ATTIC, a, b, EAVE - 0.5, EAVE, d10, 0.4, 0.42);
   // the slate, two gabled dormers, the chimneys
   const run2 = 3.3, ds = d10 - 0.05, slope = (y: number) => ds - ((y - EAVE) / (RIDGE - EAVE)) * run2, nl = Math.hypot(run2, RIDGE - EAVE); paint(null, 0.95);
-  k.poly('slate', [[a, EAVE, ds], [b, EAVE, ds], [b, RIDGE, ds - run2], [a, RIDGE, ds - run2]], [0, run2 / nl, (RIDGE - EAVE) / nl]); paint(ATTIC, 1); k.box('paint', a, b, RIDGE - 0.05, RIDGE + 0.22, ds - run2 - 0.12, ds - run2 + 0.1, ['bottom']);
+  k.poly('slate', [[a, EAVE, ds], [b, EAVE, ds], [b, RIDGE, ds - run2], [a, RIDGE, ds - run2]], [0, run2 / nl, (RIDGE - EAVE) / nl]);
+  if (l < 2) for (let i = 0; i < (l ? 14 : 26); i++) { const w = 0.5 + rnd() * 1.8, h = 0.2 + rnd() * 0.7, s0 = a + 0.2 + rnd() * (REC - w - 0.4), y0 = EAVE + 0.2 + rnd() * (RIDGE - EAVE - h - 0.4), up = 0.012; paint(null, [0.55, 0.68, 0.78, 1.2, 1.35][Math.floor(rnd() * 5)]); k.poly('slate', [[s0, y0, slope(y0) + up], [s0 + w, y0, slope(y0) + up], [s0 + w, y0 + h, slope(y0 + h) + up], [s0, y0 + h, slope(y0 + h) + up]], [0, run2 / nl, (RIDGE - EAVE) / nl]); } // mended and slipped slates
+  paint(ATTIC, 1); k.box('paint', a, b, RIDGE - 0.05, RIDGE + 0.22, ds - run2 - 0.12, ds - run2 + 0.1, ['bottom']);
   for (const c of [a + 3.4, b - 3.4]) { const p = c - 1.25, q = c + 1.25, dy0 = 37.75, dy1 = 40.75, ap = 42.35, df = slope(dy0) + 0.35, bk = slope(ap) - 0.1; paint(ATTIC, 1);
     k.wall('paint', p, q, dy0 - 0.3, dy1, df); k.poly('paint', [[p, dy1, df], [q, dy1, df], [c, ap, df]], OUT); k.poly('paint', [[p, dy0 - 0.3, bk], [p, dy0 - 0.3, df], [p, dy1, df], [p, dy1, bk]], [-1, 0, 0], 0.8); k.poly('paint', [[q, dy0 - 0.3, df], [q, dy0 - 0.3, bk], [q, dy1, bk], [q, dy1, df]], [1, 0, 0], 0.8);
     for (const e of [-1, 1]) { const u = 0.32, so = c + e * (1.25 + u), yl = dy1 - u * 1.28, A: V3 = [so, yl, df + 0.32], B: V3 = [c, ap + 0.12, df + 0.32], C: V3 = [c, ap + 0.12, bk], E: V3 = [so, yl, bk]; paint(null, 1); k.poly('slate', e < 0 ? [A, B, C, E] : [B, A, E, C], [e * 0.78, 0.62, 0]); k.poly('slate', e < 0 ? [B, A, E, C] : [A, B, C, E], [-e * 0.78, -0.62, 0], 0.35); paint(ATTIC, 1); const dn = (v: V3): V3 => [v[0], v[1] - 0.26, v[2]]; k.poly('paint', e < 0 ? [dn(A), dn(B), B, A] : [dn(B), dn(A), A, B], OUT); }
@@ -162,13 +165,16 @@ function street(k: Kit, l: Lod, t: FacadeTools) {
   for (const s of [p0 + 0.35, da - 0.42, db + 0.42, p1 - 0.35]) cluster(s, PORCH - 0.42, 0, H + 0.1);
   paint(IRON, 1); k.box('paint', M0 - 0.05, M1 + 0.05, H + 0.1, F2 - 0.3, 0, PORCH + 0.1, ['back', 'top'], 1, 0.35); k.box('paint', M0 - 0.45, M1 + 0.45, F2 - 0.3, F2 - 0.12, 0, PORCH + 0.75, ['back'], 1, 0.35);
   balcony(M0 - 0.4, M1 + 0.4, F2, 0, PORCH + 0.95);
+  const bulb = (s: number, y: number, d: number, r: number) => { paint([1.25, 0.82, 0.42], 1); k.lathe('globe', [s, y, d], [0, -1, 0], [[r * 0.5, 0], [r, r * 0.7], [r * 0.8, r * 1.5], [0, r * 1.9]], l === 2 ? 4 : l ? 7 : 12, [false, false]); };
+  for (const s of [M0 + 1.5, MC - 0.55, MC + 1.55, M1 - 1.5]) bulb(s, H + 0.09, 0.55, 0.13); for (let i = 0; i < 6; i++) for (const e of [-1.1, 1.1]) if (l < 2 || i % 2) bulb(MC + 0.5 + e, 2.62, 1.6 + i * 0.5, 0.06);
+  const mid = MC + 0.5; k.rgb = [1.9, 1.7, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - mid), 0.35 + Math.abs(d - 1.6) * 0.42]; t.pavePool(k, M0 - 0.6, M1 + 0.6, 0.02, 5.2); k.rgb = null; k.uvMap = null;
   // floor 2 of the porch
   const w2 = [-2.55, -0.85, 0.85, 2.55].map((e): Win => ({ c: MC + e, w: 1.05, y0: F2 + 0.35, y1: F2 + 2.1, rise: 0.45 })); paint(IRON, 0.8); wallWith('paint', M0, M1, F2, F(3), w2, 0.35); for (const q of w2) win(q, 'paint', 0.35, 0.2, 0.5); k.poly('paint', [[M0, F2, -1], [M0, F2, 0.35], [M0, F(3), 0.35], [M0, F(3), -1]], [-1, 0, 0], 0.7); k.poly('paint', [[M1, F2, 0.35], [M1, F2, -1], [M1, F(3), -1], [M1, F(3), 0.35]], [1, 0, 0], 0.7);
   for (const s of [M0 + 0.42, MC - 1.7, MC + 1.7, M1 - 0.42]) cluster(s, PORCH - 0.5, F2 - 0.55, F(3) - 0.55, 0); paint(IRON, 1); k.box('paint', M0 - 0.05, M1 + 0.05, F(3) - 0.55, F(3) - 0.15, 0, PORCH + 0.1, ['back', 'top'], 1, 0.35); balcony(M0 - 0.4, M1 + 0.4, F(3), 0, PORCH + 0.95);
   // narrative's names: the vacuum cleaner man, and LA QUIJADA in script (its neon: an italic of the slab letters until a script is drawn) over its trade
-  for (const [i, text, bg, ink, h] of [[1, 'VACUUM CLEANERS REPAIRED', [0.03, 0.06, 0.13], [0.62, 0.58, 0.46], 0.235], [3, 'SPANISH RESTAURANT · PAELLA · LOBSTER', [0.05, 0.02, 0.016], [0.6, 0.47, 0.2], 0.15]] as [number, string, V3, V3, number][]) {
-    const [a, b] = SHOPS[i], c = (a + b) / 2, food = i === 3; k.resetState(); paint(bg, 0.9); k.box('paint', a + 0.35, b - 0.35, H - 0.95, H - 0.04, 0.1, 0.24, ['back'], 1, 0.7); paint(ink, 1); fit(k, plain(), text, c, food ? H - 0.88 : H - 0.63, 0.242, h, b - a - 1.1, l === 0 ? 1 : 2);
-    if (food) for (const [mat, d, col, uv] of [[plain(), 0.245, [0.42, 0.05, 0.035], 0], ['globe', 0.285, [1.7, 0.14, 0.07], 2500]] as [MatKey, number, V3, number][]) { paint(col, 1); if (uv) k.uvMap = () => [0, uv]; letters(k, mat, 'LA QUIJADA', c, H - 0.6, d, uv ? 0.42 : 0.46, 0.012, 2, uv ? 0.145 : 0.08); k.uvMap = null; }
+  for (const [i, text, bg, ink, h] of [[1, 'VACUUM CLEANERS REPAIRED', [0.03, 0.06, 0.13], [0.62, 0.58, 0.46], 0.235], [3, 'SPANISH RESTAURANT · PAELLA · LOBSTER', [0.05, 0.02, 0.016], [0.6, 0.47, 0.2], 0.12]] as [number, string, V3, V3, number][]) {
+    const [a, b] = SHOPS[i], c = (a + b) / 2, food = i === 3; k.resetState(); paint(bg, 0.9); k.box('paint', a + 0.35, b - 0.35, H - 0.95, H - 0.04, 0.1, 0.24, ['back'], 1, 0.7); paint(ink, 1); fit(k, plain(), text, c, food ? H - 0.91 : H - 0.63, 0.242, h, b - a - 1.1, l === 0 ? 1 : 2);
+    if (food) script(k, 'La Quijada', c, H - 0.55, 0.245, 0.205, [1.7, 0.14, 0.07], [0.3, 0.035, 0.025], l);
   }
   k.resetState();
 }
@@ -206,7 +212,7 @@ function rest(k: Kit, l: Lod, t: FacadeTools, oy: number) {
   k.resetState();
 }
 const farBox = (k: Kit, a: number, b: number, y0: number, y1: number, d: number, bays: number, rows: number, seed: number, c: V3) => { k.col = c; k.grime = 1; k.uvMap = (s, y) => [64 * seed + ((s - a) / (b - a)) * bays, 400 + ((y - y0) / (y1 - y0)) * rows]; k.wall('farwall', a, b, y0, y1, d); k.uvMap = null; k.col = null; };
-const BRICK: V3 = [0.115, 0.024, 0.018];
+const BRICK: V3 = [0.125, 0.062, 0.054];
 function distant(k: Kit, oy: number, t: FacadeTools) {
   const flat = () => { k.uvMap = () => [0, -5]; }, dark: V3 = [0.045, 0.02, 0.017], slate: V3 = [0.075, 0.08, 0.085]; k.f = t.frameFor([X0, Z0], [X1, Z0], oy).fr;
   farBox(k, 0, LEN, 0, F2, 0, 10, 1, 3, [0.05, 0.045, 0.04]); [[0, PAV, 0, 3], [PAV, M0, D, 8], [M0, M1, 0, 3], [M1, W0, D, 8], [W0, LEN, 0, 3]].forEach(([a, b, d, n], i) => farBox(k, a, b, F2, i === 2 ? 41.95 : TOP, d, n, i === 2 ? 10 : 7, 5 + i, BRICK));

@@ -20,6 +20,13 @@ export function sub(f: Frame, a: P2, b: P2): { fr: Frame; len: number } {
   return { fr: { ox: p[0], oy: f.oy, oz: p[1], tx, tz, nx: -tz, nz: tx }, len };
 }
 
+/** soot washed down a wall from y: strength 0 to 1, in lengths of about `each` that end unevenly */
+export function soot(a: number, b: number, y: number, h: number, e: number, d: number, each = 1.6) {
+  if (L === 2) return; const n = Math.max(1, Math.round((b - a) / each)), w = (b - a) / n, c = K.col, g = K.grime; K.col = null;
+  for (let i = 0; i < n; i++) { const s0 = a + i * w, H = h * (0.6 + rnd() * 0.7); K.rgb = [Math.min(0.95, e * (0.7 + rnd() * 0.6)), w, rnd()]; K.uvMap = (s, v) => [(s - s0) / w, (y - v) / H]; K.wall('streak', s0, s0 + w, y - H, y, d + 0.008); K.rgb = null; K.uvMap = null; }
+  K.col = c; K.grime = g;
+}
+
 export interface Win { c: number; w: number; y0: number; y1: number; /** French doors under a transom, not a sash window */ door?: boolean; /** round or, with `rise`, flatter: the head's height over y1 */ rise?: number }
 const N = (w: number) => (L === 0 ? (w > 2 ? 16 : 10) : w > 2 ? 10 : 6);
 const arcOf = (c: number, r: number, y: number, rise: number, d: number, n: number): V3[] => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * (1 - i / n); return [c + r * Math.cos(t), y + rise * Math.sin(t), d]; });
@@ -59,7 +66,7 @@ export function win(w: Win, m: MatKey, d = 0, depth = 0.26, lit = 0.3) {
   } else if (w.rise) {
     pane(a, b, w.y0, w.y1, w.w < 1.6, blind); const arc = arcOf(w.c, w.w / 2 + 0.004, w.y1, w.rise + 0.004, G, N(w.w)); K.rgb = T.glassRGB(on, seed, w.w / 2, 99, 0); K.uvMap = (x, y) => [x - w.c, y - w.y0]; K.strip('glass', arc.map((p): V3 => [p[0], w.y1, G]), arc); K.rgb = null; K.uvMap = null;
   } else {
-    pane(a, b, w.y0, w.y1, L > 0, blind);
+    pane(a, b, w.y0, w.y1, L > 0, blind); if (m !== 'paint' && rnd() < 0.75) soot(a - 0.1, b + 0.1, w.y0, 0.9, 0.55, d);
     if (L === 0) { K.col = null; const e = G + 0.03, mid = w.y0 + h * 0.52; for (const [p, q, y0, y1] of [[a, b, w.y0, w.y0 + 0.08], [a, b, w.y1 - 0.07, w.y1], [a, b, mid - 0.035, mid + 0.035], [a, a + 0.06, w.y0, w.y1], [b - 0.06, b, w.y0, w.y1]]) K.wall('sash', p, q, y0, y1, e); }
   }
   K.col = col; K.grime = g;
@@ -84,6 +91,7 @@ export function flowerRail(a: P2, b: P2, y: number, h = 1.08) {
   const y0 = y + 0.09, H = h - 0.25;
   for (let i = 0; i < n; i++) for (const e of [-1, 1]) { const c = (i + 0.5 + e * 0.25) * W, o = e * W * 0.07;
     line(c - o, y0, c + o * 0.6, y0 + H * 0.45, 0.026); line(c + o * 0.6, y0 + H * 0.45, c, y0 + H * 0.78, 0.026); star(c, y0 + H * 0.82, 0.135); star(c - W * 0.12, y0 + H * 0.3, L ? 0.1 : 0.085);
+    K.poly('iron', [[c, y0 + H * 0.68, -0.004], [c + 0.1, y0 + H * 0.82, -0.004], [c, y0 + H * 0.96, -0.004], [c - 0.1, y0 + H * 0.82, -0.004]], OUT); // (behind the flower head: its shadow on the wall in the morning)
     leaf(c, y0 + H * 0.2, W * 0.2, H * 0.24, 0.065); leaf(c, y0 + H * 0.46, -W * 0.19, H * 0.22, 0.06); leaf(c, y0 + H * 0.5, W * 0.2, H * 0.26, 0.06); leaf(c - o, y0, W * 0.16, H * 0.12, 0.05);
     if (L === 0) { star(c + W * 0.13, y0 + H * 0.4, 0.085); leaf(c, y0 + H * 0.62, W * 0.16, H * 0.24, 0.035); leaf(c, y0 + H * 0.6, -W * 0.16, H * 0.28, 0.035); leaf(c - o, y0 + 0.02, W * 0.15, H * 0.14, 0.04); line(c - o, y0, c - W * 0.17, y0 + H * 0.4, 0.018); line(c, y0 + H * 0.05, c + W * 0.2, y0 + H * 0.62, 0.018); }
   }
@@ -93,6 +101,7 @@ export function flowerRail(a: P2, b: P2, y: number, h = 1.08) {
 export function balcony(a: number, b: number, y: number, d0: number, out: number, ends: [boolean, boolean] = [true, true]) {
   const g = K.grime; K.col = null; K.grime = 0.75; K.box('iron', a, b, y - 0.13, y, d0, d0 + out, ['back'], 0.9, 0.35);
   if (L < 2) { const n = Math.max(2, Math.round((b - a) / 1.8)); for (let i = 0; i <= n; i++) { const s = Math.min(b - 0.08, Math.max(a + 0.08, a + (i * (b - a)) / n)); K.poly('iron', [[s, y - 0.6, d0], [s, y - 0.13, d0], [s, y - 0.13, d0 + out * 0.8]], [1, 0, 0], 0.5); if (L === 0) K.box('iron', s - 0.03, s + 0.03, y - 0.2, y - 0.13, d0, d0 + out * 0.85, ['back', 'top'], 0.6, 0.5); } }
+  soot(a, b, y - 0.13, 1.15, 0.7, d0, 1.9);
   const e = d0 + out - 0.05; flowerRail([a, e], [b, e], y); if (ends[0]) flowerRail([a + 0.03, d0], [a + 0.03, e], y); if (ends[1]) flowerRail([b - 0.03, e], [b - 0.03, d0], y); K.grime = g;
 }
 /** a bracketed metal cornice from y0 to y1 on a wall at d0 */
@@ -104,13 +113,34 @@ export function cornice(m: MatKey, c: V3 | null, a: number, b: number, y0: numbe
 }
 /** a ribbed brick chimney standing free, flared at the top; the footprint in local coords */
 export function chimney(a: number, b: number, d0: number, d1: number, y0: number, y1: number) {
-  paint(null, 0.92); K.box('brick', a, b, y0, y1 - 1.1, d0, d1, ['top', 'bottom']); K.box('brick', a - 0.1, b + 0.1, y1 - 1.1, y1 - 0.75, d0 - 0.1, d1 + 0.1, ['top'], 0.9, 0.6); K.box('brick', a - 0.2, b + 0.2, y1 - 0.75, y1 - 0.12, d0 - 0.2, d1 + 0.2, ['top'], 0.8, 0.6); K.box('stone', a - 0.24, b + 0.24, y1 - 0.12, y1, d0 - 0.24, d1 + 0.24, [], 0.6, 0.5);
+  paint(null, 0.92); { const ym = Math.max(y0 + 0.5, y1 - 5); K.box('brick', a, b, y0, ym, d0, d1, ['top', 'bottom'], 0.92, 0.85); K.box('brick', a, b, ym, y1 - 1.1, d0, d1, ['top', 'bottom'], 0.42, 0.92); } K.box('brick', a - 0.1, b + 0.1, y1 - 1.1, y1 - 0.75, d0 - 0.1, d1 + 0.1, ['top'], 0.42, 0.36); K.box('brick', a - 0.2, b + 0.2, y1 - 0.75, y1 - 0.12, d0 - 0.2, d1 + 0.2, ['top'], 0.34, 0.4); K.box('stone', a - 0.24, b + 0.24, y1 - 0.12, y1, d0 - 0.24, d1 + 0.24, [], 0.3, 0.3);
   if (L === 2) return; const f0 = K.f;
-  for (const [p, q] of [[[a, d1], [b, d1]], [[b, d1], [b, d0]], [[a, d0], [a, d1]]] as [P2, P2][]) { const { fr, len } = sub(f0, p, q); K.f = fr; const n = Math.max(1, Math.round(len / 0.75)); for (let i = 0; i < n; i++) { const c = ((i + 0.5) * len) / n; K.grime = 0.38; K.wall('brick', c - 0.1, c + 0.1, Math.max(y0 + 1.6, y1 - 7), y1 - 1.7, 0.012); } }
+  for (const [p, q] of [[[a, d1], [b, d1]], [[b, d1], [b, d0]], [[a, d0], [a, d1]]] as [P2, P2][]) { const { fr, len } = sub(f0, p, q); K.f = fr; soot(0, len, y1 - 1.1, 5, 0.85, 0, 0.8); const n = Math.max(1, Math.round(len / 0.75)); for (let i = 0; i < n; i++) { const c = ((i + 0.5) * len) / n; K.grime = 0.38; K.wall('brick', c - 0.1, c + 0.1, Math.max(y0 + 1.6, y1 - 7), y1 - 1.7, 0.012); } }
   K.f = f0; K.grime = 1;
 }
 
 /** sign letters that never run off their board: `h` tall, smaller if the line is wider than `wide` */
 export function fit(k: Kit, m: MatKey, text: string, s: number, y: number, d: number, h: number, wide: number, lod: Lod, track = 0.12) {
   const w = [...text].reduce((n, c) => n + (c === ' ' ? 330 : GLYPHS[c]?.[0] ?? 0) / 1000 + track, -track) * h, q = Math.min(1, wide / w); letters(k, m, text, s, y + (h * (1 - q)) / 2, d, h * q, 0.012, lod, track);
+}
+
+/** neon script, letters joined, on (s, y): one stroke a letter by control points (x-height 1, capitals 2), the curve through them. A painted ribbon behind the tube */
+const HAND: Record<string, { w: number; p: P2[][] }> = {
+  L: { w: 1.25, p: [[[1.15, 1.75], [0.85, 2.05], [0.5, 1.75], [0.5, 0.95], [0.32, 0.25], [0.05, 0.12], [0.22, 0.32], [0.75, 0.05], [1.25, 0.32]]] },
+  Q: { w: 1.7, p: [[[1.0, 2.0], [0.35, 1.72], [0.12, 0.85], [0.6, 0.04], [1.2, 0.5], [1.38, 1.45], [0.95, 2.0]], [[0.65, 0.5], [1.05, 0.12], [1.45, -0.05], [1.75, 0.3]]] },
+  a: { w: 1.12, p: [[[0.82, 0.82], [0.45, 1.0], [0.1, 0.5], [0.36, 0.03], [0.76, 0.4], [0.86, 0.95], [0.8, 0.22], [1.0, 0.05], [1.17, 0.32]]] },
+  d: { w: 1.12, p: [[[0.82, 0.82], [0.45, 1.0], [0.1, 0.5], [0.36, 0.03], [0.76, 0.4], [0.92, 2.0], [0.82, 0.25], [1.0, 0.05], [1.17, 0.32]]] },
+  u: { w: 1.12, p: [[[0, 0.32], [0.2, 0.95], [0.18, 0.3], [0.42, 0.03], [0.76, 0.4], [0.82, 0.95], [0.8, 0.22], [1.0, 0.05], [1.17, 0.32]]] },
+  i: { w: 0.6, p: [[[0, 0.32], [0.24, 0.95], [0.22, 0.22], [0.42, 0.05], [0.65, 0.32]], [[0.3, 1.4], [0.33, 1.5]]] },
+  j: { w: 0.62, p: [[[0, 0.32], [0.32, 0.95], [0.3, -0.45], [0.08, -0.92], [-0.22, -0.6], [0.15, -0.1], [0.67, 0.32]], [[0.38, 1.4], [0.41, 1.5]]] },
+};
+export function script(k: Kit, text: string, s: number, y: number, d: number, u: number, tube: V3, back: V3, lod: Lod) {
+  const wide = [...text].reduce((n, c) => n + (c === ' ' ? 0.55 : HAND[c].w), 0); let x = -wide / 2; const step = lod === 0 ? 5 : lod === 1 ? 3 : 2;
+  for (const c of text) { if (c === ' ') { x += 0.55; continue; }
+    for (const q of HAND[c].p) { const pt: P2[] = []; for (let i = 0; i + 1 < q.length; i++) { const a = q[Math.max(0, i - 1)], b = q[i], e = q[i + 1], f = q[Math.min(q.length - 1, i + 2)]; for (let j = 0; j < step; j++) { const t = j / step, t2 = t * t, t3 = t2 * t; pt.push([0, 1].map((n) => 0.5 * (2 * b[n] + (e[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * e[n] - f[n]) * t2 + (3 * b[n] - a[n] - 3 * e[n] + f[n]) * t3)) as P2); } } pt.push(q[q.length - 1]);
+      const at = (p: P2, z: number): V3 => [s + (x + p[0] + p[1] * 0.22) * u, y + p[1] * u, z];
+      for (let i = 0; i + 1 < pt.length; i++) { const A = at(pt[i], d), B = at(pt[i + 1], d), l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / l, ny = (B[0] - A[0]) / l, r = (w: number, z: number): V3[] => [[A[0] - nx * w, A[1] - ny * w, z], [B[0] - nx * w, B[1] - ny * w, z], [B[0] + nx * w, B[1] + ny * w, z], [A[0] + nx * w, A[1] + ny * w, z]];
+        paint(back, 1); k.poly(lod === 2 ? 'paint' : 'roofkit', r(0.17 * u, d), OUT); paint(tube, 1); k.uvMap = () => [0, 2500]; if (lod === 0) k.bar('globe', [A[0], A[1], d + 0.045], [B[0], B[1], d + 0.045], 0.075 * u); else k.poly('globe', r(0.055 * u, d + 0.03), OUT); k.uvMap = null; } }
+    x += HAND[c].w; }
+  k.resetState();
 }
