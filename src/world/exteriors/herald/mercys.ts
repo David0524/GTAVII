@@ -367,7 +367,7 @@ function attic(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     paint(null, 0.85); storey('brick', len, Y.balustrade - 0.2, Y.attic, len < 8 ? [] : bays.map((q) => ({ c: mid(q), w: 2.6, n: 2, y0: 47.6, y1: 49.9 })), 0.2); paint(null, 0.9); k.box('stone', -0.05, len + 0.05, Y.attic - 0.15, Y.attic + 0.12, -0.35, 0.1, ['bottom']);
   });
   // letters 4.2 m tall on an iron frame, facing the square
-  begin(k, lod, t, 1); const { fr, L: len } = t.frameFor([-379.5, -938.5], [-393, -973.3], oy); k.f = fr; const s = len / 2, y = Y.attic + 2.2, w = 25;
+  begin(k, lod, t, 1); const { fr, L: len } = t.frameFor([-379.5, -938.5], [-393, -973.3], oy); k.f = fr; const s = len / 2, y = Y.attic + 4.1, w = 25;
   { // the steel it stands on: posts, two chords, cross-braces in every panel, back stays to the roof
     const STEEL: V3 = [0.17, 0.13, 0.115], n = lod === 2 ? 4 : 8, base = Y.attic, h1 = y + 4.5, P = (i: number) => s - w / 2 + (i * w) / n, t = lod === 2 ? 0.26 : 0.17; paint(STEEL, 1);
     for (let i = 0; i <= n; i++) { k.bar('roofkit', [P(i), base, -0.45], [P(i), h1, -0.45], t); if (lod < 2) { k.bar('roofkit', [P(i), base, -3.6], [P(i), y + 3.4, -0.5], 0.13); k.bar('roofkit', [P(i), y + 0.9, -0.45], [P(i), base + 1.1, -2.6], 0.09); } }
