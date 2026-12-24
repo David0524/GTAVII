@@ -34,7 +34,8 @@ for (const f of fs.readdirSync(dir)) {
     else if (g.kind === GroundKind.Plaza) cuts.push(poly(g.rings, ox, oz));
     else if (g.kind === GroundKind.Road) roads.push(poly(g.rings, ox, oz));
   }
-  for (const b of c.buildings) cuts.push({ ...poly(b.rings.slice(0, 1), ox, oz), bld: true } as Poly);
+  // (outlines 3 m high are monuments and fountains the city does not build: Bryant Park's fountain left a bare green hole in the paving)
+  for (const b of c.buildings) if (b.height > 3) cuts.push({ ...poly(b.rings.slice(0, 1), ox, oz), bld: true } as Poly);
 }
 const inside = (p: Poly, x: number, z: number) => {
   if (x < p.minX || x > p.maxX || z < p.minZ || z > p.maxZ) return false;

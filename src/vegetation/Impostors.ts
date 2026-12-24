@@ -13,7 +13,7 @@ import { soak } from './wet';
 import {
   attribute, vec2, vec3, vec4, float, texture, cameraPosition, normalize, atan, fract, floor, mod, hash,
   screenCoordinate, varying, mix, select, cos, sin, cameraViewMatrix, max, length, dFdx, dFdy, log2, dot, pow,
-  positionWorld, smoothstep, abs, uniformArray, int,
+  positionWorld, smoothstep, abs, int, ivec2, textureLoad,
 } from 'three/tsl';
 import type { TreeKit } from './TreeKit';
 import { leafSpeck, vegUniforms, treeHue, SKY_THRU } from './TreeKit';
@@ -40,7 +40,7 @@ export class Impostors {
   private albedoRT!: THREE.RenderTarget; private normalRT!: THREE.RenderTarget;
   count = 0;
   /** per atlas row: K+1 half-widths (card units, 0..0.5) at levels j/K of the card's used height, then that height */
-  private ext = new Float32Array(0);
+  private ext = new Float32Array(0); private extTex: THREE.DataTexture | null = null;
 
   constructor(private kit: TreeKit, private quality: QualityName, capacity: number) {
     // a ladder of K bands (2(K+1) vertices): the vertex shader sets each level's half-width from the variant's
@@ -50,8 +50,8 @@ export class Impostors {
     for (let j = 0; j < K; j++) { const a = 2 * j; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
     this.geo = new THREE.InstancedBufferGeometry();
     this.geo.setIndex(idx); this.geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); this.geo.setAttribute('slot', new THREE.Float32BufferAttribute(slot, 1));
-    this.iPos = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); this.iPos.setUsage(THREE.DynamicDrawUsage);
-    this.iSize = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); this.iSize.setUsage(THREE.DynamicDrawUsage);
+    this.iPos = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); // not DynamicDrawUsage: three sends such a buffer again every frame, changed or not
+    this.iSize = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
     this.geo.setAttribute('iPos', this.iPos); this.geo.setAttribute('iSize', this.iSize);
     this.geo.instanceCount = 0;
     this.mesh = new THREE.Mesh(this.geo, new THREE.MeshLambertNodeMaterial());
@@ -147,7 +147,7 @@ export class Impostors {
     const sp = new Impostors(this.kit, this.quality, capacity);
     sp.albedoRT = this.albedoRT; sp.normalRT = this.normalRT;
     for (const [k, v] of this.rows) sp.rows.set(k, v);
-    sp.ext = this.ext;
+    sp.ext = this.ext; sp.extTex = this.extTex;
     sp.buildMaterial(this.rowsN, this.pxN);
     const m = sp.mesh.material as THREE.Material;
     m.colorWrite = false; m.depthWrite = false;
@@ -161,8 +161,9 @@ export class Impostors {
     const ip = attribute('iPos', 'vec4'), is = attribute('iSize', 'vec4');
     // the silhouette card: level j of the ladder at height j/K of the variant's used height, half-width from the bake
     const sl = attribute('slot', 'float'), lvl = floor(sl.div(2)), side = sl.sub(lvl.mul(2)).mul(2).sub(1);
-    const E = uniformArray(Array.from(this.ext), 'float'), base = is.z.mul(K + 2);
-    const topV = float(E.element(int(base.add(K + 1))) as never), halfW = float(E.element(int(base.add(lvl))) as never);
+    // the outlines in a small texture, sent once: a uniform array is a buffer three sends whole again with every draw
+    const E = this.extTex ??= new THREE.DataTexture(this.ext as never, K + 2, this.ext.length / (K + 2), THREE.RedFormat, THREE.FloatType); E.needsUpdate = true; E.name = 'vegetation:outlines';
+    const at = (i: unknown) => textureLoad(E, ivec2(int((i as ReturnType<typeof vec2>['x']).add(0.5)), int(is.z.add(0.5)))).r, topV = at(float(K + 1)), halfW = at(lvl);
     const p = vec3(side.mul(halfW), lvl.div(K).mul(topV), 0);
     const cardUv = varying(vec2(p.x.add(0.5), p.y), 'v_impUv');
     // billboard around the trunk axis, tilted toward an elevated camera about mid-crown: from a rooftop an upright card is

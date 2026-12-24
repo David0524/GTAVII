@@ -129,10 +129,14 @@ const limbShade = (p: THREE.Node, H: THREE.Node, W: THREE.Node, base: THREE.Node
 const ELM_BARK = [0.72, 0.64, 0.5] as const;
 
 /** what differs between species, looked up per tree (SPECIES order = layer in the texture arrays) */
-const V4 = (f: (sp: Species) => [number, number, number, number]) => uniformArray(SPECIES.map((sp) => new THREE.Vector4(...f(sp))), 'vec4');
-const SP_FORM = V4((sp) => [sp.H, sp.crownWidth * sp.H, sp.crownBase * sp.H * 1.2, sp.key === 'plane' ? 0.6 : 1.2]); // height, crown half-width, girth fade, bark relief
-const SP_LEAF = V4((sp) => [...naturalGain(sp.key), sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1]); // leaf gain, LOD1 gain
-const SP_BARK = V4((sp) => [...(sp.key === 'elm' ? ELM_BARK : [1, 1, 1] as const), sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1]); // bark tint, LOD1 saturation
+// one buffer for all of it: three sends every uniform array again with every draw
+const SP_ALL = /*@__PURE__*/ uniformArray(([
+  (sp) => [sp.H, sp.crownWidth * sp.H, sp.crownBase * sp.H * 1.2, sp.key === 'plane' ? 0.6 : 1.2], // height, crown half-width, girth fade, bark relief
+  (sp) => [...naturalGain(sp.key), sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1], // leaf gain, LOD1 gain
+  (sp) => [...(sp.key === 'elm' ? ELM_BARK : [1, 1, 1] as const), sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1], // bark tint, LOD1 saturation
+] as ((sp: Species) => [number, number, number, number])[]).flatMap((f) => SPECIES.map((sp) => new THREE.Vector4(...f(sp)))), 'vec4');
+const spRow = (k: number) => ({ element: (i: ReturnType<typeof int>) => SP_ALL.element(i.add(k * SPECIES.length)) });
+const SP_FORM = spRow(0), SP_LEAF = spRow(1), SP_BARK = spRow(2);
 
 export class TreeKit {
   variants: { kind: number; seed: number; nodes: SkeletonNode[] | null }[] = [];
@@ -282,7 +286,7 @@ export class TreeKit {
     // from ~12 m the mips melt a sprig's leaves into one blob with one outline: a crown of half-metre paper leaves (oversight
     // 2026-12-24). Leaf-sized cells of the card are opened or closed and shaded apart again while they are a few pixels across
     const speck = leafSpeck(uv().mul(LEAVES * 2), ph);
-    leaf.opacityNode = tx.a.mul(float(1).add(mip.mul(0.2))).add(speck.x.mul(1.35)).mul(edge);
+    leaf.opacityNode = tx.a.mul(float(1).add(mip.mul(0.2))).add(speck.x.mul(1.35).mul(smoothstep(0.1, 0.45, tx.a))).mul(edge); // (only at a leaf's own rim: beside it the scan is black, and opened cells there were black specks)
     // crown-depth occlusion: leaves deep inside the crown (near the trunk axis, low in the crown) are darker
     const cx = float(0), cy = uH.mul(0.62);
     const rel = vec2(length(vec2(p.x.sub(cx), p.z)).div(uW), p.y.sub(cy).div(uH.mul(0.4)));

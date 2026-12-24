@@ -43,7 +43,7 @@ export class Pigeons {
     for (const lv of [0, 1, 2] as const) {
       // one interleaved buffer for everything a bird has: 6 per-vertex buffers and this one (WebGPU promises 8)
       const g = new THREE.InstancedBufferGeometry().copy(pigeonGeometry(quality === 'low' && lv === 0 ? 1 : lv) as never) as THREE.InstancedBufferGeometry, ib = new THREE.InstancedInterleavedBuffer(new Float32Array(CAP * 20), 20);
-      ib.setUsage(THREE.DynamicDrawUsage); for (let k = 0; k < 5; k++) g.setAttribute(`iBird${k}`, new THREE.InterleavedBufferAttribute(ib, 4, k * 4)); g.instanceCount = 0;
+      for (let k = 0; k < 5; k++) g.setAttribute(`iBird${k}`, new THREE.InterleavedBufferAttribute(ib, 4, k * 4)); g.instanceCount = 0;
       const im = new THREE.Mesh(g, mat); im.visible = false; im.frustumCulled = false; im.castShadow = lv < 2 && quality !== 'low'; im.receiveShadow = true; im.name = `wildlife:pigeons:${lv}`;
       this.meshes.push(im); this.bufs.push(ib); this.root.add(im);
     }
@@ -59,7 +59,7 @@ export class Pigeons {
       // flight 0..1, wing stroke (rad), its phase, head bob (m) · peck 0..1, step phase, head turn, walking 0..1 · morph, seed, band, tail spread · place, yaw · pitch, bank
       a.set([b.fly, b.amp, b.flap % (Math.PI * 2), bob(b.walk) * 0.021 * Math.min(1, go / 0.25) * (1 - b.fly), b.peck, b.walk % 2, b.look, walking, morph(v.variant, b.seed), b.seed, v.banded ? 1 : 0, b.fly * Math.min(1, Math.max(0.25, b.pitch * 1.6)), v.x + b.ox, v.y, v.z + b.oz, b.yaw, b.pitch, b.bank, 0, 0], o);
     }
-    this.meshes.forEach((im, lv) => { im.geometry.instanceCount = n[lv]; im.visible = n[lv] > 0; if (n[lv]) this.bufs[lv].needsUpdate = true; });
+    this.meshes.forEach((im, lv) => { im.geometry.instanceCount = n[lv]; im.visible = n[lv] > 0; if (n[lv]) { const ib = this.bufs[lv]; ib.clearUpdateRanges(); ib.addUpdateRange(0, n[lv] * 20); ib.needsUpdate = true; } });
     if (this.frame % 240 === 0) for (const [id, b] of this.birds) if (this.frame - b.seen > 240) this.birds.delete(id);
   }
 
