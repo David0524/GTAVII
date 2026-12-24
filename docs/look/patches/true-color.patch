@@ -1,5 +1,5 @@
 diff --git a/src/render/PostFX.ts b/src/render/PostFX.ts
-index a72999ae9..443e41514 100644
+index a72999ae9..245193c93 100644
 --- a/src/render/PostFX.ts
 +++ b/src/render/PostFX.ts
 @@ -15,7 +15,7 @@
@@ -15,8 +15,8 @@ index a72999ae9..443e41514 100644
    /** the eye's own adjustment to shade (HDR look): how much more of the darkest light is let through, and the exposed scene
     *  luminance where that has halved. Open shade and sunlit street are seen at once, as they are by someone standing there */
    shadeLift: uniform(SHADE_LIFT), shadeKnee: uniform(0.03),
-+  /** by day: how far the shade lift leaves true blacks alone */
-+  blackKeep: uniform(1),
++  /** the same by day, when the baked light brings most of it (0.7 made shaded brick gray, 0.2 lost dark skin), and a little of the color the lift takes from shade */
++  dayLift: uniform(0.5), shadeSat: uniform(0.1),
 +  /** screen luminance between which the HDR look's contrast and color come in */
 +  punchFrom: uniform(0.2), punchTo: uniform(0.5),
 +  /** how far a color keeps its own hue through the tone curve, which bleaches everything bright (HDR look) */
@@ -27,15 +27,14 @@ index a72999ae9..443e41514 100644
    /** 0 by day .. 1 at night, HDR look: in the dark the eye loses color, red first, in whatever no lamp lights (weather, 2026-12-24) */
    rods: uniform(0),
    bloomStrength: uniform(0.38),
-@@ -179,9 +188,25 @@ export class PostFX {
+@@ -179,9 +188,24 @@ export class PostFX {
      if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
  
      // a few instructions in the pass that runs anyway: no texture, no pass
 -    if (this.punch) { const x: any = (luminance(hdr.rgb) as any).mul(P.exposure).mul(toneMappingExposure).div(P.shadeKnee); hdr = vec4(hdr.rgb.mul(float(1).add((P.shadeLift as any).div(x.mul(x).add(1)))), 1); }
-+    // by day it lifts shade and leaves black alone (a clear day looked dusty: its darkest 5% stood at 28 of 255, photographs at 0 to 23); in the dark it opens all the way down
 +    if (this.punch) {
-+      const x: any = (luminance(hdr.rgb) as any).mul(P.exposure).mul(toneMappingExposure).div(P.shadeKnee).toVar(), x2: any = x.mul(x), y: any = x2.mul(1.5).toVar(), y1: any = y.add(1);
-+      hdr = vec4(hdr.rgb.mul(float(1).add((P.shadeLift as any).mul(mix(float(1).div(x2.add(1)), y.mul(4).div(y1.mul(y1)), (P.blackKeep as any).mul((P.rods as any).oneMinus()))))), 1);
++      const x: any = (luminance(hdr.rgb) as any).mul(P.exposure).mul(toneMappingExposure).div(P.shadeKnee);
++      hdr = vec4(hdr.rgb.mul(float(1).add(mix(P.dayLift, P.shadeLift, P.rods).div(x.mul(x).add(1)))), 1);
 +    }
      let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), 1)); // renderer tone mapping (ACES filmic) + sRGB
 -    if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); const L: any = (luminance(c) as any).toVar(), dim: any = (P.rods as any).div(L.mul(L).mul(30).add(1)); ldr = vec4(mix(vec3(L).mul(mix(vec3(1), vec3(0.88, 1, 1.2), dim)), c, dim.mul(-0.6).add(1).mul(this.punch.sat)).clamp(0, 1), ldr.a); }
@@ -46,50 +45,17 @@ index a72999ae9..443e41514 100644
 +      // Lights too strong to show in their own color (neon, lamps, the sun) still go pale, as they do in the eye
 +      const lit: any = hdr.rgb.mul(P.exposure).mul(toneMappingExposure), low: any = (sRGBTransferEOTF as any)(ldr.rgb.clamp(0, 1)), t: any = lit.mul((luminance(low) as any).div((luminance(lit) as any).max(1e-6))).toVar();
 +      const keep: any = (P.hueKeep as any).mul(smoothstep(0.9, 1.3, max(t.r, max(t.g, t.b))).oneMinus()).toVar();
-+      const c: any = (sRGBTransferOETF as any)(mix(low, t.clamp(0, 1), keep)).toVar(), l: any = (luminance(c) as any).max(1e-4), k: any = smoothstep(P.punchFrom, P.punchTo, l), L0: any = l.pow(float(1).add(k.mul(this.punch.pow - 1))).toVar(), L: any = L0.mul(smoothstep(P.whiteFrom, P.whiteTo, L0).mul(P.white).add(1)).toVar();
++      const c: any = (sRGBTransferOETF as any)(mix(low, t.clamp(0, 1), keep)).toVar(), l: any = (luminance(c) as any).max(1e-4), k: any = max(smoothstep(P.punchFrom, P.punchTo, l), P.rods as any).toVar() /* at night all the way down: neon streets want their depth */, L0: any = l.pow(float(1).add(k.mul(this.punch.pow - 1))).toVar(), L: any = L0.mul(smoothstep(P.whiteFrom, P.whiteTo, L0).mul(P.white).add(1)).toVar();
 +      const dim: any = (P.rods as any).div(L.mul(L).mul(30).add(1)); // night: the eye loses color in the dark and sees it bluer
-+      const q: any = mix(vec3(L).mul(mix(vec3(1), vec3(0.88, 1, 1.2), dim)), c.mul(L.div(l)), dim.mul(-0.6).add(1).mul(float(1).add(k.mul(keep.oneMinus()).mul(this.punch.sat - 1)))).max(0).toVar(), over: any = max(q.r, max(q.g, max(q.b, 1))).toVar();
++      const q: any = mix(vec3(L).mul(mix(vec3(1), vec3(0.88, 1, 1.2), dim)), c.mul(L.div(l)), dim.mul(-0.6).add(1).mul(float(1).add(k.mul(keep.oneMinus()).mul(this.punch.sat - 1)).add(k.oneMinus().mul(P.shadeSat)))).max(0).toVar(), over: any = max(q.r, max(q.g, max(q.b, 1))).toVar();
 +      // too bright for the screen: the color goes pale as a whole. Cut off channel by channel, the sky beside the sun turned cyan
 +      ldr = vec4(mix(q.div(over), vec3(1), over.sub(1).clamp(0, 1)), ldr.a);
 +    }
  
      const grade = Fn(([c0]: any[]) => {
        let c: any = c0.rgb;
-diff --git a/src/render/haze.ts b/src/render/haze.ts
-index f3bd89063..34a77f71d 100644
---- a/src/render/haze.ts
-+++ b/src/render/haze.ts
-@@ -10,6 +10,7 @@
- import * as THREE from 'three/webgpu';
- import { flashLight } from './flash';
- import { FOG_PARKS } from '../world/air';
-+import { sunTint } from '../world/skyModel';
- import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
- 
- const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(1, 0, 0)), away = uniform(new THREE.Color(1, 1, 1)), toward = uniform(new THREE.Color(1, 1, 1)), aloft = uniform(1), shaded = uniform(0), mist = uniform(0), floor = uniform(0), parkK = uniform(0), eyeUp = uniform(1.7), parkBox = uniform(new THREE.Vector4(0, -269, 126, -47)), time = uniform(0);
-@@ -50,14 +51,18 @@ export function attachHaze(scene: THREE.Scene, ground = true): void {
-   const left: any = air.oneMinus().mul(low.oneMinus()).mul(bank).toVar(); lightLeft.node = left;
-   (scene as any).fogNode = fog(vec3(color as any).mul(hazeTint(normalize(D), dist)), left.oneMinus());
- }
--const ONE = new THREE.Color(1, 1, 1);
-+const ONE = new THREE.Color(1, 1, 1), hue = new THREE.Color();
- /** per frame, after Atmosphere.update() */
--export function updateHaze(f: THREE.Fog, perMetre: number, mistiness: number, groundY: number, sunDir: THREE.Vector3, sunEl: number, rain: number, eyeY: number, sky: { rimAway: THREE.Color; rimToward: THREE.Color; amount: { value: number } } | null): void {
-+export function updateHaze(f: THREE.Fog, perMetre: number, mistiness: number, groundY: number, sunDir: THREE.Vector3, sunEl: number, rain: number, eyeY: number, sky: { rimAway: THREE.Color; rimToward: THREE.Color; amount: { value: number } } | null, lit = 1): void {
-   { const c = color.value as THREE.Color, l = flashLight.value as THREE.Color; c.copy(f.color); c.r += l.r * 0.06; c.g += l.g * 0.06; c.b += l.b * 0.06; } thick.value = perMetre; mist.value = 0.2 * mistiness; floor.value = groundY; eyeUp.value = Math.max(0, eyeY - groundY); aloft.value = ALOFT + (1 - ALOFT) * Math.min(1, rain); (sun.value as THREE.Vector3).set(sunDir.x, 0, sunDir.z).normalize();
-   shaded.value = Math.min(400, 40 / Math.tan(Math.max(0.05, sunEl * Math.PI / 180))) * (1 - 0.8 * Math.min(1, Math.max(0, eyeY - groundY - 10) / 50)); // the shadow of a 40 m front; above the roofs the air is lit
-   // the sun's side of the sky goes with the last of the dusk; without a photograph, a plain warm and cool side
-   const k = Math.min(1, Math.max(0, (sunEl + 10) / 6)), a = away.value as THREE.Color, b = toward.value as THREE.Color;
-   if (sky && sky.amount.value > 0) { a.copy(sky.rimAway); b.copy(sky.rimToward); } else { a.setRGB(0.76, 0.8, 0.88); b.setRGB(2.1, 1.75, 1.3); }
-+  // toward a low sun the haze shows the sun's own light: the photographs behind the rims are white balanced, and theirs came out white at 19:10.
-+  // Hue only, the level stays the photograph's; nothing under cloud, in rain or once the sun is down
-+  const w = 0.8 * lit * Math.min(1, Math.max(0, (sunEl + 1) / 3)) * Math.min(1, Math.max(0, (45 - sunEl) / 20));
-+  if (w > 0) { const [r, g, u] = sunTint(sunEl), m = f.color, y = (0.2126 * m.r * b.r + 0.7152 * m.g * b.g + 0.0722 * m.b * b.b) / (0.2126 * r + 0.7152 * g + 0.0722 * u); b.lerp(hue.setRGB(r * y / Math.max(1e-6, m.r), g * y / Math.max(1e-6, m.g), u * y / Math.max(1e-6, m.b)), w); }
-   a.lerp(ONE, 1 - k); b.lerp(ONE, 1 - k);
-   f.near = 0; f.far = 1.3 / perMetre; // for whoever still reads the linear range
- }
 diff --git a/src/world/skyModel.ts b/src/world/skyModel.ts
-index adc9031ed..2c5860386 100644
+index adc9031ed..3f22fcd13 100644
 --- a/src/world/skyModel.ts
 +++ b/src/world/skyModel.ts
 @@ -62,11 +62,11 @@ export function daylightWhite(el: number): [number, number] { const k = ramp(12,
@@ -97,25 +63,27 @@ index adc9031ed..2c5860386 100644
   * Direct sunlight's colour (linear, red = 1) with the sun `el` degrees up: noon's slightly warm white, reddened by the extra
   * air it crosses (Kasten-Young air mass; a hazy 1974 summer's extinction, less red than green than blue). 19:00 in June, 15
 - * deg up: (1, 0.80, 0.50). Held below 10 air masses, about 5 deg, so the last light stays orange and not pure red.
-+ * deg up: (1, 0.74, 0.40), as published clear-sky spectra give it for hazy summer air (tools/look/sunColor.py). Held below 10 air masses, about 5 deg, so the last light stays orange and not pure red.
++ * deg up: (1, 0.77, 0.43), as published clear-sky spectra give it for an ordinary summer day, aerosol depth 0.2 (tools/look/sunColor.py). Held below 10 air masses, about 5 deg, so the last light stays orange and not pure red.
   */
  export function sunTint(el: number, out: [number, number, number] = [0, 0, 0]): [number, number, number] {
    const e = Math.max(0.5, el), m = Math.min(10, 1 / (Math.sin((e * Math.PI) / 180) + 0.50572 * Math.pow(e + 6.07995, -1.6364))) - 1.07;
 -  const [r, b] = daylightWhite(el); out[0] = r; out[1] = 0.95 * Math.exp(-0.06 * Math.max(0, m)); out[2] = 0.86 * b * Math.exp(-0.19 * Math.max(0, m)); return out;
-+  const [r, b] = daylightWhite(el); out[0] = r; out[1] = 0.95 * Math.exp(-0.09 * Math.max(0, m)); out[2] = 0.86 * b * Math.exp(-0.28 * Math.max(0, m)); return out;
++  const [r, b] = daylightWhite(el); out[0] = r; out[1] = 0.95 * Math.exp(-0.075 * Math.max(0, m)); out[2] = 0.86 * b * Math.exp(-0.25 * Math.max(0, m)); return out;
  }
  
  /**
-diff --git a/src/main.ts b/src/main.ts
-index 89a86bf1d..0833cdaaf 100644
---- a/src/main.ts
-+++ b/src/main.ts
-@@ -2127,7 +2127,7 @@ async function main() {
-       const hot = params.has('hot') ? Number(params.get('hot')) : hotDay(worldClock.date);
-       heat.k.value = heatAt(hot, worldClock.minutes, wet, atmosphere.overcast) * (insideKind ? 0 : 1); if (heat.k.value > 0) { heat.time.value = (heat.time.value + dt) % 3600; heat.ground.value = heightAt(camera.position.x, camera.position.z); }
-       if (params.get('air') !== '0') updateGroundFog(params.has('fog') ? Number(params.get('fog')) : dawnFogAt(worldClock.date, worldClock.minutes, wetU.rain.value as number), camera.position, dt);
--      if (params.get('air') !== '0') updateHaze(fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, camera.position.y, atmosphere.hdri);
-+      if (params.get('air') !== '0') updateHaze(fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, camera.position.y, atmosphere.hdri, atmosphere.neutralFill ? 1 - atmosphere.overcast : 0);
-       // the day's clouds change only by night, when every set shows the same picture
-       if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
-       if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
+diff --git a/tests/skyModel.test.ts b/tests/skyModel.test.ts
+index fa8958a86..b5024f5e6 100644
+--- a/tests/skyModel.test.ts
++++ b/tests/skyModel.test.ts
+@@ -26,8 +26,8 @@ describe('analytic sky (CPU Preetham, the HDRI level reference)', () => {
+ 
+ it('sunTint: noon is near white, a low sun turns gold then orange, never bluer than it was', async () => {
+   const { sunTint } = await import('../src/world/skyModel'); let last = 1;
+-  const noon = sunTint(69).slice(), seven = sunTint(14.6).slice(); assert.ok(noon[2] > 0.84); assert.ok(Math.abs(seven[1] - 0.8) < 0.02 && Math.abs(seven[2] - 0.5) < 0.02);
+-  for (const el of [80, 60, 40, 25, 15, 10, 6, 3, 0, -3]) { const b = sunTint(el)[2]; assert.ok(b <= last + 1e-9 && b > 0.1); last = b; }
++  const noon = sunTint(69).slice(), seven = sunTint(14.6).slice(); assert.ok(noon[2] > 0.84); assert.ok(Math.abs(seven[1] - 0.77) < 0.02 && Math.abs(seven[2] - 0.43) < 0.02); // clear-sky spectra, aerosol 0.2: 0.77, 0.44 at 15 deg
++  for (const el of [80, 60, 40, 25, 15, 10, 6, 3, 0, -3]) { const b = sunTint(el)[2]; assert.ok(b <= last + 1e-9 && b > 0.08); last = b; }
+ });
+ 
+ it('the sky\'s light only falls after a late sun, and turns blue before the lamps have it', () => {
