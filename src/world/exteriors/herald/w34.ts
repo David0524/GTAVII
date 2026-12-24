@@ -13,7 +13,7 @@ const ROW: Record<string, number[]> = {
 const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = W34_FRONTS.find((q) => q.id === id)!, r = rowSpec(f, prev); prev = r; const n = id % ENAMEL.length; rows.push(f.faces.some((q) => Math.hypot(q[2] - q[0], q[3] - q[1]) > 16) ? { ...r.spec, enamels: [...ENAMEL.slice(n), ...ENAMEL.slice(0, n)] } : r.spec); } }
 
 /** No. 112's street-side steps: game id, outline, foot, roof. The setbacks are the footprint data's own */
-const PALE: MatKey = 'brick_paint', STEPS: [number, number, number, number, number, number, number][] = [
+const PALE: MatKey = 'brick_paint'; export const STEPS: [number, number, number, number, number, number, number][] = [
   [5337, -431.87, -418.35, -892.1, -889.45, 0, 55], [5339, -418.35, -394.4, -892.1, -889.5, 0, 47.6], [5336, -418.3, -394.35, -889.5, -886.8, 47.6, 55],
   [5333, -431.8, -418.3, -889.45, -886.8, 55, 62.3], [5331, -418.3, -394.3, -886.8, -884.15, 55, 62.3], [5328, -431.8, -418.3, -886.8, -884.15, 62.3, 69.6], [5326, -418.3, -394.3, -884.15, -881.5, 62.3, 69.6],
 ];

@@ -4,32 +4,39 @@ import type { BuildingSpec, FaceSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { massWalls, type Mass } from '../mass';
 import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
-import { NELSON, NEW_YORKER, TERMINAL, type TowerPart } from './towerParts';
+import { BACK_112, NELSON, NEW_YORKER, TERMINAL, W33_130, type TowerPart } from './towerParts';
+import { STEPS } from './w34';
 import { WEST_FRONTS } from './westFronts';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 const ROW: Record<string, number[]> = {
   w34_ne: [2134, 1518, 456, 455, 454], w34_225: [1689], w34_nm: [3404, 4129, 2350], w34_nw: [4126, 2626, 4127, 4128], eighth_ne: [61, 2237], w34_s: [155, 479, 3838, 3913, 1784], sev_35: [806, 3196, 680],
-  sev_392: [425, 474], sev_371: [2525, 3853], sev_se: [1744, 2070], sev_363: [577], w31: [476, 2353, 1562, 2380], eighth_e: [1452, 1454, 3523, 1735], eighth_461: [2723], eighth_w: [1523, 2278, 2650, 414, 834, 979],
+  sev_392: [425, 474], sev_371: [2525, 3853], sev_se: [1744, 2070], sev_363: [577], w33_137: [1320, 2102], w31: [476, 2353, 1562, 2380], eighth_e: [1452, 1454, 3523, 1735], eighth_461: [2723], eighth_w: [1523, 2278, 2650, 414, 834, 979],
 };
 const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = WEST_FRONTS.find((q) => q.id === id); if (!f || !f.faces.length) continue; const r = rowSpec(f, prev); prev = r; const n = id % ENAMEL.length; rows.push(f.faces.some((q) => Math.hypot(q[2] - q[0], q[3] - q[1]) > 16) ? { ...r.spec, enamels: [...ENAMEL.slice(n), ...ENAMEL.slice(0, n)] } : r.spec); } }
 
 /** street faces with their doors [s, width, shop kind], as rowdata.ts gives them for these ids */
 type Front = [number, number, number, number, [number, number, number][]];
-interface Tower { id: string; name: string; address: string; parts: TowerPart[]; gameId: number; storey: number; bay: number; wall: MatKey; tint: V3; seed: number; fronts: Front[]; min?: number }
+interface Tower { id: string; name: string; address: string; parts: TowerPart[]; gameId: number; storey: number; bay: number; wall: MatKey; tint: V3; seed: number; fronts: Front[]; kind?: Mass['kind']; others?: Mass[] }
 const SHOP = 5.6;
 function tower(t: Tower): BuildingSpec[] {
-  const masses: Mass[] = t.parts.map(([, h, ring]) => ({ h, ring, kind: 'deco' })), pts = t.parts.flatMap(([, , r]) => r), own = t.parts.find((p) => p[0] === t.gameId)![2];
+  const masses: Mass[] = t.parts.map(([, h, ring]) => ({ h, ring, kind: t.kind ?? 'deco' })), pts = t.parts.flatMap(([, , r]) => r), own = t.parts.find((p) => p[0] === t.gameId)![2];
   const bbox: BuildingSpec['bbox'] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
-  const walls = masses.flatMap((m) => massWalls(masses, m)), common = { name: t.name, address: t.address, gameId: t.gameId, bbox, collapse: 'faces' as const, seat: own, blades: [], reveal: 0.24, heads: 'lintel' as const, tint: { [t.wall]: t.tint, limestone_smooth: [0.72, 0.7, 0.68] as V3, shopfront: [0.7, 0.55, 0.5] as V3 } };
+  const walls = masses.flatMap((m) => massWalls([...masses, ...(t.others ?? [])], m)), common = { name: t.name, address: t.address, gameId: t.gameId, bbox, collapse: 'faces' as const, seat: own, blades: [], reveal: 0.24, heads: 'lintel' as const, tint: { [t.wall]: t.tint, limestone_smooth: [0.72, 0.7, 0.68] as V3, shopfront: [0.7, 0.55, 0.5] as V3 } };
   return [
     { ...common, id: t.id, floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: Math.max(...masses.map((m) => m.h)), faces: walls.map(({ a, b }): FaceSpec => ({ a, b, kind: 'street' })),
-      mass: { masses, storey: t.storey, bay: t.bay, seed: t.seed, wall: t.wall, above: SHOP, fronts: t.fronts.map(([a, b, c, d]) => [[a, b], [c, d]] as [P2, P2]) } },
+      mass: { masses, storey: t.storey, bay: t.bay, seed: t.seed, wall: t.wall, others: t.others, above: SHOP, fronts: t.fronts.map(([a, b, c, d]) => [[a, b], [c, d]] as [P2, P2]) } },
     { ...common, id: `${t.id}_street`, floors: [{ kind: 'shop', h: SHOP - 0.5, mat: 'limestone_smooth', courseAbove: 0.25, trim: 'limestone_smooth' }], cornice: { h: 0.5, proj: 0.38, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, crown: 'corbel', roofH: SHOP,
       faces: t.fronts.map(([a, b, c, d, doors]): FaceSpec => { const L = Math.hypot(c - a, d - b); return { a: [a, b], b: [c, d], kind: 'street', bay: 4.2, margin: Math.min(0.5, L * 0.06), shopBay: L < 6 ? L : 4.3, hipA: true, hipB: true, doors: doors.map(([s, w, kindId]) => ({ s, w: Math.max(0.95, w), kindId: kindId || undefined })) }; }) },
   ];
 }
+const box = ([, x0, x1, z0, z1, , h]: (typeof STEPS)[number]): Mass => ({ h, ring: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], kind: 'office' }), part = ([, h, ring]: TowerPart): Mass => ({ h, ring, kind: 'office' });
 const towers = [
+  // the 33rd St side of 112 W 34th (1954) and the 1960 block beside it: pale brick stepping back from the street; w34.ts draws the front on 34th
+  tower({ id: 'back112', name: '112 West 34th Street, 33rd St side', address: '111 West 33rd Street', parts: BACK_112, gameId: 5335, storey: 3.65, bay: 3.35, wall: 'brick_paint', tint: [1.45, 1.75, 3.0], seed: 112, kind: 'office', others: [...STEPS.map(box), ...W33_130.map(part)], fronts: [
+    [-460.73, -832.01, -414.49, -832.06, [[8, 0.95, 6], [23, 1.6, 13], [38, 0.95, 4]]], [-414.49, -832.06, -391.94, -832.09, [[11, 0.95, 11]]]] }),
+  tower({ id: 'w33_130', name: '130 West 34th Street, 33rd St side', address: '125 West 33rd Street', parts: W33_130, gameId: 5350, storey: 3.6, bay: 3.1, wall: 'brick_paint', tint: [0.95, 1.12, 1.7], seed: 130, kind: 'office', others: BACK_112.map(part), fronts: [
+    [-498.52, -831.97, -475.65, -832, [[6, 1.6, 13], [17, 0.95, 10]]], [-475.65, -832, -460.73, -832.01, [[7, 0.95, 5]]]] }),
   tower({ id: 'nelson', name: 'Nelson Tower', address: '450 Seventh Avenue', parts: NELSON, gameId: 4731, storey: 3.72, bay: 2.9, wall: 'terracotta_buff', tint: [0.78, 0.72, 0.62], seed: 450, fronts: [
     [-659.42, -922.92, -639.15, -922.94, [[6.84, 1.6, 13], [16.7, 0.95, 0]]], [-621.5, -934.72, -621.59, -967.56, [[28.73, 0.95, 4], [17.34, 0.95, 11]]]] }),
   tower({ id: 'newyorker', name: 'Hotel New Yorker', address: '481 Eighth Avenue', parts: NEW_YORKER, gameId: 4798, storey: 3.15, bay: 2.55, wall: 'terracotta_buff', tint: [0.6, 0.5, 0.36], seed: 481, fronts: [

@@ -13,7 +13,7 @@ import { letters } from './props';
 type P2 = [number, number];
 export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
-export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][] }
+export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** blocks another front draws: they only hide the walls against them */ others?: Mass[] }
 
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const area = (r: P2[]) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
@@ -170,7 +170,7 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
   const S = spec.mass!; let n = 0;
   k.heightGrime = (y) => (y < 2.4 ? 0.7 + 0.125 * Math.max(0, y) : 1); // the street's splash and hands
   for (const m of S.masses) {
-    for (const w0 of massWalls(S.masses, m)) {
+    for (const w0 of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
       let w = w0; k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr;
       if (S.above && w.from < S.above) {
         const c: P2 = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); w = { ...w, from: S.above };
@@ -201,7 +201,7 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
 export function massShadow(k: Kit, spec: BuildingSpec, oy: number) {
   const S = spec.mass!;
   for (const m of S.masses) {
-    for (const w of massWalls(S.masses, m)) {
+    for (const w of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
       const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); if (L < 0.3) continue; k.f = fr;
       k.wall('shadow', 0.06, L - 0.06, w.from < 1 ? -3 : w.from - 0.3, m.h - 0.1, -0.5); k.box('shadow', 0.02, L - 0.02, m.h - 0.5, m.h + 0.45, -0.5, 0.3, ['back', 'left', 'right']);
     }
