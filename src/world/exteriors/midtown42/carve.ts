@@ -16,7 +16,10 @@ export function body(k: Kit, m: MatKey, p: number[][], n: number, sub: number, f
     let u = cr(Math.abs(t[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1], t); const l = Math.hypot(...u) || 1; u = [u[0] / l, u[1] / l, u[2] / l]; const w = cr(t, u), P = A[Math.max(0, i - 1)], Q = A[Math.min(A.length - 1, i + 1)], len = Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]) || 1, dr = (Q[3] + Q[4] - P[3] - P[4]) / (2 * len);
     for (let j = 0; j <= n; j++) { const h = (j / n) * 2 * Math.PI, c = Math.cos(h), z = Math.sin(h), O = (x: number) => u[x] * c * at[3] + w[x] * z * at[4]; let N: V3 = [0, 1, 2].map((x) => u[x] * c * at[4] + w[x] * z * at[3]) as V3; const nl = Math.hypot(...N) || 1; N = N.map((v, x) => v / nl - t[x] * dr) as V3; const l2 = Math.hypot(...N) || 1; N = N.map((v) => v / l2) as V3;
       const soot = g * (0.62 + 0.38 * Math.max(0, N[1] + 0.25)); B.p.push(...k.w(at[0] + O(0), Math.max(floor, at[1] + O(1)), at[2] + O(2))); B.n.push(...k.wd(...N)); B.uv.push(h, i); B.c.push(col[0] * soot, col[1] * soot, col[2] * soot); } });
-  for (let i = 0; i + 1 < A.length; i++) for (let j = 0; j < n; j++) { const a = v0 + i * (n + 1) + j, b = a + n + 1; B.idx.push(a, a + 1, b + 1, a, b + 1, b); }
+  // where a body bends tighter than it is thick its inner side folds back on itself, buried in the flesh: those faces are never seen and are left out
+  const tri = (x: number, y: number, z: number) => { const at = (i: number, e: number) => B.p[i * 3 + e], u = [0, 1, 2].map((e) => at(y, e) - at(x, e)), v = [0, 1, 2].map((e) => at(z, e) - at(x, e)), c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c); if (l < 1e-7) return;
+    if ([0, 1, 2].reduce((q, e) => q + c[e] * (B.n[x * 3 + e] + B.n[y * 3 + e] + B.n[z * 3 + e]), 0) / (3 * l) > 0) B.idx.push(x, y, z); };
+  for (let i = 0; i + 1 < A.length; i++) for (let j = 0; j < n; j++) { const a = v0 + i * (n + 1) + j, b = a + n + 1; tri(a, a + 1, b + 1); tri(a, b + 1, b); }
 }
 /** a rectangle or an arch-topped opening a wall's blocks keep clear of */
 export interface Clear { s0: number; s1: number; y0: number; y1: number; arch?: boolean }

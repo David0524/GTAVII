@@ -1,5 +1,5 @@
 // (shape only: no game light, no textures) quick look at a kit building in plain three.js: prev.ts <id> <lod> <out.png> <cam x,y,z> <target x,y,z> [fov]
-import fs from 'node:fs'; import { chromium } from 'playwright'; import * as esbuild from 'esbuild';
+import { chromium } from 'playwright'; import * as esbuild from 'esbuild';
 import { buildHeroBuilding } from '../../src/world/exteriors/facade'; import { HERO_BUILDINGS } from '../../src/world/exteriors/buildings';
 (async () => { const [ids, lod, out, cam, to, fov = '45'] = process.argv.slice(2); const M: any[] = [];
 const COL: Record<string, number[]> = { limestone_smooth: [0.5, 0.48, 0.44], limestone: [0.5, 0.48, 0.44], glass: [0.06, 0.07, 0.09], globe: [0.6, 0.6, 0.6], roofkit: [1, 1, 1], brick: [0.35, 0.2, 0.15], sash: [0.1, 0.09, 0.07], stone: [0.4, 0.38, 0.35], terracotta_buff: [0.5, 0.45, 0.36] };

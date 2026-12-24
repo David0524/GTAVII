@@ -17,6 +17,6 @@ test('no one-sided triangle is wound against its normal (it would be invisible f
     const A = buildHeroBuilding(HERO_BUILDINGS[id], 0, { lod, night: true, seed: 7 }).kit.finish();
     for (const [m, a] of Object.entries(A) as [MatKey, Arrays][]) { if (EXT_MATS[m].doubleSide || m === 'pavespill') continue; const P = a.position, N = a.normal, I = a.index;
       for (let i = 0; i < I.length; i += 3) { const [x, y, z] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3], u = [0, 1, 2].map((j) => P[y + j] - P[x + j]), v = [0, 1, 2].map((j) => P[z + j] - P[x + j]), c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c);
-        if (l > 1e-6) assert.ok((c[0] * N[x] + c[1] * N[x + 1] + c[2] * N[x + 2]) / l > -0.05, `${id} LOD${lod} ${m} near ${[0, 1, 2].map((j) => P[x + j].toFixed(1)).join(', ')}`); } }
+        if (l > 1e-6) assert.ok([0, 1, 2].reduce((q, j) => q + c[j] * (N[x + j] + N[y + j] + N[z + j]), 0) / (3 * l) > -0.05, /* the mean of its corners' normals: on a carved, smooth-shaded figure one corner alone may lean away */ `${id} LOD${lod} ${m} near ${[0, 1, 2].map((j) => P[x + j].toFixed(1)).join(', ')}`); } }
   }
 });
