@@ -27,6 +27,8 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [787](787.md) | Seventh to Eighth Avenue, W 37th to W 38th: whole block | 17 | 0 | 3 | 14 | 0 | 0 | 5 | 0 |
 | [788](788.md) | Seventh to Eighth Avenue, W 38th to W 39th: whole block | 25 | 0 | 2 | 21 | 0 | 2 | 8 | 0 |
 | [789](789.md) | Seventh to Eighth Avenue, W 39th to W 40th: whole block | 23 | 0 | 7 | 15 | 1 | 0 | 10 | 0 |
+| [803](803.md) | Sixth to Seventh Avenue, W 27th to W 28th (flower market, south side): whole block | 39 | 0 | 0 | 39 | 0 | 0 | 31 | 0 |
+| [804](804.md) | Sixth to Seventh Avenue, W 28th to W 29th (flower market, north side): whole block | 38 | 0 | 0 | 37 | 1 | 0 | 28 | 0 |
 | [808](808.md) | Sixth to Seventh Avenue, W 32nd to W 33rd: the hotel | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
 | [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: Seventh, W 34th, part of W 33rd | 20 | 0 | 1 | 19 | 0 | 0 | 18 | 0 |
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: Seventh Avenue side | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -35,12 +37,13 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [813](813.md) | Seventh Avenue to Broadway, W 37th to W 38th: the avenues | 4 | 0 | 2 | 2 | 0 | 0 | 1 | 0 |
 | [814](814.md) | Seventh Avenue to Broadway, W 38th to W 39th: whole block | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [815](815.md) | Seventh Avenue to Broadway, W 39th to W 40th: whole block | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
-| **All** | | **409** | 25 | 70 | 298 | 8 | 8 | 245 | 0 |
+| [829](829.md) | Broadway to Sixth Avenue, W 27th to W 28th: whole block | 26 | 0 | 0 | 26 | 0 | 0 | 19 | 0 |
+| **All** | | **512** | 25 | 70 | 400 | 9 | 8 | 323 | 0 |
 
 ## Checked by the lead
 
 Blocks 755, 758, 761, 781, 783, 784, 808, 809, 810, 1013 and 1032: written by the lead from the pictures.
-Blocks 736, 737, 759, 760, 762, 763, 785 to 789, 811 to 815 and 1012: collected by helpers; the lead compared 133 of 308 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
+Blocks 736, 737, 759, 760, 762, 763, 785 to 789, 803, 804, 811 to 815, 829 and 1012: collected by helpers; the lead compared 236 of 411 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
 Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.
 
 "Missing" is said only after a look at the map itself (tools/research/game_at.py): on 2026-12-24 eighteen such verdicts were withdrawn, because the map has a building there that only lacks a front of its own.

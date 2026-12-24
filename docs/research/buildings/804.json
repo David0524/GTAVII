@@ -1,0 +1,1531 @@
+[
+ {
+  "lot": {
+   "1974": "1-804-8",
+   "today": "1-804-8"
+  },
+  "gameId": 3197,
+  "address": "151 West 28th Street",
+  "name": null,
+  "built": "1922 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "11 or 12 (counted roughly; city record says 9)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "all": "Light masonry loft: two-story base with wide windows and a cornice, shaft of triple windows between thin piers with dark spandrels."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count; whether the photo's subject is all on this lot"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 7 stories. The photo shows about 11 or 12.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-10",
+   "today": "1-804-7501"
+  },
+  "gameId": 3957,
+  "address": "149 West 28th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Commercial over shop",
+  "front": {
+   "all": "White faced modern-looking front, 3 upper floors of paired wide windows, shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Date of the white front"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 3 stories. Real: 4, with a white front.",
+  "grade": 2,
+  "visibility": 0.006,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-11",
+   "today": "1-804-11"
+  },
+  "gameId": 1634,
+  "address": "145-147 West 28th Street",
+  "name": null,
+  "built": "1913 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 12 (counted roughly)",
+  "footprint": null,
+  "use": "Lofts over fur shops",
+  "front": {
+   "all": "Loft in light masonry: thin light piers, very wide dark windows, 2 wide bays, long awning over the shops. 145 and 141 look alike."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s awning: Steven Corn Furs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 11 stories and 3 bays. The photo shows 2 wide bays in a light grid.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-13",
+   "today": "1-804-13"
+  },
+  "gameId": 1373,
+  "address": "141-143 West 28th Street",
+  "name": null,
+  "built": "1913 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 12 (counted roughly)",
+  "footprint": null,
+  "use": "Lofts over fur shops",
+  "front": {
+   "all": "Loft in light masonry: thin light piers, very wide dark windows, 2 wide bays, long awning over the shops. 145 and 141 look alike."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s awning: Steven Corn Furs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 11 stories and 4 bays. The photo shows 2 wide bays in a light grid.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-15",
+   "today": "1-804-15"
+  },
+  "gameId": 1956,
+  "address": "139 West 28th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Tan brick tenement, 4 bays, stone lintels and band courses, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 4 stories, 3 bays. Real: 5 stories, 4 bays.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-16",
+   "today": "1-804-16"
+  },
+  "gameId": 3064,
+  "address": "137 West 28th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "at least 3; a fourth level at the top is cut off",
+  "footprint": null,
+  "use": "Commercial over shop",
+  "front": {
+   "all": "Narrow brick front with two floors of very wide studio windows, a stepped top with small windows, shop with a white awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height above floor 3"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 2 stories. Real: at least 3 full floors.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-17",
+   "today": "1-804-17"
+  },
+  "gameId": 410,
+  "address": "135 West 28th Street",
+  "name": null,
+  "built": "1916 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Tan brick tenement, fire escape, bracketed cornice, shops."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 4 stories. Real: 5.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-18",
+   "today": "1-804-18"
+  },
+  "gameId": 133,
+  "address": "131-133 West 28th Street",
+  "name": null,
+  "built": "1909 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "all": "White terracotta loft: ground arcade of 5 round arches, small pediment over floor 2, floors 3 to 6 with grouped windows, arched top floor, rich cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 6 stories, 6 bays in brick. Real: 7 stories, 5 bays, white terracotta with arches at base and top.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-20",
+   "today": "1-804-20"
+  },
+  "gameId": 3967,
+  "address": "129 West 28th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Florist or plant dealer",
+  "front": {
+   "all": "Two-story house front in green painted wood or metal: a wide bay of windows on floor 2 under a cornice, shop below; potted shrubs and trees for sale cover the sidewalk."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Lot later merged into an 18-story building (2008).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 20",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "Game draws a 10-story loft here. A 2-story green front stood here.",
+  "grade": 1,
+  "visibility": 0.024,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-21",
+   "today": "1-804-20"
+  },
+  "gameId": 3967,
+  "address": "127 West 28th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Florist supplies",
+  "front": {
+   "all": "Two stories: a band of windows on floor 2 with a large white name board above, striped awning over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Arthur Robbins. Lot later merged into lot 20.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 21",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "Game draws a 10-story loft here. A 2-story shop building stood here.",
+  "grade": 1,
+  "visibility": 0.024,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-22",
+   "today": "1-804-22"
+  },
+  "gameId": null,
+  "address": "123-125 West 28th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "at least 5 (top cut off by the frame)",
+  "footprint": null,
+  "use": "Shops and upper floors",
+  "front": {
+   "all": "White painted brick with stone bands, 7 windows across (paired at both ends), a slightly raised middle with small gables, long white sign over the shops."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Admor, typewriters and calculators, sales and rentals.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Full height"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The game has no building between x -437 and -452. A white building of at least 5 stories stood here.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-24",
+   "today": "1-804-24"
+  },
+  "gameId": 412,
+  "address": "121 West 28th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Commercial over shop",
+  "front": {
+   "all": "Red brick row building, 3 bays, stone lintels, dark cornice, shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Hervar Inc.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 24",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "4 stories as in the game, but a plain 3-bay front without a fire escape, not three stepped parts with fire escapes.",
+  "grade": 2,
+  "visibility": 0.045,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-26",
+   "today": "1-804-26"
+  },
+  "gameId": 5123,
+  "address": "117 West 28th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Commercial over shop",
+  "front": {
+   "all": "White two-story shop front with a wide floor 2 window and awning; darker upper floors behind and above it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 26",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the upper two floors belong to this lot (city record says 4)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 2 stories. The photos show 4, with a white two-story front.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-27",
+   "today": "1-804-27"
+  },
+  "gameId": 1619,
+  "address": "115 West 28th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Loft over shop",
+  "front": {
+   "all": "Dark brick loft, 3 floors of wide windows, plain cornice, shop with awning; no fire escape seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 27",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "4 stories as in the game, but wide loft windows and no fire escape, not 2 painted bays with one.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-28",
+   "today": "1-804-7502"
+  },
+  "gameId": "3486, 5122",
+  "address": "107-113 West 28th Street (one front over 1974 lots 28 to 31)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "all": "One long dark red brick loft, 4 stories: piers with light stone bands, very wide windows with metal spandrels, heavy cornice, awnings along the whole shop floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Today listed as 7 stories.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 29",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Lot limits between this front and 105"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws fronts of 6 and 5 stories. Real: one 4-story loft.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-32",
+   "today": "1-804-32"
+  },
+  "gameId": 363,
+  "address": "105 West 28th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Loft over shop",
+  "front": {
+   "all": "Brick loft with light stone bands, one wide bay of triple windows per floor, cornice, roof structure behind, awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 32",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Where 105 ends"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "4 stories as in the game, but one wide bay between banded piers, not 7 bays. A narrow 4-story front stands beside it.",
+  "grade": 2,
+  "visibility": 0.017,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-33",
+   "today": "1-804-33"
+  },
+  "gameId": 584,
+  "address": "103 West 28th Street",
+  "name": null,
+  "built": "1933 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Commercial over shop",
+  "front": {
+   "all": "Orange-tan brick, 2 bays of paired white-framed windows on floors 2 and 3, parapet, shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop sign, partly read as Chasse.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 33",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "3 stories and 2 bays as in the game, but unpainted orange brick, not painted brick.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-34",
+   "today": "1-804-34"
+  },
+  "gameId": null,
+  "address": "815-817 Sixth Avenue, corner of W 28th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "at least 3 (top cut off by the frame)",
+  "footprint": null,
+  "use": "Coffee shop and shops",
+  "front": {
+   "all": "Dark brown brick corner building with wide triple windows, brick piers, shop signs around the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: Tony's Coffee Shop; hairstyling.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "LPC designation report LP-2627, 49 West 28th Street (2019): flower district history of W 28th Street",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2627.pdf",
+    "page": "flower district section"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Full height"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The game has no building at this corner. A brick building of at least 3 stories stood here.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-36",
+   "today": "1-804-36"
+  },
+  "gameId": 875,
+  "address": "819 Sixth Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Pale brick or painted tenement, one of a matching pair, fire escape, cornice, shops with large projecting signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 36",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 4 stories. The photo shows 5.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-37",
+   "today": "1-804-37"
+  },
+  "gameId": 2210,
+  "address": "821 Sixth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Pale brick or painted tenement, one of a matching pair, fire escape, cornice, shops with large projecting signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 37",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 4 stories. The photo shows 5.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-38",
+   "today": "1-804-38"
+  },
+  "gameId": 2403,
+  "address": "823 Sixth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 (city tax record; no photo)",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "No tax photograph found."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "No photograph of this front was found.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-804-39",
+   "today": "1-804-39"
+  },
+  "gameId": 1078,
+  "address": "825 Sixth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Hardware and glass shop",
+  "front": {
+   "all": "Ground-floor hardware and glass shop, a glazed floor 2, and above them a tall blank white wall carrying painted or mounted signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: hardware, paint.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 39",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the blank wall is this building's own front or a side wall behind it (city record says 4 stories)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 3 stories with windows. The photo shows 2 floors of windows under a blank sign wall.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-804-40",
+   "today": "1-804-40"
+  },
+  "gameId": 1989,
+  "address": "827-829 Sixth Avenue",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Commercial over shops",
+  "front": {
+   "all": "Dark red brick, 4 stories, shops below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 40",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Bay count"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 3 stories. The photo shows 4.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-42",
+   "today": "1-804-42"
+  },
+  "gameId": 3040,
+  "address": "831 Sixth Avenue, corner of W 29th",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Florist with upper floors",
+  "front": {
+   "all": "White painted brick corner building with plain lintels, cornice, fire escape on W 29th; a two-story glass florist showroom at the corner and along the shop floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: florist, plant rental and delivery, tropical plants.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 42",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 3 stories in limestone and terracotta. Real: 4 stories in white painted brick with a glass florist front.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-43",
+   "today": "1-804-43"
+  },
+  "gameId": 40,
+  "address": "102 West 29th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Commercial over shop",
+  "front": {
+   "all": "Gray-cream masonry, 3 bays, stone lintels and bands, cornice, dark shop front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s Sony sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "5 stories as in the game, but 3 bays, not 2, and no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-44",
+   "today": "1-804-44"
+  },
+  "gameId": 2423,
+  "address": "104-112 West 29th Street",
+  "name": null,
+  "built": "1923 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not fully countable)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "all": "Large loft in light tan brick or terracotta with piers and grouped windows over a darker shop base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count and wall material"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Game draws 11 stories in limestone; the photo does not allow a sure count.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-49",
+   "today": "1-804-49"
+  },
+  "gameId": "602, 663, 2414",
+  "address": "114-120 West 29th Street",
+  "name": null,
+  "built": "1912 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "The photo shows narrow neighboring fronts of 5 and more stories, one with a fire escape and one with very large windows; which part is this lot is not clear."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 49",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Which front belongs to lot 49"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The photo does not settle which front is this lot.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-53",
+   "today": "1-804-53"
+  },
+  "gameId": 1422,
+  "address": "122 West 29th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Loft over shop",
+  "front": {
+   "all": "Narrow gray stone or terracotta front, one wide bay per floor in a molded frame, fire escape, shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 53",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "4 stories as in the game, but one wide framed bay with a fire escape, not 2 brick bays.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-54",
+   "today": "1-804-54"
+  },
+  "gameId": null,
+  "address": "124-126 West 29th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Open parking lot."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Tower built 2006.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0054.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 54",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether this lot was already cleared in 1974"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The lot is open in the 1980s photo and the game draws nothing on it.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-57",
+   "today": "1-804-57"
+  },
+  "gameId": 2032,
+  "address": "130 West 29th Street",
+  "name": null,
+  "built": "1914 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "all": "Tall loft; the photo is nearly black."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 57",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The photo is too dark to compare.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-59",
+   "today": "1-804-59"
+  },
+  "gameId": 1273,
+  "address": "134-140 West 29th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not fully countable)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "all": "Tan brick or terracotta loft over a banded stone base with a cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 59",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "Game draws 12 stories in limestone; the photo does not allow a sure count.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-63",
+   "today": "1-804-63"
+  },
+  "gameId": 2540,
+  "address": "142 West 29th Street",
+  "name": null,
+  "built": "1929 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Commercial",
+  "front": {
+   "all": "Two tall stories: dark front with a wide band of windows on floor 2 and a toothed crest along the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether this front was on in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "2 stories as in the game, but a dark ribbon-window front, not 3 painted brick bays.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-67",
+   "today": "1-804-67"
+  },
+  "gameId": 788,
+  "address": "146-152 West 29th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not fully countable)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "all": "Loft with wide windows between tan piers, two-story base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "Game draws 12 stories in brick; the photo does not allow a sure count.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-68",
+   "today": "1-804-68"
+  },
+  "gameId": 3139,
+  "address": "154 West 29th Street",
+  "name": null,
+  "built": "1915 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Restaurant and upper floor",
+  "front": {
+   "all": "Tan brick, 3 window bays on floor 2, tall parapet with ornament panels, restaurant below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "2 stories as in the game, but 3 bays, not 2.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-69",
+   "today": "1-804-69"
+  },
+  "gameId": 567,
+  "address": "156 West 29th Street",
+  "name": null,
+  "built": "1915 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Commercial over coffee shop",
+  "front": {
+   "all": "Tan brick, 2 wide bays in a brick frame, low shaped parapet, coffee shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "City record says 4 stories"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game draws 4 stories with a fire escape. Real: 3 stories, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-71",
+   "today": "1-804-71"
+  },
+  "gameId": 1750,
+  "address": "158-160 West 29th Street",
+  "name": null,
+  "built": "1912 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not fully countable)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "all": "Loft with wide windows between pale piers, two-story base with cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 71",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "Game draws 11 stories; the photo does not allow a sure count.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-171",
+   "today": "1-804-171"
+  },
+  "gameId": null,
+  "address": "West 29th Street, 2-foot strip beside 319 Seventh Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Freight entrance",
+  "front": {
+   "all": "Freight entrance bay of the big light stone building on Seventh Avenue: a door under a lintel lettered as a freight entrance, one small arched window above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0171.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 171",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "A 2-foot lot; its front is part of the Seventh Avenue building.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-804-1",
+   "today": "1-804-1"
+  },
+  "gameId": 2291,
+  "address": "319 Seventh Avenue (319-333), W 28th to W 29th",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "21 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Offices and lofts",
+  "front": {
+   "all": "Tan-gray brick setback tower over a base with light stone piers."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00804/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 804 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "LPC designation report LP-2627, 49 West 28th Street (2019): flower district history of W 28th Street",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2627.pdf",
+    "page": "flower district section"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "Stories and bays cannot be counted in the photo.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]
