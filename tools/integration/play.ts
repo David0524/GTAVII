@@ -27,6 +27,8 @@ const browser = await chromium.launch({ args: GPU
 const page = await browser.newPage({ viewport: { width: +(opt.w ?? 480), height: +(opt.h ?? 270) } });
 page.setDefaultTimeout(BUDGET);
 const seen = new Set<string>();
+// how many of the new building fronts near the camera are really in, and how many still stand as plain shells
+const fronts = async (when: string) => say(`fronts ${when}: ${await page.evaluate(() => { const T = (window as any).__T74, H = T.world?.heroes; if (!H) return 'no heroes'; const all = [...H.heroes.values()], c = T.camera.position, d = (h: any) => { const b = h.box ?? H.boxOf(h.id); return Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[1]), Math.max(b[2] - c.z, 0, c.z - b[3])); }; const near = all.filter((h) => d(h) < 120); return `${near.filter((h) => H.heroIds.has(h.id)).length} of ${near.length} within 120 m, ${H.heroIds.size} of ${all.length} in all, frames drawn ${T.drawnFrames}, near street ${JSON.stringify(T.nearStreet?.last ?? null)}`; }).catch((e) => String(e).slice(0, 120))}`);
 page.on('pageerror', (e) => { fail.push(`page error: ${e.message.slice(0, 300)}`); });
 page.on('console', (m) => { const t = m.text(); if (/GL_INVALID|Device Lost|castReady did not resolve/i.test(t)) fail.push(`console: ${t.slice(0, 300)}`); if ((m.type() === 'error' || m.type() === 'warning') && !/404/.test(t) && !seen.has(t.slice(0, 80))) { seen.add(t.slice(0, 80)); say(`  ${m.type()}: ${t.slice(0, 260)}`); } });
 await page.addInitScript('globalThis.__name = (f) => f;');
@@ -58,7 +60,7 @@ try {
     await page.waitForTimeout(4000);
     const m = await ask<{ ready: boolean; opening: boolean; screen: string }>(`(() => { const m = __T74.load.marks.map((x) => x[0]); return { ready: m.includes('castReady:ready'), opening: m.includes('cutscene') || m.includes('ui:play') || m.includes('playable'), screen: __T74.screen }; })()`);
     if (!m) { say('main thread busy'); continue; }
-    if (!opened && m.ready && m.opening) { opened = true; res.openingS = Math.round((Date.now() - t1) / 1000); say(`opening after ${res.openingS} s`); await shot('opening', 30); }
+    if (!opened && m.ready && m.opening) { opened = true; res.openingS = Math.round((Date.now() - t1) / 1000); say(`opening after ${res.openingS} s`); await fronts('at the opening'); await shot('opening', 30); }
     if (!opened) continue;
     last = await ask(`(() => { const T = __T74, named = []; T.scene.traverse((o) => { const k = /^character:(char\\.[\\w.-]+)/.exec(o.name || ''); if (k) { let v = true; for (let q = o; q; q = q.parent) v = v && q.visible; named.push(k[1] + (v ? '' : ' (hidden)')); } });
       if (T.screen === 'cutscene') { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch {} window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }
@@ -68,7 +70,7 @@ try {
   if (!opened) fail.push('never reached the opening'); else if (!played) fail.push(`never reached play (screen ${last?.screen})`);
   if (played) {
     const f0 = await ask<number>('__T74.drawnFrames') ?? 0; await page.waitForFunction(`__T74.drawnFrames >= ${f0 + 12}`, undefined, { timeout: 600_000, polling: 1000 }).catch(() => fail.push('fewer than 12 frames drawn in 10 min of play'));
-    await shot('play'); say(`play: ${JSON.stringify(last)}`);
+    await fronts('at control'); await shot('play'); await fronts('after the picture'); say(`play: ${JSON.stringify(last)}`);
     if (!last!.named.includes('char.carl_mayhew')) fail.push('no companion (char.carl_mayhew) in the scene 240 s into play');
     if (last!.standIn && last!.standIn !== 0) fail.push(`stand-in body seen: ${JSON.stringify(last!.standIn)}`);
     if (last!.guard) fail.push(`${last!.guard} caught frame errors: ${await ask('JSON.stringify([...__T74.frameGuard.errors].slice(0, 5))')}`);
