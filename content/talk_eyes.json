@@ -1249,6 +1249,13 @@
     "l2": "other"
    }
   },
+  "dlg.amb_street_lost_cutdown": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.amb_street_lost_doublebill": {
    "to": {
     "l1": "other",
@@ -1301,6 +1308,13 @@
     "l2": "other"
    }
   },
+  "dlg.amb_street_lost_jobs": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.amb_street_lost_liner": {
    "to": {
     "l1": "npc.holiday_stroller",
@@ -1308,10 +1322,24 @@
     "l3": "npc.holiday_stroller"
    }
   },
+  "dlg.amb_street_lost_lot": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.amb_street_lost_magazines": {
    "to": {
     "l1": "other",
     "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_model": {
+   "to": {
+    "l1": "npc.garment_cutter",
+    "l2": "npc.office_lunch_crowd",
+    "l3": "npc.garment_cutter"
    }
   },
   "dlg.amb_street_lost_operator": {
@@ -1328,10 +1356,31 @@
     "l3": "other"
    }
   },
+  "dlg.amb_street_lost_quiet": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.amb_street_lost_rooms": {
    "to": {
     "l1": "other",
     "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_sausage": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_snapshots": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
    }
   },
   "dlg.amb_street_lost_tokens": {
@@ -1353,6 +1402,13 @@
     "l1": "npc.office_lunch_crowd",
     "l2": "npc.evening_commuter",
     "l3": "npc.office_lunch_crowd"
+   }
+  },
+  "dlg.amb_street_lost_yorkroom": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
    }
   },
   "dlg.amb_street_ms_actuary": {

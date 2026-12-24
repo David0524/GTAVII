@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_jobs",
+  "context": "Two people reading the cards outside the employment agency.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hk_tenant",
+      "emotion": "reading",
+      "text": "Dishwasher, days. Dishwasher, nights. Dishwasher, must be cheerful.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hk_tenant",
+      "emotion": "considering",
+      "text": "What's cheerful pay?",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.hk_tenant",
+      "emotion": "reading",
+      "text": "Same.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}
