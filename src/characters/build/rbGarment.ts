@@ -11,6 +11,7 @@
  *      normal, and the push is smoothed over the garment so it never creases.
  * The fitted mesh is a third skinned draw with its own textured material (colour, normal, roughness).
  */
+import { beltParts, sizeBuckle, type BeltLook } from './belt';
 import { releaseAfterUpload } from '../render/releaseTexture';
 import { SLICE_MS, runToEnd } from '../slice';
 import { fastTangentsSteps } from '../render/tangents';
@@ -231,10 +232,12 @@ export function resetGarmentMaterials() { MAT = new Map(); }
 /** colour: the outfit's colour per tint slot (kits are then coloured from the outfit; null keeps the texture's colour) */
 export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null) { return runToEnd(garmentMeshSteps(g, fit, lift, skeleton, bindMatrix, colour, pattern)); }
 /** garmentMesh sliced for the staged build (slice.ts) */
-export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null): Generator<void, THREE.SkinnedMesh> {
+export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null, /** belt and buckle (build/belt.ts); null: as modelled */ belt?: BeltLook | null): Generator<void, THREE.SkinnedMesh> {
   let t0 = performance.now();
   const n = fit.pos.length / 3;
-  const pos = Float32Array.from(fit.pos); for (let v = 0; v < n; v++) pos[v * 3 + 1] += lift;
+  const pos = Float32Array.from(fit.pos), bp = belt ? beltParts(g) : null, cloth = bp && belt!.cloth && g.slot ? g.slot.indexOf(belt!.cloth) : -1;
+  if (bp && belt!.buckle) sizeBuckle(bp, pos, belt!.size);
+  for (let v = 0; v < n; v++) pos[v * 3 + 1] += lift;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(fit.nrm, 3));
@@ -245,7 +248,8 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
   // a kit's tie (slot 5) only when the outfit wears one (colour(5) null and no own colours = no tie)
   const noTie = !!(colour && g.slot && !colour(5)); // (nor braces, slot 6)
   const off = new Set<number>(colour && g.slot ? [5, 6].filter((s) => !colour(s)) : []);
-  const I = fit.idx ?? g.idx;
+  let I = fit.idx ?? g.idx;
+  if (bp && !belt!.buckle) { const out: number[] = []; for (let i = 0; i < I.length; i += 3) if (bp[I[i]] !== 2) out.push(I[i], I[i + 1], I[i + 2]); I = n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); }
   geo.setIndex(new THREE.BufferAttribute(off.size && (noTie || g.slot!.includes(6)) ? (() => { const out: number[] = []; for (let i = 0; i < I.length; i += 3) if (!off.has(g.slot![I[i]]) && !off.has(g.slot![I[i + 1]]) && !off.has(g.slot![I[i + 2]])) out.push(I[i], I[i + 1], I[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : n < 65536 && fit.idx ? Uint16Array.from(I) : I, 1));
   // the lapel reads in close-up: its facing a touch lighter, and its free outer edge darker (the shadow a
   // real lapel's thickness casts on the front). Outer edge = lapel-island boundary not shared with the front.
@@ -267,6 +271,7 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
     const gc = new Float32Array(n * 4), gp = new Float32Array(n * 3), cache = new Map<number, [number, number, number] | null>(), pcache = new Map<number, { id: number; c2: [number, number, number] } | null>();
     for (let v = 0; v < n; v++) {
       if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+      if (bp?.[v]) { const c = bp[v] === 1 ? belt!.band : belt!.buckle ?? belt!.band; gc[v * 4] = c[0]; gc[v * 4 + 1] = c[1]; gc[v * 4 + 2] = c[2]; gc[v * 4 + 3] = 1; continue; }
       const k = g.slot[v]; if (!cache.has(k)) cache.set(k, colour ? colour(k) : null);
       const c = cache.get(k);
       if (c) {
@@ -284,11 +289,12 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
     }
     geo.setAttribute('gcol', new THREE.BufferAttribute(gc, 4));
     geo.setAttribute('gpat', new THREE.BufferAttribute(gp, 3));
-    geo.setAttribute('gslot', new THREE.BufferAttribute(Float32Array.from(g.slot), 1));
+    // (a cloth band shines as its cloth does, not as leather)
+    geo.setAttribute('gslot', new THREE.BufferAttribute(cloth < 0 ? Float32Array.from(g.slot) : Float32Array.from(g.slot, (k, v) => (bp![v] === 1 ? belt!.cloth : k)), 1));
   }
   if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   if (g.fab && g.fab.length === n) {
-    geo.setAttribute('gfab', new THREE.BufferAttribute(Float32Array.from(g.fab), 1));
+    geo.setAttribute('gfab', new THREE.BufferAttribute(cloth < 0 ? Float32Array.from(g.fab) : Float32Array.from(g.fab, (k, v) => (bp![v] === 1 ? g.fab![cloth] : k)), 1));
     const cr = fit.crease ? Float32Array.from(fit.crease) : new Float32Array(n * 2);
     // cloth on the skirt bones has no knee or trouser-break folds (those are leg-joint creases)
     if (fit.skin) for (let v = 0; v < n; v++) { let sk = 0; for (let c = 0; c < 4; c++) if (fit.skin.sj[v * 4 + c] >= JOINTS.length) sk += fit.skin.sw[v * 4 + c]; cr[v * 2] *= 1 - sk; }
