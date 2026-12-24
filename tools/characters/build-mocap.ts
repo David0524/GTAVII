@@ -213,6 +213,31 @@ function firstStep(name: string, file: string): Out {
   console.log(name.padEnd(16), `${((n - 1) / FPS).toFixed(2)}s, ${dist[n - 1].toFixed(2)} m, ${lead} foot first, ends at ${speed(to).toFixed(2)} m/s, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm`);
   return { info: { name, src: `ACCAD ${file} ${from}-${to}`, duration: (n - 1) / FPS, frames: n, fps: FPS, loop: false, speed: +speed(to).toFixed(3), travel: [0, 0, +dist[n - 1].toFixed(3)], contacts: ival, natural: true, dist: dist.map((d) => +d.toFixed(4)) }, rot, pel: pq };
 }
+/**
+ * Up off the ground, face down to standing: a performer's own way from lying to a crouch, run on into their own way from a crouch to standing (their stand-up, or their
+ * crouching down played backward where they only did that). The hips start over the root, as our lying clips have them, and the feet end on it.
+ */
+function rise(name: string, who: string, stand: string, lie: [string, number, number], up: [string, number, number]): Out {
+  const RA = new Retargeter(rest, MAP_ACCAD), load = (f: string) => { const b = parseBvh(fs.readFileSync(path.join(ACCAD, `${who}_${f}.bvh`), 'utf8')); return RA.take(b, cal); }, cal = RA.calibrateAt(parseBvh(fs.readFileSync(path.join(ACCAD, `${who}_${stand}.bvh`), 'utf8')), 5), fps = 30;
+  type F = { W: THREE.Quaternion[]; p: THREE.Vector3; l: THREE.Vector3; r: THREE.Vector3 };
+  const cut = ([f, a, b]: [string, number, number]): F[] => { const T = load(f), n = Math.round(Math.abs(b - a) * fps); return Array.from({ length: n + 1 }, (_, i) => { const k = Math.min(T.frames - 1, Math.round((a + (Math.sign(b - a) * i) / fps) / T.dt)); return { W: T.world[k].map((q) => q.clone()), p: T.pelvis[k].clone(), l: T.ankle.l[k].clone(), r: T.ankle.r[k].clone() }; }); };
+  const move = (fs_: F[], turn: number, o: THREE.Vector3, to: THREE.Vector3) => { const q = new THREE.Quaternion().setFromAxisAngle(YAX, turn), at = (p: THREE.Vector3) => { const y = p.y; p.sub(o).setY(0).applyQuaternion(q).add(to); p.y = y; }; for (const f of fs_) { for (let j = 0; j < f.W.length; j++) f.W[j].premultiply(q); f.W[0].identity(); at(f.p); at(f.l); at(f.r); } }, mid = (f: F) => f.l.clone().add(f.r).multiplyScalar(0.5);
+  const A = cut(lie), B = cut(up), facing = (f: F) => { const v = new THREE.Vector3(0, 0, 1).applyQuaternion(f.W[JI.pelvis]); return Math.atan2(v.x, v.z); };
+  // the second take turned and set where the first ends, the seam faded over a third of a second
+  move(B, facing(A[A.length - 1]) - facing(B[0]), mid(B[0]), mid(A[A.length - 1])); const X = 10, body = A.slice(0, A.length - X), seam = Array.from({ length: X }, (_, i) => { const k = ease((i + 1) / (X + 1)), a = A[A.length - X + i], b = B[i]; return { W: a.W.map((q, j) => q.clone().slerp(b.W[j], k)), p: a.p.clone().lerp(b.p, k), l: a.l.clone().lerp(b.l, k), r: a.r.clone().lerp(b.r, k) }; }), S = [...body, ...seam, ...B.slice(X)], n = S.length, last = S[n - 1];
+  move(S, -facing(last), S[0].p.clone(), new THREE.Vector3()); const head = new THREE.Vector3(0, 1, 0).applyQuaternion(S[0].W[JI.spine_02]), off = Math.atan2(head.x, head.z), end = mid(last).setY(0), z0 = R.rest[JI.foot_l].z;
+  // what is left between where they got up and our root goes in while they rise; so does the turn, if they came up askew
+  for (let i = 0; i < n; i++) { const k = ease(Math.min(1, i / (n * 0.8))), f = S[i], back = new THREE.Quaternion().setFromAxisAngle(YAX, -off * (1 - k)); for (const p of [f.p, f.l, f.r]) { const y = p.y; p.setY(0).applyQuaternion(back).addScaledVector(end, -k); p.z += z0 * k; p.y = y; } for (let j = 1; j < f.W.length; j++) f.W[j].premultiply(back); }
+  // hands on the ground lie on it: the source's wrists hardly bend, and the fingers went through
+  const ground = Math.min(...R.rest.map((p) => p.y));
+  for (const f of S) for (const d of ['l', 'r'] as const) {
+    const pos = (j: number): THREE.Vector3 => (j === JI.pelvis ? f.p.clone() : pos(JOINTS[j].parent).add(R.off[j].clone().applyQuaternion(f.W[JOINTS[j].parent]))), h = JI[`hand_${d}`], w = pos(h).y - ground, v = R.off[JI[`middle_01_${d}`]].clone().normalize().applyQuaternion(f.W[h]), low = Math.asin(Math.max(-1, Math.min(1, -v.y))), may = Math.asin(Math.max(0, Math.min(1, (w - 0.02) / 0.19)));
+    if (low <= may) continue; const axis = new THREE.Vector3(v.z, 0, -v.x).normalize(), fix = new THREE.Quaternion().setFromAxisAngle(axis, -(low - may)); f.W[h].premultiply(fix); for (let j = h + 1; j < JOINTS.length; j++) if (new RegExp(`^(thumb|index|middle|ring|pinky)_.*_${d}$`).test(JOINTS[j].name)) f.W[j].premultiply(fix);
+  }
+  const { rot, pq, kneeMax, short } = encode(S.map((f) => f.W), S.map((f) => f.p), { l: S.map((f) => f.l), r: S.map((f) => f.r) }); for (let f = 0; f < n; f++) pq[f * 3 + 2] = Math.round((S[f].p.z - R.rest[JI.pelvis].z) * 1e4);
+  console.log(name.padEnd(16), `${((n - 1) / fps).toFixed(2)}s up from the ground, came ${end.length().toFixed(2)} m, askew ${(off * 57.3).toFixed(0)}, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm`);
+  return { info: { name, src: `ACCAD ${who}_${lie[0]} + ${up[0]}`, duration: (n - 1) / fps, frames: n, fps, loop: false, speed: 0, travel: [0, 0, 0], contacts: { l: [[0, 1]], r: [[0, 1]] }, natural: true }, rot, pel: pq };
+}
 function finish(spec: Spec, L: Loop): Out {
   const { W, pel, ank, m, N, v } = L, n = m * N, dist = v * n, speed = v * FPS;
   // clean feet: while the ankle rests it stays on one spot of the ground (the root moves over it at the clip's speed)
@@ -255,6 +280,8 @@ const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames),
   loop = (s: Spec) => { if (!s.accad) return strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)); const RA = new Retargeter(rest, MAP_ACCAD); return strides(s, RA.take(bvh(s.accad, s.from, s.to), RA.calibrateAt(bvh(s.stand!), 5))); }, plain = loop(SPECS[0]), mean = plain.W[0].map((_, j) => meanQ(plain.W.map((w) => w[j])));
 for (const s of SPECS) if ((!s.accad || ACCAD) && (!only || only.split(',').includes(s.name))) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); temper(L, s, mean); clips.push(finish(s, L)); }
 if (ACCAD) for (const [n, f] of [['start_a', 'Male1_B1_StandToWalk'], ['start_b', 'Female1_B01_StandToWalk']]) clips.push(firstStep(n, f));
+// (three people: a fit man, a heavier one who pushes up on his arms, a woman; start and end picked on the hips' height and the trunk's line)
+if (ACCAD) clips.push(rise('rise_prone_a', 'Male1', 'A1_Stand', ['A10_LieToCrouch', 2.5, 4.8], ['A7_Crouch', 3.8, 4.9]), rise('rise_prone_b', 'Male2', 'A1_Stand', ['A10_LieToCrouch', 0.95, 2.95], ['A7_Crouch', 2.75, 1.2]), rise('rise_prone_c', 'Female1', 'A01_Stand', ['A10_LieToCrouch', 0.9, 2.6], ['A07_Crouch', 3.0, 2.0]));
 if (BOX) { for (const [n, f] of Object.entries(STAND)) clips.push(standing(`stand_${n}`, f)); for (const c of KEYED) clips.push(keyed(c)); }
 const blobs: Record<string, ArrayBufferView> = {}, filters: Record<string, BlobFilter> = {};
 clips.forEach((c, i) => { blobs[`rot_${i}`] = c.rot; filters[`rot_${i}`] = { kind: 'delta', stride: BODY_JOINTS.length * 4, seg: c.rot.length }; blobs[`pel_${i}`] = c.pel; filters[`pel_${i}`] = { kind: 'delta', stride: 3, seg: c.pel.length }; });
