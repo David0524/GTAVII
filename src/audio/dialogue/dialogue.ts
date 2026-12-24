@@ -37,7 +37,7 @@ let lineSerial = 0;
 export class DialogueSystem {
   private scripts = new Map<string, Script>();
   private handlers: { subtitle: ((e: SubtitleEvent) => void)[]; subtitleEnd: ((e: SubtitleEndEvent) => void)[] } = { subtitle: [], subtitleEnd: [] };
-  private overheard: { at: Vec3; radius: number; cancel: () => void; voice: Voice | null; cutReq: boolean; ducked: boolean }[] = [];
+  private overheard: { at: Vec3; radius: number; cancel: () => void; voice: Voice | null; cutReq: boolean; ducked: boolean; showing: boolean }[] = [];
   speakers: Record<string, Partial<SpeakerVoice>> = {};
   stats = { /** lines that crossed the whispering arches */ archCarried: 0, lines: 0, cut: 0, placeholder: 0, rendered: 0, subtitleOnly: 0, barks: 0, settledBy: {} as Record<string, number>, overheardHeld: 0, overheardDucked: 0, overheardCut: 0 };
   /** Rendered speech; null = placeholder voice only. */
@@ -113,7 +113,7 @@ export class DialogueSystem {
   private sceneEndedAt = -1e9;
   /** A scene line starting: an overheard line already speaking ducks 12 dB, or is cut (trailing ellipsis) when the listener is further than half its radius away. */
   private sceneStarted() {
-    for (const e of this.overheard) { const v = e.voice; if (!v || v.stopped) continue; if (this.dist(e.at) > e.radius / 2) { e.cutReq = true; this.stats.overheardCut++; } else if (!e.ducked) { e.ducked = true; v.setGain(v.gain * 0.25); this.stats.overheardDucked++; } }
+    for (const e of this.overheard) { const v = e.voice; if (!v && e.showing) { e.cutReq = true; this.stats.overheardCut++; continue; } if (!v || v.stopped) continue; if (this.dist(e.at) > e.radius / 2) { e.cutReq = true; this.stats.overheardCut++; } else if (!e.ducked) { e.ducked = true; v.setGain(v.gain * 0.25); this.stats.overheardDucked++; } }
   }
   /** The scene went quiet: ducked overheard lines come back up. */
   private sceneMaybeEnded() { if (this.sceneBusy()) return; this.sceneEndedAt = performance.now(); for (const e of this.overheard) { if (e.ducked && e.voice && !e.voice.stopped) e.voice.setGain(e.voice.gain * 4); e.ducked = false; } }
@@ -164,7 +164,7 @@ export class DialogueSystem {
   /** N3: overheard conversation. Returns a handle; lines play in order while the listener is in range. */
   overhear(o: { script: string; at: Vec3; radius: number; loop?: boolean; falloff?: 'soft' | 'hard' }) {
     const env = this.env; let cancelled = false; let current: Voice | null = null; let currentId = '';
-    const entry = { at: o.at, radius: o.radius, cancel: () => { cancelled = true; }, voice: null as Voice | null, cutReq: false, ducked: false };
+    const entry = { at: o.at, radius: o.radius, cancel: () => { cancelled = true; }, voice: null as Voice | null, /** a line is on screen */ showing: false, cutReq: false, ducked: false };
     this.overheard.push(entry);
     const run = async () => {
       const s = await this.script(o.script); if (!s) return;
@@ -187,7 +187,7 @@ export class DialogueSystem {
             const settle = () => { if (!over) { over = true; res(); } }; settleNow = settle;
             const { voice, duration } = this.speak(line, { at: o.at, unkeyed: true, gain: o.falloff === 'hard' ? 1.2 : 1, onDone: settle }, buf);
             setTimeout(settle, (Math.max(duration, readingTime(line.text!)) + (voice ? LINE_GRACE_S : 0)) * 1000); // a frozen audio clock can't stall the conversation
-            current = voice; entry.voice = voice;
+            current = voice; entry.voice = voice; entry.showing = true;
             this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: Math.max(duration, readingTime(line.text!)), channel: 'ambient', overheard: true, at: o.at });
           });
           // Watch for the listener leaving: cut cleanly with a trailing ellipsis.
@@ -195,7 +195,7 @@ export class DialogueSystem {
           const watch = (async () => { while (!cancelled && (current ? !current.stopped && env.vm.voices.includes(current) : !over)) { if (entry.cutReq || this.dist(o.at) > o.radius * 1.12) { cut = true; if (current) current.stop(0.25); else settleNow(); this.stats.cut++; break; } await sleepAudio(env, 0.1); } })();
           await done; await watch;
           this.fire('subtitleEnd', { id, cut, text: cut ? `${line.text!.slice(0, Math.max(8, Math.round(line.text!.length * 0.6)))}…` : undefined });
-          current = null; entry.voice = null;
+          current = null; entry.voice = null; entry.showing = false;
           if (!cut) await sleepAudio(env, 0.35);
         }
       } while (o.loop && !cancelled);
