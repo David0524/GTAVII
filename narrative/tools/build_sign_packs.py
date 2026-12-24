@@ -118,6 +118,13 @@ polyester_palace|Polyester Pavilion|double-knits|37th-38th|POLYESTER PAVILION|PO
 raincoat_co|Mackinlow Rainwear|raincoats|37th-38th|MACKINLOW RAINWEAR|MACKINLOW/RAINWEAR/SAMPLES NOT WATERPROOF|wall
 uptown_uplift|Grand Illusion Foundations|girdles|37th-38th|GRAND ILLUSION FOUNDATIONS|GRAND ILLUSION/GIRDLES · FOUNDATIONS/ENGINEERS ON STAFF|ghost
 buyers_office|Tri-State Buying Office|buyers' office|37th-38th|TRI-STATE BUYING OFFICE · 11TH FL.|TRI-STATE BUYERS/ALL LINES SEEN/NO FREE LUNCH AFTER ONE|wall
+selvage_trust|Selvage Trust Company|textile bank|39th-40th|SELVAGE TRUST COMPANY|SELVAGE TRUST/BANKERS TO THE TRADE/WE HOLD THE EDGE|wall
+net_thirty|Net Thirty Factors|factor|39th-40th|NET THIRTY FACTORS|NET THIRTY/ACCOUNTS FACTORED/MAKE IT SIXTY|wall
+last_aria|The Last Aria|luncheonette|39th-40th|THE LAST ARIA · LUNCH|THE LAST ARIA/LUNCHEONETTE/THE OPERA STOOD HERE|neon
+forty_regular|Forty Regular|men's shop|39th-40th|FORTY REGULAR · MEN'S|FORTY REGULAR/SUITS · SLACKS/NOBODY IS|wall
+bolt_bolton|Bolt & Bolton Textiles|textiles|39th-40th|BOLT & BOLTON TEXTILES|BOLT & BOLTON/WOVENS · KNITS/ASK FOR EITHER|wall
+box_five|Box Five Cigars|cigar store|39th-40th|BOX FIVE CIGARS · PAPERS|BOX FIVE/CIGARS · PAPERS/BEST SEAT GONE SINCE '67|awning
+second_act|Second Act Shoes|women's shoes|39th-40th|SECOND ACT SHOES|SECOND ACT/LADIES' SHOES/THE FIRST ACT PINCHED|awning
 W 35th St
 buttonhole_ben|Buttonhole Benny|buttonholes|7th-8th|BUTTONHOLE BENNY|BUTTONHOLE BENNY/BUTTONHOLES WHILE YOU WAIT/BUTTONS NEXT DOOR|wall
 next_door_buttons|Next Door Buttons|buttons|7th-8th|NEXT DOOR BUTTONS|NEXT DOOR/BUTTONS · BUCKLES/WHOLESALE ONLY|wall

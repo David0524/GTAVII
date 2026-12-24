@@ -281,6 +281,104 @@
       "style": "wall"
     },
     {
+      "id": "shopsign.selvage_trust_company",
+      "name": "Selvage Trust Company",
+      "trade": "textile bank",
+      "street": "7th Ave",
+      "block": "39th-40th",
+      "storefront": "SELVAGE TRUST COMPANY",
+      "wallSign": [
+        "SELVAGE TRUST",
+        "BANKERS TO THE TRADE",
+        "WE HOLD THE EDGE"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.net_thirty_factors",
+      "name": "Net Thirty Factors",
+      "trade": "factor",
+      "street": "7th Ave",
+      "block": "39th-40th",
+      "storefront": "NET THIRTY FACTORS",
+      "wallSign": [
+        "NET THIRTY",
+        "ACCOUNTS FACTORED",
+        "MAKE IT SIXTY"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.the_last_aria",
+      "name": "The Last Aria",
+      "trade": "luncheonette",
+      "street": "7th Ave",
+      "block": "39th-40th",
+      "storefront": "THE LAST ARIA · LUNCH",
+      "wallSign": [
+        "THE LAST ARIA",
+        "LUNCHEONETTE",
+        "THE OPERA STOOD HERE"
+      ],
+      "style": "neon"
+    },
+    {
+      "id": "shopsign.forty_regular",
+      "name": "Forty Regular",
+      "trade": "men's shop",
+      "street": "7th Ave",
+      "block": "39th-40th",
+      "storefront": "FORTY REGULAR · MEN'S",
+      "wallSign": [
+        "FORTY REGULAR",
+        "SUITS · SLACKS",
+        "NOBODY IS"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.bolt_bolton_textiles",
+      "name": "Bolt & Bolton Textiles",
+      "trade": "textiles",
+      "street": "7th Ave",
+      "block": "39th-40th",
+      "storefront": "BOLT & BOLTON TEXTILES",
+      "wallSign": [
+        "BOLT & BOLTON",
+        "WOVENS · KNITS",
+        "ASK FOR EITHER"
+      ],
+      "style": "wall"
+    },
+    {
+      "id": "shopsign.box_five_cigars",
+      "name": "Box Five Cigars",
+      "trade": "cigar store",
+      "street": "7th Ave",
+      "block": "39th-40th",
+      "storefront": "BOX FIVE CIGARS · PAPERS",
+      "wallSign": [
+        "BOX FIVE",
+        "CIGARS · PAPERS",
+        "BEST SEAT GONE SINCE '67"
+      ],
+      "style": "awning"
+    },
+    {
+      "id": "shopsign.second_act_shoes",
+      "name": "Second Act Shoes",
+      "trade": "women's shoes",
+      "street": "7th Ave",
+      "block": "39th-40th",
+      "storefront": "SECOND ACT SHOES",
+      "wallSign": [
+        "SECOND ACT",
+        "LADIES' SHOES",
+        "THE FIRST ACT PINCHED"
+      ],
+      "style": "awning"
+    },
+    {
       "id": "shopsign.buttonhole_benny",
       "name": "Buttonhole Benny",
       "trade": "buttonholes",
