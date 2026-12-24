@@ -121,7 +121,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   // Synthesis (and, in the hybrid, the recorded layer) sum here, then go out directly or through the cabin.
   const sum = g.gain(1), wsyn = g.gain(1); w.connect(wsyn).connect(sum);
   const eg = g.gain(gain * 0.9); sum.connect(eg);
-  let cab = 0, sp = 0, wt = 0;
+  let cab = 0, sp = 0, wt = 0, on = 1; // on: 0 once the revs are gone (switched off, stalled): the synthesis never idles below half its idle speed
   // Tyre/road roar and wet spray: dominate above ~40 km/h.
   const road = g.loop(noise.pink, 1); const rlp = g.filter('lowpass', 500, 0.5); const rg = g.gain(0); road.connect(rlp).connect(rg);
   const spray = g.loop(noise.white, 1); const sbp = g.filter('bandpass', 4500, 0.6); const sg = g.gain(0); spray.connect(sbp).connect(sg);
@@ -130,14 +130,14 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   const rb = g.filter('lowpass', 140, 0.9), rbp = g.filter('peaking', 45, 1.5, 6), rbg = g.gain(0); road.connect(rb).connect(rbp).connect(rbg);
   // Each path joins the output only while it's heard: an AI car never uses the cabin paths, a dry road has no spray.
   const bEng = new Branch(ctx, eg, g.output), bRoad = new Branch(ctx, rg, g.output), bSpray = new Branch(ctx, sg, g.output), bCab = new Branch(ctx, cg, g.output), bBoom = new Branch(ctx, rbg, g.output);
-  const hook = () => { const v = Math.min(sp / 25, 1.4); bEng.want(cab < 1); bRoad.want(v > 0.02); bSpray.want(wt * v > 1e-3); bCab.want(cab > 0); bBoom.want(cab > 0 && v > 0.02); };
+  const hook = () => { const v = Math.min(sp / 25, 1.4); bEng.want(cab < 1 && on > 0); bRoad.want(v > 0.02); bSpray.want(wt * v > 1e-3); bCab.want(cab > 0 && on > 0); bBoom.want(cab > 0 && v > 0.02); };
   const rpm = w.parameters.get('rpm')!, load = w.parameters.get('load')!, pitch = w.parameters.get('pitch')!;
   w.parameters.get('gain')!.value = 1;
   g.pitchFn = (p) => { pitch.value = p; road.playbackRate.value = p; };
   const h = g as unknown as EngineHandle;
   const mix = () => {
     const t = ctx.currentTime, v = Math.min(sp / 25, 1.4);
-    eg.gain.setTargetAtTime(gain * 0.9 * (1 - cab), t, 0.08); cg.gain.setTargetAtTime(gain * 1.25 * cab, t, 0.08);
+    eg.gain.setTargetAtTime(gain * 0.9 * (1 - cab) * on, t, 0.08); cg.gain.setTargetAtTime(gain * 1.25 * cab * on, t, 0.08);
     rg.gain.setTargetAtTime(v * v * 0.35 * (1 - 0.85 * cab), t, 0.1); rbg.gain.setTargetAtTime(v * v * 0.6 * cab, t, 0.1);
     sg.gain.setTargetAtTime(wt * v * 0.09 * (1 - 0.7 * cab), t, 0.1);
   };
@@ -178,7 +178,8 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
       grains.gg.gain.setTargetAtTime(solo === 'synth' ? 0 : grains.trim * w * rr * amp(r, l) / amp(2000, 0.5) * (1 - grains.fk * l * l), t, 0.03); grains.tilt.gain.setTargetAtTime(-6 + grains.span * l, t, 0.03);
       wsyn.gain.setTargetAtTime(solo === 'grains' ? 0 : 1 - grains.cut * w, t, 0.05);
     }
-    if (Math.abs(speed - sp) > 0.2 || wet !== wt) { sp = speed; wt = wet; mix(); }
+    const run = Math.max(0, Math.min(1, (r - 120) / 280));
+    if (Math.abs(speed - sp) > 0.2 || wet !== wt || Math.abs(run - on) > 0.02 || (run !== on && (run === 0 || run === 1))) { sp = speed; wt = wet; on = run; mix(); }
     hook();
   };
   h.setCabin = (a) => { a = Math.max(0, Math.min(1, a)); if (a !== cab) { cab = a; mix(); hook(); } };

@@ -1634,6 +1634,21 @@ Nobody there means no talk, till, typing or steps. The people here are the test'
 has not been heard there. Small shops, where the sim doesn't say who is in, keep their sounds at fixed places. Fans and
 machines no longer loop either.
 
+## Cars: crashes, damage, tyres and starting (24 December)
+
+The vehicles stream already reported all of this; audio used three of its events. New: `vehicles/carEvents.ts`, tested by
+`crash-check`, clip `shots/audio/crashes.ogg` (the car 6 m off, home theatre).
+
+- **Crashes follow the speed lost** and what was hit. A 1 m/s tap is a bumper's knock at -42 dB; at 16 m/s it is mostly
+  folding metal with pieces landing after, about -18 dB. A wall adds masonry and grit.
+- **New sounds from events that were silent:** glass shattering and cracking, lamps, tyre bursts, parts coming off, scrapes,
+  a smashed window, door locks, the starter, a stall. A flat tyre slaps once a turn of the wheel.
+- **Fixed: every skid had one strength.** Audio looked for a field the event doesn't have; now it adds up the wheels' slip
+  (13 dB from a slight slide to four locked wheels).
+- **Fixed: an engine that was off kept chugging.** The synthesis never went below half its idle speed.
+
+Not done: tyre noise by road surface. The game doesn't tell audio what is under the wheels (engine request 30).
+
 ## Known issues / next
 - Steam vents, crowd umbrellas and awning cover wait for a call from the game (engine requests 28 and 29).
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.

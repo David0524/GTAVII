@@ -61,6 +61,57 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     for (let k = 0; k < 4; k++) modal(o, sr, r, r.range(0.25, 0.9), [[r.range(1800, 4000), 0.02, r.range(0.04, 0.12)]], 0.0005);
     return fadeOut(normalize(o, 0.8), sr);
   } },
+  // Crashes, in layers mixed by how hard (vehicles/carEvents.ts): the shells meeting, the sheet metal folding, what comes loose.
+  /** Two car bodies (or one and a wall) meeting: a deep, short thud with the panels' boom behind it. */
+  'crash.thud': { variants: 4, dur: 0.9, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.9, sr), lp = new OnePole(260, sr), b = new Brown(r); for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = lp.lp(b.next()) * Math.min(1, t / 0.002) * Math.exp(-t / 0.07) * 4; }
+    modal(o, sr, r, 0, [[r.range(48, 66), 0.13, 1], [r.range(92, 130), 0.1, 0.8], [r.range(210, 290), 0.07, 0.4], [r.range(480, 640), 0.04, 0.2]], 0.004); return fadeOut(normalize(o, 0.9), sr);
+  } },
+  /** Sheet metal folding: a dense run of buckles, each a small bent-panel ring, thinning out as the energy goes. */
+  'crash.crumple': { variants: 4, dur: 1.1, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.1, sr), bp = new Biquad().set('bp', 1500, 0.6, sr); let t = 0.003;
+    while (t < 0.75) { const a = Math.exp(-t / 0.22) * r.range(0.3, 1), f = r.range(260, 900); modal(o, sr, r, t, [[f, 0.03, a * 0.5], [f * r.range(2.1, 2.9), 0.022, a * 0.4], [f * r.range(4.2, 6), 0.012, a * 0.3]], 0.0012); t += r.exp(85 * Math.exp(-t / 0.3) + 8); }
+    for (let i = 0; i < 0.6 * sr; i++) { const q = i / sr; o[i] += bp.run(r.bi()) * Math.min(1, q / 0.005) * Math.exp(-q / 0.12) * 0.5; } return fadeOut(normalize(o, 0.85), sr);
+  } },
+  /** What comes loose and lands: trim, clips and lens bits skipping on the road, a hubcap circling down. */
+  'crash.debris': { variants: 4, dur: 2.4, bake: (s, sr) => {
+    const r = new Rng(s), o = len(2.4, sr); for (let k = 0; k < 14; k++) { let t = r.range(0.15, 0.7), gap = r.range(0.09, 0.2), a = r.range(0.08, 0.3); const f = r.range(1700, 5200); for (let j = 0; j < 5 && t < 2.2; j++) { modal(o, sr, r, t, [[f * r.range(0.97, 1.03), 0.025, a], [f * 1.7, 0.012, a * 0.5]], 0.0004); t += gap; gap *= 0.68; a *= 0.6; } }
+    if (r.next() < 0.6) { let t = r.range(0.5, 0.8), gap = 0.16; const f = r.range(620, 900); while (t < 2.25 && gap > 0.018) { modal(o, sr, r, t, [[f, 0.09, 0.22], [f * 2.32, 0.06, 0.15], [f * 4.1, 0.03, 0.08]], 0.001); t += gap; gap *= 0.9; } }
+    return fadeOut(normalize(o, 0.6), sr, 0.05);
+  } },
+  /** Bodywork dragged along something: stick-slip metal, never a clean tone. */
+  'crash.scrape': { variants: 4, dur: 0.9, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.9, sr), b1 = new Biquad(), b2 = new Biquad(); let g = 0, f = r.range(1500, 2300);
+    for (let i = 0; i < o.length; i++) { const t = i / sr; if (i % 64 === 0) { f = Math.max(900, Math.min(3200, f + r.bi() * 130)); b1.set('bp', f, 5, sr); b2.set('bp', f * 2.3, 6, sr); } if (r.next() < 0.004) g = r.range(0.4, 1); g *= 0.9992; const n = r.bi(); o[i] = (b1.run(n) + b2.run(n) * 0.6) * (0.3 + g) * Math.sin(Math.PI * Math.min(1, t / 0.9)) ** 0.5; }
+    return fadeOut(normalize(o, 0.6), sr);
+  } },
+  /** A headlamp or tail lens: a small pop and a few bits. */
+  'crash.lamp': { variants: 3, dur: 0.6, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.6, sr); modal(o, sr, r, 0, [[r.range(1300, 1800), 0.012, 0.5], [r.range(3800, 5200), 0.02, 0.5]], 0.0004); for (let k = 0; k < 11; k++) modal(o, sr, r, r.range(0.005, 0.4) ** 1.2, [[r.range(3500, 9500), r.range(0.01, 0.05), r.range(0.08, 0.3)]], 0.0002); return fadeOut(normalize(o, 0.6), sr);
+  } },
+  /** Laminated glass cracking without falling out: a split and the crack running. */
+  'crash.crack': { variants: 3, dur: 0.35, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.35, sr); for (let k = 0, t = 0; k < 9 && t < 0.25; k++) { modal(o, sr, r, t, [[r.range(2600, 6400), 0.008, r.range(0.4, 1) * Math.exp(-t / 0.1)], [r.range(900, 1400), 0.01, 0.35 * Math.exp(-t / 0.05)]], 0.0002); t += r.range(0.004, 0.04); } return fadeOut(normalize(o, 0.7), sr);
+  } },
+  /** A tyre letting go: the crack, then the air. */
+  'tyre.burst': { variants: 3, dur: 1.0, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.0, sr), lp = new OnePole(900, sr), hp = new OnePole(1800, sr); for (let i = 0; i < o.length; i++) { const t = i / sr, n = r.bi(); o[i] = lp.lp(n) * Math.exp(-t / 0.018) * 2.4 + hp.hp(r.bi()) * Math.min(1, t / 0.01) * Math.exp(-t / 0.2) * 0.35; }
+    modal(o, sr, r, 0, [[r.range(80, 110), 0.05, 0.8]], 0.002); return fadeOut(normalize(o, 0.95), sr);
+  } },
+  /** One slap of a flat tyre's casing on the road. */
+  'tyre.flap': { variants: 4, dur: 0.16, bake: (s, sr) => {
+    const r = new Rng(s), o = len(0.16, sr), bp = new Biquad().set('bp', r.range(320, 460), 0.9, sr); for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = bp.run(r.bi()) * Math.min(1, t / 0.003) * Math.exp(-t / 0.028); } modal(o, sr, r, 0, [[r.range(90, 120), 0.03, 0.4]], 0.003); return fadeOut(normalize(o, 0.7), sr);
+  } },
+  /** The starter: a whining motor dragged down by each compression, about five to the second. */
+  'engine.crank': { variants: 3, dur: 1.4, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.4, sr), bp = new Biquad().set('bp', 1900, 1.2, sr), lp = new OnePole(420, sr), rate = r.range(4.6, 5.6); let ph = 0, q = 0;
+    for (let i = 0; i < o.length; i++) { const t = i / sr, c = 0.5 + 0.5 * Math.cos(TAU * rate * t), f = 245 * (1 - 0.17 * c) * Math.min(1, 0.4 + t / 0.12); ph += f / sr; q += f * 7.02 / sr; const saw = (ph % 1) * 2 - 1, e = Math.min(1, t / 0.03) * Math.min(1, (1.4 - t) / 0.05); o[i] = (lp.lp(saw) * 0.8 + Math.sin(TAU * q) * 0.12 + bp.run(r.bi()) * (0.12 + 0.2 * c ** 3)) * (0.7 + 0.3 * c) * e; }
+    for (let k = 0; k < 1.4 * rate; k++) modal(o, sr, r, k / rate, [[r.range(75, 95), 0.05, 0.5]], 0.006); modal(o, sr, r, 0, [[r.range(1700, 2300), 0.01, 0.4]], 0.0005); return fadeOut(normalize(o, 0.7), sr);
+  } },
+  /** The engine dying: a few uneven last beats and the whole car rocking on its mounts. */
+  'engine.stall': { variants: 3, dur: 1.0, bake: (s, sr) => {
+    const r = new Rng(s), o = len(1.0, sr); let t = 0.01, gap = 0.07; for (let k = 0; k < 6 && t < 0.8; k++) { modal(o, sr, r, t, [[r.range(52, 70), 0.05, 0.9 * 0.8 ** k], [r.range(130, 170), 0.04, 0.5 * 0.8 ** k]], 0.006); t += gap; gap *= r.range(1.2, 1.5); } modal(o, sr, r, t, [[r.range(300, 420), 0.03, 0.25], [r.range(900, 1200), 0.015, 0.12]], 0.002); return fadeOut(normalize(o, 0.75), sr);
+  } },
   'impact.light': { dur: 1.0, bake: (s, sr) => {
     const r = new Rng(s), o = len(1.0, sr), p = new Pink(r), lp = new OnePole(2200, sr);
     for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = lp.lp(p.next()) * env(t, 0.001, 0.05) * (1 + 0.6 * Math.sin(t * 90)) * 1.6; }

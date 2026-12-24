@@ -494,6 +494,13 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
   `audio.setSteamVents(STEAM_VENTS, steamAmount)` (both from `src/world/steamVents.ts`). Until then audio plays steam at places with no plume.
 - **Umbrellas, once the crowd has them:** `audio.umbrella(open, [x, y, z])` when a walker near the player opens or shuts one (within about 15 m is enough), and `audio.setUmbrella(open)` for the player's own.
 
+## From audio: 30. More from the player's car in `attachAudio`
+- **What:** in main.ts's `attachAudio`, beside `rpm`, `load` and `speed`, also pass (each optional, each already understood by audio):
+  - `brake: () => <pedal 0..1>`: brake squeal follows the pedal instead of a guess from the car slowing;
+  - `indicator: () => -1 | 0 | 1`: the turn-signal flasher clicks;
+  - `surface: () => 'asphalt' | 'wet' | 'steel' | 'cobble'`: what the wheels are on, if anything knows. Skids and trim rattles already use it; tyre roar by surface comes once it exists.
+- **Nothing to do for crashes:** `on` already passes every vehicle event through, and audio now listens to `impact`, `component`, `engine` and `theft`. If anything else plays a crash or glass sound for the player's car, drop it so it isn't heard twice.
+
 ## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
 - **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
 - **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):
