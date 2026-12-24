@@ -236,6 +236,18 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
     D.base = 0;
   }
 
+  // open asphalt where streets cross at a slant (FIELDS) belongs to no street's own run above: sixty years of digging show there most. Lanes milled and laid again
+  // in one go, trenches from curb to curb with their covers, square repairs, oil where the cars wait. Its own dice, so nothing elsewhere moves
+  for (const s of segs) {
+    if (!s.st.field || s.st.w < 9) continue; const R = seq(strHash(`field|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)), P = (t: number, off: number): V2 => [s.ax + s.ux * t - s.uz * off, s.az + s.uz * t + s.ux * off];
+    const all = (x: number, z: number, ux: number, uz: number, w: number, d: number, m = 0.4) => mine(x, z) && [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1]].every(([a, b]) => road(x + (ux * a * w) / 2 - (uz * b * d) / 2, z + (uz * a * w) / 2 + (ux * b * d) / 2)[0] > m), n = (k: string) => { counts[k] = (counts[k] ?? 0) + 1; };
+    const tone = (a: number, b: number): RGB => { const v = a + R() * (b - a); return [v * 0.95, v * 0.935, v * 0.91]; }, area = s.L * s.st.w, big: Avoid[] = [], apart = (x: number, z: number, r: number) => big.every((q) => Math.hypot(q.x - x, q.z - z) > q.r + r);
+    for (let k = Math.round(area / 260 + 0.4); k > 0; k--) for (let go = 0; go < 6; go++) { const l = 7 + R() * 11, w = 2.7 + R() * 0.9, [x, z] = P(R() * s.L, (R() - 0.5) * (s.st.w - w)), q = (R() - 0.5) * 0.12, c = R() < 0.5 ? tone(0.19, 0.245) : tone(0.38, 0.47), ux = s.ux - s.uz * q, uz = s.uz + s.ux * q; if (!apart(x, z, l * 0.42) || !all(x, z, ux, uz, l, w)) continue; big.push({ x, z, r: l * 0.42 }); D.patch(x, z, ux, uz, l, w, LIFT * 0.3, c, LAYER.patchSawn); n('laid'); break; }
+    for (let k = Math.max(1, Math.round(s.L / 26)); k > 0; k--) { const t = R() * s.L, a = 1.2 + R() * 0.7, ux = s.ux * Math.cos(a) - s.uz * Math.sin(a), uz = s.uz * Math.cos(a) + s.ux * Math.sin(a), l = s.st.w * (0.6 + R() * 0.35), w = 0.6 + R() * 0.45, [x, z] = P(t, 0); if (!all(x, z, ux, uz, l, w, 0.1)) continue; D.patch(x, z, ux, uz, l, w, LIFT * 0.45, R() < 0.6 ? tone(0.18, 0.26) : tone(0.4, 0.5), LAYER.patchSawn); n('cut');
+      for (const e of [-0.36, 0.3]) { const cx = x + ux * l * e, cz = z + uz * l * e, sp = R() * 6.28; if (!mine(cx, cz) || !free(cx, cz, 0.6)) continue; D.patch(cx, cz, ux, uz, 1.7 + R() * 0.5, 1.6 + R() * 0.4, LIFT * 0.8, tone(0.2, 0.42), LAYER.patch); D.stamp(cx, cz, Math.cos(sp), Math.sin(sp), 0.84, 0.84, LIFT + 0.004, IRON, R() < 0.6 ? LAYER.waffle : LAYER.vented, 0.55); put('manhole', cx, cz, 0.9); } }
+    for (let k = Math.round(area / 55); k > 0; k--) { const [x, z] = P(R() * s.L, (R() - 0.5) * (s.st.w - 2)), w = 0.7 + R() * R() * 2.6, d = 0.6 + R() * 1.3, q = (R() - 0.5) * 0.3; if (!free(x, z, 0.7) || !all(x, z, s.ux, s.uz, w, d)) continue; D.patch(x, z, s.ux - s.uz * q, s.uz + s.ux * q, w, d, LIFT * 0.6, tone(0.18, 0.5), [LAYER.patchWorn, LAYER.patchSawn, LAYER.patch][Math.floor(R() * 3)]); taken.push({ x, z, r: 0.7 }); n('patch'); }
+    for (let k = Math.round(area / 45); k > 0; k--) { const [x, z] = P(R() * s.L, (R() - 0.5) * (s.st.w - 2)), w = 0.5 + R() * 0.9, sp = R() * 6.28; if (!mine(x, z) || road(x, z)[0] < 0.6) continue; D.stamp(x, z, Math.cos(sp), Math.sin(sp), w, w * (0.6 + R() * 0.4), LIFT * 0.85, [0.5, 0.49, 0.47], LAYER.stain, 0, 0.6); n('oil'); }
+  }
   // ---- along the building line
   D.base = WALK;
   for (const m of o.marks ?? []) {
