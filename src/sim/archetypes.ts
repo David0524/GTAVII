@@ -217,7 +217,7 @@ export class ArchetypeRegistry {
       if (errs.length) { this.warnings.push(...errs); continue; }
       const behaviour = d.behaviour;
       const vehicle: VehicleKind | null = behaviour !== 'driver' ? null
-        : d.vehicle ?? ((['cab', 'truck', 'bus'] as VehicleKind[]).find((k) => d.props?.includes(k)) ?? 'car');
+        : d.vehicle ?? ((['cab', 'truck', 'bus'] as VehicleKind[]).find((k) => d.props?.some((p) => p === k || p.startsWith(k + ' ('))) ?? 'car');
       const windows = (d.schedule ?? []).map((w) => {
         const area = this.areas.resolve(w.area);
         if (w.area && !area) this.warnings.push(`${d.id}: unknown area "${w.area}" (treated as anywhere)`);
