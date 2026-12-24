@@ -66,7 +66,10 @@ export class TeachCards {
       weapons: guns.length, gun: !!held?.ammo, empty: !!held?.ammo && held.ammo.loaded === 0 && held.ammo.spare > 0, cash: inv.cash, jobDone: this.jobs > 0, otherLead: this.jobs > 0 && h.party().filter((q) => q.available).length > 1, canTravel: !!h.travel, lost: d > 60 ? this.judge.t - this.near.t : 0 };
   }
 
-  update(dt: number) {
+  private at = 0;
+  /** by the clock on the wall: the game's own step is cut to a tenth of a second, and on a slow machine an eight-second card stood for minutes */
+  update(step: number) {
+    const now = performance.now() / 1000, dt = this.at ? Math.min(1, Math.max(step, now - this.at)) : step; this.at = now;
     this.talkT = Math.max(0, this.talkT - dt); const w = this.watch(dt);
     this.busyNow = this.talkT > 0 || this.busy(); if ((this.slow += dt) < 0.25) return;
     const on = this.judge.tick(this.slow, this.sense(w)), c = this.judge.cur; this.slow = 0;
