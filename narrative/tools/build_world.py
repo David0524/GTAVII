@@ -19,7 +19,7 @@ def biz(id, name, trade, where, era, sign, check, story=True, note=""):
 
 
 # ---- story businesses
-biz("biz.hotel_corwin", "Hotel Corwin", "SRO hotel, 14 storeys", "loc.corwin_hotel",
+biz("biz.hotel_corwin", "Hotel Corwin", "SRO hotel, 11 stories", "loc.corwin_hotel",
     "A 1900s commercial hotel turned single-room-occupancy, typical of Broadway in the 30s by the 1970s [S6][S7].",
     ["HOTEL CORWIN (vertical neon, three letters dead: 'HOT  CO WIN')", "ROOMS · DAY · WEEK · MONTH", "NO VISITORS AFTER 11 P.M. — MGMT"], CLEARED)
 biz("biz.hotel_arden", "Hotel Arden", "SRO hotel with a lobby bar", "loc.arden_hotel",
@@ -29,7 +29,7 @@ biz("biz.shamrock_rail", "The Shamrock Rail", "Bar and grill (the cops' bar)", "
     "A neighbourhood Irish bar near a station house; a period staple.",
     ["SHAMROCK RAIL (green neon shamrock)", "BAR · GRILL · COLD BEER · SANDWICHES", "TV (hand-lettered)"], CLEARED)
 biz("biz.lisle_associates", "Lisle & Associates", "Law office", "loc.lisle_office",
-    "Gold leaf on the 11th-floor door; a lobby directory board.", ["LISLE & ASSOCIATES · COUNSELORS AT LAW · 1104"], GENERIC)
+    "Gold leaf on the 11th-floor door; a lobby directory board.", ["LISLE & ASSOCIATES · COUNSELORS AT LAW · 1100"], GENERIC)
 biz("biz.fifth_ave_luncheonette", "The Fifth Avenue Luncheonette", "Lunch counter", "loc.lisle_luncheonette",
     "A soda-fountain lunch counter with a fixed menu board.", ["LUNCHEONETTE · FOUNTAIN", "TUNA ON RYE 85¢ · EGG CREAM 35¢ · COFFEE 20¢"], GENERIC)
 biz("biz.saca", "Seventh Avenue Carriers' Association", "Garment trucking combine", "loc.carriers_garage",

@@ -30,7 +30,7 @@ C = ROOT / "content"
 EXTRA = """Coca-Cola|Coke|Pepsi|Seven-Up|7 Up|Dr Pepper|Schweppes|Canada Dry|Yoo-hoo|Schaefer|Rheingold|Ballantine|Piels|
 Budweiser|Schlitz|Pabst|Miller High Life|Michelob|Knickerbocker beer|Seagram|Smirnoff|Johnnie Walker|Jack Daniel's|Bacardi|
 Marlboro|Winston|Camel cigarettes|Lucky Strike|Pall Mall|Newport|Salem|Kool|Kent cigarettes|Chesterfield|Viceroy|Zippo|Bic|
-Macy's|Gimbels|Bloomingdale's|Saks|Bergdorf|Tiffany|Lord & Taylor|Alexander's|Korvettes|Ohrbach's|Woolworth|Kresge|Sears|
+Macy's|Gimbels|Bloomingdale's|Saks|Bergdorf|Tiffany|Lord & Taylor|Arnold Constable|Alexander's|Korvettes|Ohrbach's|Woolworth|Kresge|Sears|
 Abraham & Straus|Barneys|Brooks Brothers|Levi's|Wrangler|Converse|Keds|Adidas|Puma|Nike|Playboy|Penthouse|
 Horn & Hardart|Automat|Chock full o'Nuts|Nedick's|Orange Julius|Schrafft's|Zum Zum|Tad's Steaks|Blimpie|
 Nathan's|Sabrett|Carvel|Good Humor|Mister Softee|Dunkin|McDonald's|Burger King|White Castle|Howard Johnson|Sbarro|

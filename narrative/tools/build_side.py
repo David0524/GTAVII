@@ -171,7 +171,7 @@ piece(45, "pigeon_bands", "Leg Bands", "collectible", [ANY], [1, 2, 3], "Pigeons
 piece(46, "wanted_1971", "The Posters of '71", "collectible", [T], [2, 3], "Station-house corridors, post office walls", "Old wanted posters from 1971 are still pinned up.",
       "Collect 8. Together they show who was on the street the night of Mayhew's meet, adding lore to M25.", ["interiors", "Teddy's past"], "Lore; a hidden line in M25", "Tap to read.")
 piece(47, "marquee_letters", "Marquee Letters", "collectible", [ANY], [1, 2, 3], "Around the Deuce", "Someone stole the Velvet Moon's marquee letters.",
-      "Find 20 letters; the owner spells a message on the marquee chosen by you (from a list), visible for the rest of the game.", ["street text", "the Deuce"], "A marquee message of your choice", "Letters glint.")
+      "Find 20 letters; the owner spells a message on the marquee chosen by you (from marqueeMessages in content/signs_deuce.json), visible for the rest of the game.", ["street text", "the Deuce"], "A marquee message of your choice", "Letters glint.")
 piece(48, "club_ious", "The Club's Last IOUs", "collectible", [D], [3], "Bus terminal lockers, a church, a train station", "Women who left the city left IOUs with the club.",
       "Find their last addresses and send their savings home by money order. Bittersweet, and it changes the club's vote.", ["items", "post office"], "Club trust; epilogue postcards", "Short walks.")
 piece(49, "fire_escape_gardens", "Fire-Escape Gardens", "collectible", [ANY], [1, 2], "Fire escapes across the core", "Tomato plants on fire escapes all over the West Side.",
