@@ -30,7 +30,7 @@
       "type": "deliver",
       "text": "Radio back to the car's owner",
       "item": "item.car_radio",
-      "to": "W 25th St & 10th Ave",
+      "to": "W 25th St & 9th Ave",
       "radius": 15,
       "note": "The owner leans out of a window above, in an undershirt. Keeping it: a fence pays $15, +1 heat if a witness saw."
     }
@@ -44,7 +44,7 @@
     "money": 0,
     "payNote": "Repeatable street event: $10 from the owner, or $15 at a fence (+1 heat if seen)"
   },
-  "where": "W 25th St & 10th Ave; W 33rd St & 10th Ave; W 37th St & 9th Ave; E 27th St & Madison Ave; W 40th St & 8th Ave; E 35th St, Madison–Park Ave",
+  "where": "W 25th St & 9th Ave; W 28th St & 9th Ave; W 37th St & 9th Ave; E 27th St & Madison Ave; W 40th St & 8th Ave; E 35th St, Madison–Park Ave",
   "systems": [
     "sneak",
     "chase",
@@ -117,6 +117,6 @@
   "discoveryNotify": "silent",
   "start": {
     "type": "auto",
-    "at": "W 25th St & 10th Ave"
+    "at": "W 25th St & 9th Ave"
   }
 }

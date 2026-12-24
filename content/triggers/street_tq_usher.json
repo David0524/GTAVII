@@ -1,7 +1,7 @@
 {
   "id": "trigger.street_tq_usher",
   "volume": {
-    "at": "W 45th St & Broadway",
+    "at": "W 43rd St & 6th Ave",
     "radius": 12
   },
   "when": {
@@ -20,7 +20,7 @@
     {
       "type": "overhear",
       "script": "dlg.amb_street_tq_usher",
-      "at": "W 45th St & Broadway",
+      "at": "W 43rd St & 6th Ave",
       "radius": 12,
       "falloff": "soft"
     }

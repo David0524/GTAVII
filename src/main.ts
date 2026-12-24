@@ -1791,7 +1791,7 @@ async function main() {
   void afterTitle.then(() => {
     missions = createMissions({
       streets, heroes: world.manifest.heroes, ui: uiEvents,
-      player: () => ({ x: player.pos.x, z: player.pos.z, y: player.pos.y, lead: party.activeId, inCar: !!driving?.driving, vehicleId: driving?.drivingId ?? null, interior: insideKind, where: insideWhere }),
+      player: () => ({ x: player.pos.x, z: player.pos.z, y: player.pos.y, lead: party.activeId, inCar: !!driving?.driving, speed: driving?.driving ? driving.car?.v.speed ?? 0 : 0, vehicleId: driving?.drivingId ?? null, interior: insideKind, where: insideWhere }),
       // mission cars (gameplay/narrative dr3: "Get in Delroy's cab"): the role's class parked at the nearest kerb spot;
       placeMissionVehicle: (role, x, z) => {
         // narrative's role table (class + exact model id, read by id so a models.ts reorder cannot swap cars); a role

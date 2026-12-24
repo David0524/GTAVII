@@ -340,6 +340,7 @@ TALK = [
  ("empty", "W 42nd St & 8th Ave", "npc.arcade_patron", "firm", "Never eat in a place that's empty.", "dry", "It's four in the morning."),
  ("pan", "W 28th St & 9th Ave", "npc.chelsea_stoop", "low", "She left him. Took the good pan.", "grave", "Then she really left him."),
  ("fork", "W 32nd St & Broadway", "npc.importer", "amused", "Somebody came in and ate a pretzel with a knife and fork.", "certain", "Connecticut."),
+ ("porterhouse", "W 36th St & 7th Ave", "npc.office_lunch_crowd", "impressed", "It says porterhouse for two. He ate it alone.", "dry", "Then it's for one. The bill's for two."),
  ("diet", "W 38th St & 7th Ave", "npc.garment_cutter", "proud", "I'm on a diet. Just the half sandwich.", "dry", "That's my half."),
 ]
 for k, at, who, e1, a, e2, b in TALK:
@@ -367,8 +368,8 @@ REG = [
  ("biz.shamrock_rail", "What you had?", "That one's on the house. It happens twice a year.", "Look who's not dead."),
  ("biz.hanyang_house", "You again. Good. Sit there.", "This isn't on the menu. This is what we eat.", "You got thin."),
 ]
-DAYS = {"mon": ("Meat loaf", "Saturday was hamburger. You can work it out."), "tue": ("Chicken à la king", "It was chicken on Sunday."), "wed": ("Beef stew", "The stew's honest. It's been on since six."),
-        "thu": ("Corned beef and cabbage", "Get it. It's the one day he tries."), "fri": ("Fried fish", "Fish came this morning. I saw it."), "sat": ("Eggs any way, all day", "Any way but poached."), "sun": ("Pot roast", "His mother's recipe. She'd say it's dry.")}
+DAYS = {"mon": ("Meat loaf", "Ask me Tuesday what was in it."), "tue": ("Chicken à la king", "It was chicken on Sunday."), "wed": ("Beef stew", "The stew's honest. It's been on since six."),
+        "thu": ("Corned beef and cabbage", "Get it. It's the one day he tries."), "fri": ("Fried fish", "Fish came this morning. I saw it."), "sat": ("Reuben on rye", "Thursday's corned beef. It's had time to think."), "sun": ("Pot roast", "His mother's recipe. She'd say it's dry.")}
 WEATHER = {"heat": ("Cold plate and iced coffee", "It's too hot to cook, so he didn't."), "rain": ("Soup, whatever it is", "It's hot. That's the special."), "brownout": ("Everything in the icebox, half price", "Eat fast. So is the ice cream.")}
 HONEST = ["Not the fish. It's Monday.", "Cook's off today. That's his brother-in-law.", "I'd have the toast.", "It's fresh. I didn't say from when.", "You're brave. I'll bring water."]
 REVIEWS = [
@@ -376,7 +377,7 @@ REVIEWS = [
  ("oyster_recipe", ["1974-08-01", "1974-08-14"], "HOW TO MAKE A PAN ROAST", "The Oyster Room is dark. Its cook has let this paper print the recipe. It will not taste the same."),
  ("hanyang", ["1974-07-08", "1974-09-02"], "HANYANG HOUSE", "Order the noodles in iced broth and forgive the city. The small dishes are free and keep coming."),
  ("penny_lantern", ["1974-06-28", "1974-09-02"], "THE PENNY LANTERN", "The special was brown on Tuesday and brown on Thursday. Open all night, which is no small thing."),
- ("iron_gate", ["1974-06-21", "1974-09-02"], "THE IRON GATE", "The steak is excellent. So is everyone's memory of who paid for it."),
+ ("iron_gate", ["1974-06-21", "1974-09-02"], "THE IRON GATE", "The porterhouse for two is excellent. So is everyone's memory of who paid for it."),
  ("perla", ["1974-07-15", "1974-09-02"], "LA PERLA DE CANTÓN", "Five stools and no door. This critic stayed two hours and wrote nothing down until now."),
 ]
 FILES[C / "food.json"] = {

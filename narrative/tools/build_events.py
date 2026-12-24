@@ -50,7 +50,7 @@ ev("bike_snatch", "Snatch and Pedal", ["E 31st St & Madison Ave", "E 24th St & M
    traversal_kinds=["vault", "stoop", "car_hood", "crowd_push", "cellar_doors"])
 
 # 2. Car-radio thief (the 1970s NO RADIO sign era)
-ev("no_radio", "No Radio", ["W 25th St & 10th Ave", "W 33rd St & 10th Ave", "W 37th St & 9th Ave", "E 27th St & Madison Ave", "W 40th St & 8th Ave", "E 35th St, Madison–Park Ave"],
+ev("no_radio", "No Radio", ["W 25th St & 9th Ave", "W 28th St & 9th Ave", "W 37th St & 9th Ave", "E 27th St & Madison Ave", "W 40th St & 8th Ave", "E 35th St, Madison–Park Ave"],
    ["20:00", "05:00"], [
     O("o1", "goto", "The man at the parked car", to="{spot}", radius=25,
       note="A thief has a car door jimmied and is prying out the dashboard radio. A hand-lettered NO RADIO sign sits in the next car's window."),
@@ -107,7 +107,7 @@ ev("cart_fire", "Cart on Fire", ["W 37th St & 6th Ave", "E 41st St & Madison Ave
    note="Vendors are sim-placed (content/vendors.json): this fires at the nearest cart to a spot.")
 
 # 5. A shouting match on a stoop
-ev("stoop_opera", "Stoop Opera", ["W 24th St & 9th Ave", "W 29th St & 9th Ave", "W 37th St & 10th Ave", "W 41st St & 9th Ave"],
+ev("stoop_opera", "Stoop Opera", ["W 24th St & 9th Ave", "W 29th St & 9th Ave", "W 36th St & 9th Ave", "W 41st St & 9th Ave"],
    ["17:00", "23:00"], [
     O("o1", "goto", "The shouting on the stoop", to="{spot}", radius=25,
       note="A couple (adults, 40s) on a tenement stoop, shouting about a lottery ticket. Neighbours hang out of every window."),

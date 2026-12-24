@@ -142,7 +142,7 @@ export function legVehicle(m: MissionDef, idx: number): string | null {
 export interface MissionHost {
   /** interior: the kind (null outdoors). where: the ids the point is in (hero id, tagged child unit, cell) and the child
    *  units tagged anywhere in that build, so 'interior.corwin_floor11' only counts on the 11th floor, not on 9F or the lobby */
-  player(): { x: number; z: number; /** feet */ y?: number; lead: string; inCar: boolean; interior: string | null; where?: { ids: string[]; units: string[] }; /** the car being driven (enter_vehicle with a role) */ vehicleId?: string | null };
+  player(): { x: number; z: number; /** feet */ y?: number; lead: string; inCar: boolean; /** of the car he drives (m/s) */ speed?: number; interior: string | null; where?: { ids: string[]; units: string[] }; /** the car being driven (enter_vehicle with a role) */ vehicleId?: string | null };
   clock(): { minutes: number; date: string; weather?: string };
   /** has the active lead got this on him */
   hasItem?(item: string): boolean;
@@ -876,7 +876,9 @@ export class MissionRuntime {
   private apart(a: NonNullable<MissionRuntime['active']>, p: { x: number; z: number; inCar: boolean }, dt: number): boolean {
     const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : []; if (!who.length || !this.host.stagedAt) return false;
     const here = who.map((w) => ({ w, at: this.host.stagedAt!(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
-    if (here && here.d <= Math.max(p.inCar ? TALK_M.car : TALK_M.foot, (this.host.staging?.(a.def.id, a.def.objectives[a.idx].id)?.watch ?? 0) * 1.4)) return false;
+    // nobody talks to a cab that rolls past him: when it has stopped (M3: Delroy's last words were said behind it)
+    const rolls = p.inCar && (this.host.player().speed ?? 0) > 1.5;
+    if (!rolls && here && here.d <= Math.max(p.inCar ? TALK_M.car : TALK_M.foot, (this.host.staging?.(a.def.id, a.def.objectives[a.idx].id)?.watch ?? 0) * 1.4)) return false;
     // indoors with them it goes ahead; but he may only have stepped into some lobby on his way to them (M26: Prentiss' last scene, ninety metres from Prentiss)
     const st = this.host.staging?.(a.def.id, a.def.objectives[a.idx].id), spot = here ? null : this.where(a.def.objectives[a.idx].place ?? st?.place), off = here?.d ?? (spot ? Math.hypot(spot.x - p.x, spot.z - p.z) : 0);
     if (this.host.player().interior && off < 30) return false;
@@ -993,7 +995,9 @@ export class MissionRuntime {
     if (!this.host.agentBegin || o.witness) return false;
     const minds = !!o.onSpotted || !!a.def.fail?.some((f) => f.type === 'spotted' && (!f.by || f.by === o.target));
     const level = this.levelOf(a.def); // the first act forgives, the last does not
-    const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; if (c?.kind === 'shake' && c.spec.body === 'foot') c.spec.speed = ESCAPE_RUN[level]; return c; };
+    const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; if (c?.kind === 'shake' && c.spec.body === 'foot') { c.spec.speed = ESCAPE_RUN[level];
+      // out of a door she has to see first where she is: he begins half as far again behind (M11: in the cafeteria's door Lonnie had her within a second)
+      if (a.heldT) { const at = this.nudged(a, p)!; c.spec.x = at.x + (c.spec.x - at.x) * 1.6; c.spec.z = at.z + (c.spec.z - at.z) * 1.6; } } return c; };
     // it is out on the street and he is still in the building (nine floors up in Feld's loft, and Dwayne was lost in half a minute): it sets off
     // when he comes out, with the marker on the door. A build that never says he is out gives it five minutes
     const inn = a.chase === undefined ? this.host.player() : null; if (inn?.interior && (a.heldT = (a.heldT ?? 0) + dt) < 300) {

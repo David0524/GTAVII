@@ -1,7 +1,7 @@
 {
   "id": "trigger.street_tq_halfprice",
   "volume": {
-    "at": "W 46th St & Broadway",
+    "at": "W 41st St & Broadway",
     "radius": 12
   },
   "when": {
@@ -21,7 +21,7 @@
     {
       "type": "overhear",
       "script": "dlg.amb_street_tq_halfprice",
-      "at": "W 46th St & Broadway",
+      "at": "W 41st St & Broadway",
       "radius": 12,
       "falloff": "soft"
     }

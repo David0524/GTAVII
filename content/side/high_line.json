@@ -17,23 +17,23 @@
       "type": "dialogue",
       "text": "The old conductor",
       "script": "dlg.enc_high_line_1",
-      "place": "W 30th St & 10th Ave"
+      "place": "W 30th St & 9th Ave"
     },
     {
       "id": "o3",
       "type": "photo",
       "text": "Photograph the train on the trestle",
       "subject": "prop.freight_train",
-      "minScreenFraction": 0.2,
-      "note": "Three boxcars and a caboose roll past at walking pace; weeds between the rails.",
-      "at": "W 30th St & 10th Ave"
+      "minScreenFraction": 0.08,
+      "note": "Three boxcars and a caboose cross high over the end of the street at walking pace, beyond the edge of the map; seen from the west end of the block.",
+      "at": "W 30th St, 9th–10th Ave"
     },
     {
       "id": "o4",
       "type": "dialogue",
       "text": "Show Mr. Pryce",
       "script": "dlg.enc_high_line_2",
-      "place": "W 30th St & 10th Ave"
+      "place": "W 30th St, 9th–10th Ave"
     }
   ],
   "fail": [],
@@ -45,12 +45,11 @@
     "money": 10,
     "payNote": "Small stranger (density pass): $10; the print hangs in the Corwin lobby afterwards"
   },
-  "where": "The elevated freight line (the High Line) over W 30th St at 10th Ave",
+  "where": "The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block, seen from the end of the block",
   "systems": [
-    "climbing",
     "photo mode"
   ],
-  "mobile": "One ladder; the train is slow and big.",
+  "mobile": "A short walk; the train is slow and big.",
   "rank": 80,
   "slice": false,
   "durationMin": 4,
@@ -61,7 +60,7 @@
     "npc.rail_buff"
   ],
   "density": {
-    "fills": "10th Ave 28th–32nd (west edge)",
+    "fills": "W 30th St, 9th–10th (west edge)",
     "tool": "narrative/tools/density.py"
   },
   "reference": "GTA V random events / strangers; RDR2 strangers (short, a person with a story, ignorable).",
@@ -73,10 +72,9 @@
   "discoveryNotify": "silent",
   "start": {
     "type": "auto",
-    "at": "W 30th St & 10th Ave"
+    "at": "W 30th St & 9th Ave"
   },
   "blockedOn": [
-    "prop.freight_train",
-    "tv.hl_w30_ladder"
+    "prop.freight_train"
   ]
 }

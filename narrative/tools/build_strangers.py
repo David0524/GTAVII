@@ -9,6 +9,7 @@ ignoring one is always fine. Discovery is silent (user decision); the trigger vo
 
 Writes content/side/<key>.json (kind side, systemic), content/triggers/enc_<key>.json and content/dialogue/enc_*.json.
 Pay, duration and start rows are exported to side_pay.py and side_start.py (PAY, START)."""
+# WARNING (24 Dec): the side JSONs have been edited since; rerunning this undoes steps and start blocks. Edit content/side/<story>.json too.
 import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -197,7 +198,7 @@ enc("lost_shoe", "Four Minutes to the Showing", "W 37th St & 6th Ave", ["09:00",
 
 # ---------------------------------------------------------------- 9. The cartoonist
 FEL = "npc.cartoonist"
-L("dlg.enc_caption_1", "A hotel bar off W 44th St. A magazine cartoonist with a drawing and no words.",
+L("dlg.enc_caption_1", "A hotel bar off W 43rd St. A magazine cartoonist with a drawing and no words.",
   (FEL, "stuck", "The magazine wants a caption by six. I've got a drawing and no words."),
   (FEL, "stuck", "Two pigeons on a ledge over Times Square. Go listen to people. People are funny."))
 L("dlg.enc_caption_2", "Back at the bar. Felix uncaps a pen.",
@@ -217,7 +218,7 @@ enc("caption", "Caption Wanted", "W 43rd St & 6th Ave", ["12:00", "22:00"], [
     O("o3", "goto", "Listen at the 42nd St bus stop", to="W 42nd St & 6th Ave", radius=20, overheard=OVH2),
     O("o4", "dialogue", "Pick the caption", script="dlg.enc_caption_2")],
     money=15, minutes=4, reward="$15; the cartoon runs in the Ticker's Sunday magazine", archetypes=[FEL],
-    where="A hotel bar off W 44th St; Times Square; 6th Ave at 42nd", systems=["overheard lines", "choice"],
+    where="A hotel bar off W 43rd St; Times Square; 6th Ave at 42nd", systems=["overheard lines", "choice"],
     fills="W 42nd–44th St, 6th Ave to 5th", mobile="Overheard lines play when you are close; subtitles carry them.")
 
 # ---------------------------------------------------------------- 10. Ninth Ave butchers
@@ -237,21 +238,19 @@ enc("side_of_beef", "Side of Beef", "W 43rd St & 9th Ave", ["06:00", "11:00"], [
 
 # ---------------------------------------------------------------- 11. The High Line
 PRY = "npc.rail_buff"
-L("dlg.enc_high_line_1", "W 30th St & 10th Ave, under the elevated freight line. A retired conductor with a camera he can't use up there.",
+L("dlg.enc_high_line_1", "W 30th St & 9th Ave, looking west to the elevated freight line at Tenth. A retired conductor with a camera he can't hold still.",
   (PRY, "wistful", "Thirty-one years I conducted on that line. One train a week now. Today's the day."),
-  (PRY, "wistful", "My knees won't do the ladder. Get up there and catch her coming round the bend."))
-L("dlg.enc_high_line_2", "Back at the foot of the ladder. Pryce holds the camera like a hymnal.",
+  (PRY, "wistful", "My hands shake now. Walk down to the end of the block and catch her going over the street."))
+L("dlg.enc_high_line_2", "Back at the corner. Pryce holds the camera like a hymnal.",
   (PRY, "moved", "Look at her. Three boxcars and a caboose. They'll tear it down someday. Not today."))
-enc("high_line", "Freight on the High Line", "W 30th St & 10th Ave", ["07:00", "19:00"], [
+enc("high_line", "Freight on the High Line", "W 30th St & 9th Ave", ["07:00", "19:00"], [
     O("o1", "dialogue", "The old conductor", script="dlg.enc_high_line_1"),
-    O("o2", "goto", "Up the ladder to the trestle", to="W 30th St & 10th Ave", radius=6,
-      traversal=[{"move": "ladder", "at": "a maintenance ladder up a steel column", "marker": "tv.hl_w30_ladder"}]),
-    O("o3", "photo", "Photograph the freight train", subject="prop.freight_train", minScreenFraction=0.2,
+    O("o3", "photo", "Photograph the freight train", subject="prop.freight_train", minScreenFraction=0.08,
       note="Three boxcars and a caboose roll past at walking pace; weeds between the rails."),
     O("o4", "dialogue", "Show Mr. Pryce", script="dlg.enc_high_line_2")],
     money=10, minutes=4, reward="$10; the print hangs in the Corwin lobby afterwards", archetypes=[PRY],
-    where="The elevated freight line (the High Line) over W 30th St at 10th Ave", systems=["climbing", "photo mode"],
-    fills="10th Ave 28th–32nd (west edge)", mobile="One ladder; the train is slow and big.",
+    where="The elevated freight line (the High Line) over W 30th St at 10th Ave, seen from the end of the block, seen from the end of the block, seen from the end of the block", systems=["photo mode"],
+    fills="W 30th St, 9th–10th (west edge)", mobile="A short walk; the train is slow and big.",
     after={"what": "A framed print of the freight train behind the Corwin desk.", "owner": "interiors"},
     note="The High Line is a real place kept as itself (user: keep iconic real places). In 1974 it still carried the odd train.")
 
@@ -260,14 +259,14 @@ BEN = "npc.cab_mechanic"
 L("dlg.enc_runaway_cab_1", "After the cab is stopped. The night mechanic jogs up, wiping his hands.",
   (BEN, "winded", "Handbrake's been shot since Easter. I told 'em. Nobody listens to the night man."),
   (BEN, "sly", "Want a job? No? Then here's ten, and you never saw this. The fleet boss neither."))
-enc("runaway_cab", "Nobody at the Wheel", "W 33rd St & 10th Ave", ["18:00", "05:00"], [
+enc("runaway_cab", "Nobody at the Wheel", "W 33rd St & 9th Ave", ["18:00", "05:00"], [
     O("o1", "enter_vehicle", "Jump in the rolling cab", vehicle="vehicle_role.cab",
       barks=[[BEN, "Stop that cab! There's nobody in it!"]],
-      note="An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 10th Ave traffic."),
-    O("o2", "deliver", "Drive it back into the garage", to="W 33rd St & 10th Ave", radius=8),
+      note="An empty fleet cab rolls out of the garage and down W 33rd St at a jog, toward 9th Ave traffic."),
+    O("o2", "deliver", "Drive it back into the garage", to="W 33rd St & 9th Ave", radius=8),
     O("o3", "dialogue", "Talk to the night mechanic", script="dlg.enc_runaway_cab_1")],
-    money=10, minutes=2, reward="$10", archetypes=[BEN], where="A fleet cab garage, W 33rd St near 10th Ave",
-    systems=["vehicles", "traffic"], fills="10th Ave 31st–34th (west edge)",
+    money=10, minutes=2, reward="$10", archetypes=[BEN], where="A fleet cab garage, W 33rd St near 9th Ave",
+    systems=["vehicles", "traffic"], fills="9th Ave 31st–34th",
     mobile="The cab rolls slower than a sprint and stops itself at the curb if you miss it.")
 
 # ---------------------------------------------------------------- 13. The doorman
@@ -293,19 +292,19 @@ enc("doorman", "Mind the Door", "W 24th St & 9th Ave", ["17:00", "23:00"], [
 
 # ---------------------------------------------------------------- 14. The laundromat
 WAL, DAN = "npc.laundry_customer", "npc.laundry_swapper"
-L("dlg.enc_wrong_bag_1", "A laundromat at W 22nd St & 10th Ave. A big man holding a bag of sequins.",
+L("dlg.enc_wrong_bag_1", "A laundromat at W 22nd St & 9th Ave. A big man holding a bag of sequins.",
   (WAL, "aggrieved", "I got a bag of sequins and tights. Somewhere a dancer's got my bowling shirts."),
   (WAL, "pleading", "She went toward Twenty-Third. Red scarf. Please. League night's at eight."))
 L("dlg.enc_wrong_bag_2", "The W 23rd St bus stop. A dancer (adult) with a red scarf and the wrong bag.",
   (DAN, "amused", "These are his? 'Tenth Avenue Pinbusters.' I was going to wear one to class."),
   (DAN, "amused", "Tell him the sequins need cold water. And he's got great taste in shirts."))
-enc("wrong_bag", "Wrong Bag", "W 22nd St & 10th Ave", ["08:00", "22:00"], [
+enc("wrong_bag", "Wrong Bag", "W 22nd St & 9th Ave", ["08:00", "22:00"], [
     O("o1", "dialogue", "The man with the sequins", script="dlg.enc_wrong_bag_1"),
-    O("o2", "goto", "Catch her at the 23rd St bus stop", to="W 23rd St & 10th Ave", radius=15),
+    O("o2", "goto", "Catch her at the 23rd St bus stop", to="W 23rd St & 9th Ave", radius=15),
     O("o3", "dialogue", "Swap the bags", script="dlg.enc_wrong_bag_2"),
-    O("o4", "deliver", "Bowling shirts back to the laundromat", item="item.laundry_bag", to="W 22nd St & 10th Ave", radius=8)],
+    O("o4", "deliver", "Bowling shirts back to the laundromat", item="item.laundry_bag", to="W 22nd St & 9th Ave", radius=8)],
     money=5, minutes=3, reward="$5 and a 'Pinbusters' bowling shirt (outfit)", archetypes=[WAL, DAN],
-    where="A laundromat, W 22nd St & 10th Ave; the 23rd St bus stop", systems=["outfits"], fills="10th Ave 22nd–25th (south-west corner)",
+    where="A laundromat, W 22nd St & 9th Ave; the 23rd St bus stop", systems=["outfits"], fills="9th Ave 22nd–25th",
     mobile="Two short walks.")
 
 # ---------------------------------------------------------------- 15. The Empire State
@@ -360,7 +359,7 @@ ITEMS = [("item.summons", "A summons in a manila envelope"), ("item.tin_bird", "
 # galley cook, Baltimore, 1918-64 (content/cast/secondary.json). One sentence of his voice per card; the last answers 'shipmate'.
 PC = [
  ("W 43rd St, 7th–8th Ave", "In the used-paperback bin outside a newsstand", "Liverpool", 1918, "Shipped out and seasick. Cook says I've got the hands for bread. Mama, I'm a baker now."),
- ("E 44th St, 5th–Madison Ave", "In a hotel lobby's writing desk, under the blotter", "Marseille", 1921, "They put garlic in everything here. Now I put garlic in everything. Sorry, crew."),
+ ("E 43rd St, 5th–Madison Ave", "In a hotel lobby's writing desk, under the blotter", "Marseille", 1921, "They put garlic in everything here. Now I put garlic in everything. Sorry, crew."),
  ("W 40th St, 7th–8th Ave", "Behind the brushes at a shoeshine stand by the bus terminal", "Buenos Aires", 1923, "Danced a tango with a lady twice my size. Lost a shoe. Kept the memory. Fair trade."),
  ("W 36th St, 9th–10th Ave", "Under a pawnshop's glass counter, with the old watches", "Yokohama", 1926, "The whole town's new since the quake. Folks here bow to the cook. I could get used to it."),
  ("W 34th St, 9th–10th Ave", "In a box of old charts at a ship-chandler's junk shop", "Cape Town", 1928, "Table Mountain wears a cloud like a tablecloth. Even the mountains set a table here."),

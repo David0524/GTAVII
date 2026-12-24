@@ -28,29 +28,16 @@
       "framing": "Calloway and Teddy at the counter, eyes forward",
       "blocking": "",
       "beats": [
-        "l1–l3"
+        "l1–l3b"
       ],
-      "durationSec": 11.0,
+      "durationSec": 15.4,
       "dialogue": [
         "dlg.m12_calloway#l1",
         "dlg.m12_calloway#l2",
-        "dlg.m12_calloway#l3"
-      ]
-    },
-    {
-      "id": "s2b",
-      "type": "medium",
-      "lensMm": 50,
-      "move": "static",
-      "framing": "The counterwoman's pad drops between them; the pencil comes out of her hair",
-      "blocking": "She calls the order over her shoulder to the griddle",
-      "beats": [
-        "l3b"
-      ],
-      "durationSec": 4.4,
-      "dialogue": [
+        "dlg.m12_calloway#l3",
         "dlg.m12_calloway#l3b"
-      ]
+      ],
+      "notes": "The counterwoman is heard from behind the counter, out of the picture"
     },
     {
       "id": "s3",
@@ -60,43 +47,16 @@
       "framing": "Calloway, quiet and exact",
       "blocking": "",
       "beats": [
-        "l4–l5"
+        "l4–l6"
       ],
-      "durationSec": 9.8,
+      "durationSec": 17.7,
       "dialogue": [
         "dlg.m12_calloway#l4",
-        "dlg.m12_calloway#l5"
-      ]
-    },
-    {
-      "id": "s3b",
-      "type": "insert",
-      "lensMm": 100,
-      "move": "static",
-      "framing": "Coffee poured into Teddy's cup, unasked, to the brim",
-      "blocking": "Calloway waits with her mouth still open",
-      "beats": [
-        "l5b"
-      ],
-      "durationSec": 3.2,
-      "dialogue": [
-        "dlg.m12_calloway#l5b"
-      ]
-    },
-    {
-      "id": "s3c",
-      "type": "close",
-      "lensMm": 85,
-      "move": "static",
-      "framing": "Calloway, quieter now",
-      "blocking": "",
-      "beats": [
-        "l6"
-      ],
-      "durationSec": 4.8,
-      "dialogue": [
+        "dlg.m12_calloway#l5",
+        "dlg.m12_calloway#l5b",
         "dlg.m12_calloway#l6"
-      ]
+      ],
+      "notes": "The counterwoman is heard from behind the counter, out of the picture"
     },
     {
       "id": "s4",
@@ -106,28 +66,15 @@
       "framing": "Teddy asks; behind him Delphine's newspaper lowers an inch",
       "blocking": "",
       "beats": [
-        "l7–l8"
+        "l7–l8b"
       ],
-      "durationSec": 5,
+      "durationSec": 8.4,
       "dialogue": [
         "dlg.m12_calloway#l7",
-        "dlg.m12_calloway#l8"
-      ]
-    },
-    {
-      "id": "s4b",
-      "type": "over-the-shoulder",
-      "lensMm": 50,
-      "move": "static",
-      "framing": "Over Calloway's shoulder: the counterwoman, a pickle on a fork",
-      "blocking": "She means it kindly",
-      "beats": [
-        "l8b"
-      ],
-      "durationSec": 3.4,
-      "dialogue": [
+        "dlg.m12_calloway#l8",
         "dlg.m12_calloway#l8b"
-      ]
+      ],
+      "notes": "The counterwoman is heard from behind the counter, out of the picture"
     },
     {
       "id": "s5",
