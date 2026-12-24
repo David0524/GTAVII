@@ -1467,6 +1467,9 @@ async function main() {
         }).finally(() => { restBusy = false; });
         return { ok: true };
       }
+      // the weapon wheel and Pockets (playtest: a gun could be won and never held; gauze could not be put on). `equip` names the item, null is bare hands
+      if (a.kind === 'equip' && gp) { const w = a.item ? gp.g.reg.items.get(a.item)?.weapon : 'weapon.fists'; return w && gp.g.equip(w) ? { ok: true } : { ok: false, text: 'Not possible' }; }
+      if (a.kind === 'use' && gp) return gp.g.use(a.item) ? { ok: true } : { ok: false, text: 'Not possible' };
       return { ok: false, text: 'Not in the game yet' };
     },
     // gameplay 1ae804a9 (request 30, never a silent no): the bed's reason in the world's words, and when it will pass
