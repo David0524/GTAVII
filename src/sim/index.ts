@@ -146,6 +146,8 @@ export class Simulation {
   lastUpdateMs = 0;
   lastSteps = 0;
   private core!: SimCore;
+  /** setKeepClear before init: taken over when the core is made */
+  private keepClearEarly?: { x: number; z: number }[];
   /** the sim step (1 / simHz) */
   private get dt() { return 1 / (this.opts.simHz ?? 30); }
   private net!: Network;
@@ -276,6 +278,7 @@ export class Simulation {
       },
     };
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
+    if (this.keepClearEarly) { core.keepClear = this.keepClearEarly; this.keepClearEarly = undefined; }
     this.core = core; this.agents = new MissionAgents(core);
     this.parking = new Parking(core); this.parking.setHydrants(this.drawnHydrants);
     core.hydrantsNear = (x, z, r) => this.parking.hydrantsNear(x, z, r);
@@ -368,7 +371,10 @@ export class Simulation {
   /** Delivery stops in progress (deliveries.ts): truck id, shopfront spot, driver ped id (-1: none), phase */
   deliveries() { return activeDeliveries(this.core); }
   /** Gameplay: active mission markers and role cars. No new delivery stop (or other kerb business that checks it) within 40 m. Replaces the list. */
-  setKeepClear(points: { x: number; z: number }[]): void { this.core.keepClear = points.map((p) => ({ x: p.x, z: p.z })); }
+  setKeepClear(points: { x: number; z: number }[]): void {
+    const q = points.map((p) => ({ x: p.x, z: p.z }));
+    if (this.core) this.core.keepClear = q; else this.keepClearEarly = q; // the game sends them once, perhaps before the lanes are loaded
+  }
   /** One fixed step. Public for tests. */
   step(h: number) {
     const S = this.core;
