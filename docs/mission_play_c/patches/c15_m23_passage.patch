@@ -1,0 +1,206 @@
+From 5d52a1f4ebb1311850421fcba68b2c8b676c3f0d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:53:04 +0000
+Subject: [PATCH] M23 o6: they come after her in the passage, and the door at
+ its far end leads to the platform
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ content/missions/shoebox.json      | 10 ++++++++++
+ src/engine/MissionGlue.ts          |  4 ++--
+ src/gameplay/index.ts              |  9 ++++++++-
+ src/interiors/gen/heroes/subway.ts |  5 +++++
+ src/main.ts                        | 13 +++++++++++++
+ src/mission/MissionRuntime.ts      | 23 ++++++++++++++++++++++-
+ tests/missionRules.test.ts         | 12 ++++++++++++
+ 7 files changed, 72 insertions(+), 4 deletions(-)
+
+diff --git a/content/missions/shoebox.json b/content/missions/shoebox.json
+index 0740e24ac..95e3660f7 100644
+--- a/content/missions/shoebox.json
++++ b/content/missions/shoebox.json
+@@ -125,6 +125,16 @@
+       "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
+       "barks": "barks.traversal",
+       "checkpointAfterMarker": "tv.passage_fixtures",
++      "indoors": {
++        "room": "interior.passage_33rd",
++        "gate": "passage_gate",
++        "far": "passage_hatch",
++        "startM": 11,
++        "to": {
++          "room": "interior.penn_ind_platform",
++          "slot": "platform_two"
++        }
++      },
+       "place": "interior.passage_33rd"
+     },
+     {
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 15a052f5d..d0b16bbab 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -40,7 +40,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
++  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; setWeather?: MissionHost['setWeather']; agents?: MissionAgents; stage?: MissionHost['stage']; inDoorway?: MissionHost['inDoorway']; inPicture?: MissionHost['inPicture']; putBack?: MissionHost['putBack']; roomSlot?: MissionHost['roomSlot']; takeTo?: MissionHost['takeTo']; cellSpot?: MissionHost['cellSpot']; deskSpot?: MissionHost['deskSpot']; streetY?: MissionHost['streetY']; holdUpSpot?: MissionHost['holdUpSpot']; /** where one of the staged people stands */ staged?: (who: string) => { x: number; y: number; z: number } | null; hasItem?: MissionHost['hasItem']; room?: MissionHost['room']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -148,7 +148,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+       if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
+     } : undefined,
+-    stagedAt: d.staged, inDoorway: d.inDoorway, inPicture: d.inPicture, putBack: d.putBack, cellSpot: d.cellSpot, deskSpot: d.deskSpot, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
++    stagedAt: d.staged, inDoorway: d.inDoorway, inPicture: d.inPicture, putBack: d.putBack, roomSlot: d.roomSlot, takeTo: d.takeTo, cellSpot: d.cellSpot, deskSpot: d.deskSpot, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,
+     hasItem: d.hasItem, room: d.room, nearestPhone: (x, z, r) => (d.gameplay() as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | null)?.phones?.nearest(x, z, r) ?? null,
+     questState: (id, st) => d.gameplay()?.questState?.(id, st),
+     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 4e8c08c58..994082c67 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -644,6 +644,13 @@ export class Gameplay {
+    * Whoever starts within 8 m of the player starts on floor he can walk to, clear of walls, furniture, him and each other. A place that is not
+    * is changed for the nearest that is (tools/gameplay/fightCheck.ts: in M2's corridor two starts in three had a mover in the wall).
+    */
++  /** a ring round a spot in a passage three meters wide puts men in its walls: such a one is drawn in toward the spot until he fits (none fits: as it was) */
++  private nearAnchor(spots: V3[], c: V3): V3[] {
++    const out: V3[] = []; if (Math.abs(this.player!.position()[1] - c[1]) > 3 || this.bodyRoom(c[0], c[1], c[2]) === null) return spots;
++    const fits = (x: number, z: number) => { const d = Math.hypot(x - c[0], z - c[2]), y = this.bodyRoom(x, c[1], z); return y !== null && out.every((o) => Math.hypot(o[0] - x, o[2] - z) >= 0.8) && (d < 0.1 || ![0.5, 1.2].some((h) => this.world.ray([c[0], c[1] + h, c[2]], [(x - c[0]) / d, 0, (z - c[2]) / d], d, this.player!.id))) ? y : null; };
++    for (const s of spots) { let at = s; for (const k of [1, 0.8, 0.6, 0.45, 0.3, 0.15, 0]) { const x = c[0] + (s[0] - c[0]) * k, z = c[2] + (s[2] - c[2]) * k, y = fits(x, z); if (y !== null) { at = [x, y, z]; break; } } out.push(at); }
++    return out;
++  }
+   private onOpenFloor(spots: V3[]): V3[] {
+     const p = this.player!.position(), out: V3[] = []; let floor: ReturnType<Gameplay['floorRound']> | null = null;
+     for (const s of spots) {
+@@ -1011,7 +1018,7 @@ export class Gameplay {
+   private spawnWave(force = false) {
+     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
+     C.waveIds = 0; C.waveAt = this.time;
+-    const spots = this.onOpenFloor(C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave));
++    const spots = this.onOpenFloor(C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : this.nearAnchor(spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave), C.anchor));
+     w.forEach((t, i) => {
+       const base = withNarrative(fighterFor(t, C.o.mode), t.archetype ? this.archetypeCombat.get(t.archetype) : undefined, (it) => this.weaponForItem(it));
+       // the objective's enemyWeapons win over the archetype's (in turn across the fighters)
+diff --git a/src/interiors/gen/heroes/subway.ts b/src/interiors/gen/heroes/subway.ts
+index 4424e2fd6..0c8c8f7c2 100644
+--- a/src/interiors/gen/heroes/subway.ts
++++ b/src/interiors/gen/heroes/subway.ts
+@@ -257,6 +257,11 @@ export function genHeraldSquare(c: GenCtx) {
+     k.light(sx + 0.2, ym + 2.45, z0 + 1.1, [1, 0.8, 0.52], 0.5, 'bulb'); k.cyl(sx + 0.2, ym + 2.5, z0 + 1.1, 0.03, 0.08, tint(M.bulb, '#ffd9a0', { e: 0.9 }), 8); k.tube([sx + 0.2, ym + 2.56, z0 + 1.1], [sx + 0.2, ym + 2.8, z0 + 1.1], 0.006, M.black, 4);
+     k.slot('passage_stand', sx - 0.3, ym, z0 + 1.75, Math.PI); k.slot('passage_gate', pasx1 - 2.2, ym, z0 + 1.5, Math.PI / 2); }   // scenes only
+   k.marker('hide', pasx0 + 1.0, ym, pasz1 - 0.6, 'dead end by the far shutters');
++  // the way on (M23 o6, tv.passage_hatch): a steel service door in the end wall, ajar on the dark, a caged work light over it
++  { const cz = (pasz0 + pasz1) / 2, STEEL = tint(M.steel, '#4c524c'); k.at(ym, () => {
++      k.box(pasx0 + 0.01, 0, cz - 0.52, pasx0 + 0.05, 2.12, cz + 0.52, tint(M.steel, '#2c302c'), { occlude: false }); k.box(pasx0 + 0.05, 0.02, cz - 0.44, pasx0 + 0.055, 2.04, cz + 0.44, tint(M.black, '#060606'), { occlude: false });
++      k.box(pasx0 + 0.06, 0.03, cz - 0.44, pasx0 + 0.1, 2.02, cz + 0.2, STEEL, { occlude: false }); k.box(pasx0 + 0.1, 0.98, cz + 0.06, pasx0 + 0.15, 1.02, cz + 0.16, tint(M.chrome, '#8a8a84'), { occlude: false }); });
++    k.cyl(pasx0 + 0.16, ym + 2.3, cz, 0.05, 0.12, tint(M.bulb, '#ffd9a0', { e: 1.2 }), 8); k.light(pasx0 + 0.6, ym + 2.25, cz, [1, 0.8, 0.5], 0.9, 'bulb'); k.slot('passage_hatch', pasx0 + 0.9, ym, cz, -Math.PI / 2); }
+   // art pass v2 (9 Dec, Penn's grammar): litter at the walls and column feet, newspapers, gum, worn lanes, puddles, a sleeper
+   { const mez = k.cells.findIndex((cc) => cc.name === 'subway_mezzanine'), plat = k.cells.findIndex((cc) => cc.name === 'subway_platform');
+     const mcols: [number, number][] = []; for (let x = mx0 + 3; x < mx1 - 1; x += 4.5) for (const z of [mz0 + 4.5, mz0 + 9.5]) mcols.push([x, z]);
+diff --git a/src/main.ts b/src/main.ts
+index bad8f218d..5ae586387 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1689,6 +1689,19 @@ async function main() {
+         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
+         hit: () => tackling.hit,
+       }),
++      roomSlot: (room, slot) => { const q = (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).find((s) => s.role === slot); return q ? { x: q.x, y: q.y, z: q.z } : null; },
++      takeTo: async (room, slot) => {
++        const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 0.5s';
++        document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
++        const wait = (ms: number) => new Promise((r) => setTimeout(r, ms)), hero = HERO_CHILDREN[room] ?? room;
++        try {
++          await wait(550); if (!interiors) return false; await interiors.ensure(hero);
++          const q = interiors.slots(hero).find((s) => s.role === slot); if (!q) return false;
++          player.teleport(q.x, q.y + 0.05, q.z, q.yaw + Math.PI); placeAt(); floorWait = { y: q.y, t: 0 };
++          for (let t = 0; !player.active && t < 25_000; t += 100) await wait(100); // black until the floor under him is there
++          return player.active;
++        } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
++      },
+       switchLead: async (lead, to, cut) => {
+         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
+         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index e36f3c7aa..07c887d10 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -76,7 +76,9 @@ export interface Objective { /** where it happens when no marker, to or at says
+   /** a chase that is a race to a place (gameplay race.ts) */
+   race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
+   /** chase, follow, evade: mission/chase.ts */
+-  from?: string | string[]; vehicleAllowed?: boolean; invert?: boolean; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown } }
++  from?: string | string[]; vehicleAllowed?: boolean; invert?: boolean; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown };
++  /** an evade inside a building: the men of `from` come in at `gate` once the player is that far from it (m), and it is over at the slot `far`, from where he comes out at `to` */
++  indoors?: { room: string; gate: string; far: string; startM?: number; to?: { room: string; slot: string } } }
+ export interface DialogueLine { /** seconds of silence after it, where no voice was heard (a clip carries its own) */ pause?: number; id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
+   requires?: Requires; ifRelationship?: Record<string, string>; ifGrade?: string; repeatOnly?: boolean; setFlags?: string[]; setRelationships?: Record<string, number>;
+   choices?: DialoguePick[] }
+@@ -253,6 +255,10 @@ export interface MissionHost {
+   pickup?(item: string): void;
+   /** a retry: the player back at a spot he stood on, on its floor, however high */
+   putBack?(at: { x: number; y: number; z: number }): void;
++  /** where a slot of a room is, by its role; null: the room is not built, or has none */
++  roomSlot?(room: string, slot: string): { x: number; y: number; z: number } | null;
++  /** through a way the city does not have between two buildings: black, and he stands at that slot of the other room. False: it could not be built */
++  takeTo?(room: string, slot: string): Promise<boolean>;
+   /** gameplay retry (request 20): a checkpoint at mission start, cleared on pass; mid-objective saves gameplay throttles */
+   checkpoint?(): void;
+   clearCheckpoint?(): void;
+@@ -868,6 +874,20 @@ export class MissionRuntime {
+     } else if (end) this.fail(end === 'spotted' ? 'Spotted' : end);
+     return true;
+   }
++  /** M23's passage: a dead end under the street, where no one of the sim's can walk. The men after him are fighters of gameplay's, and the far end is the way out */
++  private shakeIndoors(a: NonNullable<MissionRuntime['active']>, o: Objective, p: { x: number; z: number; y?: number }) {
++    const I = o.indoors!, far = this.host.roomSlot!(I.room, I.far), gate = this.host.roomSlot!(I.room, I.gate); if (!far || !gate) return;
++    const off = (q: { x: number; y: number; z: number }) => (p.y !== undefined && Math.abs(p.y - q.y) > 2.5 ? Infinity : Math.hypot(q.x - p.x, q.z - p.z));
++    if ((a.hudT = (a.hudT ?? 0) - 1) <= 0) { a.hudT = 60; this.host.objective({ text: o.text ?? '', target: { x: far.x, z: far.z }, mission: a.def.id, hint: o.hint, teach: o.teach }); }
++    if (!this.combatLive && off(gate) >= (I.startM ?? 10) && off(gate) < 200 && (a.spawnT === undefined || this.retryDue(a))) {
++      a.spawnT ??= a.t + SPAWN_RETRY_S; const from = Array.isArray(o.from) ? o.from : o.from ? [o.from] : ['npc.plainclothes'];
++      this.combatLive = !!this.host.combatBegin?.({ id: o.id, type: 'combat', mode: 'melee', targets: from.map((w) => (w.startsWith('char.') ? { character: w } : { archetype: w, count: 1 })), enemyWeapons: ['item.nightstick'], level: this.levelOf(a.def) } as never, gate);
++    }
++    if (off(far) > 1.6) return;
++    if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
++    if (!I.to || !this.host.takeTo) { this.next(); return; }
++    a.busy = true; void this.host.takeTo(I.to.room, I.to.slot).catch((e) => { console.error('[mission] way through', e); return false; }).then((ok) => { if (this.active !== a) return; a.busy = false; if (ok) this.next(); else this.fail('The way out was blocked'); });
++  }
+   /** where the job goes after objective `i`, up to three steps on */
+   private placeAfter(m: MissionDef, i: number) {
+     for (let k = i + 1; k <= Math.min(i + 3, m.objectives.length - 1); k++) { const q = m.objectives[k]; if (q.type === 'switch_to') return null; const w = this.where(q.at) ?? this.where(q.marker) ?? this.where(q.to); if (w) return w; }
+@@ -1043,6 +1063,7 @@ export class MissionRuntime {
+       if (done) this.next();
+       return;
+     }
++    if (o.type === 'evade' && o.indoors && this.host.roomSlot) { this.shakeIndoors(a, o, p); return; }
+     if ((o.type === 'chase' || o.type === 'follow' || o.type === 'evade') && this.pursue(a, o, p, dt)) return;
+     if (o.type === 'photo' && this.host.photoBegin && o.subject) { this.photograph(a, o, p); return; }
+     if (!this.inLegCar(a, o, p)) return;
+diff --git a/tests/missionRules.test.ts b/tests/missionRules.test.ts
+index 1ee23ce0f..c6886b61d 100644
+--- a/tests/missionRules.test.ts
++++ b/tests/missionRules.test.ts
+@@ -126,3 +126,15 @@ test('the people of the next scene are on their way before the player is, stay t
+   const w = places.resolve('W 23rd St & 7th Ave')!; Object.assign(r.p, { x: w.x, z: w.z }); await flush(); assert.equal(r.cur(), 'end'); assert.deepEqual(log, ['+char.a'], 'one body, not two');
+   r.rt.fail('x'); assert.deepEqual(log, ['+char.a', '-char.a']);
+ });
++
++test('an evade indoors: they come in at the gate once he is on his way, the far door ends it and takes him to the other room; knocked down or shut out it fails', async () => {
++  for (const ok of [true, false]) {
++    const gate = { x: at.x, y: 0, z: at.z }, far = { x: at.x + 38, y: 0, z: at.z }, begun: { o: Objective; w: unknown }[] = [], went: string[] = []; let over = 0;
++    const r = rig([{ id: 'e', type: 'evade', from: ['char.b', 'npc.plainclothes'], text: 'Run', indoors: { room: 'R', gate: 'g', far: 'f', startM: 10, to: { room: 'S', slot: 't' } } }, END], {}, {
++      roomSlot: (_r, s) => (s === 'g' ? gate : far), combatBegin: (o, w) => { begun.push({ o, w }); return true; }, combatEnd: () => { over++; }, combatState: () => ({ done: false, failed: null }), takeTo: async (room, slot) => { went.push(`${room}/${slot}`); return ok; } });
++    r.rt.begin(r.def); r.run(5); assert.equal(begun.length, 0, 'he has only just come in'); r.p.x += 12; r.run(5); assert.equal(begun.length, 1); assert.deepEqual(begun[0].w, gate);
++    assert.deepEqual((begun[0].o as { targets?: unknown }).targets, [{ character: 'char.b' }, { archetype: 'npc.plainclothes', count: 1 }]); assert.equal(r.cur(), 'e');
++    r.p.x = far.x - 1; r.run(1); assert.equal(over, 1); assert.deepEqual(went, ['S/t']); await new Promise((f) => setImmediate(f));
++    if (ok) assert.equal(r.cur(), 'end'); else assert.deepEqual(r.ends.map((e) => e.result), ['failed']);
++  }
++});
+-- 
+2.43.0
+

@@ -22,6 +22,14 @@ test('wall: he stands 30 cm off it with his back to it, not against a lamp post;
   assert.equal(streetSpots(rayIn([POST]), () => []).wall({ x: 8, y: 0.15, z: 1.2 }), null);
 });
 
+test('open: who is set down in a doorway steps out in front of it, not into the house; who has room stays', () => {
+  // a front along z = 0 (the house at z < 0) with a door recess at x -0.6..0.6, the ground level everywhere
+  const walls = rayIn([[-20, -1, -0.6, 0], [0.6, -1, 20, 0]]), ray = (x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number) => (dy < 0 ? (y <= len ? y : null) : walls(x, y, z, dx, dy, dz, len));
+  const s = streetSpots(ray, () => [{ x: 0, z: 1.5, r: 0.4 }]), out = (q: { z: number }) => q.z > 0;
+  const q = s.open({ x: 0, y: 0, z: -0.2 }, out)!; assert.ok(q && q.z >= 0.7 && Math.hypot(q.x, q.z - 1.5) > 0.6 && Math.hypot(q.x, q.z + 0.2) <= 3, JSON.stringify(q));
+  assert.equal(s.open({ x: 5, y: 0, z: 4 }, out), null); assert.equal(s.open({ x: 0, y: 0, z: -0.2 }, () => false), null);
+});
+
 function rig(boxes: number[][], things: { x: number; z: number; r: number }[]) {
   const bodies = new Map<string, { o: THREE.Object3D; acts: string[] }>();
   const s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 40 }), road: () => 0, ground: (x) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 20), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, street: streetSpots(rayIn(boxes), () => things),
