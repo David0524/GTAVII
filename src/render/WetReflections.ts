@@ -18,6 +18,7 @@ import {
   Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, max, min, mix, mx_noise_vec3, normalize, passTexture, reflect,
   select, smoothstep, uniform, uv, vec2, vec3, vec4,
 } from 'three/tsl';
+import { skyK } from './flash';
 import { offscreenGlow } from './streetGlow';
 import { rippleSlope, waterFresnel, wetU } from './wetness';
 
@@ -115,7 +116,12 @@ export class WetReflectionNode extends Base {
         const c: any = select(behind, color.sample(q).rgb, vec3(wetU.sky as any).mul(0.45)).toVar();
         // open sky: looked up along the mirrored ray, not taken from the frame's edge, so the street has the clouds that are really there
         const dirW: any = normalize(this.camWorld.mul(vec4(R, 0)).xyz).toVar();
-        if (mirrorSky.at) { const s = mirrorSky.at(dirW); If(hit.lessThan(0.5).and(isSky(q)), () => { c.assign(mix(c, s.rgb, s.amount)); }); }
+        if (mirrorSky.at) { const s = mirrorSky.at(dirW); If(hit.lessThan(0.5).and(isSky(q)), () => {
+          c.assign(mix(c, s.rgb, s.amount));
+          If((skyK as any).greaterThan(0.001), () => { // a bolt is drawn on the sky, not in it: taken from the frame where the mirrored ray points
+            const h: any = proj.mul(vec4(P.add(R.mul(3000)), 1)), f: any = toUv(h); If(h.w.greaterThan(0).and(f.x.greaterThan(0)).and(f.x.lessThan(1)).and(f.y.greaterThan(0)).and(f.y.lessThan(1)), () => { c.assign(max(c, color.sample(f).rgb.mul(isSky(f).select(float(1), float(0))))); });
+          });
+        }); }
         // left the screen: the shops and lamps it would have met out there
         If(hit.lessThan(0.5), () => {
           const g: any = offscreenGlow(W, dirW).toVar();

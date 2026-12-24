@@ -70,7 +70,7 @@ export function createGroundMaterial(): GroundMaterial {
   const joint: any = line(jd, 0.016).toVar(), trowel: any = smoothstep(0.075, 0.055, jd).mul(fine); // a tooled joint and the smooth band the edger left beside it
   const age: any = select(h1.lessThan(0.09), float(1.22), select(h1.greaterThan(0.9), float(0.74), float(1))).mul(float(1).add(h2.sub(0.5).mul(0.2))).mul(float(1).add(run.sub(0.5).mul(0.12)));
   const isWalk: any = B(k.greaterThan(0.5).and(k.lessThan(1.5)).or(k.greaterThan(3.5).and(k.lessThan(4.5)))).toVar();
-  const slabTone: any = h2.sub(0.5).mul(0.06);
+
 
   // ---- surface detail: two looks at the photographs, turned and scaled against each other, patched together by noise
   const cobbled = bare.greaterThan(0.001), isStone = k.greaterThan(10.5).and(k.lessThan(19.5)), curbUV: any = select(isStone, fac.yz, vec2(x.add(z), p.y));
@@ -126,11 +126,12 @@ export function createGroundMaterial(): GroundMaterial {
   };
   // ---- water (render/wetness.ts): porous asphalt and concrete darken, granite and paint much less. Park ground stays out
   // of the shine (grass and dirt drink it), but it does darken
-  const water: any = groundWater({ n2, n3, n4, fine, onRoad, joint, slab: slabTone }).toVar();
-  const drunk: any = select(isPaint, float(0.82), select(isCurb, float(0.68), select(isPark, float(0.62), select(onRoad, (wetU.dark as any).x, (wetU.dark as any).y))));
+  const water: any = groundWater({ low: m.relief.low, n2, n3, n4, fine, onRoad }).toVar();
+  // the more porous, the darker when it drinks: old open asphalt to a third, worn wheel paths to half, flags to 55 %, granite and paint a little
+  const drunk: any = select(isPark, float(0.62), float(1).sub((m.relief.porosity as any).mul(select(onRoad, float(1).sub((wetU.dark as any).x).mul(1.56), float(1).sub((wetU.dark as any).y).mul(1.4)))));
   const shine: any = select(isPark, float(0), select(isCurb, float(0.5), float(1)));
   m.colorNode = col.mul(mix(float(1), drunk, water.x)).mul(float(1).sub(water.y.mul(0.2)))
-    .mul(mix(float(1), clamp(d.r.mul(3).sub(0.5), 0.25, 1.35), near.mul(water.x).mul(select(onRoad, float(0.8), float(0.35))))); // wet stone: the gaps between the stones go near black, the stones keep their tone
+    .mul(mix(float(1), clamp(d.r.mul(3).sub(0.65), 0.25, 1.05), near.mul(water.x).mul(select(onRoad, float(0.8), float(0.35))))); // wet stone: the gaps between the stones go near black, the stones keep their tone
   // polished stone in the tracks, slick oil, a smooth trowelled edge; open asphalt and old concrete stay matt
   const dryRough: any = clamp(select(onRoad, float(0.93).sub(smoothA.mul(0.07)).sub(track.mul(0.09)).sub(oil.mul(0.2)).sub(bare.mul(0.12)), select(isCurb, float(0.82).sub(iron.mul(0.25)).sub(nose.mul(0.1)), float(0.92).sub(trowel.mul(0.08)).sub(trod.mul(0.08)).sub(gum.mul(0.15)))).add(height.sub(0.5).mul(-0.12)), 0.5, 1);
   // direct light only (sun, lamp spots, headlights); the mirror image comes from the reflection pass

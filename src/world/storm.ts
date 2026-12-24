@@ -19,7 +19,7 @@ export function makeStrike(seed: number): Strike {
 export const nextStrikeIn = (u: number, strength: number): number => 2.2 - Math.log(Math.max(1e-4, 1 - u)) * (24 - 17 * strength);
 /** how bright the street is lit `t` seconds in: 1 is a strike overhead. `gentle` (the "reduce flashing" setting): one slow, dim glow */
 export function flashAt(s: Strike, t: number, gentle: boolean): number {
-  const near = 1 / (1 + (s.distance / 1500) ** 2);
+  const near = 1 / (1 + (s.distance / 1000) ** 2);
   if (gentle) return t < 0 ? 0 : 0.2 * near * Math.min(1, t / 0.4) * Math.exp(-Math.max(0, t - 0.4) / 0.8);
   let k = 0; for (const o of s.strokes) if (t >= o.t) k = Math.max(k, o.k * Math.exp(-(t - o.t) / 0.085));
   return k * near;

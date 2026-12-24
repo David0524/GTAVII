@@ -11,17 +11,18 @@ import { packGround, encodeLayer, fromDiff, GI_MAGIC, toDiff, encodeSky, fromS8,
 
 export interface RawBake { sky: Float32Array; a: Float32Array; b: Float32Array; seen: Uint8Array; /** height codes under the (fine) street columns */ ground: Uint8Array }
 export function encodeFile(h: GiHeader, r: RawBake, out: string, log: (s: string) => void) {
-  const Z = h.layers.length * 3, parts: Uint8Array[] = [packGround(r.ground)], size: Record<string, number> = {}; let base = 0;
+  const Z = h.layers.length * 3, parts: Uint8Array[][] = [[packGround(r.ground)]], size: Record<string, number> = {}; let base = 0;
   const err: Record<string, { s: number; n: number; m: number }> = {};
   for (const g of h.grids) {
     const n = probeCount(g), rec: [string, number, Uint8Array, number[]][] = [], sky = new Uint8Array(n * SKY_BYTES);
     for (let p = 0; p < n; p++) { const q = (base + p) * 4; encodeSky(r.sky[q], r.sky[q + 1], r.sky[q + 2], r.sky[q + 3], sky, p * SKY_BYTES); }
     rec.push(['sky', SKY_BYTES, sky, QUANT.sky]);
     h.layers.forEach((l, i) => { const u = new Uint8Array(n * LAYER_BYTES); for (let p = 0; p < n; p++) { const q = (base + p) * Z + i * 3; encodeLayer(r.a, q, r.b, q, l.peak, u, p * LAYER_BYTES); } rec.push([l.name, LAYER_BYTES, toDiff(u), quantOf(l)]); });
-    parts.push(packBits(r.seen.subarray(base, base + n)));
+    const bits = packBits(r.seen.subarray(base, base + n));
     for (const [name, st, u, Q] of rec) {
+      const sec: Uint8Array[] = name === 'sky' ? [bits] : []; parts.push(sec);
       const back = new Uint8Array(u.length);
-      Q.forEach((s, c) => { const e = encodeChannel(g.dims, (p) => (r.seen[base + p] ? u[p * st + c] : NaN), s); parts.push(e); size[name] = (size[name] ?? 0) + deflateRawSync(e).length; decodeChannel(g.dims, e, 0, s, back, st, c); });
+      Q.forEach((s, c) => { const e = encodeChannel(g.dims, (p) => (r.seen[base + p] ? u[p * st + c] : NaN), s); sec.push(e); size[name] = (size[name] ?? 0) + deflateRawSync(e).length; decodeChannel(g.dims, e, 0, s, back, st, c); });
       if (st === LAYER_BYTES) { fromDiff(u); fromDiff(back); }
       // error of E on an up-facing surface, as a share of an open sky's 1 (sky) or of the layer's peak
       const E = (x: Uint8Array, p: number) => { const o = p * st, a = st === 4 ? x[o] / 255 : (x[o + 1] / 255) ** 2; return a * Math.max(0, 1 + fromS8(x[o + (st === 4 ? 2 : 4)])); }, k = (err[name] ??= { s: 0, n: 0, m: 0 });
@@ -29,7 +30,7 @@ export function encodeFile(h: GiHeader, r: RawBake, out: string, log: (s: string
     }
     base += n;
   }
-  const body = Buffer.concat(parts), file = packFile({ ...h, magic: GI_MAGIC }, deflateRawSync(body, { level: 9 })); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, file);
+  const packed = parts.map((p) => deflateRawSync(Buffer.concat(p), { level: 9 })), file = packFile({ ...h, magic: GI_MAGIC, sections: packed.map((p) => p.length) }, Buffer.concat(packed)); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, file);
   log(`${path.basename(out)}: ${(file.length / 1048576).toFixed(2)} MB`);
   console.log('  KB:', JSON.stringify(Object.fromEntries(Object.entries(size).map(([k, v]) => [k, Math.round(v / 1024)]))), '\n  rms / worst error, %:', JSON.stringify(Object.fromEntries(Object.entries(err).map(([k, v]) => [k, `${(Math.sqrt(v.s / v.n) * 100).toFixed(2)} / ${(v.m * 100).toFixed(0)}`]))));
 }

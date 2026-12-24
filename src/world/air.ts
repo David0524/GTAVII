@@ -21,10 +21,20 @@ export function cloudsFor(date: string): Clouds {
 const bump = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2));
 /** The air's extinction per metre: a wall at distance d keeps exp(-d * haze) of its contrast. A clean noon 2.2e-4; the rush
  *  hours 8.1e-4, a third gone at 500 m; just after rain 1.1e-4; in heavy rain 1.4e-3. */
-export function hazeAt(minutes: number, wet: number, rain: number): number {
-  const h = minutes / 60, dry = 2.2e-4 + 5.9e-4 * Math.min(1, bump(h, 8.4, 1.4) + bump(h, 17.8, 1.9)) + 2e-4 * bump(h, 5.8, 1.5);
+export function hazeAt(minutes: number, wet: number, rain: number, hot = 0): number {
+  const h = minutes / 60, dry = 2.2e-4 + 5.9e-4 * Math.min(1, bump(h, 8.4, 1.4) + bump(h, 17.8, 1.9)) + 2e-4 * bump(h, 5.8, 1.5) + 2.6e-4 * hot;
   const washed = Math.min(1, wet / 0.5), air = dry + (1.1e-4 - dry) * washed * washed * (3 - 2 * washed);
   return air + (1.4e-3 - air) * Math.min(1, rain);
 }
 /** 0..1 the low mist over warm wet asphalt: the first few minutes after the rain stops, most in the day's warmth */
 export const mistAt = (wet: number, rain: number, sunEl: number): number => Math.min(1, Math.max(0, (wet - 0.78) / 0.2)) * Math.max(0, 1 - rain * 4) * (0.4 + 0.6 * Math.min(1, Math.max(0, sunEl / 25)));
+
+const pick = (date: string, salt: number) => { let h = salt; for (let i = 0; i < date.length; i++) h = Math.imul(h ^ date.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
+/** 0 or 0.6..1: a day over about 32 degrees C; three in ten in July and August, fewer in June and September */
+export const hotDay = (date: string): number => { const m = Number(date.slice(5, 7)), r = pick(date, 0x1974); return r < (m === 7 || m === 8 ? 0.3 : 0.12) ? 0.6 + 0.4 * pick(date, 77) : 0; };
+/** 0..1 how the air boils over the road: sun on dry asphalt, most between one and five */
+export const heatAt = (hot: number, minutes: number, wet: number, overcast: number): number => hot * bump(minutes / 60, 14.8, 3) * Math.max(0, 1 - wet * 8) * (1 - overcast);
+/** 0..1 ground fog over the parks at dawn, on about two mornings in five; the sun has burnt it off by eight */
+export const dawnFogAt = (date: string, minutes: number, rain: number): number => { const h = minutes / 60, r = pick(date, 0x5a5a); return r < 0.42 && h > 2 && h < 8.2 ? (0.55 + 0.45 * pick(date, 5)) * (h < 5.6 ? bump(h, 5.6, 1.6) : bump(h, 5.6, 1)) * (1 - Math.min(1, rain * 3)) : 0; };
+/** parks big enough to hold it: x0, z0, x1, z1 (from the city data; Madison Square first) */
+export const FOG_PARKS: readonly (readonly [number, number, number, number])[] = [[0, -269, 126, -47], [-1400, -421, -1200, -361], [-1138, -497, -894, -451], [-1103, -264, -984, -203], [-276, -1491, -200, -1433]];

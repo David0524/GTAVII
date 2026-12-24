@@ -7,4 +7,4 @@ import { dot, max, uniform, vec3 } from 'three/tsl';
 export const flashLight = uniform(new THREE.Color(0, 0, 0));
 export const skyK = uniform(0), flashAtSky = uniform(new THREE.Vector3(0, 0.2, 1));
 /** the sky's part along `d`; `L` is the luminance of the cloud there, so its relief stays */
-export const flashSky = (d: any, L: any): any => vec3(0.78, 0.86, 1).mul(skyK as any).mul(max(dot(d, flashAtSky as any), 0).pow(6).mul(2.2).add(0.35)).mul(L);
+export const flashSky = (d: any, L: any): any => vec3(0.78, 0.86, 1).mul(skyK as any).mul(max(dot(d, flashAtSky as any), 0).pow(14).mul(2).add(0.12)).mul(L);

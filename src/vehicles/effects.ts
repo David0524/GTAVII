@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { additiveLight } from '../render/additive';
 
 let puffTex: THREE.Texture | null = null;
 function puff() {
@@ -29,7 +30,7 @@ export class Emitter {
     this.group.name = `vehicle-${kind}`;
     parent.add(this.group);
     for (let i = 0; i < max; i++) {
-      const m = new THREE.SpriteNodeMaterial({ map: puff(), transparent: true, depthWrite: false, blending: kind !== 'smoke' ? THREE.AdditiveBlending : THREE.NormalBlending, fog: true });
+      const m = new THREE.SpriteNodeMaterial({ map: puff(), transparent: true, depthWrite: false, fog: true }); if (kind !== 'smoke') additiveLight(m);
       m.color = new THREE.Color(kind === 'fire' ? 0xff7a1e : kind === 'spark' ? 0xffd28a : 0xdddddd);
       const s = new THREE.Sprite(m);
       s.visible = false;

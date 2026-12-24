@@ -31,8 +31,8 @@ export function atlasOf(grids: GiGrid[]): GiAtlas {
   const [a, b] = grids, w = Math.max(a.dims[0], b ? b.dims[0] * 3 : 0), h = Math.max(a.dims[1] * 3, b ? b.dims[1] : 0);
   return { width: w, height: h + 1, ground: h, depth: a.dims[2] + (b ? b.dims[2] : 0), base: [[0, 0, 0], [0, 0, a.dims[2]]], step: [[0, a.dims[1], 0], [b ? b.dims[0] : 0, 0, 0]] };
 }
-/** the records of one bake: per grid, the reachable-probe bits, sky (4 B) then each layer (6 B), interleaved per probe */
-export type GiRecords = { mask: Uint8Array; sky: Uint8Array; layers: Uint8Array[] }[];
+/** the records of one bake: per grid, the reachable-probe bits; then sky (4 B) and each layer (6 B; null: not unpacked), for the reachable probes only, in order */
+export type GiRecords = { mask: Uint8Array; sky: Uint8Array; layers: (Uint8Array | null)[] }[];
 
 /** the ground row, into a mixed volume (every buffer needs it once) */
 export function writeGround(g: GiGrid, at: GiAtlas, ground: Uint8Array, out: Uint8Array): void {
@@ -54,21 +54,23 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
     const off = [0, 1, 2].map((c) => (((base[2] + c * st[2]) * at.height + base[1] + c * st[1]) * at.width + base[0] + c * st[0]) * 4);
     // the sky's level per row of probes (layer 0 of `on` is its bounce)
     const rows = Array.from({ length: ny }, (_, j) => { const t = Math.min(1, Math.max(0, (g.origin[1] + j * g.cell[1] - FADE[0]) / (FADE[1] - FADE[0]))); return 1 - fade * t * t * (3 - 2 * t); });
+    let r = -1; // place of probe p among the reachable ones
     for (let p = 0; p < n; p++) {
+      const seen = (mask[p >> 3] >> (p & 7)) & 1; if (seen) r++;
       const hk = rows[((p / nx) | 0) % ny]; for (let c = 0; c < 3; c++) { S[c] = L.sky[c] * hk; use[0][1 + c] = S[c]; }
-      const s = p * SKY_BYTES, v = sky[s] / 255;
+      const s = r * SKY_BYTES, v = seen ? sky[s] / 255 : 0;
       const vx = v * fromS8(sky[s + 1]), vy = v * fromS8(sky[s + 2]), vz = v * fromS8(sky[s + 3]);
-      if (!((mask[p >> 3] >> (p & 7)) & 1)) for (let c = 0; c < 3; c++) { a[c] = (L.fill[c] + L.ground[c]) / 2; b[c * 3] = b[c * 3 + 2] = 0; b[c * 3 + 1] = (L.fill[c] - L.ground[c]) / 2; }
+      if (!seen) for (let c = 0; c < 3; c++) { a[c] = (L.fill[c] + L.ground[c]) / 2; b[c * 3] = b[c * 3 + 2] = 0; b[c * 3 + 1] = (L.fill[c] - L.ground[c]) / 2; }
       else {
       for (let c = 0; c < 3; c++) { a[c] = v * S[c]; b[c * 3] = vx * S[c]; b[c * 3 + 1] = vy * S[c]; b[c * 3 + 2] = vz * S[c]; }
       for (let k = 0; k < on.length; k++) {
-        const u = on[k], q = layers[u[0]], o = p * LAYER_BYTES, pk = h.layers[u[0]].peak / 65025, dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]);
+        const u = on[k], q = layers[u[0]]!, o = r * LAYER_BYTES, pk = h.layers[u[0]].peak / 65025, dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]);
         if (gi === 0 && suns.has(u[0])) sunY += q[o + 1] * q[o + 1] * pk * u[2];
         for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * pk * u[1 + c]; a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; }
       }
       if (gi === 0) allY += a[1];
       }
-      const i = p % nx, r = (p - i) / nx, j = r % ny, k = (r - j) / ny, t = ((k * at.height + j) * at.width + i) * 4, jt = jitter(p);
+      const i = p % nx, row = (p - i) / nx, j = row % ny, k = (row - j) / ny, t = ((k * at.height + j) * at.width + i) * 4, jt = jitter(p);
       for (let c = 0; c < 3; c++) {
         const o = off[c] + t, y = a[c], inv = y > 1e-6 ? 127 / y : 0, lv = y > 0 ? (Math.log2(y) - A_MIN) * lg + jt : 0;
         out[o] = lv <= 0 ? 0 : lv >= 255 ? 255 : lv; // Uint8Array truncates: with the jitter that rounds up or down in proportion
