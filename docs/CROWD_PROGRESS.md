@@ -335,3 +335,7 @@ All 172 baked again with this and looked at from front, side and back, as the ga
 The probe now also takes the picture without the crowd and lists whoever shows with the old bodies and not with the new.
 
 **To do, from sim 4de0c3f82 (not merged yet):** draw `PedView.umbrella`; look at `act:readPaper/smoke/lean/waitSomeone/talk/shelter` in the street (does `lean_wall` leave a gap to the building?); an innocent person picks the dropped bag up again. Sim filmed the tackle on 3cd80cd5e: drop, slide, lying and getting up look right. Corner (-7.7, -43.8) is a queue at a long red: measure two minutes after loading.
+
+## More people without more template bodies (2026-12-24, built, not yet seen in the game)
+
+`?crowdpeople=90` asks for that many baked people in all. The ones beyond the tier's templates never get a generated template body: the worker bakes only their walks, and they join once walks, mesh and picture are in. The default is unchanged (High 44, Ultra 53, Medium 30). The repository holds 53 people; the test build gets all 167.

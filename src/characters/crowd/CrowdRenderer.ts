@@ -192,6 +192,9 @@ const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', -1);
 const NEAR_LOD0_R = qn('nearlod0r', 4);
 /** ?nearbydist: full-detail bodies by distance alone, as before nearPick.ts; ?nearspare= bodies kept hidden beyond the tier's count */
 const NEAR_BY_DIST = typeof location !== 'undefined' && location.search.includes('nearbydist'), NEAR_SPARE = qn('nearspare', -1);
+/** Baked people beyond the tier's templates (?crowdpeople= the whole number): they bring their walks and their baked body, no template
+ *  body is ever built for them, and they join when both are in */
+const MORE_PEOPLE = { low: 0, medium: 0, high: 0, ultra: 0 } as const, PEOPLE = qn('crowdpeople', 0);
 /** two copies of one baked person are kept this far apart when the pool allows (m) */
 const COPY_R = 60;
 const NEAR_TIMEOUT_MS = qn('neartimeout', 20) * 1000, OLD_NEAR_ID = typeof location !== 'undefined' && location.search.includes('oldnearid');
@@ -277,7 +280,8 @@ export class CrowdRenderer {
     // atlas columns of 1024 frames sized to the tier's template pool (~720 frames per template with CORE_CLIPS + a share of
     // the actions, 800 with headroom); 23 bones × 3 texels × 8 B per frame: low ~9.6 MB … ultra ~33 MB of half-float texture
     const occN = Object.keys(OCCUPANT_CLASS_ROLE).length * (opts.quality === 'low' ? 1 : 2);
-    const cols = Math.ceil(((this.q.templates + occN) * 800) / ATLAS_ROWS) + 1;
+    const base = Math.round(this.q.templates * FAMILIES[3].share), more = !CROWD_BAKE || opts.quality === 'low' || typeof Worker === 'undefined' ? 0 : PEOPLE ? Math.max(0, PEOPLE - base) : MORE_PEOPLE[opts.quality];
+    const cols = Math.ceil(((this.q.templates + occN + more) * 800) / ATLAS_ROWS) + 1;
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
@@ -315,6 +319,7 @@ export class CrowdRenderer {
     // interior occupants (sim occupancy, npc.occupant.<role>): their work dress per class (nurses' whites, tellers' office
     // dress, ushers' jackets...), planned up front (the atlas's CPU copy goes once the pool is complete) and built last
     for (const [, role] of Object.entries(OCCUPANT_CLASS_ROLE)) for (let k = 0; k < (opts.quality === 'low' ? 1 : 2); k++) { this.toBuild.push(this.plan.length); this.plan.push({ kind: 'general', archetype: `npc.occupant.${role}` }); }
+    for (let k = 0; k < more; k++) { this.toBuild.push(this.plan.length); this.plan.push({ kind: 'general', bare: true }); }
     // hand carts for garment workers (one instanced draw)
     this.carts = new THREE.InstancedMesh(cartGeometry(), new THREE.MeshStandardNodeMaterial({ color: 0x5a4a3a, roughness: 0.8 }), Math.max(8, Math.ceil(opts.max * 0.15)));
     this.carts.count = 0; this.carts.frustumCulled = false;
@@ -337,7 +342,14 @@ export class CrowdRenderer {
       this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin', ambient: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims_ambient.bin' });
     } catch { this.worker = null; }
   }
-  private plan: { kind: string; archetype?: string }[];
+  private plan: { kind: string; archetype?: string; bare?: boolean }[];
+  /** bare people whose walks are in, until their baked body joins */
+  private waiting = new Map<number, Template>();
+  /** slots nobody came for (a shorter pool, or none) go; the bare ones are the plan's last */
+  private trimPlan(people: number) {
+    const own = this.plan.filter((p) => p.kind === 'general' && !p.archetype), spare = own.length - Math.max(people, own.filter((p) => !p.bare).length); if (spare <= 0) return;
+    const keep = this.plan.length - spare; this.plan.length = keep; this.toBuild = this.toBuild.filter((i) => i < keep); this.planArch = []; this.planCache.clear();
+  }
   private registry: ArchetypeRegistry | null;
   private nearLod: number;
   private kits = false;
@@ -383,7 +395,7 @@ export class CrowdRenderer {
       const loader = await pictures; if (!loader) throw new Error('no compressed textures here');
       const gen = this.plan.map((p, i) => (p.kind === 'general' && !p.archetype ? i : -1)).filter((i) => i >= 0), pool = await new BakedPool(base, loader).list(gen.length);
       pool.people.forEach((_, k) => { this.poolIdx.set(gen[k], k); this.poolTpl[k] = gen[k]; }); this.pool = pool;
-      this.planArch = []; this.planCache.clear();
+      this.planArch = []; this.planCache.clear(); this.trimPlan(pool.people.length);
       this.poolWait = false; // (the templates only need to know who they are)
       await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! });
       if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); this.batch = new CrowdBatch(this.max, 3 + sum('verts'), 3 + sum('tris') * 3, crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); this.object.add(this.batch); shadowWarm(this.batch); }
@@ -393,7 +405,7 @@ export class CrowdRenderer {
         b.name = 'crowdShadows'; b.receiveShadow = false; b.warm(); this.shadowShapes = S.map((s) => b.addShape(s.mesh, 0)); b.visible = false; b.layers.set(SHADOW_ONLY_LAYER); this.object.add(b); shadowWarm(b); this.batch.castShadow = false;
       }
       this.poolOpen = true;
-    } catch (e) { console.warn('characters: baked crowd pool', e); }
+    } catch (e) { console.warn('characters: baked crowd pool', e); if (this.poolWait) this.trimPlan(0); }
     this.poolWait = false;
   }
   /** false: the drawn bodies cast their own shadows (boards) */
@@ -410,13 +422,14 @@ export class CrowdRenderer {
     if (this.stats.bakedReady >= pool.people.length) { this.freeOld(); return; }
     if (!this.readiness().street) return;
     pool.stream(); const t0 = performance.now(), got = pool.next(); if (got !== null) this.poolHave.push(got);
-    const n = this.poolHave.findIndex((k) => this.templates[this.poolTpl[k]]);
+    const n = this.poolHave.findIndex((k) => this.templates[this.poolTpl[k]] ?? this.waiting.get(this.poolTpl[k]));
     if (n >= 0) {
-      const k = this.poolHave.splice(n, 1)[0], i = this.poolTpl[k], T = this.templates[i], m = pool.mesh(k), skirt = this.skirts.get(i);
+      const k = this.poolHave.splice(n, 1)[0], i = this.poolTpl[k], T = this.templates[i] ?? this.waiting.get(i)!, m = pool.mesh(k), skirt = this.skirts.get(i);
       if (skirt) onSkirtBones(m, skirt); this.skirts.delete(i);
       if (this.batch) T.shape = this.batch.addShape(m, k);
       { const w = pool.people[k], s = pool.shadows[w.sh ?? -1]; if (s) { T.shadow = this.shadowShapes[w.sh!]; T.shadowScale = (w.H ?? s.body.H) / s.body.H; } }
       if (!this.batch || (typeof location !== 'undefined' && location.search.includes('crowdbatch=both'))) { const l = this.bakedLod(m, k); T.lods.push(l); T.baked = l; this.object.add(l.mesh); shadowWarm(l.mesh); }
+      if (this.waiting.delete(i)) { this.templates[i] = T; this.stats.templatesReady = this.templates.filter(Boolean).length; }
       this.stats.bakedReady++;
     }
     if (got !== null || n >= 0) { const ms = performance.now() - t0; this.stats.poolJoinMaxMs = Math.max(this.stats.poolJoinMaxMs, +ms.toFixed(2)); }
@@ -427,7 +440,7 @@ export class CrowdRenderer {
   private freeOld() {
     if (KEEP_OLD || !this.batch || !this.batchOn || this.oldFreed >= this.poolTpl.length || this.stats.templatesReady < this.plan.length) return;
     const T = this.templates[this.poolTpl[this.oldFreed++]]; if (!T || T.shape === undefined) return;
-    const free = (l: Template['lods'][0]) => { releaseMesh(l.mesh); l.mesh.geometry = l.geo = NO_GEO; l.attrs = []; l.count = 0; l.freed = true; };
+    const free = (l: Template['lods'][0]) => { if (l.freed) return; releaseMesh(l.mesh); l.mesh.geometry = l.geo = NO_GEO; l.attrs = []; l.count = 0; l.freed = true; };
     free(T.lods[0]); const m = this.midSet.get(T.bucket); if (m) this.midSet.set(T.bucket, m.filter((t) => t !== T));
     const f = this.farSet.get(T.bucket); if (f?.length && !f.includes(T)) free(T.lods[1]);
     if (this.oldFreed === this.poolTpl.length) this.countGeo();
@@ -466,7 +479,7 @@ export class CrowdRenderer {
   private templateSpec(i: number): TemplateSpec & { arch: string } {
     const fam = this.plan[i], who = this.pool ? this.personOf(i) : null;
     // a pool person: the seed and archetype their pictures and their near body are built from
-    if (who) return { i, seed: who.seed, kind: fam.kind, ctx: { archetype: who.archetype }, police: false, actions: this.q.actions, kits: this.kits, arch: who.archetype };
+    if (who) return { i, bare: fam.bare, seed: who.seed, kind: fam.kind, ctx: { archetype: who.archetype }, police: false, actions: this.q.actions, kits: this.kits, arch: who.archetype };
     const seed = hash2(0x7e3a, i * 7919 + 17);
     // general templates take turns dressing as registered narrative archetypes (street ones, by density)
     let arch = fam.archetype;
@@ -508,15 +521,16 @@ export class CrowdRenderer {
     const frameBase = this.atlasFrames;
     this.writeAtlas(r.baked.data, frameBase, r.baked.frames);
     this.atlasFrames += r.baked.frames;
-    const lods = r.lods.map((a, k) => this.instancedLod(a as unknown as Assembled, k > 0 ? FAR_TRIS : MID_TRIS));
+    const lods: Template['lods'] = sp.bare ? [0, 1].map(() => ({ mesh: new THREE.Mesh(NO_GEO, this.material), geo: NO_GEO, attrs: [], count: 0, tris: 0, freed: true })) : r.lods.map((a, k) => this.instancedLod(a as unknown as Assembled, k > 0 ? FAR_TRIS : MID_TRIS));
     this.simplified += (r as { simplified?: number }).simplified ?? 0;
     // shadows from the near and mid rings only: every far draw re-ran its 24-fetch skinning per cascade (sim's profile);
     // a 9-30 px figure's shadow isn't worth a cascade pass. ?farshadow keeps them
     for (let k = 1; k < lods.length; k++) lods[k].mesh.castShadow = typeof location !== 'undefined' && location.search.includes('farshadow');
-    for (const l of lods) { this.object.add(l.mesh); shadowWarm(l.mesh); }
+    if (!sp.bare) for (const l of lods) { this.object.add(l.mesh); shadowWarm(l.mesh); }
     const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
     const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
-    this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
+    const T: Template = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
+    if (sp.bare) this.waiting.set(sp.i, T); else this.templates[sp.i] = T;
     if (r.skirt && this.poolIdx.has(sp.i)) this.skirts.set(sp.i, r.skirt); // (joinPool gives the template its baked body)
     this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
     this.stats.atlasFrames = this.atlasFrames;
@@ -789,7 +803,7 @@ export class CrowdRenderer {
       // far-ring silhouettes: a few templates per family and sex (general 2 each, the rest 1); stable as the pool fills
       this.farSet.clear(); this.midSet.clear();
       for (const t of this.ready) { const k = t.bucket, lim = t.lods[0].freed ? 0 : t.kind === 'general' ? MID_GENERAL : 2; const b = this.midSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.midSet.set(k, b); } }
-      for (const t of this.ready) { const k = t.bucket, lim = t.kind === 'general' ? FAR_GENERAL : 1; const b = this.farSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.farSet.set(k, b); } }
+      for (const t of this.ready) { const k = t.bucket, lim = t.lods[1].freed ? 0 : t.kind === 'general' ? FAR_GENERAL : 1; const b = this.farSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.farSet.set(k, b); } }
       this.byFamily.clear(); this.byArch.clear();
       for (const t of this.ready) { const k = t.kind; if (t.archetype?.includes('occupant.')) continue; if (!this.byFamily.has(k)) this.byFamily.set(k, []); this.byFamily.get(k)!.push(t); }
       for (const t of this.ready) if (t.archetype) { if (!this.byArch.has(t.archetype)) this.byArch.set(t.archetype, []); this.byArch.get(t.archetype)!.push(t); }
