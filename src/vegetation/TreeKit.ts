@@ -104,13 +104,15 @@ function planeBark(scan: THREE.Node, pos: THREE.Node, sc: THREE.Node | number, p
   // relief (its value only). Tree space, so the pattern does not slide in the wind; each tree is offset by its phase.
   const q = p.mul(scale).add(vec3(ph.mul(3.1), 0, ph.mul(1.7)));
   const warp = mx_noise_float(q.mul(vec3(5.5, 4, 5.5)));
-  const a1 = mx_noise_float(q.mul(vec3(2.7, 1.5, 2.7)).add(warp.mul(0.35))).add(warp.mul(0.16));
-  const a2 = mx_noise_float(q.mul(vec3(3.9, 2.3, 3.9)).add(19.7).add(warp.mul(0.3))).add(warp.mul(0.16));
+  // flakes tear: the outline is ragged at 2-6 cm, and crisp (iNaturalist photographs, docs/refs/vegetation.md)
+  const tear = mx_noise_float(q.mul(vec3(21, 15, 21)).add(4.3)).mul(0.1).add(mx_noise_float(q.mul(vec3(47, 33, 47))).mul(0.045));
+  const a1 = mx_noise_float(q.mul(vec3(2.9, 1.8, 2.9)).add(warp.mul(0.4))).add(warp.mul(0.2)).add(tear);
+  const a2 = mx_noise_float(q.mul(vec3(4.3, 2.8, 4.3)).add(19.7).add(warp.mul(0.35))).add(warp.mul(0.2)).add(tear);
   const region = mx_noise_float(q.mul(vec3(0.7, 0.35, 0.7)).add(7.3)).mul(0.3);
   const hgt = p.y.mul(scale), high = smoothstep(2.5, 9, hgt.add(region.mul(6)));
-  const old = smoothstep(-0.1, 0.12, a1.sub(high.mul(0.42)).add(region).sub(0.02)).toVar(), fresh = smoothstep(-0.08, 0.1, a2.add(high.mul(0.4)).sub(region).sub(0.14)).toVar();
+  const old = smoothstep(-0.01, 0.025, a1.sub(high.mul(0.42)).add(region).sub(0.02)).toVar(), fresh = smoothstep(-0.01, 0.025, a2.add(high.mul(0.4)).sub(region).sub(0.14)).toVar();
   const rim = smoothstep(0.05, 0.0, abs(a1.sub(high.mul(0.42)).add(region).add(0.09))).mul(0.12); // the lifted edge's shade
-  const olive = vec3(0.232, 0.217, 0.158), cream = mix(vec3(0.335, 0.31, 0.225), vec3(0.385, 0.355, 0.255), high), grey = mix(vec3(0.182, 0.162, 0.127), vec3(0.215, 0.195, 0.15), high);
+  const olive = vec3(0.236, 0.222, 0.142), cream = mix(vec3(0.345, 0.325, 0.215), vec3(0.4, 0.377, 0.265), high), grey = mix(vec3(0.186, 0.17, 0.123), vec3(0.205, 0.193, 0.142), high); // tan, olive and pale yellow-green, close in value
   const rel = dot(scan as ReturnType<typeof vec3>, vec3(0.2126, 0.7152, 0.0722)).div(0.244);
   const sheets = mix(mix(olive, cream, fresh), grey, old).mul(pow(rel, float(0.9))).mul(rim.oneMinus());
   // the foot: small upright plates with dark gaps, ending raggedly 1-2.5 m up
@@ -156,8 +158,10 @@ export class TreeKit {
   }
 
   async loadTextures(loadTex: (path: string) => Promise<THREE.Texture>) {
-    // one array per map, a layer per species: every tree shares a material (and a draw, TreeBatch.ts). No leaf normal maps: the cards use bent normals
-    await Promise.all(([['leaf', 'albedo'], ['bark', 'albedo'], ['bark', 'normal']] as const).map(async ([part, map]) => {
+    // one array per map, a layer per species: every tree shares a material (and a draw, TreeBatch.ts).
+    // leaf_normal: how each leaf hangs and folds, for the near trees only (Low has none)
+    const maps: ['leaf' | 'bark', 'albedo' | 'normal'][] = [['leaf', 'albedo'], ['bark', 'albedo'], ['bark', 'normal']]; if (this.quality !== 'low') maps.push(['leaf', 'normal']);
+    await Promise.all(maps.map(async ([part, map]) => {
       const layers = await Promise.all(SPECIES.map((sp) => loadTex(`vegetation/tex/${part}_${sp.key}_${map}`)));
       const t = assembleArray(layers); for (const l of layers) l.dispose();
       if (part === 'leaf') t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
@@ -321,6 +325,16 @@ export class TreeKit {
     const tone = (c: ReturnType<typeof vec3>) => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, LOD1_TONE.x.mul(speciesSat)).mul(LOD1_TONE.y).mul(speciesGain);
     leafFar.colorNode = tone(albedo as never);
     leafFar.emissiveNode = tone(leaf.emissiveNode as ReturnType<typeof vec3>);
+    // near trees: every leaf of a card at its own angle, folded on its midrib and waxy, on top of the crown's bent normal. As one flat
+    // sheet a card read as a plate (oversight, photographs 2026-12-24)
+    const hang = this.tex.get('leaf_normal');
+    if (hang && !has('vegflatleaf')) {
+      const tn = normalMap(layer(hang), vec2(1, 1)) as never as ReturnType<typeof vec3>; // view space, about the bent normal
+      const lean = dot(tn, normalize(normalViewGeometry)); // 1: as the crown faces; lower: turned away from it
+      leaf.normalNode = tn;
+      leaf.colorNode = albedo.mul(1.16); // turned leaves catch less: back to the level the far trees are matched to (measured)
+      leaf.emissiveNode = (leaf.emissiveNode as ReturnType<typeof vec3>).mul(mix(float(0.55), float(1.15), lean.clamp(0, 1))).add(leafShine(tn, 0.45).mul(outer));
+    }
     return { bark, leaf, leafFar };
   }
 
