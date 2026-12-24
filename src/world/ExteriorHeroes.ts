@@ -271,7 +271,9 @@ export class ExteriorHeroes {
     // (all of them gone again: nothing to wait for, and the sets behind this one must not wait either)
     const wanted = [...N.ids].some((id) => this.heroes.get(id)?.pending !== undefined);
     // (with nobody new in it the set before still stands for the rest: freed before this one had ever been drawn, whole materials were missing after a jump)
-    if ((wanted || this.heroIds.size) && !this.host.shown!(N.set.group) && ++N.frames < 600) return;
+    // (nothing of it in view, as after leaving a street: it will not be drawn, so the budget can never call it complete. It held up the fronts that came back for 600 frames)
+    const drawn = (N.set.group.children as THREE.Mesh[]).some((o) => o.visible && o.geometry.drawRange.count > 0);
+    if ((wanted || (this.heroIds.size && drawn)) && !this.host.shown!(N.set.group) && ++N.frames < 600) return;
     this.next = null; this.swap(N.set);
     let any = false;
     for (const id of N.ids) { const h = this.heroes.get(id); if (h?.group && h.arrays && h.pending !== undefined) { h.pending = undefined; this.heroIds.add(id); any = true; } }

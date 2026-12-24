@@ -136,3 +136,14 @@ test('the closed stand-in casts at any distance; real ironwork takes over from t
   t.step({ x: b[0] - 130, z: b[2] }); assert.deepEqual(casts(), [true, false, false], 'past 110 m: the stand-in alone');
   t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'and back');
 });
+
+test('a set with nothing in view does not hold up the fronts that come back', async () => {
+  // the player leaves A's street, B stays installed but out of sight, and returns: nothing of the set in between is ever drawn, so the budget never calls it complete
+  const t = setup(true), [near] = [new Set(['c'])], budget = () => { for (const s of t.sets()) if (s.visible && (s.children as THREE.Mesh[]).some((m) => m.visible && m.geometry.drawRange.count > 0)) t.whole.add(s); };
+  const frame = async (n: number) => { for (let i = 0; i < n; i++) { t.h.update((k) => near.has(k), { x: 1e4, z: 1e4 }); budget(); await soon(); } };
+  near.add('d'); t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.h.chunkFull('d', [B]); reply(result(B)); await frame(6);
+  assert.deepEqual([...t.h.heroIds].sort(), [A, B].sort(), 'both stand');
+  near.clear(); t.h.chunkGone('c'); await frame(3); assert.deepEqual([...t.h.heroIds], [B]);
+  near.add('c'); t.h.chunkFull('c', [A]); reply(result(A)); await frame(8);
+  assert.ok(t.h.heroIds.has(A), 'back within a few frames, not after the 600 a stuck set may take'); assert.equal(t.sets().length, 1);
+});
