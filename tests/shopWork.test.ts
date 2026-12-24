@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Kit, frame } from '../src/world/exteriors/kit';
 import { WORK, WORK_BUILDERS, workPosts } from '../src/world/streets/workKit';
+import { FLORA, FLOWERS, FLOWER_BUILDERS, marketOpen } from '../src/world/streets/flowerKit';
 import { foldFar } from '../src/world/StreetFurniture';
 
 const make = (t: string, lod: 0 | 1 | 2, seed: number) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); WORK_BUILDERS[t](k, lod, seed); return k.finish(); };
@@ -24,7 +25,7 @@ test('placed goods: known kinds, none in another, the Corwin door clear', () => 
   const L = JSON.parse(fs.readFileSync('public/data/shopwork.json', 'utf8')) as [string, number, number, number][];
   assert.ok(L.length > 40);
   L.forEach(([t, x, z], i) => {
-    assert.ok(WORK[t] || t === 'trashcan' || t === 'bundles' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
+    assert.ok(WORK[t] || FLOWERS[t] || t === 'trashcan' || t === 'bundles' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
     for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > 0.55, `${t} ${x},${z} in ${u}`);
   });
 });
@@ -34,4 +35,15 @@ test('goods are solid where they stand, turned with them, and light trash is not
   assert.equal(at.length, 6); // three posts each, none for the bags
   // a kit's x axis turned by yaw a quarter turn runs along z
   assert.ok(at.slice(0, 3).every((p) => Math.abs(p.x - 10) < 1e-9 && Math.abs(p.z - 20) <= 0.361)); assert.ok(at.every((p) => p.y === 1 && p.r + 0.02 < 0.27));
+});
+
+test('flower market: every stand inside its footprint, on the ground, lighter with distance, its picture inside one square; out from 4:00 to 9:30', () => {
+  for (const t of Object.keys(FLOWERS)) for (const seed of [0, 1, 2]) {
+    const n = [0, 1, 2].map((lod) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); FLOWER_BUILDERS[t](k, lod as 0, seed); const a = k.finish(); let tris = 0;
+      for (const [key, q] of Object.entries(a)) { tris += q!.index.length / 3; const P = q!.position; for (let i = 0; i < P.length; i += 3) { assert.ok([P[i], P[i + 1], P[i + 2], q!.normal[i]].every(Number.isFinite)); assert.ok(P[i + 1] > -0.03 && P[i + 1] < 1.75, `${t} y ${P[i + 1]}`); assert.ok(Math.abs(P[i]) < FLOWERS[t].half + 0.6 /* the gap kept to a door */ && Math.abs(P[i + 2]) < 0.95, `${t} ${lod} at ${P[i]}, ${P[i + 2]}`); const l = Math.hypot(q!.normal[i], q!.normal[i + 1], q!.normal[i + 2]); assert.ok(l > 0.5, `${t} ${key} normal ${l}`); }
+        if (key === FLORA) for (let i = 0; i < q!.index.length; i += 3) { const c = [0, 1, 2].map((v) => { const j = q!.index[i + v] * 2; return `${Math.floor(q!.uv[j] * 4)},${Math.floor(q!.uv[j + 1] * 2)}`; }); assert.equal(new Set(c).size, 1, `${t}: a face runs over two squares of the picture`); } }
+      if (lod === 2) { assert.ok(!a[FLORA]); assert.deepEqual(Object.keys(foldFar(t, a)), ['paint']); } return tris; });
+    assert.ok(n[0] >= n[1] && n[1] > n[2] && n[1] < 5200 && n[2] < 420, `${t} ${n}`);
+  }
+  assert.ok(!marketOpen(239) && marketOpen(240) && marketOpen(569) && !marketOpen(570) && marketOpen(1440 + 300));
 });
