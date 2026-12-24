@@ -18,7 +18,8 @@
       },
       "visual": "Navy blazer with one button replaced, a cap he takes off indoors, a cane he denies needing",
       "edges": [],
-      "note": "He writes the letter in dlg.act_desk_letter. The Reunion (October)."
+      "note": "He writes the letter in dlg.act_desk_letter. The Reunion (October).",
+      "pronouns": "he"
     },
     {
       "id": "char.axel_lindgren",
@@ -37,7 +38,8 @@
       },
       "visual": "Tall, stooped, a good brown jacket too wide for him now, hands scarred by rope",
       "edges": [],
-      "note": "The Reunion (October)."
+      "note": "The Reunion (October).",
+      "pronouns": "he"
     }
   ]
 }
