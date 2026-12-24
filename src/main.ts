@@ -30,6 +30,8 @@ import { loadReport } from './engine/debug/LoadReport';
 import { AdaptiveResolution } from './engine/AdaptiveResolution';
 import { Parks } from './world/Parks';
 import { StreetFurniture, subwayStairBoxes } from './world/StreetFurniture';
+import { FLORA, floraMaterial } from './world/streets/flowerKit';
+import { ironPaint } from './world/streets/ironPaint';
 import { SignalHeads } from './world/SignalHeads';
 import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
@@ -301,7 +303,9 @@ async function main() {
   // material; the shared exteriors materials), once their materials resolve; ?propkits=0 keeps the primitives
   if (world.heroes && params.get('propkits') !== '0') {
     const xh = world.heroes;
-    void furniture.useKits(xh).then((r) => {
+    // the flower market's drawn heads and leaves are streets' own material; everything else is exteriors'
+    let flora: Promise<THREE.Material> | null = null, iron: Promise<THREE.Material> | null = null; // painted and galvanized metal too: its rust is streets' own
+    void furniture.useKits({ lod: xh.lod, material: (k) => (k === FLORA ? (flora ??= floraMaterial(renderer, quality.name as never)) : k === 'paint' ? (iron ??= Promise.resolve(ironPaint())) : xh.material(k)), materialWith: (k, f) => xh.materialWith(k, f) }).then((r) => {
       if (!r) return;
       loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
       // their programs (instanced, per material) in the shared warm passes: one instance of each kit mesh
@@ -358,11 +362,12 @@ async function main() {
     if (m === undefined) { m = BUSY[districtOf.district(x, z)] ?? 0.7; densityCache.set(key, m); }
     return kind === 'ped' ? m : Math.min(1, m + 0.15); // avenues carry through-traffic even past quiet blocks
   });
+  let tellWalkers = () => {}; // what stands on the sidewalk, once the sim is in
   sim?.load().then(() => afterTitle).then(() => {
     if (!sim) return;
     // the sim's signal heads replace the OSM poles: every lit head is one the cars obey
     signals = new SignalHeads(sim.signalHeads()); scene.add(signals.root); furniture.signalGroup.visible = false;
-    sim.setObstacles([...furniture.obstacles(false), ...signals.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps)]);
+    tellWalkers = () => sim.setObstacles([...furniture.obstacles(false), ...signals!.obstacles(), ...poleObstacles(placeStreetLights(streets), furniture.signPosts(), parkLamps)]); tellWalkers();
     (sim as unknown as { setKerbBlocks?(p: readonly { x: number; z: number }[]): void }).setKerbBlocks?.(STEAM_VENTS.filter((v) => v.kind === 'stack')); // nobody parks on a steam stack (sim 4de0c3f8)
     simReady = true; loadReport.mark('sim');
   }).catch((e) => console.warn('sim', e));
@@ -1859,6 +1864,7 @@ async function main() {
     facadeUniforms.night.value = nightOverride ?? light.night;
     facadeUniforms.minutes.value = worldClock.minutes;
     parks.update(dt, camera.position, camera);
+    if (furniture.setTime(worldClock.minutes)) tellWalkers(); // the flower market comes and goes
     furniture.update(dt, camera.position);
     storefronts.update(dt, camera.position, lightsOnLevel);
     setStreetLightsOn(light.lightsOn);

@@ -17,6 +17,14 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   bway_e: { at: [-123.6, 1.7, -361.5], to: [-130, 0.6, -383] },   // Broadway above W 27th, east side: goods by the shop doors
   bway_w: { at: [-139.8, 1.7, -361.5], to: [-150, 0.6, -385] },   // the same, west side
   sq_walk: { at: [60, 1.7, -84], to: [74, 1, -108] },             // an inner walk of Madison Square, for its lamps at night
+  cover_near: { at: [-20.4, 1.3, -65.0], to: [-21.42, 0, -66.7] },  // a manhole cover on Fifth from a step away
+  w28_market: { at: [-556, 1.65, -436.2], to: [-546, 0.6, -439.6] },   // the flower market, north side, 4:00 to 9:30
+  w28_close: { at: [-585, 1.65, -436.4], to: [-588.5, 0.4, -438.8] },  // pails from two meters
+  msg_north: { at: [-806, 1.7, -827.5], to: [-788, 1.2, -809] },      // Madison Square Garden's plaza, before the 33rd Street marquee
+  msg_south: { at: [-774, 1.7, -668.5], to: [-790, 1.2, -680] },      // the same on 31st Street
+  w35_freight: { at: [-537.99, 1.7, -1156.03], to: [-532.49, 0.2, -1158.82] },   // a freight door of the Garment District
+  w35_scraps: { at: [-531.39, 1.6, -1156.22], to: [-532.99, 0, -1158.62] },    // the sidewalk before it
+  bus_fifth: { at: [-30.6, 1.7, -384.5], to: [-27.6, 1.7, -393] },     // a bus stop sign on Fifth at 29th
   gutter_31: { at: [-440, 1.6, -662.8], to: [-446, 0, -661.3] },  // W 31st, looking down into the gutter
   bry_walk: { at: [-262, 1.7, -1498.4], to: [-228, 0.6, -1498] },  // Bryant Park, the north promenade
   bry_south: { at: [-206, 1.7, -1434.4], to: [-240, 0.6, -1434.4] },

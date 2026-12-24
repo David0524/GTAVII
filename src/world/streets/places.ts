@@ -1,0 +1,20 @@
+/**
+ * Places where crowds wait and leave their mark, for streets/dressing.ts. World meters.
+ *   foot     litter blown against a round building's foot, from angle a0 to a1 (radians, 0 = east, up to PI = south, +z)
+ *   line     litter caught along a line (police sawhorses, a railing)
+ *   stains   spills and trodden gum round a point, thick in the middle, `n` of them within rx by rz
+ */
+export type Place = { kind: 'foot'; x: number; z: number; r: number } | { kind: 'line'; ax: number; az: number; bx: number; bz: number } | { kind: 'stains'; x: number; z: number; rx: number; rz: number; n: number };
+/** x0, x1, z0, z1: the Garden's ticket booths and program stands */
+export const KEEP: [number, number, number, number][] = [[-797, -794, -811, -807], [-783.5, -781, -811, -807], [-797, -794, -682, -678], [-783.5, -781, -682, -678], [-792.4, -791, -814.3, -813.8], [-786.6, -785.2, -675, -674.5]];
+/** Madison Square Garden (exteriors 2, 24 Dec): the drum, its two marquees and the sawhorses before them */
+export const PLACES: Place[] = [
+  { kind: 'foot', x: -788.8, z: -744.4, r: 64.4 },
+  { kind: 'stains', x: -788.8, z: -813, rx: 24, rz: 10, n: 230 }, { kind: 'stains', x: -788.8, z: -675.6, rx: 20, rz: 7, n: 170 },
+  // the way in, between the two booths and out past the ends of the sawhorses
+  { kind: 'stains', x: -788.8, z: -811, rx: 4.6, rz: 4.5, n: 110 }, { kind: 'stains', x: -788.8, z: -677.5, rx: 4.6, rz: 4.5, n: 110 },
+  { kind: 'stains', x: -800, z: -819, rx: 3.5, rz: 5, n: 50 }, { kind: 'stains', x: -777.5, z: -819, rx: 3.5, rz: 5, n: 50 },
+  { kind: 'line', ax: -797.5, az: -815.5, bx: -780, bz: -815.5 }, { kind: 'line', ax: -797.5, az: -673.35, bx: -780, bz: -673.35 },
+];
+/** litter baskets for the same places: x, z, yaw (tools/streets/shopWork.ts puts them in the list) */
+export const BASKETS: [number, number, number][] = [[-809, -820.5, 0.3], [-768.5, -820.5, 1.1], [-811, -674.6, 2.0], [-766.5, -674.6, 0.7]];

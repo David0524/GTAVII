@@ -17,6 +17,7 @@ import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
 import { PROP_BUILDERS as PROPS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
 import { WORK, WORK_BUILDERS, workPosts } from './streets/workKit';
+import { FLOWERS, FLOWER_BUILDERS, marketOpen } from './streets/flowerKit';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
 import { mergeCasters, mergePositions } from '../render/shadowCaster';
@@ -78,10 +79,10 @@ export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<T
  *  when its seed and its distance band match. */
 interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
-const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], bags: [0, 1], cartons: [0, 1], stack: [0, 1, 3], handtruck: [0, 1] };
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], bags: [0, 1], cartons: [0, 1, 2, 3], stack: [0, 1, 2, 3], handtruck: [0, 1], cardboard: [0, 1], flowerpails: [0, 1, 2], flowerbench: [0, 1], flowerplants: [0, 1], flowerboxes: [0, 1] };
 /** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
-const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries(Object.entries(WORK).map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
-const PROP_BUILDERS = { ...PROPS, ...WORK_BUILDERS };
+const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries([...Object.entries(WORK), ...Object.entries(FLOWERS)].map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
+const PROP_BUILDERS = { ...PROPS, ...WORK_BUILDERS, ...FLOWER_BUILDERS };
 /** Where each kit LOD ends (m): the tier's own up close, the next to KIT_MID, the coarsest beyond (Low draws 2 only). A meter or hydrant
  *  past KIT_MID is a few pixels wide and hundreds stand in range. */
 const KIT_NEAR = 24, KIT_MID = 70;
@@ -142,8 +143,8 @@ export class StreetFurniture {
   async load(url: string) {
     this.data = await (await fetch(url)).json();
     // after the furniture proper: gameplay's ids are places in that list. Drawn once the kits are in (useKits)
-    // and what the wholesale trade stacks by its doors (tools/streets/shopWork.ts)
-    const more = await Promise.all(['curbtrash.json', 'shopwork.json'].map((f) => fetch(url.replace('furniture.json', f)).then((r) => r.json()).catch((e) => { console.warn(f, e); return []; }))) as [string, number, number, number][][];
+    // and what the wholesale trade stacks by its doors (tools/streets/shopWork.ts), and the signs at the sim's bus stops (busSigns.ts)
+    const more = await Promise.all(['curbtrash.json', 'shopwork.json', 'busstops.json'].map((f) => fetch(url.replace('furniture.json', f)).then((r) => r.json()).catch((e) => { console.warn(f, e); return []; }))) as [string, number, number, number][][];
     for (const t of more) this.data.items.push(...t);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
     const byType = new Map<string, [number, number, number, number][]>();
@@ -240,7 +241,7 @@ export class StreetFurniture {
   obstacles(includeSignals = true): { x: number; z: number; r: number }[] {
     const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...TRASH };
     const out: { x: number; z: number; r: number }[] = [];
-    for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
+    for (const [type, x, z] of this.data?.items ?? []) if (R[type] && (includeSignals || this.market || !FLOWERS[type])) /* the ground's dressing asks once, for everything that will ever stand there */ out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
     // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): five circles r 1.0 along each, every corner of the rect inside one (sim saw corner clips with three)
     for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
@@ -340,6 +341,10 @@ export class StreetFurniture {
     void float;
   }
 
+  /** W 28th's flower market is out from 4:00 to 9:30; true when that changed, so that main.ts tells the walkers */
+  private market = false;
+  setTime(minutes: number): boolean { const open = marketOpen(minutes); if (open === this.market) return false; this.market = open; this.t = 0; return true; }
+
   update(dt: number, cam: THREE.Vector3) {
     furnitureUniforms.time.value += dt;
     this.flashTick(dt);
@@ -359,7 +364,7 @@ export class StreetFurniture {
     for (const d of this.kitDraws) {
       const pts = this.kitPts.get(d.type)!, R = TRASH[d.type] ? Math.min(TRASH_R, reach) : reach, mesh = d.mesh, base = this.kitLod0(), only = base === 2;
       let n = 0;
-      for (const [x, z, yaw, i] of pts) {
+      for (const [x, z, yaw, i] of FLOWERS[d.type] && !this.market ? [] : pts) {
         if (this.broken.has(i)) continue;
         const dx = x - cam.x, dz = z - cam.z;
         if (Math.abs(dx) > R || Math.abs(dz) > R) continue;

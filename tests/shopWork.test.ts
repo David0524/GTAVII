@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { readChunk } from '../src/shared/chunkFormat';
 import { Kit, frame } from '../src/world/exteriors/kit';
 import { WORK, WORK_BUILDERS, workPosts } from '../src/world/streets/workKit';
+import { FLORA, FLOWERS, FLOWER_BUILDERS, marketOpen } from '../src/world/streets/flowerKit';
 import { foldFar } from '../src/world/StreetFurniture';
 
 const make = (t: string, lod: 0 | 1 | 2, seed: number) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); WORK_BUILDERS[t](k, lod, seed); return k.finish(); };
@@ -16,7 +18,9 @@ test('goods by the doors stand on the ground, inside the footprint they were pla
       assert.ok(y0 >= -0.001 && y0 < 0.03, `${t} ${seed} step ${l} foot ${y0}`); assert.ok(y1 < 1.45, `${t} top ${y1}`);
       assert.ok(Math.max(-x0, x1) <= WORK[t].half + 0.08, `${t} ${seed} width ${x0} ${x1}`); assert.ok(z0 >= -WORK[t].deep / 2 - 0.06 && z1 <= WORK[t].deep / 2 + 0.06, `${t} ${seed} depth ${z0} ${z1}`);
     }
-    assert.ok(n[0] >= n[1] && n[1] >= n[2] && n[0] < 900 && n[2] <= 220, `${t} ${n}`); assert.deepEqual(Object.keys(foldFar(t, make(t, 2, 0))), ['paint']);
+    assert.ok(n[0] >= n[1] && n[1] >= n[2] && n[0] < 1500 && n[1] < 960 && n[2] <= 220, `${t} ${n}`);
+    // every face looks the way its normals say: a skin wound the wrong way shows its inside
+    for (const q of Object.values(make(t, 1, seed))) { const P = q!.position, N = q!.normal; let bad = 0; for (let i = 0; i < q!.index.length; i += 3) { const [a, b, c] = [q!.index[i] * 3, q!.index[i + 1] * 3, q!.index[i + 2] * 3], u = [0, 1, 2].map((e) => P[b + e] - P[a + e]), v = [0, 1, 2].map((e) => P[c + e] - P[a + e]), g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(...g) > 1e-7 && g[0] * N[a] + g[1] * N[a + 1] + g[2] * N[a + 2] < 0) bad++; } assert.ok(bad < q!.index.length / 3 * 0.04, `${t} ${seed}: ${bad} faces against their normals`); } assert.deepEqual(Object.keys(foldFar(t, make(t, 2, 0))), ['paint']);
   }
 });
 
@@ -24,9 +28,20 @@ test('placed goods: known kinds, none in another, the Corwin door clear', () => 
   const L = JSON.parse(fs.readFileSync('public/data/shopwork.json', 'utf8')) as [string, number, number, number][];
   assert.ok(L.length > 40);
   L.forEach(([t, x, z], i) => {
-    assert.ok(WORK[t] || t === 'trashcan' || t === 'bundles', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
+    assert.ok(WORK[t] || FLOWERS[t] || t === 'trashcan' || t === 'bundles' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
     for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > 0.55, `${t} ${x},${z} in ${u}`);
   });
+});
+
+test('everything placed on the sidewalk is on a sidewalk, not in a house or the road', () => {
+  const S = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8')).chunkSize as number, cache = new Map<string, ReturnType<typeof readChunk>>();
+  const inRing = (x: number, z: number, r: ArrayLike<number>) => { let s = false; for (let i = 0, n = r.length / 2, j = n - 1; i < n; j = i++) { const a = r[2 * i + 1], b = r[2 * j + 1]; if (a > z !== b > z && x < ((r[2 * j] - r[2 * i]) * (z - a)) / (b - a) + r[2 * i]) s = !s; } return s; };
+  const bad: string[] = []; let n = 0;
+  for (const f of ['shopwork.json', 'curbtrash.json', 'busstops.json']) for (const [t, x, z] of JSON.parse(fs.readFileSync(`public/data/${f}`, 'utf8')) as [string, number, number, number][]) {
+    const i = Math.floor(x / S), j = Math.floor(z / S), k = `${i}_${j}`; if (!cache.has(k)) cache.set(k, readChunk(new Uint8Array(fs.readFileSync(`public/data/chunks/${k}.bin`)).buffer)); const c = cache.get(k)!, lx = x - (i + 0.5) * S, lz = z - (j + 0.5) * S; n++;
+    if (c.buildings.some((b) => inRing(lx, lz, b.rings[0])) || !c.ground.some((g) => (g.kind === 1 || g.kind === 4) && inRing(lx, lz, g.rings[0]) && !g.rings.slice(1).some((r) => inRing(lx, lz, r)))) bad.push(`${f} ${t} ${x}, ${z}`);
+  }
+  assert.equal(bad.length, 0, `${bad.length} of ${n}: ${bad.slice(0, 5).join(' | ')}`);
 });
 
 test('goods are solid where they stand, turned with them, and light trash is not', () => {
@@ -34,4 +49,15 @@ test('goods are solid where they stand, turned with them, and light trash is not
   assert.equal(at.length, 6); // three posts each, none for the bags
   // a kit's x axis turned by yaw a quarter turn runs along z
   assert.ok(at.slice(0, 3).every((p) => Math.abs(p.x - 10) < 1e-9 && Math.abs(p.z - 20) <= 0.361)); assert.ok(at.every((p) => p.y === 1 && p.r + 0.02 < 0.27));
+});
+
+test('flower market: every stand inside its footprint, on the ground, lighter with distance, its picture inside one square; out from 4:00 to 9:30', () => {
+  for (const t of Object.keys(FLOWERS)) for (const seed of [0, 1, 2]) {
+    const n = [0, 1, 2].map((lod) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); FLOWER_BUILDERS[t](k, lod as 0, seed); const a = k.finish(); let tris = 0;
+      for (const [key, q] of Object.entries(a)) { tris += q!.index.length / 3; const P = q!.position; for (let i = 0; i < P.length; i += 3) { assert.ok([P[i], P[i + 1], P[i + 2], q!.normal[i]].every(Number.isFinite)); assert.ok(P[i + 1] > -0.03 && P[i + 1] < 1.75, `${t} y ${P[i + 1]}`); assert.ok(Math.abs(P[i]) < FLOWERS[t].half + 0.6 /* the gap kept to a door */ && Math.abs(P[i + 2]) < 0.95, `${t} ${lod} at ${P[i]}, ${P[i + 2]}`); const l = Math.hypot(q!.normal[i], q!.normal[i + 1], q!.normal[i + 2]); assert.ok(l > 0.5, `${t} ${key} normal ${l}`); }
+        if (key === FLORA) for (let i = 0; i < q!.index.length; i += 3) { const c = [0, 1, 2].map((v) => { const j = q!.index[i + v] * 2; return `${Math.floor(q!.uv[j] * 4)},${Math.floor(q!.uv[j + 1] * 2)}`; }); assert.equal(new Set(c).size, 1, `${t}: a face runs over two squares of the picture`); } }
+      if (lod === 2) { assert.ok(!a[FLORA]); assert.deepEqual(Object.keys(foldFar(t, a)), ['paint']); } return tris; });
+    assert.ok(n[0] >= n[1] && n[1] > n[2] && n[1] < 5200 && n[2] < 420, `${t} ${n}`);
+  }
+  assert.ok(!marketOpen(239) && marketOpen(240) && marketOpen(569) && !marketOpen(570) && marketOpen(1440 + 300));
 });
