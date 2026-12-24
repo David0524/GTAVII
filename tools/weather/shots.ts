@@ -21,13 +21,15 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   herald: { at: [-331, 1.7, -912], to: [-331, 3, -945] },
   sky: { at: [-16, 1.7, -135], to: [2, 34, -5] },            // down Fifth to the Flatiron, open sky
   above: { at: [30, 170, 60], to: [70, 0, -330] },            // over Madison Square, for cloud shadows
-  // two of the single manholes
+  // single manholes
+  v36: { at: [-903, 1.7, -1040], to: [-903, 3, -1069] }, v31: { at: [-75, 1.7, -667], to: [-47, 3, -667] }, v30: { at: [-540, 1.7, -117], to: [-569, 3, -117] },
+  v8: { at: [-872, 1.7, 230], to: [-872, 3, 258] }, v45: { at: [-458, 1.7, -1792], to: [-488, 3, -1792] },
   vent6: { at: [-333, 1.7, -345], to: [-333, 3, -373] },
   ventpark: { at: [297, 1.7, -925], to: [297, 3, -955] },
   avenue: { at: [-20, 1.7, -70], to: [-14, 13, -230] },       // up Fifth
   sunset: { at: [-16, 1.7, -31], to: [-90, 12, -31] },        // west down 23rd
-  // the Flatiron from inside the park's south-west railing, off everyone's path
-  flatiron: { at: [25.5, 1.75, -63], to: [7, 22, 0] },
+  // the Flatiron from the kerb at the park's south-west corner
+  flatiron: { at: [21, 1.6, -57], to: [7, 20, 0] },
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
@@ -75,7 +77,10 @@ const run = async (states: string[]) => {
     if (opt.slide) await p.evaluate(`window.__T74.cloudSlide.set(${+opt.slide.split(',')[i] || 0}, 0)`); // cloud shadows: metres of drift, one per state
     if (!have && i) { console.log('this build has no weather handle: one state a page'); break; }
     // the sky eases in over ~3 s of game time, at most 0.25 s a frame
-    await frames(i ? 60 : 4); await p.setViewportSize({ width: W, height: H }); await p.waitForFunction(`window.__T74.renderer.domElement.width > 192`); await frames(3);
+    await frames(i ? 60 : 4);
+    // --wait=taxi|clear|-,...: one a state. Nothing is placed: it waits for the traffic to do it, four minutes at most
+    const want = (opt.wait ?? '').split(',')[i], cond = { taxi: `n('taxi', -75, -24, -42, -22, 1) > 0`, clear: `n('', -8, 27, -60, -28, 99) <= 1` }[want ?? ''];
+    if (cond) { const got = await p.waitForFunction(`(() => { const v = window.__T74.sim?.vehicles ?? [], n = (c, x0, x1, z0, z1, s) => [...v].filter((q) => (!c || q.vclass === c) && q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1 && Math.abs(q.speed) < s).length; return ${cond}; })()`, undefined, { timeout: 240_000, polling: 500 }).then(() => true, () => false); console.log(at(), name, want, got ? 'came' : 'did not come'); } await p.setViewportSize({ width: W, height: H }); await p.waitForFunction(`window.__T74.renderer.domElement.width > 192`); await frames(3);
     const info = await p.evaluate(async () => {
       const T = (window as never as { __T74: Dbg }).__T74;
       const be = T.renderer.backend, o = be.beginRender; let passes = 0; const sizes: string[] = [];
