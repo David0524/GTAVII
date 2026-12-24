@@ -133,10 +133,13 @@ export interface SliceBay { unit: string | null; door: { s: number; w: number; h
  * (docs/exteriors/herald_bays.json on the Herald exteriors branch; the units themselves come from the index as always).
  */
 const STORY_BAYS: Record<string, Record<number, [number, string, number, number][]>> = {
-  mcalpin_base: { 0: [[6, 'interior.herald_lunch_counter', 27.56, 1.6]] },
+  mcalpin_base: { 0: [[6, 'b5652u0', 27.56, 1.6]] },   // the coffee shop the lunch counter was built as (tools/interiors/heraldFronts.ts)
+  mercys_bway: { 0: [[4, 'interior.herald_lunch_counter', 27.12, 1.6]] },
   marbridge: { 4: [[5, 'interior.herald_sq_station', 22.93, 1.6]] },
   penn_base: { 2: [[7, 'interior.pennsylvania_ballroom', 30.85, 1.6]] },
 };
+/** units whose street door is opened by one of those fronts (their door may stand back from the old building's wall) */
+export const STORY_BAY_UNITS = new Set(Object.values(STORY_BAYS).flatMap((f) => Object.values(f).flatMap((q) => q.map((b) => b[1]))));
 export function sliceBays(hero: string, face: number): SliceBay[] {
   const story = STORY_BAYS[hero]?.[face];
   if (story) { const out: SliceBay[] = Array.from({ length: Math.max(...story.map((q) => q[0])) + 1 }, () => ({ unit: null, door: null })); for (const [bay, unit, s, w] of story) out[bay] = { unit, door: { s, w, h: 2.25 } }; return out; }
