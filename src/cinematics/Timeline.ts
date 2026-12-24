@@ -112,7 +112,7 @@ export class Timeline {
     // an actor placed with one key in a shot stays on that mark to the cut (keys run in absolute time, so it would
     // otherwise slide toward its next shot's mark for the whole shot); an actor with a move keeps its authored timing
     this.shots.forEach((s, i) => {
-      const end = this.shotStart[i] + s.durationSec - 0.01;
+      const end = this.shotStart[i] + s.durationSec - 1e-4; // a choice freezes 1 ms before the cut: he was already nine tenths of the way to his next mark
       for (const [id, ks] of Object.entries(s.actors ?? {})) {
         const own = keysOf(ks); if (own.length !== 1) continue;
         const arr = this.actorKeys.get(id)!, last = arr.filter((k) => k.abs <= end && k.abs >= this.shotStart[i]).pop();
@@ -165,7 +165,7 @@ export class Timeline {
       if (shot.camera?.toGameplay && !(shot.film as { fadeOut?: number } | undefined)?.fadeOut) { // a shot that fades to black holds its frame: play takes over in the dark
         // its framing holds to its own last key and past it, and the move into play is the last 1.2 s (less after a late line, which is heard on its speaker), not the whole shot
         const said = Math.max(0, ...this.lines.filter((l) => l.shot === shot.id).map((l) => l.t1 - this.shotStart[i])), at = Math.min(shot.durationSec - 0.55, Math.max(shot.durationSec - 1.2, said - 0.15)), own = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]), end = own.find((k) => k.t >= shot.durationSec) ?? own[own.length - 1];
-        keys = keys.filter((k) => k.t < shot.durationSec);
+        keys = keys.filter((k) => k.t < shot.durationSec && (k === keys[0] || !!(k.pos[0] || k.pos[1] || k.pos[2]))); // a line that made the shot longer left its placeholder (0,0,0) inside it: the lens flew there
         if (end && at > (keys[keys.length - 1]?.t ?? 0) + 0.1) keys.push({ ...end, t: at });
         keys.push({ ...gk(shot.durationSec), ease: 'inOut' });
       } else if (shot.camera?.toGameplay) keys = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]);
