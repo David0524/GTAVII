@@ -1,5 +1,8 @@
 /** Runs in the game's page (vite serves it): measures the frame a cutscene is showing. Used by tools/ui/cineCheck.ts. */
 import * as THREE from 'three/webgpu';
+import { inCrown, leavesBetween, type Tree } from './treesInShot';
+
+const TREES: Tree[] = (await fetch('/data/parks.json').then((r) => r.json()).catch(() => ({ trees: [] }))).trees ?? [];
 
 type V = [number, number, number];
 interface Sample { shot: string; t: number; type?: string; line?: string; speaker?: string; faults: string[]; m: Record<string, unknown> }
@@ -51,6 +54,21 @@ export function measure(T: any): Sample {
     if (f?.look?.at && f.look.weight > 0.6) { s.off = off(p, f.look.at); const at = people.find((q) => q.id !== p.id && Math.hypot(q.h[0] - f.look.at[0], q.h[2] - f.look.at[2]) < 0.35); s.looksAt = at?.id ?? 'a point'; if (s.inside && s.size > 0.1 && s.off !== null && s.off > (at ? 25 : 40)) faults.push(`${p.id}'s head is ${s.off} deg off ${s.looksAt}`); }
     // standing in the furniture: from the chest out, something solid closer than a chest is deep
     if (s.inside && !/sit|drive|driving/i.test(s.clip ?? '')) { const o3 = new THREE.Vector3(p.x, p.head - 0.75, p.z); let n = 0; for (let k = 0; k < 8; k++) { const to = o3.clone().add(new THREE.Vector3(Math.cos(k * 0.785) * 0.3, 0, Math.sin(k * 0.785) * 0.3)), h = c.host.cameraRay?.([o3.x, o3.y, o3.z], [Math.cos(k * 0.785), 0, Math.sin(k * 0.785)], 0.13); void to; if (h !== null && h !== undefined) n++; } s.inSet = n; if (n >= 3) faults.push(`${p.id} stands in something`); } }
+  // inside something: a tree, or anything solid within a hand's breadth all round
+  const street = (x: number, z: number) => { const h = c.host.cameraRay?.([x, eye.y + 1, z], [0, -1, 0], 200) as number | null | undefined; return h === null || h === undefined ? 0 : Math.min(0.6, eye.y + 1 - h); };
+  const leaf = inCrown([eye.x, eye.y, eye.z], TREES, street); if (leaf && !c.scene.interior) faults.push(`the lens is in the tree at ${leaf[0]}, ${leaf[1]}`);
+  let shut = 0; for (let k = 0; k < 6; k++) { const d = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0]][k]; const h = c.host.cameraRay?.([eye.x, eye.y, eye.z], d, 0.12); if (h !== null && h !== undefined) shut++; } if (shut >= 4) faults.push('the lens is inside something solid');
+  // what the shot is of (the layout's camera.sees)
+  const at = c.t - tl.shotStart[si];
+  for (const q of shot.camera?.sees ?? []) {
+    if (at < (q.from ?? 0) - 1e-3 || at > (q.until ?? 1e9)) continue;
+    const name = q.name ?? `${q.actor}${q.joint ? `'s ${q.joint}` : ''}`, p = q.at ?? (A?.joint?.(q.actor, q.joint ?? 'Head') as V | null); if (!p) { faults.push(`${name} is not on the set`); continue; }
+    const v = new THREE.Vector3(...(p as V)), n = v.clone().project(cam), front = v.clone().sub(eye).dot(cam.getWorldDirection(new THREE.Vector3())) > 0.05;
+    if (!front) { faults.push(`${name} is behind the lens`); continue; } if (Math.abs(n.x) > 0.97 || Math.abs(n.y) > visY) { faults.push(`${name} is out of frame (x ${n.x.toFixed(2)}, y ${(n.y / visY).toFixed(2)})`); continue; }
+    const h = solid(eye, v, q.at ? 3 : 0.5), body = people.find((r) => r.id !== q.actor && throughBody(eye, v, r)), own = q.actor ? people.find((r) => r.id === q.actor) : null;
+    if ((h !== null && !mine(eye, v, h)) || body) faults.push(`${name} is hidden by ${body?.id ?? 'the set'}`); else if (q.joint && own && throughBody(eye, v, { ...own }) && Math.hypot(eye.x - v.x, eye.z - v.z) > Math.hypot(eye.x - own.x, eye.z - own.z)) faults.push(`${name} is behind their own back`);
+    const m2 = c.scene.interior ? 0 : leavesBetween([eye.x, eye.y, eye.z], p as V, TREES, street); if (m2 > 2) faults.push(`${name} is behind ${Math.round(m2)} m of leaves`);
+  }
   const inner = /inner|v\.?o\.?|thought/i.test(line?.emotion ?? '');
   if (line && !inner) {
     if (!who) m.voice = line.speaker; // on the phone, on the radio
