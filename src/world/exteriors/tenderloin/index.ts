@@ -9,6 +9,7 @@ import { TENDERLOIN_FRONTS } from './fronts';
 import type { RowFront } from '../rowFronts';
 import { GRAND, GRAND_GROUPS } from './grand';
 import { eyeLevelPart } from './eyeLevel';
+import { describe } from './described';
 import { dressShops } from './shops';
 import { NAMES } from './names';
 import { TENDERLOIN_ROWS } from './rows';
@@ -88,7 +89,7 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   for (const [id, i] of list) {
     if (NOT_MINE.has(id) || STACKED.has(id)) continue;
     let spec = whole.get(id);
-    if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ entrances(r.spec); whole.set(id, (spec = r.spec)); }
+    if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? []), ...(RETURNS[id] ?? []).map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4], plain: true }))]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ describe(r.spec, id); entrances(r.spec); whole.set(id, (spec = r.spec)); }
     const f = spec.faces[i], pid = `tl${id}_${i}`;
     // the lofts of the side streets took their goods in at a steel door of their own: one end bay that has neither a street door nor a room of interiors' behind it
     if (/^t_w(27|28|29|30)/.test(run) && (/^t_w28[ns]_67/.test(run) /* the flower market: every house that has a free bay */ || (/\(loft\)/.test(spec.name) && id % 4 !== 1)) && !f.freight?.length) { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), e = shopEdges(f, L), n = e.length - 1, kinds = BAY_KINDS[`${pid}:0`] ?? [], open = [n - 1, 0, ...Array.from({ length: Math.max(0, n - 2) }, (_, b) => b + 1)].find((b) => n > 2 && !kinds[b] && !(f.doors ?? []).some((d) => d.s > e[b] - 0.3 && d.s < e[b + 1] + 0.3)); if (open !== undefined) f.freight = [open]; } ids.push(pid); built.push({ id, spec, i });

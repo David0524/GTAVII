@@ -43,3 +43,27 @@ tell exteriors 3 and the front follows.
 | 1361 | 1904 | 34 m | 38 m (34 to 38) |
 | 4341 | 1912 | 50 m | 54 m (54 to 56) |
 | 1438 | 1893 | 19 m | 23 m (23 to 24) |
+
+## Lots where the building research found another building (Dec 24)
+
+Source: `claude/building-research-74`, `docs/research/buildings/masses/830.json` to `834.json` (outline in world x, z; metres over the sidewalk) and the records beside them. All of it is
+confidence C or D: city footprint records and one photograph of the 1980s, none of 1974. A new outline changes the shell, collision, interiors and the map, so engine and interiors need
+the same file as my fronts. **Order: engine and interiors first, then my fronts on the new outline.** Fifth Avenue's own lots (262, 264, 292 to 296, 304, 314, 316) are exteriors 6's.
+
+| Game building | Now | Should be |
+|---|---|---|
+| 3499, 846-850 Sixth at W 30th | loft, 39.7 m | one row of shops, 4 m |
+| none, 842-844 Sixth | nothing | brick loft, 6 storeys, 22.3 m |
+| 4097, 836 Sixth at W 29th | 18.7 m | 5 storeys, 16.2 m |
+| 4114, 3 W 29th | 22.2 m | 11 storeys, 40.5 m |
+| 4099, 8 W 30th | 29.2 m | 12 storeys, 36.6 m |
+| 4098, 16 W 30th | 25.7 m | 5 storeys, 15.2 m |
+| 4041, 4042, 4043, 29-35 W 28th | three houses | open parking garage, 7 decks, 21.3 m |
+| 4044, 4045, 1185-1193 Broadway at W 28th | 4.7 and 15.2 m | one storey, 4.6 m |
+| 336, 42 and 44 W 29th | one loft, 29.2 m | two houses, 16.2 and 11.6 m |
+| 4100, 36-40 W 29th | 8.2 m | 4 storeys, 12.2 m |
+| 420, 32 W 31st | 15.2 m | 6 storeys, 21.3 m |
+| 1438, 42-46 W 33rd | 18.7 m | 7 storeys, 22.7 m |
+
+Not to be built yet, because no source shows summer 1974: the parking lot at 1241-1251 Broadway (3978, 3979, 3980), the parking deck at 15-23 W 30th (397), the split of 1205-1227 Broadway
+(364 to 368), and 1910 and 1911 on W 31st.

@@ -84,3 +84,10 @@ W 28th from Sixth (`w28b`) is over the 18k limit, cause not looked into yet.
 
 **Still wrong:** goods are interiors' existing sets, so wigs, buttons and bolts of cloth show the nearest kind; no raised doors with steps; no dirt at the wall's foot beyond the kit's.
 
+
+## Fronts after the building research (Dec 24)
+
+`described.ts` puts what the 1980s tax photographs show over the row kit's guess for 97 buildings between Sixth and Fifth, W 28th to W 33rd: storeys, bays, window form, wall, crown, fire
+escapes. The outline and height were already right there. All of it is **confidence C**: research's written description of one photograph about ten years after 1974, which I have not compared with the game picture by picture.
+Ground floors are not taken over. Lots where another building stood are listed for engine in `ENGINE_REQUEST_MASSING_TENDERLOIN.md` and keep their old fronts until the map changes.
+West of Sixth nothing has been researched yet; those fronts are still the kit's guesses.
