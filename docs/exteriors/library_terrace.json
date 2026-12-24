@@ -1,0 +1,33 @@
+{
+ "note": "Building 5110. World metres, axis-aligned, y up. 'walk': the top is ground for the player and the crowd. The terrace and the 8 step boxes make 9 risers of 15 cm, each tread 40 cm deep; as one ramp instead: from x -48.4, y 11.037 up to x -52, y 12.387. When it is solid, set TERRACE_SOLID in src/world/exteriors/midtown42/library.ts to true.",
+ "base": 11.037,
+ "boxes": [
+  {"name":"terrace","min":[-69.2,10.237,-1524.2],"max":[-52,12.387,-1410.9],"walk":true},
+  {"name":"step 1","min":[-52,10.237,-1483.2],"max":[-51.6,12.237,-1449.2],"walk":true},
+  {"name":"step 2","min":[-51.6,10.237,-1483.2],"max":[-51.2,12.087,-1449.2],"walk":true},
+  {"name":"step 3","min":[-51.2,10.237,-1483.2],"max":[-50.8,11.937,-1449.2],"walk":true},
+  {"name":"step 4","min":[-50.8,10.237,-1483.2],"max":[-50.4,11.787,-1449.2],"walk":true},
+  {"name":"step 5","min":[-50.4,10.237,-1483.2],"max":[-50,11.637,-1449.2],"walk":true},
+  {"name":"step 6","min":[-50,10.237,-1483.2],"max":[-49.6,11.487,-1449.2],"walk":true},
+  {"name":"step 7","min":[-49.6,10.237,-1483.2],"max":[-49.2,11.337,-1449.2],"walk":true},
+  {"name":"step 8","min":[-49.2,10.237,-1483.2],"max":[-48.8,11.187,-1449.2],"walk":true},
+  {"name":"balustrade south","min":[-52.42,10.237,-1449.2],"max":[-51.9,13.447,-1410.9]},
+  {"name":"balustrade north","min":[-52.42,10.237,-1524.2],"max":[-51.9,13.447,-1483.2]},
+  {"name":"lion plinth south","min":[-54.01,10.237,-1449.31],"max":[-48.19,13.537,-1446.29]},
+  {"name":"lion south","min":[-53.9,13.537,-1448.75],"max":[-48.7,16.437,-1446.85]},
+  {"name":"flagpole foot south","min":[-56.3,12.387,-1437.3],"max":[-54.1,13.287,-1435.1]},
+  {"name":"flagpole south","min":[-55.8,13.287,-1436.8],"max":[-54.6,15.787,-1435.6]},
+  {"name":"urn inner south","min":[-54.05,12.387,-1443.45],"max":[-52.55,15.137,-1441.95]},
+  {"name":"urn end south","min":[-54.05,12.387,-1413.25],"max":[-52.55,15.137,-1411.75]},
+  {"name":"fountain south","min":[-69.2,12.387,-1450.9],"max":[-67.9,17.487,-1446.7]},
+  {"name":"basin south","min":[-67.9,12.387,-1450.4],"max":[-65.8,13.437,-1447.2]},
+  {"name":"lion plinth north","min":[-54.01,10.237,-1486.11],"max":[-48.19,13.537,-1483.09]},
+  {"name":"lion north","min":[-53.9,13.537,-1485.55],"max":[-48.7,16.437,-1483.65]},
+  {"name":"flagpole foot north","min":[-56.3,12.387,-1497.3],"max":[-54.1,13.287,-1495.1]},
+  {"name":"flagpole north","min":[-55.8,13.287,-1496.8],"max":[-54.6,15.787,-1495.6]},
+  {"name":"urn inner north","min":[-54.05,12.387,-1490.45],"max":[-52.55,15.137,-1488.95]},
+  {"name":"urn end north","min":[-54.05,12.387,-1523.35],"max":[-52.55,15.137,-1521.85]},
+  {"name":"fountain north","min":[-69.2,12.387,-1485.7],"max":[-67.9,17.487,-1481.5]},
+  {"name":"basin north","min":[-67.9,12.387,-1485.2],"max":[-65.8,13.437,-1482]}
+ ]
+}
