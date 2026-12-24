@@ -16,7 +16,7 @@ const OLD_TURN = typeof location !== 'undefined' && location.search.includes('ol
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail' | 'stroke' | 'reload'; foot?: 'l' | 'r'; data?: any; speed?: number }
 export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** what the hands carry ('bag': in the left hand): no walks with the hands put away */ carry?: '' | 'bag' | 'thing'; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
 
-interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ hold?: boolean; linger?: boolean }
+interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ hold?: boolean; linger?: boolean; /** 0..1: how far a slow start has come */ soft?: number }
 
 /** Public action names → clips and layers. UAL clip names are accepted directly as well. */
 /** spine pitch-back per gait (radians, split over spine_01/02/03), calibrated with tools/characters/posture.ts */
@@ -36,7 +36,18 @@ export const GAIT_CLIP = /^(Walk|Walk_Formal|Walk_Carry|Jog_Fwd|Sprint)_Loop$/;
 const OLD_GAIT = typeof location !== 'undefined' && location.search.includes('oldgait');
 
 /** keyed whole-body movements with steps of their own */
-const STEPS = /^(fight_(punch|kick|shove)|hit_(head_(front|side)|belly|from_behind))/;
+/**
+ * How a bystander takes it (tools/characters/moves-react.ts). With two clips, `b` is the nervous one's: about half the people under sixty, none of the old. A body without them
+ * (no moves.bin) keeps the older action of that name. once: played through, then back to whatever they were doing.
+ */
+const REACT: Record<string, { a: string; b?: string; layer?: 'upper'; once?: boolean }> = {
+  flinch: { a: 'react_flinch_a', b: 'react_flinch_b', once: true }, startle: { a: 'react_flinch_up', layer: 'upper', once: true }, hands_up_still: { a: 'react_hands_up_a', b: 'react_hands_up_b' },
+  cower: { a: 'react_cower' }, duck: { a: 'react_duck' }, hold_face: { a: 'react_hold_face' }, back_off: { a: 'react_palm_out', layer: 'upper' }, dive_l: { a: 'react_dive_l', once: true }, dive_r: { a: 'react_dive_r', once: true },
+  point: { a: 'react_point' }, shout_at: { a: 'react_shout', once: true }, kneel_by: { a: 'react_kneel' }, gawk: { a: 'react_gawk_a', b: 'react_gawk_b' }, tell: { a: 'react_tell', layer: 'upper', once: true },
+};
+/** reactions that are over by themselves: a caller that loops its actions must not loop these */
+export const reactsOnce = (name: string) => !!REACT[name]?.once;
+const STEPS = /^(react_(flinch_b|dive|shout)|fight_(punch|kick|shove)|hit_(head_(front|side)|belly|from_behind))/;
 /** down on the ground, on the way there or up again: the body's weight is not on planted feet, and one passes into the next without
  *  the standing pose showing through between them */
 const GROUND = /^(fall_down|fall_run|down|down_prone|get_up|get_up_prone)$/;
@@ -253,7 +264,8 @@ export class Animator {
   play(name: string, opts: { loop?: boolean; blendIn?: number; speed?: number; hold?: boolean; over?: boolean; /** start this far into the clip (s) */ at?: number; /** another layer than the clip's own: a stance that needs the whole body, on the arms alone while walking */ layer?: 'full' | 'upper' } = {}): Promise<void> {
     const said = this.spoken(name); if (said) { for (const a of this.actions) if (a.layer === 'upper') { a.target = 0; a.done = true; a.resolve?.(); a.resolve = undefined; } return new Promise<void>((resolve) => { this.actions.push({ name, clip: said, t: this.roll() * 10, w: 0, target: 1, loop: opts.loop ?? true, layer: 'upper', resolve, speed: opts.speed ?? 1, blendIn: opts.blendIn ?? 0.4 } as Action); }); }
     const emo = name.startsWith('talk:') ? (this.lib.byName.has(name) ? name : 'talk:neutral') : null;
-    const def = emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask || this.lib.clips[this.lib.get(name)].info.upper ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) || (!!this.lib.clips[this.lib.get(name)].info.upper && this.lib.clips[this.lib.get(name)].info.loop) } : null); // (a clip masked to the upper body plays over the walk or idle: Mayhew's wave replaced his walk)
+    const re = REACT[name], rc = re && (re.b && this.p.age < 60 && trait(this.p, 9) < 0.5 && this.lib.byName.has(re.b) ? re.b : re.a);
+    const def = rc && this.lib.byName.has(rc) ? { clip: rc, layer: re.layer ?? 'full' as const, loop: !re.once } : emo ? { clip: emo, layer: 'upper' as const, loop: true } : ACTIONS[name] ?? (this.lib.byName.has(name) ? { clip: name, layer: this.lib.clips[this.lib.get(name)].mask || this.lib.clips[this.lib.get(name)].info.upper ? 'upper' as const : 'full' as const, loop: /_Loop$/.test(name) || (!!this.lib.clips[this.lib.get(name)].info.upper && this.lib.clips[this.lib.get(name)].info.loop) } : null); // (a clip masked to the upper body plays over the walk or idle: Mayhew's wave replaced his walk)
     if (!def) return Promise.reject(new Error(`characters: unknown action ${name}`));
     const layer = opts.layer ?? def.layer;
     // replace any action on the same layer
@@ -263,6 +275,7 @@ export class Animator {
       // (the missions and the sim give a man 2.3 s to get up; filmed people took 2.4 to 3.3)
       if (name === 'get_up_prone') a.speed *= Math.max(1, Math.min(1.35, this.lib.clips[a.clip].info.duration / 2.45));
       (a as any).blendIn = opts.blendIn ?? 0.25; a.hold = opts.hold;
+      if (rc && !re.once) { a.soft = 0; (a as { blendIn?: number }).blendIn = Math.max(0.55, opts.blendIn ?? 0); }
       this.actions.push(a);
       if (a.loop) { /* looping actions resolve when replaced or stopped */ }
     });
@@ -452,9 +465,9 @@ export class Animator {
     if (this.p.carry === 'bag' && this.walk >= 0 && moveW > 0.01) { const m = this.lib.mean(this.walk); for (const j of [JI.upperarm_l, JI.lowerarm_l]) slerpJoint(out, m, j, 0.7 * moveW); }
     // walkers look about: every few seconds a glance to a window, the traffic or somebody passing, the head going 15 to 45 degrees and coming back, the chest a little with it
     if (this.p.rest?.shift && this.glances) {
-      const g = this.glance; g.t += dt; if (g.t > g.len) { g.t = -(2.5 + 6 * this.roll()); g.len = 0.95 + 1.1 * this.roll(); const side = this.roll() < 0.62 ? g.side : -g.side; g.side = side; g.yaw = side * (0.26 + 0.52 * this.roll() ** 1.5); g.nod = -0.05 + 0.16 * this.roll(); }
-      let free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w); const k = g.t > 0 ? sm(0, 0.38, g.t) * (1 - sm(g.len - 0.45, g.len, g.t)) * free * moveW * (1 - sm(2.6, 3.6, Math.abs(this.vz))) : 0;
-      if (k > 0.002) { rotLocal(out, JI.spine_03, 0, g.yaw * 0.12 * k, 0); rotLocal(out, JI.neck_01, 0, g.yaw * 0.4 * k, 0); rotLocal(out, JI.Head, g.nod * k, g.yaw * 0.48 * k, 0); }
+      const g = this.glance; g.t += dt; const F = this.scared; if (g.t > g.len) { g.t = F ? -(0.7 + 1.8 * this.roll()) : -(2.5 + 6 * this.roll()); g.len = F ? 0.7 + 0.35 * this.roll() : 0.95 + 1.1 * this.roll(); const side = this.roll() < 0.62 ? g.side : -g.side; g.side = side; g.yaw = side * (F ? 1.25 + 0.3 * this.roll() : 0.26 + 0.52 * this.roll() ** 1.5); g.nod = F ? 0.05 : -0.05 + 0.16 * this.roll(); }
+      let free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w); const k = g.t > 0 ? sm(0, F ? 0.24 : 0.38, g.t) * (1 - sm(g.len - (F ? 0.3 : 0.45), g.len, g.t)) * free * moveW * (F ? 1 : 1 - sm(2.6, 3.6, Math.abs(this.vz))) : 0, c = F ? 0.3 : 0.12;
+      if (k > 0.002) { rotLocal(out, JI.spine_03, 0, g.yaw * c * k, 0); rotLocal(out, JI.neck_01, 0, g.yaw * (0.88 - c) * 0.45 * k, 0); rotLocal(out, JI.Head, g.nod * k, g.yaw * (0.88 - c) * 0.55 * k, 0); }
     }
     // the head carried back over the shoulders, the face kept level: the base body was sculpted with it 3 cm ahead of them
     rotLocal(out, JI.neck_01, -NECK_BACK, 0, 0); rotLocal(out, JI.Head, NECK_BACK, 0, 0);
@@ -467,7 +480,9 @@ export class Animator {
       const clip = lib.clips[a.clip];
       if (a.linger) { const n = this.actions[this.actions.length - 1]; if (n !== a && n.w < 0.97) a.target = 1; else { a.target = 0; a.w = Math.min(a.w, 0.02); a.linger = false; } }
       const blendIn = (a as any).blendIn ?? 0.25;
-      a.w += (a.target - a.w) * Math.min(1, dt / Math.max(0.05, blendIn) * 2.5);
+      // a pose taken up from standing starts and ends at rest (the plain blend jumps off: raised hands left at 9 m/s)
+      if (a.soft !== undefined && a.target > 0 && a.soft < 1) { a.soft = Math.min(1, a.soft + dt / Math.max(0.2, blendIn)); a.w = Math.max(a.w, sm(0, 1, a.soft)); }
+      else a.w += (a.target - a.w) * Math.min(1, dt / Math.max(0.05, blendIn) * 2.5);
       const prevT = a.t;
       a.t += dt * a.speed;
       if (!a.loop && !a.linger && !a.hold && a.t >= clip.info.duration - 0.2 && a.target > 0) { const next = ACTIONS[a.name]?.then; if (next) { a.linger = true; follow = { from: a, name: next }; } else a.target = 0; }
@@ -747,6 +762,8 @@ export class Animator {
     else if (c.pelvisRelative) for (let k = 0; k < 3; k++) p.pelvis[k] += this.restPelvis[k];
     else { p.pelvis[0] *= this.pelvisScale; p.pelvis[1] *= this.pelvisScale; p.pelvis[2] = p.pelvis[2] * this.pelvisScale + this.restPelvis[2]; }
   }
+  /** running from something: looks back over the shoulder every second or two */
+  scared = false;
   private moveW = 0; private halting = false;
   private playFirst(w: Pose) {
     const F = this.first!, c = this.lib.clips[F.clip]; this.lib.accumulate(F.clip, F.t, 1, w); normalizePose(w);

@@ -11,6 +11,7 @@
  * the same face + outfit + colour combination never appears twice. Walk cycles are played at
  * speed / bakedSpeed of the nearest baked stride, so feet don't slide at crowd speeds.
  */
+import { reactsOnce } from '../anim/Animator';
 import * as THREE from 'three/webgpu';
 import type { BodyModel } from '../body/BodyModel';
 import type { AnimLibrary } from '../anim/AnimLibrary';
@@ -61,6 +62,8 @@ export interface AgentView {
   carry?: string;
   /** sim occupancy (OccView.pose): 'lie' on a bed, 'sit', 'stand', ... (street peds: undefined) */
   pose?: string;
+  /** sim PedView.startled: true for a moment after a bang; an upper-body start over whatever they are doing */
+  startled?: boolean;
 }
 
 /**
@@ -115,6 +118,9 @@ function stateAction(kind: string, a: AgentView): { crowd: string; near: string 
       stagger: { crowd: 'stumble', near: 'stumble' }, exchangedetails: { crowd: 'details', near: 'exchange_details' },
       sitstoop: { crowd: 'sit', near: 'sit_stoop' }, playcards: { crowd: 'cards', near: 'play_cards' }, watch: { crowd: 'watch', near: 'watch' },
       cooloff: { crowd: 'cooloff', near: 'cooloff' }, slumped: { crowd: 'slumped', near: 'slumped' }, sweep: { crowd: 'sweep', near: 'sweep' },
+      // how bystanders take a shot, a gun, a blow, a car, somebody lying there (sim's list of 24 December)
+      flinch: { crowd: 'flinch', near: 'flinch' }, hands_up: { crowd: 'hands_up', near: 'hands_up_still' }, cower: { crowd: 'cower', near: 'cower' }, duck: { crowd: 'crouch', near: 'duck' }, hit: { crowd: 'flinch', near: 'hit_head_front' }, hold_face: { crowd: 'hold_face', near: 'hold_face' },
+      back_off: { crowd: 'walk_back', near: 'back_off' }, dive: { crowd: 'dive', near: 'dive' }, stare: { crowd: 'watch', near: 'watch' }, point: { crowd: 'point', near: 'point' }, shout: { crowd: 'argue', near: 'shout_at' }, kneel: { crowd: 'kneel', near: 'kneel_by' }, gawk: { crowd: 'gawk', near: 'gawk' }, tell: { crowd: 'talk', near: 'tell' }, listen: { crowd: 'idle', near: 'listen' },
     };
     if (ACT[act]) return ACT[act];
   }
@@ -137,7 +143,7 @@ interface Template {
 interface AgentState { /** camera distance this frame */ d?: number; /** the frame it was in the near ring */ nearFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
-  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
+  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string; startled?: boolean;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
   /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean;
@@ -730,10 +736,15 @@ export class CrowdRenderer {
           const want = st.hold ?? stateAction(T.kind, a)?.near ?? '';
           if (want !== (st.nearAction ?? '')) {
             if (st.nearAction) st.near.animator.stop();
-            if (want) void st.near.animator.play(want, { loop: true, blendIn: 0.3 }).catch(() => {});
+            if (want) {
+              // a jump aside goes the way the sim moves them; what is over by itself is not looped, and starts at once
+              const left = st.vx * Math.cos(a.yaw + this.yawOff) - st.vz * Math.sin(a.yaw + this.yawOff), act = want === 'dive' ? (left >= 0 ? 'dive_l' : 'dive_r') : want, once = reactsOnce(act) || /^hit_/.test(act);
+              void st.near.animator.play(act, { loop: !once, blendIn: once ? 0.08 : 0.3 }).catch(() => {});
+            }
             st.nearAction = want;
             st.near.holdProp(propFor(want, a.carry));
           }
+          if (a.startled && !st.startled) void st.near.animator.play('startle', { loop: false, blendIn: 0.06 }).catch(() => {}); st.startled = a.startled; st.near.animator.scared = a.speed > 1.5 && /flee|panic|scared/.test(a.state);
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
           if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; }
           st.near.object.visible = visible;
@@ -746,7 +757,7 @@ export class CrowdRenderer {
       // --- instanced: pick a baked clip from state and speed ---
       const ci = this.pickClip(T, a, st);
       const c = T.clips[ci];
-      if (c.speed > 0) st.phase += (dt * (a.speed / c.speed)) / c.cycle; else st.phase += dt / c.cycle;
+      if (c.speed) st.phase += (dt * (a.speed / Math.abs(c.speed))) / c.cycle; else st.phase += dt / c.cycle;
       st.phase -= Math.floor(st.phase);
       const isMid = d <= this.q.midR;
       // far: a silhouette stand-in plays the same clip (by name) at the same phase; the palette keeps the variety
@@ -828,8 +839,8 @@ export class CrowdRenderer {
     }
     let i = idx(name);
     // an action this template didn't bake (CORE_CLIPS + a share of the rest): the nearest it has
-    if (i < 0) { const sub: Record<string, string> = { smoke: 'idle_heat', read: 'idle', sit: 'idle', lean: 'idle', hail: 'talk', rubberneck: 'idle', watch: 'idle', queue: 'idle', wave_off: 'talk', argue: 'talk', shove: 'talk', details: 'talk', cooloff: 'idle_heat' }; i = idx(sub[name] ?? (name.startsWith('walk') ? 'walk_slow' : 'idle')); }
-    if (i !== st.clip) { st.clip = i; if (T.clips[i].speed === 0) st.phase = (hash2(a.id, i) % 100) / 100; }
+    if (i < 0) { const sub: Record<string, string> = { flinch: 'cower', hands_up: 'idle', crouch: 'cower', hold_face: 'idle', walk_back: 'walk_slow', dive: 'stumble', point: 'talk', kneel: 'cower', gawk: 'idle', smoke: 'idle_heat', read: 'idle', sit: 'idle', lean: 'idle', hail: 'talk', rubberneck: 'idle', watch: 'idle', queue: 'idle', wave_off: 'talk', argue: 'talk', shove: 'talk', details: 'talk', cooloff: 'idle_heat' }; i = idx(sub[name] ?? (name.startsWith('walk') ? 'walk_slow' : 'idle')); }
+    if (i !== st.clip) { st.clip = i; if (T.clips[i].speed === 0) st.phase = /^(flinch|dive)$/.test(T.clips[i].name) ? 0 : (hash2(a.id, i) % 100) / 100; }
     return i >= 0 ? i : 0;
   }
 
