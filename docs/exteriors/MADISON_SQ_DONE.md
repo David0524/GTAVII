@@ -11,8 +11,7 @@ States: **done** = seen in-game and passed by oversight · **seen** = seen in-ga
 1. **The block is dim at noon.** With facade paint at real reflectance (passed), sunlit limestone is still mid-grey where it should be near
    white. That is exposure and sky light: engine and baked lighting have it.
 2. **There is no wet street** in engine's build: `weather=rain` gives a grey sky over a dry road. The weather chat has started it.
-3. **The tall shells over Madison Avenue.** Met Life's block and tower and 41 Madison close the view east and are still flat walls
-   with black windows (about a tenth of all the wall a player on the block sees). The streets behind now have the row kit.
+3. **No taxi at the curb yet.** Traffic's cabs now pull in properly on their branch; the picture waits for both branches in one build.
 
 ## Building fronts and shops
 
@@ -33,7 +32,8 @@ States: **done** = seen in-game and passed by oversight · **seen** = seen in-ga
 | Lit windows at night: varied, no glow on the wall (`survey/night_186fifth.jpg`) | seen | exteriors |
 | Distance versions of the fronts (`survey/ultra_swap.jpg`) | seen: full detail under 45 m, High's version to 110 m, flat windows beyond; 333 k to 485 k triangles a view on Ultra with 54 fronts, 878 k without | engine to merge |
 | The streets behind (`survey/streets_behind.jpg`) | seen: 25 more fronts from the row kit | engine to merge |
-| Lot-line walls over the low roofs | open: still engine's plain shell with black windows | exteriors |
+| Lot-line walls over the low roofs, with old painted signs (`survey/lot_walls.jpg`) | seen | exteriors |
+| Met Life's tower and blocks, 41 Madison (`survey/met_life.jpg`) | seen; the clock's hands don't move (always ten past ten) | exteriors |
 
 ## Light and sky
 
