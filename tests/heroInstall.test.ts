@@ -136,3 +136,13 @@ test('the closed stand-in casts at any distance a shadow can reach from; real ir
   t.step({ x: b[0] - 1500, z: b[2] }); assert.deepEqual(casts(), [false, false, false], 'out of reach of any shadow: nothing');
   t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'and back');
 });
+
+test('a set of which nothing is in view holds up nobody: it is never drawn, so nothing waits for that', async () => {
+  const t = setup(true), inner = t.h as unknown as { heroes: Map<string, { behind?: boolean }>; rev: number };
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon();
+  t.h.chunkFull('d', [B]); reply(result(B)); await soon(); t.step(); t.whole.add(t.sets().at(-1)!); t.step(); await soon(); t.step();
+  assert.deepEqual([...t.h.heroIds].sort(), [A, B].sort());
+  inner.heroes.get(A)!.behind = true; inner.rev++; t.h.chunkGone('d'); await soon(); // the next set holds A alone, and A is behind the camera
+  for (let i = 0; i < 6; i++) { t.step(); await soon(); }
+  assert.equal(t.sets().length, 1, 'the new set took over without having been drawn'); assert.equal(runs(t.sets()[0]), 0);
+});
