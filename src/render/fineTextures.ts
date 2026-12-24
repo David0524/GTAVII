@@ -29,6 +29,9 @@ export const startDistance = (url: string) => START_M.find(([p]) => url.startsWi
 /** near ones six at a time (each waits for a free main thread between its steps: two at a time left the link idle), the rest two */
 const NEAR_AT_ONCE = 6, AT_ONCE = 2;
 type Queued = FineJob & { order: number; tries: number; due: number };
+/** what the player stands on goes alone (six files side by side, so a fast line loses nothing): with only first files in, it is the one
+ *  surface that looks softer (pictures of 2026-12-24), and on a slow line it would share with five others */
+const ALONE_M = 1; let alone = false;
 let queue: Queued[] = [], active = 0, started = false, waiting: (() => void)[] = [], timer: ReturnType<typeof setTimeout> | null = null;
 export const fineStats = { queued: 0, /** still to come of what stands within NEAR_M of the start */ nearLeft: 0, done: 0, retried: 0, broken: 0, /** frames an upload waited for shader builds */ heldFrames: 0, /** every step: url, its number, bytes, ms on the main thread */ steps: [] as [string, number, number, number][] };
 let nextFrame: (cb: () => void) => void = (cb) => (typeof requestAnimationFrame === 'undefined' ? setTimeout(cb, 0) : requestAnimationFrame(() => cb()));
@@ -56,14 +59,14 @@ export function onNearFine(f: () => void) { nearDone.push(f); }
 const settle = () => { if (!active && !queue.length && !ready.length) for (const r of waiting.splice(0)) r(); };
 const pump = () => {
   if (timer) { clearTimeout(timer); timer = null; }
-  while (started && active < NEAR_AT_ONCE) {
+  while (started && !alone && active < NEAR_AT_ONCE) {
     const now = Date.now(); let k = -1;
     for (let i = 0; i < queue.length; i++) if (queue[i].due <= now && (k < 0 || queue[i].order < queue[k].order)) k = i;
     if (k < 0 || (active >= AT_ONCE && queue[k].order > NEAR_M)) break;
-    const [job] = queue.splice(k, 1); active++;
+    const [job] = queue.splice(k, 1); active++; const only = job.order <= ALONE_M; if (only) alone = true;
     job.load().then((steps) => { ready.push({ steps, next: 0, url: job.url, near: job.order <= NEAR_M }); if (!ticking) { ticking = true; nextFrame(tick); } },
       () => { fineStats.retried++; job.due = Date.now() + Math.min(60_000, retryMs * 2 ** job.tries++); queue.push(job); })
-      .finally(() => { active--; pump(); settle(); });
+      .finally(() => { active--; if (only) alone = false; pump(); settle(); });
   }
   // wake for the next retry (a file that is due but held back by the limits goes when an active one ends)
   const later = queue.filter((q) => q.due > Date.now()); if (started && later.length) timer = setTimeout(pump, Math.max(1, Math.min(...later.map((q) => q.due)) - Date.now()));
@@ -76,6 +79,6 @@ export function startFineTextures() { if (typeof location !== 'undefined' && /[?
 /** Every full texture asked for so far is in place (screenshots, tests). */
 export function fineSettled(): Promise<void> { return new Promise((r) => { waiting.push(r); settle(); }); }
 /** tests */
-export function resetFine(frame?: typeof nextFrame, retry = 2000) { if (timer) clearTimeout(timer); timer = null; queue = []; active = 0; started = false; waiting = []; ready.length = 0; ticking = false; busy = () => false; held = 0; retryMs = retry; Object.assign(fineStats, { queued: 0, nearLeft: 0, done: 0, retried: 0, broken: 0, heldFrames: 0, steps: [] }); if (frame) nextFrame = frame; }
+export function resetFine(frame?: typeof nextFrame, retry = 2000) { if (timer) clearTimeout(timer); timer = null; queue = []; active = 0; alone = false; started = false; waiting = []; ready.length = 0; ticking = false; busy = () => false; held = 0; retryMs = retry; Object.assign(fineStats, { queued: 0, nearLeft: 0, done: 0, retried: 0, broken: 0, heldFrames: 0, steps: [] }); if (frame) nextFrame = frame; }
 /** bytes of a compressed texture's mips (of one layer, when it has several) */
 export const mipBytes = (t: { mipmaps?: unknown }, layers = 1) => ((t.mipmaps ?? []) as { data?: { byteLength: number } }[]).reduce((n, m) => n + (m.data?.byteLength ?? 0), 0) / layers;

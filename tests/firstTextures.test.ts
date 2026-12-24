@@ -87,3 +87,12 @@ test('no upload in a frame that builds shaders, unless that never ends', async (
   job('near', 5, { steps: 3 }); startFineTextures(); await fineSettled(); assert.equal(r.up.length, 3); assert.equal(r.most, 1); assert.equal(fineStats.heldFrames, 5); assert.ok(r.frames >= 8);
   setFineBusy(() => true); job('stuck', 5); await fineSettled(); assert.equal(r.up.length, 4); assert.equal(fineStats.heldFrames, 5 + 599);
 });
+test('the ground goes alone and first; if it fails the others do not wait for it', async () => {
+  for (const fails of [0, 1]) {
+    const { r, job } = rig(30); let withGround = 0, ground = false;
+    queueFine({ url: 'materials/asphalt_road+sidewalk', load: async () => { r.order.push('ground'); ground = true; await new Promise((f) => setTimeout(f, 10)); ground = false; if (r.order.filter((x) => x === 'ground').length <= fails) throw new Error('lost'); return [() => { r.up.push('ground'); }]; } });
+    for (let k = 0; k < 4; k++) queueFine({ url: `wall${k}`, order: 5, load: async () => { r.order.push(`wall${k}`); if (ground) withGround++; return [() => { r.up.push(`wall${k}`); }]; } });
+    void job; startFineTextures(); await fineSettled();
+    assert.equal(r.order[0], 'ground'); assert.equal(withGround, 0); assert.equal(r.up.length, 5); assert.equal(r.up[0], fails ? 'wall0' : 'ground');
+  }
+});
