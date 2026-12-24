@@ -19,6 +19,7 @@ export const VIEWS: Record<string, { at: P3; to: P3 }> = {
   park_wall: { at: [-150, 1.7, -1535], to: [-190, 42, -1580] }, park_sixth: { at: [-330, 1.7, -1535], to: [-230, 45, -1580] }, grace: { at: [-262, 1.7, -1553], to: [-225, 14, -1566] }, bank: { at: [-14, 1.7, -1612], to: [-50, 10, -1598] },
   lordling: { at: [-12, 1.7, -1222], to: [-38, 16, -1255] }, store_close: { at: [-29, 1.7, -1248], to: [-35.5, 3, -1262] }, cummer: { at: [-42, 1.7, -1392], to: [-7, 13, -1360] }, knox: { at: [-14, 1.7, -1402], to: [-45, 22, -1370] },
   lib_front: { at: [-14, 1.7, -1463], to: [-62, 10, -1467] }, lib_lion: { at: [-45, 1.7, -1449], to: [-60, 4, -1462] }, lib_park: { at: [-215, 1.7, -1450], to: [-149, 16, -1468] },
+  painted: { at: [-790, 1.7, -1538], to: [-818, 26, -1572] }, painted_far: { at: [-752, 1.7, -1546], to: [-822, 20, -1572] }, knell: { at: [-338, 1.7, -1455], to: [-366, 9, -1475] },
   library: { at: [-11, 1.7, -1435], to: [-70, 12, -1468] }, fifth: { at: [-11, 1.7, -1190], to: [-40, 26, -1300] }, terminal: { at: [214, 1.7, -1545], to: [290, 20, -1588] }, commodore: { at: [440, 1.7, -1538], to: [330, 24, -1575] },
 };
 const [out, time, names, port = '8811', tier = 'high', extra = ''] = process.argv.slice(2), PORT = +port, PROBE = process.env.WGPU_PROBE;

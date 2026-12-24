@@ -223,7 +223,7 @@ export function massShadow(k: Kit, spec: BuildingSpec, oy: number) {
   for (const m of S.masses) {
     for (const w of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
       const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); if (L < 0.3) continue; k.f = fr;
-      k.wall('shadow', 0.06, L - 0.06, w.from < 1 ? -3 : w.from - 0.3, m.h - 0.1, -0.5); k.box('shadow', 0.02, L - 0.02, m.h - 0.5, m.h + 0.45, -0.5, 0.3, ['back', 'left', 'right']);
+      k.wall('shadow', 0.06, L - 0.06, w.from < 1 ? -3 : w.from - 0.3, m.h - 0.1, -0.5); if (m.h < 30) k.box('shadow', 0.02, L - 0.02, m.h - 0.5, m.h + 0.45, -0.5, 0.3, ['back', 'left', 'right']); // (a 30 cm lip's shadow is lost from higher up)
     }
     if (m.kind === 'campanile') { // the drum and the pyramid, as campanileTop draws them
       const xs = m.ring.map((p) => p[0]), zs = m.ring.map((p) => p[1]), x0 = Math.min(...xs) + 2.4, x1 = Math.max(...xs) - 2.4, z0 = Math.min(...zs) + 2.4, z1 = Math.max(...zs) - 2.4, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = oy + m.h;
