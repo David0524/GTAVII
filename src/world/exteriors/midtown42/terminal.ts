@@ -10,7 +10,7 @@ import { letters } from '../props';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
 import { ashlar, body, type Clear } from './carve';
 import { roof, walls } from './shadows';
-import { say, shopSign, INK, RED_LETTER, type Lod, type P2, type V3 } from './theater';
+import { glow, say, shopSign, INK, RED_LETTER, type Lod, type P2, type V3 } from './theater';
 
 const M: MatKey = 'limestone_smooth', FOOT = -1.6;
 /** street storey (under the roadway's deck one day), window storey, entablature, attic (set back), ridge */
@@ -39,6 +39,7 @@ function canopy(k: Kit, c: number, lod: Lod, t: FacadeTools) {
   for (const [z0, z1] of [[0, 0.12], [out - 0.14, out]]) k.poly('roofkit', [[c - w, y0, z0], [c + w, y0, z0], [c + w, y0, z1], [c - w, y0, z1]], [0, -1, 0]);
   paint(BRONZE, 1); for (let j = 1; j < n; j += 2) { const a = c - w + (j + 0.5) * q; k.bar('roofkit', [a, y1, out - 0.3], [a, 6.3, 0.02], 0.06); }
   paint([0.5, 0.42, 0.26], 1); const f = k.f; k.f = { ...f, ox: f.ox + f.nx * (out + 0.01), oz: f.oz + f.nz * (out + 0.01) }; for (const e of [-7.4, 0, 7.4]) letters(k, 'roofkit', e ? 'TO ALL TRAINS' : 'GRAND CENTRAL', c + e, y0 + 0.13, 0, 0.26, 0.01, 2, 0.24); k.f = f;
+  glow(k, [c, y0, out / 2], [w, 0, 0], [0, 0, out / 2], [0, -1, 0], [1, 0.8, 0.5], 1.2);
   k.rgb = [1.3, w, 0.05]; k.uvMap = (s, _y, d) => [Math.abs(s - c), 0.4 + (d * 3) / 13]; t.pavePool(k, c - w - 3.1, c + w + 3.1, 0.02, 13); /* the canopy's lamps, warm, out to the curb */ k.rgb = null; k.uvMap = null; paint(null, 1);
 }
 /** narrative's paper on the front (content/times_square.json, grandCentral): the railroad's board, the chalk answer on it, petition bills, a card in a door */

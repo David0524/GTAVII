@@ -28,7 +28,7 @@ let plans: HousePlan[] | null = null;
 export function collectPlans(fn: () => void): HousePlan[] { const o: HousePlan[] = []; plans = o; try { fn(); } finally { plans = null; } return o; }
 const flat = (k: Kit, s: number, d: number): P2 => { const p = k.w(s, 0, d); return [p[0], p[2]]; };
 /** note a rectangle given in the present frame (s, y, d); it is moved 3 cm out along its normal, clear of its own bulbs and letters */
-function glow(k: Kit, c: V3, u: V3, v: V3, n: V3, col: V3, strength: number) {
+export function glow(k: Kit, c: V3, u: V3, v: V3, n: V3, col: V3, strength: number) {
   if (!lights) return; const w = k.w(c[0] + n[0] * 0.03, c[1] + n[1] * 0.03, c[2] + n[2] * 0.03), m = Math.max(...col); lights.push({ x: w[0], y: w[1], z: w[2], u: k.wd(...u), v: k.wd(...v), n: k.wd(...n), rgb: col.map((q) => (q / m) * strength) as V3 });
 }
 

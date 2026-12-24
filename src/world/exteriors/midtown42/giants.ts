@@ -8,7 +8,7 @@ import type { Kit, MatKey } from '../kit';
 import { strokeWidth } from '../herald/strokes';
 import { begin, paint } from '../herald/mercys';
 import { board } from './shadows';
-import { bulbs, say, TUBE, type Lod, type P2, type V3 } from './theater';
+import { bulbs, glow, say, TUBE, type Lod, type P2, type V3 } from './theater';
 
 const NERVES: [P2, P2] = [[-627.6, -1603.2], [-627.6, -1624.8]], ZEPHYR: [P2, P2] = [[-556.4, -1613.4], [-550, -1590.4]];
 const R: MatKey = 'roofkit', IRON: V3 = [0.075, 0.07, 0.065];
@@ -41,6 +41,8 @@ function nerves(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     paint([1.0, 0.85, 0.4], 1); const sa = oval(0, 3.2, 3.5, 0.62).map(([u, v]): P2 => [c + u, y0 + v + (m ? 0.14 : 0)]); line(k, [...sa, sa[0]], d, w, mk); }
   const m = (10.4 + L) / 2, room = L - 11.2; word(k, 'CHOCK FULL', m, y0 + 9.9, 2.6, room, [0.6, 0.5, 0.3], [1.5, 0.95, 0.2], 0.2, lod); word(k, "O' NERVES", m, y0 + 6.1, 2.9, room, [0.6, 0.5, 0.3], [1.5, 0.95, 0.2], 0.2, lod); word(k, 'SLEEP IS FOR JERSEY', m, y0 + 3.3, 1.35, room, [0.5, 0.48, 0.45], TUBE.red, 0.17, lod);
   for (const y of [y0 + 0.7, y1 - 0.7]) bulbs(k, 0.6, L - 0.6, y, 0.05, lod ? 0.7 : 0.5, 0.12, lod); k.resetState();
+  // for the light bake: what the sign gives off on average (tubes on a dark board: about a third of each word's field shines)
+  glow(k, [m, y0 + 9.3, 0.1], [room / 2, 0, 0], [0, 3.3, 0], [0, 0, 1], [1.5, 0.95, 0.2], 0.9); glow(k, [m, y0 + 3.9, 0.1], [room / 2, 0, 0], [0, 0.7, 0], [0, 0, 1], TUBE.red, 0.7); glow(k, [c, y0 + 5.8, 0.2], [2.6, 0, 0], [0, 3, 0], [0, 0, 1], [1.35, 0.9, 0.7], 0.35);
 }
 function zephyrtone(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   begin(k, lod, t, 1967); const { fr, L } = t.frameFor(...ZEPHYR, oy); k.f = fr; const y0 = 24.6, y1 = 40.6; frame(k, L, 22.2, y0, y1, [0.03, 0.045, 0.08], lod);
@@ -50,6 +52,7 @@ function zephyrtone(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   for (const y of [v1 - 0.9, v1 - 2.5]) { paint([0.55, 0.5, 0.4], 1); k.lathe(R, [12.65, y, D], [0, 0, 1], [[0.55, 0], [0.5, 0.25], [0.02, 0.27]], lod ? 8 : 14, [false, false]); } paint([0.06, 0.045, 0.03], 1); for (let i = 0; i < (lod === 2 ? 1 : 7); i++) k.wall(R, 12.05, 13.25, v0 + 0.2 + i * 0.4, v0 + (lod === 2 ? 2.8 : 0.42 + i * 0.4), D + 0.012);
   word(k, 'ZEPHYRTONE', L / 2, y1 - 3.7, 2.5, L - 2, [0.45, 0.5, 0.55], TUBE.blue, 0.2, lod); const m = (b + L) / 2 + 0.1, room = L - b - 1.4; word(k, 'COLOR', m, y0 + 7.4, 2.3, room, [0.6, 0.55, 0.5], [1.5, 0.35, 0.15], 0.2, lod); word(k, 'TV', m, y0 + 4.2, 2.5, room, [0.6, 0.55, 0.5], [0.25, 1.2, 0.4], 0.2, lod);
   word(k, "IT'S NOT", m, y0 + 2.5, 0.95, room, [0.5, 0.5, 0.48], [1.2, 1.1, 0.9], 0.17, lod); word(k, 'YOUR EYES', m, y0 + 1.0, 0.95, room, [0.5, 0.5, 0.48], [1.2, 1.1, 0.9], 0.17, lod); bulbs(k, 0.5, L - 0.5, y1 - 0.6, 0.05, lod ? 0.7 : 0.5, 0.12, lod); k.resetState();
+  glow(k, [(s0 + s1) / 2, (v0 + v1) / 2, D], [(s1 - s0) / 2, 0, 0], [0, (v1 - v0) / 2, 0], [0, 0, 1], [0.7, 0.3, 0.3], 0.45); glow(k, [L / 2, y1 - 2.5, 0.1], [L / 2 - 1, 0, 0], [0, 1.25, 0], [0, 0, 1], TUBE.blue, 0.6); glow(k, [m, y0 + 8.5, 0.1], [room / 2, 0, 0], [0, 1.2, 0], [0, 0, 1], [1.5, 0.35, 0.15], 0.6); glow(k, [m, y0 + 5.4, 0.1], [room / 4, 0, 0], [0, 1.2, 0], [0, 0, 1], [0.25, 1.2, 0.4], 0.6); // (the picture's own average: it rolls, its light hardly changes)
 }
 const giant = (id: string, name: string, bbox: BuildingSpec['bbox'], gameId: number, seat: P2[], roofH: number, build: NonNullable<BuildingSpec['build']>, at: Parameters<typeof board>): BuildingSpec => ({ id, name, address: '', gameId, bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH, reveal: 0, seat, faces: [], build, proxy: board(...at), keepFar: true });
 // (their boxes lie inside the neighbor's whose group they join: a group's box is also what the loader cuts away)
