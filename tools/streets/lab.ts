@@ -1,5 +1,6 @@
 /** Ground lab: the real chunks, ground material and street map under one sun and a plain sky, a few seconds a look.
  *  Not a game picture: for tuning only. Driven by lab-shot.ts through window.lab. */
+import { FallingSilk } from '../../src/world/streets/fallingSilk';
 import { Kit, frame } from '../../src/world/exteriors/kit'; import { ironPaint } from '../../src/world/streets/ironPaint'; import { PROP_BUILDERS } from '../../src/world/exteriors/props'; import { WORK_BUILDERS } from '../../src/world/streets/workKit'; import { FLOWER_BUILDERS, floraMaterial } from '../../src/world/streets/flowerKit';
 import { vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
@@ -36,6 +37,7 @@ async function around(x: number, z: number, r = 130) {
     fresh.push({ data, ox, oz, key: c.key }); }
 }
 const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 2000);
+let silk: FallingSilk | null = null;
 (window as unknown as { lab: unknown }).lab = {
   /** mean drawn reflectance (linear r, g, b and luminance, percent) of a 10 x 6 m piece of ground seen from straight above */
   async albedo(x: number, z: number, wetness = 0) {
@@ -60,6 +62,8 @@ const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 2000);
     ((await (await get('shopwork.json')).json()) as [string, number, number, number][]).forEach(([t, px, pz, yaw], i) => { if (!all[t] || Math.hypot(px - x, pz - z) > 60) return; const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); all[t](k, lod, i % 4);
       for (const [key, a] of Object.entries(k.finish())) { const g = geo(a as never), q = a as unknown as { uv: Float32Array; color: Float32Array }; g.setAttribute('uv', new THREE.BufferAttribute(q.uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(q.color, 3)); const m = new THREE.Mesh(g, key === 'flora' ? flora : plain); m.position.set(px, heightAt(px, pz) + 0.15, pz); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; scene.add(m); } });
   },
+  /** the falling silk, t seconds after the start: x, y, z of the sill, the way the wall faces, t, wind */
+  silk(q: number[]) { silk ??= new FallingSilk(); scene.add(silk.root); silk.start({ x: q[0], y: q[1] + heightAt(q[0], q[2]), z: q[2], out: [q[3], q[4]], ground: heightAt(q[0], q[2]) + 0.15 }); silk.show(q[5], q[6]); },
   /** the given kinds in a row, four seeds each, two up close and two of the middle step (`trashcan*6`: six seeds, all up close), for a look at the shapes */
   async row(x: number, z: number, kinds: string[]) {
     const all: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { ...PROP_BUILDERS, ...WORK_BUILDERS, ...FLOWER_BUILDERS }, plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), iron = ironPaint(), flora = await floraMaterial(renderer as never, 'high' as never), print = Object.fromEntries(await Promise.all(['papers', 'propsigns'].map(async (n) => { const map = await new THREE.TextureLoader().loadAsync(`/textures/exteriors/signs/${n}.png`); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; return [n, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, map })]; })));
