@@ -81,22 +81,3 @@ export function showWindow(g: Show) {
   k.col = INK; k.grime = 1; letters(k, 'globe', goods, cs + cw / 2, f0 + 0.4, cz + 0.002, Math.min(0.07, 0.5 / goods.length), 0.002, 2, 0.1); if (price[0] === '$') pen(k, price, cs + cw / 2, f0 + 0.2, cz + 0.002, 0.13); else letters(k, 'globe', price, cs + cw / 2, f0 + 0.24, cz + 0.002, 0.055, 0.002, 2, 0.1); k.col = null;
 }
 
-/** The Fifth Avenue lobby through the doors: a hall lined with gray and red-veined marble, a bright leaf ceiling, lamps along both walls, a desk, and
- *  at the far end the metal relief under its own light (the tower with beams behind it, after the Landmarks report's description; the drawing is ours) */
-export function lobby(k: Kit, c: number, hw: number, y1: number, d0: number, lod: 0 | 1 | 2) {
-  if (lod === 2) return;
-  const s0 = c - hw + 0.02, s1 = c + hw - 0.02, back = d0 - 15, w = s1 - s0, MARB: V3 = [0.36, 0.3, 0.27], RED: V3 = [0.24, 0.1, 0.075], ALU: V3 = [0.6, 0.6, 0.57], st = new Stagecraft(k, { s0, s1, y0: 0, y1, d0, d1: back }), n = lod ? 10 : 18; st.fill = 0.34;
-  for (let i = 0; i < 4; i++) for (const q of [-1, 1]) st.spots.push({ p: [c + q * (hw - 0.5), 1.2, d0 - 2 - i * 3.6], to: [c + q * 0.4, y1, d0 - 2 - i * 3.6], e: 5 }, { p: [c, y1 - 0.1, d0 - 2 - i * 3.6], to: [c + q * hw * 0.6, 0, d0 - 2 - i * 3.6], e: 9 });
-  st.spots.push({ p: [c, 0.4, back + 2.4], to: [c, 2.6, back], e: 9 }, { p: [c, y1 - 0.1, back + 2.6], to: [c, 1.8, back], e: 9 });
-  const side = (u: number, v: number): V3 => (v < 0.16 ? RED : Math.floor(u * 9) % 2 ? MARB : mul(MARB, 1.18));
-  st.sheet([s0, 0.03, d0], [0, 0, back - d0], [0, y1 - 0.03, 0], n * 2, 6, side); st.sheet([s1, 0.03, back], [0, 0, d0 - back], [0, y1 - 0.03, 0], n * 2, 6, side);
-  st.sheet([s0, 0.03, d0], [w, 0, 0], [0, 0, back - d0], 6, n * 2, (u, v) => (Math.abs(u - 0.5) > 0.36 ? RED : Math.floor(v * 12) % 2 ? [0.3, 0.27, 0.23] : [0.22, 0.19, 0.17]));
-  st.sheet([s0, y1, back], [w, 0, 0], [0, 0, d0 - back], 4, n, [0.5, 0.36, 0.13]); st.sheet([s0, 0.03, back], [w, 0, 0], [0, y1 - 0.03, 0], n, n, mul(MARB, 0.85));
-  // the relief: beams, then the stepped tower over them
-  const flat = (a: number, b: number, u: number, v: number, col: V3, z: number) => st.face([[a, u, z], [b, u, z], [b, v, z], [a, v, z]], [0, 0, 1], col, 0.5), z = back + 0.02, by = y1 - 0.9;
-  flat(c - 1.35, c + 1.35, 0.95, y1 - 0.25, mul(ALU, 0.5), z); for (let i = 0; i < 11; i++) { const a = (i - 5) * 0.27, b = a + 0.12, r = Math.min(1.3 / Math.max(0.001, Math.abs(Math.sin(a))), (y1 - 0.3 - 1.3) / Math.max(0.05, Math.cos(a))); st.face([[c, 1.3, z + 0.01], [c + Math.sin(b) * r, 1.3 + Math.cos(b) * r, z + 0.01], [c + Math.sin(a) * r, 1.3 + Math.cos(a) * r, z + 0.01]], [0, 0, 1], BRASS, 0.6); }
-  for (const [q, u, v] of [[0.62, 1.05, 1.5], [0.44, 1.5, 1.9], [0.3, 1.9, by - 0.3], [0.17, by - 0.3, by], [0.05, by, y1 - 0.4]]) flat(c - q, c + q, u, v, ALU, z + 0.03); for (const q of [-0.18, 0, 0.18]) flat(c + q - 0.025, c + q + 0.025, 1.9, by - 0.35, mul(ALU, 0.3), z + 0.035);
-  st.block(c - 0.95, c + 0.95, 0.03, 1.0, back + 1.0, back + 1.5, RED, 0.4); st.block(c - 1.0, c + 1.0, 1.0, 1.06, back + 0.95, back + 1.55, INK, 0.6);
-  // lamps down both walls
-  for (let i = 0; i < 4; i++) for (const q of [-1, 1]) { const x = c + q * (hw - 0.1), zz = d0 - 2 - i * 3.6; k.lit('globe', q < 0 ? [[x, 2.2, zz + 0.11], [x, 2.2, zz - 0.11], [x, 2.85, zz - 0.11], [x, 2.85, zz + 0.11]] : [[x, 2.2, zz - 0.11], [x, 2.2, zz + 0.11], [x, 2.85, zz + 0.11], [x, 2.85, zz - 0.11]], [0, 0, 0, 0].map(() => [-q, 0, 0.3] as V3), [0, 0, 0, 0].map(() => [1.3, 1.08, 0.74] as V3)); }
-}

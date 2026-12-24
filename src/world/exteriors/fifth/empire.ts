@@ -17,7 +17,7 @@
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import { frame, type Kit, type MatKey } from '../kit';
 import { letters } from '../props';
-import { farOnly } from '../farKit'; import { lobby, noRelief } from './windows';
+import { farOnly } from '../farKit'; import { BRONZE, STEEL as NICKEL, drum as turning, hall } from './lobby'; import { noRelief } from './windows';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 type Side = 'E' | 'W' | 'N' | 'S';
@@ -275,14 +275,24 @@ function entrance(a: number, b: number, main: boolean) {
   const dy = rise, f0 = K.f; K.f = { ...f0, oy: f0.oy + F }; // from here down everything stands on the pavement in front of the door
   // the doors, set back: two in the middle, a revolving door each side, light behind them
   const D = L === 2 ? 0 : -1.5, room = (s0: number, s1: number, u: number, v: number, d: number) => { K.rgb = T.shopRGB(true, main ? 0.42 : 0.17, hw, 13, dy); K.uvMap = (s, y) => [s - c, y]; K.wall(main && L < 2 ? 'clearglass' : 'shopglass', s0, s1, u, v, d); K.rgb = null; K.uvMap = null; };
-  room(c - hw, c + hw, 0.04, dy, D); if (main && L < 2) { lobby(K, c, hw, dy, D - 0.03, L); K.resetState(0.93); }
+  room(c - hw, c + hw, 0.04, dy, D); if (main && L < 2) { hall(K, c, D - 0.03, true); K.resetState(0.93); }
   if (L === 2) { paint(GRANITE); K.wall('roofkit', c - hw, c + hw, -1.2, 0.04, 0); }
   else {
     const MARB: V3 = main ? [0.3, 0.17, 0.13] : [0.24, 0.24, 0.24]; paint(MARB, 0.8);
     K.poly('roofkit', [[c - hw, -0.1, 0], [c - hw, -0.1, D], [c - hw, dy, D], [c - hw, dy, 0]], [1, 0, 0]); K.poly('roofkit', [[c + hw, -0.1, D], [c + hw, -0.1, 0], [c + hw, dy, 0], [c + hw, dy, D]], [-1, 0, 0]); paint([0.55, 0.52, 0.45], 0.8); K.poly('roofkit', [[c - hw, dy, 0], [c - hw, dy, D], [c + hw, dy, D], [c + hw, dy, 0]], [0, -1, 0]);
     paint([0.24, 0.23, 0.22], 0.7); K.poly('roofkit', [[c - hw, 0.03, 0.3], [c + hw, 0.03, 0.3], [c + hw, 0.03, D], [c - hw, 0.03, D]], [0, 1, 0]); K.box('roofkit', c - hw, c + hw, -1.2, 0.03, 0, 0.3, ['back', 'bottom', 'top']);
-    paint(ALU, 0.95); for (const x of [-hw + 0.06, -hw * 0.42, -0.03, hw * 0.42, hw - 0.06]) K.box('roofkit', c + x - 0.06, c + x + 0.06, 0.03, dy, D, D + 0.09, ['back']); for (const y of [0.03, 2.3, 3.0]) K.box('roofkit', c - hw, c + hw, y, y + (y < 1 ? 0.25 : 0.1), D, D + 0.08, ['back']);
-    for (const q of [-1, 1]) { const x = c + q * hw * 0.71; paint(ALU, 1); K.cyl('roofkit', x, D + 0.55, 2.28, 2.5, 0.98, 0.98, L ? 10 : 18, [true, true]); K.bar('roofkit', [x, 0.05, D + 0.55], [x, 2.3, D + 0.55], 0.08); for (const r of [0.4, 1.3]) K.bar('roofkit', [x - Math.cos(r) * 0.9, 1.0, D + 0.55 - Math.sin(r) * 0.35], [x + Math.cos(r) * 0.9, 1.0, D + 0.55 + Math.sin(r) * 0.35], 0.05); }
+    // two doors in the middle, a revolving door each side of them; metal panels over the heads, round medals on them, glass above
+    const r = main ? 0.98 : 0.84, xc = main ? 2.02 : 1.82, M = main ? BRONZE : NICKEL, wing = c - 0.94, F0 = L === 0; for (const q of [-1, 1]) turning(K, T, c + q * xc, D, r, 'roofkit', M, F0, 0.3 + ((c * 7 + q * 3 + 100) % 10) / 14);
+    paint(M, 1); for (const [p, q] of [[-hw, -xc - r - 0.02], [-xc + r + 0.02, -0.98], [0.98, xc - r - 0.02], [xc + r + 0.02, hw]]) if (q > p) K.box('roofkit', c + p, c + q, 0.03, 2.62, D, D + 0.1, ['back']);
+    K.box('roofkit', c - hw, c + hw, 2.62, 2.72, D, D + 0.14, ['back']); paint(M, 0.75); K.wall('roofkit', c - hw, c + hw, 2.72, 3.42, D + 0.05); paint(M, 1.5); for (let i = 0; i < 5; i++) for (let x = -hw + 0.02; x < hw - 0.1; x += F0 ? 0.28 : 0.56) { const w = F0 ? 0.28 : 0.56, y = 2.78 + i * 0.125; for (const [u, v] of [[0, 0.05], [w / 2, -0.05]]) K.poly('roofkit', [[c + x + u, y - v + 0.05, D + 0.056], [c + Math.min(hw, x + u + w / 2), y + v + 0.05, D + 0.056], [c + Math.min(hw, x + u + w / 2), y + v + 0.08, D + 0.056], [c + x + u, y - v + 0.08, D + 0.056]], [0, 0, 1]); }
+    if (main) for (const x of [-xc, 0, xc]) { const m = (q: number, z: number, g: number) => { paint([0.3, 0.2, 0.09], g); K.poly('roofkit', Array.from({ length: F0 ? 28 : 16 }, (_, i): V3 => { const t = (i / (F0 ? 28 : 16)) * 6.2832; return [c + x + Math.cos(t) * q, 3.07 + Math.sin(t) * q, D + z]; }), [0, 0, 1]); }; m(0.36, 0.09, 1); m(0.31, 0.1, 0.7); paint([0.42, 0.29, 0.13], 1.15); const g = (P: [number, number][]) => K.poly('roofkit', P.map(([u, v]): V3 => [c + x + u, 3.07 + v, D + 0.112]), [0, 0, 1]);
+      if (x < 0) { g([[-0.02, 0.02], [0.05, 0.02], [0.13, 0.25], [0.03, 0.25]]); g([[-0.1, -0.02], [-0.02, -0.02], [0.05, 0.02], [-0.02, 0.02]]); g([[-0.07, -0.26], [0.11, 0.04], [0.02, 0.04]]); } // (electricity)
+      else if (x > 0) { g([[0, -0.24], [0.13, -0.12], [0.12, 0.02], [0, 0.27], [-0.05, 0.1], [-0.13, 0.0], [-0.12, -0.13]]); paint([0.3, 0.2, 0.09], 0.7); const f = (P: [number, number][]) => K.poly('roofkit', P.map(([u, v]): V3 => [c + x + u, 3.07 + v, D + 0.116]), [0, 0, 1]); f([[0, -0.2], [0.065, -0.1], [0, 0.07], [-0.06, -0.09]]); } // (heating)
+      else for (let i = 0; i < 5; i++) for (let j = -1; j < 2; j++) { const o = i % 2 ? 0.07 : 0, a = Math.max(-0.2, j * 0.14 - 0.063 + o), b = Math.min(0.2, j * 0.14 + 0.063 + o); if (b - a > 0.02 && Math.abs(i - 2) * 0.09 < 0.26 - Math.max(0, Math.max(-a, b) - 0.17)) g([[a, -0.21 + i * 0.088], [b, -0.21 + i * 0.088], [b, -0.135 + i * 0.088], [a, -0.135 + i * 0.088]]); } } // (masonry)
+    paint(M, 1); K.box('roofkit', c - hw, c + hw, 3.42, 3.52, D, D + 0.14, ['back']); for (const x of [-hw + 0.04, -hw / 3, hw / 3, hw - 0.04]) K.box('roofkit', c + x - 0.04, c + x + 0.04, 3.52, dy, D, D + 0.08, ['back']);
+    for (const q of [0, 1]) { const a = wing + q * 0.94, b = a + 0.94; paint(M, 1); for (const [p, w] of [[a + 0.01, 0.1], [b - 0.11, 0.1]]) K.box('roofkit', p, p + w, 0.05, 2.6, D + 0.01, D + 0.07, ['back']); K.box('roofkit', a + 0.11, b - 0.11, 0.05, 0.4, D + 0.01, D + 0.07, ['back']); K.box('roofkit', a + 0.11, b - 0.11, 2.44, 2.6, D + 0.01, D + 0.07, ['back']); paint(M, 0.55); K.box('roofkit', a + 0.11, b - 0.11, 0.05, 0.3, D + 0.07, D + 0.078, ['back']);
+      const h = q ? a + 0.17 : b - 0.17; paint([0.5, 0.36, 0.16], 1.1); K.bar('roofkit', [h, 0.95, D + 0.14], [h, 1.55, D + 0.14], 0.04); for (const y of [1.0, 1.5]) K.bar('roofkit', [h, y, D + 0.06], [h, y, D + 0.14], 0.03); }
+    paint([0.42, 0.33, 0.18], 0.95); K.box('roofkit', wing, wing + 1.88, 0.03, 0.045, D - 0.02, D + 0.22, ['back', 'bottom']); paint([0.3, 0.28, 0.25], 0.9); K.poly('roofkit', [[wing + 0.25, 0.034, D + 1.3], [wing + 1.63, 0.034, D + 1.3], [wing + 1.5, 0.034, D + 0.25], [wing + 0.38, 0.034, D + 0.25]], [0, 1, 0]);
     paint([1, 0.82, 0.55]); K.box('globe', c - 0.7, c + 0.7, dy - 0.16, dy - 0.04, D * 0.7, D * 0.3, ['top']); // the lamp in the recess
   }
   if (!main) { // the canopy: a tray of three metal bands with round corners, lit underneath

@@ -176,6 +176,7 @@ Other leads and notes (not counted):
 | Source | Date | License | What was taken |
 |---|---|---|---|
 | Landmarks Preservation Commission, report LP-2000, http://s-media.nyc.gov/agencies/lpc/lp/2000.pdf | 1981 | city document; study only | Setback floors, the bays of every face, base, doors, shop fronts, canopies, mast |
+| Landmarks Preservation Commission, report LP-2001 (interior), https://s-media.nyc.gov/agencies/lpc/lp/2001.pdf | 1981 | city document; study only | The Fifth Avenue hall: size by the plan (about 18.3 by 7.9 m), marbles, bowed piers, terrazzo, flat lit ceiling, what the end relief shows, desk; doors between two revolving doors, zig-zag metal panels and three medallions over them. Not in it, so judged: the hall's height, marble cut, sizes and look of the revolving doors. The relief and the medallions are our own drawings of what the text describes |
 | The same report, last page: photograph by Michael Stein (narrow face, shaft and mast) | undated, by 1981 | rights not stated; study only | Strips end above the 81st floor, small windows in plain stone, mast proportions, dipoles on the antenna |
 | National Historic Landmark nomination, https://npgallery.nps.gov/GetAsset/2d35443d-3ac7-4039-b79e-85904ed5fa4c | see file | federal document | Downloaded; not used for the model yet |
 | USGS laser survey NY_NewYorkCity (tools/exteriors/lidar_heights.py) | recent | public domain | Height and outline of every step |
