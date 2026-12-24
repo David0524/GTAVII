@@ -21,6 +21,7 @@ import { LEAF_HULLS } from './gen/hulls';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { vegUniforms } from './TreeKit';
 import { natural } from './foliage';
+import { leafShine, soak } from './wet';
 
 const SHRUB_FLATCORE = typeof location !== 'undefined' && location.search.includes('vegshrubold'); // ?vegshrubold: flat dark core (A/B)
 const SLICE = { minX: -20, maxX: 140, minZ: -280, maxZ: -30 }; // Madison Square
@@ -105,7 +106,7 @@ export class Shrubs {
     const jit = attribute('jit', 'float'), ln = mx_noise_float(vec3(uv().mul(14), jit.mul(31)));
     const lum = dot(tx.rgb, vec3(0.2126, 0.7152, 0.0722));
     const sc = natural(tx.rgb, 'privet', true);
-    const leaf = SHRUB_FLATCORE ? sc : sc.mul(float(1).sub(smoothstep(0.18, 0.5, lum).mul(0.3)))
+    const leaf = SHRUB_FLATCORE ? sc : sc.mul(soak(0.78)).mul(float(1).sub(smoothstep(0.18, 0.5, lum).mul(0.3)))
       .mul(mix(vec3(1.06, 1.04, 0.86), vec3(0.9, 0.97, 1.08), jit.add(ln.mul(0.5)).clamp(0, 1)))
       .mul(float(0.86).add(jit.mul(0.18)).add(ln.mul(0.08)));
     // tint and depth range as uniforms: the three hedge materials share one program
@@ -134,6 +135,7 @@ export class Shrubs {
     applyLampLight(coreMat as never);
 
     // box/yew: darker, bluer, denser; lilac/forsythia-like: lighter and looser
+    cardMat.emissiveNode = cardMat.emissiveNode ? (cardMat.emissiveNode as ReturnType<typeof vec3>).add(leafShine(faceN)) : leafShine(faceN);
     const boxMat = cardMat.clone(); boxMat.colorNode = hedge([0.7, 0.78, 0.82], 0.42, 1.05);
     const tallMat = cardMat.clone(); tallMat.colorNode = hedge([1.22, 1.18, 1.05], 0.45, 1.1);
     const mats = [cardMat, cardMat, boxMat, tallMat];
@@ -144,7 +146,7 @@ export class Shrubs {
     if (dirt) dirt.wrapS = dirt.wrapT = THREE.RepeatWrapping;
     const scan = dirt ? dot(texture(dirt, W2.div(0.9)).rgb, vec3(0.2126, 0.7152, 0.0722)) : float(DIRT_MEAN);
     const earth = mix(vec3(0.062, 0.046, 0.032), vec3(0.108, 0.083, 0.06), mid.mul(0.6).add(0.5).clamp(0, 1)).mul(scan.div(DIRT_MEAN).clamp(0.35, 1.9));
-    mulchMat.colorNode = mix(earth, vec3(0.2, 0.155, 0.09), smoothstep(0.42, 0.6, fine).mul(0.7));
+    mulchMat.colorNode = mix(earth, vec3(0.2, 0.155, 0.09), smoothstep(0.42, 0.6, fine).mul(0.7)).mul(soak(0.6));
     mulchMat.opacityNode = float(1.32).sub(length(uv().sub(0.5)).mul(2)).add(mid.mul(0.3)).add(fine.mul(0.16));
     applyLampLight(mulchMat as never);
     this.mulch = new THREE.InstancedMesh(new THREE.CircleGeometry(0.7, 20).rotateX(-Math.PI / 2).translate(0, 0.035, 0), mulchMat, this.items.length);

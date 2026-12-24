@@ -15,6 +15,7 @@ import {
   length, sin, cameraViewMatrix, vec4, normalize, normalMap, mx_cell_noise_float, floor, fract, dot, clamp, max, varying,
 } from 'three/tsl';
 import { whereBaked } from './gi';
+import { soak, wetGround } from './wet';
 import { natural, relLum, LEAF_OLD } from './foliage';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
@@ -330,6 +331,7 @@ export class Lawns {
     // broken outline: soil and clumps spill 0.1-0.5 m over the paving instead of ending on the mask's smooth curve
     const ragged = (LOW ? clumpA.sub(0.35).mul(0.9) : mx_noise_float(vec3(w.x.mul(2.3), 31.7, w.y.mul(2.3))).mul(0.34).add(mx_noise_float(vec3(w.x.mul(8.5), 12.1, w.y.mul(8.5))).mul(0.2))).add(clumpB.sub(0.35).mul(0.35)).add(0.1).max(0); // outward only: pulled back, the engine's plain ground showed through
     mat.opacityNode = WORN ? m.r.add(ragged.mul(smoothstep(0.02, 0.3, m.r))) : m.r;
+    wetGround(mat, { drink: 0.68, gloss: 0 });
     mat.emissiveNode = skyFill(mat.colorNode as TslNode) as never;
     applyLampLight(mat as never); // the overlay covers the engine ground: carry the lamp-field pools (night)
     const overlay = new THREE.Mesh(g, mat);
@@ -385,6 +387,7 @@ export class Lawns {
       pm.roughnessNode = max(float(0.85), soilAmt.add(weed).mul(0.95));
       if (tex.paverN) pm.normalNode = normalMap(pn as never, vec2(0.8, 0.8).mul(float(1).sub(soilAmt.mul(0.7)).sub(leaf.mul(0.8))));
       pm.opacityNode = wm.r;
+      wetGround(pm, { drink: 0.55, gloss: 0.42, mirror: 0.85 });
       pm.emissiveNode = skyFill(pm.colorNode as TslNode) as never;
       applyLampLight(pm as never);
       const walk = new THREE.Mesh(wg, pm); walk.receiveShadow = true; walk.name = 'vegetation:walks'; walk.renderOrder = -2;
@@ -420,6 +423,7 @@ export class Lawns {
       tm.colorNode = mix(green, vec3(1.12, 1.0, 0.62).mul(dot(green, vec3(0.2126, 0.7152, 0.0722))).mul(1.6), trod.mul(0.65)); // dry straw, a little green left
       // fade over the last 3 m of the radius (no pop-in at the edge, oversight)
       tm.opacityNode = tx.a.mul(smoothstep(float(R), float(R - 3), length(positionWorld.xz.sub(cameraPosition.xz))));
+      tm.colorNode = (tm.colorNode as unknown as ReturnType<typeof vec3>).mul(soak(0.8));
       tm.emissiveNode = skyFill(tm.colorNode as TslNode) as never;
       applyLampLight(tm as never);
       tm.normalNode = normalize(cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz); // lit like the lawn they stand in

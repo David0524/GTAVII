@@ -18,6 +18,7 @@
 import * as THREE from 'three/webgpu';
 import { vec3, texture, attribute, vec4, float, smoothstep, positionWorld, cameraPosition, length, normalize, cameraViewMatrix, uv, sqrt, max, dot, positionLocal, mix, step, cross } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+import { soak } from './wet';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
 
@@ -166,7 +167,7 @@ export class LitterDrift {
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(nw, 0)).xyz);
     mat.roughnessNode = nr.b;
     // dead leaves and card in the atlas are ~0.07 linear, darker than real dry leaves (dark clumps, like droppings; x1.9 read as pale stones); paper is right
-    mat.colorNode = a.rgb.mul(mix(float(1.35), float(1), smoothstep(0.12, 0.26, dot(a.rgb, vec3(0.2126, 0.7152, 0.0722)))));
+    mat.colorNode = a.rgb.mul(mix(float(1.35), float(1), smoothstep(0.12, 0.26, dot(a.rgb, vec3(0.2126, 0.7152, 0.0722))))).mul(soak(0.6)); // paper and dead leaves drink
     const R = FADE[this.quality];
     mat.opacityNode = a.a.mul(smoothstep(R, R * 0.7, length(positionWorld.sub(cameraPosition))));
     if (this.quality === 'low') {

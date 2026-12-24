@@ -9,6 +9,7 @@
  * Park vs street tree: the pipeline makes park trees 15 m and taller and street trees 7-11 m (tools/pipeline/build.ts).
  */
 import * as THREE from 'three/webgpu';
+import { soak } from './wet';
 import { isStreetTree, type Pit } from './streetPlan';
 import { perPass, setCounts, type ViewSet } from './view';
 import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute, dot, cameraPosition, abs, sin, max, cos, floor, step, mx_cell_noise_float } from 'three/tsl';
@@ -120,7 +121,7 @@ export class TreeGround {
       }
       const dirtMat = new THREE.MeshLambertNodeMaterial();
       // packed city soil, about 8% reflectance: the scan's light and dark only (its own hue is orange clay; 0.208 is its mean)
-      dirtMat.colorNode = vec3(0.098, 0.079, 0.058).mul(dot(texture(tex.dirt, positionWorld.xz.div(1.3)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.208).clamp(0.5, 1.5));
+      dirtMat.colorNode = vec3(0.098, 0.079, 0.058).mul(dot(texture(tex.dirt, positionWorld.xz.div(1.3)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.208).clamp(0.5, 1.5)).mul(soak(0.55));
       applyLampLight(dirtMat as never);
       const dirt = new THREE.InstancedMesh(dirtGeo, dirtMat, street.length);
       // granite edging (4 kerb stones) and, on flagged trees, an iron guard (4 posts + top rail, 45 cm)

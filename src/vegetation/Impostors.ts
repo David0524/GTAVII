@@ -9,6 +9,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { mixSig } from './view';
+import { soak } from './wet';
 import {
   attribute, vec2, vec3, vec4, float, texture, cameraPosition, normalize, atan, fract, floor, mod, hash,
   screenCoordinate, varying, mix, select, cos, sin, cameraViewMatrix, max, length, dFdx, dFdy, log2, dot, pow,
@@ -202,7 +203,7 @@ export class Impostors {
     const leafAlb = mix(vec3(lum), raw, U.impTone.x).mul(U.impTone.y).mul(LEAF_OLD ? 1 : TIER_GAIN[this.quality]);
     // the leaf tone, tint and glow are for leaves: bark (red as strong as green) keeps its own colour
     const isLeaf = LEAF_OLD ? float(1) : smoothstep(1.06, 1.25, ta.g.div(ta.r.max(0.004)));
-    const albedo = mix(ta.rgb, leafAlb, isLeaf);
+    const albedo = mix(ta.rgb.mul(soak(0.62)), leafAlb.mul(soak(0.8)), isLeaf);
     mat.colorNode = albedo;
     // tree-space normal -> world (yaw about Y) -> view
     const nl = tn.xyz.mul(2).sub(1);

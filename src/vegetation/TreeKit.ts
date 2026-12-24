@@ -19,6 +19,7 @@ import { buildTree, unpackSkeleton, LOD0, LOD1, LOD0_FULL_BARK, type LodOpts, ty
 import { naturalBy, naturalGain, LEAF_OLD } from './foliage';
 import { assembleArray } from '../render/MaterialLibrary';
 import { whereBaked } from './gi';
+import { barkWet, leafShine, soak } from './wet';
 import type { QualityName } from '../render/textureTiers';
 
 /** Shared uniforms: time and wind come from Parks (parkUniforms) when hooked; sun is refreshed by TreeField. */
@@ -231,10 +232,12 @@ export class TreeKit {
     const bark = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0 });
     const scan = layer(this.tex.get('bark_albedo')!).rgb;
     // London plane: the bark sheds in plates (planeBark); the others are their scan, the elm's toned from mauve grey to grey-brown
+    const wetB = barkWet().toVar(); // rain blackens bark and gives it a dull shine
+    bark.roughnessNode = float(0.88).sub(wetB.mul(0.16));
     bark.colorNode = Fn(() => {
       const c = scan.mul(mix(0.85, 1.1, tint)).mul(spBark.xyz).toVar();
       If(sp.equal(0), () => { c.assign(planeBark(scan, p, iXf.y, ph).mul(mix(0.88, 1.1, tint))); });
-      return c;
+      return c.mul(mix(float(1), float(0.5), wetB));
     })();
     bark.normalNode = normalMap(layer(this.tex.get('bark_normal')!), vec2(form.w, form.w));
     // per-tree girth: widen the trunk (and the limb bases with it) about the axis, fading out up into the crown
@@ -264,7 +267,7 @@ export class TreeKit {
     const ao = mix(0.42, 1.0, outer).mul(mix(0.8, 1.0, smoothstep(-1.0, 0.6, rel.y)));
     const hue = treeHue(tint);
     const leafRgb = naturalBy(tx.rgb, spLeaf.xyz);
-    const albedo = leafRgb.mul(hue).mul(U.leafTint).mul(ao);
+    const albedo = leafRgb.mul(hue).mul(U.leafTint).mul(ao).mul(soak(0.78));
     leaf.colorNode = albedo;
     // two-sided with bent normals: both faces use the crown-outward normal (no back-face flip, which would turn
     // half the cards inward and black); the leaf normal map is not used on cards (it needs a flip-aware basis)
@@ -283,7 +286,7 @@ export class TreeKit {
     // a leaf passes about half as much red as green (0.78 on this albedo): more, and a low red sun turned June crowns yellow (2026-12-23)
     const glow = albedo.mul(LEAF_OLD ? vec3(1) : vec3(0.78, 1.15, 0.42)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
     // and sky light through the crown: leaf masses overhead whose bent normals face down went black
-    leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4)));
+    leaf.emissiveNode = TRANS_OLD ? glow : glow.add(albedo.mul(vec3(1.05, 1.12, 0.6)).mul(U.skyColor).mul(whereBaked(SKY_THRU, SKY_THRU * 0.4))).add(leafShine(faceN).mul(outer));
     leaf.positionNode = Fn(() => { passOn(); return positionLocal.add(toInstance(windOffset(true))); })();
     const dbg = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegdbg') : null;
     if (dbg === 'albedo') { leaf.colorNode = vec3(0); leaf.emissiveNode = tx.rgb; }

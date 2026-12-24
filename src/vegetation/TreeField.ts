@@ -18,6 +18,7 @@ import { Impostors } from './Impostors';
 import { BRYANT_HEDGES, plantBryant } from './bryant';
 import { streetPlan, type Pit } from './streetPlan';
 import { TreeBatch } from './TreeBatch';
+import { Drips, updateWet } from './wet';
 import { ViewSet, perPass, setCounts } from './view';
 import { TreeGround } from './Ground';
 import { Lawns } from './Lawn';
@@ -79,6 +80,7 @@ export class TreeField {
   roots: SurfaceRoots | null = null;
   flowers: FlowerBeds | null = null;
   ivy: Ivy | null = null;
+  private drips: Drips | null = null;
   /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
   get dressesPark() { return !!this.dressing?.dressed; }
   /** sidewalk tree pits, standing tree or not (streetPlan.ts) */
@@ -214,6 +216,7 @@ export class TreeField {
     this.kit.disposeLod('lod0'); this.kit.disposeLod('lod1'); // the batches hold their own copies
     heap('3-baked');
     this.root.add(this.impostors.mesh);
+    this.drips = new Drips(this.quality.name); this.root.add(this.drips.mesh);
     if (this.lod.shadowLod1) { this.shadows = this.impostors.shadowProxy(this.inst.length); perPass(this.shadows.mesh, this.view); this.root.add(this.shadows.mesh); }
     // ground under the trees (wear, pits); textures are small and optional: trees stand without them
     if (new URLSearchParams(location.search).get('vegground') !== '0') {
@@ -303,6 +306,7 @@ export class TreeField {
   update(dt: number, cam: THREE.Vector3, camera?: THREE.Camera) {
     const tu = vegUniforms.time as unknown as { value: number }; if (this.ownsTime) tu.value += dt;
     this.refreshSun();
+    updateWet(dt); this.drips?.update(dt, cam, this.inst);
     this.lawns?.update(cam);
     this.ground?.update(dt, cam);
     const turned = !!camera && !this.view.covers(camera);
