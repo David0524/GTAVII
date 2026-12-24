@@ -112,7 +112,8 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       if (L.stand && sc.r(d0, true) - sc.r(d0) > 4 * mm) continue; // (behind an ear: hair that stands up would come through it)
       const len = rg(L.len) * (st.len?.(s) ?? 1), H = rg(L.h) * (st.vol?.(s) ?? 1), edge0 = st.bound ? Math.min(s.inside, st.bound(s)) : s.inside,
         // locks grow narrower toward the edge: no block of hair starts there
-        w = rg(L.w) * wide * mm * (L.soft ? 1 : 0.42 + 0.58 * smooth(6, 26, edge0)), tile = L.tiles[Math.floor(rnd() * L.tiles.length)], cr = rnd(), dep = rg(L.depth ?? [0.5, 1]);
+        // and a short lock is a thin one (at full width it was a chip)
+        w = rg(L.w) * wide * mm * (L.soft ? 1 : (0.42 + 0.58 * smooth(6, 26, edge0)) * (L.stand ? 1 : clamp(len / 42, 0.3, 1))), tile = L.tiles[Math.floor(rnd() * L.tiles.length)], cr = rnd(), dep = rg(L.depth ?? [0.5, 1]);
       // the comb direction, turned a little for this card (a slow drift neighbours share, and its own)
       const drift = (L.jit ?? 0.12) * (1.1 * field(d0, 7, 11) + 0.9 * (rnd() - 0.5) * 2), past = (L.past ?? 4) * (L.soft ? 1 : 0.25 + 1.1 * rnd()), stand = L.stand ?? 0, lie = (L.soft ? (st.capH ?? 0.9) + 0.25 : 0.3) + (L.base ? rg(L.base) * (st.vol?.(s) ?? 1) : 0); // (single hairs lie over the scalp's tone, root and all)
       let p = sc.point(d0, lie * mm, L.over), sN = segs, step = (len / segs) * mm; const pts: V3[] = [p], nor: V3[] = [], tan: V3[] = []; let dir: V3 | null = null;

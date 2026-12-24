@@ -63,10 +63,14 @@ interface DisarmPath { wrist: THREE.Vector3; gunOff: THREE.Vector3; right: THREE
 function flattenBun(geo: THREE.BufferGeometry, eye: number, cx: number) {
   const P = geo.attributes.position as THREE.BufferAttribute; let top = -Infinity, front = -Infinity; for (let v = 0; v < P.count; v++) { const y = P.getY(v), z = P.getZ(v); if (Math.abs(P.getX(v) - cx) < 0.012) { if (y > top) top = y; if (y > eye + 0.04 && y < eye + 0.06) front = Math.max(front, z); } }
   const s = Math.min(1.25, (top - eye) / 0.106), cz = front - 0.095 * s, cy = eye + 0.015 * s; if (!Number.isFinite(s) || !Number.isFinite(cz)) return;
+  const hung = new Uint8Array(P.count);
   for (let v = 0; v < P.count; v++) {
     const dx = (P.getX(v) - cx) / (0.086 * s), dy = (P.getY(v) - cy) / s, dz = P.getZ(v) - cz; if (dz > 0) continue;
-    const back = dy > -0.06 ? 0.1 * Math.sqrt(Math.max(0, 1 - Math.min(1, dx * dx) - (dy / 0.128) ** 2)) : 0.088 + Math.max(-0.1, dy + 0.06) * 0.3; if (-dz > (back + 0.01) * s) P.setZ(v, cz - back * s);
+    const back = dy > -0.06 ? 0.1 * Math.sqrt(Math.max(0, 1 - Math.min(1, dx * dx) - (dy / 0.128) ** 2)) : 0.088 + Math.max(-0.12, dy + 0.06) * 0.45; if (-dz > (back + 0.01) * s) { if (dy < -0.05 || -dz > (back + 0.012) * s) hung[v] = 1; P.setZ(v, cz - back * s); }
   }
+  // what stood well clear of the skull or hung below it: its triangles go (the scalp's own skin or the hair's tone is under them)
+  const I = geo.index!, keep: number[] = []; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); if (!(hung[a] || hung[b] || hung[c])) keep.push(a, b, c); }
+  if (keep.length < I.count) geo.setIndex(keep);
   P.needsUpdate = true;
 }
 export interface CharacterDesc { seed: number; archetype?: string; hero?: string; act?: number; overrides?: Record<string, unknown>; /** a cutscene's cast in shot: hero detail on every tier (factory.preloadCine first; on Low the full body, 1024 heads, kits, card hair) */ cine?: boolean }

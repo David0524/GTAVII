@@ -8,7 +8,7 @@ import { SHADOW_ONLY_LAYER } from '../../render/warmup';
 export { loadHairAtlas, setHairHashed } from './material';
 
 export interface HairSheet { style: StyleId; color: string; /** share of grey strands, 0..1 */ grey?: number; greyColor?: string; /** more grey at the temples, 0..1 */ temples?: number; front?: number; shine?: number }
-/** the written cast, from their sheets; ?oldhair draws the hair as it was. (Wurtz (crew) and Teague (side) wait for heads of their own: the borrowed ones have dark hair painted on the skin) */
+/** the written cast, from their sheets; ?oldhair draws the hair as it was. (Wurtz (crew), Teague, Poole and Vane (side) wait for heads of their own: the borrowed ones have dark hair painted on the skin) */
 const CAST: Record<string, HairSheet> = {
   'char.mi_sook_baek': { style: 'perm', color: '#211713', grey: 0.03 },
   'char.delphine_moore': { style: 'crop', color: '#2c1c14' },
@@ -33,12 +33,10 @@ const CAST: Record<string, HairSheet> = {
   'char.manny_soto': { style: 'back', color: '#221b1a', grey: 0.08, temples: 0.4, greyColor: '#8f8a84', shine: 0.55 },
   'char.pat_kearney': { style: 'back', color: '#2c2926', grey: 0.62, greyColor: '#a09b95', front: 6 },
   'char.stavros_kallis': { style: 'back', color: '#77736d', grey: 0.85, greyColor: '#d0ccc4' },
-  'char.earl_poole': { style: 'side', color: '#8a8680', grey: 0.92, greyColor: '#ebe7df' },
   'char.gordon_whitlock': { style: 'side', color: '#7a6748', grey: 0.5, greyColor: '#b5ad9c' },
   'char.harold_cho': { style: 'side', color: '#1a1614', grey: 0.02 },
   'char.walter_feeney': { style: 'side', color: '#4a4643', grey: 0.72, greyColor: '#a9a49e' },
   'char.pier17_detective': { style: 'side', color: '#2b231e', grey: 0 },
-  'char.obadiah_vane': { style: 'side', color: '#3c3835', grey: 0.68, greyColor: '#a19c96' },
   'char.marty_fence': { style: 'side', color: '#30261f', grey: 0.25, greyColor: '#8f8a84', front: 7 },
   'char.ricky_vail': { style: 'collar', color: '#8a7048', grey: 0, shine: 0.4 },
   'char.sam_feld': { style: 'combover', color: '#5a5650', grey: 0.7, greyColor: '#aaa59e' },
