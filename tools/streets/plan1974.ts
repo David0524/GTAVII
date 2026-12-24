@@ -43,6 +43,15 @@ export const PATCHES: Record<string, Patch> = {
       { n: 'Vanderbilt Avenue', c: 'unclassified', w: 10, o: 1, p: [219.8, -1547.5, 219.9, -1641.5] },
     ],
   },
+  // Times Square's east side, 44th to 45th: today's center line runs Broadway into the houses. East curb traced from the aerial of 1996 (cars stand along it);
+  // GUESSED: that it was the same in 1974. The strip between it and the house line is sidewalk, about 8 m.
+  timessq: {
+    drop: [['Broadway', -595.5, -1786.1]],
+    close: [[[[-586.5, -1727], [-590.5, -1740], [-594, -1755], [-596.5, -1772], [-598.5, -1787], [-583, -1787], [-576, -1727]]]],
+    streets: [{ n: 'Broadway', c: 'secondary', w: 12, o: 1, p: [-604.6, -1786.1, -602.5, -1772, -600, -1755, -596.5, -1740, -592.5, -1721.5], bare: true }],
+    wipe: [[[[-598.2, -1786], [-598.2, -1729], [-583, -1729], [-583, -1786]]]], dashes: [[[-601.5, -1776], [-599.8, -1754], [-594.5, -1732]]],
+    lines: [{ w: 0.3, at: [[-598.6, -1783.2], [-598, -1783.2]] }, { w: 0.3, at: [[-598.6, -1780], [-597.5, -1780]] }],
+  },
   // Madison Square as it was before 2008. Curbs traced from the city's aerial photo of 1996, laid over this map by its coordinates (Worth Square's lawn falls
   // on ours to 1 m). SEEN: the two islands above 23rd stand in a photograph of 1979. GUESSED: that they stood in 1974; paint kept to dashes, plain crosswalks
   // and the lines that close on the islands' noses, without 1996's chevrons and ladder bars.
