@@ -14,7 +14,7 @@ export const CLOTH = {
 } as const;
 export type ClothKey = keyof typeof CLOTH;
 
-export const LEATHER = { black: '#1e1a18', brown: '#4a2e1e', oxblood: '#4e1c18', tan: '#8a5a34', white: '#d8d2c4', patent: '#151314' } as const;
+export const LEATHER = { black: '#1e1a18', brown: '#4a2e1e', oxblood: '#331a18', tan: '#8a5a34', white: '#d8d2c4', patent: '#151314' } as const;
 export const METAL = { gold: '#b08a3a', silver: '#9a9a98', tortoise: '#4a2a18', blackFrame: '#141212' } as const;
 
 /** Uniform colours: generic, period-plausible; no real insignia. */

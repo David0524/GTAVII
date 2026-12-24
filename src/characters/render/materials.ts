@@ -34,6 +34,8 @@ const OLD_SCALP = typeof location !== 'undefined' && location.search.includes('o
 const OLD_SPECKLE = typeof location !== 'undefined' && location.search.includes('oldspeckle');
 const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
 /** melanin (1 - the tone's luminance) from which skin counts as dark, and its specular strength there (0.7 for the rest) */
+/** 0..1: a shoe's upper where it bends, over the ball of the foot (rest pose, metres) */
+const vamp = (p: any) => smoothstep(0.085, 0.105, p.z).mul(smoothstep(0.16, 0.135, p.z)).mul(smoothstep(0.03, 0.045, p.y)).mul(smoothstep(0.12, 0.1, p.y));
 export const DEEP_SKIN = typeof location !== 'undefined' && location.search.includes('oldashen') ? [8, 9] : [0.5, 0.72], DEEP_SPEC = typeof location !== 'undefined' && location.search.includes('deepspec=') ? +new URLSearchParams(location.search).get('deepspec')! : 0.35;
 /** ?oldskin: skin before board 131 (noise-bump pores, even sine forehead lines, no T-zone or eyelid tint) */
 const OLD_SKIN = typeof location !== 'undefined' && location.search.includes('oldskin');
@@ -260,7 +262,7 @@ export function surfaceNodes(tint?: (col: any) => any) {
       if (!OLD_SKIN) r.assign(r.sub(tZone.mul(0.11)).max(mix(0.52, 0.44, tZone)));
     });
     If(kind.equal(KIND.cloth), () => { r.assign(mix(m0.z, 0.5, m0.w.mul(0.6)).add(m1.z.mul(0.1))); });
-    If(kind.equal(KIND.leather), () => { r.assign(m0.z.add(m1.z.mul(smoothstep(0.4, 0.8, nMid)).mul(0.35))); });
+    If(kind.equal(KIND.leather), () => { r.assign(m0.z.add(vamp(p).mul(0.14)).add(m1.z.mul(smoothstep(0.4, 0.8, nMid)).mul(0.35))); });
     If(kind.equal(KIND.eye), () => { r.assign(0.06); });
     If(kind.equal(KIND.teeth), () => { r.assign(0.8); }); // (0.3: the sky's reflection off the teeth between resting lips read as a bared white line: board 119)
     If(kind.equal(KIND.lens), () => { r.assign(0.04); });
@@ -307,7 +309,9 @@ export function surfaceNodes(tint?: (col: any) => any) {
       const fp = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z));
       h.assign(clothDetail.mul(0.85).mul(smoothstep(0.012, 0.004, fp)).add(mx_noise_float(p.mul(300)).mul(0.12).mul(smoothstep(0.006, 0.002, fp))).add(creases.mul(1.4)));
     });
-    If(kind.equal(KIND.leather), () => { const fp = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z)); h.assign(fb.z.mul(0.6).add(mx_noise_float(p.mul(700)).mul(0.1).mul(smoothstep(0.003, 0.001, fp)))); });
+    If(kind.equal(KIND.leather), () => { const fp = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z)); h.assign(fb.z.mul(0.6).add(mx_noise_float(p.mul(700)).mul(0.1).mul(smoothstep(0.003, 0.001, fp)))
+      // (a worn shoe: three or four creases across the ball of the foot)
+      .sub(pow(abs(sin(p.z.mul(230).add(mx_noise_float(p.mul(45)).mul(1.6)))), float(7)).mul(vamp(p)).mul(2.6).mul(smoothstep(0.006, 0.002, fp)))); });
     return h;
   });
 
