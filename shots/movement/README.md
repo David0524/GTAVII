@@ -5,3 +5,9 @@
 
 The people, places, speeds and stops are the same on both sides. Traffic and light differ a little, because the two were filmed one after the other.
 References: the walks are captured people (100STYLE, CC BY 4.0, https://zenodo.org/records/8127870; ACCAD, CC BY 3.0; Rocketbox, MIT). What New Yorkers of the time did, wore and carried: `docs/refs/movement-footage.md`. All sources: `docs/refs/movement.md`.
+
+## Posture (after the fix of 24 December)
+
+- `posture_side.mp4` (6 s) and `posture_side_sheet.jpg`: six people from the side, each beside the captured performer's own skeleton at the same moment of the same stride. Drawn from the game's own bodies and animation code by `tools/characters/side-film.ts` and `.py`, not by the game's renderer: gray, no textures.
+- The numbers: `npx tsx tools/characters/posture.ts`; the test: `tests/posture.test.ts`.
+- `walks_before_after.mp4` shows the walks BEFORE this fix (their posture was wrong) and is kept only until the street is filmed again.
