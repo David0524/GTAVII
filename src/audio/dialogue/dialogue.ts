@@ -15,6 +15,7 @@
  * PLACEHOLDER formant voice (dialogue/voice.ts). Lines come from registered scripts or are fetched
  * from content/dialogue/<id>.json (the narrative format: {id, lines:[{id, speaker, emotion, text}]}).
  */
+import { roleSpeaker } from './voiceKey';
 import { ShuffleBags } from './shuffleBag';
 import type { Env } from '../env';
 import type { Voice } from '../core/voices';
@@ -227,7 +228,7 @@ export class DialogueSystem {
     const bagKey = (c: string) => `${pool}|${c}|${emotions?.join(',') ?? ''}`, sigOf = (ls: typeof lines) => ls.map((x) => x.text).join('\u0001');
     const l = lines[this.bags.draw(bagKey(context), lines.length, sigOf(lines), this.env.rng)];
     // Who says it: a lead's line in a shared pool is marked "(Teddy)"; a shop's belongs to the role in its context.
-    const mark = LEAD_MARK[/^\((\w+)\)/.exec(l.text)?.[1] ?? '']; if (mark) speaker = mark; else if (/^(barks\.)?shops$/.test(pool) && !speaker.startsWith('npc.occupant.')) speaker = `npc.occupant.${context.split('.')[0]}`;
+    const mark = LEAD_MARK[/^\((\w+)\)/.exec(l.text)?.[1] ?? '']; if (mark) speaker = mark; else if (/^(barks\.)?(shops|daily_change)$/.test(pool) && !speaker.startsWith('npc.occupant.')) speaker = roleSpeaker(context);
     // While this bark's bank is loaded: the next picks this pool will make (this context's next 3; the next of its other
     // common contexts), both voices of the archetype, go into the line cache, so they don't load the bank again.
     const also: { speaker: string; emotion?: string; text?: string }[] = []; const base = speaker.replace(/\.b$/, '');
