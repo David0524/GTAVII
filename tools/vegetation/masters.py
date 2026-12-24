@@ -33,12 +33,12 @@ SPECIES = {
     'plane': ('LeafSet010', 'Bark009', 'spray', (40, 46), 0.22, (0.62, 0.72, 0.5), (0.42, 0.42, 0.36)),  # Bark009 is a pale scan: NYC planes read grey-buff with cream patches
     # privet (the 1970s park hedge): 4-5 cm oval leaves packed on upright shoots, for 0.45 m hedge cards; no bark
     'privet': ('LeafSet014', None, 'spray', (150, 170), 0.115, (0.5, 0.62, 0.42), None),
-    # American elm: small doubly serrate oval leaves, many per twig, two-ranked (distichous)
-    'elm': ('LeafSet014', 'Bark001', 'distichous', (11, 15), 0.3, (0.55, 0.66, 0.45), (0.9, 0.88, 0.85)),
+    # American elm: doubly serrate oval leaves, 8-15 cm (NDSU, MN DNR), on a 1.25 m card (2026-12-24: they were 30 cm)
+    'elm': ('LeafSet014', 'Bark001', 'spray', (112, 124), 0.115, (0.55, 0.66, 0.45), (0.9, 0.88, 0.85)),
     # honey locust: pinnately compound leaves (LeafSet002 sprigs read as the locust's leaflet rows)
-    'locust': ('LeafSet002', 'Bark006', 'pinnate', (6, 9), 0.5, (0.78, 0.86, 0.6), (0.7, 0.68, 0.66)),
+    'locust': ('LeafSet002', 'Bark006', 'spray', (36, 44), 0.24, (0.78, 0.86, 0.6), (0.7, 0.68, 0.66)),
     # pin oak: lobed oak leaves, alternate, clustered at twig ends (LeafSet016 lobes are rounder than a pin oak's)
-    'pinoak': ('LeafSet016', 'Bark004', 'terminal', (7, 10), 0.34, (0.5, 0.62, 0.42), (0.6, 0.6, 0.6)),
+    'pinoak': ('LeafSet016', 'Bark004', 'spray', (54, 64), 0.15, (0.5, 0.62, 0.42), (0.6, 0.6, 0.6)),
 }
 
 
@@ -244,7 +244,7 @@ for key, (leafset, barkset, arrangement, count, scale_frac, leaf_mul, bark_mul) 
         N.paste(nrm, (x, y))
     A.save(os.path.join(OUT, f'leaf_{key}_albedo.png'))
     N.save(os.path.join(OUT, f'leaf_{key}_normal.png'))
-    if not barkset: continue
+    if not barkset or '--leaves' in sys.argv: continue
     bdir = os.path.join(SRC, barkset)
     bsize = SIZE // 2
     grade(load(find(bdir, '_Color.jpg'), 'RGB').resize((bsize, bsize), Image.LANCZOS), bark_mul).save(os.path.join(OUT, f'bark_{key}_albedo.png'))

@@ -15,7 +15,7 @@ const KEEP = 0.6;
 const Y = (c: V3) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
 /** linear mean of each scan's opaque texels (masters under tools/vegetation/masters) */
 export const SCAN_MEAN = {
-  plane: [0.073, 0.157, 0.008], elm: [0.101, 0.184, 0.027], locust: [0.124, 0.186, 0.031], pinoak: [0.105, 0.197, 0.025],
+  plane: [0.073, 0.157, 0.008], elm: [0.096, 0.172, 0.026], locust: [0.102, 0.148, 0.026], pinoak: [0.1, 0.183, 0.023],
   privet: [0.092, 0.17, 0.026], lawn: [0.116, 0.219, 0.022], tuft: [0.042, 0.08, 0.009],
 } as const satisfies Record<string, V3>;
 /** targets, linear: around the measured foliage patch (0.095, 0.150, 0.056), species kept apart by hue and value */
