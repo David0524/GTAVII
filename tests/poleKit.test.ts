@@ -134,3 +134,12 @@ test('street lights and signal heads: draws and shared material', () => {
 test('lamp and sign poles are obstacles for the sim, 0.15 m each', () => {
   assert.deepEqual(poleObstacles([{ x: 1, z: 2 }], [{ x: 3, z: 4 }]), [{ x: 1, z: 2, r: 0.15 }, { x: 3, z: 4, r: 0.15 }]);
 });
+
+test('poles past the end distance are not drawn, come back when the camera does, and none is drawn twice', () => {
+  const poles = street(300), M = poleMatrices(poles), set = new PoleSet('end', MODELS.lamp.geo, M, 200), cam = new THREE.Vector3();
+  for (const x of [0, 150, 900, 5000, 150, 0]) {
+    cam.set(x, 4, 0); set.update(cam, 1); const c = set.counts(), near = poles.filter((p) => Math.hypot(p.x - x, p.y, p.z) < 200).length;
+    assert.ok(Math.abs(c.near + c.mid + c.far - near) <= 2, `${x} m: ${JSON.stringify(c)} against ${near}`);
+  }
+  set.dispose();
+});

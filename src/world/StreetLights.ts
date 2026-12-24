@@ -88,7 +88,7 @@ export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const n = pts.length;
   const g = new THREE.Group() as StreetLightsGroup; g.name = 'streetLights';
 
-  const poles = new PoleSet('streetLights', buildLampPole(), poleMatrices(pts));
+  const poles = new PoleSet('streetLights', buildLampPole(), poleMatrices(pts), 700);
 
   // the refractor bowl: a prismatic glass dome hanging under the housing, glowing when lit (bright enough to bloom)
   const bowlGeo = new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(0.165, 0.11, 0.36).translate(0, HEAD_Y + 0.1, -HEAD_OUT);

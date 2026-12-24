@@ -60,7 +60,7 @@ export class SignalHeads {
     const is = (k: FNode) => select(state.sub(k).abs().lessThan(0.5), float(1), float(0));
     // vehicle: lenses on the -z face (faces the approach); each disc knows the state that lights it
     if (this.veh.length) {
-      const M = this.mounts(this.veh), set = new PoleSet('signalPoles', buildVehicleSignal(), M); this.poles.push(set); this.root.add(set.root);
+      const M = this.mounts(this.veh), set = new PoleSet('signalPoles', buildVehicleSignal(), M, 450); this.poles.push(set); this.root.add(set.root);
       const discs = ([[1, 0.12, 0.05], [1, 0.6, 0.05], [0.25, 1, 0.55]]).map((c, k) => fill(fill(new THREE.CircleGeometry(LENS_R, 16).rotateY(Math.PI).translate(0, LENS_Y[k], LENS_Z), 'lensColor', c), 'lensState', [k + 1]));
       const geo = mergeGeometries(discs); geo.deleteAttribute('uv'); geo.setAttribute('sigState', this.state);
       const lit = is(attribute('lensState', 'float'));
@@ -69,7 +69,7 @@ export class SignalHeads {
     }
     // pedestrian: a two-panel box at 2.65 m, the words cut in black panels
     if (this.ped.length) {
-      const M = this.mounts(this.ped), set = new PoleSet('pedPoles', buildPedSignal(), M); this.poles.push(set); this.root.add(set.root);
+      const M = this.mounts(this.ped), set = new PoleSet('pedPoles', buildPedSignal(), M, 300); this.poles.push(set); this.root.add(set.root);
       const panels = ([[1, 0.42, 0.08], [0.85, 0.9, 0.95]]).map((c, k) => {
         const g = fill(fill(new THREE.PlaneGeometry(PANEL_W, PANEL_H).rotateY(Math.PI).translate(0, PANEL_Y[k], PANEL_Z), 'lensColor', c), 'lensState', [k]);
         const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) / 2 + (k === 0 ? 0.5 : 0)); // DONT WALK is the mask's upper half

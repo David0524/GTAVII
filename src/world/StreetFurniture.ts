@@ -306,7 +306,7 @@ export class StreetFurniture {
     tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
     const index = new Map(names.map((n, i) => [n, i]));
     // the poles (streets/poleKit, three distance steps)
-    this.signPoles = new PoleSet('signPoles', buildSignPole(), poleMatrices(S.map(([x, z, yaw]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw }))));
+    this.signPoles = new PoleSet('signPoles', buildSignPole(), poleMatrices(S.map(([x, z, yaw]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw }))), 250);
     // blades: one double-sided quad per name, uv offset per instance into the atlas
     const blade = new THREE.PlaneGeometry(BLADE_W, BLADE_H);
     const n2 = S.length * 2; const off = new THREE.InstancedBufferAttribute(new Float32Array(n2 * 2), 2);
