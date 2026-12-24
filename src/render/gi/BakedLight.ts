@@ -15,7 +15,7 @@ import * as THREE from 'three/webgpu';
 import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, renderGroup, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
-import { lampUniforms } from '../lampLight';
+import { hasLampField, lampIrradiance, lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
 import { heightAt } from '../../shared/terrain';
 import { A_MIN, A_STOPS, BACK, LEAN, type GiLight } from './relight';
@@ -41,6 +41,12 @@ const BLEND: [number, number] = [6.6, 7.9];
 
 class GiLightSource extends THREE.Light { constructor(readonly gi: BakedLight) { super(0xffffff, 1); this.name = 'baked-light'; } }
 
+/**
+ * People and vehicles get lamp light from the few real spots round the camera alone (render/lampSpots.ts); two blocks on they stood dark in a lit pool. They read
+ * the same field the street does: a lamp that holds a spot is faded out of it by as much as the spot is in, so nothing counts twice. Nine reads, at night only.
+ */
+const underLamps = (o: THREE.Object3D | null | undefined): boolean => { for (let q = o; q; q = q.parent) if ((q as THREE.SkinnedMesh).isSkinnedMesh || q.name === 'crowd' || q.name === 'vehicle-traffic' || q.name === 'vehicle-parked' || q.userData.underLamps) return true; return false; };
+
 class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
   constructor(light?: GiLightSource | null) { super(light ?? null); }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -54,6 +60,7 @@ class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
       const E: N = gi.irradiance(reflectVector).toVar(), scale = (v: N, k: N) => { if (!v) return; const add = v.addAssign.bind(v); v.addAssign = (x: N) => add(x.mul(k)); };
       c.irradiance.addAssign(E.xyz); scale(c.iblIrradiance, (float(1) as N).sub(gi.weight(viewWorld()))); scale(c.radiance, E.w); scale(c.lightingModel?.clearcoatRadiance, E.w);
     } else c.irradiance.addAssign(gi.irradiance());
+    if (gi.lampPeople && hasLampField() && underLamps(builder.object)) c.irradiance.addAssign(gi.lampsOnPeople());
     return undefined;
   }
 }
@@ -175,6 +182,19 @@ export class BakedLight {
     const e = (d: N): N => a.mul(max(byc.xyz.mul(d.y).add(dot(side.xy, d.xz)).add(vec3(1, 0, -1).mul(dot(side.zw, d.xz))).add(byc.w.mul(d.y.mul(d.y).sub(1 / 3))).add(long.mul(d.x.mul(d.x).sub(d.z.mul(d.z)))).add(1), BACK));
     const rgb: N = e(n).toVar(), back: N = r ? dot(e(r), vec3(...LUM)) : float(0);
     return vec4(rgb, back);
+  }
+  /** ?peoplelamps=1, off until it has been seen in the game: off, people have the spots alone */
+  readonly lampPeople = new URLSearchParams(globalThis.location?.search ?? '').get('peoplelamps') === '1';
+  /** the lamp field on someone out of doors; the field knows no walls, so whoever stands inside a building near the player gets none of it */
+  lampsOnPeople(): N {
+    return Fn(() => {
+      const E: N = vec3(0).toVar();
+      If((lampUniforms.on as N).greaterThan(0.001), () => {
+        const P: N = viewWorld().toVar(), B = BOXES.near, c: N = this.wrap(B, P), shut: N = (texture3D(this.tex, vec3(c.x.add(B.base[0]), TEX.groundNear + 0.5, c.y.add(B.base[2])).div(vec3(TEX.w, TEX.h, TEX.d))) as N).level(0).z;
+        E.assign(lampIrradiance(normalWorld, P).mul(float(1).sub(smoothstep(0.55, 0.9, shut).mul(this.fade('near', P)).mul(this.on))));
+      });
+      return E;
+    })();
   }
   /** the light node's irradiance (added like the hemisphere light's); given a reflected direction, w is how much of a
    *  reflection map shows (the light arriving from there against the open fill; 1 outside the block) */

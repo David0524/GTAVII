@@ -58,7 +58,7 @@ export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, 
   };
   const a = [0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   for (const name of NAMES) {
-    const B = BOXES[name], [nx, ny, nz] = B.dims, [px, pz] = at[name], v = name === 'walls' || name === 'high' ? 1 : 0, done = new Uint8Array(nx * nz); // columns filled
+    const B = BOXES[name], [nx, ny, nz] = B.dims, [px, pz] = at[name], v = name === 'walls' || name === 'high' ? 1 : 0, done = new Uint8Array(nx * nz), shut = new Uint8Array(nx * nz); // columns filled; those inside a building at a person's height
     const rows = Array.from({ length: ny }, (_, j) => { const t = Math.min(1, Math.max(0, (B.y + j * B.cell[1] - FADE[0]) / (FADE[1] - FADE[0]))); return 1 - (L.skyFade ?? 0) * t * t * (3 - 2 * t); });
     for (const { header: h, rec, ground } of src[name]) {
       const g = h.grids[v]; if (g.cell.some((c, e) => c !== B.cell[e])) continue; // (another resolution: not this box's)
@@ -75,7 +75,7 @@ export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, 
         const hk = rows[j];
         for (let i = i0; i < i1; i++, p++) {
           const cx = ox + i - px, cz = oz + k - pz, col = cz * nx + cx, seen = (mask[p >> 3] >> (p & 7)) & 1; if (seen) r++;
-          if (done[col] === 2) continue; done[col] = 1;
+          if (done[col] === 2) continue; done[col] = 1; if (!seen && j === CHEST) shut[col] = 255;
           cc[0] = cc[1] = cc[2] = cd = 0; if (!seen) for (let c = 0; c < 3; c++) { a[c] = inside[c][0]; b[c * 3] = b[c * 3 + 2] = 0; b[c * 3 + 1] = inside[c][1]; }
           else {
             const s = r * SKY_BYTES, vis = sky[s] / 255, vx = vis * fromS8(sky[s + 1]), vy = vis * fromS8(sky[s + 2]), vz = vis * fromS8(sky[s + 3]);
@@ -94,13 +94,15 @@ export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, 
       // these columns are taken: a later block doesn't write over them. And the ground under them
       for (let k = k0; k < k1; k++) for (let i = i0; i < i1; i++) {
         const col = (oz + k - pz) * nx + ox + i - px; if (done[col] === 2) continue; done[col] = 2;
-        if (v === 0) writeGround(B, ox + i, oz + k, groundUnder(h, ground, g, i, k), cover(g, B, src[name], ox + i, oz + k), out);
+        if (v === 0) writeGround(B, ox + i, oz + k, groundUnder(h, ground, g, i, k), cover(g, B, src[name], ox + i, oz + k), shut[col], out);
       }
     }
-    if (v === 0) for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) if (!done[k * nx + i]) writeGround(B, px + i, pz + k, 0, 0, out);
+    if (v === 0) for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) if (!done[k * nx + i]) writeGround(B, px + i, pz + k, 0, 0, 0, out);
   }
   return { sunShare: allY > 0 ? sunY / allY : 0, open };
 }
+/** the street box's row 1.5 m up */
+const CHEST = 5;
 /** metres over which a block's light hands over to the analytic light at an edge with no block beyond */
 const EDGE = 12;
 /** 0..255: how much of the baked light counts in this column */
@@ -136,9 +138,9 @@ function groundUnder(h: GiHeader, ground: Uint8Array, g: GiGrid, i: number, k: n
   const x = Math.min(f.dims[0] - 1, Math.max(0, Math.round((g.origin[0] + i * g.cell[0] - f.origin[0]) / f.cell[0]))), z = Math.min(f.dims[2] - 1, Math.max(0, Math.round((g.origin[2] + k * g.cell[2] - f.origin[2]) / f.cell[2])));
   return ground[z * f.dims[0] + x];
 }
-function writeGround(B: Box, ix: number, iz: number, code: number, cov: number, out: Uint8Array) {
+function writeGround(B: Box, ix: number, iz: number, code: number, cov: number, shut: number, out: Uint8Array) {
   const tx = mod(ix, B.dims[0]), tz = mod(iz, B.dims[2]), y = B.name === 'near' ? TEX.groundNear : TEX.groundFar;
-  for (let rz = 0; rz < (tz ? 1 : 2); rz++) for (let rx = 0; rx < (tx ? 1 : 2); rx++) { const o = (((B.base[2] + tz + rz * B.dims[2]) * TEX.h + y) * TEX.w + tx + rx * B.dims[0]) * 4; out[o] = code; out[o + 1] = cov; }
+  for (let rz = 0; rz < (tz ? 1 : 2); rz++) for (let rx = 0; rx < (tx ? 1 : 2); rx++) { const o = (((B.base[2] + tz + rz * B.dims[2]) * TEX.h + y) * TEX.w + tx + rx * B.dims[0]) * 4; out[o] = code; out[o + 1] = cov; out[o + 2] = shut; }
 }
 /** the shader's lookup: texel coordinates of world (x, z) in box B, wrapped */
 export const wrapped = (B: Box, x: number, z: number): [number, number] => [mod(x / B.cell[0] - 0.5, B.dims[0]), mod(z / B.cell[2] - 0.5, B.dims[2])];

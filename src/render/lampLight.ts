@@ -47,12 +47,14 @@ export function setLampGrid(grid: LampGrid) {
   field = { grid, cells, lamps };
 }
 
-/** the lamps' irradiance (linear RGB) at the fragment; vec3(0) before setLampGrid */
-export function lampIrradiance(normal: N = normalWorld): N {
+/** is there a lamp field yet? */
+export const hasLampField = () => field !== null;
+/** the lamps' irradiance (linear RGB) at the fragment; vec3(0) before setLampGrid. `at`: the world position, where positionWorld would cost a varying too many */
+export function lampIrradiance(normal: N = normalWorld, at: N = positionWorld): N {
   if (!field) return vec3(0);
   const { grid, cells, lamps } = field;
   return Fn(() => {
-    const P: N = positionWorld;
+    const P: N = at;
     const c: N = clamp(floor(P.xz.sub(vec2(grid.ox, grid.oz)).div(grid.cell)), vec2(0, 0), vec2(grid.nx - 1, grid.nz - 1));
     const E: N = vec3(0).toVar();
     If(lampUniforms.enabled.greaterThan(0.5), () => {
