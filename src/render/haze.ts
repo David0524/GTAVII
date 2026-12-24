@@ -30,7 +30,7 @@ export function attachHaze(scene: THREE.Scene, ground = true): void {
     If((parkK as any).greaterThan(0.001), () => {
       const E: any = cameraPosition, inv = (v: any): any => float(1).div(select(abs(v).lessThan(1e-4), float(1e-4), v)), B: any = parkBox;
       const ax: any = B.x.sub(E.x).mul(inv(D.x)), bx: any = B.z.sub(E.x).mul(inv(D.x)), az: any = B.y.sub(E.z).mul(inv(D.z)), bz: any = B.w.sub(E.z).mul(inv(D.z));
-      const top: any = E.y.sub(floor as any).sub(6).div(D.y.negate().add(select(abs(D.y).lessThan(1e-4), float(1e-4), float(0)))), down: any = D.y.lessThan(0); // where the ray passes the top of the layer
+      const top: any = E.y.sub(floor as any).sub(9).div(D.y.negate().add(select(abs(D.y).lessThan(1e-4), float(1e-4), float(0)))), down: any = D.y.lessThan(0); // where the ray passes the top of the layer
       const t0: any = max(max(max(min(ax, bx), min(az, bz)), 0), select(down, top, float(0))).toVar(), t1: any = min(min(min(max(ax, bx), max(az, bz)), dist), select(down, float(1e6), top)).toVar();
       If(t1.greaterThan(t0), () => {
         const at = (t: any): any => max(E.y.add(D.y.mul(t)).sub(floor as any), 0).div(-1.7).exp();

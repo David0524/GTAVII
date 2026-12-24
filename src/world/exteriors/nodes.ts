@@ -33,7 +33,7 @@ export const CLEAR_HOLDS_ROOM = false;
 /** debug / kill switches (page URL only; absent in workers and Node): ?glasstrace=0 the flat day tint instead of the
  *  street reflection on clear shop glass; ?clearhold=0 the live units behind it; ?lampat=0 the shared lamp term (11a A/B) */
 const urlFlag = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
-export interface ExtCtx { lampE: N; lightsOn: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
+export interface ExtCtx { lampE: N; lightsOn: N; /** the game clock, minutes since midnight (engine facadeUniforms.minutes): the tower clock's hands */ minutes?: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
 /** screen-space derivative if the TSL build has it (thin lines that stay a pixel wide at distance), else 0 */
 const fwidthSafe = (T: any, x: any): any => (T.fwidth ? T.fwidth(x) : T.float(0));
@@ -50,6 +50,17 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   // and share one program (PERF 9.4: Low linked 122 programs for this table)
   const K = (v: number): N => uniform(v), K3 = (v: readonly number[]): N => uniform(new THREE.Vector3(v[0], v[1], v[2]));
   const side = def.doubleSide ? THREE.DoubleSide : THREE.FrontSide;
+
+  if (def.kind === 'clockhand') {
+    // mass.ts clock(): the vertex is the pivot, uv its place on the hand at twelve o'clock; four faces' hands in one draw
+    const m = new THREE.MeshStandardNodeMaterial({ side: THREE.FrontSide }), min: N = ctx.minutes ?? uniform(610);
+    const a: N = min.div(mix(float(60), float(720), step(0.5, vc.r))).mul(Math.PI * 2), n: N = T.normalLocal, right: N = vec3(n.z, 0, n.x.negate());
+    const x: N = uv().x, y: N = uv().y, c: N = T.cos(a), sn: N = sin(a);
+    m.positionNode = T.positionLocal.add(right.mul(y.mul(sn).add(x.mul(c)))).add(vec3(0, 1, 0).mul(y.mul(c).sub(x.mul(sn))));
+    // green = 1: the opal dial itself (uv 0, so it stays put), white by day, lit from behind after dusk but dim enough to read the hands
+    m.colorNode = mix(K3(def.color ?? [0.03, 0.03, 0.03]), vec3(0.74, 0.71, 0.63), vc.g); m.emissiveNode = vec3(1, 0.86, 0.6).mul(vc.g).mul(ctx.lightsOn).mul(0.3); m.roughnessNode = K(def.roughness ?? 0.45); m.metalnessNode = float(0);
+    return m;
+  }
 
   if (def.kind === 'streak') {
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });

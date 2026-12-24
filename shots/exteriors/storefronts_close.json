@@ -1,7 +1,7 @@
 {
   "board": "storefronts_close",
   "cam": "-93,1.65,-39.6,61.93,-0.24",
-  "date": "2026-12-17T07:16:28.854Z",
+  "date": "2026-12-23T12:47:59.451Z",
   "forceWebGL": true,
   "views": [
     {
@@ -11,44 +11,55 @@
       "quality": "low",
       "avg": 100,
       "p95": 100,
-      "drawCalls": 363,
-      "triangles": 1765643,
+      "drawCalls": 448,
+      "triangles": 1428134,
       "gpuMem": {
-        "attributes": 2256,
-        "attributesSize": 62362896,
-        "geometries": 368,
-        "indexAttributes": 329,
-        "indexAttributesSize": 6938586,
+        "attributes": 2365,
+        "attributesSize": 63873712,
+        "geometries": 378,
+        "indexAttributes": 327,
+        "indexAttributesSize": 6689760,
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
-        "programs": 141,
-        "programsSize": 2017856,
+        "programs": 149,
+        "programsSize": 2118079,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 6,
         "storageAttributes": 0,
         "storageAttributesSize": 0,
-        "textures": 116,
-        "texturesSize": 126831067,
-        "uniformBuffers": 510,
-        "uniformBuffersSize": 399072,
-        "total": 198549477
+        "textures": 130,
+        "texturesSize": 110582349,
+        "uniformBuffers": 672,
+        "uniformBuffersSize": 800752,
+        "total": 184064652
+      },
+      "frames5": {
+        "draws": [
+          448,
+          448
+        ],
+        "tris": [
+          1428060,
+          1428434
+        ]
       },
       "hero": {
         "hook": true,
         "heroes": [
           "wu186",
+          "w23_669",
           "f200",
           "b1107",
           "flatiron"
         ],
         "props": {
-          "props": 162,
-          "tris": 11026,
-          "verts": 15710,
-          "materials": 10,
-          "draws": 10,
-          "ms": 9355
+          "props": 164,
+          "tris": 11418,
+          "verts": 16330,
+          "materials": 11,
+          "draws": 11,
+          "ms": 9633
         }
       }
     },
@@ -59,28 +70,38 @@
       "quality": "high",
       "avg": 100,
       "p95": 100,
-      "drawCalls": 1085,
-      "triangles": 8350596,
+      "drawCalls": 1350,
+      "triangles": 5038700,
       "gpuMem": {
-        "attributes": 3447,
-        "attributesSize": 148341820,
-        "geometries": 662,
-        "indexAttributes": 609,
-        "indexAttributesSize": 17530950,
+        "attributes": 3409,
+        "attributesSize": 130665876,
+        "geometries": 688,
+        "indexAttributes": 628,
+        "indexAttributesSize": 16005000,
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
-        "programs": 310,
-        "programsSize": 7506481,
+        "programs": 254,
+        "programsSize": 7114730,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
-        "renderTargets": 32,
+        "renderTargets": 31,
         "storageAttributes": 0,
         "storageAttributesSize": 0,
-        "textures": 229,
-        "texturesSize": 668094935,
-        "uniformBuffers": 1766,
-        "uniformBuffersSize": 1507120,
-        "total": 842981306
+        "textures": 230,
+        "texturesSize": 639214552,
+        "uniformBuffers": 1841,
+        "uniformBuffersSize": 2852640,
+        "total": 795852798
+      },
+      "frames5": {
+        "draws": [
+          1346,
+          1354
+        ],
+        "tris": [
+          5030299,
+          5042302
+        ]
       },
       "hero": {
         "hook": true,
@@ -88,15 +109,16 @@
           "wu186",
           "f200",
           "b1107",
+          "w23_669",
           "flatiron"
         ],
         "props": {
-          "props": 162,
-          "tris": 59164,
-          "verts": 74468,
+          "props": 164,
+          "tris": 59948,
+          "verts": 75356,
           "materials": 12,
           "draws": 12,
-          "ms": 91252
+          "ms": 89913
         }
       }
     },
@@ -107,28 +129,392 @@
       "quality": "ultra",
       "avg": 100,
       "p95": 100,
-      "drawCalls": 1471,
-      "triangles": 13191533,
+      "drawCalls": 2553,
+      "triangles": 12929650,
       "gpuMem": {
-        "attributes": 4109,
-        "attributesSize": 207316496,
-        "geometries": 788,
-        "indexAttributes": 752,
-        "indexAttributesSize": 25740924,
+        "attributes": 4106,
+        "attributesSize": 186637308,
+        "geometries": 821,
+        "indexAttributes": 773,
+        "indexAttributesSize": 24321750,
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
-        "programs": 755,
-        "programsSize": 21785106,
+        "programs": 509,
+        "programsSize": 17345953,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
-        "renderTargets": 59,
+        "renderTargets": 35,
         "storageAttributes": 0,
         "storageAttributesSize": 0,
-        "textures": 263,
-        "texturesSize": 869168322,
-        "uniformBuffers": 6094,
-        "uniformBuffersSize": 11541488,
-        "total": 1135552336
+        "textures": 240,
+        "texturesSize": 1237943888,
+        "uniformBuffers": 4097,
+        "uniformBuffersSize": 8227888,
+        "total": 1474476787
+      },
+      "frames5": {
+        "draws": [
+          2551,
+          2559
+        ],
+        "tris": [
+          12929052,
+          12940184
+        ]
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "f200",
+          "b1107",
+          "w23_669",
+          "flatiron"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 79356,
+          "verts": 98536,
+          "materials": 12,
+          "draws": 12,
+          "ms": 146775
+        }
+      }
+    },
+    {
+      "tier": "low",
+      "time": "21:50",
+      "backend": "webgl2",
+      "quality": "low",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 512,
+      "triangles": 1513523,
+      "gpuMem": {
+        "attributes": 2749,
+        "attributesSize": 68545208,
+        "geometries": 444,
+        "indexAttributes": 366,
+        "indexAttributesSize": 6691800,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 149,
+        "programsSize": 2104068,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 6,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 133,
+        "texturesSize": 114817356,
+        "uniformBuffers": 795,
+        "uniformBuffersSize": 1119632,
+        "total": 193278064
+      },
+      "frames5": {
+        "draws": [
+          512,
+          513
+        ],
+        "tris": [
+          1513225,
+          1513822
+        ]
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "w23_669",
+          "f200",
+          "b1107",
+          "flatiron"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 11418,
+          "verts": 16330,
+          "materials": 11,
+          "draws": 11,
+          "ms": 9941
+        }
+      }
+    },
+    {
+      "tier": "high",
+      "time": "21:50",
+      "backend": "webgl2",
+      "quality": "high",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 1425,
+      "triangles": 5441775,
+      "gpuMem": {
+        "attributes": 3552,
+        "attributesSize": 131629316,
+        "geometries": 723,
+        "indexAttributes": 657,
+        "indexAttributesSize": 15958440,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 254,
+        "programsSize": 7100719,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 31,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 233,
+        "texturesSize": 643445720,
+        "uniformBuffers": 1915,
+        "uniformBuffersSize": 2938400,
+        "total": 801072595
+      },
+      "frames5": {
+        "draws": [
+          1421,
+          1429
+        ],
+        "tris": [
+          5429783,
+          5446829
+        ]
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "f200",
+          "b1107",
+          "w23_669",
+          "flatiron"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 59948,
+          "verts": 75356,
+          "materials": 12,
+          "draws": 12,
+          "ms": 92469
+        }
+      }
+    },
+    {
+      "tier": "ultra",
+      "time": "21:50",
+      "backend": "webgl2",
+      "quality": "ultra",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 2694,
+      "triangles": 13866787,
+      "gpuMem": {
+        "attributes": 4326,
+        "attributesSize": 189754368,
+        "geometries": 862,
+        "indexAttributes": 811,
+        "indexAttributesSize": 24487116,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 519,
+        "programsSize": 17952695,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 35,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 246,
+        "texturesSize": 1246368312,
+        "uniformBuffers": 4291,
+        "uniformBuffersSize": 8525568,
+        "total": 1487088059
+      },
+      "frames5": {
+        "draws": [
+          2690,
+          2696
+        ],
+        "tris": [
+          13860679,
+          13871777
+        ]
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "w23_669",
+          "f200",
+          "b1107",
+          "flatiron"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 79356,
+          "verts": 98536,
+          "materials": 12,
+          "draws": 12,
+          "ms": 172226
+        }
+      }
+    },
+    {
+      "tier": "low",
+      "time": "23:00",
+      "backend": "webgl2",
+      "quality": "low",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 511,
+      "triangles": 1508574,
+      "gpuMem": {
+        "attributes": 2754,
+        "attributesSize": 69249432,
+        "geometries": 442,
+        "indexAttributes": 367,
+        "indexAttributesSize": 6806802,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 149,
+        "programsSize": 2104033,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 6,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 132,
+        "texturesSize": 110623052,
+        "uniformBuffers": 791,
+        "uniformBuffersSize": 1118448,
+        "total": 189901767
+      },
+      "frames5": {
+        "draws": [
+          511,
+          511
+        ],
+        "tris": [
+          1508275,
+          1508874
+        ]
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "f200",
+          "b1107",
+          "w23_669",
+          "flatiron"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 11418,
+          "verts": 16330,
+          "materials": 11,
+          "draws": 11,
+          "ms": 10272
+        }
+      }
+    },
+    {
+      "tier": "high",
+      "time": "23:00",
+      "backend": "webgl2",
+      "quality": "high",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 1413,
+      "triangles": 5416498,
+      "gpuMem": {
+        "attributes": 3557,
+        "attributesSize": 134194676,
+        "geometries": 725,
+        "indexAttributes": 660,
+        "indexAttributesSize": 16231992,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 257,
+        "programsSize": 7279501,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 31,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 234,
+        "texturesSize": 644492985,
+        "uniformBuffers": 1937,
+        "uniformBuffersSize": 2978896,
+        "total": 805178050
+      },
+      "frames5": {
+        "draws": [
+          1412,
+          1416
+        ],
+        "tris": [
+          5416489,
+          5416786
+        ]
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "w23_669",
+          "f200",
+          "b1107",
+          "flatiron"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 59948,
+          "verts": 75356,
+          "materials": 12,
+          "draws": 12,
+          "ms": 98238
+        }
+      }
+    },
+    {
+      "tier": "ultra",
+      "time": "23:00",
+      "backend": "webgl2",
+      "quality": "ultra",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 2648,
+      "triangles": 13613805,
+      "gpuMem": {
+        "attributes": 4338,
+        "attributesSize": 188856656,
+        "geometries": 859,
+        "indexAttributes": 816,
+        "indexAttributesSize": 24408660,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 514,
+        "programsSize": 17694220,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 35,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 244,
+        "texturesSize": 1243222321,
+        "uniformBuffers": 4268,
+        "uniformBuffersSize": 8494672,
+        "total": 1482676529
+      },
+      "frames5": {
+        "draws": [
+          2642,
+          2650
+        ],
+        "tris": [
+          13613183,
+          13630597
+        ]
       },
       "hero": {
         "hook": true,
@@ -136,387 +522,63 @@
           "flatiron",
           "wu186",
           "f200",
-          "b1107"
+          "b1107",
+          "w23_669"
         ],
         "props": {
-          "props": 162,
-          "tris": 78304,
-          "verts": 97356,
+          "props": 164,
+          "tris": 79356,
+          "verts": 98536,
           "materials": 12,
           "draws": 12,
-          "ms": 156143
-        }
-      }
-    },
-    {
-      "tier": "low",
-      "time": "20:50",
-      "backend": "webgl2",
-      "quality": "low",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 433,
-      "triangles": 1853054,
-      "gpuMem": {
-        "attributes": 2665,
-        "attributesSize": 66771376,
-        "geometries": 440,
-        "indexAttributes": 370,
-        "indexAttributesSize": 6940656,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 145,
-        "programsSize": 2016008,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 6,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 119,
-        "texturesSize": 131066074,
-        "uniformBuffers": 603,
-        "uniformBuffersSize": 512304,
-        "total": 207306418
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "f200",
-          "b1107",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 11026,
-          "verts": 15710,
-          "materials": 10,
-          "draws": 10,
-          "ms": 9870
-        }
-      }
-    },
-    {
-      "tier": "high",
-      "time": "20:50",
-      "backend": "webgl2",
-      "quality": "high",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 1194,
-      "triangles": 9538348,
-      "gpuMem": {
-        "attributes": 3540,
-        "attributesSize": 145106800,
-        "geometries": 687,
-        "indexAttributes": 626,
-        "indexAttributesSize": 17147916,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 301,
-        "programsSize": 7473984,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 9,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 208,
-        "texturesSize": 626526679,
-        "uniformBuffers": 1751,
-        "uniformBuffersSize": 1504624,
-        "total": 797760003
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "f200",
-          "b1107",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 59164,
-          "verts": 74468,
-          "materials": 12,
-          "draws": 12,
-          "ms": 73908
-        }
-      }
-    },
-    {
-      "tier": "ultra",
-      "time": "20:50",
-      "backend": "webgl2",
-      "quality": "ultra",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 1368,
-      "triangles": 12266962,
-      "gpuMem": {
-        "attributes": 4136,
-        "attributesSize": 203694340,
-        "geometries": 800,
-        "indexAttributes": 748,
-        "indexAttributesSize": 24668850,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 341,
-        "programsSize": 8594226,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 9,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 211,
-        "texturesSize": 681955422,
-        "uniformBuffers": 2299,
-        "uniformBuffersSize": 5634656,
-        "total": 924547494
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "f200",
-          "b1107",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 78304,
-          "verts": 97356,
-          "materials": 12,
-          "draws": 12,
-          "ms": 87868
-        }
-      }
-    },
-    {
-      "tier": "low",
-      "time": "23:00",
-      "backend": "webgl2",
-      "quality": "low",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 427,
-      "triangles": 1849958,
-      "gpuMem": {
-        "attributes": 2651,
-        "attributesSize": 66006288,
-        "geometries": 440,
-        "indexAttributes": 367,
-        "indexAttributesSize": 6820518,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 145,
-        "programsSize": 2015973,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 6,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 118,
-        "texturesSize": 126871770,
-        "uniformBuffers": 604,
-        "uniformBuffersSize": 512736,
-        "total": 202227285
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "f200",
-          "b1107",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 11026,
-          "verts": 15710,
-          "materials": 10,
-          "draws": 10,
-          "ms": 10107
-        }
-      }
-    },
-    {
-      "tier": "high",
-      "time": "23:00",
-      "backend": "webgl2",
-      "quality": "high",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 1136,
-      "triangles": 9240238,
-      "gpuMem": {
-        "attributes": 3500,
-        "attributesSize": 143558248,
-        "geometries": 683,
-        "indexAttributes": 617,
-        "indexAttributesSize": 16915794,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 292,
-        "programsSize": 7151969,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 9,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 208,
-        "texturesSize": 604161601,
-        "uniformBuffers": 1703,
-        "uniformBuffersSize": 1482016,
-        "total": 773269628
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "f200",
-          "b1107",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 59164,
-          "verts": 74468,
-          "materials": 12,
-          "draws": 12,
-          "ms": 63142
-        }
-      }
-    },
-    {
-      "tier": "ultra",
-      "time": "23:00",
-      "backend": "webgl2",
-      "quality": "ultra",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 1290,
-      "triangles": 11968496,
-      "gpuMem": {
-        "attributes": 4145,
-        "attributesSize": 207520088,
-        "geometries": 792,
-        "indexAttributes": 748,
-        "indexAttributesSize": 24839976,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 342,
-        "programsSize": 8902526,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 9,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 213,
-        "texturesSize": 692964290,
-        "uniformBuffers": 2250,
-        "uniformBuffersSize": 5639664,
-        "total": 939866544
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "f200",
-          "b1107",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 78304,
-          "verts": 97356,
-          "materials": 12,
-          "draws": 12,
-          "ms": 74386
+          "ms": 171502
         }
       }
     }
   ],
   "logs": [
-    "[warning] [.WebGL-0x76404210600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x2fb4003b6000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
-    "[warning] THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
-    "[warning] [.WebGL-0x76404210600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[warning] [.WebGL-0x76404210600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[warning] [.WebGL-0x76404210600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "[warning] [.WebGL-0x2fb4003b6000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x2fb4003b6000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x2fb4003b6000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
     "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
-    "[log] [ext] props {\"props\":162,\"tris\":11026,\"verts\":15710,\"materials\":10,\"draws\":10,\"ms\":9355}",
+    "[log] [ext] props {\"props\":164,\"tris\":11418,\"verts\":16330,\"materials\":11,\"draws\":11,\"ms\":9633}",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
-    "[warning] THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x76400389000] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
     "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
-    "[log] [ext] props {\"props\":162,\"tris\":59164,\"verts\":74468,\"materials\":12,\"draws\":12,\"ms\":91252}",
+    "[warning] characters: char.teddy_arce built before its head loaded (ensureCastHeads first): our generated head this time",
+    "[log] [ext] props {\"props\":164,\"tris\":59948,\"verts\":75356,\"materials\":12,\"draws\":12,\"ms\":89913}",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
-    "[warning] THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
-    "[warning] THREE.AttributeNode: Vertex attribute \"uv\" not found on geometry.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image.",
-    "[warning] [.WebGL-0x7641a6f2400] GL_INVALID_VALUE: glCompressedTexSubImage3D: The <imageSize> does not match the expected data size for the format and dimensions of the compressed image."
+    "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
+    "[warning] characters: char.teddy_arce built before its head loaded (ensureCastHeads first): our generated head this time",
+    "[log] [ext] props {\"props\":164,\"tris\":79356,\"verts\":98536,\"materials\":12,\"draws\":12,\"ms\":146775}",
+    "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+    "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
+    "[log] [ext] props {\"props\":164,\"tris\":11418,\"verts\":16330,\"materials\":11,\"draws\":11,\"ms\":9941}",
+    "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+    "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+    "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
+    "[warning] characters: char.teddy_arce built before its head loaded (ensureCastHeads first): our generated head this time",
+    "[log] [ext] props {\"props\":164,\"tris\":59948,\"verts\":75356,\"materials\":12,\"draws\":12,\"ms\":92469}",
+    "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+    "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+    "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
+    "[warning] characters: char.teddy_arce built before its head loaded (ensureCastHeads first): our generated head this time",
+    "[log] [ext] props {\"props\":164,\"tris\":79356,\"verts\":98536,\"materials\":12,\"draws\":12,\"ms\":172226}",
+    "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+    "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
+    "[log] [ext] props {\"props\":164,\"tris\":11418,\"verts\":16330,\"materials\":11,\"draws\":11,\"ms\":10272}",
+    "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+    "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+    "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
+    "[warning] characters: char.teddy_arce built before its head loaded (ensureCastHeads first): our generated head this time",
+    "[log] [ext] props {\"props\":164,\"tris\":59948,\"verts\":75356,\"materials\":12,\"draws\":12,\"ms\":98238}",
+    "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+    "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+    "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
+    "[warning] characters: char.teddy_arce built before its head loaded (ensureCastHeads first): our generated head this time",
+    "[log] [ext] props {\"props\":164,\"tris\":79356,\"verts\":98536,\"materials\":12,\"draws\":12,\"ms\":171502}"
   ]
 }

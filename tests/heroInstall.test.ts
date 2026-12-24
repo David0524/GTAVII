@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three/webgpu';
+import { uniform, vec3 } from 'three/tsl';
+
+/** A merged hero set replaces the one before it, and its buildings count as installed, only once the build budget has drawn
+ *  it whole (engine 9.4's rule, for exteriors' shared draws). The worker, the page and the budget are stand-ins. */
+type Job = { kind: string; id: string; lod: number; detail?: boolean };
+const jobs: Job[] = []; let reply: (m: unknown) => void = () => undefined;
+const G = globalThis as Record<string, unknown>;
+G.location = { href: 'http://x/', search: '' };
+G.Worker = class { onmessage: ((e: { data: unknown }) => void) | null = null; constructor() { reply = (data) => this.onmessage?.({ data }); } postMessage(j: Job) { jobs.push(j); } };
+G.fetch = () => Promise.reject(new Error('no files in this test')); console.warn = () => undefined; // (street clutter needs the terrain)
+const { ExteriorHeroes } = await import('../src/world/ExteriorHeroes');
+const { HERO_GROUPS } = await import('../src/world/exteriors/buildings');
+const [A, B] = Object.keys(HERO_GROUPS);
+
+const arrays = () => ({ brick: { position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), normal: new Float32Array(9), uv: new Float32Array(6), color: new Float32Array(9).fill(1), index: new Uint32Array([0, 1, 2]) } });
+const result = (id: string, detail = false) => ({ ok: true, kind: 'hero', id, detail, arrays: arrays(), stats: { tris: 1, ms: 1, oy: 0 } });
+const soon = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setTimeout(r, 5)); };
+function setup(budget: boolean, lod: 0 | 1 = 1) {
+  const parent = new THREE.Group(), whole = new Set<THREE.Object3D>(), changes: string[][] = [];
+  const h = new ExteriorHeroes({ lod, parent, base: '/data/', loadTexture: async () => new THREE.Texture(), lightsOn: uniform(1), lampE: vec3(0), ...(budget ? { shown: (g: THREE.Object3D) => whole.has(g) } : {}) } as never);
+  h.onHeroesChanged.add((ids) => changes.push([...ids]));
+  // World: a chunk stays a plain shell (not lod0) until its hero is installed
+  const step = (cam = { x: 1e4, z: 1e4 }) => h.update(() => true, cam);
+  const sets = () => parent.children.filter((o) => o.name === 'exteriors_merged');
+  return { h, parent, whole, changes, step, sets };
+}
+const runs = (g: THREE.Object3D) => (g.children[0] as THREE.Mesh).geometry.drawRange.count;
+
+test('a building is installed only once its merged set has been drawn whole', async () => {
+  const t = setup(true);
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon();
+  for (let i = 0; i < 5; i++) t.step();
+  assert.equal(t.h.heroIds.size, 0, 'waits for the budget');
+  assert.equal(runs(t.sets()[0]), 3, 'but is offered for drawing, or it would never link');
+  assert.ok(t.sets()[0].userData.whole, 'and is held as one');
+  t.whole.add(t.sets()[0]); t.step(); await soon(); t.step();
+  assert.deepEqual([...t.h.heroIds], [A]); assert.deepEqual(t.changes, [[A]]);
+  assert.equal(runs(t.sets()[0]), 3);
+});
+
+test('the set before stands until the next one is complete, and exactly one is left', async () => {
+  const t = setup(true);
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon();
+  const first = t.sets()[0];
+  t.h.chunkFull('d', [B]); reply(result(B)); await soon(); t.step(); t.step();
+  assert.equal(t.sets().length, 2); assert.equal(runs(first), 3, 'the first building stays'); assert.deepEqual([...t.h.heroIds], [A]);
+  t.whole.add(t.sets()[1]); t.step(); await soon(); t.step();
+  assert.equal(t.sets().length, 1); assert.notEqual(t.sets()[0], first); assert.equal(runs(t.sets()[0]), 6); assert.deepEqual([...t.h.heroIds].sort(), [A, B].sort());
+});
+
+test('a building that leaves while it waits holds up nobody', async () => {
+  const t = setup(true);
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.step(); t.h.chunkGone('c'); t.step(); await soon();
+  t.h.chunkFull('d', [B]); reply(result(B)); await soon(); for (let i = 0; i < 4; i++) { t.step(); await soon(); }
+  const last = t.sets().at(-1)!; assert.equal(runs(last), 3); t.whole.add(last); t.step(); await soon(); t.step();
+  assert.deepEqual([...t.h.heroIds], [B]); assert.equal(t.sets().length, 1);
+});
+
+test('a set that never completes gives way after 600 frames', async () => {
+  const t = setup(true);
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); for (let i = 0; i < 599; i++) t.step();
+  assert.equal(t.h.heroIds.size, 0); t.step(); t.step(); assert.deepEqual([...t.h.heroIds], [A]);
+});
+
+test('without a build budget a building is installed at once', async () => {
+  const t = setup(false);
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.step();
+  assert.deepEqual([...t.h.heroIds], [A]); assert.equal(runs(t.sets()[0]), 3);
+});
+
+test("Ultra's close-up replaces the building only once it is complete", async () => {
+  const t = setup(true, 0);
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon();
+  const b = t.h.cuts.find((c) => c.id === A)!.detailRects[0], cam = { x: (b[0] + b[1]) / 2, z: (b[2] + b[3]) / 2 };
+  t.step(cam); assert.ok(jobs.some((j) => j.id === A && j.detail), 'asked for'); reply(result(A, true)); await soon();
+  const near = t.parent.children.find((o) => o.name.endsWith('_near'))!; t.step(cam); t.step(cam);
+  assert.ok(near.visible, 'offered for drawing'); assert.equal(runs(t.sets()[0]), 3, 'the building behind it stays');
+  t.whole.add(near); t.step(cam); assert.ok(near.visible); assert.equal(t.sets()[0].children[0].visible, false, 'then it takes over');
+  t.step({ x: cam.x + 500, z: cam.z }); assert.equal(t.sets()[0].children[0].visible, true);
+});
