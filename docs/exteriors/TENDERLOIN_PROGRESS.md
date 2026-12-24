@@ -58,4 +58,5 @@ still reports a pane 3 cm short. WebGPU: the flower market renders since the neo
 1. Weight on High: 370k to 502k exteriors triangles a view and 345k to 471k shadow casters. Over the limit in every view until the loader leaves
    hidden fronts out.
 2. The flower market has names but no stalls, boxes or plants. Narrative's painted wall ads are not up yet.
-3. Buildings the laser survey disagrees with, about 25 of the 110 checked, still have the game's heights; the newest 170 are unchecked.
+3. Heights: all 313 row buildings compared with the laser survey; 58 disagree by 4 m or more and keep the game's heights. The 21 worth a look are in
+   `ENGINE_REQUEST_MASSING_TENDERLOIN.md`.

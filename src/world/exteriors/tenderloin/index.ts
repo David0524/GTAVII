@@ -21,7 +21,7 @@ const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.62, 0.66, 0.78]
 const FACES: Record<number, RowFront['faces']> = { 2989: [[-285.23, -657.27, -291.37, -657.27, [[3.07, 0.95, 11]]]] };
 const LOTS: Record<number, BuildingSpec['lots']> = { 2140: [{ a: [-206.87, -626.87], b: [-220.36, -626.8], from: 24.6 }] };
 /** walls that carry a sign from narrative's list instead of the kit's stock ad: building -> wall index in its lots */
-const PLAIN: Record<number, number[]> = { 3978: [0] };
+const PLAIN: Record<number, number[]> = { 3978: [0], 365: [3], 2425: [4], 2182: [5] };
 const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_w31s_b6a: { gameId: 3978, list: [
     { a: [-285.58, -656.98], b: [-285.29, -637.94], s: 8.6, y: 13, w: 14, h: 9.5, lines: ['DRIZZLEMAN', 'UMBRELLAS · CANES', 'PRAY FOR US'], style: 'ghost', ground: [0.3, 0.29, 0.25], ink: [0.05, 0.05, 0.07] },
@@ -30,6 +30,12 @@ const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
   ] },
   t_bwayw_31: { gameId: 1361, list: [{ a: [-275.79, -705.78], b: [-282.79, -723.39], s: 9.4, y: 8.3, w: 14, h: 1.05, lines: ['SHADY SAM SUNGLASSES'], style: 'board', ground: [0.55, 0.38, 0.05], ink: [0.03, 0.03, 0.035] }] },
   t_bwaye_30: { gameId: 2140, list: [{ a: [-221.05, -626.84], b: [-209.63, -597.05], s: 15.5, y: 8.4, w: 19, h: 1.1, lines: ['MADIGAN DOLLS WHOLESALE'], style: 'board', ground: [0.05, 0.075, 0.13], ink: [0.58, 0.55, 0.47] }] },
+};
+/** narrative's painted wall ads (content/wall_ads.json), each on a blank wall that stands clear of its neighbor */
+const ADS: Record<string, { gameId: number; list: WallSign[] }> = {
+  t_w30s_b6b: { gameId: 365, list: [{ a: [-239.4, -519.41], b: [-239.4, -573.89], s: 42.5, y: 25.6, w: 19, h: 15, lines: ['KODGER COLOR', 'LOOKS BETTER THAN IT WAS'], style: 'wall', ground: [0.42, 0.29, 0.05], ink: [0.33, 0.035, 0.025], snapshot: true }] },
+  t_w27n_67d: { gameId: 2425, list: [{ a: [-387.56, -362.44], b: [-387.61, -375.13], s: 6.3, y: 28, w: 11.4, h: 6.6, lines: ['UNANIMOUS CIGARS', 'NOBODY OBJECTED. 5¢'], style: 'ghost', ground: [0.3, 0.2, 0.08], ink: [0.55, 0.52, 0.44] }] },
+  t_w32s_67c: { gameId: 2182, list: [{ a: [-389.59, -708.87], b: [-389.68, -734.01], s: 20, y: 15, w: 9.2, h: 5, lines: ['FUMBELS', 'WE DROPPED THE PRICE'], style: 'ghost', ground: [0.11, 0.07, 0.055], ink: [0.55, 0.53, 0.47] }] },
 };
 /** Fifth Avenue's own fronts are the sixth exteriors chat's (738, 1508 and 2740 stay here, their side-street fronts) */
 const READY = /^t_(?!fifth|w2[789][ns]_5b|w3[0123][ns]_5b)/, NOT_MINE = new Set([152, 434, 444, 645, 1368, 1390, 1482, 2068, 2460, 3704, 4910]);
@@ -61,5 +67,6 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   }
   if (!ids.length) continue;
   const hung = boardsFor(run, built), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
+  const ad = ADS[run]; if (ad) { const p = signPart(`${run}_ad`, whole.get(ad.gameId)!.faces.flatMap((q) => [q.a, q.b]), ad.gameId, ad.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   AREA_GROUPS[run] = ids;
 }
