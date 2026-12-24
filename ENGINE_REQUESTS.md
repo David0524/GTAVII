@@ -482,6 +482,8 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Kill switch:** `audio.setStallGuard(false)`.
 
 ## From audio: 28. Tell audio when the listener is under an awning
+**On claude/audio-hooks-74 (wired, waiting for review).** The ray would never have hit: awnings aren't in the static colliders. It reads three points of weather's rain-shelter map instead (`RainShelter.canopyTops`), three times a second, only while it rains and the player is on foot outdoors. Lower than 4 m counts as canvas.
+
 - **What:** a few times a second (4 Hz is enough; audio eases it), only while it rains and the player is outdoors on foot:
   `audio.setCover(hit === null ? 0 : 1, kind)`, where `hit = physics.ray(cam.x, cam.y + 0.3, cam.z, 0, 1, 0, 9, player.collider)`. Use the camera position, since that is the listener.
 - **`kind`:** `'canvas'` for an awning (rain drums on it overhead), `'solid'` for a marquee, scaffold or bridge (only quieter). If the ray can't tell them apart, pass `'canvas'` for a hit under 4 m and `'solid'` above.
@@ -490,11 +492,15 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Also needed:** `audio.followWeather(weather)`, already on claude/weather-74.
 
 ## From audio: 29. Steam vents and crowd umbrellas
+**Steam and storm: on claude/audio-hooks-74 (wired, waiting for review)**, in `src/engine/AudioGlue.ts`, with weather's strikes (`followStorm`) and gusts (`followWind`). Crowd umbrellas are still open: walkers don't open any yet.
+
 - **Steam, once claude/weather-74 is in:** one line after `audio.load()` resolves, next to `followWeather`:
   `audio.setSteamVents(STEAM_VENTS, steamAmount)` (both from `src/world/steamVents.ts`). Until then audio plays steam at places with no plume.
 - **Umbrellas, once the crowd has them:** `audio.umbrella(open, [x, y, z])` when a walker near the player opens or shuts one (within about 15 m is enough), and `audio.setUmbrella(open)` for the player's own.
 
 ## From audio: 30. More from the player's car in `attachAudio`
+**Brake: on claude/audio-hooks-74 (wired, waiting for review).** No turn signals exist on the cars yet. Road surface: asked streets for a lookup.
+
 - **What:** in main.ts's `attachAudio`, beside `rpm`, `load` and `speed`, also pass (each optional, each already understood by audio):
   - `brake: () => <pedal 0..1>`: brake squeal follows the pedal instead of a guess from the car slowing;
   - `indicator: () => -1 | 0 | 1`: the turn-signal flasher clicks;
@@ -502,6 +508,8 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Nothing to do for crashes:** `on` already passes every vehicle event through, and audio now listens to `impact`, `component`, `engine` and `theft`. If anything else plays a crash or glass sound for the player's car, drop it so it isn't heard twice.
 
 ## From audio: 31. Doors: one call when a door moves
+**Asked interiors for `onDoor` directly**; main.ts on claude/audio-hooks-74 already listens if it exists. Car doors when the player gets in and out are wired there.
+
 - **What:** `audio.door('open' | 'close' | 'locked', [x, y, z], { material, old, bell, hard })`, the position at the middle of the leaf.
 - **Where:** in `Interiors.update` (interiors' file), where each door's `target` and `open` are worked out: `'open'` when `target` goes 0 to 1; `'close'` when `open` comes back under about 0.02; `'locked'` when the player comes within reach of a locked door (once per approach). A callback like `onBuilt` that main.ts passes to audio would do.
 - **`material`:** `'glass'` for a glazed street door (`DoorOut.glazed && street`), `'metal'` for lofts, basements and fire doors, otherwise `'wood'`. `old: true` for the Corwin, the Arden and tenements; `bell: true` for small shops' street doors.
