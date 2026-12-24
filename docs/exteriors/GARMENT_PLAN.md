@@ -65,10 +65,13 @@ and the city's landmark reports would not download, so I will check each named b
 - **First chat:** a heading for `garment/` in `areas.ts`, and the setback patch taken when it comes. **Engine:** `exteriors_heroes.patch`, then the outlines.
 - **Narrative:** about 60 names. **Interiors:** which doors open, and the two story questions above. **Sim:** I send loading bays once W 37th is laid out.
 
-## Where it stands, December 24, 17:15 UTC
+## Where it stands, December 24, evening
 
 - Built: every visible building from W 35th to W 40th, both sides of Sixth to both sides of Ninth, the nine towers included. Exteriors 4 has 601, 611, 612 and 613 Eighth Avenue. Board 4: `shots/exteriors/garment/board4.jpg`.
 - Weight at High on board 4: 76k to 286k front triangles, 14k to 18k shadow casters. By estimate one of 640 eye points is over 300k (306k, W 37th at Seventh).
+- Measured in the game at Ultra, 10:00: Seventh Avenue 313k, W 37th 284k front triangles (limit 325k), 14k to 15k casters. Only these two views were measured.
+- Freight halls are worn (scuffs, tallies, oil, paper, a chair); the chair has no man yet. 41 plain shops carry narrative's names. Board 5: `shots/exteriors/garment/board5.jpg` (High, WebGL2).
+- Open: double-parked trucks unloading (sim), racks patch and collision (engine).
 - 1411 Broadway's front is a guess (docs/refs/exteriors.md); its plaza is not built, shops stand there.
 - Street goods: `garment/rackView.ts` draws `sim.racks()`; `docs/patches/garment_racks.patch` holds the lines for main.ts.
 - Regenerate after a merge of interiors' index: `npx tsx tools/exteriors/bayfloors.ts`. After a change of fronts: `garment_bays.ts` and `garment_doors.ts` (and tell streets and sim).
