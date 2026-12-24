@@ -1,6 +1,9 @@
 # NARRATIVE_PROGRESS: Tenderloin '74 narrative team
 
 ## Credits, closing page, proofread (24 Dec)
+- `content/talk_eyes.json` (`narrative/tools/talk_eyes.py`): whom each of the 1,720 spoken lines is said to, for the talk camera. A new talk with three or more people fails the check until its listeners are written.
+- `tests/credits-cover.test.ts`: fails when a shipped file or an imported library has no credit row. Add the row in `narrative/tools/credits.py`.
+- `narrative/MAP_DATA_OFFER.md`: draft page offering the changed map data. Not published; the owner decides.
 - `content/credits.json` (built by `narrative/tools/credits.py`): the credits, the closing page and the list of license texts the screen must open. `narrative/CREDITS_AUDIT.md`: eleven items to settle, with owners. `credits.py --scan` lists any shipped folder on any fetched branch that no credit covers.
 - Proofread: US spelling now also checked in item, seller, window, sign and lesson-key fields; names and post-1974 words checked by hand-made lists, not by a test.
 

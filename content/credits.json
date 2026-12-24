@@ -1,5 +1,127 @@
 {
-  "_note": "Built by narrative/tools/credits.py; edit there. `sections` has the shape of CREDITS in src/ui/data/credits.ts. `required` names the license that asks for the line: never shorten or drop those. `texts` lists the full license texts the screen must open. `closing` is the page after the last October visit, before the credits roll: one card at a time, the first line whose `if` holds.",
+  "_note": "Built by narrative/tools/credits.py; edit there. `sections` has the shape of CREDITS in src/ui/data/credits.ts. `required` names the license that asks for the line: never shorten or drop those. `texts` lists the full license texts the screen must open. `covers`: which line stands for which shipped file or library, read by tests/credits-cover.test.ts. `closing` is the page after the last October visit, before the credits roll: one card at a time, the first line whose `if` holds.",
+  "covers": {
+    "files": [
+      {
+        "path": "public/audio/",
+        "line": "Freesound"
+      },
+      {
+        "path": "public/(basis|characters/basis)/",
+        "line": "Basis Universal"
+      },
+      {
+        "path": "public/characters/(rb|rbg|rbh|crowd|hair)/",
+        "line": "Microsoft Rocketbox"
+      },
+      {
+        "path": "public/characters/moves\\.bin",
+        "line": "100STYLE"
+      },
+      {
+        "path": "public/characters/anims\\w*\\.bin",
+        "line": "Quaternius"
+      },
+      {
+        "path": "public/characters/fabric_",
+        "line": "Poly Haven fabric scans"
+      },
+      {
+        "path": "public/characters/body\\w*\\.bin|public/characters/hair_(locks|clumps)",
+        "line": "MakeHuman"
+      },
+      {
+        "path": "public/characters/(skins_|hair_strands|[^/]+\\.(json|md|txt)$)",
+        "line": "ours: made by our own tools"
+      },
+      {
+        "path": "public/characters/",
+        "line": "MakeHuman"
+      },
+      {
+        "path": "public/data/(chunks/|streets\\.json|world\\.json|skyline\\.bin|parks\\.json|furniture\\.json|lanes\\.bin|curbtrash\\.json|shopwork\\.json|ui/places\\.json|roadnoise\\.bin|interiors/)",
+        "line": "OpenStreetMap"
+      },
+      {
+        "path": "public/data/terrain\\.bin",
+        "line": "NYC Open Data"
+      },
+      {
+        "path": "public/data/(gi/|ui/licences\\.json)",
+        "line": "ours: light baked from our own scene; the license texts themselves"
+      },
+      {
+        "path": "public/map/",
+        "line": "OpenStreetMap"
+      },
+      {
+        "path": "public/fonts/T74(Heros|HerosCn|Schola|Cursor)-",
+        "line": "TeX Gyre"
+      },
+      {
+        "path": "public/fonts/LibreFranklin-",
+        "line": "Libre Franklin"
+      },
+      {
+        "path": "public/fonts/PatrickHand-",
+        "line": "Patrick Hand"
+      },
+      {
+        "path": "public/fonts/Caveat-",
+        "line": "Caveat"
+      },
+      {
+        "path": "public/fonts/CedarvilleCursive-",
+        "line": "Cedarville Cursive"
+      },
+      {
+        "path": "public/fonts/[^/]+\\.(txt|md|css)$",
+        "line": "ours: license texts and our own style sheet"
+      },
+      {
+        "path": "public/fonts/(Archivo|CourierPrime|Fraunces|LeagueGothic)-",
+        "line": "ours: old branches only, removed from the game"
+      },
+      {
+        "path": "public/(icons/|ui/|art/|[^/]+$)",
+        "line": "ours: icons, wordmark and pictures made for the game"
+      },
+      {
+        "path": "public/models/interiors/",
+        "line": "ambientCG and Poly Haven"
+      },
+      {
+        "path": "public/textures/exteriors/(signs|window_variants)/",
+        "line": "ours: drawn by our own tools"
+      },
+      {
+        "path": "public/textures/interiors/views/",
+        "line": "ours: pictures of our own city"
+      },
+      {
+        "path": "public/textures/interiors/salon",
+        "line": "Microsoft Rocketbox"
+      },
+      {
+        "path": "public/textures/(materials|exteriors|interiors|sky|streets)/",
+        "line": "ambientCG and Poly Haven"
+      },
+      {
+        "path": "public/(vegetation|vehicles)/",
+        "line": "ambientCG and Poly Haven"
+      },
+      {
+        "path": "art/",
+        "line": "ours: made with ChatGPT by the owner; see CREDITS_AUDIT.md"
+      }
+    ],
+    "libraries": {
+      "three": "three.js",
+      "@dimforge/rapier3d-compat": "Rapier",
+      "meshoptimizer": "meshoptimizer",
+      "earcut": "Earcut"
+    }
+  },
   "closing": [
     {
       "who": "The Corwin",

@@ -1,0 +1,3721 @@
+{
+ "_note": "Built by narrative/tools/talk_eyes.py; edit there. For every script, whom each line is said to: a cast id that is in the talk, or 'player' (whoever plays), 'other' (the second of two passers-by of the same kind), 'all' (the group: look round it), 'self' (a thought or an aside: look at nobody, keep the camera on the speaker), 'phone' (into a receiver). The camera is on the line's `speaker`; the speaker's eyes go to `to`; the others look at the speaker. `phone`: the two are not in one place.",
+ "scripts": {
+  "dlg.act_buyers_empire": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.trade_dinner_guest",
+    "l3": "npc.trade_dinner_guest"
+   }
+  },
+  "dlg.act_buyers_flatiron": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.trade_dinner_guest",
+    "l3": "npc.trade_dinner_guest"
+   }
+  },
+  "dlg.act_buyers_garment": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.trade_dinner_guest",
+    "l3": "npc.trade_dinner_guest"
+   }
+  },
+  "dlg.act_buyers_times": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.trade_dinner_guest",
+    "l3": "npc.trade_dinner_guest"
+   }
+  },
+  "dlg.act_canvass_corwin": {
+   "to": {
+    "l1": "npc.sro_resident",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "npc.sro_resident"
+   }
+  },
+  "dlg.act_canvass_h29": {
+   "to": {
+    "l1": "npc.sro_resident",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "npc.sro_resident"
+   }
+  },
+  "dlg.act_canvass_h32": {
+   "to": {
+    "l1": "npc.sro_resident",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "npc.sro_resident"
+   }
+  },
+  "dlg.act_canvass_h8th": {
+   "to": {
+    "l1": "npc.sro_resident",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "npc.sro_resident"
+   }
+  },
+  "dlg.act_club_hatcheck": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_col": "npc.club_hatcheck",
+    "l_adv": "npc.club_hatcheck",
+    "l_fgv": "npc.club_hatcheck",
+    "l_end": "npc.club_hatcheck"
+   }
+  },
+  "dlg.act_club_maid": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_col": "npc.club_maid",
+    "l_adv": "npc.club_maid",
+    "l_fgv": "npc.club_maid",
+    "l_end": "npc.club_maid"
+   }
+  },
+  "dlg.act_club_terminal": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_col": "npc.strip_worker",
+    "l_adv": "npc.strip_worker",
+    "l_fgv": "npc.strip_worker",
+    "l_end": "npc.strip_worker"
+   }
+  },
+  "dlg.act_club_tina": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_col": "char.tina_mercado",
+    "l_adv": "char.tina_mercado",
+    "l_fgv": "char.tina_mercado",
+    "l_end": "char.tina_mercado"
+   }
+  },
+  "dlg.act_club_waitress": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_col": "npc.club_waitress",
+    "l_adv": "npc.club_waitress",
+    "l_fgv": "npc.club_waitress",
+    "l_end": "npc.club_waitress"
+   }
+  },
+  "dlg.act_collection_baek": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l_press": "char.jung_ho_baek",
+    "l_slide": "char.jung_ho_baek",
+    "l_end": "char.jung_ho_baek"
+   }
+  },
+  "dlg.act_collection_bauer": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l_press": "char.ray_bauer",
+    "l_slide": "char.ray_bauer",
+    "l_end": "char.ray_bauer"
+   }
+  },
+  "dlg.act_collection_earl": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l_press": "char.earl_poole",
+    "l_slide": "char.earl_poole",
+    "l_end": "char.earl_poole"
+   }
+  },
+  "dlg.act_collection_feld": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l_press": "char.sam_feld",
+    "l_slide": "char.sam_feld",
+    "l_end": "char.sam_feld"
+   }
+  },
+  "dlg.act_collection_kallis": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l_press": "char.stavros_kallis",
+    "l_slide": "char.stavros_kallis",
+    "l_end": "char.stavros_kallis"
+   }
+  },
+  "dlg.act_collection_moretti": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l_press": "char.anna_moretti",
+    "l_slide": "char.anna_moretti",
+    "l_end": "char.anna_moretti"
+   }
+  },
+  "dlg.act_desk_fan": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "npc.sro_resident"
+   }
+  },
+  "dlg.act_desk_letter": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.walter_hollis",
+    "l3": "char.teddy_arce",
+    "l4": "char.odessa_pruitt"
+   }
+  },
+  "dlg.act_desk_locked_out": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.inez_rivera"
+   }
+  },
+  "dlg.act_desk_medicine": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "npc.sro_resident"
+   }
+  },
+  "dlg.act_desk_phone": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.odessa_pruitt"
+   }
+  },
+  "dlg.act_patronage_church": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.parish_priest",
+    "l3": "char.nick_varelas"
+   }
+  },
+  "dlg.act_patronage_kye": {
+   "to": {
+    "l1": "char.mi_sook_baek",
+    "l2": "char.nick_varelas",
+    "l3": "char.mi_sook_baek"
+   }
+  },
+  "dlg.act_patronage_retirement": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.off_duty_cop",
+    "l3": "npc.off_duty_cop"
+   }
+  },
+  "dlg.act_patronage_tenants": {
+   "to": {
+    "l1": "char.odessa_pruitt",
+    "l2": "char.nick_varelas",
+    "l3": "char.odessa_pruitt",
+    "l4": "char.nick_varelas"
+   }
+  },
+  "dlg.act_patronage_widow": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l_pay": "npc.kafeneio_widow",
+    "l_promise": "npc.kafeneio_widow",
+    "l_end": "char.nick_varelas"
+   }
+  },
+  "dlg.act_payphone_bernard": {
+   "phone": true,
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.act_payphone_carmen": {
+   "phone": true,
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.act_payphone_delroy": {
+   "phone": true,
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.act_payphone_eleni": {
+   "phone": true,
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.act_payphone_tina": {
+   "phone": true,
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.act_read_room_answer": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.act_read_room_arden_1": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_right": "char.delphine_moore",
+    "l_wrong": "char.delphine_moore",
+    "l_end": "char.rita_haines"
+   }
+  },
+  "dlg.act_read_room_arden_2": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_right": "char.delphine_moore",
+    "l_wrong": "char.delphine_moore",
+    "l_end": "char.rita_haines"
+   }
+  },
+  "dlg.act_read_room_pennsylvania_1": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_right": "char.delphine_moore",
+    "l_wrong": "char.delphine_moore",
+    "l_end": "char.rita_haines"
+   }
+  },
+  "dlg.act_read_room_pennsylvania_2": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_right": "char.delphine_moore",
+    "l_wrong": "char.delphine_moore",
+    "l_end": "char.rita_haines"
+   }
+  },
+  "dlg.act_read_room_shamrock_1": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l_right": "char.delphine_moore",
+    "l_wrong": "char.delphine_moore",
+    "l_end": "char.rita_haines"
+   }
+  },
+  "dlg.act_walkhome_claudette": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.claudette_bijou",
+    "l3": "char.claudette_bijou"
+   }
+  },
+  "dlg.act_walkhome_newcomer": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "npc.club_newcomer",
+    "l3": "npc.club_newcomer"
+   }
+  },
+  "dlg.act_walkhome_tina": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.tina_mercado",
+    "l3": "char.tina_mercado"
+   }
+  },
+  "dlg.act_walkhome_waitress": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "npc.club_waitress",
+    "l3": "npc.club_waitress"
+   }
+  },
+  "dlg.amb_brothers_finale": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.amb_grate_chelsea": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_grate_deuce": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_grate_garment": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_grate_herald": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_grate_park": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_grate_penn": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_m01_gates": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_next_brownout": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.truck_driver"
+   }
+  },
+  "dlg.amb_next_carbon_copy": {
+   "to": {
+    "l1": "npc.night_watchman",
+    "l2": "npc.office_cleaner"
+   }
+  },
+  "dlg.amb_next_cold_room": {
+   "to": {
+    "l1": "npc.night_watchman",
+    "l2": "npc.fur_worker"
+   }
+  },
+  "dlg.amb_next_cold_storage": {
+   "to": {
+    "l1": "npc.fur_worker",
+    "l2": "npc.truck_driver"
+   }
+  },
+  "dlg.amb_next_crash_1": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_next_crash_2": {
+   "to": {
+    "l1": "npc.passerby_witness",
+    "l2": "npc.deuce_crowd"
+   }
+  },
+  "dlg.amb_next_dusk_on_broadway": {
+   "to": {
+    "l1": "npc.passerby_witness",
+    "l2": "npc.sro_resident",
+    "l3": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_exposure": {
+   "to": {
+    "l1": "npc.evening_commuter",
+    "l2": "npc.penn_porter",
+    "l3": "npc.evening_commuter"
+   }
+  },
+  "dlg.amb_next_fire_1": {
+   "to": {
+    "l1": "npc.stoop_wife",
+    "l2": "npc.stoop_husband"
+   }
+  },
+  "dlg.amb_next_fire_2": {
+   "to": {
+    "l1": "npc.cart_vendor",
+    "l2": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_fire_watch": {
+   "to": {
+    "l1": "npc.passerby_witness",
+    "l2": "npc.sro_resident",
+    "l3": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_five_am": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_next_flip": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_next_hack": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_next_hero_1": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.stoop_husband"
+   }
+  },
+  "dlg.amb_next_hero_2": {
+   "to": {
+    "l1": "npc.passerby_witness",
+    "l2": "npc.cart_vendor",
+    "l3": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_independence_day": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_officer_1": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_officer_2": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_next_rewiring": {
+   "to": {
+    "l1": "npc.passerby_witness",
+    "l2": "npc.sro_resident",
+    "l3": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_next_shoebox": {
+   "to": {
+    "l1": "npc.subway_rider",
+    "l2": "npc.token_clerk",
+    "l3": "npc.subway_rider"
+   }
+  },
+  "dlg.amb_next_shop_robbed_1": {
+   "to": {
+    "l1": "npc.passerby_witness",
+    "l2": "npc.cart_vendor"
+   }
+  },
+  "dlg.amb_next_shop_robbed_2": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_next_shop_wrecked_1": {
+   "to": {
+    "l1": "npc.stoop_wife",
+    "l2": "npc.shopper"
+   }
+  },
+  "dlg.amb_next_shop_wrecked_2": {
+   "to": {
+    "l1": "npc.cart_vendor",
+    "l2": "npc.lunch_counter_regular"
+   }
+  },
+  "dlg.amb_next_the_club": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.stoop_husband"
+   }
+  },
+  "dlg.amb_next_the_ledger_press": {
+   "to": {
+    "l1": "npc.cab_driver",
+    "l2": "npc.lunch_counter_regular",
+    "l3": "npc.cab_driver"
+   }
+  },
+  "dlg.amb_next_the_ledger_prosecutor": {
+   "to": {
+    "l1": "npc.office_cleaner",
+    "l2": "npc.evening_commuter"
+   }
+  },
+  "dlg.amb_next_the_march": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_arcade_boarded": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_beat_coffee": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_chelsea_purple": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_chess": {
+   "to": {
+    "l1": "npc.chess_shill",
+    "l2": "npc.chess_hustler"
+   }
+  },
+  "dlg.amb_street_cleaners": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_counter": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_deuce_marquee": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_deuce_seats": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_dimming": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.sro_resident"
+   }
+  },
+  "dlg.amb_street_dq_apostrophe": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_dq_clam": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_dq_dentist": {
+   "to": {
+    "l1": "npc.arcade_patron",
+    "l2": "npc.deuce_crowd",
+    "l3": "npc.arcade_patron"
+   }
+  },
+  "dlg.amb_street_dq_district": {
+   "to": {
+    "l1": "npc.cab_driver",
+    "l2": "npc.cab_fare_tourist"
+   }
+  },
+  "dlg.amb_street_dq_gravediggers": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_dq_letout": {
+   "to": {
+    "l1": "npc.deuce_crowd",
+    "l2": "npc.arcade_patron"
+   }
+  },
+  "dlg.amb_street_dq_morning": {
+   "to": {
+    "l1": "npc.deuce_crowd",
+    "l2": "npc.subway_rider"
+   }
+  },
+  "dlg.amb_street_dq_mummy": {
+   "to": {
+    "l1": "npc.sro_resident",
+    "l2": "npc.deuce_crowd"
+   }
+  },
+  "dlg.amb_street_dq_nuns": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_dq_poet": {
+   "to": {
+    "l1": "npc.deuce_crowd",
+    "l2": "npc.bookie_runner",
+    "l3": "npc.deuce_crowd"
+   }
+  },
+  "dlg.amb_street_dq_renaldo": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_dq_swedish": {
+   "to": {
+    "l1": "npc.arcade_patron",
+    "l2": "npc.deuce_crowd",
+    "l3": "npc.arcade_patron"
+   }
+  },
+  "dlg.amb_street_feld_carolina": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_flowers": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_furs": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_garden_fight": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_garment_racks": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_garment_watch": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_gc_trains": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hack_stand": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_herald_shoppers": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hk_butcher": {
+   "to": {
+    "l1": "npc.hk_market",
+    "l2": "npc.butcher"
+   }
+  },
+  "dlg.amb_street_hk_stoop": {
+   "to": {
+    "l1": "npc.stoop_husband",
+    "l2": "npc.stoop_wife",
+    "l3": "npc.stoop_husband"
+   }
+  },
+  "dlg.amb_street_hollis_radio": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_late_block": {
+   "to": {
+    "l1": "npc.night_watchman",
+    "l2": "npc.office_cleaner"
+   }
+  },
+  "dlg.amb_street_late_fan": {
+   "to": {
+    "l1": "npc.night_watchman",
+    "l2": "npc.sro_resident"
+   }
+  },
+  "dlg.amb_street_late_lastcall": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_late_offduty": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_late_roses": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_late_tips": {
+   "to": {
+    "l1": "npc.club_waitress",
+    "l2": "npc.club_hatcheck"
+   }
+  },
+  "dlg.amb_street_laundromat": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_next_year": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_office_coffee": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_park_night": {
+   "to": {
+    "l1": "npc.night_reader",
+    "l2": "npc.park_sleeper"
+   }
+  },
+  "dlg.amb_street_penn_porters": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_rain_chelsea": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_rain_deuce": {
+   "to": {
+    "l1": "npc.strip_worker",
+    "l2": "npc.deuce_crowd"
+   }
+  },
+  "dlg.amb_street_rain_offduty": {
+   "to": {
+    "l1": "npc.cab_driver",
+    "l2": "npc.cab_fare_businessman"
+   }
+  },
+  "dlg.amb_street_rain_racks": {
+   "to": {
+    "l1": "npc.garment_cutter",
+    "l2": "npc.garment_pushboy"
+   }
+  },
+  "dlg.amb_street_rain_roof": {
+   "to": {
+    "l1": "npc.hk_market",
+    "l2": "npc.hk_tenant"
+   }
+  },
+  "dlg.amb_street_rain_umbrella": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_shea": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_sold_florida": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_sro_hotplate": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_stayed_up": {
+   "to": {
+    "l1": "npc.sro_resident",
+    "l2": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_street_surcharge_dash": {
+   "to": {
+    "l1": "npc.garment_cutter",
+    "l2": "npc.truck_driver"
+   }
+  },
+  "dlg.amb_street_tax_car": {
+   "to": {
+    "l1": "npc.passerby_witness",
+    "l2": "npc.bookie_runner",
+    "l3": "npc.passerby_witness"
+   }
+  },
+  "dlg.amb_street_token": {
+   "to": {
+    "l1": "npc.token_clerk",
+    "l2": "npc.subway_rider"
+   }
+  },
+  "dlg.amb_street_tower_lights": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_tower_watchman": {
+   "to": {
+    "l1": "npc.office_cleaner",
+    "l2": "npc.night_watchman"
+   }
+  },
+  "dlg.amb_street_trucks": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_vacate_paper": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_wrap": {
+   "to": {
+    "l1": "npc.photo_assistant",
+    "l2": "npc.first_ad",
+    "l3": "npc.photo_assistant"
+   }
+  },
+  "dlg.call_bernard": {
+   "phone": true,
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player",
+    "l5": "player"
+   }
+  },
+  "dlg.call_calloway": {
+   "phone": true,
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.call_kearney": {
+   "phone": true,
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.call_marjorie": {
+   "phone": true,
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.call_nora": {
+   "phone": true,
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.call_rita": {
+   "phone": true,
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.call_whitlock": {
+   "phone": true,
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.enc_bench_mirror_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_bench_mirror_2": {
+   "to": {
+    "l1": "npc.chess_hustler",
+    "l2": "npc.chess_shill",
+    "l3": "npc.chess_shill"
+   }
+  },
+  "dlg.enc_caption_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_caption_2": {
+   "to": {
+    "l1": "player",
+    "l_a": "player",
+    "l_b": "player",
+    "l_c": "player",
+    "l_e": "player"
+   }
+  },
+  "dlg.enc_doorman_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_doorman_2": {
+   "to": {
+    "l1": "npc.doorman",
+    "l_s": "npc.doorman",
+    "l_e1": "npc.plumber_visitor",
+    "l_l": "npc.doorman",
+    "l_e2": "npc.plumber_visitor",
+    "l_end": "npc.plumber_visitor"
+   }
+  },
+  "dlg.enc_ghost_sign_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_ghost_sign_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_hat_wind_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_hat_wind_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_hat_wind_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_high_line_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_high_line_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_lost_shoe_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_lost_shoe_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_overdue_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_overdue_2": {
+   "to": {
+    "l1": "npc.librarian",
+    "l_b": "npc.librarian",
+    "l_k": "npc.librarian",
+    "l_e": "npc.atlas_thief"
+   }
+  },
+  "dlg.enc_ring_grate_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_ring_grate_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_runaway_cab_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_served_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_served_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_side_of_beef_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_side_of_beef_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_strobe_kit_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_strobe_kit_2": {
+   "to": {
+    "l1": "npc.photo_assistant",
+    "l2": "npc.fashion_photographer"
+   }
+  },
+  "dlg.enc_tin_birds_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_tin_birds_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.enc_wrong_bag_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.enc_wrong_bag_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.ev_cart_fire_after": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.ev_mugging_after": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.ev_stoop_opera": {
+   "to": {
+    "l1": "npc.stoop_wife",
+    "l_a": "npc.stoop_husband",
+    "l_b": "npc.stoop_wife",
+    "l_c": "all",
+    "l_e": "all"
+   }
+  },
+  "dlg.m01_lobby": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.odessa_pruitt",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.odessa_pruitt",
+    "l6": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_offer": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.carl_mayhew",
+    "l4": "char.teddy_arce",
+    "l4b": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l_hard": "char.carl_mayhew",
+    "l_hard2": "char.teddy_arce",
+    "l_soft": "char.carl_mayhew",
+    "l_soft2": "char.teddy_arce",
+    "l_who": "char.teddy_arce",
+    "l_who2": "char.carl_mayhew",
+    "l_end": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_prow": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.carl_mayhew",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_stickup_after": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.odessa_pruitt",
+    "l1s": "char.teddy_arce",
+    "l2s": "char.odessa_pruitt",
+    "l3": "char.odessa_pruitt",
+    "l3s": "char.odessa_pruitt",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m01_walk_a": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.carl_mayhew"
+   }
+  },
+  "dlg.m01_walk_b": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.carl_mayhew"
+   }
+  },
+  "dlg.m01_walk_c": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m02_carmen_phone": {
+   "phone": true,
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carmen_arce",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.carmen_arce",
+    "l6": "char.teddy_arce"
+   }
+  },
+  "dlg.m02_hollis": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.walter_hollis",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.walter_hollis",
+    "l6": "char.teddy_arce",
+    "l7": "char.walter_hollis",
+    "l8": "char.teddy_arce"
+   }
+  },
+  "dlg.m02_movers_after": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.walter_hollis",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.m02_notice": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "all",
+    "l3": "all",
+    "l4": "char.bernard_ostrow",
+    "l5": "char.odessa_pruitt",
+    "l6": "char.bernard_ostrow",
+    "l7": "char.teddy_arce"
+   }
+  },
+  "dlg.m02_prentiss": {
+   "to": {
+    "l1": "all",
+    "l2": "char.vic_prentiss",
+    "l3": "char.teddy_arce",
+    "l4": "all",
+    "l5": "char.vic_prentiss",
+    "l6": "char.odessa_pruitt",
+    "l_take": "char.vic_prentiss",
+    "l_tell": "char.vic_prentiss",
+    "l_end": "char.teddy_arce"
+   }
+  },
+  "dlg.m03_delroy": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.delroy_tate",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l6": "char.teddy_arce",
+    "l7": "char.delroy_tate"
+   }
+  },
+  "dlg.m03_navarro": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.luis_navarro",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.luis_navarro",
+    "l6": "char.teddy_arce"
+   }
+  },
+  "dlg.m03_payout": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.delroy_tate",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m03_runner_caught": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "npc.fare_runner",
+    "l3": "npc.fare_runner"
+   }
+  },
+  "dlg.m04_augie": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l1w": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.augie_lomax",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l6": "char.teddy_arce"
+   }
+  },
+  "dlg.m04_baek_envelope": {
+   "to": {
+    "l1": "char.jung_ho_baek",
+    "l2": "char.hector_villalba",
+    "l3": "char.hector_villalba",
+    "l_in": "char.hector_villalba",
+    "l_in2": "char.teddy_arce",
+    "l_on": "char.hector_villalba",
+    "l_end": "char.teddy_arce"
+   }
+  },
+  "dlg.m04_brawl_after": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.jung_ho_baek",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m04_feld": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.sam_feld",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l6": "char.dwayne_little",
+    "l7": "char.teddy_arce"
+   }
+  },
+  "dlg.m05_bernard": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.bernard_ostrow",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m05_mayhew": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.m05_recognition": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self",
+    "l4": "self",
+    "l5": "self"
+   }
+  },
+  "dlg.m06_after_fight": {
+   "to": {
+    "l1": "char.tina_mercado",
+    "l2": "char.delphine_moore",
+    "l3": "char.tina_mercado"
+   }
+  },
+  "dlg.m06_claudette": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.claudette_bijou",
+    "l3": "char.delphine_moore",
+    "l4": "char.delphine_moore",
+    "l5": "char.claudette_bijou"
+   }
+  },
+  "dlg.m06_marcus_stairs": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.delphine_moore",
+    "l4": "char.marcus_teague",
+    "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m06_payout_table": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "all",
+    "l3": "all",
+    "l4": "char.delphine_moore",
+    "l5": "char.tina_mercado",
+    "l6": "char.delphine_moore",
+    "l7": "char.tina_mercado"
+   }
+  },
+  "dlg.m06_the_tax": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.delphine_moore",
+    "l_pay": "char.jimmy_brannock",
+    "l_read": "char.jimmy_brannock",
+    "l_read2": "char.delphine_moore",
+    "l_end": "char.delphine_moore"
+   }
+  },
+  "dlg.m07_carmen": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carmen_arce",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.carmen_arce",
+    "l6": "char.teddy_arce",
+    "l7": "char.carmen_arce",
+    "l8": "char.teddy_arce"
+   }
+  },
+  "dlg.m07_dinner_sideways": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.carmen_arce",
+    "l4": "all",
+    "l5": "char.teddy_arce",
+    "l6": "char.carmen_arce",
+    "l7": "all"
+   }
+  },
+  "dlg.m07_kearney": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.pat_kearney",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m07_notices": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "char.vic_prentiss",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m07_revolver": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.carl_mayhew",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m07_yes": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l_photo": "char.carl_mayhew",
+    "l_photo2": "char.teddy_arce",
+    "l_photo3": "char.teddy_arce",
+    "l_photo4": "char.carl_mayhew",
+    "l_yes": "char.carl_mayhew",
+    "l_money": "char.carl_mayhew",
+    "l_end": "char.teddy_arce"
+   }
+  },
+  "dlg.m08_rita": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.rita_haines",
+    "l3": "char.rita_haines",
+    "l4": "char.jimmy_brannock",
+    "l5": "char.delphine_moore",
+    "l6": "char.jimmy_brannock",
+    "l7": "char.delphine_moore",
+    "l8": "char.delphine_moore"
+   }
+  },
+  "dlg.m08_spotted": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.jimmy_brannock",
+    "l3": "self",
+    "l4": "char.delphine_moore"
+   }
+  },
+  "dlg.m08_stairwell": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.lonnie_gage"
+   }
+  },
+  "dlg.m08_tina": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.tina_mercado",
+    "l3": "char.delphine_moore",
+    "l4": "char.tina_mercado"
+   }
+  },
+  "dlg.m09_ambush": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "all",
+    "l4": "char.teddy_arce",
+    "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m09_concourse": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.teddy_arce",
+    "l2b": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "char.delphine_moore",
+    "l4b": "char.delphine_moore",
+    "l_give": "char.delphine_moore",
+    "l_give2": "char.teddy_arce",
+    "l_keep": "char.delphine_moore",
+    "l_keep2": "char.teddy_arce",
+    "l_end": "char.teddy_arce",
+    "l_end2": "char.delphine_moore"
+   }
+  },
+  "dlg.m09_earl": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.earl_poole",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l6": "char.teddy_arce"
+   }
+  },
+  "dlg.m09_envelope": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.delphine_moore",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l_count": "char.teddy_arce",
+    "l_trust": "char.teddy_arce",
+    "l_end": "char.delphine_moore",
+    "l_end2": "char.teddy_arce"
+   }
+  },
+  "dlg.m10_baek": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "char.jung_ho_baek",
+    "l5": "char.teddy_arce",
+    "l6": "char.teddy_arce"
+   }
+  },
+  "dlg.m10_count": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l1s": "char.teddy_arce",
+    "l1s2": "char.carl_mayhew",
+    "l2a": "char.teddy_arce",
+    "l2b": "char.carl_mayhew",
+    "l2c": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.m10_mayhew": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.m10_moretti": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.anna_moretti",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l_press": "char.anna_moretti",
+    "l_press2": "char.teddy_arce",
+    "l_slide": "char.anna_moretti",
+    "l_slide2": "char.teddy_arce",
+    "l_end": "char.teddy_arce",
+    "l_end2": "char.teddy_arce"
+   }
+  },
+  "dlg.m11_bauer": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.ray_bauer",
+    "l4": "char.delphine_moore",
+    "l5": "char.ray_bauer",
+    "l6": "char.delphine_moore"
+   }
+  },
+  "dlg.m11_marcus": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.marcus_teague",
+    "l3": "char.delphine_moore",
+    "l4": "char.marcus_teague",
+    "l5": "char.delphine_moore",
+    "l6": "char.marcus_teague"
+   }
+  },
+  "dlg.m11_rounds": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.rita_haines",
+    "l3": "char.delphine_moore",
+    "l4": "char.rita_haines",
+    "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m11_tina": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.tina_mercado",
+    "l3": "char.delphine_moore",
+    "l4": "char.tina_mercado",
+    "l5": "char.delphine_moore",
+    "l6": "char.lonnie_gage"
+   }
+  },
+  "dlg.m12_calloway": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.ruth_calloway",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l6": "char.teddy_arce",
+    "l7": "char.ruth_calloway",
+    "l8": "char.teddy_arce",
+    "l_wire": "char.ruth_calloway",
+    "l_wire2": "char.teddy_arce",
+    "l_burn": "char.ruth_calloway",
+    "l_burn2": "char.teddy_arce",
+    "l_end": "char.teddy_arce"
+   }
+  },
+  "dlg.m12_delphine_calloway": {
+   "to": {
+    "l0": "char.delphine_moore",
+    "l1": "char.ruth_calloway",
+    "l2": "char.delphine_moore",
+    "l3": "char.ruth_calloway",
+    "l4": "char.delphine_moore",
+    "l5": "char.ruth_calloway",
+    "l6": "char.delphine_moore"
+   }
+  },
+  "dlg.m13_earl": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.earl_poole",
+    "l4": "char.delphine_moore",
+    "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m13_ricky": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.ricky_vail",
+    "l3": "char.delphine_moore",
+    "l4": "char.ricky_vail",
+    "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m13_rita_prints": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.rita_haines",
+    "l3": "char.delphine_moore",
+    "l4": "char.rita_haines"
+   }
+  },
+  "dlg.m14_after": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.yiannis_doukas",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.m14_kallis": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.stavros_kallis",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m14_mayhew": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
+    "l4": "char.carl_mayhew",
+    "l5": "char.teddy_arce",
+    "l6": "char.carl_mayhew"
+   }
+  },
+  "dlg.m14_mayhew_list": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m14_yiannis": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.yiannis_doukas",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m15_ballroom": {
+   "to": {
+    "l1": "char.stavros_kallis",
+    "l2": "char.stavros_kallis",
+    "l3": "char.nick_varelas",
+    "l4": "char.stavros_kallis",
+    "l5": "char.stavros_kallis"
+   }
+  },
+  "dlg.m15_compressors": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.yiannis_doukas",
+    "l3": "char.nick_varelas",
+    "l4": "char.yiannis_doukas",
+    "l5": "char.nick_varelas",
+    "l6": "char.yiannis_doukas",
+    "l_str": "char.nick_varelas",
+    "l_end": "char.yiannis_doukas"
+   }
+  },
+  "dlg.m15_ice_house": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self"
+   }
+  },
+  "dlg.m15_teddy_at_door": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.teddy_arce",
+    "l3": "char.nick_varelas",
+    "l4": "char.teddy_arce",
+    "l5": "char.nick_varelas",
+    "l6": "char.teddy_arce",
+    "l7": "char.nick_varelas",
+    "l8": "char.teddy_arce"
+   }
+  },
+  "dlg.m16_baeks": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.nick_varelas",
+    "l3": "char.jung_ho_baek",
+    "l4": "char.nick_varelas",
+    "l_sell": "char.jung_ho_baek",
+    "l_sell2": "char.jung_ho_baek",
+    "l_wait": "char.jung_ho_baek",
+    "l_wait2": "char.nick_varelas",
+    "l_end": "char.jung_ho_baek"
+   }
+  },
+  "dlg.m16_eleni": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.eleni_varelas",
+    "l3": "char.nick_varelas"
+   }
+  },
+  "dlg.m16_kallis": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.stavros_kallis",
+    "l3": "char.nick_varelas",
+    "l4": "char.stavros_kallis"
+   }
+  },
+  "dlg.m16_lisle": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.nick_varelas",
+    "l3": "char.howard_lisle",
+    "l4": "char.nick_varelas",
+    "l5": "char.nick_varelas",
+    "l6": "self"
+   }
+  },
+  "dlg.m16_whitlock": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.gordon_whitlock",
+    "l3": "char.nick_varelas",
+    "l4": "char.nick_varelas",
+    "l5": "char.gordon_whitlock"
+   }
+  },
+  "dlg.m17_agent": {
+   "to": {
+    "l1": "npc.rental_agent",
+    "l2": "char.delphine_moore",
+    "l3": "npc.rental_agent",
+    "l4": "char.delphine_moore",
+    "l5": "npc.rental_agent"
+   }
+  },
+  "dlg.m17_eleni": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.eleni_varelas",
+    "l3": "char.nick_varelas",
+    "l4": "char.nick_varelas",
+    "l5": "char.eleni_varelas"
+   }
+  },
+  "dlg.m17_shop": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.delphine_moore",
+    "l3": "char.nick_varelas",
+    "l3b": "char.delphine_moore",
+    "l4": "char.delphine_moore",
+    "l5": "char.nick_varelas"
+   }
+  },
+  "dlg.m17_tina": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.tina_mercado",
+    "l3": "char.delphine_moore",
+    "l4": "char.tina_mercado"
+   }
+  },
+  "dlg.m17_two_bankers": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.nick_varelas",
+    "l3": "char.delphine_moore",
+    "l4": "char.nick_varelas",
+    "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m18_after": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.yiannis_doukas",
+    "l3": "char.teddy_arce",
+    "l4": "char.yiannis_doukas"
+   }
+  },
+  "dlg.m18_count": {
+   "to": {
+    "l1t": "char.nick_varelas",
+    "l2t": "char.nick_varelas",
+    "l1f": "char.nick_varelas",
+    "l1": "char.yiannis_doukas",
+    "l2": "char.nick_varelas"
+   }
+  },
+  "dlg.m18_delphine": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self"
+   }
+  },
+  "dlg.m18_negatives": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.delphine_moore",
+    "l3": "char.nick_varelas",
+    "l4": "char.delphine_moore",
+    "l5": "char.nick_varelas"
+   }
+  },
+  "dlg.m18_plan": {
+   "to": {
+    "l1": "all",
+    "l2": "char.yiannis_doukas",
+    "l3": "char.nick_varelas",
+    "l4": "char.yiannis_doukas",
+    "l5": "char.nick_varelas"
+   }
+  },
+  "dlg.m18_teddy": {
+   "to": {
+    "l1": "char.jimmy_brannock",
+    "l2": "char.jimmy_brannock",
+    "l3": "char.teddy_arce",
+    "l4": "char.jimmy_brannock"
+   }
+  },
+  "dlg.m19_gus": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.gus_wilkie",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.gus_wilkie",
+    "l_easy": "char.gus_wilkie",
+    "l_end": "char.teddy_arce"
+   }
+  },
+  "dlg.m19_heat": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m19_hollis": {
+   "to": {
+    "l1": "char.odessa_pruitt",
+    "l2": "char.teddy_arce",
+    "l3": "char.odessa_pruitt",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m19_wake": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "all",
+    "l5": "char.vic_prentiss",
+    "l6": "all"
+   }
+  },
+  "dlg.m20_eleni_call": {
+   "phone": true,
+   "to": {
+    "l1": "char.eleni_varelas",
+    "l2": "char.nick_varelas",
+    "l3": "char.eleni_varelas",
+    "l4": "char.nick_varelas"
+   }
+  },
+  "dlg.m20_eleni_note": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.eleni_varelas",
+    "l3": "char.nick_varelas"
+   }
+  },
+  "dlg.m20_marjorie": {
+   "to": {
+    "l1": "char.marjorie_kell",
+    "l2": "char.marjorie_kell",
+    "l3": "char.nick_varelas",
+    "l4": "char.nick_varelas",
+    "l5": "char.marjorie_kell",
+    "l6": "char.nick_varelas"
+   }
+  },
+  "dlg.m20_meeting": {
+   "to": {
+    "l1": "all",
+    "l2": "char.howard_lisle",
+    "l3": "all",
+    "l4": "char.howard_lisle",
+    "l5": "char.howard_lisle",
+    "l6": "char.dennis_wurtz",
+    "l7": "char.nick_varelas"
+   }
+  },
+  "dlg.m20_waiter": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.chop_house_waiter",
+    "l3": "char.nick_varelas",
+    "l4": "npc.chop_house_waiter"
+   }
+  },
+  "dlg.m20_washroom": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l_wash": "npc.office_lunch_crowd",
+    "l_mar": "npc.office_lunch_crowd",
+    "l_leg": "npc.office_lunch_crowd",
+    "l_leg2": "char.nick_varelas",
+    "l_end": "char.nick_varelas",
+    "l_end2": "npc.office_lunch_crowd"
+   }
+  },
+  "dlg.m21_bernard": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.bernard_ostrow",
+    "l4": "char.bernard_ostrow"
+   }
+  },
+  "dlg.m21_copy": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self",
+    "l4": "self"
+   }
+  },
+  "dlg.m21_delroy": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.delroy_tate",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m21_dinner": {
+   "to": {
+    "l1": "char.howard_lisle",
+    "l2": "char.nick_varelas",
+    "l3": "char.howard_lisle",
+    "l4": "char.nick_varelas",
+    "l5": "char.howard_lisle",
+    "l6": "char.nick_varelas",
+    "l7": "char.howard_lisle"
+   }
+  },
+  "dlg.m21_marjorie": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "char.marjorie_kell",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m21_plan": {
+   "to": {
+    "l0": "char.teddy_arce",
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.bernard_ostrow",
+    "l4": "char.teddy_arce",
+    "l5": "char.bernard_ostrow",
+    "l6": "char.teddy_arce",
+    "l7": "char.bernard_ostrow"
+   }
+  },
+  "dlg.m21_steal": {
+   "to": {
+    "l1": "self",
+    "l2": "self",
+    "l3": "self"
+   }
+  },
+  "dlg.m22_crowd": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.rita_haines",
+    "l3": "phone",
+    "l4": "char.rita_haines",
+    "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m22_lisle_call": {
+   "phone": true,
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.nick_varelas",
+    "l3": "char.howard_lisle",
+    "l4": "char.nick_varelas"
+   }
+  },
+  "dlg.m22_lobby_deals": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.nick_varelas",
+    "l2b": "char.nick_varelas",
+    "l3": "char.nick_varelas",
+    "l4": "char.nora_finch",
+    "l5": "self"
+   }
+  },
+  "dlg.m22_lobby_radio": {
+   "to": {
+    "l1": "all",
+    "l2": "all",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m22_mayhew": {
+   "to": {
+    "l1w": "char.teddy_arce",
+    "l2w": "char.carl_mayhew",
+    "l1b": "char.teddy_arce",
+    "l2b": "char.carl_mayhew",
+    "l0": "char.teddy_arce",
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew"
+   }
+  },
+  "dlg.m23_marcus": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.marcus_teague",
+    "l4": "char.delphine_moore"
+   }
+  },
+  "dlg.m23_mi_sook": {
+   "to": {
+    "l0a": "char.delphine_moore",
+    "l0b": "char.mi_sook_baek",
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.mi_sook_baek",
+    "l4": "char.delphine_moore",
+    "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m23_tina": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.tina_mercado",
+    "l4": "char.delphine_moore",
+    "l_forgive": "char.tina_mercado",
+    "l_confront": "char.tina_mercado",
+    "l_pay": "char.tina_mercado",
+    "l_end": "char.delphine_moore"
+   }
+  },
+  "dlg.m23_token_booth": {
+   "to": {
+    "l1": "npc.token_clerk",
+    "l2": "char.delphine_moore",
+    "l3": "self",
+    "l4": "char.delphine_moore",
+    "l5": "self"
+   }
+  },
+  "dlg.m24_augie": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.augie_lomax",
+    "l3": "char.nick_varelas",
+    "l4": "char.nick_varelas",
+    "l4b": "char.nick_varelas",
+    "l5": "char.augie_lomax"
+   }
+  },
+  "dlg.m24_calloway": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.nick_varelas",
+    "l3": "char.nick_varelas",
+    "l4": "char.ruth_calloway",
+    "l5": "char.nick_varelas",
+    "l_take": "char.ruth_calloway",
+    "l_take2": "char.nick_varelas",
+    "l_refuse": "char.ruth_calloway",
+    "l_refuse2": "char.nick_varelas",
+    "l_end": "char.ruth_calloway"
+   }
+  },
+  "dlg.m24_eleni": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.eleni_varelas",
+    "l3": "char.nick_varelas",
+    "l4t": "char.eleni_varelas",
+    "l4r": "char.eleni_varelas"
+   }
+  },
+  "dlg.m24_message": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.eleni_varelas",
+    "l3": "char.nick_varelas"
+   }
+  },
+  "dlg.m24_villalba": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.hector_villalba",
+    "l3": "char.nick_varelas",
+    "l4": "char.augie_lomax"
+   }
+  },
+  "dlg.m25_kearney": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.pat_kearney",
+    "l6": "char.teddy_arce"
+   }
+  },
+  "dlg.m25_the_car": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carl_mayhew",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l6": "char.carl_mayhew",
+    "l_go": "char.carl_mayhew",
+    "l_go2": "char.teddy_arce",
+    "l_cal": "char.carl_mayhew",
+    "l_cal2": "char.teddy_arce",
+    "l_cal3": "char.carl_mayhew",
+    "l_end": "char.carl_mayhew"
+   }
+  },
+  "dlg.m26_false_alarm": {
+   "to": {
+    "l1": "all",
+    "l1b": "npc.firefighter",
+    "l2": "all",
+    "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
+    "l4": "phone",
+    "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m26_prentiss": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.vic_prentiss",
+    "l3": "char.teddy_arce",
+    "l4": "char.vic_prentiss",
+    "l4b": "char.vic_prentiss",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.m26_rumour": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l4": "char.manny_soto",
+    "l5": "all"
+   }
+  },
+  "dlg.m27_brannock_key": {
+   "to": {
+    "l1": "char.jimmy_brannock",
+    "l2": "char.nick_varelas",
+    "l3": "char.jimmy_brannock",
+    "l4": "char.nick_varelas",
+    "l5": "char.jimmy_brannock"
+   }
+  },
+  "dlg.m27_locker": {
+   "phone": true,
+   "to": {
+    "l1": "char.claudette_bijou",
+    "l1b": "char.claudette_bijou",
+    "l2": "char.claudette_bijou",
+    "l3": "char.delphine_moore",
+    "l4": "char.claudette_bijou"
+   }
+  },
+  "dlg.m27_tina": {
+   "to": {
+    "l1s": "char.delphine_moore",
+    "l2s": "char.delphine_moore",
+    "l0p": "char.delphine_moore",
+    "l0t": "char.delphine_moore",
+    "l1g": "char.delphine_moore",
+    "l2g": "char.delphine_moore",
+    "l1": "char.tina_mercado"
+   }
+  },
+  "dlg.m27_wurtz_club": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.dennis_wurtz",
+    "l4": "char.delphine_moore",
+    "l_bauer": "char.dennis_wurtz",
+    "l_bauer2": "char.delphine_moore",
+    "l_nothing": "char.dennis_wurtz",
+    "l_nothing2": "char.delphine_moore",
+    "l_end": "char.rita_haines"
+   }
+  },
+  "dlg.m27_wurtz_showroom": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.nick_varelas",
+    "l3": "char.dennis_wurtz",
+    "l4": "char.dennis_wurtz"
+   }
+  },
+  "dlg.m28_lobby": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
+    "l4": "all"
+   }
+  },
+  "dlg.m28_operators": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.carmen_arce",
+    "l4": "char.delphine_moore"
+   }
+  },
+  "dlg.m28_owner": {
+   "to": {
+    "l1": "char.odessa_pruitt",
+    "l2": "char.nick_varelas",
+    "l3": "char.odessa_pruitt",
+    "l4": "char.nick_varelas",
+    "l_walk": "char.odessa_pruitt",
+    "l_walk2": "char.nick_varelas",
+    "l_leave": "char.odessa_pruitt",
+    "l_leave2": "char.nick_varelas",
+    "l_end": "all"
+   }
+  },
+  "dlg.m28_walk_a": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.odessa_pruitt",
+    "l4": "char.teddy_arce"
+   }
+  },
+  "dlg.m28_walk_b": {
+   "to": {
+    "l1": "all",
+    "l2": "char.teddy_arce",
+    "l3": "char.teddy_arce",
+    "l3b": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.odessa_pruitt"
+   }
+  },
+  "dlg.m29_choice": {
+   "to": {
+    "l1": "char.bernard_ostrow",
+    "l_b1": "char.bernard_ostrow",
+    "l_b2": "char.bernard_ostrow",
+    "l_b3": "char.bernard_ostrow",
+    "l_b4": "char.bernard_ostrow",
+    "l_b4b": "char.teddy_arce",
+    "l_end": "char.teddy_arce"
+   }
+  },
+  "dlg.m29_handover": {
+   "to": {
+    "l1a": "char.teddy_arce",
+    "l2a": "char.ruth_calloway",
+    "l3a": "char.teddy_arce",
+    "l4a": "char.teddy_arce",
+    "l1b": "char.odessa_pruitt",
+    "l2b": "char.nora_finch",
+    "l3b": "char.odessa_pruitt",
+    "l4b": "all",
+    "l1c": "char.teddy_arce",
+    "l2c": "char.howard_lisle",
+    "l3c": "char.teddy_arce",
+    "l1d": "char.gus_wilkie",
+    "l2d": "char.teddy_arce"
+   }
+  },
+  "dlg.m29_inventory": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2a": "char.teddy_arce",
+    "l2b": "char.teddy_arce",
+    "l2c": "char.teddy_arce",
+    "l2d": "char.teddy_arce",
+    "l2f": "char.teddy_arce",
+    "l2e": "char.teddy_arce",
+    "l2": "char.teddy_arce"
+   }
+  },
+  "dlg.m30_baeks": {
+   "to": {
+    "l1a": "char.nick_varelas",
+    "l1b": "char.nick_varelas",
+    "l_sign": "char.jung_ho_baek",
+    "l_no": "char.nick_varelas",
+    "l_end": "char.nick_varelas"
+   }
+  },
+  "dlg.m30_eleni": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.nick_varelas",
+    "l3": "char.eleni_varelas",
+    "l4": "char.nick_varelas"
+   }
+  },
+  "dlg.m30_odessa": {
+   "to": {
+    "l1": "char.odessa_pruitt",
+    "l2": "char.nick_varelas",
+    "l2w": "char.nick_varelas",
+    "l2l": "char.nick_varelas",
+    "l3": "char.odessa_pruitt",
+    "l4": "char.nick_varelas",
+    "l_sell": "char.odessa_pruitt",
+    "l_sellk": "char.nick_varelas",
+    "l_sell2": "char.nick_varelas",
+    "l_keep": "char.odessa_pruitt",
+    "l_keep2": "char.nick_varelas",
+    "l_give": "char.odessa_pruitt",
+    "l_give2": "char.nick_varelas",
+    "l_end": "char.odessa_pruitt"
+   }
+  },
+  "dlg.m31_count": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2a": "char.claudette_bijou",
+    "l2b": "char.claudette_bijou",
+    "l2c": "char.claudette_bijou",
+    "l3b": "char.claudette_bijou",
+    "l2": "char.delphine_moore"
+   }
+  },
+  "dlg.m31_kye": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.mi_sook_baek",
+    "l3": "char.delphine_moore",
+    "l1n": "char.delphine_moore",
+    "l2n": "char.mi_sook_baek",
+    "l3n": "char.delphine_moore"
+   }
+  },
+  "dlg.m31_lease": {
+   "to": {
+    "l0": "char.rita_haines",
+    "l0b": "char.rita_haines",
+    "l_shop_n": "char.delphine_moore",
+    "l_shop": "char.rita_haines",
+    "l_shop2": "char.rita_haines",
+    "l_club_n": "char.delphine_moore",
+    "l_club": "char.rita_haines",
+    "l_kye_n": "char.delphine_moore",
+    "l_kye": "char.rita_haines",
+    "l_end": "char.rita_haines"
+   }
+  },
+  "dlg.m31_twenty": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.lonnie_gage",
+    "l3": "char.lonnie_gage",
+    "l4": "char.claudette_bijou"
+   }
+  },
+  "dlg.m32_call": {
+   "to": {
+    "l1a": "char.nick_varelas",
+    "l1b": "char.nick_varelas",
+    "l1c": "char.nick_varelas",
+    "l1d": "char.nick_varelas",
+    "l2": "char.nick_varelas",
+    "l4s": "char.nick_varelas",
+    "l4n": "char.eleni_varelas",
+    "l4e": "char.nick_varelas",
+    "l4u": "char.nick_varelas",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.m32_prow": {
+   "to": {
+    "l1": "all",
+    "l2b": "all",
+    "l2c": "char.nick_varelas",
+    "l2wa": "all",
+    "l2wd": "all",
+    "l3b": "all",
+    "l3c": "all",
+    "l3e": "char.teddy_arce",
+    "l3f": "char.nick_varelas",
+    "l3g": "char.teddy_arce",
+    "l3h": "char.teddy_arce",
+    "l3i": "char.teddy_arce",
+    "l4a": "all",
+    "l4b": "all",
+    "l4c": "all",
+    "l4d": "all",
+    "l5a": "all",
+    "l5b": "all",
+    "l5c": "all",
+    "l5ta": "char.nick_varelas",
+    "l5tb": "char.nick_varelas",
+    "l5tc": "char.nick_varelas",
+    "l5td": "char.nick_varelas",
+    "l6a": "all",
+    "l6b": "all",
+    "l3": "all",
+    "l7a": "all",
+    "l7b": "all",
+    "l7c": "char.delphine_moore",
+    "l7d": "all"
+   }
+  },
+  "dlg.room_arden_back_stairs_boiler": {
+   "to": {
+    "l1": "npc.club_maid",
+    "l2": "npc.penn_porter"
+   }
+  },
+  "dlg.room_arden_back_stairs_bulb": {
+   "to": {
+    "l1": "npc.club_maid",
+    "l2": "npc.hotel_bellhop"
+   }
+  },
+  "dlg.room_arden_back_stairs_laundry": {
+   "to": {
+    "l1": "npc.hotel_bellhop",
+    "l2": "npc.club_maid",
+    "l3": "npc.hotel_bellhop"
+   }
+  },
+  "dlg.room_arden_back_stairs_smoke": {
+   "to": {
+    "l1": "npc.club_hatcheck",
+    "l2": "npc.club_waitress"
+   }
+  },
+  "dlg.room_arden_back_stairs_tips": {
+   "to": {
+    "l1": "npc.club_hatcheck",
+    "l2": "npc.club_waitress"
+   }
+  },
+  "dlg.room_arden_lobby_bags": {
+   "to": {
+    "l1": "npc.penn_porter",
+    "l2": "npc.hotel_bellhop"
+   }
+  },
+  "dlg.room_arden_lobby_bar_ice": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_arden_lobby_convention": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_arden_lobby_jukebox": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_arden_lobby_quiet_car": {
+   "to": {
+    "l1": "npc.club_waitress",
+    "l2": "npc.club_hatcheck"
+   }
+  },
+  "dlg.room_arden_lobby_shoes": {
+   "to": {
+    "l1": "npc.club_hatcheck",
+    "l2": "npc.club_waitress"
+   }
+  },
+  "dlg.room_corwin_floor11_ballgame": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_corwin_floor11_bathroom": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_corwin_floor11_his_radio": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_corwin_floor11_hotplate": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_corwin_floor11_movers": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_corwin_floor11_view": {
+   "to": {
+    "l1": "npc.sro_resident",
+    "l2": "npc.night_reader"
+   }
+  },
+  "dlg.room_corwin_lobby_crossword": {
+   "to": {
+    "l1": "npc.sro_resident",
+    "l2": "npc.night_reader",
+    "l3": "npc.sro_resident"
+   }
+  },
+  "dlg.room_corwin_lobby_elevator": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_corwin_lobby_fan": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_corwin_lobby_mail": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_corwin_lobby_paper": {
+   "to": {
+    "l1": "npc.night_reader",
+    "l2": "npc.sro_resident"
+   }
+  },
+  "dlg.room_corwin_lobby_sold": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.room_feld_loft_clock": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_feld_loft_cutter": {
+   "to": {
+    "l1": "npc.garment_pushboy",
+    "l2": "npc.garment_cutter"
+   }
+  },
+  "dlg.room_feld_loft_heat": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_feld_loft_hem": {
+   "to": {
+    "l1": "npc.garment_cutter",
+    "l2": "npc.fit_model"
+   }
+  },
+  "dlg.room_feld_loft_needles": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_feld_loft_radio": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.room_seoul_star_clasp": {
+   "to": {
+    "l1": "npc.importer",
+    "l2": "npc.wholesaler"
+   }
+  },
+  "dlg.room_seoul_star_delivery": {
+   "to": {
+    "l1": "npc.wholesaler",
+    "l2": "npc.truck_driver",
+    "l3": "npc.wholesaler"
+   }
+  },
+  "dlg.room_seoul_star_dozen": {
+   "to": {
+    "l1": "npc.importer",
+    "l2": "npc.wholesaler"
+   }
+  },
+  "dlg.room_seoul_star_sticker": {
+   "to": {
+    "l1": "npc.importer",
+    "l2": "npc.wholesaler"
+   }
+  },
+  "dlg.room_seoul_star_wigs": {
+   "to": {
+    "l1": "npc.wholesaler",
+    "l2": "npc.importer"
+   }
+  },
+  "dlg.side_brownout_relief_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_brownout_relief_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_bryant_brawl_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_bryant_brawl_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_bulldog_scoop_1": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "npc.truck_driver"
+   }
+  },
+  "dlg.side_bulldog_scoop_2": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.nora_finch"
+   }
+  },
+  "dlg.side_buyers_banquet_1": {
+   "to": {
+    "l1": "char.eleni_varelas",
+    "l2": "char.nick_varelas"
+   }
+  },
+  "dlg.side_buyers_banquet_2": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.trade_dinner_guest"
+   }
+  },
+  "dlg.side_buyers_banquet_3": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.hotel_bellhop"
+   }
+  },
+  "dlg.side_cardiac_fare_1": {
+   "to": {
+    "l1": "npc.cab_fare_businessman",
+    "l2": "npc.cab_fare_night_worker",
+    "l3": "npc.cab_fare_businessman"
+   }
+  },
+  "dlg.side_cardiac_fare_2": {
+   "to": {
+    "l1": "npc.cab_fare_night_worker",
+    "l2": "char.dr_osei",
+    "l_h": "char.dr_osei",
+    "l_f": "char.dr_osei",
+    "l_n": "char.dr_osei",
+    "l_e": "npc.cab_fare_night_worker"
+   }
+  },
+  "dlg.side_cart_racket_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_cart_racket_2": {
+   "to": {
+    "l1": "player",
+    "l_tell": "player",
+    "l_pay": "player",
+    "l_work": "player",
+    "l_end": "player"
+   }
+  },
+  "dlg.side_cart_racket_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_chop_list_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_chop_list_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_club_crisis_1": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "npc.club_waitress"
+   }
+  },
+  "dlg.side_club_crisis_2": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "npc.club_waitress"
+   }
+  },
+  "dlg.side_club_ious_1": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.side_collections_marked_1": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.ruth_calloway",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.side_collections_marked_2": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.anna_moretti"
+   }
+  },
+  "dlg.side_collections_marked_3": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_coop_thief_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_corner_pocket_1": {
+   "to": {
+    "l1": "npc.hotel_bar_regular",
+    "l2": "npc.arcade_patron"
+   }
+  },
+  "dlg.side_corner_pocket_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_desk_requests_1": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "npc.sro_resident"
+   }
+  },
+  "dlg.side_desk_requests_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_fence_wants_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_fence_wants_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_fight_door_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_fight_door_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_fight_door_3": {
+   "to": {
+    "l1": "char.augustus_kitt",
+    "l2": "char.nick_varelas"
+   }
+  },
+  "dlg.side_fire_escape_gardens_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_fire_escape_gardens_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_four_pianos_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_four_pianos_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_garden_runaway_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.side_garden_runaway_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_garment_rush_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_garment_rush_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_hack_fare": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_hack_license_1": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "npc.bank_teller",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.side_hack_license_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_hill_races_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_hill_races_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_hydrant_war_1": {
+   "to": {
+    "l1": "npc.penn_south_neighbor",
+    "l2": "npc.beat_cop"
+   }
+  },
+  "dlg.side_hydrant_war_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_insomnia_drives_1": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.side_insomnia_drives_2": {
+   "to": {
+    "l1": "self"
+   }
+  },
+  "dlg.side_last_train_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_last_train_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_locksmith_1": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.otto_krause"
+   }
+  },
+  "dlg.side_locksmith_2": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.side_locksmith_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_lost_tourists_1": {
+   "to": {
+    "l1": "player",
+    "l_r": "player",
+    "l_u": "player",
+    "l_w": "player",
+    "l_e": "player"
+   }
+  },
+  "dlg.side_lost_tourists_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_marquee_letters_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_marquee_letters_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_monte_1": {
+   "to": {
+    "l1": "player",
+    "l_p": "player",
+    "l_s": "player",
+    "l_w": "player",
+    "l_e": "player"
+   }
+  },
+  "dlg.side_monte_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_numbers_runner_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_october_corwin_open": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.odessa_pruitt",
+    "l3": "char.nick_varelas"
+   }
+  },
+  "dlg.side_october_corwin_sold": {
+   "to": {
+    "l1": "char.odessa_pruitt",
+    "l2": "char.nick_varelas",
+    "l3": "char.odessa_pruitt",
+    "l4": "char.nick_varelas"
+   }
+  },
+  "dlg.side_october_desk": {
+   "to": {
+    "l1a": "char.nick_varelas",
+    "l2a": "char.eleni_varelas",
+    "l1b": "char.nick_varelas",
+    "l2b": "char.eleni_varelas",
+    "l3": "char.nick_varelas",
+    "l4": "char.nick_varelas"
+   }
+  },
+  "dlg.side_october_desk_alone": {
+   "to": {
+    "l1s": "self",
+    "l2s": "self",
+    "l3s": "self"
+   }
+  },
+  "dlg.side_october_envelope": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.delphine_moore",
+    "l3": "char.rita_haines",
+    "l4a": "char.delphine_moore",
+    "l4b": "char.delphine_moore",
+    "l5": "char.rita_haines",
+    "l6": "char.delphine_moore",
+    "l_y": "char.rita_haines",
+    "l_y2": "char.delphine_moore",
+    "l_p": "char.claudette_bijou",
+    "l_p2": "char.delphine_moore",
+    "l7": "char.delphine_moore"
+   }
+  },
+  "dlg.side_october_envelope_end": {
+   "to": {
+    "l1": "self"
+   }
+  },
+  "dlg.side_october_reunion": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3a": "char.cornelius_ames",
+    "l3b": "char.cornelius_ames",
+    "l4": "char.teddy_arce",
+    "l_t": "char.cornelius_ames",
+    "l_t2": "char.teddy_arce",
+    "l_k": "char.cornelius_ames",
+    "l_k2": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l6a": "char.teddy_arce",
+    "l6b": "char.cornelius_ames",
+    "l6c": "char.cornelius_ames",
+    "l7": "all"
+   }
+  },
+  "dlg.side_october_reunion_end": {
+   "to": {
+    "l1": "all",
+    "l2a": "char.teddy_arce",
+    "l2b": "char.teddy_arce",
+    "l3": "char.odessa_pruitt"
+   }
+  },
+  "dlg.side_old_beat_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_old_beat_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_old_beat_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_otb_tips_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_otb_tips_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_otb_tips_3": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_own_business_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_own_business_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_passage_shops_1": {
+   "to": {
+    "l1": "self"
+   }
+  },
+  "dlg.side_passage_shops_2": {
+   "to": {
+    "l1": "self"
+   }
+  },
+  "dlg.side_permit_fight_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l_pop": "player",
+    "l_pop2": "player",
+    "l_permit": "player",
+    "l_old": "player",
+    "l_cash": "player",
+    "l_end": "player"
+   }
+  },
+  "dlg.side_permit_fight_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_permit_fight_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_pigeon_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_pigeon_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_pigeon_bands_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_pigeon_bands_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_platform_dip_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_postcards": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_practice_chair_1": {
+   "to": {
+    "l1": "char.tina_mercado",
+    "l2": "char.ezekiel_barber"
+   }
+  },
+  "dlg.side_practice_chair_2": {
+   "to": {
+    "l1": "char.ezekiel_barber",
+    "l2": "npc.hotel_bar_regular"
+   }
+  },
+  "dlg.side_practice_chair_grade": {
+   "to": {
+    "l_a": "char.tina_mercado",
+    "l_a2": "char.delphine_moore",
+    "l_b": "char.tina_mercado",
+    "l_b2": "char.ezekiel_barber",
+    "l_c": "char.tina_mercado",
+    "l_c2": "char.ezekiel_barber",
+    "l_end": "self"
+   }
+  },
+  "dlg.side_projectionist_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_purse_snatch_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_rent_day_1": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.eleni_varelas"
+   }
+  },
+  "dlg.side_rent_day_2": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "npc.sro_resident"
+   }
+  },
+  "dlg.side_rent_day_3": {
+   "to": {
+    "l1": "npc.sro_resident",
+    "l2": "char.nick_varelas",
+    "l3": "npc.sro_resident",
+    "l4": "char.nick_varelas",
+    "l5": "char.nick_varelas"
+   }
+  },
+  "dlg.side_rizo_147_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_rizo_147_2": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.rizo_147"
+   }
+  },
+  "dlg.side_runaway_rack_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_screening": {
+   "to": {
+    "l1": "char.albertine_cho",
+    "l2": "char.lou_ferraro",
+    "l_solo0": "player",
+    "l3": "all",
+    "l4": "char.harold_cho",
+    "l5": "char.pier17_detective",
+    "l6": "char.harold_cho",
+    "l7": "char.pier17_detective",
+    "l8": "self",
+    "l9": "char.lou_ferraro",
+    "l10": "char.albertine_cho",
+    "l11": "char.lou_ferraro",
+    "l_solo1": "player",
+    "l_solo2": "player"
+   }
+  },
+  "dlg.side_skip_board_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_skip_board_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_skip_board_3": {
+   "to": {
+    "l1": "npc.park_dealer",
+    "l2": "char.bondsman_rizzo",
+    "l3": "npc.park_dealer"
+   }
+  },
+  "dlg.side_stuck_elevator_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_stuck_elevator_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_stunt_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_stunt_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_sully_week_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_sully_week_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_sully_week_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_tar_beach_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_tar_beach_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_telegrams_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_the_lost_husband_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_the_lost_husband_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_three_am_phone_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_three_am_phone_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_ticker_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_vendor_tipsters_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_vendor_tipsters_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_vendor_tipsters_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_vito_again": {
+   "to": {
+    "l_t": "player",
+    "l_p": "player",
+    "l_w": "player",
+    "l_end": "player"
+   }
+  },
+  "dlg.side_wanted_1971_1": {
+   "to": {
+    "l1": "self"
+   }
+  },
+  "dlg.side_wanted_1971_2": {
+   "to": {
+    "l1": "self"
+   }
+  },
+  "dlg.side_water_tank_radio_1": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_water_tank_radio_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_weather_prophet_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player"
+   }
+  },
+  "dlg.side_weather_prophet_2": {
+   "to": {
+    "l1": "player"
+   }
+  },
+  "dlg.side_whispering_corner_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.side_whispering_corner_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_whispering_corner_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.sys_bail_d_n": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.delphine_moore",
+    "l3": "char.nick_varelas"
+   }
+  },
+  "dlg.sys_bail_d_t": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.delphine_moore",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.sys_bail_n_d": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.nick_varelas",
+    "l3": "char.delphine_moore"
+   }
+  },
+  "dlg.sys_bail_n_t": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.nick_varelas",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.sys_bail_t_d": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.teddy_arce",
+    "l3": "char.delphine_moore"
+   }
+  },
+  "dlg.sys_bail_t_n": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.teddy_arce",
+    "l3": "char.nick_varelas"
+   }
+  },
+  "dlg.sys_lawyer_d": {
+   "to": {
+    "l1": "char.delphine_moore",
+    "l2": "char.maureen_kehoe",
+    "l3": "char.delphine_moore"
+   }
+  },
+  "dlg.sys_lawyer_n": {
+   "to": {
+    "l1": "char.nick_varelas",
+    "l2": "char.maureen_kehoe",
+    "l3": "char.nick_varelas"
+   }
+  },
+  "dlg.sys_lawyer_t": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.maureen_kehoe",
+    "l3": "char.teddy_arce"
+   }
+  }
+ }
+}
