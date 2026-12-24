@@ -152,6 +152,7 @@ const memory = () => { try { return Math.round(mine().filter((q) => /chrom/i.tes
   const face = (x, z) => ev(([X, Z]) => { const T = window.__T74, P = T.player.pos, o = T.orbit; if (!o) return false; o.yaw = Math.atan2(-(X - P.x), -(Z - P.z)); o.pitch = -0.02; return true; }, [x, z]);
 
   try {
+    await p.addInitScript(() => { Element.prototype.requestPointerLock = async function () {}; }); // the headless browser floods a page that holds the mouse with move events: frames fall to a quarter and its memory grows without end (perf)
     await p.addInitScript((w) => { window.__pick = (B) => { const open = (b) => b.getAttribute('aria-disabled') !== 'true', nth = w.length === 1 && /^\d+$/.test(w[0]) ? +w[0] : 0; if (nth) { const o = B.map((b, i) => (open(b) ? i : -1)).filter((i) => i >= 0); return o[Math.min(o.length, nth) - 1] ?? -1; } const k = B.findIndex((b) => open(b) && w.some((q) => b.textContent.toLowerCase().includes(q))); return k >= 0 ? k : B.findIndex(open); }; }, (process.env.BOT_PICK ?? '').toLowerCase().split('|').filter(Boolean));
     const SAVE = process.env.BOT_SAVE ? JSON.parse(fs.readFileSync(process.env.BOT_SAVE, 'utf8')) : null;
     if (SAVE) { // the player's own browser store, as the game writes it (IdbSaveStore)
