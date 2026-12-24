@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_lobby_fan",
+  "context": "One lobby fan. Four chairs.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "stern",
+      "text": "You moved the fan.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "innocent",
+      "text": "The fan turned its head. I only sat where it looked.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

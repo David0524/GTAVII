@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_lobby_quiet_car",
+  "context": "Late. Voices drop when a car slows outside.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.club_hatcheck",
+      "emotion": "low",
+      "text": "Same car?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.club_waitress",
+      "emotion": "low",
+      "text": "Same car. Finish your drink like you didn't see it.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

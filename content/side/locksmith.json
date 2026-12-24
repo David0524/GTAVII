@@ -43,8 +43,8 @@
     {
       "id": "o5",
       "type": "goto",
-      "text": "Back to Krause Hardware, W 30th",
-      "to": "W 30th St & 9th Ave",
+      "text": "Back to Krause Hardware, 31st & Sixth",
+      "to": "W 31st St & 6th Ave",
       "radius": 20
     },
     {

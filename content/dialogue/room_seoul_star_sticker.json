@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_seoul_star_sticker",
+  "context": "Low voices by the shelves. A look at the door first.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "low",
+      "text": "They come to you, too? Fridays?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.importer",
+      "emotion": "low",
+      "text": "Every shop on the block. Same man. Same pencil.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

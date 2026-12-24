@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_next_the_club",
+  "context": "The day after 'The Club'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "Three fellas went down like laundry.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_husband",
+      "emotion": "plain",
+      "text": "And you saw nothing.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.stoop_wife",
+      "emotion": "plain",
+      "text": "I saw nothing very clearly.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

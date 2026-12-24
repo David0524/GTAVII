@@ -1,0 +1,35 @@
+{
+  "id": "dlg.room_seoul_star_delivery",
+  "context": "A driver with cartons and nowhere to put them.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "tired",
+      "text": "Sixteen cartons of hair. I had to explain it at the bridge.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.wholesaler",
+      "emotion": "amused",
+      "text": "What did they say?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.truck_driver",
+      "emotion": "dry",
+      "text": "They wanted to see one on me.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

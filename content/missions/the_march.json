@@ -74,7 +74,7 @@
       "targets": [
         {
           "archetype": "npc.prentiss_mover",
-          "count": 4
+          "count": 3
         }
       ],
       "nonLethalAllowed": true,
@@ -83,7 +83,7 @@
       "note": "Crowd fight on Broadway; marchers help. Odessa is essential. Cops among the targets are ordinary killable police (heat only).",
       "waves": [
         2,
-        2
+        1
       ],
       "place": "here"
     },

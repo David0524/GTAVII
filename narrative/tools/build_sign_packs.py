@@ -448,6 +448,78 @@ ONE GROSS ONLY|novelty importer|144. THAT'S A GROSS. DON'T ASK FOR 12
 PAPER MOONRISE|lanterns, paper goods|FOLDS FLAT. SO DO WE IN AUGUST
 SQUEAK & SONS|rubber novelties|YES, THEY ALL SQUEAK
 '''
+# Broadway and Seventh Ave round Times Square, sidewalk to roof (oversight, 24 Dec). kind lines have one field.
+# id | sign lines | small print or window card | look
+SQUARE = '''
+theater
+the_solitaire|SOLITAIRE|LOGE SEATS $3 · BRING A SWEATER|1920s palace, vertical sign with chaser bulbs, wide canopy
+the_marigold|MARIGOLD|FIRST RUN · FIRST TWELVE ROWS CLOSED|gold sheet metal, half the bulbs out
+the_bellwether|BELLWETHER|RESERVED SEATS · RESERVED STAFF|white porcelain, red script, the cleanest front here
+the_little_encore|LITTLE ENCORE|ART FILMS · ACTUAL ART IN LOBBY|small black glass front, white letters
+film
+the_man_from_the_ninth_floor|THE MAN FROM FLOOR NINE|He took the stairs. They took the elevator.|thriller, blue and black
+dynamite_in_d_minor|DYNAMITE IN D MINOR|The last note is loud.|crime, brass section in silhouette
+the_ferry_to_nowhere|FERRY TO NOWHERE|Five hundred aboard. One lifejacket.|disaster, big painted wave
+my_aunt_the_getaway|MY AUNT THE GETAWAY|She drives at one speed: gone.|comedy, yellow, a woman of seventy at the wheel
+eleven_angry_cousins|ELEVEN ANGRY COUSINS|The wedding is over. The bill is not.|crime, a long dinner table
+the_senator_is_asleep|THE SENATOR IS ASLEEP|Do not wake him. Do not let him talk.|political thriller, a lamp and a phone
+snow_on_the_parkway|SNOW ON THE PARKWAY|Two strangers. One heater.|romance, soft white, needs a handkerchief
+mister_tremont|MISTER TREMONT|He owes nobody. He's collecting.|action, a man in a long leather coat, uptown roofs
+the_lizard_was_innocent|LIZARD WAS INNOCENT|The people were not.|monster, courtroom sketch style
+intermission_for_murder|INTERMISSION FOR MURDER|Popcorn. Scream. Popcorn.|mystery, theater curtain
+blade
+sirloin_lane|STEAKS|SIRLOIN LANE · $1.89 WITH POTATO|red neon, a flame that flickers in two steps
+night_owl_drugs|DRUGS|OPEN ALL NIGHT · SO ARE YOU|green neon, white rim
+hotel_tremaine|HOTEL|TREMAINE · 200 ROOMS · 90 BATHS|red neon, the T stays dark
+dance_hall|DANCING|THE BALLROOM LOFT · ADULTS · 2ND FLOOR|pink neon, two shoes that trade places
+billiards|BILLIARDS|THREE FLIGHTS UP · WORTH TWO|blue neon, one white ball
+orange_drink|COLD DRINKS|THE ORANGE HOUR · 25¢|orange bulbs, a glass that fills in four steps
+chop_house|CHOPS|DELANCEY'S OTHER BROTHER|amber neon, 1940s script
+bar_sign|BAR|THE UNDERSTUDY · ACTORS SERVED LAST|plain red neon, BAR only
+wigs_sign|WIGS|TOP OF THE HEAD · 2ND FLOOR|painted sheet metal, a hatbox shape
+passport_sign|PASSPORTS|PHOTOS WHILE YOU REGRET IT|yellow painted board, black letters
+locksmith_sign|KEYS|LOCKED OUT? SO WAS THE BURGLAR|painted sheet metal key, one tooth missing
+roof sign
+moribund_oil|MORIBUND OIL/WE'RE NOT OUT|roof frame, about 14 x 6 m|a red lamp over the last word; on alternate weeks it reads WE'RE OUT
+ambletrak_roof|AMBLETRAK/IT GETS THERE|roof frame, about 16 x 6 m|a train of white bulbs crosses, stops halfway, goes on
+crony_roof|OLD CRONY BOURBON/YOU KNOW A GUY|roof frame, about 12 x 9 m|amber glass, a bulb bottle that pours for six seconds
+pepup_roof|PEP-UP COLA/SIT DOWN LATER|roof frame, about 12 x 8 m|red and white, a bottle cap that spins
+painted wall
+furnished_rooms|FURNISHED ROOMS/HOT WATER/BY APPOINTMENT|ghost, 1930s|white on brown brick
+gents_hats|GENTS' HATS/BLOCKED WHILE YOU WAIT/BAREHEADED|ghost, 1920s|black shadow letters
+vaudeville|VAUDEVILLE/12 ACTS/8 OF THEM GOOD|ghost, 1910s|only the first line still reads from the street
+scenery|HARGREAVE SCENERY CO./CASTLES · FORESTS/PARLORS TO LET|faded, 1940s|blue ground, white block letters
+costume|ROUNDTREE COSTUME/KINGS, MAIDS, BEARS/2 DAY RENTAL|faded, 1950s|a crown over the first line
+dance_studio|LEARN TO TAP/ADULT CLASSES/DOWNSTAIRS HAS ASKED/US TO STOP|fresh paint|red on cream
+piano_wall|PIANOS/TUNED · MOVED/MOVED AGAIN|faded, 1940s|cream letters, a keyboard along the bottom
+second floor window
+agent_window|SID LOWENTHAL · THEATRICAL AGENT|DON'T CALL HIM. HE MEANS IT|gold leaf on glass, two letters gone
+voice_window|MADAME ORLOVA · VOICE|FROM THE DIAPHRAGM. NOT FROM THE NOSE|black paint, neat hand
+sheet_music_window|FLATTED FIFTH · SHEET MUSIC|TRANSPOSED WHILE YOU HUM|painted staff across three windows
+karate_window|IRON SLIPPER KARATE|FIRST LESSON FREE. FIRST FALL TOO|red letters, a bare foot
+tailor_window|QUICK CHANGE TAILOR|PANTS PRESSED WHILE YOU HIDE|white letters, a paper screen behind
+palm_window|SISTER ODESSA · READINGS|SHE KNEW YOU'D LOOK UP|red bulb in the window, a painted palm
+answering_window|STAGE DOOR ANSWERING SERVICE|NOBODY CALLED. SORRY|small gold letters
+print_window|HEADLINE JOB PRINTING|YOUR NAME IN A HEADLINE, 75¢|wood type, black and red
+dubbing_window|TWO TONGUES DUBBING|LIPS STOP. WORDS DON'T|white letters, a film strip painted round the glass
+shop front
+souvenir|BIG APPLESAUCE GIFTS|LIBERTY, 6 SIZES. ALL LEAN|crowded window, pennants, snow globes
+luggage|ONE WAY LUGGAGE|LEAVING SALE. WHO ISN'T|cases stacked to the ceiling
+tickets|NOSEBLEED TICKETS|TWO ON THE AISLE. WHICH SHOW?|a booth, chalkboard of shows
+novelties|SNEEZE & SONS NOVELTIES|RUBBER CHICKEN 79¢. FRESH|masks, card tricks, whoopee cushions
+newspapers|OUT OF TOWN PAPERS|YOUR HOMETOWN. STILL THERE|racks to the curb, one bare bulb
+shirts|COLLAR & HOLLER|LOUD, LOUDER, FINAL SALE|wide collars on headless forms
+cameras|FLASH IN THE PAN|IF IT'S IN THE WINDOW, IT WORKED|price cards on every camera
+nuts|HOT CASHEW HARRIET|SHE ROASTS. YOU PAY|copper kettle in the window, steam
+records|SPIN CYCLE RECORDS|NOW PLAYING: TOO LOUD|speaker over the door
+books|BACK ROOM BOOKS|ADULTS ONLY. THE FRONT IS COOKBOOKS|painted-over glass, a plain card
+juice_stand|THE LONG STRAW|COCONUT 30¢. NO COCONUTS SEEN|a counter open to the street, paper palm trees
+wall poster
+lost_dog_act|MISSING: ONE DOG ACT/4 POODLES, 1 LADDER/ASK AT STAGE DOOR|hand-lettered, taped|on hoardings and stage doors
+revival_bill|THE BUTLER'S OTHER WIFE/A PLAY IN THREE ACTS/STAY FOR TWO|two-color window card|on hoardings
+wrestling_bill|WRESTLING/THE DENTIST VS. BIG MERCY/NO TEETH PULLED|red and yellow block print|in rows of four
+audition_bill|DANCERS WANTED, 25 AND UP/BRING SHOES/WE HAVE NO SHOES|typed, tacked|by the loft stairs
+'''
 def rows(s, n):
     out = []
     for l in s.strip().splitlines():
@@ -487,7 +559,15 @@ for l in FIFTH.strip().split('\n'):
     if len(p) == 1: st = l; continue
     fifth.append(dict(id='shopsign.' + re.sub(r'[^a-z0-9]+', '_', p[0].lower().replace("'", '')).strip('_'), sign=p[0], trade=p[1], street=st, window=p[2]))
 
+square, kd = [], None
+BAND = {'theater': 'marquee and vertical sign', 'film': 'marquee face and one-sheet', 'blade': 'second to fourth floor, hung over the sidewalk', 'roof sign': 'roof', 'painted wall': 'upper side wall',
+        'second floor window': 'second and third floor glass', 'shop front': 'sidewalk to the first cornice', 'wall poster': 'hoardings, doors and boarded fronts'}
+for r in rows(SQUARE, 4):
+    if isinstance(r, str): kd = r; continue
+    square.append(dict(id='square.' + r[0], kind=kd, height=BAND[kd], text=r[1].split('/'), small=r[2], look=r[3]))
+
 OUT = {
+ 'signs_times_square.json': dict(_note=NOTE + 'Broadway and Seventh Ave round Times Square, sidewalk to roof; add to signs_deuce.json and the three giant signs in times_square.json. Sorted by `kind`; `height` is where on a front that kind belongs. `text`: sign lines, first largest. `small`: the marquee board, poster line, window card or, for roof signs, walls and posters, the size or the age and make. Which building carries which sign is the exteriors team\'s choice. A film goes on one marquee only.', signs=square),
  'signs_fifth.json': dict(_note=NOTE + 'Fifth and Madison Aves and E 31st St. `sign` is the name over the shop, 16 characters or fewer; `window` is a small card in the window. The department store from Fifth to Madison, 34th to 35th, is B. Alderman & Co. (brands.json).', shops=fifth),
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
  'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small.', shops=garment),
@@ -522,8 +602,14 @@ for p in papers:
     if p['room'] not in rooms and p['room'] not in places: err.append(f"room unknown: {p['room']}")
     err += [f"paper line long: {l}" for l in p['text'] if len(l) > 44]
     err += [f'two lines run together: {l}' for l in p['text'] if re.search(r'\d/\d', l) and not re.search(r'1/5|6/26/74', l)]
+old = {x['title'] for x in films} | {l for x in load('content/wall_ads.json')['ads'] for l in x['text'][1:]} | {n.upper() for n in names}
+LIM = {'theater': 14, 'film': 24, 'blade': 12, 'roof sign': 20, 'painted wall': 24, 'second floor window': 34, 'shop front': 24, 'wall poster': 28}
+err += [f"square line long: {l}" for x in square for l in x['text'] if len(l) > LIM[x['kind']]] + [f"square small long: {x['small']}" for x in square if len(x['small']) > 44]
+err += [f"square repeats: {l}" for x in square for l in x['text'] + [x['small']] if l in old]
+sq = [x['id'] for x in square]; err += [f'id used twice: {i}' for i in set(sq) if sq.count(i) > 1]
+err += [f"square marquee will not fit: {l}" for x in square if x['kind'] == 'film' for l in x['text'] if re.search(r"[^A-Z0-9'&. -]", l)]
 for e in err: print('  !', e)
-print(f'sign packs: {len(shops)} street names, {len(garment)} Garment Center names, {len(films)} films, {len(marq)} marquees, {len(houses)} new houses, {len(messages)} messages, {len(deuce)} Deuce storefronts, {len(papers)} papers; {len(err)} errors')
+print(f'sign packs: {len(shops)} street names, {len(garment)} Garment Center names, {len(films)} films, {len(marq)} marquees, {len(houses)} new houses, {len(messages)} messages, {len(deuce)} Deuce storefronts, {len(papers)} papers, {len(square)} Times Square signs; {len(err)} errors')
 if '--check' not in sys.argv and not err:
     for f, d in OUT.items():
         with open(os.path.join(ROOT, 'content', f), 'w') as h: json.dump(d, h, ensure_ascii=False, indent=2); h.write('\n')

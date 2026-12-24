@@ -21,7 +21,7 @@
     {
       "id": "o2",
       "type": "enter_interior",
-      "text": "Down to the platform",
+      "text": "Penn Station's platform, 33rd & Eighth",
       "marker": "interior.penn_ind_platform"
     },
     {

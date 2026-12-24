@@ -12,13 +12,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Rooftop block near W 36th & 9th",
-      "to": "W 36th St & 9th Ave",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "Hear the voice and the first clue",
@@ -26,17 +19,11 @@
       "place": "W 36th St & 9th Ave"
     },
     {
-      "id": "o3",
-      "type": "enter_interior",
-      "text": "Up to the roof",
-      "marker": "interior.pigeon_roof"
-    },
-    {
       "id": "o4",
       "type": "dialogue",
-      "text": "Meet the man in the tank",
+      "text": "Talk to the man from the water tank",
       "script": "dlg.side_water_tank_radio_2",
-      "place": "interior.pigeon_roof"
+      "place": "W 36th St & 9th Ave"
     }
   ],
   "fail": [],

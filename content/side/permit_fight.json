@@ -13,13 +13,6 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Herald Sq: two carts, one corner",
-      "to": "W 34th St & 6th Ave",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "Settle it: permit, seniority or cash",
