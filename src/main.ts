@@ -181,6 +181,7 @@ async function main() {
   if (params.has('bounce')) atmosphere.bounceK = Number(params.get('bounce')) || 0; // ?bounce=0: the street-bounce fill off, for A/B
   // sky IBL: opt-in until verified against the look target; ?env=<intensity> (the raw sky is ~20x brighter than the fill)
   if (params.get('sky') !== 'analytic') { atmosphere.enableHdri(`${import.meta.env.BASE_URL}textures/sky/`, quality.name === 'low' && params.get('texcap') !== '0' ? 'low/' : ''); if (params.has('skyknee')) atmosphere.hdri!.knee = Number(params.get('skyknee')); } // ?sky=analytic: the old sky, for A/B
+  if (params.get('daylook') === '1') atmosphere.noonOpen = 1.8;
   atmosphere.envEnabled = params.has('env') && params.get('env') !== '0';
   if (atmosphere.envEnabled) atmosphere.envIntensity = Number(params.get('env')) || 0.05;
   // sun shadows: cascades with cached far ones (Ultra 4×4096 to 800 m, High 3 to 600 m, Medium 2 to 320 m); ?csm=0 = the old single 160 m map
@@ -237,7 +238,7 @@ async function main() {
   // vegetation 3: the parks' acorn globes join the field (kind 2, dim and warm), after the street lamps so lamp ids
   // (lampSpots' exclusion) are unchanged; Parks or vegetation's ParkDressing draws the fixtures themselves
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
-  setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps]));
+  setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps])); if (gi) gi.lamps = [...streetLights.userData.lamps, ...parkLamps];
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);

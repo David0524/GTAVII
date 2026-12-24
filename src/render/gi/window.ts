@@ -189,6 +189,19 @@ export function eyeStops(tex: Uint8Array, open: Uint8Array, at: Place, points: n
   }
   return n && sky > 1e-4 ? Math.min(max, Math.max(0, 1.2 * Math.log2((0.75 * sky) / Math.max(a / n, 1e-4)))) : 0;
 }
+/**
+ * How far the eye opens at night, in stops: from the light on the ground along the view, the live lamps included (the volume holds only their bounce), so a lit
+ * street stays as it is and a dark park or side street opens up, `max` at most. `lamps` are lampField.ts's, `k` their intensity; the falloff is lampLight.ts's.
+ */
+export function nightStops(tex: Uint8Array, at: Place, points: number[][], lamps: { x: number; y: number; z: number; kind: number }[], k: number, max = 1.5): number {
+  const B = BOXES.near, f = footprint(at, 'near'); let sum = 0, n = 0;
+  for (const [x, , z] of points) {
+    if (x < f[0] || x > f[2] || z < f[1] || z > f[3]) continue; const g = sampleGround(tex, B, x, z), c = sampleBox(tex, B, x, 0.5, z, [0, 1, 0]); let E = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+    for (const l of lamps) { const dx = l.x - x, dz = l.z - z, R = l.kind === 2 ? 10 : 20; if (dx * dx + dz * dz > R * R) continue; const h = Math.max(0.5, l.y - g), d2 = dx * dx + dz * dz + h * h, c2 = (h * h) / d2, w = Math.max(0, 1 - (d2 / (R * R)) ** 2) ** 2; E += (k * (l.kind === 2 ? 0.1 * (0.5 + 0.5 * c2) : 0.05 + 0.95 * c2) * Math.sqrt(c2) * w) / d2; }
+    sum += Math.log2(Math.max(E, 1e-3)); n++;
+  }
+  return n ? Math.min(max, Math.max(0, 0.8 * (Math.log2(0.2) - sum / n))) : 0;
+}
 /** the boxes' footprints [x0, z0, x1, z1] between their outer probes */
 export const footprint = (at: Place, n: BoxName): [number, number, number, number] => { const b = BOXES[n], c = b.cell[0], [i, k] = at[n]; return [(i + 0.5) * c, (k + 0.5) * c, (i + b.dims[0] - 0.5) * c, (k + b.dims[2] - 0.5) * c]; };
 /**
