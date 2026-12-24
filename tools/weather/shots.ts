@@ -86,6 +86,7 @@ const run = async (states: string[]) => {
     if (opt.slide) await p.evaluate(`window.__T74.cloudSlide.set(${+opt.slide.split(',')[i] || 0}, 0)`); // cloud shadows: metres of drift, one per state
     if (!have && i) { console.log('this build has no weather handle: one state a page'); break; }
     if (opt.eval && !i) await p.evaluate(opt.eval); // a debugging switch, before the first picture
+    if (opt.strike) await p.evaluate(`(() => { const s = window.__T74.storm, d = ${+opt.strike.split(',')[i] || 0}; if (!d) { s.hold = null; s.strike = null; s.flash = 0; return; } const k = s.make(7 + ${i}); k.distance = d; k.ground = ${(opt.bolt ?? '').split(',')[i] === '1'}; const e = window.__T74.camera.matrixWorld.elements; k.bearing = Math.atan2(-e[10], -e[8]) + 0.35; s.hold = k; })()`); // a strike held at its first instant, this many metres off in front
     // the sky eases in over ~3 s of game time, at most 0.25 s a frame
     await frames(i ? 60 : 4);
     // --wait=taxi|clear|-,...: one a state. Nothing is placed: it waits for the traffic to do it, four minutes at most

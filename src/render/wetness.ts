@@ -90,7 +90,7 @@ export function skySheen(water: any): any {
     const c: any = vec3(0).toVar();
     If(wetU.wet.greaterThan(0.001).and(wetU.ssr.lessThan(0.5)), () => {
       const v: any = normalize(cameraPosition.sub(positionWorld));
-      c.assign(vec3(wetU.sky as any).mul(waterFresnel(v.y, mix(float(0.55), float(0.05), water.y))).mul(water.x.mul(water.z).mul(0.5).add(water.y.mul(0.3))).mul(0.4));
+      c.assign(vec3(wetU.sky as any).mul(waterFresnel(v.y, mix(float(0.42), float(0.05), water.y))).mul(water.x.mul(water.z).mul(0.6).add(water.y.mul(0.3))).mul(0.65));
     });
     return c;
   })();
