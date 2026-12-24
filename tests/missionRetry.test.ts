@@ -85,3 +85,10 @@ test('an office on the eleventh floor is not entered in the street lobby: up fir
   const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [{ id: 'interior.o', name: 'Law office' }] as never, new Map()); rt.begin(def); for (let t = 0; t < 6; t++) rt.update(0.5);
   assert.equal(rt.active?.idx, 0, 'the lobby is not the office'); assert.match(hud.at(-1)!, /^Go up to/); p.y = 60; rt.update(0.5); rt.update(0.5); assert.ok((rt.active?.idx ?? 9) > 0, 'upstairs it is done');
 });
+
+test('the room a step is played in is wanted, not only the building: its locked door opens (the records in M21)', () => {
+  const def = { id: 'm', title: 'M', number: 21, start: { type: 'talk' }, objectives: [{ id: 'a', type: 'enter_interior', marker: 'interior.o', text: 'in' }, { id: 'c', type: 'wait', seconds: 90, place: 'interior.o', room: 'interior.records', text: 'c' }, { id: 'd', type: 'wait', seconds: 9, text: 'd' }] } as unknown as MissionDef;
+  const host = { player: () => ({ x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-08-06' }), state: () => ({ act: 2, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {} } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); assert.equal(rt.cellWanted, null);
+  rt.begin(def); assert.equal(rt.cellWanted, 'interior.records'); rt.begin(def, 1); assert.equal(rt.cellWanted, 'interior.records'); rt.begin(def, 2); assert.equal(rt.cellWanted, null);
+});
