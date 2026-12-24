@@ -27,14 +27,17 @@ try {
   await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
   await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`);
   const frames = async (n: number) => { const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames >= ${n0 + n}`); };
+  // WebGPU: every pipeline the game asked for has come back from the GPU. The game's own count forgets one after 15 s, and the ground's
+  // takes minutes on a software GPU: a picture taken before then has no street in it
+  const compiled = async () => { if (!gpu) return; const t0 = Date.now(); let quiet = 0; while (Date.now() - t0 < 1_500_000 && quiet < 3) { const w = await p.evaluate('__wgpu.async.filter((a) => a[2] === -1).map((a) => a[3])') as string[], put = await p.evaluate('window.__T74.builds?.skipped ?? 0') as number; quiet = w.length || put ? 0 : quiet + 1; if (opt.v) console.log(at(), 'compiling', w.length, w.slice(0, 4).join(' | ').slice(0, 160), 'put off', put); await p.waitForTimeout(quiet ? 3000 : 15000); } console.log(at(), quiet < 3 ? 'STILL COMPILING after 25 minutes' : 'all shaders in'); };
   const settle = async () => { await p.evaluate('Promise.race([window.__T74.whenIdle(), new Promise((r) => setTimeout(r, 200000))])'); await p.waitForFunction(`!(window.__T74.links?.pending?.() ?? window.__T74.links?.stats?.pending)`, undefined, { timeout: 120_000 }).catch(() => console.log('links still pending')); };
-  await settle(); await p.waitForTimeout(6000); console.log(at(), 'city in');
+  await settle(); await p.waitForTimeout(6000); console.log(at(), 'city in'); await compiled();
   for (const [i, st] of states.entries()) {
     const [view, time = '12:30', weather = 'clear'] = st.split('@'), name = `${view}_${time.replace(':', '')}_${weather}`;
     if (i) { await p.evaluate(`{ const T = window.__T74; T.setTime('${time}'); T.worldClock.weather = '${weather}'; T.setCamera(${poseOf(view)}) }`); await settle(); }
     await p.evaluate(`{ const w = window.__T74.weather; if (w) { w.pinRain = ${weather === 'rain' ? 0.6 : 0}; w.pinWet = ${weather === 'rain' ? 1 : 0}; } }`);
     await frames(!i ? 6 : states[i - 1].split('@').slice(1).join() === st.split('@').slice(1).join() ? 12 : 40); await settle();
-    await p.setViewportSize({ width: W, height: H }); await p.waitForFunction('window.__T74.renderer.domElement.width > 192'); await frames(3); await settle(); await frames(2);
+    await p.setViewportSize({ width: W, height: H }); await p.waitForFunction('window.__T74.renderer.domElement.width > 192'); await frames(3); await settle(); await compiled(); await frames(2);
     const info = await p.evaluate(async () => {
       const T = (window as any).__T74, R = T.renderer, B = R.backend, names: Record<string, number> = {}, d = B.draw;
       const until = (n: number) => new Promise<void>((r) => { const t = () => (T.drawnFrames >= n ? r() : requestAnimationFrame(t)); t(); });
