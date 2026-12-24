@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_hp_twoam",
+  "volume": {
+    "at": "W 33rd St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "01:00",
+      "04:00"
+    ],
+    "weather": [
+      "any"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_hp_twoam",
+      "at": "W 33rd St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

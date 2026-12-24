@@ -57,7 +57,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M11 o7 | interior.arden_back_stairs † | marcus_teague: slot `back_stairs_a`, stand |  |
 | M12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit | cut.m12_lunch_counter |
 | M12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand |  |
-| M13 o2 | loc.poole_shine | earl_poole: under the awning, stand |  |
+| M13 o2 | loc.poole_shine | earl_poole: at his stand under the street lamp, stand |  |
 | M13 o5 | loc.bryant_park | ricky_vail: beside a west terrace bench, stand |  |
 | M13 o8 | interior.arden_lobby | rita_haines: slot `bartender_rita`, stand |  |
 | M14 o0 | loc.corwin_hotel | carl_mayhew: by the street door, lean |  |

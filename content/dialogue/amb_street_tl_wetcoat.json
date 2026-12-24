@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tl_wetcoat",
+  "context": "Two fur workers in a doorway, a coat in a bag.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fur_worker",
+      "emotion": "calm",
+      "text": "Let it get wet. It was an animal. It has been in the rain.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.fur_worker",
+      "emotion": "worried",
+      "text": "Mister, tell that to the lady. She wants it dry and she wants it Tuesday.",
+      "voice": "man",
+      "age": "young",
+      "part": "b"
+    }
+  ]
+}

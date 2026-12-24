@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_fm_doorman",
+  "volume": {
+    "at": "Madison Ave & E 37th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "07:00",
+      "10:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_fm_doorman",
+      "at": "Madison Ave & E 37th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

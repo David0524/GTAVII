@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_fm_lions",
+  "volume": {
+    "at": "5th Ave & W 41st St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "11:30",
+      "14:30"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_fm_lions",
+      "at": "5th Ave & W 41st St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

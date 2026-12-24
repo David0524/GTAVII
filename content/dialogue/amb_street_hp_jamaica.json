@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_hp_jamaica",
+  "context": "Two commuters coming up from the trains.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "weary",
+      "text": "I stood from Babylon. I've stood since March. I pay for a seat.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "dry",
+      "text": "You pay for the train. The seat's a rumor.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

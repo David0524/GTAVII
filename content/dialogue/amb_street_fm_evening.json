@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_fm_evening",
+  "context": "A couple out with their evening walk.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.holiday_stroller",
+      "emotion": "peaceful",
+      "text": "Six o'clock they all go home, and we get the avenue back.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.holiday_stroller",
+      "emotion": "content",
+      "text": "Don't tell anybody. They'll want to stay.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

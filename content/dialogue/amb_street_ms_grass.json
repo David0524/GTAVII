@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_ms_grass",
+  "context": "Two park workers and one rake.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "resigned",
+      "text": "We had six men on this park. Then four. Now it's you, me and a rake.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.truck_driver",
+      "emotion": "dry",
+      "text": "Don't let the city hear you. They'll want the rake.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

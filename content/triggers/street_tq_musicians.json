@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_tq_musicians",
+  "volume": {
+    "at": "W 47th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "22:30",
+      "02:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_tq_musicians",
+      "at": "W 47th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

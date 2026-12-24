@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_gd_corner",
+  "context": "Two men who do business on the same corner every day.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.wholesaler",
+      "emotion": "content",
+      "text": "I've got an office upstairs. Rent, phone, a secretary.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.wholesaler",
+      "emotion": "curious",
+      "text": "So why are you always down here?",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.wholesaler",
+      "emotion": "content",
+      "text": "This is where the business is. Up there it's just the bills.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

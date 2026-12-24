@@ -1,5 +1,11 @@
 # NARRATIVE_PROGRESS: Tenderloin '74 narrative team
 
+## District life, stranger's reading, daily change (24 Dec)
+- `content/district_life.json` (`narrative/tools/district_life.py`): who is on the street in six districts at 7, 12, 18, 22 and 2, on a weekday, a Saturday and a Sunday. Sources carry single facts only; **every number is an estimate**.
+- 60 overheard talks, ten per district (`narrative/tools/build_district_talks.py`). New key `days` in a trigger's `when`; a build that does not read it plays the talk any day.
+- `content/barks/daily_change.json` (`narrative/tools/build_daily_change.py`): 27 kinds of shop and vendor, two lines each for morning, sold out, rain, blackout. No code reads it yet, no voices yet.
+- `narrative/STRANGER_READ_M3_M14.md`: where M3 to M14 are unclear to a newcomer, or have two talks in a row, with the shortest fix. Bot records exist for M3, M13 and M14 only. Nothing changed in the missions.
+
 ## Credits, closing page, proofread (24 Dec)
 - `content/talk_eyes.json` (`narrative/tools/talk_eyes.py`): whom each of the 1,720 spoken lines is said to, for the talk camera. A new talk with three or more people fails the check until its listeners are written.
 - `tests/credits-cover.test.ts`: fails when a shipped file or an imported library has no credit row. Add the row in `narrative/tools/credits.py`.

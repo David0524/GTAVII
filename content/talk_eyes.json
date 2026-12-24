@@ -708,6 +708,69 @@
     "l2": "other"
    }
   },
+  "dlg.amb_street_fm_doorman": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_fm_evening": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_fm_lions": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_fm_memo": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_fm_night": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_fm_sale": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_fm_sunday": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_fm_typist": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_fm_visa": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_fm_wetsteps": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
   "dlg.amb_street_furs": {
    "to": {
     "l1": "other",
@@ -739,6 +802,67 @@
     "l2": "other"
    }
   },
+  "dlg.amb_street_gd_corner": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_gd_empty": {
+   "to": {
+    "l1": "npc.cab_driver",
+    "l2": "npc.night_watchman"
+   }
+  },
+  "dlg.amb_street_gd_first": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_gd_hem": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_gd_imports": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_gd_knit": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_gd_night": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_gd_pile": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_gd_twoam": {
+   "to": {
+    "l1": "npc.night_watchman",
+    "l2": "npc.truck_driver"
+   }
+  },
+  "dlg.amb_street_gd_wetsilk": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
   "dlg.amb_street_hack_stand": {
    "to": {
     "l1": "other",
@@ -765,6 +889,68 @@
    }
   },
   "dlg.amb_street_hollis_radio": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hp_convention": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hp_escalator": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hp_jamaica": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hp_lastdoor": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_hp_redcap": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hp_storm": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hp_sugar": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hp_sunday": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_hp_twoam": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_hp_windows": {
    "to": {
     "l1": "other",
     "l2": "other"
@@ -807,6 +993,68 @@
    }
   },
   "dlg.amb_street_laundromat": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_ms_actuary": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_ms_bench": {
+   "to": {
+    "l1": "npc.night_reader",
+    "l2": "npc.park_sleeper",
+    "l3": "npc.night_reader"
+   }
+  },
+  "dlg.amb_street_ms_clock": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_ms_dogs": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_ms_grass": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_ms_late": {
+   "to": {
+    "l1": "npc.office_cleaner",
+    "l2": "npc.night_watchman"
+   }
+  },
+  "dlg.amb_street_ms_rain": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_ms_toys": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_ms_weekend": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_ms_wind": {
    "to": {
     "l1": "other",
     "l2": "other"
@@ -912,6 +1160,70 @@
     "l3": "npc.passerby_witness"
    }
   },
+  "dlg.amb_street_tl_bandstand": {
+   "to": {
+    "l1": "npc.club_waitress",
+    "l2": "npc.club_hatcheck",
+    "l3": "npc.club_waitress"
+   }
+  },
+  "dlg.amb_street_tl_breakfast": {
+   "to": {
+    "l1": "npc.flower_truck_driver",
+    "l2": "npc.club_waitress",
+    "l3": "npc.flower_truck_driver"
+   }
+  },
+  "dlg.amb_street_tl_ferns": {
+   "to": {
+    "l1": "npc.flower_truck_driver",
+    "l2": "npc.florist_wholesaler"
+   }
+  },
+  "dlg.amb_street_tl_gates": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tl_kitchen": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_tl_pawnedtrumpet": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tl_porch": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_tl_sixthfan": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tl_sundaypaper": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tl_wetcoat": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
   "dlg.amb_street_token": {
    "to": {
     "l1": "npc.token_clerk",
@@ -929,6 +1241,68 @@
    "to": {
     "l1": "npc.office_cleaner",
     "l2": "npc.night_watchman"
+   }
+  },
+  "dlg.amb_street_tq_awning": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tq_busline": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tq_halfprice": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_tq_hose": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tq_musicians": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tq_newsies": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_tq_smoke": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tq_threeam": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tq_usher": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_tq_wedding": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
    }
   },
   "dlg.amb_street_trucks": {

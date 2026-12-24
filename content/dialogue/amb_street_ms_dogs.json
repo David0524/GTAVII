@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_ms_dogs",
+  "context": "Two neighbors by the park railing, with leashes.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.holiday_stroller",
+      "emotion": "warm",
+      "text": "I know every dog on this side by name. The people I just nod to.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.holiday_stroller",
+      "emotion": "amused",
+      "text": "I'm Buster's. We've met.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

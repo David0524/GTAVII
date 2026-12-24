@@ -111,7 +111,7 @@ def main():
                 if g and g not in ids: err.append(f"{k}: no line {g}")
         files[C / "dialogue" / f"side_october_{k}.json"] = {"id": Q + k, "context": ctx, "lines": ls}
     for k, title, lead, rank, where, at, flag, twist, obj, reward in V:
-        files[C / "side" / f"october_{k}.json"] = {"id": f"mission.side_october_{k}", "kind": "side", "title": title, "number": None, "leads": [lead], "acts": [3],
+        files[C / "side" / f"october_{k}.json"] = {"id": f"mission.side_october_{k}", "kind": "side", "title": title, "number": None, "leads": [lead], "playAs": lead, "acts": [3],
           "requires": {"flags": ["flag.epilogue_started"], "missionsDone": ["mission.labor_day"]}, "objectives": obj, "fail": [], "checkpoints": [],
           "rewards": {"text": reward, "money": 0, "payNote": "A visit: no pay.", "setFlags": [flag]}, "where": where, "systems": ["flags", "dialogue variants"], "mobile": "No timers. No fail.",
           "rank": rank, "slice": False, "twist": twist, "durationMin": 3, "heat": 0, "discoveryNotify": "map", "start": {"type": "auto", "at": at},
