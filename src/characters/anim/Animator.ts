@@ -497,8 +497,8 @@ export class Animator {
     const handFree = this.actions.some((a) => a.w > 0.05 && /hail|wave|argue|talk|throw|punch/i.test(a.name));
     const hw = handFree ? 0 : 0.9;
     if (hw > 0) blendInto(out, this.handPose, hw, FINGER_MASK);
-    // fists while he fights (not for a shove)
-    let fist = 0; for (const a of this.actions) if (/^fight_(guard|punch|kick)/.test(a.name)) fist = Math.max(fist, Math.min(1, a.w)); if (fist > 0.01) blendInto(out, this.fistPose, fist, FINGER_MASK);
+    // fists while he fights (not for a shove), and round a bar
+    let fist = 0; for (const a of this.actions) if (/^(fight_(guard|punch|kick)|work_(rack|cart|truck))/.test(a.name)) fist = Math.max(fist, Math.min(1, a.w)); if (fist > 0.01) blendInto(out, this.fistPose, fist, FINGER_MASK);
 
     // --- posture additives ----------------------------------------------------------------------
     const breathe = Math.sin(this.time * 1.7) * 0.012;

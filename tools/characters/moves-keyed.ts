@@ -157,10 +157,29 @@ const FIGHT: Choreo[] = [
     { t: 0.72, hips: [0, -0.08, 0.2], hipTurn: [9, 0, 0], chest: [14, 0, 0], head: [12, 0, 0], r: { at: [-0.12, 0.36], yaw: -8 }, l: { at: [0.11, 0.42], yaw: 6 } }, { t: 0.98, hips: [0, -0.04, 0.16], hipTurn: [4, 0, 0], chest: [6, 0, 0], head: [2, 0, 0], l: { at: [0.11, 0.08], yaw: 8 }, lh: { at: [0.26, 1.0, 0.2], elbow: [0.6, -0.7, -0.3] }, rh: { at: [-0.26, 1.0, 0.2], elbow: [-0.6, -0.7, -0.3] } },
     { t: 1.35, hips: [0, -0.02, 0.08], hipTurn: [1, 0, 0], chest: [2, 0, 0], head: [0, 0, 0], l: { at: [0.11, 0.08], yaw: 8 }, r: { at: [-0.12, 0.08], yaw: -8 }, lh: 'hang', rh: 'hang' }] },
 ];
+/**
+ * The street's work, arms and trunk over whatever walk or stand the legs do. Numbers: docs/refs/movement-keyed.md, sections 3, 6 and 7. Hand places are wrists; the things themselves are the sim's.
+ */
+const UPH: HandKey = { at: [-0.2, 1.9, 0.2], elbow: [-0.9, -0.2, 0.2], turn: 0 }, UPL: HandKey = { at: [-0.24, 1.86, 0.25], elbow: [-0.9, -0.2, 0.2], turn: 14 };
+const BAR = (x: number, y: number, z: number, d = 0): Pick<PoseKey, 'lh' | 'rh'> => ({ lh: { at: [x, y + d, z], elbow: [0.6, -0.8, -0.3], turn: 25 }, rh: { at: [-x, y - d, z - d], elbow: [-0.6, -0.8, -0.3], turn: -25 } });
+const WORK: Choreo[] = [
+  // the arm up in half a second, hand over the hat, small flicks from the elbow about twice a second while he looks up the street, then straight down
+  { name: 'hail_cab', duration: 2.6, mask: 'upper', events: [{ t: 0.6, type: 'hail' }], note: 'arm up, hand over the hat, two flicks, dropped', keys: [
+    { t: 0, chest: [0, 0, 0], head: [0, 0, 0], rh: 'hang' }, { t: 0.24, chest: [0, 2, 0], head: [-2, 14, 0], rh: { at: [-0.34, 1.35, 0.34], elbow: [-0.7, -0.7, -0.1], turn: 0 } }, { t: 0.55, chest: [-5, 5, 4], head: [-4, 20, 0], rh: UPH }, { t: 0.8, rh: UPL }, { t: 1.02, rh: UPH }, { t: 1.3, chest: [-5, 5, 4], head: [-3, 22, 0], rh: UPL }, { t: 1.55, rh: UPH }, { t: 1.9, chest: [-4, 4, 3], head: [-3, 20, 0], rh: UPH },
+    { t: 2.16, chest: [-1, 2, 1], rh: { at: [-0.36, 1.26, 0.3], elbow: [-0.7, -0.7, -0.1], turn: 0 } }, { t: 2.42, chest: [0, 0, 0], head: [0, 14, 0], rh: 'hang' }, { t: 2.6, chest: [0, 0, 0], head: [0, 8, 0], rh: 'hang' }] },
+  { name: 'work_rack', duration: 1.8, loop: true, mask: 'upper', note: 'both hands on the rail of a rolling rack at chest height, the arms giving with it', keys: [{ t: 0, chest: [7, 0, 0], head: [-4, 5, 0], ...BAR(0.2, 1.18, 0.44) }, { t: 0.45, chest: [8, 2, 0], ...BAR(0.2, 1.175, 0.47, 0.01) }, { t: 0.9, chest: [7, 0, 0], head: [-4, -6, 0], ...BAR(0.2, 1.18, 0.44) }, { t: 1.35, chest: [8, -2, 0], ...BAR(0.2, 1.175, 0.47, -0.01) }] },
+  { name: 'work_cart', duration: 2.0, loop: true, mask: 'upper', note: "a vendor's cart, heavier: the trunk into it, elbows bent", keys: [{ t: 0, chest: [13, 0, 0], head: [-9, 0, 0], ...BAR(0.24, 1.0, 0.38) }, { t: 0.5, chest: [15, 3, 0], ...BAR(0.24, 0.995, 0.4, 0.012) }, { t: 1.0, chest: [13, 0, 0], ...BAR(0.24, 1.0, 0.38) }, { t: 1.5, chest: [15, -3, 0], ...BAR(0.24, 0.995, 0.4, -0.012) }] },
+  { name: 'work_truck_loaded', duration: 1.9, loop: true, mask: 'upper', note: 'a loaded hand truck tipped back on its wheels: hands low at the belt, leaning back a little against it', keys: [{ t: 0, chest: [-3, 0, 0], head: [6, 4, 0], ...BAR(0.21, 0.95, 0.32) }, { t: 0.5, chest: [-4, 1, 0], ...BAR(0.21, 0.96, 0.33, 0.006) }, { t: 0.95, chest: [-3, 0, 0], head: [6, -5, 0], ...BAR(0.21, 0.95, 0.32) }, { t: 1.45, chest: [-4, -1, 0], ...BAR(0.21, 0.96, 0.33, -0.006) }] },
+  { name: 'work_truck_empty', duration: 1.9, loop: true, mask: 'upper', note: 'an empty hand truck trailed behind in the right hand; the left arm is free', keys: [{ t: 0, chest: [2, -5, 2], head: [0, 5, 0], rh: { at: [-0.3, 0.86, -0.3], elbow: [-0.5, -0.3, -0.8], turn: 30 } }, { t: 0.95, chest: [2, -4, 1], rh: { at: [-0.3, 0.87, -0.27], elbow: [-0.5, -0.3, -0.8], turn: 30 } }] },
+  // elbows 58 and 78 degrees in the filmed man, trunk four degrees further back, the two arms not alike
+  { name: 'work_carton', duration: 2.1, loop: true, mask: 'upper', note: 'a carton against the belly, one hand under, one on the far side', keys: [{ t: 0, chest: [-5, 0, 1], head: [6, 0, 0], lh: { at: [0.2, 0.98, 0.33], elbow: [0.6, -0.8, -0.4], turn: 70 }, rh: { at: [-0.19, 1.06, 0.36], elbow: [-0.7, -0.7, -0.3], turn: -45 } }, { t: 1.05, chest: [-6, 0, 0], head: [6, 6, 0], lh: { at: [0.2, 0.985, 0.33], elbow: [0.6, -0.8, -0.4], turn: 70 }, rh: { at: [-0.19, 1.065, 0.36], elbow: [-0.7, -0.7, -0.3], turn: -45 } }] },
+  { name: 'work_flowers', duration: 2.3, loop: true, mask: 'upper', note: 'a bunch in the crook of the left arm, the right hand steadying the paper', keys: [{ t: 0, chest: [0, 4, 0], head: [4, 8, 2], lh: { at: [0.02, 1.13, 0.3], elbow: [0.8, -0.7, -0.1], turn: 60 }, rh: { at: [-0.02, 1.2, 0.33], elbow: [-0.7, -0.7, -0.2], turn: -10 } }, { t: 1.15, chest: [0, 3, 0], head: [2, -6, 0], lh: { at: [0.02, 1.135, 0.3], elbow: [0.8, -0.7, -0.1], turn: 60 }, rh: { at: [-0.02, 1.205, 0.33], elbow: [-0.7, -0.7, -0.2], turn: -10 } }] },
+];
 export const KEYED: Choreo[] = [
   ...GESTURES,
   ...RELOADS,
   ...FIGHT,
+  ...WORK,
   { name: 'car_enter_l', duration: 1.95, step: 0.18, keys: DRIVER_IN, note: 'driver, door on the left' },
   { name: 'car_enter_r', duration: 1.95, step: 0.18, keys: mirror(DRIVER_IN), note: 'front seat, door on the right' },
   { name: 'car_exit_l', duration: 1.45, step: 0.18, keys: DRIVER_OUT, note: 'out again, left' },
