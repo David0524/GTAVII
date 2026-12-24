@@ -23,6 +23,7 @@ export interface CombatObjective {
   nonLethalAllowed?: boolean; /** the player's weapons for this fight */ weapons?: string[];
   /** the enemies' weapons (narrative f74a257e): item ids, handed out in turn across the fighters */ enemyWeapons?: string[];
   durationSec?: number; protect?: string; waves?: number[];
+  /** where the first of them stand, marked in the room for them (interiors' slots): M2's movers, one at each side of the armchair they carry off */ spots?: [number, number, number][];
   /** how hard the story means it to be: the pause between a man's blows (s, from and to) and what they do to the player */ level?: FightLevel;
 }
 export type FightLevel = 'easy' | 'normal' | 'hard';

@@ -180,7 +180,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     for (let m = 1; m <= nm; m++) { const x = s0 + ((s1 - s0) * m) / (nm + 1); k.box(x - 0.025, sill, 0.04, x + 0.025, winTop, 0.09, frame, { occlude: false }); }
     if (winTop < H - 0.6 && c.era !== 'modern') k.box(s0, winTop - 0.55, 0.04, s1, winTop - 0.5, 0.09, frame, { occlude: false });
   }
-  if (recess === 0 && winTop - doorH > 0.4) {
+  if (!theirs && recess === 0 && winTop - doorH > 0.4) {   // (over exteriors' doors the light and its bar are theirs too)
     k.box(a0, doorH + 0.08, 0.06, a1, winTop, 0.075, M.glass, { glass: true, occlude: false });
     k.box(a0, doorH, 0.04, a1, doorH + 0.08, WALL_T, frame, { occlude: false });
   }

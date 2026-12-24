@@ -17,7 +17,7 @@ test('concealment: clothing decides what you can hide', () => {
   void look;
   const carried = [W('weapon.snub'), W('weapon.service'), W('weapon.sawnoff'), W('weapon.pump')];
   let c = conceal(L('outfit.teddy_desk'), carried, 'weapon.fists', false);
-  assert.deepEqual(c.hidden, ['weapon.snub'], 'shirtsleeves: only the snub in a pocket');
+  assert.deepEqual(c.hidden, ['weapon.snub', 'weapon.service'], 'shirtsleeves: the snub in a pocket, the revolver in his waistband'); assert.deepEqual(c.visible, ['weapon.sawnoff', 'weapon.pump'], 'no hiding a shotgun in a shirt');
   c = conceal(L('outfit.teddy_jacket'), carried, 'weapon.fists', false);
   assert.deepEqual(c.hidden, ['weapon.snub', 'weapon.service'], 'a jacket hides a revolver');
   c = conceal(L('outfit.raincoat'), carried, 'weapon.fists', true, 95);

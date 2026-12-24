@@ -37,7 +37,7 @@ export interface InteriorsOpts { quality: Quality; content: { interiors: unknown
 export interface ShaftSpec { from: [number, number, number]; dir: [number, number, number]; length: number; box: { w: number; h: number }; color: [number, number, number]; density: number; sunGated: boolean; gate: () => number }
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
-import { lightInVolume, type PersonLight } from './peopleLight';
+import { lightInVolume, softLimit, type PersonLight } from './peopleLight';
 import { pickCell, streamRank, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
@@ -221,13 +221,15 @@ export class Interiors {
   }
 
   /** units whose art cards are still being drawn: draws until the given time, true when done */
-  private cardJobs = new Map<string, (until: number) => boolean>();
+  private cardJobs = new Map<string, (until: number) => boolean>(); private cardLast = 0;
   /** a few ms of card drawing a frame, the unit nearest the player first */
   private stepCards(player: { x: number; z: number }) {
     if (!this.cardJobs.size) return;
     let best = Infinity, id = '';
     for (const k of this.cardJobs.keys()) { const u = this.units.get(k)?.u, d = u ? Math.hypot(u.ox + u.ux * u.door.t - player.x, u.oz + u.uz * u.door.t - player.z) : 1e9; if (d <= best) { best = d; id = k; } }
-    const t = performance.now(); if (this.cardJobs.get(id)!(t + 3)) this.cardJobs.delete(id);
+    // 3 ms at any playable rate; a tenth of a slow frame (a picture run on the software renderer took minutes to fill the shelves,
+    // so shops were photographed empty: "thin stock")
+    const t = performance.now(), gap = Math.min(4000, t - this.cardLast); this.cardLast = t; if (this.cardJobs.get(id)!(t + Math.max(3, gap > 100 ? gap * 0.1 : 0))) this.cardJobs.delete(id);
     this.stats.cardMsMax = Math.max(this.stats.cardMsMax, performance.now() - t);
   }
 
@@ -253,6 +255,7 @@ export class Interiors {
     for (const L of this.live.values()) { p.set(x, y, z).applyMatrix4(L.inv); const hit = pickCell(L.built.cells, [p.x, p.y, p.z]); if (hit && hit.score < bs) { const i = L.built.cells.indexOf(hit.cell as CellOut); if (L.built.cells[i]?.irradiance) { bL = L; bC = i; bs = hit.score; } } }
     if (!bL) return false;
     p.set(x, y, z).applyMatrix4(bL.inv); lightInVolume(bL.built.cells[bC].irradiance!, p.x, p.y, p.z, bL.cells[bC].opaque.userData.interior as InteriorLook, out);
+    softLimit(out);
     { const k = roomLevel.value * viewAdapt.value; for (const c of [out.fillUp, out.fillDown, out.key]) for (let i = 0; i < 3; i++) c[i] *= k; }   // as bright on screen as the wall beside
     p.set(out.dir[0], out.dir[1], out.dir[2]).transformDirection(bL.matrix); out.dir[0] = p.x; out.dir[1] = p.y; out.dir[2] = p.z; return true;
   }

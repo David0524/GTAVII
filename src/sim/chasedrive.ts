@@ -54,13 +54,14 @@ function poseAt(D: ChaseDrive, s: number, out: number[]) {
   const ax = D.pts[2 * i - 2], az = D.pts[2 * i - 1], dx = D.pts[2 * i] - ax, dz = D.pts[2 * i + 1] - az, d = hyp(dx, dz) || 1, t = (s - D.cum[i - 1]) / d;
   out[0] = ax + dx * t; out[1] = az + dz * t; out[2] = dx / d; out[3] = dz / d;
 }
-/** (x, z) in the path's frame: how far along, how far to the right */
+/** (x, z) in the path's frame: how far along, how far to the right. Behind the path's start is behind it (s < 0): the car on
+ *  its tail as it takes a new block isn't an obstacle in front (one stood still for a minute like that). */
 function project(D: ChaseDrive, x: number, z: number, from: number, to: number, out: number[]): boolean {
   let bd = Infinity;
   for (let i = 1; i < D.cum.length; i++) {
     if (D.cum[i] < from || D.cum[i - 1] > to) continue;
     const ax = D.pts[2 * i - 2], az = D.pts[2 * i - 1], dx = D.pts[2 * i] - ax, dz = D.pts[2 * i + 1] - az, L = hyp(dx, dz) || 1, ux = dx / L, uz = dz / L;
-    const t = Math.max(0, Math.min(L, (x - ax) * ux + (z - az) * uz)), d = hyp(x - ax - ux * t, z - az - uz * t);
+    const t = Math.max(i === 1 ? -20 : 0, Math.min(L, (x - ax) * ux + (z - az) * uz)), d = hyp(x - ax - ux * t, z - az - uz * t);
     if (d < bd) { bd = d; out[0] = D.cum[i - 1] + t; out[1] = (x - ax) * -uz + (z - az) * ux; out[2] = ux; out[3] = uz; }
   }
   return bd < Infinity;
@@ -151,6 +152,10 @@ function look(S: SimCore, v: Vehicle, D: ChaseDrive, targetId: string, kerb: boo
 }
 const emit = (S: SimCore, v: Vehicle, what: string) => S.emit('chaseMoment', { id: v.id, what, x: v.x, z: v.z });
 
+/** A corner it'll take within the 7 s a mistake at one lasts (with none coming, taking it wide or late showed nothing at all). */
+function turnSoon(S: SimCore, v: Vehicle, D: ChaseDrive): boolean {
+  const reach = Math.max(25, v.v * 6); for (let i = 0; i < D.links.length; i++) { const L = S.net.g.links[D.links[i]], d = D.at[i] - D.s; if (d > -2 && d < reach && L.kind !== LinkKind.Lane && L.turn !== Turn.Straight) return true; } return false;
+}
 /** Choose the line and the speed. */
 function plan(S: SimCore, v: Vehicle, D: ChaseDrive, targetId: string) {
   const b = Math.max(0, D.back), sv = v.v; if (b > 0) { D.s -= b; v.v = 0; } // (backing up: the way on from where that ends)
@@ -249,7 +254,7 @@ export function stepChase(S: SimCore, v: Vehicle, dt: number) {
   // its mistakes, one at a time: what kind and when is its own (seeded) luck
   if (!D.leaving && (D.nextM -= dt) <= 0) {
     if (D.mistake) { D.mistake = ''; D.nextM = K.every * (0.7 + 0.6 * u01(D.salt, ++D.n)); }
-    else { const r = u01(D.salt, 1000 + ++D.n); D.mistake = r < 0.3 ? 'stall' : r < 0.7 ? 'wide' : 'late'; D.nextM = D.mistake === 'stall' ? 1.3 + 0.9 * u01(D.salt, 2000 + D.n) : 7; if (D.mistake === 'stall') emit(S, v, 'stall'); }
+    else { const r = u01(D.salt, 1000 + ++D.n); D.mistake = r < 0.3 || !turnSoon(S, v, D) ? 'stall' : r < 0.7 ? 'wide' : 'late'; D.nextM = D.mistake === 'stall' ? 1.3 + 0.9 * u01(D.salt, 2000 + D.n) : 7; if (D.mistake === 'stall') emit(S, v, 'stall'); }
   }
   if ((D.planT -= dt) <= 0) { D.planT = 0.1; plan(S, v, D, target); }
   const want = D.mistake === 'stall' ? 0 : D.vWant;

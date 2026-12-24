@@ -1,0 +1,81 @@
+/**
+ * The real game kept open for portraits: one page, then shots on request (a reload costs minutes in software GL, a shot seconds).
+ *   npx tsx tools/faces/rig.ts --port 7401 [--dist dist-faces] [--webgpu] [--quality high] [--w 720] [--h 900] [--q "extra=1"]
+ *   curl -s localhost:7401/shot -d '{"cast":["char.teddy_arce"],"place":"noon","dist":1,"yaw":0,"out":"/tmp/x"}'   -> out_<name>.png, JSON
+ *   curl -s localhost:7401/eval -d 'T.renderer.info.render.triangles'      curl -s localhost:7401/stop -d x
+ * Cast bodies come from host.actors (the cutscene path, hero detail), one at a time on the same mark, same camera.
+ * WebGPU: frames wait for the GPU and the picture is read back from the stand-in canvas (wgpuProbe.js, from claude/perf-74).
+ */
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+const args = process.argv.slice(2), has = (k: string) => args.includes(`--${k}`), arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
+const ROOT = path.resolve(import.meta.dirname, '../..'), PORT = +arg('port', '7401'), GPU = has('webgpu'), t00 = Date.now();
+const log = (m: string) => console.log(`[${((Date.now() - t00) / 1000).toFixed(0)} s] ${m}`);
+const server = spawn('npx', ['vite', 'preview', '--outDir', arg('dist', 'dist-faces'), '--port', String(PORT + 1), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore', detached: true });
+const kill = () => { try { process.kill(-server.pid!, 'SIGKILL'); } catch { /* gone */ } }; process.on('exit', kill); for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => process.exit(1));
+for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT + 1}/`)).ok) break; } catch { /* not up */ } await new Promise((r) => setTimeout(r, 250)); }
+const browser = await chromium.launch({ args: [...(GPU ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan'] : []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: +arg('w', '720'), height: +arg('h', '900') }, deviceScaleFactor: 1 }); page.setDefaultTimeout(900000);
+page.on('pageerror', (e) => log(`[pageerror] ${e.message.slice(0, 300)}`)); page.on('console', (m) => { if (/error|wgpu|\[characters\]/i.test(m.type() + m.text())) log(`[${m.type()}] ${m.text().slice(0, 240)}`); });
+await page.addInitScript('globalThis.__name = (f) => f'); if (GPU) await page.addInitScript({ path: path.join(ROOT, 'tools/faces/wgpuProbe.js') });
+// the marks: [x, floor y or null (street), z, heading the person faces (0 = -Z), clock, interior]
+await page.goto(`http://localhost:${PORT + 1}/?quality=${arg('quality', 'high')}&fresh=1&title=0&hud=0&minimap=0&autoq=0&adaptive=0&sim=0&sound=0&seed=1974&timescale=0&look=hdr&time=12:00${GPU ? '' : '&webgl=1'}&${arg('q', '')}`);
+await page.waitForFunction(() => (window as any).__T74?.host?.actors, null, { timeout: 600000 }); log('actors ready');
+await page.evaluate(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180000))])); log('idle');
+await page.evaluate(() => {
+  const W = window as any, T = W.__T74; W.T = T;
+  T.renderer.domElement.classList.add('keep'); const st = document.createElement('style'); st.textContent = 'body * { visibility: hidden !important } canvas.keep { visibility: visible !important }'; document.head.appendChild(st);
+  W.__fov = 60; Object.defineProperty(T.camera, 'fov', { get: () => W.__fov, set() { /* the rig's lens, not the game's */ } });
+  let last = performance.now(); const f = () => { const n = performance.now(); if (W.__live) T.host.actors.update(Math.min(0.05, (n - last) / 1000)); last = n; requestAnimationFrame(f); }; W.__live = true; f();
+  W.frames = async (n: number, cap = 90000) => { const a = T.drawnFrames, t = performance.now(); while (T.drawnFrames < a + n && performance.now() - t < cap) await new Promise((r) => setTimeout(r, 30)); };
+  W.links = async () => { const t = performance.now(); while (performance.now() - t < 120000 && (T.links?.pending?.() ?? 0)) await new Promise((r) => setTimeout(r, 100)); };
+});
+const PLACES: Record<string, { x: number; y?: number; z: number; heading: number; hour: number; interior?: string }> = {
+  noon: { x: 0.5, z: -26, heading: 3.14159, hour: 12 }, night: { x: 0.5, z: -26, heading: 3.14159, hour: 22.5 },
+  lobby: { x: -279.05, y: 0.82, z: -677.6, heading: 3.14159, hour: 14, interior: 'interior.corwin_lobby' },
+};
+if (arg('places', '')) Object.assign(PLACES, JSON.parse(fs.readFileSync(arg('places', ''), 'utf8')));
+let cur = '';
+let snapTo = ''; await page.exposeFunction('snap', async (k: string) => { const f = `${snapTo}_${k}.png`; if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate(() => (window as any).__wgpu.readCanvas()) as string, 'base64')); else await page.screenshot({ path: f, timeout: 300000 }); });
+async function shot(o: any) {
+  const P = { ...PLACES[o.place ?? 'noon'], ...(o.at ?? {}) }, key = JSON.stringify(P), res: any[] = [];
+  if (key !== cur) {
+    await page.evaluate(async (P) => {
+      const T = (window as any).T, C = T.worldClock; C.minutes = P.hour * 60 - 2; C.scale = 1; await (window as any).frames(3); C.minutes = P.hour * 60; C.scale = 0;
+      try { T.player.teleport(P.x + 1.5, (P.y ?? 0) + 0.5, P.z + 6); } catch { /* photo mode */ }
+      T.setCamera(P.x, (P.y ?? 0) + 1.6, P.z + 2, 0, 0); if (P.interior) await Promise.race([T.interiors.ensure(P.interior), new Promise((r) => setTimeout(r, 90000))]);
+      await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 90000))]); await (window as any).links();
+    }, P as any); cur = key; log(`place ${o.place}`);
+  }
+  for (const id of o.cast as string[]) {
+    snapTo = `${o.out ?? 'face'}_${id.replace('char.', '')}`;
+    const t = Date.now(), r = await page.evaluate(async ({ P, id, o }) => {
+      const W = window as any, T = W.T, A = T.host.actors, THREE = T.THREE, n = 'face';
+      const pose = { x: P.x, y: P.y, z: P.z, heading: P.heading };
+      if (!o.keep) { for (const k of ['face', 'face2']) A.despawn(k); await A.preload?.([id]); A.spawn(n, id, pose); A.pose(n, pose, o.clip ?? 'idle_relaxed'); }
+      await W.frames(o.settle ?? 12);
+      const h = A.joint(n, 'Head') as number[], a = P.heading + ((o.yaw ?? 0) * Math.PI) / 180, d = o.dist ?? 1, up = o.up ?? 0.05;
+      // the lens is o.dist from the front of the face (the head joint sits about 8 cm behind it)
+      const D = d + 0.08, cx = h[0] - Math.sin(a) * D, cz = h[2] - Math.cos(a) * D, cy = h[1] + up + (o.rise ?? 0);
+      if (o.look !== 'none') { const v = new THREE.Vector3(cx, cy, cz); let f = { root: pose, clips: [{ clip: o.clip ?? 'idle_relaxed', time: 0, weight: 1, layer: 'full', loop: true }], look: { at: v.toArray(), weight: 1 }, ik: {}, expr: o.expr ?? {}, visemes: o.visemes ?? {}, props: [], blinks: o.blinks ?? false }; A.perform(n, f); }
+      const fov = o.fov ?? (2 * Math.atan(0.21 / d) * 180) / Math.PI; W.__fov = fov; T.camera.updateProjectionMatrix();
+      T.setCamera(cx, cy, cz, (a * 180) / Math.PI + 180, -(Math.atan2(o.rise ?? 0, D) * 180) / Math.PI); await W.links(); await W.frames(o.frames ?? 14);
+      if (o.series) { for (const [k, visemes, expr] of o.series) { A.perform(n, { root: pose, clips: [{ clip: o.clip ?? 'idle_relaxed', time: 0, weight: 1, layer: 'full', loop: true }], look: { at: [cx, cy, cz], weight: 1 }, ik: {}, expr, visemes, props: [], blinks: false }); W.__live = true; for (let i = 0; i < 25; i++) A.update(0.03); await W.frames(3); W.__live = false; await W.frames(2); await (window as any).snap(k); } return { id, series: o.series.length, face: [...(function* () { let r: any; T.scene.traverse((m: any) => { if (m.isSkinnedMesh && m.geometry.userData.faceMoves) r = m; }); yield r?.geometry.attributes.position.count; })()] }; }
+      if (o.look !== 'none') { W.__live = !!o.live; await W.frames(o.hold ?? 3); }
+      const box: any = { tris: 0, draws: 0, tex: {} }; const root = T.scene; root.traverse((m: any) => { if (m.isMesh && m.name) { /* counted by /eval when needed */ } });
+      return { id, head: h.map((v) => +v.toFixed(2)), fov: +fov.toFixed(1), info: { tris: T.renderer.info.render.triangles, draws: T.renderer.info.render.drawCalls }, box };
+    }, { P, id, o } as any);
+    const f = `${o.out ?? 'face'}_${id.replace('char.', '')}.png`;
+    if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate(() => (window as any).__wgpu.readCanvas()) as string, 'base64')); else await page.screenshot({ path: f, timeout: 300000 });
+    await page.evaluate(() => { (window as any).__live = true; }); res.push({ ...r, file: f, s: (Date.now() - t) / 1000 }); log(`${f} ${(Date.now() - t) / 1000} s`);
+  }
+  return res;
+}
+let q: Promise<unknown> = Promise.resolve();
+http.createServer((req, rs) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { q = q.then(async () => {
+  try { if (req.url === '/stop') { rs.end('bye\n'); await browser.close(); kill(); process.exit(0); }
+    const r = req.url === '/shot' ? await shot(JSON.parse(b)) : req.url === '/reload' ? (await page.reload(), 'ok') : await page.evaluate(`(async()=>{const T=window.T,W=window;return (${b})})()`); rs.end(JSON.stringify(r) + '\n');
+  } catch (e) { rs.end(JSON.stringify({ error: String(e).slice(0, 600) }) + '\n'); } }); }); }).listen(PORT, () => log(`READY ${PORT}`));

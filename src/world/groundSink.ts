@@ -84,3 +84,18 @@ export function outsideSinks(tri: number[], sinks: SinkQuad[]): number[][] {
 export function sinkPanels(sinks: SinkQuad[]): { poly: number[]; top: number }[] {
   return sinks.flatMap((s, k) => s.top === -Infinity ? [] : [[0, 2, 1], [0, 3, 2]].flatMap((t) => outsideSinks(t.flatMap((v) => [s.q[2 * v], s.q[2 * v + 1]]), sinks.slice(0, k)).map((poly) => ({ poly, top: s.top }))));
 }
+
+/** A triangle sheet (positions x, y, z; index) with the holes cut out of it; heights stay on each triangle's own plane. The same arrays when no
+ *  hole touches it. The dark terrain base under the city is such a sheet: it lay over the stairs of Herald Square station (M23). */
+export function cutSheet(pos: ArrayLike<number>, index: ArrayLike<number>, openings: GroundOpening[]): { position: Float32Array; index: Uint32Array } {
+  const sinks = sinkQuads([], 0, 0, openings), P = Array.from(pos), I: number[] = [];
+  for (let t = 0; t < index.length; t += 3) {
+    const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3], ax = pos[a], ay = pos[a + 1], az = pos[a + 2], bx = pos[b], by = pos[b + 1], bz = pos[b + 2], cx = pos[c], cy = pos[c + 1], cz = pos[c + 2], tri = [ax, az, bx, bz, cx, cz];
+    const parts = outsideSinks(tri, sinks); if (parts.length === 1 && parts[0] === tri) { I.push(index[t], index[t + 1], index[t + 2]); continue; }
+    const det = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+    for (const p of parts) { const v = P.length / 3, n = p.length / 2;
+      for (let k = 0; k < n; k++) { const x = p[2 * k], z = p[2 * k + 1], u = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / det, w = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / det; P.push(x, ay + (by - ay) * u + (cy - ay) * w, z); }
+      for (let k = 2; k < n; k++) I.push(v, v + k - 1, v + k); }
+  }
+  return { position: new Float32Array(P), index: new Uint32Array(I) };
+}

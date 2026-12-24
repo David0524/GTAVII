@@ -57,6 +57,12 @@
       "if": "flag.photo_file_3"
     },
     {
+      "id": "l2f",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "precise",
+      "text": "Exhibit: Mr. Poole's little book. Thirty years of badge numbers. He wants it back."
+    },
+    {
       "id": "l2e",
       "speaker": "char.bernard_ostrow",
       "emotion": "precise",

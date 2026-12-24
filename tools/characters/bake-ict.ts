@@ -26,7 +26,7 @@ const name = process.argv[2];
 // topology: every cut that picks triangles is decided on ICT's neutral, not on the identity, so all
 // pool heads keep the same vertices in the same order and one simplified index serves them all
 // (tools/characters/ict-lod.ts --topo). Smaller textures (512), tagged for HeadLibrary.pick.
-const pool = process.argv.includes('--pool');
+const pool = process.argv.includes('--pool'), texOnly = process.argv.includes('--texonly'); // --texonly: repaint the maps, leave the mesh and the index
 const specs = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, pool ? 'ict_pool.json' : 'ict_leads.json'), 'utf8'));
 const spec = pool ? { texSize: 512, ...specs.defaults, ...specs.heads[name] } : specs[name];
 if (!spec) throw new Error(`no ICT ${pool ? 'pool head' : 'lead'} ${name}`);
@@ -54,7 +54,7 @@ const P = Float32Array.from(neutral);
 //   fold: skin drawn over the inner corner (epicanthic fold)
 //   bridge: the nasal bridge and radix set back; midface: nose and the centre of the face flatter; cheek: zygomas wider
 if (spec.sculpt) {
-  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number };
+  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number; broken?: number };
   const ctr = (a: number, b: number) => { const c = [0, 0, 0]; for (let k = a; k < b; k++) for (let i = 0; i < 3; i++) c[i] += P[k * 3 + i] / (b - a); return c; };
   const EL = ctr(parts.eyeL[0], parts.irisL[0]), ER = ctr(parts.eyeR[0], parts.irisR[0]);
   const mx = (EL[0] + ER[0]) / 2, ey = (EL[1] + ER[1]) / 2, ez = (EL[2] + ER[2]) / 2;
@@ -85,6 +85,8 @@ if (spec.sculpt) {
       // midface: nose tip and the central face a little flatter
       const wm = (sc.midface ?? 0) * g(m, 0.022) * g(y - (ey - 0.038), 0.02) * (z > ez ? 1 : 0);
       dz -= 0.0025 * wm;
+      // a nose broken once and badly set: the bridge pushed to one side under a small hump, the tip a little back the other way
+      if (sc.broken) { const fz = z > ez ? 1 : 0; dx += sc.broken * fz * (0.0026 * g(m, 0.013) * g(y - (ey - 0.017), 0.011) - 0.0009 * g(m, 0.014) * g(y - (ey - 0.04), 0.009)); dz += sc.broken * fz * 0.0015 * g(m, 0.009) * g(y - (ey - 0.012), 0.007); }
       // cheekbones: wider and a touch forward under the outer eye
       const wc = (sc.cheek ?? 0) * g(m - 0.05, 0.014) * g(y - (ey - 0.022), 0.015) * (z > ez - 0.03 ? 1 : 0);
       dx += 0.0032 * wc * Math.sign(x - mx); dz += 0.0012 * wc;
@@ -179,7 +181,7 @@ for (let t = 0; t < idxIn.length; t += 3) {
     tris.push(o);
   }
 }
-const n = vSplit.length;
+let n = vSplit.length;
 // onto the identity's own cut: everything under it, and (pool) everything the neutral's cut selected,
 // so the bottom edge is level for every identity (for leads S = P: the same set)
 for (const k of new Set(vSplit.map((i) => splitSrc[i]))) if (k < parts.headNeck[1] && (belowCut(k) || P[k * 3 + 1] < liftY)) P[k * 3 + 1] = liftY;
@@ -222,8 +224,8 @@ if (!Number.isFinite(liftY)) throw new Error('no neck cut');
   tris.length = 0; for (const x of skin) tris.push(x); for (const x of cards) tris.push(x);
   var nSkinIdx = skin.length;
 }
-const kind = Uint8Array.from(vRegion, (r) => (r === REGION_CODE.lash || r === REGION_CODE.occl ? 1 : 0));
-const pos = new Float32Array(n * 3);
+let kind = Uint8Array.from(vRegion, (r) => (r === REGION_CODE.lash || r === REGION_CODE.occl ? 1 : 0));
+let pos = new Float32Array(n * 3);
 for (let v = 0; v < n; v++) { const k = splitSrc[vSplit[v]]; for (let a = 0; a < 3; a++) pos[v * 3 + a] = P[k * 3 + a]; }
 
 // normals per source vertex (UV seams share them)
@@ -235,7 +237,7 @@ for (let t = 0; t < tris.length; t += 3) {
   const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
   for (const q of new Set(k)) for (let a = 0; a < 3; a++) nAcc[q * 3 + a] += cr[a];
 }
-const nrm = new Float32Array(n * 3);
+let nrm = new Float32Array(n * 3);
 for (let v = 0; v < n; v++) { const k = splitSrc[vSplit[v]]; const l = Math.hypot(nAcc[k * 3], nAcc[k * 3 + 1], nAcc[k * 3 + 2]) || 1; for (let a = 0; a < 3; a++) nrm[v * 3 + a] = nAcc[k * 3 + a] / l; }
 
 // --- landmarks (topology picks: ICT's face tile is a frontal layout, so UV points are stable) ---
@@ -286,7 +288,7 @@ for (const [k, c] of edgeCount) if (c === 1) for (const q of [Math.floor(k / nv)
 
 // --- skin weights (no rig in ICT Light: by region) ------------------------------------------
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const sj = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
+let sj = new Uint8Array(n * 4), sw = new Uint8Array(n * 4);
 const earZ = Math.min(LEye[2], REye[2]) - 0.075;
 for (let v = 0; v < n; v++) {
   const k = splitSrc[vSplit[v]], [x, y, z] = src3(k), r = vRegion[v];
@@ -309,6 +311,58 @@ for (let v = 0; v < n; v++) {
   e.forEach(([j, x], c) => { sj[v * 4 + c] = +j; sw[v * 4 + c] = Math.round((x / tot) * 255); });
 }
 
+// --- the neck under the jaw, denser (spec.neckSubdiv levels, default 0 = off) ---------------
+// At runtime the head's lowest band is laid on our neck vertex by vertex (rocketbox.ts headMeshSteps); ICT's neck rows are
+// coarse, and between vertices the triangles cut inside our rounder neck, which showed through them in teeth under the
+// jaw (stitch gate board 151: Jimmy, Janos). Skin triangles wholly below the jaw split 1 -> 4 at edge midpoints;
+// neighbours sharing a split edge split into 2 or 3 (no T-junctions). Midpoints average position, normal, UVs and weights.
+{
+  const levels = spec.neckSubdiv ?? 0, yMax = liftY + (spec.neckSubdivH ?? 0.03); // (the band only: the head's bottom 3 cm, where it is laid on our neck; below the jaw line doubled the head) // (off until the 29 are rebaked with it: Jimmy at 2 levels, 'skin in the head's band' 444 -> 118 px, bake +15%)
+  for (let lv = 0; lv < levels; lv++) {
+    const P2: number[] = Array.from(pos), N2: number[] = Array.from(nrm), U2: number[] = [...vUV], O2: number[] = [...vOrig], R2: number[] = [...vRegion], K2: number[] = Array.from(kind), J2: number[] = Array.from(sj), W2: number[] = Array.from(sw);
+    const sel = (a: number, b: number, c: number) => R2[a] <= 1 && R2[b] <= 1 && R2[c] <= 1 && P2[a * 3 + 1] < yMax && P2[b * 3 + 1] < yMax && P2[c * 3 + 1] < yMax;
+    const mid = new Map<number, number>();
+    const edgeKey = (a: number, b: number) => Math.min(a, b) * 4194304 + Math.max(a, b);
+    // which edges split is decided on positions, not vertex ids: ICT duplicates vertices along its UV seams, and a split
+    // edge on one side of a seam left its twin whole on the other: a T-junction crack (seam test: Marjorie 10, Albertine 5
+    // open head edges). The midpoint vertices stay per side (their UVs differ), at the same position.
+    const weld = new Map<string, number>(), cv = new Int32Array(P2.length / 3);
+    for (let v = 0; v < cv.length; v++) { const k = `${Math.round(P2[v * 3] * 1e6)},${Math.round(P2[v * 3 + 1] * 1e6)},${Math.round(P2[v * 3 + 2] * 1e6)}`; let w = weld.get(k); if (w === undefined) { w = v; weld.set(k, w); } cv[v] = w; }
+    const splitE = new Set<number>(), isSplit = (a: number, b: number) => splitE.has(edgeKey(cv[a], cv[b]));
+    // pass 1: mark the split edges (those of selected triangles)
+    for (let t = 0; t < nSkinIdx; t += 3) { const a = tris[t], b = tris[t + 1], c = tris[t + 2]; if (!sel(a, b, c)) continue; for (const [x, y] of [[a, b], [b, c], [c, a]]) splitE.add(edgeKey(cv[x], cv[y])); }
+    const midOf = (a: number, b: number) => {
+      const k = edgeKey(a, b); let m = mid.get(k); if (m !== undefined) return m;
+      m = P2.length / 3; mid.set(k, m);
+      for (let i = 0; i < 3; i++) P2.push((P2[a * 3 + i] + P2[b * 3 + i]) / 2);
+      { const x = N2[a * 3] + N2[b * 3], y = N2[a * 3 + 1] + N2[b * 3 + 1], z = N2[a * 3 + 2] + N2[b * 3 + 2], l = Math.hypot(x, y, z) || 1; N2.push(x / l, y / l, z / l); }
+      U2.push((U2[a * 2] + U2[b * 2]) / 2, (U2[a * 2 + 1] + U2[b * 2 + 1]) / 2); O2.push((O2[a * 2] + O2[b * 2]) / 2, (O2[a * 2 + 1] + O2[b * 2 + 1]) / 2);
+      R2.push(R2[a]); K2.push(K2[a]);
+      const acc = new Map<number, number>(); for (const v of [a, b]) for (let c = 0; c < 4; c++) { const w = W2[v * 4 + c]; if (w) acc.set(J2[v * 4 + c], (acc.get(J2[v * 4 + c]) ?? 0) + w / 2); }
+      const top = [...acc].sort((p, q) => q[1] - p[1]).slice(0, 4), tot = top.reduce((u, e) => u + e[1], 0) || 1;
+      let left = 255; for (let c = 0; c < 4; c++) { const e = top[c]; const w = e ? (c === top.length - 1 ? left : Math.round((e[1] / tot) * 255)) : 0; J2.push(e ? e[0] : 0); W2.push(w); left -= w; }
+      return m;
+    };
+    const skinOut: number[] = [];
+    for (let t = 0; t < nSkinIdx; t += 3) {
+      const a = tris[t], b = tris[t + 1], c = tris[t + 2];
+      const sab = isSplit(a, b), sbc = isSplit(b, c), sca = isSplit(c, a), ns = +sab + +sbc + +sca;
+      if (ns === 0) { skinOut.push(a, b, c); continue; }
+      if (ns === 3) { const ab = midOf(a, b), bc = midOf(b, c), ca = midOf(c, a); skinOut.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca); continue; }
+      // rotate so the split edges lead: (x, y, z) with x-y split
+      let x = a, y = b, z = c, s1 = sab, s2 = sbc, s3 = sca;
+      for (let r = 0; r < 3 && !(s1 && (ns === 1 || s2)); r++) { [x, y, z] = [y, z, x]; [s1, s2, s3] = [s2, s3, s1]; }
+      if (ns === 1) { const m = midOf(x, y); skinOut.push(x, m, z, m, y, z); }
+      else { const m1 = midOf(x, y), m2 = midOf(y, z); skinOut.push(x, m1, z, m1, y, m2, m1, m2, z); }
+      void s3;
+    }
+    const cards = tris.slice(nSkinIdx);
+    tris.length = 0; for (const v of skinOut) tris.push(v); for (const v of cards) tris.push(v); nSkinIdx = skinOut.length;
+    n = P2.length / 3; pos = Float32Array.from(P2); nrm = Float32Array.from(N2); kind = Uint8Array.from(K2); sj = Uint8Array.from(J2); sw = Uint8Array.from(W2);
+    vUV.length = 0; vUV.push(...U2); vOrig.length = 0; vOrig.push(...O2); vRegion.length = 0; vRegion.push(...R2);
+  }
+  if (levels > 0) console.log(`${id}: neck under the jaw subdivided x${levels}: ${n} verts, ${tris.length / 3} tris`);
+}
 // --- quantise and write ---------------------------------------------------------------------
 const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
 for (let v = 0; v < n; v++) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], pos[v * 3 + a]); mx[a] = Math.max(mx[a], pos[v * 3 + a]); }
@@ -329,7 +383,7 @@ const meta = {
 
 // --- textures (procedural; texture.py) -------------------------------------------------------
 const job = {
-  pattern: spec.pattern ?? null, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
+  pattern: spec.pattern ?? null, flush: spec.flush, freckles: spec.freckles, scars: spec.scars, moles: spec.moles, lipFull: spec.lipFull, stubble: spec.stubble ?? 0, size: spec.texSize ?? 2048, out: path.join(OUT, id), tone: spec.tone, brow: spec.brow ?? '#141010', iris: spec.iris ?? '#2a1a10', lip: spec.lip ?? null, seed: spec.seed ?? 7,
   uv: vUV, orig: vOrig, region: vRegion, pos: Array.from(pos), tris,
   eyes: { L: LEye, R: REye }, lids, eyeY, mouthY,
   // CC0 MakeHuman skin for photographic micro-detail (data/raw, gitignored; licence in the .mhmat)
@@ -338,6 +392,7 @@ const job = {
 const jf = path.join(TMP, `${id}.json`);
 fs.writeFileSync(jf, JSON.stringify(job));
 execFileSync('python3', ['-I', path.resolve(import.meta.dirname, 'ict_tex.py'), jf], { stdio: 'inherit' });
+if (texOnly) { fs.rmSync(path.join(OUT, `${id}_hair.json`)); console.log(id, 'maps repainted'); process.exit(0); }
 const hairJ = JSON.parse(fs.readFileSync(path.join(OUT, `${id}_hair.json`), 'utf8'));
 const blob = writeContainer(meta, { pos: qp, nrm: qn, uv: quv, sj, sw, kind, hair: Uint8Array.from(hairJ.hair), brow: Uint8Array.from(hairJ.brow), idx: n < 65536 ? Uint16Array.from(tris) : Uint32Array.from(tris) },
   // vertex order follows first use in the triangle list, so deltas are small and gzip well

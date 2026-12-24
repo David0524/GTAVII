@@ -584,6 +584,28 @@
       "ids": []
     },
     {
+      "id": "brand.b_alderman",
+      "real": "B. Altman & Co.",
+      "name": "B. Alderman & Co.",
+      "category": "department store",
+      "similarity": 0.75,
+      "joke": "'B. Alderman: we don't need a sign.' They are losing money, quietly.",
+      "art": "No big sign, ever. Small bronze serif capitals by the Fifth Avenue door, a brass plaque on Madison. Dark green awnings, cream script on gift boxes.",
+      "status": "new (exteriors 6, 24 Dec; basic web search found no store of this name)",
+      "ids": []
+    },
+    {
+      "id": "brand.knell_telephone",
+      "real": "New York Telephone / the Bell System",
+      "name": "Knell Telephone",
+      "category": "telephone company / building",
+      "similarity": 0.7,
+      "joke": "'Knell Telephone: two weeks for a new line. Hold, please.' Everyone just calls it the phone company.",
+      "art": "KNELL TELEPHONE in plain blue capitals, small, low on the white tower at Sixth Ave and 42nd. No bell in a circle.",
+      "status": "new, 24 Dec (asked by exteriors 4)",
+      "ids": []
+    },
+    {
       "id": "brand.choose_manhattan",
       "real": "Chase Manhattan Bank",
       "name": "Choose Manhattan Bank",
@@ -622,7 +644,7 @@
       "id": "brand.hotel_corwin",
       "real": "(original)",
       "name": "Hotel Corwin",
-      "category": "SRO hotel, 14 storeys",
+      "category": "SRO hotel, 11 stories",
       "similarity": null,
       "joke": "",
       "art": "",

@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { GONE, isCoreKind, type WireIndex } from '../../src/interiors/indexFormat';
-import type { SliceHero } from '../../src/interiors/slice';
+import { SLICE_OWN, type SliceHero } from '../../src/interiors/slice';
 import { SHOP_KIND_ID } from '../../src/interiors/windowRooms';
 import { readChunk } from '../../src/shared/chunkFormat';
 import { decodeTerrain } from '../../src/shared/terrain';
@@ -33,7 +33,8 @@ const DEEP: Record<string, number> = { diner: 18, bar: 18, laundromat: 18, offic
 /** doors where the shop on the sign does not fit behind them (building:meters along the face) */
 const ODD = new Set(['2006:9', '2005:4', '1438:15']);
 const live: Record<string, SliceHero> = {}; let made = 0, halls = 0, off = 0, none = 0, tight = 0, nostreet = 0, away = 0; const lost: string[] = [];
-for (const list of process.argv.slice(2)) for (const f of (JSON.parse(fs.readFileSync(list, 'utf8')) as { fronts: Front[] }).fronts) {
+for (const list of process.argv.slice(2)) for (const f of ((q: { fronts: Front[] } | Front[]) => (Array.isArray(q) ? q : q.fronts))(JSON.parse(fs.readFileSync(list, 'utf8')))) {
+  if (SLICE_OWN.has(f.id)) continue;   // Madison Square's first fronts are laid out by hand in slice.ts
   const b = byId.get(f.building); if (!b || live[f.id]) { if (!b) lost.push(`${f.id} (${f.building})`); continue; }
   const units = b[14] as U[], old = units.filter((u) => u[0] !== kindIx('hero') && !((u[11] as number) & GONE)), heroes = units.filter((u) => u[13] && !((u[11] as number) & GONE)), rg = ring(b);
   const core = old.find((u) => isCoreKind(I.kinds[u[0] as number])), coreKind = core ? I.kinds[core[0] as number] : (b[6] as number) <= 6 ? 'tenement' : 'office_lobby', taken: Rect[] = heroes.map((u) => ({ o: [u[1], u[2]] as V, u: [Math.cos(u[3] as number), Math.sin(u[3] as number)] as V, w: u[4] as number, d: u[5] as number }));

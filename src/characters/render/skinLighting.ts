@@ -32,7 +32,10 @@ const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.include
  *  canvas replaces its colour output. */
 export const skinMRT = { enabled: false };
 
+import { outdoors, roomIndirect, roomKey } from './roomLight';
 type N = any;
+/** ?roomlight: skin takes a room's own light (roomLight.ts); off until interiors' lightAt answers in the game */
+const ROOM_LIGHT = typeof location !== 'undefined' && location.search.includes('roomlight');
 
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
@@ -41,6 +44,7 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   // share of the irradiance, toward grazing, weighted to dark albedo like the direct lobes' lift (GTA/RDR night rim); low
   // light only (eyeLight): by day it doubled Odessa's face and greyed it
   indirect(builder: any) {
+    if (ROOM_LIGHT) { roomIndirect(builder); this.direct({ ...roomKey(), reflectedLight: builder.context.reflectedLight }, builder, true); }
     super.indirect(builder);
     const m = builder.material as SkinNodeMaterial;
     const { irradiance, reflectedLight } = builder.context;
@@ -53,9 +57,13 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     const nv: N = normalView.dot(positionViewDirection).clamp(0, 1);
     const fr: N = float(1).sub(nv).pow(3).mul(0.85).add(0.04);
     const dark: N = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1))));
-    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(fr).mul(dark.mul(0.75).add(0.25)).mul(sw).mul(RIM_K).mul(float(1).sub(smoothstep(0.15, 0.6, eyeLight))));
+    // (in the skin's own hue: colourless, it drew gray rims on Walter and Odessa in every lit room at night, where the sky is dark but
+    // the room's fill is strong: WS9's face_light board. ?oldashen)
+    const hue: N = OLD_ASHEN ? vec3(1) : mix(vec3(1), diffuseContribution.div(diffuseContribution.r.max(diffuseContribution.g).max(diffuseContribution.b).max(1e-4)), 0.85);
+    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(hue).mul(fr).mul(dark.mul(0.75).add(0.25)).mul(sw).mul(RIM_K).mul(float(1).sub(smoothstep(0.15, 0.6, eyeLight))));
   }
-  direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any) {
+  direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any, fromRoom = false) {
+    if (ROOM_LIGHT && !fromRoom) lightColor = outdoors(lightColor);
     const m = builder.material as SkinNodeMaterial;
     const sw: N = NO_SKIN_LIGHT ? float(0) : (m.skinWeightNode ?? float(1));
     // curvature (1/m) from screen derivatives of the geometric normal and position; 0..1 over
@@ -155,8 +163,9 @@ export function updateCatchLight(scene: THREE.Object3D, camera: THREE.Camera, fr
 const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
 /** catch-light strength over the irradiance (?eyecatch=k; 0 = off) */
 const EYE_CATCH_K = typeof location !== 'undefined' && new URLSearchParams(location.search).has('eyecatch') ? +new URLSearchParams(location.search).get('eyecatch')! : OLD_CATCH ? 2.2 : 1.0; // (1.0: about half the board-130 brightness, oversight)
+const OLD_ASHEN = typeof location !== 'undefined' && location.search.includes('oldashen');
 /** strength of the sky-fill sheen (fraction of the irradiance, at grazing, on the darkest skin) */
-const RIM_K = typeof location !== 'undefined' && location.search.includes('rimk=') ? +new URLSearchParams(location.search).get('rimk')! : 0.35;
+const RIM_K = typeof location !== 'undefined' && location.search.includes('rimk=') ? +new URLSearchParams(location.search).get('rimk')! : OLD_ASHEN ? 0.35 : 0.22;
 
 export class SkinNodeMaterial extends THREE.MeshSSSNodeMaterial {
   /** 1 = skin (pre-integrated diffuse, dual-lobe specular), 0 = stock physical. */

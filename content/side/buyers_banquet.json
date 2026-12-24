@@ -183,7 +183,7 @@
       "subjects": [
         {
           "id": "w0",
-          "name": "The young waiter with the wine",
+          "name": "The waiter with the wine",
           "truth": "a waiter",
           "tells": [
             {
@@ -224,8 +224,8 @@
         },
         {
           "id": "w3",
-          "name": "The busboy",
-          "truth": "a busboy",
+          "name": "The table clearer",
+          "truth": "a table clearer",
           "tells": [
             {
               "text": "Pockets a dinner roll",

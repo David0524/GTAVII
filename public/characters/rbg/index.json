@@ -238,6 +238,32 @@
     "n",
     "r"
    ]
+  },
+  {
+   "id": "mh_teddy_khaki",
+   "source": "own cut and drape (tools/characters/drape), trousers toigo_male_suit_tie_and_jacket",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
+   "bytes": 266012,
+   "tris": 6402,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_nick_navy",
+   "source": "own cut and drape (tools/characters/drape), shirt, tie and trousers toigo_male_suit_3",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
+   "bytes": 515404,
+   "tris": 13374,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   }
  ]
 }

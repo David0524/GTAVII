@@ -16,7 +16,7 @@
  *    Simulation.vendorCommand / vendorNotice. Adults only.
  */
 import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
-import { sampleAt, hyp } from './geom';
+import { sampleAt, hyp, projectOnPoly } from './geom';
 import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { SPOT_FURNITURE } from './state';
@@ -440,6 +440,16 @@ export class Vendors {
     });
   }
 
+  /** Straight there along the pavement? (one sidewalk can bend round a building's corner: they'd walk through it) */
+  private straightTo(q: Ped, to: [number, number]): boolean {
+    const net = this.S.net, E = net.g.walkEdges[q.edge];
+    for (const k of [0.25, 0.5, 0.75]) {
+      const x = q.x + (to[0] - q.x) * k, z = q.z + (to[1] - q.z) * k, pr = projectOnPoly(E.pts, x, z), wall = pr.side === E.side;
+      if (wall && pr.d > (E.side > 0 ? net.walkHi[q.edge] : -net.walkLo[q.edge]) + 0.25) return false;
+    }
+    return true;
+  }
+
   /** Ambient passers-by join queues (lunch and dawn rushes); monte draws a small crowd. */
   private customers(dt: number) {
     const S = this.S, h = S.minute / 60;
@@ -454,6 +464,7 @@ export class Vendors {
         if (!q || !q.alive || q.vendor || q.goal || q.cop2 || q.state !== 'walk' || (q.buyCd ?? 0) > S.t || q.onRoad || q.edge !== v.edge) return; // same stretch of sidewalk (no cutting corners)
         if (!['walker', 'commuter', 'loiterer', 'worker'].includes(q.arch.behaviour)) return;
         if (!S.rng.chance(v.def.pull * rush * dt * 2)) return;
+        if (!this.straightTo(q, this.queueSlot(v, v.queue.length))) return;
         q.buyCd = S.t + 300; q.vendor = v.id;
         v.queue.push(q);
         const [x, z] = this.queueSlot(v, v.queue.length - 1);
