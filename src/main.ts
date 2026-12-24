@@ -758,7 +758,13 @@ async function main() {
         x.g.on('wasted', () => M.fail('Wasted')); x.g.on('arrested', () => M.fail('Arrested')); // the respawn itself is below, mission or not
         // stealth objectives: detected → the objective's onSpotted (fail unless it says otherwise); a bluff is
         // offered as a choice (talk your way out / give it up) until narrative scripts bluff dialogue
-        x.g.on('tackle', (e: { target: string | null; hit: boolean }) => { if (e.hit && e.target && e.target === tackling.id) tackling.hit = true; });
+        // he goes for him: up to the man's back, both hands on it (characters' shove_run, the touch 0.2 s in), then two stumbling steps; a miss is the
+        // same run with nobody at the end of it
+        x.g.on('tackle', (e: { target: string | null; hit: boolean; run?: { yaw: number; touchIn: number; speed: number } }) => {
+          if (driving?.driving) return; const r = e.run ?? { yaw: player.heading, touchIn: 0.2, speed: 4 }, act = (n: string) => void (body as { play?(n: string, o?: object): Promise<void> }).play?.(n, { blendIn: 0.08 })?.catch?.(() => undefined);
+          player.rushTo(r.yaw, r.speed, r.touchIn, r.speed * (e.hit ? 0.4 : 0.6), e.hit ? 1.1 : 0.8); tackleAct = { name: e.hit ? 'shove_run' : 'stumble', t: e.hit ? r.touchIn - 0.2 : r.touchIn, play: act };
+        });
+        x.g.on('notice', (e: { kind: string; target?: string }) => { if (e.kind === 'tackleLanded' && e.target && e.target === tackling.id) tackling.hit = true; });
         x.g.on('stealth', (e: { kind: string; resolution?: string }) => {
           if (e.kind !== 'spotted') return;
           if (e.resolution === 'detected') M.fail('Spotted');
@@ -1238,6 +1244,8 @@ async function main() {
   });
   /** the man a mission has the player chasing, for gameplay's tackle */
   const tackling: { id: string | null; hit: boolean } = { id: null, hit: false };
+  /** the player's part of a tackle, due in `t` game seconds */
+  let tackleAct: { name: string; t: number; play(n: string): void } | null = null;
   let openChoice: ((id: string | null) => void) | null = null;
   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
@@ -1966,6 +1974,7 @@ async function main() {
       // paused: world frozen, camera holds
     } else if (mode === 'onfoot') {
       const inCar = !!driving?.driving;
+      if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
       physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
       const rp = player.renderPos(physics.alpha);

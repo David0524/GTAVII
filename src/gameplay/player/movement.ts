@@ -134,7 +134,7 @@ export function allowed(a: MoveAction, s: MoverState): Verdict {
  * PIN while you hold them). A miss sends you sprawling (STUMBLE seconds without control) and costs the stamina anyway.
  * Touch gets one button with auto-align: a longer reach and a wider cone.
  */
-export const TACKLE = { reach: 2.4, touchReach: 2.9, coneDeg: 60, touchConeDeg: 120, minSpeed: 3, base: 0.85, walking: 0.45, damage: 5, stun: 4, pin: 3, stumble: 0.9 } as const;
+export const TACKLE = { reach: 2.4, touchReach: 2.9, coneDeg: 60, touchConeDeg: 120, minSpeed: 3, base: 0.85, walking: 0.45, damage: 5, stun: 4, pin: 3, stumble: 0.9, /** his hands on the man's back: this far between them (m, characters' shove_run), gained at this speed over the man's own (m/s), and never sooner than the hands are up */ touchM: 0.62, gain: 4.5, handsUpS: 0.2 } as const;
 export function tackleChance(o: { sprinting: boolean; speed: number; quarrySpeed: number; strength: number; s: MoverState }) {
   const d = o.s.intox, drunkK = d < DRUNK.tipsy ? 0 : Math.min(1, (d - DRUNK.tipsy) / (DRUNK.legless - DRUNK.tipsy));
   let p = o.speed >= TACKLE.minSpeed ? TACKLE.base : TACKLE.walking;
