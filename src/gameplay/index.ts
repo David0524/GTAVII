@@ -2428,7 +2428,7 @@ export class Gameplay {
     if (this.story.talking && !this.fightOn(p)) return null;
     for (const q of this.chaseTargets.keys()) { const a = this.ai.agents.get(q); if (a?.knockedOut && !this.restrained.has(q) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 2) return { kind: 'restrain', label: 'Restrain', target: q }; }
     if ([...this.restrained.values()].some((r) => !r.car)) for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3.5) return { kind: 'loadQuarry', label: 'In the car', target: c.id };
-    { const t = this.tackleTarget(); if (t?.quarry && !this.restrained.has(t.id) && this.canMove('tackle').ok) return { kind: 'tackle', label: 'Tackle', target: t.id }; }
+    { const t = this.tackleTarget(); if (t?.quarry && !this.restrained.has(t.id) && this.canTackle(true).ok) return { kind: 'tackle', label: 'Tackle', target: t.id }; }
     if (this.pc.carrying === 'body') {
       for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3.5 && !this.bodies.inCar(c.id).length) return { kind: 'stowBody', label: 'Into the trunk', target: c.id };
       return { kind: 'dropBody', label: 'Put down' };
@@ -4248,8 +4248,7 @@ export class Gameplay {
   tackle(): { hit: boolean; target: string | null; reason?: string } {
     if (!this.player) return { hit: false, target: null, reason: 'no player' };
     if (this.time < this.stumbleUntil) return { hit: false, target: null, reason: 'down' };
-    const v = this.canMove('tackle'); if (!v.ok) return { hit: false, target: null, reason: v.reason };
-    const t = this.tackleTarget();
+    const t = this.tackleTarget(), v = this.canTackle(!!t?.quarry); if (!v.ok) return { hit: false, target: null, reason: v.reason };
     const st = this.inv.ensure(this.player.lead).stamina;
     st.value = Math.max(0, st.value - STAMINA_COST.tackle); if (st.value <= 0) st.exhausted = true;
     if (!t) { this.stumbleUntil = this.time + TACKLE.stumble; this.emit('tackle', { target: null, hit: false, quarry: false }); return { hit: false, target: null, reason: 'nobody in reach' }; }
@@ -4433,6 +4432,9 @@ export class Gameplay {
   }
   /** May the player do this now? The engine asks before committing a traversal; the UI greys the button with `reason`. */
   canMove(a: MoveAction) { return moveAllowed(a, this.moverState()); }
+  /** The man he has chased through half the district he can jump at with his last breath (a poorer jump, tackleChance): the prompt went away with his wind, and
+   *  whoever ran flat out behind him never got it back (mission play: M26 o8c, 350 m at his heels) */
+  private canTackle(quarry: boolean) { const s = this.moverState(); return moveAllowed('tackle', quarry ? { ...s, staminaValue: Math.max(s.staminaValue, STAMINA_COST.tackle) } : s); }
   /** Speed, sway, turn, stop and stumble multipliers, plus the gait layer for characters. */
   locomotion() { const st = this.player ? this.inv.ensure(this.player.lead).stamina : null; return moveLocomotion(this.moverState(), st ? st.value / st.max : 1); }
   /**

@@ -223,3 +223,10 @@ test('tackle reads the quarry\'s measured speed, not a guess from its AI state',
   for (let i = 0; i < 40; i++) r.g.update(1 / 30);
   assert.ok(r.g.measuredSpeed('runner')! < 0.5);
 });
+
+test('out of breath he can still jump at the man he is after, and only at him', () => {
+  const r = rig(), g = r.g, st = g.inv.ensure('char.teddy_arce').stamina; g.spawnCombatant({ id: 'runner', faction: 'hood', squad: 'q', pos: [0, 0, -1.6], weapon: null, hp: 60 }); g.setContext({ speed: 6, sprinting: true });
+  st.value = 3; st.exhausted = true; assert.equal(g.canMove('tackle').ok, false); assert.equal(g.tackle().reason, 'out of breath', 'not at anybody');
+  g.setChaseTarget('runner', { lawful: true }); assert.equal(g.contextAction()?.kind, 'tackle'); assert.equal(g.tackle().target, 'runner');
+  g.setContext({ surrendered: true } as never); (g.pc as { surrendered: boolean }).surrendered = true; assert.notEqual(g.contextAction()?.kind, 'tackle', 'not with his hands up');
+});
