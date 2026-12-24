@@ -80,6 +80,20 @@ const mix = (a: string, b: string, t: number) => {
 };
 const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 
+/** Everyone must read as an adult at a glance (oversight, the crowd's grey bob: a round face, large eyes, a small chin). The features that
+ *  say child in a face are held to adult ranges on anyone under 36: round head and full cheeks, big or low-set eyes, tall
+ *  forehead, short nose, small chin and jaw. The draws are untouched, so nobody else changes. */
+export function matureFace(l: Record<string, number>) {
+  const hi = (k: string, v: number) => { if ((l[k] ?? 0) > v) l[k] = v; }, lo = (k: string, v: number) => { if ((l[k] ?? 0) < v) l[k] = v; };
+  hi('head/head-round', 0.12); hi('cheek/lr-cheek-volume-incr', -0.12); lo('cheek/lr-cheek-bones-incr', 0.18);
+  hi('eyes/lr-eye-scale-incr', -0.1); lo('eyes/lr-eye-trans-up', 0); hi('forehead/forehead-scale-vert-incr', -0.05);
+  lo('nose/nose-scale-vert-incr', 0.1); hi('nose/nose-point-up', 0.05); lo('nose/nose-scale-depth-incr', 0);
+  lo('chin/chin-prominent-incr', 0.12); lo('chin/chin-height-incr', 0.12); lo('chin/chin-jaw-drop-incr', 0.08);
+  hi('head/head-scale-horiz-incr', -0.2); lo('head/head-scale-vert-incr', 0.15); hi('chin/chin-width-incr', -0.1); lo('head/head-oval', 0.25);
+}
+
+/** youngest shape anyone is built on: the 25-year-old target alone reads as a teenager on a wide or short face (age itself is unchanged) */
+const FACE_AGE = 33, MATURE_TO = 36;
 export interface AppearanceOpts { sex?: number; age?: number; minAge?: number; maxAge?: number; overrides?: Partial<Appearance> }
 
 export function generateAppearance(seed: number, opts: AppearanceOpts = {}): Appearance {
@@ -104,7 +118,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   const muscle = Math.min(typeof location !== 'undefined' && location.search.includes('oldbuild') ? 1 : male ? 0.8 : 0.72, r.body.normal(male ? 0.52 : 0.42, 0.12, 0.1, 0.9) - ageW * 0.1);
   const anc = bg.anc.map((a) => Math.max(0.01, a + r.body.normal(0, 0.12))) as [number, number, number];
   const macro = { ...DEFAULT_MACRO, sex, age: clampAge, weight, muscle, height: r.body.normal(0.5, 0.15, 0.1, 0.9), proportions: r.body.normal(0.55, 0.12, 0.3, 0.85), african: anc[0], asian: anc[1], caucasian: anc[2] };
-  const stature = (male ? r.body.normal(1.755, 0.07, 1.55, 1.98) : r.body.normal(1.625, 0.065, 1.45, 1.82)) - ageW * 0.03;
+  const stature = (male ? r.body.normal(1.755, 0.07, 1.55, 1.98) : r.body.normal(1.625, 0.065, 1.5, 1.82)) - ageW * 0.03;
   const locals: Record<string, number> = {};
   const L = (k: string, sd: number, rr = r.face) => { locals[k] = rr.normal(0, sd, -1, 1); };
   // face (moderate ranges for everyone)
@@ -121,8 +135,10 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   }
   for (const k of ['chin/chin-prominent-incr', 'chin/chin-width-incr', 'chin/chin-height-incr', 'chin/chin-jaw-drop-incr', 'cheek/lr-cheek-bones-incr', 'cheek/lr-cheek-volume-incr', 'forehead/forehead-scale-vert-incr', 'eyebrows/eyebrows-trans-up', 'eyebrows/eyebrows-angle-up']) L(k, 0.28);
   for (const k of ['eyes/lr-eye-scale-incr', 'eyes/lr-eye-trans-up', 'eyes/lr-eye-height2-incr', 'eyes/lr-eye-bag-incr', 'ears/lr-ear-scale-incr', 'ears/lr-ear-flap-incr', 'ears/lr-ear-lobe-incr', 'head/head-scale-horiz-incr', 'head/head-scale-vert-incr', 'head/head-fat-incr']) L(k, 0.25);
+  // (matureFace below holds these in for young adults)
   // one dominant head-shape tendency
   locals[`head/head-${r.face.pick(['oval', 'round', 'square', 'rectangular', 'triangular', 'diamond'])}`] = r.face.range(0.15, 0.55);
+  if (clampAge < MATURE_TO) matureFace(locals);
   // small natural asymmetry
   for (const k of ['asym/asym-eye-1-l', 'asym/asym-nose-1-r', 'asym/asym-mouth-1-l', 'asym/asym-jaw-1-r', 'asym/asym-brown-1-l']) locals[k] = r.face.range(0, 0.35);
   // build details
@@ -163,7 +179,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   // greying: from the mid-30s, about half grey near 60 and white past 70 (was linear from 35, half grey at 55 and white at
   // 75 with a wide spread: white heads in their 50s), a few years later for African and East Asian ancestry
   const greyN = r.hair.normal(0, OLD_AGES ? 0.15 : 0.1), greyA = clampAge - (OLD_AGES ? 0 : 5 * ((macro as unknown as { african: number; asian: number }).african + (macro as unknown as { asian: number }).asian));
-  const grey = Math.min(1, Math.max(0, OLD_AGES ? (clampAge - 35) / 40 + greyN : Math.max(0, (greyA - 35) / 38) ** 1.4 + greyN));
+  const grey = Math.min(1, Math.max(0, OLD_AGES ? (clampAge - 35) / 40 + greyN : Math.max(0, (greyA - 35) / 38) ** 1.4 + greyN * Math.min(1, Math.max(0, (clampAge - 32) / 8)))); // (the spread too: it greyed people of 25)
   const coily = texture > 0.7;
   let style: HairStyle;
   if (male) {
@@ -203,7 +219,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   };
   // overrides can't make anyone younger than an adult either (age and the body's macro age)
   out.age = Math.max(MIN_ADULT_AGE, out.age);
-  out.body = { ...out.body, macro: { ...out.body.macro, age: Math.max(MIN_ADULT_AGE, out.body.macro.age) } };
+  out.body = { ...out.body, macro: { ...out.body.macro, age: Math.max(FACE_AGE, out.body.macro.age) } };
   return out;
 }
 

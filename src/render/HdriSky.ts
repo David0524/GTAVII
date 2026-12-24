@@ -85,7 +85,7 @@ export class HdriSky {
     const glow = pow(max(cosT, 0.0), 2000.0).mul(0.04);
     m.colorNode = col.add(vec3(this.sunDisc as any).mul(disc.add(glow)));
     m.opacityNode = max(this.amount as any, band); // no mips: the sky is magnified on screen, and atan's wrap would seam a mip chain
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m);
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Background sky'; // 'Background…': buildBudget never puts it off
     this.mesh.scale.setScalar(20000); this.mesh.renderOrder = -2; this.mesh.frustumCulled = false;
     this.mesh.visible = false;
     void fetch(`${base}index.json`).then((r) => r.json()).then((j: Index) => { this.index = j; }).catch((e) => console.warn('[sky] index', e));
