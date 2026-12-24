@@ -35,6 +35,14 @@ export function uniformKit(o: Outfit, sex: number): KitChoice | null {
   return { id: want ?? 'mh_uniform_patrol', keep: [], style: { flare: 0.003 } };
 }
 
+/** Kits draped as cloth (tools/characters/drape): one hanging fits every build (the kit is bound to the body it is worn on). Null: none for this outfit yet. ?olddrape */
+export function hungKit(o: Outfit, sex: number): KitChoice | null {
+  if (typeof location !== 'undefined' && location.search.includes('olddrape')) return null;
+  if (sex >= 0.5 && !o.uniform && !o.outer && o.top.kind === 'dressShirt' && o.top.sleeve < 1) return { id: 'mh_teddy_khaki', keep: [], style: {} };
+  if (sex >= 0.5 && !o.uniform && o.outer?.kind === 'suitJacket') return { id: 'mh_nick_navy', keep: [], style: { skirt: 1 } };
+  return null;
+}
+
 export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
   if (o.uniform) return uniformKit(o, sex); // the rest keep their own construction (badges, belts) until their kits exist
   const male = sex >= 0.5, outer = o.outer?.kind ?? null, OLD = typeof location !== 'undefined' && location.search.includes('oldcut'), flare = { flare: OLD ? 0.03 : o.bottom.flare }; // (the trousers' own cut)

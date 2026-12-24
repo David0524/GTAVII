@@ -29,6 +29,7 @@ import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
+import { hashString } from './util/rng';
 import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
@@ -83,7 +84,7 @@ const OLD_TURN = typeof location !== 'undefined' && location.search.includes('ol
 /** sync spawns wait hidden this long for their kit (?nokithide: shown on our pieces at once, as before) */
 const KIT_HIDE_MS = 1500, OLD_KIT_HIDE = typeof location !== 'undefined' && location.search.includes('nokithide');
 /** turn stepper thresholds: a planted foot this far (m) or this turned (rad) from its stance steps */
-const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 45 * Math.PI / 180;
+const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 41 * Math.PI / 180;
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const _qa = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
 /** turns the foot about world up so its heel-to-ball line has this world yaw */
@@ -121,10 +122,10 @@ const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.include
 const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : typeof location !== 'undefined' && location.search.includes('oldnecktop') ? 22 : 10) / 1000;
 export class Character {
   readonly object = new THREE.Group();
-  readonly desc: CharacterDesc;
+  desc: CharacterDesc;
   appearance: Appearance;
   outfit: Outfit;
-  readonly lod: number;
+  lod: number;
   private model: BodyModel;
   private lib: AnimLibrary;
   private asm!: Assembled;
@@ -255,7 +256,7 @@ export class Character {
   assembleRequest() {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const gar = this.garmentAsset();
-    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
     const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
     return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, ...(!rb && this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands },
@@ -313,7 +314,7 @@ export class Character {
 
   private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
-    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance) });
+    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -341,7 +342,7 @@ export class Character {
       // flared back out to the shoulders. Rocketbox heads keep the body-side conform.
       const ict = !!(rb && stitched(rb.meta));
       const gar = this.garmentAsset();
-      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
       this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, ...(this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands });
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
@@ -525,7 +526,7 @@ export class Character {
       // both at every bend). ?oldskinhide
       if (!OLD_SKIN_HIDE) {
         tag('kit skin hide'); const tris0 = this.asm.main.triangleCount, J = this.asm.joints;
-        const h = yield* hideSkinUnderSteps(this.asm.main, J, { pos: fit.pos, nrm: fit.nrm, idx: ga.idx, lift: this.asm.lift, minY: fit.skin || this.outfit.dress || this.outfit.bottom.kind === 'skirt' ? (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2 : undefined });
+        const h = yield* hideSkinUnderSteps(this.asm.main, J, { pos: fit.pos, nrm: fit.nrm, idx: ga.idx, lift: this.asm.lift, ...(fit.skin ? {} : { sj: fit.follow?.sj ?? ga.sj, sw: fit.follow?.sw ?? Float32Array.from(ga.sw, (x) => x / 255) }), minY: fit.skin || this.outfit.dress || this.outfit.bottom.kind === 'skirt' ? (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2 : undefined });
         if (h.dropped) { const m = this.asm.main; main.geometry.setIndex(new THREE.BufferAttribute(m.vertexCount < 65536 ? Uint16Array.from(m.index) : m.index, 1)); this.asm.stats.tris -= tris0 - m.triangleCount; }
       }
       let uniformTrims: THREE.SkinnedMesh | null = null;
@@ -913,6 +914,22 @@ export class Character {
     this.applyOutfitOverrides();
     this.build();
     this.applyHands();
+  }
+
+  /** draws a library head (not our generated one) */
+  get isDisposed() { return this.disposed; }
+  get hasHead() { return !!this.headHeld; }
+  /**
+   * A named character built before its head was there takes it once it is (index.ts headLater): rebuilt in place, pose, clothes and
+   * props kept. body, lod: a cutscene's full-detail body on Low. False: gone meanwhile, still being built, or the head is no longer alive.
+   */
+  adoptHead(o: { rbHead: HeadAsset; headTint?: [number, number, number]; ourHair?: boolean; body?: BodyModel; lod?: number }): boolean {
+    if (this.disposed || this.deferredPending || this.staging || !headLive(o.rbHead)) return false;
+    const { rbGarment, ...rest } = (this.desc.overrides ?? {}) as Record<string, unknown>, keep = o.body ? rest : { ...rest, ...(rbGarment === undefined ? {} : { rbGarment }) }; // (the full body wears its kit)
+    this.desc = { ...this.desc, overrides: { ...keep, rbHead: o.rbHead, ...(o.headTint ? { headTint: o.headTint } : {}), ourHair: o.ourHair } as CharacterDesc['overrides'] };
+    acquireHead(o.rbHead); if (this.headHeld) releaseHead(this.headHeld); this.headHeld = o.rbHead; this.prebuiltHead = null;
+    if (o.body) { this.model = o.body; this.lod = o.lod ?? this.lod; }
+    this.build(); this.animator.setRestJoints(this.asm.joints); this.applyHands(); return true;
   }
 
   setWardrobe(set: string) {

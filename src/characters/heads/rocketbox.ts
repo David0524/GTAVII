@@ -900,7 +900,13 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // keep the texture's fine detail (luminance ratio) while the colour moves to the body tone
   const eyeW = packed ? float(0) : eyeIsland(uv());
   const EYEDBG = typeof location !== 'undefined' && location.search.includes('eyedbg');
-  const skinC = mix(tc.rgb.mul(tintU), EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW).mul(packedH ? float(1).sub(attribute('hage', 'float')) : float(1)); // (age folds: the crease's shade, headMeshSteps)
+  // deep skin: a pale head's photo tinted dark keeps its small contrast, and one saturated tone over all of it read as brick (Walter,
+  // oversight on board 185). The photo's own differences (sockets, jaw, cheeks, ears) are spread wider about the tone. ?oldbrick
+  const deepK = bodyLin && !(typeof location !== 'undefined' && location.search.includes('oldbrick')) ? deepOf(bodyLin) : 0, own = h.meta.skinRGB.map(toLin), toneL = own.map((c, i) => c * tint[i]), greyL = toneL[0] * 0.3 + toneL[1] * 0.6 + toneL[2] * 0.1;
+  const ownL = own[0] * 0.3 + own[1] * 0.6 + own[2] * 0.1, far = Math.min(1, Math.max(0, (ownL / Math.max(1e-3, greyL) - 1.05) / 0.2)) * deepK; // (a head photographed dark needs none of it)
+  const ratio = tc.rgb.add(0.004).div(vec3(own[0] + 0.004, own[1] + 0.004, own[2] + 0.004)).clamp(0.08, far > 0.01 ? 1.3 : 2.2); // (grey brows keep their grey)
+  const tinted = far > 0.01 ? pow(ratio, vec3(1 + 0.8 * far, 1 + far, 1 + far)).mul(vec3(toneL[0], toneL[1], toneL[2])) : tc.rgb.mul(tintU);
+  const skinC = mix(tinted, EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW).mul(packedH ? float(1).sub(attribute('hage', 'float')) : float(1)); // (age folds: the crease's shade, headMeshSteps)
   const neckV = neckU;
   const neckC = neckV.mul(dot(skinC, vec3(0.3, 0.6, 0.1)).div(dot(neckV, vec3(0.3, 0.6, 0.1)).add(1e-4)).clamp(0.6, 1.4));
   // at the seam itself the body colour wins outright (luminance too), so the edge disappears
@@ -957,7 +963,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // (skin's F0 ~2.8%, as on the body: materials.ts characterMaterial. ?oldskinspec)
   if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) {
     // (dark skin takes less, or its grazing shine turns it ashen: materials.ts DEEP_SKIN)
-    const toS = (x: number) => (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055), mel = bodyLin ? 1 - (toS(bodyLin[0]) * 0.3 + toS(bodyLin[1]) * 0.59 + toS(bodyLin[2]) * 0.11) : 0, u = Math.min(1, Math.max(0, (mel - DEEP_SKIN[0]) / (DEEP_SKIN[1] - DEEP_SKIN[0]))), deep = u * u * (3 - 2 * u);
+    const deep = bodyLin ? deepOf(bodyLin) : 0;
     m.specularIntensityNode = isCard.select(float(1), uniform(0.7 + (DEEP_SPEC - 0.7) * deep));
   }
   // eye light (ICT corneas): a small catchlight from a soft source just above and left of the camera, as a film eye
@@ -973,6 +979,12 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // ?hnrmviz: the head's shading normal as colour (unlit): which way the neck faces, and front/back faces (red = back)
   if (typeof location !== 'undefined' && location.search.includes('hnrmviz')) { m.colorNode = vec3(0); m.roughnessNode = float(1); m.emissiveNode = mix(vec3(1, 0, 0), normalView.mul(0.5).add(0.5), float(frontFacing)); }
   return m;
+}
+
+/** 0..1: how deep a skin tone is (linear rgb), over the range where shine and colour are treated differently (materials.ts DEEP_SKIN) */
+function deepOf(lin: ArrayLike<number>) {
+  const toS = (x: number) => (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055), mel = 1 - (toS(lin[0]) * 0.3 + toS(lin[1]) * 0.59 + toS(lin[2]) * 0.11), u = Math.min(1, Math.max(0, (mel - DEEP_SKIN[0]) / (DEEP_SKIN[1] - DEEP_SKIN[0])));
+  return u * u * (3 - 2 * u);
 }
 
 /** Linear-space tint that moves a head's measured skin colour onto a target (clamped ±25%; a lead's own baked head, made

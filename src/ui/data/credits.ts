@@ -31,6 +31,7 @@ export const CREDITS: CreditSection[] = [
     { role: '"Elvs Male Shirt w/tie tucked1" by Elvaerwyn', text: 'MakeHuman community asset 1799. CC BY, modified (refitted, recolored, combined into the patrol uniform).', href: 'https://creativecommons.org/licenses/by/4.0/' },
     { role: 'Faces', text: 'ICT-FaceKit, © 2020 USC Institute for Creative Technologies, MIT License. Microsoft Rocketbox avatars and motion capture, © Microsoft Corporation, MIT License.' },
     { role: 'Animation', text: 'Quaternius Universal Animation Library. CC0.' },
+    { role: 'Captured walks', text: 'The 100STYLE Dataset, Ian Mason. CC BY 4.0, modified (retargeted and edited).', href: 'https://creativecommons.org/licenses/by/4.0/' },
     { role: 'Cloth detail', text: 'Poly Haven fabric scans. CC0.' },
     { text: 'The authors do not endorse this game.' },
   ] },

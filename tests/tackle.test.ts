@@ -8,7 +8,7 @@ test('a tackled runner goes down within 0.7 s, never stands in between, breathes
   const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored');
   const { Character } = await import('../src/characters/Character'), { formatReady } = await import('../src/characters/format'); await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-  const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+  const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
   const c = new Character(new BodyModel(rd('public/characters/body.bin')), lib, { seed: 14 }, { lod: 1 } as never), world = new THREE.Scene(); world.add(c.object); c.setGround((() => ({ y: 0 })) as never);
   assert.ok(c.outfit.props.includes('newspaper'));
   const h = 1 / 60, V = 5, head: [number, number][] = [], back: number[] = [], feet: number[] = []; let z = 0;
@@ -34,4 +34,21 @@ test('falling, lying, getting up: nothing goes through the ground, on small and 
     const r = await groundDepth(seed, fs as never), stand = Math.min(...r.clips.filter((c) => c.name === 'fall_down' || c.name === 'fall_run').map((c) => c.along[0])); // (the soles, standing)
     for (const c of r.clips) assert.ok(c.min > stand - 0.055, `${r.who}: ${c.name} reaches ${((stand - c.min) * 100).toFixed(1)} cm under his soles (${c.joint}, at ${(c.at * 100).toFixed(0)} %)`);
   }
+});
+
+test("the shove: Nick's hands meet a runner's shoulder blades 0.2 s in, he stumbles on and never goes down", async () => {
+  const THREE = await import('three/webgpu'); THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
+  const { BodyModel } = await import('../src/characters/body/BodyModel'), { AnimLibrary } = await import('../src/characters/anim/AnimLibrary'), { registerAuthored } = await import('../src/characters/anim/authored');
+  const { Character } = await import('../src/characters/Character'), { HEROES } = await import('../src/characters/heroes'), { formatReady } = await import('../src/characters/format'); await formatReady();
+  const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; }, lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
+  const c = new Character(new BodyModel(rd('public/characters/body.bin')), lib, { seed: 1, hero: 'char.nick_varelas' }, { lod: 3, build: HEROES.nick() } as never); c.setGround((() => ({ y: 0 })) as never);
+  let z = 0, touch = -1, head = 9, soles = 9; const hands: number[][] = []; c.on('contact', (e: { what?: string }) => { if (e.what === 'shove') touch = 1; });
+  for (let f = 0; f < 60 * 3; f++) {
+    const t = f / 60 - 1, v = t < 0 ? 5 : t < 0.2 ? 5 : 2.1 * Math.max(0, 1 - (t - 0.2) / 1.1); z += v / 60; c.object.position.z = z; if (f === 60) void c.play('shove_run', { blendIn: 0.08 });
+    c.setLocomotion({ velocity: [0, 0, v], heading: 0, grounded: true, mode: v > 2 ? 'run' : 'walk' }); c.update(1 / 60); c.object.updateMatrixWorld(true);
+    if (touch === 1) { touch = t; for (const h of ['hand_l', 'hand_r']) { const p = c.jointWorld(h); hands.push([Math.abs(p.x), p.y, p.z - z]); } }
+    if (t > 0) { head = Math.min(head, c.jointWorld('Head').y); soles = Math.min(soles, c.jointWorld('ball_l').y, c.jointWorld('ball_r').y); }
+  }
+  assert.ok(Math.abs(touch - 0.2) < 0.03, `touch at ${touch.toFixed(2)} s`); for (const [x, y, d] of hands) assert.ok(x > 0.08 && x < 0.22 && y > 1.25 && y < 1.45 && d > 0.4, `hands at ${x.toFixed(2)}, ${y.toFixed(2)}, ${d.toFixed(2)} m`);
+  assert.ok(head > 1.3, `head down to ${head.toFixed(2)} m`); assert.ok(soles > -0.03, `foot under the ground: ${soles.toFixed(3)}`); c.dispose();
 });
