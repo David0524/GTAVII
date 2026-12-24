@@ -52,6 +52,7 @@ const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationshi
 /** what the city says the day after (gameplay/meta/cityAnswers.ts) */
 const AFTER_TALK = Object.values(import.meta.glob('/content/after_talk.json', { eager: true, import: 'default' }))[0];
 const ROOMS_FILE = Object.values(import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }))[0];
+const FOOD_FILE = Object.values(import.meta.glob('/content/food.json', { eager: true, import: 'default' }))[0];
 const ROOM_TALK = Object.values(import.meta.glob('/content/room_talk.json', { eager: true, import: 'default' }))[0];
 type Overhear = import('./audio/dialogue/dialogue').DialogueSystem['overhear'];
 const NEXT_DAY = Object.values(import.meta.glob('/content/next_day.json', { eager: true, import: 'default' }))[0];
@@ -70,7 +71,7 @@ import { createCastStage, eyesOver, talkerOf, type StageBody } from './engine/Ca
 import { streetSpots } from './engine/streetSpot';
 import { RoomTalk } from './engine/RoomTalk';
 import { AfterTalk } from './engine/AfterTalk';
-import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
+import { ShopTalk, isStaff, type Bark, type Look } from './engine/ShopTalk';
 import { isDimNight } from './mission/activities';
 import { HERO_CHILDREN } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
@@ -699,6 +700,8 @@ async function main() {
   let storyAct = 1;
   let narrativeState: SaveData['narrative'] = { act: 1, flags: {}, missions: {}, relationships: {} };
   let streetLabel = '';
+  /** one of the nights the lights are low, once the story has had its own */
+  const dimTonight = () => String(narrativeState.missions['mission.brownout'] ?? '').startsWith('done') && isDimNight(worldClock.date, worldClock.minutes);
   /** where he is; in a car the sidewalk beside it (a save loaded in the traffic lane, or a drive that was never saved: quitting on one went a step back) */
   const storeActiveLead = () => { const a = party.active, c = driving?.driving ? driving.car?.v.object.position : null, s = c ? sim?.sidewalkSpot(c.x, c.z) : null; if (s) { a.at = { x: s.x, y: heightAt(s.x, s.z) + SIDEWALK_H, z: s.z, heading: player.heading }; return; } a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
   const saves = await SaveManager.create({
@@ -872,7 +875,7 @@ async function main() {
           overhear: (o) => A()?.dialogue?.overhear?.({ ...o, at: [o.at.x, o.at.y, o.at.z] }), // (audio's places are lists: handed an object, no overheard talk had a place)
           onDialogue: (t, cb) => A()?.dialogue?.on?.(t, cb as never),
         });
-        randomEvents = R; if (NEXT_DAY) x.g.loadNextDay(NEXT_DAY as never, (r) => { const q = M.resolve(r); return q ? [q.x, q.z] : null; });
+        randomEvents = R; if (FOOD_FILE) { x.g.loadFood(FOOD_FILE as never); x.g.shops.sale = (kind, item) => (kind === 'diner' && item === 'item.diner_meal' && dimTonight() ? 0.5 : 1); } if (NEXT_DAY) x.g.loadNextDay(NEXT_DAY as never, (r) => { const q = M.resolve(r); return q ? [q.x, q.z] : null; });
         console.info(`[triggers] ${R.loaded} of ${TRIGGER_FILES.length} trigger files loaded; ${triggered.size} side pieces now start by trigger only`);
         x.g.on('notice', (e: RandomEventNotice) => { if (e.kind === 'randomEvent') guard.run('random event', () => R.onNotice(e)); });
       };
@@ -1540,13 +1543,15 @@ async function main() {
         return it && price !== null ? { id: st.item, name: g.displayName(st.item, it.name), price: price / 100, kind: (itemKind[it.kind] ?? it.kind) as never, size: 'pocket' as const, stock: st.qty < 0 ? undefined : st.qty } : null;
       }).filter((x): x is NonNullable<typeof x> => !!x);
       const open = !d.hours || ((m: number, [a, b]: [string, string]) => { const t = (h: string) => { const [hh, mm] = h.split(':').map(Number); return hh * 60 + (mm || 0); }; return t(a) <= t(b) ? m >= t(a) && m < t(b) : m >= t(a) || m < t(b); })(worldClock.minutes, d.hours);
-      const sc = SHOP_TEXT.get(id);
-      if (sc?.greeting && open && performance.now() - (shopGreeted.get(id) ?? -1e9) > 120_000) {
+      const sc = SHOP_TEXT.get(id), biz = SHOPS_JSON.find((q) => q.id === id)?.biz, known = open && biz && gp ? gp.g.greetedAt(biz) : null, greeting = known ?? sc?.greeting ?? '';
+      // the day's one special at the diners: the plate they sell by another name, and what the counter says of it
+      { const s = d.kind === 'diner' && gp ? gp.g.regulars.special(worldClock.date, { heat: !!gp.g.clock.clock.heatwave, rain: worldClock.weather === 'rain', brownout: dimTonight() }) : null, it = s && items.find((q) => q.id === 'item.diner_meal'); if (it) Object.assign(it, { name: `Today: ${s.dish}`, note: s.say }); }
+      if (greeting && open && performance.now() - (shopGreeted.get(id) ?? -1e9) > 120_000) {
         shopGreeted.set(id, performance.now());
         const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined;
-        void A?.say?.(`${id}.keeper`, sc.greeting, [body.object.position.x, body.object.position.y + 1.6, body.object.position.z], { subtitle: false })?.catch(() => undefined);
+        void A?.say?.(`${id}.keeper`, greeting, [body.object.position.x, body.object.position.y + 1.6, body.object.position.z], { subtitle: false })?.catch(() => undefined);
       }
-      return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: sc?.keeper ?? '', greeting: sc?.greeting ?? '', items, open };
+      return { id, name: d.name, kind: (kindMap[d.kind] ?? d.kind) as never, keeper: sc?.keeper ?? '', greeting, items, open };
     },
     newspaper: () => null, businesses: () => [], completion: () => [], achievements: () => [],
     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
@@ -2020,6 +2025,18 @@ async function main() {
   const cuts = createTalkCuts(), unseen = new Set<unknown>(); let unseenT = 0;
   const talkerFor = (who: string): Talker | null => who === '@lead' ? talkerOf(body) : who === '@phone' ? (() => { const q = call.at ?? atDesk(); return q && { x: q.x, y: player.pos.y, z: q.z, head: 1.5 }; })() : castStage.talker(who) ?? (() => { const c = companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`)); if (c) return talkerOf(c.ch); const p = whereIs(who); return p && { ...p, head: 1.6 }; })();
   const talkLight = createTalkLight(), speakerBody = (who: string) => (who === '@lead' ? body : castStage.bodies().find((b) => b.who === who)?.ch ?? companions.find((q) => q.ch.object.name.startsWith(`character:${who}:`))?.ch ?? null) as Parameters<typeof talkLight.update>[2];
+  /** "Sit and eat with Mi-sook": he sits for that talk (staging's `lead_slot`), and stands again where he stood before it */
+  const chair = { key: '', at: null as { x: number; y: number; z: number; yaw: number; seat: number } | null, from: null as { x: number; y: number; z: number } | null };
+  const sitLead = () => {
+    const a = missions?.active, o = a?.def.objectives[a.idx], role = o && a!.busy && o.type === 'dialogue' && missions!.scenePartner && !driving?.driving && mode === 'onfoot' && uiRef.ui?.state !== 'cutscene' ? missions!.stagingNow?.lead_slot : undefined, room = role ? missions!.roomWanted : null, key = role && room ? `${a!.def.id}#${a!.idx}` : '';
+    const body3 = body as unknown as { setSeat?(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void };
+    if (key !== chair.key) {
+      chair.key = key; if (chair.at) { body3.setSeat?.(null); const f = chair.from!; player.teleport(f.x, f.y, f.z, player.heading); }
+      chair.at = key ? castStage.leadSeat(room!, role!) : null; chair.from = chair.at ? { x: player.pos.x, y: player.pos.y, z: player.pos.z } : null;
+      if (chair.at) { const q = chair.at; body3.setSeat?.(new THREE.Matrix4().makeRotationY(q.yaw).setPosition(q.x, q.y + q.seat, q.z), { hip: true, clip: 'sit' }); }
+    }
+    if (chair.at) player.teleport(chair.at.x, chair.at.y, chair.at.z, chair.at.yaw + Math.PI); // (a player's heading looks down -z, a seat's yaw down +z)
+  };
   const cutTalk = (dt: number) => {
     const lead = party.activeId, /* a voice on the telephone is nobody in the room (Carmen, M2: she kept the shot of his face away) */ partner = missions?.scenePartner && whereIs(missions.scenePartner) ? missions.scenePartner : null, o = missions?.active?.def.objectives[missions.active.idx], /* alone on a telephone: his own face, all through the call (in M2 the desk phone was a picture of the desk) */ phone = !partner && !!missions?.active?.busy && !!missions.speaker && !!(call.at ?? atDesk()), on = (phone || (!!partner && !call.at && !o?.voice)) && !driving?.driving && uiRef.ui?.state === 'play' && mode === 'onfoot' && Math.hypot(player.vel.x, player.vel.z) <= 0.6, me = (w: string | null | undefined) => (w && w === lead ? '@lead' : w ?? null);
     castStage.talk((on || (!!missions?.scenePartner && !!driving?.driving && uiRef.ui?.state === 'play')) && missions!.speaker && lead ? { by: missions!.speaker, to: missions!.listener === 'player' ? lead : missions!.listener, lead } : null);
@@ -2034,14 +2051,14 @@ async function main() {
   };
   (debug as Record<string, unknown>).talkCut = () => ({ speaker: missions?.speaker ?? null, listener: missions?.listener ?? null, partner: missions?.scenePartner ?? null, on: cuts.who, shot: !!orbit.shot, looked: orbit.sinceLooked });
   const frameSpeaker = (dt: number) => {
-    onCall(dt); frameFromCar(); cutTalk(dt);
+    onCall(dt); sitLead(); frameFromCar(); cutTalk(dt);
     const who = missions?.scenePartner, seen = who ? null : glance && (glance.left -= dt) > 0 ? glance : call.at ?? atDesk() ?? toPhotograph(); orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
     const at = seen ?? whereIs(who!); if (!at) return;
     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < (at === call.at ? 0.2 : 0.5) || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
     orbit.talking = L < (insideWhere ? 12 : 7); // (a talk in the street begins from 6.5 m)
     // (in a room across it too: Dwayne spoke from six metres off, and Teddy was a head behind a bolt of cloth)
-    player.heading = turn(player.heading, to, 3); // (it stood behind that comment, on its line, and nobody turned to whom he talked with)
+    if (!chair.at) player.heading = turn(player.heading, to, 3); // (it stood behind that comment, on its line, and nobody turned to whom he talked with)
     // whoever speaks is straight behind the lead's back: round to him at once, not when the player has let go of the camera for two seconds (M13: Ricky's
     // whole first line came out of Delphine's coat)
     const covered = L > 1.5 && Math.abs(Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw))) < 0.16;
@@ -2078,6 +2095,7 @@ async function main() {
   let foughtAt = -1e9; const calm = () => performance.now() - foughtAt > 30_000;
   const overhear = (script: string, at: [number, number, number], radius: number) => (audioGlue?.audio as unknown as { dialogue?: { overhear?: Overhear } } | undefined)?.dialogue?.overhear?.({ script, at, radius, falloff: 'soft' }) ?? null;
   const afterTalk = new AfterTalk((AFTER_TALK ?? {}) as never); let afterBound: unknown = null;
+  const KNOWN_IN = new Map(((FOOD_FILE as { regulars?: { places?: { biz: string }[] } } | undefined)?.regulars?.places ?? []).map((p) => [p.biz.replace(/^biz\./, 'interior.'), p.biz])); let knownRoom = '', knownLine: string | null = null;
   const talkShop = (dt: number) => {
     if (gp?.g.inFight) foughtAt = performance.now();
     if (sim && simReady && afterBound !== sim) { afterBound = sim; (sim as unknown as { on(k: string, f: (e: { act: string; cause: string; x: number; z: number }) => void): void }).on('pedReacts', (e) => { if (e.act !== 'tell') return;
@@ -2090,7 +2108,10 @@ async function main() {
     // what they say to each other, where narrative has written it (engine/RoomTalk.ts)
     { const b = missions?.active, q = roomTalk.update(dt, { rooms: insideWhere?.ids ?? [], minutes: worldClock.minutes, busy: !!b?.busy || !!missions?.speaking || !!call.at || !calm() || uiRef.ui?.state !== 'play' || uiRef.ui.covered, onJob: !!b, flag: (f) => !!(narrativeState.flags as Record<string, unknown>)[f], people: sim?.occupants ?? [], me: player.pos });
       if (q) { roomVoice?.stop(); roomVoice = null; } if (q && q !== 'stop') roomVoice = overhear(q.script, q.at, q.radius); }
+    // a place with a room of its own (the Shamrock, Hanyang House): who is behind the counter knows him as he comes in
+    { const id = insideWhere?.ids.find((q) => KNOWN_IN.has(q)) ?? ''; if (id !== knownRoom) { knownRoom = id; knownLine = id && gp ? gp.g.greetedAt(KNOWN_IN.get(id)!) : null; } }
     if (!sim?.occupants.length || !insideWhere || roomTalk.on) return;
+    if (knownLine && !missions?.active?.busy && calm()) { const at = sim.occupants.filter((p) => isStaff(p.role) && Math.abs(p.y - player.pos.y) < 1.6).map((p) => ({ p, d: Math.hypot(p.x - player.pos.x, p.z - player.pos.z) })).sort((a, b) => a.d - b.d)[0]; if (at && at.d < 5) { const text = knownLine; knownLine = null; void (audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean }): Promise<void> } | undefined)?.say?.(`npc.occupant.${at.p.role}`, text, [at.p.x, at.p.y + 1.6, at.p.z], { subtitle: false })?.catch(() => undefined); uiEvents.emit('subtitle', { speaker: speakerName(`npc.occupant.${at.p.role}`), text, channel: 'ambient' as never, seconds: Math.max(2, text.length / 14) }); return; } }
     if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
     const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || o?.type === 'wait' || a.busy) || !calm()); // (a wait: the clerk's 'Room's nine dollars' was still up while the stick-up man had his gun on Teddy)
     if (!l) return;
@@ -2251,7 +2272,7 @@ async function main() {
     // brownout is the mission's: nothing is touched while one is running
     if ((dimT -= dt) <= 0) {
       dimT = 1; if (!simTold && sim?.network) { simTold = true; power.tell(); } // (a loaded save switched the zone before the lanes were here)
-      const dim = String(narrativeState.missions['mission.brownout'] ?? '').startsWith('done') && isDimNight(worldClock.date, worldClock.minutes);
+      const dim = dimTonight();
       if (dim !== dimNow && sim && (!missions?.active || missions.active.def.kind === 'side')) { dimNow = dim; sim.setSignalsDark(dim); power.tell(); }
     }
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize, spawnWait ? 0 : 40); syncT = 0.2; }
@@ -2284,7 +2305,7 @@ async function main() {
       if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
       { const by = castStage.standing(player.pos, 4); if (by.length) player.people = [...player.people, ...by]; } // nor are the people of a scene: Delphine stood in Tina for a whole talk (M17)
-      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, ui.state === 'play' ? input : HANDS_OFF, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); }); // (keys held on the title or under the loading card walked him 10 m off his mark, unseen)
+      physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar && !chair.at) player.fixedUpdate(h, ui.state === 'play' ? input : HANDS_OFF, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); }); // (keys held on the title or under the loading card walked him 10 m off his mark, unseen)
       const rp = player.renderPos(physics.alpha);
       if (!inCar) { body.object.position.set(rp.x, rp.y, rp.z); body.setLocomotion(bodyLoco()); }
       guard.run('vehicles', () => driving?.update(wdt, light.night, director.gameplay as THREE.PerspectiveCamera));
@@ -2532,7 +2553,7 @@ async function main() {
     guard.run('ground items', () => groundItems?.update());
     guard.run('burden', () => carryLoad(playing ? dt : 0));
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds, own = castPeds?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) if (!castStage.takes(a.x, a.y, a.z) && !(chair.at && Math.abs(chair.at.y - a.y) < 1.2 && Math.hypot(chair.at.x - a.x, chair.at.z - a.z) < 0.6)) crowdFeed.push(a as never); for (const a of sim.peds) if (!own?.has(a.id)) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size || unseen.size ? all.filter((p) => !unseen.has(p) && !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     prof.mark('combat bodies+fx+crowd');
     checkSize(); // no layout read per frame: DPR only, plus a 2 s off-frame size probe
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
