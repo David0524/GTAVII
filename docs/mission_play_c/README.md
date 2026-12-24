@@ -25,3 +25,5 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 - M23 run 1 (build 34419412, stopped by hand): the job did not begin. A street mugging had begun on its corner. Patch c1; not yet seen.
 - Weather was set at New Game only, so M23 and M25 would play dry although their lines speak of rain. Patch c1; not yet seen.
 - The fight check judged two fights in the wrong place (M23 o7, M28 o2b). Patch c2.
+- Continue with a lead who is not Teddy: Teddy's body is cancelled in the middle of its build, `dispose()` threw, the loading card took that for a failed cast and
+  lifted early: Delphine squats in the road with her arms out (`img/continue_lead_unposed.jpg`, M23 run 2). Patch c3; not yet seen.
