@@ -30,13 +30,13 @@ C = ROOT / "content"
 EXTRA = """Coca-Cola|Coke|Pepsi|Seven-Up|7 Up|Dr Pepper|Schweppes|Canada Dry|Yoo-hoo|Schaefer|Rheingold|Ballantine|Piels|
 Budweiser|Schlitz|Pabst|Miller High Life|Michelob|Knickerbocker beer|Seagram|Smirnoff|Johnnie Walker|Jack Daniel's|Bacardi|
 Marlboro|Winston|Camel cigarettes|Lucky Strike|Pall Mall|Newport|Salem|Kool|Kent cigarettes|Chesterfield|Viceroy|Zippo|Bic|
-Macy's|Gimbels|Bloomingdale's|Saks|Bergdorf|Tiffany|Lord & Taylor|Alexander's|Korvettes|Ohrbach's|Woolworth|Kresge|Sears|
+Macy's|Gimbels|Bloomingdale's|Saks|Bergdorf|Tiffany|Lord & Taylor|Arnold Constable|Alexander's|Korvettes|Ohrbach's|Woolworth|Kresge|Sears|
 Abraham & Straus|Barneys|Brooks Brothers|Levi's|Wrangler|Converse|Keds|Adidas|Puma|Nike|Playboy|Penthouse|
 Horn & Hardart|Automat|Chock full o'Nuts|Nedick's|Orange Julius|Schrafft's|Zum Zum|Tad's Steaks|Blimpie|
 Nathan's|Sabrett|Carvel|Good Humor|Mister Softee|Dunkin|McDonald's|Burger King|White Castle|Howard Johnson|Sbarro|
 Kentucky Fried|Hershey|Wrigley|Tootsie|Life Savers|Gristede's|Gristedes|A&P|Food Fair|Daitch|Key Food|Red Apple|
 Kodak|Polaroid|Nikon|Canon|Leica|Sony|RCA|Zenith|Motorola|Panasonic|Magnavox|Philco|Westinghouse|General Electric|
-IBM|Xerox|AT&T|Bell Telephone|Ma Bell|Western Union|Con Ed|Consolidated Edison|Texaco|Mobil|Esso|Exxon|Shell Oil|Gulf Oil|
+IBM|Xerox|AT&T|Bell Telephone|Ma Bell|Western Union|Con Ed|Con Edison|Consolidated Edison|Texaco|Mobil|Esso|Exxon|Shell Oil|Gulf Oil|
 Sunoco|Getty|Amoco|Citgo|Ford|Chevrolet|Chevy|Cadillac|Buick|Pontiac|Oldsmobile|Plymouth|Dodge|Chrysler|AMC|Volkswagen|
 Toyota|Datsun|Checker|Harley-Davidson|Schwinn|Greyhound|Trailways|Hertz|Avis|Pan Am|TWA|Eastern Air Lines|Chase Manhattan|
 Citibank|First National City|Chemical Bank|Manufacturers Hanover|Bowery Savings|Dime Savings|Emigrant Savings|
@@ -45,6 +45,10 @@ Newsweek|Time magazine|Variety|Billboard|Loews|RKO|Paramount|Warner Bros|MGM|20t
 Universal Pictures|Ziegfeld|Roxy|Rialto|Timex|Bulova|Seiko|Rolex|Samsonite|Ray-Ban|Brylcreem|Vitalis|Gillette|Schick|
 Blue Cross|Blue Shield|Old Spice|Revlon|Max Factor|Maybelline|Clairol|Tide|Ivory|Pan Am Building|Chrysler Building|MetLife Building|
 Allied Chemical|Merriam|Meridian Pictures|Halcyon Pictures"""
+# Names we dropped and real slogans (or near-copies of them), so neither comes back (oversight, 23 Dec 2026).
+EXTRA += """|Amalgamated Chemical|AMALGAMATED|Checkmate Cab|Checkmate Gambit|CHECKMATE|Komodo Color|KOMODO|Gambles|GAMBLES|Corsette|
+All the news that|The pause that|Come to where the|Come up to|largest store|having more than|eavenly coffee|a friend at|
+Most Experienced|most experienced|Picture-Taking Paper|Picture Newspaper|better living|in your tank|Extra dry"""
 REAL_EXTRA = {w.strip() for w in EXTRA.replace("\n", "").split("|") if w.strip()}
 
 # Real places keep their names (landmarks.json; user decision "keep iconic real places"). A REAL hit inside one of these

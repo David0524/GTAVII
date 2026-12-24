@@ -38,18 +38,21 @@ const PLACES: Record<string, { x: number; y?: number; z: number; heading: number
   lobby: { x: -279.05, y: 0.82, z: -677.6, heading: 3.14159, hour: 14, interior: 'interior.corwin_lobby' },
 };
 if (arg('places', '')) Object.assign(PLACES, JSON.parse(fs.readFileSync(arg('places', ''), 'utf8')));
-let cur = '';
+let cur = ''; const headings: Record<string, number> = {};
 let snapTo = ''; await page.exposeFunction('snap', async (k: string) => { const f = `${snapTo}_${k}.png`; if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate(() => (window as any).__wgpu.readCanvas()) as string, 'base64')); else await page.screenshot({ path: f, timeout: 300000 }); });
 async function shot(o: any) {
   const P = { ...PLACES[o.place ?? 'noon'], ...(o.at ?? {}) }, key = JSON.stringify(P), res: any[] = [];
   if (key !== cur) {
-    await page.evaluate(async (P) => {
-      const T = (window as any).T, C = T.worldClock; C.minutes = P.hour * 60 - 2; C.scale = 1; await (window as any).frames(3); C.minutes = P.hour * 60; C.scale = 0;
+    const facing = await page.evaluate(async (P) => {
+      const T = (window as any).T, C = T.worldClock; C.minutes = P.hour * 60 - 2; C.scale = 1; await (window as any).frames(3); C.minutes = P.hour * 60; C.scale = 0; C.weather = P.weather ?? 'clear'; await (window as any).frames(3);
+      // sun: the person stands with the sun behind them (against the light) or facing it, degrees off the lens axis
+      if (P.sun !== undefined) { const l = T.atmosphere.sunDir, len = Math.hypot(l.x, l.z); P.heading = Math.atan2(l.x / len, l.z / len) + (P.sun * Math.PI) / 180; }
       try { T.player.teleport(P.x + 1.5, (P.y ?? 0) + 0.5, P.z + 6); } catch { /* photo mode */ }
       T.setCamera(P.x, (P.y ?? 0) + 1.6, P.z + 2, 0, 0); if (P.interior) await Promise.race([T.interiors.ensure(P.interior), new Promise((r) => setTimeout(r, 90000))]);
-      await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 90000))]); await (window as any).links();
-    }, P as any); cur = key; log(`place ${o.place}`);
+      await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 90000))]); await (window as any).links(); return P.heading;
+    }, P as any); headings[key] = facing; cur = key; log(`place ${o.place}`);
   }
+  P.heading = headings[key] ?? P.heading;
   for (const id of o.cast as string[]) {
     snapTo = `${o.out ?? 'face'}_${id.replace('char.', '')}`;
     const t = Date.now(), r = await page.evaluate(async ({ P, id, o }) => {
@@ -74,8 +77,36 @@ async function shot(o: any) {
   }
   return res;
 }
+/** one frame of tools/hair/film.ts: the person in play since /shot walks toward the lens, stops and looks round, on the film's clock */
+async function film(o: { i: number; t: number; dt: number; file: string; shake?: boolean; still?: boolean }) {
+  const lag = await page.evaluate(async (o) => {
+    const W = window as any, T = W.T, A = T.host.actors, F = W.__film, V = 1.25, t = o.t, ch = A.body?.('face');
+    if (o.shake) {
+      // a head shaken "no": the head bone turned 32 degrees either way, 1.4 times a second, from 0.4 s to 2.6 s, then still
+      const yaw = Math.atan2(F.dir[0], F.dir[1]), [x, , z] = F.at, hy = F.head[1], amp = Math.min(1, Math.max(0, (t - 0.4) * 5)) * Math.min(1, Math.max(0, (2.6 - t) * 8)), a = amp * 0.56 * Math.sin((t - 0.4) * 1.4 * 2 * Math.PI);
+      ch.object.position.set(x, F.at[1], z); ch.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' }); ch.lookAt(new T.THREE.Vector3(x + F.dir[0] * 3, hy, z + F.dir[1] * 3)); W.__filmTime = t; ch.update(o.dt);
+      let hair: any; ch.object.traverse((m: any) => { if (m.name === 'hairGroom') hair = m; }); const bone = hair.skeleton.bones.find((b: any) => /head/i.test(b.name)); ch.object.updateMatrixWorld(true);
+      const up = new T.THREE.Vector3(0, 1, 0).applyQuaternion(bone.parent.getWorldQuaternion(new T.THREE.Quaternion()).invert()); bone.quaternion.premultiply(new T.THREE.Quaternion().setFromAxisAngle(up, a)); ch.object.updateMatrixWorld(true);
+      const ca = yaw + 0.3; W.__fov = 18; T.camera.updateProjectionMatrix(); T.setCamera(x + F.dir[0] * 0.08 + Math.sin(ca) * 1.3, hy + 0.07, z + F.dir[1] * 0.08 + Math.cos(ca) * 1.3, (ca * 180) / Math.PI, 0); await W.frames(1);
+      // how far the tips are from where the head alone would carry them, mm
+      // (the vertex shader's sum for a tip on the top layer, 11 cm from the middle of the head, at eight places round it)
+      const L = hair.userData.hair, p = new T.THREE.Vector3(), all: number[] = []; if (o.still) { L.sway.set(0, 0, 0); L.turn.set(0, 0, 0); }
+      for (let v = 0; v < 8; v++) { const g = (v / 8) * 6.283; p.set(Math.sin(g) * 0.11, 0.08, Math.cos(g) * 0.11); all.push(L.turn.clone().cross(p).add(L.sway).length() * 1000); }
+      all.sort((q, w) => q - w); return { deg: +((a * 180) / Math.PI).toFixed(1), mid: +(all[all.length >> 1] ?? 0).toFixed(1), max: +(all[all.length - 1] ?? 0).toFixed(1), visible: hair.visible };
+    }
+    const gone = t < 4 ? V * t : V * (4 + Math.min(0.5, t - 4) * (1 - Math.min(0.5, t - 4))), v = t < 4 ? V : Math.max(0, V * (1 - (t - 4) / 0.5));
+    // it starts 5 m back and ends on the mark; the lens stays 1.5 m before the face, a little to one side
+    const total = V * 4.25, k = gone - total, x = F.at[0] + F.dir[0] * k, z = F.at[2] + F.dir[1] * k, yaw = Math.atan2(F.dir[0], F.dir[1]);
+    ch.object.position.set(x, F.at[1], z); ch.setLocomotion({ velocity: [F.dir[0] * v, 0, F.dir[1] * v], grounded: true, heading: yaw, mode: 'walk' });
+    const turn = t < 5 ? 0 : 1.0 * Math.sin((t - 5) * 1.9) * Math.min(1, (t - 5) * 2), a = yaw + turn, hy = F.head[1];
+    ch.lookAt(new T.THREE.Vector3(x + Math.sin(a) * 3, hy, z + Math.cos(a) * 3)); W.__filmTime = t; ch.update(o.dt);
+    const ca = yaw + 0.55, cx = x + F.dir[0] * 0.08 + Math.sin(ca) * 1.45, cz = z + F.dir[1] * 0.08 + Math.cos(ca) * 1.45; W.__fov = 22; T.camera.updateProjectionMatrix();
+    T.setCamera(cx, hy + 0.05, cz, (ca * 180) / Math.PI, 0); await W.frames(1);
+  }, o);
+  await page.screenshot({ path: o.file, type: 'jpeg', quality: 92, timeout: 300000 }); return lag ?? 'ok';
+}
 let q: Promise<unknown> = Promise.resolve();
 http.createServer((req, rs) => { let b = ''; req.on('data', (d) => (b += d)); req.on('end', () => { q = q.then(async () => {
   try { if (req.url === '/stop') { rs.end('bye\n'); await browser.close(); kill(); process.exit(0); }
-    const r = req.url === '/shot' ? await shot(JSON.parse(b)) : req.url === '/reload' ? (await page.reload(), 'ok') : await page.evaluate(`(async()=>{const T=window.T,W=window;return (${b})})()`); rs.end(JSON.stringify(r) + '\n');
+    const r = req.url === '/shot' ? await shot(JSON.parse(b)) : req.url === '/film' ? await film(JSON.parse(b)) : req.url === '/reload' ? (await page.reload(), 'ok') : await page.evaluate(`(async()=>{const T=window.T,W=window;return (${b})})()`); rs.end(JSON.stringify(r) + '\n');
   } catch (e) { rs.end(JSON.stringify({ error: String(e).slice(0, 600) }) + '\n'); } }); }); }).listen(PORT, () => log(`READY ${PORT}`));

@@ -34,7 +34,7 @@ export interface CharacterFactoryLike {
 interface Live { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; floorY?: number }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
-export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[] } {
+export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[]; body(id: string): CharacterLike | null } {
   const live = new Map<string, Live>();
   const v = new THREE.Vector3();
   // supporting cast (Mayhew, Odessa, Prentiss, Delroy, Hollis...) build from narrative's cast sheets; unregistered they
@@ -105,6 +105,8 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
     update(dt) { for (const a of live.values()) a.ch.update(dt); },
     /** Debug (capture rig): where each cast body is and whether it has anything to draw. */
     list() { return [...live.entries()].map(([id, a]) => { let meshes = 0; a.ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; }); const p = a.ch.object.position; const ch = a.ch as unknown as { yaw?: number }; return { id, cast: a.cast, at: [p.x, p.y, p.z].map((v) => +v.toFixed(2)), rotY: +a.ch.object.rotation.y.toFixed(2), yaw: ch.yaw !== undefined ? +ch.yaw.toFixed(2) : null, visible: a.ch.object.visible, inScene: !!a.ch.object.parent, meshes, full: a.full }; }); },
+    /** Debug (tools/faces/rig.ts films): the body itself */
+    body(id: string) { return live.get(id)?.ch ?? null; },
     preload: async (castIds) => { await chars.preloadCine?.(castIds); },
     release() { chars.releaseCine?.(); },
     dispose() { for (const id of [...live.keys()]) this.despawn(id); },

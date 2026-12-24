@@ -38,7 +38,7 @@ ROUTES = {
  ("mission.independence_day", "o9"): {
    "text": "Lose them down Eighth, into Penn Station",
    "route": [
-     b("car_hood", "a double-parked Checkmate cab on Eighth Ave at 34th", "tv.8th_34_cab"),
+     b("car_hood", "a double-parked Stalemate cab on Eighth Ave at 34th", "tv.8th_34_cab"),
      b("vault", "a shuttered newsstand counter at 33rd & Eighth", "tv.8th_33_newsstand"),
      b("scaffold", "a sidewalk shed on the Eighth Ave side of the Madison Square Garden block: up and along the plank deck", "tv.psg_sidewalk_shed"),
      b("hang_drop", "off the shed's end, into the crowd leaving the fireworks", "tv.psg_shed_end"),
@@ -100,7 +100,7 @@ SIDE = {
  ("mission.side_skip_board", "o5"): {
    "preChase": True,
    "route": [
-     b("cellar_doors", "he bolts out through the sidewalk cellar doors of the pool hall", "tv.w41_cellar"),
+     b("cellar_doors", "he bolts a block up Eighth and down a pair of sidewalk cellar doors on W 41st", "tv.w41_cellar"),
      b("fence_climb", "a chain-link fence into a rubble lot off W 41st", "tv.w41_lot_fence"),
      b("vault", "a burned-out car hulk in the lot", "tv.w41_lot_car"),
      b("fence_climb", "the lot's back fence, onto W 40th", "tv.w40_fence")],

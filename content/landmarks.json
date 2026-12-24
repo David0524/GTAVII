@@ -1,5 +1,5 @@
 {
-  "note": "Display names for landmarks. Places keep their real names (user, 2 Dec 2026: 'keep iconic places... I'm just more worried about brands'). Company-named buildings and logos use GTA-style parodies from content/brands.json (Pan Amity, Chrysalis, Mercy's, Megapolitan Life, New Yawk Life, Amalgamated). `real` is for dev matching.",
+  "note": "Display names for landmarks. Places keep their real names (user, 2 Dec 2026: 'keep iconic places... I'm just more worried about brands'). Company-named buildings and logos use GTA-style parodies from content/brands.json (Pan Amity, Chrysalis, Mercy's, Megapolitan Life, New Yawk Life, Appalled). `real` is for dev matching.",
   "landmarks": [
     {
       "id": "lm.macys",
@@ -37,7 +37,12 @@
         {
           "slot": "emblem",
           "text": null,
-          "note": "A red starburst sale tag (eight short points, like a price ticket), never the five-point star. It goes beside the name on bags, canopies and the banner."
+          "note": "A red price ticket (arrow end, punched hole). Never a star or any radial burst: a starburst read as the real store's star. It goes beside the name on bags, canopies and the banner."
+        },
+        {
+          "slot": "corner_sign",
+          "text": "MERCY'S / HAVE MERCY ON YOUR WALLET",
+          "note": "The big painted sign over the small corner building at Broadway and W 34th (NW corner). MERCY'S in red slab-serif caps on white, the slogan small below, one red price ticket at the end. Never a star, a shopping-bag shape or any real store's slogan."
         }
       ],
       "brandParody": true
@@ -92,7 +97,7 @@
         {
           "slot": "marquee",
           "text": "MADISON SQUARE GARDEN",
-          "note": "Name band over a three-row changeable-letter board. The renderer sets the card: FRIDAY · 'IRON' EDDIE MALLORY vs. BENNY CRUZ · 10 RDS",
+          "note": "Name band over a three-row changeable-letter board. The renderer sets the card: FRIDAY · 'IRON' EDDIE MALLORY vs. BENNY OKORO · 10 RDS",
           "animate": {
             "night": "lit",
             "effect": "chaser bulbs, 0.4 s step; letterboard static"
@@ -130,6 +135,29 @@
           "slot": "canopy",
           "text": "HOTEL PENNSYLVANIA · 7TH AVENUE",
           "note": "Bronze canopy letters."
+        }
+      ],
+      "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md)."
+    },
+    {
+      "id": "lm.hotel_mcalpin",
+      "real": "Hotel McAlpin",
+      "aliases": [
+        "The McAlpin"
+      ],
+      "name": "Hotel McAlpin",
+      "short": "Hotel McAlpin",
+      "sign": "HOTEL McALPIN",
+      "signage": [
+        {
+          "slot": "canopy",
+          "text": "HOTEL McALPIN",
+          "note": "Bronze canopy letters on Broadway. Plain caps, our own lettering; a grand 1912 house gone a little shabby."
+        },
+        {
+          "slot": "vertical",
+          "text": "HOTEL McALPIN",
+          "note": "Optional: a narrow vertical sign, a few letters dim at night."
         }
       ],
       "keepReal": "Place name kept (user decision 2 Dec 2026: 'keep iconic places'; docs/briefs/NAMING.md)."
@@ -236,8 +264,8 @@
         "Times Tower",
         "One Times Square"
       ],
-      "name": "Amalgamated Chemical Tower",
-      "short": "Amalgamated Tower",
+      "name": "Appalled Chemical Tower",
+      "short": "Appalled Tower",
       "signage": [
         {
           "slot": "zipper",
@@ -250,7 +278,7 @@
         },
         {
           "slot": "crown",
-          "text": "AMALGAMATED",
+          "text": "APPALLED",
           "note": "Plain white letters at the crown.",
           "animate": {
             "night": "lit",

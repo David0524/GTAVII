@@ -20,6 +20,7 @@ import { setMhHairLoader, NPC_MH_HAIR } from './build/hairMap';
 import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
+import { hairSheet, loadHairAtlas, setHairHashed, setHairLow } from './hair';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
 import { registerAuthored } from './anim/authored';
@@ -120,10 +121,10 @@ export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string
   await Promise.all(jobs);
 }
 
-/** Nick wears the cast's common head type, which can speak (oversight on board F3, 24 Dec; ?oldnick: his photo head). Teddy follows when his
- *  jaw, neck and hair are right: ?ictleads shows him so. */
+/** Nick wears the cast's common head type, which can speak (oversight on board F3, 24 Dec; ?oldnick: his photo head). Teddy too, with his new hair (oversight
+ *  on boards F5 and F6; ?oldteddy: his photo head). */
 const LQ = typeof location !== 'undefined' ? location.search : '';
-const ICT_LEADS: Record<string, string> = { ...(LQ.includes('oldnick') ? {} : { nick: 'lead_nick_ict_a' }), ...(LQ.includes('ictleads') ? { teddy: 'lead_teddy_ict_a' } : {}) };
+const ICT_LEADS: Record<string, string> = { ...(LQ.includes('oldnick') ? {} : { nick: 'lead_nick_ict_a' }), ...(LQ.includes('oldteddy') ? {} : { teddy: 'lead_teddy_ict_a' }) };
 const leadHead = (lead: string) => ICT_LEADS[lead] ?? `lead_${lead}`;
 
 /** opts.renderer (optional): enables KTX2 head textures (GPU-compressed; ~4-8x less VRAM). Without it heads use WebP. */
@@ -136,6 +137,9 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // Low: no card hair, the shells alone (?lowcards keeps them)
   setCardHair(opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')));
   setStrandLod(opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')));
+  // Low: no head of the open world grows hair, so nothing is fetched until a cutscene asks (preloadCine), and those start at a third of the cards
+  const hairAtlas = () => loadHairAtlas(base).then(() => undefined, (e) => console.warn('characters: hair atlas', e));
+  if (opts.quality !== 'low') void hairAtlas(); setHairHashed(opts.quality === 'ultra' || (typeof location !== 'undefined' && location.search.includes('hairhash'))); setHairLow(opts.quality === 'low');
   // every network chain starts at once (engine load-time profiling: the serial awaits each waited
   // behind a frame on slow devices): body + anims, fabric maps, skin strip, head library + lead heads
   const tag = opts.quality === 'low' ? 'lo' : 'hi', tl = new THREE.TextureLoader();
@@ -221,6 +225,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const preloadCine = async (ids: readonly string[]) => {
     // other tiers: the members' own heads (loaded on demand since 9.4); Low: the cine pipeline below
     if (!lowCine) return ensureCastHeads(ids);
+    if (ids.some((id) => hairSheet(id))) await hairAtlas();
     const { heads: lib, ktx2, rbg } = await cineCore();
     const renderer = ktx2 && opts.renderer ? opts.renderer : undefined;
     const ownHair = new Set(lib.index.filter((h) => h.ownHair).map((h) => h.id));
@@ -280,7 +285,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   };
   /** cast id -> its picked head (registerCast), loaded on demand */
   /** a person's cut and what it is laid on (face/groom.ts), before the build reads them; near detail only */
-  const loadCut = async (id: string, app: Appearance) => { if (opts.quality === 'low') return; const want = [cutFor(id, app)?.cut, ...(faceHairFor(id, app)?.grow ?? [])].filter((x): x is string => !!x); if (want.length) await Promise.all([...want.map((x) => loadGroom(base, x)), loadFaceShapes(base + 'rb/')]).catch((e) => console.warn('[characters] cut', id, e)); };
+  const loadCut = async (id: string, app: Appearance) => { if (opts.quality === 'low') return; const want = [hairSheet(id) ? undefined : cutFor(id, app)?.cut, ...(faceHairFor(id, app)?.grow ?? [])].filter((x): x is string => !!x); if (want.length) await Promise.all([...want.map((x) => loadGroom(base, x)), loadFaceShapes(base + 'rb/')]).catch((e) => console.warn('[characters] cut', id, e)); };
   const castPick = new Map<string, { id: string; own: boolean } | null>(), castLoads = new Map<string, Promise<void>>(), headWarned = new Set<string>();
   /** Loads the heads (and the cast's authored hair) of these leads and cast members, once each; spawnAsync awaits it, and
    *  sync spawns (cutscenes) should be preceded by it (ActorHost.preload) */

@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Nick's rent list",
-      "script": "dlg.side_rent_day_1"
+      "script": "dlg.side_rent_day_1",
+      "place": "interior.varelas_office"
     },
     {
       "id": "o2",
@@ -28,14 +29,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Handle the burst pipe",
-      "script": "dlg.side_rent_day_2"
-    },
-    {
-      "id": "o4",
-      "type": "goto",
-      "text": "The W 37th storefront",
-      "to": "W 37th St & 8th Ave",
-      "radius": 20
+      "script": "dlg.side_rent_day_2",
+      "place": "W 29th St & 9th Ave"
     },
     {
       "id": "o5",
@@ -43,6 +38,13 @@
       "text": "Check on the Corwin",
       "to": "loc.corwin_hotel",
       "radius": 20
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Talk to the man on the folding chair",
+      "script": "dlg.side_rent_day_3",
+      "place": "loc.corwin_hotel"
     }
   ],
   "fail": [],
