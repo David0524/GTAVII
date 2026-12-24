@@ -29,7 +29,7 @@ const SIDES: Side[] = [
 interface Stone { p: Int16Array; n: Int8Array; a: Uint8Array; t: Uint16Array }
 const unpack = (m: { p: string; n: string; a: string; t: string }): Stone => { const b = (v: string) => Uint8Array.from(atob(v), (c) => c.charCodeAt(0)).buffer; return { p: new Int16Array(b(m.p)), n: new Int8Array(b(m.n)), a: new Uint8Array(b(m.a)), t: new Uint16Array(b(m.t)) }; };
 let near: Stone | undefined, plain: Stone | undefined;
-const PINK: V3 = [0.5, 0.435, 0.39];
+const PINK: V3 = [0.455, 0.42, 0.385];
 /** a marble lion lying on its high plinth, looking along the frame's normal; about 4.7 m long, its plinth 5.5 m. The two are mirror images, `m` = 1 or -1. A box from far off */
 function lion(k: Kit, s: number, d: number, lod: Lod, m: number) {
   const y = 2.5, z = 1.36, HL = 2.75, HW = 1.35; paint(null, 0.95); k.box(M, s - HW, s + HW, -0.6, y, d - HL, d + HL, ['bottom'], 1, 0.7); if (lod === 2) { paint(PINK, 0.8); k.box(R, s - 0.42, s + 0.42, y, y + 1.25, d - 2.1, d + 1.1, ['bottom']); k.box(R, s - 0.33, s + 0.33, y + 1.25, y + 2.6, d + 0.05, d + 1.15, ['bottom']); return; }
@@ -39,7 +39,7 @@ function lion(k: Kit, s: number, d: number, lod: Lod, m: number) {
   for (let i = 0; i < g.p.length; i += 3) { const X = g.p[i] * q, H = g.p[i + 1] * q, Z = g.p[i + 2] * q * m, n: V3 = [(g.n[i + 2] / 127) * m, g.n[i + 1] / 127, g.n[i] / 127], open = g.a[i / 3] / 255;
     // rain keeps the tops pale, soot stays in the folds and underneath; the marble's own pink comes and goes in clouds
     const wash = 0.62 + 0.38 * Math.max(0, n[1] * 0.8 + 0.35), c = (0.2 + 0.8 * open) * wash, vein = 0.5 + 0.5 * Math.sin(X * 3.1 + H * 4.7 + Math.sin(Z * 5 + X * 2)), w = k.w(s + Z, Y + H, d + X);
-    B.p.push(...w); B.n.push(...k.wd(...n)); B.uv.push(X, H); B.c.push(PINK[0] * c * (0.96 + vein * 0.1), PINK[1] * c * (1.02 - vein * 0.05), PINK[2] * c * (1.04 - vein * 0.1)); }
+    B.p.push(...w); B.n.push(...k.wd(...n)); B.uv.push(X, H); B.c.push(PINK[0] * c * (0.97 + vein * 0.05), PINK[1] * c * (1 - vein * 0.02), PINK[2] * c * (1.01 - vein * 0.05)); }
   for (let i = 0; i < g.t.length; i += 3) B.idx.push(v0 + g.t[i], v0 + g.t[i + (m > 0 ? 2 : 1)], v0 + g.t[i + (m > 0 ? 1 : 2)]);
   paint(null, 1);
 }

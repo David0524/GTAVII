@@ -10,7 +10,7 @@ import { NORTH_ROWS_4 } from './rows4';
 import { booth, SQUARE_IDS, squareSigns } from './square';
 import { GIANTS } from './giants';
 import { BRYANT, BRYANT_GROUPS } from './bryant';
-import { LOFT, LOFT_GROUPS, LOFT_IDS } from './lofts';
+import { LOFT, LOFT_GROUPS, LOFT_IDS, THEIRS } from './lofts';
 import { MODERN, MODERN_GROUPS } from './modern';
 import { CORNER, CORNER_GROUPS } from './corner';
 import { EAST, EAST_GROUPS } from './east';
@@ -29,7 +29,7 @@ const joined = (lots: number[][]): number[][] => lots.reduce<number[][]>((o, w) 
 /** the round north end of the wedge between Broadway and the side street (3910), in four flats with a window each */
 const NOSE: [number, number][] = [[-550.19, -1625.12], [-554.07, -1623.63], [-556.6, -1620.91], [-557.76, -1617.38], [-557.79, -1615.89]];
 let prev: RowPrev | undefined;
-const ROWS = [...NORTH_ROWS, ...NORTH_ROWS_2, ...NORTH_ROWS_3, ...NORTH_ROWS_4].filter((f) => f.id !== 813 && f.id !== 1971 && !LOFT_IDS.has(f.id)).map((f) => (f.id === 3239 ? { ...f, faces: f.faces.slice(1), lots: f.lots.filter((w) => w[1] > -1503) } : f)).map((f) => (f.id === 3910 ? { ...f, faces: [...NOSE.slice(0, -1).map((p, i): RowFront['faces'][number] => [...p, ...NOSE[i + 1], i === 2 ? [[2, 0.95, 12]] : []]), ...f.faces], lots: f.lots.slice(-1), fills: [] } : f)).map((f) => ({ ...f, lots: joined(f.lots) })).map((f) => { const r = rowSpec(f, prev); prev = r; return r.spec; });
+const ROWS = [...NORTH_ROWS, ...NORTH_ROWS_2, ...NORTH_ROWS_3, ...NORTH_ROWS_4].filter((f) => f.id !== 813 && f.id !== 1971 && !LOFT_IDS.has(f.id) && !THEIRS.has(f.id)).map((f) => (f.id === 3239 ? { ...f, faces: f.faces.slice(1), lots: f.lots.filter((w) => w[1] > -1503) } : f)).map((f) => (f.id === 3910 ? { ...f, faces: [...NOSE.slice(0, -1).map((p, i): RowFront['faces'][number] => [...p, ...NOSE[i + 1], i === 2 ? [[2, 0.95, 12]] : []]), ...f.faces], lots: f.lots.slice(-1), fills: [] } : f)).map((f) => ({ ...f, lots: joined(f.lots) })).map((f) => { const r = rowSpec(f, prev); prev = r; return r.spec; });
 const SIGNS = new Map(ROWS.map((s) => [s.id, rowSigns(s)]).filter((q): q is [string, BuildingSpec] => !!q[1]));
 const HOUSES: Record<string, BuildingSpec> = { ...DEUCE, ...TOWERS, grand_central: TERMINAL, public_library: LIBRARY, ...PARK, ...FIFTH, ...BRYANT, ...EAST, ...LOFT, ...MODERN, ...CORNER, ...GIANTS, ...Object.fromEntries([...ROWS, ...SIGNS.values()].map((s) => [s.id, s])) };
 /** Times Square's signs hang on the houses above and join their groups */
