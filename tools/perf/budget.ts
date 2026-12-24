@@ -88,6 +88,17 @@ try {
       for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort((x, y) => Math.abs((b[y] ?? 0) - (a[y] ?? 0)) - Math.abs((b[x] ?? 0) - (a[x] ?? 0))).slice(0, 12)) console.log(`   ${k.padEnd(56)} usual ${(a[k] ?? 0).toFixed(2)}  spike ${(b[k] ?? 0).toFixed(2)}`);
       if (process.argv.includes('--only-spikes')) continue;
     }
+    // --prof: a CPU profile of the main thread without GPU work and without any timing hook: self time a frame by function
+    if (process.argv.includes('--prof')) {
+      const c2 = await page.context().newCDPSession(page); await c2.send('Profiler.enable'); await c2.send('Profiler.setSamplingInterval', { interval: 200 });
+      await ev(async () => { (window as any).__nogpu = true; for (let k = 0; k < 60; k++) await new Promise((r) => requestAnimationFrame(r)); });
+      const N = 400; await c2.send('Profiler.start'); await ev(async (n: number) => { for (let k = 0; k < n; k++) await new Promise((r) => requestAnimationFrame(r)); }, N, 900, 'prof'); const { profile } = await c2.send('Profiler.stop') as any; await c2.detach();
+      const self: Record<string, number> = {}, id = new Map<number, any>(profile.nodes.map((x: any) => [x.id, x]));
+      profile.samples.forEach((x: number, i: number) => { const f = id.get(x)?.callFrame; const k = `${f?.functionName || '(anon)'} @ ${(f?.url || '').split('/').pop()?.split('?')[0] || 'native'}:${(f?.lineNumber ?? 0) + 1}`; self[k] = (self[k] ?? 0) + profile.timeDeltas[i] / 1000 / N; });
+      const L = Object.entries(self).sort((x, y) => y[1] - x[1]); views[view + ' prof'] = L.slice(0, 400).map(([k, v]) => [k, +v.toFixed(3)]);
+      console.log(`\n## ${view} profile, self ms a frame over ${N} frames`); for (const [k, v] of L.slice(0, 45)) console.log(`   ${v.toFixed(2).padStart(6)}  ${k}`);
+      if (process.argv.includes('--only-prof')) continue;
+    }
     // --draws: what one draw costs, step by step in three's _renderObjectDirect, by system; and every car by name
     if (process.argv.includes('--draws')) {
       for (const fixed of process.argv.includes('--parts=fix') ? [false, true] : [false]) {
@@ -120,7 +131,7 @@ try {
           if (sys === 'vehicles') { let top = object; while (top.parent && !top.parent.isScene) top = top.parent; let v = object; while (v.parent && !/^(vehicle|static-car):/.test(v.name)) v = v.parent; const nm = /^(vehicle|static-car):/.test(v.name) ? `${v.name}#${v.id}` : `${top.name}/${object.name || object.type}`; add(cars, nm + sh, t, ro, f === 2); add(mats, (material.name || material.type).replace(/\d+/g, '#') + sh, t, ro, f === 2); }
         };
         g.__instfix = fixed; for (const d of F.dyn) d.usage = fixed ? 35044 : 35048;
-        g.__nogpu = true; for (let k = 0; k < 40; k++) await raf(); on = true; const f0 = T.drawnFrames ?? 0; for (let k = 0; k < n; k++) await raf(); on = false; frames = (T.drawnFrames ?? n) - f0; // builds before 6037f1df don't count drawn frames R._renderObjectDirect = orig; BE.updateBinding = ub; BE.updateAttribute = ua; g.__nogpu = false;
+        g.__nogpu = true; for (let k = 0; k < 40; k++) await raf(); on = true; const f0 = T.drawnFrames ?? 0; for (let k = 0; k < n; k++) await raf(); on = false; frames = (T.drawnFrames ?? n) - f0; /* builds before 6037f1df don't count drawn frames */ R._renderObjectDirect = orig; BE.updateBinding = ub; BE.updateAttribute = ua; g.__nogpu = false;
         const stale: Record<string, number> = {}; for (const x of F.tables) { const h = sum(x.at.array); if (h !== x.h && x.at.version === x.v) stale[name(x.o)] = (stale[name(x.o)] ?? 0) + 1; x.h = h; x.v = x.at.version; }
         const uploads = Object.entries(up).map(([k, e]) => ({ k, inst: e.inst, live: e.live, cap: e.cap, KBframe: +(e.KB / frames).toFixed(1), perFrame: +(e.n / frames).toFixed(1), kinds: Object.fromEntries(Object.entries(e.kinds).map(([a, b]) => [a, +((b as number) / frames).toFixed(1)])) })).sort((x, y) => y.KBframe - x.KBframe);
         const out = (m: Record<string, any>) => Object.entries(m).map(([k, e]) => ({ k, draws: +(e.n / frames).toFixed(2), full: +(e.full / e.n).toFixed(2), nodes: Math.round(e.nodes / e.n), binds: +(e.binds / e.n).toFixed(1), tris: Math.round(e.tris / frames), usDraw: +(1000 * e.t.reduce((x: number, y: number) => x + y, 0) / e.n).toFixed(1), msFrame: +(e.t.reduce((x: number, y: number) => x + y, 0) / frames).toFixed(3), us: Object.fromEntries(e.t.map((x: number, i: number) => [ST[i], +(1000 * x / e.n).toFixed(1)])) })).sort((x, y) => y.msFrame - x.msFrame);

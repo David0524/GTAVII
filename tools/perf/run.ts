@@ -68,8 +68,8 @@ if (process.argv.includes('--ngemu')) await page.addInitScript({ content: `(() =
 if (process.argv.includes('--counts')) await page.addInitScript('globalThis.__perfCounts = true;'); // node updates, skinned draws, skeletons, live peds and cars (P.counts)
 if (process.argv.includes('--drawby')) await page.addInitScript('globalThis.__perfDrawBy = true;'); // renderObject calls per owner in play (P.drawBy / P.drawByN frames)
 if (process.argv.includes('--promo')) await page.addInitScript('globalThis.__perfPromo = true;'); // parked LOD0 promotion count per second // GL object counters only on soaks (they wrap hot GL calls)
-await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
 if (process.argv.includes('--linktext')) await page.addInitScript('globalThis.__perfLinkText = true;'); // shader text of the last programs linked -> linktext.json
+await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
 if (process.argv.includes('--popin')) await page.addInitScript({ path: path.join(import.meta.dirname, 'popinProbe.js') }); // time from asked for to drawn, by object (popin.py)
 if (WEBGPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
 // --wgpu-limits: ask for the adapter's own maxInterStageShaderVariables from outside the game (stands in for a build that requests it)
