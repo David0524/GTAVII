@@ -1,15 +1,14 @@
 """Newsstand print atlas (1024x1024, painted at twice that): front pages, wall posters, magazine covers for the 1974 newsstand.
-  row 0        four folded front pages (256 each): the game's parody mastheads, headlines from content/newspapers.json
+  row 0        four folded front pages (256 each): the game's parody mastheads
   row 1        six wall bills (144 x 224 each, left to right, from x 0), then x 864: the city's permit plate (160 x 80), a bulb (64 x 64 at 960, 448)
   from y 512   24 magazine covers, 128 x 170 each, eight across and three down
 Titles are invented generics. The photographs are the game's own pictures of its streets, cars and horses (shots/), printed in dots; no portraits. Fonts: DejaVu, FreeFont, Liberation.
 The covers' half of the picture is lit by the seller's lamp after dusk (nodes.ts, `standLamp`).
   python3 -I tools/exteriors/papers.py  ->  public/textures/exteriors/signs/papers.png, then npx tsx tools/exteriors/atlasKtx2.ts"""
-import json, os
+import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); rng = np.random.default_rng(74)
-heads = [p['headline'] for p in json.load(open(os.path.join(ROOT, 'content/newspapers.json')))['pages']][:8]
 F = {'black': 'truetype/dejavu/DejaVuSans-Bold.ttf', 'serif': 'truetype/freefont/FreeSerifBold.ttf', 'ital': 'truetype/freefont/FreeSerifBoldItalic.ttf', 'sans': 'truetype/liberation/LiberationSans-Bold.ttf', 'text': 'truetype/liberation/LiberationSerif-Regular.ttf', 'slant': 'truetype/liberation/LiberationSans-BoldItalic.ttf'}
 font = lambda k, s: ImageFont.truetype('/usr/share/fonts/' + F[k], s)
 img = Image.new('RGB', (2048, 2048), (60, 57, 50))
@@ -36,7 +35,7 @@ def wrap(text, n):
 INK = (32, 31, 30); NEWS = (206, 199, 178)
 STREETS = [('phase3/A_42nd_west_of_7th_1230.jpg', (100, 100, 900, 600)), ('phase3/D_herald_square_1230.jpg', (100, 100, 900, 600)), ('phase3/E_flatiron_from_madison_sq_1230.jpg', (200, 0, 1000, 600)), ('phase3/G_user_report_looking_up_1230.jpg', (0, 0, 800, 600))]
 def tabloid(k, head):
-    im = Image.new('RGB', (512, 512), NEWS); d = ImageDraw.Draw(im); d.rectangle([10, 10, 501, 84], fill=(150, 32, 28)); word(im, 'THE DAILY TICKER', 'slant', 24, 22, 464, 50, (238, 232, 214)); d.text((14, 88), 'NEW YORK, 1974', font=font('sans', 15), fill=INK); d.text((398, 88), 'FINAL  10 CENTS', font=font('sans', 13), fill=INK)
+    im = Image.new('RGB', (512, 512), NEWS); d = ImageDraw.Draw(im); d.rectangle([10, 10, 501, 84], fill=(150, 32, 28)); word(im, 'THE DAILY TICKER', 'slant', 24, 22, 464, 50, (238, 232, 214)); d.text((14, 88), 'NEW YORK, 1974', font=font('sans', 15), fill=INK); d.text((398, 88), 'FINAL  15 CENTS', font=font('sans', 13), fill=INK)
     ls = wrap(head, 13)[:3]; h = 200 // len(ls); y = 112
     for l in ls: word(im, l, 'sans', 16, y, min(480, 52 * len(l)), h - 12, INK); y += h
     im.paste(photo(*STREETS[k], 300, 176, 1.9, 0, 1.3, ((40, 38, 36), NEWS), 0.2), (14, 324)); lines(d, 328, 326, 168, 19, 9, (112, 107, 96)); return im
@@ -121,7 +120,8 @@ covers = [
     cover('GARDEN GATE', 'serif', (150, 184, 150), (70, 40, 26), flower, [], '35c'),
     cover('CAB DRIVER', 'black', (30, 30, 32), YEL, pic('vehicles/turntable_bancroft.jpg', (0, 0, 800, 450), bright=1.3, sat=1.3), T('MEN, METERS', WHITE, 590, 46), '40c'),
 ]
-pages = [tabloid(0, heads[0]), broadsheet(1, 'The Manhattan Tomes', heads[4]), tabloid(3, heads[2]), broadsheet(2, 'Manhattan Evening Dispatch', heads[5])]
+# headlines that fit any week of the story (narrative): those of newspapers.json give it away from the first day
+pages = [tabloid(0, 'COP FRIES EGG ON HOOD'), broadsheet(1, 'The Manhattan Tomes', 'CITY FINDS NEW DEBT'), tabloid(3, 'PIGEON STOPS B TRAIN'), broadsheet(2, 'Manhattan Evening Dispatch', 'HEAT: NO END SEEN')]
 for i, p in enumerate(pages): img.paste(p, (i * 512, 0))
 for i, p in enumerate(covers): img.paste(p, ((i % 8) * 256, 1024 + (i // 8) * 340))
 # bills: 288 x 448, two inks on cheap stock, creased, rained on, one corner lost to the next man's paste
