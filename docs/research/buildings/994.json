@@ -1,0 +1,534 @@
+[
+ {
+  "lot": "1-00994-0001",
+  "lotToday": [
+   1
+  ],
+  "bin": [],
+  "gameId": [
+   2363
+  ],
+  "address": "1451-1455 Broadway, NW corner of W 41st St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 24.4,
+  "storeys": 7,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -592.3,
+      -1473.8
+     ],
+     [
+      -567.2,
+      -1473.9
+     ],
+     [
+      -550.5,
+      -1473.9
+     ],
+     [
+      -555.8,
+      -1493.3
+     ],
+     [
+      -592.4,
+      -1493.3
+     ],
+     [
+      -592.3,
+      -1473.8
+     ]
+    ],
+    "from": "ASSUMED: today's lot, divided in proportion to the house numbers (1451-55, 1457-63, 1465-67)"
+   }
+  ],
+  "use": "offices, shops",
+  "front": "Seven storeys, painted blue-gray in the 1980s: corner cut off, with the entrance in it; wide groups of metal windows between flat piers, light spandrels, plain flat top; two lower storeys darker, with smaller openings.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 1",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was it already painted blue-gray in 1974?",
+   "Year built: not found."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has invented houses of 6 and 9 storeys. A plain seven-storey corner block stood here (filing: 7 storeys, 80 ft)."
+ },
+ {
+  "lot": "1-00994-0007",
+  "lotToday": [
+   1
+  ],
+  "bin": [],
+  "gameId": [
+   2362
+  ],
+  "address": "1457-1463 Broadway",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 11,
+  "footprint": [
+   {
+    "areaM2": null,
+    "outline": [
+     [
+      -562.9,
+      -1519.3
+     ],
+     [
+      -592.5,
+      -1519.3
+     ],
+     [
+      -592.4,
+      -1493.3
+     ],
+     [
+      -555.8,
+      -1493.3
+     ],
+     [
+      -562.9,
+      -1519.3
+     ]
+    ],
+    "from": "ASSUMED: today's lot, divided in proportion to the house numbers (1451-55, 1457-63, 1465-67)"
+   }
+  ],
+  "use": "offices, shops",
+  "front": "Dark brick shaft with close rows of small windows under a heavy projecting cornice; below it a light storey of wide windows, two storeys of wide shop and showroom windows.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 7",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Height: the filing of 2001 says 11 storeys and 65 ft, which cannot both be right.",
+   "Storeys: about 11 by the filing; not every row can be counted."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has an invented loft of 9 storeys. A dark brick building of about 11 storeys with a heavy cornice stood here, taller than the corner block."
+ },
+ {
+  "lot": "1-00994-0016",
+  "lotToday": null,
+  "bin": [
+   "1022574"
+  ],
+  "gameId": [
+   653
+  ],
+  "address": "141 West 41st Street",
+  "name": null,
+  "built": 1900,
+  "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
+  "demolished": null,
+  "heightM": 17.3,
+  "storeys": 5,
+  "footprint": "as in the game",
+  "use": "shop, floors above",
+  "front": "Narrow light stone front: two pairs of tall round-arched windows over the middle storeys, small windows with ledges above them, a carved band and a stepped crest; shop front with signs.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 16",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "A 1930 caption calls it a new five-storey building; the city record says 1900."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00994-0033",
+  "lotToday": null,
+  "bin": [
+   "1084382"
+  ],
+  "gameId": [
+   3989,
+   4173,
+   4174,
+   4175,
+   4176
+  ],
+  "address": "1095 Avenue of the Americas, W 41st to W 42nd St",
+  "name": "New York Telephone building",
+  "built": "about 1972 to 1974",
+  "builtSource": "tax record 1972",
+  "demolished": 2006,
+  "heightM": null,
+  "storeys": 41,
+  "footprint": "as in the game",
+  "use": "offices, telephone company",
+  "front": "Tall slab with light vertical strips and dark glass between them, blank light end walls.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 33",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was it finished in summer 1974?",
+   "Recladding of 2006-2007: today's glass front is not the one of 1974.",
+   "Game 3989 stands as a 191 m tower beside the real one; exteriors 4 has lowered it."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00994-0042",
+  "lotToday": null,
+  "bin": [],
+  "gameId": [],
+  "address": "124 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 16.8,
+  "storeys": 5,
+  "footprint": "not known",
+  "use": "offices",
+  "front": "Narrow modern front: one dark frame round a glass field four storeys high, divided by thin dark bands; dark recessed ground floor.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 42",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Built before or after 1974? The style allows both.",
+   "Outline: not in the city data; east of the Bush tower."
+  ],
+  "verdict": "wrong building",
+  "why": "The game has another building on this ground. A slim dark modern house of five storeys, 55 ft, stood here (filing of 2009)."
+ },
+ {
+  "lot": "1-00994-0045",
+  "lotToday": null,
+  "bin": [
+   "1022577"
+  ],
+  "gameId": [
+   3705
+  ],
+  "address": "130-132 West 42nd Street",
+  "name": "Bush Tower",
+  "built": "1916-1918",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 128.9,
+  "storeys": 29,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": "Slender neo-Gothic tower of brick with strong vertical ribs, light trim and a stepped, chamfered top.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 45",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The game has 35 storeys, the tax record 29."
+  ],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00994-0047",
+  "lotToday": null,
+  "bin": [
+   "1022578"
+  ],
+  "gameId": [],
+  "address": "136 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2011,
+  "heightM": 16.8,
+  "storeys": 5,
+  "footprint": [
+   {
+    "bin": "1022578",
+    "areaM2": 215,
+    "outline": [
+     [
+      -455.6,
+      -1533.7
+     ],
+     [
+      -455.5,
+      -1509
+     ],
+     [
+      -455.5,
+      -1505.9
+     ],
+     [
+      -463.2,
+      -1505.9
+     ],
+     [
+      -463.2,
+      -1507.2
+     ],
+     [
+      -463.3,
+      -1514.5
+     ],
+     [
+      -463.3,
+      -1533.6
+     ],
+     [
+      -455.6,
+      -1533.7
+     ]
+    ]
+   }
+  ],
+  "use": "shop, floors above",
+  "front": "Blank front of light panels with a vertical sign structure at the left, no windows; shop with a dark sign band.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 47",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The footprint record says 11 m, the filing 55 ft.",
+   "Was the blank panel front there in 1974?"
+  ],
+  "verdict": "missing",
+  "why": "The game has open ground. A narrow building of five storeys with a blank light sign front stood here (filing: 5 storeys, 55 ft)."
+ },
+ {
+  "lot": "1-00994-0049",
+  "lotToday": null,
+  "bin": [
+   "1000000"
+  ],
+  "gameId": [],
+  "address": "138-140 West 42nd Street",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": 2007,
+  "heightM": 6.1,
+  "storeys": 0,
+  "footprint": "as in the game",
+  "use": "empty lot",
+  "front": "Open fenced ground with rubble and snow.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 49",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Was it already empty in 1974?"
+  ],
+  "verdict": "ok",
+  "why": "The game has open ground, as in the 1980s photograph. The city's two footprints here (demolished 2007, 6 m) must be later buildings."
+ },
+ {
+  "lot": "1-00994-0058",
+  "lotToday": [
+   1
+  ],
+  "bin": [],
+  "gameId": [
+   2362
+  ],
+  "address": "1465-1467 Broadway, SW corner of W 42nd St",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": "not known",
+  "use": "signs, shops",
+  "front": "Before: a slim, nearly windowless brick tower behind a lower light front (1929, 1930). After: a low enclosure of blank light panels round the corner, painted with a street scene on the Broadway side (1980s). The state in 1974 is not known.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00994/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+    "callNumber": "Manhattan block 994 lot 58",
+    "date": "c. 1982-1987",
+    "shows": "street front, color",
+    "rights": "City of New York; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709798f-a",
+    "archive": "New York Public Library, via OldNYC",
+    "callNumber": "709798f-a",
+    "date": "about 1929",
+    "shows": "from the Paramount, looking south past the Times tower",
+    "rights": "New York Public Library; reference only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#717471f-a",
+    "archive": "New York Public Library, via OldNYC",
+    "callNumber": "717471f-a",
+    "date": "1930",
+    "shows": "from the Bush tower, looking west and down",
+    "rights": "New York Public Library; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "What stood here in summer 1974? From memory, not checked: the tower stood until the 1980s and carried a painted wall in the late 1970s.",
+   "Outline and height: not in the city data."
+  ],
+  "verdict": "wrong building",
+  "why": "The most visible corner of the south end of Times Square is invented in the game. A narrow tower with blank walls made for signs stood here in 1930; the 1980s photograph shows only a low enclosure."
+ },
+ {
+  "lot": "1-00994-7502",
+  "lotToday": null,
+  "bin": [
+   "1022579"
+  ],
+  "gameId": [
+   459
+  ],
+  "address": "1462-1470 Broadway, SE corner of W 42nd St",
+  "name": "Knickerbocker Hotel (offices in 1974)",
+  "built": "1902-1906",
+  "builtSource": "landmark building database (LPC)",
+  "demolished": null,
+  "heightM": 67,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices, shops",
+  "front": "Red brick with light stone trim and stacked window surrounds, tall mansard with copper; only its edge shows in the photograph of 1465 Broadway.",
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#709798f-a",
+    "archive": "New York Public Library, via OldNYC",
+    "callNumber": "709798f-a",
+    "date": "about 1929",
+    "shows": "from the Paramount, the hotel at the left",
+    "rights": "New York Public Library; reference only"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ },
+ {
+  "lot": "1-00994-7504",
+  "lotToday": null,
+  "bin": [
+   "1022573"
+  ],
+  "gameId": [
+   3970
+  ],
+  "address": "1460 Broadway",
+  "name": null,
+  "built": null,
+  "builtSource": null,
+  "demolished": null,
+  "heightM": 57.3,
+  "storeys": 16,
+  "footprint": "as in the game",
+  "use": "offices",
+  "front": null,
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [],
+  "confidence": "D",
+  "openQuestions": [],
+  "verdict": "mass ok, front not compared",
+  "why": null
+ }
+]
