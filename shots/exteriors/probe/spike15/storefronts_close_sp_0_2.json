@@ -1,0 +1,189 @@
+{
+  "board": "storefronts_close",
+  "cam": "-93,1.65,-39.6,61.93,-0.24",
+  "date": "2026-12-17T15:01:20.691Z",
+  "forceWebGL": true,
+  "views": [
+    {
+      "tier": "ultra",
+      "time": "15:00",
+      "backend": "webgl2",
+      "quality": "ultra",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 1552,
+      "triangles": 13436435,
+      "gpuMem": {
+        "attributes": 3910,
+        "attributesSize": 190380720,
+        "geometries": 813,
+        "indexAttributes": 767,
+        "indexAttributesSize": 25289268,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 675,
+        "programsSize": 21899838,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 59,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 269,
+        "texturesSize": 879302159,
+        "uniformBuffers": 6262,
+        "uniformBuffersSize": 11562864,
+        "total": 1128434849
+      },
+      "probe": {
+        "lights": [
+          {
+            "type": "DirectionalLight",
+            "name": "",
+            "map": 2048
+          }
+        ],
+        "owners": [
+          {
+            "owner": "world",
+            "meshes": 538,
+            "tris": 1663166,
+            "casters": 273,
+            "casterTris": 1059739
+          },
+          {
+            "owner": "streetLights",
+            "meshes": 3,
+            "tris": 1028704,
+            "casters": 1,
+            "casterTris": 699856
+          },
+          {
+            "owner": "vehicle-traffic",
+            "meshes": 138,
+            "tris": 588632,
+            "casters": 44,
+            "casterTris": 552908
+          },
+          {
+            "owner": "streetFurniture",
+            "meshes": 41,
+            "tris": 369179,
+            "casters": 23,
+            "casterTris": 348891
+          },
+          {
+            "owner": "parks",
+            "meshes": 40,
+            "tris": 347012,
+            "casters": 12,
+            "casterTris": 120536
+          },
+          {
+            "owner": "interiors",
+            "meshes": 81,
+            "tris": 110005,
+            "casters": 0,
+            "casterTris": 0
+          },
+          {
+            "owner": "signalHeads",
+            "meshes": 9,
+            "tris": 87840,
+            "casters": 2,
+            "casterTris": 25960
+          },
+          {
+            "owner": "exteriors_props",
+            "meshes": 12,
+            "tris": 79356,
+            "casters": 12,
+            "casterTris": 79356
+          },
+          {
+            "owner": "crowd",
+            "meshes": 18,
+            "tris": 40838,
+            "casters": 9,
+            "casterTris": 33046
+          },
+          {
+            "owner": "skyline",
+            "meshes": 1,
+            "tris": 9804,
+            "casters": 0,
+            "casterTris": 0
+          },
+          {
+            "owner": "storefronts",
+            "meshes": 1,
+            "tris": 7668,
+            "casters": 0,
+            "casterTris": 0
+          },
+          {
+            "owner": "Mesh",
+            "meshes": 2,
+            "tris": 2220,
+            "casters": 0,
+            "casterTris": 0
+          },
+          {
+            "owner": "gunplay-fx",
+            "meshes": 3,
+            "tris": 0,
+            "casters": 0,
+            "casterTris": 0
+          }
+        ],
+        "info": {
+          "calls": 2135,
+          "frameCalls": 7,
+          "drawCalls": 1552,
+          "triangles": 13420381,
+          "points": 0,
+          "lines": 0,
+          "timestamp": 0
+        },
+        "passes": null,
+        "autoq": {
+          "level": 8,
+          "name": "resolution 90%"
+        },
+        "links": {
+          "pending": 0,
+          "mode": "off",
+          "started": 0,
+          "done": 0
+        }
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "f200",
+          "b1107",
+          "w23_669",
+          "flatiron"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 79356,
+          "verts": 98536,
+          "materials": 12,
+          "draws": 12,
+          "ms": 146864
+        }
+      }
+    }
+  ],
+  "logs": [
+    "[warning] [.WebGL-0x15ec003b9c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
+    "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
+    "[warning] [.WebGL-0x15ec003b9c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x15ec003b9c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x15ec003b9c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
+    "[log] [ext] props {\"props\":164,\"tris\":79356,\"verts\":98536,\"materials\":12,\"draws\":12,\"ms\":146864}"
+  ]
+}

@@ -1,0 +1,341 @@
+{
+ "sha": "4c4d2536",
+ "built": "2026-12-23 23:28",
+ "quality": "high",
+ "gpu": false,
+ "res": [
+  {
+   "tiles": [
+    {
+     "gi": "1;sun=1.5;daylook=1;adapt=2",
+     "key": "edge 21:50 clear",
+     "stats": {
+      "draws": 516,
+      "passes": 31,
+      "prof": "cpu/frame: render submit 1683.6 · player+physics+gameplay 7.4 · atmosphere+env 1.8 · input+ui 1.7 · interiors 1.1 · world streaming 0.9 ms",
+      "mem": {
+       "attributes": 2309,
+       "attributesSize": 191515720,
+       "geometries": 497,
+       "indexAttributes": 549,
+       "indexAttributesSize": 28422660,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 240,
+       "programsSize": 7992315,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 19,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 157,
+       "texturesSize": 461825498,
+       "uniformBuffers": 1429,
+       "uniformBuffersSize": 619904,
+       "total": 690376097
+      },
+      "gi": {
+       "downloadMB": 7.2731218338012695,
+       "gpuMB": 21.661376953125,
+       "unpackMs": 4163.800000000745,
+       "relights": 2,
+       "relightMs": 326.69999999925494,
+       "slices": 455,
+       "uploadMs": 13,
+       "ready": true,
+       "ev": 0
+      },
+      "exposure": 1.7000000000000002,
+      "sun": 0.12,
+      "hemi": 1.1
+     }
+    },
+    {
+     "gi": "1;sun=1.5;daylook=1;adapt=2",
+     "key": "corner 21:50 clear",
+     "stats": {
+      "draws": 529,
+      "passes": 31,
+      "prof": "cpu/frame: render submit 52.1 · player+physics+gameplay 3.9 · atmosphere+env 1.3 · interiors 1.1 · input+ui 0.8 · world streaming 0.8 ms",
+      "mem": {
+       "attributes": 2826,
+       "attributesSize": 209089684,
+       "geometries": 592,
+       "indexAttributes": 657,
+       "indexAttributesSize": 30636564,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 252,
+       "programsSize": 8074593,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 19,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 186,
+       "texturesSize": 501219738,
+       "uniformBuffers": 1561,
+       "uniformBuffersSize": 672336,
+       "total": 749692915
+      },
+      "gi": {
+       "downloadMB": 7.2731218338012695,
+       "gpuMB": 21.661376953125,
+       "unpackMs": 4163.800000000745,
+       "relights": 2,
+       "relightMs": 326.69999999925494,
+       "slices": 455,
+       "uploadMs": 13,
+       "ready": true,
+       "ev": 0
+      },
+      "exposure": 1.7000000000000002,
+      "sun": 0.12,
+      "hemi": 1.1
+     }
+    },
+    {
+     "gi": "1;sun=1.5;daylook=1;adapt=2",
+     "key": "awnings 21:50 clear",
+     "stats": {
+      "draws": 509,
+      "passes": 31,
+      "prof": "cpu/frame: render submit 32.0 · interiors 1.5 · input+ui 1.5 · atmosphere+env 1.4 · player+physics+gameplay 1.0 · world streaming 0.8 ms",
+      "mem": {
+       "attributes": 3358,
+       "attributesSize": 225674148,
+       "geometries": 701,
+       "indexAttributes": 759,
+       "indexAttributesSize": 32404116,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 252,
+       "programsSize": 8074593,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 19,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 186,
+       "texturesSize": 501219738,
+       "uniformBuffers": 1728,
+       "uniformBuffersSize": 723728,
+       "total": 768096323
+      },
+      "gi": {
+       "downloadMB": 7.2731218338012695,
+       "gpuMB": 21.661376953125,
+       "unpackMs": 4163.800000000745,
+       "relights": 2,
+       "relightMs": 326.69999999925494,
+       "slices": 455,
+       "uploadMs": 13,
+       "ready": true,
+       "ev": 0
+      },
+      "exposure": 1.7000000000000002,
+      "sun": 0.12,
+      "hemi": 1.1
+     }
+    },
+    {
+     "gi": "1;sun=1.5;daylook=1;adapt=2",
+     "key": "wide 23:00 clear",
+     "stats": {
+      "draws": 413,
+      "passes": 31,
+      "prof": "cpu/frame: render submit 45.4 · input+ui 1.7 · atmosphere+env 1.4 · interiors 1.2 · player+physics+gameplay 1.0 · world streaming 0.7 ms",
+      "mem": {
+       "attributes": 2830,
+       "attributesSize": 234378724,
+       "geometries": 596,
+       "indexAttributes": 688,
+       "indexAttributesSize": 32592876,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 237,
+       "programsSize": 7469130,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 19,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 185,
+       "texturesSize": 500962554,
+       "uniformBuffers": 1582,
+       "uniformBuffersSize": 686464,
+       "total": 776089748
+      },
+      "gi": {
+       "downloadMB": 7.2731218338012695,
+       "gpuMB": 21.661376953125,
+       "unpackMs": 4163.800000000745,
+       "relights": 2,
+       "relightMs": 326.69999999925494,
+       "slices": 455,
+       "uploadMs": 13,
+       "ready": true,
+       "ev": 0
+      },
+      "exposure": 1.7000000000000002,
+      "sun": 0.12,
+      "hemi": 1.1
+     }
+    },
+    {
+     "gi": "1;sun=1.5;daylook=1;adapt=2",
+     "key": "edge 12:00 clear",
+     "stats": {
+      "draws": 510,
+      "passes": 31,
+      "prof": "cpu/frame: render submit 127.7 · atmosphere+env 2.4 · player+physics+gameplay 0.8 · world streaming 0.7 · combat bodies+fx+crowd 0.5 · interiors 0.5 ms",
+      "mem": {
+       "attributes": 3017,
+       "attributesSize": 245067224,
+       "geometries": 614,
+       "indexAttributes": 725,
+       "indexAttributesSize": 33775140,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 246,
+       "programsSize": 8146197,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 19,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 184,
+       "texturesSize": 496768250,
+       "uniformBuffers": 1614,
+       "uniformBuffersSize": 694048,
+       "total": 784450859
+      },
+      "gi": {
+       "downloadMB": 7.2731218338012695,
+       "gpuMB": 21.661376953125,
+       "unpackMs": 4163.800000000745,
+       "relights": 3,
+       "relightMs": 331.5,
+       "slices": 910,
+       "uploadMs": 19,
+       "ready": true,
+       "ev": 0.5294601711627418
+      },
+      "exposure": 1.0392400842903495,
+      "sun": 4.65,
+      "hemi": 1.7
+     }
+    },
+    {
+     "gi": "1;sun=1.5;daylook=1;adapt=2",
+     "key": "park 15:00 clear",
+     "stats": {
+      "draws": 518,
+      "passes": 31,
+      "prof": "cpu/frame: render submit 127.7 · atmosphere+env 2.4 · player+physics+gameplay 0.8 · world streaming 0.7 · combat bodies+fx+crowd 0.5 · interiors 0.5 ms",
+      "mem": {
+       "attributes": 2968,
+       "attributesSize": 244676044,
+       "geometries": 618,
+       "indexAttributes": 718,
+       "indexAttributesSize": 33345228,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 237,
+       "programsSize": 7469130,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 19,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 185,
+       "texturesSize": 500962554,
+       "uniformBuffers": 1650,
+       "uniformBuffersSize": 696736,
+       "total": 787149692
+      },
+      "gi": {
+       "downloadMB": 7.2731218338012695,
+       "gpuMB": 21.661376953125,
+       "unpackMs": 4163.800000000745,
+       "relights": 4,
+       "relightMs": 347.5999999977648,
+       "slices": 1365,
+       "uploadMs": 16,
+       "ready": true,
+       "ev": 0
+      },
+      "exposure": 0.72,
+      "sun": 4.65,
+      "hemi": 1.7
+     }
+    },
+    {
+     "gi": "1;sun=1.5;daylook=1;adapt=2",
+     "key": "prow_plaza 15:00 clear",
+     "stats": {
+      "draws": 433,
+      "passes": 31,
+      "prof": "cpu/frame: render submit 34.1 · atmosphere+env 3.1 · player+physics+gameplay 0.9 · world streaming 0.8 · interiors 0.5 · input+ui 0.4 ms",
+      "mem": {
+       "attributes": 3292,
+       "attributesSize": 262573616,
+       "geometries": 669,
+       "indexAttributes": 790,
+       "indexAttributesSize": 35141208,
+       "indirectStorageAttributes": 0,
+       "indirectStorageAttributesSize": 0,
+       "programs": 252,
+       "programsSize": 8193251,
+       "readbackBuffers": 0,
+       "readbackBuffersSize": 0,
+       "renderTargets": 19,
+       "storageAttributes": 0,
+       "storageAttributesSize": 0,
+       "textures": 195,
+       "texturesSize": 513670626,
+       "uniformBuffers": 1726,
+       "uniformBuffersSize": 725824,
+       "total": 820304525
+      },
+      "gi": {
+       "downloadMB": 7.2731218338012695,
+       "gpuMB": 21.661376953125,
+       "unpackMs": 4163.800000000745,
+       "relights": 4,
+       "relightMs": 347.5999999977648,
+       "slices": 1365,
+       "uploadMs": 16,
+       "ready": true,
+       "ev": 0.08319276521568668
+      },
+      "exposure": 0.7627391072950356,
+      "sun": 4.65,
+      "hemi": 1.7
+     }
+    }
+   ],
+   "boot": {
+    "marks": [
+     [
+      "baked light: 7.3 MB, 22 MB on the GPU, unpacked in 4164 ms",
+      4750.5
+     ]
+    ],
+    "gi": {
+     "downloadMB": 7.2731218338012695,
+     "gpuMB": 21.661376953125,
+     "unpackMs": 4163.800000000745,
+     "relights": 4,
+     "relightMs": 347.5999999977648,
+     "slices": 1365,
+     "uploadMs": 16,
+     "ready": true
+    },
+    "inputs": null,
+    "errors": 0
+   },
+   "errs": []
+  }
+ ]
+}

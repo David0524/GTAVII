@@ -1,0 +1,249 @@
+{
+ "w": 900,
+ "h": 1200,
+ "extra": "",
+ "view": "p50 q=1",
+ "heads": {
+  "carl_mayhew": 1,
+  "howard_lisle": 9,
+  "ruth_calloway": 0,
+  "augie_lomax": 2,
+  "eleni_varelas": 0,
+  "jung_ho_baek": 0,
+  "walter_hollis": 0,
+  "bernard_ostrow": 0,
+  "gus_wilkie": 11,
+  "pat_kearney": 3,
+  "jimmy_brannock": 8,
+  "sam_feld": 9,
+  "lonnie_gage": 1,
+  "rita_haines": 1,
+  "claudette_bijou": 0,
+  "nora_finch": 0,
+  "ricky_vail": 1,
+  "gordon_whitlock": 0,
+  "harold_cho": 0,
+  "pier17_detective": 0,
+  "lou_ferraro": 2,
+  "myrna_pelletier": 0,
+  "marty_fence": 0,
+  "janos_tibor": 14,
+  "augustus_kitt": 3,
+  "ezekiel_barber": 0,
+  "otto_krause": 11,
+  "ignatz_hallisey": 0,
+  "walter_feeney": 0
+ },
+ "inFrame": {
+  "carl_mayhew": 343,
+  "howard_lisle": 9,
+  "ruth_calloway": 0,
+  "augie_lomax": 317,
+  "eleni_varelas": 0,
+  "jung_ho_baek": 0,
+  "walter_hollis": 111,
+  "bernard_ostrow": 385,
+  "gus_wilkie": 11,
+  "pat_kearney": 3,
+  "jimmy_brannock": 319,
+  "sam_feld": 22,
+  "lonnie_gage": 1,
+  "rita_haines": 1,
+  "claudette_bijou": 1,
+  "nora_finch": 0,
+  "ricky_vail": 1,
+  "gordon_whitlock": 0,
+  "harold_cho": 0,
+  "pier17_detective": 0,
+  "lou_ferraro": 4,
+  "myrna_pelletier": 0,
+  "marty_fence": 0,
+  "janos_tibor": 409,
+  "augustus_kitt": 3,
+  "ezekiel_barber": 0,
+  "otto_krause": 15,
+  "ignatz_hallisey": 31,
+  "walter_feeney": 0
+ },
+ "fails": 14,
+ "through": {
+  "carl_mayhew": 5,
+  "howard_lisle": 59,
+  "ruth_calloway": 69,
+  "augie_lomax": 17,
+  "eleni_varelas": 45,
+  "jung_ho_baek": 61,
+  "walter_hollis": 10,
+  "bernard_ostrow": 12,
+  "gus_wilkie": 13,
+  "pat_kearney": 0,
+  "jimmy_brannock": 120,
+  "sam_feld": 2,
+  "lonnie_gage": 18,
+  "rita_haines": 7,
+  "claudette_bijou": 6,
+  "nora_finch": 62,
+  "ricky_vail": 4,
+  "gordon_whitlock": 21,
+  "harold_cho": 10,
+  "pier17_detective": 4,
+  "lou_ferraro": 0,
+  "myrna_pelletier": 118,
+  "marty_fence": 1,
+  "janos_tibor": 9,
+  "augustus_kitt": 4,
+  "ezekiel_barber": 20,
+  "otto_krause": 14,
+  "ignatz_hallisey": 8,
+  "walter_feeney": 29
+ },
+ "throughFails": 27,
+ "tone": {
+  "carl_mayhew": {
+   "dE": 0.4,
+   "dL": 0.06,
+   "cols": 145
+  },
+  "howard_lisle": {
+   "dE": 0.92,
+   "dL": -0.87,
+   "cols": 149
+  },
+  "ruth_calloway": {
+   "dE": 0.73,
+   "dL": -0.59,
+   "cols": 43
+  },
+  "augie_lomax": {
+   "dE": 0.49,
+   "dL": 0.03,
+   "cols": 112
+  },
+  "eleni_varelas": {
+   "dE": null,
+   "dL": -1.54,
+   "cols": 3
+  },
+  "jung_ho_baek": {
+   "dE": null,
+   "dL": 40.76,
+   "cols": 2
+  },
+  "walter_hollis": {
+   "dE": null,
+   "dL": 96.68,
+   "cols": 14
+  },
+  "bernard_ostrow": {
+   "dE": 0.66,
+   "dL": -0.48,
+   "cols": 126
+  },
+  "gus_wilkie": {
+   "dE": 2,
+   "dL": 1.54,
+   "cols": 127
+  },
+  "pat_kearney": {
+   "dE": null,
+   "dL": -0.87,
+   "cols": 14
+  },
+  "jimmy_brannock": {
+   "dE": 1.47,
+   "dL": -1.42,
+   "cols": 145
+  },
+  "sam_feld": {
+   "dE": null,
+   "dL": -3.71,
+   "cols": 28
+  },
+  "lonnie_gage": {
+   "dE": null,
+   "dL": -8.2,
+   "cols": 31
+  },
+  "rita_haines": {
+   "dE": 3.34,
+   "dL": 3.3,
+   "cols": 44
+  },
+  "claudette_bijou": {
+   "dE": 1.68,
+   "dL": 0.38,
+   "cols": 129
+  },
+  "nora_finch": {
+   "dE": 3.79,
+   "dL": -3.6,
+   "cols": 64
+  },
+  "ricky_vail": {
+   "dE": 0.94,
+   "dL": 0.59,
+   "cols": 152
+  },
+  "gordon_whitlock": {
+   "dE": 4.15,
+   "dL": 0.25,
+   "cols": 55
+  },
+  "harold_cho": {
+   "dE": null,
+   "dL": -9.88,
+   "cols": 1
+  },
+  "pier17_detective": {
+   "dE": null,
+   "dL": 42.78,
+   "cols": 2
+  },
+  "lou_ferraro": {
+   "dE": null,
+   "dL": -0.89,
+   "cols": 7
+  },
+  "myrna_pelletier": {
+   "dE": null,
+   "dL": 1.8,
+   "cols": 16
+  },
+  "marty_fence": {
+   "dE": null,
+   "dL": 41.55,
+   "cols": 13
+  },
+  "janos_tibor": {
+   "dE": 3.89,
+   "dL": 1.6,
+   "cols": 142
+  },
+  "augustus_kitt": {
+   "dE": null,
+   "dL": -3.86,
+   "cols": 32
+  },
+  "ezekiel_barber": {
+   "dE": null,
+   "dL": 64.78,
+   "cols": 9
+  },
+  "otto_krause": {
+   "dE": 1.43,
+   "dL": 0.06,
+   "cols": 149
+  },
+  "ignatz_hallisey": {
+   "dE": 0.46,
+   "dL": 0.32,
+   "cols": 47
+  },
+  "walter_feeney": {
+   "dE": null,
+   "dL": -0.62,
+   "cols": 38
+  }
+ },
+ "toneFails": 1
+}

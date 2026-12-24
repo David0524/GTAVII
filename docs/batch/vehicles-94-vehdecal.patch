@@ -1,0 +1,336 @@
+From 636bd3f0ea30dad95980eaf0abc0059a38e731bd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:45:09 +0000
+Subject: [PATCH] Vehicles: one draw each for all traffic contact shadows, head
+ pools, brake and tail glows (?vehdecal=0)
+
+Contact-shadow bakes are layers of one R8 array texture; a model's quad size is
+folded into the instance matrix. Port of 51e11cf8c onto 83fe5015, without the
+post-9.4 vehicle work.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ51q9zJhE3T3n4Hw3M
+---
+ src/vehicles/lighting.ts      |   5 +-
+ src/vehicles/traffic.ts       |  57 ++++++++++++-------
+ src/vehicles/trafficDecals.ts | 100 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 140 insertions(+), 22 deletions(-)
+ create mode 100644 src/vehicles/trafficDecals.ts
+
+diff --git a/src/vehicles/lighting.ts b/src/vehicles/lighting.ts
+index c243d3183..1a9968265 100644
+--- a/src/vehicles/lighting.ts
++++ b/src/vehicles/lighting.ts
+@@ -138,9 +138,10 @@ export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMat
+ }
+ /** Head pool geometry, local to the car: starts at the front bumper (minZ), runs 16 m ahead. */
+ export function headPoolGeometry(minZ: number, halfW: number): THREE.BufferGeometry {
+-  const L = 16, W = Math.max(5.5, halfW * 2 * 3.2);
+-  return groundPlane(W, L, minZ - L / 2 + 0.2);
++  const q = headPoolQuad(minZ, halfW);
++  return groundPlane(q.w, q.l, q.cz);
+ }
++export function headPoolQuad(minZ: number, halfW: number) { const l = 16; return { w: Math.max(5.5, halfW * 2 * 3.2), l, cz: minZ - l / 2 + 0.2 }; }
+ 
+ // ------------------------------------------------------------------ real lights
+ /** Anything that can borrow a real light from the pool. Positions/dirs in world space. */
+diff --git a/src/vehicles/traffic.ts b/src/vehicles/traffic.ts
+index bd091b651..689d1898e 100644
+--- a/src/vehicles/traffic.ts
++++ b/src/vehicles/traffic.ts
+@@ -12,7 +12,8 @@ import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
+ import { resolve } from './registry';
+ import { VehicleLights, type TrafficInstance } from '../shared/traffic';
+ import { texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, uv, mx_noise_float } from 'three/tsl';
+-import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type Footprint, type LightCandidate } from './lighting';
++import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, type Footprint, type LightCandidate } from './lighting';
++import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from './trafficDecals';
+ 
+ /**
+  * Split a grouped vehicle geometry into three draw-call-friendly parts:
+@@ -142,7 +143,9 @@ interface ModelBatch {
+   /** per-instance attributes: paint and vinyl colours on the body; tail, head and sign colours on the lamps */
+   att: { liv: THREE.InstancedBufferAttribute; paint: THREE.InstancedBufferAttribute; vinyl: THREE.InstancedBufferAttribute; wear: THREE.InstancedBufferAttribute; tail: THREE.InstancedBufferAttribute; head: THREE.InstancedBufferAttribute; sign: THREE.InstancedBufferAttribute };
+   /** Contact shadow (one quad per car); ground light pools (own counts: only cars with lamps lit). */
+-  shadow: THREE.InstancedMesh; pool: THREE.InstancedMesh; brake: THREE.InstancedMesh; tailGlow: THREE.InstancedMesh;
++  shadow: THREE.InstancedMesh | null; pool: THREE.InstancedMesh | null; brake: THREE.InstancedMesh | null; tailGlow: THREE.InstancedMesh | null;
++  /** The same quads as sizes, for the renderer's shared decal meshes (PERF 15x L1b; the four meshes above are then null). */
++  quad: { shadow: ShadowSlot; pool: Quad; glow: Quad } | null;
+   meshes: THREE.InstancedMesh[]; n: number; np: number; nb: number; nt: number;
+   /**
+    * Near band shadow casters on the shadow-only layer (the LOD1 meshes don't cast): the LOD1 shape for cars within
+@@ -164,7 +167,7 @@ export class TrafficRenderer {
+   private builtFrame = -1;
+   private dims = new Map<string, ModelDims>();
+   private shadowMats: THREE.Material[] = [];
+-  private resolveCache = new Map<string, { modelId: string; paint: THREE.Color; vinyl: THREE.Color; wear: [number, number, number]; livery: number }>();
++  private resolveCache = new Map<string, Map<number, { modelId: string; paint: THREE.Color; vinyl: THREE.Color; wear: [number, number, number]; livery: number }>>();
+   private lampCols = {
+     brake: new THREE.Color(0xff2a10).multiplyScalar(2.2), tailRun: new THREE.Color(0xc01808), tailOff: new THREE.Color(0x4a0806),
+     reverse: new THREE.Color(0xffffff).multiplyScalar(1.6), amber: new THREE.Color(0xff9a20).multiplyScalar(2),
+@@ -190,6 +193,7 @@ export class TrafficRenderer {
+   lod0Near = 0;
+   lod0Radius = 22;
+   private lastPromo = -1e9;
++  private decals: TrafficDecals | null = null;
+   private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean }>();
+   /**
+    * Engine's async precompile (render/warmup.ts, faab24b7): compiles an object's node graphs and programs in sliced
+@@ -220,6 +224,7 @@ export class TrafficRenderer {
+     // the street panorama the physics cars reflect: glass and chrome read as glass and chrome, paint has a sheen
+     reflective(this.mats.paint, 0.9); reflective(this.mats.fixed, 1.1);
+     lampColours(this.mats.lamp as THREE.MeshBasicNodeMaterial);
++    if (VEH_DECAL) this.decals = new TrafficDecals(maxInstances + 32, this.object);
+   }
+ 
+   /**
+@@ -260,13 +265,15 @@ export class TrafficRenderer {
+       const bake = shadowBake('traffic:' + modelId, fp);
+       // share tiers: one shadow material for every model (each mesh samples its own bake), so a model first seen in
+       // play (a carjack's replacement) builds nothing; else one per model
+-      let smat: THREE.Material;
+-      if (sharesMaterials(this.quality)) smat = sharedTrafficShadow();
++      let smat: THREE.Material | null = null;
++      if (this.decals) { /* the shared decal's */ }
++      else if (sharesMaterials(this.quality)) smat = sharedTrafficShadow();
+       else { smat = shadowMaterial(bake.tex); fadeMask(smat); this.shadowMats.push(smat); }
+       const shadowGeo = groundPlane(bake.w, bake.l, bake.cz);
+       const poolGeo = headPoolGeometry(fp.minZ, fp.halfW);
+       const glowGeo = groundPlane(fp.halfW * 2 + 1.6, 2.6, fp.maxZ + 0.6);
+       const gm = groundLightMats();
++      const quad: ModelBatch['quad'] = this.decals ? { shadow: shadowSlot('traffic:' + modelId, bake, MODEL_BY_ID.size + BIKE_BY_ID.size), pool: headPoolQuad(fp.minZ, fp.halfW), glow: { w: fp.halfW * 2 + 1.6, l: 2.6, cz: fp.maxZ + 0.6 } } : null;
+       const door = spec ? rearDoorQuad(spec) : null;
+       const mk = (lodLevel: 1 | 2, far?: ModelBatch): ModelBatch => {
+         const parts = spec
+@@ -291,9 +298,9 @@ export class TrafficRenderer {
+         const ia = (m: THREE.InstancedMesh, name: string) => { const x = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances * 3), 3); x.setUsage(THREE.DynamicDrawUsage); m.geometry.setAttribute(name, x); return x; };
+         const att = { liv, paint: ia(body, 'instPaint'), vinyl: ia(body, 'instVinyl'), wear: ia(body, 'instWear'), tail: ia(lamps, 'instTail'), head: ia(lamps, 'instHead'), sign: ia(lamps, 'instSign') };
+         const flat = (geo: THREE.BufferGeometry, mat: THREE.Material, fadeable: boolean) => { const m = im(geo, mat, false, fadeable); m.castShadow = false; m.renderOrder = -1; return m; };
+-        const shadow = flat(shadowGeo, smat, true);
+-        if (sharesMaterials(this.quality)) bindTex(shadow, bake.tex);
+-        const pool = flat(poolGeo, gm.head, false), brake = flat(glowGeo, gm.brake, false), tailGlow = flat(glowGeo, gm.tail, false);
++        const shadow = smat ? flat(shadowGeo, smat, true) : null;
++        if (shadow && sharesMaterials(this.quality)) bindTex(shadow, bake.tex);
++        const pool = quad ? null : flat(poolGeo, gm.head, false), brake = quad ? null : flat(glowGeo, gm.brake, false), tailGlow = quad ? null : flat(glowGeo, gm.tail, false);
+         let rear: THREE.InstancedMesh | null = null;
+         if (door) { rear = new THREE.InstancedMesh(door, rearOpenMaterial(), this.maxInstances); rear.count = 0; rear.frustumCulled = false; rear.castShadow = false; rear.name = 'traffic-rear-open'; this.object.add(rear); }
+         // near band: the shadow pass draws the far band's coarse shape (one draw, LOD2 tris) on the shadow-only layer;
+@@ -311,7 +318,7 @@ export class TrafficRenderer {
+           casters = { near: mkC([body.geometry, fixed.geometry], 'traffic-caster-near'), far: mkC([far.body.geometry, far.fixed.geometry], 'traffic-caster'), nn: 0, nf: 0 };
+           body.castShadow = fixed.castShadow = false;
+         }
+-        return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, meshes: [body, fixed, lamps, shadow], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0, casters };
++        return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, quad, meshes: [body, fixed, lamps, ...(shadow ? [shadow] : [])], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0, casters };
+       };
+       const farB = mk(2);
+       b = [mk(1, farB), farB];
+@@ -321,8 +328,8 @@ export class TrafficRenderer {
+   }
+ 
+   private resolved(vclass: TrafficInstance['vclass'], variant: number) {
+-    const k = vclass + ':' + variant;
+-    let r = this.resolveCache.get(k);
++    let byV = this.resolveCache.get(vclass); if (!byV) this.resolveCache.set(vclass, (byV = new Map()));
++    let r = byV.get(variant);
+     if (!r) {
+       const x = resolve(vclass, variant);
+       const spec = MODEL_BY_ID.get(x.modelId);
+@@ -330,7 +337,7 @@ export class TrafficRenderer {
+       const paint = new THREE.Color(x.paint);
+       const boxed = spec?.cls === 'boxtruck' && spec.cargo?.[0]?.kind === 'box';
+       r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) : -1 };
+-      this.resolveCache.set(k, r);
++      byV.set(variant, r);
+     }
+     return r;
+   }
+@@ -364,6 +371,7 @@ export class TrafficRenderer {
+         const fa = m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute | undefined;
+         if (fa) fa.setX(i, fade >= 0 ? fade : m === b.shadow ? -fade : 0);
+       }
++      if (b.quad) this.decals!.addShadow(this._m, b.quad.shadow, Math.abs(fade));
+       if (b.casters) {
+         const C = b.casters, nearC = !camera || (it.x - camera.x) ** 2 + (it.z - camera.z) ** 2 < CAST_NEAR * CAST_NEAR;
+         const m = nearC ? C.near : C.far, j = nearC ? C.nn++ : C.nf++;
+@@ -379,11 +387,11 @@ export class TrafficRenderer {
+       if (b.rear && Math.abs(fade) > 0.5 && (it as { rearOpen?: boolean }).rearOpen) b.rear.setMatrixAt(b.nr++, this._m);
+       const lt = it.lights;
+       if (pools && idx >= 0 && fade > 0.5) {
+-        const key = 'traffic:' + idx;
+-        if (lt & VehicleLights.Head && !lit?.litHead.has(key)) b.pool.setMatrixAt(b.np++, this._m);
++        const key = litKey(idx);
++        if (lt & VehicleLights.Head && !lit?.litHead.has(key)) { if (b.quad) this.decals!.addPool(this._m, b.quad.pool); else b.pool!.setMatrixAt(b.np++, this._m); }
+         if (!lit?.litRear.has(key)) {
+-          if (lt & VehicleLights.Brake) b.brake.setMatrixAt(b.nb++, this._m);
+-          else if (lt & VehicleLights.Head) b.tailGlow.setMatrixAt(b.nt++, this._m);
++          if (lt & VehicleLights.Brake) { if (b.quad) this.decals!.addBrake(this._m, b.quad.glow); else b.brake!.setMatrixAt(b.nb++, this._m); }
++          else if (lt & VehicleLights.Head) { if (b.quad) this.decals!.addTail(this._m, b.quad.glow); else b.tailGlow!.setMatrixAt(b.nt++, this._m); }
+         }
+       }
+       const flash = blink && (lt & (VehicleLights.Hazard | VehicleLights.IndicatorLeft | VehicleLights.IndicatorRight)) !== 0;
+@@ -395,6 +403,7 @@ export class TrafficRenderer {
+     };
+     if (this.lod0Near > 0 && camera) this.promote(list, camera);
+     else if (this.promo.size) this.unpromoteAll();
++    this.decals?.begin();
+     // live instances: new keys (sim view id, else class+variant) dither in over fadeTime
+     list.forEach((it, idx) => {
+       const key = keyOf(it);
+@@ -435,11 +444,12 @@ export class TrafficRenderer {
+         b.rear.count = Math.max(b.nr, b.n ? 1 : 0); b.rear.visible = b.n > 0;
+         if (b.n) upload(b.rear.instanceMatrix, b.rear.count);
+       }
+-      for (const [m, n] of [[b.pool, b.np], [b.brake, b.nb], [b.tailGlow, b.nt]] as [THREE.InstancedMesh, number][]) {
++      if (!b.quad) for (const [m, n] of [[b.pool, b.np], [b.brake, b.nb], [b.tailGlow, b.nt]] as [THREE.InstancedMesh, number][]) {
+         m.count = n; m.visible = n > 0;
+         if (n) upload(m.instanceMatrix, n);
+       }
+     }
++    this.decals?.flush();
+     this.lastMs = performance.now() - t0;
+   }
+ 
+@@ -550,7 +560,7 @@ export class TrafficRenderer {
+       const s = Math.sin(it.yaw), c = Math.cos(it.yaw);
+       const at = (z: number, y: number) => new THREE.Vector3(it.x + s * z, it.y + y, it.z + c * z);
+       out.push({
+-        key: 'traffic:' + i, dist2: d2,
++        key: litKey(i), dist2: d2,
+         head: lt & VehicleLights.Head ? { pos: at(d.minZ - 0.05, d.headY), target: at(d.minZ - 20, d.headY - 0.45) } : null,
+         rear: { pos: at(d.maxZ + 0.35, 0.55), brake: !!(lt & VehicleLights.Brake) },
+       });
+@@ -560,7 +570,8 @@ export class TrafficRenderer {
+ 
+   dispose() {
+     this.unpromoteAll();
+-    for (const pair of this.batches.values()) for (const b of pair) for (const m of [...b.meshes, b.pool, b.brake, b.tailGlow, ...(b.casters ? [b.casters.near, b.casters.far] : [])]) { m.geometry.dispose(); m.dispose(); }
++    for (const pair of this.batches.values()) for (const b of pair) for (const m of [...b.meshes, b.pool, b.brake, b.tailGlow, ...(b.casters ? [b.casters.near, b.casters.far] : [])]) if (m) { m.geometry.dispose(); m.dispose(); }
++    this.decals?.dispose();
+     for (const m of this.shadowMats) m.dispose();
+     Object.values(this.mats).forEach((m) => m.dispose());
+     this.object.removeFromParent();
+@@ -574,8 +585,14 @@ const PROMO_GAP_MS = 250;
+ /** Stable identity for fading: the sim's view id when present, else class + variant. */
+ function keyOf(it: TrafficInstance): string {
+   const id = (it as TrafficInstance & { id?: number | string }).id;
+-  return id !== undefined ? 'i' + id : it.vclass + ':' + it.variant;
++  if (id === undefined) return it.vclass + ':' + it.variant;
++  let k = idKeys.get(id);
++  if (!k) { if (idKeys.size > 8192) idKeys.clear(); idKeys.set(id, (k = 'i' + id)); }
++  return k;
+ }
++/** Per-frame keys, made once each (zero steady garbage): instance ids, and the light pool's 'traffic:' + list index. */
++const idKeys = new Map<number | string, string>(), litKeys: string[] = [];
++const litKey = (i: number) => (litKeys[i] ??= 'traffic:' + i);
+ let trafficShadow: THREE.MeshBasicNodeMaterial | null = null;
+ /** The share tiers' traffic contact shadow: black, alpha from the drawn mesh's own bake, faded per instance. */
+ function sharedTrafficShadow() {
+diff --git a/src/vehicles/trafficDecals.ts b/src/vehicles/trafficDecals.ts
+new file mode 100644
+index 000000000..16e228466
+--- /dev/null
++++ b/src/vehicles/trafficDecals.ts
+@@ -0,0 +1,100 @@
++import * as THREE from 'three/webgpu';
++import { attribute, float, interleavedGradientNoise, screenCoordinate, texture, uv, vec2, vec4 } from 'three/tsl';
++import { groundLightMats, groundPlane, type ShadowBake } from './lighting';
++
++/**
++ * PERF 15x L1b (`?vehdecal=0` off): the traffic renderer's flat ground quads as one instanced mesh per look (contact
++ * shadow, head pool, brake glow, tail glow) for every model, instead of four per model-band. A model's quad is its
++ * size and offset folded into the instance matrix; its contact-shadow bake is a layer of one array texture.
++ */
++export const VEH_DECAL = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehdecal') !== '0'; } catch { return true; } })();
++
++/** A flat quad under a car: width, length, centre z (car space). */
++export interface Quad { w: number; l: number; cz: number }
++export interface ShadowSlot extends Quad { layer: number; v: number }
++
++const LW = 48, LH = 256; // shadowBake's width and its longest length
++let layers: { tex: THREE.DataArrayTexture; data: Uint8Array; slots: Map<string, ShadowSlot>; max: number } | null = null;
++/** The array layer holding a model's contact-shadow bake (made on first use; `max` models at most). */
++export function shadowSlot(key: string, b: ShadowBake, max: number): ShadowSlot {
++  if (!layers) {
++    const data = new Uint8Array(LW * LH * max), tex = new THREE.DataArrayTexture(data, LW, LH, max);
++    tex.format = THREE.RedFormat; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;
++    tex.name = 'veh-shadow-layers';
++    layers = { tex, data, slots: new Map(), max };
++  }
++  let s = layers.slots.get(key);
++  if (!s) {
++    const layer = layers.slots.size;
++    if (layer >= layers.max) throw new Error(`vehicle shadow layers full at ${key}`);
++    const img = b.tex.image as { data: Uint8Array; height: number }, at = layer * LW * LH;
++    for (let i = 0; i < LW * img.height; i++) layers.data[at + i] = img.data[i * 4 + 3];
++    layers.tex.needsUpdate = true;
++    s = { w: b.w, l: b.l, cz: b.cz, layer, v: img.height / LH };
++    layers.slots.set(key, s);
++  }
++  return s;
++}
++
++let shadowMat: THREE.MeshBasicNodeMaterial | null = null;
++/** Black, alpha from the instance's layer, faded per instance: 'instDecal' = (fade, layer, v scale). */
++function decalShadow() {
++  if (!shadowMat) {
++    /* eslint-disable @typescript-eslint/no-explicit-any */
++    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
++    const d: any = attribute('instDecal', 'vec3');
++    const a: any = (texture(layers!.tex, vec2((uv() as any).x, (uv() as any).y.mul(d.z))) as any).depth(d.y.add(float(0.5)).toInt()).r;
++    m.colorNode = vec4(0, 0, 0, a);
++    (m as any).maskNode = (interleavedGradientNoise(screenCoordinate.xy) as any).lessThan(d.x);
++    m.name = 'veh-traffic-decal-shadow'; m.userData.pinBuilds = true;
++    shadowMat = m;
++  }
++  return shadowMat;
++}
++
++class QuadMesh {
++  readonly mesh: THREE.InstancedMesh; n = 0;
++  readonly extra: THREE.InstancedBufferAttribute | null = null;
++  constructor(private readonly cap: number, mat: THREE.Material, name: string, withExtra: boolean) {
++    const g = groundPlane(1, 1);
++    if (withExtra) { this.extra = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); this.extra.setUsage(THREE.DynamicDrawUsage); g.setAttribute('instDecal', this.extra); }
++    const m = this.mesh = new THREE.InstancedMesh(g, mat, cap);
++    m.name = name; m.count = 0; m.visible = false; m.frustumCulled = false; m.castShadow = false; m.renderOrder = -1;
++  }
++  /** Adds a quad under the car at `m`: its size on the car's x and z axes, its centre `cz` along z. Returns its index, or -1 when full. */
++  add(m: THREE.Matrix4, q: Quad): number {
++    if (this.n >= this.cap) return -1;
++    const i = this.n++, e = m.elements, A = this.mesh.instanceMatrix.array as Float32Array, o = i * 16;
++    for (let k = 0; k < 4; k++) { A[o + k] = e[k] * q.w; A[o + 4 + k] = e[4 + k]; A[o + 8 + k] = e[8 + k] * q.l; A[o + 12 + k] = e[12 + k] + e[8 + k] * q.cz; }
++    return i;
++  }
++  flush() {
++    const m = this.mesh, n = this.n;
++    m.count = n; m.visible = n > 0;
++    if (!n) return;
++    const I = m.instanceMatrix; I.clearUpdateRanges(); I.addUpdateRange(0, n * 16); I.needsUpdate = true;
++    const X = this.extra; if (X) { X.clearUpdateRanges(); X.addUpdateRange(0, n * 3); X.needsUpdate = true; }
++  }
++}
++
++export class TrafficDecals {
++  private sh: QuadMesh | null = null; private pool: QuadMesh; private brake: QuadMesh; private tail: QuadMesh;
++  constructor(private readonly cap: number, private readonly parent: THREE.Object3D) {
++    const gm = groundLightMats();
++    this.pool = new QuadMesh(cap, gm.head, 'traffic-pool', false);
++    this.brake = new QuadMesh(cap, gm.brake, 'traffic-brake', false);
++    this.tail = new QuadMesh(cap, gm.tail, 'traffic-tail', false);
++    parent.add(this.pool.mesh, this.brake.mesh, this.tail.mesh);
++  }
++  begin() { if (this.sh) this.sh.n = 0; this.pool.n = this.brake.n = this.tail.n = 0; }
++  addShadow(m: THREE.Matrix4, s: ShadowSlot, fade: number) {
++    if (!this.sh) { this.sh = new QuadMesh(this.cap, decalShadow(), 'traffic-shadow', true); this.sh.mesh.renderOrder = -1.01; this.parent.add(this.sh.mesh); } // under the glows
++    const i = this.sh.add(m, s);
++    if (i >= 0) this.sh.extra!.setXYZ(i, fade, s.layer, s.v);
++  }
++  addPool(m: THREE.Matrix4, q: Quad) { this.pool.add(m, q); }
++  addBrake(m: THREE.Matrix4, q: Quad) { this.brake.add(m, q); }
++  addTail(m: THREE.Matrix4, q: Quad) { this.tail.add(m, q); }
++  flush() { this.sh?.flush(); this.pool.flush(); this.brake.flush(); this.tail.flush(); }
++  dispose() { for (const q of [this.sh, this.pool, this.brake, this.tail]) if (q) { q.mesh.geometry.dispose(); q.mesh.dispose(); q.mesh.removeFromParent(); } }
++}
+-- 
+2.43.0
+

@@ -22,6 +22,7 @@ import {
   cross, dFdx, dFdy, sign, transformNormalToView, normalView,
 } from 'three/tsl';
 import { pbrArrayLayer } from './MaterialLibrary';
+import { unlessBaked } from './gi/BakedLight';
 
 /** Material-library layers on facades (PBR step 2): 0 brick, 1 brownstone, 2 glazed terracotta, 3 cast iron, 4 tar roof. */
 export const FACADE_SETS = ['brick_tenement', 'brownstone', 'terracotta_glazed', 'cast_iron_painted', 'tar_roof'];
@@ -229,7 +230,7 @@ export function createFacadeMaterial(): FacadeMaterial {
   const blocked = rise.div(rise.mul(rise).add(1).sqrt()); // sin(elevation)
   const contact = mix(float(0.55), float(1), smoothstep(-0.3, 3.0, v)); // sidewalk contact darkening
   const pAo = mix(float(1), pOrm.r, pw.mul(float(1).sub(winMask)));
-  m.aoNode = select(isRoof, pAo, float(1).sub(blocked.mul(facadeUniforms.aoStrength)).mul(contact).mul(pAo));
+  m.aoNode = select(isRoof, pAo, unlessBaked(float(1).sub(blocked.mul(facadeUniforms.aoStrength)).mul(contact)).mul(pAo)) as never;
   // wall normal map: B = +Y (v is height), T = Y × N, flipped where u runs the other way along this wall
   // (sign from screen derivatives, a one-axis cotangent frame). Off on roofs and glass.
   const nW = normalWorld;
