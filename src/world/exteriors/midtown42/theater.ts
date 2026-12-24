@@ -38,8 +38,8 @@ export function along(k: Kit, P: P2, Q: P2, fn: (len: number) => void) {
   k.f = { ox: f.ox + f.tx * P[0] + f.nx * P[1], oy: f.oy, oz: f.oz + f.tz * P[0] + f.nz * P[1], tx, tz, nx: -tz, nz: tx }; fn(len); k.f = f;
 }
 /** a line of stroke letters centred on s; `jit` hangs each line a little off true */
-export function say(k: Kit, m: MatKey, text: string, s: number, y: number, d: number, h: number, pen: number, squeeze = 1) {
-  if (m === 'globe') k.uvMap = () => [0, 2001]; // a neon tube (nodes.ts): grey glass while the street lights are off
+export function say(k: Kit, m: MatKey, text: string, s: number, y: number, d: number, h: number, pen: number, squeeze = 1, mark: P2 = [0, 2001]) {
+  if (m === 'globe') k.uvMap = () => mark; // a neon tube (nodes.ts): grey glass while the street lights are off
   const x0 = s - (strokeWidth(text, h) * squeeze) / 2; strokes(text, h, pen, (q) => k.poly(m, q.map(([u, v]) => [x0 + u * squeeze, y + v, d] as V3), [0, 0, 1]));
   if (m === 'globe') k.uvMap = null;
 }

@@ -225,4 +225,4 @@ export const HOUSES: House[] = [
   { id: 'ballyhoo', name: 'The Ballyhoo', address: '1481 Broadway', gameId: 1971, h: 18.7, seed: 1481, draw: ballyhoo, tint: { shopfront: [0.5, 0.5, 0.6] }, faces: CURVE.slice(0, -1).map((a, i): [P2, P2] => [a, CURVE[i + 1]]), casts: [[0, 5.2, 14, 3.8]], lots: [[-626.67, -1587.61, -663.31, -1587.61, 0]] },
 ];
 export const DEUCE: Record<string, BuildingSpec> = Object.fromEntries(HOUSES.map((q) => [q.id, house(q)]));
-export const DEUCE_GROUPS: Record<string, string[]> = Object.fromEntries(HOUSES.map((q) => [q.id, [q.id]]));
+export const DEUCE_GROUPS: Record<string, string[]> = Object.fromEntries(HOUSES.map((q) => [q.id, q.id === 'ballyhoo' ? ['ballyhoo', 'nerves'] : [q.id]]));
