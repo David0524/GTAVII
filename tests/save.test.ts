@@ -81,3 +81,9 @@ test('v2 -> v3: a lead saved inside a room that has moved loads at its new door;
   assert.ok(Math.hypot(moved.x - at.x, moved.z - at.z) > 300);
   assert.deepEqual(migrate({ ...raw, version: 3 }).party.characters[id].at, at, 'once only');
 });
+
+test('a new step of a job brings the next autosave forward, once, and only counts play', async () => {
+  const { SaveManager } = await import('../src/save/SaveManager.ts');
+  const m = new (SaveManager as unknown as new (s: unknown, p: unknown) => InstanceType<typeof SaveManager>)(new MemorySaveStore(), {}); let n = 0; m.autosave = async () => { n++; return null; };
+  m.tick(10); m.soon(); assert.equal(n, 0); m.tick(1); assert.equal(n, 0); m.tick(1.1); assert.equal(n, 1); m.tick(60); assert.equal(n, 1); m.tick(29); m.soon(); m.tick(1.1); assert.equal(n, 2, 'one already due is not put off');
+});

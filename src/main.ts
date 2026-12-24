@@ -1798,7 +1798,7 @@ async function main() {
       voiceDuration: (sp, text) => (audioGlue?.audio as unknown as { voiceDuration?(s: string, t: string): number | undefined } | undefined)?.voiceDuration?.(sp, text),
       lineSettled: (e) => { lineLog.push({ t: +(performance.now() / 1000).toFixed(1), ...e }); if (lineLog.length > 200) lineLog.shift(); if (e.how === 'cap' || e.how === 'error') console.warn(`dialogue line ${e.script}#${e.line} ended by ${e.how} (voice never settled)`); },
       preloadDialogue: (ids) => { void (audioGlue?.audio as unknown as { preloadDialogue?(i: string[]): Promise<void> } | undefined)?.preloadDialogue?.(ids); },
-      gameplay: () => (gp?.g ?? null) as never,
+      gameplay: () => (gp?.g ?? null) as never, saveSoon: () => saves.soon(),
       // M1.7 witness: a walker 10-30 m from the lead (content: "about 15 m start"), nearest the place he flees from
       // (the lobby door); never one inside the catch distance (gameplay fh2: an elbow ped was caught at t=0).
       // Widens to 6-45 m, then to anyone beyond 3.5 m. Sim request stands: a scripted spawnPedAt for cast witnesses.

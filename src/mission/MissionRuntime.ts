@@ -221,6 +221,8 @@ export interface MissionHost {
   rhythmState?(): 'done' | 'playing' | null;
   /** the people of a scene, brought before the player gets there; the return lets them go once he is away */
   stage?(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void;
+  /** a scene begins: what he has in his hand goes away (he talked to Mayhew with the gun out, and the street called the police on him) */
+  putAway?(): void;
   /** the street's electricity: off, dim or on in a zone (engine). It stays so, in saves too, until it is told otherwise */
   power?(zone: Power['zone'], state: Power['state'], seconds?: number): void;
   /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
@@ -859,7 +861,7 @@ export class MissionRuntime {
   }
   private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
     this.facing = (this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who][0] : null) ?? this.heldWho ?? this.companionWho;
-    a.busy = true; const idx = a.idx;
+    a.busy = true; const idx = a.idx; this.host.putAway?.();
     void this.playScene(script, a, o.id).then(() => { this.facing = null; this.voice = null; if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
   }
 

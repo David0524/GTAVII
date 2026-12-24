@@ -1604,6 +1604,8 @@ export class Gameplay {
   clearJam() { const gs = this.gunState(); if (gs?.jammed && this.pc.jamClear <= 0) { this.pc.jamClear = JAM_CLEAR; this.emit('notice', { kind: 'clearingJam' }); return true; } return false; }
   /** Put the gun away (it's concealed again if the outfit allows). */
   holster() { this.equip('weapon.fists'); }
+  /** The same for a scene: he stops aiming, and the draw key brings it back afterwards. */
+  putAway() { if (!this.player || this.pc.weapon === 'weapon.fists') return; this.lastGun = this.pc.weapon; this.holster(); }
   /** Clean every gun the lead owns (safehouse action). */
   cleanGuns() { if (!this.player || !this.pc.atHome) return false; for (const gs of this.inv.ensure(this.player.lead).guns.values()) { gs.condition = 1; gs.jammed = false; } return true; }
   concealment(): Concealment | null {
