@@ -173,6 +173,37 @@ cheese_cave|Provolini Cheese|cheese|39th-40th|PROVOLINI CHEESE|PROVOLINI/CHEESE 
 live_poultry|Chickarelli Poultry|poultry|37th-38th|CHICKARELLI POULTRY|CHICKARELLI/POULTRY · EGGS/THEY KNEW NOTHING|awning
 pasta_shop|Zitella Macaroni|macaroni|39th-40th|ZITELLA MACARONI|ZITELLA/FRESH MACARONI/41 SHAPES. ONE TASTE|awning
 flophouse_shoes|Heel & Farewell|shoe repair|35th-36th|HEEL & FAREWELL · SHOE REPAIR|HEEL & FAREWELL/SHOES REPAIRED/30 DAYS, THEN THEY'RE MINE|awning
+W 35th St
+grosgrain_gus|Grosgrain Gus|ribbons|7th-8th|GROSGRAIN GUS · RIBBONS|GROSGRAIN GUS/RIBBONS/TIED UP TILL THURSDAY|wall
+stitchkowitz|Stitchkowitz Embroidery|embroidery|7th-8th|STITCHKOWITZ EMBROIDERY|STITCHKOWITZ/EMBROIDERY/WE SPELL WHAT YOU WRITE|wall
+snipkin_shears|Snipkin Shears|cutting tools|7th-8th|SNIPKIN SHEARS · TABLES|SNIPKIN/SHEARS · CUTTING TABLES/COUNT YOUR FINGERS|wall
+ostrichman|Ostrichman Feathers|feathers|7th-8th|OSTRICHMAN FEATHERS|OSTRICHMAN/PLUMES · BOAS/THE BIRD GOT AWAY|wall
+close_enough|Close Enough Barbers|barber|7th-8th|CLOSE ENOUGH · BARBER|CLOSE ENOUGH/HAIRCUT $2.50/EARS EXTRA|awning
+W 36th St
+skinflinter|Skinflinter & Co.|skins|7th-8th|SKINFLINTER · SKINS|SKINFLINTER/LEATHER · SKINS/NO, THAT'S THE PRICE|wall
+headless_helen|Headless Helen|dress forms|7th-8th|HEADLESS HELEN DRESS FORMS|HEADLESS HELEN/DRESS FORMS/SHE NEVER COMPLAINS|wall
+odds_edelstein|Odds & Edelstein|notions|7th-8th|ODDS & EDELSTEIN · NOTIONS|ODDS & EDELSTEIN/NOTIONS/THE ODDS RETIRED|wall
+stogieman|Stogieman Cigars|cigar store|7th-8th|STOGIEMAN CIGARS · PAPERS|STOGIEMAN/CIGARS · PAPERS · CANDY|awning
+crosshatchett|Crosshatchett Embroidery|embroidery|7th-8th|CROSSHATCHETT · MONOGRAMS|CROSSHATCHETT/MONOGRAMS/MARRY SOMEONE WITH AN I|wall
+W 38th St
+bindelbaumer|Bindelbaumer Trim|trimmings|7th-8th|BINDELBAUMER · BIAS TAPE|BINDELBAUMER/BIAS TAPE · PIPING/WE ADMIT THE BIAS|wall
+petalovsky|Petalovsky Silk Flowers|silk flowers|7th-8th|PETALOVSKY · SILK FLOWERS|PETALOVSKY/SILK FLOWERS/NEVER ALIVE. NEVER WILTS|wall
+half_yard_harry|Half-Yard Harry|remnants|7th-8th|HALF-YARD HARRY · REMNANTS|HALF-YARD HARRY/REMNANTS/MAKE A SMALLER DRESS|wall
+tongue_tied|Tongue Tied Shine|shoe shine|7th-8th|TONGUE TIED · SHOE SHINE|TONGUE TIED/SHINE 50¢ · LACES|awning
+short_sleeve|The Short Sleeve|luncheonette|7th-8th|THE SHORT SLEEVE · LUNCH|SHORT SLEEVE/SOUP · FRANKS · PIE|awning
+W 39th St
+moultman|Moultman Feathers|feathers|7th-8th|MOULTMAN · FEATHERS|MOULTMAN/FEATHERS · DOWN/SNEEZE OUTSIDE|wall
+sharplessly|Sharplessly Grinding|scissors|7th-8th|SHARPLESSLY · KNIVES GROUND|SHARPLESSLY/SCISSORS GROUND/YES, HE'S HEARD IT|wall
+kreplovsky|Kreplovsky Beading|beading|7th-8th|KREPLOVSKY BEADING|KREPLOVSKY/BEADING BY HAND/WHOSE HAND, DON'T ASK|wall
+mostly_wool|Mostly Wool|remnants|7th-8th|MOSTLY WOOL · REMNANTS|MOSTLY WOOL/REMNANTS · ENDS|wall
+bownott_bros|Bownott Brothers|ribbons|7th-8th|BOWNOTT BROS. · RIBBON|BOWNOTT BROS./RIBBON · CORD · BRAID/BOW? NOT US. JUST RIBBON|wall
+W 40th St
+levelmann|Levelmann Tables|cutting tables|7th-8th|LEVELMANN CUTTING TABLES|LEVELMANN/CUTTING TABLES/THE FLOOR IS CROOKED|wall
+muskratsky|Muskratsky Skins|skins|7th-8th|MUSKRATSKY · FURS & SKINS|MUSKRATSKY/FURS · SKINS/SEAL. MOSTLY|wall
+pincushion_pearl|Pincushion Pearl|notions|7th-8th|PINCUSHION PEARL · NOTIONS|PINCUSHION PEARL/PINS · NEEDLES · OPINIONS|wall
+figure_ate|Figure Ate Forms|dress forms|7th-8th|FIGURE ATE · DRESS FORMS|FIGURE ATE/DRESS FORMS/ADJUSTABLE AFTER LUNCH|wall
+standing_room|The Standing Room|lunch counter|7th-8th|THE STANDING ROOM · LUNCH|STANDING ROOM/LUNCH 95¢/STOOLS ARE FOR CLOSERS|awning
+ash_wednesday|Ash Wednesday Cigars|cigar store|7th-8th|ASH WEDNESDAY · CIGARS|ASH WEDNESDAY/CIGARS · PIPES/OPEN THURSDAYS TOO|awning
 '''
 
 # title | poster line | genre | theater
