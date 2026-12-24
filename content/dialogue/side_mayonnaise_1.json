@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_mayonnaise_1",
+  "context": "The sidewalk outside Zelnick's, lunch hour. Sam Feld with his hat in both hands.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.sam_feld",
+      "emotion": "panicked",
+      "text": "Four hundred dresses are sitting in there, and he asked for mayonnaise."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.sam_feld",
+      "emotion": "horrified",
+      "text": "On pastrami. On white bread. Abe put the pencil back behind his ear."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.sam_feld",
+      "emotion": "pleading",
+      "text": "I've eaten there thirty years, I can't go in. You talk to them."
+    }
+  ]
+}

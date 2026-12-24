@@ -87,7 +87,7 @@ WHY_NOT = {"wanted": "Not now.", "night": "Too late. Nobody's up.", "cooldownLon
            "nobodyInCage": "Nobody of yours in the cage tonight.", "notThisLead": "", "notInBook": "", "unknown": ""}
 WHY_NOT_NOTE = "cooldownLong when the call's cooldownMin is 720 or more, else cooldownShort; uses is only Luis's favors today."
 NO_ANSWER = {"default": "It rings out. Nobody's home.", "precinct": "Midtown Central. He's out. Want to leave a name?",
-             "night": "Twelve rings. Even the phone's asleep."}
+             "night": "Twelve rings. Even the phone's asleep.", "noCabs": "No cars. Twenty minutes. Call again, I'll say twenty minutes."}
 
 # Message pools, in the writer's voice (<= 90 chars). {who} {time} are filled by gameplay.
 POOLS = {

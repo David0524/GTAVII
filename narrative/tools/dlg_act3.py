@@ -404,6 +404,16 @@ S("dlg.m31_kye", "M31 o4. Hanyang House back room (when there's no shop). Mi-soo
   L("l1n", MIS, "sharp", "No shop. No merger. You walked here to tell me no twice?", requires={"none": ["flag.club_merged_kye"]}),
   L("l2n", D, "dry", "I walked here to ask if you'd check my sums.", requires={"none": ["flag.club_merged_kye"]}),
   L("l3n", MIS, "warm", "Finally. A serious woman. Sit.", requires={"none": ["flag.club_merged_kye"]}))
+S("dlg.m31_rice", "M31 o5. The same table. Mi-sook sets down two bowls: scorched rice from the bottom of the pot, in hot water.",
+  (MIS, "brisk", "Bottom of the pot. Burnt rice, hot water. It isn't on the menu."),
+  (D, "careful", "What do I owe you?"),
+  (MIS, "dry", "It's for family. Family doesn't pay. Family washes the bowls."),
+  (D, "warm", "Then hand me a towel."))
+S("dlg.m31_rice_shop", "M31 o3s. The new shop's door on W 37th St. Mi-sook with a covered pot wrapped in a cloth.",
+  (MIS, "brisk", "First day, no stove, twenty women. Somebody has to feed you."),
+  (D, "careful", "What do I owe you, Mrs. Baek?"),
+  (MIS, "dry", "It's burnt rice. We only give it to family. You owe me the pot."),
+  (D, "warm", "Monday, then. You bring your hair, I'll bring your pot."))
 # ---------------- M32 Labor Day (finale)
 S("dlg.m32_call", "M32 o0. (Nick.) Varelas office, Labor Day night. The telephone. Eleni in the doorway. Nick covers the mouthpiece while she speaks; if she is leaving, two seconds of nothing after her last line before he takes his hand away.",
   L("l1a", T, "low", "Wurtz knows I'm testifying. He'd like me not to. He'll go through you two.", requires={"all": ["flag.ledger_to_prosecutor"]}),

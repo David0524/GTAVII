@@ -30,6 +30,8 @@ START = {
  "last_pan_roast": (T, "interior.grand_central_lower", "char.artie_quill"),
  "buckwheat": (T, "interior.hanyang_house", "char.noh_bok_soon"),
  "the_pot": (T, "interior.carmen_apartment", "char.carmen_arce"),
+ "mayonnaise": (T, "W 38th St & 7th Ave", "char.sam_feld"),
+ "two_sides": (T, "W 25th St & 8th Ave", "char.manny_soto"),
  "night_owl_special": (T, "W 23rd St & 9th Ave", "char.takis_lekas"),
  "hydrant_war": (A, "W 28th St & 9th Ave"),
  "insomnia_drives": (A, "loc.varelas_apartment"),

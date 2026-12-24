@@ -135,6 +135,101 @@
       "edges": [],
       "note": "Night Owl Special.",
       "pronouns": "he"
+    },
+    {
+      "id": "char.abe_melnick",
+      "tier": "service",
+      "name": "Abe Melnick",
+      "age": 66,
+      "role": "Waiter at Zelnick's for forty-one years",
+      "at": "Zelnick's, W 38th St & 7th Ave",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "You want it lean? Eat a salad.",
+          "Nothing. That's the secret."
+        ]
+      },
+      "visual": "White apron to the shins, a black bow tie, a pencil behind the ear he rarely needs",
+      "edges": [],
+      "note": "Mayonnaise.",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.royce_tackett",
+      "tier": "service",
+      "name": "Royce Tackett",
+      "age": 51,
+      "role": "Dress buyer from Dallas",
+      "at": "Zelnick's, the first table",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "In Dallas a man gets what he orders.",
+          "I can't get up. I'm busy."
+        ]
+      },
+      "visual": "Cream suit, string tie, a good hat on the next chair",
+      "edges": [],
+      "note": "Mayonnaise.",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.fermin_lau",
+      "tier": "service",
+      "name": "Fermín Lau",
+      "age": 64,
+      "role": "Cook and half-owner of La Perla de Cantón",
+      "at": "La Perla de Cantón, W 25th St & 8th Ave",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Eat. It gets cold and it gets sad.",
+          "It says fired rice."
+        ]
+      },
+      "visual": "Paper cap, a towel on the shoulder, reading glasses on a string",
+      "edges": [],
+      "note": "Two Sides to the Menu. Born in Havana's Chinatown.",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.ramon_achon",
+      "tier": "service",
+      "name": "Ramón Achón",
+      "age": 63,
+      "role": "Cook and half-owner of La Perla de Cantón",
+      "at": "La Perla de Cantón, W 25th St & 8th Ave",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Black beans take four hours. You have ten minutes. Sit.",
+          "Who fired it?"
+        ]
+      },
+      "visual": "Guayabera under the apron, a thin gray mustache",
+      "edges": [],
+      "note": "Two Sides to the Menu. Born in Havana's Chinatown.",
+      "pronouns": "he"
+    },
+    {
+      "id": "char.irma_voss",
+      "tier": "service",
+      "name": "Irma Voss",
+      "age": 52,
+      "role": "Printer: menus, cards and handbills",
+      "at": "Voss Printing, W 27th St & 7th Ave",
+      "schedule": "per side-quest spec",
+      "speech": {
+        "samples": [
+          "Left, right or out the window?",
+          "I've never misspelled a word."
+        ]
+      },
+      "visual": "Ink-spotted smock, glasses pushed up into gray hair, a pica ruler in the pocket",
+      "edges": [],
+      "note": "Two Sides to the Menu.",
+      "pronouns": "she"
     }
   ]
 }

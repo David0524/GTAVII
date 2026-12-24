@@ -124,6 +124,14 @@
     {
       "id": "item.rice_pot",
       "name": "Carmen's rice pot"
+    },
+    {
+      "id": "item.dress_order",
+      "name": "Signed order, 400 dresses"
+    },
+    {
+      "id": "item.menus",
+      "name": "Bundle of menus (200)"
     }
   ]
 }

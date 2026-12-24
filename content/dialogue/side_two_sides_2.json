@@ -1,0 +1,36 @@
+{
+  "id": "dlg.side_two_sides_2",
+  "context": "La Perla's counter. Fermín Lau left, Ramón Achón right. Each talks as if the other weren't there.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.fermin_lau",
+      "emotion": "firm",
+      "text": "It's made in a wok. It goes on the Chinese side. Tell him."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.ramon_achon",
+      "emotion": "firm",
+      "text": "There's ham in it, and plantains next to it. My mother's, from Zanja Street. Tell him."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.fermin_lau",
+      "emotion": "sharp",
+      "text": "His mother learned it from my uncle."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.ramon_achon",
+      "emotion": "sharp",
+      "text": "His uncle burned it."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.manny_soto",
+      "emotion": "tired",
+      "text": "The printer's on Twenty-Seventh. She stops the press at six. Tell her something."
+    }
+  ]
+}

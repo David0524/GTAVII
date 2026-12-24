@@ -66,7 +66,7 @@
       "id": "o2b",
       "type": "enter_interior",
       "marker": "interior.corwin_elevator_shaft",
-      "text": "Climb the shaft to the machine room",
+      "text": "Climb the shaft, throw the main switch",
       "traversal": [
         {
           "move": "ladder",
@@ -96,7 +96,11 @@
         ]
       },
       "note": "No enemies. Heat, dark and the building's breathing; the grief stays quiet. Power returns, too late for Mr. Hollis.",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "use": {
+        "marker": "corwin_main_power",
+        "label": "Throw the switch"
+      }
     },
     {
       "id": "o4",
