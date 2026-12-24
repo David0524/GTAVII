@@ -11,6 +11,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B11 | **Continue indoors puts you inside the floor or through it** | 4/5 loads wrong (1 fell through) | engine | patched `7577a1cb`, right 4/4 |
 | B13 | **Get arrested in a mission and there is no Retry.** The mission fails; the way out offers only "Carry on". Mission 1 then starts again only the next evening at 8:15 PM, about 43 real minutes away, and nothing says so | 1/1, and certain from the code | UI | patched, being tried in play |
 | B14 | **11 of the 21 working shops have their door in the middle of a crossing**, 9 to 10 m from the kerb; 8 have no counter indoors either; no shop serves during a mission | door list and street map; stood at two: Krause Hardware and the Penny Lantern, no prompt at either (a mission or a side job was on) | engine, interiors | reported |
+| B15 | On a second visit to a shop, Enter walks you out: the focus stays on Leave from last time while the first item looks chosen. With the mouse buying works | 2/2 repeat visits | UI | patched, not yet seen fixed |
 | B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
 | B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
@@ -29,6 +30,9 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - Inside the cigar store in the Flatiron the camera stays out on the sidewalk and looks at him through the window (2 games). `img/P_camera_outside_shop.jpg`. Engine (camera). (An earlier note here said Mayhew walked through the glass; that was wrong, both men were inside.)
 - Running into people on foot goes out on the radio as "a reckless driver", with the player's description. Gameplay.
 - The cigar store in the Flatiron has a clerk and a counter but nothing to buy; the nearest of the 21 working shops is about 730 m from the start. Interiors, gameplay.
+- A save made at the wheel comes back on foot in the middle of the road, the car gone (1 try; money, health, place and time right). Engine, gameplay.
+- "Go in" at a street-point shop is a menu read while standing in the traffic; there is no room to walk into. Interiors.
+- Buying a second meal at full health for the moment takes the money and heals nothing. Gameplay.
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
 
 - Gridlock at Fifth Ave and 23rd St: a bus, a wagon and a van stand in the crossing from about 8:56 to at least 9:12 PM on the clock (checked by vehicle id from 9:08), the player standing still at the curb. `img/P_gridlock_910.jpg`. Sim.
