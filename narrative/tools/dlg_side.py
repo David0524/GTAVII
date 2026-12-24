@@ -342,6 +342,30 @@ s("dlg.side_practice_chair_grade", "After the rhythm piece (gameplay f34b8b8: rh
   {"id": "l_c2", "speaker": "npc.hotel_bar_regular", "emotion": "rueful", "text": "My wife's gonna ask what happened. I'll say the war.", "ifGrade": "C"},
   {"id": "l_end", "speaker": "char.delphine_moore", "emotion": "inner", "text": "Rule twenty: a skill is a door. Tina just found the handle."})
 
+# ---------------- endings (24 Dec): jobs that used to stop without a word (narrative/STRANGER_READ_M15_M32.md)
+s("dlg.side_numbers_runner_2", "Earl's stand; the slips are in.",
+  ("char.earl_poole", "slow", "All here, and no news. That's a perfect day. Sit. One shoe's worse than the other."))
+s("dlg.side_ticker_2", "The Ticker's midtown bureau, the prints on the desk (Delphine).",
+  ("npc.ticker_editor", "rapid", "You beat the press car! Page four. How do you spell your name?"),
+  ("char.delphine_moore", "dry", "I don't. Print it without."))
+s("dlg.side_telegrams_2", "The telegraph office, the round finished.",
+  ("npc.bank_teller", "brisk", "All delivered, and nobody hit you. The horse-race man tipped? Then he hasn't read it yet."))
+s("dlg.side_own_business_3", "Hanyang House, the ledger closed after the first week.",
+  ("char.mi_sook_baek", "sharp", "First week. The books balance. I checked them after you did. Twice. Now eat something."))
+s("dlg.side_club_ious_2", "The mailbox at W 33rd & 8th (Delphine). It stays open on purpose.",
+  ("char.delphine_moore", "inner", "That's five gone home. The sixth never left an address. Only her handwriting."),
+  ("char.delphine_moore", "inner", "So the count isn't finished. I'll leave her line open."))
+s("dlg.side_club_crisis_3", "The club table, afterwards.",
+  ("char.rita_haines", "warm", "I heard already, sugar. Everybody heard. Her mama sent a cake. The cake did the stairs."))
+s("dlg.side_wanted_1971_3", "The post office wall, W 33rd & 8th (Teddy).",
+  ("char.teddy_arce", "inner", "They painted the wall over. You can still see where the faces were."))
+s("dlg.enc_wrong_bag_3", "The laundromat, the right bag back.",
+  ("npc.laundry_customer", "touched", "My shirts! And they're folded. Nobody's ever folded them."),
+  ("npc.laundry_customer", "proud", "Here, take one. It says 'Murray.' Tonight you're Murray."))
+s("dlg.side_buyers_banquet_4", "The ballroom, Kallis's man gone (Nick).",
+  ("char.eleni_varelas", "dry", "Nobody noticed. That's the best thing anybody can say about a party."),
+  ("char.nick_varelas", "dry", "Ohio noticed. Ohio liked the salt."))
+
 for sid, d in S.items():
     (C / "dialogue" / f"{sid.split('.', 1)[1]}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
 print(len(S), "scripts,", sum(len([l for l in d['lines'] if 'text' in l]) for d in S.values()), "lines;", len(CAST), "side givers")

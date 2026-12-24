@@ -133,6 +133,7 @@ ROWS = """
 27 o10 | interior.arden_lobby | tina_mercado: at the bar, stand
 28 o1 | interior.corwin_lobby | odessa_pruitt: by the door in her church hat, stand; carmen_arce: inside the street door, stand; bernard_ostrow: by the desk with a paper, stand
 28 o4 | W 34th St & 7th Ave | carmen_arce: at the front of the banner, stand; mei_lin_chow: beside carmen_arce, stand
+28 o5b | W 32nd St & 6th Ave | -
 28 o7 | loc.herald_sq_store | odessa_pruitt: at the center of the crowd, stand; npc.marcher: around her, stand
 29 o1 | interior.corwin_lobby | bernard_ostrow: slot:resident_tenant, sit
 29 o2 | interior.corwin_lobby | bernard_ostrow: slot:resident_tenant, sit
