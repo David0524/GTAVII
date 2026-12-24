@@ -24,7 +24,7 @@ def masses(block, recs, S):
     for r in recs:
         if r['verdict'] not in ('wrong building', 'missing') or not isinstance(r['footprint'], list) or r.get('noMass'): continue
         for f in r['footprint']:
-            k = f"{r['lot']}/{f.get('bin') or r['address']}"; g = next((i for i in r['gameId'] if i not in used), None)
+            k = f"{r['lot']}/{f.get('bin') or r['address']}"; n[k] = n.get(k, 0) + 1; k += f'#{n[k]}' if n[k] > 1 else ''; g = next((i for i in r['gameId'] if i not in used), None)
             if g: used.add(g); new = False
             else: g = led.setdefault(k, max([900000, *led.values()]) + 1); new = True
             st = r['storeys'] if isinstance(r['storeys'], int) else None; top = r['heightM'] or (round(st * 3.5 + 1, 1) if st else None)

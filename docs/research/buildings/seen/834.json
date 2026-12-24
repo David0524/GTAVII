@@ -165,14 +165,12 @@
   },
   "66": {
    "address": "36 West 33rd Street",
-   "storeys": "3 or 4 (record 4)",
+   "storeys": 4,
    "use": "shop, floors above",
-   "front": "Narrow light metal front: two floors of three-part windows, dark cornice, above it a high white panel with large lettering; shuttered dark shop front.",
+   "front": "Narrow light metal front: two floors of three-part windows under a dark bracketed cornice, above it a plain white top storey with three small single windows; shuttered dark shop front.",
    "confidence": "C",
    "verdict": "mass ok, front not compared",
-   "open": [
-    "Is the white top panel a fourth storey or a sign parapet?"
-   ]
+   "open": []
   },
   "69": {
    "address": "42-46 West 33rd Street",

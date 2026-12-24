@@ -566,10 +566,10 @@
   "builtSource": "city footprint record (years ending in 0 or 5 are often estimates)",
   "demolished": null,
   "heightM": 8.8,
-  "storeys": "3 or 4 (record 4)",
+  "storeys": 4,
   "footprint": "as in the game",
   "use": "shop, floors above",
-  "front": "Narrow light metal front: two floors of three-part windows, dark cornice, above it a high white panel with large lettering; shuttered dark shop front.",
+  "front": "Narrow light metal front: two floors of three-part windows under a dark bracketed cornice, above it a plain white top storey with three small single windows; shuttered dark shop front.",
   "sides": null,
   "shops1974": [],
   "changes": null,
@@ -584,9 +584,7 @@
    }
   ],
   "confidence": "C",
-  "openQuestions": [
-   "Is the white top panel a fourth storey or a sign parapet?"
-  ],
+  "openQuestions": [],
   "verdict": "mass ok, front not compared",
   "why": null
  },
