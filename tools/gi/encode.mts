@@ -34,28 +34,6 @@ export function encodeFile(h: GiHeader, r: RawBake, out: string, log: (s: string
   log(`${path.basename(out)}: ${(file.length / 1048576).toFixed(2)} MB`);
   console.log('  KB:', JSON.stringify(Object.fromEntries(Object.entries(size).map(([k, v]) => [k, Math.round(v / 1024)]))), '\n  rms / worst error, %:', JSON.stringify(Object.fromEntries(Object.entries(err).map(([k, v]) => [k, `${(Math.sqrt(v.s / v.n) * 100).toFixed(2)} / ${(v.m * 100).toFixed(0)}`]))));
 }
-/**
- * Takes the tracing noise out before coding: every open probe becomes the mean of its open neighbours (27, near ones counting more), each counted by how
- * alike its light is, so shadow edges and lamp pools stay. Noise is what does not compress: see docs/GI_STREAMING.md for what it saves. `tol`: likeness, as a
- * share of the local light plus a hundredth of the layer's peak.
- */
-export function denoise(h: GiHeader, r: RawBake, tol: number): RawBake {
-  if (!(tol > 0)) return r; const L = h.layers.length, Z = L * 3, a = r.a.slice(), b = r.b.slice(), sky = r.sky.slice(); let base = 0;
-  for (const g of h.grids) {
-    const [nx, ny, nz] = g.dims, w = [1, 0.5, 0.25, 0.125];
-    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const p = base + (k * ny + j) * nx + i; if (!r.seen[p]) continue; const nb: number[] = [], nw: number[] = [];
-      for (let dk = -1; dk <= 1; dk++) for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const I = i + di, J = j + dj, K = k + dk; if (I < 0 || J < 0 || K < 0 || I >= nx || J >= ny || K >= nz) continue; const q = base + (K * ny + J) * nx + I; if (r.seen[q]) { nb.push(q); nw.push(w[Math.abs(di) + Math.abs(dj) + Math.abs(dk)]); } }
-      for (let l = -1; l < L; l++) {
-        const s = l < 0 ? r.sky : r.a, st = l < 0 ? 4 : Z, o = l < 0 ? 0 : l * 3, pk = l < 0 ? 1 : h.layers[l].peak, at = (q: number) => (l < 0 ? s[q * st] : s[q * st + o + 1]), v = at(p), sd = tol * (Math.abs(v) + 0.01 * pk); let W = 0; const A = [0, 0, 0, 0], B = [0, 0, 0];
-        for (let n = 0; n < nb.length; n++) { const q = nb[n], d = (at(q) - v) / sd, f = nw[n] * Math.exp(-0.5 * d * d); if (f < 1e-3) continue; W += f; for (let e = 0; e < (l < 0 ? 4 : 3); e++) A[e] += f * s[q * st + o + e]; if (l >= 0) for (let e = 0; e < 3; e++) B[e] += f * r.b[q * Z + o + e]; }
-        if (l < 0) for (let e = 0; e < 4; e++) sky[p * 4 + e] = A[e] / W; else for (let e = 0; e < 3; e++) { a[p * Z + o + e] = A[e] / W; b[p * Z + o + e] = B[e] / W; }
-      }
-    }
-    base += probeCount(g);
-  }
-  return { ...r, sky, a, b };
-}
 /** The boot file: the same light averaged over blocks of open probes (street 4 × 2 × 4, above 2 × 2 × 2), for the first seconds. */
 export function coarsen(h: GiHeader, r: RawBake): { h: GiHeader; r: RawBake } {
   const Z = h.layers.length * 3, F = [[4, 2, 4], [2, 2, 2]], grids = h.grids.map((g, v) => ({ origin: g.origin.map((o, e) => o + ((F[v][e] - 1) / 2) * g.cell[e]), cell: g.cell.map((c, e) => c * F[v][e]), dims: g.dims.map((d, e) => Math.ceil(d / F[v][e])) }) as typeof g);
@@ -72,7 +50,7 @@ export function coarsen(h: GiHeader, r: RawBake): { h: GiHeader; r: RawBake } {
   return { h: { ...h, grids, fine: h.grids }, r: o };
 }
 /** the full file and the boot file beside it (x.bin, x.low.bin) */
-export function encodeBoth(h: GiHeader, raw: RawBake, out: string, log: (s: string) => void, tol = 0) { const r = denoise(h, raw, tol); encodeFile(h, r, out, log); const c = coarsen(h, r); encodeFile(c.h, c.r, out.replace(/\.bin$/, '.low.bin'), log); list(h, out); }
+export function encodeBoth(h: GiHeader, r: RawBake, out: string, log: (s: string) => void) { encodeFile(h, r, out, log); const c = coarsen(h, r); encodeFile(c.h, c.r, out.replace(/\.bin$/, '.low.bin'), log); list(h, out); }
 /** enters the block in blocks.json beside its files: the game reads which blocks there are, and where */
 function list(h: GiHeader, out: string) {
   const f = path.join(path.dirname(out), 'blocks.json'), id = path.basename(out, '.bin'), g = h.grids[0], e = (k: number, end: number) => g.origin[k] - g.cell[k] / 2 + end * g.dims[k] * g.cell[k];
@@ -82,5 +60,5 @@ function list(h: GiHeader, out: string) {
 if (process.argv[1]?.endsWith('encode.mts')) {
   const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; }, raw = path.resolve(arg('raw', 'tools/gi/out/madison'));
   const f = (n: string) => { const b = fs.readFileSync(`${raw}.${n}`); return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); };
-  encodeBoth(JSON.parse(fs.readFileSync(`${raw}.json`, 'utf8')), { sky: f('sky'), a: f('a'), b: f('b'), seen: fs.readFileSync(`${raw}.valid`), ground: fs.readFileSync(`${raw}.ground`) }, path.resolve(arg('out', 'public/data/gi/madison.bin')), console.log, Number(arg('denoise', '0')));
+  encodeBoth(JSON.parse(fs.readFileSync(`${raw}.json`, 'utf8')), { sky: f('sky'), a: f('a'), b: f('b'), seen: fs.readFileSync(`${raw}.valid`), ground: fs.readFileSync(`${raw}.ground`) }, path.resolve(arg('out', 'public/data/gi/madison.bin')), console.log);
 }

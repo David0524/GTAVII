@@ -49,6 +49,11 @@ Object.assign(SHOTS, {
   s_park: { label: 'Madison Square Park, tree shade', from: [62, 1.7, -92], to: [20, 6, -60] },
   s_avenue: { label: 'up Fifth Ave', from: [-20, 1.7, -70], to: [-14, 13, -230] },
   s_w31: { label: 'W 31st St between two lamps, looking west', from: [-404, 0.95, -666.4], to: [-444, -0.5, -666.4] }, // streets' camera
+  // the Hotel Corwin's block (boot there: --extra "cam=-282,2,-690,0,0" --heroes tl_corwin)
+  c_door: { label: 'the Corwin, W 31st St', from: [-262, 1.7, -690], to: [-284, 5, -675] },
+  c_street: { label: 'W 31st St, looking west past the Corwin', from: [-215, 1.7, -684], to: [-300, 5, -683] },
+  c_bway: { label: 'Broadway at W 31st, looking north', from: [-190, 1.7, -650], to: [-215, 8, -760] },
+  c_sixth: { label: 'Sixth Ave at W 31st', from: [-405, 1.7, -650], to: [-405, 8, -760] },
   s_above: { label: 'over the square', from: [30, 60, 40], to: [40, 0, -200] },
   edge: { label: 'car and people on the shadow line, Fifth Ave', from: [-13.6, 1.6, -25.4], to: [-18.4, 0.95, -19.4] },
   edge_low: { label: 'the same, 23rd St with a low sun', from: [-44.5, 1.6, -32.2], to: [-34, 1.2, -28.6] },
@@ -82,7 +87,7 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
   await page.goto(`http://localhost:${PORT}/?${q}`);
   await page.waitForFunction(() => (window as any).__T74, null, { timeout: 900_000 });
   await page.evaluate(() => { const g = (window as any).__T74.gi; if (g) g.slices = 9999; }); // the fine light blends in over ~200 frames, minutes at this rig's frame rate
-  await page.waitForFunction(() => { const T = (window as any).__T74, h = T.world.heroes; return T.world.idle && T.world.stats.ready > 0 && h && (!T.gi || T.gi.settled) && ['wu186', 'flatiron', 'f200', 'w23_669'].every((i) => h.heroIds.has(i)); }, null, { timeout: 900_000, polling: 500 });
+  await page.waitForFunction((ids) => { const T = (window as any).__T74, h = T.world.heroes; return T.world.idle && T.world.stats.ready > 0 && h && (!T.gi || T.gi.settled) && ids.every((i) => h.heroIds.has(i)); }, arg('heroes', 'wu186,flatiron,f200,w23_669').split(',').filter(Boolean), { timeout: 900_000, polling: 500 });
   await page.evaluate(() => { const s = document.createElement('style'); s.textContent = 'body > *:not(#app) { visibility: hidden !important }'; document.head.appendChild(s); (window as any).__T74.freeze(); });
   say(`gi=${gi}: booted`);
   /** put this shot's car and people there: built once, moved between shots, away under the street when a shot has none */
@@ -108,7 +113,7 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
       { from: S.from, yaw: (Math.atan2(-d[0], -d[2]) * 180) / Math.PI, pitch: (Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180) / Math.PI, m: Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), w });
     // settled: weather eased, light volume uploaded, every program linked, then some more frames (TAA, cascades)
     const tick = setInterval(() => { void page.evaluate(() => { const T = (window as any).__T74; return `overcast ${T.atmosphere.overcast.toFixed(2)}, links ${T.links.pending()}, world ${T.world.idle}, gi ${T.gi ? `${T.gi.stats.ready}/${T.gi.busy}/${T.gi.stats.relights}` : '-'}, frames ${T.drawnFrames}`; }).then((x) => say(`gi=${gi}: waiting: ${x}`)).catch(() => undefined); }, 15_000);
-    await page.waitForFunction((w) => { const T = (window as any).__T74, A = T.atmosphere; return A.overcast === (w === 'clear' ? 0 : 1) && (!T.gi || (T.gi.stats.ready && !T.gi.busy)) && T.links.pending() === 0 && T.world.idle; }, w, { timeout: 240_000, polling: 300 }).finally(() => clearInterval(tick));
+    await page.waitForFunction((w) => { const T = (window as any).__T74, A = T.atmosphere; return A.overcast === (w === 'clear' ? 0 : 1) && (!T.gi || T.gi.settled) && T.links.pending() === 0 && T.world.idle; }, w, { timeout: 240_000, polling: 300 }).finally(() => clearInterval(tick));
     const st = await page.evaluate(async (n) => { const T = (window as any).__T74, C = (globalThis as any).__c, f0 = T.drawnFrames, wait = (k: number) => new Promise<void>((r) => { const t = () => (T.drawnFrames >= k ? r() : setTimeout(t, 30)); t(); }); await wait(f0 + 4); if (T.gi) { T.gi.evT = 0; await wait(T.drawnFrames + 1); T.gi.ev = T.gi.evWant; } { const be = T.renderer.backend; if (!be.__counted) { be.__counted = true; const o = be.beginRender; be.beginRender = function (...x: any[]) { C.passes++; return o.apply(this, x); }; } } await wait(T.drawnFrames + 2); const a = { ...C }, fa = T.drawnFrames; await wait(fa + n); const k = T.drawnFrames - fa, m = T.renderer.info.memory; return { draws: (C.draws - a.draws) / k, passes: (C.passes - a.passes) / k, prof: T.prof.text(), mem: { ...m }, gi: T.gi ? { ...T.gi.stats, ev: T.gi.ev } : null, exposure: T.renderer.toneMappingExposure, sun: T.atmosphere.sun.intensity, hemi: T.atmosphere.hemi.intensity }; }, 6);
     const file = path.join(OUT, `.${name}_${s}_${time.replace(':', '')}_${w}_${gi.replace(/[^\w.]+/g, '-')}.png`);
     if (gpu) fs.writeFileSync(file, Buffer.from(await page.evaluate(() => (globalThis as any).__wgpu.readCanvas()), 'base64')); else await page.screenshot({ path: file, timeout: 120_000 });

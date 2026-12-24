@@ -95,3 +95,7 @@ main thread, 2 x 21.7 MB for Madison today.
 - Longest main-thread stall from an upload (today 14 slices a frame).
 - Worker memory with two blocks loaded.
 - A car at top speed: the window must keep ahead of it, else the coarse light shows, which has to look acceptable.
+
+## Tried and dropped: smoothing the light before coding (2026-12-24)
+An edge-preserving average over 27 neighbours made Madison 22 to 29% smaller. Two bakes of one block with different random seeds showed that it takes out detail,
+not noise: on the street the sky layer is 0.2% from an independent bake as it is and 1.7% after smoothing, shop light 4% against 82%. What compresses badly is real.
