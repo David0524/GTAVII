@@ -764,3 +764,9 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - Skip starts from the save of the step that was failed.
 - **Not checked:** the companions of a step after a Retry.
 - **Checked:** 872 tests, 866 pass, 0 fail; tsc clean. **Not seen in the browser.**
+
+## 2026-12-24: 78. The robber in full view
+
+- **`78_robber_in_full_view.patch`:** the man of a hold-up gets a place where the camera can show all of him, before one nearer the desk. He stood half behind the Corwin's pillar. Measured in the lobby from 174 spots: hidden in 36.8% of starts before, 2.3% after.
+- The camera waits 0.4 s, not 2 s, after the player's last touch before it frames him at the desk's wait, which is over in two seconds.
+- **Checked:** 874 tests, 868 pass, 0 fail; tsc clean. **Not seen in the browser yet**: run pl16, now playing, has it.
