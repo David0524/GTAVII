@@ -150,33 +150,42 @@
   "demolished": null,
   "heightM": 17.9,
   "heightSource": "city footprint data",
-  "storeys": 2,
+  "storeys": 5,
   "footprint": null,
-  "use": "Shop or restaurant",
+  "use": "Lofts over a shop",
   "front": {
-   "material": "Upper wall covered with plain light panels, no windows",
-   "layout": "A blank box over an open ground floor with a deep flat canopy and a shield-shaped sign on a bracket"
+   "material": "Dark brick or metal, sooty",
+   "layout": "Five storeys over the full 7.9 m: one wide band of windows a storey, a flat dark band under each, a thin cornice"
   },
-  "sides": "Low; the side of No. 208 shows above it.",
+  "sides": "East wall bare and pale over the low corner building.",
   "shops1974": [],
   "changes": "",
   "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00772/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 772 lot 56",
+    "date": "1983-88",
+    "shows": "The dark five-storey front, between the light panels to the east and the tower to the west",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
    {
     "link": "https://80snyc.bdon.org/photos/1/00772/0052.jpg",
     "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
     "callNumber": "Manhattan block 772 lot 52",
     "date": "1983-88",
-    "shows": "The W 23rd Street front, small and dark",
+    "shows": "Filed as lot 52, but shows the light-panelled building at the corner of a street, probably part of lot 47",
     "rights": "City of New York; study only, no commercial use without permission"
    }
   ],
-  "confidence": "D",
+  "confidence": "C",
   "openQuestions": [
-   "What stood behind the panels, and whether they were up in 1974: not known",
-   "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
+   "Color of the front",
+   "The light-panelled building between the corner and No. 206: part of lot 47, date not known"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "The game has a five-storey tenement; the photo shows a blank two- or three-storey front, lower than the surveyed 17.9 m."
+  "verdictWhy": "Height and storeys right; the game has a tenement with single windows, the real front has one wide window band a storey.",
+  "reviewNote": "Building research 2 (12-24) saw a second house in the photograph of lot 56. It is this one: five storeys, 17.9 m and 7.9 m wide in the survey."
  },
  {
   "lot": {
@@ -192,10 +201,10 @@
   "heightSource": "city footprint data",
   "storeys": 18,
   "footprint": null,
-  "use": "Apartments or hotel over shops; an older five-storey building in the same photo at its east side",
+  "use": "Apartments or hotel over shops",
   "front": {
    "material": "Buff brick over a pale stone base (2022 and 2025 photographs of the hotel next door)",
-   "layout": "Even rows of paired windows; stone panels with figures over the entrance; setbacks at the top, a dark corner shaft"
+   "layout": "Even rows of paired windows; stone panels with figures over the entrance; setbacks at the top, a dark corner shaft. The dark five-storey house left of it in the 1980s photograph is No. 206"
   },
   "sides": "East side open over No. 206 with a painted or bare wall.",
   "shops1974": [],
@@ -212,7 +221,6 @@
   ],
   "confidence": "C",
   "openQuestions": [
-   "The 1980s photo is filed as No. 214 but shows a dark five-storey loft with wide window bands: which lot is it?",
    "Marquee in 1974",
    "Present-day color photographs not yet seen (Wikimedia Commons refused requests on 12-24)"
   ],

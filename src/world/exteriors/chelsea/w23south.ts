@@ -1,6 +1,6 @@
 /** W 23rd Street, south side, Seventh to Eighth: the houses beside the Hotel Chelsea, each by its record in docs/research/buildings/772.json (one 1980s city
  *  photograph a lot, so storeys, bays, kind of window and cornice are read off, colors are close and to be checked on present-day pictures).
- *  Not here yet: No. 204-206 (heights to settle) and No. 254-262 (invented buildings on the map: they need a new outline). */
+ *  Not here yet: No. 204 (height to settle) and No. 254-262 (invented buildings on the map: they need a new outline). */
 import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { begin, OUT, paint, ring, wallWith, win, type P2, type V3, type Win } from './parts';
@@ -23,6 +23,9 @@ const TOWER = house({ id: 2676, name: '208-214 West 23rd Street', h: 60.6, corni
   faces: [street(-652.34, -674.61, 5, {}, -14.97), street(-674.61, -678.6, 1, {}, -15.8), street(-648.42, -652.34, 1, {}, -15.82)],
   floors: [{ kind: 'shop', h: 5.2, mat: 'limestone_smooth', courseAbove: 0.3, trim: 'limestone_smooth' }, { kind: 'paired', h: 4.1, mat: 'limestone_smooth', w: 0.8, sill: 0.8, head: 3.1, surround: false, courseAbove: 0.35, trim: 'limestone_smooth' }, ...up(15, { kind: 'paired', h: 3.346, mat: 'brick_paint', trim: 'limestone_smooth', w: 0.8, sill: 0.85, head: 2.65, surround: false })],
   lots: [{ a: [-652.34, -15.82], b: [-652.34, -14.98], from: 0, fill: true }, { a: [-674.61, -14.96], b: [-674.61, -15.81], from: 0, fill: true }] });
+/** No. 206: five storeys, dark, one wide band of windows each */
+const LOFT206 = house({ id: 713, name: '206 West 23rd Street', h: 17.9, cornice: { h: 0.7, proj: 0.3, frieze: 'paint', corbel: 'paint', cap: 'paint' }, crown: 'bracket', tint: { paint: DARK, brick_paint: onBrick([0.085, 0.075, 0.066]), shopfront: [0.8, 0.6, 0.5] },
+  faces: [street(-640.56, -648.42, 1, { shopBay: 3.58 }, -15.82)], floors: [{ kind: 'shop', h: 4.2, mat: 'brick_paint', courseAbove: 0.25, trim: 'paint' }, ...up(4, { kind: 'triple', h: 3.25, mat: 'brick_paint', trim: 'paint', w: 1.95, sill: 0.8, head: 2.55, surround: false, courseAbove: 0.18 })] });
 /** No. 240-242: eight storeys painted dark, three bays of triple sash */
 const LOFT240 = house({ id: 800, name: '240-242 West 23rd Street', h: 28.9, cornice: { h: 0.8, proj: 0.14, frieze: 'paint', corbel: 'paint', cap: 'paint' }, crown: 'parapet', tint: { paint: IRON_DARK, brick_paint: onBrick([0.07, 0.075, 0.07]), shopfront: [0.7, 0.7, 0.65] },
   faces: [street(-746.95, -759.18, 3)], floors: [{ kind: 'shop', h: 4.65, mat: 'paint', courseAbove: 0.3, trim: 'paint' }, ...up(7, { kind: 'triple', h: 3.35, mat: 'paint', trim: 'paint', w: 0.98, sill: 0.7, head: 2.75, surround: false, courseAbove: 0.16 })],
@@ -79,5 +82,5 @@ const HALL: BuildingSpec = {
   proxy: (k, oy, t) => { k.f = t.frameFor([HX0, HZ], [HX1, HZ], oy).fr; k.wall('shadow', 0, HL, -0.6, 18.8, -1); },
   lots: [{ a: [HX1, HZ], b: [HX1, 13.5], from: 4.7 }],
 };
-export const W23_SOUTH: BuildingSpec[] = [TOWER, SYNAGOGUE, LOFT240, LOFT244, LOFT248, HALL, HOUSE264, HOUSE266];
-export const W23_SOUTH_GROUPS: Record<string, string[]> = { ch_w23s_208: [TOWER.id], ch_w23s_238: [SYNAGOGUE.id], ch_w23s_240: [LOFT240.id, LOFT244.id, LOFT248.id, HALL.id], ch_w23s_264: [HOUSE264.id, HOUSE266.id] };
+export const W23_SOUTH: BuildingSpec[] = [LOFT206, TOWER, SYNAGOGUE, LOFT240, LOFT244, LOFT248, HALL, HOUSE264, HOUSE266];
+export const W23_SOUTH_GROUPS: Record<string, string[]> = { ch_w23s_208: [LOFT206.id, TOWER.id], ch_w23s_238: [SYNAGOGUE.id], ch_w23s_240: [LOFT240.id, LOFT244.id, LOFT248.id, HALL.id], ch_w23s_264: [HOUSE264.id, HOUSE266.id] };
