@@ -1,5 +1,6 @@
 /**
- * Two story rooms at the addresses narrative and oversight settled (24 Dec): the closed beauty shop at 221 W 37th St, north side,
+ * The hack bureau's door opened into the building next to it: it moves to the front Exteriors keep for it on W 33rd St, north side
+ * (building 5335). And two story rooms at the addresses narrative and oversight settled (24 Dec): the closed beauty shop at 221 W 37th St, north side,
  * and Feld Frocks at 240 W 37th St. The units they leave become an office lobby and a showroom; the hotel stair at 221 moves to
  * the west end of its front. Edits public/data/interiors/index.json in place; can be run again without harm. Then run
  * clearHeroes.ts and bakeCuts.ts.
@@ -33,5 +34,11 @@ const FELD = 'interior.feld_loft', BEAUTY = 'interior.beauty_shop';
     to.push([hero, -706.4, s[2], s[3], 5, 16, 2.5, 1.6, 0, s[9], s[10], 4, f[12], BEAUTY, 0, 1]);
     console.log(`${BEAUTY}: building 2842`);
   }
+}
+{ // the hack bureau: 5323 (a wall shared with 5321) -> 5335, W 33rd St between Sixth and Seventh
+  const HACK = 'interior.taxi_bureau', from = units(5323), to = units(5335), i = from.findIndex((u) => u[13] === HACK);
+  if (i < 0) console.log(`${HACK}: moved already`);
+  else { const f = from.splice(i, 1)[0]; to.push([hero, -433.23, -832.05, 3.1405, f[4], f[5], 4.5, 1.6, 0, 0.82, f[10], 4, f[12], HACK, 0, 1]); console.log(`${HACK}: building 5335`); }
+  const b = I.b.find((q) => (q as unknown[])[0] === 5335) as unknown[]; b[16] = ((b[16] ?? []) as number[][]).filter((d) => Math.hypot(d[0] + 437.73, d[1] + 832.03) > 1.8);   // its locked service door stood in the same place
 }
 fs.writeFileSync(FILE, JSON.stringify(I) + (raw.endsWith('\n') ? '\n' : ''));

@@ -26,6 +26,8 @@ const MOVED: { id: string; was: Box[]; now: SavedSpot }[] = [
   { id: 'interior.corner_pocket', now: { x: -1027.16, y: -1.2, z: -1371.92, heading: Math.PI }, was: [[-1034.1, -1026.8, -1519.9, -1503.8, -1.5, 7]] },
   // the station entrance now stands behind its doorway; the old stair was 3 m to one side
   { id: 'interior.herald_sq_station', now: { x: -291.47, y: 2.6, z: -920.76, heading: 0.003 }, was: [[-289.8, -286.4, -932.6, -923.4, -1.95, 5.5]] },
+  // its old door opened into the building next to it: from building 5323 to W 33rd St, north side
+  { id: 'interior.taxi_bureau', now: { x: -437.73, y: 0.84, z: -829.55, heading: 0 }, was: [[-418.1, -402, -869.4, -860.2, 0.8, 5]] },
 ];
 /** The spot to load at: outside the room's new street door for a save made inside its old one, else unchanged. */
 export function relocateSaved(at: SavedSpot): SavedSpot {
