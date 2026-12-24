@@ -28,7 +28,7 @@ export function column(k: Kit, s: number, d: number, y0: number, y1: number, r: 
   if (!lod) for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a); if (q < -0.3) continue; paint(null, 0.45); k.bar(M, [s + c * r * 1.0, y0 + 1.5, d + q * r * 1.0], [s + c * r * 0.885, y1 - 3.3, d + q * r * 0.885], 0.07); } // the flutes' shadows
 }
 /** the iron and wired-glass canopy over the doors: a shallow box hung on rods, its glass lit from inside at night; low enough to pass under the roadway's deck */
-function canopy(k: Kit, c: number, lod: Lod) {
+function canopy(k: Kit, c: number, lod: Lod, t: FacadeTools) {
   const w = 12.7, out = 3.3, y0 = 3.75, y1 = 4.25; paint(BRONZE, 1); k.box('roofkit', c - w, c + w, y0, y1, 0, out, ['back', 'bottom'], 1, 0.8);
   if (lod === 2) { k.poly('roofkit', [[c - w, y0, 0], [c + w, y0, 0], [c + w, y0, out], [c - w, y0, out]], [0, -1, 0]); return; }
   const n = 11, q = (2 * w) / n, bar = 0.09; // the underside: iron ribs, a pane of dusty glass between each two
@@ -36,7 +36,8 @@ function canopy(k: Kit, c: number, lod: Lod) {
   paint(BRONZE, 0.7); for (let j = 0; j <= n; j++) { const a = c - w + j * q; k.poly('roofkit', [[Math.max(c - w, a - bar), y0, 0.12], [Math.min(c + w, a + bar), y0, 0.12], [Math.min(c + w, a + bar), y0, out - 0.14], [Math.max(c - w, a - bar), y0, out - 0.14]], [0, -1, 0]); }
   for (const [z0, z1] of [[0, 0.12], [out - 0.14, out]]) k.poly('roofkit', [[c - w, y0, z0], [c + w, y0, z0], [c + w, y0, z1], [c - w, y0, z1]], [0, -1, 0]);
   paint(BRONZE, 1); for (let j = 1; j < n; j += 2) { const a = c - w + (j + 0.5) * q; k.bar('roofkit', [a, y1, out - 0.3], [a, 6.3, 0.02], 0.06); }
-  paint([0.5, 0.42, 0.26], 1); const f = k.f; k.f = { ...f, ox: f.ox + f.nx * (out + 0.01), oz: f.oz + f.nz * (out + 0.01) }; for (const e of [-7.4, 0, 7.4]) letters(k, 'roofkit', e ? 'TO ALL TRAINS' : 'GRAND CENTRAL', c + e, y0 + 0.13, 0, 0.26, 0.01, 2, 0.24); k.f = f; paint(null, 1);
+  paint([0.5, 0.42, 0.26], 1); const f = k.f; k.f = { ...f, ox: f.ox + f.nx * (out + 0.01), oz: f.oz + f.nz * (out + 0.01) }; for (const e of [-7.4, 0, 7.4]) letters(k, 'roofkit', e ? 'TO ALL TRAINS' : 'GRAND CENTRAL', c + e, y0 + 0.13, 0, 0.26, 0.01, 2, 0.24); k.f = f;
+  k.rgb = [1, w, 0.8]; k.uvMap = (s, _y, d) => [s - c, d]; t.pavePool(k, c - w - 1.5, c + w + 1.5, 0.02, 5.5); k.rgb = null; k.uvMap = null; paint(null, 1);
 }
 /** narrative's paper on the front (content/times_square.json, grandCentral): the railroad's board, the chalk answer on it, petition bills, a card in a door */
 function papers(k: Kit, piers: number[], leaf: number, lod: Lod) {
@@ -78,7 +79,7 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
       for (const { m, h, open } of bays) { const p = m - h - 0.02, q = m + h + 0.02, dw = h * 2; if (open) { paint(null, 0.7); k.wall(M, p, q, 3.6, 5.2, D + 0.01); k.poly(M, [[p, 3.6, D + 0.01], [p, 3.6, -0.75], [q, 3.6, -0.75], [q, 3.6, D + 0.01]], [0, -1, 0]); k.wall(M, p, q, FOOT, 0.02, D + 0.01); continue; } k.rgb = t.glassRGB(true, rnd(), dw / 2, 99, 3.2); k.uvMap = (s, y) => [s - m, y]; k.wall('glass', p, q, 0, 3.6, D); k.rgb = null; k.uvMap = null; paint(null, 0.7); k.wall(M, p, q, 3.55, 5.2, D + 0.01); k.wall(M, p, q, FOOT, 0.06, D + 0.01);
         if (lod < 2) { paint(BRONZE, 1); for (const [x0, x1, y0, y1] of [[p, p + 0.12, 0, 3.55], [q - 0.12, q, 0, 3.55], [m - 0.06, m + 0.06, 0, 2.4], [p, q, 2.35, 2.55], [p, q, 0, 0.35], [p, q, 3.4, 3.58]]) k.box('roofkit', x0, x1, y0, y1, D, D + 0.08, ['back']); } }
       if (lod < 2) { paint(null, 0.4); k.poly(M, [[d0, 5.2, 0], [d0, 5.2, D], [d1, 5.2, D], [d1, 5.2, 0]], [0, -1, 0]); }
-      canopy(k, c, lod); papers(k, piers.map(([p, q]) => (p + q) / 2), bays[1].m, lod);
+      canopy(k, c, lod, t); papers(k, piers.map(([p, q]) => (p + q) / 2), bays[1].m, lod);
       paint(null, 0.85); band(M, len, 5.2, Y.deck, 0.35);
       // the window storey: three arches, the end pavilions
       const A = [-17.4, 0, 17.4].map((q): Group => ({ c: c + q, w: 10.4, n: 5, y0: Y.sill, y1: Y.arch, arch: true })), ends = [4.4, 9.2, len - 9.2, len - 4.4].flatMap((q): Group[] => [{ c: q, w: 2.0, n: 1, y0: 9.4, y1: 14.6 }]), hi = ends.map((g): Group => ({ ...g, y0: 17.6, y1: 21.6 }));
