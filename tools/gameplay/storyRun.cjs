@@ -8,6 +8,7 @@
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
  * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
  * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
+ * BOT_QUIT=o4: the page is closed in that step, opened again, and he goes on with Continue on the title (a mission passes only if that works).
  * BOT_DRAW_MS (1500): how often a frame is drawn while he travels (1e9: never).
  * BOT_PICK=2: at every choice the second open answer (or the last there is), for the other branches.
  * BOT_MEM=1: a line of the page's memory every 15 s (run.log, '  mem').
@@ -152,6 +153,7 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {});
     for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals();
     opening = false;
+    const arm = async () => {
     // a car set down somewhere: held above the spot, frame by frame, until the ground there exists (it is built a chunk at a time), then
     // put on it. Without the hold it fell through the city (sr4). The street's height is the last one he really stood at
     await ev(() => { let run = 0; window.__carTo = (x, z) => { const T = window.__T74, v = T.driving.car.v, W = T.physics.world, R = T.RAPIER, me = ++run, y0 = window.__carY ?? v.object.position.y, yaw = v.object.rotation.y; let n = 0;
@@ -163,6 +165,8 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
     // on the way one frame in 1.5 s is drawn all the same: with none for minutes the page's memory grew to 6 GB and it stood still (perf is testing it)
     await ev((n) => { window.__drawEvery = n; }, Number(process.env.BOT_DRAW_MS ?? 1500));
     if (process.env.BOT_PICK) await ev((n) => { window.__pick = n; }, Number(process.env.BOT_PICK));
+    };
+    await arm();
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
     await step('New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
 
@@ -196,9 +200,15 @@ const memory = () => { try { return Math.round(mine().reduce((a, r) => a + r.mb,
       }
       // BOT_AT=o4: begin at that step (for finding a fault; such a run proves nothing about the steps before it and is marked)
       if (process.env.BOT_AT) { const w = await ev(([mid, at]) => { const m = window.__T74.missions, d = m.active.def, i = d.objectives.findIndex((o) => o.id === at), prev = d.objectives[i - 1]; m.begin(d, i); const q = prev && m.where(prev.route?.at(-1) ?? prev.to ?? prev.at ?? prev.marker ?? prev.place ?? ''); return q ? [q.x, q.z] : null; }, [id, process.env.BOT_AT]); if (Array.isArray(w)) await jump(w); await sleep(4000); await step(`M${num}.${process.env.BOT_AT} started here`, true, 'JUMPED: BOT_AT, not a played mission'); s = await state(); }
-      const tries = {}; let end = null;
+      const tries = {}; let end = null, quitDone = false;
       while (Date.now() < deadline) {
         s = await state(); if (s.mission !== id) { end = await ev((mid) => ({ status: window.__T74.missions.host.state().missions[mid], act: window.__T74.missions.host.state().act }), id); break; }
+        // oversight's check, 24 Dec: at BOT_QUIT=o4 the page is closed in the middle of the step and opened again, and he goes on with Continue
+        if (process.env.BOT_QUIT && process.env.BOT_QUIT === s.id && !quitDone) { quitDone = true; await sleep(6000); const was = await ev(() => { const T = window.__T74, g = T.gameplay?.g, P = T.player.pos, A = T.missions.active; return { mission: A?.def.id, step: A?.def.objectives[A.idx]?.id, at: [Math.round(P.x), Math.round(P.z)], inCar: !!T.driving?.driving, indoors: !!T.interiors?.inside(P.x, P.y, P.z), clock: `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`, money: g?.inv?.ensure?.(T.party.activeId)?.money ?? null }; }); await shot(`M${num}.${s.id} before quitting`);
+          await p.reload({ timeout: 180000 }); await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 2000 }); await sleep(3000); const offered = await ev(() => { const b = [...document.querySelectorAll('button')].find((x) => /^continue/i.test(x.textContent.trim())); if (b) b.click(); return b ? b.textContent.trim().slice(0, 80) : null; });
+          await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {}); for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals(); await arm(); for (let i = 0; i < 40 && (await state()).mission !== id; i++) await sleep(1500);
+          const now = await ev(() => { const T = window.__T74, g = T.gameplay?.g, P = T.player.pos, A = T.missions.active; return { mission: A?.def.id ?? null, step: A?.def.objectives[A.idx]?.id ?? null, at: [Math.round(P.x), Math.round(P.z)], inCar: !!T.driving?.driving, indoors: !!T.interiors?.inside(P.x, P.y, P.z), clock: `${T.worldClock.date} ${Math.floor(T.worldClock.minutes / 60)}:${String(Math.floor(T.worldClock.minutes % 60)).padStart(2, '0')}`, money: g?.inv?.ensure?.(T.party.activeId)?.money ?? null }; });
+          await step(`M${num}.${s.id} QUIT and Continue`, !!offered && now?.mission === id, `Continue ${offered ? `"${offered}"` : 'NOT OFFERED'}; before ${JSON.stringify(was)}; after ${JSON.stringify(now)}`); if (now?.mission !== id) { end = { status: 'gone after Continue' }; break; } continue; }
         const key = `${s.idx}.${s.leg}`, name = `M${num}.${s.id} ${s.type}: ${s.text}`; tries[key] = (tries[key] ?? 0) + 1;
         if (tries[key] > 2) { await step(name, false, 'twice without getting on; moved past it by the bot (missions.next)'); await ev(() => window.__T74.missions.next()); continue; }
         const room0 = (await target())?.room; if (room0 && s.inCar) { for (let i = 0; i < 4 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(4000); } s = await state(); }
