@@ -39,12 +39,12 @@ try {
     await frames(!i ? 6 : states[i - 1].split('@').slice(1).join() === st.split('@').slice(1).join() ? 12 : 40); await settle();
     await p.setViewportSize({ width: W, height: H }); await p.waitForFunction('window.__T74.renderer.domElement.width > 192'); await frames(3); await settle(); await compiled(); await frames(2);
     const info = await p.evaluate(async () => {
-      const T = (window as any).__T74, R = T.renderer, B = R.backend, names: Record<string, number> = {}, d = B.draw;
+      const T = (window as any).__T74, R = T.renderer, B = R.backend, names: Record<string, number> = {}, tris: Record<string, number> = {}, d = B.draw;
       const until = (n: number) => new Promise<void>((r) => { const t = () => (T.drawnFrames >= n ? r() : requestAnimationFrame(t)); t(); });
-      B.draw = function (ro: any, i: any) { const k = ro.object.name || ro.object.parent?.name || ro.object.type; names[k] = (names[k] ?? 0) + 1; return d.call(this, ro, i); };
-      const n = T.drawnFrames; await until(n + 1); for (const k of Object.keys(names)) delete names[k]; await until(n + 5); B.draw = d;
-      for (const k of Object.keys(names)) names[k] /= 4;
-      const m = R.info.memory; return { drawsPerFrame: Object.values(names).reduce((a, b) => a + b, 0), triangles: R.info.render.triangles, memory: { ...m }, names };
+      B.draw = function (ro: any, i: any) { const k = ro.object.name || ro.object.parent?.name || ro.object.type; names[k] = (names[k] ?? 0) + 1; const g = ro.object.geometry; tris[k] = (tris[k] ?? 0) + (g?.index ? g.index.count : g?.attributes?.position?.count ?? 0) / 3 * (ro.object.isInstancedMesh ? ro.object.count : 1); return d.call(this, ro, i); };
+      const n = T.drawnFrames; await until(n + 1); for (const k of Object.keys(names)) { delete names[k]; delete tris[k]; } await until(n + 5); B.draw = d;
+      for (const k of Object.keys(names)) { names[k] /= 4; tris[k] = Math.round(tris[k] / 4); }
+      const m = R.info.memory; return { drawsPerFrame: Object.values(names).reduce((a, b) => a + b, 0), triangles: R.info.render.triangles, memory: { ...m }, names, trisByName: tris };
     });
     if (gpu) fs.writeFileSync(`${out}/${name}.png`, Buffer.from(await p.evaluate('window.__wgpu.readCanvas()') as string, 'base64'));
     else await p.screenshot({ path: `${out}/${name}.png` });

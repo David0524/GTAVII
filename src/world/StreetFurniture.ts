@@ -18,7 +18,7 @@ import { Kit, frame, type MatKey } from './exteriors/kit';
 import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
-import { mergeCasters } from '../render/shadowCaster';
+import { mergeCasters, mergePositions } from '../render/shadowCaster';
 import { buildSignPole, BLADE_H, BLADE_W, BLADE_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
 
@@ -199,10 +199,13 @@ export class StreetFurniture {
       for (const lod of lods) for (const seed of seedsAt(type, lod)) {
         if (far(lod) && type !== 'subway') continue;
         const set = draws.filter((d) => d.lod === lod && d.seed === seed); if (!set.length) continue;
-        set[0].casters = mergeCasters(set.map((d) => d.mesh), (g, m) => {
+        // the shadow is the far step's: the outline is the same, and nobody counts a hydrant's bolts in its shadow
+        const plain = () => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); PROP_BUILDERS[type](k, 2, seed); const a = foldFar(type, k.finish()); return mergePositions(Object.values(a).map((q) => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(q!.position, 3)); b.setIndex(new THREE.BufferAttribute(q!.index, 1)); return b; })); };
+        set[0].casters = mergeCasters(set.map((d) => d.mesh), (full, m) => {
+          const g = type === 'subway' ? full : plain();
           const c = new THREE.InstancedMesh(g, m, pts.length); c.instanceMatrix = set[0].mesh.instanceMatrix;
           c.count = 0; c.visible = false; c.frustumCulled = false; c.name = `${type}.${lod}.${seed}.caster`; return c;
-        });
+        }, type !== 'subway');
         this.root.add(...set[0].casters);
       }
       for (const d of draws) this.root.add(d.mesh);
