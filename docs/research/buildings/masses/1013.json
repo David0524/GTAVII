@@ -1,9 +1,9 @@
 {
- "note": "Block 1013: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "note": "Block 1013: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/1013.json",
  "buildings": [
   {
-   "building": 920002,
+   "building": 920003,
    "new": true,
    "replaces": [
     796,
@@ -47,10 +47,12 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 796: about 406 of 1770 m2"
   },
   {
-   "building": 920003,
+   "building": 920004,
    "new": true,
    "replaces": [
     796
@@ -92,10 +94,12 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 796: about 406 of 1770 m2"
   },
   {
-   "building": 920004,
+   "building": 920005,
    "new": true,
    "replaces": [
     796
@@ -137,10 +141,12 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 796: about 406 of 1770 m2"
   },
   {
-   "building": 920005,
+   "building": 920006,
    "new": true,
    "replaces": [
     795
@@ -182,10 +188,11 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": true
   },
   {
-   "building": 920006,
+   "building": 920007,
    "new": true,
    "replaces": [
     794
@@ -227,10 +234,12 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 794: about 539 of 1439 m2"
   },
   {
-   "building": 920007,
+   "building": 920008,
    "new": true,
    "replaces": [
     794
@@ -272,10 +281,12 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 794: about 539 of 1439 m2"
   },
   {
-   "building": 920008,
+   "building": 920009,
    "new": true,
    "replaces": [
     3962,
@@ -318,7 +329,9 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 3963: about 769 of 1303 m2"
   }
  ],
  "open": [

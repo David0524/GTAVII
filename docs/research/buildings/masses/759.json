@@ -1,9 +1,9 @@
 {
- "note": "Block 759: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "note": "Block 759: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/759.json",
  "buildings": [
   {
-   "building": 920010,
+   "building": 920011,
    "new": true,
    "replaces": [
     2681
@@ -93,10 +93,11 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": true
   },
   {
-   "building": 920011,
+   "building": 920012,
    "new": true,
    "replaces": [
     315
@@ -182,7 +183,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": true
   }
  ],
  "open": [

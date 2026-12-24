@@ -1,9 +1,9 @@
 {
- "note": "Block 803: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "note": "Block 803: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/803.json",
  "buildings": [
   {
-   "building": 920022,
+   "building": 920023,
    "new": true,
    "replaces": [
     288,
@@ -70,10 +70,12 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 288: about 228 of 228 m2"
   },
   {
-   "building": 920023,
+   "building": 920024,
    "new": true,
    "replaces": [],
    "lot": "803/58",
@@ -185,7 +187,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": true
   }
  ],
  "open": [

@@ -1,9 +1,56 @@
 {
- "note": "Block 1012: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "note": "Block 1012: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/1012.json",
  "buildings": [
   {
    "building": 920001,
+   "new": true,
+   "replaces": [
+    1310
+   ],
+   "lot": "1012/1",
+   "name": null,
+   "address": "620-628 Eighth Avenue, corner of W 40th",
+   "built": "not known",
+   "storeys": "6 (counted in the photo)",
+   "confidence": "C",
+   "outlineFrom": "corner lot of about 900 m2 in the city records",
+   "heightFrom": "six stories in the photo x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22,
+     "ring": [
+      [
+       -866.4,
+       -1425
+      ],
+      [
+       -836,
+       -1425
+      ],
+      [
+       -836,
+       -1395.6
+      ],
+      [
+       -866.4,
+       -1395.6
+      ],
+      [
+       -866.4,
+       -1425
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 1310: about 360 of 1580 m2"
+  },
+  {
+   "building": 920002,
    "new": true,
    "replaces": [
     1310
@@ -45,17 +92,12 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 1310: about 360 of 1580 m2"
   }
  ],
  "open": [
-  {
-   "address": "620-628 Eighth Avenue, corner of W 40th",
-   "building": [
-    1310
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "address": "251-261 West 40th Street",
    "building": [

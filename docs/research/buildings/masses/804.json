@@ -1,9 +1,55 @@
 {
- "note": "Block 804: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "note": "Block 804: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/804.json",
  "buildings": [
   {
-   "building": 920024,
+   "building": 920025,
+   "new": true,
+   "replaces": [
+    3967
+   ],
+   "lot": "804/20",
+   "name": null,
+   "address": "129 West 28th Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "half of game building 3967, as the two houses stood side by side: assumed",
+   "heightFrom": "two stories: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8,
+     "ring": [
+      [
+       -467.2,
+       -475.2
+      ],
+      [
+       -459.5,
+       -475.2
+      ],
+      [
+       -459.5,
+       -445.3
+      ],
+      [
+       -467.2,
+       -445.3
+      ],
+      [
+       -467.2,
+       -475.2
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920026,
    "new": true,
    "replaces": [
     3967
@@ -57,17 +103,11 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": true
   }
  ],
  "open": [
-  {
-   "address": "129 West 28th Street",
-   "building": [
-    3967
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
-  },
   {
    "address": "123-125 West 28th Street",
    "building": null,

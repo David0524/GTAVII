@@ -1,9 +1,9 @@
 {
- "note": "Block 760: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "note": "Block 760: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
  "source": "docs/research/buildings/760.json",
  "buildings": [
   {
-   "building": 920012,
+   "building": 920013,
    "new": true,
    "replaces": [
     290
@@ -49,10 +49,12 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 290: about 187 of 391 m2"
   },
   {
-   "building": 920013,
+   "building": 920014,
    "new": true,
    "replaces": [],
    "lot": "760/20",
@@ -100,7 +102,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "ready": true
   }
  ],
  "open": [
