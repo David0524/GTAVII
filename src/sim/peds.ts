@@ -272,7 +272,7 @@ function newPed(S: SimCore, arch: ArchetypeRt, edge: number, s: number): Ped {
     laneF: undefined, hug: undefined, space: 0.6, latGoalT: -1, mate: undefined, mateSide: undefined, mates: undefined, grpNode: undefined, grpEdge: undefined,
     crowded: false, kerbT: 0, jamT: 0, turnTo: undefined, turnNode: undefined, detourV: undefined, detourT: undefined, castId: undefined, scriptId: undefined, regular: undefined, bench: undefined, directions: undefined, door: undefined, incidentCar: undefined, walkFrom: undefined, slotS: -1, slotLat: 0, leanS: -1, leanL: 0, crossNext: -1, yOff: undefined, bumpCd: undefined, bumpPrev: undefined, bumpResponse: undefined,
     umb: umbrellaAt(S.nextId - 1), vendor: undefined, carry: undefined, carryUntil: undefined, buyCd: undefined, memKind: undefined, memT: undefined, greetCd: undefined, grudge: undefined, grudgeT: undefined, forgive: undefined,
-    lodN: 0, lodT: 0, eyesT: -1, vi: 0, slideV: 0, slideT: 0, goHold: 0, faceYaw: undefined, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
+    lodN: 0, lodT: 0, eyesT: -1, shunT: -1e9, vi: 0, slideV: 0, slideT: 0, goHold: 0, faceYaw: undefined, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
   };
   // where across the sidewalk: slow walkers browse along the shop windows, a few keep to the kerb, the rest keep
   // right (two-way flow), fast ones nearer the middle where they can pass
@@ -1510,7 +1510,7 @@ function crowdAround(S: SimCore, p: Ped, every: number, mateId: number, passRoom
     if (ahead > 0 && ahead < 2.4 && Math.abs(side) < 0.75 + rad) {
       const qf = (q.x - q.px) * fx + (q.z - q.pz) * fz;
       if (qf < 0) goalR = side > 0.15 ? Math.max(loR, Math.min(goalR, r0 + side - 0.85)) : Math.min(hiR, Math.max(goalR, r0 + side + 0.85)); // oncoming: pass on the side that's open (dead ahead: keep right)
-      else if (q.v < 0.2) { goalR = r0 + (side > 0 ? side - 0.85 : side + 0.85); if (ahead < 1.2) speed = Math.min(speed, 0.6); } // (stepping round in time: no need to slow) // standing person: step around, never queue behind
+      else if (q.v < 0.2) { const room = q.state === 'act' && (q.actName === 'tackled' || q.actName === 'getUp') ? 1.4 : 0.85; goalR = r0 + (side > 0 ? side - room : side + room); if (ahead < 1.2) speed = Math.min(speed, 0.6); } // (stepping round in time: no need to slow) // standing person: step around, never queue behind
       else if (q.v > 0.2 && q.v < speed - 0.15 && passRoom) { // slower walker ahead: pull out and pass on their left (no nose-to-tail files)
         goalR = Math.max(loR, Math.min(hiR, r0 + (side > -0.1 ? side - 0.8 : side + 0.8)));
         if (ahead < 1.3 && Math.abs(side) < 0.55) speed = Math.min(speed, Math.max(0, q.v));
@@ -1618,6 +1618,19 @@ function kerbHold(S: SimCore, p: Ped, E: WalkEdge, flee: boolean, every: number)
   return false;
 }
 
+/** over to the far sidewalk in mid-block, if there's a gap in the traffic */
+export function crossMidblock(S: SimCore, p: Ped): boolean {
+  const net = S.net, g = net.g, E = g.walkEdges[p.edge], road = E.owner;
+  if (E.kind !== WalkKind.Sidewalk || E.opposite < 0 || p.s <= 8 || p.s >= net.walkLen[p.edge] - 8 || !trafficClearMidblock(S, road, p.x, p.z)) return false;
+  const O = g.walkEdges[E.opposite], pr = projectOnPoly(O.pts, p.x, p.z);
+  if (pr.s <= 2 || pr.s >= net.walkLen[E.opposite] - 2 || pr.d >= g.roads[road].width + 2 * (g.roads[road].sidewalk * 0.42 + 0.5) + 1.5) return false;
+  const ts = Math.max(2, Math.min(net.walkLen[E.opposite] - 2, pr.s + S.rng.range(-1.5, 1.5))); // (two crossing together land apart)
+  sampleAt(O.pts, net.walkCum[E.opposite], ts, tmp);
+  p.toEdge = E.opposite; p.toS = ts; p.jaywalking = true; p.onRoad = true;
+  goFree(p, tmp[0], tmp[1], 'attach'); S.stats.jaywalks++;
+  S.emit('jaywalk', { id: p.id, x: p.x, z: p.z, midblock: true });
+  return true;
+}
 /** someone's already trying for a cab right here */
 function hailedHere(S: SimCore, p: Ped): boolean { for (const q of S.hails) if (hyp(q.x - p.x, q.z - p.z) < 7) return true; return false; }
 /** on a sidewalk, about once a second: the goal spot, hailing a cab, a jaywalk, a new goal */
@@ -1651,17 +1664,7 @@ function walkChoices(S: SimCore, p: Ped, E: WalkEdge) {
   if (E.opposite >= 0 && p.s > 8 && p.s < len - 8 && p.arch.jaywalk > 0) {
     const avenue = net.isAvenue(road);
     const ch = p.arch.jaywalk * 0.015 * (avenue ? 0.3 : 1) * (S.weather === 'rain' ? 1.5 : 1);
-    if (S.rng.chance(ch) && !copNear(S, p.x, p.z) && trafficClearMidblock(S, road, p.x, p.z)) {
-      const O = g.walkEdges[E.opposite];
-      const pr = projectOnPoly(O.pts, p.x, p.z);
-      if (pr.s > 2 && pr.s < net.walkLen[E.opposite] - 2 && pr.d < g.roads[road].width + 2 * (g.roads[road].sidewalk * 0.42 + 0.5) + 1.5) {
-        const ts = Math.max(2, Math.min(net.walkLen[E.opposite] - 2, pr.s + S.rng.range(-1.5, 1.5))); // (two crossing together land apart)
-        sampleAt(O.pts, net.walkCum[E.opposite], ts, tmp);
-        p.toEdge = E.opposite; p.toS = ts; p.jaywalking = true; p.onRoad = true;
-        goFree(p, tmp[0], tmp[1], 'attach'); S.stats.jaywalks++;
-        S.emit('jaywalk', { id: p.id, x: p.x, z: p.z, midblock: true });
-      }
-    }
+    if (S.rng.chance(ch) && !copNear(S, p.x, p.z)) crossMidblock(S, p);
   }
   // wandering walkers occasionally pick a bus stop / loiter goal
   if (p.goalSpot < 0 && S.rng.chance(p.arch.behaviour === 'loiterer' ? 0.05 : p.arch.behaviour === 'walker' ? 0.004 : 0)) assignGoal(S, p);

@@ -2717,3 +2717,22 @@ an umbrella and put it up at their own point (`PedView.umbrella`). Cars drive up
 
 From the south sidewalk at eye height, 14:00, high quality. Cars pull up in line, wait out the red and move off in order; a truck, a bus and an ice-cream truck pass or stop as they should. In the logged
 positions no car within 45 m moved more than 11 degrees off its nose. No cab pulled in to the kerb during that minute, so that move has only been checked in numbers.
+
+## A block that dislikes you shows it (and the tackle, filmed)
+
+- **Talk rate.** An ordinary passer-by speaks one time in twelve (8%), whether the block likes the player, dislikes him or he looks
+  wanted, hurt, dressed up or has just driven badly. Never more than two voices near the player within 4 s. Someone who saw the player
+  do harm speaks at once if it was in the last 20 s, afterwards one time in four.
+- **What the others do.** On a disliked block, or when the player is wanted, people coming his way look, three in four step aside
+  (a metre and a half), and a few cross the street in mid-block well before they meet. Each person once a minute. In 5.5 minutes up and
+  down 23rd: 74-116 looked, 57-94 stepped aside, 0-3 crossed; 11-25 lines in all.
+- **Bumps.** Brushing past someone used to count against the player with the whole block and everyone within 8 m, so an ordinary walk
+  through a rush-hour crowd ended at a reputation of -7 to -22. Now only the person bumped minds. Knocking someone down still counts.
+- **The tackle with a bag, filmed** (browser, small time steps): the bag falls and stays where it lands, she slides, lies flat, gets
+  up. A passer-by no longer stops right up against someone on the ground. She walks off without her bag: open, with crowd.
+- **Seen in the pictures of people standing about:** act names reach the bodies near the camera, but there is no newspaper in the
+  reader's hands yet (crowd), and `lean` leans on air: the walking strip ends 0.3 m or more short of the wall.
+
+**vs GTA V / VI / RDR2:** GTA V's passers-by insult you at random whatever you did; RDR2's remember, and step aside or lower their
+eyes. This is now nearer RDR2: most reactions are seen, few are spoken. Still behind RDR2: no one greets by name, and no one tells
+the next person what you did.

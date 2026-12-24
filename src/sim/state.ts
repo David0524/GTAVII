@@ -122,7 +122,7 @@ export interface Ped {
   goHold?: number;
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
   turnTo?: number; turnNode?: number;
-  /** looking at the player until this sim time (someone who greets or remarks on them) */ eyesT: number; /** where this ped is in the views (writePedViews) */ vi: number;
+  /** looking at the player until this sim time (someone who greets or remarks on them) */ eyesT: number; /** when they last kept out of the player's way (memory.ts) */ shunT: number; /** where this ped is in the views (writePedViews) */ vi: number;
   /** knocked down at a run: the speed they went down at (0: not sliding), and for how long so far */ slideV: number; slideT: number;
 }
 
