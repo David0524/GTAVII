@@ -1,0 +1,50 @@
+From e3ea2764288f528549e9a144da79b21dbd5a9026 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:58:58 +0000
+Subject: [PATCH] A street scene waits also for a player who stepped into some
+ lobby on the way
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/mission/MissionRuntime.ts | 7 +++++--
+ tests/sceneNear.test.ts       | 3 +++
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index bae3b4149..c73082eb4 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -815,10 +815,13 @@ export class MissionRuntime {
+    * it plays where he is. False: go ahead.
+    */
+   private apart(a: NonNullable<MissionRuntime['active']>, p: { x: number; z: number; inCar: boolean }, dt: number): boolean {
+-    const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : []; if (!who.length || !this.host.stagedAt || this.host.player().interior) return false;
++    const who = this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : []; if (!who.length || !this.host.stagedAt) return false;
+     const here = who.map((w) => ({ w, at: this.host.stagedAt!(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
+     if (here && here.d <= Math.max(p.inCar ? TALK_M.car : TALK_M.foot, (this.host.staging?.(a.def.id, a.def.objectives[a.idx].id)?.watch ?? 0) * 1.4)) return false;
+-    if (!here || here.d < 45) a.heldT = (a.heldT ?? 0) + dt;
++    // indoors with them it goes ahead; but he may only have stepped into some lobby on his way to them (M26: Prentiss' last scene, ninety metres from Prentiss)
++    const st = this.host.staging?.(a.def.id, a.def.objectives[a.idx].id), spot = here ? null : this.where(a.def.objectives[a.idx].place ?? st?.place), off = here?.d ?? (spot ? Math.hypot(spot.x - p.x, spot.z - p.z) : 0);
++    if (this.host.player().interior && off < 30) return false;
++    if (off < 45) a.heldT = (a.heldT ?? 0) + dt;
+     if ((a.heldT ?? 0) > (here ? 60 : 12)) return false;
+     if (here && a.said !== here.w) { a.said = here.w; this.host.objective({ text: a.def.objectives[a.idx].text ?? '', target: { x: here.at.x, z: here.at.z, label: this.host.nameOf?.(here.w) }, mission: a.def.id }); }
+     return true;
+diff --git a/tests/sceneNear.test.ts b/tests/sceneNear.test.ts
+index fd44a17b3..dbc782af6 100644
+--- a/tests/sceneNear.test.ts
++++ b/tests/sceneNear.test.ts
+@@ -18,6 +18,9 @@ test('it waits, with the marker on him, and begins when the player is there', as
+ test('from a car he need not get out; indoors nothing changes', async () => {
+   const c = rig({ at: { x: 10, z: 0 }, inCar: true }); await c.run(4); assert.equal(c.w.said, 1); const f = rig({ at: { x: 10, z: 0 } }); await f.run(4); assert.equal(f.w.said, 0); const i = rig({ interior: 'hero' }); await i.run(4); assert.equal(i.w.said, 1);
+ });
++test('a lobby on his way to them is not the place: it waits (M26, Prentiss); also while they are too far off to be there', async () => {
++  const r = rig({ at: { x: 90, z: 0 }, interior: 'lobby' }); await r.run(100); assert.equal(r.w.said, 0); r.p.x = 88; r.p.interior = null; await r.run(2); assert.equal(r.w.said, 1);
++});
+ test('never stuck: nobody to be seen, or no way to him, and it plays after a while; far away it waits', async () => {
+   const n = rig({ at: null }); await n.run(8); assert.equal(n.w.said, 0); await n.run(10); assert.equal(n.w.said, 1);
+   const b = rig({}); await b.run(70); assert.equal(b.w.said, 1); const f = rig({ at: { x: 200, z: 0 } }); await f.run(200); assert.equal(f.w.said, 0);
+-- 
+2.43.0
+

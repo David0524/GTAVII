@@ -18,6 +18,9 @@ test('it waits, with the marker on him, and begins when the player is there', as
 test('from a car he need not get out; indoors nothing changes', async () => {
   const c = rig({ at: { x: 10, z: 0 }, inCar: true }); await c.run(4); assert.equal(c.w.said, 1); const f = rig({ at: { x: 10, z: 0 } }); await f.run(4); assert.equal(f.w.said, 0); const i = rig({ interior: 'hero' }); await i.run(4); assert.equal(i.w.said, 1);
 });
+test('a lobby on his way to them is not the place: it waits (M26, Prentiss); also while they are too far off to be there', async () => {
+  const r = rig({ at: { x: 90, z: 0 }, interior: 'lobby' }); await r.run(100); assert.equal(r.w.said, 0); r.p.x = 88; r.p.interior = null; await r.run(2); assert.equal(r.w.said, 1);
+});
 test('never stuck: nobody to be seen, or no way to him, and it plays after a while; far away it waits', async () => {
   const n = rig({ at: null }); await n.run(8); assert.equal(n.w.said, 0); await n.run(10); assert.equal(n.w.said, 1);
   const b = rig({}); await b.run(70); assert.equal(b.w.said, 1); const f = rig({ at: { x: 200, z: 0 } }); await f.run(200); assert.equal(f.w.said, 0);

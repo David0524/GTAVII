@@ -47,3 +47,10 @@ test('a gunfight the story hands him a gun for: it is in his hand, loaded, with 
     assert.equal(g.pc.weapon, 'weapon.revolver_service'); assert.equal(g.currentGun()?.loaded, 6); assert.ok(g.inv.reserve(lead, 'weapon.revolver_service') >= 18);
   }
 });
+
+test('the gun a step drew for him is put away when the fight is over; one he had out himself, or changed to, stays', () => {
+  const lead = 'char.teddy_arce', gun = 'weapon.revolver_service', o = { id: 'o8b', mode: 'firefight', targets: [{ archetype: 'npc.stickup_man', count: 1 }], weapons: ['item.revolver_service'] } as never;
+  const a = game(); a.beginCombatObjective(o, [0, 0, 0]); a.setAiming(true); assert.equal(a.pc.weapon, gun); a.endCombatObjective(); assert.equal(a.pc.weapon, 'weapon.fists'); assert.equal(a.pc.aiming, false); assert.ok(a.inv.has(lead, 'item.revolver_service'), 'in his pocket');
+  const b = game(); b.giveItem(lead, 'item.revolver_service', 1); b.equip(gun); b.beginCombatObjective(o, [0, 0, 0]); b.endCombatObjective(); assert.equal(b.pc.weapon, gun, 'it was his own idea');
+  const c = game(); c.beginCombatObjective(o, [0, 0, 0]); c.giveItem(lead, 'item.straight_razor', 1); c.equip('weapon.straight_razor'); c.endCombatObjective(); assert.equal(c.pc.weapon, 'weapon.straight_razor');
+});

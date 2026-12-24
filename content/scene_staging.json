@@ -2704,6 +2704,7 @@
       "lead": "char.delphine_moore",
       "place": "interior.hanyang_house",
       "mode": "live",
+      "lead_slot": "kye_guest",
       "people": [
         {
           "who": "char.mi_sook_baek",
