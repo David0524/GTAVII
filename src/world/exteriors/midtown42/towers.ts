@@ -5,8 +5,9 @@
 import { facesFromRing, type BuildingSpec, type FaceSpec, type FacadeTools, type FloorSpec } from '../facade';
 import type { Kit } from '../kit';
 import { letters } from '../props';
+import { strokeWidth } from '../herald/strokes';
 import { begin, paint, rnd } from '../herald/mercys';
-import { say, type Lod, type P2, type V3 } from './theater';
+import { bulbs, say, type Lod, type P2, type V3 } from './theater';
 
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
 /** a ring turned so that every wall's normal points out */
@@ -28,9 +29,10 @@ const parts: BuildingSpec[] = [
   part('white_crown', 5127, CROSS, 82, up(2, 4.1, { kind: 'arched', w: 1.5, head: 3.6 }), crown(1.8, 0.7)),
   part('white_top', 5125, TOP, 92, [...up(2, 4.6, { w: 1.2 })], crown(2.8, 1.1)),
 ];
-// ---------------------------------------------------------------- the Amalgamated Chemical Tower (One Times Square as it was refaced in 1966): plain white marble,
+// ---------------------------------------------------------------- the Appalled Chemical Tower (One Times Square as it was refaced in 1966): plain white marble,
 // narrow strips of dark glass, shops at the foot, the running news band above them. The headline stands still for now
-const NEWS = ["CITY FACES $1.5 BILLION GAP", 'WHO OWNS THE OLD HOTELS?', 'HEAT WAVE BREAKS'], MARBLE: V3 = [1.12, 1.16, 1.26], BLACK: V3 = [0.022, 0.022, 0.024];
+// (only headlines that narrative's content/times_square.json allows at any point of the story: the rest are tied to missions and give things away)
+const NEWS = ['CITY FACES $1.5 BILLION GAP', 'GRAFFITI ARRESTS UP - SO IS GRAFFITI', "SUBWAY STILL 35¢ - MAYOR WON'T SAY MORE"], MARBLE: V3 = [1.12, 1.16, 1.26], BLACK: V3 = [0.022, 0.022, 0.024];
 const chemical = (faces: [P2, P2][], H: number, crownName: boolean) => (k: Kit, oy: number, lod: Lod, t: FacadeTools) => faces.forEach(([a, b], fi) => {
   begin(k, lod, t, 1474 + fi + Math.round(H)); const { fr, L: len } = t.frameFor(a, b, oy), G = 5.2, Z0 = 12.6, Z1 = 14.6, y0 = Z1 + 0.6, y1 = H - 7.5; k.f = fr;
   const n = Math.max(2, Math.round((len - 0.8) / 3.9)), edges = Array.from({ length: n + 1 }, (_, i) => 0.42 + (i * (len - 0.84)) / n), kinds = [12, 20, 6, 17, 7, 1];
@@ -48,12 +50,15 @@ const chemical = (faces: [P2, P2][], H: number, crownName: boolean) => (k: Kit, 
   if (lod < 2) { for (const [y, d, g] of [[H, 14, 0.55], [y1, 9, 0.35]]) { k.rgb = [g, len, rnd()]; k.uvMap = (q, v) => [q / len, (y - v) / d]; k.wall('streak', 0, len, y - d, y, 0.006); k.rgb = null; k.uvMap = null; } }
   // the news band
   paint(BLACK, 1); k.box('roofkit', -0.3, len + 0.3, Z0, Z1, 0, 0.45, ['back'], 1, 0.7); paint([0.4, 0.4, 0.4], 0.9); for (const y of [Z0, Z1 - 0.1]) k.box('roofkit', -0.32, len + 0.32, y, y + 0.1, 0, 0.5, ['back']);
-  paint([1.5, 0.95, 0.28], 1); if (lod === 2) k.wall('globe', 0.5, len - 0.5, Z0 + 0.75, Z0 + 1.2, 0.46); else say(k, 'globe', NEWS[fi % NEWS.length], len / 2, Z0 + 0.5, 0.46, 1.0, 0.13, Math.min(1, (len - 1) / 21));
+  paint([1.5, 0.95, 0.28], 1); if (lod === 2) k.wall('globe', 0.5, len - 0.5, Z0 + 0.75, Z0 + 1.2, 0.46); else say(k, 'globe', NEWS[fi % NEWS.length], len / 2, Z0 + 0.5, 0.46, 1.0, 0.13, Math.min(1, (len - 1) / strokeWidth(NEWS[fi % NEWS.length], 1.0)));
+  // the giant sign on the panel over 42nd St: four lines of bulbs on black, a running border (narrative's giantsign.confused_ed; it stands still for now)
+  if (crownName && fi === faces.length - 1) { const a = 0.7, b = len - 0.7, y0 = G + 0.35, y1 = Z0 - 0.35; paint([0.02, 0.022, 0.028], 1); k.box('roofkit', a, b, y0, y1, 0, 0.35, ['back'], 1, 0.7); paint([0.4, 0.4, 0.4], 0.8); for (const [p, q, v, w] of [[a, b, y0, y0 + 0.12], [a, b, y1 - 0.12, y1], [a, a + 0.12, y0, y1], [b - 0.12, b, y0, y1]]) k.wall('roofkit', p, q, v, w, 0.36);
+    for (const y of [y0 + 0.35, y1 - 0.35]) bulbs(k, a + 0.3, b - 0.3, y, 0.37, lod ? 0.42 : 0.32, 0.08, lod); const c = len / 2, room = b - a - 1.4; for (const [l, y, h, col] of [['CONFUSED EDISON', 9.05, 2.1, [1.5, 1.05, 0.3]], ['USE LESS POWER', 6.45, 1.6, [1.3, 1.25, 1.15]]] as [string, number, number, V3][]) { paint(col, 1); if (lod === 2) k.wall('globe', c - room / 2, c + room / 2, y + h * 0.3, y + h * 0.7, 0.37); else say(k, 'globe', l, c, y, 0.37, h, h * 0.13, Math.min(1, room / strokeWidth(l, h))); } }
   paint(MARBLE, 1); k.box('limestone_smooth', -0.02, len + 0.02, H - 0.3, H, -0.4, 0.1, ['bottom', 'back']);
-  if (crownName) { paint([1.15, 1.12, 1.02], 1); const h = Math.min(1.7, len * 0.082); letters(k, 'globe', 'AMALGAMATED', len / 2, H - 4.4, 0.08, h, 0.2, lod, 0.1); }
+  if (crownName) { paint([1.15, 1.12, 1.02], 1); const h = Math.min(1.7, len * 0.1); letters(k, 'globe', 'APPALLED', len / 2, H - 4.4, 0.08, h, 0.2, lod, 0.1); }
   k.resetState();
 });
-const tower = (id: string, gameId: number, faces: [P2, P2][], H: number, name: boolean, lots: BuildingSpec['lots']): BuildingSpec => ({ id, name: 'Amalgamated Chemical Tower', address: '1475 Broadway', gameId, bbox: bboxOf(faces.flat()), collapse: 'faces', floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, reveal: 0.3, seat: [[-593.73, -1563.25], [-574.65, -1563.07], [-592.65, -1605.91], [-585.98, -1605.85]], ownSigns: true, tint: { limestone_smooth: MARBLE, shopfront: [0.5, 0.5, 0.55] }, faces: faces.map(([a, b]) => ({ a, b, kind: 'street' as const })), lots, build: chemical(faces, H, name) });
+const tower = (id: string, gameId: number, faces: [P2, P2][], H: number, name: boolean, lots: BuildingSpec['lots']): BuildingSpec => ({ id, name: 'Appalled Chemical Tower', address: '1475 Broadway', gameId, bbox: bboxOf(faces.flat()), collapse: 'faces', floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, reveal: 0.3, seat: [[-593.73, -1563.25], [-574.65, -1563.07], [-592.65, -1605.91], [-585.98, -1605.85]], ownSigns: true, tint: { limestone_smooth: MARBLE, shopfront: [0.5, 0.5, 0.55] }, faces: faces.map(([a, b]) => ({ a, b, kind: 'street' as const })), lots, build: chemical(faces, H, name) });
 parts.push(
   tower('chemical_tower', 4152, [[[-574.65, -1563.07], [-580.09, -1583.44]], [[-592.76, -1582.54], [-593.73, -1563.25]], [[-593.73, -1563.25], [-574.65, -1563.07]]], 110.6, true, [{ a: [-580.09, -1583.44], b: [-592.76, -1582.54], from: 80 }]),
   tower('chemical_north', 4153, [[[-580.09, -1583.44], [-585.98, -1605.85]], [[-585.98, -1605.85], [-592.65, -1605.91]], [[-592.65, -1605.91], [-592.76, -1582.54]]], 80, false, []),
