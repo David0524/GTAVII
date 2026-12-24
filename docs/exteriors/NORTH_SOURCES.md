@@ -10,6 +10,9 @@ For research 1 and 2 (docs/briefs/BUILDING_RESEARCH.md). 140 buildings with a fr
 
 Links, dates and what was taken from each: docs/refs/exteriors.md, section "42nd Street, Bryant Park, Grand Central". Heights that differ from the map, each with its certainty: north_massing.json. Shop names are narrative's.
 
+## Built from a research record
+- Block 1277, Madison to Vanderbilt (486, 485, 900007, 900008), 24 December: outlines and heights from the city's records, fronts from the photographs in the record of research 1 (B on 42nd Street, C on 43rd). Not final: the picture beside the photograph is still to come. Shops are invented.
+
 ## Where I would look first
 1. The southwest corner of 42nd and Eighth (map id 3842): the 1979 wing goes; what stood there in 1974 I searched for twice and did not find.
 2. The empty corner of Broadway and 42nd (6140 to 6142): invented. The map lost what stood there with the tower of 2000.
