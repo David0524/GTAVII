@@ -65,7 +65,7 @@ export class Windblown {
     const S = this.segs; for (let tries = 0; tries < 30; tries++) {
       const k = Math.floor(r() * (S.length / 5)) * 5, L = Math.hypot(S[k + 2] - S[k], S[k + 3] - S[k + 1]), dx = (S[k + 2] - S[k]) / L, dz = (S[k + 3] - S[k + 1]) / L;
       const s0 = (eye.x - S[k]) * dx + (eye.z - S[k + 1]) * dz, off = Math.abs(-(eye.x - S[k]) * dz + (eye.z - S[k + 1]) * dx); if (off > REACH || s0 < -REACH || s0 > L + REACH) continue;
-      const s = Math.max(0, Math.min(L, s0 + (r() * 2 - 1) * REACH)), side = (r() * 2 - 1) * (S[k + 4] * 0.5 + 2.2), x = S[k] + dx * s - dz * side, z = S[k + 1] + dz * s + dx * side, d = Math.hypot(x - eye.x, z - eye.z); if (d > REACH || (!anywhere && d < REACH * 0.55)) continue;
+      const s = Math.max(0, Math.min(L, s0 + (r() * 2 - 1) * REACH)), gutter = r() < 0.7, /* most lie where the wind leaves them, along the kerb */ side = gutter ? (r() < 0.5 ? -1 : 1) * (S[k + 4] * 0.5 - 0.15 - 0.9 * r() * r()) : (r() * 2 - 1) * (S[k + 4] * 0.5 + 2.2), x = S[k] + dx * s - dz * side, z = S[k + 1] + dz * s + dx * side, d = Math.hypot(x - eye.x, z - eye.z); if (d > REACH || (!anywhere && d < REACH * 0.55)) continue;
       Object.assign(p, { x, z, y: heightAt(x, z) + 0.02, dx, dz, v: 0, vy: 0, side, roll: 0, yaw: r() * 6.28 }); return;
     }
     p.x = 1e6;
