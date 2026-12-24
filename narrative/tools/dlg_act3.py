@@ -92,6 +92,8 @@ S("dlg.m23_marcus", "M23 o2. The Arden's trunk room, next to the boiler room, ra
   (MAR, "formal", "He doesn't know it's here. Yet. Ricky's still thinking."),
   (D, "decisive", "Then we move it tonight. Claudette knows a Mrs. Baek with a steel cabinet."),
   (MAR, "formal", "Back stairs, Miss Moore. I said I hoped you'd never need them. I lied a little."))
+S("dlg.m23_platform", "M23 o7b. Herald Square station, Brannock beaten. Delphine picks up the shopping bag. Her inner voice.",
+  (D, "inner", "He'll have a car on Thirty-Second. I'll ride past it to Twenty-Third and walk back up."))
 S("dlg.m23_mi_sook", "M23 o5. Hanyang House, the back room. Mi-sook unlocks a steel cabinet behind the kimchi crocks.",
   L("l0a", MIS, "sharp", "You're soaked. And that's a nightstick bruise."),
   L("l0b", D, "breathless", "Detective Brannock missed his train. I didn't."),
@@ -133,14 +135,14 @@ S("dlg.m24_calloway", "M24 o2. (Nick.) Grand Central, the whispering arches: Nic
   L("l_refuse", N, "proud", "I came here with nothing. I'll leave my own way. Good afternoon."),
   L("l_refuse2", CAL, "cold", "Then I'll see you in a courtroom, Mr. Varelas. On the wrong side.", goto="l_end"),
   L("l_end", N, "inner", "Everybody gets paid. Today I found out what I cost."))
-S("dlg.m24_augie", "M24 o4. Carriers' garage, dispatch booth. Augie grey in the face, coughing, cigar unlit.",
+S("dlg.m24_augie", "M24 o4. Carriers' garage, dispatch booth. Augie grey in the face, coughing, cigar unlit. Then Villalba on the dispatch radio.",
   (AUG, "gruff", "Varelas. You come to my garage? You never come to my garage."),
   (N, "direct", "Augie, my friend. Lisle says you sell the Association. To him. Tell me he lies."),
   (AUG, "tired", "I'm sick, Varelas. Doctor gives me a year. Who gets my drivers? A lawyer."),
   (AUG, "bitter", "Forty years I fought the old rackets off these streets. Look what I built instead."),
   L("l4b", AUG, "gruff", "Eight thousand. What I skimmed off your coats. Take it before the lawyer gets it."),
-  (N, "honest", "Same as me, Augie. Same as all of us."))
-S("dlg.m24_villalba", "M24 o5. Villalba on the dispatch radio, too calm. Augie listening.",
+  (N, "honest", "Same as me, Augie. Same as all of us."),
+  # Villalba breaks in on the dispatch radio, too calm (one talk since 24 Dec; it was a step of its own, dlg.m24_villalba)
   (VIL, "radio", "Unit one, unit one. Mr. Lisle's office calling for Mr. Varelas. Urgent."),
   (AUG, "stunned", "How does Lisle know you're here? Hector. Hector, how does he know?"),
   (VIL, "radio", "Augie thinks it's his. Lisle thinks it's his. The trucks know whose it is."),
@@ -184,7 +186,8 @@ S("dlg.m26_rumour", "M26 o1. Night desk. Manny stayed late. Inez in the lobby wi
   (INE, "urgent", "I took his five hundred. He told me 'Leave by Tuesday. For your own good.'"),
   (INE, "firm", "Mama's at my sister's. I'm staying. I want to see his face."),
   (T, "flat", "Buildings burn, old wiring, nobody's fault. I've heard that speech."),
-  (T, "decisive", "Nobody sleeps on four tonight. Manny, keep the service door. Inez, wake the floors at two."))
+  (T, "decisive", "Nobody sleeps on four tonight. Manny, keep the service door. Inez, wake the floors at two."),
+  (T, "dry", "And I know a woman with a camera who never sleeps. She gets the corner."))
 S("dlg.m26_false_alarm", "M26 o7. (Teddy.) 02:40. Fire bells. Engines on W 31st. Tenants on the sidewalk in robes. No smoke.",
   ("npc.firefighter", "annoyed", "Who pulled the box? Somebody pulled the box. Building's fine."),
   L("l1b", ODE, "steady", "I pulled it, sir. In July I waited to be sure. Not this time."),
@@ -364,7 +367,8 @@ S("dlg.m31_count", "M31 o1. Saturday, the Arden's back table. Claudette with her
   L("l2b", D, "honest", "It's eleven hundred short. Tina's cousin. My mistake. I'll make it good.", requires={"none": ["flag.club_count_settled", "flag.tina_told_table"]}),
   L("l2c", D, "steady", "It's eleven hundred short. Tina told you why herself. The rest is all there.", requires={"all": ["flag.tina_told_table"], "none": ["flag.club_count_settled"]}),
   L("l3b", TIN, "brave", "My mistake, not Del's. I'll pay it back. Every week. You can count it.", requires={"all": ["flag.tina_stays"], "none": ["flag.club_count_settled"]}, setFlags=["flag.club_count_settled"]),
-  (RIT, "warm", "Sit down, sugar. Nobody makes a good decision standing up. Vote."))
+  (RIT, "warm", "Sit down, sugar. Nobody makes a good decision standing up. Vote."),
+  (CLA, "firm", "Not here. At the shop. I want to see the sink we're voting on."))
 S("dlg.m31_twenty", "M31 o2a. The sidewalk outside the shop, W 37th. Lonnie and two of his men in the doorway; then the club comes round the corner behind Delphine.",
   (LON, "smug", "Del, baby. Nobody signs a lease on my avenue without me."),
   (CLA, "steady", "Twenty of us, Lonnie. You always wanted to know who's in the club. Count."),

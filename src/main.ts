@@ -350,6 +350,8 @@ async function main() {
   const castBodies = createCastBodies(() => (gp?.g ?? null) as never, (id) => missions?.castDied(id, speakerName(id)));
   /** released companions walking away; disposed once > 25 m off and out of frame (or after 30 s) */
   const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number; down?: boolean }[] = [];
+  /** somebody comes into the world anew: whoever of that name is still walking away is taken out first */
+  const noTwin = (castId: string) => { for (let i = leaving.length - 1; i >= 0; i--) if (leaving[i].ch.object.name.startsWith(`character:${castId}:`)) { const w = leaving.splice(i, 1)[0]; w.ch.object.removeFromParent(); w.ch.dispose(); } };
   const leaveV = new THREE.Vector3();
   /** their cast ids, newest first (route call-outs are spoken by the passenger) */
   const companionCast: string[] = [];
@@ -1280,7 +1282,7 @@ async function main() {
   const carSeats = new Map<string, { car: string; seat: 'driver' | 'passenger' }>();
   const castStage = createCastStage({
     ready: () => !!chars,
-    spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
+    spawn: (who, signal) => (noTwin(who), who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
     bind: (who, ch) => castBodies.add(who, ch),
     // a room of a bigger building has only its own slots and doors: the street door of the Corwin is not on its 11th floor
     slots: (room, cell) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => (cell ? interiors?.inside(s.x, s.y + 0.1, s.z)?.cell === cell : inRoom(room, s))) as never,
@@ -1294,6 +1296,7 @@ async function main() {
     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
     seat: (who) => { const q = carSeats.get(who), at = q ? driving?.scenePose(q.car, q.seat) : null; return at ? { at, clip: q!.seat === 'driver' ? 'drive' : 'sit' } : null; },
     street,
+    phone: (x, z) => (gp?.g as unknown as { phones?: { nearest(x: number, z: number, r: number): { x: number; z: number } | null } } | undefined)?.phones?.nearest(x, z, 30) ?? null,
     benches: () => parks.benches, lamps: () => outdoorLamps, crossing: (x, z) => !!sim?.nearestIntersections(x, z, 6, 1).length,
   });
   /** the man a mission has the player chasing, for gameplay's tackle */
@@ -1830,7 +1833,7 @@ async function main() {
           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
           rec.shown = performance.now();
           // a Retry on the spot: the one it let go of may still be walking away in the picture, and there would be two of him
-          for (let i = leaving.length - 1; i >= 0; i--) if (leaving[i].ch.object.name.startsWith(`character:${castId}:`)) { const w = leaving.splice(i, 1)[0]; w.ch.object.removeFromParent(); w.ch.dispose(); }
+          noTwin(castId);
           const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
           c = { ch, vx: 0, vz: 0, cast: castBodies.add(castId, ch) }; companions.push(c);
         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
@@ -1842,12 +1845,13 @@ async function main() {
         const ac = new AbortController(); let ch: Spawned | null = null, tick = 0, cast: CastHandle | null = null;
         castBody(castId, 7, ac.signal).then((c) => {
           if (ac.signal.aborted) { c.object.removeFromParent(); c.dispose(); return; }
-          ch = c; c.object.position.set(x, y, z); cast = castBodies.add(castId, c);
+          noTwin(castId); ch = c; c.object.position.set(x, y, z); cast = castBodies.add(castId, c);
           // he turns to the player who comes up to him (a body stands the way its heading says, 0 until told: Mayhew looked down the street)
           const toHim = () => Math.atan2(player.pos.x - x, player.pos.z - z); c.teleport(x, y, z, toHim()); let yaw = toHim();
           tick = window.setInterval(() => { if (Math.hypot(player.pos.x - x, player.pos.z - z) < 12) yaw = toHim(); c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' }); c.update(0.1); }, 100);
         }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });
-        return () => { ac.abort(); clearInterval(tick); cast?.release(); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
+        // let go of, he walks off like a companion (Mayhew was gone from the Corwin's door with his last line still on the screen, M10)
+        return () => { ac.abort(); clearInterval(tick); if (ch) leaving.push({ ch, t: 0, down: cast?.down }); cast?.release(); };
       },
     });
     // the objective before a scene gets it ready (UI prepareScene), so the cut has nothing left to load
@@ -2349,7 +2353,9 @@ async function main() {
     });
     for (let i = leaving.length - 1; i >= 0; i--) guard.run('companions', () => {
       const c = leaving[i], o = c.ch.object.position; c.t += dt;
-      if (c.dx === undefined) { const ax = o.x - player.pos.x, az = o.z - player.pos.z, l = Math.hypot(ax, az) || 1; c.dx = ax / l; c.dz = az / l; } // straight away from the lead
+      if (c.dx === undefined) { const ax = o.x - player.pos.x, az = o.z - player.pos.z, base = Math.atan2(ax, az);
+        // away from the lead, but along the front of the house and not into it (a giver stands with his back to his door)
+        const way = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.6, -2.6].map((k) => base + k).find((a) => physics.ray(o.x, o.y + 0.9, o.z, Math.sin(a), 0, Math.cos(a), 12, player.collider) === null) ?? base; c.dx = Math.sin(way); c.dz = Math.cos(way); }
       const sp = c.down ? 0 : 1.4; o.x += c.dx! * sp * dt; o.z += c.dz! * sp * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
       if (!c.down) c.ch.setLocomotion({ velocity: [c.dx! * sp, 0, c.dz! * sp], grounded: true, heading: Math.atan2(c.dx!, c.dz!), mode: 'walk' }); c.ch.update(dt);
       const far = Math.hypot(o.x - player.pos.x, o.z - player.pos.z) > 25;

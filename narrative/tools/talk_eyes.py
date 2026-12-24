@@ -37,9 +37,9 @@ m22_crowd: delphine rita phone rita delphine
 m22_lobby_deals: nick nick nick nick nora self
 m22_lobby_radio: all all teddy teddy teddy
 m23_token_booth: token delphine self delphine self
-m24_villalba: nick hector nick augie
+m24_augie: nick augie nick nick nick augie nick hector nick augie
 m26_false_alarm: all firefighter all teddy teddy phone delphine
-m26_rumour: teddy teddy teddy manny all
+m26_rumour: teddy teddy teddy manny all manny
 m27_wurtz_club: delphine delphine dennis delphine dennis delphine dennis delphine rita
 m28_lobby: teddy teddy teddy teddy all
 m28_operators: self delphine delphine carmen delphine
@@ -47,7 +47,7 @@ m28_owner: odessa nick odessa nick odessa nick odessa nick all
 m28_walk_b: all teddy teddy teddy teddy odessa
 m29_handover: teddy ruth teddy teddy odessa nora odessa all teddy howard teddy gus teddy
 m30_baeks: nick nick jung nick nick
-m31_count: delphine claudette claudette claudette claudette delphine
+m31_count: delphine claudette claudette claudette claudette delphine rita
 m31_twenty: delphine lonnie_gage lonnie_gage claudette
 m32_call: nick nick nick nick nick nick eleni nick nick teddy
 m32_prow: all all nick all all all all teddy nick teddy teddy teddy all all all all all all all nick nick nick nick all all all all all delphine all

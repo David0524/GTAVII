@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_projectionist_2",
+  "context": "The Velvet Moon at midnight, the screen dark. Mrs. Cho has found her husband's film already.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.lou_ferraro",
+      "emotion": "warm",
+      "text": "I'm saving the picture for Mrs. Cho. You get the coffee. It's from Tuesday."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.lou_ferraro",
+      "emotion": "wistful",
+      "text": "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.lou_ferraro",
+      "emotion": "gentle",
+      "text": "Your reel goes in the can beside Harold's. Nobody loses them again."
+    }
+  ]
+}

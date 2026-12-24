@@ -2015,6 +2015,17 @@
     {
       "mission": "mission.shoebox",
       "number": 23,
+      "objective": "o7b",
+      "script": "dlg.m23_platform",
+      "lead": "char.delphine_moore",
+      "place": "interior.herald_sq_station",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.shoebox",
+      "number": 23,
       "objective": "o10",
       "script": "dlg.m23_mi_sook",
       "lead": "char.delphine_moore",
@@ -2096,23 +2107,6 @@
           "slot": "dispatcher",
           "pose": "stand",
           "faces": "player"
-        }
-      ]
-    },
-    {
-      "mission": "mission.flip",
-      "number": 24,
-      "objective": "o5",
-      "script": "dlg.m24_villalba",
-      "lead": "char.nick_varelas",
-      "place": "interior.carriers_garage",
-      "mode": "live",
-      "people": [
-        {
-          "who": "char.augie_lomax",
-          "slot": "dispatcher",
-          "pose": "stand",
-          "faces": "the radio"
         }
       ],
       "offstage": [
@@ -2754,6 +2748,21 @@
       "offstage": [
         "char.harold_cho",
         "char.pier17_detective"
+      ]
+    },
+    {
+      "mission": "mission.side_projectionist",
+      "objective": "o7",
+      "script": "dlg.side_projectionist_2",
+      "place": "interior.velvet_moon_auditorium",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.lou_ferraro",
+          "slot": "house_lou",
+          "pose": "stand",
+          "faces": "player"
+        }
       ]
     },
     {

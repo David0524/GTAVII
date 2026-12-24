@@ -13,6 +13,8 @@ DROP = {  # the player is already there
  "sully_weekly": ["o1"], "tar_beach": ["o2", "o4"], "telegrams": ["o2"], "three_am_phone": ["o1"], "vendor_tipsters": ["o1"], "vito_again": ["o1"],
  "wanted_1971": ["o2"], "water_tank_radio": ["o1", "o3"]}
 SET = {
+ ("projectionist", "o5"): {"text": "Lou's house at midnight, Velvet Moon"},
+ ("projectionist", "o6"): {"when": {"notFlag": "flag.harold_on_screen"}},
  ("bulldog_scoop", "o3"): {"text": "Stand one, W 36th & 7th", "to": "W 36th St & 7th Ave"},
  ("caption", "o1"): {"text": "Meet the cartoonist, 43rd & Sixth"},
  ("club_ious", "o2"): {"text": "The Penn Station lockers, Eighth Ave"},
@@ -51,7 +53,8 @@ ADD = {  # a last word for the jobs that stopped without one (24 Dec)
  "club_crisis": [_T("o5", "Talk to Rita at the club table", "dlg.side_club_crisis_3", "loc.penn_south_delphine")],
  "wanted_1971": [_T("o5", "Look at the painted-over wall", "dlg.side_wanted_1971_3", "W 33rd St & 8th Ave")],
  "wrong_bag": [_T("o5", "Give the bowler his shirts", "dlg.enc_wrong_bag_3", "W 22nd St & 10th Ave")],
- "buyers_banquet": [_T("o6", "Talk to Eleni in the ballroom", "dlg.side_buyers_banquet_4", "interior.pennsylvania_ballroom")]}
+ "buyers_banquet": [_T("o6", "Talk to Eleni in the ballroom", "dlg.side_buyers_banquet_4", "interior.pennsylvania_ballroom")],
+ "projectionist": [{**_T("o7", "Talk to Lou in the Velvet Moon", "dlg.side_projectionist_2", "interior.velvet_moon_auditorium"), "when": {"flag": "flag.harold_on_screen"}}]}
 START = {"runaway_cab": "W 31st St & 10th Ave"}
 
 def main():
