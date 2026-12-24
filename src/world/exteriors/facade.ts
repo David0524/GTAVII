@@ -1083,7 +1083,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     k.grime = 1; k.wall('shadow', e, L - e, open.length ? hS : foot, top, d);
     if (open.length) { let s = e; for (const [o0, o1] of open) { k.wall('shadow', s, o0, foot, hS, d); s = o1; } k.wall('shadow', s, L - e, foot, hS, d); }
     if (party) continue;
-    k.box('shadow', 0, L, floorsTop + spec.cornice.h * 0.5, yc, D, spec.cornice.proj, ['left', 'right', 'back']);
+    if (spec.cornice.proj >= 0.25) k.box('shadow', 0, L, floorsTop + spec.cornice.h * 0.5, yc, D, spec.cornice.proj, ['left', 'right', 'back']); // (a coping a hand deep throws no shadow one sees; it was three quarters of a loft's casters)
     if (spec.mansard) k.strip('shadow', [[0, yc, 0], [L, yc, 0]], [[face.hipA ? spec.mansard.inset : 0, yc + spec.mansard.h, -spec.mansard.inset], [face.hipB ? L - spec.mansard.inset : L, yc + spec.mansard.h, -spec.mansard.inset]]);
     if (face.fireEscape) {
       const margin = face.margin ?? 0.8, span = L - margin - (face.marginB ?? margin), n = Math.max(1, Math.round(span / (face.bay ?? 3.7))), bw = span / n, levels: number[] = []; let yy = 0;
