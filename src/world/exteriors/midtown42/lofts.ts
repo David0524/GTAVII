@@ -19,7 +19,7 @@ const built = LOFTS.map((part) => {
   const [id, h] = part, row = [...NORTH_ROWS_2, ...NORTH_ROWS_3].find((r) => r.id === id)!, n = ORDER.indexOf(id), [wall, tint, stone] = LOOKS[n % 8], q = Math.round(((id * 0.618) % 1) * 10) / 10, storey = 3.65 + q * 0.5, bay = 2.55 + ((id * 0.367) % 1) * 1.0;
   const base: FloorSpec[] = [{ kind: q < 0.6 ? 'arched' : 'paired', h: 4.6 + q, mat: stone, trim: LS, w: q < 0.6 ? 2.2 : 1.2, sill: 0.6, head: 4 + q, surround: false, courseAbove: 0.35 }, ...(h > 50 ? [{ kind: 'paired', h: storey, mat: stone, trim: LS, w: 1.05, sill: 0.8, head: storey - 0.7, surround: false, courseAbove: 0.3 } as FloorSpec] : [])];
   const longest = Math.max(...row.faces.map((f) => Math.hypot(f[2] - f[0], f[3] - f[1])));
-  return tower({ id: `loft${id}`, name: row.address || `Loft ${id}`, address: row.address, parts: [part], gameId: id, storey, bay, wall, tint, seed: id, base, deep: true, crown: 0.7 + q * 0.7, blank: 'brick_soot',
+  return tower({ id: `loft${id}`, name: row.address || `Loft ${id}`, address: row.address, parts: [part], gameId: id, storey, bay, wall, tint, seed: id, base, deep: true, crown: 0.7 + q * 0.7, blank: 'brick', side: [0.72 + q * 0.2, 0.86 + q * 0.12, 0.92 + q * 0.1],
     fronts: row.faces.filter((f) => Math.hypot(f[2] - f[0], f[3] - f[1]) > 2 || longest < 4).map((f): [number, number, number, number, [number, number, number][]] => [f[0], f[1], f[2], f[3], f[4] as [number, number, number][]]) });
 });
 export const LOFT_IDS = new Set(LOFTS.map((p) => p[0]));

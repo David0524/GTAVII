@@ -16,12 +16,12 @@ const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id 
 
 /** street faces with their doors [s, width, shop kind], as rowdata.ts gives them for these ids */
 type Front = [number, number, number, number, [number, number, number][]];
-export interface Tower { id: string; name: string; address: string; parts: TowerPart[]; gameId: number; storey: number; bay: number; wall: MatKey; tint: V3; seed: number; fronts: Front[]; min?: number; /** storeys with real openings between the shops and the shaft, on the fronts */ base?: FloorSpec[]; /** the shaft's panes in real recesses (MassSpec.deep) */ deep?: boolean; crown?: number; blank?: MatKey }
+export interface Tower { id: string; name: string; address: string; parts: TowerPart[]; gameId: number; storey: number; bay: number; wall: MatKey; tint: V3; seed: number; fronts: Front[]; min?: number; /** storeys with real openings between the shops and the shaft, on the fronts */ base?: FloorSpec[]; /** the shaft's panes in real recesses (MassSpec.deep) */ deep?: boolean; crown?: number; blank?: MatKey; /** the bare walls' own tint, when the fronts aren't of the same brick */ side?: V3 }
 const SHOP = 5.6;
 export function tower(t: Tower): BuildingSpec[] {
   const masses: Mass[] = t.parts.map(([, h, ring]) => ({ h, ring, kind: 'deco' })), pts = t.parts.flatMap(([, , r]) => r), own = t.parts.find((p) => p[0] === t.gameId)![2];
   const bbox: BuildingSpec['bbox'] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
-  const walls = masses.flatMap((m) => massWalls(masses, m)), common = { name: t.name, address: t.address, gameId: t.gameId, bbox, collapse: 'faces' as const, seat: own, blades: [], reveal: 0.24, heads: 'lintel' as const, tint: { [t.wall]: t.tint, limestone_smooth: [0.72, 0.7, 0.68] as V3, shopfront: [0.7, 0.55, 0.5] as V3 } };
+  const walls = masses.flatMap((m) => massWalls(masses, m)), common = { name: t.name, address: t.address, gameId: t.gameId, bbox, collapse: 'faces' as const, seat: own, blades: [], reveal: 0.24, heads: 'lintel' as const, tint: { ...(t.side && t.blank ? { [t.blank]: t.side } : {}), [t.wall]: t.tint, limestone_smooth: [0.72, 0.7, 0.68] as V3, shopfront: [0.7, 0.55, 0.5] as V3 } };
   return [
     { ...common, id: t.id, floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: Math.max(...masses.map((m) => m.h)), faces: walls.map(({ a, b }): FaceSpec => ({ a, b, kind: 'street' })),
       mass: { deep: t.deep, crown: t.crown, blank: t.blank, masses, storey: t.storey, bay: t.bay, seed: t.seed, wall: t.wall, above: SHOP + (t.base ?? []).reduce((n, f) => n + f.h, 0), fronts: t.fronts.map(([a, b, c, d]) => [[a, b], [c, d]] as [P2, P2]) } },
