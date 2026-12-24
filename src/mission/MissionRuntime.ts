@@ -571,11 +571,13 @@ export class MissionRuntime {
     }
     return best;
   }
+  /** a story job begins: the side job that is open steps back, says so, and can be taken up again */
+  private sideLater() { if (this.active && !isMain(this.active.def)) { this.host.notify(`${this.active.def.title}: later`); this.abandon(); } }
   talk(missionId: string) {
     const m = this.missions.get(missionId); if (!m || this.status(m.id) !== 'available') return;
     // a small thing of the street that began on the way (a cart on fire by the Corwin): he has walked up to somebody of the story and wants to talk. The
     // prompt was there and the key did nothing (M14)
-    if (this.active && this.active.def.kind === 'side' && m.kind !== 'side') { this.host.notify(`${this.active.def.title}: later`); this.abandon(); }
+    if (isMain(m)) this.sideLater();
     if (!this.active) this.begin(m);
   }
 
@@ -604,13 +606,14 @@ export class MissionRuntime {
   /** Each frame (cheap; the availability scan runs twice a second). */
   update(dt: number) {
     const p = this.host.player();
-    if (this.active) { this.tick(dt, p); return; }
+    // an open side job never keeps the story from beginning (oversight; M11 and M12: nobody stood at the door while a cart burned round the corner)
+    if (this.active) { this.tick(dt, p); if (!this.active || isMain(this.active.def) || this.active.busy) return; }
+    const side = !!this.active;
     this.askedT = Math.max(0, this.askedT - dt);
     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
-    if (this.resumeSaved()) return;
-    this.syncAct();
-    if (this.resumeSaved()) return;
+    if (!side) { if (this.resumeSaved()) return; this.syncAct(); if (this.resumeSaved()) return; }
     for (const was of [...this.missions.values()]) {
+      if (side && !isMain(was)) continue;
       const m = this.freshShift(was), st = this.status(m.id);
       if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
       const at = m.start.type === 'phone' ? (st === 'available' ? this.host.nearestPhone?.(p.x, p.z, 25) ?? null : null) : this.where(m.start.at ?? m.start.marker);
@@ -639,8 +642,8 @@ export class MissionRuntime {
           const now = this.absMinute(); if (now - this.rangAt >= 30) { this.rangAt = now; this.host.notify('A payphone is ringing'); }
         }
         else if (giver && d > 2) { giver.x = at.x; giver.z = at.z; }
-      } else if (m.start.type === 'auto' && d < 40) { if (!held && !(m.kind === 'side' && (this.askedT > 0 || this.mainTalkNear(at, 40)))) { this.begin(m); return; } }
-      else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held) { this.begin(m); return; } }
+      } else if (m.start.type === 'auto' && d < 40) { if (!held && !(m.kind === 'side' && (this.askedT > 0 || this.mainTalkNear(at, 40)))) { this.sideLater(); this.begin(m); return; } }
+      else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held) { this.sideLater(); this.begin(m); return; } }
     }
   }
 
