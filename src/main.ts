@@ -35,7 +35,7 @@ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './en
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
 import { followStep } from './engine/companionFollow';
 import { npcSeed } from './engine/npcSeed';
-import { arrivalYaw, carTalk, frameSide, inFull, phoneSide } from './engine/sceneFrame';
+import { arrivalYaw, carTalk, firstPole, frameSide, inFull, phoneSide } from './engine/sceneFrame';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
@@ -1529,11 +1529,14 @@ async function main() {
         const base = gameplayTouch(gp.g as never, (x, y, z) => host.project!(x, y, z));
         // gameplay's own context, kept before Object.assign below replaces base.context with the engine-first one (calling
         // base.context() from inside the override recursed: no touch context button at all, board 17)
-        const gpContextOf = base.context.bind(base);
+        // while people of the story talk with him: no "Say hello / Mouth off" to a passer-by over their words, no "Go in"; only what cannot wait
+        const inScene = () => !!missions?.active?.busy, URGENT = new Set(['surrender', 'payOff', 'holdOn']);
+        const gpContextOf = (): ReturnType<typeof base.context> => { const c = base.context(); return c && inScene() && !URGENT.has((c as { kind: string }).kind) ? null : c; };
         touchHost = Object.assign(base, {
           photoReady: () => !!gp?.g.photoReady(), takePhoto: () => { gp?.g.takePhoto(); },
           // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
           doContext: ((d: unknown) => {
+            if (inScene() && !gpContextOf()) return;
             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
             // a car nearby used to win the one touch button over gameplay's verb (a payphone by a parked car opened the
             // car door, board 17); gameplay's context ranks its own verbs (enterVehicle included) and goes first
@@ -1542,7 +1545,7 @@ async function main() {
             gameplayDoContext(d);
           }) as typeof base.doContext,
           // the touch context button and its label: the engine's use-slot prompt first (shop door, elevator, bed), else gameplay's
-          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot && elevPrompt !== 'Shop' ? 'Go in' : elevPrompt } : gpContextOf())) as typeof base.context,
+          context: (() => (elevPrompt && !driving?.driving && !inScene() ? { kind: 'use', label: shopSpot && elevPrompt !== 'Shop' ? 'Go in' : elevPrompt } : gpContextOf())) as typeof base.context,
           stealthy: () => !!g.stealth?.active || player.crouched,
           crouch: () => { player.crouched = !player.crouched; },
           crouched: () => player.crouched,
@@ -1821,7 +1824,12 @@ async function main() {
     const key = `${a!.def.id}#${a!.idx}`; if (desk.key !== key) { desk.key = key; desk.at = castStage.deskAt(room); }
     return desk.at && Math.hypot(desk.at.x - player.pos.x, desk.at.z - player.pos.z) < 4 ? desk.at : null;
   };
-  const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider);
+  const nearPoles = { x: 1e9, z: 1e9, list: [] as { x: number; z: number; r: number }[] };
+  /** poles count too, though the lens may pass them: Tina stood behind the signal post for her whole scene (M17) */
+  const aroundHim = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => {
+    if (Math.hypot(player.pos.x - nearPoles.x, player.pos.z - nearPoles.z) > 2) Object.assign(nearPoles, { x: player.pos.x, z: player.pos.z, list: thingsOnSidewalk().filter((q) => Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 14) });
+    return firstPole(nearPoles.list, x, z, ax, az, physics.ray(x, y, z, ax, ay, az, len, player.collider), len);
+  };
   /** A scene on a fixed telephone ("Answer the desk phone"): he steps up to it, takes the receiver, and has it at his ear until the scene is over. */
   type Caller = { act?(n: string): void; stopAct?(n: string): void; attachProp?(id: string | null, bone?: string, offset?: readonly number[], rot?: readonly number[]): unknown };
   const call = { key: '', at: null as { x: number; y: number; z: number } | null, t: 0, who: null as Caller | null };
