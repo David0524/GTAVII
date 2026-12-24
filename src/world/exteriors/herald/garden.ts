@@ -15,7 +15,7 @@ type P2 = [number, number]; type V3 = [number, number, number];
 export const DRUM = { x: -788.8, z: -744.4, r: 64.4, rim: 46, roof: 40.5 };
 /** The drum from a photograph of it (docs/refs/exteriors.md): thirty bays of brown exposed-aggregate concrete, each three units wide with fine pale
  *  ribs, standing proud of paler recessed strips; a dark gap under the pale ring. The blocks round it are pale gray concrete in flat frames */
-const CONC: MatKey = 'roofkit', TAN: V3 = [0.38, 0.345, 0.295], BROWN: V3 = [0.235, 0.165, 0.105], RIB: V3 = [0.4, 0.335, 0.245], CAPST: V3 = [0.52, 0.5, 0.46], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
+const CONC: MatKey = 'roofkit', TAN: V3 = [0.38, 0.345, 0.295], BROWN: V3 = [0.2, 0.15, 0.108], RIB: V3 = [0.4, 0.335, 0.245], CAPST: V3 = [0.52, 0.5, 0.46], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
 /** one cast unit: nearly the same as its neighbors, as poured from one mold */
 const cast = (c: V3, g = 1): V3 => { const v = (0.95 + rnd() * 0.1) * g, w = (rnd() - 0.5) * 0.04; return [c[0] * v * (1 + w), c[1] * v, c[2] * v * (1 - w)]; };
 /** panels side by side and one over another, their joints, and the ribs on them */
