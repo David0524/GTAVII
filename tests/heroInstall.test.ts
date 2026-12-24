@@ -158,3 +158,13 @@ test('after a street is left, the drawn set stands until the new one has been se
   near.add('d'); await frame(1); assert.equal(runs(old), 3, 'B is drawn by the old set at once'); assert.equal(t.sets().length, 2);
   t.whole.add(t.sets().find((s) => s !== old)!); await frame(2); assert.equal(t.sets().length, 1); assert.notEqual(t.sets()[0], old); assert.equal(runs(t.sets()[0]), 3);
 });
+
+test('a set without anybody new gives way at once, also while part of it is in view', async () => {
+  const t = setup(true), near = new Set(['c', 'd']), frame = async (n: number) => { for (let i = 0; i < n; i++) { t.h.update((k) => near.has(k), { x: 1e4, z: 1e4 }); await soon(); } };
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.h.chunkFull('d', [B]); reply(result(B)); await frame(2);
+  for (let i = 0; i < 3; i++) { for (const s of t.sets()) t.whole.add(s); await frame(2); }
+  const old = t.sets()[0]; near.delete('c'); t.h.chunkGone('c'); await frame(3); assert.equal(t.sets().length, 2, 'the set without A waits, and B is in view');
+  near.add('c'); t.h.chunkFull('c', [A]); reply(result(A)); await frame(4);
+  const last = t.sets().find((s) => s !== old)!; assert.equal(t.sets().length, 2); assert.equal(runs(last), 6, 'the waiting set is now the one with A in it'); assert.ok(t.sets().includes(old));
+  t.whole.add(last); await frame(2); assert.deepEqual([...t.h.heroIds].sort(), [A, B].sort()); assert.equal(t.sets().length, 1);
+});

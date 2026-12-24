@@ -271,12 +271,12 @@ export class ExteriorHeroes {
     // (all of them gone again: nothing to wait for, and the sets behind this one must not wait either)
     const wanted = [...N.ids].some((id) => this.heroes.get(id)?.pending !== undefined);
     // (with nobody new in it the set before still stands for the rest: freed before this one had ever been drawn, whole materials were missing after a jump)
-    // Nothing of it in view, as after leaving a street: it will not be drawn, so the budget can never call it complete. The set before, which has been
-    // drawn, stands on for whoever is looked at first (swapped in unseen, the fronts were missing for two frames at first sight), and this one gives
-    // way as soon as another is asked for: it held up the fronts of a street the player came back to for 600 frames
-    if (!wanted && this.heroIds.size && this.merged && !(N.set.group.children as THREE.Mesh[]).some((o) => o.visible && o.geometry.drawRange.count > 0)) {
-      if (this.nextBuild) { this.next = null; this.host.parent.remove(N.set.group); this.free(N.set.group); N.done(); }
-      return;
+    // Nobody new in it, as after leaving a street: the set before, which has been drawn, stands on for all of them, and this one gives way as soon as
+    // another is asked for. It used to hold up the fronts of a street the player came back to, for as long as 600 frames when nothing of it was in view
+    // (it is never drawn then, so the budget cannot call it complete). Not swapped in unseen: fronts were missing for two frames at first sight
+    if (!wanted && this.heroIds.size && this.merged) {
+      if (this.nextBuild) { this.next = null; this.host.parent.remove(N.set.group); this.free(N.set.group); N.done(); return; }
+      if (!(N.set.group.children as THREE.Mesh[]).some((o) => o.visible && o.geometry.drawRange.count > 0)) return;
     }
     if ((wanted || this.heroIds.size) && !this.host.shown!(N.set.group) && ++N.frames < 600) return;
     this.next = null; this.swap(N.set);
