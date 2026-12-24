@@ -25,5 +25,18 @@ test('no prompt while somebody of the story speaks to him', () => {
 test('fists knock a man out and do not kill him: no homicide after the vault fight (M14), nor in M1', () => {
   const r = rig(); r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 3], 0); const a = [...r.g.ai.agents.values()][0], seen: string[] = [], crime = r.g.crime.bind(r.g);
   r.g.crime = ((k: string, o: never) => { seen.push(k); return crime(k as never, o); }) as never; const hit = (n: number) => { for (let i = 0; i < n; i++) (r.g.melee as unknown as { emit(k: string, e: object): void }).emit('hit', { attacker: r.g.suspect()!.id, target: a.id, damage: 30, region: 'torso', kind: 'light', blocked: false, counter: false, push: [0, 1] }); };
-  hit(12); assert.equal(a.alive, true); assert.equal(a.knockedOut, true); assert.ok(seen.length && seen.every((k) => k === 'assault'), seen.join()); r.step(1); assert.equal(r.g.combatObjectiveState()?.done, true, 'the fight is won');
+  hit(12); assert.equal(a.alive, true); assert.equal(a.knockedOut, true); assert.deepEqual(seen, [], "not one crime: they came for him"); r.step(1); assert.equal(r.g.combatObjectiveState()?.done, true, 'the fight is won');
+});
+test('blows given back are no crime: the man who swung first, and the men of a story fight; whom he struck first is one', () => {
+  const r = rig(); const seen: string[] = [], crime = r.g.crime.bind(r.g), M = r.g.melee as unknown as { emit(k: string, e: object): void };
+  r.g.crime = ((k: string, o: never) => { seen.push(k); return crime(k as never, o); }) as never;
+  const me = r.g.suspect()!.id, hit = (target: string) => M.emit('hit', { attacker: me, target, damage: 1, region: 'torso', kind: 'light', blocked: false, counter: false, push: [0, 1] });
+  r.g.beginCombatObjective({ id: 'o1', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 3], 0); const a = [...r.g.ai.agents.values()][0]; hit(a.id); assert.deepEqual(seen, []);
+  (r.g as unknown as { combatObj: unknown }).combatObj = null; hit(a.id); assert.deepEqual(seen, ['assault'], 'no story fight, and he has not swung');
+  M.emit('windup', { id: a.id, kind: 'light' }); hit(a.id); assert.equal(seen.length, 2, 'he swings back at who struck him first');
+});
+test('somebody who swings at him first may be hit back', () => {
+  const r = rig(); const seen: string[] = [], M = r.g.melee as unknown as { emit(k: string, e: object): void }; r.g.crime = ((k: string) => { seen.push(k); return null; }) as never;
+  r.g.beginCombatObjective({ id: 'o1', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [0, 0, 3], 0); const a = [...r.g.ai.agents.values()][0]; (r.g as unknown as { combatObj: unknown }).combatObj = null;
+  M.emit('windup', { id: a.id, kind: 'light' }); M.emit('hit', { attacker: r.g.suspect()!.id, target: a.id, damage: 1, region: 'torso', kind: 'light', blocked: false, counter: false, push: [0, 1] }); assert.deepEqual(seen, []);
 });

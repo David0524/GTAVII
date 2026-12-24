@@ -13,7 +13,7 @@ const { formatReady } = await import('../../src/characters/format.ts'), { JOINT_
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 const DT = 1 / 60, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
 for (const ground of [false, true]) for (const V of opt('speeds', '0.8,1.05,1.3,1.6,3').split(',').map(Number)) {
   const out: string[] = [];

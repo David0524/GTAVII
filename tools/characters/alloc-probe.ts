@@ -14,7 +14,7 @@ import { formatReady } from '../../src/characters/format.ts';
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
 await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
 const args = process.argv.slice(2), N = args.includes('--n') ? +args[args.indexOf('--n') + 1] : 12;
 const peds = Array.from({ length: N }, (_, i) => { const c = new Character(body, lib, { seed: 100 + i }, { lod: 1 }); c.setGround(() => ({ y: 0 })); c.object.position.set(i * 2, 0, 0); return c; });
 let scav = 0; const obs = new PerformanceObserver((l) => { for (const e of l.getEntries()) if ((e as unknown as { detail?: { kind?: number } }).detail?.kind === 1 || (e as { kind?: number }).kind === 1) scav++; }); obs.observe({ entryTypes: ['gc'] });

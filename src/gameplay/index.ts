@@ -30,7 +30,7 @@ import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type Stor
 import { PhoneDirectory, SlipBox, CallLines, fillSlip, whyNotText, DIME_CENTS, type Slip, type CallContext, type CantCall } from './meta/phoneDirectory';
 import { RandomEvents, NEW_GAME_GRACE_MIN, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
-import { FIGHT, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
+import { BLADE, FIGHT, FAIR_START_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
@@ -282,6 +282,13 @@ export class Gameplay {
   private pendingShots: { shooter: string; ray: ShotRay }[] = [];
   private crimeSeq = 1;
   /** the last blow on each man, and the crime it belongs to */
+  /** who swung at the player before he had touched him, and whom he struck first (game time): hitting back is no crime of his */
+  private readonly swung = new Map<string, number>(); private readonly hitFirst = new Map<string, number>();
+  /** he began it: a man of a story fight does, and so does whoever swung first */
+  begunBy(id: string): boolean {
+    const a = this.ai.agents.get(id); if (!a || a.faction === 'police') return false; if (this.combatObj && !this.combatObj.done && this.combatObj.ids.includes(id)) return true;
+    const t = this.swung.get(id); return t !== undefined && this.time - t < Gameplay.BRAWL.seconds;
+  }
   private readonly beatings = new Map<string, { id: number; t: number }>();
   private lastShotsCrime = -1e9;
   private lastMenace = -1e9;
@@ -589,7 +596,7 @@ export class Gameplay {
       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
     }
     if (inHand) this.equip(inHand);
-    // a firefight the story sends him into: the gun it puts in his hand is loaded, with two cylinders to spare. (Teddy's revolver comes back to him
+    // a firefight the story sends him into: the gun it puts in his hand is loaded, with three cylinders to spare. (Teddy's revolver comes back to him
     // empty in M7 with one loose round, and he stood before three and four armed men in M14 and M18 with a gun that clicked)
     if (inHand && (o.mode === 'firefight' || o.mode === 'survive')) this.roundsFor(inHand);
     // no place of its own (the engine anchors it on the player, at street ground height): the fight starts in front of him,
@@ -600,15 +607,15 @@ export class Gameplay {
     if (exact && !onPlayer && o.mode === 'takedown') { const dx = anchor[0] - pp[0], dz = anchor[2] - pp[2], L = Math.hypot(dx, dz); yaw = Math.atan2(-dx, -dz); anchor = [anchor[0] - (dx / L) * 3, anchor[1], anchor[2] - (dz / L) * 3]; }
     else if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0, onPlayer: onPlayer && o.mode !== 'takedown' };
-    this.spawnWave();
+    this.ai.freshFight(FAIR_START_S); this.fairUntil = this.time + FAIR_START_S; this.spawnWave();
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
   }
-  /** the gun's chamber full and at least two more loads of its rounds in his pockets; what he has beyond that stays */
+  /** the gun's chamber full and at least three more loads of its rounds in his pockets; what he has beyond that stays */
   private roundsFor(weapon: string) {
     const w = this.reg.weapon(weapon), lead = this.player!.lead, full = w.magazine ?? 0; if (!full || !w.ammo) return;
     this.inv.ensure(lead).loaded.set(weapon, full); const g = this.guns.get(weapon); if (g) g.loaded = full;
-    const short = full * 2 - this.inv.reserve(lead, weapon); if (short > 0) this.inv.give(lead, w.ammo, short);
+    const short = full * 3 - this.inv.reserve(lead, weapon); if (short > 0) this.inv.give(lead, w.ammo, short);
   }
   /**
    * Spawn spots for a fight with no place of its own (anchored on the player), each with a clear line from him:
@@ -1016,6 +1023,15 @@ export class Gameplay {
   /** first-need teaching (meta/teach.ts): `teach {verb}` at the first need, `taught {verb}` at the first use */
   readonly teach = new Teach((t, e) => this.emit(t, e));
   private teachT = 0; private heatSeen = false; private playerHits = 0;
+  /** a fight of the story has just begun: he cannot be hurt yet */
+  private fairUntil = 0; private unseen = false;
+  /** seconds he is left alone when the picture comes back */
+  static BACK_S = 0.8;
+  /**
+   * The player can't see or do anything: a black screen, an elevator ride, a card, a film. Nobody hurts him then, nor in the first moment after
+   * (the movers beat Teddy from 60 to 17 behind the elevator's black). The engine sets it every frame.
+   */
+  setUnseen(on: boolean) { if (on === this.unseen) return; this.unseen = on; if (!on) { this.fairUntil = Math.max(this.fairUntil, this.time + Gameplay.BACK_S); if (this.combatObj) this.ai.freshFight(Gameplay.BACK_S); } }
   private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
   /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
   readonly archetypeCombat = new Map<string, NarrativeCombat>();
@@ -1213,6 +1229,8 @@ export class Gameplay {
     }
     this.combatObj = null;
   }
+  /** he has gone down, or is under arrest: whoever fought him lets go, and nobody waits for him where he comes to himself */
+  private fightsOver() { for (const b of this.brawls.values()) b.until = -Infinity; this.swung.clear(); for (const a of this.ai.agents.values()) if (a.alive && a.faction !== 'police' && (a.state === 'charge' || a.state === 'melee')) { a.state = 'idle'; a.target = null; } }
   /** A new job begins: whoever was beaten in the last one's fights is gone (M1's stick-up man stood in the lobby through M2's scene). */
   sweepFighters() { const live = new Set(this.combatObj?.ids ?? []); for (const id of [...this.ai.agents.keys()]) if (id.startsWith('obj.') && !live.has(id)) { this.ai.remove(id); this.melee.remove(id); this.healthSys.remove(id); this.actors.delete(id); } }
   // ------------------------------------------------------------------ disarm and dropped guns
@@ -1841,10 +1859,10 @@ export class Gameplay {
   /** the whole state as each step of the running job began (money, pockets, rounds in the gun, health), as text: a retry goes back to the step */
   private stepSaves = new Map<string, string>();
   stepCheckpoint(key: string) { this.stepSaves.set(key, JSON.stringify(this.serialize())); }
-  /** Back to how it was when that step began; false: no such save. Nobody starts again on his last legs: at least 60% of his health. */
+  /** Back to how it was when that step began; false: no such save. He starts again whole, and not bleeding. */
   retryStep(key: string): boolean {
     const c = this.stepSaves.get(key); if (!c) return false; const r = this.retryState.serialize(); this.deserialize(JSON.parse(c)); this.retryState.restore(r); this.retryState.retrying = true; this.retryState.mid = null;
-    const h = this.player ? this.healthSys.state(this.player.id) : null; if (h && h.hp < h.maxHp * 0.6) this.healthSys.heal(this.player!.id, h.maxHp * 0.6 - h.hp);
+    const h = this.player ? this.healthSys.state(this.player.id) : null; if (h) { h.bleeds = []; if (h.hp < h.maxHp) this.healthSys.heal(this.player!.id, h.maxHp - h.hp); }
     return true;
   }
   /** mid-objective checkpoints and skip-on-retry (missions/runtime.ts RetryState) */
@@ -1932,6 +1950,8 @@ export class Gameplay {
     return ok;
   }
   /** Eat/drink/bandage. Diners heal and stop bleeding when eaten at the counter. */
+  /** Whether using it does something. Tokens, film, candles and a dime are 'consumable' too, but other verbs spend those. */
+  usable(itemId: string) { const d = this.reg.items.get(itemId); return !!d && (d.kind === 'armor' || (d.kind === 'consumable' && !!(d.heal || d.stopsBleeding || DRINK[itemId]))); }
   use(itemId: string) {
     if (!this.player) return false;
     const def = this.reg.items.get(itemId); if (!def) return false;
@@ -2336,6 +2356,8 @@ export class Gameplay {
     if (this.ctxCache?.key === key) return this.ctxCache.v;
     const v = this.contextAction(); this.ctxCache = { key, v }; return v;
   }
+  /** is the player in a fight now? (his guard is up: engine/fightShow) */
+  get inFight(): boolean { return !!this.player && this.fightOn(this.player.position()); }
   /** somebody of a fight is on his feet, on this floor and near, and knows of the player */
   private fightOn(p: readonly number[]): boolean {
     for (const a of this.ai.agents.values()) if (a.alive && !a.knockedOut && !a.wounded && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee' && !this.ai.unaware(a.id) && Math.abs(a.pos[1] - p[1]) < 2.5 && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 12) return true;
@@ -2766,7 +2788,8 @@ export class Gameplay {
     for (const h of r.actorHits) {
       const target = this.actors.get(h.actorId);
       if (byPlayer && this.player) learn(this.inv.ensure(this.player.lead).skills, h.region === 'head' ? 'headshot' : 'shotHit');
-      const res = this.applyDamage(h.actorId, { amount: h.damage, region: h.region, source: r.shooter, type: 'bullet', power: r.shot.power });
+      const lv = h.actorId === this.player?.id ? this.ai.agents.get(r.shooter)?.level : undefined;
+      const res = this.applyDamage(h.actorId, { amount: h.damage * (lv ? FIGHT[lv].shot : 1), region: h.region, source: r.shooter, type: 'bullet', power: r.shot.power });
       if (h.actorId === this.player?.id) this.lastThreatAt = this.time;
       this.emit('hit', { target: h.actorId, region: h.region, damage: res?.dealt ?? 0, downed: !!res?.downed, point: h.point, shooter: r.shooter, from: shooter?.pos() ?? null, killed: res?.killed, through: h.through,
         // for characters' hit(region, {from: dir, heavy}): the bullet's direction of travel; heavy = a big calibre or a close shotgun
@@ -2791,7 +2814,7 @@ export class Gameplay {
 
   private applyDamage(id: string, d: { amount: number; region?: string; source?: string; type: DamageType; bleed?: number; power?: number; /** bare hands: he is out cold, not dead */ fists?: boolean }) {
     { const ag = this.ai.agents.get(id); if (ag && ag.holdUp) ag.holdUp = false; }
-    if (this.childPeds.has(id)) return null;
+    if (this.childPeds.has(id) || (id === this.player?.id && (this.unseen || (this.time < this.fairUntil && d.source && this.ai.agents.has(d.source))))) return null;
     // a story fight, and somebody of the scene stands in it (Yiannis between his coats, M14): the other side's stray shots do not kill him, before the
     // player has even turned round. The player's own do
     if (this.cast.has(id) && this.combatObj && !this.combatObj.done && this.combatObj.o.mode !== 'defend' && d.source && this.combatObj.ids.includes(d.source)) return null;
@@ -2868,8 +2891,9 @@ export class Gameplay {
       // a blow on a gunman who has you held up rocks him: the tutorial's 'stagger, then a heavy knocks the gun out'
       // (first-hour bot: a light hit only broke the hold-up, and he put three rounds into Teddy at arm's length)
       const heldUp = !!this.ai.agents.get(h.target)?.holdUp; // read before the damage clears it
-      const lv = h.target === this.player?.id ? this.ai.agents.get(h.attacker)?.level : undefined;
-      const res = this.applyDamage(h.target, { amount: h.damage * (lv ? FIGHT[lv].damage : 1), region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed, fists: ((w) => (typeof w === 'string' ? w : w.id) === 'weapon.fists')(h.attacker === this.player?.id ? this.pc.weapon : this.ai.agents.get(h.attacker)?.melee ?? 'weapon.fists') });
+      const lv = h.target === this.player?.id && this.ai.agents.has(h.attacker) ? this.ai.agents.get(h.attacker)!.level ?? 'normal' : undefined;
+      const w0 = h.attacker === this.player?.id ? this.pc.weapon : this.ai.agents.get(h.attacker)?.melee ?? 'weapon.fists', bare = (typeof w0 === 'string' ? w0 : w0.id) === 'weapon.fists', foe = h.attacker === this.player?.id ? this.ai.agents.get(h.target) : undefined;
+      const res = this.applyDamage(h.target, { amount: h.damage * (lv ? FIGHT[lv].damage * (bare ? FIGHT[lv].fists : (typeof w0 === 'string' ? this.reg.weapon(w0) : w0).family === 'blade' ? BLADE : 1) : 1) * (bare && foe && foe.faction !== 'police' ? FIGHT[foe.level ?? 'normal'].fists : 1), region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed, fists: bare });
       { const ag = this.ai.agents.get(h.target), tf = this.melee.fighters.get(h.target); if (heldUp && ag?.gun && tf && h.attacker === this.player?.id && !h.blocked && tf.state !== 'down') this.melee.stagger(tf, HOLDUP_STAGGER); }
       this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed,
         // the blow's direction (the push it gives) and whether it's heavy (a heavy, a kick, or a counter) for characters' hit()
@@ -2883,10 +2907,12 @@ export class Gameplay {
         if (c !== undefined && this.time - c <= Gameplay.CONFRONT.window) { this.confronts.delete(n); this.startBrawl(n, 'shoved'); return; } }
       if (h.attacker === this.player?.id && t && !h.blocked && !this.sanctioned) {
         const armed = this.reg.weapon(this.pc.weapon).class === 'melee' && this.pc.weapon !== 'weapon.fists';
-        this.crime(t.kind === 'cop' ? 'assault_officer' : res?.killed ? 'homicide' : armed ? 'assault_weapon' : 'assault', { victim: t.id });
+        // blows given back are no business of the police: nobody phones about the man who was attacked (oversight: 'Searching' after a brawl he didn't start)
+        const own = t.kind !== 'cop' && !res?.killed && this.begunBy(h.target); if (!own) { this.hitFirst.set(h.target, this.time); this.crime(t.kind === 'cop' ? 'assault_officer' : res?.killed ? 'homicide' : armed ? 'assault_weapon' : 'assault', { victim: t.id }); }
         if (t.kind === 'ped') this.port.command(t.id, { type: 'flee', fromX: this.player!.position()[0], fromZ: this.player!.position()[2] });
       }
     });
+    this.melee.on('windup', (e: { id: string }) => { const a = this.ai.agents.get(e.id); if (!a || a.faction === 'police' || this.time - (this.hitFirst.get(e.id) ?? -Infinity) < Gameplay.BRAWL.seconds) return; for (const [k, t] of this.swung) if (this.time - t > 120) this.swung.delete(k); this.swung.set(e.id, this.time); });
     for (const k of ['windup', 'parried', 'guardBroken', 'stagger', 'knockdown', 'dodge', 'grab', 'release', 'whiff'] as const) this.melee.on(k, (e: any) => this.emit('melee', { ...e, attack: e.kind, kind: k }));
     this.melee.on('slam', (e) => { if (this.props.get(e.surface)) this.damageProp(e.surface, e.damage * 2, 'melee', e.attacker); this.emit('melee', { kind: 'slam', ...e }); });
     this.melee.on('weaponBroken', (e) => { if (e.id === this.player?.id) { const item = this.reg.itemForWeapon(e.weapon); if (item) this.inv.take(this.player.lead, item.id); this.equip('weapon.fists'); } this.emit('melee', { kind: 'weaponBroken', ...e }); });
@@ -2945,8 +2971,10 @@ export class Gameplay {
     this.wireStats();
     this.session.attach((t, fn) => this.on(t as any, fn), () => this.player?.id ?? null);
     // the time lost passes for the world (reports age, units go back to their beats, shops restock), then the cut
-    this.outcomes.on('wasted', (e) => { this.passTime(e.hoursLost, 'hospital'); this.emit('wasted', { ...e, checkpoint: !!this.checkpointSave, debtTotal: this.outcomes.debt.get(e.lead) ?? 0 }); });
-    this.outcomes.on('arrested', (e) => { this.equip('weapon.fists'); this.emit('arrested', e); });
+    this.outcomes.on('wasted', (e) => {
+      // the street fight that put him down is over: the hospital can be within walkAway of it, and the man stood there swinging as he woke (playtest)
+      this.fightsOver(); this.passTime(e.hoursLost, 'hospital'); this.emit('wasted', { ...e, checkpoint: !!this.checkpointSave, debtTotal: this.outcomes.debt.get(e.lead) ?? 0 }); });
+    this.outcomes.on('arrested', (e) => { this.fightsOver(); this.equip('weapon.fists'); this.emit('arrested', e); });
     this.outcomes.on('released', (e) => { if (e.how === 'desk' && this.player) this.policeSys.clearOnFile(this.player.id, e.precinct, 'desk'); this.passTime(e.hoursLost, 'custody'); this.emit('released', e); });
     this.outcomes.on('debtPaid', (e) => this.emit('notice', { kind: 'debtPaid', ...e }));
     this.outcomes.on('deskRefused', (e) => this.emit('notice', { kind: 'deskRefused', ...e }));

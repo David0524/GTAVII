@@ -3,6 +3,8 @@
  * animates doors, keeps Rapier colliders in sync, answers inside()/slots()/markers(), and applies
  * area power (brownouts). No loading screens: an interior is resident before you reach its door.
  */
+import { doorSides } from './doorSides';
+import { isTraced, windowLight } from './daylight';
 import { HERO_CHILDREN } from '../heroChildren';
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -17,7 +19,7 @@ import { compassToWorld } from '../../world/Atmosphere';
 import { acquireCardTexture, releaseCardTexture, isLitSign, warmGoods, paperFontsReady } from './artCards';
 import { cardVerts, atlasCard, atlasUploaded, atlasRenderer, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial } from './cardAtlas';
 import { goodsTexCap } from '../goodsAtlas';
-import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, darkLook, houseLights, HOUSE_UP, viewAdapt } from './material';
+import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, darkLook, houseLights, HOUSE_UP, viewAdapt, viewInside, roomLevel } from './material';
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
@@ -35,12 +37,13 @@ export interface InteriorsOpts { quality: Quality; content: { interiors: unknown
 export interface ShaftSpec { from: [number, number, number]; dir: [number, number, number]; length: number; box: { w: number; h: number }; color: [number, number, number]; density: number; sunGated: boolean; gate: () => number }
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
+import { lightInVolume, softLimit, type PersonLight } from './peopleLight';
 import { pickCell, streamRank, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
 const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
 
-interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; near?: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
+interface LiveDoor { out: DoorOut; /** the rooms it can be seen from */ sides: number[]; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; near?: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
 interface Live {
   id: string; unit: UnitRec; b: BuildingIdx; built: BuiltInterior;
   group: THREE.Group; matrix: THREE.Matrix4; inv: THREE.Matrix4;
@@ -56,6 +59,8 @@ interface Live {
 /** 9.5 near card page kill switch: ?intNear=0 */
 const NEAR_ON = typeof location === 'undefined' || new URLSearchParams(location.search).get('intNear') !== '0';
 
+/** what the ear needs of a door that moves; `at` is the middle of the leaf in the world */
+export interface DoorSound { action: 'open' | 'close' | 'locked'; at: { x: number; y: number; z: number }; material: 'glass' | 'metal' | 'wood'; /** an old building's door */ old: boolean; /** a small shop's bell */ bell: boolean }
 export class Interiors {
   /** the unit whose paper cards are on the near page (Low) */
   private nearId: string | null = null; private nearReady = false; private nearMsAcc = 0;
@@ -71,7 +76,8 @@ export class Interiors {
   private pending = new Map<string, { seq: number; at: number }>();
   private workers: Worker[] = []; private busy: number[] = []; private queue: string[] = []; private seq = 0;
   private seqToId = new Map<number, string>();
-  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private lm = false; /** the film grade (PostFX, every level) takes 40% of green and 60% of blue from a neutral room; its light is set against that, so white paper reads white. Follow postUniforms.gradeAmount if that ever eases indoors */ private balance = new THREE.Color(0.86, 1.1, 1.32); private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null; private tmpPl = new THREE.Vector3(); private tmpDir = new THREE.Vector3(); private readonly cardGeo = (() => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; })(); private tmpIn = new THREE.Vector3();
+  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private lm = false; private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null; private tmpPl = new THREE.Vector3(); private tmpDir = new THREE.Vector3(); private tmpLit = new THREE.Vector3(); private readonly cardGeo = (() => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; })(); private tmpIn = new THREE.Vector3();
+  private lastCam = new THREE.Vector3(1e9, 0, 0);
   private power: PowerState[] = [];
   private world: RAPIER.World | null = null;
   private clockMin = 12 * 60;
@@ -82,6 +88,8 @@ export class Interiors {
   /** true when the camera is inside an interior and no street portal is in view (engine may cull the exterior) */
   exteriorHidden = false;
   readonly onBuilt = new Set<(id: string, b: BuiltInterior) => void>();
+  /** a door starts to open or shut, or a locked one is tried (one rattle per approach): for the ear. Nothing is allocated unless one does */
+  readonly onDoor = new Set<(e: DoorSound) => void>();
   /** engine hookup: a live interior was unloaded (its storefront plug shows again) */
   readonly onUnloaded = new Set<(id: string) => void>();
 
@@ -173,7 +181,9 @@ export class Interiors {
     // inside, or at night, they read at their own level. Eased over ~1 s so walking through a door doesn't pop
     { const m = clock.minutes, day = Math.max(0, Math.min(1, (Math.min(m - 5 * 60, 20 * 60 - m)) / 90));
       const cam = this.camera ? this.camera.getWorldPosition(this.tmpPl) : null, inCam = cam ? this.inside(cam.x, cam.y - 0.9, cam.z) : inside;
-      const target = inCam ? 1 : 1 - 0.55 * day; viewAdapt.value += (target - viewAdapt.value) * Math.min(1, dt * 2.5); }
+      const target = inCam ? 1 : 1 - 0.55 * day, cut = !cam || this.lastCam.distanceToSquared(cam) > 9, ease = cut ? 1 : Math.min(1, dt * 2.5); if (cam) this.lastCam.copy(cam);   // a cut to another place: no easing, or every cut pumps
+      viewAdapt.value += (target - viewAdapt.value) * ease;
+      const traced = inCam && this.live.get(inCam.interiorId)?.look.traced ? 1 : 0; viewInside.value += (traced - viewInside.value) * ease; }
     // 9.5 near card page (Low): the unit the camera is inside gets its paper cards at full size; ?intNear=0 turns it off
     { const cam = this.camera ? this.camera.getWorldPosition(this.tmpPl) : null, inC = cam ? this.inside(cam.x, cam.y - 0.9, cam.z) : inside;
       // inside a unit, or (oversight: the player at the threshold reading the window cards) within 3 m of a unit's frontage on
@@ -211,13 +221,15 @@ export class Interiors {
   }
 
   /** units whose art cards are still being drawn: draws until the given time, true when done */
-  private cardJobs = new Map<string, (until: number) => boolean>();
+  private cardJobs = new Map<string, (until: number) => boolean>(); private cardLast = 0;
   /** a few ms of card drawing a frame, the unit nearest the player first */
   private stepCards(player: { x: number; z: number }) {
     if (!this.cardJobs.size) return;
     let best = Infinity, id = '';
     for (const k of this.cardJobs.keys()) { const u = this.units.get(k)?.u, d = u ? Math.hypot(u.ox + u.ux * u.door.t - player.x, u.oz + u.uz * u.door.t - player.z) : 1e9; if (d <= best) { best = d; id = k; } }
-    const t = performance.now(); if (this.cardJobs.get(id)!(t + 3)) this.cardJobs.delete(id);
+    // 3 ms at any playable rate; a tenth of a slow frame (a picture run on the software renderer took minutes to fill the shelves,
+    // so shops were photographed empty: "thin stock")
+    const t = performance.now(), gap = Math.min(4000, t - this.cardLast); this.cardLast = t; if (this.cardJobs.get(id)!(t + Math.max(3, gap > 100 ? gap * 0.1 : 0))) this.cardJobs.delete(id);
     this.stats.cardMsMax = Math.max(this.stats.cardMsMax, performance.now() - t);
   }
 
@@ -233,6 +245,20 @@ export class Interiors {
 
   /** interiorId: the streamed hero; unit: the content interior the point is in (a child unit such as interior.corwin_9f when
    *  its cell is tagged, else interiorId), for home checks and per-room tone */
+  /**
+   * The room's light on a person at a world point (runtime/peopleLight.ts): soft light from above and from below, one main light and the world
+   * direction toward it, at this hour and power. False outside every loaded room and where a cell has no probes; `out` is then left alone.
+   * No memory and no allocation: easing, and snapping on a cut, are the caller's.
+   */
+  lightAt(x: number, y: number, z: number, out: PersonLight): boolean {
+    const p = this.tmpLit; let bL: Live | null = null, bC = -1, bs = Infinity;
+    for (const L of this.live.values()) { p.set(x, y, z).applyMatrix4(L.inv); const hit = pickCell(L.built.cells, [p.x, p.y, p.z]); if (hit && hit.score < bs) { const i = L.built.cells.indexOf(hit.cell as CellOut); if (L.built.cells[i]?.irradiance) { bL = L; bC = i; bs = hit.score; } } }
+    if (!bL) return false;
+    p.set(x, y, z).applyMatrix4(bL.inv); lightInVolume(bL.built.cells[bC].irradiance!, p.x, p.y, p.z, bL.cells[bC].opaque.userData.interior as InteriorLook, out);
+    softLimit(out);
+    { const k = roomLevel.value * viewAdapt.value; for (const c of [out.fillUp, out.fillDown, out.key]) for (let i = 0; i < 3; i++) c[i] *= k; }   // as bright on screen as the wall beside
+    p.set(out.dir[0], out.dir[1], out.dir[2]).transformDirection(bL.matrix); out.dir[0] = p.x; out.dir[1] = p.y; out.dir[2] = p.z; return true;
+  }
   inside(x: number, y: number, z: number): { interiorId: string; unit: string; kind: string; roomVolume: number; reverb: string; cell: string } | null {
     // every live interior's best containing cell (never a variant; the highest floor at or below, then the smallest box),
     // and the best across interiors: overlapping volumes (a hero over the shops of its own building) resolve to the unit
@@ -533,7 +559,7 @@ export class Interiors {
     const e = this.units.get(id)!; const f = built.frame;
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.ux, 0, f.uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.nx, 0, f.nz)).setPosition(f.ox, f.oy, f.oz);
     const group = new THREE.Group(); group.name = `interior_${id}`; group.matrixAutoUpdate = false; group.matrix.copy(m); group.matrixWorldNeedsUpdate = true;
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 }; look.lampTint.copy(this.balance);
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
     const scrLook = screenLook(look);   // screen-lit cells: the window channel carries the switched screen spill
     let modelsLoading = !!(this.opts.propModels && built.models?.length); const hold = () => modelsLoading;   // keep CPU arrays until the prop models have read the cell meshes
     const sunMat = built.cells.some((c) => c.sun) ? (this.sunMat ??= createSunMaterial()) : null;   // shared: the furniture boxes ride on each sun mesh (userData.sunBoxes)
@@ -570,8 +596,17 @@ export class Interiors {
       const dm = tagLm(new THREE.Mesh(geomU(solid), mat)) as THREE.Mesh; dm.userData.interior = look; obj.add(dm);
       if (glazing) { const gm = new THREE.Mesh(geom(glazing), this.glass); gm.userData.interior = look; gm.renderOrder = 2; obj.add(gm); }
       group.add(obj);
-      return { out: d, obj, open: 0, target: 0, collider: null, locked: d.locked };
+      return { out: d, sides: doorSides(d, built.cells), obj, open: 0, target: 0, collider: null, locked: d.locked };
     });
+    // a corridor's closed doors draw as one mesh; a door on the move draws by itself (updateShutDoors)
+    { const floors = new Map<number, LiveDoor[]>(); for (const d of doors) { const f = Math.round(d.out.hinge[1] * 2); floors.set(f, [...(floors.get(f) ?? []), d]); }
+      const shut: ShutDoors[] = [];
+      for (const list of floors.values()) { if (list.length < 3) continue;
+        const parts = list.map((d) => { d.obj.updateMatrix(); return ((d.obj.children[0] as THREE.Mesh).geometry as THREE.BufferGeometry).clone().applyMatrix4(d.obj.matrix); }), g = mergeGeometries(parts); if (!g) continue;
+        const all = (g.index!.array as Uint32Array).slice(), ranges: [number, number][] = []; let at = 0; for (const p of parts) { ranges.push([at, p.index!.count]); at += p.index!.count; }
+        g.computeBoundingSphere(); g.computeBoundingBox(); const me = tagLm(new THREE.Mesh(g, mat)) as THREE.Mesh; me.name = 'doors_shut'; me.userData.interior = look; me.matrixAutoUpdate = false; group.add(me);
+        shut.push({ mesh: me, doors: list, all, ranges, moving: '' }); }
+      group.userData.shutDoors = shut; }
     if (this.opts.propModels && built.models?.length) {
       const meshes = cells.map((c) => c.opaque), lp = this.opts.lightProps;
       // the volume of a variant cell is its parent's (variants are lit as the parent)
@@ -740,8 +775,7 @@ export class Interiors {
     setDayLights(L.group.userData.dayLights, day);
     L.look.day = day; L.look.lampPower = lamp; L.look.flicker = pw === 'dim' ? 1 : 0;
     // window light: daylight (warm, low-key per STYLE_GUIDE) or night street light (sodium)
-    { const nk = pw === 'off' ? 0.35 : 1, a = 1 - day;   // no Color objects per interior per frame (perf churn)
-      L.look.window.setRGB(0.2 * nk * a + 1.52 * day, 0.25 * nk * a + 1.44 * day, 0.26 * nk * a + 1.36 * day).multiply(this.balance); }
+    windowLight(L.look.window, day, L.look.traced ??= isTraced(L.built.cells), pw === 'off' ? 0.35 : 1);
     L.look.ambient = 0.004 + day * 0.02;
     // direct sun for the window sun patches (kit/sun.ts): the game date and clock, into this interior's frame
     { const sp = sunPosition(worldClock.date, m), w = compassToWorld(sp.azimuth, sp.elevation, this.tmpSun).transformDirection(L.inv);
@@ -755,8 +789,13 @@ export class Interiors {
       // near: within 1.7 m of the leaf in plan, and the player's y (feet, capsule centre or eye) within 2.5 m of the sill
       const near = Math.hypot(pl.x - hx, pl.z - hz) < 1.7 && pl.y > d.out.hinge[1] - 1.0 && pl.y < d.out.hinge[1] + 2.5;
       const po = this.pendingOpen.get(d.out.id); if (po !== undefined) { d.forced = po; this.pendingOpen.delete(d.out.id); }
+      const wasNear = d.near, wasTarget = d.target;
       d.near = near;
       d.target = (near || (d.forced ?? 0) > performance.now()) && !d.locked ? 1 : 0;
+      if (this.onDoor.size && !/:street.*b$/.test(d.out.id)) {   // (the second leaf of a pair makes no sound of its own)
+        const action = d.target !== wasTarget ? (d.target ? 'open' : 'close') : near && !wasNear && d.locked && d.open < 0.08 ? 'locked' : null;
+        if (action) this.soundDoor(L, d.out, action, hx, hz, shop);
+      }
       const prev = d.open;
       d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 2.4);
       if (d.open !== prev) d.obj.rotation.y = d.out.yaw + d.out.swing * easeDoor(d.open) * 1.7;
@@ -771,6 +810,12 @@ export class Interiors {
         } else if (!shut && d.collider) { this.world.removeCollider(d.collider, false); d.collider = null; }
       }
     }
+  }
+  private soundDoor(L: Live, o: DoorOut, action: DoorSound['action'], hx: number, hz: number, shop: boolean) {
+    const at = new THREE.Vector3(hx, o.hinge[1] + o.h / 2, hz).applyMatrix4(L.matrix), k = L.unit.kind;
+    const e: DoorSound = { action, at: { x: at.x, y: at.y, z: at.z }, material: o.street && o.glazed ? 'glass' : k === 'loft' || k === 'garage' || /basement|fire|gate|service/.test(o.id) ? 'metal' : 'wood',
+      old: k === 'tenement' || k === 'sro' || /corwin|arden/.test(L.id), bell: o.street && shop && k !== 'hero' && k !== 'cinema_lobby' };
+    for (const f of this.onDoor) f(e);
   }
   private frameYaw(L: Live) { return Math.atan2(-L.built.frame.nx, -L.built.frame.nz); }
   private toWorldHeading(L: Live, localYaw: number, _hy: number) {
@@ -829,7 +874,9 @@ export class Interiors {
       }
       for (const o of L.group.children) if (o.userData.when) o.visible = this.variantOn(o.userData.when as VariantWhen);   // dated cards
       const anyVis = visible.size > 0;
-      for (const d of L.doors) { d.obj.visible = anyVis; if (anyVis) draws += d.obj.children.length; }
+      const doorSeen = (d: LiveDoor) => d.out.street || !d.sides.length || d.sides.some((i) => visible.has(i) || !!L.built.cells[i]?.outdoor);   // a door shows with any room beside it (doorSides.ts)
+      for (const d of L.doors) { d.obj.visible = anyVis && doorSeen(d); d.obj.children[0].visible = true; if (d.obj.visible) draws += d.obj.children.length; }
+      for (const s of (L.group.userData.shutDoors as ShutDoors[] | undefined) ?? []) draws -= updateShutDoors(s);
     }
     this.exteriorHidden = anyInsideHidesExterior;
     this.stats.visibleCells = vis; this.stats.drawCalls = draws;
@@ -897,6 +944,16 @@ function geom(m: MeshArrays, uv2 = false) {
   g.setIndex(new THREE.BufferAttribute(m.index, 1));
   g.computeBoundingSphere(); g.computeBoundingBox();
   return g;
+}
+/** The closed doors of one floor in one mesh: `all` = every door's triangles, `ranges` = each door's share of them */
+interface ShutDoors { mesh: THREE.Mesh; doors: LiveDoor[]; all: Uint32Array | Uint16Array; ranges: [number, number][]; /** which doors were left out last time */ moving: string }
+/** Doors standing shut leave their own mesh hidden and draw in the floor's mesh; returns how many draws that saves. */
+function updateShutDoors(s: ShutDoors): number {
+  let saved = 0, moving = ''; for (const d of s.doors) { if (d.open > 0) { moving += `${s.doors.indexOf(d)},`; continue; } if (d.obj.visible) saved++; d.obj.children[0].visible = false; }
+  if (moving !== s.moving) { s.moving = moving; const ix = s.mesh.geometry.index!; let n = 0;
+    s.doors.forEach((d, i) => { if (d.open > 0) return; const [a, c] = s.ranges[i]; (ix.array as Uint32Array).set(s.all.subarray(a, a + c), n); n += c; });
+    ix.needsUpdate = true; s.mesh.geometry.setDrawRange(0, n); }
+  s.mesh.visible = saved > 0; return Math.max(0, saved - 1);
 }
 /** Door meshes carry glazing tagged pat.x = -1: split into solid + glass. */
 function splitDoor(m: MeshArrays): [MeshArrays, MeshArrays | null] {

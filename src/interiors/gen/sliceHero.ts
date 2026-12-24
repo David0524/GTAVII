@@ -16,7 +16,7 @@ import { paperLitter, PENN_MAGS } from './heroes/pennDress';
 import { PACKS, SALON, GEAR } from '../runtime/shopCards';
 
 type Side = 'x0' | 'x1';
-export const HERO_SHOPS = new Set(['beauty', 'pawn', 'bodega', 'hardware', 'shoe_repair', 'coffee_shop', 'clothing', 'barber']);
+export const HERO_SHOPS = new Set(['beauty', 'pawn', 'bodega', 'hardware', 'shoe_repair', 'coffee_shop', 'clothing', 'barber', 'deli', 'liquor', 'newsstand']);
 export function rng(seed: string) { let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; }; }
 /** false when a footprint stands in the street door's path (2.2 m landing) or the back room door's */
 export const clear = (s: ShopShell, x0: number, x1: number, z0: number, z1: number) => !(x1 > s.doorX - 0.9 && x0 < s.doorX + 0.9 && z0 < s.z0 + 2.2) && !(s.backDoorX !== null && x1 > s.backDoorX - 0.6 && x0 < s.backDoorX + 0.6 && z1 > s.z1 - 1.1);
@@ -38,7 +38,7 @@ export function card(k: Kit, x: number, y: number, z: number, w: number, h: numb
   k.artSlot('packaging', x, y, z, w, h, nx, nz, undefined, undefined, `int.slice.${art}`); k.art[k.art.length - 1].text = text;
 }
 /** a magazine rack face: real covers (artCards '*.mag', CC0 photographs) in wire tiers, a few pockets sold out, on (x, z) facing (nx, nz) */
-function magRack(k: Kit, x: number, y0: number, z: number, w: number, h: number, nx: number, nz: number, seed: string) {
+export function magRack(k: Kit, x: number, y0: number, z: number, w: number, h: number, nx: number, nz: number, seed: string) {
   const R = rng(seed + 'mag'), cols = Math.max(2, Math.round(w / 0.24)), rows = Math.max(1, Math.round(h / 0.33)), cw = w / cols, rh = h / rows, tx = Math.abs(nz), tz = Math.abs(nx);
   const slab = (a0: number, a1: number, ya: number, yb: number, d0: number, d1: number, m: Mat) => { const X = [x + tx * a0 + nx * d0, x + tx * a1 + nx * d1], Z = [z + tz * a0 + nz * d0, z + tz * a1 + nz * d1]; k.box(Math.min(...X), ya, Math.min(...Z), Math.max(...X), yb, Math.max(...Z), m, { occlude: false }); };
   slab(-w / 2 - 0.02, w / 2 + 0.02, y0 - 0.03, y0 + h + 0.02, 0, 0.012, tint(M.steel, '#4a4c46'));

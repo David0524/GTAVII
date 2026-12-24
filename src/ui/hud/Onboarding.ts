@@ -50,7 +50,7 @@ const PAD_COPY: Record<string, string> = {
   lock_on: 'Aim to lock on. Then Fire.',
   cover: 'Press {cover} by a wall or a car.',
   enter_car: 'Press {vehicle} by the door to get in.',
-  drive: 'Squeeze to drive.',
+  drive: '{drive} to drive.',
   crouch: 'Press {crouch} to stay out of sight.',
   photo: 'Free camera to frame him, then hold the shutter.',
 };
@@ -99,8 +99,8 @@ export class TeachCards {
   /** "{use}" → the key or button the player has for it now, so the card never names a control he can't find. */
   private named(text: string) {
     const inp = this.host.input, pad = inp.activeDevice !== 'kbm';
-    return text.replace(/\{(\w+)\}/g, (_m, a: string) => a === 'move' ? (pad ? 'Left stick' : 'W A S D') : a === 'look' ? (pad ? 'Right stick' : 'Move the mouse')
-      : inp.glyph(a as Parameters<typeof inp.glyph>[0], pad ? 'pad' : 'mouse') ?? a.charAt(0).toUpperCase() + a.slice(1));
+    return text.replace(/\{(\w+)\}/g, (_m, a: string) => a === 'move' ? (pad ? 'Left stick' : 'W A S D') : a === 'look' ? (pad ? 'Right stick' : 'Move the mouse') : a === 'drive' ? (pad ? 'Squeeze the right trigger' : 'Hold W')
+      : inp.glyph(a as Parameters<typeof inp.glyph>[0], pad ? 'pad' : 'mouse')?.replace(/^(Shift|Control|Alt)(Left|Right)$/, (_k, m: string) => (m === 'Control' ? 'Ctrl' : m)) ?? a.charAt(0).toUpperCase() + a.slice(1));
   }
 
   private open(e: UiEvents['teach']) {

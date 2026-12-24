@@ -13,6 +13,8 @@ export type V3 = [number, number, number];
 import type { ActorValue, HandOff } from './performance';
 import { keysOf, isTrack, TRACKS, VISEMES } from './performance';
 
+/** a member of the cast, or a named place in the world; `from`, `until`: the seconds of the shot in which it has to be there (a crane arrives on it) */
+export type ShotSubject = { actor: string; joint?: string; from?: number; until?: number } | { at: [number, number, number]; name: string; from?: number; until?: number };
 export interface CamKey {
   t: number;              // seconds from the start of the shot
   pos: V3; look: V3;
@@ -45,7 +47,10 @@ export interface Shot {
   // script
   type?: string; lensMm?: number; move?: string; framing?: string; blocking?: string; beats?: string[]; notes?: string;
   // layout
-  camera?: { keys: CamKey[]; /** the authored aim stands: a close that starts on hands is not lifted to the eyes, and nothing pulls the lens in (checked on film) */ free?: boolean; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean };
+  camera?: { keys: CamKey[]; /** the authored aim stands: a close that starts on hands is not lifted to the eyes, and nothing pulls the lens in (checked on film) */ free?: boolean; handheld?: number; fromGameplay?: boolean; toGameplay?: boolean;
+    /** the frame hangs on this joint, wherever the body puts it (a hand, a face): lens and look move together so that the authored look point falls on it */ on?: { actor: string; joint: string };
+    /** what the shot is of, besides whoever speaks in it: each must be in frame, in front of the lens and in the clear for the whole shot (tools/ui/cineLint.ts and cineCheck.ts hold it to that) */ sees?: ShotSubject[];
+    /** speakers heard from outside this frame on purpose: the shot is on whoever is listening */ heard?: string[] };
   /** Root keys, or a performance track (docs/CUTSCENE_PERFORMANCE.md). */
   actors?: Record<string, ActorValue>;
   dialogue?: (string | { ref: string; t?: number; seconds?: number; /** start this many seconds after the previous line STARTS, over it

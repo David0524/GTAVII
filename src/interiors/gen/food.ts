@@ -7,6 +7,7 @@ import { fullShop } from '../slice';
 import { M, tint } from '../kit/materials';
 import { bodegaHero, realGoods, nearZ } from './sliceHero';
 import { coffeeHero } from './rowShops';
+import { deliDress } from './shops3';
 import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
 import { type GenCtx, type ShopShell, shopShell, shopLights, backGap, backRun, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
@@ -45,7 +46,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   const stoolX = counterFrontX + sx * 0.42;
   // stools start behind the street door's path when their row stands in it (doorway rule)
   for (let z = inDoorPath(s, stoolX - 0.22, stoolX + 0.22) ? Math.max(zStart + 0.45, doorPath(s).z + 0.22) : zStart + 0.45; z < zEnd - 0.3; z += isBar ? 0.66 : 0.6) {
-    const h = isBar ? 0.78 : 0.72, seated = P.stool(k, stoolX, z, o.seat, h);
+    const h = isBar ? 0.78 : 0.72, seated = P.stool(k, stoolX, z, o.seat, h); if (seated) k.stools.push([stoolX, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2, h]);
     // on the stool, facing the counter: the root is the floor under him, the seat says how high he sits
     if (r.chance(0.35) && seated) k.slot('customer_counter', stoolX, 0, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2, { pose: 'sit', seat: h });
   }
@@ -275,11 +276,12 @@ export function genDeli(c: GenCtx, bodega = false) {
   const other: 'x0' | 'x1' = side === 'x1' ? 'x0' : 'x1';
   const D = s.z1 - s.z0, W = s.x1 - s.x0;
   // deli case + slicer counter down one side (deli), or a short register counter by the door (bodega)
+  const full = !bodega && fullShop(c.unit), stock = bodega || full; let caseFace = 0, caseLen = 0;
   if (!bodega) {
     const len = Math.min(D - 3, 6);
     // the counterman's lane runs between the cutting counter on the wall and the back of the case (he stood inside the case)
-    const face = W > 4.4 ? 2.05 : 1.8, man = (0.64 + face - 0.65) / 2;
-    P.displayCase(k, wallFrame(s, side, side === 'x1' ? D - 1.5 - len : 1.5, face), len, { goods: 'deli' });
+    const face = W > 4.4 && !inDoorPath(s, side === 'x1' ? s.x1 - 2.08 : s.x0, side === 'x1' ? s.x1 : s.x0 + 2.08) ? 2.05 : 1.8, man = (0.64 + face - 0.65) / 2;
+    caseFace = face; caseLen = len; P.displayCase(k, wallFrame(s, side, side === 'x1' ? D - 1.5 - len : 1.5, face), len, { goods: full ? 'none' : 'deli', ...(full ? { base: tint(M.enamelWhite, '#d8d2c0') } : {}) });
     P.counter(k, wallFrame(s, side, side === 'x1' ? D - 1.5 - len : 1.5, 0.62), len, { top: M.steel, front: M.steel, h: 0.92, overhang: 0.02 });
     k.slot('counterman', side === 'x1' ? s.x1 - man : s.x0 + man, 0, s.z0 + 1.5 + len / 2, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
     k.marker('shop', side === 'x1' ? s.x1 - face - 0.7 : s.x0 + face + 0.7, 0, s.z0 + 1.5 + len / 2, 'deli counter');
@@ -301,16 +303,16 @@ export function genDeli(c: GenCtx, bodega = false) {
     k.marker('shop', side === 'x1' ? s.x1 - 2.0 : s.x0 + 2.0, 0, s.z0 + 1.6, 'counter');
     P.cooler(k, wallFrame(s, side, side === 'x1' ? 0.3 : D - 0.3 - Math.min(3, D - 3.5), 0.72), Math.min(3, D - 3.5), { goods: 'beer' });
   }
-  const slice = bodega && fullShop(c.unit), from = slice ? nearZ(k, s) : undefined, shelfMat = slice ? tint(M.enamelGreen, '#8a9078') : undefined;   // painted steel shelving
+  const slice = fullShop(c.unit), from = slice ? nearZ(k, s) : undefined, shelfMat = slice ? tint(M.enamelGreen, '#8a9078') : undefined;   // painted steel shelving
   // grocery shelving: wall shelves on the other side + a gondola down the middle if wide enough
-  P.shelves(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { goods: 'mixed', h: 2.2, fill: bodega ? 0 : undefined, mat: shelfMat });
-  if (bodega) goodsStrips(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { h: 2.2, d: 0.4, levels: 5, row: 11, seed: `${c.unit.id}w`, from });
+  P.shelves(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { goods: 'mixed', h: 2.2, fill: stock ? 0 : undefined, mat: shelfMat });
+  if (stock) goodsStrips(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { h: 2.2, d: 0.4, levels: 5, row: 11, seed: `${c.unit.id}w`, from });
   if (W > 4.8) {
     const gx = (s.x0 + s.x1) / 2 + (side === 'x1' ? -0.6 : 0.6);
     const gl = Math.max(1, D - 4.4), gd = 0.38;
-    P.shelves(k, { x: gx + gd, z: s.z0 + 2.4, yaw: -Math.PI / 2 }, gl, { goods: 'mixed', h: 1.5, d: gd, levels: 4, fill: bodega ? 0 : undefined, mat: shelfMat });
-    P.shelves(k, { x: gx - gd, z: s.z0 + 2.4 + gl, yaw: Math.PI / 2 }, gl, { goods: 'mixed', h: 1.5, d: gd, levels: 4, fill: bodega ? 0 : undefined, mat: shelfMat });
-    if (bodega) {
+    P.shelves(k, { x: gx + gd, z: s.z0 + 2.4, yaw: -Math.PI / 2 }, gl, { goods: 'mixed', h: 1.5, d: gd, levels: 4, fill: stock ? 0 : undefined, mat: shelfMat });
+    P.shelves(k, { x: gx - gd, z: s.z0 + 2.4 + gl, yaw: Math.PI / 2 }, gl, { goods: 'mixed', h: 1.5, d: gd, levels: 4, fill: stock ? 0 : undefined, mat: shelfMat });
+    if (stock) {
       goodsStrips(k, { x: gx + gd, z: s.z0 + 2.4, yaw: -Math.PI / 2 }, gl, { h: 1.5, d: gd, levels: 4, row: 11, seed: `${c.unit.id}a`, from });
       goodsStrips(k, { x: gx - gd, z: s.z0 + 2.4 + gl, yaw: Math.PI / 2 }, gl, { h: 1.5, d: gd, levels: 4, row: 11, seed: `${c.unit.id}b`, from });
       // gondola end caps: a brand card on each end instead of a bare slab (registered brands)
@@ -322,5 +324,6 @@ export function genDeli(c: GenCtx, bodega = false) {
   // bread rack, newspaper bundle, cat (no), a fan
   k.box(s.doorX + (doorLeft ? 0.8 : -1.4), 0, s.z0 + 0.4, s.doorX + (doorLeft ? 1.4 : -0.8), 0.25, s.z0 + 0.8, M.newsprint, { collide: true });
   backRoom(c, s, 'storage');
+  if (full) deliDress(c, s, side, caseFace, caseLen);
   if (bodega && fullShop(c.unit)) bodegaHero(c, s, side);   // the slice's hero bodega (sliceHero.ts)
 }

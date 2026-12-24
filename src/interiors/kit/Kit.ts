@@ -115,6 +115,8 @@ export class Kit {
   readonly portals: PortalOut[] = [];
   readonly lights: LightOut[] = [];
   readonly slots: SlotOut[] = [];
+  /** counter stools as placed, first to last: x, z, yaw toward the counter, seat height (scenes that need a certain stool) */
+  readonly stools: [number, number, number, number][] = [];
   readonly markers: MarkerOut[] = [];
   readonly doors: DoorOut[] = [];
   readonly movers: MoverOut[] = [];

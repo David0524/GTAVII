@@ -149,6 +149,15 @@ test('somebody given a car seat waits in it, also when he was standing by; out o
   seats.clear(); await tick(); assert.equal(sat.at(-1), null); assert.ok(Math.abs(s.where('char.m')!.y - 0.15) < 1e-6 && s.where('char.m')!.x >= 6, 'on the sidewalk');
 });
 
+test('the next scene at the same spot: who stays takes his new pose, who is not in it walks away and is gone (M4, Mr. Baek and the driver)', async () => {
+  const r = rig(); Object.assign(r.player, { x: 0, z: 14 }); const let1 = r.s.stage([{ who: 'char.a', pose: 'stand', faces: 'char.b' }, { who: 'char.b', faces: 'char.a' }], { x: 0, z: 0 }, null); await r.tick(4); const b = r.bodies.get('char.b')!.o.position, was = b.clone(), a = r.bodies.get('char.a')! as unknown as { acts?: string[] };
+  let1(); r.s.stage([{ who: 'char.a', pose: 'crouch', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(8); assert.ok(b.distanceTo(was) > 0.5, `he went ${b.distanceTo(was).toFixed(1)} m`); if (a.acts) assert.ok(a.acts.includes('cower'));
+  await r.tick(260); assert.deepEqual(r.s.present, ['char.a']);
+});
+test('on a corner: a few steps down the block, on the player\'s side, not in the middle of those who wait for the light', () => {
+  const d = { road: () => 0, ground: () => 0.15 }, p = sidewalkNear(d, 0, 0, 22, { x: 0, z: 90 })!; assert.ok(Math.abs(Math.hypot(p.x, p.z) - 22) < 0.01 && p.z > 21); assert.equal(sidewalkNear(d, 0, 0)!.x, 0);
+});
+
 test('a stakeout: he watches from down the sidewalk, not from beside them; and who belongs to a scene that is over goes when the picture is black', async () => {
   const r = rig(); const q = r.s.watchSpot(8, 0, 16)!; assert.ok(q && Math.abs(Math.hypot(q.x - 8, q.z) - 16) < 1 && q.x > 6 && q.x < 10, JSON.stringify(q));
   r.player.z = 10; const go = r.s.stage([{ who: 'char.a' }], { x: 0, z: 0 }, null); await r.tick(); r.s.sweep(); assert.deepEqual(r.s.present, ['char.a'], 'his scene is on'); go(); r.s.sweep(); assert.deepEqual(r.s.present, []);
@@ -160,6 +169,12 @@ test("'at his stand' is in the light of the nearest lamp, a step off its post; w
   const tick = async () => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
   const go = s.stage([{ who: 'char.e', spot: 'at his stand' }], { x: 8, z: 0 }, null); await tick(); const e = bodies.get('char.e')!.position; assert.ok(Math.hypot(e.x - 6.5, e.z - 12) < 3.6 && Math.hypot(e.x - 6.5, e.z - 12) > 0.5, `${e.x}, ${e.z}`);
   go(); s.stage([{ who: 'char.b', faces: 'away' }], { x: 8, z: 0 }, null); await tick(); const b = bodies.get('char.b')!.position, D = Math.hypot(b.x - e.x, b.z - e.z); assert.ok(D > 0.7 && D < 4.5, `${D} m`);
+});
+
+test('somebody of the last scene is still on the corner: the next one is not put inside him (M6, Tina and Brannock)', async () => {
+  const r = rig(); Object.assign(r.player, { x: 8, z: 6 }); const go = r.s.stage([{ who: 'char.brannock' }], { x: 8, z: 0 }, null); await r.tick(); go();
+  r.s.stage([{ who: 'char.tina' }], { x: 8, z: 0 }, null); for (let i = 0; i < 4 && !r.bodies.has('char.tina'); i++) await r.tick(1);
+  const t = r.bodies.get('char.tina')!.o.position; for (const w of ['char.brannock']) { const q = r.bodies.get(w)!.o.position; assert.ok(Math.hypot(t.x - q.x, t.z - q.z) > 0.6, `${w} ${Math.hypot(t.x - q.x, t.z - q.z).toFixed(2)} m`); }
 });
 
 test('nobody of a room stands out on the pavement before its open door; who sits there already keeps his chair', async () => {
@@ -176,19 +191,4 @@ test('a fight breaks out: who stands about gets down, and gets up when it is ove
     spawn: async () => ({ object: o, setDowned() {}, ...turns(o), dispose() {}, act: (n: string) => { log.push(n); }, stopAct: (n: string) => { log.push(`-${n}`); }, lookAt() {}, setSeat() {} }) as StageBody });
   const tick = async () => { for (let i = 0; i < 3; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
   s.stage([{ who: 'char.a' }], { x: 8, z: 0 }, null); await tick(); assert.deepEqual(log, []); on = true; await tick(); on = false; await tick(); assert.deepEqual(log, ['cower', '-cower']);
-});
-
-test('the next scene at the same spot: who stays takes his new pose, who is not in it walks away and is gone (M4, Mr. Baek and the driver)', async () => {
-  const r = rig(); Object.assign(r.player, { x: 0, z: 14 }); const let1 = r.s.stage([{ who: 'char.a', pose: 'stand', faces: 'char.b' }, { who: 'char.b', faces: 'char.a' }], { x: 0, z: 0 }, null); await r.tick(4); const b = r.bodies.get('char.b')!.o.position, was = b.clone(), a = r.bodies.get('char.a')! as unknown as { acts?: string[] };
-  let1(); r.s.stage([{ who: 'char.a', pose: 'crouch', faces: 'player' }], { x: 0, z: 0 }, null); await r.tick(8); assert.ok(b.distanceTo(was) > 0.5, `he went ${b.distanceTo(was).toFixed(1)} m`); if (a.acts) assert.ok(a.acts.includes('cower'));
-  await r.tick(260); assert.deepEqual(r.s.present, ['char.a']);
-});
-test('on a corner: a few steps down the block, on the player\'s side, not in the middle of those who wait for the light', () => {
-  const d = { road: () => 0, ground: () => 0.15 }, p = sidewalkNear(d, 0, 0, 22, { x: 0, z: 90 })!; assert.ok(Math.abs(Math.hypot(p.x, p.z) - 22) < 0.01 && p.z > 21); assert.equal(sidewalkNear(d, 0, 0)!.x, 0);
-});
-
-test('somebody of the last scene is still on the corner: the next one is not put inside him (M6, Tina and Brannock)', async () => {
-  const r = rig(); Object.assign(r.player, { x: 8, z: 6 }); const go = r.s.stage([{ who: 'char.brannock' }], { x: 8, z: 0 }, null); await r.tick(); go();
-  r.s.stage([{ who: 'char.tina' }], { x: 8, z: 0 }, null); for (let i = 0; i < 4 && !r.bodies.has('char.tina'); i++) await r.tick(1);
-  const t = r.bodies.get('char.tina')!.o.position; for (const w of ['char.brannock']) { const q = r.bodies.get(w)!.o.position; assert.ok(Math.hypot(t.x - q.x, t.z - q.z) > 0.6, `${w} ${Math.hypot(t.x - q.x, t.z - q.z).toFixed(2)} m`); }
 });
