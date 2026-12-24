@@ -147,3 +147,14 @@ test('a set with nothing in view does not hold up the fronts that come back', as
   near.add('c'); t.h.chunkFull('c', [A]); reply(result(A)); await frame(8);
   assert.ok(t.h.heroIds.has(A), 'back within a few frames, not after the 600 a stuck set may take'); assert.equal(t.sets().length, 1);
 });
+
+test('after a street is left, the drawn set stands until the new one has been seen whole', async () => {
+  const t = setup(true), near = new Set(['c', 'd']), frame = async (n: number) => { for (let i = 0; i < n; i++) { t.h.update((k) => near.has(k), { x: 1e4, z: 1e4 }); await soon(); } };
+  t.h.chunkFull('c', [A]); reply(result(A)); await soon(); t.h.chunkFull('d', [B]); reply(result(B)); await frame(2);
+  for (let i = 0; i < 3; i++) { for (const s of t.sets()) t.whole.add(s); await frame(2); }
+  const old = t.sets()[0]; assert.equal(t.sets().length, 1); assert.equal(runs(old), 6);
+  near.clear(); t.h.chunkGone('c'); for (let i = 0; i < 650; i++) t.h.update(() => false, { x: 1e4, z: 1e4 }); await frame(1); // longer than any limit
+  assert.ok(t.sets().includes(old), 'nobody has seen the new set: the old one is not thrown away');
+  near.add('d'); await frame(1); assert.equal(runs(old), 3, 'B is drawn by the old set at once'); assert.equal(t.sets().length, 2);
+  t.whole.add(t.sets().find((s) => s !== old)!); await frame(2); assert.equal(t.sets().length, 1); assert.notEqual(t.sets()[0], old); assert.equal(runs(t.sets()[0]), 3);
+});
