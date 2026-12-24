@@ -10,7 +10,7 @@ export interface GarmentAsset<T = unknown> {
   meta: { id: string; source: string; joints: Record<string, number[]>; tex: number; kind?: 'mh'; /** per piece (kits) or one [a, b, dist] triple per axis (single garments) */ scales?: number[][][] | number[][]; maps?: string[]; lo?: boolean; /** mean texture luminance (display space) per tint slot */ slotLum?: number[] };
   pos: Float32Array; nrm: Int8Array; uv: Uint16Array; sj: Uint8Array; sw: Uint8Array; idx: Uint16Array | Uint32Array;
   /** MakeHuman garments (meta.kind 'mh'): base-mesh binding (3 compact body vertices, weights, scaled offset) and the body vertices hidden */
-  ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array; piece?: Uint8Array; /** a kit draped once for its wearer (tools/characters/drape): 2 = hung cloth with its folds in the maps, 1 = fitted beforehand; both keep the shape they are bound with */ hung?: Uint8Array; role?: Uint8Array; fab?: Uint8Array; slot?: Uint8Array; vcol?: Uint8Array; idx_l2?: Uint16Array | Uint32Array; idx_l3?: Uint16Array | Uint32Array;
+  ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array; piece?: Uint8Array; /** a kit draped once for its wearer (tools/characters/drape): 3 = trousers under a long coat's skirt, which swing with it; 2 = hung cloth with its folds in the maps, 1 = fitted beforehand; both keep the shape they are bound with */ hung?: Uint8Array; role?: Uint8Array; fab?: Uint8Array; slot?: Uint8Array; vcol?: Uint8Array; idx_l2?: Uint16Array | Uint32Array; idx_l3?: Uint16Array | Uint32Array;
   maps: { c: T; n: T | null; r: T | null };
 }
 export interface FitBody { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array; skinJ: Uint8Array; skinW: Uint8Array }
@@ -739,7 +739,7 @@ export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share
     // (weights split left/right: the centre front and back, where LBS tears) goes to the skirt bones
     const bridge = wl + wr > 0.05 ? 1 - Math.abs(wl - wr) / (wl + wr) : 1;
     const h = Math.min(1, Math.max(0, (hipY + 0.02 - Q[v * 3 + 1]) / 0.15)) * share * (minShare + (1 - minShare) * Math.sqrt(bridge));
-    if (slot && g.slot![v] !== slot) { for (let c = 0; c < 4; c++) { sj[v * 4 + c] = g.sj[v * 4 + c]; sw[v * 4 + c] = g.sw[v * 4 + c] / 255; } continue; }
+    if (slot && g.slot![v] !== slot && g.hung?.[v] !== 3) { for (let c = 0; c < 4; c++) { sj[v * 4 + c] = g.sj[v * 4 + c]; sw[v * 4 + c] = g.sw[v * 4 + c] / 255; } continue; }
     if (legW > 0) {
       // the leg share that stays (tight cloth, the top of the skirt) keeps the original leg weights
       if (h < 1) for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c], w = g.sw[v * 4 + c] / 255; if (w && legs.has(j)) acc.set(j, (acc.get(j) ?? 0) + w * (1 - h)); }
@@ -761,7 +761,7 @@ export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share
   for (let s2 = 0; s2 < SKIRT_SAMPLES; s2++) {
     const y = (heights[s2] = hipY + (hemY - hipY) * (s2 + 0.5) / SKIRT_SAMPLES), cnt = new Float32Array(B), lists: number[][] = Array.from({ length: B }, () => []);
     for (let v = 0; v < n; v++) {
-      if (Math.abs(Q[v * 3 + 1] - y) > 0.03 || sj[v * 4] < NJ) continue;
+      if (Math.abs(Q[v * 3 + 1] - y) > 0.03 || sj[v * 4] < NJ || (slot && g.slot![v] !== slot)) continue;
       // the cloth's radius along each bone's direction: the mean over the cloth within ±12° of it
       const dx = Q[v * 3] - px, dz = Q[v * 3 + 2] - pz;
       const a = skirtCoord(dx, dz, dirs), k = Math.round(a) % B;

@@ -18,6 +18,7 @@ import { loadGarmentData } from '../../../src/characters/build/rbGarment';
 import { generateAppearance, dutyFit } from '../../../src/characters/body/appearance';
 import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { kitFor } from '../../../src/characters/wardrobe/kits';
+import { castBuild } from '../../../src/characters/cast';
 import { HEROES } from '../../../src/characters/heroes';
 
 /** a cast member (char.gus_wilkie, char.carl_mayhew@act3) from the test page's sheets */
@@ -28,7 +29,7 @@ function castMember(w: string) {
 let body: BodyModel, lib: AnimLibrary; const kits = new Map<string, Awaited<ReturnType<typeof loadGarmentData>>>();
 const NAME: Record<number, string> = { 0: 'skin', 1: 'shirt', 2: 'trousers', 3: 'jacket' };
 export async function init(fs: { readFileSync(f: string): Buffer }) {
-  if (body) return; THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
+  FS = fs; if (body) return; THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
   body = new BodyModel(rd('public/characters/body.bin')); lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
 }

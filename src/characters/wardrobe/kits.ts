@@ -52,7 +52,10 @@ export function hungKit(o: Outfit, sex: number): KitChoice | null {
       return kit(o.tie ? 'mh_h_longshirt_tie' : 'mh_h_longshirt');
     }
   }
-  if (sex >= 0.5 && !o.uniform && o.outer?.kind === 'suitJacket') return { id: 'mh_nick_navy', keep: [], style: { skirt: 1 } };
+  if (sex >= 0.5 && !o.uniform && o.outer) { // coats: the hem swings on the skirt bones; blouson and cardigan end at the hips
+    const k = o.outer.kind, id = k === 'suitJacket' || k === 'sportCoat' || k === 'leisureJacket' ? (o.tie ? 'mh_nick_navy' : 'mh_h_sportcoat') : k === 'windbreaker' || k === 'workJacket' || k === 'leather' ? 'mh_h_blouson' : k === 'cardigan' ? 'mh_h_cardigan' : k === 'smock' ? 'mh_h_smock' : k === 'trench' || k === 'raincoat' || k === 'overcoat' ? 'mh_h_overcoat' : null;
+    if (id) return { id, keep: [], style: id === 'mh_h_blouson' || id === 'mh_h_cardigan' ? {} : { skirt: /smock|overcoat/.test(id) ? 0 : 1 } }; // (a long coat goes with the thighs: on the skirt bones it hung straight down through a seated man's legs)
+  }
   return null;
 }
 

@@ -257,7 +257,7 @@
    "source": "own cut and drape (tools/characters/drape), shirt front and tie toigo_male_suit_3",
    "kind": "mh",
    "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
-   "bytes": 445468,
+   "bytes": 445484,
    "tris": 11320,
    "ktx2": [
     "c",
@@ -363,6 +363,71 @@
    "licence": "own work of this project; no outside asset",
    "bytes": 306656,
    "tris": 7501,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_sportcoat",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
+   "bytes": 343728,
+   "tris": 8244,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_blouson",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
+   "bytes": 323724,
+   "tris": 7739,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_cardigan",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
+   "bytes": 300308,
+   "tris": 7172,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_smock",
+   "source": "own cut and drape (tools/characters/drape), shirt front and tie toigo_male_suit_3",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
+   "bytes": 409580,
+   "tris": 10229,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
+  },
+  {
+   "id": "mh_h_overcoat",
+   "source": "own cut and drape (tools/characters/drape), shirt front and tie toigo_male_suit_3",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
+   "bytes": 426720,
+   "tris": 10610,
    "ktx2": [
     "c",
     "n",
