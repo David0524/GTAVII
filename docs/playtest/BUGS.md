@@ -21,7 +21,8 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | open |
 | B22 | **The camera leaves the room he is in, and stands inside newsstands.** Shop windows and the 77 sidewalk newsstands had no colliders; he could walk through a newsstand too | same spot in an office lobby: outside in 6/6 looks; rays through both Flatiron newsstands hit nothing | engine (camera), interiors | patched, one commit on integration + set 5; lobby 0/6, candy store 0/6, newsstand 0/24 and solid from four sides |
 | B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | open |
-| B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again |
+| B24 | **Muggers do not fight.** "Break up the mugging": both back away at his walking pace; when he runs and hits one, that man flees and gives up, the other drifts 90 m off still switching between charge and retreat, and the job never ends | 1 encounter, 200 s, no blow thrown at him (health 69 all through); 3 frames a second here, so try it on a real machine | gameplay | open, new with set 5's fights |
+| B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again. On `0399aa33` (integration + set 5) hailing works: prompt at the curb, the cab stops beside him, a list of places with fares and a map, he arrives and pays (1/1). The phoned cab and the subway are not tried there |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
 | B02 | An Xbox pad gets PlayStation symbols (✕ ○ OPTIONS, L1/R1) | 1/1 run, and certain from the code | engine (input) | patched, seen fixed |
 | B03 | M does not close the map, I does not close Pockets, and neither goes to the other; only Esc gets out | M 3/3, I 2/2 | UI | patched, seen fixed 5/5 presses |
@@ -29,6 +30,9 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B05 | At 960x540 the direction box over the minimap covers the start of the subtitle: "ayhew: Walk with me" | 3/3 pictures with both up | UI | open |
 | B06 | Settings that do nothing are offered with "Takes effect in a later update" (Sprint, Aim, Hold delay, Tap assist…) | 2/2 | UI | open; hide them until they work |
 | B07 | Settings from the title shows $40.00, a street, a clock and "Esc Resume" before any game exists | 4/4 | UI | open, small |
+
+## Seen working in play on `0399aa33` (integration `ced196e9` + set 5 + camera patch)
+Mission 1 from the film to the end card (with one Continue in the middle, which brought back place, health, goal and Mayhew); Mayhew's talk on the way; the offer scene at 31st St with its choice; the hold-up; Lefkowitz's call and the radio; "Lose the police first"; the last talk with its own camera; the card for the next day; a hailed cab to 42nd St. `img/P_second_hour_good.jpg`
 
 ## Seen once: not reported until a second try confirms them
 - Taking a car from its driver bare-handed goes out on the police radio as "a car stolen at gunpoint" (heard once; `police.ts:767` has one phrase for every carjacking). Gameplay.
@@ -60,6 +64,10 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - One hour without a reload (`98796cbf`, WebGL2 Low, about 2 km on foot, 8:30 PM to 2:26 AM): no crash, no card, no error that repeats. Memory (JS heap) averaged 394 MB in the first ten minutes and 468 in the last; the lowest value of each stretch went from 369 to 441. It rose with new streets and did not run away; whether it goes on rising after the hour is not known. The longest frames stayed about 1.5 to 1.9 times the usual one all the way through. PERF.
 - After midnight in Mission 1 the clock says "2:26 AM FRI JUN 21" again: the story holds the date until the mission is done. Mayhew follows him 2 km through the night and never says a word about it. Narrative, gameplay.
 - "Phone 10¢" shows through the wall while he stands in the candy store. UI, gameplay.
+- The stick-up man in Mission 1 aims at the desk for 2.5 minutes while Teddy boxes the air in front of him, never fires, and gives up after one punch. The guests sit through it. 1 try, `0399aa33`. Gameplay, sim.
+- Mr. Lefkowitz reports the Corwin lobby to the police; radio cars search for about 45 clock minutes and nobody comes into the lobby, where Teddy stands the whole time. 1 try. Gameplay, sim.
+- Cab list: "Hotel Pennsylvania (ballroom, lobby)" and "Mercy's, Herald Square (department store: lunch counter, fur salon)" still carry the writers' notes. UI, narrative.
+- Opening film on `0399aa33`: no longer in the tree, faces are in the picture, the newsstand shot is good; in the medal close-up his hand hovers beside the medal. 1 run. UI, characters.
 - Gauze used at full health is gone for nothing. Gameplay.
 
 ## Says it, does it
