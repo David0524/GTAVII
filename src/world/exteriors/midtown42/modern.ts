@@ -7,7 +7,8 @@ import type { Kit, MatKey } from '../kit';
 import { begin, paint, rnd } from '../herald/mercys';
 import { tower } from '../herald/west';
 import { roof, walls } from './shadows';
-import { BRICKEN, PARAMOUNT, SIXTH_39 } from './towerParts';
+import type { TowerPart } from '../herald/towerParts';
+import { BRICKEN, EAST_5, MADISON_330, PARAMOUNT, SIXTH_39 } from './towerParts';
 import { say, type Lod, type P2, type V3 } from './theater';
 
 const LS: MatKey = 'limestone_smooth', R: MatKey = 'roofkit', SHOP = 5.4;
@@ -55,6 +56,7 @@ five487.faces = [...five487.faces.slice(0, 3), { a: [20.6, -1496.2], b: [20.6, -
 { const b = five487.build!; five487.build = (k, oy, lod, t) => { b(k, oy, lod, t); slab(k, oy, lod, t, { top: 134, ring: [[0, 0], [0, 0], [0, 0], [0, 0]], faces: [{ a: [20.6, -1496.2], b: [20.6, -1511.3], from: 13 }] }, BLACK, 4870); slab(k, oy, lod, t, box(7.15, 24, -1489.2, -1495.7, 62, [], []), BLACK, 4871); }; five487.cut = { ring: RING_487, h: 134 }; }
 
 const base = (mat: MatKey, arched: number, h: number, n: number): FloorSpec[] => [{ kind: 'arched', h: arched, mat, trim: LS, w: 2.2, sill: 0.5, head: arched - 0.6, courseAbove: 0.4 }, ...Array.from({ length: n }, (_, i): FloorSpec => ({ kind: 'paired', h, mat, trim: LS, w: 1.05, sill: 0.8, head: h - 0.7, surround: false, ...(i === n - 1 ? { courseAbove: 0.35 } : {}) }))];
+const at = (parts: TowerPart[], h: Record<number, number>): TowerPart[] => parts.map(([id, h0, ring]) => [id, h[id] ?? h0, ring]);
 const STEPPED = [
   tower({ id: 'paramount', name: 'Paramount Building', address: '1501 Broadway', parts: PARAMOUNT, gameId: 4888, storey: 3.7, bay: 2.85, wall: 'brick', tint: [1.0, 1.25, 1.3], seed: 1501, deep: true, base: base(LS, 6.2, 3.7, 2), fronts: [
     [-686.8, -1644.1, -623.5, -1643.5, [[6, 0.95, 12], [17, 0.95, 1], [28, 1.6, 13], [40, 0.95, 5], [52, 0.95, 6]]], [-623.5, -1643.5, -623.8, -1704.7, [[8, 0.95, 21], [19, 0.95, 6], [30.5, 1.6, 13], [42, 0.95, 5], [54, 0.95, 12]]]] }),
@@ -68,9 +70,15 @@ const STEPPED = [
   tower({ id: 'sixth1065', name: '1065 Avenue of the Americas', address: '1065 Avenue of the Americas', parts: SIXTH_39, gameId: 4603, storey: 3.6, bay: 3.0, wall: LS, tint: [0.92, 0.92, 0.9], seed: 1065, kind: 'office', fronts: [
     [-348.55, -1411.9, -348.57, -1424.48, [[3.64, 0.95, 15], [9.6, 0.95, 11]]], [-376.53, -1394.64, -348.52, -1394.69, [[2.87, 0.95, 4], [12.04, 1.6, 13]]], [-348.52, -1394.69, -348.55, -1411.9, [[2.98, 0.95, 3], [8.94, 0.95, 0], [14.89, 0.95, 14]]],
     [-409.3, -1394.58, -376.53, -1394.64, [[4.54, 0.95, 4], [11.85, 0.95, 16], [19.12, 0.95, 4], [27.3, 0.95, 17]]], [-387, -1454.61, -409.39, -1454.58, [[4.68, 0.95, 17], [8.39, 0.95, 12], [12.12, 0.95, 4], [19.59, 0.95, 11]]]] }),
+  // 330 Madison Avenue (1965) and 5 East 42nd Street (1968); the map's outlines, the laser survey's heights
+  tower({ id: 'madison330', name: '330 Madison Avenue', address: '330 Madison Avenue', parts: at(MADISON_330, { 4272: 74, 4273: 36, 4274: 150, 4275: 62, 4276: 64, 4277: 60, 4278: 53, 4279: 158, 4280: 43 }), gameId: 4278, storey: 3.7, bay: 2.6, wall: LS, tint: [0.8, 0.79, 0.75], seed: 330, kind: 'office', fronts: [
+    [70.36, -1564, 120.32, -1564.42, [[4.37, 0.95, 1], [13.11, 0.95, 7], [23.78, 1.6, 13], [33.4, 0.95, 1], [42.41, 0.95, 7]]], [120.32, -1564.42, 120.03, -1599.1, [[4.33, 0.95, 3], [13, 0.95, 10], [18.26, 0.95, 11], [26.93, 0.95, 7]]], [120.03, -1599.1, 119.81, -1625.74, [[5.74, 0.95, 21], [9.99, 0.95, 1], [16.65, 0.95, 14], [25.4, 0.95, 1]]],
+    [119.81, -1625.74, 83.18, -1625.43, [[2.6, 0.95, 2], [10.3, 0.95, 2], [14.65, 0.95, 6], [26.89, 1.6, 13]]], [83.18, -1625.43, 69.85, -1625.32, [[2.34, 0.95, 16], [7.56, 1.6, 13]]]] }),
+  tower({ id: 'east5', name: '5 East 42nd Street', address: '5 East 42nd Street', parts: at(EAST_5, { 4281: 114.5, 4282: 58, 4283: 42, 4284: 23 }), gameId: 4284, storey: 3.8, bay: 2.3, wall: LS, tint: [0.55, 0.53, 0.49], seed: 542, kind: 'office', fronts: [
+    [45.52, -1563.86, 70.36, -1564, [[3.31, 0.95, 16], [10.53, 1.6, 13], [23.4, 0.95, 6]]], [69.89, -1620.35, 40.69, -1620.18, [[4.12, 0.95, 11], [14.55, 1.6, 13], [25.03, 0.95, 5]]]] }),
 ];
 const list = [phone, wing, eleven33, five487, broadway, ...STEPPED.flat()];
 { // the name, small and plain, on a marble band over the shops (narrative: brand.knell_telephone)
-  const build = phone.build!; phone.build = (k, oy, lod, t) => { build(k, oy, lod, t); for (const f of phone.faces.slice(0, 2)) { const { fr, L } = t.frameFor(f.a, f.b, oy), w = 5.6, y = SHOP + 0.25, s = L / 2; k.f = fr; paint(MARBLE.col, 0.95); k.box(LS, s - w, s + w, y, y + 1.3, -0.7, 0.12, ['back'], 1, 0.85); paint([0.025, 0.07, 0.24], 1); say(k, R, 'KNELL TELEPHONE', s, y + 0.34, 0.135, 0.62, 0.1); k.resetState(); } }; }
+  const build = phone.build!; phone.build = (k, oy, lod, t) => { build(k, oy, lod, t); for (const f of phone.faces.slice(1, 3)) { const { fr, L } = t.frameFor(f.a, f.b, oy), w = 5.6, y = SHOP + 0.25, s = L / 2; k.f = fr; paint(MARBLE.col, 0.95); k.box(LS, s - w, s + w, y, y + 1.3, -0.7, 0.12, ['back'], 1, 0.85); paint([0.025, 0.07, 0.24], 1); say(k, R, 'KNELL TELEPHONE', s, y + 0.34, 0.135, 0.62, 0.1); k.resetState(); } }; }
 export const MODERN: Record<string, BuildingSpec> = Object.fromEntries(list.map((s) => [s.id, s]));
 export const MODERN_GROUPS: Record<string, string[]> = { telephone: ['telephone'], telephone_wing: ['telephone_wing'], sixth1133: ['sixth1133'], fifth487: ['fifth487'], broadway1500: ['broadway1500'], ...Object.fromEntries(STEPPED.map((p) => [p[0].id, p.map((s) => s.id)])) };
