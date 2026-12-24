@@ -283,10 +283,10 @@ export function createCastStage(d0: CastStageDeps) {
       const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], q = slots.find((s) => s.role.split('_')[0] === first) ?? slots.find((s) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(s.role)); if (!q) return null;
       const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; return by ? { ...by, yaw: q.yaw } : null;
     },
-    /** The seat of that name in the room he is in, for the lead, if he stands near enough to sit down on it (4 m, his floor). Null: no such seat, or somebody has it. */
+    /** The seat of that name in the room he is in, for the lead, if he stands near enough to sit down on it (4 m, his floor). The nearest free one, when several have the name. Null: none. */
     leadSeat(room: string, role: string): (V3 & { yaw: number; seat: number }) | null {
-      const pl = d.player(), q = d.inside(room) ? d.slots(room).find((s) => s.role === role && s.pose === 'sit' && s.seat !== undefined && Math.abs(s.y - pl.y) < 1 && Math.hypot(s.x - pl.x, s.z - pl.z) < 4) : undefined;
-      return q && ![...actors].some((a) => a.at && !a.ending && Math.abs(a.at.y - q.y) < 1 && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.5) ? { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.seat! } : null;
+      if (!d.inside(room)) return null; const pl = d.player(), far = (s: { x: number; z: number }) => Math.hypot(s.x - pl.x, s.z - pl.z), had = (s: V3) => [...actors].some((a) => a.at && !a.ending && Math.abs(a.at.y - s.y) < 1 && Math.hypot(a.at.x - s.x, a.at.z - s.z) < 0.5);
+      const q = d.slots(room).filter((s) => s.role === role && s.pose === 'sit' && s.seat !== undefined && Math.abs(s.y - pl.y) < 1 && far(s) < 4 && !had(s)).sort((u, v) => far(u) - far(v))[0]; return q ? { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.seat! } : null;
     },
     /** those who stand within `r` m of a point, on its floor */
     standing(p: V3, r: number): { x: number; z: number }[] { const out: { x: number; z: number }[] = []; for (const a of actors) if (a.ch && a.at?.seat === undefined && !a.at?.car && !a.cast?.down) { const q = a.ch.object.position; if (Math.abs(q.y - p.y) < 1.5 && Math.hypot(q.x - p.x, q.z - p.z) < r) out.push({ x: q.x, z: q.z }); } return out; },
