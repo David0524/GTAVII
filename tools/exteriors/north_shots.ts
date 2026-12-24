@@ -13,6 +13,7 @@ export const VIEWS: Record<string, { at: P3; to: P3 }> = {
   palisade: { at: [-802, 1.7, -1561], to: [-815, 8, -1531] }, ballyhoo: { at: [-633, 1.7, -1543], to: [-646, 9, -1566] }, lyre: { at: [-752, 1.7, -1560], to: [-765, 9, -1534] },
   gc_front: { at: [287, 1.7, -1541], to: [287, 17, -1582] }, gc_close: { at: [280, 1.7, -1566], to: [288, 4.5, -1582] },
   times: { at: [-655, 1.7, -1538], to: [-585, 42, -1573] }, busterm: { at: [-880, 1.7, -1561], to: [-1000, 14, -1520] }, bryant: { at: [-300, 1.7, -1538], to: [-185, 34, -1580] },
+  lib_front: { at: [-14, 1.7, -1463], to: [-62, 10, -1467] }, lib_lion: { at: [-45, 1.7, -1449], to: [-60, 4, -1462] }, lib_park: { at: [-215, 1.7, -1450], to: [-149, 16, -1468] },
   library: { at: [-11, 1.7, -1435], to: [-70, 12, -1468] }, fifth: { at: [-11, 1.7, -1190], to: [-40, 26, -1300] }, terminal: { at: [214, 1.7, -1545], to: [290, 20, -1588] }, commodore: { at: [440, 1.7, -1538], to: [330, 24, -1575] },
 };
 const [out, time, names, port = '8811', tier = 'high', extra = ''] = process.argv.slice(2), PORT = +port, PROBE = process.env.WGPU_PROBE;
@@ -33,6 +34,8 @@ try {
   for (const n of vs) {
     const t0 = Date.now(); await p.evaluate(`window.__T74.setCamera(${pose(n).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(4000);
     await p.waitForFunction(`(() => { const h = window.__T74.world.heroes; if (!h) return true; const n = h.heroIds.size + '/' + !!h.nextBuild, w = window.__hw ??= { n: '', t: 0 }; if (n !== w.n) { w.n = n; w.t = performance.now(); } return !h.nextBuild && performance.now() - w.t > 6000; })()`);
+    // a quiet queue isn't enough: a large front (the hotel) can still be in the worker, and its chunk then shows the plain shell
+    await p.waitForFunction(`(() => { const w = window.__T74.world; for (const c of w.chunks.values()) if (c.heroCut && c.heroCut.some((i) => !w.heroes.heroIds.has(i))) return false; return true; })()`, undefined, { timeout: 240_000 }).catch(() => console.log(n, 'NOT ALL FRONTS IN'));
     const f0 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${f0 + 4}`);
     if (process.env.HEROES) console.log(await p.evaluate(`(() => { const w = window.__T74.world, h = w.heroes, o = []; for (const [k, c] of w.chunks) if (c.heroCut) o.push([k, 'lod' + c.lod, c.full, c.heroCut.filter((i) => !h.heroIds.has(i)).join(' ') || 'all in', c.heroCut.length]); return JSON.stringify({ stats: h.stats, o }); })()`)); // which chunks still wait for a hero
     const file = `${out}/${n}_${time.replace(':', '')}${PROBE ? '_webgpu' : ''}.jpg`;

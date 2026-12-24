@@ -18,9 +18,9 @@ const RING: [P2, P2][] = [[[X0, ZS], [X1, ZS]], [[X1, ZS], [X1, ZJ]], [[X1, ZJ],
 /** the shops under the front, west and east of the doors: plain trades, painted glass signs of one kind (the railroad's rules) */
 const TRADES: [string, string][] = [['NEWS', 'PAPERS  MAGAZINES'], ['FLOWERS', 'FRESH DAILY'], ['SHOE REPAIR', 'WHILE U WAIT'], ['CIGARS', 'PIPES  LIGHTERS'], ['BARBER', '6 CHAIRS'], ['LUGGAGE', 'REPAIRS'], ['BAKERY', 'COFFEE  ROLLS'], ['DRUGS', 'PRESCRIPTIONS'], ['TIES', 'SHIRTS  HATS'], ['BOOKS', 'MAPS  GUIDES'], ['TICKETS', 'THEATER  SPORTS'], ['CAMERAS', 'FILM']];
 const BRONZE: V3 = [0.075, 0.06, 0.04], CARVED: V3 = [0.36, 0.34, 0.3];
-const runs = (k: Kit, a: number, b: number, y1: number, drop: number, power: number, d: number) => { k.rgb = [power * (0.7 + rnd() * 0.5), b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), (y1 - y) / drop]; k.wall('streak', a, b, y1 - drop, y1, d); k.rgb = null; k.uvMap = null; };
+export const runs = (k: Kit, a: number, b: number, y1: number, drop: number, power: number, d: number) => { k.rgb = [power * (0.7 + rnd() * 0.5), b - a, rnd()]; k.uvMap = (s, y) => [(s - a) / (b - a), (y1 - y) / drop]; k.wall('streak', a, b, y1 - drop, y1, d); k.rgb = null; k.uvMap = null; };
 /** a fluted column standing before the wall: base, shaft, a leafy capital */
-function column(k: Kit, s: number, d: number, y0: number, y1: number, r: number, lod: Lod) {
+export function column(k: Kit, s: number, d: number, y0: number, y1: number, r: number, lod: Lod) {
   paint(null, 0.95); if (lod === 2) { k.box(M, s - r, s + r, y0, y1, 0, d + r, ['back', 'top', 'bottom'], 0.95, 0.8); return; }
   const n = lod ? 12 : 24, H = y1 - y0; k.box(M, s - r * 1.45, s + r * 1.45, y0, y0 + 0.5, d - r * 1.45, d + r * 1.45, ['bottom', 'back'], 0.9, 0.7);
   k.lathe(M, [s, y0 + 0.5, d], [0, 1, 0], [[r * 1.35, 0], [r * 1.35, 0.25], [r * 1.08, 0.5], [r, 0.7], [r * 0.99, H * 0.35], [r * 0.86, H - 3.1], [r * 0.95, H - 3.0], [r * 0.88, H - 2.9], [r * 1.0, H - 2.1], [r * 1.4, H - 1.15]], n, [false, false]);
