@@ -43,12 +43,20 @@ export const SPOTS: Record<string, Spot> = {
   bar_night: { label: 'a bar, W 23rd St, night', at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], time: '22:30', weather: 'clear', room: 'bar' },
   herald_noon: { label: 'W 28th St near Sixth, outside the baked block', at: [-250, 1.65, -436.4], to: [-310, 4, -427], time: '13:00', weather: 'clear' },
 };
+/** Extra noon views for settling the light levels (not part of the 24): sunlit and shaded asphalt and sidewalk in one picture. --only names them. */
+const NOON = { time: '13:00', weather: 'clear' as const };
+Object.assign(SPOTS, {
+  cal_fifth: { label: 'Fifth Ave, looking south', at: [-29, 1.65, -100], to: [-20, 1, -60], ...NOON },
+  cal_broadway: { label: 'Broadway, looking south from the square', at: [-0.5, 1.65, -89.5], to: [22, 1, -40], ...NOON },
+  cal_w31: { label: 'W 31st St, side street outside the bake', at: [-120, 1.65, -672.6], to: [-160, 1, -665.5], ...NOON },
+});
+const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31']);
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu, [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
 const [pk, pn] = (opt.part ?? '1/1').split('/').map(Number);
 // spots of one hour and weather together: the sky and the light change least often
 const stateOf = (n: string) => `${SPOTS[n].time} ${SPOTS[n].weather}`;
-const byState = new Map<string, string[]>(); for (const n of opt.only ? opt.only.split(',') : Object.keys(SPOTS)) { if (!SPOTS[n]) throw new Error(`no spot ${n}`); const k = stateOf(n); byState.set(k, [...(byState.get(k) ?? []), n]); }
+const byState = new Map<string, string[]>(); for (const n of opt.only ? opt.only.split(',') : Object.keys(SPOTS).filter((n) => !EXTRA.has(n))) { if (!SPOTS[n]) throw new Error(`no spot ${n}`); const k = stateOf(n); byState.set(k, [...(byState.get(k) ?? []), n]); }
 const load = Array.from({ length: pn }, () => [] as string[]); for (const g of [...byState.values()].sort((a, b) => b.length - a.length)) load.reduce((a, b) => (b.length < a.length ? b : a)).push(...g);
 const names = load[pk - 1];
 fs.mkdirSync(OUT, { recursive: true });
