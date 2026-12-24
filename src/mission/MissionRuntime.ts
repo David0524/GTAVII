@@ -258,6 +258,8 @@ export interface MissionHost {
   /** gameplay's save of everything as a step begins, and back to it (false: it has none) */
   stepCheckpoint?(key: string): void;
   retryStep?(key: string): boolean;
+  /** the clock back to a time it has shown */
+  setClock?(c: { date: string; minutes: number }): void;
   midCheckpoint?(o: Objective, elapsedSec: number): void;
   /** a dialogue line was heard / may be skipped on a retry */
   heard?(lineKey: string): void;
@@ -622,7 +624,9 @@ export class MissionRuntime {
   private current() { const a = this.active!; return a.def.objectives[a.idx]; }
 
   /** where the player stood when each step of the running job began, his floor included: a retry puts him back there */
-  private stood = { id: '', at: new Map<number, { x: number; y: number; z: number }>() };
+  private stood = { id: '', at: new Map<number, { x: number; y: number; z: number; /** and the hour */ clock: { date: string; minutes: number } }>() };
+  /** back to where, and when, that step began: after the hospital's six hours M2's 'wait for 11 p.m.' began at four in the morning */
+  private backTo(at: { x: number; y: number; z: number; clock: { date: string; minutes: number } } | undefined) { if (!at) return; this.host.setClock?.(at.clock); this.host.putBack?.({ x: at.x, y: at.y, z: at.z }); }
 
   /** Set up the current objective (HUD line, target). */
   private enter() {
@@ -630,7 +634,7 @@ export class MissionRuntime {
     if (!o) { this.finish(true); return; }
     { const p = this.host.player(); if (this.stood.id !== a.def.id) this.stood = { id: a.def.id, at: new Map() }; 
       // (a step first reached after a retry counts as well: it had no place to come back to)
-      if (p.y !== undefined && (!this.retrying || !this.stood.at.has(a.idx))) { this.stood.at.set(a.idx, { x: p.x, y: p.y, z: p.z }); this.host.stepCheckpoint?.(`${a.def.id}#${a.idx}`); } }
+      if (p.y !== undefined && (!this.retrying || !this.stood.at.has(a.idx))) { { const c = this.host.clock(); this.stood.at.set(a.idx, { x: p.x, y: p.y, z: p.z, clock: { date: c.date, minutes: c.minutes } }); } this.host.stepCheckpoint?.(`${a.def.id}#${a.idx}`); } }
     // conditional objectives: only when the flag is set
     const st = this.host.state();
     if (o.if && !st.flags[o.if]) { a.idx++; this.enter(); return; }
@@ -1224,7 +1228,7 @@ export class MissionRuntime {
   skip(): boolean {
     const id = this.lastFailed, m = id ? this.missions.get(id) : undefined, to = this.skipTo; if (!m || to === null || this.active) return false;
     this.failsAt = null; this.skipTo = null; this.retrying = true; this.resumeAt = null; this.lastFailed = null;
-    const back = this.stood.id === m.id ? this.stood.at.get(to) ?? this.stood.at.get(to - 1) : undefined; if (back) this.host.putBack?.(back);
+    const back = this.stood.id === m.id ? this.stood.at.get(to) ?? this.stood.at.get(to - 1) : undefined; this.backTo(back);
     this.regrant(m.id, to, this.host.retryStep?.(`${m.id}#${to - 1}`) ? to - 1 : 0); this.begin(m, to); return true;
   }
   private combatLive = false;
@@ -1243,7 +1247,7 @@ export class MissionRuntime {
     this.retrying = true;
     if (!mid && !this.host.retryStep?.(`${id}#${idx}`)) this.regrant(id, idx); // a mid-objective save, or the step's own, kept the pockets as they were
     // the hospital and the precinct are across town; the job goes on where that step began, on that floor. (A mid-step save put him back itself)
-    const back = !mid && this.stood.id === id ? this.stood.at.get(idx) : undefined; if (back) this.host.putBack?.(back);
+    const back = !mid && this.stood.id === id ? this.stood.at.get(idx) : undefined; this.backTo(back);
     this.begin(m, idx);
     const act = this.active as { t: number } | null; // set by begin()
     if (mid && act) act.t = mid.elapsed;
