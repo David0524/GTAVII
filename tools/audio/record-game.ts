@@ -16,6 +16,7 @@ let at = process.env.AT ?? '';
 if (!at) { await open('-300,-690,0'); const p = await page.evaluate(() => { const T = (window as any).__T74, q = T.missions?.resolve?.('loc.corwin_hotel') ?? T.missions?.resolve?.('interior.corwin_lobby'); return q ? { x: q.x ?? q.at?.[0], z: q.z ?? q.at?.[1] } : null; }); console.log('the Corwin:', p); if (p) { at = `${p.x},${p.z},0`; await open(at); } }
 else await open(at);
 await page.evaluate(() => { const T = (window as any).__T74, R = T.renderer, draw = R.render; R.render = function (s: any, c: any) { if (s?.overrideMaterial) return draw.call(this, s, c); }; }); await page.mouse.click(160, 90); await page.waitForTimeout(12_000);
+if (process.env.LOUD) await page.evaluate((p) => (window as any).__T74.audio.setLoudnessProfile(p), process.env.LOUD);
 const plan = await page.evaluate(async () => {
   const T = (window as any).__T74, A = T.audio, it = T.interiors; const L = [...it.live.values()].find((l: any) => /corwin_lobby/.test(l.id)) as any; if (!L) return { live: [...it.live.keys()].slice(0, 20) };
   const d = L.doors.find((q: any) => q.out.street), V = T.THREE.Vector3, o = d.out, mid = new V(o.hinge[0] + Math.cos(o.yaw) * o.w / 2, o.hinge[1], o.hinge[2] - Math.sin(o.yaw) * o.w / 2), n = new V(Math.sin(o.yaw), 0, Math.cos(o.yaw));
@@ -40,7 +41,7 @@ const res = await page.evaluate(async ([P, SEC]) => {
   while (now() < SEC) {
     if (!fought && now() > SEC * 0.6) { // a tough steps in the way (gameplay's own fighter): a few rounds with him, light blows and one heavy
       fought = true; const g = T.gameplay.g, id = 'rec.tough', h = Math.hypot(tx - pl.pos.x, tz - pl.pos.z) || 1, ux = (tx - pl.pos.x) / h, uz = (tz - pl.pos.z) / h, px = pl.pos.x + ux * 4, pz = pl.pos.z + uz * 4;
-      const a = g.spawnCombatant({ id, faction: 'street', squad: 'rec', pos: [px, T.surfaceAt(px, pz), pz], yaw: Math.atan2(ux, uz), melee: 'weapon.fists', hp: 90, force: true }); cues.push({ t: +now().toFixed(2), note: a ? 'a tough steps in' : 'no fighter' });
+      const a = g.spawnCombatant({ id, faction: 'hood', squad: 'rec', pos: [px, T.surfaceAt(px, pz), pz], yaw: Math.atan2(ux, uz), melee: 'weapon.fists', hp: 90, force: true }); cues.push({ t: +now().toFixed(2), note: a ? 'a tough steps in' : 'no fighter' });
       const end = now() + 12; let n = 0; while (a && a.alive && now() < end) { const q = a.pos, d = Math.hypot(q[0] - pl.pos.x, q[2] - pl.pos.z); face(q[0], q[2]); if (d > 1.3) { pl.guideTo([{ x: q[0], z: q[2] }], 1); await w(120); } else { pl.cancelGuide(); key('keydown', 'KeyV'); await w(++n % 4 === 0 ? 420 : 110); key('keyup', 'KeyV'); await w(480); } }
     }
     if (Math.hypot(tx - pl.pos.x, tz - pl.pos.z) > 1) { if (!pl.guided) pl.guideTo([{ x: tx, z: tz }], 3); face(tx, tz); } await w(150);
