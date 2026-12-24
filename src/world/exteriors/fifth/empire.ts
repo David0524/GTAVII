@@ -235,11 +235,10 @@ function entrance(a: number, b: number, main: boolean) {
   if (L === 2) { for (const [p, q, u, v] of [[a, c - hw, -1.2, TOP], [c + hw, b, -1.2, TOP], [c - hw, c + hw, dy, lo], [c - hw, c + hw, y1, A0], [c - hw, at.s0, A0, A1], [at.s1, c + hw, A0, A1], [c - hw, c + hw, A1, TOP]] as [number, number, number, number][]) K.wall(LIME, p, q, u, v); }
   else { T.wallWithHoles(K, LIME, a, b, -1.2, 5.6, [door]); T.wallWithHoles(K, LIME, a, b, 5.6, 17.3, [hole]); T.wallWithHoles(K, LIME, a, b, 17.3, TOP, [at]); }
   tall(hole, 0.5, 3, 3); tall(at, 0.35, 2, 1);
-  if (L < 2) { // the window's own pattern: steel in chevrons between the panes
-    paint(STEEL, 1); for (const f of [1, 2]) { const y = lo + ((y1 - lo) * f) / 3; for (let i = 0; i < 12; i++) { const x = c - hw + (i + 0.5) * (hw / 6); K.box('paint', x - 0.05, x + 0.05, y, y + (i % 2 ? 1.0 : 1.35), -0.5, -0.36, ['back', 'bottom']); } }
+  if (L < 2) {
     for (const q of [-1, 1]) { const x = c + q * (hw + (main ? 0.95 : 0.6)), w = main ? 1.5 : 0.9; paint(null, 0.98); K.box(LIME, x - w / 2, x + w / 2, -1.2, main ? 17.6 : 17.2, 0, P, ['back', 'bottom'], 1, 0.8); for (const r of [-0.27, 0, 0.27]) K.box(LIME, x + r * w - 0.09, x + r * w + 0.09, 1.2, main ? 17.0 : 16.6, P, P + 0.09, ['back'], 1, 0.75); if (main) eagle(x, 17.6); }
   }
-  if (main && L < 2) { paint([0.33, 0.25, 0.12], 1); letters(K, 'roofkit', 'EMPIRE STATE', c, 21.15, 0, 0.92, 0.07, L, 0.22); paint([0.55, 0.54, 0.5], 1); letters(K, 'roofkit', 'EMPIRE STATE BUILDING', c, 4.85, 0, 0.3, 0.03, 2, 0.14); }
+  if (main && L < 2) { paint([0.33, 0.25, 0.12], 1); letters(K, 'roofkit', 'EMPIRE STATE', c, 21.15, 0, 0.92, 0.07, L, 0.22); paint([0.07, 0.065, 0.055], 1); letters(K, 'roofkit', 'EMPIRE STATE BUILDING', c, 4.85, 0, 0.3, 0.03, 2, 0.14); }
   // the doors, set back: two in the middle, a revolving door each side, light behind them
   const D = L === 2 ? 0 : -1.5, room = (s0: number, s1: number, u: number, v: number, d: number) => { K.rgb = T.shopRGB(true, main ? 0.42 : 0.17, hw, 13, dy); K.uvMap = (s, y) => [s - c, y]; K.wall('shopglass', s0, s1, u, v, d); K.rgb = null; K.uvMap = null; };
   room(c - hw, c + hw, 0.04, dy, D);

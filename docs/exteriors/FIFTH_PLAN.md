@@ -3,9 +3,13 @@
 Sixth exteriors chat, 2026-12-24. Branch `claude/exteriors-fifth-74`, on KIT 1.
 
 **What is really there.** The walkable map ends at x = 213, halfway from Madison to Park. **Park and Lexington Avenues can't be reached** in this area;
-they only close the views down the side streets. So the work is Fifth and Madison, 27th to 35th, the side streets between, and Madison up to 40th.
+they only close the views down the side streets. All 210 buildings visible beyond that line make **under 2% of the wall seen**. So the work is Fifth and Madison, 27th to 35th, the side streets between, and Madison up to 40th.
 
-**Borders, proposed to chats 1, 3 and 4; no answers yet.** South: the 27th St roadway (z -351), plus the New Yawk Life block. Chat 3 keeps two corners
+**Beyond x = 213.** Build nothing by hand; no doors, shops or street detail. Three things must look right from afar, at the row kit's far weight: the first houses
+past the line on E 29th to E 35th St (6 to 17 m from where the player stops: 1516, 722, 2486, 5640, and the low base of Two Park Avenue, 4747 and 4748),
+the two tall blocks that end the views at 34th and 32nd (2072, 4750), and the tone of the rest of the engine's shell.
+
+**Borders, proposed to chats 1, 3 and 4.** Chat 4 agrees; 1 and 3 have not answered. South: the 27th St roadway (z -351), plus the New Yawk Life block. Chat 3 keeps two corners
 on Fifth it has already built (738, 1508). Chat 4 keeps Fifth above W 35th and everything above 40th.
 
 **How it was ranked.** 215 eye points on sidewalks and crossings, 5 of them discarded, weighted by hand toward the missions' places
