@@ -20,7 +20,7 @@ import { setMhHairLoader, NPC_MH_HAIR } from './build/hairMap';
 import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
-import { hairSheet, loadHairAtlas, setHairHashed } from './hair';
+import { hairSheet, loadHairAtlas, setHairHashed, setHairLow } from './hair';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
 import { registerAuthored } from './anim/authored';
@@ -137,7 +137,9 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   // Low: no card hair, the shells alone (?lowcards keeps them)
   setCardHair(opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')));
   setStrandLod(opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')));
-  void loadHairAtlas(base).catch((e) => console.warn('characters: hair atlas', e)); setHairHashed(opts.quality === 'ultra');
+  // Low: no head of the open world grows hair, so nothing is fetched until a cutscene asks (preloadCine), and those start at a third of the cards
+  const hairAtlas = () => loadHairAtlas(base).then(() => undefined, (e) => console.warn('characters: hair atlas', e));
+  if (opts.quality !== 'low') void hairAtlas(); setHairHashed(opts.quality === 'ultra'); setHairLow(opts.quality === 'low');
   // every network chain starts at once (engine load-time profiling: the serial awaits each waited
   // behind a frame on slow devices): body + anims, fabric maps, skin strip, head library + lead heads
   const tag = opts.quality === 'low' ? 'lo' : 'hi', tl = new THREE.TextureLoader();
@@ -223,6 +225,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const preloadCine = async (ids: readonly string[]) => {
     // other tiers: the members' own heads (loaded on demand since 9.4); Low: the cine pipeline below
     if (!lowCine) return ensureCastHeads(ids);
+    if (ids.some((id) => hairSheet(id))) await hairAtlas();
     const { heads: lib, ktx2, rbg } = await cineCore();
     const renderer = ktx2 && opts.renderer ? opts.renderer : undefined;
     const ownHair = new Set(lib.index.filter((h) => h.ownHair).map((h) => h.id));
