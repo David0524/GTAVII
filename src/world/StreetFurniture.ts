@@ -143,8 +143,8 @@ export class StreetFurniture {
   async load(url: string) {
     this.data = await (await fetch(url)).json();
     // after the furniture proper: gameplay's ids are places in that list. Drawn once the kits are in (useKits)
-    // and what the wholesale trade stacks by its doors (tools/streets/shopWork.ts)
-    const more = await Promise.all(['curbtrash.json', 'shopwork.json'].map((f) => fetch(url.replace('furniture.json', f)).then((r) => r.json()).catch((e) => { console.warn(f, e); return []; }))) as [string, number, number, number][][];
+    // and what the wholesale trade stacks by its doors (tools/streets/shopWork.ts), and the signs at the sim's bus stops (busSigns.ts)
+    const more = await Promise.all(['curbtrash.json', 'shopwork.json', 'busstops.json'].map((f) => fetch(url.replace('furniture.json', f)).then((r) => r.json()).catch((e) => { console.warn(f, e); return []; }))) as [string, number, number, number][][];
     for (const t of more) this.data.items.push(...t);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
     const byType = new Map<string, [number, number, number, number][]>();
