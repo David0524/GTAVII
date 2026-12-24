@@ -1132,7 +1132,7 @@ export class Gameplay {
     for (const w of this.witnesses.list.values()) {
       if (w.perp !== p.id || (w.state !== 'toReport' && w.state !== 'calling')) continue;
       const q = this.port.ped(w.ped) ?? this.actors.get(w.ped)?.pos(); if (!q) continue;
-      const [x, y, z] = Array.isArray(q) ? q : [q.x, q.y, q.z];
+      const [x, y, z] = Array.isArray(q) ? q : [q.x, q.y, q.z]; if (Math.abs(y - p.position()[1]) > 6) continue; // (he is up on the ninth floor: nobody down there is his to stop, and the marks stood all over the loft)
       out.push({ id: w.ped, x, y, z, state: w.state === 'calling' ? 'calling' : 'heading', ...(w.target ? { to: { kind: w.target.kind, x: w.target.x, z: w.target.z } } : {}) });
     }
     return out;
