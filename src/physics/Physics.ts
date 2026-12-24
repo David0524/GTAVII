@@ -221,7 +221,12 @@ export class Physics {
   }
 
   /** True when every chunk within `r` of (x,z) has colliders (e.g. before dropping the player in). */
+  /** every chunk the city has, so that one still on its way from the worker is waited for: unknown, it was no reason to wait, and on a slow start the
+   *  player was let go over nothing and stood a meter under the sidewalk, unable to move (mission play: Continue, M26) */
+  expect(chunks: readonly { key: string; i: number; j: number }[]) { this.expected = chunks; }
+  private expected: readonly { key: string; i: number; j: number }[] = [];
   readyAround(x: number, z: number, chunkSize: number, r = 60) {
+    for (const e of this.expected) if (!this.chunks.has(e.key) && Math.max(Math.abs(x - (e.i + 0.5) * chunkSize), Math.abs(z - (e.j + 0.5) * chunkSize)) <= chunkSize / 2 + 2) return false;
     for (const c of this.chunks.values()) {
       const dx = Math.max(Math.abs(x - c.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.oz) - chunkSize / 2, 0);
       if (Math.hypot(dx, dz) <= r && !c.colliders) return false;
