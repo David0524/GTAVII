@@ -357,6 +357,31 @@
       "text": "There goes the most exercise this stoop's seen all year."
     },
     {
+      "context": "fear",
+      "emotion": "steady",
+      "text": "Easy. I'm old and I'm in nobody's way."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Inside. Everybody inside. Leave the chairs."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "I've been robbed by professionals. Be quick about it."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Don't start with me. I bruise if you look at me."
+    },
+    {
+      "context": "fear",
+      "emotion": "steady",
+      "text": "Walk on by, now. Nobody here saw a thing."
+    },
+    {
       "context": "wanted",
       "emotion": "low",
       "text": "Come in off the street. We got a back stairs and bad memories."
@@ -475,11 +500,6 @@
       "context": "bad_driving",
       "emotion": "alarmed",
       "text": "Off the walk! Some of us don't jump anymore!"
-    },
-    {
-      "context": "fear",
-      "emotion": "steady",
-      "text": "Easy. I'm old and I'm in nobody's way."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

@@ -84,6 +84,81 @@
    "priority": 7
   },
   {
+   "file": "content/barks/beat_cop.json",
+   "id": "lines[61]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.beat_cop",
+   "text": "Back up. Back up and keep those hands where they are.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/beat_cop.json",
+   "id": "lines[62]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.beat_cop",
+   "text": "Central, where's that car? Where's my car?",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/beat_cop.json",
+   "id": "lines[63]",
+   "context": "fear",
+   "emotion": "steady",
+   "speaker": "npc.beat_cop",
+   "text": "Nobody needs to be a hero. That goes for me, too.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/beat_cop.json",
+   "id": "lines[73]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.beat_cop",
+   "text": "I had a nice quiet post. I had it an hour ago.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/beat_cop.json",
+   "id": "lines[74]",
+   "context": "complain",
+   "emotion": "weary",
+   "speaker": "npc.beat_cop",
+   "text": "One more report and my pen quits before I do.",
+   "priority": 7,
+   "pace": 0.93
+  },
+  {
+   "file": "content/barks/chelsea.json",
+   "id": "lines[81]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.chelsea",
+   "text": "Curtains. Close the curtains. Slowly.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/chelsea.json",
+   "id": "lines[82]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.chelsea",
+   "text": "I'm a retired cook. There's nothing in here but recipes.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/chelsea.json",
+   "id": "lines[83]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.chelsea",
+   "text": "Go through the garden. The gate sticks. Kick it.",
+   "priority": 7
+  },
+  {
    "file": "content/barks/commuter.json",
    "id": "lines[77]",
    "context": "brownout",
@@ -104,7 +179,26 @@
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[91]",
+   "id": "lines[79]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.commuter",
+   "text": "Don't look up. Read the paper. Read the shipping news.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/commuter.json",
+   "id": "lines[80]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.commuter",
+   "text": "I've got a train. I've got any train. I'm on it.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/commuter.json",
+   "id": "lines[93]",
    "context": "wanted",
    "emotion": "wry",
    "speaker": "npc.commuter",
@@ -113,7 +207,7 @@
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[92]",
+   "id": "lines[94]",
    "context": "wanted",
    "emotion": "hushed",
    "speaker": "npc.commuter",
@@ -122,7 +216,7 @@
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[93]",
+   "id": "lines[95]",
    "context": "bruised",
    "emotion": "concerned",
    "speaker": "npc.commuter",
@@ -131,7 +225,7 @@
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[94]",
+   "id": "lines[96]",
    "context": "bruised",
    "emotion": "dry",
    "speaker": "npc.commuter",
@@ -140,7 +234,7 @@
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[95]",
+   "id": "lines[97]",
    "context": "sharp",
    "emotion": "dry",
    "speaker": "npc.commuter",
@@ -149,7 +243,7 @@
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[96]",
+   "id": "lines[98]",
    "context": "sharp",
    "emotion": "wistful",
    "speaker": "npc.commuter",
@@ -159,7 +253,7 @@
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[97]",
+   "id": "lines[99]",
    "context": "bad_driving",
    "emotion": "shaken",
    "speaker": "npc.commuter",
@@ -168,7 +262,7 @@
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[98]",
+   "id": "lines[100]",
    "context": "bad_driving",
    "emotion": "indignant",
    "speaker": "npc.commuter",
@@ -177,22 +271,21 @@
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[99]",
+   "id": "lines[101]",
    "context": "fear",
-   "emotion": "hushed",
+   "emotion": "tense",
    "speaker": "npc.commuter",
-   "text": "Don't look up. Read the paper. Read the shipping news.",
+   "text": "Next bus. Any bus. I don't care where it goes.",
    "priority": 7
   },
   {
    "file": "content/barks/commuter.json",
-   "id": "lines[100]",
+   "id": "lines[102]",
    "context": "fear",
-   "emotion": "nervous",
+   "emotion": "shaken",
    "speaker": "npc.commuter",
-   "text": "I've got a train. I've got any train. I'm on it.",
-   "priority": 7,
-   "pace": 1.08
+   "text": "I'll walk to Jersey. People have walked to Jersey.",
+   "priority": 7
   },
   {
    "file": "content/barks/deuce.json",
@@ -204,6 +297,116 @@
    "priority": 7
   },
   {
+   "file": "content/barks/deuce.json",
+   "id": "lines[87]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.deuce",
+   "text": "We're cool. We're all cool. I'm the coolest one here.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[88]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.deuce",
+   "text": "Get in the lobby. Buy a ticket. Any ticket.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[89]",
+   "context": "fear",
+   "emotion": "startled",
+   "speaker": "npc.deuce",
+   "text": "Hey, hey! I'm just waiting on the late show!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[90]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.deuce",
+   "text": "Give that one room. All the room there is.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[91]",
+   "context": "fear",
+   "emotion": "shaken",
+   "speaker": "npc.deuce",
+   "text": "I'm walking away. This is me, walking away.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[92]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.deuce",
+   "text": "Now even the troublemakers got troublemakers.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[93]",
+   "context": "complain",
+   "emotion": "dry",
+   "speaker": "npc.deuce",
+   "text": "This block had a bad name before. Now it earned it.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[106]",
+   "context": "wanted",
+   "emotion": "hushed",
+   "speaker": "npc.deuce",
+   "text": "Cool it, cool it. Everybody watch the marquee.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[107]",
+   "context": "wanted",
+   "emotion": "dry",
+   "speaker": "npc.deuce",
+   "text": "Relax. On this block they need a number, like a bakery.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/deuce.json",
+   "id": "lines[108]",
+   "context": "wanted",
+   "emotion": "tense",
+   "speaker": "npc.deuce",
+   "text": "Side door of the theater. It's never locked. Nothing locks.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/garment.json",
+   "id": "lines[77]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.garment",
+   "text": "Take the coat! It's a sample! It's only got one sleeve!",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/garment.json",
+   "id": "lines[78]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.garment",
+   "text": "Behind the rack. Breathe like a dress.",
+   "priority": 7
+  },
+  {
    "file": "content/barks/hells_kitchen.json",
    "id": "lines[69]",
    "context": "brownout",
@@ -211,6 +414,71 @@
    "speaker": "npc.hells_kitchen",
    "text": "Get the ice cream out of the icebox. Everybody eats. No arguing.",
    "priority": 7
+  },
+  {
+   "file": "content/barks/hells_kitchen.json",
+   "id": "lines[70]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.hells_kitchen",
+   "text": "Not on this stoop. My mother sits on this stoop.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/hells_kitchen.json",
+   "id": "lines[71]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.hells_kitchen",
+   "text": "Upstairs. Lock it, then lock the other one.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/neighbor.json",
+   "id": "lines[54]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.neighbor",
+   "text": "I'm calling my sister. She's calling everybody.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/neighbor.json",
+   "id": "lines[55]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.neighbor",
+   "text": "Inside. We'll do the plants tomorrow.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/neighbor.json",
+   "id": "lines[56]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.neighbor",
+   "text": "I know your face now. No, I don't. I don't know it.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/neighbor.json",
+   "id": "lines[57]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.neighbor",
+   "text": "The co-op board is going to hear about this. At length.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/neighbor.json",
+   "id": "lines[58]",
+   "context": "complain",
+   "emotion": "weary",
+   "speaker": "npc.neighbor",
+   "text": "Eleven years of meetings to get this block quiet. And then you.",
+   "priority": 7,
+   "pace": 0.93
   },
   {
    "file": "content/barks/office.json",
@@ -260,189 +528,7 @@
   },
   {
    "file": "content/barks/office.json",
-   "id": "lines[89]",
-   "context": "wanted",
-   "emotion": "hushed",
-   "speaker": "npc.office",
-   "text": "Everybody be a coat rack until they pass.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[90]",
-   "context": "wanted",
-   "emotion": "dry",
-   "speaker": "npc.office",
-   "text": "The police are here. Finally, somebody who reads the memos.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[91]",
-   "context": "wanted",
-   "emotion": "nervous",
-   "speaker": "npc.office",
-   "text": "I didn't see anything. I'm in Billing. We never see anything.",
-   "priority": 7,
-   "pace": 1.08
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[92]",
-   "context": "wanted",
-   "emotion": "wry",
-   "speaker": "npc.office",
-   "text": "If they ask, I was at lunch. I'm always at lunch.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[93]",
-   "context": "wanted",
-   "emotion": "tense",
-   "speaker": "npc.office",
-   "text": "Walk like you have a deadline. Not that kind of deadline.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[94]",
-   "context": "bruised",
-   "emotion": "dry",
-   "speaker": "npc.office",
-   "text": "Did you ask for a raise?",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[95]",
-   "context": "bruised",
-   "emotion": "sympathetic",
-   "speaker": "npc.office",
-   "text": "Put a cold soda on it. The machine on four still works.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[96]",
-   "context": "bruised",
-   "emotion": "wry",
-   "speaker": "npc.office",
-   "text": "Whatever you said, I hope it was worth it.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[97]",
-   "context": "bruised",
-   "emotion": "concerned",
-   "speaker": "npc.office",
-   "text": "You should file something. In triplicate, but still.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[98]",
-   "context": "bruised",
-   "emotion": "dry",
-   "speaker": "npc.office",
-   "text": "That's the face I make at the electric bill.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[99]",
-   "context": "sharp",
-   "emotion": "envious",
-   "speaker": "npc.office",
-   "text": "That's two weeks' pay walking down Fifth Avenue.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[100]",
-   "context": "sharp",
-   "emotion": "dry",
-   "speaker": "npc.office",
-   "text": "Somebody's getting the corner office.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[101]",
-   "context": "sharp",
-   "emotion": "appraising",
-   "speaker": "npc.office",
-   "text": "Good shoulders on that. Mine came with a stapler in the pocket.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[102]",
-   "context": "sharp",
-   "emotion": "wry",
-   "speaker": "npc.office",
-   "text": "Dress for the job you want, they said. I want that one.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[103]",
-   "context": "sharp",
-   "emotion": "suspicious",
-   "speaker": "npc.office",
-   "text": "Nobody looks that good on a weekday by accident.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[104]",
-   "context": "bad_driving",
-   "emotion": "furious",
-   "speaker": "npc.office",
-   "text": "This is a crosswalk, not a suggestion box!",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[105]",
-   "context": "bad_driving",
-   "emotion": "dry",
-   "speaker": "npc.office",
-   "text": "I'll be telling this one at the coffee cart for a month.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[106]",
-   "context": "bad_driving",
-   "emotion": "alarmed",
-   "speaker": "npc.office",
-   "text": "My lunch! You ran over my lunch!",
-   "priority": 7,
-   "pace": 1.08
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[107]",
-   "context": "bad_driving",
-   "emotion": "indignant",
-   "speaker": "npc.office",
-   "text": "I'm writing this down! Does anybody have a pen? Anybody?",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[108]",
-   "context": "bad_driving",
-   "emotion": "shaken",
-   "speaker": "npc.office",
-   "text": "I have eleven sick days left and I almost needed all of them.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/office.json",
-   "id": "lines[109]",
+   "id": "lines[77]",
    "context": "fear",
    "emotion": "nervous",
    "speaker": "npc.office",
@@ -452,7 +538,7 @@
   },
   {
    "file": "content/barks/office.json",
-   "id": "lines[110]",
+   "id": "lines[78]",
    "context": "fear",
    "emotion": "hushed",
    "speaker": "npc.office",
@@ -461,11 +547,267 @@
   },
   {
    "file": "content/barks/office.json",
-   "id": "lines[111]",
+   "id": "lines[79]",
    "context": "fear",
    "emotion": "tense",
    "speaker": "npc.office",
    "text": "Take the sidewalk. All of it. I'll use the gutter.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[80]",
+   "context": "fear",
+   "emotion": "shaken",
+   "speaker": "npc.office",
+   "text": "I'll take the long way. I love the long way.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[81]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.office",
+   "text": "I'm on my break. Nothing happens to people on their break.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[82]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.office",
+   "text": "Get behind the mailbox. It's federal property.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[83]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.office",
+   "text": "Take the briefcase. It's a sandwich. It's all sandwich.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[84]",
+   "context": "fear",
+   "emotion": "startled",
+   "speaker": "npc.office",
+   "text": "I didn't see your face! I don't see faces!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[85]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.office",
+   "text": "We had one quiet week on this block. One.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[86]",
+   "context": "complain",
+   "emotion": "weary",
+   "speaker": "npc.office",
+   "text": "I'm asking for a transfer. Somewhere calm. Newark.",
+   "priority": 7,
+   "pace": 0.93
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[87]",
+   "context": "complain",
+   "emotion": "dry",
+   "speaker": "npc.office",
+   "text": "The building sent a memo about people like that.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[100]",
+   "context": "wanted",
+   "emotion": "hushed",
+   "speaker": "npc.office",
+   "text": "Everybody be a coat rack until they pass.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[101]",
+   "context": "wanted",
+   "emotion": "dry",
+   "speaker": "npc.office",
+   "text": "The police are here. Finally, somebody who reads the memos.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[102]",
+   "context": "wanted",
+   "emotion": "nervous",
+   "speaker": "npc.office",
+   "text": "I didn't see anything. I'm in Billing. We never see anything.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[103]",
+   "context": "wanted",
+   "emotion": "wry",
+   "speaker": "npc.office",
+   "text": "If they ask, I was at lunch. I'm always at lunch.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[104]",
+   "context": "wanted",
+   "emotion": "tense",
+   "speaker": "npc.office",
+   "text": "Walk like you have a deadline. Not that kind of deadline.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[105]",
+   "context": "bruised",
+   "emotion": "dry",
+   "speaker": "npc.office",
+   "text": "Did you ask for a raise?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[106]",
+   "context": "bruised",
+   "emotion": "sympathetic",
+   "speaker": "npc.office",
+   "text": "Put a cold soda on it. The machine on four still works.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[107]",
+   "context": "bruised",
+   "emotion": "wry",
+   "speaker": "npc.office",
+   "text": "Whatever you said, I hope it was worth it.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[108]",
+   "context": "bruised",
+   "emotion": "concerned",
+   "speaker": "npc.office",
+   "text": "You should file something. In triplicate, but still.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[109]",
+   "context": "bruised",
+   "emotion": "dry",
+   "speaker": "npc.office",
+   "text": "That's the face I make at the electric bill.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[110]",
+   "context": "sharp",
+   "emotion": "envious",
+   "speaker": "npc.office",
+   "text": "That's two weeks' pay walking down Fifth Avenue.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[111]",
+   "context": "sharp",
+   "emotion": "dry",
+   "speaker": "npc.office",
+   "text": "Somebody's getting the corner office.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[112]",
+   "context": "sharp",
+   "emotion": "appraising",
+   "speaker": "npc.office",
+   "text": "Good shoulders on that. Mine came with a stapler in the pocket.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[113]",
+   "context": "sharp",
+   "emotion": "wry",
+   "speaker": "npc.office",
+   "text": "Dress for the job you want, they said. I want that one.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[114]",
+   "context": "sharp",
+   "emotion": "suspicious",
+   "speaker": "npc.office",
+   "text": "Nobody looks that good on a weekday by accident.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[115]",
+   "context": "bad_driving",
+   "emotion": "furious",
+   "speaker": "npc.office",
+   "text": "This is a crosswalk, not a suggestion box!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[116]",
+   "context": "bad_driving",
+   "emotion": "dry",
+   "speaker": "npc.office",
+   "text": "I'll be telling this one at the coffee cart for a month.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[117]",
+   "context": "bad_driving",
+   "emotion": "alarmed",
+   "speaker": "npc.office",
+   "text": "My lunch! You ran over my lunch!",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[118]",
+   "context": "bad_driving",
+   "emotion": "indignant",
+   "speaker": "npc.office",
+   "text": "I'm writing this down! Does anybody have a pen? Anybody?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/office.json",
+   "id": "lines[119]",
+   "context": "bad_driving",
+   "emotion": "shaken",
+   "speaker": "npc.office",
+   "text": "I have eleven sick days left and I almost needed all of them.",
    "priority": 7
   },
   {
@@ -652,79 +994,7 @@
   },
   {
    "file": "content/barks/park.json",
-   "id": "lines[66]",
-   "context": "wanted",
-   "emotion": "dry",
-   "speaker": "npc.park",
-   "text": "Benches are full of people who didn't see you. Best audience in town.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/park.json",
-   "id": "lines[67]",
-   "context": "wanted",
-   "emotion": "hushed",
-   "speaker": "npc.park",
-   "text": "Stand behind the statue. He's covered for worse.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/park.json",
-   "id": "lines[68]",
-   "context": "bruised",
-   "emotion": "concerned",
-   "speaker": "npc.park",
-   "text": "Lie down a while. The grass is dry over by the fence.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/park.json",
-   "id": "lines[69]",
-   "context": "bruised",
-   "emotion": "dry",
-   "speaker": "npc.park",
-   "text": "Whoever did that, I hope he's got a sore hand.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/park.json",
-   "id": "lines[70]",
-   "context": "sharp",
-   "emotion": "wry",
-   "speaker": "npc.park",
-   "text": "You sit on that bench, the bench gets a better reputation.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/park.json",
-   "id": "lines[71]",
-   "context": "sharp",
-   "emotion": "impressed",
-   "speaker": "npc.park",
-   "text": "Look at that. Somebody ironed the whole person.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/park.json",
-   "id": "lines[72]",
-   "context": "bad_driving",
-   "emotion": "shaken",
-   "speaker": "npc.park",
-   "text": "The tree was there first! The tree was there a hundred years!",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/park.json",
-   "id": "lines[73]",
-   "context": "bad_driving",
-   "emotion": "dry",
-   "speaker": "npc.park",
-   "text": "First car we've had in here all week.",
-   "priority": 7
-  },
-  {
-   "file": "content/barks/park.json",
-   "id": "lines[74]",
+   "id": "lines[54]",
    "context": "complain",
    "emotion": "weary",
    "speaker": "npc.park",
@@ -734,7 +1004,7 @@
   },
   {
    "file": "content/barks/park.json",
-   "id": "lines[75]",
+   "id": "lines[55]",
    "context": "complain",
    "emotion": "dry",
    "speaker": "npc.park",
@@ -743,7 +1013,7 @@
   },
   {
    "file": "content/barks/park.json",
-   "id": "lines[76]",
+   "id": "lines[56]",
    "context": "fear",
    "emotion": "hushed",
    "speaker": "npc.park",
@@ -752,11 +1022,406 @@
   },
   {
    "file": "content/barks/park.json",
-   "id": "lines[77]",
+   "id": "lines[57]",
    "context": "fear",
    "emotion": "nervous",
    "speaker": "npc.park",
    "text": "Bench is yours. Both benches. I was leaving.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[58]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.park",
+   "text": "Take the blanket. It's got a history, but take it.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[59]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.park",
+   "text": "Quiet. Be a bush.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[60]",
+   "context": "fear",
+   "emotion": "startled",
+   "speaker": "npc.park",
+   "text": "Whoa! I'm up! I'm moving! I'm gone!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[61]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.park",
+   "text": "Go around. The path goes around. Please go around.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[62]",
+   "context": "fear",
+   "emotion": "shaken",
+   "speaker": "npc.park",
+   "text": "I got one shoe and I'm leaving with it.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[63]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.park",
+   "text": "Man can't even be homeless in peace.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[64]",
+   "context": "complain",
+   "emotion": "dry",
+   "speaker": "npc.park",
+   "text": "Even the pigeons moved up a tree since that one came around.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[77]",
+   "context": "wanted",
+   "emotion": "dry",
+   "speaker": "npc.park",
+   "text": "Benches are full of people who didn't see you. Best audience in town.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[78]",
+   "context": "wanted",
+   "emotion": "hushed",
+   "speaker": "npc.park",
+   "text": "Stand behind the statue. He's covered for worse.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[79]",
+   "context": "bruised",
+   "emotion": "concerned",
+   "speaker": "npc.park",
+   "text": "Lie down a while. The grass is dry over by the fence.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[80]",
+   "context": "bruised",
+   "emotion": "dry",
+   "speaker": "npc.park",
+   "text": "Whoever did that, I hope he's got a sore hand.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[81]",
+   "context": "sharp",
+   "emotion": "wry",
+   "speaker": "npc.park",
+   "text": "You sit on that bench, the bench gets a better reputation.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[82]",
+   "context": "sharp",
+   "emotion": "impressed",
+   "speaker": "npc.park",
+   "text": "Look at that. Somebody ironed the whole person.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[83]",
+   "context": "bad_driving",
+   "emotion": "shaken",
+   "speaker": "npc.park",
+   "text": "The tree was there first! The tree was there a hundred years!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[84]",
+   "context": "bad_driving",
+   "emotion": "dry",
+   "speaker": "npc.park",
+   "text": "First car we've had in here all week.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[85]",
+   "context": "wanted",
+   "emotion": "dry",
+   "speaker": "npc.park",
+   "text": "Sit there and snore. I'll handle the talking.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[86]",
+   "context": "wanted",
+   "emotion": "tense",
+   "speaker": "npc.park",
+   "text": "Two of them by the fountain. Go the other way, slow.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[87]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.park",
+   "text": "Under the bench. Not that end. That end's taken.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[88]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.park",
+   "text": "I got eleven cents and a sandwich. You can have the eleven cents.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[89]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.park",
+   "text": "Go on by. Go on. That's it. Go on by.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[90]",
+   "context": "complain",
+   "emotion": "weary",
+   "speaker": "npc.park",
+   "text": "I moved here from the other park to get away from this.",
+   "priority": 7,
+   "pace": 0.93
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[91]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.park",
+   "text": "Trouble all day, and at night it wants my bench.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/park.json",
+   "id": "lines[92]",
+   "context": "complain",
+   "emotion": "dry",
+   "speaker": "npc.park",
+   "text": "You're bad for the property values. And I'm on the property.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[8]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.passerby",
+   "text": "I don't have anything. I barely have carfare.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[9]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.passerby",
+   "text": "Keep walking. Eyes on the sidewalk. Keep walking.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[10]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.passerby",
+   "text": "That's the one. From before. Don't look.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[11]",
+   "context": "fear",
+   "emotion": "shaken",
+   "speaker": "npc.passerby",
+   "text": "Please. I'm only going to the corner.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[12]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.passerby",
+   "text": "You first. After you. Please.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[13]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.passerby",
+   "text": "Other side. Let's use the other side.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[14]",
+   "context": "fear",
+   "emotion": "startled",
+   "speaker": "npc.passerby",
+   "text": "Oh! No. No, no. Excuse me.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[15]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.passerby",
+   "text": "I've got a whistle and I'm not proud.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[16]",
+   "context": "fear",
+   "emotion": "shaken",
+   "speaker": "npc.passerby",
+   "text": "My hands are up. Are my hands up?",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[17]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.passerby",
+   "text": "This used to be a decent block. Around breakfast.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[18]",
+   "context": "complain",
+   "emotion": "weary",
+   "speaker": "npc.passerby",
+   "text": "Every week it's somebody. This week it's that one.",
+   "priority": 7,
+   "pace": 0.93
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[19]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.passerby",
+   "text": "I pay city tax for this. City tax!",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[20]",
+   "context": "complain",
+   "emotion": "dry",
+   "speaker": "npc.passerby",
+   "text": "There goes the neighborhood. On foot.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[21]",
+   "context": "complain",
+   "emotion": "weary",
+   "speaker": "npc.passerby",
+   "text": "Ask anybody on this street who's been making trouble. Go on.",
+   "priority": 7,
+   "pace": 0.93
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[22]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.passerby",
+   "text": "Some people should come with a warning bell.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[47]",
+   "context": "wanted",
+   "emotion": "hushed",
+   "speaker": "npc.passerby",
+   "text": "That's who they're after. Look at a window. Look at that window.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[48]",
+   "context": "wanted",
+   "emotion": "dry",
+   "speaker": "npc.passerby",
+   "text": "Somebody's popular with the police department.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/passerby.json",
+   "id": "lines[49]",
+   "context": "wanted",
+   "emotion": "tense",
+   "speaker": "npc.passerby",
+   "text": "Get in the doorway till it goes by.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/plainclothes.json",
+   "id": "lines[61]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.plainclothes",
+   "text": "Easy. I'm on the job. Think about what that means.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/plainclothes.json",
+   "id": "lines[62]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.plainclothes",
+   "text": "Nobody told me about this one. Nobody tells me anything.",
    "priority": 7,
    "pace": 1.08
   },
@@ -788,6 +1453,80 @@
    "text": "Double shift, one sandwich. You do the arithmetic.",
    "priority": 7,
    "pace": 0.93
+  },
+  {
+   "file": "content/barks/service.json",
+   "id": "lines[52]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.service",
+   "text": "I carry bags. That's all I do. I carry bags.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/service.json",
+   "id": "lines[53]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.service",
+   "text": "Lock the side door. Quiet. Quiet with the keys.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/service.json",
+   "id": "lines[54]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.service",
+   "text": "There's nothing in the till but buttons.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/service.json",
+   "id": "lines[55]",
+   "context": "complain",
+   "emotion": "sour",
+   "speaker": "npc.service",
+   "text": "I sweep this walk twice a day. Twice. And look at it.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/service.json",
+   "id": "lines[56]",
+   "context": "complain",
+   "emotion": "dry",
+   "speaker": "npc.service",
+   "text": "Somebody ought to tell that one the block's closed.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shopper.json",
+   "id": "lines[80]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.shopper",
+   "text": "Back in the store. Pretend we forgot something.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/shopper.json",
+   "id": "lines[81]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.shopper",
+   "text": "You can have the hat. It's returnable.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/shopper.json",
+   "id": "lines[82]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.shopper",
+   "text": "We're from out of town! We're leaving! We're practically gone!",
+   "priority": 7
   },
   {
    "file": "content/barks/sro.json",
@@ -827,7 +1566,53 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[79]",
+   "id": "lines[67]",
+   "context": "fear",
+   "emotion": "steady",
+   "speaker": "npc.sro",
+   "text": "Easy. I'm old and I'm in nobody's way.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/sro.json",
+   "id": "lines[68]",
+   "context": "fear",
+   "emotion": "hushed",
+   "speaker": "npc.sro",
+   "text": "Inside. Everybody inside. Leave the chairs.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/sro.json",
+   "id": "lines[69]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.sro",
+   "text": "I've been robbed by professionals. Be quick about it.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/sro.json",
+   "id": "lines[70]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.sro",
+   "text": "Don't start with me. I bruise if you look at me.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/sro.json",
+   "id": "lines[71]",
+   "context": "fear",
+   "emotion": "steady",
+   "speaker": "npc.sro",
+   "text": "Walk on by, now. Nobody here saw a thing.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/sro.json",
+   "id": "lines[84]",
    "context": "wanted",
    "emotion": "hushed",
    "speaker": "npc.sro",
@@ -836,7 +1621,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[80]",
+   "id": "lines[85]",
    "context": "wanted",
    "emotion": "wry",
    "speaker": "npc.sro",
@@ -845,7 +1630,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[81]",
+   "id": "lines[86]",
    "context": "wanted",
    "emotion": "steady",
    "speaker": "npc.sro",
@@ -854,7 +1639,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[82]",
+   "id": "lines[87]",
    "context": "bruised",
    "emotion": "concerned",
    "speaker": "npc.sro",
@@ -863,7 +1648,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[83]",
+   "id": "lines[88]",
    "context": "bruised",
    "emotion": "dry",
    "speaker": "npc.sro",
@@ -872,7 +1657,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[84]",
+   "id": "lines[89]",
    "context": "bruised",
    "emotion": "wry",
    "speaker": "npc.sro",
@@ -881,7 +1666,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[85]",
+   "id": "lines[90]",
    "context": "sharp",
    "emotion": "dry",
    "speaker": "npc.sro",
@@ -890,7 +1675,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[86]",
+   "id": "lines[91]",
    "context": "sharp",
    "emotion": "impressed",
    "speaker": "npc.sro",
@@ -899,7 +1684,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[87]",
+   "id": "lines[92]",
    "context": "sharp",
    "emotion": "wry",
    "speaker": "npc.sro",
@@ -908,7 +1693,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[88]",
+   "id": "lines[93]",
    "context": "bad_driving",
    "emotion": "furious",
    "speaker": "npc.sro",
@@ -917,7 +1702,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[89]",
+   "id": "lines[94]",
    "context": "bad_driving",
    "emotion": "dry",
    "speaker": "npc.sro",
@@ -926,7 +1711,7 @@
   },
   {
    "file": "content/barks/sro.json",
-   "id": "lines[90]",
+   "id": "lines[95]",
    "context": "bad_driving",
    "emotion": "alarmed",
    "speaker": "npc.sro",
@@ -935,12 +1720,41 @@
    "pace": 1.08
   },
   {
-   "file": "content/barks/sro.json",
-   "id": "lines[91]",
+   "file": "content/barks/strip.json",
+   "id": "lines[63]",
    "context": "fear",
-   "emotion": "steady",
-   "speaker": "npc.sro",
-   "text": "Easy. I'm old and I'm in nobody's way.",
+   "emotion": "hushed",
+   "speaker": "npc.strip",
+   "text": "Doorway. Now. Don't run, just be in the doorway.",
+   "priority": 7
+  },
+  {
+   "file": "content/barks/strip.json",
+   "id": "lines[64]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.strip",
+   "text": "I'm nobody's witness. Ask anybody. No, don't ask.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/wholesaler.json",
+   "id": "lines[68]",
+   "context": "fear",
+   "emotion": "nervous",
+   "speaker": "npc.wholesaler",
+   "text": "Cash is in the back. The back's in Brooklyn.",
+   "priority": 7,
+   "pace": 1.08
+  },
+  {
+   "file": "content/barks/wholesaler.json",
+   "id": "lines[69]",
+   "context": "fear",
+   "emotion": "tense",
+   "speaker": "npc.wholesaler",
+   "text": "Pull the gate down. Pull it, pull it!",
    "priority": 7
   }
  ],

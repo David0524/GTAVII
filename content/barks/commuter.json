@@ -417,6 +417,16 @@
       "text": "They dimmed the whole city and still didn't lower the fare."
     },
     {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Don't look up. Read the paper. Read the shipping news."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I've got a train. I've got any train. I'm on it."
+    },
+    {
       "context": "wanted",
       "emotion": "weary",
       "text": "If they stop the trains for this, I'm confessing to it."
@@ -518,13 +528,13 @@
     },
     {
       "context": "fear",
-      "emotion": "hushed",
-      "text": "Don't look up. Read the paper. Read the shipping news."
+      "emotion": "tense",
+      "text": "Next bus. Any bus. I don't care where it goes."
     },
     {
       "context": "fear",
-      "emotion": "nervous",
-      "text": "I've got a train. I've got any train. I'm on it."
+      "emotion": "shaken",
+      "text": "I'll walk to Jersey. People have walked to Jersey."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

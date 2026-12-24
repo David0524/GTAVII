@@ -423,6 +423,21 @@
       "context": "bad_driving",
       "emotion": "dry",
       "text": "They'll give anybody a car. They wouldn't give me a toaster."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Back in the store. Pretend we forgot something."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "You can have the hat. It's returnable."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "We're from out of town! We're leaving! We're practically gone!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

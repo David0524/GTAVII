@@ -328,6 +328,21 @@
       "text": "Keep moving. Lights'll be back before my relief is."
     },
     {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Back up. Back up and keep those hands where they are."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Central, where's that car? Where's my car?"
+    },
+    {
+      "context": "fear",
+      "emotion": "steady",
+      "text": "Nobody needs to be a hero. That goes for me, too."
+    },
+    {
       "context": "bruised",
       "emotion": "weary",
       "text": "You want to report that, or is it your turn next time?"
@@ -371,6 +386,16 @@
       "context": "bad_driving",
       "emotion": "stern",
       "text": "Slow it down! I had to jump, and I don't jump!"
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "I had a nice quiet post. I had it an hour ago."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "One more report and my pen quits before I do."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

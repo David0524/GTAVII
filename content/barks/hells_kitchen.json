@@ -372,6 +372,16 @@
       "text": "Get the ice cream out of the icebox. Everybody eats. No arguing."
     },
     {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Not on this stoop. My mother sits on this stoop."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Upstairs. Lock it, then lock the other one."
+    },
+    {
       "context": "wanted",
       "emotion": "flat",
       "text": "I saw nothing. I've been seeing nothing since 1951."

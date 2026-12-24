@@ -360,6 +360,16 @@
       "context": "bad_driving",
       "emotion": "dry",
       "text": "You break it, you bought it. You bought a lamp post."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Cash is in the back. The back's in Brooklyn."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Pull the gate down. Pull it, pull it!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

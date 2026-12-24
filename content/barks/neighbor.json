@@ -290,6 +290,31 @@
       "context": "bad_driving",
       "emotion": "dry",
       "text": "I'd have that brake looked at. I'd have that head looked at."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm calling my sister. She's calling everybody."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Inside. We'll do the plants tomorrow."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "I know your face now. No, I don't. I don't know it."
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "The co-op board is going to hear about this. At length."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Eleven years of meetings to get this block quiet. And then you."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

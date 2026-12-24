@@ -408,6 +408,61 @@
       "text": "Twenty-two flights. I left my purse up twenty-two flights."
     },
     {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I work in Billing. I've never hurt anybody. On purpose."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Just walking. Just walking to work, past you, and away."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Take the sidewalk. All of it. I'll use the gutter."
+    },
+    {
+      "context": "fear",
+      "emotion": "shaken",
+      "text": "I'll take the long way. I love the long way."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm on my break. Nothing happens to people on their break."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Get behind the mailbox. It's federal property."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Take the briefcase. It's a sandwich. It's all sandwich."
+    },
+    {
+      "context": "fear",
+      "emotion": "startled",
+      "text": "I didn't see your face! I don't see faces!"
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "We had one quiet week on this block. One."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "I'm asking for a transfer. Somewhere calm. Newark."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "The building sent a memo about people like that."
+    },
+    {
       "context": "wanted",
       "emotion": "nervous",
       "text": "I'm just going to look at this mailbox until it's over."
@@ -566,21 +621,6 @@
       "context": "bad_driving",
       "emotion": "shaken",
       "text": "I have eleven sick days left and I almost needed all of them."
-    },
-    {
-      "context": "fear",
-      "emotion": "nervous",
-      "text": "I work in Billing. I've never hurt anybody. On purpose."
-    },
-    {
-      "context": "fear",
-      "emotion": "hushed",
-      "text": "Just walking. Just walking to work, past you, and away."
-    },
-    {
-      "context": "fear",
-      "emotion": "tense",
-      "text": "Take the sidewalk. All of it. I'll use the gutter."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

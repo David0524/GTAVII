@@ -290,6 +290,61 @@
       "text": "Bench is wet. Other bench is wetter. I've checked them all."
     },
     {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "Somebody took my good cardboard. Refrigerator box. You can't get those."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "They water the grass at four in the morning. Guess who's on the grass."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "I'm asleep. I've been asleep the whole time."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Bench is yours. Both benches. I was leaving."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Take the blanket. It's got a history, but take it."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Quiet. Be a bush."
+    },
+    {
+      "context": "fear",
+      "emotion": "startled",
+      "text": "Whoa! I'm up! I'm moving! I'm gone!"
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Go around. The path goes around. Please go around."
+    },
+    {
+      "context": "fear",
+      "emotion": "shaken",
+      "text": "I got one shoe and I'm leaving with it."
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "Man can't even be homeless in peace."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "Even the pigeons moved up a tree since that one came around."
+    },
+    {
       "context": "wanted",
       "emotion": "dry",
       "text": "The cops are here for you or the pigeons. My money's on the pigeons."
@@ -390,24 +445,44 @@
       "text": "First car we've had in here all week."
     },
     {
-      "context": "complain",
-      "emotion": "weary",
-      "text": "Somebody took my good cardboard. Refrigerator box. You can't get those."
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Sit there and snore. I'll handle the talking."
     },
     {
-      "context": "complain",
-      "emotion": "dry",
-      "text": "They water the grass at four in the morning. Guess who's on the grass."
+      "context": "wanted",
+      "emotion": "tense",
+      "text": "Two of them by the fountain. Go the other way, slow."
     },
     {
       "context": "fear",
       "emotion": "hushed",
-      "text": "I'm asleep. I've been asleep the whole time."
+      "text": "Under the bench. Not that end. That end's taken."
     },
     {
       "context": "fear",
       "emotion": "nervous",
-      "text": "Bench is yours. Both benches. I was leaving."
+      "text": "I got eleven cents and a sandwich. You can have the eleven cents."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Go on by. Go on. That's it. Go on by."
+    },
+    {
+      "context": "complain",
+      "emotion": "weary",
+      "text": "I moved here from the other park to get away from this."
+    },
+    {
+      "context": "complain",
+      "emotion": "sour",
+      "text": "Trouble all day, and at night it wants my bench."
+    },
+    {
+      "context": "complain",
+      "emotion": "dry",
+      "text": "You're bad for the property values. And I'm on the property."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

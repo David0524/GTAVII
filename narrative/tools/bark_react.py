@@ -104,6 +104,9 @@ s impressed: Now that's an outfit. That outfit owes nobody nothing.
 d amused: Hey! Do it again! We missed the first show!
 d alarmed: Whoa! Whoa! The hot dogs never hurt anybody!
 d dry: Ten years I been watching car chases for a dollar. That was free.
+w hushed: Cool it, cool it. Everybody watch the marquee.
+w dry: Relax. On this block they need a number, like a bakery.
+w tense: Side door of the theater. It's never locked. Nothing locks.
 [hells_kitchen]
 w flat: I saw nothing. I've been seeing nothing since 1951.
 w low: Through the alley, over the fence. Mind the tomatoes.
@@ -189,6 +192,8 @@ s wry: You sit on that bench, the bench gets a better reputation.
 s impressed: Look at that. Somebody ironed the whole person.
 d shaken: The tree was there first! The tree was there a hundred years!
 d dry: First car we've had in here all week.
+w dry: Sit there and snore. I'll handle the talking.
+w tense: Two of them by the fountain. Go the other way, slow.
 [neighbor]
 w stern: Whatever you did, go do it somebody else's block.
 w nosy: Marie! Marie, come to the window! It's the one from downstairs!
@@ -633,6 +638,115 @@ weary: Double shift, one sandwich. You do the arithmetic.
 [commuter.fear]
 hushed: Don't look up. Read the paper. Read the shipping news.
 nervous: I've got a train. I've got any train. I'm on it.
+[passerby.fear]
+nervous: I don't have anything. I barely have carfare.
+hushed: Keep walking. Eyes on the sidewalk. Keep walking.
+tense: That's the one. From before. Don't look.
+shaken: Please. I'm only going to the corner.
+nervous: You first. After you. Please.
+hushed: Other side. Let's use the other side.
+startled: Oh! No. No, no. Excuse me.
+tense: I've got a whistle and I'm not proud.
+shaken: My hands are up. Are my hands up?
+[passerby.complain]
+sour: This used to be a decent block. Around breakfast.
+weary: Every week it's somebody. This week it's that one.
+sour: I pay city tax for this. City tax!
+dry: There goes the neighborhood. On foot.
+weary: Ask anybody on this street who's been making trouble. Go on.
+sour: Some people should come with a warning bell.
+[passerby.wanted]
+hushed: That's who they're after. Look at a window. Look at that window.
+dry: Somebody's popular with the police department.
+tense: Get in the doorway till it goes by.
+[office.fear]
+shaken: I'll take the long way. I love the long way.
+nervous: I'm on my break. Nothing happens to people on their break.
+hushed: Get behind the mailbox. It's federal property.
+tense: Take the briefcase. It's a sandwich. It's all sandwich.
+startled: I didn't see your face! I don't see faces!
+[office.complain]
+sour: We had one quiet week on this block. One.
+weary: I'm asking for a transfer. Somewhere calm. Newark.
+dry: The building sent a memo about people like that.
+[sro.fear]
+hushed: Inside. Everybody inside. Leave the chairs.
+tense: I've been robbed by professionals. Be quick about it.
+nervous: Don't start with me. I bruise if you look at me.
+steady: Walk on by, now. Nobody here saw a thing.
+[deuce.fear]
+nervous: We're cool. We're all cool. I'm the coolest one here.
+hushed: Get in the lobby. Buy a ticket. Any ticket.
+startled: Hey, hey! I'm just waiting on the late show!
+tense: Give that one room. All the room there is.
+shaken: I'm walking away. This is me, walking away.
+[deuce.complain]
+sour: Now even the troublemakers got troublemakers.
+dry: This block had a bad name before. Now it earned it.
+[park.fear]
+nervous: Take the blanket. It's got a history, but take it.
+hushed: Quiet. Be a bush.
+startled: Whoa! I'm up! I'm moving! I'm gone!
+tense: Go around. The path goes around. Please go around.
+shaken: I got one shoe and I'm leaving with it.
+[park.complain]
+sour: Man can't even be homeless in peace.
+dry: Even the pigeons moved up a tree since that one came around.
+[beat_cop.fear]
+tense: Back up. Back up and keep those hands where they are.
+nervous: Central, where's that car? Where's my car?
+steady: Nobody needs to be a hero. That goes for me, too.
+[garment.fear]
+nervous: Take the coat! It's a sample! It's only got one sleeve!
+hushed: Behind the rack. Breathe like a dress.
+[hells_kitchen.fear]
+tense: Not on this stoop. My mother sits on this stoop.
+hushed: Upstairs. Lock it, then lock the other one.
+[service.fear]
+nervous: I carry bags. That's all I do. I carry bags.
+hushed: Lock the side door. Quiet. Quiet with the keys.
+tense: There's nothing in the till but buttons.
+[service.complain]
+sour: I sweep this walk twice a day. Twice. And look at it.
+dry: Somebody ought to tell that one the block's closed.
+[strip.fear]
+hushed: Doorway. Now. Don't run, just be in the doorway.
+nervous: I'm nobody's witness. Ask anybody. No, don't ask.
+[neighbor.fear]
+nervous: I'm calling my sister. She's calling everybody.
+hushed: Inside. We'll do the plants tomorrow.
+tense: I know your face now. No, I don't. I don't know it.
+[neighbor.complain]
+sour: The co-op board is going to hear about this. At length.
+weary: Eleven years of meetings to get this block quiet. And then you.
+[chelsea.fear]
+hushed: Curtains. Close the curtains. Slowly.
+nervous: I'm a retired cook. There's nothing in here but recipes.
+tense: Go through the garden. The gate sticks. Kick it.
+[shopper.fear]
+hushed: Back in the store. Pretend we forgot something.
+nervous: You can have the hat. It's returnable.
+tense: We're from out of town! We're leaving! We're practically gone!
+[commuter.fear]
+tense: Next bus. Any bus. I don't care where it goes.
+shaken: I'll walk to Jersey. People have walked to Jersey.
+[wholesaler.fear]
+nervous: Cash is in the back. The back's in Brooklyn.
+tense: Pull the gate down. Pull it, pull it!
+[plainclothes.fear]
+tense: Easy. I'm on the job. Think about what that means.
+nervous: Nobody told me about this one. Nobody tells me anything.
+[park.fear]
+hushed: Under the bench. Not that end. That end's taken.
+nervous: I got eleven cents and a sandwich. You can have the eleven cents.
+tense: Go on by. Go on. That's it. Go on by.
+[park.complain]
+weary: I moved here from the other park to get away from this.
+sour: Trouble all day, and at night it wants my bench.
+dry: You're bad for the property values. And I'm on the property.
+[beat_cop.complain]
+sour: I had a nice quiet post. I had it an hour ago.
+weary: One more report and my pen quits before I do.
 [service.brownout]
 calm: Easy, folks. I've got one flashlight and a good memory.
 """
