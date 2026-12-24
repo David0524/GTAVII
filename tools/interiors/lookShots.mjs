@@ -22,10 +22,12 @@ try {
     page.on('pageerror', (e) => say('[pageerror]', e.message.slice(0, 300))); page.on('console', (m) => { if (m.type() === 'error') say('[error]', m.text().slice(0, 300)); });
     if (gpu === 'webgpu') await page.addInitScript({ path: opt('probe', 'tools/perf/wgpuProbe.js') });
     const world = (c) => { const F = FRAMES[c.unit ?? 'interior.corwin_lobby'], [x, y, z] = c.at, a = (c.yaw * Math.PI) / 180, dx = Math.sin(a), dz = Math.cos(a); return [F.ox + F.ux * x + F.nx * z, F.oy + y, F.oz + F.uz * x + F.nz * z, (Math.atan2(-(F.ux * dx + F.nx * dz), -(F.uz * dx + F.nz * dz)) * 180) / Math.PI, c.pitch ?? 0]; }, c0 = world(CAMS[0]);
-    await page.goto(`${base}?${gpu === 'webgl' ? 'webgl=1&' : ''}quality=${opt('quality', 'high')}&cam=${c0.join(',')}&at=${c0[0]},${c0[2]},0&time=${time}&timescale=0&title=0&hud=0&adaptive=0&autoq=0&${opt('qs', '')}`);
+    await page.goto(`${base}?${gpu === 'webgl' ? 'webgl=1&' : ''}quality=${opt('quality', 'high')}&cam=${c0.join(',')}&at=${c0[0] + 3},${c0[2] + 2},0&time=${time}&timescale=0&title=0&hud=0&adaptive=0&autoq=0&${opt('qs', '')}`);
     await page.waitForFunction(() => window.__T74, null); say(time, 'game up');
     await page.evaluate(() => window.__T74.whenIdle()); say(time, 'idle');
     for (const c of CAMS) {
+      // the player stands on the same floor, behind the camera and a step aside: people take their places only around the player
+      { const [x, y, z, yaw] = world(c), a = (yaw * Math.PI) / 180, bx = Math.sin(a) * 0.7 + Math.cos(a) * 0.5, bz = Math.cos(a) * 0.7 - Math.sin(a) * 0.5; await page.evaluate(([X, Y, Z, h]) => window.__T74.teleport?.(X, Y, Z, h), [x + bx, y - 1.6, z + bz, yaw]); }
       const st = await page.evaluate(async ([p, wait, wantList]) => {
         const t = window.__T74; t.setCamera(...p);
         const until = performance.now() + wait; let n = 0; while (performance.now() < until || n < 12) { await new Promise((q) => requestAnimationFrame(q)); n++; }
