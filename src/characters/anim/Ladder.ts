@@ -36,7 +36,7 @@ export interface ClimbPose {
 /** seconds a rung: calm, in a hurry, hurt; hand over hand with the feet hanging */
 export const PACE = { calm: 0.62, hurry: 0.42, hurt: 1.05, hang: 0.95 };
 /** hips out from the rungs, toes on them, feet apart, hands apart (m) */
-const HIPS = 0.37, STANCE = 0.105, GRIP = 0.15, OFF = 1.25, JUMP = 0.75, AWAY = 0.5;
+const HIPS = 0.37, STANCE = 0.105, GRIP = 0.15, OFF = 1.25, JUMP = 1.5, AWAY = 0.5;
 const ease = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -118,9 +118,10 @@ export class LadderClimb {
     if (this.hanging && s < 2) P.root.y = Math.max(P.root.y, Math.max(P.hands.l.p.y, P.hands.r.p.y) - this.shoulder * 1.27);
     if (this.phase === 'off' || (this.phase === 'done' && this.ended === 'top')) this.getOff(P);
     else if (this.phase === 'jump') {
-      // a dip, then up to the lowest rungs: both hands catch together
-      const T = this.t / JUMP, up = ease(0.38, 0.72, T), y = P.root.y, dip = 0.22 * Math.sin(Math.PI * Math.min(1, T / 0.42)) * (T < 0.42 ? 1 : 0); P.root.y = this.ground - dip + (y + 0.05 * Math.sin(Math.PI * Math.min(1, Math.max(0, (T - 0.72) / 0.28))) - this.ground) * up; P.lean *= up;
-      for (const q of ['l', 'r'] as const) { P.hands[q].w = ease(0.18, 0.74, T); const f = P.feet[q]; const on = 1 - ease(0.36, 0.46, T); if (on > 0) { this.place(f.p, (q === 'l' ? 1 : -1) * 0.1, this.ground, HIPS - 0.1); f.w = on; } }
+      // a dip, up to the lowest rung on straight arms, a moment's hang, then the body drawn up under the hands
+      const t = this.t, y = P.root.y, hang = Math.min(y, this.rungY(1) - this.shoulder * 1.33), dip = 0.24 * Math.sin(Math.PI * Math.min(1, t / 0.4)) ** 2;
+      P.root.y = this.ground - (t < 0.4 ? dip : 0) + (hang - this.ground) * ease(0.26, 0.66, t) + (y - hang) * ease(0.85, JUMP, t); const caught = ease(0.5, 0.7, t); P.lean *= caught;
+      for (const q of ['l', 'r'] as const) { P.hands[q].w = ease(0.1, 0.62, t); this.place(P.hands[q].p, (q === 'l' ? 1 : -1) * GRIP, this.rungY(1) , 0); const f = P.feet[q], on = 1 - ease(0.3, 0.52, t); if (on > 0) { this.place(f.p, (q === 'l' ? 1 : -1) * 0.1, Math.max(this.ground, P.root.y), HIPS - 0.1); f.w = on; } }
     } else if (this.phase === 'drop' || (this.phase === 'done' && this.ended === 'foot' && this.dropFrom)) {
       const y = Math.max(this.ground, this.dropFrom - 0.5 * 9.81 * this.t * this.t); P.root.y = y; P.root.addScaledVector(this.out, 0.12 * Math.min(1, this.t / 0.3)); for (const q of ['l', 'r'] as const) { P.hands[q].w = 1 - ease(0, 0.12, this.t); P.feet[q].w = 0; } P.lean = 0.05; P.free = ease(0, 0.25, this.t);
     } else if (this.phase === 'away' || this.phase === 'done') { P.free = ease(0.1, 1, this.t / AWAY); for (const q of ['l', 'r'] as const) P.hands[q].w = 1 - ease(q === 'l' ? 0 : 0.1, q === 'l' ? 0.75 : 0.85, this.t / AWAY); }
