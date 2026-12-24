@@ -6,6 +6,7 @@ Branch `claude/mission-play-74`. Split (oversight, 24 Dec): gameplay has M1, M2,
 ## The set that is played
 
 Since 24 Dec, 01:40 UTC: gameplay's shared set, branch `claude/gameplay-74-set`, listed in `docs/requests/SET.md` (set 1, 5913740a: patches to 84).
+On top of it here: `learn()` fix (bea1dcaa), Teddy's head fix (characters 65f1d0c5), "Navarro" for "Ptl." in subtitles.
 Before that: a368d8d9 on this branch (patches to 82), which M3's run 3 still plays.
 
 ## Checks of a368d8d9 (those of the shared set are in SET.md)
@@ -32,4 +33,4 @@ Gameplay took this and made the way to a mission's start walked too (55031563). 
 
 | Mission | State |
 |---|---|
-| M3 Hack | no verdict. First full run crashed on the way to Delroy (memory). Debug run 2 (`docs/bot_runs/m03_dbg2`, board `shots/missions/m03_dbg2_board.jpg`): steps o1 to o5 seen, race won without a jump, one jump at o5. Full run 2 is on |
+| M3 Hack | no verdict. Run 4 (`docs/bot_runs/m03_r4`, board `shots/missions/m03_r4_board.jpg`): no jump from Madison Square to o7; race won, runaway caught; then the bot jumped back to the cab and it was wrecked twice. Not seen: the way back, the payout |
