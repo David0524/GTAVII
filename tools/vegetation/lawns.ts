@@ -13,7 +13,7 @@ import path from 'node:path';
 import { readChunk, GroundKind } from '../../src/shared/chunkFormat';
 import { CHUNK_SIZE } from '../../src/shared/geo';
 
-const ROOT = path.resolve(import.meta.dirname, '../..');
+const ROOT = process.env.VEG_ROOT ?? path.resolve(import.meta.dirname, '../..'); // VEG_ROOT: another checkout's public/ to read and write
 const dir = path.join(ROOT, 'public/data/chunks');
 type Poly = { rings: Float32Array[]; minX: number; maxX: number; minZ: number; maxZ: number };
 const parks: Poly[] = [], cuts: Poly[] = [], roads: Poly[] = [];
