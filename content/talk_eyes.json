@@ -2332,6 +2332,12 @@
     "l6": "char.delphine_moore"
    }
   },
+  "dlg.m12_follow": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
   "dlg.m12_note": {
    "to": {
     "l1": "self"
