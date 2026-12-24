@@ -23,6 +23,7 @@ import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outf
 import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './heads/scalpHair';
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
 import { KIND } from './build/MeshBuilder';
+import { hairOverClothesSteps } from './build/hairOverClothes';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { hairMeshSteps, hairSheet } from './hair';
 import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
@@ -587,6 +588,8 @@ export class Character {
       }
       this.asm.stats.tris += ga.idx.length / 3;
     }
+    // hair below the neck lies on the clothes, not through them
+    { const J = this.asm.joints, k = JI.neck_01 * 3, hairs = this.meshes.filter((m) => /^hair($|Near|Groom)/.test(m.name)) as THREE.SkinnedMesh[]; if (J && hairs.length) { tag('hair over clothes'); yield* hairOverClothesSteps([main, ...this.meshes.filter((m) => m !== main && /^garment/.test(m.name))] as THREE.SkinnedMesh[], hairs, [J[k], J[k + 1], J[k + 2]], main.bindMatrix); } }
     // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
     tag('pack'); yield;
     for (const m of this.meshes) { yield* packVertexBuffersSteps(m.geometry); this.object.add(m); yield; }
