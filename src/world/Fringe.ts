@@ -59,9 +59,9 @@ export class Fringe {
   private edges: { g: THREE.Group; box: THREE.Box3 }[] = [];
   stats = { lots: 0, cars: 0, lamps: 0, tris: 0 };
 
-  /** `low`: cars and lamps in the first block only (phones, Low) */
+  /** `low` (phones, Low): four blocks deep, one to the east and west, no roof edges, cars and lamps in the nearest block only */
   constructor(sky: SkyBox[], private low = false) {
-    this.group.name = 'fringe'; const mats = { wall: towerMaterial(true), ground: groundMaterial(), lamp: lampMaterial(), car: new THREE.MeshStandardNodeMaterial({ roughness: 0.45, metalness: 0.1 }) }, blocks = fringeBlocks();
+    this.group.name = 'fringe'; const mats = { wall: towerMaterial(true), ground: groundMaterial(), lamp: lampMaterial(), car: new THREE.MeshStandardNodeMaterial({ roughness: 0.45, metalness: 0.1 }) }, blocks = fringeBlocks().filter((b) => !low || b.row < 4 && !(b.row === 2 && (b.edge === 'e' || b.edge === 'w')));
     const hit = (l: Lot) => sky.some((b) => Math.abs(b.cx - l.x) < (b.sx + l.sx) / 2 - 1 && Math.abs(b.cz - l.z) < (b.sz + l.sz) / 2 - 1);
     for (const e of ['n', 's', 'e', 'w'] as const) {
       const mine = blocks.filter((b) => b.edge === e); if (!mine.length) continue; const g = new THREE.Group(); g.name = `fringe_${e}`; g.visible = false;
@@ -74,7 +74,7 @@ export class Fringe {
   update(eye: THREE.Vector3) { for (const { g, box } of this.edges) g.visible = box.distanceToPoint(eye) < REACH; }
 
   private walls(lots: Lot[], mat: THREE.Material): THREE.Mesh {
-    const body = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), lip = new THREE.BoxGeometry(1.035, 0.035, 1.035).translate(0, 0.965, 0), geo = join([dropFace(body, 1, -1), lip]), n = lots.length, mesh = new THREE.InstancedMesh(geo, mat, n), tone = new Float32Array(n * 4), size = new Float32Array(n * 3), m = new THREE.Matrix4(), r = rng(1974);
+    const body = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), lip = new THREE.BoxGeometry(1.035, 0.035, 1.035).translate(0, 0.965, 0), geo = join(this.low ? [dropFace(body, 1, -1)] : [dropFace(body, 1, -1), lip]), n = lots.length, mesh = new THREE.InstancedMesh(geo, mat, n), tone = new Float32Array(n * 4), size = new Float32Array(n * 3), m = new THREE.Matrix4(), r = rng(1974);
     lots.forEach((l, i) => { const w = Math.floor(r() * 5.4), c = WALLS[w], v = 0.82 + r() * 0.34; tone.set([c[0] * v, c[1] * v, c[2] * v, w + r() * 0.99], i * 4); size.set([l.sx, l.h, l.sz], i * 3); m.makeScale(l.sx, l.h, l.sz).setPosition(l.x, heightAt(l.x, l.z) + CURB_HEIGHT - 0.3, l.z); mesh.setMatrixAt(i, m); });
     geo.setAttribute('aTone', new THREE.InstancedBufferAttribute(tone, 4)); geo.setAttribute('aSize', new THREE.InstancedBufferAttribute(size, 3)); this.stats.lots += n; return this.done(mesh, 'fringe_walls');
   }
@@ -91,7 +91,7 @@ export class Fringe {
     const cars: number[][] = [], lamps: number[][] = [], r = rng(e.charCodeAt(0) * 977), ns = e === 'n' || e === 's';
     for (const b of blocks) { if (b.row > (this.low ? 0 : 3)) continue;
       if (ns) for (const [x, sg, cut] of [[b.x0 - 4.6, -1, b.cutX === -1], [b.x1 + 4.6, 1, b.cutX === 1]] as [number, number, boolean][]) { if (cut) continue; for (let z = b.z0 + 4 + r() * 3; z < b.z1 - 5; z += 6.1 + r() * 1.2) if (r() < 0.72) cars.push([x + sg * 1.15, z, sg > 0 ? 0 : Math.PI, r()]); if (b.z0 < -2036 || b.z1 > 432) for (const z of [b.z0 + 12, b.z0 + 39]) lamps.push([x - sg * 0.6, z, sg > 0 ? Math.PI / 2 : -Math.PI / 2]); }
-      else for (const [z, sg] of [[b.z0 - 3.2, -1], [b.z1 + 3.2, 1]]) { for (let x = b.x0 + 4 + r() * 3; x < b.x1 - 5; x += 6.1 + r() * 1.4) if (b.row === 0 && r() < 0.7 && (e === 'e' ? x - b.x0 : b.x1 - x) < (this.low ? 90 : 160)) cars.push([x, z + sg * 1.1, sg > 0 ? Math.PI / 2 : -Math.PI / 2, r()]); if (b.x1 < -1704 || b.x0 > 820) for (let x = b.x0 + 15; x < b.x1; x += 40) lamps.push([x, z - sg * 0.6, sg > 0 ? 0 : Math.PI]); } }
+      else for (const [z, sg] of [[b.z0 - 3.2, -1], [b.z1 + 3.2, 1]]) { for (let x = b.x0 + 4 + r() * 3; x < b.x1 - 5; x += 6.1 + r() * 1.4) if (b.row === 0 && r() < (this.low ? 0.4 : 0.7) && (e === 'e' ? x - b.x0 : b.x1 - x) < (this.low ? 90 : 160)) cars.push([x, z + sg * 1.1, sg > 0 ? Math.PI / 2 : -Math.PI / 2, r()]); if (b.x1 < -1704 || b.x0 > 820) for (let x = b.x0 + 15; x < b.x1; x += 40) lamps.push([x, z - sg * 0.6, sg > 0 ? 0 : Math.PI]); } }
     const clear = ([x, z]: number[]) => Math.abs(x - broadwayAt(z)) > 9.5; cars.splice(0, cars.length, ...cars.filter(clear)); lamps.splice(0, lamps.length, ...lamps.filter(clear));
     if (ns) for (let z = e === 'n' ? -2036 : 432, i = 0; i < (this.low ? 1 : 4) * 13; i++, z += (e === 'n' ? -1 : 1) * 6.3) for (const sg of [-1, 1]) { if (r() < 0.7) cars.push([broadwayAt(z) + sg * 6.7, z, (e === 'n' ? 0.236 : 0.3) + (sg > 0 ? 0 : Math.PI), r()]); if (i % 5 === 0) lamps.push([broadwayAt(z) + sg * 9, z, sg > 0 ? -Math.PI / 2 : Math.PI / 2]); } // Broadway's own
     this.stats.cars += cars.length; this.stats.lamps += lamps.length; return { cars, lamps };
