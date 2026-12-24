@@ -1,0 +1,173 @@
+{
+ "intro": "Grand Central block, Vanderbilt to Lexington Avenue, E 42nd to E 45th St: 6 records. **Next to the terminal the game has the outline of the 1980 glass hotel instead of the Commodore Hotel, and invented houses where the big stone post office stood.**",
+ "checkedBy": "the research lead, all 5 photographs",
+ "worst": [
+  90,
+  30,
+  154
+ ],
+ "seen": {
+  "1": {
+   "address": "East 42nd Street at Park Avenue, north side",
+   "name": "Grand Central Terminal",
+   "storeys": "great hall; low attic storeys",
+   "use": "railroad station",
+   "built": "1903-1913",
+   "builtSource": "landmark reports LP-0266 and city landmark record",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "front": "Beaux-Arts in light stone: three huge round-arched windows between pairs of tall fluted columns, smaller openings with oval windows and carved wreaths at the sides, deep cornice, large sculpture group with the clock above the middle, plain attic behind. The elevated roadway runs in front at the level of the arches; below it at street level a row of shops with dark signs.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/0266.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-0266",
+     "callNumber": "LP-0266",
+     "date": "1967",
+     "shows": "short description, no detail of the fronts",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "How dark the stone was in 1974: no dated color picture seen yet.",
+    "Shop signs under the roadway in 1974."
+   ]
+  },
+  "10": {
+   "address": "200 Park Avenue, between the terminal and E 45th St",
+   "name": "Pan Am Building",
+   "storeys": "59 (published figure, not checked); game mass 246 m",
+   "use": "offices",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "built": "1960-1963 (game data 1962)",
+   "front": "Seen only at the foot: gray concrete panels, deeply set dark windows, heavy concrete columns below, the elevated roadway passing beside it.",
+   "open": [
+    "The tower and its lettering are not in the photograph.",
+    "The record gives 47.9 m: that is the base, not the tower.",
+    "Years are from the game data, not checked in a record."
+   ]
+  },
+  "30": {
+   "address": "109 East 42nd Street, NW corner of Lexington Avenue",
+   "name": "Commodore Hotel",
+   "storeys": "26 to 28 (sources differ)",
+   "use": "hotel, open until May 1976",
+   "built": "1917-1919",
+   "builtSource": "landmark report LP-2554; tax record 1919",
+   "heightM": 90,
+   "confidence": "D",
+   "verdict": "wrong front",
+   "front": "Buff brick with terracotta trim over three storeys of limestone that fill the whole site; above them an H-shaped block with light courts to the south (42nd Street) and north; cornice faced with copper. Main entrance on 42nd Street just east of the terminal.",
+   "why": "In 1974 this was still the Commodore Hotel, a brick hotel of 1919. The dark glass hotel standing there since 1980 was made by stripping it to the steel. The game has the masses of the rebuilt hotel (parts up to 98.7 m), so both the front and the outline need the older building.",
+   "photos1980s": false,
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01280/0030.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1280 lot 30",
+     "date": "c. 1982-1987",
+     "shows": "only the later glass hotel, against the light: do not use for 1974",
+     "rights": "City of New York; reference only"
+    },
+    {
+     "link": "https://en.wikipedia.org/wiki/Hyatt_Grand_Central_New_York",
+     "archive": "Wikipedia (summary of the sources it cites)",
+     "callNumber": "-",
+     "date": "read 2026",
+     "shows": "the Commodore before rebuilding, 90 m; closing date",
+     "rights": "text only"
+    },
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2554.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2554",
+     "callNumber": "LP-2554",
+     "date": "2016",
+     "shows": "years and architects of the Commodore",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "No photograph of the 1970s yet.",
+    "Width of the light courts.",
+    "Shops along 42nd Street and Lexington in 1974.",
+    "\"Half empty\" rests on a figure of 49 percent for 1974, read in a summary, not in its source."
+   ]
+  },
+  "154": {
+   "address": "East 43rd Street strip between the Commodore Hotel and the Graybar Building, at Lexington Avenue",
+   "storeys": null,
+   "use": "not known",
+   "front": null,
+   "confidence": "D",
+   "verdict": "wrong building",
+   "noRecord": true,
+   "gameIds": [
+    396
+   ],
+   "photos1980s": false,
+   "noMass": "What stood here in 1974 is not known.",
+   "why": "The game has an invented 9-storey loft of 33 m in this narrow strip. It is the line of E 43rd Street, a private street; the landmark report says a low structure stands there now, and the 1980s photograph shows a glass-fronted passage about three storeys high. Nothing points to a tall building.",
+   "extraPhotos": [
+    {
+     "link": "https://80snyc.bdon.org/photos/1/01280/0054.jpg",
+     "archive": "NYC Municipal Archives, 1980s tax photographs, via 80s.nyc",
+     "callNumber": "Manhattan block 1280 lot 54",
+     "date": "c. 1982-1987",
+     "shows": "glass front with an open passage, three storeys, between two larger buildings",
+     "rights": "City of New York; reference only"
+    }
+   ],
+   "open": [
+    "A passage to Lexington Avenue (\"Commodore Passage\") existed in the old hotel: was this it, and how did it look?"
+   ]
+  },
+  "90": {
+   "address": "450 Lexington Avenue, west side, E 44th to E 45th St",
+   "name": "Grand Central Post Office",
+   "storeys": "tall main storeys over a base, attic above (levels not countable)",
+   "use": "post office",
+   "built": "1906-1909",
+   "builtSource": "published history of 450 Lexington Avenue; architects Warren & Wetmore",
+   "heightM": 27.4,
+   "confidence": "C",
+   "verdict": "wrong building",
+   "bins": [
+    "1085671"
+   ],
+   "front": "Light stone, monumental: on Lexington a row of giant columns set into the wall between plain corner blocks, tall narrow dark windows several storeys high between piers on the side street, a stone band under them, a heavy cornice all round and a set back attic.",
+   "changes": "After 1974: gutted and a 38-storey office tower built on top, finished 1992. Do not copy the tower.",
+   "why": "The game has three invented buildings here (3949 to 3951, 5 to 13 storeys, up to 46.7 m). Really the big stone post office filled the block front to 27 m.",
+   "open": [
+    "Number of columns on Lexington: not countable at this angle."
+   ]
+  },
+  "7501": {
+   "address": "420 Lexington Avenue, west side, E 43rd to E 44th St",
+   "name": "Graybar Building",
+   "storeys": 30,
+   "use": "offices, shops",
+   "built": "1925-1927",
+   "builtSource": "landmark report LP-2554",
+   "confidence": "C",
+   "verdict": "mass ok, front not compared",
+   "photos1980s": false,
+   "front": "Huge plain block of buff brick and Indiana limestone with almost no ornament above the base; black brick in some window strips makes faint vertical bands; limestone bands at the lower windows and setbacks; four stone water spouts near the top; deep light court over the middle entrance. Limestone base with a granite foot and three portals, each with two standing figures in relief, a flagpole with a colored middle part over the center; at the south portal a canopy held by struts like ship's ropes, with metal rats and cone-shaped guards.",
+   "changes": "Restored from 1998.",
+   "extraPhotos": [
+    {
+     "link": "https://s-media.nyc.gov/agencies/lpc/lp/2554.pdf",
+     "archive": "NYC Landmarks Preservation Commission, LP-2554",
+     "callNumber": "LP-2554",
+     "date": "2016",
+     "shows": "description and color photographs of every front",
+     "rights": "City report; reference only"
+    }
+   ],
+   "open": [
+    "Storeys: tax record 31.",
+    "State of the canopy, rats and flagpole in 1974: not stated in the report."
+   ],
+   "sides": "North and south walls: deep light courts, no setbacks, many small windows. Rear: flat, no setbacks."
+  }
+ }
+}
