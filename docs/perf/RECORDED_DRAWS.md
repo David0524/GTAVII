@@ -19,17 +19,17 @@ Pictures, WebGPU, noon, four views, loop stopped, sun, fog and lamps changed bet
 ## How
 1. **Shared values once a pass.** Camera, lights, fog, cascades and clocks are evaluated once per pass, then compared with the last pass. A change marks every object that uses them for an update.
 2. **Own values by comparison.** World matrix, material values, geometry versions, textures and instance table are compared with what was last sent. Equal means no work. Nothing is flagged static by hand.
-3. **One recorded command per opaque draw** (WebGPU: a render bundle of one draw), replayed at the start of the pass. Culling stays per object. See-through objects always take three's normal path. On WebGL2 the same list calls `backend.draw`.
+3. **One recorded command per opaque draw** (WebGPU: a render bundle of one draw), replayed at the object's own place in three's sorted list. Culling stays per object and the drawing order is three's own: replaying everything first changed scattered pixels where two surfaces share a depth (WebGPU, night, aerial view: 549 of 57,600). See-through objects always take three's normal path. On WebGL2 the same list calls `backend.draw`.
 4. **Before each replay** the material, its version, geometry, counts, pipeline, bind groups and buffers are compared. Any difference: normal path that frame, then a new record.
 5. **Matrices** are recomputed only for nodes whose position, rotation, scale or parent changed.
 
 ## What it replaces in three, at run time (no file in node_modules is changed)
-`renderer._renderObjectDirect`, `renderer.drawingPipeline` (three's own hook), `backend.beginRender`, `bindingUtils.updateBinding`, `attributes.update`, and `updateMatrixWorld` on the scene's top-level objects.
+`renderer._renderObjectDirect`, `renderer._renderObjects`, `renderer.drawingPipeline` (three's own hook), `bindingUtils.updateBinding`, `attributes.update`, and `updateMatrixWorld` on the scene's top-level objects.
 
 ## Safeguards
 - It installs only on three r187 with every function it needs present; otherwise three's path stays, with a console warning.
 - `tests/leanInternals.test.ts` holds the hashes of the 20 three files it depends on and fails if one changes.
-- If preparing or replaying a draw throws, that pass is drawn the normal way and the feature stays off for the session, with one warning. This path has not been exercised yet.
+- If preparing or replaying a draw throws, that draw and all later ones go the normal way and the feature stays off for the session, with one warning. This path has not been exercised yet.
 - `tests/flatMatrices.test.ts`: world matrices equal three's bit for bit over 1,500 random steps.
 
 ## From engine's review

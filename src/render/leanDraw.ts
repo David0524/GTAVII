@@ -56,7 +56,7 @@ export const LEAN_REVISION = '187';
 /** null when three is not the release, or lacks a function, that the overrides replace: three's own path stays */
 export function leanFault(R: Any, revision: string): string | null {
   if (revision !== LEAN_REVISION) return `three r${revision}, written for r${LEAN_REVISION}`;
-  const need: [string, Any, string[]][] = [['renderer', R, ['_renderObjectDirect', '_renderScene']], ['objects', R._objects, ['get']], ['nodes', R._nodes, ['getNodeFrameForRender', 'updateBefore', 'updateAfter']], ['bindings', R._bindings, ['_update', 'getForRender', 'updateForRender']], ['geometries', R._geometries, ['updateForRender']], ['pipelines', R._pipelines, ['updateForRender', 'isReady']], ['attributes', R._attributes, ['update', 'has', 'get']], ['backend', R.backend, ['draw', 'beginRender', 'get']]];
+  const need: [string, Any, string[]][] = [['renderer', R, ['_renderObjectDirect', '_renderScene', '_renderObjects']], ['objects', R._objects, ['get']], ['nodes', R._nodes, ['getNodeFrameForRender', 'updateBefore', 'updateAfter']], ['bindings', R._bindings, ['_update', 'getForRender', 'updateForRender']], ['geometries', R._geometries, ['updateForRender']], ['pipelines', R._pipelines, ['updateForRender', 'isReady']], ['attributes', R._attributes, ['update', 'has', 'get']], ['backend', R.backend, ['draw', 'beginRender', 'get']]];
   for (const [n, o, fs] of need) for (const f of fs) if (typeof o?.[f] !== 'function') return `three has no ${n}.${f}`;
   if (R.backend.isWebGPUBackend) for (const f of ['beginBundle', 'finishBundle']) if (typeof R.backend[f] !== 'function') return `three has no backend.${f}`;
   return null;

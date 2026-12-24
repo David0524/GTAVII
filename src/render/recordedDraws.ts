@@ -3,8 +3,8 @@
  * draw) and later frames replay it, without three's scene walk, render-object lookup, sort and encoding for it.
  *
  * Why one bundle per draw and not three's BundleGroup: culling stays per object, a turning camera re-records nothing, and
- * the replay runs at the start of the pass. (three replays its bundles in finishRender, after the transparent objects,
- * which painted opaque walls over shop glass.) The bundle only holds the command: matrices, materials and instance
+ * each replay runs at the object's own place in three's sorted list. (three replays its bundles in finishRender, after the
+ * transparent objects, which painted opaque walls over shop glass; and at equal depth the last draw wins.) The bundle only holds the command: matrices, materials and instance
  * tables live in buffers that LeanDraw.prepare keeps current every frame, by value. Anything the command itself depends
  * on (material, geometry, counts, pipeline, bind groups, buffers) is compared before each replay; on any difference the
  * object goes through three's normal path that frame and is recorded again.
@@ -16,7 +16,7 @@ import * as THREE from 'three/webgpu';
 import type { LeanDraw } from './leanDraw';
 type Any = any;
 
-interface Rec { /** face side the pass's shared override material had for this object */ side: number; flags: Any[]; dyn: Any; ctx: Any; ro: Any; object: Any; entry: Entry; material: Any; matV: number; over: Any; geometry: Any; count: number; inst: number; start: number; range: number; receive: boolean; lights: Any; pipeline: Any; gpu: Any; groups: Any[]; attrs: Any; buffers: Any[]; dispose: number; bundle: Any; info: number[]; dead: boolean; z: number; order: number }
+interface Rec { /** face side the pass's shared override material had for this object */ side: number; flags: Any[]; dyn: Any; ctx: Any; ro: Any; object: Any; entry: Entry; material: Any; matV: number; over: Any; geometry: Any; count: number; inst: number; start: number; range: number; receive: boolean; lights: Any; pipeline: Any; gpu: Any; groups: Any[]; attrs: Any; buffers: Any[]; dispose: number; bundle: Any; info: number[]; dead: boolean }
 interface Entry { object: Any; node: number; group: Any; recs: Map<Any, Rec>; seen: number; /** the person or detailed building this part belongs to: drawn whole or not at all */ unit: Unit | null }
 interface Unit { root: Any; pass: number; broken: boolean }
 interface Flat { root: Any; dirty: boolean; nodes: Any[]; parent: number[]; vis: Uint8Array; /** last seen position, quaternion, scale and a sample of the world matrix */ trs: Float64Array; moved: Uint8Array; /** 1: has its own updateMatrixWorld (skinned mesh, camera); 2: below such a node */ own: Uint8Array; entries: Entry[]; other: { object: Any; node: number; group: Any }[] }
@@ -89,19 +89,23 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
   const base = THREE.StandardDrawingPipeline.prototype as Any, _v = new THREE.Vector4();
   class Lane extends THREE.StandardDrawingPipeline {
     scene: Any = null;
-    override beginRenderList(list: Any) { const ctx = R._currentRenderContext; if (ctx) { (ctx.lane ??= []).length = 0; } super.beginRenderList(list); }
+    /** three's own list and order; items are pooled, so the tag is always written */
+    override pushRenderItem(list: Any, object: Any, geometry: Any, material: Any, order: number, z: number, group: Any, clip: Any, rec: Rec | null = null) {
+      const n = list.opaque.length, t = list.transparent.length; (base.pushRenderItem as Any).call(this, list, object, geometry, material, order, z, group, clip);
+      if (list.opaque.length > n) list.opaque[n].rec = rec; else if (list.transparent.length > t) list.transparent[t].rec = null;
+    }
     override project(object: Any, camera: Any, groupOrder: number, list: Any, clip: Any) {
       if (object.isScene) this.scene = object;
       let f = D.on && lean.on && (this as Any)._bundleDepth === 0 && !camera.isArrayCamera ? flats.get(object) : undefined;
       if (!f && D.on && D.all && lean.on && object.parent !== null && object.parent === this.scene && !camera.isArrayCamera && !(object.isLight || object.isCamera || object.isSprite || object.isLOD)) { D.add(object); f = flats.get(object); }
       if (!f) return base.project.call(this, object, camera, groupOrder, list, clip);
       if (f.dirty) build(f);
-      const { nodes, parent, vis, entries } = f, ctx = R._currentRenderContext, lane: Rec[] = ctx.lane, over = this.scene?.overrideMaterial ?? null, shadow = over?.isShadowPassMaterial === true, frustum = (this as Any)._frustum, P = (this as Any)._projScreenMatrix, layers = camera.layers;
+      const { nodes, parent, vis, entries } = f, ctx = R._currentRenderContext, over = this.scene?.overrideMaterial ?? null, shadow = over?.isShadowPassMaterial === true, frustum = (this as Any)._frustum, P = (this as Any)._projScreenMatrix, layers = camera.layers;
       for (let i = 0; i < nodes.length; i++) vis[i] = nodes[i].visible && (parent[i] < 0 || vis[parent[i]]) ? 1 : 0;
       // a group's renderOrder only counts when the group itself is on the camera's layers, as in three
       const orderOf = (g: Any) => (g && g.layers.test(layers) ? g.renderOrder : 0);
       for (const x of f.other) if (x.node < 0 || vis[x.node]) base.project.call(this, x.object, camera, x.group ? orderOf(x.group) : groupOrder, list, clip);
-      const pass = ++passes, mine = lane.length;
+      const pass = ++passes, mine = list.opaque.length;
       for (let i = 0; i < entries.length; i++) {
         const e = entries[i], o = e.object, unit = e.unit; if (unit && unit.pass !== pass) { unit.pass = pass; unit.broken = false; }
         if (vis[e.node] === 0 || !o.layers.test(layers)) continue;
@@ -113,17 +117,14 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
         if (Array.isArray(m)) { if (unit) unit.broken = true; for (const q of g.groups) { const gm = m[q.materialIndex]; if (gm?.visible) (this as Any).pushRenderItem(list, o, g, gm, order, _v.z, q, clip); } continue; }
         if (!m.visible) continue;
         const r = e.recs.get(over ?? ctx);
-        if (r !== undefined) { if (order === 0 && o.renderOrder === 0 && r.ctx === ctx && valid(r, o, over)) { r.z = _v.z; lane.push(r); continue; } e.recs.delete(over ?? ctx); }
+        if (r !== undefined) { if (r.ctx === ctx && valid(r, o, over)) { this.pushRenderItem(list, o, g, m, order, _v.z, null, clip, r); continue; } e.recs.delete(over ?? ctx); }
         D.stats.normal++; if (unit) unit.broken = true;
         (this as Any).pushRenderItem(list, o, g, m, order, _v.z, null, clip);
       }
       // engine's build budget leaves a person out whole while any part waits for its shader: replaying the other parts
       // would show a body without a head. One part on the normal path sends the whole unit there
-      let keep = mine;
-      for (let i = mine; i < lane.length; i++) { const r = lane[i], u = r.entry.unit; if (u?.broken) { D.stats.normal++; (this as Any).pushRenderItem(list, r.object, r.geometry, r.material, 0, r.z, null, clip); } else lane[keep++] = r; }
-      lane.length = keep;
+      const Q = list.opaque; for (let i = mine; i < Q.length; i++) if (Q[i].rec?.entry.unit?.broken) { Q[i].rec = null; D.stats.normal++; }
     }
-    override finishRenderList(list: Any) { const ctx = R._currentRenderContext; if (ctx?.lane?.length) { ctx.laneList = list; ctx.laneScene = this.scene; } super.finishRenderList(list); }
   }
 
   /** a normally drawn object: keep its command */
@@ -131,7 +132,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     const o = ro.object, e = entryOf.get(o); if (e === undefined || !D.on) return;
     const m = o.material, ctx = ro.context, over = scene.overrideMaterial ?? null;
     const skip = (k: string) => { if (D.why) { const n = `normal: ${k} ${o.name}`; D.why[n] = (D.why[n] ?? 0) + 1; } };
-    if (Array.isArray(m) || ro.group || m.transparent || m.transmission > 0 || m.transmissionNode || m.backdropNode || o.renderOrder !== 0 || m.stencilWrite || m.blending === THREE.CustomBlending) return skip(m.transparent ? 'see-through' : 'kind');
+    if (Array.isArray(m) || ro.group || m.transparent || m.transmission > 0 || m.transmissionNode || m.backdropNode || m.stencilWrite || m.blending === THREE.CustomBlending) return skip(m.transparent ? 'see-through' : 'kind');
     if (over !== null && over !== ro.material) return skip('own material in an override pass');
     if (over === null && m !== ro.material) return skip('material');
     if (Object.hasOwn(o, 'onBeforeShadow') || Object.hasOwn(o, 'onAfterShadow') || ro.clippingContext?.unionClippingCount > 0) return skip('callback'); // draw callbacks are called by the replay, shadow ones are not
@@ -143,7 +144,7 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     const note = { update: (_o: Any, n: number, k: number) => { info.push(n, k); } };
     if (gpu) { const key = {}; B.beginBundle(ctx); try { B.draw(ro, note); } finally { B.finishBundle(ctx, key); } bundle = B.get(key).bundleGPU; if (!info.length) return; }
     const attrs: Any = {}; for (const k in g.attributes) attrs[k] = g.attributes[k];
-    const r: Rec = { side: ro.material.side, flags: flags(m), dyn: over !== null ? R.contextNode.id : ro.getDynamicCacheKey(), ctx, ro, object: o, entry: e, material: m, matV: m.version, over, geometry: g, count: 0, inst: instances(o, g), start: g.drawRange.start, range: g.drawRange.count, receive: o.receiveShadow, lights: ro.lightsNode, pipeline: ro.pipeline, gpu: B.get(ro.pipeline).pipeline, groups: G.map((x: Any) => B.get(x).group), attrs, buffers: [...ro.getVertexBuffers(), ro.getIndex()].map((a: Any) => (a ? B.get(a).buffer : null)), dispose: A.disposeVersion, bundle, info, dead: false, z: 0, order: 0 };
+    const r: Rec = { side: ro.material.side, flags: flags(m), dyn: over !== null ? R.contextNode.id : ro.getDynamicCacheKey(), ctx, ro, object: o, entry: e, material: m, matV: m.version, over, geometry: g, count: 0, inst: instances(o, g), start: g.drawRange.start, range: g.drawRange.count, receive: o.receiveShadow, lights: ro.lightsNode, pipeline: ro.pipeline, gpu: B.get(ro.pipeline).pipeline, groups: G.map((x: Any) => B.get(x).group), attrs, buffers: [...ro.getVertexBuffers(), ro.getIndex()].map((a: Any) => (a ? B.get(a).buffer : null)), dispose: A.disposeVersion, bundle, info, dead: false };
     const od = ro.onDispose; ro.onDispose = () => { r.dead = true; no('disposed'); if (e.recs.get(over ?? ctx) === r) e.recs.delete(over ?? ctx); od?.(); };
     e.recs.set(over ?? ctx, r); D.stats.recorded++; if (D.why) no(`rec ctx${e.recs.size}`);
   };
@@ -156,44 +157,48 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
     if (r.dispose !== R._attributes.disposeVersion) { const V = [...ro.getVertexBuffers(), ro.getIndex()]; for (let i = 0; i < V.length; i++) if (V[i] && (!R._attributes.has(V[i]) || B.get(V[i]).buffer !== r.buffers[i])) return no('buffer'); r.dispose = R._attributes.disposeVersion; }
     return true;
   };
-  const run = (ctx: Any) => {
-    const lane: Rec[] | undefined = ctx.lane; if (!lane?.length || !ctx.laneList || R.opaque === false) return;
-    const lights = ctx.laneList.lightsNode, scene = ctx.laneScene, camera = ctx.camera, render = R._nodes.nodeFrame.renderId, out: Any[] = [], late: Rec[] = [];
-    ctx.laneList = null; lane.sort((a, b) => a.z - b.z);
-    for (const r of lane) if (r.entry.unit && (r.dead || r.ro.lightsNode !== lights || r.ro.pipeline !== r.pipeline)) r.entry.unit.broken = true;
-    for (let i = 0; i < lane.length; i++) {
-      if (lane[i].entry.unit?.broken) { late.push(lane[i]); continue; }
-      const r = lane[i], ro = r.ro, o = r.object, st = ro.getNodeBuilderState(), m = r.material; ro.camera = camera;
-      // per variant and per material once a render: light setup, fog or environment changed; blending, side, depth flags changed
-      if (r.over === null && st.lrKey !== render) { st.lrKey = render; st.lrDyn = ro.getDynamicCacheKey(); }
-      if (r.over !== null ? R.contextNode.id !== r.dyn : r.dyn !== st.lrDyn && r.dyn !== ro.getDynamicCacheKey()) { late.push(r); no('variant'); continue; }
-      // where three calls them: before the object's values are read, and once it is in the pass
-      if (o.onBeforeRender !== NO_CALL.onBeforeRender) o.onBeforeRender(R, scene, camera, r.geometry, m, null);
-      const after = lean.prepare(ro);
-      if (r.over === null && m.lr !== render) { m.lr = render; R._pipelines.updateForRender(ro); }
-      if (!usable(r, lights)) { late.push(r); continue; }
-      if (gpu) out.push(r.bundle);
-      // WebGL2 reads face side from the material as it draws, and a shadow pass's one material is set per object: a bundle has it built in
-      else if (r.over === null) B.draw(ro, R.info);
-      else { const x = r.over, side = x.side, tr = x.transparent; x.side = r.side; x.transparent = false; B.draw(ro, R.info); x.side = side; x.transparent = tr; }
-      if (after) R._nodes.updateAfter(ro);
-      if (o.onAfterRender !== NO_CALL.onAfterRender) o.onAfterRender(R, scene, camera, r.geometry, m, null);
-      if (gpu) for (let k = 0; k < r.info.length; k += 2) R.info.update(r.object, r.info[k], r.info[k + 1]);
-    }
-    D.stats.replayed += lane.length - late.length; D.stats.late += late.length;
-    if (out.length) { const d = B.get(ctx); d.currentPass.executeBundles(out); d.currentSets = { attributes: {}, bindingGroups: [], pipeline: null, index: null }; } // replay clears the pass's bindings
-    for (const r of late) { r.entry.recs.delete(r.over ?? ctx); R._currentRenderObjectFunction(r.object, scene, camera, r.object.geometry, r.object.material, null, lights, r.ro.clippingContext, null); }
-    lane.length = 0;
+  /** one record at its place in the pass; false = it must go three's way */
+  const replay = (r: Rec, out: Any[], lights: Any, scene: Any, camera: Any, render: number): boolean => {
+    const ro = r.ro, o = r.object, st = ro.getNodeBuilderState(), m = r.material; ro.camera = camera;
+    // per variant and per material once a render: light setup, fog or environment changed; blending, side, depth flags changed
+    if (r.over === null && st.lrKey !== render) { st.lrKey = render; st.lrDyn = ro.getDynamicCacheKey(); }
+    if (r.over !== null ? R.contextNode.id !== r.dyn : r.dyn !== st.lrDyn && r.dyn !== ro.getDynamicCacheKey()) return no('variant');
+    if (r.dead || ro.lightsNode !== lights) return no('lights');
+    // where three calls them: before the object's values are read, and once it is in the pass
+    if (o.onBeforeRender !== NO_CALL.onBeforeRender) o.onBeforeRender(R, scene, camera, r.geometry, m, null);
+    const after = lean.prepare(ro);
+    if (r.over === null && m.lr !== render) { m.lr = render; R._pipelines.updateForRender(ro); }
+    if (!usable(r, lights)) return false;
+    if (gpu) { out.push(r.bundle); for (let k = 0; k < r.info.length; k += 2) R.info.update(o, r.info[k], r.info[k + 1]); }
+    // WebGL2 reads face side from the material as it draws, and a shadow pass's one material is set per object: a bundle has it built in
+    else if (r.over === null) B.draw(ro, R.info);
+    else { const x = r.over, side = x.side, tr = x.transparent; x.side = r.side; x.transparent = false; B.draw(ro, R.info); x.side = side; x.transparent = tr; }
+    if (after) R._nodes.updateAfter(ro);
+    if (o.onAfterRender !== NO_CALL.onAfterRender) o.onAfterRender(R, scene, camera, r.geometry, m, null);
+    return true;
   };
-  const prev = R.drawingPipeline, begin = B.beginRender;
+  const prev = R.drawingPipeline, objects = R._renderObjects as (...a: Any[]) => void;
   R.drawingPipeline = new Lane();
-  B.beginRender = function (ctx: Any) { begin.call(this, ctx);
-    const lane: Rec[] | undefined = ctx.lane, held = lane?.length && ctx.laneList ? lane.slice() : null, list = ctx.laneList, scene = ctx.laneScene;
-    try { run(ctx); } catch (e) { // nothing may go missing: this pass draws the held objects the normal way, later frames never hold any
-      lean.fail(e); if (!held) return; lane!.length = 0; ctx.laneList = null;
-      const d = B.get(ctx); if (gpu) d.currentSets = { attributes: {}, bindingGroups: [], pipeline: null, index: null };
-      for (const r of held) R._currentRenderObjectFunction(r.object, scene, ctx.camera, r.object.geometry, r.object.material, null, list.lightsNode, r.ro.clippingContext, null);
-    } };
-  D.off = () => { D.on = false; lean.drawn = null; delete B.beginRender; R.drawingPipeline = prev; };
+  /** three's loop over a sorted list, with neighbouring records replayed together. The order is three's own: surfaces at
+   *  the same depth are decided by who draws last, so replaying everything first changed pixels */
+  R._renderObjects = function (list: Any[], camera: Any, scene: Any, lights: Any, passId: Any = null) {
+    const off = !D.on || !lean.on || passId !== null || this._currentRenderBundle !== null || this._handleObjectFunction !== this._renderObjectDirect; // compileAsync has its own function
+    if (off) { objects.call(this, list, camera, scene, lights, passId); return; }
+    const ctx = this._currentRenderContext, render = this._nodes.nodeFrame.renderId, out: Any[] = [];
+    const flush = () => { if (!out.length) return; const d = B.get(ctx); d.currentPass.executeBundles(out); d.currentSets = { attributes: {}, bindingGroups: [], pipeline: null, index: null }; out.length = 0; }; // replay clears the pass's bindings
+    let bad: Set<Unit> | null = null; // before anything draws: a part that lost its record takes its whole person along
+    for (const { rec } of list) if (rec?.entry.unit && (rec.dead || rec.ro.lightsNode !== lights || rec.ro.pipeline !== rec.pipeline)) (bad ??= new Set()).add(rec.entry.unit);
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i], r: Rec | null = it.rec?.object === it.object ? it.rec : null; // (three puts the sky into a pooled item itself: its old tag is another object's)
+      let done = false;
+      if (r && lean.on && !(bad && r.entry.unit && bad.has(r.entry.unit))) try { done = replay(r, out, lights, scene, camera, render); } catch (e) { lean.fail(e); }
+      if (done) { D.stats.replayed++; continue; }
+      if (r) { r.entry.recs.delete(r.over ?? ctx); D.stats.late++; }
+      flush();
+      this._currentRenderObjectFunction(it.object, scene, camera, it.geometry, it.material, it.group, lights, it.clippingContext, passId);
+    }
+    flush();
+  };
+  D.off = () => { D.on = false; lean.drawn = null; delete R._renderObjects; R.drawingPipeline = prev; };
   return D;
 }
