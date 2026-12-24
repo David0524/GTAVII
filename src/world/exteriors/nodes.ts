@@ -121,7 +121,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // displays land, hold the interior-mapped room (goods, lamp strip, lit after dusk) at every distance; set
     // CLEAR_HOLDS_ROOM false to go back to the 32-45 m fade to the live unit.
     const holds = CLEAR_HOLDS_ROOM && !ctx.simpleGlass && urlFlag('clearhold') !== '0'; // Low has no mapped room to hold: it drew a flat slab over the live unit
-    const far: N = holds ? float(1) : smoothstep(32, 45, dist);
+    // (red raised by 2: a room built into the front stands behind this pane at any distance, a dressed window or a lobby: it stays clear)
+    const far: N = holds ? float(1) : smoothstep(32, 45, dist).mul(step(vc.r, float(1.5)));
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
     const sky: N = mix(vec3(...SKY_DAY), vec3(...SKY_NIGHT), ctx.lightsOn);
