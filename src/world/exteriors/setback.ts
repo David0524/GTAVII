@@ -86,7 +86,7 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
       return { a: [w[0], w[1]], b: [w[2], w[3]], kind: 'street', bay, margin: Math.min(0.7, L * 0.07), shopBay: L < 5 ? L : 4.3, hipA: true, hipB: true, ...(q ? { doors: q[4].map((v) => ({ s: v[0], w: Math.max(0.95, v[1]), kindId: v[2] || undefined })) } : {}), ...(street ? {} : { minLod: 2 as const }) };
     });
     const small = to - from < 3 || !street;
-    specs.push({ ...common, ...lift, id, floors, faces, lit: floors.map((_, i) => late[(ground ? 0 : from + 1) + i]), blades: ground && street && d.id % 3 === 0 ? [1] : [], cornice: { h: CROWN, proj: small ? 0.12 : manner === 1 ? 0.2 : 0.38, frieze: manner === 1 ? WALL : STONE, corbel: manner === 1 ? WALL : STONE, cap: STONE }, crown: 'corbel', roofH: line(to) + CROWN - (ground ? 0 : line(from)), reveal: 0.24,
+    specs.push({ ...common, ...lift, id, floors, faces, lit: floors.map((_, i) => late[(ground ? 0 : from + 1) + i]), blades: ground && street && d.id % 3 === 0 ? [1] : [], cornice: { h: CROWN, proj: manner > 5 ? 0.06 : small ? 0.12 : manner === 1 ? 0.2 : 0.38, frieze: manner === 1 || manner === 6 ? WALL : STONE, corbel: manner === 1 || manner === 6 ? WALL : STONE, cap: STONE }, crown: 'corbel', roofH: line(to) + CROWN - (ground ? 0 : line(from)), reveal: 0.24,
       ...((manner === 0 || manner === 5 || manner === 7) && street ? { piers: { fromFloor: ground ? 1 + (manner === 7 ? 0 : base) : 0, toFloor: manner === 7 ? floors.length - 1 : Math.max(0, floors.length - 3), mat: manner === 7 ? STONE : WALL, w: manner === 5 ? 0.92 : manner === 7 ? 0.86 : 0.7, proj: manner === 5 ? 0.24 : manner === 7 ? 0.4 : 0.18 } } : {}) });
   }
   // terraces: tar inside a parapet
