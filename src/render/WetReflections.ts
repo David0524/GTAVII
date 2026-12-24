@@ -20,6 +20,7 @@ import {
 } from 'three/tsl';
 import { skyK } from './flash';
 import { offscreenGlow } from './streetGlow';
+import { lampUniforms } from './lampLight';
 import { rippleSlope, waterFresnel, wetU } from './wetness';
 
 const STEPS = 24, REFINE = 4, TAPS = 9;
@@ -128,6 +129,9 @@ export class WetReflectionNode extends Base {
           c.assign(select(behind, c, mix(c, vec3(wetU.sky as any).mul(0.1), g.a))); // a wall there, not sky
           c.assign(max(c, g.rgb));
         });
+        // a lit shop is some 100 cd/m2 and the wet sidewalk before it about 1; the picture holds them at a few to one, so the
+        // mirror gives back what is missing there (not to lamps and neon, which are drawn as bright as they are)
+        const lc: any = dot(c, vec3(0.2126, 0.7152, 0.0722)); c.mulAssign(smoothstep(0.04, 0.25, lc).mul(smoothstep(2, 0.8, lc)).mul(hit).mul(lampUniforms.on).mul(2).add(1));
         out.assign(vec4(min(c, vec3(12)), 1));
       });
       return out;

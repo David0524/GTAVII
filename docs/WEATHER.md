@@ -67,7 +67,7 @@ the true mirrored ray (`mirrorSky` in `src/render/WetReflections.ts`).
 **Haze** (`src/render/haze.ts`, amounts in `src/world/air.ts`): replaces three's linear fog in every fogged material (`scene.fogNode`), exponential
 with distance and thinner with height (1/e over 50 m, 0.3 of it stays aloft; no fall in rain). In the street 1.3e-4 per metre at a clean noon, 3.1e-4 at
 the rush hours (peaks 8:24 and 17:48), 2.6e-4 more on a hot day, 1.1e-4 just after rain with a knee-high mist over warm wet asphalt for the first
-minutes, 6e-4 in the usual rain, 1.1e-3 in a cloudburst (sources: `docs/refs/weather.md`). Its mean colour and level are Atmosphere's
+minutes, 3.8e-4 in the usual rain, 1.1e-3 in a cloudburst (sources: `docs/refs/weather.md`). Its mean colour and level are Atmosphere's
 `scene.fog.color`; by the angle to the sun it runs from `away` to `toward`, two colours fitted to each sky photograph
 (`tools/textures/skyRim.py`, in `sky/index.json`): at a clear sunset 2.3 times the mean and warm towards the sun, half of it and cooler away.
 The sky's horizon band uses the same factor. Baked lighting has agreed: they own the mean colour, weather owns thickness, height and direction.

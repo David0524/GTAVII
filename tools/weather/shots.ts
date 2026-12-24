@@ -34,6 +34,8 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   flatiron: { at: [21, 1.6, -57], to: [7, 20, 0] },
   gold: { at: [-30, 1.7, -14], to: [4, 26, 16] },             // the Flatiron's west side, from across Fifth
   towers: { at: [22, 1.7, -130], to: [140, 38, -110] },       // the west fronts over the park
+  bryant: { at: [-262, 1.7, -1498.4], to: [-228, 1.4, -1498] },
+  foot: { at: [-92, 1.7, -40.5], to: [-101, 1, -46] },        // the flags before the lit shop windows
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
@@ -81,6 +83,7 @@ const run = async (states: string[]) => {
     if (i && have) await p.evaluate(`window.__T74.setCamera(${poseOf(viewOf(state))})`);
     if (opt.slide) await p.evaluate(`window.__T74.cloudSlide.set(${+opt.slide.split(',')[i] || 0}, 0)`); // cloud shadows: metres of drift, one per state
     if (!have && i) { console.log('this build has no weather handle: one state a page'); break; }
+    if (opt.eval && !i) await p.evaluate(opt.eval); // a debugging switch, before the first picture
     // the sky eases in over ~3 s of game time, at most 0.25 s a frame
     await frames(i ? 60 : 4);
     // --wait=taxi|clear|-,...: one a state. Nothing is placed: it waits for the traffic to do it, four minutes at most
