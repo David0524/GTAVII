@@ -612,6 +612,20 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.emissiveNode = alb.mul(ctx.lampE);
     return m;
   }
+  if (def.kind === 'gate') {
+    // a roll-down shutter: curved galvanized slats 7.5 cm high, dull and streaked by rain, handled dark at waist height, rusting up from the bottom bar. No
+    // texture: the black iron set lightened eight times was all blotches
+    const vn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)), h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
+    const v: N = uv().y, P: N = positionWorld, x: N = P.x.add(P.z).add(5000), ph: N = fract(v.div(0.075)), slat: N = floor(v.div(0.075)), seen: N = smoothstep(0.5, 0.15, fwidthSafe(T, v.div(0.075))); // (slats melt into an even gray where they get finer than the pixels)
+    const bow: N = ph.sub(0.5).mul(1.5).mul(seen), groove: N = mix(float(0.86), smoothstep(0, 0.12, ph).mul(smoothstep(1, 0.9, ph)).mul(0.55).add(0.45), seen);
+    const run: N = vn(vec2(x.mul(5), v.mul(0.5))), blot: N = vn(vec2(x.mul(1.3), v.mul(1.1))), rust: N = smoothstep(0.62, 0.8, vn(vec2(x.mul(9), v.mul(6))).mul(0.5).add(run.mul(0.3)).add(smoothstep(0.7, 0.0, v).mul(0.36)));
+    const zinc: N = vec3(0.3, 0.305, 0.3).mul(blot.mul(0.3).add(0.72)).mul(run.mul(0.24).add(0.86)).mul(hash(slat.add(floor(x.mul(0.2)).mul(31))).mul(0.08).add(0.94)).mul(float(1).sub(smoothstep(0.35, 0.0, abs(v.sub(1.05))).mul(0.12)));
+    const alb: N = mix(zinc, vec3(0.13, 0.062, 0.032), rust.mul(0.85)).mul(groove).mul(vc), nG: N = normalize(T.normalWorldGeometry);
+    m.colorNode = alb; m.roughnessNode = mix(float(0.52), float(0.9), rust); m.metalnessNode = float(0.25).mul(float(1).sub(rust));
+    m.normalNode = normalize(T.cameraViewMatrix.mul(T.vec4(nG.add(vec3(0, 1, 0).mul(bow.mul(float(1).sub(abs(nG.y))))), 0)).xyz);
+    m.emissiveNode = alb.mul(ctx.lampAt && urlFlag('lampat') !== '0' ? ctx.lampAt(normalWorld) : ctx.lampE);
+    return m;
+  }
   if (def.kind === 'paint') {
     // street paint over cast iron: the vertex colour is paint × grime; value noise in metres chips it through to primer
     // and rust, and a dull film of dirt mottles what is left
@@ -647,10 +661,6 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const hj: N = step(cv, 0.12); // wide enough to survive the mips: the banding has to read at a few hundred metres
       const vj: N = step(fract(uv().x.div(1.2).add(fract(course.mul(0.5)))), 0.02);
       alb = alb.mul(float(1).sub(max(hj.mul(0.7), vj.mul(0.35))));
-    }
-    if (def.kind === 'gate') {
-      const rib: N = smoothstep(0.0, 0.25, fract(uv().y.div(0.075))).mul(smoothstep(1.0, 0.75, fract(uv().y.div(0.075))));
-      alb = alb.mul(rib.mul(0.35).add(0.65)); rough = rough.mul(rib.mul(0.3).add(0.7));
     }
     let worn: N = float(1); // enamel: 1 where its paint has failed
     if (def.weather) {
