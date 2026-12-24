@@ -44,7 +44,7 @@ interface Attached {
   v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; prof: string;
   skid?: { voice: Voice; level: number; h: () => SkidHandle | null };
   /** each door: how far open, and the fastest it has swung shut since */
-  doors?: { a: number; v: number }[];
+  doors?: { a: number; v: number; open: boolean }[];
   /** Belgian block under it now, 0 .. 1 */
   blocks?: number;
   /** tyres gone flat, and the next slap of the casing (turns of the wheel) */
@@ -365,14 +365,14 @@ export class VehicleAudio {
 
   /** The doors of a car as they swing: the handle and latch as one opens, sheet metal and glass as it shuts. */
   private updateDoors(st: Attached, p: Vec3, dt: number) {
-    const D = (st.doors ??= SEATS.map(() => ({ a: 0, v: 0 }))), old = hash(st.v.id + 'door') % 3 === 0;
+    const D = (st.doors ??= SEATS.map(() => ({ a: 0, v: 0, open: false }))), old = hash(st.v.id + 'door') % 3 === 0;
     for (let i = 0; i < 4; i++) {
       const d = D[i], a = st.v.doorOpen!(SEATS[i]) ?? 0, was = d.a; d.a = a; if (a === was) continue;
       if (i % 2 && Math.abs(a - D[i - 1].a) < 1e-6) continue; // a coupe's rear seat uses the front door: one door, one sound
       const at: Vec3 = [p[0], p[1] + 0.3, p[2]], r = (x: number) => x * this.rng2d(), rear = i % 2 ? 0.94 : 1;
-      if (was <= 0.02 && a > 0.02) { this.stats.doors++; d.v = 0; this.env.oneShot('door.latch', { category: 'impact', at, gain: 0.24, rate: r(0.8 * rear), priority: 6 }); if (old) this.env.oneShot('door.creak', { category: 'impact', at, gain: 0.07, rate: r(1.15), delay: 0.12, priority: 5 }); }
+      if (!d.open && a > 0.05) { d.open = true; this.stats.doors++; d.v = 0; this.env.oneShot('door.latch', { category: 'impact', at, gain: 0.24, rate: r(0.8 * rear), priority: 6 }); if (old) this.env.oneShot('door.creak', { category: 'impact', at, gain: 0.07, rate: r(1.15), delay: 0.12, priority: 5 }); }
       if (a < was) d.v = Math.max(d.v, (was - a) / dt);
-      if (was > 0.02 && a <= 0.02) { const k = Math.max(0.35, Math.min(1, d.v / 3.2)); this.stats.doors++; this.env.oneShot('door.slam', { category: 'impact', at, gain: 0.55 * k, rate: r((0.86 + 0.14 * k) * rear), priority: 7 }); if (k > 0.6) this.env.oneShot('cabin.rattle', { category: 'impact', at, gain: 0.1 * k, rate: r(1.1), delay: 0.03, priority: 4 }); }
+      if (d.open && a <= 0.03) { d.open = false; /* the game's doors ease shut: 2 degrees is home */ const k = Math.max(0.35, Math.min(1, d.v / 3.2)); this.stats.doors++; this.env.oneShot('door.slam', { category: 'impact', at, gain: 0.55 * k, rate: r((0.86 + 0.14 * k) * rear), priority: 7 }); if (k > 0.6) this.env.oneShot('cabin.rattle', { category: 'impact', at, gain: 0.1 * k, rate: r(1.1), delay: 0.03, priority: 4 }); }
     }
   }
   private doorRng = new Rng(4177);

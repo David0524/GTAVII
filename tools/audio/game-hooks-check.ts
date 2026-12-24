@@ -43,10 +43,16 @@ try {
   if (a.auto) fail('audio still rolls its own thunder'); if (!a.strikes.length || a.thunders !== a.strikes.length) fail('strikes and thunders do not match'); if (a.strikes.some((d: number, i: number) => Math.abs(a.heard[i] - d / 343) > 0.01)) fail('thunder at the wrong moment');
   // 4 cover: the map itself says where an awning is near the player; stand there, then in the road
   const c = await page.evaluate(async () => {
-    const T = (window as any).__T74, A = T.audio, w = (ms: number) => new Promise((r) => setTimeout(r, ms)), P = { ...T.player.pos }, out: any = { awning: null, tried: 0 };
+    const T = (window as any).__T74, A = T.audio, w = (ms: number) => new Promise((r) => setTimeout(r, ms)), out: any = { awning: null, tried: 0, none: 0, heights: {} };
     const read = async (x: number, z: number) => { const y = T.surfaceAt(x, z); T.player.teleport(x, y + 0.05, z, 0); await w(5000); return { y, amount: A.coverTarget, kind: A.debug.env.coverKind, eased: A.debug.env.cover }; };
-    for (let r = 2; r < 60 && !out.awning; r += 1) for (let k = 0; k < 24 && !out.awning; k++) { const x = P.x + r * Math.cos(k * Math.PI / 12), z = P.z + r * Math.sin(k * Math.PI / 12), t = await T.shelter.canopyTops(T.renderer, x, z); out.tried++; if (!t) continue; const y = T.surfaceAt(x, z), h = Math.min(...t) - y; if (h > 2.1 && h < 3.9 && T.physics.ray(x, y + 1, z, 1, 0, 0, 0.5) === null && T.physics.ray(x, y + 1, z, -1, 0, 0, 0.5) === null) out.awning = { x, z, h, ...(await read(x, z)) }; }
-    out.open = await read(P.x, P.z); return out;
+    // a shop street west of Eighth Avenue; the map follows a while after the streets there have loaded
+    const start = { ...T.player.pos }, sx = -836, sz = -892; T.player.teleport(sx, T.surfaceAt(sx, sz) + 0.05, sz, 0); await w(25_000);
+    for (let r = 0.5; r < 40 && !out.awning; r += 0.5) for (let k = 0; k < 32 && !out.awning; k++) {
+      const x = sx + r * Math.cos(k * Math.PI / 16), z = sz + r * Math.sin(k * Math.PI / 16), t = await T.shelter.canopyTops(T.renderer, x, z); out.tried++; if (!t) { out.none++; continue; }
+      const y = T.surfaceAt(x, z), h = Math.min(...t) - y, b = h < -50 ? 'nothing' : h < 0.5 ? 'ground' : String(Math.round(h)); out.heights[b] = (out.heights[b] ?? 0) + 1;
+      if (h > 2.2 && h < 3.9 && T.physics.ray(x, y + 1, z, 1, 0, 0, 0.35) === null && T.physics.ray(x, y + 1, z, -1, 0, 0, 0.35) === null && T.physics.ray(x, y + 2, z, 0, -1, 0, 1.2) === null) { const got = await read(x, z); if (Math.hypot(T.player.pos.x - x, T.player.pos.z - z) < 0.5) out.awning = { x, z, h, feet: T.player.pos.y - got.y, ...got }; }
+    }
+    out.open = await read(start.x, start.z); return out;
   });
   console.log(`4. cover: ${JSON.stringify(c)}`); if (!c.awning) fail('no awning found near the player'); else if (c.awning.amount !== 1 || c.awning.kind !== 'canvas') fail('an awning overhead is not heard'); if (c.open.amount !== 0) fail('covered in the open');
   // 5 car: sit in the nearest parked car, swing its door as movement's getting-in does, press the brake
@@ -55,9 +61,9 @@ try {
     const near = [...T.sim.parkedCars(P.x, P.z, 80)].sort((p: any, q: any) => Math.hypot(p.x - P.x, p.z - P.z) - Math.hypot(q.x - P.x, q.z - P.z)).slice(0, 12);
     for (const p of near) for (const s of [1.6, -1.6]) {
       const yaw = p.yaw ?? 0, x = p.x + Math.cos(yaw) * s, z = p.z - Math.sin(yaw) * s; T.player.teleport(x, T.surfaceAt(x, z) + 0.05, z, 0); await w(1500);
-      if (!T.driving.tryEnter()) continue; await w(1500); const car = T.driving.car.v, st = [...A.debug.vehicles.attached.values()].find((q: any) => q.v.id === car.id) as any, n0 = A.debug.vehicles.stats.doors;
-      const swung = car.setDoor('driver', 1); await w(1500); const open = car.doorOpen('driver'); car.setDoor('driver', 0); await w(2000);
-      car.setInput({ throttle: 0, brake: 0.8, steer: 0, handbrake: false }); return { entered: true, swung, open, heard: A.debug.vehicles.stats.doors - n0, brake: st?.v.brake?.() };
+      if (!T.driving.tryEnter()) continue; await w(1500); const car = T.driving.car.v; if (car.doorOpen('driver') === null) { T.driving.tryExit(); await w(500); continue; } const st = [...A.debug.vehicles.attached.values()].find((q: any) => q.v.id === car.id) as any, n0 = A.debug.vehicles.stats.doors;
+      const trace: number[] = [], every = setInterval(() => trace.push(+car.doorOpen('driver').toFixed(2)), 200), swung = car.setDoor('driver', 1); await w(1500); const open = car.doorOpen('driver'); car.setDoor('driver', 0); await w(2500); clearInterval(every);
+      car.setInput({ throttle: 0, brake: 0.8, steer: 0, handbrake: false }); return { entered: true, trace: trace.join(' '), swung, open, heard: A.debug.vehicles.stats.doors - n0, brake: st?.v.brake?.() };
     }
     return { entered: false, near: near.length };
   });
