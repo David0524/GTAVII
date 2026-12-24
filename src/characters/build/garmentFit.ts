@@ -7,7 +7,7 @@ import { JOINT_INDEX as JI, JOINTS } from '../rig';
 
 /** T: the texture type (three.Texture where drawn; opaque to the fitter, so three.js stays out of workers) */
 export interface GarmentAsset<T = unknown> {
-  meta: { id: string; source: string; joints: Record<string, number[]>; tex: number; kind?: 'mh'; /** per piece (kits) or one [a, b, dist] triple per axis (single garments) */ scales?: number[][][] | number[][]; maps?: string[]; lo?: boolean; /** mean texture luminance (display space) per tint slot */ slotLum?: number[] };
+  meta: { id: string; source: string; joints: Record<string, number[]>; tex: number; kind?: 'mh'; /** per piece (kits) or one [a, b, dist] triple per axis (single garments) */ scales?: number[][][] | number[][]; maps?: string[]; lo?: boolean; /** mean texture luminance (display space) per tint slot */ slotLum?: number[]; /** a draped skirt: the thighs' turns against the pelvis in the pose it was hung in (quaternions) */ hang?: { l: number[]; r: number[] } | null };
   pos: Float32Array; nrm: Int8Array; uv: Uint16Array; sj: Uint8Array; sw: Uint8Array; idx: Uint16Array | Uint32Array;
   /** MakeHuman garments (meta.kind 'mh'): base-mesh binding (3 compact body vertices, weights, scaled offset) and the body vertices hidden */
   ref?: Uint16Array; w?: Float32Array; off?: Float32Array; hide?: Uint16Array; piece?: Uint8Array; /** a kit draped once for its wearer (tools/characters/drape): 2 = hung cloth with its folds in the maps, 1 = fitted beforehand; both keep the shape they are bound with */ hung?: Uint8Array; role?: Uint8Array; fab?: Uint8Array; slot?: Uint8Array; vcol?: Uint8Array; idx_l2?: Uint16Array | Uint32Array; idx_l3?: Uint16Array | Uint32Array;
@@ -37,7 +37,7 @@ function rotBetween(a: number[], b: number[]): M3 {
 }
 const norm = (v: number[]) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 
-export interface FitResult { pos: Float32Array; /** the weights to draw with, where covered vertices take their cover's (else the garment's own); weights 0..1 */ follow?: { sj: Uint8Array; sw: Float32Array }; /** the triangles to draw, where some lie well under another piece (else the garment's own) */ idx?: Uint32Array; nrm: Float32Array; /** generated folds: (strength 0..1, ring coordinate along the bone, m) per vertex */ crease?: Float32Array; /** per vertex: the fold site's bone axis (xyz) and offset (ring = dot(p, axis) + w) */ creaseAxis?: Float32Array; /** with style.skirt: per-fit skinning (joint indices >= NUM joints are skirt bones) and the skirt pivot (rest, metres) */ skin?: { /** a draped kit's skirt (SkirtBones) */ hung?: boolean; /** indices from here on are skirt bones */ nj: number; dirs: number[]; sj: Uint16Array; sw: Float32Array; pivot: [number, number, number]; bones: number; /** [sample][bone]: the cloth's radius from the pivot axis at SKIRT_SAMPLES rest heights (heights, m), hips to hem */ radius: Float32Array; heights: Float32Array; /** body surface points under the skirt (rest, fit coords) and the joint carrying each */ pts: Float32Array; ptsJ: Uint8Array }; stats: { ms: number; pushed: number; maxPush: number } }
+export interface FitResult { pos: Float32Array; /** the weights to draw with, where covered vertices take their cover's (else the garment's own); weights 0..1 */ follow?: { sj: Uint8Array; sw: Float32Array }; /** the triangles to draw, where some lie well under another piece (else the garment's own) */ idx?: Uint32Array; nrm: Float32Array; /** generated folds: (strength 0..1, ring coordinate along the bone, m) per vertex */ crease?: Float32Array; /** per vertex: the fold site's bone axis (xyz) and offset (ring = dot(p, axis) + w) */ creaseAxis?: Float32Array; /** with style.skirt: per-fit skinning (joint indices >= NUM joints are skirt bones) and the skirt pivot (rest, metres) */ skin?: { /** a draped kit's skirt (SkirtBones) */ hung?: boolean; hang?: { l: number[]; r: number[] }; /** indices from here on are skirt bones */ nj: number; dirs: number[]; sj: Uint16Array; sw: Float32Array; pivot: [number, number, number]; bones: number; /** [sample][bone]: the cloth's radius from the pivot axis at SKIRT_SAMPLES rest heights (heights, m), hips to hem */ radius: Float32Array; heights: Float32Array; /** body surface points under the skirt (rest, fit coords) and the joint carrying each */ pts: Float32Array; ptsJ: Uint8Array }; stats: { ms: number; pushed: number; maxPush: number } }
 
 export function fitGarment(g: GarmentAsset, body: FitBody, style: GarmentStyle = {}): FitResult {
   if (g.meta.kind === 'mh') return fitMh(g, body, style);
@@ -258,7 +258,7 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
   } }
   if (g.hung) {
     const N = weldedNormals(Q, g.idx, null); if (performance.now() - tS > SLICE_MS) yield;
-    return { pos: Q, nrm: N, skin: style.skirt ? { ...skirtSkin(Q, g, body, style.skirt, SKIRT_BONES, 1), hung: true } : undefined, // (its folds are the cloth's own: none generated)
+    return { pos: Q, nrm: N, skin: style.skirt ? { ...skirtSkin(Q, g, body, style.skirt, SKIRT_BONES, 1), hung: true, hang: g.meta.hang ?? undefined } : undefined, // (its folds are the cloth's own: none generated)
       stats: { ms: performance.now() - t0, pushed: 0, maxPush: 0 } };
   }
   tag('fit: slots/weights');

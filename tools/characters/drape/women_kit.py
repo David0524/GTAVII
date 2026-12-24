@@ -1,14 +1,15 @@
 """Women's hung clothes (women.py) as a kit.
-  python women_kit.py <export dir> <kit id> <top.npz> [--skirt skirt.npz] [--slacks] [--tris n]"""
+  python women_kit.py <export dir> <kit id> <top.npz> [--skirt skirt.npz] [--slacks [trp.npz of trousers_kit.py]] [--tris n]"""
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0]); from finish import *
-A = sys.argv[1:]; opt = lambda k, d=None: A[A.index('--' + k) + 1] if '--' + k in A else d
+A = sys.argv[1:]; opt = lambda k, d=None: A[A.index('--' + k) + 1] if '--' + k in A and A.index('--' + k) + 1 < len(A) else d
 d, KIT = os.path.abspath(A[0]), A[1]; o = Lead(d); tmp = f'{d}/{KIT}'; os.makedirs(tmp, exist_ok=True); idle = o.M['idle']; NJ = len(o.J); ji = o.ji
 unit = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12); sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1)); full = lambda j, w: sum(np.eye(NJ)[j[:, c]] * w[:, c][:, None] for c in range(4))
-SL = '--slacks' in A; body = skin(idle, o.pos, o.sj, o.sw); Pb, Nb = samples(body, o.tri, vnormals(body, o.tri), 0.004); kb = cKDTree(Pb); hexc = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255; BASE = '#bab5ac'; parts = []
+SL = '--slacks' in A; HP = opt('slacks'); HP = np.load(HP) if HP and HP.endswith('.npz') else None; lum = lambda c: c @ np.array([0.2126, 0.7152, 0.0722]); body = skin(idle, o.pos, o.sj, o.sw); Pb, Nb = samples(body, o.tri, vnormals(body, o.tri), 0.004); kb = cKDTree(Pb); hexc = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255; BASE = '#bab5ac'; parts = []
 Wpx = 2048; Hpx = 1024 if SL else 2048; V0 = 1024 if SL else 0 # (pixels; with slacks the old kit's own half stays below)
 def grid(ns, nr): return np.array([t for i in range(ns - 1) for r in range(nr - 1) for t in ((i * nr + r, (i + 1) * nr + r, i * nr + r + 1), ((i + 1) * nr + r, (i + 1) * nr + r + 1, i * nr + r + 1))])
 def facing(P, G, n): return G if (vnormals(P, G) * n).sum() > 0 else G[:, ::-1]
 kidle = skin(idle, o.kpos, o.ksj, o.ksw); kt = o.ktri[o.kslot[o.ktri[:, 0]] == 2] if SL else np.zeros((0, 3), int); ksw = full(o.ksj, o.ksw)
+if HP: kidle, kt, ksw = skin(idle, HP['rest'], HP['sj'], HP['sw'] / 255.), HP['tri'], full(HP['sj'], HP['sw'] / 255.)
 FAR = [ji[n] for n in ji if any(s in n for s in ('lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'Head', 'jaw', 'eye'))]; LEGS = [ji[n] for n in ji if any(s in n for s in ('thigh', 'calf', 'foot', 'ball'))]
 class Hung:
     def __init__(s, f, slot, target, cover=None):
@@ -83,6 +84,9 @@ def slacks(top):
     """the pair worn: x (idle pose), tri, sj, sw (u8), uv (0..1, lower half of the atlas), fab, vcol, lum (mean luminance of vcol), hung,
     hide (body vertices under it), maps(): colour, normal (-1..1), roughness of the atlas' lower half, 1024 x 2048, v up.
     Now: the export's own kit (slot 2), cut off level at the waistband"""
+    if HP: # (a draped pair: trousers.py --women, trousers_kit.py)
+        base = lum(hexc(BASE)); j, w = HP['sj'], HP['sw']; light, nmap, rgh = HP['light'], HP['nmap'], HP['rough']
+        return dict(x=skin(idle, HP['rest'], j, w / 255.), tri=HP['tri'], sj=j, sw=w, uv=HP['uvp'] / 2048., fab=1, vcol=np.repeat(np.clip(base * np.clip(0.8 + 0.2 * HP['vc'], 0.6, 1.1) * 255, 0, 255)[:, None], 3, 1).round(), lum=base, hung=2, hide=HP['hide'], maps=lambda: (hexc(BASE) * light[..., None], nmap, rgh))
     kp = kidle.copy(); t2 = kt; hi_ = kp[:, 1] > top - 0.004; nb = {}
     for a in t2:
         for i in range(3):
@@ -139,12 +143,12 @@ save_maps(KIT, col, nm, rough)
 # ---- all of it ----
 lum = lambda c: c @ np.array([0.2126, 0.7152, 0.0722]); base = lum(hexc(BASE)); UV = np.concatenate([p['uvp'] for p in parts]) / 2048 + [0, V0 / 2048]; g0 = o.meta['gmeta']; slum = [base] * 7
 for p in parts: p['rest'] = unskin(idle, p['x'], p['sj'], p['sw'] / 255.); p['vcol'] = np.repeat(np.clip(base * np.clip(0.8 + 0.2 * p['vc'], 0.6, 1.1) * 255, 0, 255)[:, None], 3, 1).round()
-if SL: parts.append(dict(rest=unskin(idle, SK['x'], SK['sj'], SK['sw'] / 255.), slot=2, piece=1, role=0, **{k: SK[k] for k in ('tri', 'sj', 'sw', 'fab', 'hung', 'vcol')})); UV = np.concatenate([UV, SK['uv']]); slum[2] = SK['lum']
+if SL: parts.append(dict(rest=unskin(idle, SK['x'], SK['sj'], SK['sw'] / 255.), slot=2, piece=1, role=0, x=SK['x'], **{k: SK[k] for k in ('tri', 'sj', 'sw', 'fab', 'hung', 'vcol')})); UV = np.concatenate([UV, SK['uv']]); slum[2] = SK['lum']
 u = o.used; bS = skin(tp.start, o.pos, o.sj, o.sw); hid = []
 if what != 'skirt':
     openv = np.concatenate([loop] + [E[k] for k in ('e3_cuff', 'e4_cuff')] + ([] if jewel else [E['e0_mid'][tp.flat[E['e0_mid']][:, 1] > float(tp.z['nd']) - float(tp.z['opening']) - 0.01]])); v = np.unique(tp.tri); dc, ic = cKDTree(tp.sewn[v]).query(bS[u]); ic = v[ic]; dn = cKDTree(tp.sewn[loop]).query(tp.sewn)[0][ic]; do = cKDTree(tp.sewn[openv[len(loop):]]).query(tp.sewn)[0][ic]; hid.append(u[(dc < 0.055) & (do > 0.022) & (dn > 0.018) & (o.pos[u][:, 1] > float(tp.z['hipY']))])
 if SL: hid.append(SK['hide'])
-else: hid.append(u[(o.pos[u][:, 1] < float(tp.z['WAIST']) - 0.02) & (o.pos[u][:, 1] > float(tp.z['hemY']) + 0.12) & (armw[u] < 0.3)])
+else: hid.append(u[(o.pos[u][:, 1] < float(tp.z['WAIST']) - 0.02) & (o.pos[u][:, 1] > float(tp.z['hipY']) - 0.05) & (armw[u] < 0.3)])
 # a skirt is bound to a ring of the hips by direction, not to the nearer leg: on another build the legs part and the cloth between them tore
 hy = float(tp.z['hipY']) - o.meta['lift']; isS = np.concatenate([(p['rest'][:, 1] - o.meta['lift'] < hy) & (np.asarray(p['hung']) == 2) for p in parts])
 def bind(rest, B):
@@ -153,6 +157,7 @@ def bind(rest, B):
     pick = np.unique(pick); pick = pick[np.argsort(a[pick])]; pa = a[pick]; m = np.where(isS & ~SLK)[0]; q = np.arctan2(rest[m][:, 0], rest[m][:, 2] - pz); i1 = np.searchsorted(pa, q) % len(pa); i0 = (i1 - 1) % len(pa); span = (pa[i1] - pa[i0]) % (2 * np.pi); t = ((q - pa[i0]) % (2 * np.pi)) / span; R = r[pick]
     return m, np.stack([R[i0], R[i1], R[i0]], 1), np.stack([1 - t, t, t * 0], 1)
 SLK = np.concatenate([np.full(len(p['rest']), SL) for p in parts])
-meta = dict(id=KIT, kind='mh', source='own cut and drape (tools/characters/drape)' + (', slacks ' + g0['source'] if SL else ''), licence=(g0['licence'] if SL else 'own work, CC0 (body binding: MakeHuman base mesh, CC0)'), tex=2048, maps=['c', 'n', 'r'], joints={}, slotLum=slum, pairs=[p[:2] for p in (g0['scales'][0] if np.ndim(g0['scales'][0][0]) else g0['scales'])])
+turn = lambda s: Rot.from_matrix(idle[ji['pelvis']][:3, :3].T @ idle[ji[f'thigh_{s}']][:3, :3]).as_quat().round(5).tolist() # (how the thighs stood against the pelvis when it was hung: SkirtBones)
+meta = dict(id=KIT, hang=None if SL else {s: turn(s) for s in 'lr'}, kind='mh', source='own cut and drape (tools/characters/drape)' + (', slacks ' + g0['source'] if SL and not HP else ''), licence=(g0['licence'] if SL and not HP else 'own work, CC0 (body binding: MakeHuman base mesh, CC0)'), tex=2048, maps=['c', 'n', 'r'], joints={}, slotLum=slum, pairs=[p[:2] for p in (g0['scales'][0] if np.ndim(g0['scales'][0][0]) else g0['scales'])])
 write_kit(tmp, o, meta, parts, UV, np.concatenate(hid), None if SL else bind); print('pieces', [len(p['tri']) for p in parts])
 np.savez(f'{tmp}/look.npz', x=np.concatenate([p['x'] for p in parts if p['hung'] == 2]), tri=np.concatenate([p['tri'] + b for p, b in zip(parts, np.cumsum([0] + [len(p['rest']) for p in parts[:-1]])) if p['hung'] == 2]), top=tp.top)

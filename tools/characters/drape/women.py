@@ -92,10 +92,18 @@ flat, panel, x0, tri = np.concatenate(P), np.concatenate(PN), np.concatenate(X),
 stiff = np.full(len(flat), 1.0e-3); stiff[isS] = 6e-4
 if not jewel and what != 'skirt': stiff[(panel < 2) & (abs(flat[:, 0]) < 0.022)] = 2e-5
 def below_(): return isS | ((flat[:, 1] < wl) & (panel < 3) if what == 'shift' else np.zeros(len(flat), bool))
-c = Cloth(flat, tri, panel, x0, bend=stiff, rho=0.17, thick=0.0035 if h > 0.007 else 0.003); c.seams(S); c.shy = (below_(), None)
+c = Cloth(flat, tri, panel, x0, bend=stiff, rho=0.17, thick=0.0035 if h > 0.007 else 0.003); c.seams(S)
+fy = flat[:, 1]; bz = (panel < 2) & (fy > by - 0.075) & (fy < by + 0.10) if what != 'skirt' else np.zeros(len(flat), bool)
+if bz.any(): c.stays(0.045, np.where(bz, 2.5e-4, 9.)) # (lining over the bust: the front bridges it)
+c.shy = (below_(), None)
 rest_s = samples(o.pos, o.tri, o.pos * 0 + 1, k=3)[0]; armS = aw[o.used][cKDTree(o.pos[o.used]).query(rest_s)[1]] > 0.5
+# the bust as a bra shapes it: smooth and a little rounder than the bare body, for the cloth to lie on
+from scipy.sparse import coo_matrix
+e_ = np.concatenate([o.tri[:, [0, 1]], o.tri[:, [1, 2]], o.tri[:, [2, 0]]]); e_ = np.concatenate([e_, e_[:, ::-1]]); L_ = coo_matrix((np.ones(len(e_)), (e_[:, 0], e_[:, 1])), shape=(len(o.pos),) * 2).tocsr(); L_.data[:] = 1; dg = np.asarray(L_.sum(1)).ravel()[:, None] + 1e-9; P1 = o.pos.copy(); fr_z = np.median(o.pos[o.used][aw[o.used] < 0.2][:, 2]); on_ = np.clip(1.3 - abs(P1[:, 1] - hps - by) / 0.085, 0, 1) * (P1[:, 2] > fr_z + 0.02) * (aw < 0.3)
+for _ in range(14): P1 = P1 + (on_[:, None] * 0.7) * ((L_ @ P1) / dg - P1)
+clearV = np.clip(on_, 0, 1) * 0.008; CLB = samples(np.repeat(clearV[:, None], 3, 1), o.tri, o.pos * 0 + 1, k=3)[0][:, 0]
 def bn(M): # (the arms and hands are out of a skirt's way: hanging beside the hip they pushed its side out)
-    q = skin(M, o.pos, o.sj, o.sw); return samples(q, o.tri, vnormals(q, o.tri), k=3)
+    q = skin(M, P1, o.sj, o.sw); return samples(q, o.tri, vnormals(q, o.tri), k=3)
 c.shy = (below_(), armS) # (points of cloth, points of the body they never touch)
 us = bn(start); CL = 0.004; t0 = time.time(); belted = what in ('skirt', 'shirtwaist'); flatY = np.where(isS, WAIST + flat[:, 1], np.nan)
 def cinch(at, tall, room, pts=None):
@@ -104,29 +112,33 @@ def cinch(at, tall, room, pts=None):
     def f(x, t): i = kd.query(x)[1]; return Q[i], N[i], np.where(abs(x[:, 1] - at) < tall, -room, 1e9)
     return f
 if belted: c.limit = cinch(WAIST - 0.012, 0.014, 0.014)
-c.run(1.3, lambda t: (*us, CL), g=-1.0, sew=1.4, selfc=False, damp=6, log='sew'); c.run(0.6, lambda t: (*us, CL), g=-4, damp=5, log='rest'); sewn = c.x.copy()
+hold_ = isS & (flat[:, 1] > -0.02) if belted else np.zeros(len(flat), bool)
+def run(sec, body, y, **k):
+    """the waist seam kept at its height (a fine mesh stretched under the skirt's weight and slid off the shoulders)"""
+    if not hold_.any(): return c.run(sec, body, **k)
+    sew = k.pop('sew', None); F = max(1, round(sec * 60)); far = c.sr.copy(); log = k.pop('log', None)
+    for f in range(F):
+        c.pinx[hold_] = c.x[hold_]; c.pinx[hold_, 1] = y + flat[hold_, 1] + 0.006; c.pin[hold_] = 0.25
+        if sew: c.sr = far * max(0, 1 - (f + 1) / F * sew)
+        c.run(1 / 60, body, **k)
+run(1.3, lambda t: (*us, CL + CLB), WAIST, g=-1.0, sew=1.4, selfc=False, damp=6, log='sew'); run(0.6, lambda t: (*us, CL + CLB), WAIST, g=-4, damp=5, log='rest'); sewn = c.x.copy()
 # ---- arms down, the cloth carried with them ----
 near = o.used[cKDTree(skin(start, o.pos, o.sj, o.sw)[o.used]).query(c.x, k=6)[1]]; cw_ = np.zeros((len(c.x), len(J)))
 for a in range(6):
     for b in range(4): np.add.at(cw_, (np.arange(len(c.x)), o.sj[near[:, a], b]), o.sw[near[:, a], b])
 pel = c.x[:, 1] < J[ji['thigh_l']][1] + 0.04; cw_[pel] = 0; cw_[pel, ji['pelvis']] = 1; aj = np.argsort(-cw_, 1)[:, :4]; av = np.take_along_axis(cw_, aj, 1); M0 = start; ease = lambda t: t * t * (3 - 2 * t)
-for f in range(90): M1 = o.between(start, idle, ease((f + 1) / 90)); c.x = np.ascontiguousarray(skin(M1, unskin(M0, c.x, aj, av), aj, av)); u1 = bn(M1); c.run(1 / 60, lambda t: (*u1, CL), g=-7, damp=6, fric=0.1); M0 = M1
+for f in range(90): M1 = o.between(start, idle, ease((f + 1) / 90)); c.x = np.ascontiguousarray(skin(M1, unskin(M0, c.x, aj, av), aj, av)); u1 = bn(M1); run(1 / 60, lambda t: (*u1, CL + CLB), (M1[ji['pelvis']] @ np.r_[0, WAIST, 0, 1])[1], g=-7, damp=6, fric=0.1); M0 = M1
 ui = bn(idle); pj = lambda y: (idle[ji['pelvis']] @ np.r_[0, y, 0, 1])[1]; WI = pj(WAIST); top = WI
 if belted: c.limit = cinch(WI - 0.012, 0.014, 0.010, ui)
-if what == 'skirt': # (the waistband sits at the waist: it slid down over the hips)
-    c.run(0.3, lambda t: (*ui, CL), damp=6); bd_ = flat[:, 1] > -0.03; c.pin[bd_] = 0.3; c.pinx = c.x.copy(); c.pinx[bd_, 1] = WI + flat[bd_, 1] + 0.006
 if what == 'blouse':
     if opt('over'): zs = np.load(opt('over')); q, kt = zs['x'], zs['tri']; top = float(zs['top'])
     else: q = skin(idle, o.kpos, o.ksj, o.ksw); kt = o.ktri[o.kslot[o.ktri[:, 0]] == 2]; top = np.sort(q[np.unique(kt)][:, 1])[-20:].mean() - 0.012
     Pt, Nt = samples(q, kt, vnormals(q, kt)); kd = cKDTree(Pt); print('waistband', round(top, 3))
     def tucked(x, t): dd, i = kd.query(x); return Pt[i], Nt[i], np.where((x[:, 1] < top - 0.004) & (dd < 0.12) & ~np.isin(panel, (3, 4)), 0.003, 1e9)
-    c.limit = tucked; c.run(0.6, lambda t: (*ui, 0.0015), damp=4, log='tuck'); low = c.x[:, 1] < top - 0.05; low &= ~np.isin(panel, (3, 4)); c.pin[low] = 0.15; fr_ = c.x.copy(); c.pinx = fr_.copy()
-    for f in range(10): c.pinx[low, 1] = fr_[low, 1] - 0.028 * (f + 1) / 10; c.run(0.07, lambda t: (*ui, 0.0015), damp=4) # (the slack smoothed down inside)
-    c.pin[:] = -1; c.run(0.3, lambda t: (*ui, 0.0015), damp=5); low = (c.x[:, 1] < top - 0.03) & ~np.isin(panel, (3, 4)); c.pin[low] = 0.2; fr_ = c.x.copy(); c.pinx = fr_.copy()
-    for f in range(8): c.pinx[low, 1] = fr_[low, 1] + 0.006 * (f + 1) / 8; c.run(0.06, lambda t: (*ui, 0.0015), damp=4)
+    c.limit = tucked; c.run(0.6, lambda t: (*ui, 0.0015 + CLB), damp=4, log='tuck'); low = c.x[:, 1] < top - 0.05; low &= ~np.isin(panel, (3, 4)); c.pin[low] = 0.15; fr_ = c.x.copy(); c.pinx = fr_.copy()
+    for f in range(10): c.pinx[low, 1] = fr_[low, 1] - 0.028 * (f + 1) / 10; c.run(0.07, lambda t: (*ui, 0.0015 + CLB), damp=4) # (the slack smoothed down inside)
+    c.pin[:] = -1; c.run(0.3, lambda t: (*ui, 0.0015 + CLB), damp=5); low = (c.x[:, 1] < top - 0.03) & ~np.isin(panel, (3, 4)); c.pin[low] = 0.2; fr_ = c.x.copy(); c.pinx = fr_.copy()
+    for f in range(8): c.pinx[low, 1] = fr_[low, 1] + 0.006 * (f + 1) / 8; c.run(0.06, lambda t: (*ui, 0.0015 + CLB), damp=4)
     CL = 0.0015
-if what == 'shirtwaist': # (a little of the bodice bloused over the belt)
-    up = isS & (c.x[:, 1] > WI - 0.02); c.pin[up] = 0.2; fr_ = c.x.copy(); c.pinx = fr_.copy()
-    for f in range(8): c.pinx[up, 1] = fr_[up, 1] + 0.008 * (f + 1) / 8; c.run(0.06, lambda t: (*ui, CL), damp=4)
-c.run(1.6, lambda t: (*ui, CL), damp=2.5, fric=0.12, log='hang'); c.run(0.6, lambda t: (*ui, CL), damp=12, log='still'); print('seconds', round(time.time() - t0))
+run(1.6, lambda t: (*ui, CL + CLB), WI, damp=2.5, fric=0.12, log='hang'); run(0.6, lambda t: (*ui, CL + CLB), WI, damp=12, log='still'); print('seconds', round(time.time() - t0))
 np.savez(out, x=c.x, sewn=sewn, start=start, flat=flat, tri=tri, panel=panel, seams=np.array(S), top=top, h=h, what=what, sleeve=sleeve, WAIST=WAIST, WI=WI, hps=hps, nd=ndf, opening=opening, hipY=hy, hemY=hemY, cuff=0 if what == 'skirt' else cuff, D=D, **{f'e{PN[i][0]}_{k}': v for i, e in enumerate(E) for k, v in e.items()})

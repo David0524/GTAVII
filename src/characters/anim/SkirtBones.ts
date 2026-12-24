@@ -92,8 +92,11 @@ export class SkirtBones {
     } else this.skeleton = new THREE.Skeleton([...body, ...this.bones], [...base.boneInverses, ...inv]);
     if (hung && !slots) {
       // (it was hung on a standing body, bound to the rest pose's parted legs: what those would ask is no measure of its room)
-      const need = restNeeds(skin); for (let i = 0; i < need.length; i++) need[i] = Math.min(need[i], Number(ENV?.HUNG_NEED ?? 0.15));
-      this.lap = { l: base.boneInverses[JI.thigh_l], r: base.boneInverses[JI.thigh_r], rest: this.bones[0].matrixWorld.clone(), sideL: 1, need };
+      // so both are taken from how the thighs stood when it was hung (skin.hang): the points' needs, and the lap's thighs
+      const turn = (s: 'l' | 'r') => { const hip = new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(base.boneInverses[JI[`thigh_${s}`]]).invert()); return new THREE.Matrix4().makeTranslation(hip.x, hip.y, hip.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().fromArray(skin.hang?.[s] ?? [0, 0, 0, 1]))).multiply(new THREE.Matrix4().makeTranslation(-hip.x, -hip.y, -hip.z)); };
+      const tl = turn('l'), tr = turn('r'), pts = Float32Array.from(skin.pts), p = new THREE.Vector3(); for (let i = 0; i < skin.ptsJ.length; i++) { const j = skin.ptsJ[i], m = j === JI.thigh_l || j === JI.calf_l ? tl : j === JI.thigh_r || j === JI.calf_r ? tr : null; if (!m) continue; p.fromArray(pts, i * 3); p.y += lift; p.applyMatrix4(m); p.y -= lift; p.toArray(pts, i * 3); }
+      const need = restNeeds({ ...skin, pts }); for (let i = 0; i < need.length; i++) need[i] = Math.min(need[i], Number(ENV?.HUNG_NEED ?? 0.2));
+      this.lap = { l: new THREE.Matrix4().multiplyMatrices(base.boneInverses[JI.thigh_l], tl.clone().invert()), r: new THREE.Matrix4().multiplyMatrices(base.boneInverses[JI.thigh_r], tr.clone().invert()), rest: this.bones[0].matrixWorld.clone(), sideL: 1, need };
       this.maxOut = 0.75; this.maxStep = 0.35; this.lap.sideL = Math.sign(this.joint(body, 'thigh_l', new THREE.Vector3()).x) || 1;
     }
     this.kneeRest = (['l', 'r'] as const).map((s) => this.joint(body, `calf_${s}`, new THREE.Vector3())) as [THREE.Vector3, THREE.Vector3];
