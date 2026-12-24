@@ -286,6 +286,9 @@ export function leadAt(m: MissionDef, idx: number): string | undefined {
 }
 const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + (m || 0); };
 const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b = hm(w[1]); return a <= b ? min >= a && min < b : min >= a || min < b; };
+/** The mission part of a save (section 'mission'). */
+export interface SavedMission { id: string; objective: string; elapsed: number }
+
 /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
 const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && !!o.calm) || (o.type === 'escort' && !!o.target?.startsWith('npc.'));
 /** the `fail` types content declares that something acts on. player_down and busted: main.ts (wasted, arrested);
@@ -531,10 +534,11 @@ export class MissionRuntime {
 
   /** Givers to show and talk to (gameplay.bindTalk). */
   nearestTalkable(x: number, z: number, r: number) {
-    let best: { id: string; name: string; x: number; z: number } | null = null, bd = r;
+    let best: { id: string; name: string; x: number; z: number } | null = null, bd = r; const y = this.host.player().y, street = this.host.streetY?.();
     for (const [id, g] of this.givers) {
       if (g.down) continue;
-      if (g.at) { const w = g.at(); if (!w) continue; g.x = w.x; g.z = w.z; } // in a room: where he really stands
+      if (g.at) { const w = g.at(); if (!w) continue; g.x = w.x; g.z = w.z; if (y !== undefined && w.y !== undefined && Math.abs(w.y - y) > 2.5) continue; } // in a room: where he really stands, and on that floor (Mr. Feld on the ninth was talked to from the diner below)
+      else if (y !== undefined && street !== undefined && y > street + 2.5) continue; // somebody on the sidewalk, and he is upstairs
       const d = Math.hypot(g.x - x, g.z - z); if (d < bd) { bd = d; best = { id, name: this.missions.get(id)?.title ?? id, x: g.x, z: g.z }; }
     }
     return best;
@@ -569,6 +573,7 @@ export class MissionRuntime {
     if (this.active) { this.tick(dt, p); return; }
     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
     this.syncAct();
+    if (this.resumeSaved()) return;
     for (const was of [...this.missions.values()]) {
       const m = this.freshShift(was), st = this.status(m.id);
       if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
@@ -1054,6 +1059,8 @@ export class MissionRuntime {
           if (this.host.askWait) void this.host.askWait(a.def.id, a.def.title, o.until, o.until).then((ok) => { if (this.active !== a) return; if (ok) this.host.waitTo!(o.until!); else a.asked = false; });
           else this.host.waitTo(o.until);
         }
+        // come too late for it, by up to six hours (M13: "at eleven", the job open until three; M26: two o'clock, open until five): nobody waits a day for the next one
+        if (o.until && !a.asked && (this.host.clock().minutes - hm(o.until) + 1440) % 1440 < 360) { done = true; break; }
         done = !o.until || inWindow(this.host.clock().minutes, [o.until, o.until.replace(/:(\d\d)$/, (_m, mm) => `:${String(Math.min(59, +mm + 30)).padStart(2, '0')}`)]); break;
       case 'switch_to': { const who = o.character ?? o.target; done = !who || p.lead === who; break; }
       case 'enter_vehicle': { const bound = o.vehicle ? this.roleCars.get(o.vehicle) : undefined; done = p.inCar && (!bound || p.vehicleId === bound); break; } // a bound role: that car only (gameplay dr3: any car passed)
@@ -1282,6 +1289,31 @@ export class MissionRuntime {
     if (!r.moneyByLead && r.money) this.host.addMoney(r.money * 100);
     for (const p of parts) if (p.money) { if (this.host.payLead) this.host.payLead(p.lead, p.money * 100, p.why); else this.host.addMoney(p.money * 100); }
     return ((r.moneyByLead ? 0 : r.money ?? 0) + parts.reduce((n, p) => n + p.money, 0)) * 100;
+  }
+
+  /** The running mission for a save: the objective the player is on (null in free play). */
+  capture(): SavedMission | null { const a = this.active; return a ? { id: a.def.id, objective: this.current()?.id ?? '', elapsed: a.t } : null; }
+  private saved: SavedMission | null = null;
+  /** A save was loaded: let go of whatever was running (the loaded state already says what that mission is) and pick up
+   *  the save's own mission on the next scan. */
+  loaded(d: SavedMission | null | undefined) {
+    this.saved = d ?? null; this.checkT = 0; this.lastFailed = null; this.resumeAt = null; this.retrying = false;
+    if (this.active) { const st = this.host.state().missions, id = this.active.def.id, was = st[id]; this.abandon(); if (was === undefined) delete st[id]; else st[id] = was; }
+  }
+  /** A mission the state calls active with nothing running it came from a save. It could never start again (only
+   *  'available' does), so Continue in M1 ended the story. A main mission goes on at its saved objective, or from the top
+   *  for a save without one, whatever the hour; a side piece is offered again. */
+  private resumeSaved(): boolean {
+    const st = this.host.state().missions, s = this.saved; this.saved = null;
+    for (const m of this.missions.values()) {
+      if (st[m.id] !== 'active') continue;
+      if (m.kind === 'side') { st[m.id] = 'available'; continue; }
+      const k = s?.id === m.id ? m.objectives.findIndex((o) => o.id === s.objective) : 0;
+      this.begin(m, Math.max(0, k));
+      const act = this.active as { t: number } | null; if (act && s?.id === m.id && k >= 0) act.t = s.elapsed;
+      return true;
+    }
+    return false;
   }
 
   private finish(passed: boolean) {

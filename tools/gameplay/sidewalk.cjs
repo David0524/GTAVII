@@ -17,7 +17,7 @@ function sidewalk(A, P, route, up) {
   if (!A.walk) A.walk = off < -3 ? -1 : 1;
   const w = A.walk, y0 = up(P.x, P.z); if (y0 === null) return mid(8);
   const at = (k) => up(P.x + nx * w * k, P.z + nz * w * k), rise = (y, lo, hi) => y !== null && y - y0 >= lo && y - y0 <= hi, go = (k) => [P.x + ux * 6 + nx * w * k, P.z + uz * 6 + nz * w * k];
-  for (let k = 0.5; k < 9; k += 0.7) if (rise(at(-k), -0.45, -0.08)) return go(k < 1.4 ? 1.2 : 0); // the roadway is beside him: he is on the sidewalk
+  for (let k = 0.5; k < 6.8; k += 0.7) if (rise(at(-k), -0.45, -0.08)) return go(k < 1.4 ? 1.2 : 0); // the roadway is beside him: he is on the sidewalk
   for (let k = 1; k + off * w < 17; k += 0.8) if (rise(at(k), 0.08, 0.45)) return go(k + 1.6);
   if (Math.abs(off) > 11) return [a[0] + ux * (along + 1), a[1] + uz * (along + 1)]; // no kerb near him and far from the street's middle: a yard or a gap between houses. Straight out of it (M24, W 30th)
   return go(0);

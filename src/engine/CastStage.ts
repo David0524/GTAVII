@@ -35,6 +35,9 @@ export interface CastStageDeps {
   road(x: number, z: number): number;
   /** what stands on the sidewalk */
   street?: StreetSpots;
+  /** the parks' benches, and every lamp out of doors */
+  benches?(): readonly { x: number; z: number }[];
+  lamps?(): readonly { x: number; z: number }[];
 }
 /** outdoors: brought when the player is this near; gone when he is this far from them */
 const NEAR = 150, FAR = 45;
@@ -42,7 +45,7 @@ const NEAR = 150, FAR = 45;
 const KERB: [number, number] = [0.08, 0.4];
 const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms' };
 
-interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean }) | null; ending: boolean; scene: Scene }
+interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean }) | null; ending: boolean; scene: Scene; /** on his way round to face the player */ turning?: boolean }
 interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
 
 /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
@@ -52,6 +55,13 @@ export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: numbe
     if (y !== null && y - road >= KERB[0] && y - road <= KERB[1]) return { x: px, y, z: pz };
   }
   return null;
+}
+
+/** the bench a scene is told to be at ('beside a west terrace bench'): one near the place and, first of all, near a lamp, so that he is seen at night */
+export function benchNear(benches: readonly { x: number; z: number }[], lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 36): { x: number; z: number; lamp: { x: number; z: number } | null } | null {
+  let best: { x: number; z: number; lamp: { x: number; z: number } | null } | null = null, bc = 1e9;
+  for (const b of benches) { const d = Math.hypot(b.x - at.x, b.z - at.z); if (d > r) continue; let lamp: { x: number; z: number } | null = null, ld = 20; for (const l of lamps) { const q = Math.hypot(l.x - b.x, l.z - b.z); if (q < ld) { ld = q; lamp = l; } } const c = d + ld * 2; if (c < bc) { bc = c; best = { x: b.x, z: b.z, lamp }; } }
+  return best;
 }
 
 /** `n` places round `c` with nothing between, the roomiest first; where there are too few, the nearest one is shared out */
@@ -135,7 +145,10 @@ export function createCastStage(d: CastStageDeps) {
       return true;
     }
     if (Math.hypot(pl.x - s.at.x, pl.z - s.at.z) > NEAR) return false;
-    const c = sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
+    const atBench = s.actors.some((a) => /\bbench\b/i.test(a.person.spot ?? '')) ? benchNear(d.benches?.() ?? [], d.lamps?.() ?? [], s.at) : null;
+    // beside it, on the lamp's side: clear of the seat (a bench is 2 m long and has no collider of its own)
+    const L = atBench?.lamp ? Math.hypot(atBench.lamp.x - atBench.x, atBench.lamp.z - atBench.z) || 1 : 1, beside = atBench && { x: atBench.x + (atBench.lamp ? (atBench.lamp.x - atBench.x) / L * 1.6 : 1.6), z: atBench.z + (atBench.lamp ? (atBench.lamp.z - atBench.z) / L * 1.6 : 0) };
+    const c = (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
     const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; };
     const had = s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
     halfCircle(c, pl, s.actors.length).forEach((q, i) => {
@@ -185,6 +198,10 @@ export function createCastStage(d: CastStageDeps) {
         const p = a.ch.object.position, far = Math.hypot(p.x - pl.x, p.z - pl.z);
         if (a.ending && (far > FAR || (a.scene.room && !d.inside(a.scene.room)))) { leave(a); continue; }
         if (!a.cast?.down) a.ch.lookAt((a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + 1.55, pl.z) : null);
+        // he was placed facing the player when that was a street away: standing, he turns to him as he comes up (M13: Ricky talked to Delphine side-on)
+        if (!a.cast?.down && far < 8 && a.at && a.at.seat === undefined && !a.at.wall && (a.person.faces ?? 'player') === 'player' && a.person.pose !== 'crouch') {
+          const y = a.ch.object.rotation.y, want = faceYaw(a); if (want !== null) { const off = Math.atan2(Math.sin(want - y), Math.cos(want - y)); if (a.turning || Math.abs(off) > 0.5) { a.turning = Math.abs(off) > 0.05; a.ch.object.rotation.y = y + Math.sign(off) * Math.min(Math.abs(off), 2.5 * dt); } }
+        }
         if (far < 90) a.ch.update(dt);
       }
     },
