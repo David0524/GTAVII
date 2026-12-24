@@ -17,8 +17,9 @@ import { Stagecraft } from '../stage';
 type P2 = [number, number]; type V3 = [number, number, number];
 export const DRUM = { x: -788.8, z: -744.4, r: 64.4, rim: 46, roof: 40.5 };
 /** The drum from a photograph of it (docs/refs/exteriors.md): thirty bays of brown exposed-aggregate concrete, each three units wide with fine pale
- *  ribs, standing proud of paler recessed strips; a dark gap under the pale ring. The blocks round it are pale gray concrete in flat frames */
-const CONC: MatKey = 'roofkit', TAN: V3 = [0.38, 0.345, 0.295], BROWN: V3 = [0.2, 0.15, 0.108], RIB: V3 = [0.4, 0.335, 0.245], CAPST: V3 = [0.52, 0.5, 0.46], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
+ *  ribs, standing proud of paler recessed strips; a dark gap under the pale ring. The tall bays round it hold the escalators: dark glass in a fine grid
+ *  (color photograph, Empire State Development, Penn Station FEIS 2008, ch. 8, p. 26; the bays toward Seventh have not been seen and are drawn alike) */
+const CONC: MatKey = 'roofkit', TAN: V3 = [0.38, 0.345, 0.295], BROWN: V3 = [0.23, 0.167, 0.108], RIB: V3 = [0.4, 0.335, 0.245], CAPST: V3 = [0.52, 0.5, 0.46], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
 /** one cast unit: nearly the same as its neighbors, as poured from one mold */
 const cast = (c: V3, g = 1): V3 => { const v = (0.95 + rnd() * 0.1) * g, w = (rnd() - 0.5) * 0.04; return [c[0] * v * (1 + w), c[1] * v, c[2] * v * (1 - w)]; };
 /** panels side by side and one over another, their joints, and the ribs on them */
@@ -28,6 +29,14 @@ function panels(k: Kit, L: number, y0: number, y1: number, tiers: number[], wide
   if (lod === 2) return;
   for (const y of ys.slice(1, -1)) for (let q = 0; q < n; q++) if (rnd() < 0.3) { const a = (q * L) / n + 0.1, w = L / n - 0.2, h = 1.2 + rnd() * 3.4; k.rgb = [0.2 + rnd() * 0.35, w, rnd()]; k.uvMap = (s, v) => [(s - a) / w, (y - v) / h]; k.wall('streak', a, a + w, Math.max(y0, y - h), y, 0.01); k.rgb = null; k.uvMap = null; } // rust and soot out of the joints
   paint(JOINT, 1); for (const y of ys.slice(1, -1)) k.wall(CONC, 0, L, y - 0.05, y + 0.05, 0.014); for (let q = 0; q < n; q++) k.wall(CONC, (q * L) / n - 0.035, (q * L) / n + 0.035, y0, y1, 0.006);
+}
+const TALL = 20, NIGHT: V3 = [0.03, 0.031, 0.033], BAR: V3 = [0.075, 0.068, 0.058];
+/** a wall of the escalator bays: a glass strip a storey, thin bars every meter and a half up and across, a few storeys lit after dark */
+function glassGrid(k: Kit, t: FacadeTools, L: number, y0: number, y1: number, lod: 0 | 1 | 2, lit: boolean[]) {
+  const n = Math.max(1, Math.round((y1 - y0) / 4.2)), h = (y1 - y0) / n, m = Math.max(1, Math.round(L / 1.5)), b = L / m, wide = Math.max(1, Math.round(m / 4)), w = L / wide;
+  for (let f = 0; f < n; f++) { const y = y0 + f * h; paint(NIGHT, 1); k.wall('sash', 0, L, y, y + 0.7, 0); for (let i = 0; i < wide; i++) { const c = (i + 0.5) * w; k.rgb = t.glassRGB(lit[f % lit.length], ((f * 0.371) % 1) * 0.55, w / 2, 99, h); k.uvMap = (s, v) => [s - c, v - y - 0.7]; k.wall('glass', i * w, (i + 1) * w, y + 0.7, y + h, 0); k.rgb = null; k.uvMap = null; } }
+  if (lod === 2) return; paint(BAR, 1); const q = Math.round((y1 - y0) / 1.4); for (let i = 1; i < q; i++) { const y = y0 + (i * (y1 - y0)) / q; k.wall(CONC, 0, L, y - 0.035, y + 0.035, 0.03); }
+  for (let i = 0; i <= m; i++) { const s = Math.min(L - 0.04, Math.max(0.04, i * b)); if (lod) k.wall(CONC, s - 0.04, s + 0.04, y0, y1, 0.04); else k.box(CONC, s - 0.04, s + 0.04, y0, y1, 0, 0.1, ['back', 'top', 'bottom'], 1, 0.8); }
 }
 /** rain-washed soot down a wall from a ledge */
 const wash = (k: Kit, L: number, y0: number, y1: number, str: number) => { k.rgb = [str, L, rnd()]; k.uvMap = (s, y) => [s / L, (y1 - y) / (y1 - y0)]; k.wall('streak', 0, L, y0, y1, 0.012); k.rgb = null; k.uvMap = null; };
@@ -47,7 +56,7 @@ function gardenFar(k: Kit, oy: number, t: FacadeTools) {
     flat(TAN, 0, 1.3, y0, 41.2, 0); flat(BROWN, 1.3, L - 1.3, y0, 41.2, 0); flat(TAN, L - 1.3, L, y0, 41.2, 0); flat(JOINT, 0, L, 41.2, 43, 0);
   }
   for (const [h, r] of GARDEN_BLOCKS) {
-    r.forEach((a, i) => { const { fr, L } = t.frameFor(a, r[(i + 1) % r.length], oy); if (L < 0.05) return; k.f = fr; k.resetState(); const q = k.w(L / 2, 0, 0.35), low = over(q[0], q[2], r); if (low < h - 0.1) flat(TAN, 0, L, low > 0 ? low - 0.3 : FOOT, h + 0.5, 0); });
+    r.forEach((a, i) => { const { fr, L } = t.frameFor(a, r[(i + 1) % r.length], oy); if (L < 0.05) return; k.f = fr; k.resetState(); const q = k.w(L / 2, 0, 0.35), low = over(q[0], q[2], r); if (low < h - 0.1) flat(h > TALL ? [0.07, 0.07, 0.068] : TAN, 0, L, low > 0 ? low - 0.3 : FOOT, h + 0.5, 0); });
     farFlat(k, r, oy + h);
   }
   k.resetState();
@@ -123,9 +132,10 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'dist
   for (const [h, r] of GARDEN_BLOCKS) {
     r.forEach((a, i) => {
       const b = r[(i + 1) % r.length], { fr, L } = t.frameFor(a, b, oy); if (L < 0.05) return; k.f = fr; const p = k.w(L / 2, 0, 0.35), low = over(p[0], p[2], r); if (low >= h - 0.1) return;
+      if (h > TALL) { const y0 = low > 0 ? low - 0.3 : 4.6; if (!low) { paint(SHADE, 0.85); k.wall(CONC, 0, L, FOOT, y0, 0, [0.6, 0.6, 0.95, 0.95]); } glassGrid(k, t, L, y0, h - 0.9, lod, [false, true, false, false, true, false, true, false, false]); paint([0.16, 0.14, 0.115], 1); k.box(CONC, 0, L, h - 0.9, h + 0.5, -0.3, 0.2, ['back', 'left', 'right'], 1, 0.6); return; }
       const foot = low > 0 ? low - 0.3 : FOOT; panels(k, L, foot, h, [4.6, 12.4, 20.4, 28.4], 7.4, lod); if (lod < 2 && L > 1) wash(k, L, Math.max(foot, h - 1.6 - 6 - rnd() * 8), h - 1.6, 0.45 + rnd() * 0.45);
       if (lod < 2) { const n = Math.max(1, Math.round(L / 7.4)); for (let q = 0; q < (L < 6 ? 1 : n + 1); q++) { const c = Math.min(L - 0.32, Math.max(0.32, (q * L) / n)); if (L < 1.5) break; paint(TAN, 1.08); k.box(CONC, c - 0.3, c + 0.3, Math.max(foot, low ? foot : 4.6), h - 1.6, 0, 0.3, ['back', 'top', 'bottom'], 1, 0.75); } }
-      paint(TAN, 0.98); k.box(CONC, 0, L, h - 1.6, h + 0.5, -0.3, 0.42, ['back', 'left', 'right'], 1, 0.55);
+      paint(TAN, 0.98); k.box(CONC, 0, L, h - (h > 10 ? 1.6 : 0.8), h + 0.5, -0.3, 0.42, ['back', 'left', 'right'], 1, 0.55);
     });
     k.grime = 0.3; for (const tr of earclip(r)) k.worldPoly(CONC, tr.map((i) => r[i]).map(([x, z]) => [x, oy + h, z] as V3), [0, 1, 0]);
   }
