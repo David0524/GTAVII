@@ -56,7 +56,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       const el = Math.PI / 2 - (e / E) * 2.62, az = (a / R) * 2 * Math.PI, d: V3 = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], s = spot(d);
       const cv = s.inside > -4 ? clamp(st.cap(s)) * smooth(1 + 3 * field(d, 14, 3), 17 + 3 * field(d, 22, 5), s.inside) : 0;
       cov[e * (R + 1) + a] = cv; if (s.inside < -14) continue;
-      id[e * (R + 1) + a] = P.length / 3; const p = sc.point(d, ((st.capH ?? 0.9) + hi * 0.8 * (st.vol?.(s) ?? 1)) * mm), n = sc.normal(d), f = norm(mad(st.flow(s, sc), n, -dot(st.flow(s, sc), n)));
+      id[e * (R + 1) + a] = P.length / 3; const p = sc.point(d, ((st.capH ?? 0.9) + hi * 1.05 * (st.vol?.(s) ?? 1)) * mm), n = sc.normal(d), f = norm(mad(st.flow(s, sc), n, -dot(st.flow(s, sc), n)));
       P.push(...p); Nn.push(...n); T.push(...f); UV.push(az * 0.09, el * 0.09); A.push(cv, 0, 0.5, 1);
     }
     for (let e = 0; e < E; e++) for (let a = 0; a < R; a++) { const w = R + 1, q = [e * w + a, (e + 1) * w + a, (e + 1) * w + a + 1, e * w + a + 1], v = q.map((k) => id[k]); if (v.some((k) => k < 0) || q.every((k) => !(cov[k] > 0.01))) continue; if (e) I.push(v[0], v[1], v[3]); I.push(v[1], v[2], v[3]); }
