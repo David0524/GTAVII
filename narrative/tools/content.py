@@ -193,6 +193,30 @@ def main():
             if l.get("if") and l["if"].lstrip("!") not in flags: E(f"{lw}: condition flag {l['if']} undocumented")
             req_ok(lw, l.get("requires"))
             for f in l.get("setFlags", []): flag_ok(lw, f)
+        # branch paths: walking from one choice's target (following gotos, else the next line) must not run into a
+        # sibling choice's target (pass13 showed the runtime-side version of this: every branch played in a row)
+        idx = {l["id"]: i for i, l in enumerate(d["lines"])}
+        for l in d["lines"]:
+            tg = [c.get("goto") for c in l.get("choices", []) if c.get("goto")]
+            for t in tg:
+                i, seen = idx[t], set()
+                while i < len(d["lines"]) and i not in seen:
+                    seen.add(i); cur = d["lines"][i]
+                    if i != idx[t] and cur["id"] in tg:
+                        E(f"{did}.{t}: branch falls through into sibling branch {cur['id']} (add a goto)"); break
+                    if "choices" in cur and i != idx[t]: break
+                    i = idx[cur["goto"]] if cur.get("goto") in idx else i + 1
+        # reachability from the first line (choices fan out; gotos jump; `if` lines may be skipped but stay reachable)
+        if d.get("pick") != "one" and d["lines"]:
+            seen, stack = set(), [0]
+            while stack:
+                i = stack.pop()
+                if i in seen or i >= len(d["lines"]): continue
+                seen.add(i); cur = d["lines"][i]
+                nxt = [idx.get(c.get("goto"), i + 1) for c in cur["choices"]] if "choices" in cur else [idx.get(cur.get("goto"), i + 1)]
+                stack += nxt
+            for i, l in enumerate(d["lines"]):
+                if i not in seen: E(f"{did}.{l['id']}: unreachable line (no path from the first line)")
 
     # triggers
     for tid, t in triggers.items():
@@ -304,6 +328,12 @@ def main():
         else:
             loc_ok(f"{sw}.start", st["at"])
             if st.get("who") and st["who"] not in cast: E(f"{sw}: start.who {st['who']} unknown")
+            # an auto side piece at a main mission's start would begin before that mission can be talked into (bot dr3)
+            if st.get("type") == "auto":
+                done = set(sp.get("requires", {}).get("missionsDone", []))
+                for mm in missions.values():
+                    if mm.get("start", {}).get("at") == st["at"] and mm["id"] not in done:
+                        E(f"{sw}: auto start at {st['at']} pre-empts {mm['id']}'s start there (move it or require it done)")
             if st["type"] == "enter_interior" and not st["at"].startswith("interior."): E(f"{sw}: enter_interior needs an interior id")
         oids = [o["id"] for o in sp.get("objectives", [])]
         if not oids: E(f"{sw}: no objectives")
@@ -398,6 +428,13 @@ def main():
     import usspell as _us
     for _w, _word, _s, _frozen in _us.run(False):
         (W if _frozen else E)(f"spelling: {_w}: '{_word}' -> '{_us.us(_word)}'")
+
+    # every vehicle role used has a row in content/vehicle_roles.json (engine places and binds them, 35c6b2cd)
+    _vr = jl(C / "vehicle_roles.json")["roles"]
+    for _f in sorted(C.rglob("*.json")):
+        if _f.name == "vehicle_roles.json": continue
+        for _r in sorted(set(re.findall(r"vehicle_role\.[a-z_]+", _f.read_text()))):
+            if _r not in _vr: E(f"{_f.relative_to(C)}: {_r} has no row in vehicle_roles.json")
 
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)

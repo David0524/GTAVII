@@ -95,7 +95,7 @@ export function genCorwin(c: GenCtx) {
     k.box(x0 + 0.1, 0, z + 1.05, x0 + 0.6, 0.6, z + 1.5, M.woodDark, { collide: 'cover' });
     k.cyl(x0 + 0.35, 0.6, z + 1.27, 0.06, 0.4, M.woodDark, 8); k.cyl(x0 + 0.35, 1.0, z + 1.27, 0.2, 0.25, tint(M.paper, '#d8c8a0'), 12, { r1: 0.13 });
     k.light(x0 + 0.35, 1.15, z + 1.27, [1, 0.75, 0.45], q === 0 ? 0.9 : 0.25, 'bulb', q === 1 ? 1 : 0);
-    if (q === 0) { k.box(x0 + 0.01, 1.5, z - 0.4, x0 + 0.04, 2.2, z + 0.4, tint(M.wood, '#8a6a3a'), { occlude: false }); k.box(x0 + 0.04, 1.56, z - 0.34, x0 + 0.045, 2.14, z + 0.34, tint(M.fabricOlive, '#7a8a6a'), { occlude: false }); k.artSlot('photo', x0 + 0.046, 1.85, z, 0.68, 0.58, 1, 0); }
+    if (q === 0) { k.box(x0 + 0.01, 1.5, z - 0.4, x0 + 0.04, 2.2, z + 0.4, tint(M.wood, '#8a6a3a'), { occlude: false }); k.box(x0 + 0.04, 1.56, z - 0.34, x0 + 0.045, 2.14, z + 0.34, tint(M.fabricOlive, '#7a8a6a'), { occlude: false }); k.artSlot('photo', x0 + 0.046, 1.85, z, 0.68, 0.58, 1, 0, undefined, undefined, 'int.corwin_lobby_picture'); }
     else k.box(x0 + 0.01, 1.55, z - 0.3, x0 + 0.015, 2.1, z + 0.3, tint(NICOTINE, '#d8c8a0'), { occlude: false }); // paler patch where a picture hung
   }
   // NPC occupancy: residents killing time on the two lobby sofas (they face the room, +x) and in the window armchairs
@@ -106,6 +106,16 @@ export function genCorwin(c: GenCtx) {
   P.armchair(k, { x: x0 + 2.5, z: WALL_T + 0.8, yaw: -Math.PI * 0.8 }, tint(M.fabricOlive, '#4a5238'));
   k.marker('wait', x0 + 1.3, 0.42, WALL_T + 0.75, 'armchair by the street window');
   // cutscene set dressing (UI shots/cine): shown only while the scene's flag is set (Interiors.setWorldState flag())
+  // M2 (UI re-film: "the card on the desk ledge beside the crullers"): a bakery box open on the lobby side of the desk ledge,
+  // three crullers in waxed paper, the string cut; shown only while the scene's flag is set
+  k.variant('cine_m02_crullers', { all: ['cine.m02_crullers'] }, () => {
+    const bx = cx - 0.29, bz = Math.min(cz1 - 0.6, Math.max(cz0 + 0.6, 3.36));
+    k.box(bx - 0.1, 1.05, bz - 0.14, bx + 0.1, 1.13, bz + 0.14, tint(M.paper, '#f2ece0'), { occlude: false });   // the box
+    k.box(bx - 0.095, 1.125, bz - 0.135, bx + 0.095, 1.128, bz + 0.135, tint(M.paper, '#e8e0cc'), { occlude: false });   // waxed paper
+    k.box(bx + 0.1, 1.13, bz - 0.14, bx + 0.104, 1.4, bz + 0.14, tint(M.paper, '#f2ece0'), { occlude: false });   // the lid, up against the grille
+    for (let q = 0; q < 3; q++) { const z = bz - 0.08 + q * 0.08; k.cyl(bx - 0.02 + (q % 2) * 0.03, 1.128, z, 0.04, 0.025, tint(M.wood, '#b8803a'), 10); k.cyl(bx - 0.02 + (q % 2) * 0.03, 1.152, z, 0.034, 0.004, tint(M.paper, '#f4ecdc'), 10); }   // crullers, a glaze on each
+    k.box(bx - 0.1, 1.05, bz + 0.16, bx + 0.02, 1.052, bz + 0.24, tint(M.paper, '#f4f0e4'), { occlude: false });   // the card beside them
+  });
   k.variant('cine_m22_broadcast', { all: ['cine.m22_lobby'] }, () => {         // M22 The Address: residents in rows facing the desk, Hollis's radio on the counter
     for (let row = 0; row < (k.low ? 2 : 3); row++) for (let q = 0; q < 3; q++) P.foldingChair(k, { x: cx - 2.0 - row * 0.9, z: (cz0 + cz1) / 2 - 0.9 + q * 0.9 + (row % 2) * 0.12, yaw: -Math.PI / 2 + (q - 1) * 0.12 });
     P.tableRadio(k, cx - 0.25, 1.05, (cz0 + cz1) / 2 + 0.5, Math.PI / 2);
@@ -131,7 +141,7 @@ export function genCorwin(c: GenCtx) {
   const notice = (x: number, y: number, z: number, nx: number, nz: number, w: number, h: number, id: string) => {
     k.box(x - (nz ? w / 2 : 0.002), y - h / 2, z - (nx ? w / 2 : 0.002), x + (nz ? w / 2 : 0.002), y + h / 2, z + (nx ? w / 2 : 0.002), tint(M.paper, '#e8dcc0'), { occlude: false });
     for (const [ox, oy] of [[-1, 1], [1, 1]]) k.box(x + (nz ? ox * w / 2 * 0.9 : 0) - 0.02, y + oy * h / 2 * 0.95 - 0.012, z + (nx ? ox * w / 2 * 0.9 : 0) - 0.02, x + (nz ? ox * w / 2 * 0.9 : 0) + 0.02, y + oy * h / 2 * 0.95 + 0.012, z + (nx ? ox * w / 2 * 0.9 : 0) + 0.02, tint(M.paper, '#c8c0a0'), { occlude: false });
-    k.artSlot('notice', x + nx * 0.004, y, z + nz * 0.004, w, h, nx, nz); void id;
+    k.artSlot('notice', x + nx * 0.004, y, z + nz * 0.004, w, h, nx, nz, undefined, undefined, `int.corwin_notice_${id === 'rent_due' ? 'rent' : id}`);   // narrative's ingested notices (c422ac6e)
   };
   notice(cx - 0.155 - 0.004, 2.45, (cz0 + cz1) / 2, -1, 0, 0.3, 0.22, 'no_visitors');   // NO VISITORS AFTER 11 P.M. (text via narrative's prompt queue)
   notice(cx - 0.155 - 0.004, 0.75, cz0 + 0.6, -1, 0, 0.22, 0.28, 'rent_due');            // RENT DUE MONDAYS IN ADVANCE
@@ -157,7 +167,7 @@ export function genCorwin(c: GenCtx) {
   // M19 o2b: the basement, the shaft climb and the machine room (corwinShaft.ts)
   buildCorwinShaft({ k, x0, zl, ex, fh: L.fh, roofY: L.floors * L.fh - 0.5, lobby, stairCellF5: stairs[4], towerDoorX: [L.x0 + 0.2, L.x0 + 1.1], uid: u.id });
   k.use(lobby);
-  k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1, 'elevator'); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
+  k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1, 'elevator', undefined, 'int.corwin_notice_elevator'); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
   // rent_day foreshadow (narrative 2 Dec): rent notices (RENT DUE MONDAY, not eviction) slid under the doors along 3, one torn in half on the stair landing
   corridor(c, L, stairs[2], 2, '3', [], false, (rooms, y0, cz0, cz1) => FS.fsRentNotices(k, rooms.filter((_, i) => i % 3 !== 1).map((q) => ({ x: q.door + r.range(-0.2, 0.2), z: q.front ? cz0 + 0.12 : cz1 - 0.12, yaw: r.range(-0.4, 0.4) })), y0));
   k.use(stairs[2]); FS.fsRentTorn(k, L.x0 + 0.65, 2 * L.fh, L.zs + 0.35);
@@ -424,7 +434,19 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
   k.marker('prop', (x0 + x1) / 2, y0, (z0 + z1) / 2, `${who}'s room`);
   k.marker('burglary', x1 - 0.55, y0, z0 + 0.6, `${who}'s dresser`);
   k.slot(`resident_${who.toLowerCase()}`, x0 + 1.8, y0, z1 - 1.2, Math.PI);
-  if (who === 'Hollis') { P.tableRadio(k, x1 - 0.62, y0 + 0.95, z0 + 0.3, Math.PI); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio"); }
+  if (who === 'Hollis') {
+    P.tableRadio(k, x1 - 0.62, y0 + 0.95, z0 + 0.3, Math.PI); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio");
+    // UI M2 s4 (narrative: "a seaman's chest, postcards pinned round the mirror"): a mirror over the dresser, a ring of
+    // postcards from ports tucked into its frame (pictures on the faces), one fallen to the dresser top
+    const mx = x1 - 0.55, my = y0 + 1.15, mw = 0.5, mh = 0.6, wz = z0 + 0.034;
+    P.mirror(k, { x: mx, z: z0 + 0.03, yaw: Math.PI }, mw, mh, my);
+    const PIC = ['#4a7aa8', '#c8963a', '#3a7a5a', '#b84a3a', '#5a8ab8', '#d8b860', '#6a5a8a'];
+    const cards: [number, number][] = [[-0.3, 0.5], [-0.32, 0.3], [-0.28, 0.08], [0.3, 0.55], [0.31, 0.22], [-0.12, 0.64], [0.14, 0.66], [0.27, -0.02]];
+    cards.forEach(([dx, dy], q) => { if (k.low && q % 2) return; const cx2 = mx + dx, cy = my + dy, wide = q % 3 !== 1, hw = wide ? 0.07 : 0.045, hh = wide ? 0.045 : 0.07;
+      k.box(cx2 - hw, cy - hh, wz, cx2 + hw, cy + hh, wz + 0.002, tint(M.paper, '#ece0c4'), { occlude: false });
+      k.box(cx2 - hw + 0.008, cy - hh + 0.008, wz + 0.002, cx2 + hw - 0.008, cy + hh - 0.008, wz + 0.003, tint(M.paper, PIC[q % PIC.length]), { occlude: false }); });
+    k.box(mx + 0.12, y0 + 0.951, z0 + 0.12, mx + 0.26, y0 + 0.953, z0 + 0.21, tint(M.paper, '#ece0c4'), { occlude: false });
+  }
 }
 
 /** Teddy Arce, room 9F (content/homes.json portrait; act 1 state). Eight by ten, window onto an airshaft. */
@@ -443,7 +465,7 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
   { const up: [number, number, number] = [0, 1, 0], za = z0 + 0.8, zb = z0 + 0.25 + bedL - 0.06, pitch = k.low ? 0.16 : 0.08;
     for (let x = x0 + 0.13; x < x0 + 0.98; x += pitch) { k.quad([x, y0 + 0.5605, za], [0.014, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#fbf2dc'), { tess: 0.6 }); k.quad([x + pitch / 2, y0 + 0.5603, za], [0.01, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#b8ab8c'), { tess: 0.6 }); }
     k.quad([x0 + 0.4, y0 + 0.6515, z0 + 0.36], [0.3, 0, 0], [0, 0, 0.22], up, tint(M.enamelWhite, '#a89c80'), { tess: 99 }); }
-  k.lampDayOf(k.cur, 0.06).fillOf(k.cur, 0.55, 7);   // his lamps are off by day (the airshaft light only); at night the fringed lamp is the key and the rest falls dark   // the sheet turned back over the army blanket, a pillow
+  k.lampDayOf(k.cur, 0.06, { tint: [0.55, 0.78, 1.5], amb: 0.038 }).fillOf(k.cur, 0.55, 7);   // morning: a cool, flat airshaft daylight (oversight: ~60-70% of the night's brightness, no pool)   // his lamps are off by day (the airshaft light only); at night the fringed lamp is the key and the rest falls dark   // the sheet turned back over the army blanket, a pillow
   // army footlocker as a table, with the nightstick inside (act 1)
   const fx = x0 + 1.6, fz = z1 - 0.9;
   k.box(fx - 0.45, y0, fz - 0.25, fx + 0.45, y0 + 0.42, fz + 0.25, tint(M.paintDarkGreen, '#3a4a32'), { collide: 'cover' });
@@ -457,8 +479,8 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
   // his academy class photo, standing in a frame on the lid (it lay flat on a sheet of paper and read as a box on the floor)
   k.box(fx - 0.38, y0 + 0.42, fz - 0.1, fx - 0.12, y0 + 0.63, fz - 0.08, tint(M.woodDark, '#2a1a10'), { occlude: false });
   k.box(fx - 0.26, y0 + 0.42, fz - 0.2, fx - 0.24, y0 + 0.44, fz - 0.1, tint(M.woodDark, '#2a1a10'), { occlude: false });   // its easel leg
-  k.artSlot('photo', fx - 0.25, y0 + 0.525, fz - 0.078, 0.22, 0.17, 0, 1);
-  k.artSlot('calendar', x0 + 0.03, y0 + 1.5, z0 + 2.0, 0.3, 0.45, 1, 0);
+  k.artSlot('photo', fx - 0.25, y0 + 0.525, fz - 0.078, 0.22, 0.17, 0, 1, undefined, undefined, 'int.teddy_academy_photo');
+  k.artSlot('calendar', x0 + 0.03, y0 + 1.5, z0 + 2.0, 0.3, 0.45, 1, 0, undefined, undefined, 'int.teddy_calendar');   // KRAUSE HARDWARE · JULY 1974
   k.marker('stash', fx, y0 + 0.2, fz, 'footlocker (nightstick, act 1)');
   // a slat-back kitchen chair pulled up to the footlocker (CC0 model, Poly Haven painted_wooden_chair_01)
   // v5.1: on the bed side (it stood in the doorway view, clipping the lens), and built from kit geometry so the baked room

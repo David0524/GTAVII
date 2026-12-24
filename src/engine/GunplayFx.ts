@@ -13,6 +13,7 @@
  * and half the particles.
  */
 import * as THREE from 'three/webgpu';
+import { additiveLight } from '../render/additive';
 import { instancedBufferAttribute, uv, smoothstep, float, vec3, mix, uniform, sin } from 'three/tsl';
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -52,7 +53,7 @@ class Quads {
     const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     mat.colorNode = dim ? c.xyz.mul(dim) : c.xyz;
     mat.opacityNode = c.w.mul(smoothstep(float(0.5), float(additive ? 0.05 : 0.18), d));
-    if (additive) mat.blending = THREE.AdditiveBlending;
+    if (additive) additiveLight(mat);
     mat.fog = true;
     this.mesh = new THREE.InstancedMesh(geo, mat, max);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = additive ? 3 : 2; this.mesh.count = 0;
@@ -137,7 +138,16 @@ class Decals {
   get count() { return this.items.length; }
 }
 
-export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Camera; gameplay: GameplayFxLike; quality: Quality; ground: (x: number, z: number) => number; daylight: () => number }) {
+/** The FX light pool (Low: none). The engine adds it to the scene at boot, before any warm pass, at intensity 0 and
+ *  never hidden: lights joining later change the scene's light set, and every lit program in view re-keys and relinks
+ *  (vehicles 2026-12-10: 21 links, 17-19 s at the first carjack on High, from these two lights). */
+export function gunplayLights(parent: THREE.Object3D, q: Quality): THREE.PointLight[] {
+  const n = q === 'ultra' || q === 'high' ? 2 : q === 'medium' ? 1 : 0, out: THREE.PointLight[] = [];
+  for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffb060, 0, 9, 2); l.castShadow = false; l.name = `gunplay-fx-light-${i}`; parent.add(l); out.push(l); }
+  return out;
+}
+
+export function createGunplayFx(o: { lights?: THREE.PointLight[]; scene: THREE.Scene; camera: () => THREE.Camera; gameplay: GameplayFxLike; quality: Quality; ground: (x: number, z: number) => number; daylight: () => number }) {
   const g = o.gameplay, q = o.quality, low = q === 'low';
   const group = new THREE.Group(); group.name = 'gunplay-fx'; o.scene.add(group);
   /** unlit particles and decals follow the light: full at noon, dim at night (lit FX — flash, sparks, flames — don't) */
@@ -147,8 +157,8 @@ export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Cam
 
   // light pool: muzzle flashes take priority, fires use what's idle
   const lights: { l: THREE.PointLight; t: number; peak: number; fire: string | null }[] = [];
-  const nLights = q === 'ultra' || q === 'high' ? 2 : q === 'medium' ? 1 : 0;
-  for (let i = 0; i < nLights; i++) { const l = new THREE.PointLight(0xffb060, 0, 9, 2); l.castShadow = false; group.add(l); lights.push({ l, t: 0, peak: 0, fire: null }); }
+  // the engine's boot pool when given (gunplayLights: in the scene before the first warm pass), else made here
+  for (const l of o.lights ?? gunplayLights(group, q)) lights.push({ l, t: 0, peak: 0, fire: null });
   const flashLight = (at: V3, peak: number) => {
     const s = lights.find((x) => x.t <= 0 && !x.fire) ?? lights.find((x) => x.t <= 0) ?? lights[0];
     if (!s) return;
@@ -158,7 +168,7 @@ export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Cam
   // tracer streaks: 1 px additive line segments, 5 m long, flying at 220 m/s
   const TR = 16, trPos = new Float32Array(TR * 6), trGeo = new THREE.BufferGeometry();
   trGeo.setAttribute('position', new THREE.BufferAttribute(trPos, 3).setUsage(THREE.DynamicDrawUsage));
-  const trMat = new THREE.LineBasicNodeMaterial({ color: 0xffd8a0, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const trMat = new THREE.LineBasicNodeMaterial({ color: 0xffd8a0, transparent: true, opacity: 0.55, depthWrite: false }); additiveLight(trMat);
   const trLines = new THREE.LineSegments(trGeo, trMat); trLines.frustumCulled = false; trLines.name = 'fx-tracers'; group.add(trLines);
   const tracers: { o: THREE.Vector3; d: THREE.Vector3; s: number; life: number }[] = [];
   const updTracers = (dt: number) => {
@@ -226,8 +236,20 @@ export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Cam
   // dropped guns are drawn by GroundItems (with every other pickup)
 
   let emitT = 0, t = 0;
+  /** shared warm-up (render/warmup.ts; perf 2026-12-10: fx-decals linked in 451 ms on first sight in the Low intro): one
+   *  proxy per FX material, same geometry, material and object type as the live meshes, so the pipelines are built
+   *  under the veil. Returns the disposer. */
+  const warmup = (wg: THREE.Group) => {
+    const made: THREE.Object3D[] = [];
+    for (const m of [dust.mesh, glow.mesh, decals.mesh]) { const p = new THREE.InstancedMesh(m.geometry, m.material, 1); p.name = `${m.name || 'fx'}-warm`; p.frustumCulled = false; p.renderOrder = m.renderOrder; made.push(p); }
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0, 1, 0]), 3));
+    const ln = new THREE.LineSegments(lg, trMat); ln.frustumCulled = false; made.push(ln);
+    wg.add(...made);
+    return () => { for (const o of made) o.removeFromParent(); lg.dispose(); };
+  };
   return {
     object: group,
+    warmup,
     get counts() { return { dust: dust.count, glow: glow.count, decals: decals.count, geysers: geysers.size, fires: g.fire?.fires.size ?? 0 }; },
     update(dt: number) {
       t += dt;

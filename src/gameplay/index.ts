@@ -40,7 +40,7 @@ import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weap
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
 import { Witnesses, type ReportPoint } from './police/witnesses';
 import { merge as mergeDesc, match, describeText, observe } from './police/description';
-import { Police, expectedBribe as expectedBribeOf, type SuspectCtx, type UnitKind } from './police/police';
+import { Police, SPEC, expectedBribe as expectedBribeOf, type SuspectCtx, type UnitKind } from './police/police';
 import { radiusOf as radiusOfCrime, type Crime, type CrimeKind } from './police/crime';
 import type { Appearance } from './police/description';
 import type { AgentCommand, AgentPort, PedSnapshot } from './police/ports';
@@ -218,6 +218,16 @@ export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'holdOn'
 export const REACH_EYE_H = 1.7;
 export const INTERACT_KEYS = { action: 'use', kbm: 'F', pad: 'Y', touch: 'context button', holdForAltS: 0.45, fallback: { use: { kbm: 'F', pad: 'Y', touch: 'context' }, vehicle: { kbm: 'F', pad: 'Y', touch: 'context' } } } as const;
 
+/** An aim target whose line-of-sight ray runs on first read of `visible` (perf 679474e), then sticks. */
+class LazyAimTarget implements AimTarget {
+  readonly alive = true;
+  private vis: boolean | undefined;
+  constructor(readonly id: string, readonly chest: V3, readonly head: V3, readonly legs: V3, readonly hostile: boolean, readonly threat: number, private readonly ray: () => boolean) {}
+  get visible() { return (this.vis ??= this.ray()); }
+  set visible(v: boolean) { this.vis = v; }
+  toJSON() { return { id: this.id, chest: this.chest, head: this.head, legs: this.legs, hostile: this.hostile, alive: this.alive, visible: this.visible, threat: this.threat }; }
+}
+
 export class Gameplay {
   readonly reg: Registry;
   /** Run seed (?seed=N via the engine, default 0x1974): the shared Rng and the numbers game draw from it, so a bot run's seed reproduces every roll. */
@@ -312,6 +322,7 @@ export class Gameplay {
     // the city's street furniture (request 6), when the content loader found it: bound on the first update
     if ((c as any).archetypes && typeof (c as any).archetypes === 'object') this.loadArchetypeCombat((c as any).archetypes);
     if ((c as any).pocketbook) this.loadPocketbook((c as any).pocketbook);
+    if ((c as any).castNames) this.phoneDir.castNames = (c as any).castNames;
     if ((c as any).phone) this.loadPhone((c as any).phone);
     if ((c as any).callScripts) this.loadCallScripts((c as any).callScripts);
     const furn = (c as any).furniture; this.pendingFurniture = Array.isArray(furn) ? furn : Array.isArray(furn?.items) ? furn.items : null;
@@ -355,7 +366,9 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ contract: events
   on(type: GameplayEventType, cb: (e: any) => void) { return this.bus.on(type, cb); }
-  private emit(type: GameplayEventType, e: any) { this.bus.emit(type, e); }
+  private emit(type: GameplayEventType, e: any) { this.stateVer++; this.bus.emit(type, e); }
+  /** bumped by every gameplay event and every tick: the per-frame context cache's key (perf 679474e) */
+  private stateVer = 0;
 
   // ------------------------------------------------------------------ contract: bindings
   bindPlayer(p: PlayerBinding) {
@@ -775,7 +788,7 @@ export class Gameplay {
     const r = this.phoneCall(contact, call, { ownPhone: this.phoneWhere.where === 'own' }) as any;
     if (!r.ok) return { answered: r.reason !== 'night' && r.reason !== 'wanted', ok: false, text: r.line ?? (r.reason === 'night' ? this.phoneDir.content.noAnswer?.night ?? whyNotText(this.phoneDir.content, 'night') : whyNotText(this.phoneDir.content, r.reason, this.phoneDir.contacts.get(contact)?.calls.find((q) => q.label === call)?.cooldownMin) || undefined) };
     const res = r.result ?? {};
-    const text = res.text ?? res.line ?? (res.kind === 'cab' ? 'Cab on its way.' : res.kind === 'vehicle' ? 'The car will be brought round.' : res.kind === 'favor' && res.plate !== undefined ? (res.plate ? `The plate: ${res.plate.plate}${res.plate.owner ? `, ${res.plate.owner}` : ''}.` : 'No plate to run.') : res.kind === 'favor' && res.booked ? (res.booked.length ? `In the cage: ${res.booked.length}.` : 'Nobody of yours.') : res.bailed ? 'Bail posted.' : undefined);
+    const text = res.text ?? res.line ?? (res.kind === 'cab' ? 'Cab on its way.' : res.kind === 'vehicle' ? 'The car will be brought around.' : res.kind === 'favor' && res.plate !== undefined ? (res.plate ? `The plate: ${res.plate.plate}${res.plate.owner ? `, ${res.plate.owner}` : ''}.` : 'No plate to run.') : res.kind === 'favor' && res.booked ? (res.booked.length ? `In the cage: ${res.booked.length}.` : 'Nobody of yours.') : res.bailed ? 'Bail posted.' : undefined);
     return { answered: res.answered !== false, ok: true, text };
   }
   /** UI's callIn(): the lead's channel read back */
@@ -1007,7 +1020,7 @@ export class Gameplay {
       if (w.perp !== p.id || w.state !== 'toReport' || this.witnessCaught.has(w.ped)) continue;
       const q = this.port.ped(w.ped); if (q && Math.hypot(q.x - pos[0], q.z - pos[2]) <= Gameplay.WITNESS_REACH) { this.witnessCaught.add(w.ped); this.witnessBark(w.ped, 'caught'); }
     }
-    const c = this.contextAction();
+    const c = this.contextActionFrame();
     if (c?.kind === 'cover') T.need('cover');
     if ((c as { alt?: unknown } | null)?.alt) T.need('alt_talk');
   }
@@ -1648,12 +1661,17 @@ export class Gameplay {
     const s = this.suspect(); if (!s) return false;
     const w = this.witnesses.enlist(o.ped, s.id, { kinds: o.kinds ?? ['assault'], perp: { ...s.appearance, evasion: this.reg.lead(this.player.lead).evasion, pos: [s.pos[0], s.pos[1] + 1.2, s.pos[2]] }, at: [s.pos[0], s.pos[2]], to: o.to });
     if (!w) return false;
-    this.missionWits.set(key, { ped: o.ped, catchM: o.catchDistanceM ?? 3, timeoutS: o.timeoutS ?? 40, t: 0, outcome: 'pending' });
+    const q0 = this.port.ped(o.ped), P0 = this.player.position(), d0 = q0 ? Math.hypot(q0.x - P0[0], q0.z - P0[2]) : null;
+    // he walks (slippers, ~1.5 m/s): time enough to reach his box, plus slack, before a timeout counts it as called
+    const tg = w.target, etaS = tg && q0 ? Math.hypot(tg.x - q0.x, tg.z - q0.z) / 1.5 : null;
+    this.missionWits.set(key, { etaS: etaS === null ? null : +etaS.toFixed(1), ped: o.ped, catchM: o.catchDistanceM ?? 3, timeoutS: o.timeoutS ?? Math.max(40, Math.ceil((etaS ?? 0) + 10)), t: 0, outcome: 'pending', why: null, armed: false, startDist: d0 === null ? null : +d0.toFixed(1), lastD: d0 ?? Infinity, closing: 0, lastP: null });
     this.emit('notice', { kind: 'missionWitness', key, ped: o.ped, state: 'heading', to: w.target?.id ?? null });
     return true;
   }
   missionWitnessOutcome(key: string): 'pending' | 'stopped' | 'called' | null { return this.missionWits.get(key)?.outcome ?? null; }
-  private readonly missionWits = new Map<string, { ped: string; catchM: number; timeoutS: number; t: number; outcome: 'pending' | 'stopped' | 'called' }>();
+  /** Why it ended (caught / silenced / dead / filed / timeout / lost) and how far he started from the lead: bot and bug reports. */
+  missionWitnessInfo(key: string) { const m = this.missionWits.get(key); return m ? { ped: m.ped, outcome: m.outcome, why: m.why, t: +m.t.toFixed(1), startDist: m.startDist, armed: m.armed, etaS: m.etaS, timeoutS: m.timeoutS } : null; }
+  private readonly missionWits = new Map<string, { ped: string; catchM: number; timeoutS: number; t: number; outcome: 'pending' | 'stopped' | 'called'; why: string | null; armed: boolean; startDist: number | null; lastD: number; closing: number; lastP: [number, number] | null; etaS: number | null }>();
   private tickMissionWitnesses(dt: number) {
     if (!this.missionWits.size) return;
     const P = this.player?.position();
@@ -1661,13 +1679,25 @@ export class Gameplay {
       if (m.outcome !== 'pending') continue;
       m.t += dt;
       const st = this.witnesses.stateOf(m.ped), q = this.port.ped(m.ped);
-      let out: 'stopped' | 'called' | null = null;
-      if (st === 'silenced' || st === 'dead' || (st === null && q && !q.alive) || (q && !q.alive)) out = 'stopped';
-      else if (st === 'filed') out = 'called';
-      else if (P && q && Math.hypot(q.x - P[0], q.z - P[2]) <= m.catchM && this.witnesses.caught(m.ped)) out = 'stopped';
-      else if (m.t >= m.timeoutS) { this.witnesses.hurry(m.ped); out = 'called'; }
-      else if (st === null || st === 'bystander') out = 'called'; // lost track of him (gave up / despawned): count as called, never hang
-      if (out) { m.outcome = out; this.emit('notice', { kind: 'missionWitness', key, ped: m.ped, state: out }); }
+      let out: 'stopped' | 'called' | null = null, why: string | null = null;
+      const d = P && q ? Math.hypot(q.x - P[0], q.z - P[2]) : Infinity;
+      // the catch is armed once he has had his head start (more than 2 m past reach): a witness enlisted at the
+      // lead's elbow is not "caught" on the first tick (bot fh2: the nearest ped was picked and stopped at t=0)
+      if (!m.armed && d > m.catchM + 2) m.armed = true;
+      // a catch is the player running him down: the gap has to be closing because the player moves toward him,
+      // not because his route brushes past a player standing still (bot fh3: "caught" with the bot waiting)
+      if (P && q) {
+        const toward = m.lastP && d > 0.01 ? ((P[0] - m.lastP[0]) * (q.x - P[0]) + (P[2] - m.lastP[1]) * (q.z - P[2])) / d : 0; // m the player moved toward him this tick
+        if (dt > 0) m.closing += (toward / dt - m.closing) * Math.min(1, dt / 0.4); // smoothed speed toward him, m/s (frame- and substep-proof)
+        m.lastP = [P[0], P[2]]; m.lastD = d;
+      }
+      if (st === 'silenced') { out = 'stopped'; why = 'silenced'; }
+      else if (st === 'dead' || (q && !q.alive)) { out = 'stopped'; why = 'dead'; }
+      else if (st === 'filed') { out = 'called'; why = 'filed'; }
+      else if (m.armed && d <= m.catchM && m.closing > 0.8 && this.witnesses.caught(m.ped)) { out = 'stopped'; why = 'caught'; }
+      else if (m.t >= m.timeoutS) { this.witnesses.hurry(m.ped); out = 'called'; why = 'timeout'; }
+      else if (st === null || st === 'bystander') { out = 'called'; why = st === null ? 'lost' : 'noBox'; } // never hang
+      if (out) { m.outcome = out; m.why = why; this.emit('notice', { kind: 'missionWitness', key, ped: m.ped, state: out, why }); }
     }
   }
   payWitness(pedId: string, cents: number) {
@@ -1776,6 +1806,27 @@ export class Gameplay {
   setClock(c: { day?: number; minutes?: number; tempF?: number; heatwave?: boolean; date?: string }) {
     this.clock.setClock(c); if (c.tempF !== undefined) this.pc.tempF = c.tempF;
     this.outcomes.day = this.clock.clock.day; this.shops.clock = () => this.clock.clock.minutes;
+  }
+  /**
+   * Why the bed says no, in the world's words, and roughly how long until it won't (oversight: never a silent no).
+   * The police search is bounded: units stand down after their search time once he's out of sight (SPEC.search,
+   * 45–240 s) or a stake-out's watch ends, so `untilS` is the longest of those still running.
+   */
+  restRefusal(): { why: Exclude<CantSleep, null>; line: string; untilS: number | null } | null {
+    const why = this.canSleep(); if (!why) return null;
+    if (why === 'mission') return { why, line: 'Not now. There\'s work to finish.', untilS: null };
+    if (why === 'notHome') return { why, line: 'This isn\'t your bed.', untilS: null };
+    if (why === 'pursuit') return { why, line: 'Not with the law on your tail.', untilS: null };
+    const P = this.player?.position(), r = this.player ? this.policeSys.reportFor(this.player.id) : null;
+    let near = false, untilS = 0;
+    for (const u of this.policeSys.units.values()) {
+      if (!r || u.report !== r.id || (u.state !== 'search' && u.state !== 'enroute')) continue;
+      if (P && Math.hypot(u.x - P[0], u.z - P[2]) < 60) near = true;
+      const left = u.state === 'search' ? Math.max(0, SPEC[u.kind].search - u.searchFor) : SPEC[u.kind].search + 30;
+      const watch = u.watch ? Math.max(0, u.watch.until - this.policeSys.time) : 0;
+      untilS = Math.max(untilS, left, watch);
+    }
+    return { why, line: near ? 'Cops downstairs asking about you. Not tonight.' : 'They\'re still out looking for you. Lie low a while.', untilS: Math.ceil(untilS) || null };
   }
   canSleep(): CantSleep {
     if (this.clock.inMission) return 'mission';
@@ -2008,6 +2059,19 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
+  /**
+   * contextAction for the per-frame readers (nearestInteractable, contextPrompt, the frame's prompt timer, teach):
+   * one evaluation shared while nothing has changed (perf 679474e: four a frame). The key is the tick and event
+   * counter (any gameplay event or tick clears it) plus the player's spot, weapon, car and aim, and the cast size.
+   * Verbs and anything that must see a change at once call contextAction() itself.
+   */
+  private contextActionFrame(): ReturnType<Gameplay['contextAction']> {
+    const P = this.player?.position();
+    const key = `${this.stateVer}|${P ? `${P[0].toFixed(2)},${P[1].toFixed(2)},${P[2].toFixed(2)}` : ''}|${this.pc.weapon}|${this.pc.vehicle ?? ''}|${this.pc.aiming ? 1 : 0}|${this.pc.cover ? 1 : 0}|${this.actors.size}`;
+    if (this.ctxCache?.key === key) return this.ctxCache.v;
+    const v = this.contextAction(); this.ctxCache = { key, v }; return v;
+  }
+  private ctxCache: { key: string; v: ReturnType<Gameplay['contextAction']> } | null = null;
   contextAction(): { kind: 'douse' | 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
@@ -2071,7 +2135,7 @@ export class Gameplay {
    * Reads the bound player's position; `playerPos` is accepted for the UI's convenience and ignored.
    */
   nearestInteractable(_playerPos?: readonly number[]): Interactable | null {
-    const c = this.contextAction(); if (!c) return null;
+    const c = this.contextActionFrame(); if (!c) return null;
     const alt = c.alt ? { verb: c.alt.kind as string, label: c.alt.label } : null;
     const action = INTERACT_ACTION[c.kind] ?? 'use';
     return { id: c.target ?? c.kind, verb: c.kind, label: c.label, kind: INTERACT_VERBS[c.kind] ?? 'self', keyAction: action, key: this.keyGlyph(action), alt, worldPos: this.interactPos(c.kind, c.target) };
@@ -2188,7 +2252,10 @@ export class Gameplay {
   touchMode(): 'combat' | 'drive' | 'foot' {
     if (this.pc.vehicle) return 'drive';
     if (this.pc.weapon !== 'weapon.fists' || this.time - this.lastThreatAt < 6) return 'combat';
-    if (this.player) { const p = this.player.position(); if (this.aimTargets().some((t) => t.hostile && t.alive && t.visible && Math.hypot(t.chest[0] - p[0], t.chest[2] - p[2]) < 35)) return 'combat'; }
+    // only combat agents can be hostile: with none awake, skip building every target (perf 679474e: 200 peds a frame)
+    let anyAgent = false; for (const a of this.ai.agents.values()) if (a.alive && a.state !== 'surrender' && a.state !== 'flee') { anyAgent = true; break; }
+    if (!anyAgent) for (const a of this.actors.values()) if (a.team === 'enemy') { anyAgent = true; break; } // an enemy actor counts even without an agent
+    if (anyAgent && this.player) { const p = this.player.position(); if (this.aimTargets().some((t) => t.hostile && t.alive && Math.hypot(t.chest[0] - p[0], t.chest[2] - p[2]) < 35 && t.visible)) return 'combat'; } // cheap tests first: the ray last
     return 'foot';
   }
   /** The player owns a weapon other than fists. */
@@ -2278,7 +2345,7 @@ export class Gameplay {
     if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
     this.streamFurniture();
     const T0 = now();
-    this.time += dt;
+    this.time += dt; this.stateVer++;
     const p = this.player;
     // register sim peds as hittable bodies
     for (const q of this.port.peds()) if (q.alive) this.ensurePed(q);
@@ -2330,7 +2397,7 @@ export class Gameplay {
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
     this.wasClear = clear;
     // the context button's label changes at most 4×/s; UI listens for 'context' instead of polling
-    if ((this.ctxTimer -= dt) <= 0) { this.ctxTimer = 0.25; const c = this.contextAction(); const k = c ? c.kind + ':' + (c.target ?? '') : ''; if (k !== this.ctxKey) { this.ctxKey = k; this.emit('context', c ?? { kind: null }); } }
+    if ((this.ctxTimer -= dt) <= 0) { this.ctxTimer = 0.25; const c = this.contextActionFrame(); const k = c ? c.kind + ':' + (c.target ?? '') : ''; if (k !== this.ctxKey) { this.ctxKey = k; this.emit('context', c ?? { kind: null }); } }
     this.timings.totalMs = now() - T0;
   }
 
@@ -2831,7 +2898,12 @@ export class Gameplay {
     }
     return out;
   }
-  aimTargets(): AimTarget[] {
+  /**
+   * Everyone aimable. `visible` is lazy (perf 679474e): the line-of-sight ray runs only for targets a caller
+   * actually asks about, so a crowd of 200 costs object building, not 200 rays against every box.
+   */
+  aimTargets(): AimTarget[] { return this.buildAimTargets(); }
+  private buildAimTargets(): AimTarget[] {
     const out: AimTarget[] = [];
     if (!this.player) return out;
     const eye = this.player.aim().origin;
@@ -2842,10 +2914,10 @@ export class Gameplay {
       const hostile = !ai?.wounded && (a.team === 'enemy' || (a.team === 'police' && (ai?.state !== undefined))) && ai?.state !== 'surrender' && ai?.state !== 'flee';
       const p = a.pos(), crouch = a.stance() === 'crouch' ? 0.66 : 1;
       const chest: V3 = [p[0], p[1] + 1.2 * crouch, p[2]];
-      const vis = (() => { const d = [chest[0] - eye[0], chest[1] - eye[1], chest[2] - eye[2]] as V3, L = Math.hypot(...d); const hit = this.world.ray(eye, norm(d), L - 0.4); return !hit || hit.material === 'glass' || hit.material === 'metal_thin'; })();
+      const visRay = () => { const d = [chest[0] - eye[0], chest[1] - eye[1], chest[2] - eye[2]] as V3, L = Math.hypot(...d); const hit = this.world.ray(eye, norm(d), L - 0.4); return !hit || hit.material === 'glass' || hit.material === 'metal_thin'; };
       // legs: the right thigh (0.10 m off centre, as the hitboxes are), never the gap between the legs
       const yw = a.yaw(), rx = Math.cos(yw) * 0.1, rz = -Math.sin(yw) * 0.1;
-      out.push({ id: a.id, chest, head: [p[0], p[1] + 1.66 * crouch, p[2]], legs: [p[0] + rx, p[1] + 0.55 * crouch, p[2] + rz], hostile, alive: true, visible: vis, threat: ai?.firing ? 1 : ai ? 0.5 : 0 });
+      out.push(new LazyAimTarget(a.id, chest, [p[0], p[1] + 1.66 * crouch, p[2]], [p[0] + rx, p[1] + 0.55 * crouch, p[2] + rz], hostile, ai?.firing ? 1 : ai ? 0.5 : 0, visRay));
     }
     return out;
   }
@@ -3636,7 +3708,7 @@ export class Gameplay {
   useHold() { const u = this.useBtn; if (!u.down || u.fired) return null; const c = this.contextAction(); return c?.alt ? { progress: Math.min(1, u.t / Gameplay.HOLD_ALT), main: c.label, alt: c.alt.label } : null; }
   /** The prompt chip: "Say hello · Hold [F] Mouth off" ([Y] on pad); just the label when there's no alternate. */
   contextPrompt(glyph = this.keyGlyph('use')) {
-    const c = this.contextAction(); if (!c) return null;
+    const c = this.contextActionFrame(); if (!c) return null;
     return c.alt ? `${c.label} · Hold [${glyph}] ${c.alt.label}` : c.label;
   }
   /** The alternate on the context button (hold on touch, a second key elsewhere): mouth off instead of hello. */

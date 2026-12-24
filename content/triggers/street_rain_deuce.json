@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_rain_deuce",
+  "volume": {
+    "at": "W 43rd St & 8th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "07:00",
+      "23:00"
+    ],
+    "weather": [
+      "rain"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_rain_deuce",
+      "at": "W 43rd St & 8th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

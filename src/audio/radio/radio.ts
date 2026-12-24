@@ -53,7 +53,7 @@ export class RadioSystem {
 
   /** Lines tagged with a date air only on that date; tagged with a context only while it holds. */
   private eligible(list: SpeechDef[]) {
-    const [x, , z] = this.env.vm.listener.position; const date = this.env.clock.date;
+    const __p1 = this.env.vm.listener.position, x = __p1[0], z = __p1[2]; const date = this.env.clock.date;
     const ctx = new Set<string>(); if (this.env.power(x, z) !== 'on') ctx.add('brownout'); if (this.env.weather.kind === 'rain') ctx.add('rain'); if (this.env.clock.hour < 5 || this.env.clock.hour >= 22) ctx.add('night');
     const ok = list.filter((l) => (!l.date || l.date === date) && (!l.context || ctx.has(l.context)));
     const special = ok.filter((l) => l.date || l.context);

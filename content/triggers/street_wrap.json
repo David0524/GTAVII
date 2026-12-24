@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_wrap",
+  "volume": {
+    "at": "W 43rd St & 7th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [
+      "flag.act3_started"
+    ],
+    "time": [
+      "20:00",
+      "03:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_wrap",
+      "at": "W 43rd St & 7th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

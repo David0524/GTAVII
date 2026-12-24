@@ -22,6 +22,10 @@ import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import type { QualitySettings } from '../engine/quality';
+import { WetReflectionNode } from './WetReflections';
+import { wetU } from './wetness';
+import { shimmer } from './Shimmer';
+import { SteamNode } from './Steam';
 
 export const postUniforms = {
   gradeAmount: uniform(1),
@@ -54,6 +58,11 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
   neon: { tint: [1.06, 0.9, 1.1], contrast: 1.08 },
 };
 
+/** ?daylook=1 (test switch, off by default; oversight 2026-12-23, engine owns the real change after 9.4): the sky stays out of
+ *  the glow (it laid a blue veil over every shaded front), halation is not built at strength 0, and the HDR look's extra
+ *  contrast is halved */
+const DAYLOOK = typeof location !== 'undefined' && new URLSearchParams(location.search).get('daylook') === '1';
+
 export class PostFX {
   readonly post: THREE.PostProcessing;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -62,6 +71,10 @@ export class PostFX {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private scenePass: any;
   private q: QualitySettings;
+  /** wet-street reflections (High, Ultra; null below): no pass and one compare while it is dry */
+  readonly wet: WetReflectionNode | null = null;
+  /** street steam: no pass and one compare unless a vent is near and in view */
+  readonly steam: SteamNode;
   /** what the graph was built with (auto-quality turns glow off and on) */
   readonly glow = { bloom: false, halation: false };
 
@@ -69,23 +82,63 @@ export class PostFX {
   readonly ultra: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private aoNode: any = null;
-  constructor(renderer: THREE.WebGPURenderer, scene: THREE.Scene, private camera: THREE.Camera, q: QualitySettings, forceUltra = false) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private aoCtx: any = null;
+  /** Ultra passes that are on (the bench turns them off one at a time to price them). */
+  readonly ultraOn = { ao: true, traa: true };
+  constructor(private renderer: THREE.WebGPURenderer, scene: THREE.Scene, private camera: THREE.Camera, q: QualitySettings, forceUltra = false) {
     this.post = new THREE.PostProcessing(renderer);
-    this.scenePass = pass(scene, camera);
     this.q = q;
     // Ultra is WebGPU-first (docs/plans/ultra_tier.md section 2); forceUltra (?ultrapost=1) builds it on WebGL2 for testing only
     this.ultra = q.name === 'ultra' && (forceUltra || !!(renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend?.isWebGPUBackend);
+    // Ultra's temporal AA replaces MSAA. It keeps last frame's depth by copying it, and WebGPU can't copy a 4-sample depth
+    // into its single-sample history: the copy failed every frame and the history test read nothing (oversight 23 Dec)
+    const ss = this.ultra ? { samples: 0 } : {};
+    this.scenePass = pass(scene, camera, ss);
     if (this.ultra) {
       // pre-pass: view normals + depth for GTAO (half resolution, temporally filtered under TRAA)
-      const pre = pass(scene, camera); pre.setMRT(mrt({ output: normalView }));
+      const pre = pass(scene, camera, ss); pre.setMRT(mrt({ output: normalView }));
       this.aoNode = ao(pre.getTextureNode('depth'), pre.getTextureNode(), camera);
       this.aoNode.resolutionScale = 0.5; this.aoNode.useTemporalFiltering = true;
       this.aoNode.radius.value = 0.6; this.aoNode.distanceExponent.value = 1.2; this.aoNode.thickness.value = 1.5; this.aoNode.samples.value = 12;
       // the occlusion reaches indirect light only (sky fill, bounce, env), never the sun or the lamps
-      this.scenePass.contextNode = builtinAOContext(this.aoNode.getTextureNode().sample(screenUV).r);
+      this.aoCtx = builtinAOContext(this.aoNode.getTextureNode().sample(screenUV).r);
+      this.scenePass.contextNode = this.aoCtx;
       this.scenePass.setMRT(mrt({ output, velocity }));
     }
+    if (q.ssr) this.wet = new WetReflectionNode(this.scenePass.getTextureNode('output'), this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera);
+    wetU.ssr.value = this.wet ? 1 : 0;
+    this.steam = new SteamNode(this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera, q.name === 'low' ? 0.25 : 0.5, q.name === 'low' ? 16 : q.name === 'medium' ? 12 : 16);
     this.build(q.bloom, q.halation);
+  }
+
+  /** Vehicles 23(b): compile `object` for the scene pass's own render context (its target, MRT and context node), so the
+   *  NodeBuilderState cache key matches the frame's and the first real draw finds the programs built. three's
+   *  compileAsync takes the renderer's target/MRT synchronously when called, so they are set, the compile started and the
+   *  renderer restored in one synchronous block (nothing is held across an await: the itemThumb lesson, 9.3). */
+  compileForFrame(renderer: THREE.WebGPURenderer, object: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene): Promise<void> {
+    const sp = this.scenePass, r = renderer as unknown as { contextNode: unknown; getMRT(): unknown; setMRT(m: unknown): void; compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> };
+    const rt = renderer.getRenderTarget(), m = r.getMRT(), ctx = r.contextNode, vis = object.visible;
+    let p: Promise<void>;
+    try {
+      object.visible = true;   // compileAsync gathers synchronously and skips invisible roots (vehicles ca1015db)
+      renderer.setRenderTarget(sp.renderTarget); r.setMRT(sp._mrt ?? null);
+      if (sp.contextNode) r.contextNode = sp._getContextNode ? sp._getContextNode(renderer) : sp.contextNode;
+      p = r.compileAsync(object, camera, scene);
+    } finally { renderer.setRenderTarget(rt); r.setMRT(m); r.contextNode = ctx; object.visible = vis; }
+    return p.catch(() => undefined);
+  }
+
+  /** Bench/ladder: switch Ultra's GTAO or TRAA. GTAO off drops the pre-pass and the AO pass from the frame; TRAA off
+   *  falls back to FXAA (and the camera jitter goes with the pipeline). Rebuilds the graph. */
+  setUltraPasses(p: { ao?: boolean; traa?: boolean; aoSamples?: number }) {
+    if (!this.ultra) return;
+    if (p.aoSamples !== undefined) this.aoNode.samples.value = p.aoSamples; // a uniform: no rebuild
+    const ao = p.ao ?? this.ultraOn.ao, tr = p.traa ?? this.ultraOn.traa;
+    if (ao === this.ultraOn.ao && tr === this.ultraOn.traa) return; // the ladder re-applies whole levels: skip the recompile
+    if (ao !== this.ultraOn.ao) { this.ultraOn.ao = ao; this.scenePass.contextNode = ao ? this.aoCtx : null; }
+    this.ultraOn.traa = tr;
+    this.build(this.glow.bloom, this.glow.halation);
   }
 
   /** Auto-quality: drop (or restore) bloom and halation. Rebuilds the graph, so it costs one shader compile; the preset's
@@ -102,15 +155,21 @@ export class PostFX {
     this.bloomNode = null;
     let color: any = this.scenePass.getTextureNode('output');
     // Ultra: temporal AA on the linear HDR image (before glow and tone mapping), jittered camera, velocity reprojection
-    if (this.ultra) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
-    let hdr: any = vec4(color);
+    if (this.ultra && this.ultraOn.traa) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
+    // (the scene pass's alpha is the wet ground's mask, so nothing past this point may use it)
+    let hdr: any = this.wet ? this.wet.resolve(color) : vec4(vec4(color).rgb, 1);
+    { const src = color.getTextureNode ? color.getTextureNode() : color; hdr = shimmer(hdr, src, this.scenePass.getTextureNode('depth'), this.camera as THREE.PerspectiveCamera); } // hot asphalt
+    hdr = this.steam.over(hdr);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
-    const glowIn = min(vec4(color), vec4(3.0, 3.0, 3.0, 1.0));
+    let glowIn: any = vec4(min(vec4(color).rgb, vec3(3.0)), 1);
+    // the sky writes no depth: what is still at the far plane is sky
+    if (DAYLOOK) { glowIn = glowIn.mul(this.scenePass.getTextureNode('depth').r.lessThan(0.9999999).select(float(1), float(0))); if (this.base.halation === 0) withHalation = false; }
     if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
     if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
-    const ldr = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
+    let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), 1)); // renderer tone mapping (ACES filmic) + sRGB
+    if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
 
     const grade = Fn(([c0]: any[]) => {
       let c: any = c0.rgb;
@@ -146,7 +205,7 @@ export class PostFX {
       const amp = P.grain.mul(float(1).sub(abs(lm.sub(0.45)).mul(1.6)).max(0.25));
       out = vec4(out.rgb.add(n.mul(amp)), out.a);
     }
-    this.post.outputNode = this.ultra ? out : q.taa || q.grade ? fxaa(out) : out; // Ultra's TRAA replaces FXAA
+    this.post.outputNode = this.ultra && this.ultraOn.traa ? out : q.taa || q.grade ? fxaa(out) : out; // Ultra's TRAA replaces FXAA
     this.post.outputColorTransform = false;
     this.post.needsUpdate = true;
   }
@@ -165,6 +224,15 @@ export class PostFX {
   private base = { bloom: postUniforms.bloomStrength.value, vignette: postUniforms.vignette.value, halation: postUniforms.halation.value, grain: postUniforms.grain.value };
   private film = { ev: 0, evShown: 0, bloom: 1, vignette: 1, halation: 1, grain: 1, grade: 'auto' as FilmGrade };
   private lastT = 0;
+  /** contrast (a power on the display value) and saturation after the tone curve: AgX alone reads flat */
+  private punch: { pow: number; sat: number } | null = null;
+  /** the time-of-day bases the film multipliers scale, and the tone curve (render/look.ts). Rebuilds the graph. */
+  setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null) {
+    this.punch = punch && DAYLOOK ? { pow: 1 + (punch.pow - 1) / 2, sat: punch.sat } : punch;
+    postUniforms.gradeAmount.value = b.grade; Object.assign(this.base, b); this.applyFilm();
+    this.renderer.toneMapping = tone;
+    this.build(this.glow.bloom, this.glow.halation);
+  }
   /** Cutscene film look. Multipliers scale the time-of-day defaults (1 = unchanged); exposureEV is eased over ~0.3 s.
    *  Not yet: DoF (dofFocusM, fStop, focalMm) and flare; weave and letterbox stay with UI (CSS). */
   setFilm(p: { exposureEV?: number; bloom?: number; vignette?: number; halation?: number; grain?: number; grade?: FilmGrade }) {

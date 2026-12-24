@@ -6,6 +6,8 @@
  */
 import * as THREE from 'three/webgpu';
 import type { CutsceneProp } from './schema';
+// near traffic casts its shadows from this layer only (engine fa0de6a8, vehicles f2f303b5d): our lamps' shadow cameras see it
+import { SHADOW_ONLY_LAYER } from '../render/warmup';
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -98,7 +100,7 @@ function filmReel(): THREE.Object3D {
 function keyLight(state?: string): THREE.Object3D {
   const g = new THREE.Group();
   const l = new THREE.SpotLight(0xfff4e0, Number(state) || 40, 9, 0.42, 0.25, 1.6);
-  l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0005;
+  l.castShadow = true; l.shadow.camera.layers.enable(SHADOW_ONLY_LAYER); l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0005;
   l.target.position.set(0, -0.75, -1); g.add(l, l.target); return g;
 }
 /** A theatre's ghost light: a bare bulb in a cage on a pipe stand, left centre stage when the house is dark. */
@@ -109,7 +111,7 @@ function ghostLight(state?: string): THREE.Object3D {
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 6 }));
   bulb.position.y = 1.66; g.add(bulb);
   for (let q = 0; q < 4; q++) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.004, 4, 16, Math.PI), iron); w.position.y = 1.66; w.rotation.y = (q * Math.PI) / 4; g.add(w); }
-  const l = new THREE.PointLight(0xffd9a8, Number(state) || 6, 18, 1.6); l.position.y = 1.66; l.castShadow = true; l.shadow.mapSize.set(1024, 1024); g.add(l);
+  const l = new THREE.PointLight(0xffd9a8, Number(state) || 6, 18, 1.6); l.position.y = 1.66; l.castShadow = true; l.shadow.camera.layers.enable(SHADOW_ONLY_LAYER); l.shadow.mapSize.set(1024, 1024); g.add(l);
   return g;
 }
 const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight };

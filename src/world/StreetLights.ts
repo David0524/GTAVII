@@ -20,6 +20,8 @@ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { inModelled } from '../shared/geo';
 import type { Lamp } from './lampField';
 import { MERCURY_RGB, SODIUM_RGB, lampUniforms } from '../render/lampLight';
+import { SHADOW_ONLY_LAYER } from '../render/warmup';
+import { additiveLight } from '../render/additive';
 
 export const streetLightUniforms = { lightsOn: uniform(0) };
 
@@ -88,14 +90,47 @@ function fixtureGeometry() {
   return mergeGeometries(parts.map(strip));
 }
 
-export function buildStreetLights(streets: StreetRec[]): THREE.Group & { userData: { count: number; lamps: Lamp[] } } {
+const POLE_CELL = 200, POLE_DRAW_CELL = 1200;
+/** cells within this distance of the camera cast pole shadows (?poleshadow=<m>, 0 = none) */
+export let POLE_SHADOW_R = 200;
+export function setPoleShadowRadius(r: number) { POLE_SHADOW_R = r; }
+export type StreetLightsGroup = THREE.Group & { userData: { count: number; lamps: Lamp[]; poleCells: THREE.InstancedMesh[] } };
+const _box = new THREE.Box3();
+/** per frame: only pole cells near the camera cast (cheap: a box distance per cell) */
+export function updateStreetLightShadows(g: StreetLightsGroup, cam: THREE.Vector3) {
+  for (const c of g.userData.poleCells) {
+    if (!c.boundingBox) continue;
+    c.castShadow = POLE_SHADOW_R > 0 && _box.copy(c.boundingBox).distanceToPoint(cam) < POLE_SHADOW_R;
+  }
+}
+
+export function buildStreetLights(streets: StreetRec[]): StreetLightsGroup {
   const pts = placeStreetLights(streets);
   const lamps = lampsOf(pts);
   const n = pts.length;
-  const g = new THREE.Group() as THREE.Group & { userData: { count: number; lamps: Lamp[] } }; g.name = 'streetLights';
+  const g = new THREE.Group() as StreetLightsGroup; g.name = 'streetLights';
 
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x3a3f37, roughness: 0.62, metalness: 0.35 });
-  const poles = new THREE.InstancedMesh(fixtureGeometry(), poleMat, n);
+  // poles in POLE_CELL cells, each its own culled InstancedMesh (exteriors' wu_facade probe 2026-12-17: one city-wide
+  // unculled mesh put every pole into every cascade, ~700k caster tris). Cells past POLE_SHADOW_R stop casting
+  // (updateStreetLightShadows): a 0.2 m pole there is under a texel of the far cascades
+  const poleGeo = fixtureGeometry();
+  const cellPts = new Map<string, number[]>();
+  pts.forEach((pt, i) => { const k = `${Math.floor(pt.x / POLE_CELL)},${Math.floor(pt.z / POLE_CELL)}`; let a = cellPts.get(k); if (!a) cellPts.set(k, a = []); a.push(i); });
+  const poleCells: THREE.InstancedMesh[] = [], poleDraws: THREE.InstancedMesh[] = [];
+  for (const idx of cellPts.values()) {
+    const c = new THREE.InstancedMesh(poleGeo, poleMat, idx.length);
+    c.name = 'streetLights:pole-shadows'; c.userData.idx = idx; c.castShadow = true; c.layers.set(SHADOW_ONLY_LAYER);
+    poleCells.push(c);
+  }
+  // the picture draws them in far bigger cells: drawn per shadow cell they were 81 main-pass draws up the avenue (PERF 5c1504a4)
+  const drawPts = new Map<string, number[]>();
+  pts.forEach((pt, i) => { const k = `${Math.floor(pt.x / POLE_DRAW_CELL)},${Math.floor(pt.z / POLE_DRAW_CELL)}`; let a = drawPts.get(k); if (!a) drawPts.set(k, a = []); a.push(i); });
+  for (const idx of drawPts.values()) {
+    const c = new THREE.InstancedMesh(poleGeo, poleMat, idx.length);
+    c.name = 'streetLights:poles'; c.userData.idx = idx; c.castShadow = false;
+    poleDraws.push(c);
+  }
 
   // the refractor bowl: a prismatic glass dome hanging under the housing, glowing when lit (bright enough to bloom)
   const bowlGeo = new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(0.165, 0.11, 0.36).translate(0, HEAD_Y + 0.1, -HEAD_OUT);
@@ -109,7 +144,7 @@ export function buildStreetLights(streets: StreetRec[]): THREE.Group & { userDat
   // lamps still read as points of light down the avenue
   const glareGeo = new THREE.PlaneGeometry(1, 1);
   const gPos = attribute('glarePos', 'vec3');
-  const glareMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const glareMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); additiveLight(glareMat);
   const view = cameraViewMatrix.mul(vec4(gPos, 1));
   const dist = max(view.z.negate(), 0.1);
   const size = float(1.6).add(dist.mul(0.012));
@@ -124,7 +159,7 @@ export function buildStreetLights(streets: StreetRec[]): THREE.Group & { userDat
   pts.forEach((pt, i) => {
     q.setFromAxisAngle(up, pt.yaw); p.set(pt.x, pt.y, pt.z);
     m.compose(p, q, one);
-    poles.setMatrixAt(i, m); bowls.setMatrixAt(i, m); glare.setMatrixAt(i, m);
+    bowls.setMatrixAt(i, m); glare.setMatrixAt(i, m);
     const c = pt.sodium ? SODIUM_RGB : MERCURY_RGB; colors.set([c.r, c.g, c.b], i * 3);
     jitters[i] = lamps[i].jitter;
     gp.set([lamps[i].x, lamps[i].y + 0.02, lamps[i].z], i * 3);
@@ -134,11 +169,15 @@ export function buildStreetLights(streets: StreetRec[]): THREE.Group & { userDat
     mesh.geometry.setAttribute('lampJitter', new THREE.InstancedBufferAttribute(jitters, 1));
   }
   glare.geometry.setAttribute('glarePos', new THREE.InstancedBufferAttribute(gp, 3));
-  for (const mesh of [poles, bowls, glare]) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.frustumCulled = false; }
-  poles.castShadow = true;
+  for (const mesh of [bowls, glare]) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.frustumCulled = false; }
+  for (const c of [...poleCells, ...poleDraws]) {
+    (c.userData.idx as number[]).forEach((i, j) => { const pt = pts[i]; q.setFromAxisAngle(up, pt.yaw); p.set(pt.x, pt.y, pt.z); c.setMatrixAt(j, m.compose(p, q, one)); });
+    c.instanceMatrix.needsUpdate = true; c.computeBoundingSphere(); c.computeBoundingBox();
+  }
   glare.renderOrder = 3;
-  g.add(poles, bowls, glare);
+  g.add(...poleCells, ...poleDraws, bowls, glare);
   g.userData.count = n;
+  g.userData.poleCells = poleCells;
   g.userData.lamps = lamps;
   return g;
 }

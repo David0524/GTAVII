@@ -9,7 +9,41 @@
 import type { UiHost, TouchContext } from '../../shared/uiHost';
 import { glyph } from '../Prompts';
 import type { ButtonAction } from '../../input/Input';
-import { esc } from '../util';
+import { esc, setClass } from '../util';
+
+export type PromptView = TouchContext & { key?: ButtonAction };
+/**
+ * What the context prompt shows right now, or null: gameplay's one answer (nearestInteractable), else the touch context,
+ * else an older host's 'use' prompt. Every verb gameplay offers gets a prompt, whether or not it has a place in the world
+ * (cover, put down, get out carry worldPos null: they sit bottom right). The one deliberate gap: no 'Get out' on keys or a
+ * pad (GTA never prompts it; touch has its Exit button). Exported for tests/contextPrompt.test.ts (oversight P1, fh23).
+ */
+export function contextPromptFor(h: UiHost, style: string): PromptView | null {
+  const c0 = current(h);
+  return c0 && c0.kind === 'exitVehicle' && style !== 'touch' ? null : c0;
+}
+function current(h: UiHost): PromptView | null {
+  // gameplay's nearestInteractable: one answer, priority resolved, with a position for anything in the world
+  const ni = h.interactable?.();
+  if (ni !== undefined) {
+    if (!ni) return null;
+    const key = ((ni as { key?: string }).key ?? ni.keyAction ?? 'use') as ButtonAction; // 'use' (E) or 'vehicle' (F), per verb
+    return { kind: ni.verb, label: ni.label, key, alt: ni.alt ? { kind: ni.alt.verb, label: ni.alt.label } : undefined, at: ni.worldPos ? { x: ni.worldPos[0], y: ni.worldPos[1], z: ni.worldPos[2] } : undefined };
+  }
+  const c = (h.touch?.context?.() ?? null) as TouchContext | null;
+  if (c) {
+    if (!c.at && /pick/i.test(c.kind)) {
+      const me = h.player(); let best: { x: number; y: number; z: number } | null = null, bd = 3;
+      for (const g of h.pickups?.() ?? []) { const d = Math.hypot(g.x - me.x, g.z - me.z); if (d < bd) { bd = d; best = { x: g.x, y: g.y, z: g.z }; } }
+      if (best) return { ...c, at: best };
+    }
+    return c;
+  }
+  // older hosts: the 'use' entry of the prompt list is the context verb
+  const use = h.prompts?.().find(([a]) => a === 'use');
+  return use ? { kind: 'use', label: use[1] } : null;
+}
+
 
 export class ContextPrompt {
   readonly el = document.createElement('div');
@@ -22,34 +56,9 @@ export class ContextPrompt {
     this.el.append(this.mark, this.plate);
   }
 
-  private current(): (TouchContext & { key?: ButtonAction }) | null {
-    const h = this.host;
-    // gameplay's nearestInteractable: one answer, priority resolved, with a position for anything in the world
-    const ni = h.interactable?.();
-    if (ni !== undefined) {
-      if (!ni) return null;
-      const key = ((ni as { key?: string }).key ?? ni.keyAction ?? 'use') as ButtonAction; // 'use' (E) or 'vehicle' (F), per verb
-      return { kind: ni.verb, label: ni.label, key, alt: ni.alt ? { kind: ni.alt.verb, label: ni.alt.label } : undefined, at: ni.worldPos ? { x: ni.worldPos[0], y: ni.worldPos[1], z: ni.worldPos[2] } : undefined };
-    }
-    const c = (h.touch?.context?.() ?? null) as TouchContext | null;
-    if (c) {
-      if (!c.at && /pick/i.test(c.kind)) {
-        const me = h.player(); let best: { x: number; y: number; z: number } | null = null, bd = 3;
-        for (const g of h.pickups?.() ?? []) { const d = Math.hypot(g.x - me.x, g.z - me.z); if (d < bd) { bd = d; best = { x: g.x, y: g.y, z: g.z }; } }
-        if (best) return { ...c, at: best };
-      }
-      return c;
-    }
-    // older hosts: the 'use' entry of the prompt list is the context verb
-    const use = h.prompts?.().find(([a]) => a === 'use');
-    return use ? { kind: 'use', label: use[1] } : null;
-  }
-
   update() {
-    const h = this.host, c0 = this.current();
-    // GTA never prompts the way out of a car on keys or a pad (touch has its Exit button anyway)
-    const c = c0 && c0.kind === 'exitVehicle' && h.input.promptStyle !== 'touch' ? null : c0;
-    if (!c) { if (this.el.classList.contains('on')) this.el.classList.remove('on'); this.key = ''; return; }
+    const h = this.host, c = contextPromptFor(h, h.input.promptStyle);
+    if (!c) { setClass(this.el, 'on', false); this.key = ''; return; }
     const style = h.input.promptStyle, touch = style === 'touch';
     const k = `${c.kind}|${c.label}|${c.alt?.label ?? ''}|${c.key ?? ''}|${style}`;
     if (k !== this.key) {
@@ -59,10 +68,10 @@ export class ContextPrompt {
     const p = c.at ? h.project?.(c.at.x, c.at.y + 0.45, c.at.z) ?? null : null;
     const W = innerWidth, H = innerHeight;
     const anchored = !!p && p.x > 40 && p.x < W - 40 && p.y > 40 && p.y < H - 60;
-    this.el.classList.toggle('anchored', anchored);
-    this.el.classList.toggle('touch', touch);
-    if (anchored) this.el.style.transform = `translate(${p!.x.toFixed(1)}px, ${p!.y.toFixed(1)}px)`;
-    else this.el.style.transform = '';
+    setClass(this.el, 'anchored', anchored);
+    setClass(this.el, 'touch', touch);
+    const tr = anchored ? `translate(${p!.x.toFixed(1)}px, ${p!.y.toFixed(1)}px)` : '';
+    if (this.el.style.transform !== tr) this.el.style.transform = tr;
     // never over the lead (oversight, batch 9): a target behind the lead puts the marker on the lead's body, so the key
     // and verb step out to the lead's side, the marker staying on the target
     let beside = false;
@@ -80,11 +89,11 @@ export class ContextPrompt {
         }
       }
     }
-    this.el.classList.toggle('beside', beside);
+    setClass(this.el, 'beside', beside);
     // holding toward the alt verb: the alt line's keycap fills clockwise (gameplay useHold, 0.45 s)
     const hp = h.useHold?.()?.progress ?? 0;
-    this.el.style.setProperty('--hold', String(Math.max(0, Math.min(1, hp))));
-    this.el.classList.toggle('holding', hp > 0.02);
-    if (!this.el.classList.contains('on')) this.el.classList.add('on');
+    const hv = Math.max(0, Math.min(1, hp)).toFixed(3); if (this.el.style.getPropertyValue('--hold') !== hv) this.el.style.setProperty('--hold', hv);
+    setClass(this.el, 'holding', hp > 0.02);
+    setClass(this.el, 'on', true);
   }
 }

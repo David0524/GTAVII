@@ -66,7 +66,10 @@ export function buildAccessories(ctx: AccCtx, mb: MeshBuilder) {
   const { outfit, lod } = ctx;
   if (outfit.hat) hat(ctx, mb, outfit.hat);
   if (outfit.glasses && lod <= 2) glasses(ctx, mb);
-  if (lod <= 2) for (const p of outfit.props) prop(ctx, mb, p);
+  // (which vertices each prop took: what is held can be dropped, Character.dropCarried)
+  const held: CarriedRange[] = [];
+  if (lod <= 2) for (const p of outfit.props) { const v0 = mb.count; prop(ctx, mb, p); if (HELD.test(p) && mb.count > v0) held.push({ id: p, v0, v1: mb.count }); }
+  return held;
 }
 
 function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
@@ -115,11 +118,44 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       // a small felt pillbox worn toward the back of the crown: ~3.5 cm tall (it read as a tall drum)
       // felt is blocked round: a soft shoulder and a slightly domed top (the flat drum with a hard rim read as a black box
       // on Albertine's head, board 110d)
-      lathe(mb, [c[0], c[1] + 0.036, c[2] - 0.028], rx * 0.56, rz * 0.58, [[1.0, -0.004], [1.03, 0.006], [1.025, 0.017], [0.985, 0.026], [0.9, 0.033], [0.72, 0.038], [0.45, 0.0405], [0, 0.0415]], seg, m, J);
+      // (oversight on board 113: felt breakup, a slight taper, a thin band) blocked felt: a fine mottled nap (tweed at 4 mm
+      // in two close tones), matte with a soft sheen; the crown tapers ~5% to the top; a 6 mm grosgrain band round its base
+      {
+        // set 8 mm into the hair (it perched on it as a black brick at 3/4: oversight on board 116)
+        const pc: V3 = [c[0], c[1] + 0.028, c[2] - 0.028], prx = rx * 0.56, prz = rz * 0.58;
+        const mix2 = (a: string, k: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(a.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+        const felt = fabricMat({ ...h.fabric, pattern: 'tweed', scale: 0.004, color2: mix2(h.fabric.color, 0.86), rough: 0.92, sheen: 0.12 });
+        const gros = fabricMat({ ...h.fabric, pattern: 'rib', scale: 0.0012, color: mix2(h.fabric.color, 0.62), color2: mix2(h.fabric.color, 0.52), rough: 0.55, sheen: 0.45 });
+        // tipped back onto the crown: the back edge sits ~1.2 cm lower (level, a gap showed under it at the back in 3/4)
+        const tipBack = (a: number): V3 => [0, -0.012 * Math.max(0, -Math.cos(a)), 0];
+        lathe(mb, pc, prx, prz, [[1.0, -0.006], [1.02, 0.004], [1.0, 0.013], [0.965, 0.02], [0.91, 0.026], [0.82, 0.031], [0.68, 0.035], [0.5, 0.0375], [0.25, 0.0388], [0, 0.0392]], seg, felt, J, tipBack); // a soft crown bevel: the top rolls over ~12 mm instead of a hard shoulder
+        lathe(mb, pc, prx, prz, [[1.034, -0.0035], [1.036, 0.0025], [1.03, 0.0035]], seg, gros, J, tipBack);
+      }
       break;
+    case 'bellhopCap': {
+      // a bellhop's cap: a small round box cap (~5.5 cm) set square on top of the head, tipped a little to one side, a
+      // gold band round its base. On the skull top plus the hair's volume: placed like the woman's pillbox (above the
+      // brow, toward the back) it sank into a pool head's taller curls and never showed (board 112)
+      const top = Number.isFinite(skullTop) ? skullTop + volume + 0.004 : c[1] + 0.08;
+      const cc: V3 = [c[0] + 0.012 * s, top - 0.012, e.cz + 0.004];
+      const gold = fabricMat({ ...h.fabric, color: '#c9a23a', color2: '#c9a23a', pattern: 'solid', rough: 0.35, sheen: 0.5 });
+      lathe(mb, cc, rx * 0.5, rz * 0.56, [[1.0, -0.004], [1.0, 0.044], [0.97, 0.052], [0.85, 0.056], [0, 0.058]], seg, m, J);
+      lathe(mb, cc, rx * 0.5, rz * 0.56, [[1.012, 0.0], [1.012, 0.011]], seg, gold, J);
+      break;
+    }
     case 'knit': case 'beret': {
       if (h.kind === 'beret') lathe(mb, [c[0] + 0.01, c[1] + 0.01, c[2]], rx * 1.15, rz * 1.15, [[0.92, -0.01], [1.05, 0.03], [0.6, 0.06], [0, 0.065]], seg, m, J);
-      else lathe(mb, c, rx, rz, fit([[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]]), seg, m, J);
+      else {
+        // a watch cap: ribbed wool close on the skull, a turned-up cuff 5 cm deep round the brow, the crown drawn together in tucks at
+        // the top (it was one smooth bucket standing off the head: oversight on Walter). ?oldknit
+        if (typeof location !== 'undefined' && location.search.includes('oldknit')) { lathe(mb, c, rx, rz, fit([[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]]), seg, m, J); break; }
+        const near = ctx.lod === 0, ribs = near ? 40 : 0, sg = near ? 80 : seg, wool = fabricMat({ ...h.fabric, pattern: 'rib', scale: 0.0045, rough: 0.92, sheen: 0.12 });
+        const rib = (amp: number) => (a: number, _r: number, y: number): V3 => { const k = near ? amp * Math.cos(a * ribs) : 0, tuck = near ? Math.max(0, (y - 0.085) / 0.035) * 0.004 * Math.cos(a * 8) : 0; return [Math.sin(a) * k, tuck, Math.cos(a) * k]; };
+        lathe(mb, c, rx, rz, fit([[0.99, -0.004], [1.0, 0.03], [0.985, 0.055], [0.93, 0.078], [0.82, 0.097], [0.64, 0.111], [0.4, 0.119], [0.16, 0.122], [0, 0.1215]]), sg, wool, J, rib(0.0007));
+        // the cuff: down the outside, round its lower fold, up inside; its top edge rolls in onto the crown
+        const w = 0.0055 / rx;
+        lathe(mb, c, rx, rz, [[0.985, 0.002], [0.99, -0.012], [1 + w * 0.7, -0.016], [1 + w * 1.25, -0.008], [1 + w * 1.3, 0.012], [1 + w * 1.2, 0.028], [1 + w * 0.6, 0.0345], [0.99, 0.034]], sg, wool, J, rib(0.0011));
+      }
       break;
     }
     case 'sunHat':
@@ -130,11 +166,47 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       lathe(mb, [c[0], c[1] - 0.03, c[2] - 0.005], rx + 0.01, rz + 0.01, [[1.02, -0.02], [1.04, 0.03], [0.95, 0.08], [0.6, 0.12], [0, 0.13]], seg, m, J, (a, _r, y) => [0, Math.cos(a) > 0.6 && y < 0.04 ? 0.04 * (Math.cos(a) - 0.6) : 0, 0]);
       break;
     case 'policeCap': case 'peakedCap': {
-      lathe(mb, c, rx, rz, [[1.0, -0.003], [1.0, 0.04]], seg, band, J, tilt);
-      lathe(mb, c, rx, rz, [[1.0, 0.04], [1.18, 0.075], [1.2, 0.082], [0.6, 0.09], [0, 0.09]], seg, m, J);
-      visor(mb, c, rx, rz, 0.055, -0.003, -0.02, fabricMat({ ...h.fabric, color: '#101010', color2: '#101010', rough: 0.25, sheen: 0.5 }, KIND.leather), J);
-      // plain generic badge plate (no crest)
-      lathe(mb, [c[0], c[1] + 0.045, c[2] + rz * 1.02], 0.012, 0.004, [[1, -0.012], [1, 0.012]], 8, { cA: lin('#a8946a'), cB: lin('#a8946a'), m0: [0, 0, 0.3, 0.8], m1: [KIND.metal, 0, 0, 0] }, J);
+      // 1970s peaked (bell-crown) cap, after oversight on board 125 ("pure black, a mushroom"): a lower crown that flares
+      // only ~10% over the band with a flat top (it flared 20% to a 9 cm dome), a navy wool crown with a little sheen
+      // and a fine twill, a black ribbed mohair band, a patent-leather visor and chin strap with a specular highlight,
+      // and a nickel cap shield above the strap. ?oldcap keeps the old one
+      if (typeof location !== 'undefined' && location.search.includes('oldcap')) {
+        lathe(mb, c, rx, rz, [[1.0, -0.003], [1.0, 0.04]], seg, band, J, tilt);
+        lathe(mb, c, rx, rz, [[1.0, 0.04], [1.18, 0.075], [1.2, 0.082], [0.6, 0.09], [0, 0.09]], seg, m, J);
+        visor(mb, c, rx, rz, 0.055, -0.003, -0.02, fabricMat({ ...h.fabric, color: '#101010', color2: '#101010', rough: 0.25, sheen: 0.5 }, KIND.leather), J);
+        lathe(mb, [c[0], c[1] + 0.045, c[2] + rz * 1.02], 0.012, 0.004, [[1, -0.012], [1, 0.012]], 8, { cA: lin('#a8946a'), cB: lin('#a8946a'), m0: [0, 0, 0.3, 0.8], m1: [KIND.metal, 0, 0, 0] }, J);
+        break;
+      }
+      const lift = (hex: string, k: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+      const wool = fabricMat({ ...h.fabric, color: lift(h.fabric.color, 1.18), color2: lift(h.fabric.color, 1.0), pattern: 'tweed', scale: 0.0025, rough: 0.78, sheen: 0.22 });
+      const mohair = fabricMat({ ...h.fabric, color: '#141519', color2: '#0c0d10', pattern: 'rib', scale: 0.0018, rough: 0.5, sheen: 0.4 });
+      const patent: MatData = { cA: lin('#0b0b0d'), cB: lin('#0b0b0d'), m0: [0, 0, 0.1, 0.2], m1: [KIND.leather, 0, 0, 0] };
+      const nickel: MatData = { cA: lin('#c9c9c2'), cB: lin('#c9c9c2'), m0: [0, 0, 0.3, 0.6], m1: [KIND.leather, 0, 0, 0] };
+      const BAND = 0.044;
+      // worn low: the band just above the brows and the visor over the eyes (2.8 cm up it sat high, and the crown had to
+      // stretch to clear the skull: a tall drum)
+      const cc: V3 = [c[0], c[1] - 0.004 * s, c[2]]; // (1.4 cm lower hid the eyes of a low-browed face under the visor at eye level)
+      lathe(mb, cc, rx, rz, [[1.0, -0.003], [1.0, BAND]], seg, mohair, J, tilt);
+      // the crown: out ~10% over 3 cm, a soft welt, then a flat top (stretched to clear a tall skull by 12 mm)
+      // (stretched above the band only, to clear a tall skull by 12 mm; and tipped with the band: the band's top edge sits
+      // 6 mm lower at the front, and the untipped crown left a gap there that showed its lit inside as a copper arc)
+      // a bell crown: flares into a wide, shallow top disc (not a dome), its front lifted a little over the visor
+      const prof: [number, number][] = [[1.0, 0], [1.1, 0.007], [1.18, 0.014], [1.23, 0.02], [1.22, 0.025], [1.06, 0.029], [0.5, 0.032], [0, 0.033]];
+      const kTop = Number.isFinite(skullTop) ? Math.max(1, (skullTop + 0.012 + volume * 0.5 - cc[1] - BAND) / 0.033) : 1;
+      const crown = prof.map(([r, y]): [number, number] => [r, BAND + y * kTop]);
+      lathe(mb, cc, rx, rz, crown, seg, wool, J, (a, r, y) => [0, -Math.cos(a) * 0.006 + (y > BAND + 0.015 ? Math.max(0, Math.cos(a)) * 0.009 * Math.min(1, r) : 0), 0]);
+      visor(mb, cc, rx, rz, 0.056, -0.003, -0.022, patent, J);
+      // chin strap: a patent band across the front of the cap band, just above the visor, with a button at each end
+      { const b0 = mb.count, i0 = mb.indexCount, n = 10, sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];
+        for (let i = 0; i <= n; i++) { const a = -0.95 + (i / n) * 1.9, x = cc[0] + Math.sin(a) * rx * 1.014, z = cc[2] + Math.cos(a) * rz * 1.014; mb.vertex([x, cc[1] + 0.002, z], null, sj, sw, patent); mb.vertex([x, cc[1] + 0.011, z], null, sj, sw, patent); }
+        for (let i = 0; i < n; i++) { const q = b0 + i * 2; mb.tri(q, q + 2, q + 1); mb.tri(q + 1, q + 2, q + 3); }
+        mb.computeNormals(b0, mb.count, i0); }
+      for (const sd of [-1, 1]) { const a = sd * 0.95; box(mb, [cc[0] + Math.sin(a) * rx * 1.02, cc[1] + 0.0065, cc[2] + Math.cos(a) * rz * 1.02], [Math.cos(a), 0, -Math.sin(a)], [0, 1, 0], [Math.sin(a), 0, Math.cos(a)], 0.004, 0.004, 0.002, nickel, J); }
+      // the cap shield: a ~3 x 3.5 cm plate on the crown front above the band (generic: no crest or lettering)
+      // (on the band's front above the strap: on the crown the flare covered its top)
+      { const sy = cc[1] + 0.012 + 0.0145 - 0.008, sz = cc[2] + rz * 1.0 + 0.0035, n2: MatData = { ...nickel, cA: lin('#a9a8a0'), cB: lin('#a9a8a0') };
+        box(mb, [cc[0], sy, sz], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.012, 0.0145, 0.0015, nickel, J);
+        box(mb, [cc[0], sy + 0.001, sz + 0.0016], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.0065, 0.0075, 0.0012, n2, J); }
       break;
     }
     case 'hardHat':
@@ -176,7 +248,7 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
   }
   const zf = Math.max(Math.max(ff.eyeL[2], ff.eyeR[2]) + 0.016 * s, sh ? sh.browZ + 0.007 : skinZ + 0.009);
   const depth = thickDepth(g.kind);
-  const seg = ctx.lod === 0 ? 20 : 12;
+  const seg = ctx.lod === 0 ? 40 : ctx.lod === 1 ? 32 : 16; // (12 at LOD 1 read as 12-sided rims: oversight on board 133)
   const sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];
   for (const eye of [ff.eyeL, ff.eyeR]) {
     const cx = eye[0] + Math.sign(eye[0]) * 0.002, cy = eye[1] + 0.001; // lenses centred a touch above the pupil (they rode low)
@@ -271,7 +343,7 @@ function bagModel(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, W: number, H: 
   mb.computeNormals(hb, mb.count, hi);
   return P(0, H + hgt, 0);
 }
-function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, hy: number, hz: number, m: MatData, joint: number) {
+export function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, hy: number, hz: number, m: MatData, joint: number) {
   const sj = [joint, 0, 0, 0], sw = [1, 0, 0, 0];
   const corner = (sx: number, sy: number, sz: number): V3 => [0, 1, 2].map((i) => c[i] + ax[i] * hx * sx + ay[i] * hy * sy + az[i] * hz * sz) as V3;
   const faces: [V3, V3, V3, V3][] = [];
@@ -289,6 +361,9 @@ function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, hy: num
   }
 }
 
+export interface CarriedRange { id: string; v0: number; v1: number }
+/** props in the hand, bound to it alone (a shoulder bag is worn) */
+const HELD = /^(newspaper|briefcase|handbag|tote|shoppingBag|paperBag|umbrella|cigarette)$/;
 function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
   const J = ctx.shape.joints;
   const jp = (n: string): V3 => [J[JI[n] * 3], J[JI[n] * 3 + 1], J[JI[n] * 3 + 2]];
@@ -306,11 +381,12 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
   const paper: MatData = { cA: lin('#cfc8b4'), cB: lin('#3a3632'), m0: [0, 0.01, 0.9, 0], m1: [KIND.paper, 0.2, 0.2, 0] };
   const leather = (hex: string): MatData => ({ cA: lin(hex), cB: lin(hex), m0: [0, 0, 0.45, 0.3], m1: [KIND.leather, 0.1, 0.2, 0] });
   switch (id) {
-    case 'newspaper': { // folded and tucked under the left arm, pressed to the ribs
-      const sh = jp('upperarm_l'), el = jp('lowerarm_l');
-      const down = nrm(sub(el, sh));
-      const c: V3 = [sh[0] + down[0] * 0.13 - 0.035, sh[1] + down[1] * 0.13, sh[2] + down[2] * 0.13 + 0.01];
-      box(mb, c, [0, 0, 1], down, [1, 0, 0], 0.15, 0.05, 0.007, paper, JI.upperarm_l);
+    case 'newspaper': { // folded twice, carried low in the left hand by its long edge (Character.applyHands: a grip)
+      // (tucked under the arm it was built square to the T-pose and turned with the arm: lowered, it stood at 45 degrees through
+      // the chest and the back: the crowd session, seed 1621942346)
+      const f = handFrame('l'), c = at(at(f.c, f.along, 0.055), f.palm, 0.017);
+      box(mb, c, f.across, f.along, f.palm, 0.145, 0.085, 0.004, paper, f.joint);
+      box(mb, at(at(c, f.palm, 0.008), f.along, -0.004), f.across, f.along, f.palm, 0.142, 0.079, 0.0035, paper, f.joint);
       break;
     }
     case 'briefcase': {
@@ -349,6 +425,9 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
         const w = Math.min(1, i / 3) * Math.min(1, Math.max(0, (ua[1] + 0.02 - p[1]) / 0.05));
         path.push([p[0] + (q[0] - p[0]) * w, p[1], p[2] + (q[2] - p[2]) * w]);
       }
+      // worn strap leather: matte (0.64, not the bag's 0.45 semi-gloss), a little chalky and grimy (it read as flat plastic,
+      // oversight on board 158). ?oldstrap
+      const strapLeather: MatData = typeof location !== 'undefined' && location.search.includes('oldstrap') ? leather('#2a1e16') : { ...leather('#2a1e16'), m0: [0, 0, 0.64, 0.3], m1: [KIND.leather, 0.16, 0.45, 0] };
       const base = mb.count, i0b = mb.indexCount, half = 0.016;
       for (let i = 0; i <= N; i++) {
         const p = path[i], a = path[Math.max(0, i - 1)], b = path[Math.min(N, i + 1)];
@@ -358,7 +437,7 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
         const tg = nrm(sub(b, a)), out = nrm([rad[0] * (1 - up01), up01, rad[2] * (1 - up01)]);
         const across = nrm(cross(tg, out)), up = nrm(cross(across, tg));
         const j = p[1] < ctx.F.y.waist ? JI.pelvis : JI.spine_03;
-        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, [j, 0, 0, 0], [1, 0, 0, 0], leather('#2a1e16'));
+        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, [j, 0, 0, 0], [1, 0, 0, 0], strapLeather);
       }
       for (let i = 0; i < N; i++) {
         const a = base + i * 4, b = a + 4; // 0 -s inner, 1 -s outer, 2 +s inner, 3 +s outer

@@ -31,8 +31,10 @@ export interface Vehicle {
   /** service vehicles: next timed stop / chime; special role (street sweeper) */
   svcT: number; svcRole: string;
   x: number; z: number; yaw: number; px: number; pz: number; pyaw: number;
+  /** LOD beat: stepped every lodN sim steps, last at sim time lodT (views interpolate over the beat) */
+  lodN?: number; lodT?: number;
   fare: boolean; fareT: number; hail: Hail | null; stopAt: number; stopLink: number; stopKind: string;
-  dpDone: boolean; busServed: number; blockedBy: string;
+  dpDone: boolean; /** made its delivery stop (deliveries.ts) */ dvDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
   why: string;
   /** wrong-way run in a siren pursuit (contraflow.ts) */
@@ -47,10 +49,20 @@ export interface Vehicle {
 
 export interface Ped {
   id: number; arch: ArchetypeRt; variant: number; alive: boolean;
+  /** a scripted cast character placed by spawnPedAt (the renderer draws this hero, not the archetype); its script id */
+  castId?: string; scriptId?: string;
+  /** a named slice regular (regulars.ts): kept on the street, never culled as crowd */
+  regular?: string;
+  /** seconds stalled in a knot of walkers (peds.ts: squeeze past after 6 s) */
+  jamT: number;
+  /** set by other modules (park bench, walkDirections, doors, incidents): declared so every ped has one shape */
+  bench?: any; directions?: any; door?: any; incidentCar?: any; walkFrom?: any;
   edge: number; s: number; dir: number; lat: number; latGoal: number;
   speed: number; v: number;
   state: string; timer: number; node: number; prevEdge: number;
   x: number; z: number; y: number; yaw: number; px: number; pz: number; pyaw: number;
+  /** LOD beat (see Vehicle) */
+  lodN?: number; lodT?: number;
   /** Free-movement target (jaywalk, stepping to a spot, boarding). */
   tx: number; tz: number; toEdge: number; toS: number;
   spot: number; goalSpot: number; jayCd: number; hailCd: number; hail: Hail | null;
@@ -66,6 +78,8 @@ export interface Ped {
   bumpCd?: number; bumpPrev?: string; bumpResponse?: string;
   /** street vendors (vendors.ts): the stall this ped works / queues at / watches; what they bought */
   vendor?: string; carry?: string; carryUntil?: number; buyCd?: number;
+  /** a delivery driver (deliveries.ts): his truck's id; roadLeg: walking in the road beside it (tailgate, cab); kx, kz: the kerb point he goes back to */
+  deliverV?: number; roadLeg?: boolean; kx?: number; kz?: number;
   /** memory of the player (memory.ts): the worst thing they saw the player do and when; greeting cooldown */
   memKind?: string; memT?: number; greetCd?: number;
   /** grudge against the player 0..3 (memory.ts) and when it last changed; forgive = say so next time */
@@ -87,8 +101,12 @@ export interface Ped {
   kerbT?: number;
   /** waiting slot at the kerb (edge s and lat; -1: none, e.g. on a traffic island) */
   slotS?: number; slotLat?: number;
+  /** waiting to cross: the kerb lip by the crosswalk's mouth (the impatient step up to it); -1 none */
+  leanS?: number; leanL?: number;
   /** walking up from the waiting crowd to this crosswalk (taken at the corner) */
   crossNext?: number;
+  /** seconds a waiter let go has held back because stepping off now would land on someone (stepWaitCross) */
+  goHold?: number;
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
   turnTo?: number; turnNode?: number;
 }
@@ -132,6 +150,7 @@ export interface PedGoal {
   /** goto: the sidewalk edge and arc position nearest the target (walk to the exact spot, not just the corner) */
   edge?: number; s?: number;
   waitRadius?: number; maxSpeed?: number; replanT?: number;
+  /** follow, target on my own block: where they stand along my edge (s), and that edge; I stop once abreast */ abreastS?: number; abreastE?: number;
 }
 export interface Block { link: number; s: number; until: number; owner?: number }
 export interface Threat { x: number; z: number; r: number; until: number }
@@ -153,13 +172,32 @@ export interface SimCore {
   /** kerb rules (parking.ts): reservations for vendor vans */
   parking?: import('./parking').Parking;
   /** parked cars in the kerb parking lanes (parked.ts): kerb uses only where there's a gap */
-  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
+  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
+  /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */
+  gust?: { x: number; z: number; r: number; dx: number; dz: number; k: number } | null;
+  /** storefront spot -> shop bay id (setShopBays) */
+  shopBay?: (spot: number) => string | undefined;
+  /** storefront spot -> the interiors unit behind its bay (null bays: none) */
+  shopUnit?: (spot: number) => string | undefined;
+  /** a cutscene running (Simulation.setCutscene): ambient walkers keep off its marks (also obstacles) and turn back
+   *  before its lens corridor (capsules a..b, half-width half), so nobody walks through the shot */
+  cut?: { marks: { x: number; z: number; r: number }[]; lens: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null;
+  /** places gameplay keeps traffic business away from (active mission markers, role cars): Simulation.setKeepClear */
+  keepClear?: { x: number; z: number }[];
+  /** the kerb hydrants near a point (Parking's, the same ones the kerb rules use): delivery stops keep clear of them */
+  hydrantsNear?: (x: number, z: number, r: number) => { x: number; z: number }[];
+  /** deliveries.ts: a delivery driver reached a way point */
+  deliveryArrived?: (p: Ped) => void;
+  /** park.ts: someone walking in to a bench got there */
+  benchArrived?: (p: Ped) => void;
   /** connectors siren units are about to enter: cross traffic holds at the line */
   sirenWant: Set<number>;
   /** static sidewalk obstacles peds step around (engine street furniture via setObstacles, plus hydrants) */
   obstacles: { x: number; z: number; r: number }[]; obsGrid: AgentGrid; obsBase: { x: number; z: number; r: number }[];
+  /** any obstacle bigger than r 0.6 (wells, newsstands): free walkers steer round those */
+  obsBig: boolean;
   /** peds currently on each crosswalk edge */
   onWalk: Map<number, Ped[]>;
   srcLane: Int32Array;
@@ -208,6 +246,8 @@ export function newStats(): Stats {
 }
 
 /** Time-of-day density multipliers (minute of day -> 0..1). */
+/** spotOwner value for a standing spot taken by street furniture (a subway well, a mailbox): never a ped id */
+export const SPOT_FURNITURE = 0x7ffffff0;
 export function pedDensity(minute: number) {
   const h = minute / 60;
   if (h < 5) return 0.15; if (h < 6.5) return 0.3; if (h < 9.5) return 1.0; if (h < 16.5) return 0.85; if (h < 19.5) return 1.0; if (h < 22) return 0.65; return 0.35;

@@ -1,6 +1,6 @@
 /**
  * CC0 field recordings for the realism layer, blended with the synthesis (which stays as the fallback).
- *   npx tsx tools/audio/field-recordings.ts --build <dir with the downloaded previews>
+ *   npx tsx tools/audio/field-recordings.ts --build <dir with the downloaded previews> [--only <family prefix>]
  * Every source is Creative Commons 0 (licence read on its own Freesound page; rows in docs/licenses/ASSETS.md and
  * checked by tools/audio/licence-check.ts). Freesound's HQ previews (128 kbit/s MP3) are used because originals need a
  * login. One-shots: each cut is a variant (high-passed, faded, RMS-normalised). Loops: one cut, its seam crossfaded.
@@ -8,7 +8,7 @@
  */
 import ffmpegPath from 'ffmpeg-static';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Biquad } from '../../src/audio/worklets/dsp';
@@ -37,6 +37,13 @@ export const SOURCES: Src[] = [
   { family: 'rec.bird.gull', group: 'park', kind: 'oneshot', id: 744592, user: 'genghisattenborough', title: 'Herring Gull passing over roof', file: '744592_205108-hq.mp3', cuts: [[9.06, 9.74], [7.22, 7.84], [3.94, 4.6], [10.44, 11.02]], hp: 400, note: 'herring gull over a roof' },
   { family: 'rec.bird.mockingbird', group: 'park', kind: 'oneshot', id: 515108, user: 'may23rd2007', title: 'Northern Mockingbird', file: '515108_2151769-hq.mp3', cuts: [[6.84, 8.1], [33.12, 34.22], [166.32, 167.64], [54.02, 55.36], [50.36, 51.62]], hp: 900, note: 'mockingbird song phrases' },
   { family: 'rec.bird.grackle', group: 'park', kind: 'oneshot', id: 574258, user: 'TRP', title: 'Common Grackle song 2pm Stratford b 190419.flac', file: '574258_97550-hq.mp3', cuts: [[35.9, 37.04], [23.2, 24.2], [24.96, 25.82], [12.72, 13.56], [1.52, 2.48]], hp: 900, note: 'common grackle song' },
+  // Dogs on the leash (sim's dog walkers, oversight 2026-12-10): single barks from four different dogs, and the tags on a
+  // collar jingling. Sparse and distance-attenuated at the runtime (world/dogs.ts).
+  { family: 'rec.dog.bark', group: 'dogs', kind: 'oneshot', id: 698345, user: 'Globofonia', title: 'Street Dog Barking', file: '698345_4905159-hq.mp3', cuts: [[1.89, 2.4]], hp: 150, note: 'one bark, medium dog' },
+  { family: 'rec.dog.bark', group: 'dogs', kind: 'oneshot', id: 772715, user: 'SpinOpel', title: 'Street dog barking', file: '772715_16303686-hq.mp3', cuts: [[1.15, 1.66]], hp: 150, note: 'one bark' },
+  { family: 'rec.dog.bark', group: 'dogs', kind: 'oneshot', id: 344955, user: 'darranambler', title: 'Dogs Barking', file: '344955_4317299-hq.mp3', cuts: [[4.29, 4.8]], hp: 150, note: 'one bark, a bigger dog' },
+  { family: 'rec.dog.bark', group: 'dogs', kind: 'oneshot', id: 638003, user: 'Wax_vibe', title: 'Dog barking in the street.wav', file: '638003_12197619-hq.mp3', cuts: [[0.41, 0.92], [2.36, 2.87]], hp: 150, note: 'two barks, a small dog' },
+  { family: 'rec.dog.tags', group: 'dogs', kind: 'oneshot', id: 611827, user: 'AKFeniks', title: 'Dog Collar Jingling.mp3', file: '611827_7493314-hq.mp3', cuts: [[3.33, 3.8], [12.39, 12.86]], hp: 1500, note: 'a collar and tags, two shakes' },
   // Loops (one 8 s loop each after the seam crossfade): rain heard under an umbrella, a city apartment's room tone, distant
   // traffic on a quiet night.
   { family: 'rec.rain.umbrella', group: 'recrain', kind: 'loop', id: 593191, user: 'dannydandanshababaloo', title: 'Rain From Under Umbrella.wav', file: '593191_12165093-hq.mp3', cuts: [[77, 86]], note: 'standing under an umbrella in the rain' },
@@ -59,10 +66,16 @@ export const SOURCES: Src[] = [
 const SR = 48000;
 if (process.argv[2] === '--build') {
   const dir = process.argv[3], OUT = 'public/audio/rec'; mkdirSync(OUT, { recursive: true });
-  for (const f of readdirSync(OUT)) if (/\.(webm|m4a)$/.test(f)) rmSync(join(OUT, f));
-  const index: Record<string, { group: string; kind: string; variants: { opus: string; aac: string; bytesOpus: number; bytesAac: number; seconds: number }[]; sources: unknown[] }> = {};
+  // --only <family prefix>: build just those families (their previews in <dir>), keeping every other family's files and
+  // index entry as they are (the other previews needn't be on this machine).
+  const oi = process.argv.indexOf('--only'), only = oi > 0 ? process.argv[oi + 1] : null;
+  type Ix = Record<string, { group: string; kind: string; variants: { opus: string; aac: string; bytesOpus: number; bytesAac: number; seconds: number }[]; sources: unknown[] }>;
+  const index: Ix = only && existsSync(`${OUT}/rec.json`) ? JSON.parse(readFileSync(`${OUT}/rec.json`, 'utf8')) : {};
+  if (only) { for (const f of Object.keys(index)) if (f.startsWith(only)) delete index[f]; for (const f of readdirSync(OUT)) if (f.startsWith(only) && /\.(webm|m4a)$/.test(f)) rmSync(join(OUT, f)); }
+  else for (const f of readdirSync(OUT)) if (/\.(webm|m4a)$/.test(f)) rmSync(join(OUT, f));
   const ff = (a: string[]) => { const r = spawnSync(ffmpegPath as unknown as string, ['-hide_banner', '-loglevel', 'error', '-y', ...a]); if (r.status) throw new Error(String(r.stderr)); };
   for (const s of SOURCES) {
+    if (only && !s.family.startsWith(only)) continue;
     const all = decode(join(dir, s.file), SR); const e = (index[s.family] ??= { group: s.group, kind: s.kind, variants: [], sources: [] });
     e.sources.push({ freesound: s.id, url: `https://freesound.org/people/${s.user}/sounds/${s.id}/`, author: s.user, title: s.title, licence: 'CC0 1.0', excerpts: s.cuts, note: s.note });
     for (const [a, b] of s.cuts) {
