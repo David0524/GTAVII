@@ -27,7 +27,7 @@ export interface LeanDraw { on: boolean; /** false: DynamicDrawUsage data goes u
   fail(e: unknown): void; fault: string | null; drawn: ((ro: Any, scene: Any) => void) | null }
 
 interface Lean {
-  render: number; epoch: number; noneOk: boolean; after: boolean;
+  render: number; /** which stretch of drawing the shared values were last made in */ turn: number; epoch: number; noneOk: boolean; after: boolean;
   own: Any[]; shared: Any[]; before: Any[]; beforeShared: Any[]; mat: string[][]; globals: Any[] | null; snap: (number | number[] | Float32Array | null | unknown)[];
 }
 interface Rec { state: Any; epoch: number; dispose: number; m: Float64Array; mat: unknown[]; attrs: Any[]; geo: number; tex: Any[]; groups: Any[]; inst: number; count: number; colorV: number; dynamic: boolean }
@@ -81,7 +81,7 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
   };
 
   const classify = (state: Any): Lean => {
-    const S: Lean = { render: -1, epoch: 0, noneOk: true, after: state.updateAfterNodes.length > 0, own: [], shared: [], before: [], beforeShared: [], mat: [], globals: null, snap: [] };
+    const S: Lean = { render: -1, turn: -1, epoch: 0, noneOk: true, after: state.updateAfterNodes.length > 0, own: [], shared: [], before: [], beforeShared: [], mat: [], globals: null, snap: [] };
     for (const n of state.updateNodes) {
       if (n.isMaterialReferenceNode && n.material === null) materialRefs.add(n);
       const type = n.getUpdateType();
@@ -160,22 +160,27 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
 
   const proto = Object.getPrototypeOf(R)._renderObjectDirect as (...a: Any[]) => void;
   /** bring one render object's values up to date; false = nothing of its own changed */
+  let lastRender = -1, turn = 0;
   const prepare = (ro: Any): boolean => {
     const nodes = R._nodes, bindings = R._bindings, state = ro.getNodeBuilderState(), render = nodes.nodeFrame.renderId, G = ro.getBindings();
     let S = leanOf.get(state); if (!S) leanOf.set(state, S = classify(state));
     const r = recOf.get(ro), fresh = r === undefined || r.state !== state || r.groups !== G;
-    if (S.render !== render) {
+    for (let i = 0; i < S.before.length; i++) nodes.getNodeFrameForRender(ro).updateBeforeNode(S.before[i]); // (three: every step before any value)
+    if (lastRender !== render) { lastRender = render; turn++; } // another render ran in between (a shadow map, a pre-pass): it may have moved shared values
+    if (S.render !== render || S.turn !== turn) {
       // shared work of this variant, each node and group once a render however many variants use it. `lr`: last render id
-      if (S.beforeShared.length) { const f = nodes.getNodeFrameForRender(ro); for (const n of S.beforeShared) f.updateBeforeNode(n); }
+      // three points its one node frame at this object before every step: a step that renders (Ultra's pre-pass) leaves it on
+      // its own camera, and the shadow cascades would then be placed for that one
+      if (S.render !== render) for (const n of S.beforeShared) nodes.getNodeFrameForRender(ro).updateBeforeNode(n);
+      if (lastRender !== render) { lastRender = render; turn++; }
       const frame = nodes.getNodeFrameForRender(ro), Q = S.shared;
       for (let i = 0; i < Q.length; i++) { const n = Q[i]; if (n.lr !== render) { n.lr = render; frame.updateNode(n); } }
-      S.render = render; checkEpoch(S, ro);
+      S.render = render; S.turn = turn; checkEpoch(S, ro);
     }
     if (fresh) bindings.getForRender(ro); // creates the buffers and bind groups of an object never drawn
     for (let i = 0; i < G.length; i++) { const g = G[i]; if (g.lr !== render && g.bindings[0]?.groupNode?.shared === true) { g.lr = render; bindings._update(g, G); } }
     if (!fresh && (r.epoch === S.epoch ? unchanged(ro, r, S) : why('epoch'))) { L.stats.none++; if (L.verify) L.verify(ro); return S.after; }
     const frame = nodes.getNodeFrameForRender(ro);
-    if (S.before.length) { for (const n of S.before) frame.updateBeforeNode(n); nodes.getNodeFrameForRender(ro); }
     if (fresh || r.dispose !== R._attributes.disposeVersion || ro.getAttributes() !== r.attrs || (r.dynamic && !L.trustVersions) || geoVersion(ro, r.attrs) !== r.geo) R._geometries.updateForRender(ro);
     for (const n of S.own) frame.updateNode(n);
     if (fresh) { bindings.updateForRender(ro); L.stats.full++; } else { L.stats.medium++; for (const g of G) if (g.bindings[0]?.groupNode?.shared !== true) bindings._update(g, G); }
