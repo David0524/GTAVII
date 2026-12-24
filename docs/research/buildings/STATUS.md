@@ -54,4 +54,4 @@ Random check of ten C records against the photos, 2026-12-24: nine held; one (45
 
 "Missing" is said only after a look at the map itself (tools/research/game_at.py): on 2026-12-24 eighteen such verdicts were withdrawn, because the map has a building there that only lacks a front of its own.
 
-Cross-check: building research 2 compared ten random records of building research 1 (342 with a photo) on 2026-12-24. All ten fronts held; two story counts were not provable from the photo. The other way round is still to come.
+Cross-check: building research 2 compared ten random records of building research 1 (342 with a photo) on 2026-12-24. All ten fronts held; two story counts were not provable from the photo. The other way round: building research 1 compared twenty random records of these with their photos, all twenty held.
