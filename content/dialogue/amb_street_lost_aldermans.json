@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_aldermans",
+  "context": "Two women waiting out the rain by the store's stone arches.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "approving",
+      "text": "They don't put their name on the front. If you have to ask, it's a store.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "amused",
+      "text": "I had to ask. They were very nice about it. It took a while.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

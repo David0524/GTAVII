@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_magazines",
+  "context": "Two readers at the all-night newsstand.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.night_reader",
+      "emotion": "delighted",
+      "text": "Eleven magazines on trains. Two on worms. And he knows who buys the worms.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_reader",
+      "emotion": "dignified",
+      "text": "Fishing, madam. It's for fishing.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

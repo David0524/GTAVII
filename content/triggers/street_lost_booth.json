@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_lost_booth",
+  "volume": {
+    "at": "W 31st St & 7th Ave",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "22:00"
+    ],
+    "weather": [
+      "rain"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 1440,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_lost_booth",
+      "at": "W 31st St & 7th Ave",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

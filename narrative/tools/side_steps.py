@@ -22,8 +22,8 @@ SET = {
  ("four_pianos", "o2"): {"text": "The walk-up, W 39th & Eighth", "to": "loc.arden_hotel"},
  ("high_line", "o3"): {"text": "Photograph the train on the trestle"},
  ("locksmith", "o5"): {"text": "Back to Krause Hardware, 31st & Sixth", "to": "W 31st St & 6th Ave"},
- ("night_rate_stunts", "o3"): {"text": "Hit your mark, W 41st & Tenth", "to": "W 41st St & 10th Ave"},
- ("night_rate_stunts", "o4"): {"place": "W 41st St & 10th Ave"},
+ ("night_rate_stunts", "o3"): {"text": "Hit your mark, W 41st & Ninth", "to": "W 41st St & 9th Ave"},
+ ("night_rate_stunts", "o4"): {"place": "W 41st St & 9th Ave"},
  ("numbers_runner", "o5"): {"text": "Slips to Earl's stand, 42nd & Seventh", "to": "loc.poole_shine"},
  ("own_business", "o4"): {"type": "wait", "text": "Go over the first week's books", "seconds": 15, "to": None, "radius": None, "place": "loc.korean_restaurant"},
  ("telegrams", "o5"): {"text": "Back to the office, W 34th St"},
@@ -31,8 +31,8 @@ SET = {
  ("ring_grate", "o3"): {"text": "Fish out the ring, E 33rd & Madison", "at": "E 33rd St & Madison Ave", "place": None},
  ("ring_grate", "o4"): {"place": "E 33rd St & Madison Ave"},
  ("rizo_147", "o2"): {"text": "Penn Station's platform, 33rd & Eighth"},
- ("runaway_cab", "o2"): {"text": "Drive it to the garage, 33rd & Tenth"},
- ("runaway_cab", "o1"): {"place": "W 31st St & 10th Ave"},
+ ("runaway_cab", "o2"): {"text": "Drive it to the garage, 33rd & Ninth"},
+ ("runaway_cab", "o1"): {"place": "W 31st St & 9th Ave"},
  ("runaway_rack", "o2"): {"text": "Catch the loose rack before Ninth"},
  ("served", "o3"): {"text": "Hand Lasko the envelope, 28th & Madison"},
  ("side_of_beef", "o2"): {"text": "Side of beef to the cooler, 42nd & Ninth", "to": "W 42nd St & 9th Ave"},
@@ -52,10 +52,10 @@ ADD = {  # a last word for the jobs that stopped without one (24 Dec)
  "club_ious": [_T("o5", "Think of the sixth woman, at the mailbox", "dlg.side_club_ious_2", "W 33rd St & 8th Ave")],
  "club_crisis": [_T("o5", "Talk to Rita at the club table", "dlg.side_club_crisis_3", "loc.penn_south_delphine")],
  "wanted_1971": [_T("o5", "Look at the painted-over wall", "dlg.side_wanted_1971_3", "W 33rd St & 8th Ave")],
- "wrong_bag": [_T("o5", "Give the bowler his shirts", "dlg.enc_wrong_bag_3", "W 22nd St & 10th Ave")],
+ "wrong_bag": [_T("o5", "Give the bowler his shirts", "dlg.enc_wrong_bag_3", "W 22nd St & 9th Ave")],
  "buyers_banquet": [_T("o6", "Talk to Eleni in the ballroom", "dlg.side_buyers_banquet_4", "interior.pennsylvania_ballroom")],
  "projectionist": [{**_T("o7", "Talk to Lou in the Velvet Moon", "dlg.side_projectionist_2", "interior.velvet_moon_auditorium"), "when": {"flag": "flag.harold_on_screen"}}]}
-START = {"runaway_cab": "W 31st St & 10th Ave"}
+START = {"runaway_cab": "W 31st St & 9th Ave"}
 
 def main():
     check = "--check" in sys.argv; n = 0; err = []

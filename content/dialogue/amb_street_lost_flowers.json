@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_lost_flowers",
+  "context": "Two flower men with the whole block wet and green around them.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.florist_wholesaler",
+      "emotion": "contented",
+      "text": "Four blocks of this. A blind man could walk to work.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.flower_truck_driver",
+      "emotion": "dry",
+      "text": "I had a cold in May. I got lost.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

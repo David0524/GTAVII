@@ -10,6 +10,7 @@
 - Everyone is clearly an adult, 25 or over. No real person, song, team or broadcast.
 - If the player walks into one, it goes on around them or ends as it would in life: people step aside, look once, carry on.
 - It gives way to a mission, a chase, gunfire or a crowd running: then it does not start, and one under way breaks up.
+- Hours are the game's, which run thirty times as fast: 20 minutes on the clock are 40 seconds of play. They say when one may START; it then plays to its end at a natural speed, usually 15 to 60 seconds.
 - If a part can't be built well, leave the wonder out. Small and good beats large.
 
 ## By team
@@ -83,7 +84,7 @@
 
 - **21 first** hydrant_cook: a slow walk, face up
 - **36 first** tower_quarters: one finger
-- **40 first** dress_form: a slow turn holding a form, the stop, the pin
+- **40 first** dress_form: a slow turn with a form on a caster stand that rolls (one hand at its waist, one at its shoulder, never lifted), the stop, the pin
 - **4** eagle_pat: a pat in stride
 - **6** rack_dance: pushing with a side step
 - **8** frayed_cuff: the cuff
@@ -120,7 +121,7 @@
 - **16 first** bronze_smiths: the figures' swing
 - **29 first** gold_street: nothing standing in the gap
 - **32 first** sax_window: one lit window
-- **36 first** tower_quarters: the lantern's flashes
+- **36 first** tower_quarters: the lantern: from the quarter on, one flash a second (1 to 4), on the hour a pause of 1.5 s and the hour, one every 1.3 s
 - **40 first** dress_form: one lit loft, second floor, seen from across
 - **4** eagle_pat: the two eagles
 - **17** window_socks: a lit window with floor space

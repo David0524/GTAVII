@@ -28,28 +28,14 @@
       "framing": "Over Teddy's shoulder: Mayhew, not surprised",
       "blocking": "",
       "beats": [
-        "l1"
+        "l1–l1b"
       ],
-      "durationSec": 3.6,
+      "durationSec": 8.2,
       "dialogue": [
-        "dlg.m07_yes#l1"
-      ]
-    },
-    {
-      "id": "s2b",
-      "type": "insert",
-      "lensMm": 100,
-      "move": "static",
-      "framing": "The bartender's knuckles on the wood, twice; a full glass set beside Mayhew's empty one",
-      "blocking": "No charge rung up",
-      "beats": [
-        "l1b"
-      ],
-      "durationSec": 4.6,
-      "dialogue": [
+        "dlg.m07_yes#l1",
         "dlg.m07_yes#l1b"
       ],
-      "notes": "audio: two raps on wood before the line"
+      "notes": "audio: the bartender's two raps on wood just before l1b, out of the picture"
     },
     {
       "id": "s3",

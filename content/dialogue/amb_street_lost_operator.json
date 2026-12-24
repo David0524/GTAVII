@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_operator",
+  "context": "Two operators off the late board.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_cleaner",
+      "emotion": "warm",
+      "text": "Man calls every night for the time. He's got a clock. I can hear it.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_cleaner",
+      "emotion": "knowing",
+      "text": "What do you tell him?",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.office_cleaner",
+      "emotion": "warm",
+      "text": "The time. Slowly.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

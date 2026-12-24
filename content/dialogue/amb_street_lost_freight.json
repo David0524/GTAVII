@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_freight",
+  "context": "Two men listening to the elevated freight line farther west.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.rail_buff",
+      "emotion": "hushed",
+      "text": "Hear that? Diesel, two cars. That's the turkeys.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.truck_driver",
+      "emotion": "kind",
+      "text": "How do you know it's turkeys?",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.rail_buff",
+      "emotion": "hushed",
+      "text": "They know the crossing.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

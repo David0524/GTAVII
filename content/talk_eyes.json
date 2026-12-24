@@ -1182,6 +1182,136 @@
     "l2": "other"
    }
   },
+  "dlg.amb_street_lost_aldermans": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_automat": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_booth": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_cloth": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_doublebill": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_elevator": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_flowers": {
+   "to": {
+    "l1": "npc.flower_truck_driver",
+    "l2": "npc.florist_wholesaler"
+   }
+  },
+  "dlg.amb_street_lost_freight": {
+   "to": {
+    "l1": "npc.truck_driver",
+    "l2": "npc.rail_buff",
+    "l3": "npc.truck_driver"
+   }
+  },
+  "dlg.amb_street_lost_fumbels": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_furs": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_highway": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_hotel": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_liner": {
+   "to": {
+    "l1": "npc.holiday_stroller",
+    "l2": "npc.cab_fare_tourist",
+    "l3": "npc.holiday_stroller"
+   }
+  },
+  "dlg.amb_street_lost_magazines": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_operator": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_printers": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_rooms": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.amb_street_lost_tokens": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_towers": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.amb_street_lost_wire": {
+   "to": {
+    "l1": "npc.office_lunch_crowd",
+    "l2": "npc.evening_commuter",
+    "l3": "npc.office_lunch_crowd"
+   }
+  },
   "dlg.amb_street_ms_actuary": {
    "to": {
     "l1": "other",
@@ -1804,6 +1934,12 @@
    }
   },
   "dlg.food_talk_pan": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.food_talk_porterhouse": {
    "to": {
     "l1": "other",
     "l2": "other"

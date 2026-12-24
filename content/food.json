@@ -181,6 +181,10 @@
       "at": "W 32nd St & Broadway"
     },
     {
+      "script": "dlg.food_talk_porterhouse",
+      "at": "W 36th St & 7th Ave"
+    },
+    {
       "script": "dlg.food_talk_diet",
       "at": "W 38th St & 7th Ave"
     }
@@ -255,7 +259,7 @@
     "byDay": {
       "mon": {
         "dish": "Meat loaf",
-        "say": "Saturday was hamburger. You can work it out."
+        "say": "Ask me Tuesday what was in it."
       },
       "tue": {
         "dish": "Chicken à la king",
@@ -274,8 +278,8 @@
         "say": "Fish came this morning. I saw it."
       },
       "sat": {
-        "dish": "Eggs any way, all day",
-        "say": "Any way but poached."
+        "dish": "Reuben on rye",
+        "say": "Thursday's corned beef. It's had time to think."
       },
       "sun": {
         "dish": "Pot roast",
@@ -353,7 +357,7 @@
       ],
       "masthead": "biz.evening_dispatch",
       "head": "THE IRON GATE",
-      "text": "The steak is excellent. So is everyone's memory of who paid for it."
+      "text": "The porterhouse for two is excellent. So is everyone's memory of who paid for it."
     },
     {
       "id": "review.perla",
