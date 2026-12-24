@@ -770,3 +770,19 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **`78_robber_in_full_view.patch`:** the man of a hold-up gets a place where the camera can show all of him, before one nearer the desk. He stood half behind the Corwin's pillar. Measured in the lobby from 174 spots: hidden in 36.8% of starts before, 2.3% after.
 - The camera waits 0.4 s, not 2 s, after the player's last touch before it frames him at the desk's wait, which is over in two seconds.
 - **Checked:** 874 tests, 868 pass, 0 fail; tsc clean. **Not seen in the browser yet**: run pl16, now playing, has it.
+
+## 2026-12-24: 79. Fights in turns
+
+- **`79_fights_in_turns.patch`:**
+  - After one man of a story fight has swung, the others wait (easy 1.4 s, normal 0.9 s, hard 0.6 s; longer the more they are). Pauses are longer and damage is lower at each level than before.
+  - In a story fight no blow lands on somebody of the scene who is not in it, except on the one the job says to protect. The movers' swings at Teddy had killed Mr. Hollis ("Walter is dead").
+- **Measured** with the new `tools/gameplay/fightTable.ts`, 40 fights each, on an open floor. Fights won against two of Prentiss's movers:
+
+| Level | Slow (3 s to react, one blow a second) | Punches twice a second | Blocks and answers |
+|---|---|---|---|
+| easy (M1 to M9) | 98% | 100% | 100% |
+| normal | 18% | 100% | 98% |
+| hard (from M24) | 0% | 75% | 65% |
+
+- Two carrier men with pipes, as in M4, at easy: 55%, 100%, 90%. Four men at normal or hard are still mostly lost with bare fists.
+- **Checked:** 876 tests, 870 pass, 0 fail; tsc clean. **Not seen in the browser yet**: run pl16, now playing, has it.
