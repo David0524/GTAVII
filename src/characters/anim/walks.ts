@@ -44,3 +44,26 @@ export function pickWalk(lib: AnimLibrary, p: Personality): number {
   for (const [i, w] of have) { x -= w; if (x <= 0) return i; }
   return have.length ? have[have.length - 1][0] : -1;
 }
+
+/** The leads' own walks, after their sheets: Teddy "unhurried patrol pace", Delphine "a long, unbroken stride that eats blocks", Nick "a slow, heavy, rolling walk". */
+export const LEAD_WALK: Record<string, string> = { 'char.teddy_arce': 'walk_neutral', 'char.delphine_moore': 'walk_proud', 'char.nick_varelas': 'walk_heavy' };
+
+/** A cast sheet's words for how somebody walks, as one of the captured walks. The first that fits; '' if the words say nothing of it. */
+export function walkFromWords(words: string): string {
+  const w = words.toLowerCase(), is = (re: RegExp) => re.test(w);
+  if (is(/\bcane\b|\bstick\b/)) return 'walk_cane_r';
+  if (is(/limp/)) return 'walk_limp_l';
+  if (is(/swagger|strut/)) return 'walk_strut';
+  if (is(/waddle|sweating/)) return 'walk_belly';
+  if (is(/heavy|plod|rolling|bow-legged/)) return 'walk_heavy';
+  if (is(/shuffl|flat-footed/)) return 'walk_shuffle';
+  if (is(/stiff/)) return 'walk_stiff';
+  if (is(/bounc|springy/)) return 'walk_jaunty';
+  if (is(/jitter|nervous/)) return 'walk_reserved';
+  if (is(/long|graceful|upright|purposeful/)) return 'walk_proud';
+  if (is(/impatient|rapid|fast|brisk|quick|eager/)) return 'walk_brisk';
+  if (is(/careful|quiet|neat|small|light/)) return 'walk_reserved';
+  if (is(/amble|slow|deliberate/)) return 'walk_handsback';
+  if (is(/even|measured|steady|unhurried|stride|pace/)) return 'walk_neutral';
+  return '';
+}
