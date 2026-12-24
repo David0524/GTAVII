@@ -53,6 +53,7 @@ loading's patch is in.
 | UI: rest of the opening set, help cards, newspaper, credits | d993dd5f6 | after the stack; clashes in src/main.ts |
 | fix: fronts and curbs missing for up to 600 frames after leaving a street and returning (since KIT 1.2) | local 032b156a4 | in the next push; first-sight check running |
 | streets: ash cans, cartons, newsstand | 76bd4a608 | merged locally after hair + faces; High's cost not measured |
+| streets: finished newsstand, Pershing Square and Vanderbilt | 04cb79578 | with sim's lanes. Not c3296c583 (headlines give the story away), not 4d4ace130 to d625d5fc3 (withdrawn cover) |
 | sim (traffic and people), with its lanes and bus stops | b2e3cbbe0 | after Herald, before characters; main thread to be timed on its own against 9.4 |
 | characters, then new walks (one step after sim) | characters-74, movement-74 e2de8f818 or later | one green sha with the neck fix 46b16141c; heavy walk switched off |
 | crowd release | not named | after the walks; the owner names a sha |
