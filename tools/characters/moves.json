@@ -1,7 +1,7 @@
 [{"name": "walk_neutral", "style": "Neutral", "speed": 1.2, "carry": {"lean": 1.5, "arc": 32}},
 {"name": "walk_man_a", "style": "", "accad": "Male1_B3_Walk", "stand": "Male1_A1_Stand", "walk": true, "speed": 1.2, "cycles": 2, "carry": {"lean": 1.5, "arc": 33, "keep": 0.35}},
 {"name": "walk_man_b", "style": "", "accad": "Male2_B3_Walk", "stand": "Male2_A1_Stand", "walk": true, "speed": 1.2, "cycles": 2, "carry": {"lean": 2, "arc": 28, "keep": 0.35}},
-{"name": "walk_woman_a", "style": "", "accad": "Female1_B03_Walk1", "stand": "Female1_A01_Stand", "walk": true, "speed": 1.2, "cycles": 2, "carry": {"lean": 1, "arc": 32, "keep": 0.35}},
+{"name": "walk_woman_a", "style": "", "accad": "Female1_B03_Walk1", "stand": "Female1_A01_Stand", "walk": true, "speed": 1.2, "cycles": 2, "carry": {"knee": -6, "lean": 1, "arc": 32, "keep": 0.35}},
 {"name": "walk_proud", "style": "Proud", "speed": 1.2, "carry": {"lean": 0, "arc": 34, "gaze": -1}},
 {"name": "walk_reserved", "style": "ArmsBySide", "speed": 1.1, "carry": {"lean": 1.5, "arc": 20, "hang": -1, "gaze": 2}},
 {"name": "walk_pockets", "style": "HandsInPockets", "speed": 1.1, "arms": "held", "carry": {"lean": 1.5, "held": true}},

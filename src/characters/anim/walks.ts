@@ -15,16 +15,17 @@ export function trait(p: Personality, k = 0) {
 const old = (p: Personality) => (p.age > 68 ? 1 : p.age > 58 ? (p.age - 58) / 10 : 0), big = (p: Personality) => Math.min(1, Math.max(0, ((p.girth ?? 0) - 0.03) / 0.08));
 const man = (p: Personality) => (p.sex === 'f' ? 0 : 1);
 /**
- * Nine in ten walk upright and differ in pace, step and arms; most of them on three real walkers (ACCAD), who were not playing anybody. A stoop only past 65, and slight. The acted
+ * Nine in ten walk upright and differ in pace, step and arms; the men mostly on two real walkers (ACCAD), who were not playing anybody. A stoop only past 65, and slight. The acted
  * styles (depressed, angry, bent forward, strutting, arms folded, stiff) are out: played to the hilt by one performer, a street of them looked ill.
  */
 const WALKS: Record<string, (p: Personality) => number> = {
   walk_man_a: (p) => 3.5 * man(p) * (1 - old(p)),
   walk_man_b: (p) => (p.formal ? 4 : 3) * man(p) * (1 - old(p)),
-  walk_woman_a: (p) => 5 * (1 - man(p)) * (1 - old(p)),
-  walk_neutral: (p) => 2 * (1 - old(p)),
-  walk_reserved: (p) => 1 * (1 - 0.5 * old(p)),
-  walk_proud: (p) => (p.formal ? 1 : 0.6) * (1 - 0.6 * old(p)),
+  // (walk_woman_a stays out until her standing knee straightens like the others': one leg keeps 5 degrees too many)
+  walk_woman_a: () => 0,
+  walk_neutral: (p) => (man(p) ? 2 : 3) * (1 - old(p)),
+  walk_reserved: (p) => (man(p) ? 1 : 2) * (1 - 0.5 * old(p)),
+  walk_proud: (p) => (p.formal ? 1 : man(p) ? 0.6 : 2) * (1 - 0.6 * old(p)),
   walk_pockets: (p) => 0.35 * man(p) * (1 - old(p)),
   walk_handsback: (p) => (p.age > 50 ? 0.2 * man(p) : 0),
   walk_heavy: (p) => 3 * big(p),
