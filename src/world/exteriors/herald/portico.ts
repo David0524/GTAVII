@@ -34,3 +34,12 @@ export function hotelPortico(a: [number, number], b: [number, number], c: number
     canopy(c, STEP * 2 + 1.7, 4.1, 3.9, 'HOTEL PENNSYLVANIA');
   };
 }
+/** what it casts from: six plain shafts a little inside the lit ones, the entablature, the marquee */
+export function porticoShadow(a: [number, number], b: [number, number], c: number, STEP: number) {
+  return (k: Kit, oy: number, t: FacadeTools) => {
+    k.f = t.frameFor(a, b, oy).fr; const W = STEP * 2.5 + 0.95, w = STEP + 0.85;
+    for (let i = 0; i < 6; i++) { const s = c + (i - 2.5) * STEP; k.box('shadow', s - 0.33, s + 0.33, -0.5, CAP + 0.1, D - 0.33, D + 0.33, ['top', 'bottom']); }
+    k.box('shadow', c - W + 0.04, c + W - 0.04, CAP + 0.05, TOP - 0.6, 0, D + 0.56, []); k.box('shadow', c - W - 0.5, c + W + 0.5, TOP - 0.5, TOP - 0.05, 0, D + 1.1, []);
+    k.box('shadow', c - w + 0.05, c + w - 0.05, 4.15, 4.65, 0, 3.85, []);
+  };
+}

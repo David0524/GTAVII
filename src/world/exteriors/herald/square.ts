@@ -7,7 +7,7 @@ import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import { facesFromRing } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
-import { begin, paint, rnd, showWindows, spread, type Front } from './mercys';
+import { begin, inset, paint, rnd, showWindows, spread, type Front } from './mercys';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
@@ -47,6 +47,17 @@ function krumpettes(i: number) {
     paint(VEIN, 0.97); k.box(M, 0, len, K_TOP - 2.6, K_TOP, D, 0.22, ['back'], 1, 0.7); k.box(M, -0.05, len + 0.05, K_TOP, K_TOP + 0.35, -0.35, 0.3, ['bottom']);
     if (i === 2 || i === 4) { paint(NAVY, 1); narrow(k, 'globe', "KRUMPETTE'S", len / 2, K_TOP - 2.1, 0.23, 1.6, 0.18, lod, 0.6, 0.12); }
     paint(null, 1);
+  };
+}
+
+/** shadow stand-ins: the street floor behind its show windows, the sign band as a slab, the shaft behind its glass, the parapet */
+function krumpettesShadow(i: number) {
+  const low = inset(KP, 1.8), high = inset(KP, 0.5);
+  return (k: Kit, oy: number, t: FacadeTools) => {
+    const run = (r: P2[], y0: number, y1: number) => { const { fr, L } = t.frameFor(r[i], r[i + 1], oy); k.f = fr; k.wall('shadow', 0, L, y0, y1); };
+    run(low, -0.6, 4.5); run(high, 6.6, K_TOP + 0.35);
+    const { fr, L } = t.frameFor(KP[i], KP[i + 1], oy); k.f = fr; k.box('shadow', 0, L, 4.4, 6.7, -1.8, 0.35, []); k.box('shadow', 0, L, K_TOP - 0.1, K_TOP + 0.35, -0.5, 0.3, []);
+    const door = ({ 2: 3, 4: 1, 6: 2 } as Record<number, number>)[i]; if (door !== undefined) { const [a, b] = spread(0.35, L - 0.35, 4.6)[door], c = (a + b) / 2; k.box('shadow', c - 3.15, c + 3.15, 3.55, 3.95, 0, 3.15, []); }
   };
 }
 
@@ -97,7 +108,8 @@ function marbridge(): BuildingSpec {
     lots: [{ a: [-270.87, -923.6], b: [-271.03, -949.11], from: 49.6 }, { a: [-270.18, -949.11], b: [-270.4, -983.87], from: 49.6 }], blades: [5], phase: 1 };
 }
 
-const kr = KP.slice(0, -1).map((a, i): BuildingSpec => ({ id: `krumpettes_${i}`, name: "Krumpette's", address: '1311 Broadway', gameId: 4380, bbox: bboxOf([a, KP[i + 1]]), collapse: 'faces', floors: [{ kind: 'single', h: 41 }], cornice: { h: 0, proj: 0 }, roofH: 42, reveal: 0.3, tint: { limestone_smooth: [0.9, 0.92, 0.96] }, seat: KP, ownSigns: true, faces: [{ a, b: KP[i + 1], kind: 'street' }], build: krumpettes(i) }));
-const mcSigns: BuildingSpec = { id: 'mcalpin_signs', name: 'Hotel McAlpin, signs', address: '', gameId: 5652, bbox: bboxOf([MC_BASE[1], MC_BASE[2]]), collapse: 'faces', floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: 17, reveal: 0, seat: MC_BASE, faces: [], build: mcalpinSigns };
+const kr = KP.slice(0, -1).map((a, i): BuildingSpec => ({ id: `krumpettes_${i}`, name: "Krumpette's", address: '1311 Broadway', gameId: 4380, bbox: bboxOf([a, KP[i + 1]]), collapse: 'faces', floors: [{ kind: 'single', h: 41 }], cornice: { h: 0, proj: 0 }, roofH: 42, reveal: 0.3, tint: { limestone_smooth: [0.9, 0.92, 0.96] }, seat: KP, ownSigns: true, faces: [{ a, b: KP[i + 1], kind: 'street' }], build: krumpettes(i), proxy: krumpettesShadow(i) }));
+const mcSigns: BuildingSpec = { id: 'mcalpin_signs', name: 'Hotel McAlpin, signs', address: '', gameId: 5652, bbox: bboxOf([MC_BASE[1], MC_BASE[2]]), collapse: 'faces', floors: [{ kind: 'single', h: 0.12 }], cornice: { h: 0, proj: 0 }, roofH: 17, reveal: 0, seat: MC_BASE, faces: [], build: mcalpinSigns,
+  proxy: (k, oy, t) => { k.f = t.frameFor(MC_BASE[1], MC_BASE[2], oy).fr; k.box('shadow', 2.95, 3.45, 16.55, 43.95, 0.55, 2.65, []); k.f = t.frameFor(MC_BASE[0], MC_BASE[1], oy).fr; k.box('shadow', 24.05, 31.15, 3.8, 4.3, 0, 3.35, []); } };
 export const SQUARE: Record<string, BuildingSpec> = Object.fromEntries([...kr, mcalpinBase(), mcalpinShaft(), mcSigns, marbridge()].map((s) => [s.id, s]));
 export const SQUARE_GROUPS: Record<string, string[]> = { krumpettes_s: ['krumpettes_0', 'krumpettes_1'], krumpettes_e: ['krumpettes_2', 'krumpettes_3'], krumpettes_n: ['krumpettes_4', 'krumpettes_5', 'krumpettes_6'], mcalpin: ['mcalpin_base', 'mcalpin_signs'], mcalpin_shaft: ['mcalpin_shaft'], marbridge: ['marbridge'] };

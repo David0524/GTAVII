@@ -402,6 +402,11 @@ function cornerSign(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   paint(null, 1);
 }
 
+/** a street line set back by d, corners mitred; the two ends keep their place along it */
+export function inset(r: P2[], d: number): P2[] {
+  const n = r.slice(0, -1).map((a, i): P2 => { const b = r[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+  return r.map((p, i): P2 => { const u = n[Math.max(0, i - 1)], v = n[Math.min(n.length - 1, i)], q = d / (1 + u[0] * v[0] + u[1] * v[1]); return [p[0] - (u[0] + v[0]) * q, p[1] - (u[1] + v[1]) * q]; });
+}
 /** Shadow stand-ins. Per wall: the depth it stands at (behind the deepest glass), its foot and top, cornice slabs [y0, y1, projection], and how far its
  *  ends run past (+) or stop short (-): short of the neighbour's face at an outer corner, past it at an inner one */
 interface Wall { q: [P2, P2]; d: number; from: number; to: number; slabs?: V3[]; e?: P2 }
