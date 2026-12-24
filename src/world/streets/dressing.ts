@@ -131,7 +131,7 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   for (const v of o.vents ?? []) { const x = v.x - ox, z = v.z - oz; if (mine(x, z)) { D.stamp(x, z, 1, 0, 0.84, 0.84, LIFT + 0.004, IRON, LAYER.vented, 0.55); put('manhole', x, z, 0.6); } }
   for (const s of segs) {
     const nx = -s.uz, nz = s.ux, R = seq(strHash(`${s.st.n ?? ''}|${Math.round(s.ax + ox)}|${Math.round(s.az + oz)}`)), S = strHash(s.st.n ?? ''), at = (t: number, off: number): V2 => [s.ax + s.ux * t + nx * off, s.az + s.uz * t + nz * off];
-    const lane = s.st.w / Math.max(2, Math.round(s.st.w / 3.5)), tone = (): RGB => { const v = R() < 0.55 ? 0.24 + R() * 0.1 : 0.34 + R() * 0.12; return [v * 1.045, v, v * 0.955]; };
+    const lane = s.st.w / Math.max(2, Math.round(s.st.w / 3.5)), tone = (): RGB => { const v = R() < 0.55 ? 0.24 + R() * 0.1 : 0.34 + R() * 0.12; return [v * 0.92, v * 0.9, v * 0.875]; };
     const other = (t: number, off: number, m: number) => { const [x, z] = at(t, off); return road(x, z, s.st.n)[0] > -m; }; // in or by a crossing
     // the picture's own middle tone is 0.30, so a patch at 0.3 is asphalt's 9%
     // utility runs keep to their own line along a street, so the covers stand in rows

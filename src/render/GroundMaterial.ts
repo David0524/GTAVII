@@ -95,12 +95,12 @@ export function createGroundMaterial(): GroundMaterial {
 
   // ---- dry color. Mid tones are the baked light's too (tools/gi/scene.mts GROUND): asphalt 8.3%, sidewalk 29.7%
   const roadTone: any = mix(float(1.08), float(0.82), smoothA).mul(float(0.86).add(big.r.mul(0.28))).mul(float(0.9).add(n2.mul(0.2)));
-  const asphalt: any = mix(vec3(0.104, 0.1, 0.0955).mul(roadTone).mul(float(1).add(track.mul(0.13))), vec3(0.142, 0.138, 0.131), bare.mul(0.8))
+  const asphalt: any = mix(vec3(0.0845, 0.0835, 0.0815).mul(roadTone).mul(float(1).add(track.mul(0.13))), vec3(0.118, 0.117, 0.114), bare.mul(0.8))
     .mul(float(1).sub(oil.mul(0.42))).mul(float(1).sub(drips.mul(0.4)))
-    .mul((mix(vec3(1), mix(vec3(0.62, 0.59, 0.55), vec3(1.25, 1.2, 1.1), smoothstep(0.5, 0.75, low.a)), gutter) as any)).toVar();
+    .mul((mix(vec3(1), mix(vec3(0.61, 0.6, 0.575), vec3(1.23, 1.2, 1.14), smoothstep(0.5, 0.75, low.a)), gutter) as any)).toVar();
   const dirt: any = smoothstep(0.5, 0.8, n2.mul(0.6).add(low.g.mul(0.4))).mul(0.3).add(smoothstep(0.56, 0.8, n4).mul(0.12));
   const kerbWear: any = smoothstep(-0.7, -0.1, kerb).mul(inside).mul(0.14);
-  const concrete: any = vec3(0.348, 0.333, 0.31).mul(age).mul(float(1).sub(dirt)).mul(float(1).sub(kerbWear)).mul(float(1).add(trowel.mul(0.05))).mul(float(1).sub(joint.mul(0.68))).mul(float(1).sub(gum.mul(0.62)));
+  const concrete: any = vec3(0.402, 0.396, 0.383).mul(age).mul(float(1).sub(dirt)).mul(float(1).sub(kerbWear)).mul(float(1).add(trowel.mul(0.05))).mul(float(1).sub(joint.mul(0.68))).mul(float(1).sub(gum.mul(0.62)));
   const lot: any = vec3(0.04, 0.038, 0.036).mul(float(1).sub(smoothstep(0.5, 0.75, n2).mul(0.5)));
   const park: any = mix(vec3(0.05, 0.065, 0.022), vec3(0.08, 0.065, 0.04), smoothstep(0.42, 0.6, big.r)); // olive grass / worn dirt
   // curbstones (world/streets/dressing.ts): granite, each its own gray, or concrete with a steel nose; rubbed at the nose, stained
