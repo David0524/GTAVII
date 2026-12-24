@@ -315,7 +315,7 @@ export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: Wi
     k.lathe('acunit', [cx, fy0 + fs / 2, fd - fz + 0.022], [0, 0, 1], [[0.05, 0], [0.04, 0.03], [0.0, 0.035]], 10, [false, false]);
   }
   // soot streak below the sill: a decal just proud of the wall, down toward the floor below (never onto the shop fascia)
-  if (win.streak > (HIGH ? 0.6 : 0) && G < 2) { // (up a tower the worst ones: dirt under the sills is what tells its storeys apart)
+  if (win.streak > (HIGH ? 0.3 : 0) && G < 2) { // (up a tower the worst ones: dirt under the sills is what tells its storeys apart)
     const ys = h.y0 - 0.13, L = Math.min(ys - floorY0 - 0.05, 0.9 + win.streak * 1.8), w0 = h.s0 - 0.22, w1 = h.s1 + 0.22;
     if (L > 0.2) { k.rgb = [win.streak, w1 - w0, win.seed]; k.uvMap = (s, y) => [(s - w0) / (w1 - w0), (ys - y) / L]; k.wall('streak', w0, w1, ys - L, ys, 0.006); k.rgb = null; k.uvMap = null; }
   }
@@ -941,7 +941,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       topHoles = hs;
       LOD = faceLod === 1 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > FLUSH_Y ? 2 : faceLod;
       const WM: MatKey = f.mat ?? 'brick'; WALL = WM; HIGH = LOD < 2 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > HIGH_Y; RELIEF = !!opts.relief && (spec.base ?? 0) + (spec.lift ?? 0) + y0 < 16; // (higher up a reveal's own shadow is under a pixel or two from the street)
-      const dress = (): WinDress => ({ lit: rand() < (spec.lit?.[fi] ?? 0.21), seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.26, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0, floor: fi });
+      const dress = (): WinDress => ({ lit: rand() < (spec.lit?.[fi] ?? 0.21), seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.26, streak: rand() < 0.68 ? 0.12 + rand() ** 1.7 * 0.95 : 0, floor: fi });
       // oriel bays: their openings move out onto the oriel's front; the main wall behind is solid
       const orielBays = f.oriel ? (face.oriels ?? []).filter((b) => b < n) : [];
       const inOriel = (h: Hole) => orielBays.some((b) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);

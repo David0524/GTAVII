@@ -20,6 +20,8 @@ import type { Arrays, MatKey } from './exteriors/kit';
 import { placedGroups, buildPlacedProps } from './exteriors/props';
 import { heightAt, loadTerrain } from '../shared/terrain';
 import { facadeUniforms } from '../render/FacadeMaterial';
+import { exactMinutes, sunPosition, worldClock } from './Clock';
+import { compassToWorld } from './Atmosphere';
 import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
 import * as LAYERS from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
@@ -80,6 +82,8 @@ export function heroCuts(): HeroCut[] {
 const MERGE = typeof location === 'undefined' || !new URLSearchParams(location.search).get('heromerge')?.startsWith('0');
 
 /** m from the camera to a hero's footprint box: Ultra's LOD0 shows under ON, goes back to LOD1 over OFF, is freed over DROP */
+/** toward the sun, for the shadow in the windows' reveals */
+const SUN = THREE.TSL.uniform(new THREE.Vector3(0, 1, 0));
 const NEAR_ON = (typeof location !== 'undefined' && +(new URLSearchParams(location.search).get('heronear') ?? 0)) || 26, NEAR_OFF = NEAR_ON + 6, NEAR_DROP = 90; // (?heronear=35 to compare)
 /** past FAR_ON a hero draws its LOD2 (flat windows with the lit flag, no reveals: about a twelfth of the triangles), back to the tier's LOD
  *  under FAR_OFF. Low stands in LOD2 throughout. */
@@ -206,6 +210,7 @@ export class ExteriorHeroes {
       this.heroIds.add(h.id); this.changed();
     }
     for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
+    { const p = sunPosition(worldClock.date, exactMinutes()); compassToWorld(p.azimuth, p.elevation, SUN.value); }
     if (cam) this.updateNear(cam);
     for (const h of this.heroes.values()) { const now = (h.group?.visible ? 1 : 0) | (h.farShown ? 2 : 0) | (h.nearShown ? 4 : 0) | (h.pending !== undefined ? 8 : 0) | (h.arrays ? 16 : 0) | (h.nearReady ? 32 : 0) | (h.mileShown ? 64 : 0) | (h.behind ? 128 : 0); if (now !== h.was) { h.was = now; this.rev++; this.poolsDirty = true; } }
     this.showMerged();
@@ -401,7 +406,7 @@ export class ExteriorHeroes {
   }
   /** the material context for exteriors' buildExtMaterial (lampAt rides along for ExtCtx.lampAt, request 11a) */
   private ctx(extra: { flash?: unknown }) {
-    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, simpleGlass: this.host.lod === 2, ...extra };
+    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, minutes: facadeUniforms.minutes, lampAt: this.host.lampAt, sunDir: SUN, simpleGlass: this.host.lod === 2, ...extra };
     return c as Parameters<typeof buildExtMaterial>[3];
   }
   /** a set that can't load must not hold its whole block back behind the old walls: say so once, and draw it plain (decals: not at all) */
