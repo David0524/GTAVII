@@ -19,16 +19,10 @@
       "place": "interior.passage_33rd"
     },
     {
-      "id": "o2",
-      "type": "enter_interior",
-      "text": "Through the passage gate",
-      "marker": "interior.passage_33rd"
-    },
-    {
       "id": "o3",
       "type": "combat",
       "text": "Drive off the rats",
-      "mode": "survive",
+      "mode": "melee",
       "targets": [
         {
           "archetype": "npc.rat_swarm",
@@ -48,7 +42,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o2"
+    "o3"
   ],
   "rewards": {
     "text": "$ and lore",

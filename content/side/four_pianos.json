@@ -22,8 +22,8 @@
     {
       "id": "o2",
       "type": "goto",
-      "text": "Walk-up at W 29th & 9th",
-      "to": "W 29th St & 9th Ave",
+      "text": "The walk-up, W 39th & Eighth",
+      "to": "loc.arden_hotel",
       "radius": 20
     },
     {

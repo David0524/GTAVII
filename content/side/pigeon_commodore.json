@@ -20,12 +20,6 @@
       "place": "interior.pigeon_roof"
     },
     {
-      "id": "o2",
-      "type": "enter_interior",
-      "text": "Up the stairs to the W 29th St roof",
-      "marker": "interior.pigeon_roof"
-    },
-    {
       "id": "o3",
       "type": "follow",
       "text": "Follow the bird across the roofs",
@@ -51,7 +45,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o2"
+    "o3"
   ],
   "rewards": {
     "text": "$20 a race; the final race unlocks a pigeon-post messenger that shows the next story marker",

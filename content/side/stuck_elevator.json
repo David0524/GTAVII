@@ -11,25 +11,11 @@
   ],
   "objectives": [
     {
-      "id": "o1",
-      "type": "goto",
-      "text": "Dark office tower, 5th Ave & W 35th",
-      "to": "5th Ave & W 35th St",
-      "radius": 20
-    },
-    {
       "id": "o2",
       "type": "dialogue",
       "text": "The doorman's plea",
       "script": "dlg.side_stuck_elevator_1",
       "place": "interior.fifth_ave_tower"
-    },
-    {
-      "id": "o3",
-      "type": "goto",
-      "text": "Find the stairwell and machine room",
-      "to": "5th Ave & W 35th St",
-      "radius": 10
     },
     {
       "id": "o4",
@@ -48,7 +34,7 @@
   ],
   "fail": [],
   "checkpoints": [
-    "o3"
+    "o4"
   ],
   "rewards": {
     "text": "Reward and a story contact",
