@@ -1,0 +1,24 @@
+/** The Library's terrace in numbers: what library.ts draws and what the engine makes solid. Imports nothing of the drawing kit, so main.ts can take it. */
+import { heightAt } from '../../../shared/terrain';
+/** the terrace along Fifth Avenue: a retaining wall with a balustrade, a broad flight of steps in the middle, lions beside it, urns, two flagpoles.
+ *  Frame: s from the south end, d = 0 at the wall's face (x = TX) */
+/** The terrace is drawn only once engine's collision has it (docs/exteriors/library_terrace.json, made by tools/exteriors/north_terrace.ts): people
+ *  walking through stone are worse than a flat front. Whoever adds the collision sets this true; nothing else changes. */
+export const TERRACE_SOLID: boolean = false;
+export const RISE = 1.35, TX = -52, RUN = 0.4, STEP = 0.15, RISERS = 11 /* nine from the middle of the sidewalk; Fifth Avenue falls to the north, and the last two come out of it there */, STEP_HALF = 17;
+/** the one point the Library is seated on (its spec's `seat`) */
+export const LIBRARY_SEAT: [number, number] = [-62.5, -1466];
+/** what a body can't pass or can stand on, in world x, z and heights over the building's base (its own drawn numbers) */
+export function terraceSolids(): { name: string; x: [number, number]; z: [number, number]; y: [number, number]; walk?: boolean }[] {
+  const Z = (s: number) => -1410.9 - s, c = 55.3, a = c - STEP_HALF, b = c + STEP_HALF, L = 113.3, o: ReturnType<typeof terraceSolids> = [], put = (name: string, s0: number, s1: number, d0: number, d1: number, y0: number, y1: number, walk = false) => { o.push({ name, x: [TX + d0, TX + d1], z: [Z(s1), Z(s0)], y: [y0, y1], ...(walk ? { walk } : {}) }); };
+  put('terrace', 0, L, -17.2, 0, -0.8, RISE, true); for (let i = 1; i < RISERS; i++) put(`step ${i}`, a, b, (i - 1) * RUN, i * RUN, -0.8, RISE - i * STEP, true);
+  put('balustrade south', 0, a, -0.42, 0.1, -0.8, RISE + 1.06); put('balustrade north', b, L, -0.42, 0.1, -0.8, RISE + 1.06);
+  for (const e of [-1, 1]) { const n = e < 0 ? 'south' : 'north', l = c + e * (STEP_HALF + 1.4), p = c + e * 30; put(`lion plinth ${n}`, l - 1.51, l + 1.51, -2.01, 3.81, -0.8, 2.5); put(`lion ${n}`, l - 0.95, l + 0.95, -1.9, 3.3, 2.5, 5.4); put(`flagpole foot ${n}`, p - 1.1, p + 1.1, -4.3, -2.1, RISE, RISE + 0.9); put(`flagpole ${n}`, p - 0.6, p + 0.6, -3.8, -2.6, RISE + 0.9, RISE + 3.4);
+    for (const [m, s] of [['inner', c + e * 23.5], ['end', e < 0 ? 1.6 : L - 1.6]] as [string, number][]) put(`urn ${m} ${n}`, s - 0.75, s + 0.75, -2.05, -0.55, RISE, RISE + 2.75); const f = c + e * 17.4; put(`fountain ${n}`, f - 2.1, f + 2.1, -17.2, -15.9, RISE, RISE + 5.1); put(`basin ${n}`, f - 1.6, f + 1.6, -15.9, -13.8, RISE, RISE + 1.05); }
+  return o;
+}
+/** The same as boxes for Physics.addStatic (engine): none while the switch is off, so the call may stand in main.ts already. Call it after loadTerrain. */
+export function terraceBoxes(on = TERRACE_SOLID): { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }[] {
+  const base = heightAt(...LIBRARY_SEAT) + 0.15; // the kerb, as the loader seats the building
+  return on ? terraceSolids().map(({ x, y, z }) => { const X = [Math.min(...x), Math.max(...x)], Z = [Math.min(...z), Math.max(...z)]; return { x: (X[0] + X[1]) / 2, y: base + (y[0] + y[1]) / 2, z: (Z[0] + Z[1]) / 2, hx: (X[1] - X[0]) / 2, hy: (y[1] - y[0]) / 2, hz: (Z[1] - Z[0]) / 2, yaw: 0, pitch: 0 }; }) : [];
+}

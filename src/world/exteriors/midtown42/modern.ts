@@ -8,7 +8,7 @@ import { begin, paint, rnd } from '../herald/mercys';
 import { tower } from '../herald/west';
 import { roof, walls } from './shadows';
 import { BRICKEN, PARAMOUNT } from './towerParts';
-import type { Lod, P2, V3 } from './theater';
+import { say, type Lod, type P2, type V3 } from './theater';
 
 const LS: MatKey = 'limestone_smooth', R: MatKey = 'roofkit', SHOP = 5.4;
 interface Slab { faces: { a: P2; b: P2; from?: number; shops?: [number, number][] }[]; ring: P2[]; top: number }
@@ -47,5 +47,7 @@ const STEPPED = [
     [-544.3, -1454.1, -592.4, -1453.8, [[7, 0.95, 5], [24, 1.6, 13], [38, 0.95, 12]]], [-592.4, -1453.8, -592.1, -1418.5, [[9, 0.95, 7], [26, 0.95, 17]]], [-536.8, -1427.5, -544.3, -1454.1, [[8, 0.95, 21], [20, 0.95, 5]]]] }),
 ];
 const list = [phone, broadway, ...STEPPED.flat()];
+{ // the name, small and plain, on a marble band over the shops (narrative: brand.knell_telephone)
+  const build = phone.build!; phone.build = (k, oy, lod, t) => { build(k, oy, lod, t); for (const f of phone.faces.slice(0, 2)) { const { fr, L } = t.frameFor(f.a, f.b, oy), w = 5.6, y = SHOP + 0.25, s = L / 2; k.f = fr; paint(MARBLE.col, 0.95); k.box(LS, s - w, s + w, y, y + 1.3, -0.7, 0.12, ['back'], 1, 0.85); paint([0.025, 0.07, 0.24], 1); say(k, R, 'KNELL TELEPHONE', s, y + 0.34, 0.135, 0.62, 0.1); k.resetState(); } }; }
 export const MODERN: Record<string, BuildingSpec> = Object.fromEntries(list.map((s) => [s.id, s]));
 export const MODERN_GROUPS: Record<string, string[]> = { telephone: ['telephone'], broadway1500: ['broadway1500'], ...Object.fromEntries(STEPPED.map((p) => [p[0].id, p.map((s) => s.id)])) };
