@@ -82,7 +82,7 @@ export class WetReflectionNode extends Base {
           rip.assign(rippleSlope(W.xz, wetU.time, wetU.rain).mul(sharpOf(m)).mul(smoothstep(30, 8, dist)));
         });
         // no road is flat: a slow roll that bends the picture (standing water levels it), and small waves
-        const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.008).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)).mul(sharpOf(m))); // (standing water only: on a thin film these 17 cm lumps broke a lamp's streak into specks)
+        const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.014).add((mx_noise_vec3 as any)(vec3(W.x.mul(0.23), W.z.mul(0.23), 7.7)).xy.mul(0.016)).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)).mul(sharpOf(m))); // (standing water only: on a thin film these 17 cm lumps broke a lamp's streak into specks)
         rip.addAssign(roll.mul(float(1).sub(sharpOf(m).mul(0.55))));
         const N: any = normalize(view.mul(vec4(rip.x, 1, rip.y, 0)).xyz), V: any = P.div(dist);
         const R: any = reflect(V, N).toVar();
