@@ -21,6 +21,27 @@ people placed for `face_sun` and `face_shade` stood in profile. The script is co
 **Seen** is the number of the 24 pictures where I see the fault, counted by eye. Costs are reasoned from the code: this machine has no
 graphics card, so nothing here is a measured frame time.
 
+## Status on the newer build e6944e2c (24 spots, High, WebGL2)
+
+| # | Fault | Status |
+|---|---|---|
+| 1 | Daylight too dark, shade near black | **fixed** for streets; tree shade still too dark, gold at 19:15 still weak |
+| 2 | People read as dolls | open; new faces and hair exist outside the build |
+| 3 | Gray veil over near walls | **fixed**, with the sky wedge (14) |
+| 4 | Shop glass hides the shop | open; KIT 1.2 is in a later build, not judged yet |
+| 5 | Woven sidewalk | open here; **gone** in 867c1bf6 |
+| 6 | Vehicles look molded | open; truck cabs close up are better |
+| 7 | Rooms are boxes | open |
+| 8 | Crowd knots, empty blocks | open here; simulation has a fix for the police |
+| 9 | One rust pattern | open; KIT 1.2 not judged yet |
+| 10 | Park black at night | a little better (night lift), still open |
+| 12 | Steam plug | open |
+| 13 | Dotted reflections in the wet road | open |
+| 15 | Hard edge of lamp light on wet asphalt | not seen in this set |
+| new | Sun shines through the buildings on W 23rd | **worse**: new in 867c1bf6, not in this build |
+
+The list below was written for the first build, 20190963.
+
 ## The list
 
 | # | Fault | Seen | Owner | Smallest fix | Cost per frame |

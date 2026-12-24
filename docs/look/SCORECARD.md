@@ -1,36 +1,45 @@
 # Scorecard
 
-Build: `claude/integration-74` at 20190963, High, WebGL2, 24 December 2026. The bar and the six checks are in
-`docs/briefs/PHOTOREAL_STANDARD.md` on `claude/awesome-keller-i9tmmu`. Pictures are named after the spots in `tools/look/spots.ts`.
+**Build: `claude/integration-74` at e6944e2c** (light step with night lift and bloom), `?look=hdr&gi=1`, High, WebGL2, all 24 spots, 24 December 2026.
+Before: 20190963, same spots. The bar and the six checks are in `docs/briefs/PHOTOREAL_STANDARD.md` on `claude/awesome-keller-i9tmmu`.
 
-**Nothing passes yet.** Checks 5 (motion) and 6 (budget) are not judged for any kind: no film has been made, and this machine
-can't measure frame time. A kind can't pass until they are.
+**Nothing passes yet: 8 partly, 11 fail, 1 not judged.** Before it was 5, 14 and 1.
 
-- **1 real pictures:** yes for everything listed with a picture; WebGPU compared at one spot only, Ultra not at all.
-- **yes / partly / fail / ?** (not judged). "Modern photo" says whether I have a comparable one to judge light and material.
+- Checks 5 (motion) and 6 (budget) are not judged for any kind: no film exists, and this machine can't measure frame time. No kind can
+  pass until they are. Integration measured Low about 23% slower than 9.4 on the step before this one, so this build is for pictures only.
+- WebGPU: the light matched WebGL2 at five spots on the earlier trial. Ultra: not looked at.
+- **partly**: right path, named faults open. **fail**: would be spotted at once as computer-made.
 
-| Kind | 2 four lights | 3 distances | 4 beside a photo | Verdict | Picture | Modern photo | Where it differs |
-|---|---|---|---|---|---|---|---|
-| Light | fail | partly | fail | **fail** | taxi_shade | yes | shade 20 times darker than sun on screen; median 5% against 19 to 20% |
-| Weather, haze | partly | partly | ? | **fail** | flatiron_golden, street_rain | night rain only | gray veil at golden hour; dotted wet reflections |
-| Buildings | partly | partly | partly | **partly** | street_noon | yes | right shapes and variety; flat upper walls, blank windows |
-| Street, sidewalk | fail | partly | fail | **fail** | street_noon | no close-up | woven look, identical slabs; replacement not judged |
-| Trees, park | fail | partly | ? | **partly** | park_noon, park_night | no | good trunks and shadows; large dark leaves; black at night |
-| Faces | fail | fail | fail | **fail** | face_shade (trial) | yes, two portraits | one passer-by from the front: smooth head, painted brows, dull eyes; no features in shade before the light fix |
-| Clothes | fail | fail | fail | **fail** | ground_close, pair | yes | skin-tight, no folds or thickness |
-| Hair | partly | fail | fail | **fail** | face_sun, props_close | yes | one-piece shell, hard edge |
-| Crowd | partly | fail | fail | **fail** | props_close, crowd | yes | twins, knots, thin streets |
-| Taxi | partly | partly | ? | **partly** | taxi_shade | no taxi | convincing shape; flat paint, dull chrome |
-| Parked and ordinary cars | partly | partly | partly | **partly** | car_sun | yes | sedan close up holds; no sharp reflections |
-| Traffic cars | partly | fail | fail | **fail** | truck_golden | yes | opaque glass, molded body |
-| Trucks | partly | fail | ? | **fail** | street_noon | no | box cab |
-| Shop windows | partly | fail | fail | **fail** | street_noon, shops_noon | yes | blurred reflections hide the goods; best at night |
-| Rooms | ? | ? | fail | **fail** | bar_night, diner_day | yes | boxes, wrong brick size, empty; each room seen in one light only |
-| Props | partly | fail | ? | **fail** | props_close | no | the same rust everywhere |
-| Signs | partly | partly | partly | **partly** | street_noon, shops_night | yes | believable neon and lettering; too clean and even |
-| Animals | ? | ? | ? | **fail** | horse | no | the horse has a good outline, seen only from behind in shade; no other animal is drawn |
-| Effects (steam) | partly | partly | ? | **fail** | street_noon | no | solid plug at the base |
-| Movement | ? | ? | ? | **?** | none | no | needs film |
+Pictures: [spots 1 to 12](spots_e6944e2c_1.jpg), [spots 13 to 24](spots_e6944e2c_2.jpg), [close crops](spots_e6944e2c_close.jpg).
 
-Period references in the repository (`references/catalog.json`, 286 pictures) cover streets, shops, rooms and cars for content.
-Nothing in it is tagged for clothes, hair, trees, animals or trucks.
+| Kind | Verdict | Before | Four lights | Three distances | Beside a photo | Picture | What gives it away now | Modern photo for comparison |
+|---|---|---|---|---|---|---|---|---|
+| Light | **partly** | fail | partly | yes | partly | street_noon, face_shade, park_night | noon now 14 to 20% median, as in photographs; too little gold at 19:15, tree shade half as bright as it should be, park black at night | yes; none for golden hour or a park at night |
+| Weather, haze | **partly** | fail | partly | partly | ? | street_rain, rain_night | rain convinces by day and night; dotted window reflections in the wet road | night rain only |
+| Buildings | **partly** | partly | partly | partly | partly | herald_noon, avenue_noon | flat upper walls, the same blank windows | yes |
+| Street, sidewalk | **fail** | fail | partly | fail | fail | shops_noon | woven, identical slabs. Fixed in later builds (streets' new ground); scored at the next set | wet only |
+| Trees, park | **partly** | partly | partly | partly | partly | park_noon | good trunks and light through leaves; crowns still a little cut-out, black at night | yes, spring |
+| Faces | **fail** | fail | partly | fail | fail | face_shade, face_sun | smooth heads, dull eyes, orange-brown dark skin. The man in ground_close is the best passer-by so far | two portraits |
+| Clothes | **fail** | fail | partly | fail | fail | crowd, ground_close | tight as paint, torn hem and collar edges, no folds | yes |
+| Hair | **fail** | fail | partly | fail | fail | face_sun, props_close | helmet of patches; long hair as one flat sheet | yes |
+| Crowd | **fail** | fail | partly | partly | fail | props_close, crowd | packed at the newsstand, empty blocks elsewhere, a woman crouched on the sidewalk for no reason | few people only |
+| Taxi | **partly** | partly | partly | partly | ? | taxi_shade | paint too even, chrome like dull plastic | no |
+| Parked and ordinary cars | **partly** | partly | partly | partly | partly | car_sun | the light blue sedan is the best object in the set; no sharp reflections along the flank | yes, two |
+| Traffic cars | **fail** | fail | partly | fail | fail | herald_noon | windows are opaque gray panels, bodies without seams | yes, two |
+| Trucks | **partly** | fail | partly | partly | ? | ground_close | cab close up now reads as metal and rubber; box bodies very plain | no |
+| Shop windows | **fail** | fail | partly | fail | fail | wall_close, shops_noon | blurred brown blocks lie over the goods; good at night | yes |
+| Rooms | **fail** | fail | ? | fail | fail | bar_night, diner_day | glowing red brick three times too large, slab tables, one person; each room in one light only | yes, two |
+| Props | **fail** | fail | partly | fail | ? | props_close | the same rust confetti on everything | hydrant only |
+| Signs | **partly** | partly | partly | partly | partly | shops_night | neon now has a believable, tight glow; painted signs too clean | yes |
+| Animals | **fail** | fail | ? | ? | ? | horse | the horse's coat shines like clay and its tail is a black strip; no other animal is drawn | no |
+| Effects (steam) | **fail** | fail | partly | partly | ? | street_noon | starts as a solid plug in the road | no |
+| Movement | **?** | ? | ? | ? | ? | none | no film yet, four are asked for | footage list by the movement chat |
+
+## Newer work seen only outside this build
+
+- Faces of the leads (board F4): Nick and Carl direction passes, Teddy back. Hair (board H2b): four of six direction passes, Ostrow and Mayhew back.
+- Integration 867c1bf6: the new ground removes the woven sidewalk, but the sun shines through the buildings on W 23rd
+  ([picture](crops/16_sun_through_buildings.jpg)).
+
+Period references in the repository (`references/catalog.json`, 286 pictures) settle what was there, never how it looks. Nothing in it is
+tagged for clothes, hair, trees, animals or trucks.

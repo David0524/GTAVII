@@ -49,8 +49,16 @@ Object.assign(SPOTS, {
   cal_fifth: { label: 'Fifth Ave, looking south', at: [-29, 1.65, -100], to: [-20, 1, -60], ...NOON },
   cal_broadway: { label: 'Broadway, looking south from the square', at: [-0.5, 1.65, -89.5], to: [22, 1, -40], ...NOON },
   cal_w31: { label: 'W 31st St, side street outside the bake', at: [-120, 1.65, -672.6], to: [-160, 1, -665.5], ...NOON },
+  // views for the best frames of a build: nothing placed by this script, only what the game itself shows
+  best_golden: { label: 'W 23rd St into the low sun', at: [-29, 1.65, -42.4], to: [-75, 3.4, -33], time: '19:15', weather: 'clear' },
+  best_flatiron: { label: 'the Flatiron from the square, morning', at: [6, 1.65, -84], to: [6, 13, -2], time: '10:00', weather: 'clear' },
+  best_park: { label: 'Madison Square under the planes, afternoon', at: [62, 1.65, -92], to: [22, 4.5, -58], time: '16:30', weather: 'clear' },
+  best_rain: { label: 'W 23rd St in the rain', at: [-31, 1.65, -42.2], to: [-75, 3.6, -31], time: '15:00', weather: 'rain' },
+  best_rain_night: { label: 'W 23rd St, rain at night', at: [-92, 1.65, -42.2], to: [-60, 3, -29], time: '22:30', weather: 'rain' },
+  best_dusk: { label: 'Fifth and 23rd at dusk, wet', at: [-29, 1.65, -58], to: [4, 8, -6], time: '20:45', weather: 'rain' },
+  best_shops_night: { label: 'neon on W 23rd St', at: [-88, 1.65, -41.8], to: [-108, 2.6, -45], time: '22:00', weather: 'clear' },
 });
-const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31']);
+const EXTRA = new Set(['cal_fifth', 'cal_broadway', 'cal_w31', ...Object.keys(SPOTS).filter((n) => n.startsWith('best_'))]);
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu, [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
 const [pk, pn] = (opt.part ?? '1/1').split('/').map(Number);
