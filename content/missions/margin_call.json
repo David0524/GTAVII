@@ -84,10 +84,10 @@
       "breakDistanceM": 120,
       "caughtDistanceM": 6,
       "loseNote": "Shake-a-tail: success at 120 m out of sight. Fail ('caught') if they box you in (6 m, car stopped 3 s).",
-      "place": "loc.kallis_furs",
       "safeZones": [
         "W 28th St & 6th Ave"
-      ]
+      ],
+      "place": "loc.kallis_furs"
     },
     {
       "id": "o5",

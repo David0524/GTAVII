@@ -1925,6 +1925,14 @@
     "l4": "char.teddy_arce"
    }
   },
+  "dlg.m01_stray": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
   "dlg.m01_walk_a": {
    "to": {
     "l1": "char.teddy_arce",
