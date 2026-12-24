@@ -5,6 +5,7 @@
 | `npm ci && npx tsx tools/research/lot.ts 859` | One block: tax lots today, every building in the city's records (standing or demolished) with outline, year, height and demolition year, the game buildings on the same ground, filings, landmark records, photograph links. Add lot numbers for only those lots, `--json` for data. The first run loads all records for both areas (about 20 MB, `data/raw/research/`), later runs are offline. |
 | `... lot.ts 859 --photos` | Also fetches the 1980s photographs into `data/raw/research/photos/<block>/`, one at a time. Reference only: never commit them. |
 | `python3 tools/research/sheet.py 859` | Contact sheets of those photographs, to look at. |
+| `npx tsx tools/research/suspects.ts` | The ranked list of invented or doubtful buildings and gaps in both areas: `docs/research/buildings/SUSPECTS.md` and `.csv`. Run `fronts_built.py` first to mark fronts already built on the exteriors branches. |
 
 ## What to know before trusting it
 - **`1974: yes / no / ?` is the records' word only.** Check it against a photograph before calling it a find.
