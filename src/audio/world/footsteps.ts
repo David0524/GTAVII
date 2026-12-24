@@ -63,13 +63,14 @@ export class Footsteps {
 
   /** Procedural steps for the nearest ambient pedestrians. */
   private nP: PedLike[] = new Array(8); private nD = new Float64Array(8);
-  update(dt: number, peds: readonly unknown[] | null) {
+  /** `indoor`: the people inside the room the player is in (the sim's occupants). */
+  update(dt: number, peds: readonly unknown[] | null, indoor?: readonly unknown[]) {
     if (!peds || !this.env.live) return;
     const __p1 = this.env.vm.listener.position, lx = __p1[0], lz = __p1[2];
     const K = this.env.q.name === 'low' ? 2 : this.env.q.name === 'medium' ? 3 : 5;
     // The K nearest walkers, by insertion into fixed scratch arrays (no per-frame allocation: PERF's churn sampling).
     const nP = this.nP, nD = this.nD; let nn = 0;
-    for (const q of peds as PedLike[]) { const d = hyp(q.x - lx, q.z - lz); if (d >= 16 || q.speed <= 0.3) continue;
+    for (let s = 0; s < 2; s++) for (const q of (s ? indoor ?? [] : peds) as PedLike[]) { const d = hyp(q.x - lx, q.z - lz); if (d >= 16 || q.speed <= 0.3 || (s && Math.abs(q.y - __p1[1] + 1.6) > 3)) continue;
       if (nn < K) nn++; else if (d >= nD[K - 1]) continue;
       let i = nn - 1; while (i > 0 && nD[i - 1] > d) { nD[i] = nD[i - 1]; nP[i] = nP[i - 1]; i--; } nD[i] = d; nP[i] = q; }
     for (let k = 0; k < nn; k++) { const p = nP[k];

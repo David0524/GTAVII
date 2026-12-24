@@ -9,7 +9,10 @@
  *     9 values). Rooms here differ mostly in time, which the long-term octave profile (B) can't see.
  *  C. Signatures fire: monitor beeps in the ER, radiator knocks at the Corwin in January (and none in June: the heat is off), the projector/film in the auditorium,
  *     the teletype at the precinct desk, coins at the bank (event counts from the voice log).
- *   npx tsx tools/audio/rooms-check.ts
+ *  E. The story's first rooms (hotel lobby, loft, bars, lunch counter, cafeteria) with nobody in them, at work and full:
+ *     nobody: no talk, no till, no typing, no machines, only the building; people: talk within 12 dB over the empty room's
+ *     tone or more, and a scene line stays clear (index >= 0.6, as mix-check). Clip: shots/audio/story_rooms.ogg.
+ *   npx tsx tools/audio/rooms-check.ts            (PART=E for the last alone)
  * Writes shots/audio/hero_rooms.ogg (5 s of each, in order) to listen to.
  */
 import { createServer } from 'vite';
@@ -42,11 +45,34 @@ const ROOMS: [string, string, RegExp | null][] = [
 ];
 const EVENTS = 'monitor|radiator|pa\\.|teleprinter|vendor\\.change|impact|step\\.|door|phone|ui\\.move|cart|drip|foley|paper|elevator|register|glass';
 let page: Page; let fails = 0; const fail = (m: string) => { fails++; console.log(`  FAIL: ${m}`); };
+const STORY: [string, string, string, number, number][] = [['interior.corwin_lobby', 'sro', 'the Corwin, hotel lobby (M1, M2)', 1, 7], ['interior.feld_loft', 'loft', "Feld's loft (M4)", 8, 2], ['interior.arden_lobby', 'bar', 'the Arden bar (M6)', 2, 14], ['interior.shamrock_rail', 'bar', "the cops' bar (M7)", 2, 16], ['interior.royal_cafeteria', 'diner', 'the cafeteria (M9)', 4, 24], ['interior.herald_lunch_counter', 'diner', 'the lunch counter (M12)', 3, 14]];
+const MADE = /^(register|vendor\.|ui\.|impact\.|glass|keycut|paper|foley|billiard|fence|cart|step\.)/;
+/** Speech over the rest, octave bands weighted as the Speech Intelligibility Index does (mix-check.ts). */
+function speechIndex(sp: Float32Array, rest: Float32Array, sr: number) {
+  const w = Math.round(0.05 * sr), on: number[] = []; let top = 0; for (let i = 0; i + w <= sp.length; i += w) { let e = 0; for (let k = i; k < i + w; k++) e += sp[k] * sp[k]; on.push(e); top = Math.max(top, e); } let idx = 0, tot = 0;
+  for (const [fc, wt] of [[250, 0.0617], [500, 0.1671], [1000, 0.2373], [2000, 0.2648], [4000, 0.2142]]) { const a = new Biquad().set('bp', fc, 1.41, sr), b = new Biquad().set('bp', fc, 1.41, sr); let s = 1e-12, n = 1e-12; for (let i = 0; i < on.length * w; i++) { const x = a.run(sp[i]), y = b.run(rest[i]); if (on[(i / w) | 0] > top * 10 ** -2.5) { s += x * x; n += y * y; } } idx += wt * Math.max(0, Math.min(1, (10 * Math.log10(s / n) + 15) / 30)); tot += wt; }
+  return idx / tot;
+}
+async function storyRooms() {
+  console.log('E. the story\'s first rooms: empty, and with their people (June, home-theatre profile, 24 s)'); const cl: number[] = [], cr: number[] = []; let sr = 48000;
+  const LINE = [{ t: 14, play: "line:char.teddy_arce|It's a job. Name me one other place hiring ex-cops with a file.|dry" }];
+  for (const [id, kind, name, staff, folk] of STORY) {
+    const occ = (s: number, f: number) => [...Array.from({ length: s }, (_, i) => ['staff_x', 4 + (i % 3), -2 + i * 0.9, 0]), ...Array.from({ length: f }, (_, i) => ['public_x', 2 + (i * 1.7) % 7, -4 + (i * 2.3) % 8, i % 6 === 5 ? 1.1 : 0])];
+    const run = async (o: unknown[], only: string) => { const q = await page.evaluate(([i, k, oc, on, ev]) => (window as any).__T74AUDIO.render('side_3am', { seconds: 24, still: true, interior: k, interiorId: i, occupants: oc, only: on, events: ev, clockAt: 1260, date: '1974-06-21', content: true, profile: 'homeTheatre' }), [id, kind, o, only, LINE] as const); const b = Buffer.from(q.pcm, 'base64'), f = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4), n = f.length / 2, l = new Float32Array(n), r = new Float32Array(n); for (let i = 0; i < n; i++) { l[i] = f[2 * i]; r[i] = f[2 * i + 1]; } sr = q.sr; return { l, r, plays: q.plays as Record<string, number> }; };
+    const rest = '^(?!dlg\\.|traffic|bed\\.|siren|horn|em\\.|veh)', none = await run([], rest), full = await run(occ(staff, folk), rest), say = await run(occ(staff, folk), '^dlg\\.');
+    const lv = (x: typeof none) => measure(x.l.slice(3 * sr), x.r.slice(3 * sr), sr).integrated, made = (x: typeof none) => Object.entries(x.plays).filter(([k]) => MADE.test(k)).map(([k, v]) => `${k} ${v}`), c = (x: Float32Array) => x.slice(14 * sr, 20 * sr), idx = speechIndex(c(say.l), c(full.l), sr);
+    console.log(`  ${name.padEnd(34)} empty ${lv(none).toFixed(1)} LUFS, ${staff} staff and ${folk} others ${lv(full).toFixed(1)}; speech index ${idx.toFixed(2)}; people's sounds: ${made(full).join(', ') || 'none'}`);
+    if (made(none).length) fail(`${name}: ${made(none).join(', ')} with nobody there`); if (!(lv(full) > lv(none) + 1)) fail(`${name}: no fuller with people`); if (idx < 0.6) fail(`${name}: speech index ${idx.toFixed(2)}`); if (lv(full) > -22) fail(`${name}: too loud`);
+    const both = await run(occ(staff, folk), '^(?!traffic|bed\\.|siren|horn|em\\.|veh)'); for (let i = 12 * sr; i < 20 * sr; i++) { const g = Math.min(1, (i - 12 * sr) / (0.2 * sr), (20 * sr - i) / (0.2 * sr)); cl.push(both.l[i] * g); cr.push(both.r[i] * g); } for (let i = 0; i < 0.5 * sr; i++) { cl.push(0); cr.push(0); }
+  }
+  const w = join(tmpdir(), 'story_rooms.wav'); writeWav16(w, Float32Array.from(cl), Float32Array.from(cr), sr); mkdirSync('shots/audio', { recursive: true }); spawnSync(ffmpegPath as unknown as string, ['-loglevel', 'error', '-y', '-i', w, '-c:a', 'libopus', '-b:a', '112k', 'shots/audio/story_rooms.ogg']); rmSync(w);
+}
 async function main() {
-  const server = await createServer({ server: { port: 5215, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
-  const b = await chromium.launch(); page = await b.newPage(); await page.goto('http://127.0.0.1:5215/?audio=offline'); await page.waitForFunction(() => (window as any).__T74AUDIO?.ready);
+  const server = await createServer({ server: { port: +(process.env.PORT ?? 5215), host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
+  const b = await chromium.launch(); page = await b.newPage(); await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5215}/?audio=offline`); await page.waitForFunction(() => (window as any).__T74AUDIO?.ready);
   const L: number[] = [], R: number[] = []; let sr = 48000;
-  for (const date of ['1974-01-15', '1974-06-21']) {
+  if (!process.env.PART || process.env.PART.includes('E')) await storyRooms();
+  if (!process.env.PART) for (const date of ['1974-01-15', '1974-06-21']) {
   const rows: { id: string; lvl: number; p: number[]; mod: number[] }[] = []; const summer = date.includes('-06-');
   console.log(`A/C. hero rooms, 20 s each, inside (home-theatre profile), ${date}`);
   for (const [id, kind, sig0] of ROOMS) {

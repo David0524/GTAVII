@@ -1611,6 +1611,29 @@ traffic and walkers are the test's stand-ins, not the game's sim. Clip: `shots/a
 - **Still heard without being seen**, as in any city: far sirens (600 m), planes, a freight train, ship horns, thunder,
   church bells, and birds, whose calls aren't tied to a visible bird.
 
+## Rooms sound like who is in them (24 December)
+
+M1 to M4 play in the Corwin's lobby and 11th floor and in Feld's loft; the bar, the cafeteria and the lunch counter come at
+M6 to M12. Registers, bells, phones and footsteps used to play at a random point round the player every time. Now, in the
+furnished rooms, they come from the sim's occupants: talk is as thick as the people there, sewing machines run only with
+staff at them, a till or a typewriter sounds where a member of staff is, footsteps where someone walks. What belongs to the
+building (radiator, elevator) keeps one place. New recipes for the cops' bar, the cafeteria and Carmen's kitchen.
+
+`rooms-check` part E, June, home theatre, LUFS; clip `shots/audio/story_rooms.ogg` (8 s of each with a line):
+
+| Room | Empty | With its people | Speech index (pass 0.6) |
+|---|---|---|---|
+| Corwin lobby | -38.0 | -36.2 (8) | 1.00 |
+| Feld's loft | -41.0 | -34.8 (10) | 0.99 |
+| Arden bar | -44.0 | -32.1 (16) | 1.00 |
+| Cops' bar | -43.9 | -30.0 (18) | 0.95 |
+| Cafeteria | -40.0 | -33.0 (28) | 1.00 |
+| Lunch counter | -33.6 | -31.7 (17) | 0.99 |
+
+Nobody there means no talk, till, typing or steps. The people here are the test's; in the game they are the sim's, and this
+has not been heard there. Small shops, where the sim doesn't say who is in, keep their sounds at fixed places. Fans and
+machines no longer loop either.
+
 ## Known issues / next
 - Steam vents, crowd umbrellas and awning cover wait for a call from the game (engine requests 28 and 29).
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.

@@ -129,13 +129,13 @@ async function main() {
     // Level comparisons through the uncompressed (home theatre) mix: mobile's 2:1 bus compressor would halve the difference.
     const ho = await render({ ...drive(false), profile: 'homeTheatre' }, 5, '^horn\\.', horn), hi = await render({ ...drive(true), profile: 'homeTheatre' }, 5, '^horn\\.', horn);
     const ue = upperShare(seg(eo.M, eo.sr, 1, 2.8), eo.sr), ui = upperShare(seg(ei.M, ei.sr, 1, 2.8), ei.sr), le = rms(seg(ei.M, ei.sr, 1, 2.8));
-    const hb = (r: { M: Float32Array; sr: number }) => welch(seg(r.M, r.sr, 3.05, 4.3), r.sr, 1000, r.sr / 2);
+    const hb = (r: { M: Float32Array; sr: number }) => welch(seg(r.M, r.sr, 3.05, 4.3), r.sr, 1500, r.sr / 2); // (from 1.5 kHz: the car horn's own peak is at 1.23 kHz, on the edge of the old 1 kHz limit)
     if (process.env.DBG) for (const [lo, h2] of [[200, 500], [500, 1000], [1000, 2000], [2000, 4000], [4000, 8000]]) console.log(`   ${lo}-${h2} Hz: outside ${welch(seg(ho.M, ho.sr, 3.05, 4.3), ho.sr, lo, h2).toFixed(1)}, seat ${welch(seg(hi.M, hi.sr, 3.05, 4.3), hi.sr, lo, h2).toFixed(1)}`);
     const hd = hb(ho) - hb(hi), hl = rms(seg(ho.M, ho.sr, 3.1, 4)) - rms(seg(hi.M, hi.sr, 3.1, 4));
     console.log(`  own engine, energy share above 500 Hz: outside ${ue.toFixed(1)} dB, driver's seat ${ui.toFixed(1)} dB (${(ui - ue).toFixed(1)} dB; level in the seat ${le.toFixed(1)} dB)`);
-    console.log(`  street horn from the seat: ${hl.toFixed(1)} dB quieter overall, ${hd.toFixed(1)} dB quieter above 1 kHz`);
+    console.log(`  street horn from the seat: ${hl.toFixed(1)} dB quieter overall, ${hd.toFixed(1)} dB quieter above 1.5 kHz`);
     if (ui - ue > -6) fail('the firewall should take >= 6 dB off the engine\'s upper share'); if (le < -40) fail('own engine inaudible in the cabin');
-    if (hd < 10 || hl < 4) fail('the body and glass should muffle street sounds (>= 10 dB above 1 kHz, >= 4 dB overall)');
+    if (hd < 10 || hl < 4) fail('the body and glass should muffle street sounds (>= 10 dB above 1.5 kHz, >= 4 dB overall)');
     await render({ drive: { profile: 'v8_small', cabin: true, indicator: [4, 9], keys: [[0, 750, 0.2, 0], [2, 750, 0.2, 0], [3, 2600, 0.8, 6], [6, 1900, 0.5, 13], [7, 1200, 0.05, 11], [9, 900, 0.1, 6]] } }, 10, '.', [], true); // to listen to: a drive from the seat
   }
   if (want('H')) {

@@ -47,7 +47,7 @@ interface Attached {
 }
 /** Driveline for the whine: rear-axle ratio and pinion teeth (period sedan), tyre rolling radius (m). */
 const AXLE = 3.0, PINION_TEETH = 11, TYRE_R = 0.34, SUN_TEETH = 23;
-export interface SimLike { on(type: string, cb: (e: any) => void): void; vehicles: readonly unknown[]; peds: readonly unknown[] }
+export interface SimLike { on(type: string, cb: (e: any) => void): void; vehicles: readonly unknown[]; peds: readonly unknown[]; /** people inside the furnished rooms */ occupants?: readonly { id: number; x: number; y: number; z: number; role?: string; speed: number }[] }
 
 const HORN_FOR: Record<string, string> = { sedan: 'car', hardtop: 'car', wagon: 'car', compact: 'compact', taxi: 'taxi', police: 'car', bus: 'bus', box_truck: 'truck', step_van: 'car', garbage: 'truck' };
 const GEARS = [2.45, 1.45, 1.0];
