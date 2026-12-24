@@ -110,6 +110,6 @@ export function shopAge(c: GenCtx) {
     smokeStain(k, wx, z0 + 0.3, wx, z1 - 0.2, nx, 0, H - 1.3, H - 0.02);
     const a = wx + nx * 0.003, b = wx + nx * 0.005; k.box(Math.min(a, b), 0, z0 + 0.3, Math.max(a, b), 0.12, z1 - 0.2, DIRT, { occlude: false });
   }
-  if (!own) wornLane(k, u.door.t, WALL_T + 0.4, (x0 + x1) / 2, z1 - 1.4, 0.9, 0);
+  if (!own) wornLane(k, u.door.t, WALL_T + 0.4, (x0 + x1) / 2, z1 - 1.4, 0.9, 0, u.kind === 'bar' ? [0.3, 0.24, 0.19] : u.kind === 'diner' ? [0.5, 0.48, 0.44] : undefined);
   k.use(pv);
 }

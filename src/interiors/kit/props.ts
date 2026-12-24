@@ -5,6 +5,7 @@
  * phones, mechanical registers, console TVs, chrome-and-vinyl seating.
  */
 import * as S70 from './seventies';
+import * as GAP from './propsGap';
 import { type Kit, type BoxOpts, type V3, F } from './Kit';
 import { M, Pat, type Mat, tint, hex } from './materials';
 import { seatWear, antimacassar, tableDressing, mismatch, W as WM } from './wear';
@@ -47,12 +48,17 @@ export const toWorld = (f: Frame, x: number, z: number): [number, number] => {
 // ---------------------------------------------------------------- seating
 /** Returns false when the seat is torn off its post (nobody can sit there). */
 export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 0.72): boolean {
-  k.cyl(x, 0, z, 0.2, 0.03, M.chrome, 10);
-  k.cyl(x, 0.03, z, 0.035, h - 0.1, M.chrome, 6, { top: false });
+  const CH = tint(M.chrome, '#8e8b84'), rings = (q: [number, number][], m: Mat, S = 20) => k.loft(q.map(([r, y]) => Array.from({ length: S }, (_, i): V3 => { const a = (i / S) * Math.PI * 2; return [x + Math.cos(a) * r, y, z - Math.sin(a) * r]; })), m, { capEnd: true });
+  if (k.low) { k.cyl(x, 0, z, 0.2, 0.03, M.chrome, 10); k.cyl(x, 0.03, z, 0.035, h - 0.1, M.chrome, 6, { top: false }); }
+  else { rings([[0.205, 0], [0.2, 0.012], [0.15, 0.03], [0.06, 0.05], [0.042, 0.075]], CH, 24); k.cyl(x, 0.07, z, 0.034, h - 0.15, CH, 12, { top: false }); }   // a bell foot, a post
   // derelict/worn: a seat torn off its post; otherwise tape or splits on the vinyl
   const torn = k.wr.chance([0.25, 0.07, 0, 0, 0][k.grade]);
   if (torn) k.cyl(x, h - 0.1, z, 0.06, 0.02, M.steel, 8);
-  else { k.cyl(x, h - 0.08, z, 0.19, 0.08, mismatch(k, seat), 12); seatWear(k, { x, z, yaw: k.wr.range(0, 6.28) }, -0.12, -0.12, 0.12, 0.12, h); }
+  else {
+    const m = mismatch(k, seat);
+    if (k.low) k.cyl(x, h - 0.08, z, 0.19, 0.08, m, 12);
+    else { rings([[0.1, h - 0.1], [0.186, h - 0.086], [0.19, h - 0.05], [0.186, h - 0.044]], CH, 24); rings([[0.183, h - 0.046], [0.193, h - 0.03], [0.188, h - 0.012], [0.165, h - 0.002], [0.12, h]], m, 24); k.cyl(x, h - 0.006, z, 0.121, 0.006, m, 24); }   // a ribbed chrome pan, a stuffed seat
+    seatWear(k, { x, z, yaw: k.wr.range(0, 6.28) }, -0.12, -0.12, 0.12, 0.12, h); }
   k.collider({ c: [x, h / 2, z], h: [0.18, h / 2, 0.18], yaw: 0 });
   return !torn;
 }
@@ -79,18 +85,36 @@ export function chromeChair(k: Kit, f: Frame, seat: Mat = M.vinylRed) {
   k.collider({ c: [f.x, 0.25, f.z], h: [0.22, 0.25, 0.22], yaw: f.yaw, breakable: 'chair' });
 }
 /** Diner/bar booth: two benches facing each other with a table, along local x width w (~1.2). Frame z points along the booth's length. */
+const WOOD_BOOTH = tint(M.woodDark, '#4a3020');
 export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.formicaRed) {
   const w = 1.15;
   for (const side of [-1, 1]) {
     const z0 = side < 0 ? 0 : len - 0.55, z1 = side < 0 ? 0.55 : len;
-    pbox(k, f, -w / 2, 0, z0, w / 2, 0.44, z1, M.woodDark, { collide: 'cover' });
-    pbox(k, f, -w / 2 + 0.02, 0.44, z0 + 0.006, w / 2 - 0.02, 0.5, z1 - 0.006, seat, { faces: F.ALL & ~F.NY });
+    const soft = !k.low, back = side < 0 ? z0 : z1, inn = -side;   // the back's plane, and the way it faces
+    if (soft) {   // a recessed kick, the box in the seat's own vinyl, a stuffed cushion with a rolled front
+      pbox(k, f, -w / 2 + 0.03, 0, z0 + (side > 0 ? 0.06 : 0), w / 2 - 0.03, 0.1, z1 - (side < 0 ? 0.06 : 0), M.black, { occlude: false });
+      pbox(k, f, -w / 2, 0.1, z0, w / 2, 0.36, z1, WOOD_BOOTH, { collide: 'cover' });
+      GAP.bb(k, f, -w / 2 + 0.01, 0.35, side < 0 ? z0 + 0.02 : z0 - 0.02, w / 2 - 0.01, 0.5, side < 0 ? z1 + 0.02 : z1 - 0.02, seat, 0.035);
+    } else {
+      pbox(k, f, -w / 2, 0, z0, w / 2, 0.44, z1, M.woodDark, { collide: 'cover' });
+      pbox(k, f, -w / 2 + 0.02, 0.44, z0 + 0.006, w / 2 - 0.02, 0.5, z1 - 0.006, seat, { faces: F.ALL & ~F.NY });
+    }
     seatWear(k, f, -w / 2 + 0.1, z0 + 0.1, w / 2 - 0.1, z1 - 0.1, 0.5);
     const bz0 = side < 0 ? 0 : len - 0.14, bz1 = side < 0 ? 0.14 : len;
-    pbox(k, f, -w / 2 + 0.004, 0.5, bz0 + (side < 0 ? 0.004 : 0), w / 2 - 0.004, 1.15, bz1 - (side < 0 ? 0 : 0.004), seat, { collide: 'cover', faces: F.ALL & ~F.NY });
-    pbox(k, f, -w / 2, 1.15, bz0 - 0.01, w / 2, 1.2, bz1 + 0.01, M.woodDark, { faces: F.ALL & ~F.NY });
+    if (soft) {   // the wood frame behind, six upright channels of vinyl leaning a little, a rolled top
+      const fz = back + inn * 0.045; pbox(k, f, -w / 2, 0.36, Math.min(back, fz), w / 2, 1.14, Math.max(back, fz), WOOD_BOOTH, { collide: 'cover' });
+      const N = 7, cw = (w - 0.03) / N, wp = (lx: number, y: number, lz: number): V3 => { const [wx, wz] = toWorld(f, lx, lz); return [wx, y, wz]; };
+      for (let q = 0; q < N; q++) { const c0 = -w / 2 + 0.015 + cw * (q + 0.5), ring = (y: number, z: number, d: number) => Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 8); return wp(c0 - Math.cos(a) * cw * 0.5, y, z + inn * Math.sin(a) * d); });
+        const rs = [ring(0.47, back + inn * 0.11, 0.03), ring(0.6, back + inn * 0.1, 0.04), ring(0.95, back + inn * 0.055, 0.045), ring(1.1, back + inn * 0.04, 0.035)]; k.loft(side < 0 ? rs : rs.map((g) => g.reverse()), seat); }
+      k.tube(wp(-w / 2, 1.13, back + inn * 0.05), wp(w / 2, 1.13, back + inn * 0.05), 0.055, seat, 14);
+      for (const lx of [-w / 2 - 0.004, w / 2 - 0.004]) { const a0 = Math.min(back + inn * 0.004, back + inn * 0.12); pbox(k, f, lx, 0.36, a0, lx + 0.008, 1.12, a0 + 0.116, WOOD_BOOTH, { occlude: false }); }
+    } else {
+      pbox(k, f, -w / 2 + 0.004, 0.5, bz0 + (side < 0 ? 0.004 : 0), w / 2 - 0.004, 1.15, bz1 - (side < 0 ? 0 : 0.004), seat, { collide: 'cover', faces: F.ALL & ~F.NY });
+      pbox(k, f, -w / 2, 1.15, bz0 - 0.01, w / 2, 1.2, bz1 + 0.01, M.woodDark, { faces: F.ALL & ~F.NY });
+    }
   }
   pbox(k, f, -w / 2 + 0.05, 0.72, 0.62, w / 2 - 0.05, 0.75, len - 0.62, table, { collide: true });
+  if (!k.low) for (const [x0, z0, x1, z1] of [[-w / 2 + 0.046, 0.616, w / 2 - 0.046, 0.62], [-w / 2 + 0.046, len - 0.62, w / 2 - 0.046, len - 0.616], [-w / 2 + 0.046, 0.62, -w / 2 + 0.05, len - 0.62], [w / 2 - 0.05, 0.62, w / 2 - 0.046, len - 0.62]]) pbox(k, f, x0, 0.717, z0, x1, 0.752, z1, tint(M.chrome, '#9a978e'), { occlude: false });   // ribbed metal edge
   pbox(k, f, -0.04, 0, len / 2 - 0.04, 0.04, 0.72, len / 2 + 0.04, M.chrome, { occlude: false });
   // napkin dispenser, sugar, ketchup
   pbox(k, f, -0.45, 0.75, len / 2 - 0.06, -0.33, 0.88, len / 2 + 0.06, M.chrome);
@@ -152,9 +176,9 @@ export function sofa(k: Kit, f: Frame, len = 2, mat: Mat = M.fabricPlaid) {
 }
 
 // ---------------------------------------------------------------- tables & counters
-export function table(k: Kit, f: Frame, w: number, d: number, top: Mat = M.formicaCream, h = 0.75, legs: Mat = M.chrome) {
+export function table(k: Kit, f: Frame, w: number, d: number, top: Mat = M.formicaCream, h = 0.75, legs: Mat = M.chrome, /** a bar's table: no cloth */ bare = false) {
   pbox(k, f, -w / 2, h - 0.03, -d / 2, w / 2, h, d / 2, top, { collide: 'cover', breakable: 'table' });
-  tableDressing(k, f, w, d, h);
+  if (!bare || k.grade < 3) tableDressing(k, f, w, d, h);
   if (w < 0.9 && d < 0.9 && !k.low) S70.ironPedestal(k, f, h - 0.03, legs);
   else if (w < 0.9 && d < 0.9) { pbox(k, f, -0.035, 0, -0.035, 0.035, h - 0.03, 0.035, legs, { occlude: false }); pbox(k, f, -0.25, 0, -0.25, 0.25, 0.02, 0.25, legs); }
   else for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) pbox(k, f, lx * (w / 2 - 0.06) - 0.025, 0, lz * (d / 2 - 0.06) - 0.025, lx * (w / 2 - 0.06) + 0.025, h - 0.03, lz * (d / 2 - 0.06) + 0.025, legs, { occlude: false });
