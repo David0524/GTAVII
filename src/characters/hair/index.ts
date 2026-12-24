@@ -25,8 +25,8 @@ export function hairSheet(hero: string | undefined): HairSheet | null { return O
 
 const lin = (h: string) => new THREE.Vector3(...([1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }) as [number, number, number]));
 export interface HairOpts { seed: number; skeleton: THREE.Skeleton; bindMatrix: THREE.Matrix4; headJ: number; neckJ: number; press?: (pos: Float32Array) => void }
-/** the haircut at three distances: full, from about 2 m, from about 7 m (metres a pixel covers, so any lens or window works) */
-const DETAIL = [1, 0.13, 0.02], SWITCH = [0.0011, 0.0045];
+/** the haircut at four distances: full, from about 2 m, 7 m and 25 m (metres a pixel covers, so any lens or window works) */
+const DETAIL = [1, 0.13, 0.02, 0.005], SWITCH = [0.0011, 0.0045, 0.016];
 
 function mesh(g: Groom, sc: Scalp, look: HairLook, o: HairOpts): THREE.SkinnedMesh {
   o.press?.(g.position);
@@ -62,8 +62,8 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
   const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hairlod') : null, meshes: THREE.SkinnedMesh[] = [];
   for (const detail of DETAIL) { const g: Groom = yield* groomSteps(sc, st, { seed: o.seed, detail }); yield; const m = mesh(g, sc, look, o); m.visible = !meshes.length; m.name += meshes.length || ''; meshes.push(m); yield; }
   // shadows never come from the close-up hair: the 3 m version casts them, from far off the far one
-  const caster = meshes.slice(1).map((m, i) => { const s = mesh2(m, o); s.name = `hairShadow${i + 1}`; return s; });
-  let level = only ? +only : 0; const show = () => { meshes.forEach((m, i) => { m.visible = i === level; }); caster[0].visible = level < 2; caster[1].visible = level === 2; }; show();
+  const caster = meshes.slice(1, 3).map((m, i) => { const s = mesh2(m, o); s.name = `hairShadow${i + 1}`; return s; });
+  let level = only ? +only : 0; const show = () => { meshes.forEach((m, i) => { m.visible = i === level; }); caster[0].visible = level < 2; caster[1].visible = level >= 2; }; show();
   // the tips trail the head: a damped spring on where the head bone was, in the mesh's own axes
   const bone = o.skeleton.bones[o.headJ], now = new THREE.Vector3(), lag = new THREE.Vector3(), vel = new THREE.Vector3(), f = new THREE.Vector3(), inv = new THREE.Matrix4(), max = (st.sway ?? 0) / 1000; let t0 = -1;
   const view = (renderer: unknown, camera: THREE.Camera) => {
@@ -71,8 +71,8 @@ export function* hairMeshSteps(head: HeadSurface, sheet: HairSheet, o: HairOpts)
     const t = clock(), dt = Math.min(0.05, t - t0); if (dt < 0.002) return;
     now.setFromMatrixPosition(bone.matrixWorld);
     const h = (renderer as { domElement?: HTMLCanvasElement }).domElement?.height || 1080, mpp = (now.distanceTo(f.setFromMatrixPosition(cam.matrixWorld)) * 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / (h * (cam.zoom || 1));
-    if (!only) { const want = mpp < SWITCH[0] ? 0 : mpp < SWITCH[1] ? 1 : 2, edge = SWITCH[Math.min(level, want)]; if (want !== level && Math.abs(mpp - edge) > edge * 0.08) { level = want; show(); } }
-    if (!max || level === 2) { t0 = t; return; }
+    if (!only) { const want = mpp < SWITCH[0] ? 0 : mpp < SWITCH[1] ? 1 : mpp < SWITCH[2] ? 2 : 3, edge = SWITCH[want > level ? want - 1 : want]; if (want !== level && Math.abs(mpp - edge) > edge * 0.08) { level = want; show(); } }
+    if (!max || level >= 2) { t0 = t; return; }
     if (t0 < 0 || t - t0 > 0.4 || lag.distanceTo(now) > 0.5) { lag.copy(now); vel.set(0, 0, 0); }
     else for (let k = 0; k < 2; k++) { const s = dt / 2; f.copy(now).sub(lag).multiplyScalar(420).addScaledVector(vel, -16); vel.addScaledVector(f, s); lag.addScaledVector(vel, s); }
     t0 = t; f.copy(lag).sub(now).multiplyScalar(0.35); const l = f.length(); if (l > max) f.multiplyScalar(max / l);

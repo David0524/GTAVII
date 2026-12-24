@@ -23,21 +23,23 @@ belong to the faces chat (`docs/FACES_PROGRESS.md`), hats and clothes to the fir
 - `groom.ts` grows a style on it: a scalp tone that thins toward the hairline, layers of strand cards along a comb direction,
   root hairs and wisps at the edge, flyaways. Same seed, same hair. `styles.ts` holds the haircuts.
 - `material.ts`: one material, one 1024 atlas (`tools/hair/atlas.py`, our own). Colour, grey, shine and curl are per head.
-- Three distances of one haircut, switched by how much of the head a pixel covers; tips trail the head on a spring.
+- Four distances of one haircut, switched by how much of the head a pixel covers; tips trail the head on a spring.
 - `rocketbox.ts` `bareScalp`: the painted crop goes back to skin, only on heads with grown hair.
 - `?oldhair` leaves the grown hair out (the faces chat's cut, or the old hair where there is none); `?hairlod=0|1|2` holds one distance.
 
-## Cost (triangles; one draw at a time)
-| | close-up | about 3 m | about 10 m |
-|---|---|---|---|
-| Mi-sook, perm | 18,906 | 1,978 | 392 |
-| Delphine, crop | 15,354 | 2,272 | 506 |
-| Nick, combed back | 18,906 | 1,870 | 350 |
-| Ostrow, fringe | 7,320 | 842 | 158 |
+## Cost (triangles; one draw at a time; a shadow pass draws the 3 m version, from 7 m the far one)
+| | close-up | about 3 m | about 10 m | about 30 m |
+|---|---|---|---|---|
+| Teddy, parted | 21,130 | 1,834 | 392 | 66 |
+| Mi-sook, perm | 20,042 | 2,022 | 400 | 66 |
+| Delphine, crop | 17,344 | 2,460 | 554 | 74 |
+| Nick, combed back | 20,358 | 1,870 | 366 | 66 |
+| Ostrow, fringe | 7,934 | 862 | 162 | 26 |
+| Mayhew, comb-over | 14,808 | 1,386 | 328 | 62 |
 
-Building all three takes about 0.05-0.12 s a head here, in slices. The atlas is one WebP download, not yet KTX2.
-Memory, vertex and index data per head, close-up / 3 m / 10 m (KB): Mi-sook 882 / 91 / 16, Delphine 833 / 124 / 24, Nick 900 / 87 / 15,
-Ostrow 455 / 56 / 11 (40 bytes a vertex; about twice that before packing). All three are held at once.
+Vertex and index data (KB, measured): Teddy 842 / 71 / 14 / 2, Mi-sook 778 / 76 / 14 / 2, Delphine 789 / 112 / 22 / 2. 32 bytes a vertex.
+All steps of a head are built together (0.05-0.2 s here, in slices). The atlas is one WebP download, not yet KTX2.
+Positions are 16-bit fractions put back by the bind matrix: whoever reads them (the crowd's bake) must apply `mesh.bindMatrix`.
 
 ## Tools
 - `tools/hair/film.ts`: a 10 s film at play speed, drawn frame by frame on a film clock (`__filmTime`).
@@ -45,7 +47,7 @@ Ostrow 455 / 56 / 11 (40 bytes a vertex; about twice that before packing). All t
 - The boards come from the real game: `tools/faces/rig.ts`.
 
 ## Not done
-- Only the four pilots have grown hair. The other generated heads wear the faces chat's first cuts (`src/characters/face/cuts.ts`) until
+- Only six people have grown hair (the pilots, Teddy, Mayhew). The other generated heads wear the faces chat's first cuts (`src/characters/face/cuts.ts`) until
   theirs is grown; then those scalp cuts and the `cutOn` block in `Character.ts` go. Brows and beards there stay.
 - Hats: hair is pressed under them by the old `pressUnderHat`; not yet checked on a hatted pilot.
 - Ultra's hashed alpha is wired (`setHairHashed`) but not looked at. Movement has not been filmed yet.
