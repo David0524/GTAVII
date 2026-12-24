@@ -22,6 +22,7 @@ export const VIEWS: Record<string, { at: P3; to: P3 }> = {
   sixth_south: { at: [-332, 1.7, -1490], to: [-380, 60, -1425] }, sixth_north: { at: [-332, 1.7, -1600], to: [-380, 60, -1675] }, bway_40: { at: [-528, 1.7, -1500], to: [-487, 50, -1445] }, fifth_42: { at: [-32, 1.7, -1546], to: [8, 50, -1505] }, wing: { at: [-462, 1.7, -1558], to: [-425, 14, -1530] },
   madison_42: { at: [172, 1.7, -1540], to: [90, 50, -1585] },
   sq_up: { at: [-606, 1.7, -1668], to: [-592, 20, -1790] }, sq_state: { at: [-617, 1.7, -1757], to: [-585, 13, -1757] }, sq_down: { at: [-608, 1.7, -1792], to: [-600, 22, -1650] }, sq_west: { at: [-592, 1.7, -1712], to: [-624, 12, -1690] }, sq_long: { at: [-606, 1.7, -1798], to: [-637, 13, -1830] },
+  north_47: { at: [-612, 1.7, -1775], to: [-600, 40, -1950] }, knell_42: { at: [-330, 1.7, -1562], to: [-368, 24, -1530] },
   painted: { at: [-790, 1.7, -1538], to: [-818, 26, -1572] }, painted_far: { at: [-752, 1.7, -1546], to: [-822, 20, -1572] }, knell: { at: [-338, 1.7, -1455], to: [-366, 9, -1475] },
   lion_close: { at: [-46.2, 1.75, -1481.2], to: [-49.6, 4.9, -1484.2] },
   library: { at: [-11, 1.7, -1435], to: [-70, 12, -1468] }, fifth: { at: [-11, 1.7, -1190], to: [-40, 26, -1300] }, terminal: { at: [214, 1.7, -1545], to: [290, 20, -1588] }, commodore: { at: [440, 1.7, -1538], to: [330, 24, -1575] },
@@ -59,6 +60,7 @@ try {
     }
     for (let i = 1; i <= +(process.env.SERIES ?? 0); i++) { await p.waitForTimeout(2500); await p.screenshot({ path: file.replace('.jpg', `_${i}.jpg`), type: 'jpeg', quality: 80, timeout: 300_000 }); } // what moves (signs)
     const load = await p.evaluate(`(() => { const t = window.__T74, i = t.renderer.info.render; const n = { facade: 0, casters: 0, road: 0 }; let draws = 0; t.scene.traverse((o) => { if (!o.isMesh || !o.geometry.index) return; let q = o, v = true, r = ''; while (q) { v = v && q.visible; if (/^exteriors_/.test(q.name || '')) r = q.name; q = q.parent; } if (!v || !r) return; const c = Math.min(o.geometry.index.count, o.geometry.drawRange.count) / 3; if (o.name === 'ext_caster') n.casters += c; else if (r === 'exteriors_road') n.road += c; else { n.facade += c; if (c) draws++; } }); for (const k in n) n[k] = Math.round(n[k]); return JSON.stringify({ calls: i.drawCalls ?? i.calls, tris: i.triangles, ...n, facadeDraws: draws }); })()`);
+    if (process.env.CASTERS) console.log(await p.evaluate(`(() => { const o = {}; window.__T74.scene.traverse((m) => { if (!m.isMesh || !m.castShadow || !m.geometry.index) return; let q = m, v = true, r = ''; while (q) { v = v && q.visible; if (/^exteriors_/.test(q.name)) r = q.name; q = q.parent; } if (!v || !r) return; const g = m.geometry, c = Math.min(g.index.count, g.drawRange.count) / 3; o[r] = (o[r] || 0) + c; }); return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 25).map((e) => e[0].slice(10) + ' ' + Math.round(e[1])).join(', '); })()`));
     console.log(n, time, tier, pose(n).join(','), load, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
 } finally { await b.close(); if (srv) process.kill(-srv.pid!); }
