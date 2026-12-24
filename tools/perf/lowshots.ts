@@ -1,0 +1,17 @@
+/** Same frozen views on Low with different switches, for before/after pictures. npx tsx tools/perf/lowshots.ts --dist=<dist> --out=<dir> --v='name=query;name=query' [--time=13:00] */
+import { chromium } from 'playwright'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { loadTerrain, heightAt } from '../../src/shared/terrain';
+const o = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2]]; })), D = path.resolve(o.dist); fs.mkdirSync(o.out, { recursive: true });
+const TY: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const srv = http.createServer((q, r) => { const f = path.join(D, decodeURIComponent(new URL(q.url!, 'http://x').pathname)), p = f.endsWith('/') ? f + 'index.html' : f; if (!p.startsWith(D) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': TY[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+await new Promise<void>((r) => srv.listen(0, r)); const base = `http://localhost:${(srv.address() as { port: number }).port}`; await loadTerrain(`${base}/data/terrain.bin`);
+// x, z, height above the ground, yaw, pitch: across the avenue, down at the sidewalk, along the street
+const V: [string, number, number, number, number, number][] = [['avenue', -29, -42, 1.7, -98, -6], ['sidewalk', -29, -100, 1.7, 0, -28], ['street', -100, -42, 1.7, -90, -4]];
+for (const v of o.v.split(';')) { const i = v.indexOf('='), name = v.slice(0, i), q = v.slice(i + 1);
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), pg = await b.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); pg.setDefaultTimeout(600_000);
+  await pg.addInitScript('globalThis.__name=(f)=>f;Element.prototype.requestPointerLock=function(){return Promise.resolve()};');
+  const c = (k: number) => [V[k][1], +(heightAt(V[k][1], V[k][2]) + V[k][3]).toFixed(2), V[k][2], V[k][4], V[k][5]];
+  await pg.goto(`${base}/?webgl=1&quality=low&fresh=1&title=0&hud=0&minimap=0&sound=0&seed=1974&autoq=0&adaptive=0&warm=0&timescale=0&peds=0&time=${o.time || '13:00'}&cam=${c(0).join(',')}${q ? '&' + q : ''}`);
+  await pg.waitForFunction('window.__T74 && window.__T74.drawnFrames > 0');
+  for (let k = 0; k < V.length; k++) { await pg.evaluate(async (p) => { const T = (window as any).__T74; T.setCamera(...(p as [])); await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 90000))]); const d = T.drawnFrames; await new Promise<void>((r) => { const t = () => (T.drawnFrames > d + 8 ? r() : requestAnimationFrame(t)); t(); }); }, c(k) as any); await pg.screenshot({ path: path.join(o.out, `${V[k][0]}-${name}.png`) }); console.log(V[k][0], name); }
+  await b.close(); }
+process.exit(0);
