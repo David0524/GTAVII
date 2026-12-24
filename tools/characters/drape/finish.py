@@ -25,8 +25,8 @@ def smooth(v, tri, ids, it):
     e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(v),) * 2).tocsr(); d = np.asarray(A.sum(1)).ravel()[:, None] + 1e-9
     for _ in range(it): v = together(0.5 * v + 0.5 * (A @ v) / d, ids)
     return v
-def reduce(tmp, x, nrm, tri, target, weight=0.02):
-    f = f'{tmp}/dec.json'; json.dump(dict(pos=np.round(x, 6).ravel().tolist(), attr=np.round(nrm, 4).ravel().tolist(), idx=tri.ravel().tolist(), target=target, weight=weight), open(f, 'w'))
+def reduce(tmp, x, nrm, tri, target, weight=0.02, lock=None):
+    f = f'{tmp}/dec.json'; json.dump(dict(pos=np.round(x, 6).ravel().tolist(), attr=np.round(nrm, 4).ravel().tolist(), idx=tri.ravel().tolist(), target=target, weight=weight, **(dict(lock=np.asarray(lock).astype(int).tolist()) if lock is not None else {})), open(f, 'w'))
     print(subprocess.check_output(['npx', 'tsx', f'{ROOT}/tools/characters/drape/decimate.ts', f], cwd=ROOT).decode().strip()); return np.array(json.load(open(f + '.out.json'))['idx']).reshape(-1, 3)
 def closest(P, tri, q, k=24):
     """nearest triangle and barycentric place of each q"""

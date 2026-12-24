@@ -14,7 +14,11 @@ t_, b_, _ = closest(kidle, kt, x); a_ = 1 - sm((x[:, 1] - top) / 0.03)[:, None];
 sj, sw = top4(w)
 # ---- what shows: the tails end a hand below the waistband ----
 tri = tri if OUT else tri[(x[tri][:, :, 1].max(1) > top - 0.03) | (panel[tri[:, 0]] > 2)]; nrm = seam_normals(x, tri, ids); nrm = unit(smooth(nrm, tri, ids, 2))
-lowT = reduce(tmp, x, nrm, tri, target); used = np.unique(lowT); re = np.full(len(x), -1); re[used] = np.arange(len(used)); L = dict(x=x[used], tri=re[lowT], src=used); L['ids'] = np.unique(ids[used], return_inverse=True)[1]; L['n'] = seam_normals(L['x'], L['tri'], L['ids'])
+lock = None
+if STY != 'khaki': # (the foot of the neck opening keeps its points: reduced, it gaped into a dark hole)
+    lock = np.zeros(len(x)); ye = float(z['nd']) - float(z['opening'])
+    if float(z['opening']) > 0: m_ = np.concatenate([E['e0_mid'], E['e1_mid']]); lock[m_[(abs(flat[m_][:, 1] - ye) < 0.02)]] = 1
+lowT = reduce(tmp, x, nrm, tri, target, lock=lock); used = np.unique(lowT); re = np.full(len(x), -1); re[used] = np.arange(len(used)); L = dict(x=x[used], tri=re[lowT], src=used); L['ids'] = np.unique(ids[used], return_inverse=True)[1]; L['n'] = seam_normals(L['x'], L['tri'], L['ids'])
 Ps, Ns = samples(L['x'], L['tri'], L['n'], 0.004); kd = cKDTree(Ps); Pb, Nb = samples(body, o.tri, vnormals(body, o.tri), 0.004); kb = cKDTree(Pb)
 def above(p, c, only=True):
     """moved out to c over the cloth"""
@@ -46,7 +50,7 @@ for k in (3, 4):
 # ---- the collar ----
 loop = np.concatenate([E['e0_neck'], E['e2_neck'][::-1][1:], E['e2_neck2'][::-1][1:], E['e1_neck'][1:]]); ls = np.r_[0, np.cumsum(np.linalg.norm(np.diff(x[loop], axis=0), axis=1))]; NS = 33; s = np.linspace(0, ls[-1], NS); at = lambda a: np.stack([np.interp(s, ls, a[loop][:, k]) for k in range(3)], 1)
 N0 = at(x); Nn = unit(at(nrm)); c0 = N0.mean(0); tg = unit(np.gradient(N0, axis=0)); D = unit(np.cross(tg, Nn)); D *= np.sign((D * (N0 - c0)).sum(1))[:, None]; q = np.minimum(s, ls[-1] - s) / (ls[-1] / 2); away = tg * np.where(s < ls[-1] / 2, 1, -1)[:, None]
-stand = 0.027 + 0.007 * sm(q / 0.4) if CLOSED else (0.010 + 0.016 * sm(q / 0.55) if STY == 'polo' else 0.014 + 0.019 * sm(q / 0.55)); up = unit(np.array([0, 1., 0]) - D * [1, 0, 1] * 0.1); Tp = N0 + up * stand[:, None]; Tp = offskin(Tp, 0.006, 0.013); Tp[1:-1] = (Tp[:-2] + 2 * Tp[1:-1] + Tp[2:]) / 4
+q_st = q; stand = 0.027 + 0.007 * sm(q / 0.4) if CLOSED else (0.010 + 0.016 * sm(q / 0.55) if STY == 'polo' else 0.014 + 0.019 * sm(q / 0.55)); up = unit(np.array([0, 1., 0]) - D * [1, 0, 1] * 0.1); Tp = N0 + up * stand[:, None]; Tp = offskin(Tp, 0.006, 0.013); Tp[1:-1] = (Tp[:-2] + 2 * Tp[1:-1] + Tp[2:]) / 4
 fall = 0.010 + 0.088 * (1 - sm(q / 0.60)) if CLOSED else 0.012 + 0.058 * (1 - sm(q / 0.6)) if STY == 'polo' else 0.013 + 0.09 * (1 - sm(q / 0.62)); sp = (0.55 if CLOSED else 0.8) * np.clip(1 - q / 0.4, 0, 1); O = N0 + unit(D + away * sp[:, None]) * fall[:, None]
 for _ in range(3): O = above(O, 0.0045, False); O[1:-1] = (O[:-2] + 2 * O[1:-1] + O[2:]) / 4
 O = above(O, 0.004); outw = unit((O - Tp) * [1, 0, 1]); F0 = Tp + up * 0.003 + outw * 0.004
@@ -179,6 +183,9 @@ UV = np.concatenate([p['uvp'] for p in parts]) / [2048, 2048] + [0, 0.5]
 parts.append(dict(rest=unskin(idle, kp, kj, kw / 255.), tri=kt2, sj=kj, sw=kw, slot=LEGS['slot'], fab=LEGS['fab'], piece=1, role=0, hung=1, vcol=LEGS['vcol'])); UV = np.concatenate([UV, LEGS['uv']])
 g = o.meta['gmeta']; slum = list(g['slotLum']); slum[1] = lum(hexc(BASEC)); slum += [0.5] * (7 - len(slum)); slum[6] = lum(hexc(BASEC)) if STY != 'khaki' else 0.5; meta = dict(id=KIT, kind='mh', source='own cut and drape (tools/characters/drape), trousers toigo_male_suit_tie_and_jacket', licence=g['licence'].replace('CC0 (Namuhekam: namuhekam_male_polo_shirt); ', ''), tex=2048, maps=['c', 'n', 'r'], joints={}, slotLum=slum, pairs=[p[:2] for p in g['scales'][0]])
 # the skin under it: well inside the cloth's edges
-openv = np.concatenate([loop] + [E[k] for k in ('e3_cuff', 'e4_cuff')] + [E['e0_mid'][flat[E['e0_mid']][:, 1] > float(z['nd']) - float(z['opening']) - 0.01]]); u = o.used; de = cKDTree(sewn[openv]).query(bodyS[u])[0]; dc, ic = cKDTree(sewn).query(bodyS[u]); dn = cKDTree(sewn[loop]).query(sewn)[0][ic]; do = cKDTree(sewn[openv[len(loop):]]).query(sewn)[0][ic]; inn = (dc < 0.06) & (do > 0.022) & (dn > 0.018); oh = np.fromfile(f'{d}/kit_hide.u16', 'u2'); oh = oh[o.pos[oh][:, 1] < top - 0.04]
+openv = np.concatenate([loop] + [E[k] for k in ('e3_cuff', 'e4_cuff')] + [E['e0_mid'][flat[E['e0_mid']][:, 1] > float(z['nd']) - float(z['opening']) - 0.01]]); u = o.used; de = cKDTree(sewn[openv]).query(bodyS[u])[0]; dc, ic = cKDTree(sewn).query(bodyS[u]); dn = cKDTree(sewn[loop]).query(sewn)[0][ic]; do = cKDTree(sewn[openv[len(loop):]]).query(sewn)[0][ic]; inn = (dc < 0.06) & (do > (0.022 if STY == 'khaki' else 0.036)) & (dn > (0.018 if STY == 'khaki' else 0.008)); 
+if STY not in ('khaki', 'tee'): # (inside a standing collar nobody sees the neck: on a thicker one it came through)
+    ds, is_ = cKDTree(Tp).query(body[u]); inn |= (ds < 0.05) & (body[u][:, 1] < Tp[is_][:, 1] - 0.012) & (CLOSED | (q_st[is_] > 0.45))
+oh = np.fromfile(f'{d}/kit_hide.u16', 'u2'); oh = oh[o.pos[oh][:, 1] < top - 0.04]
 wr = abs(o.pos[oh][:, 0]) < 0.35; write_kit(tmp, o, meta, parts, UV, np.concatenate([u[inn], oh[wr]])); print('shirt', STY, len(parts[0]['tri']), 'extras', [len(p['tri']) for p in parts[1:]])
 np.savez(f'{tmp}/look.npz', x=np.concatenate([p['x'] for p in parts[:-1]]), tri=np.concatenate([p['tri'] + b for p, b in zip(parts[:-1], np.cumsum([0] + [len(p['x']) for p in parts[:-2]]))]), top=top)

@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 BASE = dict(sleeve='short', opening=0.105, nx=0.078, nd=-0.085, tuck=True, chest=0.12, waist=0.11, bend=1e-3, bw=0.181, hw=0.156, sl=0.235, hemdrop=0.17)
 STYLES = dict(khaki={}, tie=dict(opening=0.0, nx=0.071, nd=-0.068), long=dict(sleeve='long', opening=0.095), longtie=dict(sleeve='long', opening=0.0, nx=0.071, nd=-0.068), rolled=dict(sleeve='rolled', opening=0.105, chest=0.14, waist=0.13),
               out=dict(tuck=False, chest=0.13, waist=0.16, bend=1.5e-3, hemdrop=0.17), polo=dict(opening=0.125, nd=-0.078, tuck=False, chest=0.115, waist=0.14, bend=3e-3, hw=0.15, sl=0.225, hemdrop=0.15), tee=dict(opening=0.0, nx=0.082, nd=-0.075, tuck=False, chest=0.115, waist=0.13, bend=4e-3, hw=0.152, sl=0.215, hemdrop=0.15))
-ST = {**BASE, **STYLES[sys.argv[4] if len(sys.argv) > 4 else 'khaki']}; LONG = ST['sleeve'] != 'short'
+STY = sys.argv[4] if len(sys.argv) > 4 else 'khaki'; ST = {**BASE, **STYLES[STY]}; LONG = ST['sleeve'] != 'short'
 d, out = sys.argv[1], sys.argv[2]; h = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else 0.01; o = Lead(d); J, ji = o.J, o.ji
 arm = np.isin(o.sj, [ji[n] for n in ji if any(s in n for s in ('arm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]); aw = (arm * o.sw).sum(1)
 from scipy.spatial import ConvexHull
@@ -84,17 +84,18 @@ hemy = H - sl; stiff[(panel > 2) & (flat[:, 1] < hemy + (0.06 if LONG else 0.022
 if not ST['tuck']: stiff[(panel < 3) & (flat[:, 1] < hem + 0.022)] = 1e-4
 c = Cloth(flat, tri, panel, x0, bend=stiff, thick=0.0035 if h > 0.007 else 0.003); c.seams(S)
 bn = lambda M: (lambda p: samples(p, o.tri, vnormals(p, o.tri)))(skin(M, o.pos, o.sj, o.sw))
-if LONG or not ST['tuck']: # (the same points in every pose; worn out, the trousers and their waistband lie under it)
+if STY != 'khaki': # (the same points in every pose; worn out, the trousers and their waistband lie under it)
     kt_ = o.ktri[(o.kslot[o.ktri[:, 0]] == 2) & (abs(o.kpos[o.ktri[:, 0], 0]) < 0.4)] if not ST['tuck'] else None
+    if kt_ is not None: q_ = skin(idle, o.kpos, o.ksj, o.ksw); P_, N_ = samples(q_, kt_, vnormals(q_, kt_), k=2); c_ = P_.mean(0); r_ = (P_ - c_) * [1, 0, 1]; r_ /= np.linalg.norm(r_, axis=1, keepdims=True); kok_ = (P_[:, 1] < BELT - 0.004) & ((N_ * r_).sum(1) > 0.4) # (not the waistband's own edge: it stuck out as a knob at the navel)
     def bn(M):
         p = skin(M, o.pos, o.sj, o.sw); A = samples(p, o.tri, vnormals(p, o.tri), k=3)
         if kt_ is None: return A
-        q = skin(M, o.kpos, o.ksj, o.ksw); B_ = samples(q, kt_, vnormals(q, kt_), k=2); return np.concatenate([A[0], B_[0]]), np.concatenate([A[1], B_[1]])
+        q = skin(M, o.kpos, o.ksj, o.ksw); B_ = samples(q, kt_, vnormals(q, kt_), k=2); B_ = (B_[0][kok_], B_[1][kok_]); return np.concatenate([A[0], B_[0]]), np.concatenate([A[1], B_[1]])
 Ps, Ns = bn(start); t0 = time.time(); clear = 0.004
 c.run(1.3, lambda t: (Ps, Ns, clear), g=-1.0, sew=1.4, selfc=False, damp=6, log='sew')
 c.run(0.5, lambda t: (Ps, Ns, clear), g=-4, damp=5, log='rest')
 sewn = c.x.copy(); ease = lambda t: t * t * (3 - 2 * t)
-if not LONG: c.run(1.4, lambda t: (*bn(o.between(start, idle, ease(t))), clear), g=-6, damp=4, log='arms')
+if STY == 'khaki': c.run(1.4, lambda t: (*bn(o.between(start, idle, ease(t))), clear), g=-6, damp=4, log='arms')
 else: # (carried with the arms, as in jacket.py)
     near = o.used[cKDTree(skin(start, o.pos, o.sj, o.sw)[o.used]).query(c.x, k=6)[1]]; cw_ = np.zeros((len(c.x), len(J)))
     for a in range(6):
@@ -113,4 +114,4 @@ if ST['tuck']:
 hc = 0.0015 if ST['tuck'] else 0.003
 c.run(1.2, lambda t: (Pi, Ni, hc), damp=3, log='hang'); c.run(0.5, lambda t: (Pi, Ni, hc), damp=12, log='still')
 print('seconds', round(time.time() - t0))
-np.savez(out, x=c.x, sewn=sewn, start=start, nd=F['neck'][0][1], nx=nx, x0=x0, flat=flat, tri=tri, panel=panel, seams=np.array(S), top=top, belt=belt, h=h, H=H, sl=sl, hemy=hemy, opening=opening, style=sys.argv[4] if len(sys.argv) > 4 else 'khaki', hem=hem, sx=sx, sy=sy, hps=hps, **{f'e{i}_{k}': v for i, e in enumerate(E) for k, v in e.items()})
+np.savez(out, x=c.x, sewn=sewn, start=start, nd=F['neck'][0][1], nx=nx, x0=x0, flat=flat, tri=tri, panel=panel, seams=np.array(S), top=top, belt=belt, h=h, H=H, sl=sl, hemy=hemy, opening=opening, style=STY, hem=hem, sx=sx, sy=sy, hps=hps, **{f'e{i}_{k}': v for i, e in enumerate(E) for k, v in e.items()})

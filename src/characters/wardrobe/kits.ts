@@ -38,6 +38,8 @@ export function uniformKit(o: Outfit, sex: number): KitChoice | null {
 /** Kits draped as cloth (tools/characters/drape): one hanging fits every build (the kit is bound to the body it is worn on). Null: none for this outfit yet. ?olddrape */
 export function hungKit(o: Outfit, sex: number): KitChoice | null {
   if (typeof location !== 'undefined' && location.search.includes('olddrape')) return null;
+  // ?hungkit=<id>: that kit on every man (to see one hanging on many builds)
+  const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hungkit') : null; if (want && sex >= 0.5) return { id: want, keep: [], style: { flare: o.bottom.flare } };
   const style = { flare: o.bottom.flare }, kit = (id: string): KitChoice => ({ id, keep: [], style });
   if (sex >= 0.5 && !o.uniform && !o.outer && (o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans')) {
     const s = o.top.sleeve, k = o.top.kind;
