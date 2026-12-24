@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { decodeIndex, type WireIndex } from '../src/interiors/indexFormat';
 import { HERO_PLACEMENT } from '../src/interiors/gen/heroes/index';
 import { SLICE, sliceUnit, STORY_BAY_UNITS } from '../src/interiors/slice';
+import liveBays from '../src/interiors/liveBays.json';
 import { readChunk } from '../src/shared/chunkFormat';
 import { edgeOpenings, setOpeningsIndex } from '../src/world/openings';
 
@@ -36,9 +37,9 @@ function near(name: string, x: number, z: number) {
 /** farther than 24 m from the centreline: the terminal behind its viaduct, the tower beside the arena behind its plaza */
 const SETBACK: Record<string, number> = { 'interior.grand_central_concourse': 36, 'interior.garden_lobby': 28 };
 
-for (const [id, p] of Object.entries(HERO_PLACEMENT)) if (p.building !== undefined) test(`${id} is pinned to the right building`, () => {
+for (const [id, p] of Object.entries(HERO_PLACEMENT)) if (p.building !== undefined) test(`${id} is pinned to the right building`, (t) => {
   assert.ok(p.block, `${id}: a pinned building needs its block (street, cross street, cross street)`);
-  const b = idx.buildings.find((q) => q.units.some((u) => u.id === id)); assert.ok(b, `${id} is not in the index`);
+  const b = idx.buildings.find((q) => q.units.some((u) => u.id === id)); if (!b && HERO_PLACEMENT[id].withFronts && !Object.keys(liveBays).length) return t.skip('comes with the fronts'); assert.ok(b, `${id} is not in the index`);
   assert.equal(b!.id, p.building);
   const u = b!.units.find((q) => q.id === id)!, x = u.ox + u.ux * u.door.t, z = u.oz + u.uz * u.door.t;
   const [on, a, c] = p.block!, f = near(on, x, z), A = near(a, x, z), C = near(c, x, z);
