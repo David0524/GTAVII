@@ -965,7 +965,11 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
     v.fareT -= dt;
     if (v.fareT < 0 && v.stopLink < 0 && L.kind === LinkKind.Lane && len - v.s > 45) {
       const lane0 = net.groups.get(L.group)![0];
-      if (net.g.links[lane0].flags & LinkFlag.RightKerbRoom) { v.stopLink = lane0; v.stopAt = clearKerb(S, v, lane0, Math.min(net.len[lane0] - 15, v.s * (net.len[lane0] / len) + 25), 1, v.s * (net.len[lane0] / len) + 12); v.stopKind = 'dropoff'; }
+      if (net.g.links[lane0].flags & LinkFlag.RightKerbRoom) {
+        const k = net.len[lane0] / len, at = clearKerb(S, v, lane0, Math.min(net.len[lane0] - 15, v.s * k + 25), 1, v.s * k + 12, 70), h2 = v.len / 2;
+        // ("anywhere here": parked solid, he looks again a bit farther on, and lets them out beside the parked cars only when they've had enough)
+        if (v.fareT < -75 || !S.parked?.occupied(lane0, at - h2 - 4.5, at + h2 + 1.1, 1)) { v.stopLink = lane0; v.stopAt = at; v.stopKind = 'dropoff'; }
+      }
     }
   }
   // cab: answer hails on this block, or on a block it can turn or continue into (cabbies cruise for fares)
@@ -1055,9 +1059,10 @@ function pullIn(S: SimCore, v: Vehicle, L: Link) {
   v.latTarget = v.kerb * (clear ? kerbLatOf(S, v, L) : Math.max(0, (L.width - v.wid) / 2 - (v.kind === 'cab' ? 0.5 : 0.1))); // (a cab leaves room for its door)
 }
 /** a cabbie looks for a free piece of kerb a few steps from where the fare stands, rather than stopping in the lane beside parked cars: that spot, or `p` itself when it's parked solid */
-function clearKerb(S: SimCore, v: Vehicle, lane: number, p: number, side: 1 | -1, lo: number): number {
+function clearKerb(S: SimCore, v: Vehicle, lane: number, p: number, side: 1 | -1, lo: number, far = 22): number {
   if (!S.parked) return p; const hi = S.net.len[lane] - 6, half = v.len / 2 + 1.1;
-  for (let k = 0; k <= 22; k++) { const q = p + (k & 1 ? (k + 1) / 2 : -k / 2) * 1; if (q < lo || q > hi) continue; if (!S.parked.occupied(lane, q - half, q + half, side)) return q; }
+  // (room to swing in behind it first: with a parked car close behind the place he ends up standing out beside it)
+  for (const run of [4.5, 0]) for (let k = 0; k <= far; k++) { const q = p + (k & 1 ? (k + 1) / 2 : -k / 2) * 1; if (q < lo || q > hi) continue; if (!S.parked.occupied(lane, q - half - run, q + half, side)) return q; }
   return p;
 }
 /** stop for hail h from lane group grp, if there's kerb room ahead: claims it */
@@ -1411,7 +1416,7 @@ function contact(S: SimCore, v: Vehicle, a: SimCore['actors'][number], cooldown:
     honk(S, v, 'collision', 1);
   } else if (rel > 5) {
     S.emit('nearMiss', { vehicle: v.id, actor: a.id, x: v.x, z: v.z, speed: rel }); cooldown.set(key, S.t + 3);
-    honk(S, v, 'nearMiss', 1);
+    if ((cooldown.get(key + 'h') ?? -1) <= S.t) { cooldown.set(key + 'h', S.t + 12); honk(S, v, 'nearMiss', 1); } // (one blast for the same one, not one every three seconds)
   }
 }
 

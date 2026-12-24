@@ -204,7 +204,8 @@ export class Memory {
       const rep = this.reputation(p.x, p.z).score;
       const grudge = this.grudgeOf(p);
       let context = '', mood = '', shove = false;
-      if (grudge === 3) { context = 'last_straw'; mood = 'furious'; shove = true; p.greetCd = S.t + 20; }
+      if (grudge === 3 && p.memKind === 'assault' && p.nerve < 0.5) { context = 'fear'; mood = 'scared'; S.react?.run(p, pl.x, pl.z, 3, 5); } // (they've been hit: no coming back for more. Only insulted: they shove, as before)
+      else if (grudge === 3) { context = 'last_straw'; mood = 'furious'; shove = true; p.greetCd = S.t + 20; }
       else if (grudge === 2) { context = 'antagonize'; mood = 'angry'; }
       else if (grudge === 1) { context = 'greet_known'; mood = 'cold'; }
       else if (p.forgive) { context = 'forgiven'; mood = 'grudging'; }
