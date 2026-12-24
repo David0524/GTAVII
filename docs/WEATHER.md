@@ -56,6 +56,19 @@ whatever is overhead: a point is out of the rain where `roofAt(p.xz) > p.y + 0.3
 
 Never tint, only darken. People and cars dry in a few minutes, not the street's fifteen: ease your own copy down faster.
 
+## What the weather does by itself
+
+`src/world/climate.ts` plays the real summer of 1974 over New York, hour by hour, from NOAA's record (`summer1974.json`, 10 KB, made by
+`tools/weather/climate.py`). It sets `worldClock.weather` and how hard it rains; the rest follows. The hour of a change is the record's, the minute is
+ours (within 20); the deck closes at least 20 to 40 minutes before rain. Skies fade into each other (`HdriSky.ease`, about 25 s a picture), the deck over
+some 40 s, cloud shadows in between. After a jump of the clock the streets are as wet as the six hours before left them (`wetAt`).
+- **New game:** the opening's clear sky until 21:45, then the day's own. No rain in the first real hour.
+- **Missions:** a running mission's `requires.weather` is an order (its first entry, if the day's own is not in the list); afterwards the day's comes back.
+- **Anybody else** who sets `worldClock.weather` keeps it for three game hours.
+- **The paper** prints `forecast(date)`.
+- `?weather=` pins it as before, `?climate=0` switches it off. Dates outside June 15 to September 9 live through the story's summer again.
+- Pictures on given dates, with the clock running or not: `tools/weather/summer.ts`.
+
 ## Street steam, haze and clouds
 **Steam** (`src/render/Steam.ts`, list in `src/world/steamVents.ts`): Con Edison manholes and orange and white chimney stacks. One pass,
 only while a vent is in view, marched through each plume at reduced size and stopped at the scene's depth, so it is soft where it meets
