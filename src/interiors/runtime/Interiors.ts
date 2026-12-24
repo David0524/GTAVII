@@ -565,6 +565,7 @@ export class Interiors {
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.ux, 0, f.uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.nx, 0, f.nz)).setPosition(f.ox, f.oy, f.oz);
     const group = new THREE.Group(); group.name = `interior_${id}`; group.matrixAutoUpdate = false; group.matrix.copy(m); group.matrixWorldNeedsUpdate = true;
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
+    if (built.tv) { const t = built.tv, p = new THREE.Vector3(t[0], t[1], t[2]).applyMatrix4(m); look.tv = new THREE.Vector4(p.x, p.y, p.z, 1); look.tvDir = new THREE.Vector3(t[3], 0, t[4]).transformDirection(m); }
     const scrLook = screenLook(look);   // screen-lit cells: the window channel carries the switched screen spill
     let modelsLoading = !!(this.opts.propModels && built.models?.length); const hold = () => modelsLoading;   // keep CPU arrays until the prop models have read the cell meshes
     const sunMat = built.cells.some((c) => c.sun) ? (this.sunMat ??= createSunMaterial()) : null;   // shared: the furniture boxes ride on each sun mesh (userData.sunBoxes)

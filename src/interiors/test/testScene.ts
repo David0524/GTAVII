@@ -148,6 +148,7 @@ export async function runInteriorsTest() {
       if (look.lampPower === 0.35 && built.cells[0]?.lampShut) look.lampPower = built.cells[0].lampShut;   // as the runtime: lamps left on in a shut shop
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
+      if (built.tv) { look.tv = new THREE.Vector4(built.tv[0], built.tv[1], built.tv[2], 1); look.tvDir = new THREE.Vector3(built.tv[3], 0, built.tv[4]).normalize(); }
       if (isTraced(built.cells)) windowLight(look.window, day, true);
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;

@@ -177,6 +177,8 @@ export class Kit {
   readonly stealth: StealthOut = { posts: [], patrols: [], zones: [] };
   /** haze density for BuiltInterior.haze (bars, boiler rooms, lofts with lint) */
   haze = 0;
+  /** a television that is on: its screen's middle and where it faces (local x, y, z, nx, nz) */
+  tv: [number, number, number, number, number] | null = null;
   /** record lightmap charts on every tier (BuildRequest.charts) */
   charts = false;
   readonly models: ModelOut[] = [];

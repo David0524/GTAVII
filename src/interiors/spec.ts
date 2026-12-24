@@ -203,6 +203,8 @@ export interface BuiltInterior {
   volume: number; reverb: string;
   /** smoke/dust haze density per metre of view distance (0 = clear); the material fogs toward a lamp-lit haze colour */
   haze?: number;
+  /** a television that is on: the middle of its screen and where it faces (local x, y, z, nx, nz); it lights the room in time with its picture (High and Ultra) */
+  tv?: [number, number, number, number, number] | null;
   /** local AABB of everything */
   box: [number, number, number, number, number, number];
   stats: { verts: number; tris: number; genMs: number; bakeMs: number; cells: number; /** prop primitives per cell (art-pass density metric) */ props?: number[] };
