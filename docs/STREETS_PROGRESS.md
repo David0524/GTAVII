@@ -27,3 +27,26 @@ draws, signals 12, lamps 11 to 14, ground 18 to 21.
 3. Lamp, signal and sign poles with three distance steps. Roof tanks.
 4. Furniture: right models and places, few draws, collision agreed with sim.
 5. Madison Square finished first, then W 31st, then the rest of the map. Bryant Park's benches and lamps after that.
+
+## How it is built
+
+- **Ground material** (`src/render/GroundMaterial.ts`, `groundDetail.ts`): one array of six 1K layers (asphalt open and tight, concrete, Belgian
+  block, cracks and spots, noise) instead of three arrays and four computed noises. Slow parts are filtered out of the photographs, two turned
+  copies are mixed by noise, so nothing repeats visibly. Lanes, gutters, oil and flags come from the street map (`WetMap` in `wetness.ts`: kerb
+  distance, height, street angle, lane width), which now also runs while dry.
+- **Street dressing** (`src/world/streets/dressing.ts`, drawn by `streetDecals.ts`): built in the chunk worker. Curbstones with a 17 cm top, worn nose,
+  chips and a 15 cm face; covers, basins, caps, patches, cable cuts, tar, potholes, oil; cellar doors, vault lights, subway gratings, coal chutes, door
+  stains. Two draws a chunk within 90 m. Keeps clear of doors, furniture, trees and steam vents' own covers. `?dress=0` turns it off.
+- **Poles** (`src/world/streets/poleKit.ts`, `poleSet.ts`): lamp, signal, pedestrian signal and name-sign poles in three distance steps, one material.
+- **Furniture**: near models are exteriors' kits; the far step is one folded draw a type without a shadow. `tools/streets/furniture.ts` puts pieces that
+  stand in the road or a wall back on the sidewalk; run it after `tools/pipeline/build.ts`.
+- **Roof tanks** (`src/world/streets/waterTank.ts`): 9 to 14 ft across, by the floor area they serve.
+
+## Measured
+
+Drawn reflectance, dry (`tools/streets/albedo.ts`, six spots): asphalt 8.6 to 10.3%, sidewalk 26.9 to 30.6%, red/blue 1.05 to 1.09.
+
+## Tools
+
+`tools/streets/shots.ts` real game pictures (WebGL2, `--gpu` WebGPU) · `lab-shot.ts` a look at the ground in seconds, not a game picture · `albedo.ts`
+reflectance · `furniture.ts` placement · `groundTextures.py`, `coverArt.py` the textures (then `tools/textures/ktx2.ts`).
