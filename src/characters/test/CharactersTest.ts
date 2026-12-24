@@ -559,7 +559,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     // present=1: both hands up in front of the chest (how a cutscene shows a prop)
     qp.get('props')?.split(',').forEach((s) => { const [i, rest] = s.split(':'); const [id, bone] = rest.split('@'); chars[+i]?.attachProp(id as never, bone || undefined); });
   } else {
-    const page = num('page', 0), per = num('n', 10), seed0 = num('seed', 1974);
+    // &who=<seed>:<archetype>:<head id or ->,...: these people, as the near ring builds them (the look at everyone of the crowd's set)
+    const who = qp.get('who')?.split(',').map((w) => w.split(':')); if (who) for (const [sd, arch, hd] of who) { const asset = hd && hd !== '-' && factory.heads ? await factory.heads.load(hd) : null; chars.push(factory.spawn(world, { seed: +sd, archetype: arch, ...(asset ? { overrides: { rbHead: asset, headTint: tintFor(asset, generateAppearance(+sd).skin.tone) } } : {}) } as never)); }
+    const page = num('page', 0), per = who ? 0 : num('n', 10), seed0 = num('seed', 1974);
     // what players see on Medium and above: close pedestrians wear matched Rocketbox heads (rb=0: ours)
     const used = new Set<string>();
     for (let i = 0; i < per; i++) {

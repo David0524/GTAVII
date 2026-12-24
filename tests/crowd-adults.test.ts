@@ -1,0 +1,26 @@
+/** Everyone in the street and in the rooms is clearly an adult: height, build, haircut and the built shape, not only the written age (oversight, 24 Dec). */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { readsYoung, adultSeed, YOUNG_HEADS } from '../src/characters/body/adult';
+import { generateAppearance } from '../src/characters/body/appearance';
+import { personSeed, KIND } from '../src/characters/persons';
+import { streetShape, LIMITS } from '../tools/characters/adult-shape';
+
+const pool = JSON.parse(fs.readFileSync('public/characters/crowd/pool.json', 'utf8')).people as { i: number; seed: number; age: number; headId: string | null }[];
+test('every baked person: 25 or older, no small or slight young build, at least 7 heads tall', () => {
+  for (const p of pool) {
+    const { a, s } = streetShape(p.seed), why = readsYoung(a);
+    assert.ok(p.age >= 25 && a.age >= 25, `${p.i} is ${p.age}`); assert.equal(why, null, `${p.i}: ${why}`); assert.ok(!YOUNG_HEADS.includes(p.headId ?? ''), `${p.i}: ${p.headId}`); assert.ok(s.heads >= 7, `${p.i}: ${s.heads.toFixed(2)} heads tall`);
+    assert.ok(s.chin >= LIMITS.chin[0] && s.eyes <= LIMITS.eyes[1] && s.eyeline >= LIMITS.eyeline[0], `${p.i}: a child's face proportions ${JSON.stringify(s)}`);
+  }
+});
+test('the two who were reported stay out', () => { for (const seed of [1957464474, 941274040]) { assert.ok(readsYoung(generateAppearance(seed))); assert.equal(readsYoung(generateAppearance(adultSeed(seed))), null); } });
+test('people made up on the spot too, over 3000 seeds, and the written kinds; the street keeps its mix', () => {
+  const A = [], B = [], mean = (l: ReturnType<typeof generateAppearance>[], g: (a: (typeof l)[0]) => number) => l.reduce((t, a) => t + g(a), 0) / l.length;
+  for (let k = 1; k <= 3000; k++) { const seed = Math.imul(k, 2654435761) >>> 0, s = adultSeed(seed), a = generateAppearance(seed), b = generateAppearance(s); assert.equal(readsYoung(b), null, `seed ${seed}`); assert.equal(a.sex >= 0.5, b.sex >= 0.5); assert.equal(adultSeed(s), s); A.push(a); B.push(b); }
+  for (const man of [false, true]) { const a = A.filter((x) => x.sex >= 0.5 === man), b = B.filter((x) => x.sex >= 0.5 === man), short = man ? 1.68 : 1.58;
+    assert.ok(Math.abs(mean(a, (x) => x.stature) - mean(b, (x) => x.stature)) < 0.02, 'as tall as before'); assert.ok(Math.abs(mean(a, (x) => x.skin.melanin) - mean(b, (x) => x.skin.melanin)) < 0.02, 'skin as before');
+    assert.ok(mean(b, (x) => +(x.stature < short)) > 0.6 * mean(a, (x) => +(x.stature < short)), 'short people are still there'); }
+  for (const kind of Object.keys(KIND)) for (let k = 1; k < 40; k++) assert.equal(readsYoung(generateAppearance(personSeed(kind, k * 7919))), null, kind);
+});

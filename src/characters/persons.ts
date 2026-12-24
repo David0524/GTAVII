@@ -7,6 +7,7 @@
  * The crowd's build worker never sees narrative's files, so the text is repeated here. A sheet that changes must be changed here too.
  */
 import { generateAppearance } from './body/appearance';
+import { readsYoung } from './body/adult';
 
 export interface WrittenPerson { seed: number; sex: 0 | 1; /** the ages the text allows */ age: [number, number]; wear?: string }
 const F = 0, M = 1;
@@ -78,7 +79,7 @@ export function personSeed(archetype: string | undefined, seed: number): number 
   const kind = KIND[k]; if (!kind) return seed;
   const id = `${k}:${seed}`, had = found.get(id); if (had !== undefined) return had;
   let s = seed >>> 0;
-  for (let i = 0; i < 400; i++, s = (seed + Math.imul(i, 0x9e3779b1)) >>> 0) { const a = generateAppearance(s); if ((kind.sex === undefined || (a.sex >= 0.5) === (kind.sex === M)) && a.age >= kind.age[0] && a.age <= kind.age[1]) break; }
+  for (let i = 0; i < 400; i++, s = (seed + Math.imul(i, 0x9e3779b1)) >>> 0) { const a = generateAppearance(s); if ((kind.sex === undefined || (a.sex >= 0.5) === (kind.sex === M)) && a.age >= kind.age[0] && a.age <= kind.age[1] && !readsYoung(a)) break; }
   if (found.size > 500) found.clear();
   found.set(id, s); return s;
 }

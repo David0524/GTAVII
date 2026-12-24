@@ -62,6 +62,7 @@ import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
 import { seatLift } from '../anim/seated';
+import { adultSeed, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
 
@@ -532,7 +533,7 @@ export class CrowdRenderer {
     const fam = this.plan[i], who = this.pool ? this.personOf(i) : null;
     // a pool person: the seed and archetype their pictures and their near body are built from
     if (who) return { i, bare: fam.bare, seed: who.seed, kind: fam.kind, ctx: { archetype: who.archetype }, police: false, actions: this.q.actions, kits: this.kits, arch: who.archetype };
-    const seed = hash2(0x7e3a, i * 7919 + 17);
+    const seed = adultSeed(hash2(0x7e3a, i * 7919 + 17));
     // general templates take turns dressing as registered narrative archetypes (street ones, by density)
     let arch = fam.archetype;
     const street = this.registry?.all.filter((d) => !d.scripted && (d.density?.day ?? 0) + (d.density?.night ?? 0) > 0) ?? [];
@@ -704,6 +705,8 @@ export class CrowdRenderer {
     if (!who && !fixed) for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
     // the kinds (muggers, movers...) keep a body each, of the right sex and age: after the re-roll, which could undo it
     if (!who && !fixed) { const k = personSeed(a.archetype, seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
+    // nobody anyone would take for under 25 (body/adult.ts): the next person of the same sex who isn't
+    if (!who && !fixed && !KIND[a.archetype.replace(/^npc\./, '')]) { const k = adultSeed(seed); if (k !== seed) { seed = k; sig = CrowdRenderer.outfitSig(seed, a.archetype); } }
     st.outfitSig = sig; st.seed = seed; this.stats.nearAsked++;
     // interior occupants close to the camera build at LOD 0: rooms are seen at 1-4 m, where LOD 1's coarse garments read
     // as faceted shells (oversight on board 115). Within OCC_LOD0_R of the camera and at most OCC_LOD0_MAX at a time
@@ -725,7 +728,7 @@ export class CrowdRenderer {
       this.worker!.postMessage({ type: 'build', id: OLD_NEAR_ID ? a.id : id0, seed, archetype: arch0, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: stitched(head.meta) } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
     if (!this.heads) { post(null); return; }
-    const used = new Set<string>();
+    const used = new Set<string>(YOUNG_HEADS);
     for (const s of this.agents.values()) if (s.headId && (s.near || s.pending)) used.add(s.headId);
     const id = who ? who.headId : this.heads.pick(generateAppearance(seed), used);
     st.headId = id;

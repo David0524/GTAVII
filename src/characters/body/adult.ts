@@ -1,0 +1,42 @@
+/**
+ * Would anyone take this person for under 25? The written age (25 and up, always) does not settle it: a slight, short 28-year-old in a
+ * T-shirt with a soft bob reads as a teenager (oversight, 24 Dec, a guest in the Arden's bar). So nobody in the street or a room is drawn whose
+ * height, build and haircut leave it open. Rules on the numbers a body is made from; the built shape (heads tall, face) is measured by
+ * tools/characters/adult-shape.ts, and tests/crowd-adults.test.ts holds the two together.
+ */
+import { generateAppearance, type Appearance } from './appearance';
+
+/** scanned heads the crowd does not use: a blonde ponytail, on whoever wears it (seen from behind in a skirt: integration, W 23rd) */
+export const YOUNG_HEADS = ['Female_Adult_01'];
+/** cuts that read young on a small or slight person */
+const YOUNG_HAIR = /^(bob|pageboy|pixie|longStraight|centerPart|ponytail|braid|shag|earLength|curlyMid|feathered|flip)$/;
+/** why not, or null: clearly an adult at a glance */
+export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body' | 'hair' | 'facialHair'>): string | null {
+  const man = a.sex >= 0.5, { weight = 0.5, muscle = 0.5 } = a.body.macro as { weight?: number; muscle?: number }, H = a.stature;
+  // past forty-five the face and the hair say it; before, the height has to
+  if (H < (man ? (a.age < 45 ? 1.68 : 1.6) : a.age < 45 ? 1.58 : 1.53)) return 'small';
+  // a soft bob with no grey in it, on the smooth face of a generated woman, reads as a girl at any age (the Arden's guest: 49, 1.66 m, average build)
+  if (!man && a.age < 62 && /^(bob|pageboy|pixie|shag)$/.test(a.hair.style) && a.hair.grey < 0.4) return `soft cut (${a.hair.style}), no grey`;
+  if (a.age >= 45) return null;
+  if (weight < 0.33 && H < (man ? 1.78 : 1.7)) return 'slight';
+  if (weight < 0.24) return 'very thin';
+  if (man && muscle < 0.33) return 'narrow shoulders';
+  // (after looking at 146 people one by one, 24 Dec: smooth faces drawn at 25 to 29 read as 20; a clean-shaven man with long soft hair as a boy)
+  const beard = man && /moustache|beard|goatee|horseshoe/i.test(a.facialHair);
+  if (a.age < 30 && !beard) return 'under thirty with a smooth face';
+  if (a.age < 45 && YOUNG_HAIR.test(a.hair.style) && !beard && (man || H < 1.66 || weight < 0.38)) return `young haircut (${a.hair.style})`;
+  return null;
+}
+const kept = new Map<string, number>();
+/** `seed`, or the person who takes their place: the same sex, and of thirty who pass the one nearest in height, build, skin and age. So a refused
+ *  youth becomes somebody older of the same stature, not somebody taller, and the street keeps its short, its slight and its mix (counted in
+ *  tests/crowd-adults.test.ts). The same answer everywhere for the same seed */
+export function adultSeed(seed: number): number {
+  seed >>>= 0; const a = generateAppearance(seed); if (!readsYoung(a)) return seed;
+  const id = String(seed), had = kept.get(id); if (had !== undefined) return had;
+  const w = (x: Appearance) => (x.body.macro as { weight?: number }).weight ?? 0.5;
+  let s = seed, best = seed, bd = Infinity, n = 0;
+  for (let k = 0; k < 400 && n < 30; k++) { s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; const b = generateAppearance(s); if ((b.sex >= 0.5) !== (a.sex >= 0.5) || readsYoung(b)) continue; n++;
+    const d = Math.abs(b.stature - a.stature) * 22 + Math.abs(w(b) - w(a)) + Math.abs(b.skin.melanin - a.skin.melanin) * 2.5 + Math.abs(b.age - Math.max(30, a.age)) * 0.03; if (d < bd) { bd = d; best = s; } }
+  if (kept.size > 2000) kept.clear(); kept.set(id, best); return best;
+}
