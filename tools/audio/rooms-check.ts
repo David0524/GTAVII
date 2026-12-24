@@ -71,8 +71,8 @@ async function main() {
   const server = await createServer({ server: { port: +(process.env.PORT ?? 5215), host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
   const b = await chromium.launch(); page = await b.newPage(); await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5215}/?audio=offline`); await page.waitForFunction(() => (window as any).__T74AUDIO?.ready);
   const L: number[] = [], R: number[] = []; let sr = 48000;
-  if (!process.env.PART || process.env.PART.includes('E')) await storyRooms();
-  if (!process.env.PART) for (const date of ['1974-01-15', '1974-06-21']) {
+  if ((!process.env.PART && !process.env.DATE) || process.env.PART?.includes('E')) await storyRooms();
+  if (!process.env.PART) for (const date of process.env.DATE ? [process.env.DATE] : ['1974-01-15', '1974-06-21']) {
   const rows: { id: string; lvl: number; p: number[]; mod: number[] }[] = []; const summer = date.includes('-06-');
   console.log(`A/C. hero rooms, 20 s each, inside (home-theatre profile), ${date}`);
   for (const [id, kind, sig0] of ROOMS) {
@@ -89,7 +89,7 @@ async function main() {
     { const M = new Float32Array(l.length - a); for (let i = 0; i < M.length; i++) M[i] = (l[a + i] + r[a + i]) / 2; rows.push({ id, lvl: m.integrated, p, mod: modSpectrum(M, sr) }); }
     for (let i = a; i < a + 5 * sr; i++) { const g = Math.min(1, (i - a) / (0.05 * sr), (a + 5 * sr - i) / (0.05 * sr)); L.push(l[i] * g); R.push(r[i] * g); } for (let i = 0; i < sr * 0.6; i++) { L.push(0); R.push(0); }
   }
-  if (process.env.DBG) (await import('node:fs')).writeFileSync(`/tmp/claude-0/-home-user-GTAVII/98ae43db-1a71-5331-b40d-ea13879dac74/scratchpad/rooms_${date}.json`, JSON.stringify(rows));
+  if (process.env.DBG) (await import('node:fs')).writeFileSync(`${process.env.DBG}/rooms_${date}.json`, JSON.stringify(rows));
   console.log(`B. distinct (octave profile + level), ${date}`);
   let worst = { d: 1e9, s: '' };
   for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) { const d = Math.sqrt(rows[i].p.reduce((s, v, k) => s + (v - rows[j].p[k]) ** 2, 0) / rows[i].p.length) + 0.5 * Math.abs(rows[i].lvl - rows[j].lvl); if (d < worst.d) worst = { d, s: `${rows[i].id} / ${rows[j].id}` }; }

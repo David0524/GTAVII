@@ -36,10 +36,17 @@ export interface AttachedVehicle {
   indicator?: () => number;
   /** Road surface under the tyres ('asphalt' | 'wet' | 'steel' | 'cobble'): cobbles shake the trim. */
   surface?: () => string;
+  /** How far a seat's door stands open, 0..1 (null: none). Audio hears it unlatch and shut, harder the faster it swings. Seats that share a door may both answer. */
+  doorOpen?: (seat: 'driver' | 'passenger' | 'rearLeft' | 'rearRight') => number | null;
 }
+const SEATS = ['driver', 'rearLeft', 'passenger', 'rearRight'] as const;
 interface Attached {
   v: AttachedVehicle; voice: Voice; h: () => EngineHandle | null; vel: Vec3; last: Vec3 | null; prof: string;
   skid?: { voice: Voice; level: number; h: () => SkidHandle | null };
+  /** each door: how far open, and the fastest it has swung shut since */
+  doors?: { a: number; v: number }[];
+  /** Belgian block under it now, 0 .. 1 */
+  blocks?: number;
   /** tyres gone flat, and the next slap of the casing (turns of the wheel) */
   flats?: number; flapT?: number;
   prevRpm?: number; prevLoad?: number; popT?: number; shiftT?: number; shiftEvents?: boolean;
@@ -58,6 +65,28 @@ const GEARS = [2.45, 1.45, 1.0];
 interface TrafficEngine { id: number; voice: Voice; h: EngineHandle | null; gear: number; rpm: number; load: number; lastSpeed: number; pos: Vec3; vel: Vec3; vclass: string; siren?: Voice; seen: number }
 
 export class VehicleAudio {
+  /** The covers one sees round a point (streets' coversNear), or null for audio's own guesses. */
+  coversNear: ((x: number, z: number, r: number) => { x: number; z: number }[]) | null = null;
+  private coversAt: [number, number, number] = [1e9, 1e9, 0];
+  /** With the game's covers: keep the loose ones (one in four, always the same ones) within 90 m, looked up again every 2 s or 25 m. */
+  private updateCovers(lx: number, lz: number, now: number) {
+    const c = this.coversAt; if (!this.coversNear || (hyp(lx - c[0], lz - c[1]) < 25 && now < c[2])) return;
+    this.coversAt = [lx, lz, now + 2]; this.manholes.length = 0; this.manholeGrid.clear(); if (this.manholeCool.size > 200) this.manholeCool.clear();
+    for (const m of this.coversNear(lx, lz, 90)) { if (hash(`${Math.round(m.x * 4)},${Math.round(m.z * 4)}`) % 4) continue; const i = this.manholes.push([m.x, m.z]) - 1, k = mkey(m.x, m.z), a = this.manholeGrid.get(k); if (a) a.push(i); else this.manholeGrid.set(k, [i]); }
+  }
+  /** A car at x, z heading along fx, fz: a wheel on a loose cover makes it clank. One between the wheels stays quiet. */
+  private overCover(x: number, z: number, fx: number, fz: number, speed: number, now: number) {
+    const cell = this.manholeGrid.get(mkey(x, z)); if (!cell) return;
+    for (const i of cell) {
+      const m = this.manholes[i], dx = m[0] - x, dz = m[1] - z, along = Math.abs(dx * fx + dz * fz), side = Math.abs(dx * -fz + dz * fx);
+      if (along > 1.4 || side > 1.25 || (this.coversNear && side < 0.25)) continue;
+      const id = Math.round(m[0] * 4) * 100003 + Math.round(m[1] * 4); if ((this.manholeCool.get(id) ?? 0) > now) continue;
+      this.manholeCool.set(id, now + 1.2); this.stats.manholes++; this.env.oneShot('manhole.clank', { category: 'impact', gain: 0.25 + Math.min(0.4, speed / 30), at: [m[0], gh(m[0], m[1]), m[1]] });
+    }
+  }
+  /** Belgian block showing through the asphalt at x, z: 0 .. 1 (the ground shader's own answer; streets' blockShowing). */
+  blocksAt: ((x: number, z: number) => number) | null = null;
+  private blocksUnder(st: Attached, p: Vec3): number { return st.v.surface ? (st.v.surface() === 'cobble' ? 1 : 0) : this.blocksAt?.(p[0], p[2]) ?? 0; }
   private attached = new Map<string, Attached>();
   private sim: SimLike | null = null;
   private engines = new Map<number, TrafficEngine>();
@@ -72,7 +101,7 @@ export class VehicleAudio {
   private brakeCool = new Map<number, number>();
   /** Tests: the recorded car roof alone (share 1), for its level match. */
   rainRecSolo = false;
-  stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0, hornsPlayed: 0, hornsSkipped: 0, hornsDeferred: 0, hornsReleased: 0, hornsDeferDropped: 0, hornsNearCapped: 0, hornsSoft: 0, hornsForcedInLine: 0 };
+  stats = { doors: 0, fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0, hornsPlayed: 0, hornsSkipped: 0, hornsDeferred: 0, hornsReleased: 0, hornsDeferDropped: 0, hornsNearCapped: 0, hornsSoft: 0, hornsForcedInLine: 0 };
 
   constructor(private env: Env) {
     this.events = new CarEvents(env);
@@ -162,7 +191,7 @@ export class VehicleAudio {
     const own = { category: 'vehicle' as const, own: true, priority: 6 };
     const ahead = 0.12; // schedule what falls due within the next frames, sample-accurately
     // Trim rattles: bumps arrive with speed; cobbles shake everything; a lumpy idle buzzes the dash.
-    const rough = st.v.surface?.() === 'cobble' ? 3.5 : 1, idling = sp < 0.5 && rpm < (ENGINE_PROFILES[st.prof]?.idle ?? 700) * 1.3;
+    const rough = 1 + 2.5 * (st.blocks ?? 0), idling = sp < 0.5 && rpm < (ENGINE_PROFILES[st.prof]?.idle ?? 700) * 1.3;
     const rate = sp > 0.5 ? (0.25 + sp * 0.12) * rough : idling ? 0.35 : 0;
     if (rate > 0) {
       if (c.nextRattle < now) c.nextRattle = now + this.rng.range(0, 2 / rate);
@@ -211,7 +240,7 @@ export class VehicleAudio {
     if (!st.skid) {
       let h: SkidHandle | null = null;
       // Surface: the vehicles stream's skid event may say (asphalt | wet | steel | cobble); otherwise wet roads hiss.
-      const surface = (['asphalt', 'wet', 'steel', 'cobble'] as const).find((x) => x === e?.surface) ?? (this.env.weather.wet > 0.3 ? 'wet' : 'asphalt');
+      const surface = (['asphalt', 'wet', 'steel', 'cobble'] as const).find((x) => x === e?.surface) ?? ((st.blocks ?? 0) > 0.5 ? 'cobble' : null) ?? (this.env.weather.wet > 0.3 ? 'wet' : 'asphalt');
       const voice = this.env.vm.play({ name: 'skid', bus: 'sfx', category: 'tyre', priority: 7, loop: true, gain: 1, at: () => st.v.position(), occlude: true, build: (ctx) => { h = skidSource(ctx, this.env.noise, hash(id) + 5); h.setSurface(surface); return h; } });
       st.skid = { voice, level, h: () => h };
     }
@@ -334,6 +363,20 @@ export class VehicleAudio {
   /** Crashes, glass, tyres, parts and the starter, from the vehicles stream's events. */
   readonly events: CarEvents;
 
+  /** The doors of a car as they swing: the handle and latch as one opens, sheet metal and glass as it shuts. */
+  private updateDoors(st: Attached, p: Vec3, dt: number) {
+    const D = (st.doors ??= SEATS.map(() => ({ a: 0, v: 0 }))), old = hash(st.v.id + 'door') % 3 === 0;
+    for (let i = 0; i < 4; i++) {
+      const d = D[i], a = st.v.doorOpen!(SEATS[i]) ?? 0, was = d.a; d.a = a; if (a === was) continue;
+      if (i % 2 && Math.abs(a - D[i - 1].a) < 1e-6) continue; // a coupe's rear seat uses the front door: one door, one sound
+      const at: Vec3 = [p[0], p[1] + 0.3, p[2]], r = (x: number) => x * this.rng2d(), rear = i % 2 ? 0.94 : 1;
+      if (was <= 0.02 && a > 0.02) { this.stats.doors++; d.v = 0; this.env.oneShot('door.latch', { category: 'impact', at, gain: 0.24, rate: r(0.8 * rear), priority: 6 }); if (old) this.env.oneShot('door.creak', { category: 'impact', at, gain: 0.07, rate: r(1.15), delay: 0.12, priority: 5 }); }
+      if (a < was) d.v = Math.max(d.v, (was - a) / dt);
+      if (was > 0.02 && a <= 0.02) { const k = Math.max(0.35, Math.min(1, d.v / 3.2)); this.stats.doors++; this.env.oneShot('door.slam', { category: 'impact', at, gain: 0.55 * k, rate: r((0.86 + 0.14 * k) * rear), priority: 7 }); if (k > 0.6) this.env.oneShot('cabin.rattle', { category: 'impact', at, gain: 0.1 * k, rate: r(1.1), delay: 0.03, priority: 4 }); }
+    }
+  }
+  private doorRng = new Rng(4177);
+  private rng2d() { return this.doorRng.range(0.96, 1.04); }
   /** Short tyre squeal at a point (near misses, hard stops). */
   tyreChirp(at: Vec3, level: number) {
     const seed = this.rng.u32(); let h: SkidHandle | null = null; const dur = 0.5 + level * 0.6;
@@ -384,13 +427,14 @@ export class VehicleAudio {
       }
     }
     const env = this.env, LP = env.vm.listener.position, lx = LP[0], ly = LP[1], lz = LP[2], now = env.ctx.currentTime;
+    this.updateCovers(lx, lz, now);
     // Attached vehicles.
     for (const st of this.attached.values()) {
       const p = st.v.position();
       if (st.last && dt > 0) { st.vel[0] = (p[0] - st.last[0]) / dt; st.vel[1] = (p[1] - st.last[1]) / dt; st.vel[2] = (p[2] - st.last[2]) / dt; }
       if (st.last) { st.last[0] = p[0]; st.last[1] = p[1]; st.last[2] = p[2]; } else st.last = [p[0], p[1], p[2]];
       const sp = st.v.speed ? st.v.speed() : hyp(st.vel[0], st.vel[2]);
-      const rpm = st.v.rpm(), load = st.v.load(); st.h()?.set(rpm, load, sp, env.weather.wet);
+      const rpm = st.v.rpm(), load = st.v.load(); st.h()?.set(rpm, load, sp, env.weather.wet); st.blocks = sp > 0.3 ? this.blocksUnder(st, p) : 0; st.h()?.setBlocks(st.blocks);
       // The player's car: lift-off pops (V8s), and a shift when the revs drop sharply under load (manual boxes clunk).
       const pr = ENGINE_PROFILES[st.prof];
       // Decaying recent peaks (full load is still "recent" after 0.3 s, at any frame rate): a real lift or shift takes 100-300 ms, never one frame.
@@ -399,6 +443,8 @@ export class VehicleAudio {
       if (!st.shiftEvents && rpm < st.prevRpm * 0.8 && load > 0.3 && now - (st.shiftT ?? -9) > 0.6) { st.shiftT = now; st.prevRpm = rpm; this.shifted(p, st.prof, st.prof === 'diesel_bus'); }
       this.updateBrake(st, dt, load, sp);
       this.tyreSplash(p[0], p[1], p[2], sp, dt);
+      if (sp > 2) { const n = hyp(st.vel[0], st.vel[2]); if (n > 0.5) this.overCover(p[0], p[2], st.vel[0] / n, st.vel[2] / n, sp, now); }
+      if (st.v.doorOpen && dt > 0) this.updateDoors(st, p, dt);
       if (this.cabin?.id === st.v.id) this.updateCabin(st, dt, rpm, load, sp, now);
       if (st.flats && sp > 0.8 && (st.flapT = (st.flapT ?? 0) - sp * dt / 2.07) <= 0) { st.flapT = 1; env.oneShot('tyre.flap', { category: 'tyre', at: p, gain: Math.min(0.8, 0.25 + sp / 22), priority: 5, rate: this.rng.range(0.92, 1.08) }); }
       if (st.skid) {
@@ -441,7 +487,7 @@ export class VehicleAudio {
         if (dt > 0 && e.seen < now) { e.vel[0] = (v.x - e.pos[0]) / dt; e.vel[1] = 0; e.vel[2] = (v.z - e.pos[2]) / dt; }
         e.seen = now; e.pos[0] = v.x; e.pos[1] = v.y + 0.5; e.pos[2] = v.z;
         this.drivetrain(e, v.speed, dt);
-        if (e.voice.src) e.h?.set(e.rpm, e.load, v.speed, env.weather.wet);
+        if (e.voice.src) { e.h?.set(e.rpm, e.load, v.speed, env.weather.wet); if (this.blocksAt) e.h?.setBlocks(v.speed > 0.3 ? this.blocksAt(v.x, v.z) : 0); }
         const siren = (v.lights & VehicleLights.Siren) !== 0;
         if (siren && !e.siren) { const seed = this.rng.u32(); const te = e; e.siren = env.vm.play({ name: 'siren.car', bus: 'sfx', category: 'siren', priority: 7, loop: true, gain: 0.9, at: () => te.pos, vel: () => te.vel, doppler: true, occlude: true, build: (ctx) => sirenSource(ctx, 'wail', seed) }); }
         if (!siren && e.siren) { e.siren.stop(0.3); e.siren = undefined; }
@@ -480,12 +526,7 @@ export class VehicleAudio {
       this.brakeCool.set(v.id, now + 20); env.oneShot('brake.squeal', { category: 'tyre', gain: v.vclass === 'bus' ? 0.6 : 0.35, at: [v.x, v.y + 0.4, v.z] });
     }
     // Manhole covers.
-    const cell = v.speed > 4 && d < 60 ? this.manholeGrid.get(mkey(v.x, v.z)) : undefined;
-    if (cell) for (const i of cell) {
-      const m = this.manholes[i], mx = m[0], mz = m[1]; if (Math.abs(mx - v.x) > 1.4 || Math.abs(mz - v.z) > 1.4) continue;
-      if ((this.manholeCool.get(i) ?? 0) > now) continue; this.manholeCool.set(i, now + 1.2); this.stats.manholes++;
-      env.oneShot('manhole.clank', { category: 'impact', gain: 0.25 + Math.min(0.4, v.speed / 30), at: [mx, gh(mx, mz), mz] });
-    }
+    if (v.speed > 4 && d < 60) this.overCover(v.x, v.z, -Math.sin(v.yaw), -Math.cos(v.yaw), v.speed, now);
   }
 
   dispose() {

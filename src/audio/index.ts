@@ -79,6 +79,10 @@ export class AudioSystem {
   setUmbrella(open: boolean) { if (!this.env || this.env.umbrella === open) return; this.env.umbrella = open; const l = this.vm.listener.position; this.umbrella(open, [l[0], l[1] + 0.4, l[2]]); }
   /** Someone in the crowd opens or shuts an umbrella at `at` (head height). */
   umbrella(open: boolean, at: Vec3) { if (this.env) this.oneShot(open ? 'foley.umbrella.open' : 'foley.umbrella.close', { category: 'footstep', at, gain: 0.5, priority: 4 }); }
+  /** The open umbrellas within r metres of a point (canopy height): rain patters on the nearest as it passes. After load(). */
+  followUmbrellas(near: ((x: number, z: number, r: number) => readonly { x: number; y: number; z: number }[]) | null) { this.ambience?.followUmbrellas(near); }
+  /** `n` pigeons take off at `at`: all at once when startled (a shot, a dash through them), else one after another. */
+  flock(at: Vec3, n: number, startled = true) { this.ambience?.flock(at, n, startled); }
   /** The game's steam vents (world/steamVents.ts STEAM_VENTS, steamAmount): the hiss and rumble stand where the steam is. */
   setSteamVents(vents: readonly { kind: string; x: number; z: number; strength: number }[], amount?: (minutes: number, wet: number, rain: number) => number) { this.ambience?.setSteamVents(vents, amount); }
   /**
@@ -88,6 +92,12 @@ export class AudioSystem {
    */
   setCover(amount: number, kind: 'canvas' | 'solid' = 'canvas') { this.coverTarget = Math.max(0, Math.min(1, amount || 0)); if (this.env && this.coverTarget > 0) this.env.coverKind = kind; }
   private coverTarget = 0;
+  /** How much Belgian block shows through the road at x, z, 0..1 (streets' `blockShowing`): tyres drum on it, the trim rattles, skids chatter. */
+  setRoadBlocks(at: ((x: number, z: number) => number) | null) { this.roadBlocks = at; if (this.vehicles) this.vehicles.blocksAt = at; }
+  /** The manhole covers one sees round a point (streets' `coversNear`): one in four is loose and clanks under a wheel. */
+  setManholes(near: ((x: number, z: number, r: number) => { x: number; z: number }[]) | null) { this.covers = near; if (this.vehicles) this.vehicles.coversNear = near; }
+  private covers: ((x: number, z: number, r: number) => { x: number; z: number }[]) | null = null;
+  private roadBlocks: ((x: number, z: number) => number) | null = null;
   /** Player-car engines: recorded CC0 grains blended with the synthesis (true) or synthesis only. */
   set hybridEngines(on: boolean) { if (this.vehicles) this.vehicles.hybrid = on; }
   private footsteps: Footsteps | null = null;
@@ -229,7 +239,7 @@ export class AudioSystem {
     if (this.gpBound) this.gunfire.bindGameplay(this.gpBound); // bound before load: combat events start now
     this.vendors.groundFn = heightAt; this.crowd.ground = heightAt;
     this.roomTone = new RoomTone(this.env, this.radio.system);
-    this.ambience.start(); this.vehicles.start();
+    this.vehicles.blocksAt = this.roadBlocks; this.vehicles.coversNear = this.covers; this.ambience.start(); this.vehicles.start();
     if (this.sim) { this.vehicles.bindSim(this.sim); this.ambience?.bindSim(this.sim); this.dogs?.bindSim(this.sim as never); this.roomTone?.bindSim(this.sim); }
     this.loaded = true;
     this.loadStats.loadMs = performance.now() - t0;
