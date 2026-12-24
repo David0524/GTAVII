@@ -13,6 +13,16 @@ User, 2026-12-24: "Make sure the cars and NPCs and literally everything in the g
 5. **In motion**, if it moves: a film of at least 10 seconds at play speed. Weight, foot contact, suspension, cloth, hair, eyes.
 6. **Within budget.** It meets its frame, memory and download limits. The game also has to become 15 times lighter without losing quality. Low stays as cheap as today.
 
+## References come first
+
+User, 2026-12-24: "really across the board, everyone should be using references."
+
+- **Before building, look it up.** Nobody works from memory. Collect real references for each thing: photographs, film and street footage, technical papers, maker's data, measurements, and how the best games and films solve it.
+- **At least five per thing**, from more than one source, and for anything that moves at least two pieces of footage of real movement. Name what you take from each: timing, weight, shape, material, wear, layout.
+- **Keep a list**: `docs/refs/<your area>.md` with link, source, date, license, what it shows, and what you used it for. Boards show the reference beside the result where its license allows; otherwise they link to it.
+- **Study everything, ship only what is free.** Files that go into the game (scans, textures, motion capture, sounds) are CC0 or CC-BY with credit, license checked at its source. No NC, no "free for personal use", nothing ripped from games or films. Copy nothing from Rockstar. No real person's face or signature movement.
+- Period pictures for content only, never for color.
+
 ## Automatic rejects
 
 Plastic skin, coats or paint; card-sheet hair; dead eyes; glowing or clay surfaces; primitive shapes; visible repeats or twins side by side; parts showing through each other; floating or sunk objects; missing contact shadows; flat, black or lead-gray light; blurry texture at normal distance; empty places that should be busy. Also anyone who doesn't read as clearly adult.
