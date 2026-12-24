@@ -42,7 +42,7 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Tell Tina where you're going",
+      "text": "Talk to Tina outside the Arden",
       "script": "dlg.m17_tina",
       "place": "loc.arden_hotel"
     },
@@ -56,7 +56,7 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "The agent says no. Politely.",
+      "text": "Talk to the agent at the shop door",
       "script": "dlg.m17_agent",
       "place": "loc.beauty_shop"
     },
@@ -71,7 +71,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's boys are smashing the shop",
+      "text": "Stop Lonnie's boys smashing the shop",
       "weapons": [
         "item.straight_razor"
       ],
@@ -88,7 +88,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Two bankers, one table",
+      "text": "Talk to Mr. Varelas at his desk",
       "script": "dlg.m17_two_bankers",
       "requireNoHeat": true,
       "place": "interior.varelas_office"
@@ -104,21 +104,21 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Eleni reads Miss Moore's numbers",
+      "text": "Talk to Eleni at her office door",
       "script": "dlg.m17_eleni",
       "place": "interior.varelas_office"
     },
     {
       "id": "o7",
       "type": "goto",
-      "text": "Drive her to W 37th St. Look at it.",
+      "text": "Drive Miss Moore to the shop, W 37th",
       "to": "loc.beauty_shop",
       "radius": 15
     },
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "Stand in the empty shop together",
+      "text": "Look the shop over with Miss Moore",
       "script": "dlg.m17_shop",
       "place": "interior.beauty_shop"
     }

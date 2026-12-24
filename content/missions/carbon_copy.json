@@ -40,7 +40,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Bernard has a plan. And a stopwatch.",
+      "text": "Talk to Bernard at the lobby table",
       "script": "dlg.m21_plan",
       "marker": "interior.corwin_lobby"
     },
@@ -54,7 +54,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Marjorie, at the door, with keys",
+      "text": "Talk to Marjorie at the street door",
       "script": "dlg.m21_marjorie",
       "if": "flag.branch_a_wire",
       "place": "loc.lisle_office"
@@ -62,7 +62,7 @@
     {
       "id": "o3b",
       "type": "dialogue",
-      "text": "Delroy knows the night man's habits",
+      "text": "Talk to Delroy by his cab",
       "script": "dlg.m21_delroy",
       "if": "flag.branch_a_burned",
       "place": "loc.lisle_office"
@@ -134,7 +134,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lisle's security on the freight stairs",
+      "text": "Fight Lisle's guards, freight stairs",
       "weapons": [
         "item.revolver_service"
       ],
@@ -144,7 +144,7 @@
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Bernard reads it on the lobby table",
+      "text": "Show Bernard, the Corwin lobby table",
       "script": "dlg.m21_bernard",
       "requireNoHeat": true,
       "marker": "interior.corwin_lobby"

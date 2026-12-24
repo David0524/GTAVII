@@ -44,7 +44,7 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Bernard has a plan. And a camera.",
+      "text": "Talk to Bernard outside the Corwin",
       "script": "dlg.m05_bernard",
       "place": "loc.corwin_hotel"
     },
@@ -122,14 +122,14 @@
       "subject": "char.carl_mayhew",
       "with": "char.howard_lisle",
       "minScreenFraction": 0.06,
-      "text": "Photograph who he's meeting",
+      "text": "Photograph who Lisle meets at the hotel",
       "avoidSpottedM": 15,
       "at": "loc.hotel_pennsylvania"
     },
     {
       "id": "o7b",
       "type": "dialogue",
-      "text": "Carl. With Lisle.",
+      "text": "See who Lisle came to meet",
       "script": "dlg.m05_mayhew",
       "place": "loc.hotel_pennsylvania"
     },

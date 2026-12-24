@@ -44,7 +44,7 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Answer the phone",
+      "text": "Answer the phone in the office",
       "script": "dlg.m32_call",
       "marker": "interior.varelas_office",
       "offstage": [
@@ -54,7 +54,7 @@
     {
       "id": "o1",
       "type": "enter_vehicle",
-      "text": "Your car, 37th & Seventh",
+      "text": "Get in your car, 30th & Seventh",
       "vehicle": "vehicle_role.nick_sedan",
       "place": "W 37th St & 7th Ave"
     },
@@ -88,7 +88,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Brannock's men in the Penn concourse",
+      "text": "Fight Brannock's men in the concourse",
       "durationSec": 75,
       "note": "Converted from the evade (20-min cap): fight through, then out on Seventh. Cops among the targets are ordinary killable police (heat only).",
       "place": "interior.penn_station_concourse"
@@ -118,7 +118,7 @@
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "Where you started",
+      "text": "Meet them at the Flatiron prow",
       "script": "dlg.m32_prow",
       "requireNoHeat": true,
       "place": "loc.flatiron_prow"
@@ -183,7 +183,7 @@
     "vehicle_role.unmarked_sedan"
   ],
   "locations": [
-    "W 37th St & 7th Ave",
+    "W 30th St & 7th Ave",
     "W 23rd St & 7th Ave",
     "loc.penn_station_lockers",
     "Broadway & W 25th St",

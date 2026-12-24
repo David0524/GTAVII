@@ -126,7 +126,7 @@
     {
       "context": "brownout",
       "emotion": "dry",
-      "text": "Dark street, dark business. Go home, girls."
+      "text": "Dark street, dark business. Go home, ladies."
     },
     {
       "context": "night",
@@ -261,7 +261,7 @@
     {
       "context": "greet_known",
       "emotion": "warm",
-      "text": "You ran off that creep who hit Tina. Every girl on Eighth knows.",
+      "text": "You ran off that creep who hit Tina. Every woman on Eighth knows.",
       "recall": "helped"
     },
     {
@@ -335,6 +335,16 @@
       "text": "Last time I warn you. Next time I don't talk.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Doorway. Now. Don't run, just be in the doorway."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm nobody's witness. Ask anybody. No, don't ask."
     },
     {
       "context": "wanted",

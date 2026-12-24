@@ -43,7 +43,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "She counts them",
+      "text": "Let the importer count them",
       "script": "dlg.enc_tin_birds_2",
       "place": "E 31st St & Madison Ave"
     }

@@ -80,7 +80,7 @@
       "id": "o5",
       "type": "dialogue",
       "script": "dlg.m06_the_tax",
-      "text": "Brannock's waiting at 38th St",
+      "text": "Talk to Brannock at his car, 38th St",
       "place": "8th Ave & W 38th St"
     },
     {
@@ -94,7 +94,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's boys want what's left",
+      "text": "Fight off Lonnie's boys",
       "weapons": [
         "item.straight_razor"
       ],
@@ -106,7 +106,7 @@
       "id": "o5c",
       "type": "dialogue",
       "script": "dlg.m06_after_fight",
-      "text": "Count the money. Still all there.",
+      "text": "Count the money with Tina",
       "requireNoHeat": true,
       "place": "8th Ave & W 38th St"
     },
@@ -121,7 +121,7 @@
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m06_marcus_stairs",
-      "text": "Marcus has something to show you",
+      "text": "Talk to Marcus at the service door",
       "place": "interior.arden_lobby"
     }
   ],

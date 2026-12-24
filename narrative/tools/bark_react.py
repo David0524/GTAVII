@@ -37,6 +37,26 @@ s impressed: I should've gone into whatever that is.
 d indignant: I have a license plate and a very sharp pencil!
 d alarmed: The light! There was a light! It was red!
 d dry: That's how my brother-in-law drives. Drove.
+w hushed: Everybody be a coat rack until they pass.
+w dry: The police are here. Finally, somebody who reads the memos.
+w nervous: I didn't see anything. I'm in Billing. We never see anything.
+w wry: If they ask, I was at lunch. I'm always at lunch.
+w tense: Walk like you have a deadline. Not that kind of deadline.
+b dry: Did you ask for a raise?
+b sympathetic: Put a cold soda on it. The machine on four still works.
+b wry: Whatever you said, I hope it was worth it.
+b concerned: You should file something. In triplicate, but still.
+b dry: That's the face I make at the electric bill.
+s envious: That's two weeks' pay walking down Fifth Avenue.
+s dry: Somebody's getting the corner office.
+s appraising: Good shoulders on that. Mine came with a stapler in the pocket.
+s wry: Dress for the job you want, they said. I want that one.
+s suspicious: Nobody looks that good on a weekday by accident.
+d furious: This is a crosswalk, not a suggestion box!
+d dry: I'll be telling this one at the coffee cart for a month.
+d alarmed: My lunch! You ran over my lunch!
+d indignant: I'm writing this down! Does anybody have a pen? Anybody?
+d shaken: I have eleven sick days left and I almost needed all of them.
 [shopper]
 w alarmed: Police! And I've got three bags and one good knee!
 w curious: What'd they do? Did you see? Move your hat, I can't see.
@@ -63,6 +83,14 @@ s dry: That's a cab person. That's a person who takes cabs.
 d furious: Forty minutes late every day and THIS is how I go?
 d alarmed: Curb! That's the curb! We live on the curb!
 d dry: And they tell me the train's dangerous.
+w wry: Police everywhere. And still nobody to ask about the trains.
+w hushed: Paper up, eyes down. That's how I got to Jersey for twenty years.
+b concerned: You need a doctor or a bar? One's closer.
+b dry: I've seen suitcases come out of baggage looking better.
+s dry: That outfit has never met a turnstile.
+s wistful: I dressed like that once. Then I bought a monthly ticket.
+d shaken: I missed my bus and the car didn't miss me by much.
+d indignant: You drive like you're late for my train!
 [deuce]
 w amused: Ooh, somebody's got fans.
 w low: Back door of the theater. Sticky, but it opens.
@@ -76,6 +104,9 @@ s impressed: Now that's an outfit. That outfit owes nobody nothing.
 d amused: Hey! Do it again! We missed the first show!
 d alarmed: Whoa! Whoa! The hot dogs never hurt anybody!
 d dry: Ten years I been watching car chases for a dollar. That was free.
+w hushed: Cool it, cool it. Everybody watch the marquee.
+w dry: Relax. On this block they need a number, like a bakery.
+w tense: Side door of the theater. It's never locked. Nothing locks.
 [hells_kitchen]
 w flat: I saw nothing. I've been seeing nothing since 1951.
 w low: Through the alley, over the fence. Mind the tomatoes.
@@ -115,6 +146,18 @@ s dry: Dressed up like that, the elevator might even stop for you.
 d alarmed: I survived two torpedoes for this?
 d gruff: Watch the canes! There's four of us and one curb!
 d dry: Whoever taught you to drive should be made to walk.
+w hushed: Take the stairs by the ice machine. The machine's gone. The stairs aren't.
+w wry: Sirens. In my day they sent one fella with a stick.
+w steady: Slow down. A running man they remember. A slow one, never.
+b concerned: Sit a minute. The stoop's free. It's the only thing here that is.
+b dry: I shipped with a cook who hit harder than that. Over the eggs.
+b wry: Keep the hat low. Or get a hat.
+s dry: Careful on our side of the street. Things fall off the building.
+s impressed: Now that's a shore-leave outfit.
+s wry: You're either lost or you own the place. Neither one's good news.
+d furious: I crossed the North Atlantic in winter and never saw steering like that!
+d dry: Harbor pilot I knew drove like that. Harbor pilot I used to know.
+d alarmed: Off the walk! Some of us don't jump anymore!
 [strip]
 w cool: Turn your collar down, honey. Walk like you're bored.
 w sharp: Heat's on the corner. Go around by the florist.
@@ -141,6 +184,16 @@ s dry: Spare some change? Spare some buttons?
 d alarmed: It's a PARK! There's no driving in a PARK!
 d dry: You missed the statue. Everyone's very disappointed.
 d furious: Pawn takes car! Get off the grass!
+w dry: Benches are full of people who didn't see you. Best audience in town.
+w hushed: Stand behind the statue. He's covered for worse.
+b concerned: Lie down a while. The grass is dry over by the fence.
+b dry: Whoever did that, I hope he's got a sore hand.
+s wry: You sit on that bench, the bench gets a better reputation.
+s impressed: Look at that. Somebody ironed the whole person.
+d shaken: The tree was there first! The tree was there a hundred years!
+d dry: First car we've had in here all week.
+w dry: Sit there and snore. I'll handle the talking.
+w tense: Two of them by the fountain. Go the other way, slow.
 [neighbor]
 w stern: Whatever you did, go do it somebody else's block.
 w nosy: Marie! Marie, come to the window! It's the one from downstairs!
@@ -511,6 +564,194 @@ d dry: I was hoping something would come through that door. Not that.
 """
 
 
+# Lines for the older contexts, found short by cornersim.py (ten minutes at 23rd and Fifth, oversight 24 Dec 2026).
+# "[pool.context]", then "emotion: text". Appended when missing; nothing already written is touched.
+CORNER = """
+[office.player_running]
+dry: That's the fastest anybody's moved on this block since payday.
+startled: Mind the coffee! That's a twenty-cent coffee!
+wry: Whatever it is, it'll still be on your desk when you get there.
+[office.brownout]
+dry: No lights, no typewriters. I can finally hear myself hate it here.
+nervous: Twenty-two flights. I left my purse up twenty-two flights.
+[park.collision]
+annoyed: Easy! I just got comfortable!
+startled: Whoa! There's a whole park, and you picked my spot!
+dry: Sure, go right through me. Everybody else does.
+annoyed: My coffee! That was a warm one!
+hurt: That's the bad knee. You found the bad knee.
+[park.player_running]
+dry: Lap two costs a quarter.
+startled: What's chasing you? Is it coming this way?
+wry: Slow down. The park's only a few blocks. You'll run out.
+annoyed: Watch the cardboard! That's a bedroom!
+dry: Everybody runs through. Nobody ever sits.
+[park.brownout]
+dry: Power's out. Makes no difference out here. Welcome to the neighborhood.
+wry: Look at that. You can see a star. There's just the one.
+low: All the windows went at once. Like somebody shut a book.
+[park.greet]
+friendly: Sit if you're sitting. This side gets the breeze.
+dry: You look like somebody with a home. How is it?
+[park.rain]
+dry: Bench is wet. Other bench is wetter. I've checked them all.
+[beat_cop.player_running]
+dry: Whatever it is, it closes later than you think.
+gruff: Slow it down before I have to run too. I hate running.
+wry: Somebody better be giving away money.
+[beat_cop.collision]
+flat: That's one. I count.
+gruff: Whole sidewalk, and you want my part of it.
+dry: You apologize to the badge or to me? I take either.
+[beat_cop.brownout]
+weary: Every alarm on the avenue's ringing and none of them mean it.
+gruff: Keep moving. Lights'll be back before my relief is.
+[sro.brownout]
+calm: Blackout. I've done three years of them. You get candles, you wait.
+dry: No fan, no light, same rent.
+[sro.player_running]
+dry: Whatever you're late for, I was late for it first.
+wry: There goes the most exercise this stoop's seen all year.
+[commuter.brownout]
+weary: The clock stopped. So I'm not late. Nobody can prove I'm late.
+dry: They dimmed the whole city and still didn't lower the fare.
+[hells_kitchen.brownout]
+dry: Get the ice cream out of the icebox. Everybody eats. No arguing.
+[deuce.brownout]
+dry: Three features, no ending. I want a third of my dollar back.
+[office.fear]
+nervous: I work in Billing. I've never hurt anybody. On purpose.
+hushed: Just walking. Just walking to work, past you, and away.
+tense: Take the sidewalk. All of it. I'll use the gutter.
+[park.complain]
+weary: Somebody took my good cardboard. Refrigerator box. You can't get those.
+dry: They water the grass at four in the morning. Guess who's on the grass.
+[park.fear]
+hushed: I'm asleep. I've been asleep the whole time.
+nervous: Bench is yours. Both benches. I was leaving.
+[sro.fear]
+steady: Easy. I'm old and I'm in nobody's way.
+[service.fear]
+nervous: I just work here. I don't even like it here.
+[service.complain]
+weary: Double shift, one sandwich. You do the arithmetic.
+[commuter.fear]
+hushed: Don't look up. Read the paper. Read the shipping news.
+nervous: I've got a train. I've got any train. I'm on it.
+[passerby.fear]
+nervous: I don't have anything. I barely have carfare.
+hushed: Keep walking. Eyes on the sidewalk. Keep walking.
+tense: That's the one. From before. Don't look.
+shaken: Please. I'm only going to the corner.
+nervous: You first. After you. Please.
+hushed: Other side. Let's use the other side.
+startled: Oh! No. No, no. Excuse me.
+tense: I've got a whistle and I'm not proud.
+shaken: My hands are up. Are my hands up?
+[passerby.complain]
+sour: This used to be a decent block. Around breakfast.
+weary: Every week it's somebody. This week it's that one.
+sour: I pay city tax for this. City tax!
+dry: There goes the neighborhood. On foot.
+weary: Ask anybody on this street who's been making trouble. Go on.
+sour: Some people should come with a warning bell.
+[passerby.wanted]
+hushed: That's who they're after. Look at a window. Look at that window.
+dry: Somebody's popular with the police department.
+tense: Get in the doorway till it goes by.
+[office.fear]
+shaken: I'll take the long way. I love the long way.
+nervous: I'm on my break. Nothing happens to people on their break.
+hushed: Get behind the mailbox. It's federal property.
+tense: Take the briefcase. It's a sandwich. It's all sandwich.
+startled: I didn't see your face! I don't see faces!
+[office.complain]
+sour: We had one quiet week on this block. One.
+weary: I'm asking for a transfer. Somewhere calm. Newark.
+dry: The building sent a memo about people like that.
+[sro.fear]
+hushed: Inside. Everybody inside. Leave the chairs.
+tense: I've been robbed by professionals. Be quick about it.
+nervous: Don't start with me. I bruise if you look at me.
+steady: Walk on by, now. Nobody here saw a thing.
+[deuce.fear]
+nervous: We're cool. We're all cool. I'm the coolest one here.
+hushed: Get in the lobby. Buy a ticket. Any ticket.
+startled: Hey, hey! I'm just waiting on the late show!
+tense: Give that one room. All the room there is.
+shaken: I'm walking away. This is me, walking away.
+[deuce.complain]
+sour: Now even the troublemakers got troublemakers.
+dry: This block had a bad name before. Now it earned it.
+[park.fear]
+nervous: Take the blanket. It's got a history, but take it.
+hushed: Quiet. Be a bush.
+startled: Whoa! I'm up! I'm moving! I'm gone!
+tense: Go around. The path goes around. Please go around.
+shaken: I got one shoe and I'm leaving with it.
+[park.complain]
+sour: Man can't even be homeless in peace.
+dry: Even the pigeons moved up a tree since that one came around.
+[beat_cop.fear]
+tense: Back up. Back up and keep those hands where they are.
+nervous: Central, where's that car? Where's my car?
+steady: Nobody needs to be a hero. That goes for me, too.
+[garment.fear]
+nervous: Take the coat! It's a sample! It's only got one sleeve!
+hushed: Behind the rack. Breathe like a dress.
+[hells_kitchen.fear]
+tense: Not on this stoop. My mother sits on this stoop.
+hushed: Upstairs. Lock it, then lock the other one.
+[service.fear]
+nervous: I carry bags. That's all I do. I carry bags.
+hushed: Lock the side door. Quiet. Quiet with the keys.
+tense: There's nothing in the till but buttons.
+[service.complain]
+sour: I sweep this walk twice a day. Twice. And look at it.
+dry: Somebody ought to tell that one the block's closed.
+[strip.fear]
+hushed: Doorway. Now. Don't run, just be in the doorway.
+nervous: I'm nobody's witness. Ask anybody. No, don't ask.
+[neighbor.fear]
+nervous: I'm calling my sister. She's calling everybody.
+hushed: Inside. We'll do the plants tomorrow.
+tense: I know your face now. No, I don't. I don't know it.
+[neighbor.complain]
+sour: The co-op board is going to hear about this. At length.
+weary: Eleven years of meetings to get this block quiet. And then you.
+[chelsea.fear]
+hushed: Curtains. Close the curtains. Slowly.
+nervous: I'm a retired cook. There's nothing in here but recipes.
+tense: Go through the garden. The gate sticks. Kick it.
+[shopper.fear]
+hushed: Back in the store. Pretend we forgot something.
+nervous: You can have the hat. It's returnable.
+tense: We're from out of town! We're leaving! We're practically gone!
+[commuter.fear]
+tense: Next bus. Any bus. I don't care where it goes.
+shaken: I'll walk to Jersey. People have walked to Jersey.
+[wholesaler.fear]
+nervous: Cash is in the back. The back's in Brooklyn.
+tense: Pull the gate down. Pull it, pull it!
+[plainclothes.fear]
+tense: Easy. I'm on the job. Think about what that means.
+nervous: Nobody told me about this one. Nobody tells me anything.
+[park.fear]
+hushed: Under the bench. Not that end. That end's taken.
+nervous: I got eleven cents and a sandwich. You can have the eleven cents.
+tense: Go on by. Go on. That's it. Go on by.
+[park.complain]
+weary: I moved here from the other park to get away from this.
+sour: Trouble all day, and at night it wants my bench.
+dry: You're bad for the property values. And I'm on the property.
+[beat_cop.complain]
+sour: I had a nice quiet post. I had it an hour ago.
+weary: One more report and my pen quits before I do.
+[service.brownout]
+calm: Easy, folks. I've got one flashlight and a good memory.
+"""
+
+
 def parse(block):
     out, cur = {}, None
     for row in block.strip().splitlines():
@@ -526,6 +767,10 @@ def main():
         d = json.loads((B / f"{pool}.json").read_text())
         d["lines"] = [l for l in d["lines"] if l["context"] not in NEW]
         d["lines"] += [{"context": c, "emotion": e, "text": t} for c, e, t in lines]; files[pool] = d; n += len(lines)
+    for row in CORNER.strip().splitlines():
+        if row[0] == "[": pool, ctx = row.strip("[]").split("."); d = files.setdefault(pool, None) or json.loads((B / f"{pool}.json").read_text()); files[pool] = d; continue
+        emo, text = row.split(": ", 1); n += 1
+        if all(l["text"] != text for l in d["lines"]): d["lines"].append({"context": ctx, "emotion": emo, "text": text})
     shops = [{"context": f"{r}.{c}", "emotion": e, "text": t} for r, L in parse(SHOPS).items() for c, e, t in L]; n += len(shops)
     files["shops"] = {"id": "barks.shops", "core": False, "note": "People sim staffs in shops, lobbies and halls (npc.occupant.<role>). Context is \"<role>.<greet|idle|wanted|bruised|sharp|bad_driving>\". Speaker for the voice: npc.occupant.<role>. When a bag runs dry fall back to barks.service (staff) or barks.passerby (the public), plain context.", "lines": shops}
     for f in B.glob("*.json"):

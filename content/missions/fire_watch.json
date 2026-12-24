@@ -41,7 +41,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Night desk. A rumor about tonight.",
+      "text": "Talk to Manny at the night desk",
       "script": "dlg.m26_rumour",
       "marker": "interior.corwin_lobby"
     },
@@ -86,7 +86,7 @@
     {
       "id": "o7",
       "type": "dialogue",
-      "text": "A false alarm empties the lobby",
+      "text": "Talk to Mrs. Pruitt on the sidewalk",
       "script": "dlg.m26_false_alarm",
       "offstage": [
         "char.delphine_moore"
@@ -120,7 +120,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "The firebug's crew turns on you",
+      "text": "Fight off the firebug's crew",
       "weapons": [
         "item.revolver_service"
       ],
@@ -183,7 +183,7 @@
     {
       "id": "o9",
       "type": "dialogue",
-      "text": "Prentiss, in his car, with the money",
+      "text": "Stop Prentiss at his car, W 31st St",
       "script": "dlg.m26_prentiss",
       "requireNoHeat": true,
       "place": "W 31st St & 5th Ave"
@@ -256,7 +256,7 @@
     "loc.corwin_hotel",
     "W 31st St & 6th Ave"
   ],
-  "mobile": "Content rule: **there's no fire.** Failing resets to the checkpoint. The false alarm brings real fire engines (ambience), and the tenants are walked out safely by Inez and Odessa. Inez's children are at her sister's (dialogue says so). Gus helps or hinders based on his relationship with Teddy (−3 means he leaves the service door open). The wait is a skippable time-advance.",
+  "mobile": "Content rule: **there's no fire.** Failing resets to the checkpoint. The false alarm brings real fire engines (ambience), and the tenants are walked out safely by Inez and Odessa. Inez's mother is walked out first. Gus helps or hinders based on his relationship with Teddy (−3 means he leaves the service door open). The wait is a skippable time-advance.",
   "design": "Prentiss's plan, stopped. Delphine's photo plus the tail give Teddy leverage over Prentiss. The relationship gates from N3 §5 pay off visibly: Manny unlocks the service door at +3, and Gus at −3 is the risk. COMBAT (26 Nov): see COMBAT table in build_act23_missions.py.",
   "timeOfDay": "night",
   "essential": [

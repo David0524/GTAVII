@@ -41,7 +41,7 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Eleni has a note from Lisle",
+      "text": "Talk to Eleni outside the loft",
       "script": "dlg.m20_eleni_note",
       "place": "loc.varelas_loft"
     },
@@ -62,7 +62,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "The partners' meeting",
+      "text": "Meet the partners, conference room",
       "script": "dlg.m20_meeting",
       "place": "interior.lisle_office",
       "room": "interior.lisle_conference"
@@ -70,7 +70,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Marjorie leaves the ledger open",
+      "text": "Talk to Marjorie at reception",
       "script": "dlg.m20_marjorie",
       "place": "interior.lisle_office",
       "room": "lisle_reception"
@@ -82,12 +82,19 @@
       "marker": "interior.iron_gate"
     },
     {
+      "id": "o5a",
+      "type": "dialogue",
+      "text": "Ask the waiter for the check",
+      "script": "dlg.m20_waiter",
+      "place": "interior.iron_gate"
+    },
+    {
       "id": "o5b",
       "type": "chase",
       "target": "npc.plainclothes",
       "vehicleAllowed": true,
       "invert": true,
-      "text": "Wurtz's green sedan is behind you.",
+      "text": "Lose Wurtz's green sedan",
       "note": "Inverted chase in the sedan; ends at a brownout-dark signal if lost.",
       "midCheckpoint": {
         "atProgress": 0.5,
@@ -101,7 +108,7 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Call Eleni from a phone booth",
+      "text": "Call Eleni: phone booth, 36th & 7th",
       "script": "dlg.m20_eleni_call",
       "offstage": [
         "char.eleni_varelas"
@@ -156,7 +163,8 @@
     "char.hector_villalba"
   ],
   "archetypes": [
-    "npc.office_lunch_crowd"
+    "npc.office_lunch_crowd",
+    "npc.chop_house_waiter"
   ],
   "vehicles": [
     "vehicle_role.nick_sedan"

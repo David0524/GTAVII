@@ -43,7 +43,7 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Kearney has a complaint",
+      "text": "Talk to Kearney at the desk",
       "script": "dlg.side_old_beat_3",
       "marker": "interior.station_house_desk"
     }

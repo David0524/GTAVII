@@ -53,7 +53,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Not a crease",
+      "text": "Give the milliner her hat",
       "script": "dlg.enc_hat_wind_2",
       "place": "W 39th St & 6th Ave"
     }

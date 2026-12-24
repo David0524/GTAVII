@@ -48,7 +48,7 @@
       "id": "o2",
       "type": "dialogue",
       "script": "dlg.m02_prentiss",
-      "text": "Meet the 'new management'",
+      "text": "Talk to the 'new management', lobby",
       "marker": "interior.corwin_lobby"
     },
     {
@@ -77,7 +77,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Throw Prentiss's 'movers' off eleven",
+      "text": "Fight the two movers in the corridor",
       "tutorial": "melee combos, using a corridor",
       "note": "Cops among the targets are ordinary killable police (heat only).",
       "place": "interior.corwin_floor11",
@@ -87,7 +87,7 @@
       "id": "o4c",
       "type": "dialogue",
       "script": "dlg.m02_movers_after",
-      "text": "Check Mr. Hollis is all right",
+      "text": "Check on Mr. Hollis at his door",
       "requireNoHeat": true,
       "place": "interior.corwin_floor11",
       "room": "floor11_corridor"

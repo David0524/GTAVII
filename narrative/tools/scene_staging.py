@@ -27,12 +27,12 @@ ROWS = """
 3 o8 | loc.penn_hack_stand | delroy_tate: at his cab's hood, stand
 4 o1 | interior.feld_loft | sam_feld: by the cutting table, stand; carmen_arce: at a machine in row three, sit; dwayne_little: by the freight door, stand
 4 o5 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand, faces hector_villalba; hector_villalba: on the sidewalk in front of him, stand, faces jung_ho_baek; dwayne_little: beside the player, stand, faces hector_villalba
-4 o5c | loc.baek_wholesale | jung_ho_baek: on a crate by his door, sit; dwayne_little: beside the player, stand, faces jung_ho_baek
+4 o5c | loc.baek_wholesale | jung_ho_baek: on the pavement by his door among spilled wigs, crouch; dwayne_little: beside the player, stand, faces jung_ho_baek
 4 o7 | W 37th St & 7th Ave | augie_lomax: on the corner, stand
 5 o0 | loc.corwin_hotel | bernard_ostrow: by the street door, a camera round his neck, stand
 5 o5 | loc.lisle_luncheonette | -
 5 o7b | loc.hotel_pennsylvania | -
-6 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; tina_mercado: at the back table, sit
+6 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; tina_mercado: slot:tina_table, sit
 6 o3 | loc.hotel_pennsylvania | claudette_bijou: at the staff entrance on W 33rd, stand
 6 o5 | 8th Ave & W 38th St | jimmy_brannock: beside his car at the curb, stand; lonnie_gage: against the car, lean
 6 o5c | 8th Ave & W 38th St | tina_mercado: beside the player, stand
@@ -57,11 +57,11 @@ ROWS = """
 11 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
 11 o3 | interior.royal_cafeteria | tina_mercado: at a table, sit; lonnie_gage: at the window, then the table, stand
 11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand
-11 o7 | interior.arden_back_stairs | marcus_teague: by the old coal door with a lamp, stand
+11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
-12 o6 | loc.calloway_car | ruth_calloway: driver's seat of her parked sedan, sit
-13 o2 | loc.poole_shine | earl_poole: under the awning, sit
-13 o5 | loc.bryant_park | ricky_vail: on a west terrace bench, sit
+12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand
+13 o2 | loc.poole_shine | earl_poole: under the awning, stand
+13 o5 | loc.bryant_park | ricky_vail: beside a west terrace bench, stand
 13 o8 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
 14 o0 | loc.corwin_hotel | carl_mayhew: by the street door, lean
 14 o2 | interior.kallis_salon | stavros_kallis: slot:kallis, stand
@@ -93,12 +93,13 @@ ROWS = """
 19 o7 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; carmen_arce: by the desk with a covered dish, stand; mei_lin_chow: beside carmen_arce, stand; vic_prentiss: inside the street door with flowers, stand, faces odessa_pruitt
 18 o10b | loc.varelas_loft | delphine_moore: by the dock door with her bag, lean
 20 o0 | loc.varelas_loft | eleni_varelas: by the street door with a note, stand
-20 o3 | interior.lisle_office | howard_lisle: head of the conference table, sit; augie_lomax: at the table, sit, faces howard_lisle; dennis_wurtz: at the table, sit, faces howard_lisle
+20 o3 | interior.lisle_office | howard_lisle: slot:conference_lisle, sit; augie_lomax: slot:conference_lomax, sit, faces howard_lisle; dennis_wurtz: slot:conference_wurtz, sit, faces howard_lisle
 20 o4 | interior.lisle_office | marjorie_kell: slot:marjorie, sit
+20 o5a | interior.iron_gate | npc.chop_house_waiter: beside Nick's table with the empty plate, stand
 20 o6 | W 36th St & 7th Ave | -
 21 o1 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
 21 o3 | loc.lisle_office | marjorie_kell: by the street door in her coat, stand
-21 o3b | loc.lisle_office | delroy_tate: behind the wheel of his cab, sit
+21 o3b | loc.lisle_office | delroy_tate: beside his cab, stand
 21 o5 | interior.iron_gate | howard_lisle: slot:nick_guest, sit
 21 o8 | interior.lisle_office | -
 21 o8b | interior.lisle_office | -
@@ -108,7 +109,7 @@ ROWS = """
 22 o6 | W 42nd St & 7th Ave | rita_haines: beside the player, stand; tina_mercado: at a payphone 10 m off, stand, faces the phone
 22 o8 | interior.varelas_office | -
 22 o10 | loc.hotel_pennsylvania | augie_lomax: under the marquee, stand; ray_bauer: by the front doors, stand; nora_finch: on the sidewalk with a notebook, stand
-23 o2 | interior.arden_back_stairs | marcus_teague: slot:marcus, sit
+23 o2 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
 23 o4 | interior.herald_sq_station | npc.token_clerk: slot:token_clerk, sit; jimmy_brannock: at the foot of the street stairs, stand
 23 o10 | interior.hanyang_house | mi_sook_baek: at the steel cabinet in the back room, stand
 23 o12 | interior.arden_lobby | tina_mercado: at the end of the bar, sit
@@ -121,7 +122,7 @@ ROWS = """
 25 o4 | W 35th St & 8th Ave | carl_mayhew: driver's seat of his car, sit, faces the windshield
 26 o1 | interior.corwin_lobby | manny_soto: slot:staff_desk_clerk, stand; inez_rivera: by the desk with laundry, stand
 26 o7 | loc.corwin_hotel | odessa_pruitt: on the sidewalk in a robe, stand; gus_wilkie: on the sidewalk, stand; npc.firefighter: at the hotel door, stand
-26 o9 | W 31st St & 5th Ave | vic_prentiss: driver's seat of a parked car, sit
+26 o9 | W 31st St & 5th Ave | vic_prentiss: beside a parked car, stand
 27 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; dennis_wurtz: on a bar stool, sit
 27 o3 | interior.varelas_office | dennis_wurtz: by a rack of minks, stand
 27 o4 | loc.varelas_loft | jimmy_brannock: on the loading dock, lean
@@ -137,12 +138,46 @@ ROWS = """
 30 o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with a pen, stand
 30 o6 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
 31 o1 | interior.arden_lobby | claudette_bijou: at the back table, sit; rita_haines: slot:bartender_rita, stand; tina_mercado: at the back table, sit
+31 o2a | loc.beauty_shop | lonnie_gage: in the shop doorway, stand; npc.lonnie_crew: two men beside him, stand; claudette_bijou: comes round the corner behind the player with the club's women, stand, faces lonnie_gage
 31 o3 | loc.beauty_shop | -
 31 o4 | interior.hanyang_house | mi_sook_baek: across the back-room table, sit
 32 o0 | interior.varelas_office | eleni_varelas: in the office doorway, stand
 32 o8 | loc.flatiron_prow | delphine_moore: at the prow railing, lean, faces Broadway; nick_varelas: beside delphine_moore, stand, faces Broadway
 """
-NOTE = "Who must be placed for each main-mission dialogue. mode live: people needed. mode voice: nobody (phone, radio, inner voice). `cutscene`: a script exists for this beat; only cut.m01_opening is started by the game today, so the people are listed as the live fallback. `slot` names an interiors slot; otherwise `spot` is words. Generated by narrative/tools/scene_staging.py."
+# side pieces whose rooms have named places: <side file> <objective> | <place> | <people>. Others: the game places the speakers.
+SIDE_ROWS = """
+projectionist o1 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand
+projectionist o6 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand; albertine_cho: slot:house_albertine, stand
+the_lost_husband o4 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand
+the_lost_husband o7 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand; albertine_cho: slot:house_albertine, stand
+four_pianos o5 | interior.arden_back_stairs | janos_tibor: slot:back_stairs_a, stand
+tar_beach o5 | interior.arden_back_stairs | npc.hotel_bar_regular: slot:back_stairs_a, stand
+platform_dip o4 | interior.penn_ind_platform | npc.subway_rider: slot:platform_one, stand
+rizo_147 o5 | interior.penn_ind_platform | rizo_147: slot:platform_one, stand
+"""
+
+NOTE = "Who must be placed for each main-mission dialogue, and for side pieces in rooms with named places. mode live: people needed. mode voice: nobody (phone, radio, inner voice). `cutscene`: a script exists for this beat; only cut.m01_opening is started by the game today, so the people are listed as the live fallback. `slot` names an interiors slot; otherwise `spot` is words. Generated by narrative/tools/scene_staging.py."
+
+
+def placed(people, lines, w, errs):
+    """The people of a row, as the game reads them."""
+    who = []
+    for p in [] if people == "-" else people.split(";"):
+        c, rest = p.strip().split(": ", 1)
+        c = c if c.startswith("npc.") else "char." + c
+        parts = [x.strip() for x in rest.split(",")]
+        i = next((i for i, x in enumerate(parts) if x in POSES), None)
+        if i is None:
+            errs.append(f"{w}: no pose for {c}")
+            continue
+        spot = ", ".join(parts[:i])
+        e = {"who": c, "slot" if spot.startswith("slot:") else "spot": spot.removeprefix("slot:"), "pose": parts[i],
+             "faces": parts[i + 1].removeprefix("faces ") if len(parts) > i + 1 else "player"}
+        gate = {l.get("if") for l in lines if l.get("speaker") == c}
+        if len(gate) == 1 and None not in gate:
+            e["if"] = gate.pop()
+        who.append(e)
+    return who
 
 
 def build():
@@ -182,22 +217,7 @@ def build():
             lines = json.loads((C / "dialogue" / f"{o['script'][4:]}.json").read_text())["lines"]
             off = set(OFFSTAGE.get(o["script"], []))
             need = {l["speaker"] for l in lines if l.get("speaker")} - {lead} - off
-            who = []
-            for p in [] if people == "-" else people.split(";"):
-                c, rest = p.strip().split(": ", 1)
-                c = c if c.startswith("npc.") else "char." + c
-                parts = [x.strip() for x in rest.split(",")]
-                i = next((i for i, x in enumerate(parts) if x in POSES), None)
-                if i is None:
-                    errs.append(f"{w}: no pose for {c}")
-                    continue
-                spot = ", ".join(parts[:i])
-                e = {"who": c, "slot" if spot.startswith("slot:") else "spot": spot.removeprefix("slot:"), "pose": parts[i],
-                     "faces": parts[i + 1].removeprefix("faces ") if len(parts) > i + 1 else "player"}
-                gate = {l.get("if") for l in lines if l.get("speaker") == c}
-                if len(gate) == 1 and None not in gate:
-                    e["if"] = gate.pop()
-                who.append(e)
+            who = placed(people, lines, w, errs)
             if {e["who"] for e in who} != need:
                 errs.append(f"{w}: placed {sorted(e['who'] for e in who)} but the speakers are {sorted(need)}")
             row = {"mission": m["id"], "number": n, "objective": o["id"], "script": o["script"], "lead": lead, "place": place,
@@ -213,11 +233,30 @@ def build():
                 row["cutscene"] = cuts[m["id"], o["id"]]
             out.append(row)
     errs += [f"M{n} {o}: row for no dialogue objective" for n, o in rows]
+    for r in SIDE_ROWS.strip().splitlines():
+        key, place, people = (x.strip() for x in r.split("|"))
+        k, oid = key.split()
+        m = json.loads((C / "side" / f"{k}.json").read_text())
+        o = next((o for o in m["objectives"] if o["id"] == oid and o.get("script")), None)
+        if o is None or place not in rooms or place not in (o.get("place"), o.get("marker")):
+            errs.append(f"side {key}: no such scene at {place}")
+            continue
+        lines = json.loads((C / "dialogue" / f"{o['script'][4:]}.json").read_text())["lines"]
+        off = set(OFFSTAGE.get(o["script"], []))
+        who = placed(people, lines, f"side {key}", errs)
+        need = {l["speaker"] for l in lines if l.get("speaker")} - off - LEADS
+        if {e["who"] for e in who} != need:
+            errs.append(f"side {key}: placed {sorted(e['who'] for e in who)} but the speakers are {sorted(need)}")
+        row = {"mission": m["id"], "objective": oid, "script": o["script"], "place": place, "mode": "live", "people": who}
+        if off:
+            row["offstage"] = sorted(off)
+        out.append(row)
     for f in sorted((C / "missions").glob("*.json")):
         errs += shut(json.loads(f.read_text()), out)
     return errs, out
 
 
+LEADS = {"char.teddy_arce", "char.delphine_moore", "char.nick_varelas"}
 SAME = {("W 34th St & Broadway", "loc.herald_sq_store"),   # the store fills that corner
         ("loc.beauty_shop", "interior.beauty_shop")}       # the shop behind that door
 LOOSE = {"follow", "escort", "evade"}   # these end wherever the other party goes
@@ -254,7 +293,7 @@ def shut(m, rows):
 def md(rows):
     live = [r for r in rows if r["mode"] == "live"]
     t = ["# Scene staging: who must be in the room", "", "Generated by `narrative/tools/scene_staging.py`; data in `content/scene_staging.json`.", "",
-         f"{len(rows)} main-mission dialogues: {len(live)} need people, {len(rows) - len(live)} need nobody. "
+         f"{len(rows)} dialogues: {len(live)} need people, {len(rows) - len(live)} need nobody. "
          f"{sum('cutscene' in r for r in rows)} have a cutscene script, but the game only starts `cut.m01_opening`.", "",
          "People face the player unless noted. `slot` names are interiors' slots. **†** = the mission has no step that takes the player into that place first.", "",
          "| Scene | Place | People: spot, pose | Notes |", "|---|---|---|---|"]
@@ -262,7 +301,7 @@ def md(rows):
         ppl = "; ".join(f"{e['who'].split('.', 1)[1]}: {'slot `' + e['slot'] + '`' if 'slot' in e else e['spot']}, {e['pose']}"
                         + (f", faces {e['faces']}" if e["faces"] != "player" else "") + (f" (only if {e['if']})" if "if" in e else "") for e in r["people"]) or "nobody"
         notes = "; ".join(x for x in (r.get("cutscene"), "voice only: " + ", ".join(c.split(".", 1)[1] for c in r["offstage"]) if r.get("offstage") else None) if x)
-        t.append(f"| M{r['number']} {r['objective']} | {r['place']}{' †' if r.get('placeNotEntered') and r['place'].startswith('interior.') else ''} | {ppl} | {notes} |")
+        t.append(f"| {'M' + str(r['number']) if 'number' in r else r['mission'][8:]} {r['objective']} | {r['place']}{' †' if r.get('placeNotEntered') and r['place'].startswith('interior.') else ''} | {ppl} | {notes} |")
     return "\n".join(t) + "\n"
 
 

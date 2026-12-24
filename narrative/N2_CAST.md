@@ -801,7 +801,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Speech:** Polite and apologetic; baseball metaphors; sighs before bad news.
   - “Teddy, they gave me a new rule book. It's mostly the word 'no'.”
   - “Two strikes on the boiler, one on the elevator. We're still batting.”
-  - “Don't look at me like that. I got a daughter in college.”
+  - “Don't look at me like that. I got a daughter getting married.”
 - **Home:** off map
 - **Haunts:** Hotel Corwin (SRO), W 31st St (Broadway–6th Ave) (Behind the glass)
 - **Daily schedule (weekday):**
@@ -864,7 +864,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
   - 16:00–22:00 · home · Hotel Corwin (SRO), W 31st St (Broadway–6th Ave)
 - **Relationships:** Odessa Pruitt (committee, +1); Vic Prentiss (took money from, -1)
 - **Arc:** Takes the buyout in Act 1. In Act 3 she's Prentiss's proof that the arson plan exists. Her mother stays with her sister in the Bronx when things get dangerous.
-- **Visual:** palette `#20B2AA` `#FFFFFF` `#8B4513`. *Silhouette:* Young and tired; hair in a scarf.
+- **Visual:** palette `#20B2AA` `#FFFFFF` `#8B4513`. *Silhouette:* Tired; hair in a scarf.
   *Wardrobe:* Cotton house dress, canvas sneakers. *Props:* laundry bag, hot plate, bundle of piecework collars.
 - **Appearance:** 160 cm; Slim and tired, wiry from work. *Skin:* Warm medium brown (`#B07E5A`). *Hair:* Black hair tied up in a bun under a cotton scarf (`#1E1714`). *Face:* Heart-shaped face, dark circles under large eyes, a quick tight smile.
   *Posture:* Carries everything on one hip; shoulders forward. *Gait:* Quick, short steps. *Mannerisms:* hums while she counts collars; checks on her mother through the door.
@@ -943,7 +943,7 @@ Weights run from −3 (hostile) to +3 (devoted), from the first character's poin
 - **Arc:** A friendly face at Herald Square in Act 1. In Act 2 his cover is at risk. In Act 3 he backs whichever side Teddy chooses in Branch B, at a cost.
 - **Visual:** palette `#1C2541` `#FFFFFF` `#000000`. *Silhouette:* Lean and upright; fresh haircut.
   *Wardrobe:* Patrolman's summer uniform, short sleeves, eight-point cap. *Props:* memo book, whistle.
-- **Appearance:** 177 cm; Lean and athletic. *Skin:* Light tan-brown (`#C08E66`). *Hair:* Black hair, short sides, a regulation side part; clean-shaven (`#1C1614`). *Face:* Young, open face, strong eyebrows, a nervous half-smile.
+- **Appearance:** 177 cm; Lean and athletic. *Skin:* Light tan-brown (`#C08E66`). *Hair:* Black hair, short sides, a regulation side part; clean-shaven (`#1C1614`). *Face:* Open face, strong eyebrows, a nervous half-smile.
   *Posture:* Upright, at attention when Teddy is near. *Gait:* A quick, eager stride. *Mannerisms:* writes in his memo book while you talk; adjusts his cap.
 - **Missions:** 3, 12, 22, 29
 

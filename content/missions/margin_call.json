@@ -40,7 +40,7 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Eleni has added it up",
+      "text": "Talk to Eleni outside the loft",
       "script": "dlg.m16_eleni",
       "place": "loc.varelas_loft"
     },
@@ -53,7 +53,7 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "Whitlock loves you less in July",
+      "text": "Talk to Whitlock at the bank",
       "script": "dlg.m16_whitlock",
       "place": "interior.bank_branch"
     },
@@ -97,7 +97,7 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "The Baeks want to buy your building",
+      "text": "Hear the Baeks' offer at their shop",
       "script": "dlg.m16_baeks",
       "place": "loc.baek_wholesale"
     },
@@ -111,7 +111,7 @@
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "Lisle has paper for you to sign",
+      "text": "Talk to Lisle in his office",
       "script": "dlg.m16_lisle",
       "place": "interior.lisle_office"
     }

@@ -17,7 +17,7 @@ worried about brands"). Narrative decides; oversight reviews. Display names come
 | New York Life Building | New York Life (active insurer, registered marks) | **New Yawk Life Building** / New Yawk Life Bldg |
 | Chrysler Building | Chrysler (carmaker) | **Chrysalis Building** / Chrysalis Bldg |
 | Pan Am Building | Pan Am (airline; the mark still trades) | **Pan Amity Building** / Pan Amity Bldg |
-| Allied Chemical Tower (One Times Square) | Allied Chemical | **Amalgamated Chemical Tower** / Amalgamated Tower |
+| Allied Chemical Tower (One Times Square) | Allied Chemical | **Appalled Chemical Tower** / Appalled Tower |
 | Macy's Herald Square | Macy's | **Mercy's** / Mercy's |
 
 Real names stay for places named after a place, a person or the building itself: Empire State Building, Flatiron
@@ -41,3 +41,24 @@ Building, Hotel Chelsea, Hotel Pennsylvania, Madison Square Garden, Grand Centra
 - Engine and interiors signage: `signage[].text`.
 - Audio: say "the Megapolitan tower" and "the New Yawk Life building". No line may say "Met Life" or "New York Life".
 - Code comments may name the real building for reference; strings may not.
+
+## R2. Old hotels and offices on Broadway, 29th to 33rd (24 Dec 2026)
+
+| Real building | In game | Why |
+|---|---|---|
+| Hotel Breslin, 29th & Broadway | **Hotel Breslin** | A place name; the hotel no longer trades under it |
+| Hotel Martinique, 32nd to 33rd | **Hotel Martingale** | The name is in use by a working chain hotel, and the building was a run-down hotel in the 1970s |
+| Grand Hotel, 31st & Broadway | **The Grand** ("TRANSIENT · WEEKLY") | Descriptive; no search found a hotel trading there now |
+| Gilsey House, 29th & Broadway | no hotel sign; trade signs in the shopfronts | Closed as a hotel in 1911 |
+| 1250 Broadway | **1250**, the number only | An address, not a name |
+
+The Corwin has 11 stories, matching the built hotel. Its sign reads HOTEL CORWIN with E, L and R dead: "HOT  CO WIN".
+
+## R3. 42nd Street and Fifth Avenue stores (24 Dec 2026)
+
+| Real | In game | Why |
+|---|---|---|
+| Hotel Commodore, E 42nd St | **Hotel Commodore** | A place; closed in 1976 and no longer trades |
+| Lord & Taylor, 424 Fifth Ave | **Lordling & Tailor** | The name is still a live retail brand |
+| Arnold Constable, Fifth Ave at 40th St | **Arnold Cummerbund & Co.** | A company name; the store was open until March 1975 |
+| Horn & Hardart, W 42nd St | **Hoarder & Hart** | Already ruled (brands.json) |

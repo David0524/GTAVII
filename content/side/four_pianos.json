@@ -43,7 +43,7 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Collect the first piano's pay",
+      "text": "Collect the pay",
       "script": "dlg.side_four_pianos_2",
       "place": "interior.arden_back_stairs"
     }

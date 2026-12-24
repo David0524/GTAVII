@@ -41,7 +41,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Odessa's in her white hat",
+      "text": "Talk to Mrs. Pruitt by the lobby door",
       "script": "dlg.m28_lobby",
       "marker": "interior.corwin_lobby"
     },
@@ -78,7 +78,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Prentiss's men try to break the march",
+      "text": "Keep Prentiss's men off the march",
       "protect": "char.odessa_pruitt",
       "note": "Crowd fight on Broadway; marchers help. Odessa is essential. Cops among the targets are ordinary killable police (heat only).",
       "waves": [
@@ -98,7 +98,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "The operators join at 34th & Seventh",
+      "text": "Meet the operators, 34th & Seventh",
       "script": "dlg.m28_operators",
       "requireNoHeat": true,
       "place": "W 34th St & 7th Ave"
@@ -121,7 +121,7 @@
     {
       "id": "o7",
       "type": "dialogue",
-      "text": "The owner meets the tenant",
+      "text": "Talk to Mrs. Pruitt in the crowd",
       "script": "dlg.m28_owner",
       "place": "loc.herald_sq_store"
     }
@@ -169,7 +169,8 @@
     "char.ruth_calloway",
     "char.dwayne_little",
     "char.yiannis_doukas",
-    "char.sam_feld"
+    "char.sam_feld",
+    "char.luis_navarro"
   ],
   "archetypes": [
     "npc.marcher",

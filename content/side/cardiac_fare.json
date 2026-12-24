@@ -22,7 +22,7 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "The woman flags you down",
+      "text": "Pull over for the couple at the curb",
       "script": "dlg.side_cardiac_fare_1",
       "place": "here"
     },
@@ -36,7 +36,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Thank-you for the paper",
+      "text": "Talk to the doctor",
       "script": "dlg.side_cardiac_fare_2",
       "place": "interior.pennington_er"
     }

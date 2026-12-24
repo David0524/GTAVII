@@ -425,6 +425,21 @@
       "context": "bad_driving",
       "emotion": "dry",
       "text": "I'm writing to the block association. Again. With a diagram."
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Curtains. Close the curtains. Slowly."
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "I'm a retired cook. There's nothing in here but recipes."
+    },
+    {
+      "context": "fear",
+      "emotion": "tense",
+      "text": "Go through the garden. The gate sticks. Kick it."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

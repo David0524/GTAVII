@@ -46,7 +46,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "The plan, in the dark office",
+      "text": "Go over the plan with Eleni, the office",
       "script": "dlg.m18_plan",
       "marker": "interior.varelas_office"
     },
@@ -60,7 +60,7 @@
     {
       "id": "o3",
       "type": "deliver",
-      "text": "Getaway: bales to 39th & Ninth, dark",
+      "text": "Lose any tail. Furs to 39th & Ninth",
       "item": "item.fur_bales",
       "to": "W 39th St & 9th Ave",
       "getaway": {
@@ -85,7 +85,7 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Collection night. Something's wrong.",
+      "text": "Talk to Brannock on the loading dock",
       "script": "dlg.m18_teddy",
       "place": "loc.varelas_loft"
     },
@@ -100,7 +100,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Villalba's men hijack the bales truck",
+      "text": "Fight Villalba's men off the truck",
       "weapons": [
         "item.revolver_service"
       ],
@@ -114,7 +114,7 @@
     {
       "id": "o6b",
       "type": "dialogue",
-      "text": "Yiannis has something to say",
+      "text": "Talk to Yiannis on the dock",
       "script": "dlg.m18_after",
       "requireNoHeat": true,
       "place": "loc.varelas_loft"
@@ -130,7 +130,7 @@
     {
       "id": "o7b",
       "type": "dialogue",
-      "text": "See who's feeding Wurtz",
+      "text": "Watch who comes to the green sedan",
       "script": "dlg.m18_delphine",
       "place": "loc.varelas_loft"
     },
@@ -160,7 +160,7 @@
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Yiannis has counted the vault",
+      "text": "Talk to Yiannis in the vault",
       "script": "dlg.m18_count",
       "requireNoHeat": true,
       "marker": "interior.varelas_vault"
@@ -175,7 +175,7 @@
     {
       "id": "o10b",
       "type": "dialogue",
-      "text": "Somebody's waiting on the dock",
+      "text": "Talk to Miss Moore by the dock door",
       "script": "dlg.m18_negatives",
       "requireNoHeat": true,
       "place": "loc.varelas_loft"

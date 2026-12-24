@@ -40,28 +40,28 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Eleni took a message",
+      "text": "Talk to Eleni outside the loft",
       "script": "dlg.m24_message",
       "place": "loc.varelas_loft"
     },
     {
       "id": "o1",
       "type": "enter_interior",
-      "text": "Calloway, under the Grand Central clock",
+      "text": "Meet Calloway: Grand Central's clock",
       "marker": "interior.grand_central_concourse",
       "note": "Set piece: noon rush. Calloway won't be seen with Nick, so she walks him down to the whispering arches. They stand in opposite corners, faces to the tile, and the deal crosses the arch in whispers while commuters stream between them."
     },
     {
       "id": "o1b",
       "type": "enter_interior",
-      "text": "Face the tile, the whispering arches",
+      "text": "Go to the station's whispering arches",
       "marker": "interior.gc_whispering_gallery",
       "at": "interior.grand_central_concourse"
     },
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "She has an offer. It expires.",
+      "text": "Hear Calloway's offer at the arches",
       "script": "dlg.m24_calloway",
       "seats": {
         "char.nick_varelas": "whisper_a",
@@ -78,14 +78,14 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Augie's selling. To whom?",
+      "text": "Talk to Augie at the dispatch booth",
       "script": "dlg.m24_augie",
       "place": "interior.carriers_garage"
     },
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Villalba, on the radio, too calm",
+      "text": "Listen to Villalba on Augie's radio",
       "script": "dlg.m24_villalba",
       "offstage": [
         "char.hector_villalba"
@@ -103,7 +103,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Villalba's drivers ambush the booth",
+      "text": "Fight off Villalba's drivers",
       "cover": [
         "truck bays",
         "fuel drums"
@@ -130,7 +130,7 @@
     {
       "id": "o7",
       "type": "dialogue",
-      "text": "Eleni's at the street door",
+      "text": "Talk to Eleni at the street door",
       "script": "dlg.m24_eleni",
       "requireNoHeat": true,
       "place": "loc.varelas_loft"

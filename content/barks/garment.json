@@ -192,7 +192,7 @@
     {
       "context": "greet",
       "emotion": "sly",
-      "text": "If Feld asks, you didn't see me sitting down."
+      "text": "If the boss asks, you didn't see me sitting down."
     },
     {
       "context": "greet",
@@ -338,7 +338,7 @@
     {
       "context": "greet_known",
       "emotion": "angry",
-      "text": "You! You stole a whole rack of coats! Feld's docking me for it!",
+      "text": "You! You stole a whole rack of coats! The boss is docking me for it!",
       "recall": "robbed"
     },
     {
@@ -406,6 +406,16 @@
       "text": "That's the last time. Hear me? The last time.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "fear",
+      "emotion": "nervous",
+      "text": "Take the coat! It's a sample! It's only got one sleeve!"
+    },
+    {
+      "context": "fear",
+      "emotion": "hushed",
+      "text": "Behind the rack. Breathe like a dress."
     },
     {
       "context": "wanted",
