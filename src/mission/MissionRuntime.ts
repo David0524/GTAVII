@@ -56,6 +56,8 @@ export interface Power { zone: string | { x0: number; z0: number; x1: number; z1
 export interface Objective { /** where it happens when no marker, to or at says so: a room, a place, a corner, or 'here' (wherever the player is) */ place?: string; /** the part of that building, by interiors' cell name */ room?: string; witness?: WitnessSpec; /** a thing carried, handed over at the end of it */ item?: string; /** jobs: the clock it is paid by */ timeLimitSec?: number; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
   /** systemic objectives run by a host system (gameplay's horse: herd, a `wait` with `calm`, an `escort` of an npc) */
   herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
+  /** enter_interior: being there is not enough; it is done when he has put his hand to this marker of the room (interiors' name for it) */
+  use?: { marker: string; label: string };
   /** the lights of those blocks from this step on, until the job ends or a later step says otherwise (engine's zones) */
   power?: Power;
   fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string;
@@ -344,7 +346,7 @@ export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted',
 const PLACEHOLDER = new Set(['combat', 'photo']); // photo is live when the host has photoBegin; combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
+  active: { def: MissionDef; idx: number; /** he has used what the step wants him to (Objective.use) */ used?: boolean; lostRace?: boolean; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; /** the step that stopped waiting for him to come in or up to somebody */ gaveUp?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number; photoLive?: boolean; /** the one who was followed here is on his way to the other in the picture */ met?: number; /** a tail: where it began, and whether the thought on the way has been said */ from?: { x: number; z: number }; thought?: boolean; wasNear?: boolean; chase?: Chase | null; chaseT?: number; hudT?: number } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean; at?: () => { x: number; y: number; z: number } | null }>();
   private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
   checkT = 0;
@@ -712,6 +714,9 @@ export class MissionRuntime {
   }
 
   private resuming = false;
+  /** what the step wants him to use, and that he has */
+  get useWanted() { const a = this.active; return a && !a.busy ? this.current()?.use ?? null : null; }
+  useDone() { if (this.active && this.useWanted) this.active.used = true; }
   /** up to this step the lights are set already */
   private litTo = -1;
 
@@ -745,7 +750,7 @@ export class MissionRuntime {
     let script = o.script;
     const pool = a.def.repeatable?.rotate;
     if (o.type === 'dialogue' && pool?.length && a.def.objectives.find((x) => x.type === 'dialogue') === o) script = rotate(pool, st.visits?.[a.def.id] ?? 0)?.item ?? script;
-    a.held = undefined; a.heldT = 0;
+    a.held = undefined; a.heldT = 0; a.used = false;
     if (o.type === 'dialogue' && script) { if (this.notYet(a, o, this.host.player(), 0)) a.held = script; else this.startScene(a, o, script); }
     if (o.type === 'switch_to') this.autoSwitch(a, o);
     if (o.type === 'sneak' || o.type === 'disguise') this.host.stealthBegin?.(o, tgt ? { id: o.to ?? o.at ?? 'zone', x: tgt.x, z: tgt.z, r: o.radius ?? 12 } : null, a.def.id);
@@ -1233,7 +1238,7 @@ export class MissionRuntime {
     switch (o.type) {
       case 'goto': done = near(o.radius ?? 15); break;
       // the room the step names, not also the building it is in: the front door of Grand Central was "the whispering arches" (M24 o1b), the Arden's lobby its boiler room
-      case 'enter_interior': { const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) && !this.otherFloor(a, room, this.roomNext(a, room), p, dt) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
+      case 'enter_interior': { if (o.use) { done = !!a.used; break; } const room = [o.to, o.marker, o.at].find((r) => r?.startsWith('interior.')); done = room ? this.inInterior(room, p) && !this.otherFloor(a, room, this.roomNext(a, room), p, dt) : this.inAnyInterior([o.to, o.marker, o.at], p); break; }
       case 'wait':
         if (!a.asked && this.outside(a, o, p, dt)) return; // waiting at the desk is done at the desk
         if (!o.until && o.seconds) { done = this.waited(a, o, p, dt); break; }
