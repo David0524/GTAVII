@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { MODEL_BY_ID } from './models';
-import { getAsset, variantOf, type Variant } from './assets';
+import { getAsset, variantOf, oldDents, type Variant } from './assets';
+import { initialState } from './state';
 import type { GeneratedModel } from './gen/body';
 import type { ModelSpec } from './gen/spec';
 import { createMaterialSet, sharesMaterials, type Quality } from './gen/materials';
@@ -166,11 +167,16 @@ function undamaged(g: THREE.BufferGeometry): THREE.BufferGeometry {
 function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[], pivots: THREE.Group[] = []) {
   // lettering and plates
   const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
+  // the same dings a spawned car of this number has, as relief (its panels are shared)
+  if (!o.showroom) oldDents(spec, v, g).slice(0, mats.u.dents.p.length).forEach((d, i) => {
+    (mats.u.dents.p[i].value as THREE.Vector4).set(d.x, d.y, d.z, d.radius);
+    (mats.u.dents.a[i >> 2].value as THREE.Vector4).setComponent(i & 3, -d.amount);
+  });
   mats.bind(root); // shared sets: this car's values (no-op for its own set)
   const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' || spec.cls === 'ladder' ? spec.cls : 'other', shared, (o.quality ?? 'high') === 'high' || o.quality === 'ultra', o.paint ?? v.paint);
   car.add(decals.group);
   pivots.forEach((p, i) => { const d = g.doors[i]; for (const m of [...decals.group.children]) { const q = m.position; if (Math.sign(q.x) === d.side && q.z > d.z0 + 0.02 && q.z < d.z1 - 0.02 && q.y > spec.sillY - 0.05 && q.y < spec.beltY + 0.02) p.attach(m); } });
-  const plateTex = new THREE.CanvasTexture(drawPlate('', { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
+  const plateTex = new THREE.CanvasTexture(drawPlate(initialState(spec, v.seed).plate, { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
   plateTex.colorSpace = THREE.SRGBColorSpace;
   const plateMat = shared ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
   const plateGeos: THREE.BufferGeometry[] = [];

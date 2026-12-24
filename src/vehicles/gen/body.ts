@@ -1467,13 +1467,26 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
   if (hero) {
     // cabin shell: inner door cards with armrests and pulls, floor with the transmission hump, firewall
     const sill = m.sillY + CAR_FLOOR, len = rearLimit - front;
+    const zr = Z(m.sF + m.wheelbase), ra = m.wheelR + m.archGap + 0.03, z0 = Math.min(rearLimit, zr - ra), z1 = Math.min(rearLimit, zr + ra);
+    /** Where trim at height y must end ahead of the rear wheel's opening. */
+    const clear = (y: number) => zr - Math.sqrt(Math.max(0, ra * ra - Math.max(0, y - m.wheelR) ** 2));
     for (const sx of [-1, 1]) {
-      b.box('interior', sx * (hw + 0.035), (sill + belt) / 2, (front + rearLimit) / 2, 0.03, belt - sill, len);
+      // the side wall arches over the rear wheel (a wagon's cabin runs past it: the wall stood in the wheel opening)
+      const wall = (za: number, zb: number, y0: number) => { if (zb - za > 0.002 && belt - y0 > 0.01) b.box('interior', sx * (hw + 0.035), (y0 + belt) / 2, (za + zb) / 2, 0.03, belt - y0, zb - za); };
+      wall(front, z0, sill); wall(z1, rearLimit, sill);
+      if (z1 > z0) b.grid([0, 1].map((top) => Array.from({ length: 17 }, (_, k) => { const z = lerp(z0, z1, k / 16); return [sx * (hw + 0.02), top ? belt : Math.min(belt, Math.max(sill, m.wheelR + Math.sqrt(Math.max(0, ra * ra - (z - zr) ** 2)))), z] as V3; })), 'interior', { facing: [-sx, 0, 0] });
       for (const zz of [hip - 0.1, hip + 0.85]) {
         b.box('seat', sx * (hw + 0.005), belt - 0.16, zz, 0.06, 0.05, 0.4); // armrest
         b.box('chrome', sx * (hw + 0.018), belt - 0.07, zz - 0.25, 0.01, 0.02, 0.09); // door pull
       }
       b.box('chrome', sx * (hw + 0.02), belt - 0.03, hip - 0.25, 0.012, 0.008, 0.14); // window crank
+    }
+    // a wagon's wheel tubs, seen from the cargo floor: without them the tires stood bare behind the back seat
+    if (rearLimit > zr) for (const sx of [-1, 1]) {
+      const xo = sx * (hw + 0.02), xi = sx * ((m.trackR ?? m.track) / 2 - m.tireW / 2 - 0.05), N = 12, rt = ra - 0.005;
+      const arc = (x: number, r: number) => Array.from({ length: N + 1 }, (_, k) => { const t = Math.PI * k / N; return [x, Math.max(sill, m.wheelR + Math.sin(t) * r), Math.min(rearLimit, zr + Math.cos(t) * r)] as V3; });
+      b.grid([arc(xi, rt), arc(xo, rt)], 'interior', { facing: [0, 1, 0] });
+      b.grid([arc(xi, 0.001), arc(xi, rt)], 'interior', { facing: [-sx, 0, 0] });
     }
     // door lock knobs on the sill top at the back of each door, and lap-belt buckles on the benches
     for (const sx of [-1, 1]) for (const zz of [hip + 0.1, hip + 1.0]) if (zz < rearLimit - 0.1) {
@@ -1536,7 +1549,9 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
         for (let k = 0; k < 9; k++) b.box('rubber', x + ((k - 4) / 9) * w * 0.94, sill + 0.025, (z0 + z1) / 2, 0.012, 0.008, (z1 - z0) * 0.92);
       }
     }
-    b.box('interior', 0, sill, (front + rearLimit) / 2, hw * 2 + 0.1, 0.03, len);
+    b.box('interior', 0, sill, (front + z0) / 2, hw * 2 + 0.1, 0.03, z0 - front);
+    if (rearLimit > z0) b.box('interior', 0, sill, (z0 + rearLimit) / 2, (m.trackR ?? m.track) - m.tireW - 0.08, 0.03, rearLimit - z0); // between the wheels
+    if (rearLimit > z1) b.box('interior', 0, sill + 0.001, (z1 + rearLimit) / 2, hw * 2 + 0.1, 0.03, rearLimit - z1); // full width again behind them
     b.box('interior', 0, sill + 0.09, (front + rearLimit) / 2, 0.24, 0.16, len * 0.9);
     b.box('interior', 0, (sill + belt) / 2, front + 0.04, hw * 2 + 0.1, belt - sill, 0.03);
     // door cards: a chrome strip at the belt, pleated vinyl inserts, a carpeted kick panel, a map pocket
@@ -1545,9 +1560,10 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       b.box('chrome', xi, belt - 0.03, (front + rearLimit) / 2, 0.006, 0.012, len * 0.96);
       for (const zc of [hip - 0.15, hip + 0.8]) {
         if (zc > rearLimit - 0.2) continue;
-        for (let k = 0; k < 5; k++) b.box('seat', xi, belt - 0.22 - k * 0.045, zc, 0.012, 0.03, 0.62);
-        b.box('interior', xi, sill + 0.1, zc, 0.02, 0.16, 0.66); // kick panel
-        b.box('trim', xi - sx * 0.008, sill + 0.2, zc + 0.12, 0.01, 0.07, 0.3); // map pocket lip
+        const strip = (slot: Slot, x: number, y: number, z: number, w: number, h: number, l: number) => { const a = z - l / 2, e = Math.min(z + l / 2, clear(y - h / 2)); if (e - a > 0.04) b.box(slot, x, y, (a + e) / 2, w, h, e - a); };
+        for (let k = 0; k < 5; k++) strip('seat', xi, belt - 0.22 - k * 0.045, zc, 0.012, 0.03, 0.62);
+        strip('interior', xi, sill + 0.1, zc, 0.02, 0.16, 0.66); // kick panel
+        strip('trim', xi - sx * 0.008, sill + 0.2, zc + 0.12, 0.01, 0.07, 0.3); // map pocket lip
       }
     }
     // headliner: lengthwise seams over the bows, a dome light, two padded sun visors

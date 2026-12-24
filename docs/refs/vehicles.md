@@ -46,6 +46,16 @@ The tin medallion on the hood follows 549859 and 554293 (links in the table abov
 | Orange peel size | [Fraunhofer IPA](https://publica-rest.fraunhofer.de/server/api/core/bitstreams/c95c5c48-a360-41de-b292-f0410a4ca6d8/content) | Typical wavelength 1 to 10 mm. Height not found yet. |
 | Car paint reflectance | [Cornell, measured Ford paints](https://en-cg-web.coecis.cornell.edu/online/measurements/reflectance/carpaints/index.html), [Wald et al. 2005](https://www.sci.utah.edu/~wald/Publications/2005/CarPaint/carpaint.pdf) | Found, not yet compared with our paint. |
 
+## Plates, 2026-12-24
+
+| State | Source | What we take |
+|---|---|---|
+| New Jersey, 1959-79 | [Wikipedia](https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_New_Jersey), [New Jersey State Library](https://dspace.njstatelib.org/bitstreams/578c5af9-1df2-4f02-84f6-6508d72c63b0/download) (both read as search summaries) | Black on buff, N.J. above, GARDEN STATE below, ABC-123. |
+| Connecticut, 1957 base | [ctplates.info](https://ctplates.info/home/passenger-car-gallery/passenger-1970-1979/), [Wikipedia](https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Connecticut) (search summaries) | White on blue. Serial form AB-1234 and the layout are **not verified**. |
+| Pennsylvania | none that settles the colors | Left out. |
+
+How many cars come from out of state (one in eight, one in twenty-five) is our guess.
+
 ## Open
 
 - Photographs for the seven models with none, and more for coupe, wagon, compact and formal sedan. Wikimedia Commons is

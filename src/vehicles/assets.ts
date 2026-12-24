@@ -80,7 +80,7 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   let wDirt = dirt, age: number, rust: number;
   if (kept) { age = 0.1 + a * 0.35; rust = b * 0.25; wDirt = Math.max(dirt * 0.7, 0.2); }
   else if (fleetHard) { age = 0.45 + a * 0.5; rust = 0.25 + b * 0.65; wDirt = Math.max(dirt, spec.cls === 'garbage' ? 0.75 : 0.5 + c * 0.35); }
-  else { age = a * a * 0.95; rust = Math.max(0, b * b * 1.1 - 0.1) * (0.4 + age); wDirt = dirt; }
+  else { age = a * a * 0.95; rust = Math.max(0, b * b * 1.1 - 0.1) * (0.4 + age); wDirt = Math.min(0.95, dirt * (0.45 + 1.1 * age) + 0.04); } // a new car is washed, an old one is not
   const mismatchChance = kept ? 0 : spec.cls === 'taxi' ? 0.16 : fleetHard ? 0.14 : 0.2 * (0.3 + age);
   const mismatch = d < mismatchChance ? {
     // a whole hood in primer is one worn cab among many (1 in 60), not every fourth patched one
@@ -106,6 +106,18 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   if (!LIVERY.includes(spec.cls)) paint = shadeOf(paintBase, (variant * 2654435761 + strHash(spec.id) * 40503) >>> 0);
   if (!wearEnabled) return { seed: variant, paint, paintBase, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 }, interior };
   return { seed: variant, paint, paintBase, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents }, interior };
+}
+
+/** The small old dings a car starts with, in car space: spawned cars bend their panels, parked cars draw them as relief. */
+export function oldDents(spec: ModelSpec, v: Variant, g: { minZ: number; maxZ: number; halfW: number }) {
+  return Array.from({ length: v.wear.dents }, (_, k) => {
+    // (bits of a small product: every ding of a low-numbered car came out at the least size and depth)
+    const f = rng((Math.imul(v.seed + 1, 2654435761) ^ Math.imul(k + 1, 40503) ^ strHash(spec.id)) >>> 0);
+    const side = f() < 0.5 ? -1 : 1;
+    const z = g.minZ + 0.5 + f() * (g.maxZ - g.minZ - 1.0);
+    const y = spec.sillY + 0.05 + f() * Math.max(0.1, spec.beltY - spec.sillY - 0.1);
+    return { x: side * g.halfW, y, z, amount: 0.012 + f() * 0.025, radius: 0.16 + f() * 0.14, seed: v.seed * 13.1 + k * 3.3 };
+  });
 }
 
 export interface ModelAsset {

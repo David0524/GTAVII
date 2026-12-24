@@ -746,27 +746,36 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
 }
 
 /**
- * Licence plate texture. Generic period plate: dark blue characters on a goldenrod field with a
- * state legend (state names are public facts, not trademarks). Exact 1974 NY colours: (verify).
- */
-/**
  * New York passenger plate as issued 1973–80 (the base on the street in 1974): embossed dark-blue
  * serial on reflective orange, a border line, "NEW YORK" centred at the bottom, no slogan, and a
  * bordered (never used) sticker spot at the bottom right; revalidation was a windshield decal.
  * Serials are digits-dash-letters, 12-ABC / 123-ABC (state.ts plateFor). Commercial vehicles use
  * the same base here (their 1974 variants are not verified, so no invented legend).
+ * New Jersey (ABC-123): black on buff, N.J. above and GARDEN STATE below, 1959-79. Connecticut (AB-1234): white on blue
+ * (its layout is ours: not verified). Every plate has its bolts, road film and a rust run, by its own serial.
  */
 export function drawPlate(text: string, _opts: { commercial?: boolean } = {}): HTMLCanvasElement {
   const c = canvas(256, 128), g = c.getContext('2d')!;
-  const BLUE = '#1c2850';
-  g.fillStyle = '#e08a2a'; g.fillRect(0, 0, 256, 128);
-  // reflective sheeting sheen
-  const sh = g.createLinearGradient(0, 0, 256, 128); sh.addColorStop(0, 'rgba(255,230,180,0.18)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(120,50,0,0.12)');
-  g.fillStyle = sh; g.fillRect(0, 0, 256, 128);
-  g.strokeStyle = BLUE; g.lineWidth = 4; g.strokeRect(7, 7, 242, 114);
-  g.lineWidth = 2; g.strokeRect(206, 96, 36, 20); // sticker spot (unused in New York)
-  g.fillStyle = BLUE; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `78px ${GOTHIC}`; g.fillText(text, 128, 58, 232);
-  g.font = `700 17px ${GROT}`; g.fillText('NEW YORK', 128, 107);
+  const nj = /^[A-Z]{3}-\d{3}$/.test(text), ct = /^[A-Z]{2}-\d{4}$/.test(text);
+  const INK = nj ? '#15130f' : ct ? '#dfe3e4' : '#1c2850';
+  g.fillStyle = nj ? '#cfbd8e' : ct ? '#22417c' : '#e08a2a'; g.fillRect(0, 0, 256, 128);
+  if (!nj && !ct) { // reflective sheeting sheen
+    const sh = g.createLinearGradient(0, 0, 256, 128); sh.addColorStop(0, 'rgba(255,230,180,0.18)'); sh.addColorStop(0.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(120,50,0,0.12)');
+    g.fillStyle = sh; g.fillRect(0, 0, 256, 128);
+  }
+  g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(7, 7, 242, 114);
+  if (!nj && !ct) { g.lineWidth = 2; g.strokeRect(206, 96, 36, 20); } // sticker spot (unused in New York)
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `${nj ? 66 : 78}px ${GOTHIC}`; g.fillText(text, 128, nj ? 65 : 58, 232);
+  g.font = `700 17px ${GROT}`; g.fillText(nj ? 'GARDEN STATE' : ct ? 'CONNECTICUT' : 'NEW YORK', 128, 107);
+  if (nj) { g.font = `700 15px ${GROT}`; g.fillText('N.J.', 128, 22); }
+  // road film from below, two bolts at the top, a rust run under one of them
+  let h = 7; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const film = g.createLinearGradient(0, 128, 0, 20), k = 0.12 + (h % 100) / 260;
+  film.addColorStop(0, `rgba(58,48,36,${k})`); film.addColorStop(1, 'rgba(58,48,36,0)'); g.fillStyle = film; g.fillRect(0, 0, 256, 128);
+  for (const [x, on] of [[50, h & 1], [206, h & 2]] as const) {
+    if (on) { const run = g.createLinearGradient(0, 18, 0, 70); run.addColorStop(0, 'rgba(96,48,20,0.6)'); run.addColorStop(1, 'rgba(96,48,20,0)'); g.fillStyle = run; g.fillRect(x - 3, 18, 6, 52); }
+    g.fillStyle = '#4c4840'; g.beginPath(); g.arc(x, 18, 6, 0, 7); g.fill(); g.fillStyle = '#8b867a'; g.beginPath(); g.arc(x - 1, 17, 3.4, 0, 7); g.fill();
+  }
   return c;
 }

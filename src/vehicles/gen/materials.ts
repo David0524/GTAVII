@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
+import { min, dFdx, dFdy, faceDirection, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal as meshPosition, positionView, normalLocal as meshNormal, normalWorld, varyingProperty, buffer, positionViewDirection, materialEmissive, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture, positionPrevious } from 'three/tsl';
 import { noise, fractal } from './noiseTex';
 import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow } from 'three/tsl';
@@ -580,6 +580,16 @@ export function setVehicleEnvironment(t: THREE.Texture | null) {
   vehEnv = t;
   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
 }
+/**
+ * A panel's normal bent by a height in meters computed in the shader. three's bumpMap moves the texture coordinate to
+ * find its slope, so a height made from the position came out flat; this takes the slope across the pixel instead.
+ */
+function relief(h: N): N {
+  const n: N = normalView, sx: N = dFdx(positionView), sy: N = dFdy(positionView);
+  const r1: N = sy.cross(n), r2: N = n.cross(sx), det: N = sx.dot(r1).mul(faceDirection);
+  const grad: N = det.sign().mul(dFdx(h).mul(r1).add(dFdy(h).mul(r2)));
+  return max(det.abs(), 1e-12).mul(n).sub(grad).normalize();
+}
 const lacquerK = uniform(1);
 /** The sky's share of car reflections, 1 by day to ~0.12 with the street lights on (engine's env level), as a node. */
 export function vehicleSkyNode(): N { return lacquerK as N; }
@@ -816,7 +826,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const metK: N = all ? all[0].metK.mul(first) : cu(metallic ? 1 : 0);
     const metalU: N = all ? null : cu(metallic ? (p instanceof THREE.MeshPhysicalNodeMaterial || (q === 'medium' && MEDIUM_FAKE) ? 0.55 : 0.45) : 0);
     p.metalnessNode = all ? all[0].metal.mul(first) : metalU;
-    let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), chipPit: N = float(0), chipF: N | null = null, ageN: N = float(0), aboveBox: N = float(0);
+    let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), chipPit: N = float(0), chipF: N | null = null, ageN: N = float(0), aboveBox: N = float(0), dullN: N = float(0);
     if (wearOn) {
       const pl0: N = positionLocal;
       // sun fade: up-facing panels (roof, hood, deck) go pale and chalky; blotchy, never uniform
@@ -826,6 +836,9 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // a low-frequency term so neighbouring panels don't match
       const panelN: N = (noise(pl0.mul(vec3(0.9, 0.6, 0.55)).add(7.3)) as N).mul(0.5).add(0.5);
       ageN = (u.age as N).mul(float(0.12).add(up.mul(0.88))).mul(float(0.45).add(blot.mul(0.45)).add(panelN.mul(0.45)));
+      // the shine goes with the years, on every side: a 1970s car wears one layer of enamel, polished by hand or not at
+      // all. In broad patches (where it was rubbed, where it was not), worst on the tops. 0 = as delivered.
+      dullN = (u.age as N).mul(float(0.35).add(blot.mul(0.75)).add(panelN.mul(0.3))).mul(float(0.75).add(up.mul(0.45)));
       const luma: N = (base as N).dot(vec3(0.3, 0.55, 0.15));
       const chalk: N = mix(base, vec3(luma, luma, luma).mul(0.8).add(0.14), 0.45); // paler, still its own color
       wearCol = mix(base, chalk, clamp(ageN, 0, 0.85));
@@ -966,6 +979,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     // dent's rim (the crease, where the slope is steepest) and its crumple ridges (high curvature
     // inside it), in speckled flakes sized by how deep the dent went; primer at the flake edge,
     // bare steel in the middle of the bigger ones
+    // old dings of a car whose panels are not bent (parked cars share them): a negative depth, drawn as relief only
+    let dentH: N = float(0);
     if (physical) {
       const pc: N = positionLocal;
       const curvD: N = length(fwidth(normalView)).div(max(length(fwidth(positionView)), float(1e-5)));
@@ -973,6 +988,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       u.dents.p.forEach((dp, i) => {
         const D: N = dp as unknown as N, A: N = (u.dents.a[i >> 2] as unknown as N)[(['x', 'y', 'z', 'w'] as const)[i & 3]];
         const f: N = float(1).sub(length(pc.sub(D.xyz)).div(D.w));
+        const f0: N = clamp(f, 0, 1);
+        dentH = dentH.add(min(A, float(0)).mul(f0).mul(f0).mul(float(3).sub(f0.mul(2))));
         // a narrow band at the rim (the fold line) and the sharpest crumple ridges only; flat areas stay clean
         const rim: N = smoothstep(float(0.06), float(0.16), f).mul(smoothstep(float(0.34), float(0.2), f));
         const inside: N = smoothstep(float(0.0), float(0.2), f).mul(smoothstep(float(35), float(80), curvD));
@@ -1034,25 +1051,25 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const pm = p as THREE.MeshPhysicalNodeMaterial;
       // a thin film of dust still lets the street through; only thick dirt kills the mirror
       const film: N = smoothstep(float(0.35), float(0.95), g.mask);
-      pm.clearcoatRoughnessNode = mix(float(0.03).add(ageN.mul(0.03)).add(film.mul(0.3)).add(fleetU.mul(0.24)), float(0.02).add(fleetU.mul(0.08)), wet); // old lacquer still mirrors the sky (0.03-0.08)
+      pm.clearcoatRoughnessNode = mix(float(0.035).add(dullN.mul(0.4)).add(film.mul(0.3)).add(fleetU.mul(0.24)), float(0.02).add(fleetU.mul(0.08)), wet); // new: a mirror; a hard-run cab: a broad soft sheen (0.2-0.35)
       // old lacquer is gone in patches (chalky), rust has none
       // the clearcoat carries the sharp sky and city reflection; old lacquer is gone in patches
       // (chalky), rust has none, and road dirt and spray kill it locally
-      pm.clearcoatNode = coat.mul(float(1).sub(clamp(ageN.mul(0.22), 0, 0.3))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.85))).mul(float(1).sub(fleetU.mul(0.5)));
+      pm.clearcoatNode = coat.mul(float(1).sub(clamp(dullN.mul(0.45), 0, 0.5))).mul(float(1).sub(rustM)).mul(float(1).sub(film.mul(0.85))).mul(float(1).sub(fleetU.mul(0.5)));
       // orange peel (subtle, only in reflections) + water beads
-      const peel: N = (noise(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
+      const peel: N = (noise(pl.mul(170)) as N).mul(0.000006).mul(near(0.8, 3));
       const blister: N = smoothstep(float(0.35), float(0.8), noise(pl.mul(140)) as N);
-      const bubbles: N = wearOn ? rustM.mul((noise(pl.mul(60)) as N).mul(0.0009).sub(0.0005)).add(rustM.mul(chipPit).mul(0.0006)).add(rustEdge.mul(blister).mul(0.0012)).mul(near(1, 6)) : float(0);
-      pm.normalNode = bumpMap(peel.add(bead.mul(0.0012).mul(near(1, 8))).add(bubbles));
+      const bubbles: N = wearOn ? rustM.mul((noise(pl.mul(60)) as N).mul(0.0004).sub(0.0005)).add(rustM.mul(chipPit).mul(0.0003)).add(rustEdge.mul(blister).mul(0.0004)).mul(near(1, 6)) : float(0);
+      pm.normalNode = relief(peel.add(bead.mul(0.0008).mul(near(1, 5))).add(bubbles).add(dentH));
       if (ultra) {
         // Ultra: a layered finish. Orange peel is a property of the lacquer, so it moves to the
         // clearcoat normal (two scales: the ~8 mm peel and a finer spray texture) and the water beads
         // sit on top of it; the base coat underneath gets the metallic flakes as tilted facets that
         // glint individually under a streetlight. Solid colours keep a flat base.
-        const peelU: N = (fractal(pl.mul(48), 2) as N).mul(0.00016).add((noise(pl.mul(210)) as N).mul(0.00003)).mul(near(1.5, 14));
-        pm.clearcoatNormalNode = bumpMap(peelU.add(bead.mul(0.0012).mul(near(1, 8))));
-        const facet: N = metK.mul((noise(pl.mul(1300)) as N).mul(0.00003).mul(near(0.4, 2.5)));
-        pm.normalNode = bumpMap(facet.add(bubbles));
+        const peelU: N = (fractal(pl.mul(90), 2) as N).mul(0.00001).add((noise(pl.mul(260)) as N).mul(0.000003)).mul(near(0.8, 4));
+        pm.clearcoatNormalNode = relief(peelU.add(bead.mul(0.0008).mul(near(1, 5))).add(dentH));
+        const facet: N = metK.mul((noise(pl.mul(1300)) as N).mul(0.00001).mul(near(0.4, 1.5)));
+        pm.normalNode = relief(facet.add(bubbles).add(dentH));
       }
       if (q !== 'medium') {
         // dust: a dry film on the up-facing panels of cars that stand outside (age, dirt), blotchy,
@@ -1063,7 +1080,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
         p.colorNode = mix(p.colorNode as N, color(0x9a907f), dust.mul(0.2));
         p.roughnessNode = mix(p.roughnessNode as N, float(0.7), dust.mul(0.6));
         pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(dust.mul(0.3)));
-        pm.clearcoatRoughnessNode = mix(pm.clearcoatRoughnessNode as N, float(0.14), dust);
+        pm.clearcoatRoughnessNode = max(pm.clearcoatRoughnessNode as N, mix(pm.clearcoatRoughnessNode as N, float(0.14), dust));
       }
     }
     if (q === 'medium' && MEDIUM_FAKE) {

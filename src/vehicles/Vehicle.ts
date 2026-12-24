@@ -6,7 +6,7 @@ import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
 import { followStreet } from './gen/reflectEnv';
-import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, type HeroDetail, type ModelAsset, type Variant } from './assets';
+import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, oldDents, type HeroDetail, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
 import { createMaterialSet, sharesMaterials, DENT_SLOTS, type MaterialSet, type Quality } from './gen/materials';
@@ -445,14 +445,7 @@ export class Vehicle implements Lightable {
       }
     }
     if (!save) {
-      const g = asset.lod0;
-      for (let k = 0; k < variant.wear.dents; k++) {
-        const h = (variant.seed * 7919 + k * 104729) >>> 0, f = (n: number) => ((h >>> n) % 1000) / 1000;
-        const side = f(0) < 0.5 ? -1 : 1;
-        const z = g.minZ + 0.5 + f(3) * (g.maxZ - g.minZ - 1.0);
-        const y = spec.sillY + 0.05 + f(6) * Math.max(0.1, spec.beltY - spec.sillY - 0.1);
-        this.dentLog.push({ x: side * g.halfW, y, z, amount: 0.012 + f(9) * 0.025, radius: 0.16 + f(12) * 0.14, seed: variant.seed * 13.1 + k * 3.3 });
-      }
+      this.dentLog.push(...oldDents(spec, variant, asset.lod0));
       for (const d of this.dentLog) this.applyDent(d);
     }
     this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' || spec.cls === 'ladder' ? spec.cls : 'other', this.sharedOneOffs, quality === 'high' || quality === 'ultra', save?.paint ?? variant.paint);
