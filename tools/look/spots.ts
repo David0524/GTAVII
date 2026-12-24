@@ -163,9 +163,10 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
   say(`${n}${tag}${ok && ok2 ? '' : ' NOT SETTLED'} ${((Date.now() - t) / 1000).toFixed(0)} s, ${info.draws} draws, ${(info.tris / 1e6).toFixed(2)}M tris${gpu ? ` gpu ${JSON.stringify(gpu)}` : ''}${bad.length ? ` | ${bad[0].slice(0, 160)}` : ''}`);
 } catch (e) { failed = 1; say(`${n} FAILED ${(e as Error).message.slice(0, 300)}`); } };
 /** one frozen view, several settings: place and settle once, then a picture after each switch (name -> script to run) */
+const at = (n: string) => page.evaluate(([x, z]) => { const T = (window as any).__T74, c = T.camera.position; return T.mode === 'photo' && Math.hypot(c.x - x, c.z - z) < 0.3; }, [SPOTS[n].at[0], SPOTS[n].at[2]]);
 const snap = async (n: string, tags: Record<string, string>) => {
   await place(n); await frames(8); await settle(150_000); await page.setViewportSize({ width: W, height: H }); await page.waitForFunction('__T74.renderer.domElement.width > 192'); await frames(3); await settle(60_000);
-  for (const [tag, js] of Object.entries(tags)) { await page.evaluate(js); await frames(3); await page.screenshot({ path: path.join(OUT, `${n}.${tag}.png`) }); say(`${n}.${tag}`); }
+  for (const [tag, js] of Object.entries(tags)) { await page.evaluate(js); let held = false; for (let i = 0; i < 4 && !held; i++) { if (!(await at(n))) await place(n); await frames(3); held = await at(n); } if (!held) { say(`${n}.${tag} SKIPPED: a scene (${await page.evaluate('__T74.mode')}) keeps the camera`); continue; } await page.screenshot({ path: path.join(OUT, `${n}.${tag}.png`) }); say(`${n}.${tag}`); }
   await page.setViewportSize(SMALL);
 };
 try {
