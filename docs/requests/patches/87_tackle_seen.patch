@@ -1,0 +1,157 @@
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index fe08bb45..471b81c3 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -4070,17 +4070,24 @@ export class Gameplay {
+     const ct = this.chaseTargets.get(t.id), a = this.actors.get(t.id)!;
+     // the act itself is seen whether it lands or not
+     if (!(ct?.lawful)) this.crime(a.kind === 'cop' || this.policeSys.units.has(t.id) ? 'assault_officer' : 'assault', { victim: t.id, noise: 8 });
+-    if (!hit) { this.stumbleUntil = this.time + TACKLE.stumble; this.emit('tackle', { target: t.id, hit: false, quarry: !!ct, chance }); return { hit: false, target: t.id }; }
++    // the run-in: from here to his back, with the man still running; nobody goes down before he is touched
++    const me = this.player.position(), to = a.pos(), touchIn = Math.max(TACKLE.handsUpS, (t.dist - TACKLE.touchM) / TACKLE.gain), run = { yaw: Math.atan2(-(to[0] - me[0]), -(to[2] - me[2])), touchIn: +touchIn.toFixed(3), speed: +Math.min(9, Math.max(0, quarrySpeed) + Math.max(0, t.dist - TACKLE.touchM) / touchIn).toFixed(2) };
++    if (!hit) { this.stumbleUntil = this.time + TACKLE.stumble; this.emit('tackle', { target: t.id, hit: false, quarry: !!ct, chance, run }); return { hit: false, target: t.id }; }
+     if (ct?.lawful) { const ap = a.pos(); this.remember('helped', ap); } // the street saw you stop a purse snatcher
+     const hs = this.healthSys.state(t.id);
+     if (hs) this.applyDamage(t.id, { amount: Math.min(TACKLE.damage, Math.max(0, hs.hp - 1)), type: 'melee', source: this.player.id });
+-    if (agent) { this.ai.knockOut(t.id); this.tackleRecover.push({ id: t.id, at: this.time + TACKLE.stun }); }
+-    else this.port.command(t.id, { type: 'anim', name: 'tackled' });
+-    this.emit('tackle', { target: t.id, hit: true, quarry: !!ct, chance, pin: TACKLE.pin, stun: TACKLE.stun });
++    this.tackleLand.push({ id: t.id, agent: !!agent, at: this.time + touchIn }); this.stumbleUntil = this.time + touchIn + 0.6; // (one at a time)
++    this.emit('tackle', { target: t.id, hit: true, quarry: !!ct, chance, pin: TACKLE.pin, stun: TACKLE.stun, run });
+     if (ct) this.emit('notice', { kind: 'caught', target: t.id });
+     return { hit: true, target: t.id };
+   }
++  private tackleLand: { id: string; agent: boolean; at: number }[] = [];
+   private updateTackles() {
++    for (const l of [...this.tackleLand]) if (this.time >= l.at) {
++      this.tackleLand.splice(this.tackleLand.indexOf(l), 1);
++      if (l.agent) { this.ai.knockOut(l.id); this.tackleRecover.push({ id: l.id, at: this.time + TACKLE.stun }); } else this.port.command(l.id, { type: 'anim', name: 'tackled' });
++      this.emit('notice', { kind: 'tackleLanded', target: l.id });
++    }
+     for (const r of [...this.tackleRecover]) if (this.time >= r.at) {
+       this.tackleRecover.splice(this.tackleRecover.indexOf(r), 1);
+       const a = this.ai.agents.get(r.id);
+diff --git a/src/gameplay/player/movement.ts b/src/gameplay/player/movement.ts
+index d821ffde..9b887a3d 100644
+--- a/src/gameplay/player/movement.ts
++++ b/src/gameplay/player/movement.ts
+@@ -134,7 +134,7 @@ export function allowed(a: MoveAction, s: MoverState): Verdict {
+  * PIN while you hold them). A miss sends you sprawling (STUMBLE seconds without control) and costs the stamina anyway.
+  * Touch gets one button with auto-align: a longer reach and a wider cone.
+  */
+-export const TACKLE = { reach: 2.4, touchReach: 2.9, coneDeg: 60, touchConeDeg: 120, minSpeed: 3, base: 0.85, walking: 0.45, damage: 5, stun: 4, pin: 3, stumble: 0.9 } as const;
++export const TACKLE = { reach: 2.4, touchReach: 2.9, coneDeg: 60, touchConeDeg: 120, minSpeed: 3, base: 0.85, walking: 0.45, damage: 5, stun: 4, pin: 3, stumble: 0.9, /** his hands on the man's back: this far between them (m, characters' shove_run), gained at this speed over the man's own (m/s), and never sooner than the hands are up */ touchM: 0.62, gain: 4.5, handsUpS: 0.2 } as const;
+ export function tackleChance(o: { sprinting: boolean; speed: number; quarrySpeed: number; strength: number; s: MoverState }) {
+   const d = o.s.intox, drunkK = d < DRUNK.tipsy ? 0 : Math.min(1, (d - DRUNK.tipsy) / (DRUNK.legless - DRUNK.tipsy));
+   let p = o.speed >= TACKLE.minSpeed ? TACKLE.base : TACKLE.walking;
+diff --git a/src/gameplay/tests/movement.test.ts b/src/gameplay/tests/movement.test.ts
+index 25faf6a7..8f4ab601 100644
+--- a/src/gameplay/tests/movement.test.ts
++++ b/src/gameplay/tests/movement.test.ts
+@@ -125,6 +125,7 @@ test('tackle: the context button finishes a foot chase on the quarry; non-lethal
+   for (let i = 0; i < 6 && !got.some((e) => e.hit); i++) { r.step(1); r.g.tackle(); }
+   assert.ok(got.some((e) => e.hit && e.target === 'snatcher' && e.quarry), JSON.stringify(got));
+   assert.ok(r.g.ai.agents.get('snatcher')!.alive, 'non-lethal');
++  { const hit = got.find((e) => e.hit); assert.ok(!r.g.ai.agents.get('snatcher')!.knockedOut, 'he does not fall before he is touched'); assert.ok(hit.run.touchIn >= TACKLE.handsUpS && hit.run.touchIn < 0.5 && hit.run.speed <= 9, JSON.stringify(hit.run)); r.step(hit.run.touchIn + 0.05); }
+   assert.ok(r.g.ai.agents.get('snatcher')!.knockedOut, 'down and pinned');
+   assert.ok(!r.g.policeSys.reports.length, 'a citizen\'s arrest is no crime');
+   r.step(TACKLE.stun + 1);
+diff --git a/src/main.ts b/src/main.ts
+index 8ede103c..db29f859 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -758,7 +758,13 @@ async function main() {
+         x.g.on('wasted', () => M.fail('Wasted')); x.g.on('arrested', () => M.fail('Arrested')); // the respawn itself is below, mission or not
+         // stealth objectives: detected → the objective's onSpotted (fail unless it says otherwise); a bluff is
+         // offered as a choice (talk your way out / give it up) until narrative scripts bluff dialogue
+-        x.g.on('tackle', (e: { target: string | null; hit: boolean }) => { if (e.hit && e.target && e.target === tackling.id) tackling.hit = true; });
++        // he goes for him: up to the man's back, both hands on it (characters' shove_run, the touch 0.2 s in), then two stumbling steps; a miss is the
++        // same run with nobody at the end of it
++        x.g.on('tackle', (e: { target: string | null; hit: boolean; run?: { yaw: number; touchIn: number; speed: number } }) => {
++          if (driving?.driving) return; const r = e.run ?? { yaw: player.heading, touchIn: 0.2, speed: 4 }, act = (n: string) => void (body as { play?(n: string, o?: object): Promise<void> }).play?.(n, { blendIn: 0.08 })?.catch?.(() => undefined);
++          player.rushTo(r.yaw, r.speed, r.touchIn, r.speed * (e.hit ? 0.4 : 0.6), e.hit ? 1.1 : 0.8); tackleAct = { name: e.hit ? 'shove_run' : 'stumble', t: e.hit ? r.touchIn - 0.2 : r.touchIn, play: act };
++        });
++        x.g.on('notice', (e: { kind: string; target?: string }) => { if (e.kind === 'tackleLanded' && e.target && e.target === tackling.id) tackling.hit = true; });
+         x.g.on('stealth', (e: { kind: string; resolution?: string }) => {
+           if (e.kind !== 'spotted') return;
+           if (e.resolution === 'detected') M.fail('Spotted');
+@@ -1238,6 +1244,8 @@ async function main() {
+   });
+   /** the man a mission has the player chasing, for gameplay's tackle */
+   const tackling: { id: string | null; hit: boolean } = { id: null, hit: false };
++  /** the player's part of a tackle, due in `t` game seconds */
++  let tackleAct: { name: string; t: number; play(n: string): void } | null = null;
+   let openChoice: ((id: string | null) => void) | null = null;
+   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
+   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
+@@ -1966,6 +1974,7 @@ async function main() {
+       // paused: world frozen, camera holds
+     } else if (mode === 'onfoot') {
+       const inCar = !!driving?.driving;
++      if (tackleAct && (tackleAct.t -= wdt) <= 0) { const a = tackleAct; tackleAct = null; a.play(a.name); }
+       player.people = (gp?.g as unknown as { inTheWay?(): { x: number; z: number }[] } | undefined)?.inTheWay?.() ?? []; // the men of a fight are not air
+       physics.update(wdt, (h) => { if (!frozen && !elevFrozen && !inCar) player.fixedUpdate(h, input, orbit.yaw, jumpLatch); jumpLatch = false; driving?.fixed(h); });
+       const rp = player.renderPos(physics.alpha);
+diff --git a/src/player/PlayerController.ts b/src/player/PlayerController.ts
+index ac21da40..6b1b13f3 100644
+--- a/src/player/PlayerController.ts
++++ b/src/player/PlayerController.ts
+@@ -84,7 +84,7 @@ export class PlayerController {
+ 
+   teleport(x: number, y: number, z: number, heading = this.heading) {
+     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
+-    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1;
++    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null; this.rush = null; this.rise = 0; this.run = 1e-3; this.pace = this.gives = 1;
+     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
+     this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
+   }
+@@ -98,6 +98,10 @@ export class PlayerController {
+     this.heading = yaw; this.stats.lunges++;
+   }
+ 
++  /** a tackle under way: at `v` to the man's back for `tIn` s, then what is left of it (`out` m/s) runs out over `tOut` s; the stick has no say */
++  private rush: { yaw: number; v: number; tIn: number; out: number; tOut: number; t: number } | null = null;
++  rushTo(yaw: number, v: number, tIn: number, out: number, tOut = 1.1) { if (this.climb) return; this.guide = null; this.step = null; this.crouched = false; this.rush = { yaw, v, tIn, out, tOut, t: 0 }; }
++  get rushing() { return this.rush !== null; }
+   /** a guided walk in progress (door "Go in", oversight 9.4): waypoints left, seconds left, best distance so far */
+   private guide: { pts: { x: number; z: number }[]; t: number; best: number; stall: number } | null = null;
+   /** Walk the lead through `pts` (feet x/z) at a brisk walk, through the character controller (walls and bodies still
+@@ -147,6 +151,10 @@ export class PlayerController {
+     const k = Math.min(1, accel * h / Math.max(0.001, Math.hypot(tx - this.vel.x, tz - this.vel.z)));
+     this.vel.x += (tx - this.vel.x) * k; this.vel.z += (tz - this.vel.z) * k;
+ 
++    if (this.rush) {
++      const r = this.rush, v = r.t < r.tIn ? r.v : r.out * Math.max(0, 1 - (r.t - r.tIn) / r.tOut); r.t += h; if (r.t >= r.tIn + r.tOut) this.rush = null;
++      this.vel.x = -Math.sin(r.yaw) * v; this.vel.z = -Math.cos(r.yaw) * v; this.heading = r.yaw; this.mode = v > 2 ? 'run' : 'walk'; jumpPressed = false;
++    }
+     // jump / climb
+     if (jumpPressed && (this.grounded || this.airTime < COYOTE)) {
+       if (!this.tryClimb()) { this.vel.y = JUMP_V; this.grounded = false; this.airTime = COYOTE; this.stats.jumps++; }
+@@ -192,7 +200,7 @@ export class PlayerController {
+ 
+     // face movement direction
+     const sp = Math.hypot(this.vel.x, this.vel.z);
+-    if (sp > 0.3 && mag > 1e-3) {
++    if (sp > 0.3 && mag > 1e-3 && !this.rush) {
+       const target = Math.atan2(-this.vel.x, -this.vel.z);
+       let d = target - this.heading; d = Math.atan2(Math.sin(d), Math.cos(d));
+       this.heading += d * Math.min(1, h * 12);
+diff --git a/tests/peopleInTheWay.test.ts b/tests/peopleInTheWay.test.ts
+index 468410c3..246d4414 100644
+--- a/tests/peopleInTheWay.test.ts
++++ b/tests/peopleInTheWay.test.ts
+@@ -43,3 +43,14 @@ test('with a man on him there is no telephone and no stranger to talk to, and a
+   r.g.beginCombatObjective({ id: 'o', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [2, 0, 0]); r.step(0.5);
+   assert.notEqual(r.g.contextAction()?.kind, 'usePhone'); for (const a of r.g.ai.agents.values()) a.knockedOut = true; r.step(0.1); assert.equal(r.g.contextAction()?.kind, 'usePhone', 'when it is over');
+ });
++
++test('a tackle: up to the man\'s back by the touch, then a few steps and still; the stick has no say, a wall does', async () => {
++  const go = async (wall: boolean) => {
++    const ph = await floor(); if (wall) { ph.world.createCollider(RAPIER.ColliderDesc.cuboid(3, 2, 0.2).setTranslation(0, 1, -1.5).setCollisionGroups(GROUPS.world)); ph.world.step(); }
++    const p = new PlayerController(ph, 0, 0.05, 0, 0); p.active = true; const V = 4, d = 2.2, touch = (d - 0.62) / 4.5; let man = -d, at = 9; p.rushTo(0, V + (d - 0.62) / touch, touch, 0.4 * (V + 4.5));
++    for (let k = 0; k < 120; k++) { const t = k / 60; p.fixedUpdate(1 / 60, stick(-1), 0, false); ph.world.step(); if (t < touch) man -= V / 60; if (Math.abs(t - touch) < 1 / 120 + 1e-9) at = p.pos.z - man; if (!p.rushing) break; }
++    return { gap: at, end: p.pos.z, man };
++  };
++  const g = await go(false); assert.ok(Math.abs(g.gap - 0.62) < 0.25, `${g.gap.toFixed(2)} m between them at the touch`); assert.ok(g.end < g.man + 0.7 && g.end > g.man - 1.6, `he ends at ${g.end.toFixed(2)}, the man was touched at ${g.man.toFixed(2)}`);
++  assert.ok((await go(true)).end > -1.1, 'not through a wall');
++});

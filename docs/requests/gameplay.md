@@ -834,3 +834,10 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 
 - **`86_giver_on_his_floor.patch`:** somebody who gives a job is offered to talk to only on his floor. "Talk" for Mr. Feld on the ninth stood in the diner below (seen in run pl19).
 - **Checked:** 887 tests, 881 pass, 0 fail; tsc clean. **Not seen in the browser.**
+
+## 2026-12-24: 87. The tackle is seen
+
+- **`87_tackle_seen.patch`:** a tackle was rules only: the man fell where he was, and the player's body did nothing. Now the player runs up to his back, the man falls when he is touched (0.2 to 0.4 s later), and the player stumbles two steps and stops at his feet. The stick has no say meanwhile, walls do. A miss is the same run with a stumble at the end.
+- Needs characters' `shove_run` (1b12efdfb). Without it the run is there and the hands are not.
+- New notice `tackleLanded`; a mission's "bring him down" counts from there.
+- **Checked:** 888 tests, 882 pass, 0 fail; tsc clean. **Not seen in the browser.**
