@@ -12,7 +12,7 @@
  */
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Frame, Kit, MatKey } from '../kit';
-import { letters } from '../props';
+import { letters, lettersWidth } from '../props';
 import { GLYPHS_SLAB } from '../glyphsSlab';
 import { windowSet } from './windowSets';
 
@@ -111,7 +111,7 @@ export function canopy(s: number, w: number, y: number, out: number, text?: stri
     for (const q of [-0.42, 0.42]) K.bar('roofkit', [s + q * w, y + h, out - 0.2], [s + q * w, y + 3.2, 0.05], 0.05);
     paint([1, 0.86, 0.62], 1); const n = Math.max(2, Math.round(w / 1.4)); for (let i = 0; i < n; i++) for (const d of [out * 0.35, out * 0.75]) { const c = s - w / 2 + ((i + 0.5) * w) / n; K.poly('globe', [[c - 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d + 0.12], [c - 0.12, y - 0.025, d + 0.12]], [0, -1, 0]); }
   }
-  if (text) { paint(GILT, 1); letters(K, 'roofkit', text, s, y + 0.15, out + 0.005, 0.3, 0.03, L ? 2 : 0, 0.12); }
+  if (text) { paint(GILT, 1); const lh = Math.min(0.3, (0.3 * (w - 0.5)) / lettersWidth(text, 0.3, 0.12)); letters(K, 'roofkit', text, s, y + 0.3 - lh / 2, out + 0.005, lh, 0.03, L ? 2 : 0, 0.12); }
   K.rgb = [0.9, w / 2, 0.8]; K.uvMap = (q, _y, d) => [q - s, d]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
 }
 /** four glazed bronze doors under a transom, set back in a marble-lined porch */
@@ -140,6 +140,9 @@ function openDoors(s: number, w: number, g: number, top: number, clad: V3, m: Ma
 }
 /** the lunch counter's way in (interiors' room in the Broadway front, bay 4, center 27.127 m along): on once that room is in the game */
 const LUNCH_OPEN = false;
+/** Mercy's three windows dressed in full, by front length and bay, with the scene each shows: the evening window by the Broadway corner, the
+ *  roof beach and the trip either side of the 34th Street entrance nearest the square */
+const BEST: Record<string, number> = { '54:2': 3, '121:19': 0, '121:17': 2 };
 /** what one store's street floor says and how high it stands */
 export interface Front { top: number; band: number; name: string | null; glyphs?: typeof GLYPHS_SLAB; letter: V3; h: number; canopy: string; store?: 'krumpettes' }
 const OURS: Front = { top: Y.shop, band: Y.second, name: "MERCY'S", glyphs: GLYPHS_SLAB, letter: GILT, h: 0.62, canopy: "MERCY'S · HERALD SQUARE" };
@@ -161,7 +164,7 @@ export function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<n
     paint(tone(), 0.95); K.wall(m, a, b, y1, m === POLISH ? C0 : S.top); paint(dirty, 1); K.wall(m, a, b, FOOT, y0, 0, [0.55, 0.55, 1, 1]);
     if (L < 2) {
       paint(BRONZE, 0.7); K.poly('roofkit', [[a, y0, d], [a, y0, 0], [b, y0, 0], [b, y0, d]], [0, 1, 0]); K.poly('roofkit', [[a, y1, 0], [a, y1, d], [b, y1, d], [b, y1, 0]], [0, -1, 0]); K.poly('roofkit', [[a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0]], [1, 0, 0]); K.poly('roofkit', [[b, y0, d], [b, y0, 0], [b, y1, 0], [b, y1, d]], [-1, 0, 0]);
-      paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: SET_BACK, lod: L, pick: (i * 7 + Math.round(len)) % 15, store: S.store }); paint(null, 1);
+      const best = S === OURS ? BEST[`${Math.floor(len)}:${i}`] : undefined; paint(null, 1); windowSet({ k: K, s0: a, s1: b, y0, y1, d0: d - 0.02, d1: best === undefined ? SET_BACK : -2.05, lod: L, pick: best ?? (i * 7 + Math.round(len)) % 15, store: S.store, fine: best !== undefined }); paint(null, 1);
     }
     K.rgb = T.shopRGB(true, rnd(), (b - a) / 2, 5, y1 - y0); K.uvMap = (s, y) => [s - mid, y - y0]; { const x = L === 2 ? 0.04 : 0; K.wall(L === 2 ? 'shopglass' : 'clearglass', a - x, b + x, y0 - x, y1 + x, L === 2 ? 0.015 : d + 0.005); } K.rgb = null; K.uvMap = null;
     if (L < 2) {
@@ -433,8 +436,8 @@ function standIn(walls: Wall[]) {
 const SLABS: V3[] = [[Y.cornice1, Y.brick, 0.95], [Y.cornice2, Y.arcade, 1.15], [Y.entab, Y.balustrade, 1.0]], RAILS: V3 = [Y.balustrade, Y.rail, 0.55];
 const bbox = (qs: [P2, P2][]): BuildingSpec['bbox'] => { const p = qs.flat(); return [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))]; };
 /** `h`: the height the closed-facade test walks up from the sidewalk; the steps, the attic and the corner sign start in the air and have their own (tests/heraldClosed.test.ts) */
-const part = (id: string, qs: [P2, P2][], build: NonNullable<BuildingSpec['build']>, gameId = 1948, h = 46.1): BuildingSpec => ({
-  id, name: `Mercy's: ${id}`, address: '151 West 34th Street', gameId, bbox: bbox(qs), collapse: 'faces', floors: [{ kind: 'single', h }], cornice: { h: 0, proj: 0 }, roofH: 47, reveal: 0.3, tint: TINT,
+const part = (id: string, qs: [P2, P2][], build: NonNullable<BuildingSpec['build']>, gameId = 1948, h = 46.1, /** its top: also how tall it stands past 260 m (far.ts) */ roofH = 47): BuildingSpec => ({
+  id, name: `Mercy's: ${id}`, address: '151 West 34th Street', gameId, bbox: bbox(qs), collapse: 'faces', floors: [{ kind: 'single', h }], cornice: { h: 0, proj: 0 }, roofH, reveal: 0.3, tint: TINT,
   seat: RING, ownSigns: gameId === 1948, faces: qs.map(([a, b]) => ({ a, b, kind: 'street' as const })), build,
 });
 const stepFaces = STEPS.flatMap(([x0, x1, z0, z1]): [P2, P2][] => [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]]);
@@ -443,13 +446,13 @@ export const MERCYS: Record<string, BuildingSpec> = Object.fromEntries([
   part('mercys_bway', [PB], broadway),
   part('mercys_corner', [PCH, PRET], chamfer),
   part('mercys_34e', [P34E], east34),
-  part('mercys_34w', [P34W, P7C], (k, oy, lod, t) => { west(k, oy, lod, t, P34W, [3, 10], 341); west(k, oy, lod, t, P7C, [], 342); }),
-  part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701)),
+  part('mercys_34w', [P34W, P7C], (k, oy, lod, t) => { west(k, oy, lod, t, P34W, [3, 10], 341); west(k, oy, lod, t, P7C, [], 342); }, 1948, 46.1, 61.5),
+  part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701), 1948, 46.1, 61.5),
   part('mercys_35e', PN, (k, oy, lod, t) => PN.forEach((q, i) => back35(k, oy, lod, t, q, { top: Y.rail, floors: E35, seed: 351 + i, crown: true }))),
-  part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false }))),
-  part('mercys_steps', stepFaces, steps, 1948, 0.12),
-  part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.12),
-  { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.12), seat: undefined },
+  part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false })), 1948, 46.1, 61.5),
+  part('mercys_steps', stepFaces, (k, oy, lod, t) => steps(k, oy, lod === 1 ? 2 : lod, t) /* 60 m up and more: the far version is enough at High */, 1948, 0.12),
+  part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.12, 59.5),
+  { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.12, 22.5), seat: undefined },
   { // its street storeys, from the grammar
     id: 'corner2519', name: 'The corner building', address: '1313 Broadway', gameId: 2519, bbox: bbox([HB, H34]), collapse: 'faces' as const, blades: [], phase: 0,
     floors: [{ kind: 'shop' as const, h: 4.3, mat: 'brick_paint' as MatKey, courseAbove: 0.2 }, { kind: 'paired' as const, h: 3.5, mat: 'brick_soot' as MatKey, w: 1.05, sill: 0.7, head: 2.8 }], cornice: { h: 0.35, proj: 0.25 }, crown: 'parapet' as const, roofH: 22.1, reveal: 0.22,

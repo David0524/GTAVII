@@ -9,34 +9,59 @@ import { earclip } from '../mass';
 import { letters } from '../props';
 import { GARDEN_BLOCKS } from './gardenBlocks';
 import { begin, paint, rnd } from './mercys';
+import { strokes, strokeWidth } from './strokes';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 export const DRUM = { x: -788.8, z: -744.4, r: 64.4, rim: 46, roof: 40.5 };
-/** precast panels, tan-grey: 27% clean, less with six years of soot and rust */
-const CONC: MatKey = 'roofkit', TAN: V3 = [0.31, 0.275, 0.225], SHADE: V3 = [0.2, 0.175, 0.145], JOINT: V3 = [0.075, 0.066, 0.056], FOOT = -4.2;
+/** precast panels, light buff: 42% clean, 35 to 40% with six years of soot and rust */
+const CONC: MatKey = 'roofkit', TAN: V3 = [0.475, 0.42, 0.335], SHADE: V3 = [0.31, 0.275, 0.225], JOINT: V3 = [0.11, 0.095, 0.078], FOOT = -4.2;
+/** one cast panel: its own tone, a little warmer or greyer than the next (each came out of the mould on another day) */
+const cast = (g = 1): V3 => { const q = rnd(), v = (0.8 + rnd() * 0.24 + (q > 0.86 ? 0.14 : q < 0.14 ? -0.13 : 0)) * g, w = (rnd() - 0.5) * 0.12; // (now and then a replaced one, paler or darker)
+  return [TAN[0] * v * (1 + w), TAN[1] * v, TAN[2] * v * (1 - w)]; };
+/** panels side by side and one over another, their joints, and the ribs on them */
+function panels(k: Kit, L: number, y0: number, y1: number, tiers: number[], wide: number, lod: 0 | 1 | 2) {
+  const n = Math.max(1, Math.round(L / wide)), ys = [y0, ...tiers.filter((y) => y > y0 + 0.8 && y < y1 - 0.8), y1];
+  for (let r = 0; r + 1 < ys.length; r++) for (let q = 0; q < (lod === 2 ? 1 : n); q++) { const m = lod === 2 ? 1 : n; paint(cast(), 1); k.wall(CONC, (q * L) / m, ((q + 1) * L) / m, ys[r], ys[r + 1], 0, r ? [0.82, 0.82, 1, 1] : [0.52, 0.52, 0.94, 0.94]); }
+  if (lod === 2) return;
+  for (const y of ys.slice(1, -1)) for (let q = 0; q < n; q++) if (rnd() < 0.6) { const a = (q * L) / n + 0.1, w = L / n - 0.2, h = 1.2 + rnd() * 3.4; k.rgb = [0.35 + rnd() * 0.6, w, rnd()]; k.uvMap = (s, v) => [(s - a) / w, (y - v) / h]; k.wall('streak', a, a + w, Math.max(y0, y - h), y, 0.01); k.rgb = null; k.uvMap = null; } // rust and soot out of the joints
+  paint(JOINT, 1); for (const y of ys.slice(1, -1)) k.wall(CONC, 0, L, y - 0.05, y + 0.05, 0.014); for (let q = 0; q < n; q++) k.wall(CONC, (q * L) / n - 0.035, (q * L) / n + 0.035, y0, y1, 0.006);
+}
+/** rain-washed soot down a wall from a ledge */
+const wash = (k: Kit, L: number, y0: number, y1: number, str: number) => { k.rgb = [str, L, rnd()]; k.uvMap = (s, y) => [s / L, (y1 - y) / (y1 - y0)]; k.wall('streak', 0, L, y0, y1, 0.012); k.rgb = null; k.uvMap = null; };
 
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, zi] = r[i], [xj, zj] = r[j]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
 const inDrum = (x: number, z: number) => Math.hypot(x - DRUM.x, z - DRUM.z) < DRUM.r;
 /** the highest neighbouring roof at a point (0: open ground) */
-const over = (x: number, z: number, but?: P2[]) => Math.max(inDrum(x, z) ? DRUM.rim : 0, ...GARDEN_BLOCKS.map(([h, r]) => (r !== but && inRing(r, x, z) ? h : 0)));
+export const over = (x: number, z: number, but?: P2[]) => Math.max(inDrum(x, z) ? DRUM.rim : 0, ...GARDEN_BLOCKS.map(([h, r]) => (r !== but && inRing(r, x, z) ? h : 0)));
 
 function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   begin(k, lod, t, 4187); const N = lod === 2 ? 36 : 72, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
-  const ribs = lod === 2 ? 1 : 3, TIERS = [6.4, 15.6, 24.8, 34, 42.4];
+  const ribs = lod === 2 ? 1 : 3, TIERS = [18.4, 26.4, 34.4], GLAZED: [number, number] = [6.4, 10.2];
   for (let i = 0; i < N; i++) {
-    const { fr, L } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; const low = Math.min(...[0.3, 0.7].map((q) => { const p = k.w(L * q, 0, 0.6); return over(p[0], p[2]); })), foot = low > 0 ? low - 0.3 : FOOT, v = 0.93 + rnd() * 0.14;
+    const { fr, L } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; const low = Math.min(...[0.3, 0.7].map((q) => { const p = k.w(L * q, 0, 0.6); return over(p[0], p[2]); })), foot = low > 0 ? low - 0.3 : FOOT;
     if (!low) { // the street floor: dark glass between piers, set back under the first ring
-      const c = L / 2; paint(SHADE, 0.55); k.wall(CONC, 0, L, FOOT, 0.6, lod === 2 ? 0 : -0.7); k.rgb = t.shopRGB(rnd() < 0.7, rnd(), c, 13, 4.6); k.uvMap = (s, y) => [s - c, y - 0.6]; k.wall('shopglass', 0, L, 0.6, 5.2, lod === 2 ? 0 : -0.7); k.rgb = null; k.uvMap = null;
-      if (lod < 2) { paint(SHADE, 0.45); k.poly(CONC, [[0, 5.2, -0.7], [L, 5.2, -0.7], [L, 5.2, 0.02], [0, 5.2, 0.02]].reverse() as V3[], [0, -1, 0]); if (i % 2 === 0) { paint(TAN, 0.7); k.box(CONC, -0.45, 0.45, FOOT, 5.3, -0.75, 0.1, ['back', 'top', 'bottom'], 0.9, 0.5); } }
-      paint(SHADE, 0.9); k.box(CONC, 0, L, 5.2, 6.4, 0, 0.35, ['back', 'left', 'right'], 1, 0.6);
+      const c = L / 2; paint(SHADE, 0.55); k.wall(CONC, 0, L, FOOT, 0.6, lod === 2 ? 0 : -0.7); k.rgb = t.shopRGB(rnd() < 0.7, rnd(), c, 13, 4.6); k.uvMap = (s, y) => [s - c, y - 0.6]; k.wall('shopglass', -0.03, L + 0.03, 0.6, 5.26, lod === 2 ? 0 : -0.7); k.rgb = null; k.uvMap = null;
+      if (lod < 2) { paint(SHADE, 0.45); k.poly(CONC, [[-0.03, 5.195, -0.74], [L + 0.03, 5.195, -0.74], [L + 0.03, 5.195, 0.05], [-0.03, 5.195, 0.05]].reverse() as V3[], [0, -1, 0]); if (i % 2 === 0) { paint(TAN, 0.7); k.box(CONC, -0.45, 0.45, FOOT, 5.3, -0.75, 0.1, ['back', 'top', 'bottom'], 0.9, 0.5); } }
+      paint(SHADE, 0.9); k.box(CONC, -0.025, L + 0.025, 5.2, 6.4, 0, 0.35, ['back', 'left', 'right'], 1, 0.6);
     }
-    const y0 = Math.max(foot, low ? foot : 6.3); if (y0 < 42.4) {
-      paint([TAN[0] * v, TAN[1] * v, TAN[2] * v], 1); k.wall(CONC, 0, L, y0, 42.4, 0, [0.72, 0.72, 0.95, 0.95]);
-      for (let q = 0; q < ribs; q++) { const c = ((q + 0.5) * L) / ribs, w = lod === 2 ? 0.7 : 0.24; if (lod === 2) { paint(TAN, 1.12); k.wall(CONC, c - w, c + w, y0, 42.4, 0.05); } else { paint(TAN, 1.1); k.box(CONC, c - w, c + w, y0, 42.4, 0, 0.42, ['back', 'top', 'bottom'], 1, 0.8); } }
-      if (lod < 2) { paint(JOINT, 1); for (const y of TIERS) if (y > y0 + 0.5 && y < 42) k.wall(CONC, 0, L, y - 0.035, y + 0.035, 0.006); k.wall(CONC, -0.03, 0.03, y0, 42.4, 0.006); if (i % 3 !== 1) { k.rgb = [0.3 + rnd() * 0.35, L, rnd()]; k.uvMap = (s, y) => [s / L, (42.4 - y) / 14]; k.wall('streak', 0, L, Math.max(y0, 28.4), 42.4, 0.012); k.rgb = null; k.uvMap = null; } }
+    if (!low) { // after dusk the lobby lights the plaza: one unbroken pool right round, each piece widening as it goes out
+      const T2 = Math.tan(Math.PI / N), ds = lod === 2 ? [0.3, 20] : [0.3, 4, 10, 21], y = (s: number, d: number) => { const p = k.w(s, 0, d), g = t.groundAt(p[0], p[2]); return g === null ? 0.012 : Math.max(-2, Math.min(2, g + 0.17 - p[1])); };
+      k.rgb = [0.85, 99, 0.7]; k.uvMap = (_s, _y, d) => [50, d * 0.155];
+      for (let j = 0; j + 1 < ds.length; j++) { const d0 = ds[j], d1 = ds[j + 1], q = k.w(L / 2, 0, (d0 + d1) / 2); if (over(q[0], q[2])) break; const A: [number, number][] = [[-d0 * T2, d0], [-d1 * T2, d1], [L + d1 * T2, d1], [L + d0 * T2, d0]]; k.poly('pavespill', A.map(([s, d]): V3 => [s, y(s, d), d]), [0, 1, 0]); }
+      k.rgb = null; k.uvMap = null;
+    }
+    if (!low) { // the concourse over it: a band of glass right round, a bronze mullion at every rib, lit from inside on event nights
+      const [g0, g1] = GLAZED, c = L / 2; k.rgb = t.glassRGB(rnd() < 0.75, rnd(), c, 99); k.uvMap = (s, y) => [s - c, y - g0]; k.wall('glass', 0, L, g0, g1, lod === 2 ? 0 : -0.35); k.rgb = null; k.uvMap = null;
+      if (lod < 2) { paint([0.09, 0.07, 0.05], 0.9); for (let q = 0; q < ribs; q++) { const s = ((q + 0.5) * L) / ribs; k.box(CONC, s - 0.05, s + 0.05, g0, g1, -0.35, -0.2, ['back', 'top', 'bottom']); } paint(SHADE, 0.5); k.poly(CONC, [[0, g1, 0.02], [0, g1, -0.35], [L, g1, -0.35], [L, g1, 0.02]], [0, -1, 0]); paint(TAN, 0.8); k.poly(CONC, [[0, g0, -0.35], [0, g0, 0.02], [L, g0, 0.02], [L, g0, -0.35]], [0, 1, 0]); }
+      paint(TAN, 0.95); k.box(CONC, -0.03, L + 0.03, g1, g1 + 0.5, 0, 0.45, ['back', 'left', 'right'], 1, 0.5);
+    }
+    const y0 = low ? foot : GLAZED[1] + 0.45; if (y0 < 42.4) {
+      panels(k, L, y0, 42.4, TIERS, 2.9, lod);
+      for (let q = 0; q < ribs; q++) { const c = ((q + 0.5) * L) / ribs, w = lod === 2 ? 0.7 : 0.2; paint(cast(1.05), 1); if (lod === 2) k.wall(CONC, c - w, c + w, y0, 42.4, 0.05); else k.box(CONC, c - w, c + w, y0, 42.4, 0, 0.42, ['back', 'top', 'bottom'], 1, 0.75); }
+      if (lod < 2) wash(k, L, Math.max(y0, 42.4 - 9 - rnd() * 14), 42.4, 0.5 + rnd() * 0.45);
     }
     // the ring at the top, and the roof hung below it on cables
-    paint(TAN, 0.98); k.box(CONC, -0.02, L + 0.02, 42.4, DRUM.rim, -0.6, 0.75, ['back', 'left', 'right'], 1, 0.55);
+    paint(TAN, 0.98); k.box(CONC, -0.045, L + 0.045, 42.4, DRUM.rim, -0.6, 0.75, ['back', 'left', 'right'], 1, 0.55);
     const p = at(i, DRUM.r - 0.6), q = at(i + 1, DRUM.r - 0.6), g = t.frameFor(q, p, oy); k.f = g.fr; paint(SHADE, 0.8); k.wall(CONC, 0, g.L, DRUM.roof, DRUM.rim, 0);
     k.grime = 0.32; k.worldPoly(CONC, [[DRUM.x, oy + DRUM.roof - 3, DRUM.z], [p[0], oy + DRUM.roof, p[1]], [q[0], oy + DRUM.roof, q[1]]], [0, 1, 0]);
   }
@@ -44,16 +69,51 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   for (const [h, r] of GARDEN_BLOCKS) {
     r.forEach((a, i) => {
       const b = r[(i + 1) % r.length], { fr, L } = t.frameFor(a, b, oy); if (L < 0.05) return; k.f = fr; const p = k.w(L / 2, 0, 0.35), low = over(p[0], p[2], r); if (low >= h - 0.1) return;
-      const foot = low > 0 ? low - 0.3 : FOOT, v = 0.92 + rnd() * 0.14; paint([TAN[0] * v, TAN[1] * v, TAN[2] * v], 0.96); k.wall(CONC, 0, L, foot, h, 0, [0.6, 0.6, 0.95, 0.95]);
-      if (lod < 2) { const n = Math.floor(L / 1.9); for (let q = 0; q < n; q++) { const c = ((q + 0.5) * L) / n; paint(TAN, 1.06); k.box(CONC, c - 0.2, c + 0.2, Math.max(foot, low ? foot : 4.6), h - 1.6, 0, 0.3, ['back', 'top', 'bottom'], 1, 0.75); } if (L > 1.2) { paint(JOINT, 1); for (let y = 4.6; y < h - 2; y += 9.2) if (y > foot + 0.3) k.wall(CONC, 0, L, y - 0.035, y + 0.035, 0.006); } }
+      const foot = low > 0 ? low - 0.3 : FOOT; panels(k, L, foot, h, [4.6, 12.4, 20.4, 28.4], 3.8, lod); if (lod < 2 && L > 1) wash(k, L, Math.max(foot, h - 1.6 - 6 - rnd() * 8), h - 1.6, 0.45 + rnd() * 0.45);
+      if (lod < 2) { const n = Math.floor(L / 1.9); for (let q = 0; q < n; q++) { const c = ((q + 0.5) * L) / n; paint(TAN, 1.06); k.box(CONC, c - 0.2, c + 0.2, Math.max(foot, low ? foot : 4.6), h - 1.6, 0, 0.3, ['back', 'top', 'bottom'], 1, 0.75); } }
       paint(TAN, 0.98); k.box(CONC, 0, L, h - 1.6, h + 0.5, -0.3, 0.42, ['back', 'left', 'right'], 1, 0.55);
     });
     k.grime = 0.3; for (const tr of earclip(r)) k.worldPoly(CONC, tr.map((i) => r[i]).map(([x, z]) => [x, oy + h, z] as V3), [0, 1, 0]);
   }
   // the name, bent round the ring over 33rd and 31st Streets
-  const text = 'MADISON SQUARE GARDEN CENTER', step = 1.95 / DRUM.r;
+  const text = 'MADISON SQUARE GARDEN', step = 1.95 / DRUM.r;
   for (const mid of [-Math.PI / 2, Math.PI / 2]) [...text].forEach((ch, i) => { if (ch === ' ') return; const a = mid - (i - (text.length - 1) / 2) * step, w = step / 2, e = (q: number): P2 => [DRUM.x + Math.cos(q) * (DRUM.r + 0.8), DRUM.z + Math.sin(q) * (DRUM.r + 0.8)], { fr, L } = t.frameFor(e(a + w), e(a - w), oy); k.f = fr; paint([0.72, 0.7, 0.64], 1); letters(k, 'globe', ch, L / 2, 43.1, 0, 2.1, 0.16, lod === 0 ? 1 : 2); });
+  for (const mid of [-Math.PI / 2, Math.PI / 2]) marquee(k, oy, lod, t, mid);
   paint(null, 1);
+}
+/** the way in from 33rd and from 31st: a letterboard over the doors with narrative's bill, bulbs under it, the box office, the week's fight cards */
+const BILLS: [string, string, V3][] = [['OKORO', 'ORTIZ', [0.62, 0.12, 0.07]], ['MALLORY', 'DEMPSTER', [0.1, 0.16, 0.36]], ['OKORO', 'MALLORY', [0.5, 0.33, 0.05]], ['ORTIZ', 'DEMPSTER', [0.08, 0.27, 0.15]]];
+function marquee(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, mid: number) {
+  const e = (q: number): P2 => [DRUM.x + Math.cos(q) * DRUM.r, DRUM.z + Math.sin(q) * DRUM.r], h = 9 / DRUM.r, { fr, L } = t.frameFor(e(mid + h), e(mid - h), oy); k.f = fr; k.resetState();
+  const c = L / 2, y0 = 3.9, y1 = 6.5, out = 5.2, BRZ: V3 = [0.1, 0.075, 0.05], BOARD: V3 = [0.66, 0.62, 0.5], INK: V3 = [0.03, 0.03, 0.035], p = k.w(c, 0, out + 0.5), g = t.groundAt(p[0], p[2]), lift = Math.max(0, (g === null ? 0 : g + 0.15 - oy) + 3.1 - y0), a = y0 + lift, b = y1 + lift;
+  paint(BRZ, 1); k.box(CONC, 0, L, a, b, -0.2, out, ['back'], 1, 0.7);
+  const line = (text: string, s: number, y: number, hh: number, d: number, col: V3) => { const w = strokeWidth(text, hh); k.col = col; strokes(text, hh, hh * 0.17, (q) => k.poly('globe', q.map(([u, v]) => [s - w / 2 + u, y + v, d] as V3), [0, 0, 1])); };
+  const board = (len: number) => { paint(BOARD, 1); k.wall('globe', 0.25, len - 0.25, a + 0.25, b - 0.25, 0.012); if (lod < 2) { paint(BRZ, 1); for (let y = a + 0.95; y < b - 0.4; y += 0.7) k.wall(CONC, 0.25, len - 0.25, y - 0.012, y + 0.012, 0.018); } };
+  k.f = { ...fr, ox: fr.ox + fr.nx * out, oz: fr.oz + fr.nz * out }; board(L);
+  if (lod < 2) { line('SUMMER HORSE SHOW', c, b - 1.32, 0.8, 0.03, INK); line('ALL WEEK', c * 0.55, a + 0.42, 0.62, 0.03, [0.4, 0.03, 0.02]); line('BOXING FRIDAYS', c * 1.42, a + 0.42, 0.62, 0.03, INK); }
+  for (const sd of [0, 1]) { // the two ends
+    const o = k.f, s0 = sd ? L : 0; k.f = { ...fr, ox: fr.ox + fr.tx * s0 + fr.nx * (sd ? out : 0), oz: fr.oz + fr.tz * s0 + fr.nz * (sd ? out : 0), tx: sd ? -fr.nx : fr.nx, tz: sd ? -fr.nz : fr.nz, nx: sd ? fr.tx : -fr.tx, nz: sd ? fr.tz : -fr.tz }; board(out); if (lod < 2) { line('HORSE SHOW', out / 2, b - 1.3, 0.55, 0.03, INK); line('ALL WEEK', out / 2, a + 0.45, 0.5, 0.03, INK); } k.f = o;
+  }
+  k.f = fr; if (lod < 2) { paint([1, 0.86, 0.6], 1); for (let i = 0; i < 14; i++) for (const d of [0.9, 2.3, 3.7]) { const s = ((i + 0.5) * L) / 14; k.poly('globe', [[s - 0.09, a - 0.015, d - 0.09], [s + 0.09, a - 0.015, d - 0.09], [s + 0.09, a - 0.015, d + 0.09], [s - 0.09, a - 0.015, d + 0.09]], [0, -1, 0]); }
+    k.rgb = [1, c, 0.8]; k.uvMap = (s, _y, d) => [s - c, d]; t.pavePool(k, -1.5, L + 1.5, 0.3, 6.5); k.rgb = null; k.uvMap = null;
+    // the box office under the marquee, two windows with their hours; a program stand; police sawhorses keeping the line along the glass
+    const gy = g === null ? 0 : g + 0.15 - oy;
+    for (const s of [c - 6.6, c + 6.6]) {
+      paint(BRZ, 1); k.box(CONC, s - 1.3, s + 1.3, gy - 0.3, gy + 2.5, 0.2, 1.5, ['back', 'bottom'], 1, 0.7); paint([0.9, 0.78, 0.52], 1); k.wall('globe', s - 1, s - 0.08, gy + 1.05, gy + 1.95, 1.51); k.wall('globe', s + 0.08, s + 1, gy + 1.05, gy + 1.95, 1.51);
+      paint([0.5, 0.05, 0.03], 1); k.wall(CONC, s - 1.2, s + 1.2, gy + 2.05, gy + 2.42, 1.515); line('TICKETS', s, gy + 2.13, 0.2, 1.53, [0.8, 0.74, 0.6]); paint(INK, 1); k.box(CONC, s - 1.05, s + 1.05, gy + 0.96, gy + 1.02, 1.5, 1.72, ['back']); line('TONIGHT 8 PM', s, gy + 0.62, 0.11, 1.53, [0.6, 0.55, 0.45]);
+    }
+    paint([0.42, 0.07, 0.045], 1); k.box(CONC, c + 2.2, c + 3.6, gy, gy + 0.95, 5.6, 6.1, ['bottom']); line('PROGRAMS 50¢', c + 2.9, gy + 0.62, 0.15, 6.12, [0.75, 0.7, 0.58]); paint([0.6, 0.57, 0.5], 1); for (let i = 0; i < 4; i++) k.box(CONC, c + 2.28 + i * 0.33, c + 2.53 + i * 0.33, gy + 0.95, gy + 1.04 + (i % 3) * 0.06, 5.68, 6.02, ['bottom']);
+    for (let i = 0; i < 6; i++) { // a plank on two A-frames, police blue, the paint rubbed off its edge
+      const s = c - 7.6 + i * 2.75 + (i > 2 ? 1.2 : 0), d = 7.1 + ((i * 7) % 5) * 0.09; paint([0.05, 0.085, 0.24], 1); k.box('paint', s - 1.2, s + 1.2, gy + 0.78, gy + 0.98, d - 0.025, d + 0.025, []); for (const q of [-0.95, 0.95]) for (const e of [-0.3, 0.3]) k.bar('paint', [s + q, gy, d + e], [s + q, gy + 0.92, d], 0.05);
+      line('POLICE LINE', s, gy + 0.82, 0.11, d + 0.03, [0.75, 0.73, 0.66]);
+    }
+    // fight cards in cases on the piers either side
+    BILLS.forEach(([x, z, col], i) => {
+      const w = mid - (i < 2 ? i - 2 : i - 1) * (Math.PI / 18), q = 1 / DRUM.r, f = t.frameFor(e(w + q), e(w - q), oy); k.f = f.fr; const s = f.L / 2, r = 0.7, at = k.w(s, 0, 0.6), gr = t.groundAt(at[0], at[2]), y = (gr === null ? 0 : gr + 0.15 - oy) + 0.95, d = 0.2; // on the pier's face
+      paint(BRZ, 1); k.box(CONC, s - r - 0.08, s + r + 0.08, y - 0.08, y + 2.18, d - 0.2, d, ['back']); paint([0.62, 0.58, 0.48], 1); k.wall('globe', s - r, s + r, y, y + 2.1, d + 0.01); paint(col, 1); k.wall('globe', s - r, s + r, y + 1.55, y + 2.1, d + 0.015);
+      const fit = (tx: string, hh: number) => Math.min(hh, (hh * (2 * r - 0.16)) / strokeWidth(tx, hh)); line('BOXING', s, y + 1.67, fit('BOXING', 0.3), d + 0.03, [0.7, 0.66, 0.56]); line(x, s, y + 1.1, fit(x, 0.3), d + 0.03, INK); line('VS', s, y + 0.8, 0.16, d + 0.03, col); line(z, s, y + 0.4, fit(z, 0.3), d + 0.03, INK); line('FRIDAYS 8 PM', s, y + 0.12, 0.13, d + 0.03, INK);
+    });
+  }
 }
 /** shadow stand-in: a plain drum half a metre inside the lit one, its ring, the blocks as prisms */
 function gardenShadow(k: Kit, oy: number, t: FacadeTools) {

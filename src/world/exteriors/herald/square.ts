@@ -72,7 +72,7 @@ function mcalpinBase(): BuildingSpec {
   const r = MC_BASE, faces: FaceSpec[] = r.slice(0, -1).map((a, i) => ({ a, b: r[i + 1], kind: 'street', bay: 4.6, margin: 0.907, shopBay: 4.2, hipA: true, hipB: true, doors: mcDoors[i] ?? [] }));
   return { id: 'mcalpin_base', name: 'Hotel McAlpin, base', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(r), collapse: 'faces', seat: MC_BASE,
     floors: [{ kind: 'shop', h: 4.7, mat: 'limestone_smooth', courseAbove: 0.3, trim: 'limestone_smooth' }, { kind: 'arched', h: 5.7, mat: 'limestone', w: 2.4, sill: 0.4, head: 5.0, trim: 'limestone_smooth', courseAbove: 0.3 }, { kind: 'single', h: 3.2, mat: 'limestone', w: 1.4, sill: 0.8, head: 2.65, trim: 'limestone_smooth', courseAbove: 0.35 }],
-    cornice: { h: 0.6, proj: 0.45, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, roofH: 14.2, reveal: 0.34, tint: MC_TINT, faces, blades: [2], phase: 2 };
+    cornice: { h: 0.6, proj: 0.45, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, roofH: 14.2, roof: outward(MC_BASE), reveal: 0.34, tint: MC_TINT, faces, blades: [2], phase: 2 };
 }
 function mcalpinShaft(): BuildingSpec {
   const faces = facesFromRing(outward(MC_SHAFT), { minStreet: 2, bay: 4.1, margin: 0.7 }), H = 87 - 14.2 - 1.9, n = 19, h = H / n;
@@ -103,7 +103,7 @@ function marbridge(): BuildingSpec {
   const D: Record<number, [number, number][]> = { 0: [[4, 12], [12.1, 17], [23.3, 4]], 1: [[4.2, 5], [8.8, 10]], 2: [[6.9, 2], [18.6, 12], [25.8, 8], [33, 5], [40.1, 12], [47.3, 7], [54.5, 8]], 4: [[7.9, 17], [12.1, 7], [22.93, 13], [34.9, 12]] };
   const U: MatKey = 'limestone_smooth', h = (53.8 - 5.2 - 1.9) / 10, up = (i: number): FloorSpec => ({ kind: 'paired', h, mat: U, trim: U, w: 1.15, sill: 0.8, head: h - 0.75, surround: false, ...(i === 1 || i === 7 ? { courseAbove: 0.45 } : {}) });
   return { id: 'marbridge', name: 'Marbridge building', address: '1328 Broadway', gameId: 457, bbox: bboxOf(MB), collapse: 'faces', floors: [{ kind: 'shop', h: 5.2, mat: 'brick_paint', courseAbove: 0.3, trim: U }, ...Array.from({ length: 10 }, (_, i) => up(i))],
-    cornice: { h: 1.9, proj: 1.15, frieze: U, corbel: U, cap: U }, roofH: 53.8, reveal: 0.28, tint: { limestone_smooth: [0.95, 0.94, 0.9], brick_paint: [1.6, 1.5, 1.4], shopfront: [0.8, 0.9, 1.1] }, piers: { fromFloor: 8, toFloor: 10, mat: U, w: 0.7, proj: 0.28 },
+    cornice: { h: 1.9, proj: 1.15, frieze: U, corbel: U, cap: U }, roofH: 53.8, reveal: 0.28, tint: { limestone_smooth: [0.95, 0.94, 0.9], brick_paint: [1.9, 1.6, 1.7], shopfront: [0.8, 0.9, 1.1] }, piers: { fromFloor: 8, toFloor: 10, mat: U, w: 0.7, proj: 0.28 },
     faces: MB.slice(0, -1).map((a, i) => ({ a, b: MB[i + 1], kind: 'street' as const, bay: 3.9, margin: i === 3 ? 0.3 : 0.6, shopBay: i === 4 ? 4.2 : 3.8, hipA: true, hipB: true, doors: (D[i] ?? []).map(([s, kindId]) => ({ s, w: kindId === 13 ? 1.6 : 0.95, kindId })) })),
     lots: [{ a: [-270.87, -923.6], b: [-271.03, -949.11], from: 49.6 }, { a: [-270.18, -949.11], b: [-270.4, -983.87], from: 49.6 }], blades: [5], phase: 1 };
 }

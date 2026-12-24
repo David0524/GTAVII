@@ -755,6 +755,8 @@ export function roofset(k: Kit, lod: 0 | 1 | 2, seed: number, w: number, d: numb
   k.f = f0; k.col = null; k.grime = 1;
 }
 
+/** the width letters() sets a line to */
+export const lettersWidth = (text: string, h: number, track = 0.06, G: typeof GLYPHS = GLYPHS) => [...text].reduce((n, ch) => n + ((ch === ' ' ? 330 : G[ch]?.[0] ?? 0) * h) / 1000 + track * h, 0) - track * h;
 /** Standing sign letters: solid capitals `h` tall, centred on s, their feet at y, the back at depth d (LOD 2: faces only). */
 export function letters(k: Kit, mat: MatKey, text: string, s: number, y: number, d: number, h: number, thick: number, lod: 0 | 1 | 2, track = 0.06, G: typeof GLYPHS = GLYPHS) {
   const q = h / 1000, adv = (ch: string) => (ch === ' ' ? 330 : G[ch]?.[0] ?? 0) * q + track * h;

@@ -41,6 +41,8 @@ Found by search, not opened yet: more Times Square views in [Category:Times Squa
 
 Wikimedia's search service refuses this machine (too many requests), so photographs there have to be found one page at a time.
 
+# References for the exteriors
+
 ## Herald Square, West 34th Street, Penn Station area (exteriors 2)
 
 **Pictures looked at by exteriors 2, and what was taken from them (2026-12-24):**
