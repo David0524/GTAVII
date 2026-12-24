@@ -13,7 +13,7 @@ export interface BakedPerson { i: number; seed: number; archetype: string; headI
 export interface ShadowBody { verts: number; tris: number; H: number }
 export interface BakedMesh { pos: Float32Array; nrm: Float32Array; uv: Float32Array; ji: Float32Array; jw: Float32Array; cut: Float32Array; /** 1: something in the hands */ held?: Uint8Array; idx: Uint16Array }
 /** room kept in the walk atlas for people with a job */
-export const JOBS_MAX = 24;
+export const JOBS_MAX = 32;
 /** on for every tier but Low; ?crowdbake=0: the old bodies */
 export const CROWD_BAKE = !(typeof location !== 'undefined' && /[?&]crowdbake=0/.test(location.search));
 

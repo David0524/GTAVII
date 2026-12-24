@@ -12,7 +12,7 @@ EYE = {  # looked at front and side, one by one
    104, 116, 335, 374, 380, 435, # (from behind: ponytail and a short skirt, or small in a plain white dress)
    69, 71, 129, 184, 249, 269, 272, 277, 284, 286, 320, 326, 329, 333, 376, 395, 396, 397, 405, 424, 427, 433, 443, 452,
    # 24 Dec, all looked at again standing and sitting at 3 m; the rule in src/characters/body/adult.ts catches the rest
-   465, 462, 510, 534, 554, 561, 983, 177, 137, 134, 252, 308, 22, 275, 302, 242, 149, 159, 212, 196, 124, 1401, 1415],
+   2011, 2031, 2098, 2128, 2165, 2363, 465, 462, 510, 534, 554, 561, 983, 177, 137, 134, 252, 308, 22, 275, 302, 242, 149, 159, 212, 196, 124, 1401, 1415],
  'bare calves through the trousers': [131], 'the headscarf reads as a helmet': [306],
  'torn hem: the shirt and the skirt or trousers cut through each other': [108], # (108 seen in the street, all measured for it)
  'all in white (whites are to be rare)': [132],

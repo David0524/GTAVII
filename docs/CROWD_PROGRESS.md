@@ -5,7 +5,7 @@ Owner: the street crowd chat (`claude/crowd-74`). Scope: mid ring, far ring, the
 ## 24 Dec: everyone clearly an adult, sitting, old walks
 
 - **Too young.** `src/characters/body/adult.ts`: `readsYoung(appearance)` says why someone could be taken for under 25 (height, build, haircut, a face without lines), `adultSeed(seed)` who takes their place: same sex, nearest in height, build, skin and age. Used for all street and room people (CrowdRenderer, persons.ts). About half of all random seeds are replaced: the generated face has no lines before about 33, so 25 to 32 stays out until the faces are older-looking. Loosen it then.
-- **The set.** Of 186 people 106 stayed and 77 are new: everyone photographed as the near body, standing and sitting, at about 3 m (276 looked at one by one). At 10 m they were seen in street pictures, not one by one. 167 on the street (84 women, 45 of the first 90), 16 at work. **It has turned older: 72% are 45 or more.**
+- **The set.** 167 on the street (84 women; 45 of the first 90), 25 at work (8 policemen, 5 handcart men). Everyone was photographed as the near body, standing and sitting, at about 3 m and looked at one by one. Ages 25-34, 35-44, 45-54, 55-64, 65+ among the first 90: 22, 24, 23, 18, 12%, after the national census of 1970 as remembered (no source for the borough found yet); clearly grey hair 20%.
 - **The mix of 3,000 random people**, before and after the rule:
 
 ```
@@ -16,6 +16,7 @@ men before 1784 height 1.751 short 15% slight 22% heavy 11% | 25-29 19% 30-44 46
 men after 1784 height 1.753 short 12% slight 11% heavy 12% | 25-29 8% 30-44 47% 45-59 33% 60+ 13% | skin light/mid/dark 29% 44% 27%
 ```
 
+- **Who plays whom** is decided in `crowd/casting.ts`: job clothes only in that job, people in a room fit the work, copies kept apart by where they will be in 24 seconds. `npx tsx tools/crowd/castcheck.ts` runs it over 50 real rooms, a made-up sewing loft and 20 simulated street spots (80 views), without pictures. With 167 people (Ultra) all pass; with 90 (High) 2 of 80 street views fail (one pair 2.5 m apart, one view with three repeats); with 44 (Medium) many do.
 - **Walks.** The captured walks are off (`?newwalk` shows them) until their posture is corrected. Walks are made when the game starts, so nothing is baked again.
 - **Sitting.** Six ways (`anim/seated.ts`), solved for each body, at the seat's own height; in a skirt ankles crossed or one leg over the other. Bags are put away while seated.
 - **The walk table** was too wide for a graphics card with 90 people's captured walks and the whole crowd vanished: 4096 rows now, held by tests/crowd-atlas.test.ts.

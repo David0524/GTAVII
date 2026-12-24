@@ -7,7 +7,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { castRoom, farthest, partOf, roomRole, wearOf, TWIN_R, type Look, type Placed } from '../../src/characters/crowd/casting';
+import { castRoom, farthest, partOf, roomRole, wearOf, twinsSoon, type Look, type Placed } from '../../src/characters/crowd/casting';
 import { KIND, writtenPerson } from '../../src/characters/persons';
 import { occupantClass } from '../../src/characters/wardrobe/outfit';
 import { generateAppearance } from '../../src/characters/body/appearance';
@@ -23,7 +23,7 @@ type P = Look & { i: number };
 const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/characters/crowd/pool.json'), 'utf8')) as { people: P[] };
 const pool: P[] = [...file.people.filter((p) => !p.job).slice(0, num('--people', 90)), ...file.people.filter((p) => p.job)], street = pool.map((p, i) => (p.job ? -1 : i)).filter((i) => i >= 0);
 const FAMILY_JOB: [RegExp, string][] = [[/cop|police|patrol/, 'npc.beat_cop'], [/vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/, 'npc.cart_vendor'], [/handcart|garment|worker|delivery/, 'npc.worker_handcart']];
-export interface Someone { id: number; archetype: string; variant: number; x: number; y: number; z: number }
+export interface Someone { vx?: number; vz?: number; id: number; archetype: string; variant: number; x: number; y: number; z: number }
 /** as CrowdRenderer.wantedTemplate. null: a class in uniform (nurse, usher ...), who has bodies of their own; -1: a written person */
 export function choose(a: Someone, placed: Iterable<Placed>): number | null {
   if (writtenPerson(a.archetype)) return -1;
@@ -32,7 +32,7 @@ export function choose(a: Someone, placed: Iterable<Placed>): number | null {
   let ids = job(a.archetype); if (!ids.length && !role) ids = job(/night_worker|strip_worker/.test(a.archetype) ? undefined : FAMILY_JOB.find(([re]) => re.test(a.archetype))?.[1]);
   if (!ids.length) ids = role ? castRoom(role, a.variant, pool) : street;
   const k = KIND[a.archetype.replace(/^npc\./, '')]; if (k) { const f = ids.filter((i) => (k.sex === undefined || (pool[i].sex >= 0.5 ? 1 : 0) === k.sex) && pool[i].age >= k.age[0] && pool[i].age <= k.age[1]); if (f.length) ids = f; }
-  return farthest(ids, hash2(a.variant, 0x51) % ids.length, a.x, a.y, a.z, placed, (i) => pool[i]?.headId);
+  return farthest(ids, hash2(a.variant, 0x51) % ids.length, a.x, a.y, a.z, placed, (i) => pool[i]?.headId, a.vx, a.vz);
 }
 const bad: string[] = [], seen: P[] = [];
 function look(where: string, people: (Someone & { who: P })[], cam: { x: number; z: number; dx: number; dz: number }, uniforms = true) {
@@ -69,14 +69,15 @@ console.log(`${pick.length} rooms, ${views} views`);
 // --- streets: the simulation at noon and at rush hour; people keep who they are, those out of view part (partTwins)
 const DATA = path.join(ROOT, 'public/data'), fetchBinary = async (u: string) => { const b = fs.readFileSync(path.join(DATA, u.replace(/^.*data\//, ''))); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
 setTerrainData((await fetchBinary('terrain.bin')) as never);
-const spots: [number, number][] = [[2, -14], [-7, -31], [62, -92], [-29, -42], [-10, -60], [40, -40], [-60, -10], [90, -20], [-120, -40], [20, -160]], want: { t: number; x: number; z: number }[] = [12.5, 17.5].flatMap((t) => spots.map(([x, z]) => ({ t, x, z }))).slice(0, num('--spots', 20));
+const spots: [number, number][] = process.env.AT ? [process.env.AT.split(',').map(Number) as [number, number]] : [[2, -14], [-7, -31], [62, -92], [-29, -42], [-10, -60], [40, -40], [-60, -10], [90, -20], [-120, -40], [20, -160]], want: { t: number; x: number; z: number }[] = [12.5, 17.5].flatMap((t) => spots.map(([x, z]) => ({ t, x, z }))).slice(0, num('--spots', 20));
 let street20 = 0;
 for (const s of want) {
   const sim = new Simulation({ seed: 1974 + Math.round(s.x), maxVehicles: 60, maxPeds: 400, fetchBinary } as never) as unknown as { load(): Promise<void>; setClock(m: number): void; update(dt: number, cam: unknown): void; peds: (Someone & { state: string })[] }; await sim.load(); sim.setClock(s.t * 60);
-  const who = new Map<number, Placed>(), cam = { x: s.x, z: s.z };
-  for (let f = 0; f < 30 * 20; f++) { sim.update(1 / 20, { ...cam, y: 1.7, dx: 0, dz: -1 } as never); if (f % 4) continue; const live = new Set<number>(); for (const p of sim.peds) { live.add(p.id); const q = who.get(p.id); if (q) { q.x = p.x; q.z = p.z; } else { const i = choose(p, who.values()); if (i !== null) who.set(p.id, { x: p.x, y: 0, z: p.z, want: i }); } } for (const id of who.keys()) if (!live.has(id)) who.delete(id);
-    // (partTwins: nobody sees behind the camera)
-    let n = 0; for (const p of sim.peds) { const q = who.get(p.id); if (!q || q.want < 0 || n >= 1 || p.z - s.z < 2 || (f + p.id) % 60) continue; for (const [id, o] of who) if (id !== p.id && o.want === q.want && Math.hypot(o.x - p.x, o.z - p.z) < TWIN_R) { who.delete(p.id); const i = choose(p, who.values()); who.set(p.id, { ...q, want: i ?? q.want }); n++; break; } } }
+  const last = new Map<number, [number, number]>(), log = new Map<number, string>(), who = new Map<number, Placed>(), cam = { x: s.x, z: s.z };
+  for (let f = 0; f < 30 * 20; f++) { sim.update(1 / 20, { ...cam, y: 1.7, dx: 0, dz: -1 } as never); if (f % 4) continue; const live = new Set<number>(); for (const p of sim.peds) { const l = last.get(p.id); p.vx = l ? (p.x - l[0]) / 0.2 : 0; p.vz = l ? (p.z - l[1]) / 0.2 : 0; last.set(p.id, [p.x, p.z]); } for (const p of sim.peds) { live.add(p.id); const q = who.get(p.id); if (q) { q.vx = p.vx; q.vz = p.vz; q.x = p.x; q.z = p.z; } else { const i = choose(p, who.values()); if (i !== null) { let d = Infinity; for (const o of who.values()) if (o.want === i) d = Math.min(d, Math.hypot(o.x - p.x, o.z - p.z)); log.set(p.id, `f${f} copy at ${d.toFixed(0)} from ${p.x.toFixed(0)},${p.z.toFixed(0)}`); who.set(p.id, { x: p.x, y: 0, z: p.z, want: i, vx: p.vx, vz: p.vz }); } } } for (const id of who.keys()) if (!live.has(id)) who.delete(id);
+    // (partTwins: nobody looks at those behind the camera or in the far ring)
+    let n = 0; for (const p of sim.peds) { const q = who.get(p.id); if (!q || q.want < 0 || n >= 1 || (p.z - s.z < 2 && Math.hypot(p.x - s.x, p.z - s.z) < 54) || (f / 4 + p.id) % 15) continue; for (const [id, o] of who) if (id !== p.id && o.want === q.want && twinsSoon(o.x - p.x, o.z - p.z, (o.vx ?? 0) - (p.vx ?? 0), (o.vz ?? 0) - (p.vz ?? 0))) { who.delete(p.id); const i = choose(p, who.values()); { let d = Infinity; for (const o of who.values()) if (o.want === i) d = Math.min(d, Math.hypot(o.x - p.x, o.z - p.z)); log.set(p.id, `f${f} parted, copy at ${d.toFixed(0)} from ${p.x.toFixed(0)},${p.z.toFixed(0)}`); } who.set(p.id, { ...q, want: i ?? q.want }); n++; break; } } }
+  if (process.env.PAIR) for (const p of sim.peds) for (const q of sim.peds) if (p.id < q.id && who.get(p.id)?.want === who.get(q.id)?.want && who.get(p.id)!.want >= 0 && Math.hypot(p.x - q.x, p.z - q.z) < 6) console.log('PAIR', p.id, p.archetype, p.state, q.id, q.archetype, q.state, p.x.toFixed(1), p.z.toFixed(1), log.get(p.id), log.get(q.id));
   const all = sim.peds.filter((p) => (who.get(p.id)?.want ?? -1) >= 0).map((p) => ({ ...p, y: 0, who: pool[who.get(p.id)!.want] })); for (const p of all) seen.push(p.who);
   for (const [dx, dz] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) street20 = Math.max(street20, look(`street ${s.x},${s.z} at ${s.t}`, all, { ...cam, dx, dz }));
 }

@@ -62,7 +62,7 @@ import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
 import { seatLift } from '../anim/seated';
-import { castRoom, farthest, roomRole, TWIN_R } from './casting';
+import { castRoom, FACE_R, farthest, roomRole, twinsSoon } from './casting';
 import { adultSeed, YOUNG_HEADS } from '../body/adult';
 import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
@@ -509,20 +509,22 @@ export class CrowdRenderer {
   private farthestCopy(a: AgentView, all: number[], k0: number): number {
     // a kind with a sex and an age range takes only pool people who fit it (any, if none does: the near ring then builds its own)
     const fit = KIND[a.archetype.replace(/^npc\./, '')] ? all.filter((i) => this.fits(a.archetype, this.personOf(i))) : all, ids = fit.length ? fit : all;
-    const others = function* (this: CrowdRenderer) { for (const [id, s] of this.agents) { const p = this.lastPos.get(id); if (p && s.want !== undefined && id !== a.id) yield { x: p[0], z: p[1], y: s.y ?? a.y, want: s.want }; } };
-    return farthest(ids, k0, a.x, a.y, a.z, others.call(this), (i) => this.personOf(i)?.headId);
+    const others = function* (this: CrowdRenderer) { for (const [id, s] of this.agents) { const p = this.lastPos.get(id); if (p && s.want !== undefined && id !== a.id) yield { x: p[0], z: p[1], y: s.y ?? a.y, want: s.want, vx: s.vx, vz: s.vz }; } }, me = this.agents.get(a.id), v = this.walkOf(a, me);
+    return farthest(ids, k0, a.x, a.y, a.z, others.call(this), (i) => this.personOf(i)?.headId, v[0], v[1]);
   }
+  /** where someone is going: measured, or for a newcomer the way they face at their speed */
+  private walkOf(a: AgentView, st: AgentState | undefined): [number, number] { if (st) return [st.vx, st.vz]; const f = a.yaw + this.yawOff; return [Math.sin(f) * a.speed, Math.cos(f) * a.speed]; }
 
   private twinAt = 0;
-  /** People walk, so two copies of one person can meet. Whoever of them nobody can see (out of view a few seconds, or a dot down the street) is
+  /** People walk, so two copies of one person can meet. Whoever of them nobody can see (out of view a few seconds, or down the street where the simple bodies are) is
    *  someone else when next seen. A few are looked at each frame, at most one changes. */
   private partTwins(list: readonly AgentView[], frame: number) {
     if (!this.pool || !this.poolIdx.size || !this.cameraSet || !list.length) return;
     for (let k = 0; k < Math.min(8, list.length); k++) {
       const a = list[this.twinAt++ % list.length], st = this.agents.get(a.id); if (!st || st.want === undefined || st.near || st.pending || st.dropped || a.pose || !this.poolIdx.has(st.want)) continue;
-      if (frame - (st.seen ?? -1e9) < 180) continue;
+      if (frame - (st.seen ?? -1e9) < 90) continue;
       const me = this.personOf(st.want); if (!me || writtenPerson(a.archetype)) continue;
-      let twin = false; for (const [id, s] of this.agents) { if (id === a.id || s.want === undefined || Math.abs(s.lastX - a.x) > TWIN_R || Math.abs(s.lastZ - a.z) > TWIN_R) continue; if (s.want === st.want || (me.headId && this.personOf(s.want)?.headId === me.headId)) { twin = true; break; } }
+      let twin = false; for (const [id, s] of this.agents) { if (id === a.id || s.want === undefined) continue; const same = s.want === st.want, dx = s.lastX - a.x, dz = s.lastZ - a.z; if (same ? twinsSoon(dx, dz, s.vx - st.vx, s.vz - st.vz) : !!me.headId && Math.hypot(dx, dz) < FACE_R && this.personOf(s.want)?.headId === me.headId) { twin = true; break; } }
       if (!twin) continue;
       const w = this.wantedTemplate(a); if (w !== st.want && this.templates[w]) { st.want = w; st.kOk = false; st.seed = undefined; this.stats.parted++; } return;
     }
@@ -908,7 +910,7 @@ export class CrowdRenderer {
         // first: they sat at the machines of a sewing loft). With nothing fit to lend they are not drawn yet
         const own = byArch.get(a.archetype) ?? byArch.get(`npc.${a.archetype}`) ?? [], lend = own.length ? own : byFamily.get(familyOf(a.archetype)) ?? byFamily.get('general') ?? [], hide = !this.templates[want] && !lend.length;
         const tpl = this.templates[want] ?? (lend.length ? lend[hash2(a.variant, 0x51) % lend.length] : ready[0]);
-        if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false, want, hide }; this.agents.set(a.id, st); }
+        if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false, want, hide }; [st.vx, st.vz] = this.walkOf(a, undefined); this.agents.set(a.id, st); }
         if (!this.templates[st.tpl] || (st.tpl !== want && this.templates[want]) || (st.hide && !hide)) st.tpl = tpl.index; st.hide = hide;
       }
       st.frame = frame;
@@ -946,7 +948,7 @@ export class CrowdRenderer {
       const d = st.d!, isNear = st.nearFrame === frame;
       // one frustum test per agent (it ran twice for every agent not culled by distance)
       sphere.center.set(a.x, a.y + 0.9, a.z);
-      const visible = !cam || frustum.intersectsSphere(sphere); if (visible && d < 90) st.seen = frame;
+      const visible = !cam || frustum.intersectsSphere(sphere); if (visible && d < this.q.midR + 4) st.seen = frame;
       if (!isNear && (!st.near || st.keepFrame === frame) && (d > this.q.farR || (cam && !visible))) { culled++; st.pending = false; if (st.near) { st.near.object.visible = false; kept++; } continue; }
       // --- near ring: full character ---
       if (isNear) {

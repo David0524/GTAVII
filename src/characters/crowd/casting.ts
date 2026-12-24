@@ -46,13 +46,20 @@ export function castRoom(role: string, variant: number, all: readonly (Look | nu
 
 /** two copies of one person are kept this far apart when the pool allows, two people with one scanned face this far (m) */
 export const COPY_R = 60, FACE_R = 25, /** whoever is out of view and this near a copy of themselves becomes someone else */ TWIN_R = 45;
-export interface Placed { x: number; y: number; z: number; want: number }
+export interface Placed { x: number; y: number; z: number; want: number; /** how they walk (m/s) */ vx?: number; vz?: number }
+/** two copies of one person: near each other now, or about to walk into each other */
+export function twinsSoon(dx: number, dz: number, wx: number, wz: number): boolean {
+  const d = Math.hypot(dx, dz); if (d < TWIN_R) return true; if (d > 95) return false;
+  const w = wx * wx + wz * wz, t = w > 0.04 ? Math.min(30, Math.max(0, -(dx * wx + dz * wz) / w)) : 0; return Math.hypot(dx + wx * t, dz + wz * t) < 12;
+}
 /** Of `ids`, from place `k0` on, the first with no copy within COPY_R of (x, y, z), else the one whose nearest copy is furthest away. Another
- *  storey does not count. The same scanned face within FACE_R counts as a copy nearer than it is */
-export function farthest(ids: readonly number[], k0: number, x: number, y: number, z: number, placed: Iterable<Placed>, face: (i: number) => string | null | undefined): number {
+ *  storey does not count. The same scanned face within FACE_R counts as a copy nearer than it is.
+ *  How far: how near the two come in the next 24 seconds as they walk now (copies 50 m apart met face to face) */
+export function farthest(ids: readonly number[], k0: number, x: number, y: number, z: number, placed: Iterable<Placed>, face: (i: number) => string | null | undefined, vx = 0, vz = 0): number {
   const near = new Map<number, number>(), faces = new Map<string, number>();
   for (const p of placed) {
-    if (Math.abs(p.y - y) > 2.6) continue; const d = Math.hypot(p.x - x, p.z - z); if (d > COPY_R) continue;
+    if (Math.abs(p.y - y) > 2.6) continue; const dx = p.x - x, dz = p.z - z; if (Math.abs(dx) > COPY_R + 40 || Math.abs(dz) > COPY_R + 40) continue;
+    const wx = (p.vx ?? 0) - vx, wz = (p.vz ?? 0) - vz, w = wx * wx + wz * wz, t = w > 0.04 ? Math.min(24, Math.max(0, -(dx * wx + dz * wz) / w)) : 0, d = Math.hypot(dx + wx * t, dz + wz * t); if (d > COPY_R) continue;
     if (d < (near.get(p.want) ?? Infinity)) near.set(p.want, d); const h = face(p.want); if (h && d < (faces.get(h) ?? Infinity)) faces.set(h, d);
   }
   let best = ids[k0 % ids.length], bd = -1;

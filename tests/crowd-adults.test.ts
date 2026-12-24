@@ -15,7 +15,7 @@ test('every baked person: 25 or older, no small or slight young build, at least 
     assert.ok(s.chin >= LIMITS.chin[0] && s.eyes <= LIMITS.eyes[1] && s.eyeline >= LIMITS.eyeline[0], `${p.i}: a child's face proportions ${JSON.stringify(s)}`);
   }
 });
-test('the two who were reported stay out', () => { for (const seed of [1957464474, 941274040]) { assert.ok(readsYoung(generateAppearance(seed))); assert.equal(readsYoung(generateAppearance(adultSeed(seed))), null); } });
+test('the two who were reported are gone or have a grown-up cut', () => { for (const seed of [1957464474, 941274040]) { const b = generateAppearance(adultSeed(seed)); assert.equal(readsYoung(b), null); assert.ok(!/^(bob|pageboy|pixie|shag)$/.test(b.hair.style) || b.hair.grey >= 0.4, 'the soft bob is gone'); } });
 test('people made up on the spot too, over 3000 seeds, and the written kinds; the street keeps its mix', () => {
   const A = [], B = [], mean = (l: ReturnType<typeof generateAppearance>[], g: (a: (typeof l)[0]) => number) => l.reduce((t, a) => t + g(a), 0) / l.length;
   for (let k = 1; k <= 3000; k++) { const seed = Math.imul(k, 2654435761) >>> 0, s = adultSeed(seed), a = generateAppearance(seed), b = generateAppearance(s); assert.equal(readsYoung(b), null, `seed ${seed}`); assert.equal(a.sex >= 0.5, b.sex >= 0.5); assert.equal(adultSeed(s), s); A.push(a); B.push(b); }
