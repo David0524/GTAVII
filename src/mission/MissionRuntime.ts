@@ -614,7 +614,7 @@ export class MissionRuntime {
     const side = !!this.active;
     this.askedT = Math.max(0, this.askedT - dt);
     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
-    if (!side) { if (this.resumeSaved()) return; this.syncAct(); if (this.resumeSaved()) return; }
+    if (!side) { this.syncAct(); if (this.resumeSaved()) return; }
     for (const was of [...this.missions.values()]) {
       if (side && !isMain(was)) continue;
       const m = this.freshShift(was), st = this.status(m.id);
