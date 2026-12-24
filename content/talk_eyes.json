@@ -677,9 +677,9 @@
   },
   "dlg.amb_next_officer_2": {
    "to": {
-    "l1": "other",
-    "l2": "other",
-    "l3": "other"
+    "l1": "npc.passerby_witness",
+    "l2": "npc.cab_driver",
+    "l3": "npc.passerby_witness"
    }
   },
   "dlg.amb_next_rewiring": {
@@ -699,13 +699,14 @@
   "dlg.amb_next_shop_robbed_1": {
    "to": {
     "l1": "npc.passerby_witness",
-    "l2": "npc.cart_vendor"
+    "l2": "npc.shopper"
    }
   },
   "dlg.amb_next_shop_robbed_2": {
    "to": {
-    "l1": "other",
-    "l2": "other"
+    "l1": "npc.passerby_witness",
+    "l2": "npc.cart_vendor",
+    "l3": "npc.passerby_witness"
    }
   },
   "dlg.amb_next_shop_wrecked_1": {
