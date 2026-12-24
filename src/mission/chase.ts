@@ -18,7 +18,8 @@ export interface ChaseObjective {
 export interface Chase { kind: ChaseKind; spec: AgentSpec; dest: Pt | null; safe: Pt[]; /** refuges he stood at when it began, until he has been away from them */ shut?: Pt[]; /** a tail: where he last moved, and when; and since when he has been where he was going */ last?: Pt & { t: number }; thereT?: number }
 
 /** how far off he starts (m), by kind: far enough not to be caught at once, near enough to be seen */
-const START = { catch: 12, tail: 18, shake: 18, shakeCar: 45, race: 12 } as const;
+// shake: he runs 5.4 m/s and the player 6; from 18 m he had one who read "Lose him" first after six seconds (M5 o8, mission play)
+const START = { catch: 12, tail: 18, shake: 28, shakeCar: 45, race: 12 } as const;
 /** an escape on foot: this near for CHASE.caughtSec and they have him */
 const GRABBED_M = 2.5;
 /** a tail: this much past `keepWithinM`, or out of sight beyond it for this long, and he is lost */
