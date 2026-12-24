@@ -18,9 +18,9 @@ a("npc.garment_pushboy", "worker", ["#D2691E", "#F5F5DC", "#2F4F4F"], "T-shirt o
   ["garment rack", "hand truck"], s(("07:00", "18:00", GARMENT, "work")), 0.6, 0.05, "barks.garment")
 a("npc.garment_cutter", "worker", ["#FFFFFF", "#708090", "#8B4513"], "White short-sleeve shirt, grey trousers, tape measure round the neck, sleeve garters on older men.",
   ["tape measure", "paper pattern roll"], s(("07:30", "16:30", GARMENT, "work"), ("12:00", "12:45", "7th Ave lunch counters", "eat")), 0.3, 0.02, "barks.garment")
-a("npc.fur_worker", "worker", ["#F5F5F5", "#8B7D6B", "#2F4F4F"], "White work smock dusted with fur, flat cap, grey trousers. Older Greek-American and Jewish craftsmen, younger Greek arrivals.",
+a("npc.fur_worker", "worker", ["#F5F5F5", "#8B7D6B", "#2F4F4F"], "White work smock dusted with fur, flat cap, grey trousers. Older Greek-American and Jewish craftsmen, newer Greek arrivals.",
   ["pelts over the shoulder", "garment bag"], s(("07:00", "15:30", "Fur District (W 27th–30th, 6th–8th Aves)", "work")), 0.3, 0.02, "barks.garment")
-a("npc.sro_resident", "loiterer", ["#708090", "#F5DEB3", "#556B2F"], "Older men in undershirts and suspenders, cardigans despite heat; women in house dresses; a few younger mothers placed by welfare.",
+a("npc.sro_resident", "loiterer", ["#708090", "#F5DEB3", "#556B2F"], "Older men in undershirts and suspenders, cardigans despite heat; women in house dresses; a few women placed there by welfare.",
   ["folding chair", "paper bag", "transistor radio"], s(("08:00", "21:00", "SRO hotel lobbies and stoops (Broadway & Fifth, 28th–32nd; 8th Ave)", "socialize")), 0.4, 0.15, "barks.sro")
 a("npc.strip_worker", "loiterer", ["#8B0000", "#F5DEB3", "#000000", "#FF69B4"], "Period street clothes: wrap dresses, halters with slacks, denim, platform sandals, light jackets at dawn. Mixed ages (all adults) and backgrounds. Content rule: never costume, never sexualised framing.",
   ["shoulder bag", "cigarette", "umbrella"], s(("20:00", "04:00", "8th Ave, W 37th–42nd St", "work")), 0.0, 0.35, "barks.strip",
@@ -43,9 +43,9 @@ a("npc.lunch_counter_regular", "loiterer", ["#FFFFFF", "#000080"], "Office cloth
   s(("11:30", "14:30", "Lunch counters (Herald Sq store, Fifth Ave)", "eat")), 0.3, 0.0, "barks.office")
 a("npc.trade_dinner_guest", "loiterer", ["#000000", "#FFFFFF", "#DAA520"], "Dinner jackets and cocktail dresses, period formal.", ["cocktail glass"],
   s(("19:00", "23:00", "Hotel Pennsylvania ballroom", "socialize")), 0.0, 0.2, "barks.office", scripted=True)
-a("npc.deuce_crowd", "walker", ["#FF4500", "#2F2F2F", "#FFD700", "#4B0082"], "The whole city in one block: sailors on leave, students, drifters, couples, hustlers (implied), office workers cutting through. Flares, denim, leisure suits.",
+a("npc.deuce_crowd", "walker", ["#FF4500", "#2F2F2F", "#FFD700", "#4B0082"], "The whole city in one block: sailors on leave, drifters, couples, hustlers (implied), office workers cutting through. Flares, denim, leisure suits.",
   ["hot dog", "movie ticket"], s(("10:00", "04:00", "W 42nd St (7th–8th Aves), Times Square", "loiter")), 0.6, 0.6, "barks.deuce")
-a("npc.arcade_patron", "loiterer", ["#2F2F2F", "#FF8C00"], "Young men in T-shirts and jackets; old men in fedoras.", ["roll of quarters"],
+a("npc.arcade_patron", "loiterer", ["#2F2F2F", "#FF8C00"], "Men around thirty in T-shirts and jackets; old men in fedoras.", ["roll of quarters"],
   s(("12:00", "03:00", "Arcades on 42nd St and 8th Ave", "loiter")), 0.3, 0.4, "barks.deuce")
 a("npc.hotel_bar_regular", "loiterer", ["#800000", "#F5F5DC"], "Business shirts gone limp; a few women in going-out dresses.", ["highball glass"],
   s(("17:00", "02:00", "Hotel bars (the Arden, the Pennsylvania)", "drink")), 0.1, 0.3, "barks.deuce")

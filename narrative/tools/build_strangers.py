@@ -358,7 +358,7 @@ ITEMS = [("item.summons", "A summons in a manila envelope"), ("item.tin_bird", "
 # The first 9 close the single-block gaps the strangers leave; the rest go to the thinnest blocks. Walter Hollis,
 # galley cook, Baltimore, 1918-64 (content/cast/secondary.json). One sentence of his voice per card; the last answers 'shipmate'.
 PC = [
- ("W 43rd St, 7th–8th Ave", "In the used-paperback bin outside a newsstand", "Liverpool", 1918, "Eighteen and seasick. Cook says I've got the hands for bread. Mama, I'm a baker now."),
+ ("W 43rd St, 7th–8th Ave", "In the used-paperback bin outside a newsstand", "Liverpool", 1918, "Shipped out and seasick. Cook says I've got the hands for bread. Mama, I'm a baker now."),
  ("E 44th St, 5th–Madison Ave", "In a hotel lobby's writing desk, under the blotter", "Marseille", 1921, "They put garlic in everything here. Now I put garlic in everything. Sorry, crew."),
  ("W 40th St, 7th–8th Ave", "Behind the brushes at a shoeshine stand by the bus terminal", "Buenos Aires", 1923, "Danced a tango with a lady twice my size. Lost a shoe. Kept the memory. Fair trade."),
  ("W 36th St, 9th–10th Ave", "Under a pawnshop's glass counter, with the old watches", "Yokohama", 1926, "The whole town's new since the quake. Folks here bow to the cook. I could get used to it."),

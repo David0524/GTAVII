@@ -160,7 +160,7 @@ C = [
        "Long face, high forehead, deep-set eyes that look at the sky", "Very straight, chin up", "A slow, deliberate step",
        ["taps the barometer glass", "licks a finger and holds it up"])),
  ch("char.rizo_147", "Ramón “RIZO 147” Ortiz", 25, 1949, "he",
-    "Washington Heights (W 147th St); stock boy by day", "Graffiti writer; stock boy",
+    "Washington Heights (W 147th St); stock clerk by day", "Graffiti writer; stock clerk",
     "Get his whole-car piece photographed before the yard buffs it.", "Be seen as an artist by someone who isn't a writer.",
     "His mother thinks he works nights at a bakery.",
     "Fast, proud, writer slang; talks about trains like galleries.",

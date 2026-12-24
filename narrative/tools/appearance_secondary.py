@@ -49,7 +49,7 @@ A = {
  "char.luis_navarro": dict(build="Lean and athletic", heightCm=177,
    skinTone="Light tan-brown", skinHex="#C08E66",
    hair="Black hair, short sides, a regulation side part; clean-shaven", hairHex="#1C1614",
-   face="Young, open face, strong eyebrows, a nervous half-smile",
+   face="Open face, strong eyebrows, a nervous half-smile",
    posture="Upright, at attention when Teddy is near", gait="A quick, eager stride",
    mannerisms=["writes in his memo book while you talk", "adjusts his cap"]),
  "char.jimmy_brannock": dict(build="Big, broad and strong, a little paunch", heightCm=188,

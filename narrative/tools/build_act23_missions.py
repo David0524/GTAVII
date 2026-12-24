@@ -342,7 +342,7 @@ M.append(mission(26, "mission.fire_watch", "Fire Watch", 3, 9, T, "1974-08-20", 
   locs=["loc.corwin_hotel", "W 31st St & 6th Ave"],
   start={"type": "auto", "at": "loc.corwin_hotel"},
   fail=[{"type": "target_lost", "objective": "o8"}],
-  mobile="Content rule: **there's no fire.** Failing resets to the checkpoint. The false alarm brings real fire engines (ambience), and the tenants are walked out safely by Inez and Odessa. Inez's children are at her sister's (dialogue says so). Gus helps or hinders based on his relationship with Teddy (−3 means he leaves the service door open). The wait is a skippable time-advance.",
+  mobile="Content rule: **there's no fire.** Failing resets to the checkpoint. The false alarm brings real fire engines (ambience), and the tenants are walked out safely by Inez and Odessa. Inez's mother is walked out first. Gus helps or hinders based on his relationship with Teddy (−3 means he leaves the service door open). The wait is a skippable time-advance.",
   design="Prentiss's plan, stopped. Delphine's photo plus the tail give Teddy leverage over Prentiss. The relationship gates from N3 §5 pay off visibly: Manny unlocks the service door at +3, and Gus at −3 is the risk."))
 M.append(mission(27, "mission.exposure", "Exposure", 3, 9, D, "1974-08-22", ("20:00", "00:30"), ["any"], 15, ["P1", "P4"],
   "char.dennis_wurtz", [

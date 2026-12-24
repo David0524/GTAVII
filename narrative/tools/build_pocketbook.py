@@ -122,7 +122,7 @@ SIDE = {
  "lou_ferraro": ("Velvet Moon, the projection booth", "Lou. Runs the Velvet Moon's projector. Knows every reel by its scratches."),
  "myrna_pelletier": ("Velvet Moon, the box office", "Myrna. Owns the Velvet Moon. Short of marquee letters, never of opinions."),
  "obadiah_vane": ("Herald Square, the north island", "The weather prophet. Wrong about the sky, right about the people."),
- "rizo_147": ("Stockroom, W 33rd St", "RIZO 147. Stock boy by day. His name is on half the trains."),
+ "rizo_147": ("Stockroom, W 33rd St", "RIZO 147. Stock clerk by day. His name is on half the trains."),
  "marty_fence": ("Radio repair, W 39th & 9th", "Marty. Fixes radios. Also buys things that fell off trucks."),
  "janos_tibor": ("Moving van, W 35th & 10th", "János and his son Laci. Pianos up five flights, by hand."),
  "augustus_kitt": ("Fight club door, W 31st & 8th", "Gus Kitt. Fight promoter. Needs a doorman with a straight face."),
