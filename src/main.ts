@@ -197,7 +197,7 @@ async function main() {
   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
   const atmosphere = new Atmosphere(scene);
   if (params.has('lampint')) lampUniforms.intensity.value = Number(params.get('lampint')); // boards: another lamp strength
-  if (params.get('cloudshade') !== '0') attachCloudShade(atmosphere.sun);
+  if (params.get('cloudshade') !== '0') attachCloudShade(atmosphere.sun, quality.name === 'low');
   // shadow-pass warm-up for objects made in play (PERF 9.4 car-enter: per-material Shadow Map setups); queueShadowWarm()
   // Low draws no shadows: nothing is queued (PERF heap diff 05e75c7f); nearest the camera first, staged cars before all
   const shadowWarm = new ShadowWarmer(scene, () => atmosphere.csm as unknown as { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] } | null,
@@ -1854,7 +1854,7 @@ async function main() {
       const hot = params.has('hot') ? Number(params.get('hot')) : hotDay(worldClock.date);
       heat.k.value = heatAt(hot, worldClock.minutes, wet, atmosphere.overcast) * (insideKind ? 0 : 1); if (heat.k.value > 0) { heat.time.value = (heat.time.value + dt) % 3600; heat.ground.value = heightAt(camera.position.x, camera.position.z); }
       if (params.get('air') !== '0') updateGroundFog(params.has('fog') ? Number(params.get('fog')) : dawnFogAt(worldClock.date, worldClock.minutes, wetU.rain.value as number), camera.position, dt);
-      if (params.get('air') !== '0') updateHaze(fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, camera.position.y, atmosphere.hdri);
+      if (params.get('air') !== '0') updateHaze(camera.matrixWorldInverse, fog, hazeAt(worldClock.minutes, wet, wetU.rain.value as number, hot), mistAt(wet, wetU.rain.value as number, atmosphere.state.sunElevation), heightAt(camera.position.x, camera.position.z), atmosphere.sunDir, atmosphere.state.sunElevation, wetU.rain.value as number, camera.position.y, atmosphere.hdri);
       // the day's clouds change only by night, when every set shows the same picture
       if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
       else if (!cloudPin && atmosphere.overcast > 0.995 && wetU.rain.value as number > 0.3) clouds = 'broken'; // rain breaks up into cumulus, whatever the day began with (nobody sees the change under the deck)
@@ -1872,7 +1872,7 @@ async function main() {
     updateStreetLightShadows(streetLights, camera.position, dt);
     const eye = gi && adaptOn ? gi.adaptation(camera, !insideKind && ui.state !== 'cutscene', dt) : 1 + (insideKind ? 0 : 0.4 * blockShade.value); // without the baked light's own adaptation the eye still opens slowly in a cloud's shadow (half a stop)
     if (params.get('adapt') === '2') atmosphere.eye = eye;
-    renderer.toneMappingExposure = light.exposure * expMul * eye * (1 - 0.45 * storm.strength * (1 - light.night)); // a thunderhead takes most of the day's light; the eye makes up for half of it
+    renderer.toneMappingExposure = light.exposure * expMul * eye * (1 - 0.62 * storm.strength * (1 - light.night)); // a thunderhead takes most of the day's light; the eye makes up for half of it
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
     postfx?.setTimeOfDay(light.night, light.blueHour);

@@ -12,7 +12,7 @@ import { flashLight } from './flash';
 import { FOG_PARKS } from '../world/air';
 import { Fn, If, abs, cameraPosition, cameraWorldMatrix, dot, float, fog, max, min, mix, mx_noise_float, normalize, positionView, select, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
 
-const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(1, 0, 0)), away = uniform(new THREE.Color(1, 1, 1)), toward = uniform(new THREE.Color(1, 1, 1)), aloft = uniform(1), shaded = uniform(0), mist = uniform(0), floor = uniform(0), parkK = uniform(0), eyeUp = uniform(1.7), parkBox = uniform(new THREE.Vector4(0, -269, 126, -47)), time = uniform(0);
+const color = uniform(new THREE.Color()), thick = uniform(2.2e-4), sun = uniform(new THREE.Vector3(1, 0, 0)), away = uniform(new THREE.Color(1, 1, 1)), toward = uniform(new THREE.Color(1, 1, 1)), aloft = uniform(1), shaded = uniform(0), sunView = uniform(new THREE.Vector3(1, 0, 0)), mist = uniform(0), floor = uniform(0), parkK = uniform(0), eyeUp = uniform(1.7), parkBox = uniform(new THREE.Vector4(0, -269, 126, -47)), time = uniform(0);
 /** the haze thins to 1/e of its street part over this height, metres */
 const FALL = 50;
 /** what stays of it far above the roofs */
@@ -27,9 +27,14 @@ export const hazeTint = (d: any, dist: any = null): any => {
 export const lightLeft: { node: any } = { node: null };
 /** once, before anything is compiled. `ground` false (Low): no dawn fog and no mist in the shaders at all */
 export function attachHaze(scene: THREE.Scene, ground = true): void {
+  if (!ground) { // Low: the same haze without its fall with height, from what is at hand in view space: no matrix, no second exponential
+    const V: any = positionView, d2: any = dot(V, V), dist: any = d2.sqrt().toVar(), far: any = d2.div(2700 * 2700), far2: any = far.mul(far), left: any = dist.mul(thick as any).add(far2.mul(far2)).negate().exp().toVar(); // (the 8th power closes the far end)
+    const s: any = dot(V, sunView as any).div(max(dist, 1e-3)).mul(0.5).add(0.5), s2: any = s.mul(s); lightLeft.node = left;
+    (scene as any).fogNode = fog(vec3(color as any).mul(mix(vec3(away as any), vec3(toward as any), s2.mul(s2))), left.oneMinus()); return;
+  }
   const V: any = positionView, dist: any = V.length().toVar(), D: any = cameraWorldMatrix.mul(vec4(V, 0)).xyz.div(max(dist, 1e-3)).toVar(), y: any = D.y.mul(dist).add(cameraPosition.y).sub(floor as any);
   const air: any = max(float(1).sub(dist.mul(thick as any).mul(mix(aloft as any, float(1), max(y.add(eyeUp as any), 0).div(-2 * FALL).exp())).negate().exp()), smoothstep(2600, 3800, dist));
-  const low: any = !ground ? float(0) : (mist as any).mul(y.max(0).div(-0.7).exp()).mul(float(1).sub(dist.div(-45).exp()));
+  const low: any = !ground ? float(0) : (mist as any).mul(y.max(0).div(-0.7).exp()).mul(float(1).sub(min(dist, float(1.4).div(max(abs(D.y), 1e-3))).div(-45).exp())); // (from above the way through it is short)
   // ground fog lies in the nearest park: the way through it, thinning with height (three samples), whatever stands behind
   const bank: any = !ground ? float(1) : Fn(() => {
     const thru: any = float(1).toVar();
@@ -51,9 +56,10 @@ export function attachHaze(scene: THREE.Scene, ground = true): void {
   (scene as any).fogNode = fog(vec3(color as any).mul(hazeTint(normalize(D), dist)), left.oneMinus());
 }
 const ONE = new THREE.Color(1, 1, 1);
-/** per frame, after Atmosphere.update() */
-export function updateHaze(f: THREE.Fog, perMetre: number, mistiness: number, groundY: number, sunDir: THREE.Vector3, sunEl: number, rain: number, eyeY: number, sky: { rimAway: THREE.Color; rimToward: THREE.Color; amount: { value: number } } | null): void {
+/** per frame, after Atmosphere.update(); `view`: the camera's matrixWorldInverse */
+export function updateHaze(view: THREE.Matrix4, f: THREE.Fog, perMetre: number, mistiness: number, groundY: number, sunDir: THREE.Vector3, sunEl: number, rain: number, eyeY: number, sky: { rimAway: THREE.Color; rimToward: THREE.Color; amount: { value: number } } | null): void {
   { const c = color.value as THREE.Color, l = flashLight.value as THREE.Color; c.copy(f.color); c.r += l.r * 0.06; c.g += l.g * 0.06; c.b += l.b * 0.06; } thick.value = perMetre; mist.value = 0.2 * mistiness; floor.value = groundY; eyeUp.value = Math.max(0, eyeY - groundY); aloft.value = ALOFT + (1 - ALOFT) * Math.min(1, rain); (sun.value as THREE.Vector3).set(sunDir.x, 0, sunDir.z).normalize();
+  (sunView.value as THREE.Vector3).copy(sun.value as THREE.Vector3).transformDirection(view);
   shaded.value = Math.min(400, 40 / Math.tan(Math.max(0.05, sunEl * Math.PI / 180))) * (1 - 0.8 * Math.min(1, Math.max(0, eyeY - groundY - 10) / 50)); // the shadow of a 40 m front; above the roofs the air is lit
   // the sun's side of the sky goes with the last of the dusk; without a photograph, a plain warm and cool side
   const k = Math.min(1, Math.max(0, (sunEl + 10) / 6)), a = away.value as THREE.Color, b = toward.value as THREE.Color;
