@@ -39,3 +39,7 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 - M23 run 6 (Medium, build 29be12bb), stopped at o3: at the Arden's street door E opened "Kill some time" (a chair in reach), not the door, although nobody can wait in the
   middle of a job. Patch c5: no "Wait" prompt while a job runs; not yet seen. o2 played with neither speaker in the picture: the bot's fault, it stood still while
   the scene waited for it to walk up to Marcus. The street is dry although the weather is set to rain: no rain is drawn in this set.
+- M24 run 3 (Low, build 29be12bb), stopped at o2. o1b "Face the tile, the whispering arches" was done at Grand Central's front door: a step that names a room and the
+  building it is in was done in either (also M23 o1, and side tar_beach o4, four_pianos o3, whispering_corner o5). "Go into Grand Central: the whispering a…" was cut, and
+  names with writers' notes ("OTB parlor, invented") could be shown. Patch c6, with tests; not yet seen in the game.
+- M24: Grand Central is empty at noon (Low, picture `img/m24_grand_central_run3.jpg`), though the step is written as the noon rush.
