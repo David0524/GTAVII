@@ -55,3 +55,13 @@ Positions are 16-bit fractions put back by the bind matrix: whoever reads them (
 - **Delroy (M3 "Hack", film `cut.m03_the_rules`, s2 and s4-s6, Low):** grey hair through the side of his cap over the ear, and a pale strip
   from behind the ear to the collar (mission play chat; picture on `claude/mission-play-74`, `docs/bot_runs/m03_dbg2/delroy_cap_low.jpg`).
   He is first after the pilots: a cropped coil cut that stops at the cap's band. Check on Low, which draws other hair paths.
+
+## 24 December, evening: the front edge (board H3)
+- **The method** (`styles.ts` `edge`, `fill`; `groom.ts` `mark`, tone): single tapering hairs at the line; a band of longer ones behind; locks only from
+  about 6-24 mm in, their roots broken up; the scalp's tone fades evenly to the eye. Single hairs root just above the tone (they were buried in it).
+  Coils differ: in photographs the mass comes right to the line, so their tone fades within a centimetre and no curl stands alone.
+- Lock paths are smoothed (hooks beside Teddy's ears are gone). Turning lag works on the film's clock: Teddy's tips trail up to 18.5 mm, still in half a second.
+- Seen in the real game at noon: Nick, Delphine, Teddy (0.5 m and 1 m), Ostrow and Mayhew (1 m). Mi-sook's line was fixed after that, seen on the test page only.
+- Drafts, only with `?hairdraft`: Delroy, Lisle, Prentiss, Jimmy. Wurtz waits for his own head (`crew` is written).
+- Open: verdict on H3; Teddy's parting still a seam at 0.5 m; Delphine's coils a little leafy from behind; close-up cost up to about 22,400 triangles
+  (budget 20,000); Ultra edges; Low frame time; WebGPU on this version.

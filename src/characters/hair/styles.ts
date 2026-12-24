@@ -79,11 +79,11 @@ export const STYLES: Record<StyleId, () => Style> = {
     flow: (s) => mix(away(s.d, [norm([0, 0.42, 1])]), DOWN, 0.15 + 0.55 * smooth(70, 130, s.az) * smooth(60, 0, s.up)),
     vol: (s) => (0.6 + 0.4 * smooth(0, 16, s.inside)) * (0.72 + 0.5 * smooth(-60, 60, s.up)), len: (s) => 0.7 + 0.3 * smooth(-40, 50, s.up),
     layers: [
-      { n: 520, tiles: [0, 1, 12], len: [34, 52], w: [13, 18], h: [3, 7], segs: 4, jit: 0.35, depth: [0.05, 0.35], core: true },
-      { n: 520, tiles: [12, 2, 3, 12], len: [42, 60], w: [7, 11], h: [6, 13], segs: 9, jit: 0.5, ring: { r: [4, 7], pitch: [24, 34] }, depth: [0.45, 1], past: 7, over: true, core: true },
-      { n: 220, tiles: [13, 3], len: [36, 54], w: [5, 9], h: [10, 16], segs: 8, jit: 0.8, ring: { r: [5, 8], pitch: [26, 38] }, depth: [0.8, 1], past: 9, over: true },
-      // curls that fall forward onto the forehead and in front of the ears
-      { n: 800, tiles: [13, 3], len: [22, 34], w: [5, 8], h: [4, 9], segs: 6, jit: 1.5, ring: { r: [3.5, 5.5], pitch: [22, 30] }, depth: [0.7, 1], past: 16, edge: 1, over: true, where: (s) => 0.6 * smooth(12, 2, s.inside) * smooth(104, 84, s.az) },
+      { n: 520, tiles: [0, 1, 12], len: [34, 52], w: [13, 18], h: [3, 7], segs: 4, jit: 0.35, depth: [0.05, 0.35], core: true, where: (s) => smooth(6, 16, s.inside) },
+      { n: 520, tiles: [12, 2, 3, 12], len: [42, 60], w: [7, 11], h: [6, 13], segs: 9, jit: 0.5, ring: { r: [4, 7], pitch: [24, 34] }, depth: [0.45, 1], past: 7, over: true, core: true, where: (s) => smooth(8, 18, s.inside) },
+      { n: 220, tiles: [13, 3], len: [36, 54], w: [5, 9], h: [10, 16], segs: 8, jit: 0.8, ring: { r: [5, 8], pitch: [26, 38] }, depth: [0.8, 1], past: 9, over: true, where: (s) => smooth(12, 24, s.inside) },
+      // loose curls just behind the line, falling any way, some onto the forehead
+      { n: 800, tiles: [13, 3], len: [22, 34], w: [5, 8], h: [4, 9], segs: 6, jit: 1.5, ring: { r: [3.5, 5.5], pitch: [22, 30] }, depth: [0.7, 1], past: 8, over: true, soft: true, where: (s) => 0.8 * smooth(5, 13, s.inside) * smooth(26, 16, s.inside) * smooth(104, 84, s.az) },
       edge(4600), fill(3600, [14, 24]), haze(300, [13, 20]), flyaways(24, [12, 20], [40, 60]),
     ],
   }),
