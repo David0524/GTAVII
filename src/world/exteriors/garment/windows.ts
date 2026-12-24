@@ -24,7 +24,7 @@ export function tradeWindows(id: string, of: BuildingSpec, firms: string[]): Bui
   return { id, name: 'trade in the windows', address: of.address, gameId: of.gameId, bbox: of.bbox, collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: 1, reveal: 0, faces: [], blades: [], seat: of.seat ?? of.faces.flatMap((q) => [q.a, q.b]),
     proxy: () => { /* behind glass: casts nothing */ },
     build: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => {
-      if (lod === 2) return; const D = -of.reveal + 0.016; let named = 0; const step = lod ? 0.13 : 0.085; // (High hangs fewer, wider dresses)
+      if (lod === 2) return; const D = -of.reveal + 0.016; let named = 0; const step = lod ? 0.17 : 0.085, most = lod ? 3 : 6; // (High hangs fewer, wider dresses)
       faces.forEach((f, fi) => {
         const { fr, L } = t.frameFor(f.a, f.b, oy); k.f = fr; const rnd = (i: number, j: number) => { const v = Math.sin((of.gameId + fi * 31) * 0.731 + i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
         for (let fl = 1; fl <= Math.min(4, of.floors.length - 2); fl++) {
@@ -34,11 +34,11 @@ export function tradeWindows(id: string, of: BuildingSpec, firms: string[]): Bui
             const W = w.s1 - w.s0, H = w.y1 - w.y0, c = (w.s0 + w.s1) / 2, q = rnd(fl * 40 + i, 3); if (W < 0.7) return; k.resetState();
             const quad = (a: number, b: number, y0: number, y1: number, col: V3, d = D) => { k.col = d > D + 0.0035 ? col : behind(col); k.wall('roofkit', Math.max(w.s0 + 0.05, a), Math.min(w.s1 - 0.05, b), y0, y1, d); };
             if (tubes) for (const dy of W > 1.6 ? [0.2, 0.34] : [0.24]) { const x = rnd(i, fl + 9) * 0.1; quad(w.s0 + 0.12 + x, w.s1 - 0.12, w.y1 - dy - 0.035, w.y1 - dy, [1.25, 1.35, 1.3]); /* (a tube is bright even by day) */ }
-            if (q < 0.1 && firms.length && named < 6 && W > 0.85) { // the firm on the glass, gold leaf edged in black
+            if (q < 0.1 && firms.length && named < most && W > 0.85) { // the firm on the glass, gold leaf edged in black
               const [a, ...rest] = firms[(fl + fi + named) % firms.length].split(/ (?=\S+$)/), y = w.y0 + H * 0.3, h = Math.min(0.2, W * 0.13); if (lod === 0) { k.col = [0.03, 0.028, 0.025]; line(k, a, c + 0.008, y - 0.008, D, h, W - 0.24); } k.col = GOLD; line(k, a, c, y, D + 0.003, h, W - 0.24); if (rest.length) line(k, rest.join(' '), c, y - h * 1.15, D + 0.003, h * 0.62, W - 0.3); named++; return;
             }
             if (cutters && q < 0.6) { // bolts, ends out: hexagons in two or three rows on the sill
-              const r = 0.085 + rnd(i, 4) * 0.02, n = Math.floor((W - 0.16) / (2 * r)), rows = 1 + Math.floor(rnd(i, 5) * 3);
+              const r = (lod ? 0.115 : 0.085) + rnd(i, 4) * 0.02, n = Math.floor((W - 0.16) / (2 * r)), rows = 1 + Math.floor(rnd(i, 5) * 3);
               for (let y = 0; y < rows; y++) for (let j = 0; j < n - y; j++) { if (rnd(i * 9 + j, fl + y) < 0.12 * (y + 1)) continue; const cx = w.s0 + 0.08 + r + (j + y / 2) * 2 * r, cy = w.y0 + 0.05 + r + y * r * 1.73; { const own = Math.floor(rnd(i, fl + 31) * CLOTH.length), o = rnd(i * 7 + j, fl * 3 + y), c = CLOTH[o < 0.72 ? own : o < 0.88 ? (own + 3) % CLOTH.length : 3], v = 0.75 + rnd(j, i + y * 5) * 0.4; k.col = behind([c[0] * v, c[1] * v, c[2] * v]); } // (a cutter keeps one order's cloth together)
                 k.poly('roofkit', Array.from({ length: 6 }, (_, a): V3 => [cx + Math.cos((a * Math.PI) / 3) * r * 0.96, cy + Math.sin((a * Math.PI) / 3) * r * 0.96, D]), [0, 0, 1]); if (lod === 0) quad(cx - 0.018, cx + 0.018, cy - 0.018, cy + 0.018, [0.42, 0.33, 0.2], D + 0.003); }
             } else if (show && q < 0.34) { // a dress form on its stand

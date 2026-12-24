@@ -41,11 +41,11 @@ export const WALLS: { id: number; near: [number, number]; y: number; w: number; 
   { id: 2185, near: [-531, -1189], y: 33, w: 25, h: 16, at: 0.8, lines: ['GRAND ILLUSION', 'GIRDLES · FOUNDATIONS', 'ENGINEERS ON STAFF'], ground: [0.42, 0.38, 0.29], ink: [0.05, 0.05, 0.075], faded: true },
   { id: 2112, near: [-622, -1040], y: 31, w: 13.5, h: 13, at: 0.5, lines: ['LUSTGARDEN', 'COATS', 'MADE IN JULY. THINK ABOUT IT'], ground: [0.05, 0.06, 0.12], ink: [0.55, 0.51, 0.41], faded: true },
   { id: 2840, near: [-623, -1347], y: 37, w: 19, h: 14, at: 0.36, lines: ['DUCHESS OF CANARSIE', 'ROBES · HOUSECOATS'], ground: [0.16, 0.04, 0.035], ink: [0.56, 0.52, 0.42], faded: true },
-  // narrative's painted ads, words from content/wall_ads.json (claude/sharp-maxwell-jnb6hr): shuffler_hk, zephyrtone_garment, crunchies_ghost, marlbrawl_herald, pepup_ninth
+  // narrative's painted ads (each on a wall one sees from the sidewalk: ranked by sight lines), words from content/wall_ads.json (claude/sharp-maxwell-jnb6hr): shuffler_hk, zephyrtone_garment, crunchies_ghost, marlbrawl_herald, pepup_ninth
   { id: 1918, near: [-1095, -1218.9], y: 37, w: 21, h: 15, at: 0.45, lines: ['SHUFFLER BEER', 'WALK IT OFF'], ground: [0.36, 0.045, 0.035], ink: [0.6, 0.55, 0.42] },
-  { id: 768, near: [-715, -1080.7], y: 37, w: 22, h: 14, at: 0.4, lines: ['ZEPHYRTONE COLOR TV', 'SEE THE NEWS IN FULL RED'], ground: [0.36, 0.33, 0.26], ink: [0.22, 0.05, 0.04], faded: true },
-  { id: 2551, near: [-730, -1297.9], y: 43.5, w: 20, h: 11, at: 0.4, lines: ['CORN CRUNCHIES', 'LOUDER THAN THE SEWING MACHINES'], ground: [0.3, 0.24, 0.15], ink: [0.42, 0.36, 0.25], faded: true },
-  { id: 1146, near: [-756, -1032.3], y: 38.5, w: 21, h: 11, at: 0.38, lines: ['MARLBRAWL', 'SMOKE FIRST. SWING LATER'], ground: [0.55, 0.52, 0.45], ink: [0.4, 0.04, 0.035] },
+  { id: 2112, near: [-651, -1062.2], y: 36, w: 19, h: 12.5, at: 0.5, lines: ['ZEPHYRTONE COLOR TV', 'SEE THE NEWS IN FULL RED'], ground: [0.36, 0.33, 0.26], ink: [0.22, 0.05, 0.04], faded: true },
+  { id: 3929, near: [-928, -1321], y: 28, w: 16.5, h: 13, at: 0.5, lines: ['CORN CRUNCHIES', 'LOUDER THAN THE SEWING MACHINES'], ground: [0.3, 0.24, 0.15], ink: [0.42, 0.36, 0.25], faded: true },
+  { id: 3184, near: [-1109, -1032], y: 33, w: 19, h: 12, at: 0.55, lines: ['MARLBRAWL', 'SMOKE FIRST. SWING LATER'], ground: [0.55, 0.52, 0.45], ink: [0.4, 0.04, 0.035] },
   { id: 2251, near: [-974, -1346.5], y: 10, w: 19, h: 11, at: 0.62, lines: ['PEP-UP COLA 5¢', 'SLEEP IS FOR TUESDAYS'], ground: [0.09, 0.11, 0.19], ink: [0.38, 0.34, 0.28], faded: true },
 ];
 /** street doors of the story rooms, where interiors built them (1f8221b0): building -> [x, z, width]. They win over the index's shop doors in their way */
@@ -90,7 +90,7 @@ function clearDoors(id: number, parts: BuildingSpec[]) {
 const NO_TRADE = new Set([2730, 522, 2842, 4617, 4620, 2264]);
 export const FIRMS = ['HALPERN PLEATING', 'RIVKIN BUTTONS', 'DORFMAN DYE WORKS', 'KAPLOWITZ HANGERS', 'VALENCIANO LACE', 'SPOOLMAN THREAD', 'ZUCKERBRAUN ZIPPERS', 'BELKOWITZ BELTS', 'SILVER LINING', 'BAAKER WOOLENS', 'LABELLE LABELS', 'DAZZELMAN SEQUINS', 'TRACEWELL PATTERNS', 'NEXT DOOR BUTTONS'];
 function inWindows(id: number, parts: BuildingSpec[]): BuildingSpec[] {
-  if (NO_TRADE.has(id)) return []; const own = TENANTS[id] ?? [];
+  if (NO_TRADE.has(id) || GARMENT_FRONTS.find((q) => q.id === id)?.style === 1) return []; const own = TENANTS[id] ?? [];
   return parts.filter((p) => !p.lift && p.floors.length > 5 && p.floors[0].kind === 'shop' && p.faces.some((f) => f.kind === 'street' && (f.minLod ?? 0) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 5)).map((p) => tradeWindows(`gw_${p.id}`, p, [...own, ...FIRMS.slice(id % 9, (id % 9) + 4)]));
 }
 /** narrative's shops at the sidewalk: [building, the way the front looks, name, look] (content/signs_garment.json, content/businesses.json) */
@@ -168,7 +168,10 @@ for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
         const p = papered('gs2842', r.spec, q, e.findIndex((v, i) => Math.abs((v + (e[i + 1] ?? 99)) / 2 - (s0 + s1) / 2) < 0.6), e); AREA_BUILDINGS[p.id] = p; row.push(p.id);
       } AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); clearDoors(id, [r.spec]); freight(id, [r.spec], f.address); for (const q of inWindows(id, [r.spec])) { AREA_BUILDINGS[q.id] = q; row.push(q.id); } const g = trade(id, [r.spec]); if (g) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
   }
-  if (row.length) AREA_GROUPS[run] = row;
+  // a long row in stretches of about 45 m: each takes its own distance step (no more draws: engine merges all fronts by material)
+  let k = 0, from = 0, part: string[] = []; const mid = (id: string) => { const b = AREA_BUILDINGS[id].bbox; return [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]; };
+  row.forEach((id, i) => { const [x, z] = mid(id), [x0, z0] = mid(row[from]); if (part.length && AREA_BUILDINGS[id].gameId !== AREA_BUILDINGS[row[i - 1]].gameId && Math.hypot(x - x0, z - z0) > 32) { AREA_GROUPS[k ? `${run}_${k}` : run] = part; k++; part = []; from = i; } part.push(id); });
+  if (part.length) AREA_GROUPS[k ? `${run}_${k}` : run] = part;
 }
 for (const p of ARDEN) AREA_BUILDINGS[p.id] = p;
 AREA_GROUPS.g_arden_wing = ARDEN.map((p) => p.id);
