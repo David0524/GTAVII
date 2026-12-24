@@ -1,6 +1,6 @@
 /**
  * Motion-capture walks for our rig: picks loopable strides out of long takes, cleans the feet, writes public/characters/moves.bin.
- *   npx tsx tools/characters/build-mocap.ts --src <folder with the 100STYLE .bvh files> --accad <folder with the ACCAD .bvh files> [--only name,name] [--dry]
+ *   npx tsx tools/characters/build-mocap.ts --src <folder with the 100STYLE .bvh files> --accad <folder with the ACCAD .bvh files> --rocketbox <folder with the .glb clips> [--only name,name] [--dry]
  * Source: 100STYLE (Mason, Starke and Komura 2022), CC BY 4.0; see docs/refs/movement.md.
  */
 import fs from 'node:fs';
@@ -9,10 +9,11 @@ import * as THREE from 'three';
 import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../../src/characters/rig.ts';
 import { readContainer, formatReady, writeContainer, type BlobFilter } from '../../src/characters/format.ts';
 import { parseBvh } from './lib/bvh.ts';
-import { Retargeter, MAP_100STYLE, MAP_ACCAD, BODY_JOINTS, type Take, type Calib } from './lib/retarget.ts';
+import { glbTake } from './lib/glbTake.ts';
+import { Retargeter, MAP_100STYLE, MAP_ACCAD, MAP_BIPED, BODY_JOINTS, type Take, type Calib } from './lib/retarget.ts';
 
 const args = process.argv.slice(2), arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
-const SRC = arg('src', ''), OUT = path.resolve(import.meta.dirname, '../../public/characters'), ACCAD = arg('accad', ''), only = arg('only', ''), FPS = 30;
+const SRC = arg('src', ''), OUT = path.resolve(import.meta.dirname, '../../public/characters'), ACCAD = arg('accad', ''), BOX = arg('rocketbox', ''), only = arg('only', ''), FPS = 30;
 /** name: the style's file, the pace wanted (m/s on our body; the takes speed up and slow down), full strides kept */
 export interface Spec {
   name: string; style: string; take?: string; speed: number; cycles?: number;
@@ -136,6 +137,30 @@ function encode(W: THREE.Quaternion[][], pel: THREE.Vector3[], ank: Record<'l' |
   }
   return { rot, pq, kneeMax, short };
 }
+/** Standing: Rocketbox takes, 15 a second. They all begin and end in one stance with the feet down, so any of them can follow any other. */
+const STAND: Record<string, string> = {
+  m_calm_1: 'm-idle-neutral-01', m_calm_2: 'm-idle-breathe-02', m_calm_3: 'm-idle-neutral-02', m_look_1: 'm-idle-look-around-01', m_look_2: 'm-idle-look-around-03', m_dust: 'm-idle-dust-01', m_scratch: 'm-idle-scratch-head-01', m_face: 'm-idle-touch-face-02', m_neck: 'm-idle-roll-head-01',
+  f_calm_1: 'f-idle-neutral-02', f_calm_2: 'f-idle-breathe-02', f_calm_3: 'f-idle-neutral-01', f_look_1: 'f-idle-look-around-01', f_look_2: 'f-idle-look-around-03', f_dust: 'f-idle-dust-01', f_hair: 'f-idle-touch-hair-01', f_face: 'f-idle-touch-face-01', f_neck: 'f-idle-roll-head-01',
+};
+function standing(name: string, file: string): Out {
+  const fps = 15, RB = new Retargeter(rest, MAP_BIPED), b = glbTake(fs.readFileSync(path.join(BOX, `${file}.glb`)), fps), T = RB.take(b, RB.calibrateAt(b, 0)), n = T.frames;
+  // turned to the front and set on the spot by the first frame
+  const a = T.ankle.l[0], c = T.ankle.r[0], face = new THREE.Vector3(0, 0, 1).applyQuaternion(T.world[0][JI.pelvis]), dir = Math.atan2(face.x, face.z), un = new THREE.Quaternion().setFromAxisAngle(YAX, -dir), mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, z0 = R.rest[JI.foot_l].z;
+  const at = (p: THREE.Vector3) => { const x = p.x - mx, z = p.z - mz; return new THREE.Vector3(x * Math.cos(dir) - z * Math.sin(dir), p.y, x * Math.sin(dir) + z * Math.cos(dir) + z0); };
+  const W = T.world.map((w) => { const q = w.map((x) => un.clone().multiply(x)); q[0].identity(); return q; }), pel = T.pelvis.map(at), ank = { l: T.ankle.l.map(at), r: T.ankle.r.map(at) };
+  for (const p of [...ank.l, ...ank.r]) p.x *= name.includes('_m_') ? 0.78 : 0.95; // (an actor's wide stance, brought in)
+  for (const s of ['l', 'r'] as const) { const k = ank[s][0].clone(); let far = 0; for (const p of ank[s]) far = Math.max(far, p.distanceTo(k)); if (far < 0.035) ank[s] = ank[s].map(() => k.clone()); }
+  // the stance squared: ankles side by side, both feet turned out alike (which foot leads, and how far, the game gives each person)
+  for (const s of ['l', 'r'] as const) {
+    const o = R.off[JI[`ball_${s}`]], v0 = o.clone().applyQuaternion(W[0][JI[`foot_${s}`]]), fix = new THREE.Quaternion().setFromAxisAngle(YAX, (s === 'l' ? 0.12 : -0.12) - Math.atan2(v0.x, v0.z)); // (the game's own stance adds 2 to 7 degrees)
+    for (const w of W) for (const n of [`foot_${s}`, `ball_${s}`]) w[JI[n]] = fix.clone().multiply(w[JI[n]]); for (const p of ank[s]) p.z = z0;
+  }
+  const { rot, pq, short } = encode(W, pel, ank);
+  // (the first step's and the walks' pelvis is stored from the root, not from the rest place fore and aft)
+  for (let f = 0; f < n; f++) pq[f * 3 + 2] = Math.round((pel[f].z - R.rest[JI.pelvis].z) * 1e4);
+  console.log(name.padEnd(16), `${((n - 1) / fps).toFixed(1)}s standing, reach ${(short * 100).toFixed(1)} cm, ankles ${((ank.l[0].x - ank.r[0].x) * 100).toFixed(0)} cm apart, left ${((ank.l[0].z - ank.r[0].z) * 100).toFixed(0)} cm ahead, feet turned out ${(['l', 'r'] as const).map((s) => { const v = R.off[JI[`ball_${s}`]].clone().applyQuaternion(W[0][JI[`foot_${s}`]]); return ((Math.atan2(v.x, v.z) * 57.3) * (s === 'l' ? 1 : -1)).toFixed(0); }).join(' and ')}`);
+  return { info: { name, src: `Rocketbox ${file}`, duration: (n - 1) / fps, frames: n, fps, loop: false, speed: 0, travel: [0, 0, 0], contacts: { l: [[0, 1]], r: [[0, 1]] }, natural: true }, rot, pel: pq };
+}
 /**
  * A first step: from standing still to the strike of a foot at walking pace. Stored with the way gone at each frame (`dist`), so the game
  * plays it by distance and the planted foot holds at any acceleration.
@@ -192,8 +217,9 @@ function finish(spec: Spec, L: Loop): Out {
 const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames), clips: Out[] = [], loop = (s: Spec) => strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)), plain = loop(SPECS[0]), mean = plain.W[0].map((_, j) => meanQ(plain.W.map((w) => w[j])));
 for (const s of SPECS) if (!only || only.split(',').includes(s.name)) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); temper(L, s, mean); clips.push(finish(s, L)); }
 if (ACCAD) for (const [n, f] of [['start_a', 'Male1_B1_StandToWalk'], ['start_b', 'Female1_B01_StandToWalk']]) clips.push(firstStep(n, f));
+if (BOX) for (const [n, f] of Object.entries(STAND)) clips.push(standing(`stand_${n}`, f));
 const blobs: Record<string, ArrayBufferView> = {}, filters: Record<string, BlobFilter> = {};
 clips.forEach((c, i) => { blobs[`rot_${i}`] = c.rot; filters[`rot_${i}`] = { kind: 'delta', stride: BODY_JOINTS.length * 4, seg: c.rot.length }; blobs[`pel_${i}`] = c.pel; filters[`pel_${i}`] = { kind: 'delta', stride: 3, seg: c.pel.length }; });
-const bin = writeContainer({ version: 2, source: '100STYLE (Mason, Starke, Komura 2022), CC BY 4.0; ACCAD Open Motion Project (The Ohio State University), CC BY 3.0; retargeted, looped and cleaned', numJoints: NUM_JOINTS, joints: BODY_JOINTS.map((j) => JOINTS[j].name), restPelvisHeight: R.rest[JI.pelvis].y, legLength: +(R.off[JI.calf_l].length() + R.off[JI.foot_l].length()).toFixed(5), clips: clips.map((c) => c.info) }, blobs, filters);
+const bin = writeContainer({ version: 2, source: '100STYLE (Mason, Starke, Komura 2022), CC BY 4.0; ACCAD Open Motion Project (The Ohio State University), CC BY 3.0; Microsoft Rocketbox, MIT; retargeted, looped and cleaned', numJoints: NUM_JOINTS, joints: BODY_JOINTS.map((j) => JOINTS[j].name), restPelvisHeight: R.rest[JI.pelvis].y, legLength: +(R.off[JI.calf_l].length() + R.off[JI.foot_l].length()).toFixed(5), clips: clips.map((c) => c.info) }, blobs, filters);
 const zlib = await import('node:zlib'); console.log(`${clips.length} clips, ${bin.length} bytes, gzip ${zlib.gzipSync(bin, { level: 9 }).length}, brotli ${zlib.brotliCompressSync(bin).length}`);
 if (!args.includes('--dry')) { fs.writeFileSync(path.join(OUT, 'moves.bin'), bin); console.log('wrote moves.bin'); }

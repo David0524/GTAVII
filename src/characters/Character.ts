@@ -84,7 +84,7 @@ const OLD_TURN = typeof location !== 'undefined' && location.search.includes('ol
 /** sync spawns wait hidden this long for their kit (?nokithide: shown on our pieces at once, as before) */
 const KIT_HIDE_MS = 1500, OLD_KIT_HIDE = typeof location !== 'undefined' && location.search.includes('nokithide');
 /** turn stepper thresholds: a planted foot this far (m) or this turned (rad) from its stance steps */
-const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 41 * Math.PI / 180;
+const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 38 * Math.PI / 180;
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const _qa = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
 /** turns the foot about world up so its heel-to-ball line has this world yaw */
@@ -314,7 +314,7 @@ export class Character {
 
   private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
-    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
+    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance), sex: this.appearance.sex > 0.5 ? 'm' : 'f', rest: { seed: hashString(`${this.desc.hero ?? ''}${this.desc.seed}`) >>> 3, shift: true } });
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -1172,7 +1172,7 @@ export class Character {
       }
     }
     // start a step: the foot furthest off its stance, once the other is down and has been for a moment
-    if (stand && !this.footLock.l.step && !this.footLock.r.step && this.sinceStep > (Math.abs(turnRate) > 4 ? 0.02 : 0.06)) {
+    if (stand && !this.footLock.l.step && !this.footLock.r.step && this.sinceStep > (Math.abs(turnRate) > 3 ? 0.02 : 0.06)) {
       const lead: 'l' | 'r' = turnRate > 0 ? 'l' : 'r'; // turning left (+yaw) opens with the left foot
       // on a turn the feet take turns, the turn side's first, each as soon as it lags (half the threshold): picking the foot
       // furthest off let the outside foot step twice while the turn side's was carried round 10 cm (fast 180°)

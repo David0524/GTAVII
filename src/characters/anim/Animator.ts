@@ -14,7 +14,7 @@ export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail'; foot?: 'l' | 'r'; data?: any; speed?: number }
-export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean } }
+export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f' }
 
 interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ linger?: boolean }
 
@@ -167,6 +167,10 @@ export class Animator {
     clearAcc(this.neutral); this.lib.accumulate(this.c.idle_relaxed, 0, 1, this.neutral); normalizePose(this.neutral);
     this.walk = pickWalk(lib, p); this.lap = Math.floor(trait(p, 1) * 16); this.armSwing = 0.8 + 0.4 * trait(p, 2);
     this.starts = this.walk < 0 ? [] : ['start_a', 'start_b'].map((n) => lib.byName.get(n) ?? -1).filter((i) => i >= 0);
+    if (this.walk >= 0 && p.rest?.shift) {
+      const S = p.sex ?? 'm', L = (re: RegExp) => lib.clips.map((c, i) => (re.test(c.info.name) ? i : -1)).filter((i) => i >= 0); this.calm = L(new RegExp(`^stand_${S}_calm`)); this.acts = L(new RegExp(`^stand_${S}_(?!calm)`));
+      if (this.calm.length) { this.st.rnd = Math.floor(trait(p, 4) * 1e9) | 1; this.st.cur = this.calm[Math.floor(this.roll() * this.calm.length)]; this.st.t = this.roll() * 0.8 * lib.clips[this.st.cur].info.duration; this.st.act = this.roll() * 60; }
+    }
     this.time = Math.random() * 10;
     this.buildHandPose();
   }
@@ -179,6 +183,24 @@ export class Animator {
   private legScale = 1;
 
   idleName = '';
+  /**
+   * Standing with nothing to do: calm takes one after another, and about once a minute a small act (a look round, dust off a sleeve, a
+   * hand to the face). People are stiller than game idles: a shift of weight every few minutes, a fidget a minute (docs/refs/movement-footage.md).
+   */
+  private calm: number[] = []; private acts: number[] = []; private st = { cur: 0, t: 0, prev: -1, pt: 0, act: 0, rnd: 1 }; private standN = 0;
+  private roll() { const s = this.st; s.rnd = Math.imul(s.rnd ^ (s.rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; const h = Math.imul(s.rnd ^ (s.rnd >>> 13), 0x297a2d39); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+  private get stands() { return this.calm.length > 0 && !this.idleName; }
+  private standPose(dt: number): Pose {
+    const s = this.st, c = this.lib.clips[s.cur].info; s.t += dt; s.act -= dt;
+    if (s.t > c.duration - STAND_FADE) {
+      const act = s.act <= 0 && this.acts.length > 0, from = act ? this.acts : this.calm; let n = from[Math.floor(this.roll() * from.length)]; if (n === s.cur) n = from[(from.indexOf(n) + 1) % from.length];
+      if (act) s.act = 35 + this.roll() * 50; s.prev = s.cur; s.pt = s.t; s.cur = n; s.t = act ? 0 : this.roll() * 0.3 * this.lib.clips[n].info.duration;
+    }
+    const p = this.sampleAbs(s.cur, s.t); if (s.prev < 0) return p;
+    s.pt += dt; const k = (s.pt - this.lib.clips[s.prev].info.duration + STAND_FADE) / STAND_FADE; if (k >= 1) { s.prev = -1; return p; }
+    this.standBuf.copy(p); const q = this.sampleAbs(s.prev, s.pt); blendInto(q, this.standBuf, k * k * (3 - 2 * k)); return q;
+  }
+  private standBuf = new Pose();
   setIdle(name: string) { const i = this.lib.byName.get(name); if (i !== undefined) { this.idleClip = i; this.idleName = name; } }
 
   /** standing on its feet with the legs free (no locomotion, no full-body action): Character's turn stepper places the feet */
@@ -251,6 +273,7 @@ export class Animator {
     // (a player is at full speed within a tenth of a second: the body takes a little longer than that to leave its stand, or come to it)
     { const to = sm(0.06, 0.35, v), k = this.walk >= 0 ? dt * 5.5 : 1; this.moveW += Math.max(-k, Math.min(k, to - this.moveW)); }
     const moveW = this.moveW;
+    this.standN = this.stands && !crouch ? 1 - moveW : 0;
     const wRun = sm(2.0, 2.7, fwdAbs), wSprint = sm(5.0, 6.0, fwdAbs);
     const wWalk = 1 - wRun;
     const wJog = wRun * (1 - wSprint);
@@ -299,7 +322,7 @@ export class Animator {
         this.turnPhase += dt * Math.min(2.2, Math.abs(this.turnRate) * 0.9);
         addWeighted(out, this.sampleAbs(this.c.turn_step, (this.turnPhase % 1) * lib.clips[this.c.turn_step].info.duration), idleW);
         this.stepEvents(this.c.turn_step, prev, this.turnPhase % 1, 0.2);
-      } else addWeighted(out, this.sampleAbs(crouch ? this.c.Crouch_Idle_Loop : this.idleClip, this.time), idleW);
+      } else addWeighted(out, !crouch && this.stands ? this.standPose(dt) : this.sampleAbs(crouch ? this.c.Crouch_Idle_Loop : this.idleClip, this.time), idleW);
     }
     if (moveW > 0) {
       clearAcc(this.tmp);
@@ -505,8 +528,9 @@ export class Animator {
     // a standing person's feet are under the hips: the body's rest pose spreads the legs, which left the ankles 33-36 cm apart. ?oldstance
     if (STANCE && this.grounded && !crouch) {
       let r = 1 - moveW; for (const a of this.actions) if (a.layer === 'full') r *= 1 - Math.min(1, a.w); this.restW += (r - this.restW) * 0.25; this.turnW += (Math.min(1, Math.abs(this.turnRate) / 1.5) - this.turnW) * 0.25; const turn = this.turnW, w = r * (1 - Math.min(1, Math.abs(this.turnRate) / 1.5)); /* (turning on the spot he steps wider) */ this.stanceW += (w - this.stanceW) * 0.25;
-      if (this.stanceW > 0.01) for (const s of [1, -1]) { const a = -s * STANCE * this.stanceW; rotLocal(out, s > 0 ? JI.thigh_l : JI.thigh_r, 0, 0, a); rotLocal(out, s > 0 ? JI.foot_l : JI.foot_r, 0, 0, -a); }
-      if (this.restW > 0.01 && this.restJoints) this.restOnLeg(out, this.restW * (1 - 0.5 * turn) * (1 - Math.max(this.gun.readyW, this.gun.aimW) * 0.7));
+      // (a captured stand is as wide as people stand; turning on the spot they step wider)
+      if (this.stanceW > 0.01 || this.standN * turn > 0.01) for (const s of [1, -1]) { const a = s * (this.standN * turn * r * TURN_WIDE - STANCE * this.stanceW * (1 - this.standN)); rotLocal(out, s > 0 ? JI.thigh_l : JI.thigh_r, 0, 0, a); rotLocal(out, s > 0 ? JI.foot_l : JI.foot_r, 0, 0, -a); }
+      if (this.restW > 0.01 && this.restJoints) this.restOnLeg(out, this.restW * (1 - Math.max(this.gun.readyW, this.gun.aimW) * 0.7));
     }
     if (!OLD_ARMS && this.restJoints) this.hangArms(out, moveW, crouch, g);
     if (!OLD_FLOOR && this.restJoints) this.keepOnFloor(out);
@@ -607,7 +631,7 @@ export class Animator {
    */
   private hangArms(out: Pose, moveW: number, crouch: boolean, girth: number) {
     const J = this.restJoints!, gait = this.uprightW, still = this.idleName === 'idle_relaxed' || this.idleClip === this.c.idle_relaxed || this.idleClip === this.c.idle_heat;
-    let w = this.grounded && !crouch ? (1 - moveW) * (still ? 1 : 0) + Math.max(0, moveW - gait.jog - gait.sprint - this.natural) : 0;
+    let w = this.grounded && !crouch ? (1 - moveW) * (still && !this.stands ? 1 : 0) + Math.max(0, moveW - gait.jog - gait.sprint - this.natural) : 0;
     // (the shoulders' lift goes with every way of standing or walking, posed hands or not)
     let l = this.grounded && !crouch ? 1 - moveW * Math.min(1, gait.sprint) : 0, free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w);
     w *= free; l *= free; this.hangW += (w - this.hangW) * 0.25; this.liftW += (l - this.liftW) * 0.25; w = this.hangW; if (w < 0.01 && this.liftW < 0.01) return;
@@ -727,6 +751,10 @@ const WARP_ARMS = [JI.upperarm_l, JI.upperarm_r, JI.lowerarm_l, JI.lowerarm_r];
 const SIDES = ['l', 'r'] as const, NO_EVENTS: never[] = [];
 /** seconds a change of captured clip takes to fade */
 const HAND_ON = 0.35;
+/** how much wider each leg stands while turning on the spot (rad) */
+const TURN_WIDE = 0.17;
+/** and one standing take into the next */
+const STAND_FADE = 1.1;
 const _wn = new Float32Array(4), _wp = new Float32Array(4);
 /** out = a * b (or a^-1 * b) */
 function qMul(A: Float32Array, i: number, B: Float32Array, j: number, out: Float32Array, inv: boolean) {

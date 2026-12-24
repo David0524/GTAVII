@@ -15,6 +15,8 @@ export const MAP_100STYLE: JointMap = { pelvis: 'Hips', spine_01: 'Chest', spine
   ...sided((s, S) => ({ [`clavicle_${s}`]: `${S}Collar`, [`upperarm_${s}`]: `${S}Shoulder`, [`lowerarm_${s}`]: `${S}Elbow`, [`hand_${s}`]: `${S}Wrist`, [`thigh_${s}`]: `${S}Hip`, [`calf_${s}`]: `${S}Knee`, [`foot_${s}`]: `${S}Ankle`, [`ball_${s}`]: `${S}Toe` })) };
 export const MAP_ACCAD: JointMap = { pelvis: 'Hips', spine_01: 'ToSpine', spine_02: 'Spine', spine_03: 'Spine1', neck_01: 'Neck', Head: 'Head',
   ...sided((s, S) => ({ [`clavicle_${s}`]: `${S}Shoulder`, [`upperarm_${s}`]: `${S}Arm`, [`lowerarm_${s}`]: `${S}ForeArm`, [`hand_${s}`]: `${S}Hand`, [`thigh_${s}`]: `${S}UpLeg`, [`calf_${s}`]: `${S}Leg`, [`foot_${s}`]: `${S}Foot`, [`ball_${s}`]: `${S}ToeBase` })) };
+export const MAP_BIPED: JointMap = { pelvis: 'Bip01 Pelvis', spine_01: 'Bip01 Spine', spine_02: 'Bip01 Spine1', spine_03: 'Bip01 Spine2', neck_01: 'Bip01 Neck', Head: 'Bip01 Head',
+  ...sided((s, S) => ({ [`clavicle_${s}`]: `Bip01 ${S[0]} Clavicle`, [`upperarm_${s}`]: `Bip01 ${S[0]} UpperArm`, [`lowerarm_${s}`]: `Bip01 ${S[0]} Forearm`, [`hand_${s}`]: `Bip01 ${S[0]} Hand`, [`thigh_${s}`]: `Bip01 ${S[0]} Thigh`, [`calf_${s}`]: `Bip01 ${S[0]} Calf`, [`foot_${s}`]: `Bip01 ${S[0]} Foot`, [`ball_${s}`]: `Bip01 ${S[0]} Toe0` })) };
 /** the joints a body-only capture moves (fingers, jaw and eyes come from the runtime's own layers) */
 export const BODY_JOINTS = JOINTS.map((j, i) => (/^(thumb|index|middle|ring|pinky)_|^jaw$|^eye_|^root$/.test(j.name) ? -1 : i)).filter((i) => i >= 0);
 const TRUNK = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'];
