@@ -20,3 +20,8 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 | Mission | State |
 |---|---|
 | M23 to M32 | not played yet |
+
+## Found so far (24 Dec)
+- M23 run 1 (build 34419412, stopped by hand): the job did not begin. A street mugging had begun on its corner. Patch c1; not yet seen.
+- Weather was set at New Game only, so M23 and M25 would play dry although their lines speak of rain. Patch c1; not yet seen.
+- The fight check judged two fights in the wrong place (M23 o7, M28 o2b). Patch c2.
