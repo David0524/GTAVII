@@ -11,7 +11,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { cabinDaylightNode } from './materials';
-import { texture, vec2, vec3, vec4, float, positionLocal, cameraPosition, modelWorldMatrixInverse, materialEmissive, mix, step, smoothstep, select, min, fract, floor, clamp, mx_noise_float } from 'three/tsl';
+import { cross, normalWorld, positionWorld, sign, texture, vec2, vec3, vec4, float, positionLocal, cameraPosition, modelWorldMatrixInverse, materialEmissive, mix, step, smoothstep, select, min, fract, floor, clamp, mx_noise_float } from 'three/tsl';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -73,6 +73,7 @@ export function busInteriorMaterial(w: number, h: number, depth: number, rows: [
   const cardIn: N = step(float(0.08), bf).mul(step(bf, float(0.92))).mul(cove).mul(step(hy, float(yTop - 0.03)));
   const coveCol: N = mix(vec3(0.62, 0.6, 0.54), card, cardIn);
   const frame: N = vec3(0.42, 0.42, 0.4);
+  const seen: N = inWin.mul(float(1).sub(pil)); // the street through the far windows: daylight, not lit by the cabin
   let wall: N = mix(panel, street, inWin);
   wall = mix(wall, frame, pil.mul(step(hy, float(winHi + 0.02))));
   wall = mix(wall, coveCol, cove);
@@ -88,13 +89,52 @@ export function busInteriorMaterial(w: number, h: number, depth: number, rows: [
   col = col.mul(float(1).sub(clamp(hd.div(depth), 0, 1).mul(0.25)));
   // the rows over it, far then near
   const fr = row(far, depth - C.farRowIn), nr = row(near, C.nearRow);
+  const out: N = seen.mul(isW).mul(float(1).sub(fr.a)).mul(float(1).sub(nr.a)).mul(cabinDaylightNode() as N);
   col = mix(col, fr.c, fr.a);
   col = mix(col, nr.c, nr.a);
   // by day the cabin only gets what comes in through the windows: about a quarter of the street's light on the
   // card (which is shaded as if it faced the street); at night the tubes light it (emissive, decals setLit)
-  m.colorNode = col.mul(BUS_CABIN.dayLight);
+  m.colorNode = mix(col.mul(BUS_CABIN.dayLight), mix(vec3(0.1, 0.1, 0.1), vec3(0.42, 0.46, 0.5), sky), out);
   // the tubes stay on by day (a running coach), but against daylight they add little
   m.emissiveNode = col.mul(materialEmissive).mul(float(1).sub((cabinDaylightNode() as N).mul(0.8)));
   m.name = 'bus-cabin';
   return { material: m, textures: [near, far] };
+}
+
+/**
+ * The same cabin for a coach at mid distance (traffic's shared mesh), without textures: seat backs, riders, the far
+ * windows with the street in them, ad cards and the ceiling tubes, solved from the view ray per pixel. `along` is the
+ * position on the pane in metres (z on a side pane, x on the front and rear glass), `up` the height over the belt,
+ * `nx`/`nz` the pane's normal in car space, `day` 0..1. `col` is lit by the street, `glow` is what the tubes light.
+ */
+export function busPane(along: N, up: N, nx: N, nz: N, day: N): { col: N; glow: N } {
+  const side: N = step(float(0.5), nx.abs()), n: N = normalWorld, V: N = (positionWorld as N).sub(cameraPosition).normalize();
+  const T: N = (cross(vec3(0, 1, 0), n) as N).normalize(), vin: N = V.dot(n).negate().max(0.06);
+  const da: N = V.dot(T).mul(mix(sign(nz), sign(nx).negate(), side)).div(vin), dy: N = V.y.div(vin);
+  const D: N = mix(float(10.5), float(2.3), side), TOP = 1.5, FLOOR = -0.45;
+  const d: N = min(D, min(select(dy.greaterThan(1e-3), float(TOP).sub(up).max(0).div(dy.max(1e-3)), float(1e4)), select(dy.lessThan(-1e-3), float(FLOOR).sub(up).min(0).div(dy.min(-1e-3)), float(1e4))));
+  const hx: N = along.add(da.mul(d)), hy: N = up.add(dy.mul(d));
+  const isW: N = step(D.sub(1e-3), d), isC: N = float(1).sub(isW).mul(step(float(0), dy)), isF: N = float(1).sub(isW).sub(isC);
+  const bay: N = hx.div(1.12), bf: N = fract(bay), pil: N = smoothstep(float(0.05), float(0.03), min(bf, float(1).sub(bf)));
+  const win: N = step(float(0.08), hy).mul(step(hy, float(1.1))).mul(float(1).sub(pil)).mul(isW);
+  const h1: N = fract(floor(bay).mul(12.9898).sin().mul(43758.5453));
+  const card: N = mix(mix(vec3(0.72, 0.18, 0.12), vec3(0.85, 0.72, 0.3), step(float(0.33), h1)), vec3(0.2, 0.36, 0.55), step(float(0.7), h1));
+  const wall: N = mix(vec3(0.5, 0.48, 0.42), card, step(float(1.16), hy).mul(step(float(0.08), bf)).mul(side));
+  const tube: N = mix(smoothstep(float(0.09), float(0.03), hx.abs().sub(0.9).abs()), smoothstep(float(0.09), float(0.03), d.sub(0.24).abs()).add(smoothstep(float(0.09), float(0.03), d.sub(2.06).abs())), side);
+  let col: N = wall.mul(isW).add(mix(vec3(0.7, 0.68, 0.6), vec3(2.6, 2.5, 2.2), tube.min(1)).mul(isC)).add(vec3(0.08, 0.075, 0.07).mul(isF)).mul(float(1).sub(win));
+  let open: N = win;
+  const row = (at: N, seed: number, k: number) => {
+    const a: N = along.add(da.mul(at)).div(0.78).add(seed), y: N = up.add(dy.mul(at)), c: N = floor(a), f: N = fract(a).sub(0.5).mul(0.78);
+    const h: N = fract(c.add(seed * 7.3).mul(78.233).sin().mul(43758.5453)), on: N = step(float(0.38), h);
+    const lean: N = f.sub(h.sub(0.7).mul(0.16)), el = (w: number, y0: number, hh: number): N => { const p: N = lean.div(w), q: N = y.sub(y0).div(hh); return smoothstep(float(1.08), float(0.9), p.mul(p).add(q.mul(q))); };
+    const seat: N = smoothstep(float(0.35), float(0.33), f.abs()).mul(smoothstep(float(0.3), float(0.28), y)), coat: N = el(0.22, 0.08, 0.3).mul(on), head: N = el(0.1, 0.5, 0.13).mul(on);
+    const cloth: N = mix(mix(vec3(0.3, 0.12, 0.09), vec3(0.12, 0.16, 0.24), step(float(0.6), h)), vec3(0.42, 0.34, 0.2), step(float(0.82), h));
+    const skin: N = mix(vec3(0.4, 0.26, 0.18), vec3(0.1, 0.07, 0.05), smoothstep(float(0.5), float(0.6), y.add(h.mul(0.1)).add(lean.mul(0.8)))); // a face under dark hair
+    const hit: N = seat.max(coat).max(head).mul(step(at, d.add(0.05)));
+    col = mix(col, mix(mix(vec3(0.1, 0.17, 0.08), cloth.mul(0.6), coat), skin.mul(0.7), head).mul(k).mul(smoothstep(float(-0.5), float(0.75), y).mul(0.9).add(0.25)), hit); open = open.mul(float(1).sub(hit));
+  };
+  row(D.sub(0.5), 3, 0.75); row(mix(float(1.7), float(0.46), side), 0, 1);
+  open = open.mul(day);
+  const sky: N = mix(vec3(0.1, 0.1, 0.1), vec3(0.42, 0.46, 0.5), smoothstep(float(0.05), float(1.1), hy));
+  return { col: mix(col.mul(BUS_CABIN.dayLight * 0.6), sky, open), glow: col.mul(BUS_CABIN.nightLit * 0.4).mul(float(1).sub(day.mul(0.8))) };
 }

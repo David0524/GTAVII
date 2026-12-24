@@ -2,6 +2,7 @@ import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, streetMirror, vehicleSkyNode, type Quality } from './gen/materials';
+import { busPane } from './gen/busInterior';
 import { bindTex, objTextureNode } from './gen/objTex';
 import { skinAtlas, skinUV, skinPanel, seeded, skinLay, VAN_LETTER_UV, VAN_U, VAN_UV, BOX_UV } from './gen/boxSkin';
 import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
@@ -14,7 +15,7 @@ import { steerCode, steerOf, type Roll } from './steer';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
-import { uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionViewDirection, pow, reflectVector } from 'three/tsl';
+import { uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionViewDirection, pow, reflectVector, select } from 'three/tsl';
 import { onGround } from './groundQuad';
 import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
 import { CarInstances, VEH_INST, carP, carN, carPosition } from './carInstances';
@@ -100,7 +101,7 @@ function bikeGeometry(b: BikeSpec): THREE.BufferGeometry {
   return mergeGrouped(parts);
 }
 
-const TIRE_UV = 10, GLASS_UV = 40; // 'livUV' offsets: a tire's plane, a passenger car's glass (both clear of a livery's 0..1)
+const TIRE_UV = 10, GLASS_UV = 40, BUS_UV = 100; // 'livUV' offsets: a tire's plane, a passenger car's glass (both clear of a livery's 0..1)
 const posKey = (p: { getX(i: number): number; getY(i: number): number; getZ(i: number): number }, i: number) => `${p.getX(i)},${p.getY(i)},${p.getZ(i)}`;
 /** Body + wheels merged into one geometry so a whole car is three instanced draws. */
 function withWheels(spec: ModelSpec, lod: 1 | 2): THREE.BufferGeometry {
@@ -1024,6 +1025,7 @@ function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   if (tire) { for (let i = 0; i < uv.length; i++) if (tire.array[i] > TIRE_UV - 2) uv[i] = tire.array[i]; geo.deleteAttribute('tireUV'); }
   // a car's glass: metres behind the driver's hip and above the belt, for the seats seen through it
   if (spec && kind && PASSENGER.has(spec.cls)) for (let i = 0; i < pos.count; i++) if (kind.getX(i) === 1) { uv[i * 2] = GLASS_UV + pos.getZ(i) - spec.seats.driver[2]; uv[i * 2 + 1] = GLASS_UV + pos.getY(i) - spec.beltY; }
+  if (spec?.cls === 'bus' && kind) for (let i = 0; i < pos.count; i++) if (kind.getX(i) === 1) { uv[i * 2] = BUS_UV + pos.getZ(i); uv[i * 2 + 1] = BUS_UV + pos.getY(i) - spec.beltY; }
   const c = spec?.cls === 'boxtruck' ? spec.cargo?.[0] : undefined;
   if (c && c.kind === 'box' && nrm && kind) {
     const mid = sMid(spec!), zc = (c.s0 + c.s1) / 2 - mid, w = (c.s1 - c.s0) * 0.8, h = Math.min(w / 4, (c.y1 - c.y0) * 0.6), yc = (c.y0 + c.y1) / 2 + 0.1;
@@ -1118,13 +1120,16 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const day: any = vehicleSkyNode();
   // through the panes of a car: the street beyond, dim, with the seat backs dark against it (a bench from the side,
   // two headrests over a bench from the front and rear)
+  const coach: any = glass.mul(step(float(BUS_UV - 20), lu.x)).greaterThan(0.5);
   const cab: any = step(float(GLASS_UV - 10), lu.x), gz: any = lu.x.sub(GLASS_UV), gy: any = lu.y.sub(GLASS_UV);
   const paneS: any = smoothstep(float(0.35), float(0.65), (nrmC().x as any).abs());
   const backAt = (z: number, top: number): any => { const lean: any = gz.sub(z).sub(gy.mul(0.2)); return (smoothstep(float(0.1), float(0.075), lean.abs()) as any).mul(smoothstep(float(top + 0.02), float(top - 0.02), gy)); };
   const seatS: any = (backAt(0.24, 0.42) as any).max(backAt(1.19, 0.2));
   const ends: any = smoothstep(float(0.17), float(0.14), (p.x as any).abs().sub(0.38).abs()).mul(smoothstep(float(0.44), float(0.4), gy)).max(smoothstep(float(0.16), float(0.12), gy));
   const seats: any = clamp(mix(ends, seatS, paneS), 0, 1);
-  const through: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
+  const inCoach = (what: 'col' | 'glow'): any => { const ny: any = nrmC(); return busPane(mix(p.x, lu.x.sub(BUS_UV), step(float(0.5), ny.x.abs())), lu.y.sub(BUS_UV), ny.x, ny.z, day)[what]; };
+  const car: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
+  const through: any = select(coach, inCoach('col'), car); // a coach shows its cabin (a branch: the cars don't pay for it)
   const glassCol: any = MIRRORED ? through : mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
@@ -1142,7 +1147,8 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
     const sg: any = at('instSign', 'vec3');
     const across: any = lu.x.sub(CAB_SIGN.x / 1024).div(CAB_SIGN.w / 1024), number: any = step(float(CAB_SIGN.lamp), float(0.5).sub(float(0.5).sub(across).abs())); // 1 on the medallion number, 0 on the OFF DUTY lamps
     const lamp: any = mix(number, float(1).sub(number), step(sg.z, float(0)));
-    m.emissiveNode = lt.rgb.mul(sg.abs()).mul(lamp).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li));
+    m.emissiveNode = lt.rgb.mul(sg.abs()).mul(lamp).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li))
+      .add(select(coach, inCoach('glow'), vec3(0, 0, 0)).mul(step(float(1), (at('instHead', 'vec3') as any).x)));
   }
   m.aoNode = lod1AO();
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
