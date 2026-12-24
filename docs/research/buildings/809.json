@@ -167,7 +167,7 @@
    "today": "1-809-80"
   },
   "gameId": 2598,
-  "address": "433-435 Seventh Avenue, corner of W 34th",
+  "address": "433-435 Seventh Avenue, next to the corner house",
   "name": null,
   "built": "not known",
   "demolished": null,
@@ -194,10 +194,11 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Building's name and year: it was replaced in 2002"
+   "Building's name and year: it was replaced in 2002",
+   "Corrected: an earlier version of this record put it on the corner of W 34th"
   ],
   "verdict": "wrong front",
-  "verdictWhy": "Story count fits the game. The game draws nine single windows a floor in plain brick under a parapet. Real: wide grouped windows and a cornice.",
+  "verdictWhy": "Story count fits. The game makes one building (2598) of this and the corner house 439: nine single windows a floor in plain brick under a parapet. Real: wide grouped windows between slim piers and a cornice, and north of it a low white house on the corner.",
   "grade": 2,
   "visibility": 0.07,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -694,7 +695,8 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Width: today's lot is wider than the 1980s front"
+   "Width: today's lot is wider than the 1980s front",
+   "Game building 1958 is 38 m wide and covers this house (about 7.5 m) and 146-150 beside it: today's joined lot"
   ],
   "verdict": "wrong front",
   "verdictWhy": "The game draws a limestone loft of 4 bays. Real: a painted old house, 3 windows wide.",
@@ -819,6 +821,132 @@
   ],
   "verdict": "ok",
   "verdictWhy": "Low bar building in both. The Blarney Rock is said to go back to 1969; I have not checked that.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-809-79",
+   "today": "1-809-80"
+  },
+  "gameId": 2598,
+  "address": "439 Seventh Avenue, corner of W 34th",
+  "name": null,
+  "built": null,
+  "demolished": "about 2002 (city records: new building)",
+  "heightM": null,
+  "storeys": "about 3, low",
+  "footprint": null,
+  "use": "Shop; restaurant in the 1980s",
+  "front": {
+   "corner": "Low white painted corner house. In the 1980s the upper walls were a painted advertisement with a few windows left in it, over a dark sign band round the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0079.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 79",
+    "date": "1983-88",
+    "shows": "The corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Width on the avenue",
+   "The painted advertisement is of the 1980s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game runs the six-story loft next door (2598, 22.2 m) right up to the corner. Real: a low white house stood on it.",
+  "grade": 1,
+  "visibility": 0.07,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-809-70",
+   "today": "1-809-69"
+  },
+  "gameId": 1958,
+  "address": "146-150 West 34th Street, through to W 33rd",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 on W 33rd: shops and three floors",
+  "footprint": null,
+  "use": "Shops, restaurant, showrooms",
+  "front": {
+   "west33rd": "Long loft front of nine even bays, very wide dark windows between slim pale upright piers, flat top; shops, awnings and an upright restaurant sign.",
+   "side": "Bare side wall toward the low bars at 139 and 137 W 33rd, with a painted advertisement.",
+   "west34th": "No photo of this side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 70",
+    "date": "1983-88",
+    "shows": "The W 33rd side, although the caption says W 34th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "W 34th front"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Part of game building 1958, which joins it with 144. The W 33rd side needs nine wide loft bays.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-809-72",
+   "today": "1-809-73"
+  },
+  "gameId": 1607,
+  "address": "152 West 34th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop",
+  "front": {
+   "west34th": "The same pale three-story front as 154: groups of windows between flat upright strips."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00809/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 809 lot 72",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it was a house of its own"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Same building as 152-154 (1607).",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."

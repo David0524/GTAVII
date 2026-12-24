@@ -337,7 +337,7 @@
    "today": "1-784-12"
   },
   "gameId": 4126,
-  "address": "255-257 West 34th Street",
+  "address": "255 West 34th Street",
   "name": null,
   "built": "not known",
   "demolished": null,
@@ -364,7 +364,8 @@
   "records": [],
   "confidence": "C",
   "openQuestions": [
-   "Exact widths: needs a street view of the 1970s"
+   "Exact widths: needs a street view of the 1970s",
+   "An earlier version of this record called it 255-257: No. 257 is a house of its own"
   ],
   "verdict": "wrong building",
   "verdictWhy": "The game has one 10-story limestone loft across the lot. Real: at least two older, lower buildings.",
@@ -588,7 +589,7 @@
    "The photo shows several houses; not sorted out"
   ],
   "verdict": "not compared",
-  "verdictWhy": null,
+  "verdictWhy": "Lot 34 is building 1518 (x -667 to -660), and its 11.9 m fit the three to four stories in the photo: dark glass front with yellow WINES signs.",
   "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
@@ -989,6 +990,202 @@
   "verdict": "wrong building",
   "verdictWhy": "The game has a 24-story tower only 6.4 m wide. Real: a narrow old house with a fire escape.",
   "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-784-10",
+   "today": "tower of 2018"
+  },
+  "gameId": null,
+  "address": "259 West 34th Street",
+  "name": null,
+  "built": "1925 (city footprint record; looks older)",
+  "demolished": "2017",
+  "heightM": 13.7,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Bar, floors above",
+  "front": {
+   "west34th": "Old brown brick house, three windows a floor with plain lintels, a wide pale-framed window on the second floor, bar front below (Blarney Stone in the 1980s), dark cornice line."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 8",
+    "date": "1983-88",
+    "shows": "Front, at the right edge",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has open ground at x -820 to -809. City records give a house 7 m wide and 13.7 m high here until 2017.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-784-11",
+   "today": "tower of 2018"
+  },
+  "gameId": null,
+  "address": "257 West 34th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4, two of them behind signs",
+  "footprint": null,
+  "use": "Shops",
+  "front": {
+   "west34th": "Narrow front almost covered by red and white signs one over the other, with dark window bands between."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 10",
+    "date": "1983-88",
+    "shows": "Front, at the right",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact place and width",
+   "Signs in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "Stood between 259 and 255; the map has open ground up to x -809.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-784-29",
+   "today": "1-784-28"
+  },
+  "gameId": "455, 456",
+  "address": "215-221 West 34th Street",
+  "name": "Penn Terminal Hotel (name on the front in the 1980s)",
+  "built": null,
+  "demolished": "2011 (city footprint record)",
+  "heightM": 23.2,
+  "storeys": "7: shops and six rows of windows",
+  "footprint": null,
+  "use": "Hotel over shops",
+  "front": {
+   "west34th": "White painted hotel, two equal halves side by side. Round-headed windows with small keystones on the second floor from the top, square ones elsewhere, small windows between; two black fire escapes; a cornice with the hotel's name in gold letters on the frieze under it; stone corner blocks at the east edge.",
+   "sign": "Tall upright HOTEL sign in the middle; HOTEL again in letters over the shops."
+  },
+  "sides": "Bare east side wall with a painted advertisement, seen over a low black bar front at 213.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 29",
+    "date": "1983-88",
+    "shows": "Whole front and east side",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 28",
+    "date": "1983-88",
+    "shows": "West end",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Name and paint in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 22.2 m house (455) and an invented block of 50.2 m (456). City records give two halves of 15 m each, 23.2 m high.",
+  "grade": 1,
+  "visibility": 0.047,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-784-33",
+   "today": "1-784-28"
+  },
+  "gameId": null,
+  "address": "213 West 34th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Bar and restaurant",
+  "front": {
+   "west34th": "Low black front with a deep blank band over red and white bar signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 29",
+    "date": "1983-88",
+    "shows": "At the right of the hotel",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00784/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 784 lot 33",
+    "date": "1983-88",
+    "shows": "From the east",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Front in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": null,
+  "grade": null,
   "visibility": null,
   "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  }

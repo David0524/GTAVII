@@ -135,14 +135,14 @@
    "ready": true
   },
   {
-   "building": 920020,
+   "building": 920065,
    "new": true,
    "replaces": [
     4126
    ],
    "lot": "784/12",
    "name": null,
-   "address": "255-257 West 34th Street",
+   "address": "255 West 34th Street",
    "built": "not known",
    "storeys": 6,
    "confidence": "C",
@@ -191,7 +191,7 @@
     }
    ],
    "ready": false,
-   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 546 of 720 m2"
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 430 of 720 m2"
   },
   {
    "building": 920021,
@@ -293,6 +293,217 @@
     }
    ],
    "ready": true
+  },
+  {
+   "building": 920066,
+   "new": true,
+   "replaces": [],
+   "lot": "784/10",
+   "name": null,
+   "address": "259 West 34th Street",
+   "built": "1925 (city footprint record; looks older)",
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.7,
+     "ring": [
+      [
+       -816.9,
+       -953.5
+      ],
+      [
+       -816.4,
+       -953.5
+      ],
+      [
+       -813.2,
+       -953.5
+      ],
+      [
+       -813.1,
+       -923.5
+      ],
+      [
+       -820.1,
+       -923.5
+      ],
+      [
+       -820.2,
+       -940.3
+      ],
+      [
+       -820.2,
+       -953.5
+      ],
+      [
+       -816.9,
+       -953.5
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920067,
+   "new": true,
+   "replaces": [
+    4126
+   ],
+   "lot": "784/11",
+   "name": null,
+   "address": "257 West 34th Street",
+   "built": null,
+   "storeys": "4, two of them behind signs",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 13.1,
+     "ring": [
+      [
+       -805.7,
+       -953.5
+      ],
+      [
+       -805.6,
+       -923.5
+      ],
+      [
+       -813.1,
+       -923.5
+      ],
+      [
+       -813.2,
+       -953.5
+      ],
+      [
+       -805.7,
+       -953.5
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 4126: about 430 of 720 m2"
+  },
+  {
+   "building": 920068,
+   "new": true,
+   "replaces": [
+    455,
+    456
+   ],
+   "lot": "784/29",
+   "name": "Penn Terminal Hotel (name on the front in the 1980s)",
+   "address": "215-221 West 34th Street, house 1 of 2",
+   "built": null,
+   "storeys": "7: shops and six rows of windows",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 23.2,
+     "ring": [
+      [
+       -674.7,
+       -950.2
+      ],
+      [
+       -674.6,
+       -923.7
+      ],
+      [
+       -689.8,
+       -923.6
+      ],
+      [
+       -689.9,
+       -950.1
+      ],
+      [
+       -674.7,
+       -950.2
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 456: about 192 of 312 m2"
+  },
+  {
+   "building": 920069,
+   "new": true,
+   "replaces": [
+    455,
+    456
+   ],
+   "lot": "784/29",
+   "name": "Penn Terminal Hotel (name on the front in the 1980s)",
+   "address": "215-221 West 34th Street, house 2 of 2",
+   "built": null,
+   "storeys": "7: shops and six rows of windows",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 23.2,
+     "ring": [
+      [
+       -689.9,
+       -950.1
+      ],
+      [
+       -689.8,
+       -923.6
+      ],
+      [
+       -703.5,
+       -923.6
+      ],
+      [
+       -704.9,
+       -923.6
+      ],
+      [
+       -704.9,
+       -939.9
+      ],
+      [
+       -705,
+       -950.1
+      ],
+      [
+       -701.7,
+       -950.1
+      ],
+      [
+       -689.9,
+       -950.1
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 456: about 192 of 312 m2"
   }
  ],
  "open": [
