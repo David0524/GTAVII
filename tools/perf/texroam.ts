@@ -76,7 +76,7 @@ const look = async (tag: string) => {
       put(o.skeleton?.boneTexture, who); put(o.morphTexture, who); put(o.shadow?.map?.texture, 'shadow maps'); put(o.shadow?.map?.depthTexture, 'shadow maps'); });
     g.__texLast = g.__texLast || new Map(); let used = 0, held = 0, rt = 0, lost = 0; const by: Record<string, number[]> = {}, list: any[] = [];
     for (const [i, x] of L.live) { const t = x.ref.deref(), mb = x.size / MB; if (!t) { lost += mb; continue; }
-      const target = t.isRenderTargetTexture || t.isDepthTexture || t.isFramebufferTexture, now = seen.get(t); if (now) g.__texLast.set(i, now);
+      const target = t.isRenderTargetTexture || t.isDepthTexture || t.isFramebufferTexture, own = g.__own?.get(t) ?? [], inScene = (o: any) => { for (; o; o = o.parent) if (o === T.scene) return true; return false; }, liveOwn = own.find((w: any) => inScene(w.ref.deref())), now = seen.get(t) ?? liveOwn?.who; if (now ?? own[0]) g.__texLast.set(i, now ?? own[0].who);
       const src = t.name || (t.image?.src || t.source?.data?.src || '').split('/').pop() || t.userData?.url || '', who = target ? 'render targets' : now || `held: ${g.__texLast.get(i) ?? 'never in the scene'}`;
       if (target) rt += mb; else if (now) used += mb; else held += mb; const e = (by[who] = by[who] || [0, 0]); e[0]++; e[1] += mb;
       list.push([i, +mb.toFixed(2), who, String(src).slice(0, 80), `${t.image?.width ?? '?'}x${t.image?.height ?? '?'}${t.image?.depth > 1 ? 'x' + t.image.depth : ''}`, t.format, Math.round(x.t / 1000)]); }
@@ -93,6 +93,10 @@ try {
   await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180_000))]), undefined, 200);
   await page.waitForTimeout(45_000); if (!REAL) await ev(() => { (window as any).__nogpu = true; });
   const stay = async (name: string, sec: number) => { const end = Date.now() + sec * 1000; let k = 0; while (Date.now() < end) { await page.waitForTimeout(Math.min(60_000, Math.max(1000, end - Date.now()))); await look(`${name} +${++k}`); } };
+  // owners as three draws them: the textures bound to each render object, noted once per object
+  await ev(() => { const g = window as any, T = g.__T74, B = T.renderer._bindings, up = B.updateForRender, seen = new WeakSet(); const own = (g.__own = new WeakMap<object, any[]>());
+    const name = (o: any) => { const n: string[] = []; for (let p = o; p && p !== T.scene; p = p.parent) n.push(p.name || p.type); return n.reverse().slice(0, 3).join('/').replace(/-?\d+(\.\d+)?/g, '#'); };
+    B.updateForRender = function (ro: any) { if (!seen.has(ro)) { seen.add(ro); try { for (const bg of ro.getBindings()) for (const b of bg.bindings) { const t = b.texture; if (!t?.isTexture) continue; let l = own.get(t); if (!l) own.set(t, (l = [])); if (l.length < 12) l.push({ ref: new WeakRef(ro.object), who: `${name(ro.object)} [${(ro.material?.name || ro.material?.type || '?').replace(/\d+/g, '#')}]` }); } } catch { /* a render object still being built */ } } return up.call(this, ro); }; });
   if (arg('route', '') === '15x') {
     const P = [[-1.7, 1.75, -16.5], [-22, 1.7, -33], [-150, 1.7, -300], [-430, 1.75, -930], [-300, 25, -600], [120, 1.7, -500], [30, 60, 40]];
     await ev((P: number[][]) => (window as any).__T74.setCamera(P[0][0], P[0][1], P[0][2], 0, -2), P); await page.waitForTimeout(15_000); await look('p1 start');
@@ -107,6 +111,9 @@ try {
   for (let i = 0; i < PLACES.length; i++) { prog(`place ${i + 1} ${PLACES[i]}: ${await go(PLACES[i])}`); await stay(`p${i + 1}`, STAY); }
   prog(`back at 1: ${await go(PLACES[0])}`); await stay('back', BACK);
   }
+  { const key = (x: any[]) => `${x[4]} | ${x[2]}`, tot = (l: any[]) => { const o: Record<string, number[]> = {}; for (const x of l) { const e = (o[key(x)] ??= [0, 0]); e[0]++; e[1] += x[1]; } return o; };
+    const lists = meta.lists as Record<string, any[]>, names = Object.keys(lists), A = tot(lists[names.find((n) => n === 'round 1 back at 1') ?? names[0]]), Z = tot(lists[names[names.length - 1]]);
+    console.log('GROWTH by size and owner, from the first return (count, MB)'); for (const k of [...new Set([...Object.keys(A), ...Object.keys(Z)])].sort((a, b) => ((Z[b]?.[1] ?? 0) - (A[b]?.[1] ?? 0)) - ((Z[a]?.[1] ?? 0) - (A[a]?.[1] ?? 0))).slice(0, 40)) console.log(`  ${(A[k]?.[0] ?? 0)} -> ${(Z[k]?.[0] ?? 0)}   ${(A[k]?.[1] ?? 0).toFixed(1)} -> ${(Z[k]?.[1] ?? 0).toFixed(1)} MB   ${k}`); }
   const first = rows.filter((r) => r.tag.startsWith('p1 ')).pop(), last = rows[rows.length - 1], pct = (last.totalMB / first.totalMB - 1) * 100;
   console.log(`RETURN: ${first.totalMB} MB on the first visit, ${last.totalMB} MB after coming back (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%, limit +10%); highest ${Math.max(...rows.map((r) => r.totalMB))} MB (High limit 700); held ${first.held} -> ${last.held} MB`);
 } catch (e) { meta.error = String(e); console.log('ERROR ' + String(e).slice(0, 500)); }

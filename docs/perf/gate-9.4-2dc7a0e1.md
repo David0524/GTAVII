@@ -2,7 +2,7 @@
 
 Compared with local 9.3.4 (ea523d31). WebGL2, SwiftShader, New Game, dialogue + walk, no profiler, no per-draw logging. Runs interleaved, one machine, 12-23 and 12-24. Tool: `tools/perf/gate.py`. Frame times here are software drawing and only compare builds with each other.
 
-**Status: High does not pass.** The main thread takes 51-81% longer than 9.3.4 when GPU work is left out (limit +10%); see "Main thread without GPU work". The loop CPU rows in the first table hide it: 9.3.4 spent 25-30 ms a frame there in GL calls, against 7 ms on 9.4. Still open: WebGPU, Medium, Ultra, Low, late objects, texture memory, the 30-minute run. **2dc7a0e1 also can't ship without the sprint-freeze fix** (`learn()`, p0-sprint-freeze.md).
+**Status: no verdict; the main-thread figures below are in doubt (12-24, 11:40 UTC).** `budget.ts` left its timing hooks on while it measured the loop, and they probably cost more on 9.4. Profiles without hooks show script time about level at 14:00 (44 / 49 -> 52 / 45 ms a frame) and Herald Square (37 / 27 -> 37 / 31), and higher at 22:00 (36 / 32 -> 59 / 44). A direct test is running. The build budget is cleared: about 1 ms, and `?buildbudget=0` saves nothing. The sprint-freeze fix is in be4d3a18 (9.4.1).
 
 ## High: three runs per build
 
@@ -45,7 +45,7 @@ Compared with local 9.3.4 (ea523d31). WebGL2, SwiftShader, New Game, dialogue + 
 - **Dialogue:** three's own work 21-24 ms on both builds, GL calls 25 / 30 -> 7 ms.
 - `render:buildBudget.ts` in the tool's output is three's normal render time under a new name (engine wraps the call), not a new cost.
 
-### Main thread without GPU work: 51-81% slower (fails)
+### Main thread without GPU work: IN DOUBT, measured with the tool's hooks left on
 `budget.ts --draws` drops the GPU work and times only the main thread. WebGL2, High, three runs per build, the last two pairs interleaved (old, new, new, old). Loop medians, ms:
 
 | | 9.3.4 | 2dc7a0e1 | means |

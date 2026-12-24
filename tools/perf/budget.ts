@@ -59,6 +59,7 @@ try {
     g.__groups = () => { const c: Record<string, number> = {}; g.__T74.scene.traverse((x: any) => { if (isR(x)) { const s = g.__sys(x); c[s] = (c[s] ?? 0) + 1; } }); return c; };
     g.__hide = (sys: string | null) => { g.__T74.scene.traverse((x: any) => { if (!isR(x)) return; if (x.__m !== undefined) { x.layers.mask = x.__m; delete x.__m; } if (sys && (sys === 'everything' || g.__sys(x).startsWith(sys))) { x.__m = x.layers.mask; x.layers.mask = 0; } }); };
   });
+  if (process.argv.includes('--keephooks')) await ev(() => { (window as any).__keephooks = true; });
   const measure = (sys: string | null) => ev(async ({ sys, n }: { sys: string | null; n: number }) => {
     const g = window as any, P = g.__perf, T = g.__T74, raf = () => new Promise((r) => requestAnimationFrame(r)), med = (z: number[]) => [...z].sort((x, y) => x - y)[z.length >> 1];
     const fix = sys === 'fix'; g.__instfix = fix; for (const d of g.__fix?.dyn ?? []) d.usage = fix ? 35044 : 35048; g.__hide(fix ? null : sys); g.__nogpu = true; for (let k = 0; k < 15; k++) await raf(); const a = P.frames.length, s0 = P.sections.length, dr: number[] = [], tr: number[] = [];
@@ -88,6 +89,10 @@ try {
       for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort((x, y) => Math.abs((b[y] ?? 0) - (a[y] ?? 0)) - Math.abs((b[x] ?? 0) - (a[x] ?? 0))).slice(0, 12)) console.log(`   ${k.padEnd(56)} usual ${(a[k] ?? 0).toFixed(2)}  spike ${(b[k] ?? 0).toFixed(2)}`);
       if (process.argv.includes('--only-spikes')) continue;
     }
+    // --loop: the loop time on its own, before anything is hooked. With --keephooks the --draws hooks stay on and it is measured
+    // again: until 12-24 a stray comment left them on in every --draws run, and the loop times came after them
+    const loop = async (tag: string) => { const R: any[] = []; for (let k = 0; k < ROUNDS; k++) R.push(await measure(null)); const mid = (z: number[]) => [...z].sort((x, y) => x - y)[z.length >> 1]; views[`${view} ${tag}`] = R; console.log(`\n## ${view} ${tag}: loop ${mid(R.map((r) => r.cpu)).toFixed(1)} ms (${R.map((r) => r.cpu.toFixed(1)).join(' ')}), render submit ${mid(R.map((r) => r.sec['render submit'] ?? 0)).toFixed(1)}, draws ${mid(R.map((r) => r.draws))}`); };
+    if (process.argv.includes('--loop')) await loop('clean');
     // --prof: a CPU profile of the main thread without GPU work and without any timing hook: self time a frame by function
     if (process.argv.includes('--prof')) {
       const c2 = await page.context().newCDPSession(page); await c2.send('Profiler.enable'); await c2.send('Profiler.setSamplingInterval', { interval: 200 });
@@ -131,7 +136,7 @@ try {
           if (sys === 'vehicles') { let top = object; while (top.parent && !top.parent.isScene) top = top.parent; let v = object; while (v.parent && !/^(vehicle|static-car):/.test(v.name)) v = v.parent; const nm = /^(vehicle|static-car):/.test(v.name) ? `${v.name}#${v.id}` : `${top.name}/${object.name || object.type}`; add(cars, nm + sh, t, ro, f === 2); add(mats, (material.name || material.type).replace(/\d+/g, '#') + sh, t, ro, f === 2); }
         };
         g.__instfix = fixed; for (const d of F.dyn) d.usage = fixed ? 35044 : 35048;
-        g.__nogpu = true; for (let k = 0; k < 40; k++) await raf(); on = true; const f0 = T.drawnFrames ?? 0; for (let k = 0; k < n; k++) await raf(); on = false; frames = (T.drawnFrames ?? n) - f0; /* builds before 6037f1df don't count drawn frames */ R._renderObjectDirect = orig; BE.updateBinding = ub; BE.updateAttribute = ua; g.__nogpu = false;
+        g.__nogpu = true; for (let k = 0; k < 40; k++) await raf(); on = true; const f0 = T.drawnFrames ?? 0; for (let k = 0; k < n; k++) await raf(); on = false; frames = (T.drawnFrames ?? n) - f0; /* builds before 6037f1df don't count drawn frames */ if (!g.__keephooks) { R._renderObjectDirect = orig; BE.updateBinding = ub; BE.updateAttribute = ua; } g.__nogpu = false;
         const stale: Record<string, number> = {}; for (const x of F.tables) { const h = sum(x.at.array); if (h !== x.h && x.at.version === x.v) stale[name(x.o)] = (stale[name(x.o)] ?? 0) + 1; x.h = h; x.v = x.at.version; }
         const uploads = Object.entries(up).map(([k, e]) => ({ k, inst: e.inst, live: e.live, cap: e.cap, KBframe: +(e.KB / frames).toFixed(1), perFrame: +(e.n / frames).toFixed(1), kinds: Object.fromEntries(Object.entries(e.kinds).map(([a, b]) => [a, +((b as number) / frames).toFixed(1)])) })).sort((x, y) => y.KBframe - x.KBframe);
         const out = (m: Record<string, any>) => Object.entries(m).map(([k, e]) => ({ k, draws: +(e.n / frames).toFixed(2), full: +(e.full / e.n).toFixed(2), nodes: Math.round(e.nodes / e.n), binds: +(e.binds / e.n).toFixed(1), tris: Math.round(e.tris / frames), usDraw: +(1000 * e.t.reduce((x: number, y: number) => x + y, 0) / e.n).toFixed(1), msFrame: +(e.t.reduce((x: number, y: number) => x + y, 0) / frames).toFixed(3), us: Object.fromEntries(e.t.map((x: number, i: number) => [ST[i], +(1000 * x / e.n).toFixed(1)])) })).sort((x, y) => y.msFrame - x.msFrame);
@@ -146,6 +151,7 @@ try {
       console.log(`-- instanced meshes in view or not, KB sent per draw of all of them (uniform limit ${D.limit})`); for (const x of D.instances.slice(0, 24)) console.log('  ' + JSON.stringify(x));
       console.log(`-- sent to the GPU per frame, by object: ${D.uploads.reduce((x: number, y: any) => x + y.KBframe, 0).toFixed(0)} KB (instance tables ${D.uploads.reduce((x: number, y: any) => x + (y.kinds['instance table'] ?? 0), 0).toFixed(0)}, attributes ${D.uploads.reduce((x: number, y: any) => x + (y.kinds.attribute ?? 0), 0).toFixed(0)}); tables ${D.tables}, dynamic ${D.dynamic}, changed without needsUpdate ${JSON.stringify(D.stale)}`); for (const x of D.uploads.slice(0, 30)) console.log('  ' + JSON.stringify(x));
       }
+      if (process.argv.includes('--loop') && process.argv.includes('--keephooks')) await loop('with the hooks left on');
       if (process.argv.includes('--only-draws')) continue;
     }
     const groups = await ev(() => (window as any).__groups()) as Record<string, number>, minor = Object.entries(groups).sort((a, b) => b[1] - a[1]).filter((x) => x[1] >= 3 || !x[0].startsWith('other')).map((x) => x[0]).slice(0, 14);
