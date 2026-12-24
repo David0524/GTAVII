@@ -436,6 +436,11 @@ export class Animator {
     if (!this.grounded) { this.airTime += dt; blendInto(out, this.sampleAbs(this.c.Jump_Loop, this.airTime), sm(0, 0.15, this.airTime)); this.planted.l = this.planted.r = false; }
     else this.airTime = 0;
 
+    // a bag steadies the arm it hangs from: it hardly swings (it flew up to the chest in front and behind)
+    if (this.p.carry === 'bag' && this.walk >= 0 && moveW > 0.01) { const m = this.lib.mean(this.walk); for (const j of [JI.upperarm_l, JI.lowerarm_l]) slerpJoint(out, m, j, 0.7 * moveW); }
+    // the head carried back over the shoulders, the face kept level: the base body was sculpted with it 3 cm ahead of them
+    rotLocal(out, JI.neck_01, -NECK_BACK, 0, 0); rotLocal(out, JI.Head, NECK_BACK, 0, 0);
+
     // --- actions --------------------------------------------------------------------------------
     this.marksW += ((this.marks ? 1 : 0) - this.marksW) * Math.min(1, dt * 10);
     for (let k = 0; k < 3; k++) this.ownPelvis[k] = out.pelvis[k];
@@ -613,7 +618,7 @@ export class Animator {
     let W = side;
     if (r?.shift) { const T = 11 + ((seed >> 4) % 10), u = this.time / T + ((seed >> 8) % 7) / 7, k = Math.floor(u), f = (u - k) * T, now = (k & 1 ? -1 : 1) * side; W = -now + 2 * now * sm(0, 1.5, f); }
     this.fkLegs(out); const sp = this.restPelvis[1] / 0.93, foot: number[][] = [];
-    for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3], FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.075 : -0.03) * amt * sp, FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * (s === lead ? 0.12 : 0.04) * amt]); }
+    for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3], FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.055 : -0.05) * amt * sp, FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * (s === lead ? 0.12 : 0.04) * amt]); }
     const roll = 0.1 * W * amt; out.pelvis[0] += 0.05 * W * amt * sp; out.pelvis[1] -= 0.013 * amt * sp;
     rotLocal(out, JI.pelvis, 0, 0.05 * lead * -amt, roll); rotLocal(out, JI.spine_01, 0, 0, -roll * 0.6); rotLocal(out, JI.spine_02, 0, 0.03 * lead * amt, -roll * 0.45); rotLocal(out, JI.spine_03, 0, 0.02 * lead * amt, -roll * 0.3); rotLocal(out, JI.neck_01, 0, 0, roll * 0.3);
     rotLocal(out, JI.upperarm_l, 0.05 * lead * amt, 0, 0); rotLocal(out, JI.upperarm_r, -0.05 * lead * amt, 0, 0); // (the arms not in one line either)
@@ -832,6 +837,11 @@ function qMul(A: Float32Array, i: number, B: Float32Array, j: number, out: Float
 const _mirrorQ = new Float32Array(NUM_JOINTS * 4);
 function strideOf(lib: AnimLibrary, ci: number) { return lib.clips[ci].info.speed * lib.clips[ci].info.duration; }
 function inContact(iv: [number, number][], ph: number) { for (let i = 0; i < iv.length; i++) if ((ph >= iv[i][0] && ph <= iv[i][1]) || ph + 1 <= iv[i][1]) return true; return false; }
+/** degrees the neck is drawn back in every pose (tools/characters/posture.ts). ?oldneck */
+const NECK_BACK = typeof location !== 'undefined' && location.search.includes('oldneck') ? 0 : 0.14;
+function slerpJoint(out: Pose, p: Pose, j: number, w: number) {
+  const o = j * 4, d = out.q[o] * p.q[o] + out.q[o + 1] * p.q[o + 1] + out.q[o + 2] * p.q[o + 2] + out.q[o + 3] * p.q[o + 3] < 0 ? -w : w; let L = 0; for (let k = 0; k < 4; k++) { const q = (out.q[o + k] = out.q[o + k] * (1 - w) + p.q[o + k] * d); L += q * q; } L = Math.sqrt(L) || 1; for (let k = 0; k < 4; k++) out.q[o + k] /= L;
+}
 function addWeighted(acc: Pose, p: Pose, w: number) {
   for (let j = 0; j < NUM_JOINTS; j++) {
     const o = j * 4;

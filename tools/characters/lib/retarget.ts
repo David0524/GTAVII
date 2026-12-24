@@ -19,7 +19,11 @@ export const MAP_BIPED: JointMap = { pelvis: 'Bip01 Pelvis', spine_01: 'Bip01 Sp
   ...sided((s, S) => ({ [`clavicle_${s}`]: `Bip01 ${S[0]} Clavicle`, [`upperarm_${s}`]: `Bip01 ${S[0]} UpperArm`, [`lowerarm_${s}`]: `Bip01 ${S[0]} Forearm`, [`hand_${s}`]: `Bip01 ${S[0]} Hand`, [`thigh_${s}`]: `Bip01 ${S[0]} Thigh`, [`calf_${s}`]: `Bip01 ${S[0]} Calf`, [`foot_${s}`]: `Bip01 ${S[0]} Foot`, [`ball_${s}`]: `Bip01 ${S[0]} Toe0` })) };
 /** the joints a body-only capture moves (fingers, jaw and eyes come from the runtime's own layers) */
 export const BODY_JOINTS = JOINTS.map((j, i) => (/^(thumb|index|middle|ring|pinky)_|^jaw$|^eye_|^root$/.test(j.name) ? -1 : i)).filter((i) => i >= 0);
-const TRUNK = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'];
+/**
+ * Joints whose standing pose is ours, and only the change from it is taken over: how a skeleton is built there says nothing about how its owner stands.
+ * The collarbones belong here: turned to run the way the source's collarbones run, they carried every shoulder 6 cm forward (round back, head thrust out).
+ */
+const TRUNK = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head', 'clavicle_l', 'clavicle_r'];
 
 export interface Calib { q: Map<string, THREE.Quaternion>; hipY: number; ankleY: Record<'l' | 'r', number>; toeY: Record<'l' | 'r', number>; /** source world rotation -> ours, per joint, when taken from one standing frame */ A?: (THREE.Quaternion | null)[] }
 export interface Take { frames: number; dt: number; /** frames x joints: world rotation */ world: THREE.Quaternion[][]; pelvis: THREE.Vector3[]; ankle: Record<'l' | 'r', THREE.Vector3[]>; ball: Record<'l' | 'r', THREE.Vector3[]>; facing: number[]; scale: number }
@@ -60,7 +64,7 @@ export class Retargeter {
     const { Q, P } = this.arrays(b); bvhWorld(b, f, Q, P);
     const p = (n: string) => new THREE.Vector3().fromArray(P, this.src(b, n) * 3), S = (n: string) => new THREE.Quaternion().fromArray(Q, this.src(b, n) * 4);
     const across = p('thigh_l').sub(p('thigh_r')), yaw = Math.atan2(-across.z, across.x), face = new THREE.Quaternion().setFromAxisAngle(Y, yaw), c: Calib = { q: new Map(), hipY: p('pelvis').y, ankleY: { l: p('foot_l').y, r: p('foot_r').y }, toeY: { l: p('ball_l').y, r: p('ball_r').y } };
-    const next = (n: string) => { const s = n.slice(-1); return ({ clavicle: `upperarm_${s}`, upperarm: `lowerarm_${s}`, lowerarm: `hand_${s}`, thigh: `calf_${s}`, calf: `foot_${s}` } as Record<string, string>)[n.slice(0, -2)]; };
+    const next = (n: string) => { const s = n.slice(-1); return ({ upperarm: `lowerarm_${s}`, lowerarm: `hand_${s}`, thigh: `calf_${s}`, calf: `foot_${s}` } as Record<string, string>)[n.slice(0, -2)]; };
     c.A = JOINTS.map((j, i) => {
       if (!this.map[j.name]) return null; const n = j.name; let O = face.clone();
       if (next(n)) O = new THREE.Quaternion().setFromUnitVectors(this.off[JI[next(n)]].clone().applyQuaternion(face).normalize(), p(next(n)).sub(p(n)).normalize()).multiply(face);

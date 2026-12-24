@@ -20,8 +20,8 @@ const SRC = arg('src', ''), OUT = path.resolve(import.meta.dirname, '../../publi
 export interface Spec {
   name: string; style: string; take?: string; speed: number; cycles?: number;
   /** the hands are held somewhere (pockets, behind the back, on a stick): not free, swinging arms */ arms?: string;
-  /** The performer plays every style to the hilt. How much of its stance to keep (trunk and head; carriage of the arms; their swing), 1 = all, against the neutral walk. */
-  posture?: number; carriage?: number; swing?: number;
+  /** how he carries himself: see carry() */ carry?: Carriage;
+  /** an ACCAD walk, not a run */ walk?: boolean;
   /** the hips this much higher (m): some styles were played on bent knees */ tall?: number;
   /** trunk and arms from this style over the legs of `style` */ upper?: string;
   /** only these frames of the ACCAD take */ from?: number; to?: number;
@@ -76,7 +76,7 @@ function pathOf(T: Take, straight = false) {
 const YAX = new THREE.Vector3(0, 1, 0), ease = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 interface Seg { W: THREE.Quaternion[][]; pel: THREE.Vector3[]; ank: Record<'l' | 'r', THREE.Vector3[]> }
 function strides(spec: Spec, T: Take): Loop {
-  const run = !!spec.accad, on = { l: contacts(T, 'l', run), r: contacts(T, 'r', run) }, L = strikes(on.l), path = pathOf(T, run), h = path.h, K = spec.cycles ?? 4;
+  const run = !!spec.accad && !spec.walk, on = { l: contacts(T, 'l', run), r: contacts(T, 'r', run) }, L = strikes(on.l), path = pathOf(T, run), h = path.h, K = spec.cycles ?? 4;
   const cand: { a: number; b: number; e: number; v: number; bend: number }[] = [];
   // (a slow walker turns more within one stride: the limit is let out until there is a choice)
   for (const most of [0.5, 0.75, 1.1]) if (cand.length < 2 * K) for (let i = (cand.length = 0); i + 1 < L.length; i++) {
@@ -125,16 +125,39 @@ const meanQ = (qs: THREE.Quaternion[]) => { const a = new THREE.Vector4(); for (
 function wear(L: Loop, U: Loop) {
   const n = L.W.length, un = U.W.length; for (let f = 0; f < n; f++) { const x = ((f / L.m) % U.N) * U.m, f0 = Math.floor(x) % un, f1 = (f0 + 1) % un, w = x - Math.floor(x); for (const j of [...TR.slice(1), ...AR]) L.W[f][j] = U.W[f0][j].clone().slerp(U.W[f1][j], w); }
 }
-/** the style's stance and swing, taken back toward the neutral walk's */
-function temper(L: Loop, spec: Spec, mean: THREE.Quaternion[]) {
-  const po = spec.posture ?? 1, ca = spec.carriage ?? 1, sw = spec.swing ?? 1, I = new THREE.Quaternion(); if (po === 1 && ca === 1 && sw === 1) return;
-  const M = new Map([...TR, ...AR].map((j) => [j, meanQ(L.W.map((w) => w[j]))])), back = (j: number, k: number) => { const d = mean[j].clone().multiply(M.get(j)!.clone().invert()); if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w); return I.clone().slerp(d, 1 - k); };
-  // (arms held to the body go with the chest; free arms hang from it as they did)
-  const D = new Map(TR.map((j) => [j, back(j, po)])), A = new Map(AR.map((j) => [j, spec.arms ? D.get(JI.spine_03)! : back(j, ca)]));
-  for (const w of L.W) { for (const j of TR) w[j] = D.get(j)!.clone().multiply(w[j]); for (const j of AR) { if (sw !== 1) w[j] = M.get(j)!.clone().slerp(w[j], sw); w[j] = A.get(j)!.clone().multiply(w[j]); } }
+/**
+ * How somebody carries themselves. The performers played their styles to the hilt, and what is left of a skeleton's own build sits in the mean of each joint too; so the mean pose
+ * of trunk, head and arms is ours, set to what people measure (docs/refs/movement-technique.md): the filmed movement goes on around it.
+ * lean: the trunk forward of its standing line (deg); neck, gaze: neck and face forward and down; keep: how much of the performer's own mean stance stays; arc: the upper arm's swing, end to end (deg).
+ */
+interface Carriage { lean: number; pelvis?: number; neck?: number; gaze?: number; keep?: number; arc?: number; /** where a free arm hangs on average, forward of vertical */ hang?: number; held?: boolean }
+const XAX = new THREE.Vector3(1, 0, 0), turnX = (deg: number) => new THREE.Quaternion().setFromAxisAngle(XAX, (deg * Math.PI) / 180);
+function carry(W: THREE.Quaternion[][], c: Carriage) {
+  const I = new THREE.Quaternion(), keep = c.keep ?? 0.12, mean = (j: number) => { const q = meanQ(W.map((w) => w[j])); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); return q; };
+  const want: Record<string, number> = { pelvis: c.pelvis ?? c.lean * 0.3, spine_01: c.lean * 0.7, spine_02: c.lean, spine_03: c.lean * 1.1, neck_01: c.neck ?? c.lean * 0.5, Head: c.gaze ?? 1 }, D = new Map<number, THREE.Quaternion>();
+  for (const [n, deg] of Object.entries(want)) { const m = mean(JI[n]); D.set(JI[n], turnX(deg).multiply(I.clone().slerp(m, keep)).multiply(m.clone().invert())); }
+  const chest = D.get(JI.spine_03)!; let arc = 0;
+  for (const s of ['l', 'r'] as const) {
+    const cl = JI[`clavicle_${s}`], m = mean(cl); D.set(cl, turnX(want.spine_03).multiply(I.clone().slerp(m, keep)).multiply(m.clone().invert())); if (c.held) { for (const n of ['upperarm', 'lowerarm', 'hand']) D.set(JI[`${n}_${s}`], chest); continue; }
+    // the arm as a line from the shoulder: its swing scaled about its mean, the mean hung where arms hang
+    const up = JI[`upperarm_${s}`], o = R.off[JI[`lowerarm_${s}`]].clone().normalize(), pitch = W.map((w) => { const v = o.clone().applyQuaternion(w[up]); return Math.atan2(v.z, -v.y) * 57.2958; }), mid = pitch.reduce((a, b) => a + b, 0) / pitch.length, lo = Math.min(...pitch), hi = Math.max(...pitch), k = c.arc ? Math.max(0.35, Math.min(2, c.arc / Math.max(4, hi - lo))) : 1; arc = Math.max(arc, (hi - lo) * k);
+    W.forEach((w, f) => { const fix = turnX(-((c.hang ?? -6) + (pitch[f] - mid) * k - pitch[f])); for (const n of ['upperarm', 'lowerarm', 'hand']) w[JI[`${n}_${s}`]].premultiply(fix); });
+  }
+  // an elbow bends 10 to 40 degrees in a stroll; two of the styles held theirs at 50
+  if (!c.held) for (const s of ['l', 'r'] as const) {
+    const up = JI[`upperarm_${s}`], lo = JI[`lowerarm_${s}`], ha = JI[`hand_${s}`], line = (w: THREE.Quaternion[]) => [R.off[lo].clone().applyQuaternion(w[up]).normalize(), R.off[ha].clone().applyQuaternion(w[lo]).normalize()], bend = W.reduce((q, w) => { const [a, b] = line(w); return q + (a.angleTo(b) * 57.2958) / W.length; }, 0), k = Math.min(1, 28 / bend);
+    if (k < 1) for (const w of W) { const [a, b] = line(w), fix = I.clone().slerp(new THREE.Quaternion().setFromUnitVectors(b, a), 1 - k); w[lo].premultiply(fix); w[ha].premultiply(fix); }
+  }
+  for (const w of W) for (const [j, d] of D) w[j].premultiply(d);
+  return arc;
 }
 /** legs solved to the cleaned ankles, then stored as local rotations and the pelvis's offset from its rest place */
-function encode(W: THREE.Quaternion[][], pel: THREE.Vector3[], ank: Record<'l' | 'r', THREE.Vector3[]>) {
+function encode(W: THREE.Quaternion[][], pel: THREE.Vector3[], ank: Record<'l' | 'r', THREE.Vector3[]>, toes = false) {
+  // at push-off the foot rolls over the ball: the toes stay flat and the ball never goes under (few captures bend the toes, and ours went 2 cm into the pavement)
+  if (toes) W.forEach((w, f) => { for (const s of ['l', 'r'] as const) {
+    const o = R.off[JI[`ball_${s}`]], v = o.clone().applyQuaternion(w[JI[`foot_${s}`]]), y = ank[s][f].y + v.y, g = R.rest[JI[`ball_${s}`]].y; if (y < g) ank[s][f].y += g - y;
+    const near = 1 - ease((Math.max(y, g) - g) / 0.05), down = o.y / o.length() - v.y / v.length(); if (near > 0 && down > 0) { const flat = new THREE.Quaternion().setFromAxisAngle(YAX, Math.atan2(v.x, v.z) - Math.atan2(o.x, o.z)); w[JI[`ball_${s}`]].slerp(flat, near); }
+  } });
   const rot = new Int16Array(W.length * BODY_JOINTS.length * 4), pq = new Int16Array(W.length * 3), prev = new Map<number, THREE.Quaternion>(); let kneeMax = 0, short = 0; const n = W.length;
   for (let f = 0; f < n; f++) {
     // never over-reach: the pelvis gives way before a foot is pulled off its spot
@@ -168,6 +191,9 @@ function standing(name: string, file: string, loop = false): Out {
   // a loop: its last second runs into its first
   if (loop) for (let i = 0; i < fps; i++) { const k = ease((i + 1) / (fps + 1)); W[i] = W[n + i].map((q, j) => q.clone().slerp(W[i][j], k)); pel[i].lerpVectors(pel[n + i], pel[i].clone(), k); for (const s of ['l', 'r'] as const) ank[s][i].lerpVectors(ank[s][n + i], ank[s][i].clone(), k); }
   if (loop) { W.length = n; pel.length = n; }
+  // carried as people stand: upright over the hips, the face level, arms hanging; hips 3 cm ahead of the ankles (docs/refs/movement-technique.md)
+  carry(W, { lean: 0, pelvis: 0, neck: 0, gaze: 0, keep: name.startsWith('stand_') ? 0.12 : 0.35, hang: 1 });
+  { let hip = 0; const o = R.off[JI.thigh_l].clone().add(R.off[JI.thigh_r]).multiplyScalar(0.5); for (let f = 0; f < pel.length; f++) hip += (pel[f].z + o.clone().applyQuaternion(W[f][JI.pelvis]).z) / pel.length; for (const p of pel) p.z += z0 + 0.03 - hip; }
   // the stance squared: ankles side by side, both feet turned out alike (which foot leads, and how far, the game gives each person)
   for (const s of ['l', 'r'] as const) {
     const o = R.off[JI[`ball_${s}`]], v0 = o.clone().applyQuaternion(W[0][JI[`foot_${s}`]]), fix = new THREE.Quaternion().setFromAxisAngle(YAX, (s === 'l' ? 0.12 : -0.12) - Math.atan2(v0.x, v0.z)); // (the game's own stance adds 2 to 7 degrees)
@@ -261,7 +287,7 @@ function finish(spec: Spec, L: Loop): Out {
     }
   }
   if (spec.tall) for (const p of pel) p.y += spec.tall;
-  const { rot, pq, kneeMax, short } = encode(W, pel, ank);
+  const { rot, pq, kneeMax, short } = encode(W, pel, ank, true);
   const dur = n / FPS, spm = (2 * N) / dur * 60;
   console.log(spec.name.padEnd(16), `${dur.toFixed(2)}s ${speed.toFixed(2)} m/s ${spm.toFixed(0)} steps/min, stride ${(dist / N).toFixed(2)} m, ${L.note}, foot slide before cleaning ${(slid / Math.max(1, slidN) * 100).toFixed(1)} cm/s, knee max ${(kneeMax * 57.3).toFixed(0)}, reach ${(short * 100).toFixed(1)} cm, contacts l${ival.l.length} r${ival.r.length}`);
   return { info: { name: spec.name, src: `${L.src}${spec.upper ? `, upper body ${spec.upper}` : ''}`, duration: dur, frames: n, fps: FPS, loop: true, speed: +speed.toFixed(3), travel: [0, 0, +dist.toFixed(3)], contacts: ival, cycles: N, natural: true, ...(spec.arms ? { arms: spec.arms } : {}) }, rot, pel: pq };
@@ -276,9 +302,9 @@ if (args.includes('--talk')) {
   const bin = writeContainer({ ...old.meta, packed: true, clips: infos, bodyJoints: BODY_JOINTS.map((j) => JOINTS[j].name), source: 'Microsoft Rocketbox (MIT), retargeted' }, blobs, filters), zlib = await import('node:zlib');
   console.log(`ambient: ${infos.length} clips, ${bin.length} bytes, brotli ${zlib.brotliCompressSync(bin).length} (before ${raw.length}, ${zlib.brotliCompressSync(raw).length})`); if (!args.includes('--dry')) fs.writeFileSync(file, bin); process.exit(0);
 }
-const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames), clips: Out[] = [], bvh = (f: string, from = 0, to = Infinity) => parseBvh(fs.readFileSync(path.join(ACCAD, `${f}.bvh`), 'utf8'), from, to),
-  loop = (s: Spec) => { if (!s.accad) return strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)); const RA = new Retargeter(rest, MAP_ACCAD); return strides(s, RA.take(bvh(s.accad, s.from, s.to), RA.calibrateAt(bvh(s.stand!), 5))); }, plain = loop(SPECS[0]), mean = plain.W[0].map((_, j) => meanQ(plain.W.map((w) => w[j])));
-for (const s of SPECS) if ((!s.accad || ACCAD) && (!only || only.split(',').includes(s.name))) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); temper(L, s, mean); clips.push(finish(s, L)); }
+const nid = read('Neutral', 'ID'), cal: Calib = R.calibrate(nid, 0, nid.frames), clips: Out[] = [], bvh = (f: string, from = 0, to = Infinity) => { const t = fs.readFileSync(path.join(ACCAD, `${f}.bvh`), 'utf8'), step = Math.max(1, Math.round(1 / FPS / parseBvh(t, 0, 1).dt)); return parseBvh(t, from, to, step); },
+  loop = (s: Spec) => { if (!s.accad) return strides(s, R.take(read(s.style, s.take ?? 'FW'), cal)); const RA = new Retargeter(rest, MAP_ACCAD); return strides(s, RA.take(bvh(s.accad, s.from, s.to), RA.calibrateAt(bvh(s.stand!), 5))); };
+for (const s of SPECS) if ((!s.accad || ACCAD) && (!only || only.split(',').includes(s.name))) { const L = loop(s); if (s.upper) wear(L, loop({ ...s, style: s.upper })); const arc = s.carry ? carry(L.W, s.carry) : 0; if (s.carry && !s.carry.held) L.note += `, arms ${arc.toFixed(0)} deg`; clips.push(finish(s, L)); }
 if (ACCAD) for (const [n, f] of [['start_a', 'Male1_B1_StandToWalk'], ['start_b', 'Female1_B01_StandToWalk']]) clips.push(firstStep(n, f));
 // (three people: a fit man, a heavier one who pushes up on his arms, a woman; start and end picked on the hips' height and the trunk's line)
 if (ACCAD) clips.push(rise('rise_prone_a', 'Male1', 'A1_Stand', ['A10_LieToCrouch', 2.5, 4.8], ['A7_Crouch', 3.8, 4.9]), rise('rise_prone_b', 'Male2', 'A1_Stand', ['A10_LieToCrouch', 0.95, 2.95], ['A7_Crouch', 2.75, 1.2]), rise('rise_prone_c', 'Female1', 'A01_Stand', ['A10_LieToCrouch', 0.9, 2.6], ['A07_Crouch', 3.0, 2.0]));

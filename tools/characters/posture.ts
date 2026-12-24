@@ -1,109 +1,33 @@
 /**
- * Locomotion posture check: trunk pitch (pelvis → neck_01 vs vertical, + = leaning forward, degrees)
- * and head pitch over a walk / run cycle, measured (a) in the Quaternius source clip (bind-space
- * world joints, no retarget), (b) in our retargeted clip sampled raw from anims.bin, and (c) on a
- * live Character with every runtime layer (gait, slump, procedural lean, foot IK).
- *   npx tsx tools/characters/posture.ts
+ * Posture in numbers, from the side: standing and walking, person by person, beside each body's own bind pose.
+ *   npx tsx tools/characters/posture.ts [--seeds 1,2,3] [--speed 1.3]
+ * trunk: hip joints to the base of the neck, degrees forward of vertical. head: neck base to the head joint, forward. ear: how far the head joint is ahead of the shoulder joints (cm).
+ * pelvis: its turn from the bind pose, forward. knee: the least bend in the stride. hip: hips ahead (+) of the ankles standing, cm.
  */
 import fs from 'node:fs';
-import path from 'node:path';
-import * as THREE from 'three/webgpu';
-import { BodyModel } from '../../src/characters/body/BodyModel.ts';
-import { AnimLibrary } from '../../src/characters/anim/AnimLibrary.ts';
-import { registerAuthored } from '../../src/characters/anim/authored.ts';
-import { Character } from '../../src/characters/Character.ts';
-import { HEROES } from '../../src/characters/heroes.ts';
-import { readGlb } from './lib/io.ts';
-import { RAW } from './sources.ts';
-import { formatReady, readContainer } from '../../src/characters/format.ts';
-import { JOINTS, JOINT_INDEX as JIx } from '../../src/characters/rig.ts';
-import { Pose } from '../../src/characters/anim/AnimLibrary.ts';
-THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as any;
-await formatReady();
-const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const body = new BodyModel(rd('public/characters/body.bin')); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
-const deg = (r: number) => (r * 180) / Math.PI;
-const pitch = (a: THREE.Vector3, b: THREE.Vector3, fwd: THREE.Vector3) => { const d = b.clone().sub(a); const f = d.dot(fwd); return deg(Math.atan2(f, d.y)); };
-
-// (a) source: Quaternius GLB, node world matrices per frame
-function source(clip: string) {
-  const glb = readGlb(fs.readFileSync(path.join(RAW, 'UAL1_Standard.glb')));
-  const nodes = glb.json.nodes.map((n: any) => { const o = new THREE.Object3D(); o.name = n.name; if (n.translation) o.position.fromArray(n.translation); if (n.rotation) o.quaternion.fromArray(n.rotation); if (n.scale) o.scale.fromArray(n.scale); return o; });
-  glb.json.nodes.forEach((n: any, i: number) => (n.children || []).forEach((c: number) => nodes[i].add(nodes[c])));
-  const anim = glb.json.animations.find((a: any) => a.name === clip);
-  const acc = (i: number) => { const a = glb.json.accessors[i], bv = glb.json.bufferViews[a.bufferView]; const n = { SCALAR: 1, VEC3: 3, VEC4: 4 }[a.type as string]!; return new Float32Array(glb.bin.buffer, glb.bin.byteOffset + (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), a.count * n); };
-  const dur = Math.max(...anim.samplers.map((s: any) => glb.json.accessors[s.input].max[0]));
-  const byName = new Map(nodes.map((o: THREE.Object3D, i: number) => [o.name, i]));
-  const out: number[] = [];
-  for (let f = 0; f < 30; f++) {
-    const t = (f / 30) * dur;
-    for (const ch of anim.channels) {
-      const s = anim.samplers[ch.sampler], T = acc(s.input), V = acc(s.output), k = ch.target.path === 'rotation' ? 4 : 3;
-      let i = 0; while (i < T.length - 2 && T[i + 1] < t) i++; const u = Math.min(1, Math.max(0, (t - T[i]) / (T[i + 1] - T[i] || 1)));
-      const o = nodes[ch.target.node];
-      if (k === 4) { const a = new THREE.Quaternion().fromArray(V, i * 4), b = new THREE.Quaternion().fromArray(V, (i + 1) * 4); o.quaternion.copy(a.slerp(b, u)); }
-      else if (ch.target.path === 'translation') o.position.fromArray(V, i * 3).lerp(new THREE.Vector3().fromArray(V, (i + 1) * 3), u);
-    }
-    nodes.filter((o: THREE.Object3D) => !o.parent).forEach((r: THREE.Object3D) => r.updateMatrixWorld(true));
-    const P = (n: string) => new THREE.Vector3().setFromMatrixPosition(nodes[byName.get(n) as number].matrixWorld);
-    out.push(pitch(P('pelvis'), P('neck_01'), new THREE.Vector3(0, 0, 1)));
-  }
-  return out;
+const args = process.argv.slice(2), opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
+(globalThis as { fetch: unknown }).fetch = async (u: string) => new Response(fs.readFileSync(u));
+const THREE = await import('three/webgpu');
+const { BodyModel } = await import('../../src/characters/body/BodyModel.ts'), { AnimLibrary } = await import('../../src/characters/anim/AnimLibrary.ts'), { registerAuthored } = await import('../../src/characters/anim/authored.ts');
+const { Character } = await import('../../src/characters/Character.ts'), { HEROES } = await import('../../src/characters/heroes.ts'), { formatReady } = await import('../../src/characters/format.ts'), { JOINT_INDEX: JI } = await import('../../src/characters/rig.ts');
+THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
+const rd = (f: string) => { const b = fs.readFileSync(`public/characters/${f}`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
+const body = new BodyModel(rd('body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('anims.bin')); lib.addContainer(rd('moves.bin')); registerAuthored(lib);
+type P = (n: string) => InstanceType<typeof THREE.Vector3>; const deg = 57.2958, V = THREE.Vector3;
+const measure = (p: P, pelvis?: InstanceType<typeof THREE.Quaternion>) => {
+  const mid = (a: string) => p(`${a}_l`).clone().add(p(`${a}_r`)).multiplyScalar(0.5), hip = mid('thigh'), sh = mid('upperarm'), an = mid('foot'), neck = p('neck_01'), head = p('Head'), lean = (a: InstanceType<typeof V>, b: InstanceType<typeof V>) => Math.atan2(b.z - a.z, b.y - a.y) * deg;
+  return { trunk: lean(hip, neck), low: lean(p('spine_01'), p('spine_03')), up: lean(p('spine_03'), neck), head: lean(neck, head), ear: (head.z - sh.z) * 100, hip: (hip.z - an.z) * 100, sh: (sh.z - hip.z) * 100, elbow: Math.acos(Math.max(-1, Math.min(1, p('lowerarm_r').clone().sub(p('upperarm_r')).normalize().dot(p('hand_r').clone().sub(p('lowerarm_r')).normalize())))) * deg, arm: lean(p('lowerarm_r'), p('upperarm_r')) * -1, track: (p('foot_l').x - p('foot_r').x) * 100, footL: p('foot_l').y, footR: p('foot_r').y, pelvis: pelvis ? Math.atan2(new V(0, 1, 0).applyQuaternion(pelvis).z, new V(0, 1, 0).applyQuaternion(pelvis).y) * deg : 0 };
+};
+type M = ReturnType<typeof measure>; const f1 = (m: M) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, +v.toFixed(1)])), mean = (a: M[]) => Object.fromEntries(Object.keys(a[0]).map((k) => [k, a.reduce((s, m) => s + m[k as keyof M], 0) / a.length])) as M;
+const rows: Record<string, unknown>[] = [];
+const who: [string, object, object][] = [...['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'].map((h) => [h.slice(5), { seed: 7, hero: h }, { lod: 3, build: HEROES[h]() }] as [string, object, object]), ...opt('seeds', '3,11,17,24,29,38,41,52,60,73').split(',').map((s) => [`seed ${s}`, { seed: +s }, { lod: 3 }] as [string, object, object])];
+for (const [name, d, o] of who) for (const v of [0, +opt('speed', '1.3')]) {
+  const ch = new Character(body, lib, d as never, o as never); ch.setGround(() => ({ y: 0 })); const go = () => { ch.object.position.z += v / 60; ch.setLocomotion({ velocity: [0, 0, v], grounded: true, heading: 0, mode: 'walk' }); ch.update(1 / 60); }, B = (ch as unknown as { bones: InstanceType<typeof THREE.Bone>[] }).bones, an = ch.animator as unknown as { walkName: string; p: { age: number; slump: number; sex: string } };
+  for (let i = 0; i < 150; i++) go(); const a: M[] = []; for (let i = 0; i < 240; i++) { go(); if (i % 4) continue; ch.object.updateMatrixWorld(true); a.push(measure((n) => B[JI[n as never]].getWorldPosition(new V()).sub(ch.object.position), B[JI.pelvis].getWorldQuaternion(new THREE.Quaternion()))); }
+  const M = mean(a), range = (k: keyof M) => Math.max(...a.map((m) => m[k])) - Math.min(...a.map((m) => m[k])), trunkArm = a.map((m) => m.arm + m.trunk), strike = (s: 'footL' | 'footR') => a.filter((m) => m[s] < Math.min(...a.map((x) => x[s])) + 0.008).map((m) => m.track);
+  const { footL: _l, footR: _r, arm: _a, track: _t, ...rest } = f1(M); void _l; void _r; void _a; void _t;
+  // arm: forward (+) and back of the trunk's own line; track: between the ankles while a foot is flat
+  const down = [...strike('footL'), ...strike('footR')]; rows.push({ who: name, age: Math.round(an.p.age), do: v ? an.walkName : 'stand', ...rest, ...(v ? { fwd: +Math.max(...trunkArm).toFixed(0), back: +Math.min(...trunkArm).toFixed(0), tilt: +range('pelvis').toFixed(1), track: +(down.reduce((q, x) => q + x, 0) / down.length).toFixed(1) } : {}) });
+  if (v === 0) { const J = (ch as unknown as { asm: { joints: Float32Array } }).asm.joints; { const { footL: _1, footR: _2, arm: _3, track: _4, elbow: _5, ...b } = f1(measure((n) => new V(J[JI[n as never] * 3], J[JI[n as never] * 3 + 1], J[JI[n as never] * 3 + 2]))); void _1; void _2; void _3; void _4; void _5; rows.push({ who: name, do: 'own bind', ...b }); } }
 }
-// (b)/(c): a live character (all runtime layers), and the same with the procedural layers off where possible
-function live(hero: string | null, v: number) {
-  const build = hero ? HEROES[hero]() : undefined;
-  const ch = new Character(body, lib, { seed: 7, hero: hero ?? undefined }, { lod: 3, build });
-  const out: number[] = [], head: number[] = [];
-  for (let f = 0; f < 240; f++) {
-    ch.setLocomotion({ velocity: [0, 0, v], grounded: true, heading: 0, mode: 'walk' }); ch.update(1 / 60);
-    if (f < 120 || f % 4) continue;
-    out.push(pitch(ch.jointWorld('pelvis'), ch.jointWorld('neck_01'), new THREE.Vector3(0, 0, 1)));
-    head.push(pitch(ch.jointWorld('neck_01'), ch.jointWorld('Head'), new THREE.Vector3(0, 0, 1)));
-  }
-  return { trunk: out, head };
-}
-const stat = (a: number[]) => `mean ${(a.reduce((s, x) => s + x, 0) / a.length).toFixed(1)}° [${Math.min(...a).toFixed(1)}, ${Math.max(...a).toFixed(1)}]`;
-console.log('source Walk_Loop   trunk', stat(source('Walk_Loop')));
-console.log('source Jog_Fwd     trunk', stat(source('Jog_Fwd_Loop')));
-console.log('source Sprint      trunk', stat(source('Sprint_Loop')));
-console.log('source Idle        trunk', stat(source('Idle_Loop')));
-for (const [h, v] of [[null, 0], [null, 1.4], [null, 3.5], [null, 6], ['char.teddy_arce', 1.4], ['char.teddy_arce', 3.5], ['char.delphine_moore', 1.4], ['char.nick_varelas', 1.4], ['char.nick_varelas', 3.5]] as const) {
-  const r = live(h, v); console.log(`live ${(h ?? 'ped seed 7').padEnd(20)} v=${v}  trunk ${stat(r.trunk)}  head ${stat(r.head)}`);
-}
-
-// (b) the raw retargeted clip on our rest skeleton (no runtime layers): FK from local rotations
-const restJ = (readContainer(rd('public/characters/body.bin')).meta.restJoints as number[][]).map((p) => new THREE.Vector3(...p));
-function raw(clip: string) {
-  const ci = lib.get(clip), info = (lib as any).clips[ci].info, out: number[] = [];
-  for (let f = 0; f < 30; f++) {
-    const pose = new Pose(); pose.q.fill(0);
-    lib.accumulate(ci, (f / 30) * info.duration, 1, pose);
-    const W: THREE.Quaternion[] = [], P: THREE.Vector3[] = [];
-    JOINTS.forEach((j, i) => {
-      const q = new THREE.Quaternion(pose.q[i * 4], pose.q[i * 4 + 1], pose.q[i * 4 + 2], pose.q[i * 4 + 3]).normalize();
-      if (j.parent < 0) { W[i] = q; P[i] = restJ[i].clone(); return; }
-      W[i] = W[j.parent].clone().multiply(q);
-      P[i] = P[j.parent].clone().add(restJ[i].clone().sub(restJ[j.parent]).applyQuaternion(W[j.parent]));
-    });
-    out.push(pitch(P[JIx.pelvis], P[JIx.neck_01], new THREE.Vector3(0, 0, 1)));
-  }
-  return out;
-}
-console.log('rest pose          trunk', pitch(restJ[JIx.pelvis], restJ[JIx.neck_01], new THREE.Vector3(0, 0, 1)).toFixed(1) + '°');
-for (const c of ['Idle_Loop', 'Walk_Loop', 'Walk_Formal_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop']) console.log('retargeted', c.padEnd(18), 'trunk', stat(raw(c)));
-
-// rest-relative: each skeleton's own bind trunk angle, so the numbers compare posture, not proportions
-{
-  const glb = readGlb(fs.readFileSync(path.join(RAW, 'UAL1_Standard.glb')));
-  const skin = glb.json.skins[0], names = skin.joints.map((i: number) => glb.json.nodes[i].name);
-  const a = glb.json.accessors[skin.inverseBindMatrices], bv = glb.json.bufferViews[a.bufferView];
-  const ibm = new Float32Array(glb.bin.buffer, glb.bin.byteOffset + (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), a.count * 16);
-  const bp = (n: string) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(ibm, names.indexOf(n) * 16).invert());
-  console.log('source bind trunk', pitch(bp('pelvis'), bp('neck_01'), new THREE.Vector3(0, 0, 1)).toFixed(1) + '°');
-  for (const h of [null, 'char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) {
-    const ch = new Character(body, lib, { seed: 7, hero: h ?? undefined }, { lod: 3, build: h ? HEROES[h]() : undefined });
-    const J = (ch as any).asm.joints as Float32Array, v = (j: number) => new THREE.Vector3(J[j * 3], J[j * 3 + 1], J[j * 3 + 2]);
-    console.log(`bind trunk ${(h ?? 'ped seed 7').padEnd(20)}`, pitch(v(JIx.pelvis), v(JIx.neck_01), new THREE.Vector3(0, 0, 1)).toFixed(1) + '°');
-  }
-}
+if (args.includes('--json')) console.log(JSON.stringify(rows)); else console.table(rows);
