@@ -28,3 +28,7 @@ code. They are not a played game: no wounds, no spent ammunition, no side jobs. 
 - The fight check judged two fights in the wrong place (M23 o7, M28 o2b). Patch c2.
 - Continue with a lead who is not Teddy: Teddy's body is cancelled in the middle of its build, `dispose()` threw, the loading card took that for a failed cast and
   lifted early: Delphine squats in the road with her arms out (`img/continue_lead_unposed.jpg`, M23 run 2). Patch c3; not yet seen.
+- From M7 on Teddy carries the service revolver in shirtsleeves, it shows, and anyone within 10 m on the street gets the police called ("weapon_seen"). In M25 he
+  walks into the station house with a pursuit on him (`img/m25_o1_pursuit_run1.jpg`). `content/flags.json` says `flag.teddy_collector` (M7) puts him in a tan sport coat;
+  no code reads the flag. With gameplay.
+- M25 run 1 (old build b): the title stands over a black gap between two buildings (`img/m25_begins_run1.jpg`). To be looked at again on the new interiors.
