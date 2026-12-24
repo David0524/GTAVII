@@ -15,7 +15,7 @@ import fs from 'node:fs'; import http from 'node:http'; import path from 'node:p
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 
 type V3 = [number, number, number];
-export const SPOTS: Record<string, { at: V3; to: V3; room?: string }> = {
+export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number[] }> = {
   '23rd': { at: [-22, 1.7, -33], to: [-60, 5, -30] },          // west along W 23rd: road, shops, traffic
   shops: { at: [-90, 1.7, -36], to: [-104, 2.2, -45.6] },      // storefronts and the sidewalk's people
   flatiron: { at: [21, 1.6, -57], to: [7, 20, 0] },            // the hero building from the park's corner
@@ -31,6 +31,10 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string }> = {
   // streets' two places for the same worn asphalt in sun: up Fifth from the driver's seat (inside the baked block), Broadway above W 27th (outside it)
   fifth: { at: [-16, 1.25, 12], to: [-18.5, 0.6, -40] },
   bway: { at: [-123.6, 1.7, -361.5], to: [-130, 0.6, -383] },
+  // story rooms (interiors 2): the whole camera as given, x, y, z, yaw, pitch; the player stands there too, or the rooms stay empty
+  corwin: { at: [0, 0, 0], to: [0, 0, 1], cam: [-280.24, 2.47, -676.59, 4, -5] },
+  loft: { at: [0, 0, 0], to: [0, 0, 1], cam: [-764.58, 30.97, -1138.71, 180, -8] },
+  arden: { at: [0, 0, 0], to: [0, 0, 1], cam: [-913.34, 0.2, -1293.78, 120, -6] },
   // rooms (look critic's cameras): heights are above the street door's floor. Not first in a list: the page opens outdoors
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
@@ -111,7 +115,9 @@ try {
         const y0 = await page.evaluate(async ([kind, x, z]) => { const T = (window as any).__T74; let best = 1e9, id = '', y = NaN; for (const e of T.interiors.allUnits()) { const u = e.u ?? e, d = Math.hypot(u.ox + u.ux * u.door.t - x, u.oz + u.uz * u.door.t - z); if (u.kind === kind && d < best) { best = d; id = u.id; y = u.y; } } await Promise.race([T.interiors.ensure(id), new Promise((r) => setTimeout(r, 60000))]); return y; }, [S.room, S.at[0], S.at[2]] as [string, number, number]);
         ps[1] = +(y0 + S.at[1]).toFixed(2); ps[4] = +(Math.atan2(S.to[1] - S.at[1], Math.hypot(S.to[0] - S.at[0], S.to[2] - S.at[2])) * 180 / Math.PI).toFixed(1);
       }
+      if (S.cam) { ps.splice(0, 5, ...S.cam); await page.evaluate(([x, y, z, yaw]) => { const T = (window as any).__T74; T.player.teleport(x, y - 1.6, z, yaw * Math.PI / 180); }, S.cam); }
       await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
+      if (S.cam) await frames(120); // the room streams in
       // small picture while the sky eases over, streaming catches up and shadows refresh
       await frames(st === states[0] || sp !== spots[0] ? 12 : 60);
       const a = (await sky()) && (await settle(GPU ? 900_000 : 150_000)) && (await baked());
