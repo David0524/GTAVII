@@ -72,7 +72,7 @@ export const podiumBuild = (base: P2[]): BuildingSpec['build'] => (k, oy, lod, t
     // the belt under the arches, a balustrade let into it below each
     paint(null, 0.95); k.box(STONE, -0.05, L + 0.05, 0, BELT, 0, 0.24, ['back'], 1, 0.4);
     if (lod < 2) { k.box(STONE, -0.1, L + 0.1, BELT - 0.2, BELT, 0.24, 0.36, ['back'], 1, 0.5); k.box(STONE, -0.1, L + 0.1, 0, 0.22, 0.24, 0.34, ['back'], 1, 0.4); }
-    if (lod < 2) for (const c of arches) { paint([0.16, 0.15, 0.13], 0.8); k.wall('roofkit', c - 0.95, c + 0.95, 0.32, BELT - 0.24, 0.246); paint(null, 0.95); for (let q = 0; q < 7; q++) { const s = c - 0.81 + q * 0.27; k.wall(STONE, s - 0.06, s + 0.06, 0.32, BELT - 0.24, 0.262); } }
+    if (lod < 2) for (const c of arches) { paint([0.16, 0.15, 0.13], 0.8); k.wall('roofkit', c - 0.95, c + 0.95, 0.32, BELT - 0.24, 0.246); paint(null, 0.95); const n = lod ? 7 : 9; for (let q = 0; q < n; q++) { const s = c - 0.84 + (q * 1.68) / (n - 1); if (lod) k.wall(STONE, s - 0.06, s + 0.06, 0.32, BELT - 0.24, 0.262); else k.lathe(STONE, [s, 0.32, 0.29], [0, 1, 0], [[0.075, 0], [0.045, 0.1], [0.085, 0.32], [0.045, 0.6], [0.075, BELT - 0.56]], 8, [false, false]); } /* turned balusters, let into the belt */ }
     // the arches, then the windows with their balconies
     paint(null, 0.97); storey(STONE, L, BELT, 7.3, arches.map((c): Group => ({ c, w: 2.15, n: 2, y0: BELT + 0.08, y1: 6.45, arch: true })), 0.6, { lit: 0.86, blinds: 0.05, whole: true, seed: () => HALL[Math.floor(rnd() * HALL.length)] });
     const over = flat.map((c): Group => ({ c, w: 1.35, n: 1, y0: 9.2, y1: 10.95 })); paint(null, 0.97); storey(STONE, L, 7.3, H - 0.95, over, 0.34, { ...ROOMS, lit: 0.45 });

@@ -44,7 +44,7 @@ export function sides({ x0, x1, z0, z1, street }: NonNullable<Real['box']>): Non
 export function split(s: BuildingSpec, d: Real, suffix = '_up'): BuildingSpec[] {
   const ground = s.floors[0].kind === 'shop', lift0 = s.lift ?? 0, sh = ground ? s.floors[0].h + 0.3 : 0, H = d.h ?? s.roofH - sh, lots = d.box ? sides(d.box) : s.lots ?? [];
   const upFaces = d.faces ?? s.faces.filter((f) => f.kind === 'street').map((f) => ({ a: f.a, b: f.b }));
-  const up: BuildingSpec = { ...s, id: ground ? s.id + suffix : s.id, lift: lift0 + sh, floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, piers: undefined, roof: undefined, blades: [], tint: { ...s.tint, ...d.tint },
+  const up: BuildingSpec = { ...s, id: ground ? s.id + suffix : s.id, lift: lift0 + sh, floors: [{ kind: 'single', h: H }], cornice: { h: 0, proj: 0 }, roofH: H, piers: undefined, roof: undefined, blades: [], tint: { ...s.tint, paint: [0.17, 0.155, 0.13] /* window posts: old dark paint, not the row kit's cornice colors */, ...d.tint },
     lots: d.lots ?? lots.filter((w) => !w.fill).map((w) => ({ ...w, from: Math.max(0, w.from - sh) })), faces: upFaces.map((f) => ({ a: f.a, b: f.b, kind: 'street' as const })), ownFar: true,
     build: (k, oy, lod, t, part) => {
       upFaces.forEach((f, i) => {
