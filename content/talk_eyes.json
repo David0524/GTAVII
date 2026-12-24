@@ -2184,6 +2184,7 @@
   "dlg.m14_mayhew": {
    "to": {
     "l1": "char.teddy_arce",
+    "l1b": "char.carl_mayhew",
     "l2": "char.carl_mayhew",
     "l3": "char.teddy_arce",
     "l3b": "char.teddy_arce",
@@ -2343,6 +2344,7 @@
   },
   "dlg.m18_after": {
    "to": {
+    "l0": "char.teddy_arce",
     "l1": "char.teddy_arce",
     "l2": "char.yiannis_doukas",
     "l3": "char.teddy_arce",
@@ -2385,6 +2387,7 @@
   },
   "dlg.m18_teddy": {
    "to": {
+    "l0": "char.jimmy_brannock",
     "l1": "char.jimmy_brannock",
     "l2": "char.jimmy_brannock",
     "l3": "char.teddy_arce",

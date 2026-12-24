@@ -90,7 +90,8 @@
           "flag.corwin_sold_on"
         ]
       },
-      "if": "flag.corwin_sold_on"
+      "if": "flag.corwin_sold_on",
+      "pause": 2
     },
     {
       "id": "l4u",
