@@ -44,6 +44,8 @@ export const FACTIONS: Record<Faction, FactionSpec> = {
 };
 /** a stair or a curb he takes in his stride (m); higher is furniture */
 const STEP_UP = 0.45;
+/** s a hold-up lasts when nobody moves, and when he says so */
+export const PATIENCE = 20, PATIENCE_WARN = 7;
 export const TOKENS_BASE = 2, TOKENS_MAX = 4;
 
 export interface Agent {
@@ -65,6 +67,8 @@ export interface Agent {
   gaveUpFor?: number;
   /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
   holdUp?: boolean;
+  /** s he will still hold the gun on somebody who stands there and does nothing; not set: for good (M1, where the player learns it) */
+  patience?: number;
   /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
   noSurrender?: boolean;
 }
@@ -275,6 +279,7 @@ export class CombatAI extends Emitter<AiEvents> {
     // --- a hold-up: the gun stays on you and nobody fires until it's broken. It comes before the morale gates: a man
     // with the drop on you doesn't wander off to cover because he's nervous (first-hour bot: the Corwin stick-up man
     // 'retreated' out of the open lobby door while still holding Teddy up, and was 39 m away when the bot reached the desk)
+    if (a.holdUp && a.patience !== undefined && sees) { const was = a.patience; a.patience -= 0.25; if (was > PATIENCE_WARN && a.patience <= PATIENCE_WARN) this.bark(a, 'charge', 0); if (a.patience <= 0) { a.holdUp = false; this.began = this.clock; } }
     if (a.holdUp) { a.firing = false; if (st !== 'alert') this.setState(a, 'alert'); return; }
     // --- morale gates (surrender / flee / retreat)
     const size = this.squadSize.get(a.squad) ?? 1;

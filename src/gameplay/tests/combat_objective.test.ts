@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { rig } from './harness';
 import { SPRINT_TEACH_M } from '../meta/teach';
 
-const M1_STICKUP = { id: 'o7', mode: 'takedown' as const, targets: [{ archetype: 'npc.stickup_man', count: 1 }], nonLethalAllowed: true };
+const M1_STICKUP = { id: 'o7', mode: 'takedown' as const, targets: [{ archetype: 'npc.stickup_man', count: 1 }], nonLethalAllowed: true, /** as in content/missions/dusk_on_broadway.json */ tutorial: 'melee + disarm' };
 
 test('a melee objective: the targets spawn without guns, the player gets the objective\'s weapon, it\'s won when they\'re all out', () => {
   const r = rig();
@@ -377,4 +377,9 @@ test('two men in a gap between counters: neither steps up onto one to make room 
   const men = [...r.g.ai.agents.values()]; assert.equal(men.length, 2); men.forEach((a, k) => { a.pos = [k * 0.3, 0, -5 - k * 0.2]; a.state = 'charge'; }); let high = 0, near = 9;
   for (let i = 0; i < 240; i++) { r.step(1 / 30); for (const a of men) { high = Math.max(high, a.pos[1]); near = Math.min(near, Math.hypot(a.pos[0], a.pos[2])); } }
   assert.ok(high < 0.1, `up at ${high} m`); assert.ok(near < 1.8, `nearest ${near} m`);
+});
+
+test('a hold-up man does not stand there for good: after twenty seconds of nothing he comes or shoots; in M1, where it is learned, he waits', () => {
+  const stand = (o: object) => { const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear(); r.g.beginCombatObjective({ ...M1_STICKUP, ...o } as never, [0, 0, 0], 0); const a = [...r.g.ai.agents.values()][0]; let shots = 0; r.g.on('shot', (e) => { if (e.shooter === a.id) shots++; }); r.step(14); assert.ok(a.holdUp, 'not before'); assert.equal(shots, 0); r.step(12); return a; };
+  assert.equal(stand({ tutorial: undefined }).holdUp, false); assert.ok(stand({ tutorial: 'melee + disarm' }).holdUp);
 });
