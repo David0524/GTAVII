@@ -1,0 +1,18 @@
+{
+  "id": "dlg.side_ticker_2",
+  "context": "The Ticker's midtown bureau, the prints on the desk (Delphine).",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.ticker_editor",
+      "emotion": "rapid",
+      "text": "You beat the press car! Page four. How do you spell your name?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "I don't. Print it without."
+    }
+  ]
+}

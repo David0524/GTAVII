@@ -1,0 +1,18 @@
+{
+  "id": "dlg.side_club_ious_2",
+  "context": "The mailbox at W 33rd & 8th (Delphine). It stays open on purpose.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "That's five gone home. The sixth never left an address. Only her handwriting."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "So the count isn't finished. I'll leave her line open."
+    }
+  ]
+}

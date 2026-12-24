@@ -23,6 +23,8 @@ SET = {
  ("night_rate_stunts", "o3"): {"text": "Hit your mark, W 41st & Tenth", "to": "W 41st St & 10th Ave"},
  ("night_rate_stunts", "o4"): {"place": "W 41st St & 10th Ave"},
  ("numbers_runner", "o5"): {"text": "Slips to Earl's stand, 42nd & Seventh", "to": "loc.poole_shine"},
+ ("own_business", "o4"): {"type": "wait", "text": "Go over the first week's books", "seconds": 15, "to": None, "radius": None, "place": "loc.korean_restaurant"},
+ ("telegrams", "o5"): {"text": "Back to the office, W 34th St"},
  ("passage_shops", "o3"): {"mode": "melee"},
  ("ring_grate", "o3"): {"text": "Fish out the ring, E 33rd & Madison", "at": "E 33rd St & Madison Ave", "place": None},
  ("ring_grate", "o4"): {"place": "E 33rd St & Madison Ave"},
@@ -39,6 +41,17 @@ SET = {
  ("tar_beach", "o5"): {"place": "W 35th St & 9th Ave", "room": None},
  ("tin_birds", "o2"): {"text": "Stop the birds, E 32nd & Madison", "to": "E 32nd St & Madison Ave"},
  ("water_tank_radio", "o4"): {"text": "Talk to the man from the water tank", "place": "W 36th St & 9th Ave"}}
+def _T(i, text, script, place): return {"id": i, "type": "dialogue", "text": text, "script": script, "place": place}
+ADD = {  # a last word for the jobs that stopped without one (24 Dec)
+ "numbers_runner": [_T("o6", "Talk to Earl at his stand", "dlg.side_numbers_runner_2", "loc.poole_shine")],
+ "photo_night_desk": [_T("o5", "Show the night editor the prints", "dlg.side_ticker_2", "W 26th St & 7th Ave")],
+ "telegrams": [_T("o6", "Report to the telegraph clerk", "dlg.side_telegrams_2", "W 34th St & 8th Ave")],
+ "own_business": [_T("o5", "Show Mrs. Baek the books", "dlg.side_own_business_3", "loc.korean_restaurant")],
+ "club_ious": [_T("o5", "Think of the sixth woman, at the mailbox", "dlg.side_club_ious_2", "W 33rd St & 8th Ave")],
+ "club_crisis": [_T("o5", "Talk to Rita at the club table", "dlg.side_club_crisis_3", "loc.penn_south_delphine")],
+ "wanted_1971": [_T("o5", "Look at the painted-over wall", "dlg.side_wanted_1971_3", "W 33rd St & 8th Ave")],
+ "wrong_bag": [_T("o5", "Give the bowler his shirts", "dlg.enc_wrong_bag_3", "W 22nd St & 10th Ave")],
+ "buyers_banquet": [_T("o6", "Talk to Eleni in the ballroom", "dlg.side_buyers_banquet_4", "interior.pennsylvania_ballroom")]}
 START = {"runaway_cab": "W 31st St & 10th Ave"}
 
 def main():
@@ -56,6 +69,8 @@ def main():
             for a, b in SET.get((k, o["id"]), {}).items():
                 if b is None: o.pop(a, None)
                 else: o[a] = b
+        for o in ADD.get(k, []):
+            if o["id"] not in {x["id"] for x in d["objectives"]}: d["objectives"].append(dict(o))
         if k in START: d["start"]["at"] = START[k]
         if json.dumps(d) != before:
             n += 1

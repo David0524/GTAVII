@@ -1,0 +1,12 @@
+{
+  "id": "dlg.m28_sign",
+  "context": "M28 o5b. (Nick.) W 32nd St & 6th Ave. Marchers pass him with a bedsheet that says THE CORWIN IS OUR HOME. His inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.nick_varelas",
+      "emotion": "inner",
+      "text": "My name's on the building they're marching for. Eleni said read. So. I'll go and read."
+    }
+  ]
+}

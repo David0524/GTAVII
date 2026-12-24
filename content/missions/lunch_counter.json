@@ -63,6 +63,13 @@
       "at": "interior.herald_lunch_counter"
     },
     {
+      "id": "o3b",
+      "type": "dialogue",
+      "text": "Watch Teddy from two stools down",
+      "script": "dlg.m12_watching",
+      "place": "interior.herald_lunch_counter"
+    },
+    {
       "id": "o4",
       "type": "photo",
       "text": "Photograph who Teddy's talking to",

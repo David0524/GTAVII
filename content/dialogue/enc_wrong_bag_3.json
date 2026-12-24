@@ -1,0 +1,18 @@
+{
+  "id": "dlg.enc_wrong_bag_3",
+  "context": "The laundromat, the right bag back.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.laundry_customer",
+      "emotion": "touched",
+      "text": "My shirts! And they're folded. Nobody's ever folded them."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.laundry_customer",
+      "emotion": "proud",
+      "text": "Here, take one. It says 'Murray.' Tonight you're Murray."
+    }
+  ]
+}

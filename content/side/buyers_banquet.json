@@ -44,6 +44,13 @@
       ],
       "nonLethalAllowed": true,
       "place": "interior.pennsylvania_ballroom"
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Talk to Eleni in the ballroom",
+      "script": "dlg.side_buyers_banquet_4",
+      "place": "interior.pennsylvania_ballroom"
     }
   ],
   "fail": [],
