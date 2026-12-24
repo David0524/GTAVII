@@ -82,6 +82,14 @@ Park Avenue and Park Avenue South both ways. Dates from Wikipedia with its refer
 The Garden's things that stand in the W 33rd roadway today and would move with row 1: the marquee's sawhorses, two ticket booths, two baskets and the
 litter and stains round them (`src/world/streets/places.ts`).
 
-## Proposed order
+## Order (oversight, 24 December)
 
-1, then 4 and 5 together (few chats, near no mission), then 3 (the player's first view of the city), then 2 (the most missions and exteriors work), then 6.
+1 (pilot), 3, then 4 and 5 together, 2, 6. E 41st stays as it is. Each is one joint patch: ground, lanes, signals, walkways, furniture, a drive and a walk
+through it by the bot, and the missions that pass there.
+
+`tools/streets/plan1974.ts <name>` lays a street back into the finished chunks (ground, center line, paint, crosswalks); without `--write` it only reports.
+
+- **W 33rd** ([drawing](plan/w33_74.png)): ready. 2,642 m2 of roadway in two chunks, no building touched, the Garden's sawhorses and booths stay on the sidewalk;
+  two baskets move 2.6 m back.
+- **Madison Square** ([drawing](plan/mad74.png)): proposal. Broadway's line follows the fronts on its west side, which still stand at its old angle; the islands above
+  23rd are read by eye off the 2008 plan, to about 1.5 m. Not settled: the lane along the park from 26th to 24th (kept as it is today) and the bend in Broadway south of 23rd.
