@@ -43,9 +43,8 @@ export function hotelPortico(a: [number, number], b: [number, number], c: number
       for (const i of [0.5, 1.5, 3.5, 4.5]) flag(k, c + (i - 2.5) * STEP, CAP - 2.6, D + 0.3, lod);
     }
     canopy(c, STEP * 2 + 1.7, 4.1, 3.9, 'HOTEL PENNSYLVANIA');
-    // a row of bulbs along the marquee's edge, and the light it throws on the walk (missions meet people under it)
+    // a row of bulbs along the marquee's edge (missions meet people under it; canopy() lays its light on the walk)
     if (lod < 2) { const w = STEP * 2 + 1.7, n = lod ? 26 : 40; paint([1.1, 0.88, 0.55], 1); for (const y of [4.13, 4.67]) for (let i = 0; i < n; i++) { const s = c - w / 2 + ((i + 0.5) * w) / n; k.box('globe', s - 0.035, s + 0.035, y - 0.03, y + 0.03, 3.9, 3.985, ['back', 'top', 'bottom']); } }
-    k.resetState(); k.rgb = [1.5, STEP + 0.85, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + Math.abs(d - 2.4) * 0.5]; t.pavePool(k, c - STEP - 3.1, c + STEP + 3.1, 0.02, 5.8); k.rgb = null; k.uvMap = null;
   };
 }
 /** a flag hanging off a pole that leans out over the walk: thirteen stripes falling in folds, the blue field at the pole's head */

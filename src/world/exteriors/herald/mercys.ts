@@ -111,10 +111,10 @@ export function canopy(s: number, w: number, y: number, out: number, text?: stri
   if (L < 2) {
     paint(BRONZE, 0.9); K.box('roofkit', s - w / 2 - 0.06, s + w / 2 + 0.06, y + h - 0.08, y + h, 0, out + 0.06, ['back']); K.box('roofkit', s - w / 2 - 0.06, s + w / 2 + 0.06, y, y + 0.07, 0, out + 0.06, ['back']);
     for (const q of [-0.42, 0.42]) K.bar('roofkit', [s + q * w, y + h, out - 0.2], [s + q * w, y + 3.2, 0.05], 0.05);
-    paint([1, 0.86, 0.62], 1); const n = Math.max(2, Math.round(w / 1.4)); for (let i = 0; i < n; i++) for (const d of [out * 0.35, out * 0.75]) { const c = s - w / 2 + ((i + 0.5) * w) / n; K.poly('globe', [[c - 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d + 0.12], [c - 0.12, y - 0.025, d + 0.12]], [0, -1, 0]); }
+    paint([1, 0.86, 0.62], 1); const n = Math.max(2, Math.round(w / 1.4)); for (let i = 0; i < n; i++) for (const d of [out * 0.35, out * 0.75]) { const c = s - w / 2 + ((i + 0.5) * w) / n; K.lathe('globe', [c, y - 0.015, d], [0, -1, 0], [[0.13, 0], [0.11, 0.05], [0, 0.09]], L ? 10 : 16, [false, false]); }
   }
   if (text) { paint(GILT, 1); const lh = Math.min(0.3, (0.3 * (w - 0.5)) / lettersWidth(text, 0.3, 0.12)); letters(K, 'roofkit', text, s, y + 0.3 - lh / 2, out + 0.005, lh, 0.03, L ? 2 : 0, 0.12); }
-  K.rgb = [0.9, w / 2, 0.8]; K.uvMap = (q, _y, d) => [q - s, d]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
+  K.rgb = [1.25, w / 2, 0.15]; K.uvMap = (q, _y, d) => [Math.abs(q - s), 0.7 + Math.abs(d - out * 0.5) * 0.55]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
 }
 /** four glazed bronze doors under a transom, set back in a marble-lined porch */
 export function doors(s: number, w: number, g: number, top: number, clad: V3, m: MatKey, d = -1.1, open = false) {
