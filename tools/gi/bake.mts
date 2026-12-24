@@ -18,7 +18,7 @@ import { buildBvh } from './bvh';
 import { makeTable, surfelLookup } from './surfels';
 import { GI_DATE, GI_SUN_KEYS, sunVector } from '../../src/render/gi/sunKeys';
 import { encodeBoth } from './encode.mts';
-import { GI_MAGIC, probeCount, type GiGrid, type GiHeader } from '../../src/render/gi/format';
+import { GI_MAGIC, groundAt, groundCode, probeCount, type GiGrid, type GiHeader } from '../../src/render/gi/format';
 
 const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
 const final = arg('quality', 'final') === 'final', seed = Number(arg('seed', '1974')), threads = Number(arg('threads', String(os.cpus().length))), out = path.resolve(ROOT, arg('out', 'public/data/gi/madison.bin'));
@@ -77,7 +77,9 @@ log(`${lamps.length} lamps, ${suns.length} sun keys`);
 
 // ---- probes
 const np = GRIDS.reduce((s, g) => s + probeCount(g), 0), pPos = sF(np * 3);
-{ let o = 0; for (const g of GRIDS) for (let k = 0; k < g.dims[2]; k++) for (let j = 0; j < g.dims[1]; j++) for (let i = 0; i < g.dims[0]; i++) { pPos[o++] = g.origin[0] + i * g.cell[0] + 0.0137; pPos[o++] = g.origin[1] + j * g.cell[1] + 0.0091; pPos[o++] = g.origin[2] + k * g.cell[2] + 0.0173; } }
+// columns stand on the ground: its height at each street column, a byte, goes into the file
+const ground = new Uint8Array(GRIDS[0].dims[0] * GRIDS[0].dims[2]); { const g = GRIDS[0]; for (let k = 0; k < g.dims[2]; k++) for (let i = 0; i < g.dims[0]; i++) ground[k * g.dims[0] + i] = groundCode(heightAt(g.origin[0] + i * g.cell[0], g.origin[2] + k * g.cell[2])); }
+{ let o = 0; for (const g of GRIDS) for (let k = 0; k < g.dims[2]; k++) for (let j = 0; j < g.dims[1]; j++) for (let i = 0; i < g.dims[0]; i++) { pPos[o++] = g.origin[0] + i * g.cell[0] + 0.0137; pPos[o++] = g.origin[1] + j * g.cell[1] + 0.0091 + groundAt(GRIDS[0], ground, g.origin[0] + i * g.cell[0], g.origin[2] + k * g.cell[2]); pPos[o++] = g.origin[2] + k * g.cell[2] + 0.0173; } }
 const sPoints = sF(ns * SP * 6), sCount = sU(ns), sLeaf = sU(ns), hits = new Int32Array(new SharedArrayBuffer(ns * surfelRays * 4)); sPoints.set(pts); sCount.set(cnt); sLeaf.set(leafs); pts.length = 0;
 const shared = { bvh, flags, normal, table, sPoints, sCount, sLeaf, hits, surfelRays, sSky: sF(ns), sSun: sF(ns * suns.length), suns, sLamp: sF(ns * 3), lamps, sShop: sF(ns * 3), shops: shops.map((w) => [w.x, w.y, w.z, w.hw, w.nx, w.nz, ...w.rgb]), sOut: sF(ns * L * 3), sPrev: sF(ns * L * 3), direct: sF(ns * L * 3), albedo: sF(ns * 3), layers: L, missOut: [] as number[], pPos, probeRays, pSky: sF(np * 4), pA: sF(np * L * 3), pB: sF(np * L * 3), pValid: sU(np) };
 const pool = Array.from({ length: threads }, () => new Worker(new URL('./worker.mts', import.meta.url), { workerData: shared }));
@@ -125,8 +127,8 @@ for (const g of GRIDS) {
 const layers = layerNames.map((name, l) => { const v = new Float32Array(np); for (let p = 0; p < np; p++) v[p] = Math.max(pA[p * Z + l * 3], pA[p * Z + l * 3 + 1], pA[p * Z + l * 3 + 2]); v.sort(); return { name, peak: +Math.max(1e-6, v[Math.floor(np * 0.9999)]).toPrecision(5) }; });
 const header: GiHeader = { magic: GI_MAGIC, block: 'madison', seed, grids: GRIDS, date: GI_DATE, sunKeys: GI_SUN_KEYS, layers };
 const raw = path.resolve(ROOT, arg('raw', 'tools/gi/out/madison')); fs.mkdirSync(path.dirname(raw), { recursive: true });
-fs.writeFileSync(`${raw}.json`, JSON.stringify(header)); for (const [n, d] of [['sky', pSky], ['a', pA], ['b', pB], ['valid', seen]] as [string, Float32Array | Uint8Array][]) fs.writeFileSync(`${raw}.${n}`, new Uint8Array(d.buffer, d.byteOffset, d.byteLength));
-log('raw written'); encodeBoth(header, { sky: pSky, a: pA, b: pB, seen }, out, log);
+fs.writeFileSync(`${raw}.json`, JSON.stringify(header)); for (const [n, d] of [['sky', pSky], ['a', pA], ['b', pB], ['valid', seen], ['ground', ground]] as [string, Float32Array | Uint8Array][]) fs.writeFileSync(`${raw}.${n}`, new Uint8Array(d.buffer, d.byteOffset, d.byteLength));
+log('raw written'); encodeBoth(header, { sky: pSky, a: pA, b: pB, seen, ground }, out, log);
 // spot checks a person can judge: E up / down / toward the street
 const at = (x: number, y: number, z: number) => { const g = GRIDS[0], i = Math.round((x - g.origin[0]) / g.cell[0]), j = Math.round((y - g.origin[1]) / g.cell[1]), k = Math.round((z - g.origin[2]) / g.cell[2]), p = (k * g.dims[1] + j) * g.dims[0] + i; const f = (a: number, b: number) => Math.max(0, a + b).toFixed(2); return `sky up ${f(pSky[p * 4], pSky[p * 4 + 2])} down ${f(pSky[p * 4], -pSky[p * 4 + 2])} | 15:00 bounce up ${f(pA[p * Z + 13], pB[p * Z + 13])} down ${f(pA[p * Z + 13], -pB[p * Z + 13])} | valid ${pValid[p]}`; };
 for (const [n, x, y, z] of [['mid 5th & 23rd', -10, 1, -40], ['prow plaza', -8, 1, -20], ['23rd St well, 2 m down', 40.4, -2, -43.6], ['park', 60, 1, -110], ['wu186 23rd St wall', -45, 1, -17.5]] as [string, number, number, number][]) console.log(n.padEnd(26), at(x, y, z));
