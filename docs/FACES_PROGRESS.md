@@ -49,3 +49,20 @@ offered to clothes, hair and crowd.
 ## Faces by measure (`tools/faces/identity.py`)
 `show` prints a head's measures in mm; `solve <name> nose=+6 ...` finds the ICT identity mix that reaches them. Delphine (read too
 young), Teddy and Nick (`?ictleads`) are done so. Next: Rita, Mi-sook, Ostrow.
+
+## 2026-12-24, second session: real skin, lashes, eyes
+
+- **Real skin** (`tools/faces/skins.py`, `skin_landmarks.py`, `set_skins.py`): the 2048 px Rocketbox photo heads (MIT) are laid on the common
+  head's face map by 468 matched points (MediaPipe, a tool only). Kept: fine colour marks, the wide redness, relief under 8 mm, the shine map. Removed: the
+  person's own tone and the light in the photograph. Each written character has a main and a second skin, mirrored and shifted by the seed. The result is
+  baked into the maps each head already had: no new textures, draws or shaders. The skins themselves are not in the repo (`data/raw_skins`, ignored):
+  rebuild with a sparse clone of microsoft-rocketbox, then `skins.py <Adults dir> data/raw_skins`.
+- **Eyelashes**: they had never been drawn on a written character (dropped with the photo heads' hair cards). Now `lashMesh`: one small blended draw on
+  the head's own vertices, nearest detail only. `?nolashes`.
+- **Lids' shadow** on each eyeball, measured from that eye's own opening (`hage`). `?noeyeshade`. **Where the lips meet** it is dark. `?litlips`.
+- **Necks**: Teddy and Nick were cut through the chin (0.125 m under the eyes); now 0.15 and 0.137. Delphine 0.137 (a gap opened when she bowed her head).
+- **Likeness between heads** measured as mean distance over the face: the Ferraro, Krause, Wilkie and Kitt group stood about 3 mm apart (the cast's mean pair is 10).
+  19 people reshaped toward their sheets with `identity.py`. Jung-ho had a woman's measures.
+- **Glasses** by the sheet's words (`glassesFrom` in cast.ts): half-moons, cat-eye, black-framed, thick, tinted.
+- Rebuild order: `set_skins.py`, `bake-ict.ts <name>` (whole head) or `--texonly`, then `head-ktx2.ts`. Never run two whole bakes at once without
+  restoring `index.json` after: each rewrites it.

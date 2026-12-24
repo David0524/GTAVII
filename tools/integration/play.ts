@@ -7,6 +7,7 @@
  * Fails on: a page error, a WebGL error, any WebGPU error, a refused pipeline, a lost device, a caught frame error, the
  * stand-in body drawn in play, or no companion. Pictures: title, opening, play. Seconds here say nothing about a real card.
  */
+import { lowerThird, noStreet } from './street';
 import { chromium } from 'playwright';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
@@ -44,6 +45,7 @@ const shot = async (n: string, after = 4) => {
     await page.waitForFunction(`__T74.drawnFrames >= ${f0 + after}`, undefined, { timeout: 300_000, polling: 500 });
     if (GPU) fs.writeFileSync(path.join(OUT, `${n}.png`), Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64')); // the 3D picture only; the menus are HTML on top
     else await page.screenshot({ path: path.join(OUT, `${n}.png`), timeout: 240_000 });
+    const third = await lowerThird(page, path.join(OUT, `${n}.png`)); say(`${n}.png lower third: mean ${third.mean}, black ${Math.round(third.black * 100)}%`); (res as any)[`${n}LowerThird`] = third; if (n === 'play' && noStreet(third)) fail.push(`no street under the player: lower third mean ${third.mean}, ${Math.round(third.black * 100)}% black`);
     await page.setViewportSize({ width: +(opt.w ?? 480), height: +(opt.h ?? 270) });
   } catch (e) { fail.push(`no picture ${n}`); say(`no picture ${n}: ${(e as Error).message.slice(0, 160)}`); }
 };

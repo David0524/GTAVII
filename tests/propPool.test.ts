@@ -41,3 +41,14 @@ test('the furniture round the start: at most 15 draws in the picture and 10 in t
     const nearIds = new Set<number>(); for (const p of F.pools.values()) for (let i = 0; i < p.n; i++) nearIds.add(Math.floor(p.held[i] / 4096)); assert.equal(nearIds.size + F.farSet.count, want);
   }
 });
+
+test('High draws the full model within a few meters and the lighter one past that, Low neither', async () => {
+  const mat = (k: string) => { const m = new THREE.MeshStandardMaterial(); m.name = k; return m; };
+  const steps = async (lod: 0 | 1 | 2) => {
+    const F = new StreetFurniture({ name: 'high' } as never) as any; F.data = { items: [['trashcan', 5, 0, 0], ['trashcan', 18, 0, 0], ['trashcan', 40, 0, 0]], signals: [], signs: [] };
+    await F.useKits({ lod, material: async (k: string) => mat(k), materialWith: async (k: string) => mat(k) }); F.update(1, new THREE.Vector3(0, 1.7, 0));
+    const p = F.pools.get('paint'), of = (i: number) => { for (let n = 0; n < p.n; n++) if (Math.floor(p.held[n] / 4096) === i) return p.held[n] % 4096; return -1; };
+    return [0, 1, 2].map((i) => { const m = of(i); return m < 0 ? 'far' : [...F.nearParts].find(([, l]: [string, [string, number][]]) => l.some(([k, q]) => k === 'paint' && q === m))![0].split('.')[1]; }).join();
+  };
+  assert.equal(await steps(0), '0,0,1'); assert.equal(await steps(1), '0,1,far'); assert.equal(await steps(2), '2,2,far');
+});
