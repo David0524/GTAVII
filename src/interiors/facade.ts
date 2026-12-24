@@ -8,6 +8,7 @@
  */
 import type { UnitRec } from './indexFormat';
 import { isCoreKind } from './indexFormat';
+import { sliceUnit, bayEdges } from './slice';
 
 export interface FacadeOpening { s0: number; s1: number; y0: number; y1: number; kind: 'door' | 'alcove' | 'window' | 'transom' }
 export type Era = 'original' | 'deco' | 'modern';
@@ -37,6 +38,7 @@ const HERO_WINDOWS: Record<string, { sill: number; w: number; gap: number }> = {
   'interior.bank_branch': { sill: 0.8, w: 1.5, gap: 0.9 },
 };
 export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpening[] {
+  const sl = sliceUnit(u); if (sl) return sliceOpenings(sl, groundCeiling(fh));
   const H = groundCeiling(fh), era = unitEra(u, year);
   const dt = u.door.t, dw = u.door.w, recess = u.door.recess;
   const winTop = Math.min(H - 0.35, 2.9);
@@ -66,4 +68,21 @@ export function facadeOpenings(u: UnitRec, year: number, fh: number): FacadeOpen
   }
   if (recess === 0 && winTop - DOOR_H > 0.4) out.push({ s0: a0, s1: a1, y0: DOOR_H + 0.08, y1: winTop, kind: 'transom' });
   return out;
+}
+
+/** Madison Square slice units (slice.ts): glass in every bay between the exteriors' piers (0.55 m wide, a 0.55 m bulkhead),
+ *  the door centred in its bay with a transom over it and glass either side when the bay leaves room. */
+function sliceOpenings(sl: NonNullable<ReturnType<typeof sliceUnit>>, H: number): FacadeOpening[] {
+  const e = bayEdges(sl.face), out: FacadeOpening[] = [], top = Math.min(H - 0.3, 3.6), PIER = 0.275;
+  const dh = sl.doorW > 1.2 ? 2.6 : 2.3, d0 = sl.doorS - sl.doorW / 2, d1 = sl.doorS + sl.doorW / 2;
+  for (let i = Math.max(0, sl.def.from); i <= Math.min(e.length - 2, sl.def.to); i++) {
+    const q0 = +(sl.s1 - e[i + 1] + PIER).toFixed(3), q1 = +(sl.s1 - e[i] - PIER).toFixed(3);
+    if (i === sl.def.door) {
+      out.push({ s0: d0, s1: d1, y0: 0, y1: dh, kind: 'door' });
+      if (top - dh > 0.4) out.push({ s0: d0, s1: d1, y0: dh + 0.08, y1: top, kind: 'transom' });
+      if (d0 - 0.12 - q0 >= 0.6) out.push({ s0: q0, s1: d0 - 0.12, y0: 0.55, y1: top, kind: 'window' });
+      if (q1 - d1 - 0.12 >= 0.6) out.push({ s0: d1 + 0.12, s1: q1, y0: 0.55, y1: top, kind: 'window' });
+    } else out.push({ s0: q0, s1: q1, y0: 0.55, y1: top, kind: 'window' });
+  }
+  return out.sort((p, q) => p.s0 - q.s0);
 }

@@ -2,10 +2,12 @@
  *  given the way faces run (the street on the outer side, normal (-tz, tx)). */
 import type { BuildingSpec, FacadeTools } from '../facade';
 import { Kit, type MatKey } from '../kit';
+import { MEAN } from '../heroMerge';
 import { earclip } from '../mass';
+import { EXT_MATS } from '../materials';
 
 export type P2 = [number, number]; export type V3 = [number, number, number]; export type Lod = 0 | 1 | 2;
-export function roofOf(k: Kit, r: P2[], y: number) { k.grime = 0.8; for (const t of earclip(r)) { const q = t.map((i) => [r[i][0], y, r[i][1]] as V3), up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; k.worldPoly('roof', up ? q : [q[0], q[2], q[1]], [0, 1, 0]); } }
+export function roofOf(k: Kit, r: P2[], y: number, mat: 'roof' | 'farwall' = 'roof') { k.grime = 0.8; for (const t of earclip(r)) { const q = t.map((i) => [r[i][0], y, r[i][1]] as V3), up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; k.worldPoly(mat, up ? q : [q[0], q[2], q[1]], [0, 1, 0]); } }
 /** an open outline moved in by d, corners mitred */
 export function inset(p: P2[], d: number): P2[] {
   const n = p.slice(0, -1).map((a, i) => { const b = p[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / L, -(b[0] - a[0]) / L] as P2; }); // inward
@@ -55,3 +57,14 @@ export function blockShadow(k: Kit, t: FacadeTools, oy: number, r: P2[], y0: num
   r.forEach((a, i) => { if (open.includes(i)) return; const q = t.frameFor(a, r[(i + 1) % r.length], oy); k.f = q.fr; k.wall('shadow', 0, q.L, y0, y1, -0.15); });
   for (const e of earclip(r)) k.worldPoly('shadow', e.map((i): V3 => [r[i][0], oy + y1 - 0.05, r[i][1]]), [0, 1, 0]);
 }
+/** the same part past 260 m, or seen from behind its block (BuildingSpec.ownFar): its simple version's larger shapes in the one far material, each in its own
+ *  material's mean color. Panes become dark ones: a part with lit storeys draws its own (tower1250.ts) */
+export const withFar = (build: NonNullable<BuildingSpec['build']>, least = 0.5): NonNullable<BuildingSpec['build']> => (k, oy, lod, t, part) => {
+  if (part !== 'distant') { build(k, oy, lod, t, part); return; }
+  const own = new Kit(); own.tint = k.tint; build(own, oy, 2, t); const A = own.finish();
+  for (const m of Object.keys(A) as MatKey[]) { if (m === 'globe' || m === 'streak') continue; const { position: P, normal: N, color: C, index: I } = A[m]!, d = EXT_MATS[m], a = MEAN[m] ?? (d.color as V3 | undefined) ?? [0.3, 0.3, 0.3], pane = m === 'glass';
+    for (let i = 0; i < I.length; i += 3) { const v = [0, 1, 2].map((j): V3 => { const q = I[i + j] * 3; return [P[q], P[q + 1], P[q + 2]]; }), [p, q, r] = v, u: V3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], w: V3 = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+      if (Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2 < least) continue; const c = I[i] * 3;
+      k.rgb = pane ? [0.05, 0.055, 0.06] : [0, 1, 2].map((j) => Math.min(0.7, a[j] * (d.tint?.[j] ?? 1) * C[c + j] * 0.82)) as V3; k.uvMap = () => [0, -5]; k.worldPoly('farwall', v, [N[c], N[c + 1], N[c + 2]]); } }
+  k.rgb = null; k.uvMap = null;
+};

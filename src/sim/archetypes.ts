@@ -57,6 +57,8 @@ export const BUILTIN_ARCHETYPES: ArchetypeDef[] = [
   { id: 'npc.monte_lookout', behaviour: 'vendor', palette: ['#2a2a2a', '#7a7a7a'], wardrobe: 'Windbreaker, hands in pockets, watching the corner', density: { day: 0, night: 0 } },
   { id: 'npc.pigeon_feeder', behaviour: 'loiterer', palette: ['#5a5348', '#3c3a36', '#8a8070'], wardrobe: 'Old man, overcoat even in summer, paper bag of bread crumbs', props: ['bread_bag'],
     schedule: [{ from: '08:00', to: '18:00', activity: 'feed pigeons' }], density: { day: 0.03, night: 0 }, barks: 'barks.park', params: { walkSpeed: 0.8, jaywalk: 0.2 } },
+  { id: 'npc.dog_walker', behaviour: 'walker', palette: ['#4a5a6a', '#8a7a5a', '#3a3a3a'], wardrobe: 'Adult in a car coat or cardigan, a leash in one hand', props: ['leash'],
+    density: { day: 0, night: 0 }, barks: 'barks.park', params: { walkSpeed: 1.0, jaywalk: 0.1 } }, // (park.ts spawns them, with a dog on the leash)
   { id: 'npc.mounted_officer', behaviour: 'beat_cop', palette: ['#1f2a44', '#5a3e2b'], wardrobe: 'Generic mounted-patrol uniform and helmet, on a bay horse', props: ['horse'],
     schedule: [{ from: '10:00', to: '22:00', area: 'Times Square' }, { from: '10:00', to: '22:00', area: 'Herald Square' }, { from: '10:00', to: '22:00', area: 'Penn Station' }],
     density: { day: 0.02, night: 0.01 }, barks: 'barks.beat_cop', params: { walkSpeed: 1.25, jaywalk: 0, nerve: 0.95 } },
@@ -78,7 +80,7 @@ export const BUILTIN_ARCHETYPES: ArchetypeDef[] = [
   // Drivers (vehicle archetypes)
   { id: 'npc.driver_private', behaviour: 'driver', vehicle: 'car', density: { day: 1, night: 0.6 }, barks: 'barks.driver', params: { patience: 6, aggression: 0.4 } },
   { id: 'npc.cab_driver', behaviour: 'driver', vehicle: 'cab', props: ['cab'], density: { day: 0.8, night: 1 }, barks: 'barks.cabbie', params: { patience: 3, aggression: 0.8 } },
-  { id: 'npc.delivery_driver', behaviour: 'driver', vehicle: 'truck', props: ['truck'], schedule: [{ from: '05:00', to: '19:00', area: 'Garment District', activity: 'deliver' }],
+  { id: 'npc.delivery_driver', behaviour: 'driver', vehicle: 'truck', props: ['truck'], schedule: [{ from: '05:00', to: '19:00', area: 'Garment District', activity: 'deliver' }, { from: '06:00', to: '18:30', area: 'Madison Square', activity: 'deliver' }, { from: '19:00', to: '21:30', area: 'Madison Square', activity: 'deliver' }], // (evening: beer and linen drops to the bars and restaurants on 23rd; the toy and wholesale blocks round the Flatiron and 200 Fifth: trucks all day)
     density: { day: 0.45, night: 0.08 }, barks: 'barks.trucker', params: { patience: 5, aggression: 0.5 } },
   { id: 'npc.bus_driver', behaviour: 'driver', vehicle: 'bus', props: ['bus'], density: { day: 0.35, night: 0.12 }, barks: 'barks.bus', params: { patience: 8, aggression: 0.2 } },
 ];

@@ -43,7 +43,7 @@ Citibank|First National City|Chemical Bank|Manufacturers Hanover|Bowery Savings|
 Metropolitan Life|MetLife|New York Life|Prudential|Equitable|Daily News|New York Post|New York Times|Village Voice|
 Newsweek|Time magazine|Variety|Billboard|Loews|RKO|Paramount|Warner Bros|MGM|20th Century Fox|Columbia Pictures|
 Universal Pictures|Ziegfeld|Roxy|Rialto|Timex|Bulova|Seiko|Rolex|Samsonite|Ray-Ban|Brylcreem|Vitalis|Gillette|Schick|
-Old Spice|Revlon|Max Factor|Maybelline|Clairol|Tide|Ivory|Pan Am Building|Chrysler Building|MetLife Building|
+Blue Cross|Blue Shield|Old Spice|Revlon|Max Factor|Maybelline|Clairol|Tide|Ivory|Pan Am Building|Chrysler Building|MetLife Building|
 Allied Chemical|Merriam|Meridian Pictures|Halcyon Pictures"""
 REAL_EXTRA = {w.strip() for w in EXTRA.replace("\n", "").split("|") if w.strip()}
 

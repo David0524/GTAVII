@@ -38,7 +38,12 @@ function remember(host: UiHost) { try { for (const it of host.inventory().items)
 const nameOf = (id: string) => NAMES.get(id) ?? NAMES.get(`item.${id.replace(/^\w+\./, '')}`) ?? id.replace(/^\w+\./, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 /** "Service revolver, 36 .38 rounds" — what was taken, by name, the counts on ammo */
 export function takenList(items: { id: string; qty: number }[] | undefined) {
-  return (items ?? []).map((i) => { const n = nameOf(i.id); return i.qty > 1 ? `${n} ×${i.qty}` : n; }).join(', ');
+  return (items ?? []).map((i) => {
+    const n = nameOf(i.id);
+    // loose ammunition by the round, not the box it came in (oversight: ".38 cartridges (box of 50) ×24" read as 24 boxes)
+    if (/ammo|cartridge|shell|round/i.test(`${i.id} ${n}`)) { const cal = /(\.\d{2,3})|(\d{2})-gauge/i.exec(n), idc = /(?:ammo|cartridges?)[._](\d{2,3})\b/i.exec(i.id); const c = cal ? (cal[1] ?? `${cal[2]}-gauge`) : idc ? `.${idc[1]}` : ''; return `${i.qty} ${i.qty === 1 ? 'round' : 'rounds'}${c ? ` of ${c}` : ''}`; }
+    return i.qty > 1 ? `${n} ×${i.qty}` : n;
+  }).join(', ');
 }
 /** The job a death or an arrest just ended (the runtime's missionEnd lands a moment before the hospital or custody event). */
 let failedJob: { title: string; at: number } | null = null;
@@ -85,9 +90,10 @@ export class CustodyScreen extends Modal {
   private arrest: UiEvents['arrested'] | null = null;
   private msg = '';
   private job: string | null = null;
+  private fresh = false;
   constructor(input: Input, private host: UiHost) {
     super(input, 'dimbg u-custody');
-    host.on('arrested', (e) => queueMicrotask(() => { this.arrest = e; this.msg = ''; this.job = jobJustFailed(); this.openCustody(); })); // the job's missionEnd lands in the same emit, before or after
+    host.on('arrested', (e) => queueMicrotask(() => { this.arrest = e; this.msg = ''; this.job = jobJustFailed(); this.fresh = true; this.openCustody(); })); // the job's missionEnd lands in the same emit, before or after
     host.on('inventory', () => remember(host)); remember(host);
     setInterval(() => remember(host), 3000); // not every pickup emits 'inventory'; names are cheap to keep
     host.on('missionEnd', (e) => { if (e.result === 'failed' && handedOff(e.reason)) failedJob = { title: e.title, at: performance.now() }; });
@@ -122,6 +128,8 @@ export class CustodyScreen extends Modal {
       } });
     });
     this.setNav(items, true);
+    // the first focus on a way out you can afford (oversight: "Call a lawyer" was lit while it said "Can't cover it")
+    if (this.fresh) { this.fresh = false; const k = rows.findIndex((r) => r.o.affordable); if (k > 0) (this.nav as unknown as { focus(i: number): void }).focus(k); }
   }
   // a cell has no back door: pause and back do nothing until a way out is chosen
   update(dt: number) { if (this.open) this.nav.update(dt); }

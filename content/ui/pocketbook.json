@@ -47,6 +47,7 @@
       "when": {
         "missionOpen": "mission.dusk_on_broadway"
       },
+      "phone": "KLondike 5-0100",
       "update": {
         "when": {
           "missionDone": "mission.the_car"
@@ -63,7 +64,8 @@
       "note": "Thirty years in hotel laundry. Knows every coat that comes through my door.",
       "when": {
         "missionOpen": "mission.dusk_on_broadway"
-      }
+      },
+      "phone": "KLondike 5-0131"
     },
     {
       "id": "pb.t.bernard_ostrow",
@@ -166,7 +168,8 @@
       "note": "My rookie, once. Still believes in it. Don't ruin that.",
       "when": {
         "missionOpen": "mission.hack"
-      }
+      },
+      "phone": "KLondike 5-0100"
     },
     {
       "id": "pb.t.augie_lomax",
@@ -177,7 +180,8 @@
       "note": "Runs the racks on Seventh. Remembers me from the job. That's bad.",
       "when": {
         "missionOpen": "mission.surcharge"
-      }
+      },
+      "phone": "KLondike 5-0133"
     },
     {
       "id": "pb.t.dwayne_little",
@@ -232,7 +236,8 @@
       "note": "The face from 1971. A lawyer now. Lunches at the same table.",
       "when": {
         "missionOpen": "mission.contact_sheet"
-      }
+      },
+      "phone": "KLondike 5-0122"
     },
     {
       "id": "pb.t.marjorie_kell",
@@ -243,7 +248,8 @@
       "note": "Lisle's secretary, fifteen years. Saw my camera. Said nothing.",
       "when": {
         "missionOpen": "mission.contact_sheet"
-      }
+      },
+      "phone": "KLondike 5-0122"
     },
     {
       "id": "pb.t.ruth_calloway",
@@ -272,7 +278,8 @@
       "note": "Desk sergeant. Kept my file in his drawer, not downtown.",
       "when": {
         "missionOpen": "mission.yes"
-      }
+      },
+      "phone": "KLondike 5-0100"
     },
     {
       "id": "pb.t.earl_poole",
@@ -378,7 +385,8 @@
       "note": "Day clerk. Hands me the shift and the gossip.",
       "when": {
         "missionOpen": "mission.rewiring"
-      }
+      },
+      "phone": "KLondike 5-0131"
     },
     {
       "id": "pb.t.mei_lin_chow",
@@ -435,7 +443,8 @@
       "note": "Club member. Chambermaid. Sends $40 home every Friday. Her turn this month.",
       "when": {
         "missionOpen": "mission.the_club"
-      }
+      },
+      "phone": "KLondike 5-0168"
     },
     {
       "id": "pb.d.jimmy_brannock",
@@ -576,7 +585,8 @@
       "note": "Lisle. Lawyer for all of them. Two lines on every page are his.",
       "when": {
         "missionOpen": "mission.the_address"
-      }
+      },
+      "phone": "KLondike 5-0122"
     },
     {
       "id": "pb.n.eleni_varelas",
@@ -623,6 +633,7 @@
       "when": {
         "missionOpen": "mission.margin_call"
       },
+      "phone": "KLondike 5-0122",
       "update": {
         "when": {
           "missionDone": "mission.partners_meeting"
@@ -650,7 +661,8 @@
       "note": "Mrs. Kell. Lisle's door. Remembers every name I give her.",
       "when": {
         "missionOpen": "mission.margin_call"
-      }
+      },
+      "phone": "KLondike 5-0122"
     },
     {
       "id": "pb.n.mi_sook_baek",
@@ -705,7 +717,8 @@
       "note": "Augie. My partner on paper. The paper is thin.",
       "when": {
         "missionOpen": "mission.partners_meeting"
-      }
+      },
+      "phone": "KLondike 5-0133"
     },
     {
       "id": "pb.n.hector_villalba",
@@ -751,7 +764,8 @@
       "note": "The day clerk. Did not stand up when I came in.",
       "when": {
         "missionOpen": "mission.closing"
-      }
+      },
+      "phone": "KLondike 5-0131"
     },
     {
       "id": "pb.n.odessa_pruitt",
@@ -762,7 +776,8 @@
       "note": "Mrs. Pruitt. Tenant, thirty years. Looks at me like weather coming.",
       "when": {
         "missionOpen": "mission.carbon_copy"
-      }
+      },
+      "phone": "KLondike 5-0131"
     },
     {
       "id": "pb.n.carl_mayhew",
@@ -773,7 +788,8 @@
       "note": "Sgt. Mayhew. Teddy's old partner. A man paid to stand nearby.",
       "when": {
         "missionOpen": "mission.the_address"
-      }
+      },
+      "phone": "KLondike 5-0100"
     },
     {
       "id": "pb.n.delroy_tate",

@@ -79,6 +79,11 @@ swift (a different call) was not used in its place:
 | Herring gull over a roof (4 cuts: 9.06-9.74 s, 7.22-7.84 s, 3.94-4.6 s, 10.44-11.02 s) | "Herring Gull passing over roof" by genghisattenborough, freesound.org/people/genghisattenborough/sounds/744592/ | CC0 1.0 | `public/audio/rec/rec.bird.gull.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
 | Mockingbird song phrases (5 cuts: 6.84-8.1 s, 33.12-34.22 s, 166.32-167.64 s, 54.02-55.36 s, 50.36-51.62 s) | "Northern Mockingbird" by may23rd2007, freesound.org/people/may23rd2007/sounds/515108/ | CC0 1.0 | `public/audio/rec/rec.bird.mockingbird.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
 | Common grackle song (5 cuts: 35.9-37.04 s, 23.2-24.2 s, 24.96-25.82 s, 12.72-13.56 s, 1.52-2.48 s) | "Common Grackle song 2pm Stratford b 190419.flac" by TRP, freesound.org/people/TRP/sounds/574258/ | CC0 1.0 | `public/audio/rec/rec.bird.grackle.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
+| Dog bark, one (1.89-2.4 s) | "Street Dog Barking" by Globofonia, freesound.org/people/Globofonia/sounds/698345/ | CC0 1.0 | `public/audio/rec/rec.dog.bark.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
+| Dog bark, one (1.15-1.66 s) | "Street dog barking" by SpinOpel, freesound.org/people/SpinOpel/sounds/772715/ | CC0 1.0 | `public/audio/rec/rec.dog.bark.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
+| Dog bark, a bigger dog (4.29-4.8 s) | "Dogs Barking" by darranambler, freesound.org/people/darranambler/sounds/344955/ | CC0 1.0 | `public/audio/rec/rec.dog.bark.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
+| Dog barks, a small dog (2 cuts: 0.41-0.92 s, 2.36-2.87 s) | "Dog barking in the street.wav" by Wax_vibe, freesound.org/people/Wax_vibe/sounds/638003/ | CC0 1.0 | `public/audio/rec/rec.dog.bark.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
+| Dog collar and tags jingling (2 cuts: 3.33-3.8 s, 12.39-12.86 s) | "Dog Collar Jingling.mp3" by AKFeniks, freesound.org/people/AKFeniks/sounds/611827/ | CC0 1.0 | `public/audio/rec/rec.dog.tags.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
 
 Room beds per room type (added 2026-12-09, same process). Every loop was checked for intelligible speech with an offline
 recognizer (none). Rejected: #427858 and #427859 (police station takes with music in them, and real recorded music is not
@@ -131,6 +136,7 @@ Each file was converted to greyscale, resized to 512² and re-encoded as JPEG (q
 | leather_r.jpg | Leather026 | Roughness | CC0 1.0 | vinyl and seat roughness |
 | metal_r.jpg | [Metal009](https://ambientcg.com/view?id=Metal009) | Roughness | CC0 1.0 | chrome wear in the roughness |
 | grime.jpg | [SurfaceImperfections003](https://ambientcg.com/view?id=SurfaceImperfections003) | Color | CC0 1.0 | dirt and rain-streak mask on paint and glass |
+| rust.jpg (also tex2k/) | [PaintedMetal008](https://ambientcg.com/view?id=PaintedMetal008) | Displacement (2K-JPG) | CC0 1.0 | rust chip field: the chips (relief below the paint) as a signed distance, 0.5 on the edge, plus the scan's pitting; added 2026-12-17 (licence re-checked at https://docs.ambientcg.com/license/) |
 
 Optional credit (CC0 needs none): "Created using Rubber004, Leather026, Metal009 and
 SurfaceImperfections003 from ambientCG.com, licensed under CC0 1.0 Universal."
@@ -171,6 +177,24 @@ Period photographs in `references/` are reference only (shape and colour) and ar
 | calathea | Calathea Orbifolia 01 | https://polyhaven.com/a/calathea_orbifolia_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/calathea.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
 | fern | Fern 02 | https://polyhaven.com/a/fern_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/fern.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
 | fern_small | Fern 02 | https://polyhaven.com/a/fern_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/fern_small.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
+| cash_register | Cash Register 01 | https://polyhaven.com/a/CashRegister_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/cash_register.glb | Joe Seabuhr (no attribution required) |
+| wall_clock | Wall Clock | https://polyhaven.com/a/wall_clock | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/wall_clock.glb | PierreB3D (no attribution required) |
+| lighter | Vintage Lighter | https://polyhaven.com/a/vintage_lighter | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/lighter.glb | Slinc (no attribution required) |
+| notepads | Office Notepads | https://polyhaven.com/a/office_notepads | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/notepads.glb | Ulan Cabanilla (no attribution required) |
+| stationery | Stationery Supplies | https://polyhaven.com/a/stationery_supplies | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/stationery.glb | Mateusz Sadek (no attribution required) |
+| stapler | Vintage Stapler | https://polyhaven.com/a/vintage_stapler | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/stapler.glb | Mateusz Sadek (no attribution required) |
+| display_shelves | Wooden Display Shelves 01 | https://polyhaven.com/a/wooden_display_shelves_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/display_shelves.glb | James Ray Cock (no attribution required) |
+| wooden_drawer | Vintage Wooden Drawer 01 | https://polyhaven.com/a/vintage_wooden_drawer_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/wooden_drawer.glb | James Ray Cock (no attribution required) |
+| toy_duck | Rubber Duck Toy | https://polyhaven.com/a/rubber_duck_toy | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/toy_duck.glb | Plat251 (no attribution required) |
+| toy_elephant | Carved Wooden Elephant | https://polyhaven.com/a/carved_wooden_elephant | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/toy_elephant.glb | Greg Zaal (no attribution required) |
+| baseball | Baseball 01 | https://polyhaven.com/a/baseball_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/baseball.glb | Rico Cilliers (no attribution required) |
+| baseball_bat | Baseball Bat | https://polyhaven.com/a/baseball_bat | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/baseball_bat.glb | Enrique Martín (no attribution required) |
+| football | American Football | https://polyhaven.com/a/american_football | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/football.glb | Riley Queen (no attribution required) |
+| ukulele | Ukulele 01 | https://polyhaven.com/a/Ukulele_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/ukulele.glb | Joseph Burgan (no attribution required) |
+| picture_frame | Fancy Picture Frame 01 | https://polyhaven.com/a/fancy_picture_frame_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/picture_frame.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
+| magnifier | Magnifying Glass 01 | https://polyhaven.com/a/magnifying_glass_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/magnifier.glb | Nazar Borodavka (no attribution required) |
+| clipboard | Clipboard | https://polyhaven.com/a/clipboard | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/clipboard.glb | ProgrammerOnCoffee (no attribution required) |
+| postcards | Postcard Set 01 | https://polyhaven.com/a/postcard_set_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/postcards.glb | James Ray Cock, Jurita Burger (no attribution required) |
 ## Characters (claude/characters-74)
 Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source research is in `docs/research/HEAD_SOURCES.md`.
 
@@ -222,6 +246,7 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 - Renderpeople, Human Generator, Reallusion: anti-extraction clauses.
 - 3D Scan Store: paid (user: $0).
 | Cast identities `lead_cast_{marjorie_kell,mi_sook_baek,mei_lin_chow,albertine_cho,odessa_pruitt}` (public/characters/rb) | MIT (ICT-FaceKit Light, © 2020 USC ICT) + CC0 1.0 (MakeHuman skins) | Synthesised ICT-FaceKit identities: hand-set coefficients in tools/characters/ict_leads.json, never fitted to photographs. Face micro-detail is the high-pass of MakeHuman system-asset skins `middleage_caucasian_female`, `middleage_asian_female` (×2), `old_asian_female` and `old_african_female`, from makehuman_system_assets_cc0.zip (files.makehumancommunity.org, downloaded 2026-12-03). Each .mhmat read 2026-12-03: "This asset was explicitly released as CC0 in september 2020." | The cast's own heads (oversight: doll faces) |
+| Cine-tier head maps `public/characters/rb/<head>_{c,n,o}.1024.ktx2` (+ `.json` sidecars) for lead_teddy, lead_nick, lead_delphine and the nine ICT cast heads in cutscenes | Same as each source head (Rocketbox MIT for lead_teddy/lead_nick; ICT-FaceKit synthesised identities with MakeHuman CC0 skin detail for the rest) | Re-encodes of the committed `_c/_n/_o.webp` maps (tools/textures/ktx2.ts, tier 1024; the ICT `_o` maps through tools/characters/cine-omaps.ts, alpha 255 outside the card triangles), 2026-12-17 | Cutscene cast on Low (cine LOD, board 153) |
 
 ## Interiors: surface textures (tools/interiors/fetchTextures.ts)
 
@@ -232,6 +257,7 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | tile_subway_white | Tiles136A | https://ambientcg.com/a/Tiles136A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/tile_subway_white/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | tile_hex_mosaic | Tiles071 | https://ambientcg.com/a/Tiles071 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/tile_hex_mosaic/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | terrazzo | Terrazzo011 | https://ambientcg.com/a/Terrazzo011 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/terrazzo/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| terrazzo_lobby | Terrazzo019M | https://ambientcg.com/a/Terrazzo019M | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-16 | public/textures/interiors/terrazzo_lobby/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | linoleum | linoleum_brown | https://polyhaven.com/a/linoleum_brown | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/textures/interiors/linoleum/ | Rob Tuytel (Poly Haven) (no attribution required) |
 | wood_planks_worn | Planks012 | https://ambientcg.com/a/Planks012 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_planks_worn/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | wood_planks_good | Planks035A | https://ambientcg.com/a/Planks035A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_planks_good/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
@@ -275,5 +301,39 @@ first:
 
 `public/vehicles/ktx2/coat.{512,1024}.ktx2` is our generated coat-grain map (hair strokes), encoded with the engine's
 `tools/textures/ktx2.ts` (UASTC data). No licence applies.
-| MakeHuman system hair `afro01, bob01, bob02, braid01, long01, ponytail01, short01-04` (public/characters/rbh) | CC0 1.0 | makehuman_system_assets_cc0.zip (files.makehumancommunity.org, downloaded 2026-12-03), hair/*: each .mhclo header read 2026-12-09: "This asset was explicitly released as CC0 in september 2020"; textures resized to 1024² RGBA by tools/characters/build-mh-hair.ts | Authored card hair for the cast with baked heads (oversight boards 99-101: procedural cards read as straw/cut paper) |
+| MakeHuman system hair `afro01, bob01, bob02, braid01, long01, ponytail01, short01-04` (public/characters/rbh) | CC0 1.0 | makehuman_system_assets_cc0.zip (files.makehumancommunity.org, downloaded 2026-12-03), hair/*: each .mhclo header read 2026-12-09: "This asset was explicitly released as CC0 in september 2020"; textures resized to 1024² RGBA by tools/characters/build-mh-hair.ts | Authored card hair for the cast with baked heads (oversight boards 99-101: procedural cards read as straw/cut paper), and since board 135 for near NPCs with generated heads at LOD 0-1. Derived files: `<id>_c.{512,1024,2048}.ktx2` (ETC1S with alpha, tools/textures/ktx2.ts) from the same CC0 masters, 2026-12-16 |
 | Hair clump card texture `public/characters/hair_clumps.png` | CC0 1.0 (our own work) | Generated by tools/characters/hair_clumps.py (numpy/PIL, seeded); no source image | Layered clump cards for card hair (`?clumps`, board 111 work) |
+
+## Interiors: Ultra-tier surface textures (tools/interiors/fetchTextures.ts --set ultra)
+
+| Key | Asset | Source | Licence | Checked | Files | Authors / attribution |
+|---|---|---|---|---|---|---|
+| marble_veined | Marble012 | https://ambientcg.com/a/Marble012 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/marble_veined/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| marble_beige | Marble014 | https://ambientcg.com/a/Marble014 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/marble_beige/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| wallpaper_base | Wallpaper001A | https://ambientcg.com/a/Wallpaper001A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/wallpaper_base/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| metal_brass | Metal048B | https://ambientcg.com/a/Metal048B | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/metal_brass/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| metal_chrome | Metal049A | https://ambientcg.com/a/Metal049A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/metal_chrome/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| enamel_paint | beige_wall_001 | https://polyhaven.com/a/beige_wall_001 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/textures/interiors/enamel_paint/ | Dimitrios Savva, Rico Cilliers (Poly Haven) (no attribution required) |
+| vinyl_shiny | Leather024 | https://ambientcg.com/a/Leather024 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/vinyl_shiny/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| tile_quarry | Tiles139 | https://ambientcg.com/a/Tiles139 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/tile_quarry/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| Men's shirt with tie, tucked: `elvs_male_shirt_tie_tucked1` by Elvaerwyn, MakeHuman community repository nid 1799 (http://www.makehumancommunity.org, asset metadata https://files.makehumancommunity.org/sites/default/files/assets.json), in the patrol uniform kit `mh_uniform_patrol` with Toigo's (MRT, CC0) suit trousers | CC BY, version unstated (.mhclo header "# license CC_by"; repository metadata "CC-BY"); accepted for this asset only by oversight 2026-12-10 under the user's policy (CC0, or CC-BY with credit, no NC). Allowlisted by file hash in tools/characters/build-mh-garments.ts (sha256 3dd4b9f0c132435bc3431efb89c844030a538e8c2f06ef6ff575ef7d420a68dc); not a general unversioned-CC-BY path | Modified: refitted to our bodies, recoloured per uniform (shirt, trousers, tie), merged with the trousers into one kit, simplified for the crowd LODs. Attribution in public/characters/rbg/CREDITS-MakeHuman.md (credit, link, changes indicated, no endorsement implied: CC BY 3.0 and 4.0 terms) | `mh_uniform_patrol` (police and guards, men) |
+| Cine-tier head maps `public/characters/rb/<head>_{c,n,o}.1024.ktx2` (+ `.json` sidecars) for lead_teddy, lead_nick, lead_delphine and the nine ICT cast heads in cutscenes | Same as each source head (Rocketbox MIT for lead_teddy/lead_nick; ICT-FaceKit synthesised identities with MakeHuman CC0 skin detail for the rest) | Re-encodes of the committed `_c/_n/_o.webp` maps (tools/textures/ktx2.ts, tier 1024; the ICT `_o` maps through tools/characters/cine-omaps.ts, alpha 255 outside the card triangles), 2026-12-17 | Cutscene cast on Low (cine LOD, board 153) |
+
+## Interiors: magazine cover photographs (public/textures/interiors/covers)
+
+Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped and downsized for the cigar store magazine covers (artCards paper cards). Checked 2026-12-10. No attribution required.
+
+| File | Source |
+|---|---|
+| c0.jpg | https://polyhaven.com/a/aarfontein_sunrise |
+| c1.jpg | https://polyhaven.com/a/autumn_field |
+| c2.jpg | https://polyhaven.com/a/approaching_storm |
+| c3.jpg | https://polyhaven.com/a/autumn_forest_04 |
+| c4.jpg | https://polyhaven.com/a/aristea_wreck |
+| c5.jpg | https://polyhaven.com/a/arboretum |
+| c6.jpg | https://polyhaven.com/a/aviation_museum |
+| c7.jpg | https://polyhaven.com/a/aarfontein_dusk |
+| Head map KTX2 quality tiers `public/characters/rb/<head>_{c,n,o}.{512,1024,2048}.ktx2` (+ `.json` sidecars) for the 39 heads with 2048 masters (the ICT cast, lead_delphine, the ICT Teddy/Nick variants) | Same as each source head (ICT-FaceKit synthesised identities with MakeHuman CC0 skin detail; MIT/CC0) | Re-encodes of the committed `_c/_n/_o.webp` maps by tools/characters/head-ktx2.ts (tools/textures/ktx2.ts; packed `_o` with alpha 255 outside the card triangles), 2026-12-17 | Loaded by quality tier instead of the WebP masters (9.4 texture blocker) |
+
+### Clothes cut and draped here (tools/characters/drape)
+`mh_teddy_khaki`: the shirt, collar, buttons and belt are our own flat pattern hung on Teddy's body by our own cloth solver; no outside asset in them. Its trousers are Toigo's (`toigo_male_suit_tie_and_jacket`, CC0). `mh_nick_navy`: the coat, its lapels, collar, pockets and buttons and the shirt cuffs are ours in the same way; shirt front, tie and trousers are Toigo's (`toigo_male_suit_3`, CC0). Tools used offline only, none of them shipped: numpy, scipy, numba (BSD), Pillow (HPND), Blender's `bpy` package for ray casting (GPL; a tool, its output is ours).

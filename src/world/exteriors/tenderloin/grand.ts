@@ -7,7 +7,7 @@
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { roofOf, shadowOf, tower, type P2 } from './roofs';
+import { roofOf, shadowOf, tower, withFar, type P2 } from './roofs';
 import { drawSign, line } from './signs';
 
 const E1: P2 = [-195.24, -656.61], N0: P2 = [-230.42, -656.41], W0: P2 = [-231.31, -655.2], W1: P2 = [-220.32, -626.84], S1: P2 = [-206.87, -626.92], S2: P2 = [-206.89, -629.15], S3: P2 = [-195.17, -629.21];
@@ -64,7 +64,7 @@ function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   k.resetState(); roofOf(k, RING.map(([x, z]) => [-211 + (x + 211) * 0.88, -642 + (z + 642) * 0.88]), oy + TOP - 0.4);
 }
 const none = { floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[] };
-const parts: BuildingSpec = { ...none, id: 'tl_grand_top', name: 'Old Grand Hotel, towers', address: '1232 Broadway', gameId: 3743, bbox: BOX, seat: SEAT, roofH: TOP, tint: TINT, build: extras, proxy: shadowOf(extras) };
+const parts: BuildingSpec = { ...none, id: 'tl_grand_top', name: 'Old Grand Hotel, towers', address: '1232 Broadway', gameId: 3743, bbox: BOX, seat: SEAT, roofH: TOP, tint: TINT, build: withFar(extras), ownFar: true, proxy: shadowOf(extras) };
 /** the loft on the lot's east end, taller than the hotel: its blank west wall stands over the hotel's roof */
 const LA: P2 = [-180.14, -657.41], LB: P2 = [-195.24, -657.33], LC: P2 = [-195.24, -629.6], LD: P2 = [-179.9, -629.6], LOFT_H = 44;
 const loft: BuildingSpec = {

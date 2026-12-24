@@ -7,6 +7,7 @@ export type ThumbAngle = 'side' | 'three-quarter';
 export interface ThumbOptions { width?: number; height?: number; variant?: number; quality?: Quality }
 
 const cache = new Map<string, Promise<ImageBitmap>>();
+let queue: Promise<unknown> = Promise.resolve();
 
 /**
  * Studio render of a vehicle for the UI (Cars screen, used-car lot, Switch): transparent
@@ -23,7 +24,9 @@ export function renderThumbnail(renderer: THREE.WebGPURenderer, modelId: string,
   const key = `${modelId}|${paint ?? 'v' + variant}|${angle}|${w}x${h}`;
   let p = cache.get(key);
   if (!p) {
-    p = render(renderer, modelId, paint, angle, w, h, variant, opts.quality ?? 'high');
+    // one at a time: each render borrows the shared renderer (see render())
+    p = queue.catch(() => undefined).then(() => render(renderer, modelId, paint, angle, w, h, variant, opts.quality ?? 'high'));
+    queue = p;
     cache.set(key, p);
     p.catch(() => cache.delete(key));
   }
@@ -86,15 +89,22 @@ async function render(renderer: THREE.WebGPURenderer, modelId: string, paint: nu
   cam.lookAt(centre);
   cam.updateMatrixWorld();
 
-  // ---- render off-screen with a transparent clear, read back, flip
+  // ---- render off-screen with a transparent clear, read back, flip. The shared renderer is on the thumbnail's
+  // target only for the synchronous draw: it is restored before any await, or the game's frames rendered into the
+  // thumbnail target while the readback was pending (UI's 9.3 black world, engine's itemThumb report)
   const rt = new THREE.RenderTarget(w, h, { samples: 4, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace });
-  const prevTarget = renderer.getRenderTarget();
-  const prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
   try {
-    renderer.setRenderTarget(rt);
-    renderer.setClearColor(0x000000, 0);
-    renderer.clear();
-    renderer.render(scene, cam);
+    const prevTarget = renderer.getRenderTarget();
+    const prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
+    try {
+      renderer.setRenderTarget(rt);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(scene, cam);
+    } finally {
+      renderer.setRenderTarget(prevTarget);
+      renderer.setClearColor(prevClear, prevAlpha);
+    }
     const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, w, h)) as Uint8Array;
     const img = new ImageData(w, h);
     const row = w * 4;
@@ -103,8 +113,6 @@ async function render(renderer: THREE.WebGPURenderer, modelId: string, paint: nu
     for (let y = 0; y < h; y++) img.data.set(px.subarray((flip ? h - 1 - y : y) * row, (flip ? h - 1 - y : y) * row + row), y * row);
     return await createImageBitmap(img);
   } finally {
-    renderer.setRenderTarget(prevTarget);
-    renderer.setClearColor(prevClear, prevAlpha);
     rt.dispose();
     mats.dispose();
     scene.environment?.dispose();

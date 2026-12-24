@@ -60,6 +60,9 @@ async function readGlb(url: string): Promise<THREE.Object3D> {
     if (pbr.metallicRoughnessTexture) mat.metalnessMap = mat.roughnessMap = await texture(pbr.metallicRoughnessTexture.index, false);
     if (m.normalTexture) { mat.normalMap = await texture(m.normalTexture.index, false); if (m.normalTexture.scale) mat.normalScale.setScalar(m.normalTexture.scale); }
     if (m.occlusionTexture) mat.aoMap = await texture(m.occlusionTexture.index, false);
+    // indoors the scene environment is the outdoor sky (a warm dusk dome in the gallery and the city): metal props mirrored it
+    // and read hot pink (oversight mad_v2). Keep a trace of it for sheen; the room's light comes from the bake/probes
+    mat.envMapIntensity = 0.12;
     mat.side = m.doubleSided ? THREE.DoubleSide : THREE.FrontSide;
     if (m.alphaMode === 'MASK') { mat.alphaTest = m.alphaCutoff ?? 0.5; } else if (m.alphaMode === 'BLEND') mat.transparent = true;
     mat.name = m.name ?? ''; return mat;
@@ -96,7 +99,7 @@ function load(base: string, key: string) {
   let p = cache.get(key);
   if (!p) {
     const e = M[key];
-    p = e ? readGlb(base + e.file).then((scene) => { scene.traverse((o) => { o.userData.shared = true; const me = o as THREE.Mesh; if (me.isMesh) { me.castShadow = true; me.receiveShadow = true; } }); return scene; }).catch((err) => { console.warn('interiors: model', key, err); return null; }) : Promise.resolve(null);
+    p = e ? readGlb(base + e.file).then((scene) => { scene.traverse((o) => { o.userData.shared = true; const me = o as THREE.Mesh; if (me.isMesh) { me.castShadow = false; me.receiveShadow = false; }   /* baked-lit rooms: no shadow-pass draws for props (perf 9.4 gate: ShadowMaterial setups while outdoors) */ }); return scene; }).catch((err) => { console.warn('interiors: model', key, err); return null; }) : Promise.resolve(null);
     cache.set(key, p);
   }
   return p;
@@ -116,14 +119,14 @@ export async function placeModels(base: string, built: BuiltInterior, cellMeshes
     const key = list[0].key, src = await load(base, key), parent = cellMeshes[list[0].cell];
     if (!src || !parent) return;
     const place = (o: THREE.Object3D, m: ModelOut) => { o.position.set(m.x, m.y, m.z); o.rotation.set(0, m.yaw + (YAW_OFFSET[key] ?? 0), 0); o.scale.setScalar(m.s ?? 1); };
-    if (list.length === 1) { const o = src.clone(true); o.userData.shared = true; place(o, list[0]); parent.add(o); return; }
+    if (list.length === 1) { const o = src.clone(true); o.userData.shared = true; o.userData.prop = true; place(o, list[0]); parent.add(o); return; }
     src.updateMatrixWorld(true);
     const rootInv = new THREE.Matrix4().copy(src.matrixWorld).invert();
     src.traverse((node) => {
       const mesh = node as THREE.Mesh; if (!mesh.isMesh) return;
       const local = new THREE.Matrix4().multiplyMatrices(rootInv, mesh.matrixWorld);    // sub-mesh relative to the model root
       const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length);
-      inst.userData.shared = true; inst.name = `props_${key}`;
+      inst.userData.shared = true; inst.userData.prop = true; inst.name = `props_${key}`;
       list.forEach((m, i) => { place(tmp, m); tmp.updateMatrix(); inst.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(tmp.matrix, local)); });
       inst.instanceMatrix.needsUpdate = true; inst.computeBoundingSphere();
       parent.add(inst);

@@ -297,7 +297,8 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "neckSubdiv": 2
  },
  "cast_mi_sook_baek": {
   "c": [
@@ -362,7 +363,8 @@
    "naso": 1.0,
    "undereye": 1.0,
    "jaw": 1.0
-  }
+  },
+  "neckSubdiv": 2
  },
  "cast_mei_lin_chow": {
   "c": [
@@ -424,7 +426,8 @@
    "bridge": 1.3,
    "midface": 1.1,
    "cheek": 0.9
-  }
+  },
+  "neckSubdiv": 2
  },
  "cast_albertine_cho": {
   "c": [
@@ -486,7 +489,8 @@
    "bridge": 0.8,
    "midface": 0.5,
    "cheek": 0.6
-  }
+  },
+  "neckSubdiv": 2
  },
  "cast_odessa_pruitt": {
   "c": [
@@ -541,7 +545,8 @@
    "sigma": 6,
    "strength": 1.15
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "neckSubdiv": 2
  },
  "cast_carl_mayhew": {
   "c": [
@@ -596,6 +601,1621 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "baked and NOT shipped (2026-12-03): the ICT neck stitch flares at his jaw (board 95); ship once the cast ICT neck is fixed"
+  "status": "cast identity v2, shipped on board 137 (the ICT neck stitch was since reworked; checked at his jaw)",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_howard_lisle": {
+  "c": [
+   -1.4,
+   0.05,
+   0.53,
+   -1.3,
+   0.33,
+   -0.33,
+   0.94,
+   -0.82,
+   0.27,
+   -0.44,
+   0.77,
+   0.12,
+   1.17,
+   0.55,
+   1.23,
+   0.14,
+   0.09,
+   -1.39,
+   -0.9,
+   -0.23
+  ],
+  "tone": "#e8cdb5",
+  "iris": "#4a5a6a",
+  "brow": "#8a8680",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_ruth_calloway": {
+  "c": [
+   1.55,
+   -1.12,
+   0.47,
+   -0.41,
+   -0.86,
+   0.58,
+   -0.06,
+   0.65,
+   -1.43,
+   -0.97,
+   -1.58,
+   -0.85,
+   1.52,
+   1.1,
+   0.19,
+   0.57,
+   -1.19,
+   0.0,
+   -0.34,
+   -0.73
+  ],
+  "tone": "#8d5a3b",
+  "iris": "#2a1a10",
+  "brow": "#130f0d",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_african_female.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_african_female/middleage_darkskinned_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_augie_lomax": {
+  "c": [
+   -1.9,
+   -0.28,
+   0.94,
+   2.0,
+   2.0,
+   0.11,
+   1.69,
+   -1.03,
+   -0.62,
+   -0.28,
+   -2.44,
+   -0.53,
+   0.23,
+   -0.12,
+   1.32,
+   -0.24,
+   -0.5,
+   2.31,
+   -1.25,
+   -1.87
+  ],
+  "tone": "#d8b596",
+  "iris": "#3a2818",
+  "brow": "#6a6a6a",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_eleni_varelas": {
+  "c": [
+   1.48,
+   -0.5,
+   1.43,
+   -0.76,
+   -0.19,
+   -0.34,
+   -0.59,
+   -0.47,
+   -0.36,
+   -1.08,
+   1.06,
+   -2.06,
+   -0.32,
+   0.35,
+   0.75,
+   -0.38,
+   0.45,
+   1.23,
+   1.27,
+   -1.7
+  ],
+  "tone": "#d2b190",
+  "iris": "#3a2818",
+  "brow": "#201b18",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_female.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_female/middleage_lightskinned_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 2 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_jung_ho_baek": {
+  "c": [
+   1.64,
+   1.95,
+   0.42,
+   -1.01,
+   0.58,
+   0.6,
+   0.03,
+   -0.39,
+   -0.12,
+   -2.27,
+   -2.27,
+   0.49,
+   0.01,
+   0.01,
+   1.13,
+   0.63,
+   -0.38,
+   0.89,
+   0.49,
+   1.49
+  ],
+  "tone": "#d8b48e",
+  "iris": "#2a1a10",
+  "brow": "#0d0d0d",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_asian_female.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_asian_female/middleage_asian_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "sculpt": {
+   "lid": 1,
+   "fold": 0.9,
+   "bridge": 0.8,
+   "midface": 0.6,
+   "cheek": 1.0,
+   "naso": 1.0,
+   "undereye": 1.0,
+   "jaw": 1.0
+  },
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_walter_hollis": {
+  "c": [
+   -2.16,
+   -0.75,
+   1.81,
+   -0.55,
+   0.67,
+   -0.79,
+   1.41,
+   0.37,
+   -0.6,
+   0.15,
+   0.53,
+   0.51,
+   -0.46,
+   -0.61,
+   1.15,
+   -0.36,
+   -0.44,
+   0.79,
+   0.4,
+   0.48
+  ],
+  "tone": "#5e402f",
+  "iris": "#2a1a10",
+  "brow": "#8a8680",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/old_african_female.png",
+   "source": "MakeHuman system assets (CC0), skins/old_african_female/old_darkskinned_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_bernard_ostrow": {
+  "c": [
+   -1.81,
+   0.67,
+   1.78,
+   1.93,
+   0.38,
+   1.0,
+   -1.66,
+   0.58,
+   -0.63,
+   -0.97,
+   -0.69,
+   -0.71,
+   -0.89,
+   -0.24,
+   -2.77,
+   1.04,
+   -0.79,
+   -0.74,
+   0.02,
+   0.51
+  ],
+  "tone": "#ebcdb8",
+  "iris": "#3a2818",
+  "brow": "#8a8680",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_gus_wilkie": {
+  "c": [
+   -2.36,
+   -1.3,
+   1.07,
+   1.39,
+   -0.28,
+   -0.26,
+   -0.15,
+   -0.16,
+   -1.23,
+   -0.92,
+   0.19,
+   0.87,
+   -0.68,
+   0.67,
+   -0.32,
+   0.6,
+   -0.42,
+   -1.56,
+   1.7,
+   0.36
+  ],
+  "tone": "#ddb397",
+  "iris": "#3a2818",
+  "brow": "#6a6763",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_pat_kearney": {
+  "c": [
+   -2.05,
+   -2.09,
+   0.96,
+   1.63,
+   1.84,
+   -0.32,
+   0.65,
+   0.08,
+   0.77,
+   -2.1,
+   -0.67,
+   0.48,
+   1.12,
+   1.36,
+   0.01,
+   -0.52,
+   0.43,
+   -0.6,
+   -0.91,
+   -0.16
+  ],
+  "tone": "#e3b49a",
+  "iris": "#4a5a6a",
+  "brow": "#696663",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_jimmy_brannock": {
+  "c": [
+   -1.87,
+   -0.88,
+   -0.33,
+   1.29,
+   -1.08,
+   0.09,
+   -1.51,
+   0.48,
+   1.2,
+   -0.84,
+   0.7,
+   -1.34,
+   -2.04,
+   1.65,
+   0.74,
+   -0.23,
+   0.21,
+   -1.43,
+   -0.49,
+   -1.02
+  ],
+  "tone": "#e2b193",
+  "iris": "#3a2818",
+  "brow": "#432e20",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/young_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_sam_feld": {
+  "c": [
+   -2.02,
+   0.68,
+   1.9,
+   -1.09,
+   -0.78,
+   0.31,
+   1.16,
+   -0.31,
+   -2.72,
+   -1.0,
+   1.62,
+   0.22,
+   -1.31,
+   -2.07,
+   0.87,
+   -1.14,
+   0.4,
+   -0.95,
+   -0.29,
+   -0.63
+  ],
+  "tone": "#e2c4aa",
+  "iris": "#3a2818",
+  "brow": "#736f6a",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_lonnie_gage": {
+  "c": [
+   -1.64,
+   -1.79,
+   2.22,
+   -1.22,
+   1.53,
+   1.26,
+   -0.95,
+   1.92,
+   -1.45,
+   -0.78,
+   -1.16,
+   -0.47,
+   1.8,
+   -0.49,
+   0.72,
+   -1.73,
+   -2.14,
+   -0.2,
+   -1.46,
+   1.29
+  ],
+  "tone": "#e6c9b3",
+  "iris": "#4a5a6a",
+  "brow": "#1f1815",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/young_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 2 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye; re-picked C (board 146, oversight)",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_rita_haines": {
+  "c": [
+   2.08,
+   -0.34,
+   0.59,
+   2.37,
+   -0.17,
+   -0.74,
+   -1.96,
+   0.42,
+   1.57,
+   0.44,
+   -1.89,
+   -0.69,
+   0.27,
+   -0.98,
+   -1.55,
+   -2.62,
+   -1.4,
+   1.31,
+   3.24,
+   0.42
+  ],
+  "tone": "#624131",
+  "iris": "#2a1a10",
+  "brow": "#0d0a09",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_african_female.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_african_female/middleage_darkskinned_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_claudette_bijou": {
+  "c": [
+   1.31,
+   -0.86,
+   1.83,
+   -0.25,
+   3.49,
+   3.44,
+   -1.85,
+   0.13,
+   1.59,
+   -0.13,
+   0.4,
+   -0.07,
+   0.97,
+   0.67,
+   0.09,
+   0.04,
+   -0.38,
+   0.64,
+   -0.69,
+   -1.44
+  ],
+  "tone": "#4e3327",
+  "iris": "#2a1a10",
+  "brow": "#0d0a09",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/young_african_female.png",
+   "source": "MakeHuman system assets (CC0), skins/young_african_female/young_darkskinned_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye; re-picked D (board 146, oversight)",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_nora_finch": {
+  "c": [
+   1.2,
+   -0.35,
+   -0.16,
+   -0.74,
+   -1.33,
+   -1.07,
+   -0.39,
+   -1.42,
+   0.96,
+   0.45,
+   -0.55,
+   -1.53,
+   1.0,
+   1.27,
+   1.53,
+   0.33,
+   0.9,
+   -0.09,
+   1.07,
+   -1.87
+  ],
+  "tone": "#edcfb8",
+  "iris": "#5a4a30",
+  "brow": "#754328",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_female.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_female/middleage_lightskinned_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_ricky_vail": {
+  "c": [
+   -1.99,
+   -0.13,
+   -0.3,
+   -0.69,
+   1.01,
+   0.6,
+   1.58,
+   0.01,
+   1.15,
+   0.52,
+   2.07,
+   -0.5,
+   0.14,
+   -0.22,
+   -0.25,
+   -0.87,
+   1.08,
+   1.46,
+   1.25,
+   1.11
+  ],
+  "tone": "#e8cdb8",
+  "iris": "#3a2818",
+  "brow": "#7e6a4b",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/young_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_gordon_whitlock": {
+  "c": [
+   -1.79,
+   -0.37,
+   0.71,
+   -0.24,
+   -0.18,
+   1.13,
+   -1.37,
+   -1.45,
+   1.0,
+   -1.14,
+   -0.52,
+   -1.76,
+   1.84,
+   -1.75,
+   -0.4,
+   1.52,
+   -0.4,
+   -0.05,
+   -1.33,
+   -0.59
+  ],
+  "tone": "#e3bc9e",
+  "iris": "#4a5a6a",
+  "brow": "#8a8680",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_harold_cho": {
+  "c": [
+   -2.12,
+   -0.34,
+   -0.09,
+   -1.09,
+   -1.33,
+   -2.37,
+   1.63,
+   -2.55,
+   -1.04,
+   -1.14,
+   1.31,
+   0.37,
+   1.47,
+   1.4,
+   -0.18,
+   1.31,
+   0.51,
+   1.17,
+   0.19,
+   0.08
+  ],
+  "tone": "#d2ac86",
+  "iris": "#2a1a10",
+  "brow": "#13100f",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_asian_female.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_asian_female/middleage_asian_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "sculpt": {
+   "lid": 0.8,
+   "fold": 0.7,
+   "bridge": 0.7,
+   "midface": 0.5,
+   "cheek": 0.7
+  },
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_pier17_detective": {
+  "c": [
+   -1.83,
+   0.58,
+   0.17,
+   0.61,
+   0.43,
+   -0.8,
+   1.09,
+   2.72,
+   -0.9,
+   -1.03,
+   0.99,
+   -0.27,
+   0.07,
+   -0.25,
+   2.36,
+   -0.02,
+   -0.18,
+   -0.57,
+   -1.02,
+   2.38
+  ],
+  "tone": "#e0bfa4",
+  "iris": "#3a2818",
+  "brow": "#201a16",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_lou_ferraro": {
+  "c": [
+   -2.51,
+   -0.47,
+   1.16,
+   1.24,
+   -0.3,
+   0.1,
+   -0.36,
+   0.01,
+   0.76,
+   -0.24,
+   -1.49,
+   0.28,
+   -1.4,
+   0.49,
+   0.82,
+   0.48,
+   0.12,
+   0.28,
+   1.1,
+   -0.92
+  ],
+  "tone": "#d8bc9e",
+  "iris": "#3a2818",
+  "brow": "#736f6a",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 2 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_myrna_pelletier": {
+  "c": [
+   0.91,
+   -0.04,
+   1.31,
+   -1.06,
+   1.58,
+   -0.82,
+   0.7,
+   -0.21,
+   2.74,
+   0.19,
+   1.14,
+   -1.53,
+   0.84,
+   -0.22,
+   -0.41,
+   0.13,
+   -0.27,
+   -0.35,
+   -0.67,
+   -0.31
+  ],
+  "tone": "#efd3be",
+  "iris": "#3a2818",
+  "brow": "#8a8680",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/old_caucasian_female.png",
+   "source": "MakeHuman system assets (CC0), skins/old_caucasian_female/old_lightskinned_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.15
+  },
+  "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_marty_fence": {
+  "c": [
+   -1.68,
+   -0.21,
+   0.78,
+   0.51,
+   -0.76,
+   -1.01,
+   -1.02,
+   -2.32,
+   0.58,
+   -0.48,
+   -0.62,
+   0.95,
+   1.17,
+   0.4,
+   1.68,
+   0.72,
+   -0.54,
+   -0.95,
+   -0.93,
+   -1.6
+  ],
+  "tone": "#ddbb9a",
+  "iris": "#3a2818",
+  "brow": "#372f2a",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_janos_tibor": {
+  "c": [
+   -2.25,
+   1.58,
+   1.87,
+   0.89,
+   2.18,
+   1.28,
+   -0.44,
+   0.77,
+   -1.62,
+   0.99,
+   -1.31,
+   -0.1,
+   0.91,
+   0.25,
+   -0.7,
+   1.12,
+   -0.05,
+   -0.46,
+   -0.97,
+   1.38
+  ],
+  "tone": "#e2b89a",
+  "iris": "#4a5a6a",
+  "brow": "#6a6662",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_augustus_kitt": {
+  "c": [
+   -2.53,
+   -1.12,
+   1.41,
+   1.53,
+   -1.58,
+   -0.36,
+   0.01,
+   1.27,
+   2.53,
+   0.78,
+   0.32,
+   -0.22,
+   0.65,
+   -1.47,
+   -0.03,
+   -0.4,
+   -2.98,
+   1.21,
+   -0.59,
+   0.64
+  ],
+  "tone": "#e0b596",
+  "iris": "#3a2818",
+  "brow": "#67635f",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 0.85
+  },
+  "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_ezekiel_barber": {
+  "c": [
+   -2.12,
+   0.5,
+   2.25,
+   0.47,
+   0.36,
+   1.4,
+   1.11,
+   0.77,
+   1.01,
+   -0.98,
+   -1.29,
+   -0.46,
+   -0.04,
+   -0.5,
+   0.52,
+   -0.41,
+   0.9,
+   -0.11,
+   -0.89,
+   0.89
+  ],
+  "tone": "#523829",
+  "iris": "#2a1a10",
+  "brow": "#8a8680",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/old_african_female.png",
+   "source": "MakeHuman system assets (CC0), skins/old_african_female/old_darkskinned_female_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_otto_krause": {
+  "c": [
+   -2.12,
+   0.07,
+   1.65,
+   1.5,
+   -0.4,
+   1.16,
+   -0.07,
+   -0.64,
+   -0.53,
+   0.96,
+   1.11,
+   -0.9,
+   -0.38,
+   0.41,
+   1.07,
+   0.23,
+   0.26,
+   0.39,
+   3.19,
+   0.67
+  ],
+  "tone": "#eac6ae",
+  "iris": "#4a5a6a",
+  "brow": "#8a8680",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_ignatz_hallisey": {
+  "c": [
+   -1.6,
+   0.65,
+   2.02,
+   -1.33,
+   0.68,
+   1.14,
+   0.89,
+   -0.99,
+   1.4,
+   0.43,
+   1.26,
+   0.34,
+   -2.21,
+   1.56,
+   0.0,
+   -0.44,
+   -0.28,
+   -0.17,
+   -0.91,
+   -0.01
+  ],
+  "tone": "#e6bfa3",
+  "iris": "#4a5a6a",
+  "brow": "#8a8680",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 2 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
+ },
+ "cast_walter_feeney": {
+  "c": [
+   -1.74,
+   -1.27,
+   1.76,
+   -1.22,
+   0.98,
+   -1.28,
+   1.78,
+   0.06,
+   1.77,
+   1.4,
+   0.24,
+   1.0,
+   -0.32,
+   -0.18,
+   -2.25,
+   -0.37,
+   1.12,
+   -0.62,
+   0.63,
+   2.64
+  ],
+  "tone": "#ebcdb6",
+  "iris": "#4a5a6a",
+  "brow": "#73706b",
+  "detail": {
+   "png": "data/raw/characters/mh_skins/middleage_caucasian_male.png",
+   "source": "MakeHuman system assets (CC0), skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png",
+   "crop": [
+    1540,
+    780,
+    440,
+    520
+   ],
+   "rotate": -90,
+   "eyes": [
+    [
+     172,
+     176
+    ],
+    [
+     312,
+     176
+    ]
+   ],
+   "mouth": [
+    245,
+    318
+   ],
+   "sigma": 6,
+   "strength": 1.0
+  },
+  "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  }
 }

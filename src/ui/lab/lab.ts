@@ -85,7 +85,7 @@ async function main() {
     if (outcome === 'receipt') host.emit('receipt', { shop: 'shop.chock_nerves', shopName: 'Chock Full o\' Nerves', lines: [{ name: 'Coffee, regular', qty: 1, cents: 20 }, { name: 'Cruller', qty: 2, cents: 30 }, { name: 'Evening Dispatch', qty: 1, cents: 15 }], total: 65, day: 1, minutes: 8 * 60 + 14 });
     else if (outcome === 'custody') {
       host.custodyState = { lead, precinct: 'pct.midtown_south', fine: 5000, priors: 1, options: [
-        { how: 'desk', cents: 7500, hours: 1, propertyBack: true, affordable: true, chance: 0.55, note: 'An envelope for the desk sergeant. If he won\'t take it, you keep the money.' },
+        { how: 'desk', cents: 7500, hours: 1, propertyBack: true, affordable: q.get('desk') !== '0', chance: 0.55, note: 'An envelope for the desk sergeant. If he won\'t take it, you keep the money.' },
         { how: 'lawyer', cents: 20000, hours: 4, propertyBack: true, affordable: false, note: 'A lawyer from the payphone: the fee and the fine. Your property comes back with you.' },
         { how: 'bail', cents: 5000, hours: 3, propertyBack: false, affordable: true, by: ['char.delphine_moore'], note: 'Someone comes down with the bail. The property clerk keeps what he took.' },
         { how: 'night', cents: 3820, hours: 9, propertyBack: false, affordable: true, note: 'A night in the tank, out at 7 AM. The judge takes the fine from your pockets.' },
@@ -116,7 +116,7 @@ async function main() {
   // ?cart=1 (a hot-dog cart; =closed / =refuses / =regular for the other states)
   const cart = q.get('cart');
   if (cart) setTimeout(() => host.emit('vendorMenu', { vendor: 'v1', kind: 'hot_dog', open: cart !== 'closed', refuses: cart === 'refuses', regular: cart === 'regular',
-    goods: [{ id: 'hot_dog.frank', name: 'Frank, mustard and onions', cents: 35 }, { id: 'hot_dog.knish', name: 'Potato knish', cents: 40, listCents: 50, perk: cart === 'regular' }, { id: 'hot_dog.soda', name: 'Cel-Ray soda', cents: 25 }, { id: 'hot_dog.two', name: 'Two franks and a soda', cents: 9500 }] }), 400);
+    goods: [{ id: 'hot_dog.frank', name: 'Frank, mustard and onions', cents: 35 }, { id: 'hot_dog.knish', name: 'Potato knish', cents: 40, listCents: 50, perk: cart === 'regular' }, { id: 'hot_dog.soda', name: 'Celery soda', cents: 25 }, { id: 'hot_dog.two', name: 'Two franks and a soda', cents: 9500 /* deliberately unaffordable: the short row */ }] }), 400);
   const mEnd = q.get('mission');
   if (mEnd) setTimeout(() => host.emit('missionEnd', mEnd === 'fail'
     ? { result: 'failed', title: 'Walk with Me', reason: 'Mayhew got into a cab without you.' }

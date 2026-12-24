@@ -15,9 +15,11 @@ export type SetbackWall = [number, number, number, number, number, number, 0 | 1
 export interface SetbackData { id: number; walls: SetbackWall[]; /** flat roofs, [height, x, z, x, z …] */ roofs: number[][]; /** the whole outline */ ring: number[]; h: number }
 export interface SetbackStyle {
   wall?: MatKey; tint?: BuildingSpec['tint'];
-  /** 0 paired sashes between unbroken piers, 1 broad loft windows, 2 paired and flat, 3 paired over an arcaded base, 4 narrow single windows */
-  manner?: 0 | 1 | 2 | 3 | 4;
+  /** 5 (asked for, never drawn by lot): three sashes a bay, dark metal spandrels between unbroken piers; 0 paired sashes between unbroken piers, 1 broad loft windows, 2 paired and flat, 3 paired over an arcaded base, 4 narrow single windows */
+  manner?: 0 | 1 | 2 | 3 | 4 | 5;
   bay?: number; shopH?: number; baseFloors?: number;
+  /** storey height, where a roof must lie at an exact level (a roof the player walks on) */
+  sto?: number;
   /** which of the brick tones (brickTint) */
   brick?: number;
 }
@@ -43,9 +45,10 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
   const st = 0.55 + rnd() * 0.42, warm = rnd() * 0.16, tint: BuildingSpec['tint'] = { limestone_smooth: [st, st * (1 - warm * 0.6), st * (1.02 - warm * 1.6)], // gray, cream or tan stone
     shopfront: ENAMEL[Math.floor(rnd() * ENAMEL.length)], paint: ([[0.2, 0.21, 0.215], [0.07, 0.11, 0.085], [0.13, 0.085, 0.06]] as V3[])[Math.floor(rnd() * 3)] };
   if (buff) tint.terracotta_buff = BUFFS[brick % BUFFS.length]; else tint.brick = brickTint(brick);
+  if (manner === 5) tint.paint = [0.062, 0.066, 0.066]; // near-black iron
   Object.assign(tint, style.tint);
 
-  const shopH = style.shopH ?? 5.0 + rnd() * 0.7, sto = 3.6 + rnd() * 0.25, bay = style.bay ?? [3.7, 3.5, 4.1, 3.9, 2.5][manner] + (rnd() - 0.5) * 0.4, base = style.baseFloors ?? 1 + Math.floor(rnd() * 3), CROWN = 1.1;
+  const shopH = style.shopH ?? 5.0 + rnd() * 0.7, sto = style.sto ?? 3.6 + rnd() * 0.25, bay = style.bay ?? [3.7, 3.5, 4.1, 3.9, 2.5, 4.5][manner] + (rnd() - 0.5) * 0.4, base = style.baseFloors ?? 1 + Math.floor(rnd() * 3), CROWN = 1.1;
   /** the storey line nearest a measured height (never under the third) */
   const n = (y: number) => Math.max(3, Math.round((y - CROWN - shopH) / sto)), line = (k: number) => shopH + k * sto, roofAt = (y: number) => line(n(y)) + CROWN;
   /** a wall's foot: a terrace of this building snaps with it; a neighbor's roof takes the storey line below */
@@ -61,6 +64,7 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
     if (manner === 1) Object.assign(f, { kind: 'single', w: w - 0.95, sill: 0.9, head: sto - 0.45 });
     if (manner === 4) Object.assign(f, { kind: 'single', w: Math.min(1.25, w - 0.9), sill: 0.75, head: sto - 0.75 });
     if (manner === 3 && k === base) Object.assign(f, { kind: 'arched', w: Math.min(2.3, w - 1.1), sill: 0.6, head: sto - 0.42 });
+    if (manner === 5) Object.assign(f, { kind: 'triple', w: Math.min(1.12, (w - 0.95 - 0.24) / 3), sill: 0.95, head: sto - 0.5, mat: stone ? STONE : top ? WALL : 'paint' });
     if (belt) f.courseAbove = 0.42;
     return f;
   };
@@ -81,7 +85,7 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
     });
     const small = to - from < 3 || !street;
     specs.push({ ...common, ...lift, id, floors, faces, lit: floors.map((_, i) => late[(ground ? 0 : from + 1) + i]), blades: ground && street && d.id % 3 === 0 ? [1] : [], cornice: { h: CROWN, proj: small ? 0.12 : manner === 1 ? 0.2 : 0.38, frieze: manner === 1 ? WALL : STONE, corbel: manner === 1 ? WALL : STONE, cap: STONE }, crown: 'corbel', roofH: line(to) + CROWN - (ground ? 0 : line(from)), reveal: 0.24,
-      ...(manner === 0 && street ? { piers: { fromFloor: ground ? 1 + base : 0, toFloor: Math.max(0, floors.length - 3), mat: WALL, w: 0.7, proj: 0.18 } } : {}) });
+      ...((manner === 0 || manner === 5) && street ? { piers: { fromFloor: ground ? 1 + base : 0, toFloor: Math.max(0, floors.length - 3), mat: WALL, w: manner === 5 ? 0.92 : 0.7, proj: manner === 5 ? 0.24 : 0.18 } } : {}) });
   }
   // terraces: tar inside a parapet
   const roofs = d.roofs.map((q) => { const p: P2[] = []; for (let i = 1; i < q.length; i += 2) p.push([q[i], q[i + 1]]); return { y: roofAt(q[0]) - 0.35, p }; });

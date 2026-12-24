@@ -20,8 +20,14 @@ import type { HeatView, ObjectiveView } from '../host/types';
 import { iconSprite, type IconName } from '../icons';
 import { loadAerial, drawAerial, onAerialTile, type AerialManifest } from './aerialTiles';
 import { PAPER, PAPER_SHADE, INK, TABLE } from './ink';
+/** The minimap's print tone (multiply): white pavement becomes the cream of the period plates. */
+const PRINT_TONE = '#d9d1c0';
+/** How far unexplored ground is hazed (0..1). */
+const FOG_ALPHA = 0.58;
 
 const TILE_M = 256;
+/** the closest the card zooms (on foot, m from centre to edge): the tiles' fixed scale */
+const ZOOM_CLOSEST = 140;
 const MARGIN = 60; // printed margin beyond the playable edge
 
 /** Meaning-only blip colour (DESIGN_A §5). */
@@ -97,7 +103,10 @@ export class MiniMap {
 
   /** Tile scale follows zoom in steps so tiles are reused while zooming slightly. */
   private ensureScale() {
-    const want = (this.h / 2 / this.rangeM) * this.dpr; // device px per metre
+    // PERF (61 ms spikes): the tiles used to follow the zoom in half-octave steps, and every step (on foot → car, the
+    // speed zoom) cleared the cache and re-rendered nine tiles inside a frame. Now they are drawn once at the closest
+    // zoom (on foot, 140 m) and the CSS transform scales them down when the card zooms out; only a resize redraws.
+    const want = (this.h / 2 / ZOOM_CLOSEST) * this.dpr; // device px per metre at the closest zoom
     const q = Math.pow(2, Math.round(Math.log2(want) * 2) / 2);
     if (q !== this.pxPerM) { this.pxPerM = q; this.tilePx = Math.ceil(TILE_M * q); this.tiles.clear(); this.tileOrder = []; this.winKey = ''; }
   }
@@ -155,11 +164,26 @@ export class MiniMap {
   }
 
   /** Draw a frame: positions layers; rasterises only when content changed. */
-  draw(f: MiniMapFrame, dt: number) {
+  /** 15 Hz (the 15x directive): the minimap's layers move by CSS transform, and the compositor tweens them between
+   *  updates (gta.css .t74-minimap transition), so it reads as smooth while the main thread does a quarter of the work. */
+  static readonly HZ = 15;
+  private acc = 1; private yawU = 0; private yawL = NaN; private headU = 0; private headL = NaN;
+  private tfCache = new WeakMap<HTMLElement, string>();
+  /** Write a transform only when it changed (standing still writes nothing). */
+  private tf(el: HTMLElement, v: string) { if (this.tfCache.get(el) !== v) { this.tfCache.set(el, v); el.style.transform = v; } }
+  /** Keep an angle continuous across ±π so a tween between two updates never takes the long way round. */
+  private static unwrap(prev: number, last: number, now: number) { if (Number.isNaN(last)) return now; let d = now - last; d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2; return prev + d; }
+
+  draw(f: MiniMapFrame, frameDt: number) {
+    this.acc += frameDt;
+    if (this.acc < 1 / MiniMap.HZ) return;
+    const dt = Math.min(0.25, this.acc); this.acc = 0;
+    this.yawU = MiniMap.unwrap(this.yawU, this.yawL, f.yaw); this.yawL = f.yaw;
+    const hd = f.yaw - (f.heading ?? f.yaw); this.headU = MiniMap.unwrap(this.headU, this.headL, hd); this.headL = hd;
     const t0 = performance.now();
     this.fit();
     if (!this.w) return;
-    this.zoomTarget = f.inVehicle ? 230 + Math.min(120, f.speed * 4) : f.heat.phase === 'pursuit' ? 190 : 140;
+    this.zoomTarget = f.inVehicle ? 230 + Math.min(120, f.speed * 4) : f.heat.phase === 'pursuit' ? 190 : ZOOM_CLOSEST;
     this.rangeM += (this.zoomTarget - this.rangeM) * Math.min(1, dt * 1.5);
     this.ensureScale();
     if ((this.streetT -= dt) <= 0) {
@@ -178,17 +202,25 @@ export class MiniMap {
       this.winKey = wk; this.overlayKey = '';
       if (this.win.width !== tp * 3) { this.win.width = this.win.height = tp * 3; this.canvas.width = this.canvas.height = tp * 3; }
       const wg = this.win.getContext('2d')!;
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) wg.drawImage(this.tile(ci + i, cj + j), (i + 1) * tp, (j + 1) * tp);
+      // a tile not yet rendered is the table colour for a beat and renders in idle time (never inside a frame)
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const t = this.tiles.get(`${ci + i},${cj + j}`);
+        if (t) wg.drawImage(t, (i + 1) * tp, (j + 1) * tp);
+        else { wg.fillStyle = TABLE; wg.fillRect((i + 1) * tp, (j + 1) * tp, tp, tp); this.queueTile(ci + i, cj + j); }
+      }
+      // printed, not lit: the aerial's pale pavement read as a blown-out white square on the HUD (oversight, the black-world
+      // board), so the window is toned once into cream ink: white becomes the period cream, the darks barely move
+      wg.globalCompositeOperation = 'multiply'; wg.fillStyle = PRINT_TONE; wg.fillRect(0, 0, tp * 3, tp * 3); wg.globalCompositeOperation = 'source-over';
     }
     this.prefetch(ci, cj);
     const ox0 = (ci - 1) * TILE_M, oz0 = (cj - 1) * TILE_M, scale = k / s;
-    const tf = `translate(${cx.toFixed(2)}px,${cy.toFixed(2)}px) rotate(${f.yaw.toFixed(4)}rad) scale(${scale.toFixed(5)}) translate(${((ox0 - f.x) * s).toFixed(2)}px,${((oz0 - f.z) * s).toFixed(2)}px)`;
-    this.win.style.transform = tf; this.canvas.style.transform = tf;
+    const tf = `translate(${cx.toFixed(2)}px,${cy.toFixed(2)}px) rotate(${this.yawU.toFixed(4)}rad) scale(${scale.toFixed(5)}) translate(${((ox0 - f.x) * s).toFixed(2)}px,${((oz0 - f.z) * s).toFixed(2)}px)`;
+    this.tf(this.win, tf); this.tf(this.canvas, tf);
 
     // ---- world overlay: redraw on change (route, waypoint, heat), heat at most 10 Hz
     const m = this.model, heat = f.heat;
     const heatKey = heat.phase === 'none' ? '' : `${heat.phase}|${heat.cones.map((c) => `${c.x | 0},${c.z | 0},${c.dir.toFixed(1)},${+c.seeing}`).join(';')}|${heat.units.map((u) => `${u.x | 0},${u.z | 0}`).join(';')}|${heat.searchArea?.r ?? ''}`;
-    const okey = `${wk}|${m.version}|${heatKey}|${(s / k).toFixed(1)}`;
+    const okey = `${wk}|${m.version}|${heatKey}|${Math.round(Math.log2(s / k) * 3)}`;
     this.overlayT -= dt;
     if (okey !== this.overlayKey && (this.overlayT <= 0 || !heatKey)) {
       this.overlayKey = okey; this.overlayT = 0.1; this.drawWorldOverlay(ox0, oz0, heat, s / k);
@@ -208,7 +240,7 @@ export class MiniMap {
       }
       const isNew = m.discovery.isNew(p.id);
       if (e.classList.contains('new') !== isNew) e.classList.toggle('new', isNew);
-      e.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
+      this.tf(e, `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`);
       if (e.style.display) e.style.display = '';
       if (isNew) { const tt = (this.newSeenTimer.get(p.id) ?? 0) + dt; this.newSeenTimer.set(p.id, tt); if (tt > 6) seenNow.push(p.id); }
     }
@@ -218,19 +250,28 @@ export class MiniMap {
     if (f.objective?.target) {
       const raw = toScreen(f.objective.target.x, f.objective.target.z), [sx, sy] = this.clampToCard(raw, W, H, 11);
       const off = raw[0] !== sx || raw[1] !== sy;
-      this.star.style.display = '';
-      this.star.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
-      const arw = this.star.firstElementChild as HTMLElement; arw.style.display = off ? '' : 'none'; if (off) arw.style.transform = `rotate(${Math.atan2(raw[1] - sy, raw[0] - sx).toFixed(3)}rad)`;
+      if (this.star.style.display) this.star.style.display = '';
+      this.tf(this.star, `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`);
+      const arw = this.star.firstElementChild as HTMLElement, ad = off ? '' : 'none'; if (arw.style.display !== ad) arw.style.display = ad; if (off) this.tf(arw, `rotate(${Math.atan2(raw[1] - sy, raw[0] - sx).toFixed(3)}rad)`);
     } else if (this.star.style.display !== 'none') this.star.style.display = 'none';
     const [nx, ny] = this.clampToCard(toScreen(f.x, f.z - 10000), W, H, 9);
-    this.north.style.transform = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px)`;
+    this.tf(this.north, `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px)`);
     // the map turns with the camera; the arrow shows where the body faces, so circling the camera swings the arrow (GTA-style)
-    this.player.style.transform = `translate(${cx}px,${cy}px) rotate(${(f.yaw - (f.heading ?? f.yaw)).toFixed(4)}rad)`;
+    this.tf(this.player, `translate(${cx}px,${cy}px) rotate(${this.headU.toFixed(4)}rad)`);
 
     const ms = performance.now() - t0;
     this.cost.draw = this.cost.draw ? this.cost.draw * 0.95 + ms * 0.05 : ms; this.cost.drawn++;
   }
 
+  private queued = new Set<string>();
+  /** Render one tile in idle time, then re-blit the window (it showed the table colour meanwhile). */
+  private queueTile(i: number, j: number) {
+    const key = `${i},${j}`; if (this.queued.has(key)) return; this.queued.add(key);
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 16));
+    ric(() => { this.queued.delete(key); this.tile(i, j); this.winKey = ''; }, { timeout: 120 });
+  }
+
+  private fog: { key: string; c: HTMLCanvasElement } | null = null;
   private prefetching = false;
   /** Render the 5x5 ring of tiles around the player in idle time, one tile per idle slice, so crossing
    *  a tile boundary never renders vector streets inside a frame. */
@@ -255,11 +296,22 @@ export class MiniMap {
     // fog of war: unexplored ground hazed (same treatment as the pause map)
     const ex = m.explored;
     if (ex) {
-      const mk = ex.mask(ox0, oz0, ox0 + lim, oz0 + lim, 8);
-      const fc = document.createElement('canvas'); fc.width = mk.w; fc.height = mk.h;
-      const fg = fc.getContext('2d')!, id = fg.createImageData(mk.w, mk.h);
-      for (let i = 0; i < mk.w * mk.h; i++) { id.data[i * 4] = 44; id.data[i * 4 + 1] = 46; id.data[i * 4 + 2] = 50; id.data[i * 4 + 3] = Math.round((255 - mk.data[i]) * 0.82); }
-      fg.putImageData(id, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(fc, 0, 0, lim * s, lim * s);
+      // the haze mask is rebuilt only when the window moves or more of the city is explored (it was rebuilt on every redraw)
+      const fk = `${ox0},${oz0},${ex.version}`;
+      if (this.fog?.key !== fk) {
+        const mk = ex.mask(ox0, oz0, ox0 + lim, oz0 + lim, 8);
+        // the haze is lighter than it was (.82 left a small explored patch glaring in a grey field), and its 8 m cells are
+        // feathered (drawn up 4x through a blur) so the explored edge is soft, not stair-stepped
+        const cell = document.createElement('canvas'); cell.width = mk.w; cell.height = mk.h;
+        const cg = cell.getContext('2d')!, id = cg.createImageData(mk.w, mk.h);
+        for (let i = 0; i < mk.w * mk.h; i++) { id.data[i * 4] = 44; id.data[i * 4 + 1] = 46; id.data[i * 4 + 2] = 50; id.data[i * 4 + 3] = Math.round((255 - mk.data[i]) * FOG_ALPHA); }
+        cg.putImageData(id, 0, 0);
+        const fc = this.fog?.c ?? document.createElement('canvas'); fc.width = mk.w * 4; fc.height = mk.h * 4;
+        const fg = fc.getContext('2d')!; fg.clearRect(0, 0, fc.width, fc.height); fg.imageSmoothingEnabled = true; fg.imageSmoothingQuality = 'high';
+        fg.filter = 'blur(3px)'; fg.drawImage(cell, 0, 0, fc.width, fc.height); fg.filter = 'none';
+        this.fog = { key: fk, c: fc };
+      }
+      g.imageSmoothingQuality = 'high'; g.drawImage(this.fog.c, 0, 0, lim * s, lim * s);
     }
     if (heat.searchArea) {
       g.save(); g.setLineDash([5 * d, 5 * d]); g.strokeStyle = 'rgba(158,42,36,.75)'; g.lineWidth = 2.2 * d;

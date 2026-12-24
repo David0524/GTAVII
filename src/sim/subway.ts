@@ -13,7 +13,7 @@
  */
 import { hyp } from './geom';
 import { SpotKind } from './laneFormat';
-import type { SimCore } from './state';
+import type { SimCore, Ped } from './state';
 import { pedDensity } from './state';
 
 /** Trunk lines by the avenue their stations sit under (editable; narrative verifies 1974 service). */
@@ -43,6 +43,9 @@ export const CANON: Record<string, { st: number; name: string; contentId?: strin
 /** 6th Avenue entrances between these cross streets are the PATH's, not the IND's. */
 const PATH_RANGE: [number, number] = [29, 33];
 const DWELL = 25; // s at each station
+// exit-queue scan state (module scratch + a top-level callback: a closure in step() would allocate a context every call)
+let qPeds: Ped[] = [], qx = 0, qz = 0, qNear = 0;
+function nearCb(i: number) { const q = qPeds[i]; if (q && q.alive && (q.x - qx) ** 2 + (q.z - qz) ** 2 < 9) qNear++; }
 
 export interface Station { id: number; name: string; line: string; lineName: string; x: number; z: number; entrances: { x: number; z: number }[]; order: number; crossStreet: number; complex?: string; /** narrative content id (content/subway.json); shared by a complex's lines */ contentId?: string }
 export interface TrainCall { line: string; dir: 'uptown' | 'downtown'; inSec: number }
@@ -231,11 +234,13 @@ export class Subway {
 
   step(dt: number) {
     const S = this.S, hw = headway(S.minute), dens = pedDensity(S.minute);
-    for (const st of this.stations) {
+    for (let si = 0; si < this.stations.length; si++) {
+      const st = this.stations[si];
       // ambient riders arriving on the platform
-      for (const d of [0, 1]) this.crowd[st.id][d] = Math.min(400, this.crowd[st.id][d] + dt * 0.25 * dens);
+      for (let d = 0; d < 2; d++) this.crowd[st.id][d] = Math.min(400, this.crowd[st.id][d] + dt * 0.25 * dens);
       const near = hyp(st.x - S.focus.x, st.z - S.focus.z) < 450;
-      for (const dir of [0, 1] as const) {
+      for (let di = 0; di < 2; di++) {
+        const dir = di as 0 | 1;
         const off = this.stopOffset(st, dir);
         const ph = Math.floor((S.t - off) / hw), inCycle = (S.t - off) - ph * hw;
         if (ph !== this.lastPhase[st.id][dir] && inCycle >= 0 && inCycle < DWELL + dt) {
@@ -250,8 +255,9 @@ export class Subway {
           this.crowd[st.id][dir] -= board; this.boarded += board; this.arrivals++;
           this.alighted += alight;
           if (near) {
-            S.emit('trainArriving', { station: st.id, name: st.name, line: st.line, dir: dir === 0 ? 'uptown' : 'downtown', train: id, boarded: Math.round(board), alighting: alight, riders: Math.round(load), leftBehind: Math.round(left) });
-            // a handful surface at the entrances over the next 25 s (the rest go elsewhere underground)
+            S.emit('trainArriving', { station: st.id, name: st.name, line: st.line, x: st.x, z: st.z, dir: dir === 0 ? 'uptown' : 'downtown', train: id, boarded: Math.round(board), alighting: alight, riders: Math.round(load), leftBehind: Math.round(left) });
+            // a handful surface at the entrances 20-40 s after the stop (the platform, the stairs, the turnstiles: audio's
+            // train sound is the cue, then the street fills a beat later; the rest go elsewhere underground)
             this.exits.push({ st: st.id, n: Math.min(8, Math.round(alight / 6)), t: S.t });
           }
         }
@@ -259,17 +265,20 @@ export class Subway {
       }
     }
     // riders coming up the stairs
-    for (const ex of this.exits) {
-      if (ex.n <= 0 || S.t - ex.t < 8) continue;
-      if (S.rng.chance(dt * 0.6) && S.peds.length < S.maxPeds) {
+    for (let xi = 0; xi < this.exits.length; xi++) {
+      const ex = this.exits[xi];
+      if (ex.n <= 0 || S.t - ex.t < 20) continue;
+      if (S.rng.chance(dt * Math.max(0.6, ex.n / Math.max(4, 40 - (S.t - ex.t)))) && S.peds.length < S.maxPeds) {
         const st = this.stations[ex.st], e = st.entrances[S.rng.int(st.entrances.length)];
         // the top of the stairs is packed: they wait below a moment (no pile-up at the corner)
-        let near = 0; S.pGrid.query(e.x, e.z, 3, (i) => { const q = S.peds[i]; if (q && q.alive && (q.x - e.x) ** 2 + (q.z - e.z) ** 2 < 9) near++; });
-        if (near >= 5) { ex.t = Math.max(ex.t, S.t - 52); continue; } // (keeps the batch alive a few more seconds)
+        qPeds = S.peds; qx = e.x; qz = e.z; qNear = 0; S.pGrid.query(e.x, e.z, 3, nearCb);
+        if (qNear >= 5) { ex.t = Math.max(ex.t, S.t - 36); continue; } // (keeps the batch alive a few more seconds)
         S.spawnPedAt(e.x, e.z, 'subwayExit'); ex.n--;
       }
     }
-    this.exits = this.exits.filter((e) => e.n > 0 && S.t - e.t < 60);
+    let en = 0;
+    for (let i = 0; i < this.exits.length; i++) { const e = this.exits[i]; if (e.n > 0 && S.t - e.t < 60) this.exits[en++] = e; }
+    this.exits.length = en;
     if (this.loads.size > 400) { const live = new Set(this.trains().map((t) => t.id)); for (const k of this.loads.keys()) if (!live.has(k)) this.loads.delete(k); }
   }
 }

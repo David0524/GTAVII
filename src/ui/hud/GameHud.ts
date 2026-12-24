@@ -22,11 +22,11 @@ import { TeachCards, GhostThumbs, WitnessMarks, PickupMarks } from './Onboarding
 import { CombatFeedback } from './CombatFeedback';
 import { uiSettings, type Mode3, type UiSettingsData } from '../settings/uiSettings';
 import { radioLine } from './radio';
-import { callout, voicedCallout, routeVoice, type CallLine } from '../map/Route';
+import { callout, voicedCallout, routeVoice, RoutePreload, type CallLine } from '../map/Route';
 const CALLS = Object.values(import.meta.glob<{ lines: CallLine[]; voiceByPassenger?: Record<string, string> }>('/content/barks/route_calls.json', { eager: true, import: 'default' }))[0];
 const CALL_POOL = CALLS?.lines ?? [];
 const VOICES = CALLS?.voiceByPassenger ?? {};
-import { esc, money, blocks, distance } from '../util';
+import { esc, money, blocks, distance, setClass } from '../util';
 import { itemName } from '../itemName';
 import { promptStrip, glyph } from '../Prompts';
 import { ContextPrompt } from './ContextPrompt';
@@ -47,6 +47,7 @@ export class GameHud {
   private css(sel: string, prop: 'opacity' | 'width', v: string) { const k = `${sel}|${prop}`; if (this.styleCache.get(k) !== v) { this.styleCache.set(k, v); this.q(sel).style[prop] = v; } }
   private shown = new Map<string, number>(); // element -> seconds left for dynamic visibility
   private last: Record<string, string> = {};
+  private routePre = new RoutePreload();
   private notes: HTMLElement;
   private sub: HTMLElement;
   private subT = 0;
@@ -173,13 +174,13 @@ export class GameHud {
   private trav(dt: number) {
     const el = this.el.querySelector('.u-trav') as HTMLElement, h = this.host;
     const tr = h.input.activeDevice === 'touch' ? null : h.traversal?.() ?? null;
-    if (!tr) { el.classList.remove('on'); return; }
+    if (!tr) { setClass(el, 'on', false); return; }
     const p = h.project?.(tr.x, tr.y, tr.z) ?? null;
     const W = innerWidth, H = innerHeight;
     const x = p ? Math.max(70, Math.min(W - 70, p.x)) : W / 2, y = p ? Math.max(60, Math.min(H - 90, p.y - 34)) : H * 0.62;
     const verb = TRAVERSAL_VERB[tr.kind];
     if (el.dataset.k !== tr.kind + h.input.promptStyle) { el.dataset.k = tr.kind + h.input.promptStyle; el.innerHTML = `${glyph('jump', h.input.promptStyle)}<b>${verb}</b>`; }
-    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; el.classList.add('on');
+    const tt = `translate(${x}px, ${y}px) translate(-50%, -50%)`; if (el.style.transform !== tt) el.style.transform = tt; setClass(el, 'on', true);
     void dt;
   }
 
@@ -194,7 +195,8 @@ export class GameHud {
     this.combat.update(dt);
     this.ctx.update(); this.objT = Math.max(0, this.objT - dt);
     // GTA keeps the radar up while it prompts you: the map and the place name stay with an interaction prompt
-    if (this.ctx.el.classList.contains('on')) { this.ping('minimap', 2); if (this.loc?.district) { this.shown.set('loc', Math.max(this.shown.get('loc') ?? 0, 1)); this.q('.u-loc').classList.add('show'); } }
+    // …and with a help box up ('Press Use to talk.'), which can show before the person is in reach of the prompt (9.1 check)
+    if (this.ctx.el.classList.contains('on') || (this.teachCards.el.classList.contains('on') && !this.teachCards.el.classList.contains('hush'))) { this.ping('minimap', 2); if (this.loc?.district) { this.shown.set('loc', Math.max(this.shown.get('loc') ?? 0, 1)); setClass(this.q('.u-loc'), 'show', true); } }
     this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.pickupMarks.update(); this.hintT = Math.max(0, this.hintT - dt);
     this.flushAdded(dt);
     this.t += dt;
@@ -207,7 +209,7 @@ export class GameHud {
     if (h.input.isHeld('hud')) { for (const k of ['minimap', 'cash']) this.ping(k, 5); }
     // one transient at a time up top on a phone: help, then the radio, then the route
     const helpOn = this.teachCards.el.classList.contains('on') && !this.teachCards.el.classList.contains('hush');
-    this.el.classList.toggle('t-help', helpOn); this.el.classList.toggle('t-radio', this.radioT > 0);
+    setClass(this.el, 't-help', helpOn); setClass(this.el, 't-radio', this.radioT > 0);
 
     // heat: radio line on phase change, minimap stays up while there's any heat
     if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat); if (l) this.radio(l); }
@@ -227,6 +229,7 @@ export class GameHud {
     if (this.minimap.el.classList.contains('dim') === mmOn) this.minimap.el.classList.toggle('dim', !mmOn);
     if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, t: this.t }, dt);
     this.model.discovery.tick(p.x, p.z);
+    this.model.followObjective(obj?.target, { x: p.x, z: p.z, inVehicle: p.inVehicle }); // a job's destination pencils its route
     this.model.update(dt, p.x, p.z, p.inVehicle);
 
     if (this.subT > 0 && (this.subT -= dt) <= 0) this.sub.style.opacity = '0';
@@ -283,7 +286,7 @@ export class GameHud {
     this.set('.u-injuries', hp.injuries.map((i) => `<span class="${i.bandaged ? '' : 'raw'}">${esc(i.region)} · ${i.bandaged ? 'bandaged' : i.kind}</span>`).join(''));
     this.show('.u-injuries', hp.injuries.length > 0 && this.vis('injuries', 'hudInjuries', hp.hp < 60));
     this.css('.u-bars .hp b', 'width', `${Math.max(0, Math.min(100, (hp.hp / hp.max) * 100)).toFixed(0)}%`);
-    this.bars.classList.toggle('low', hp.hp / hp.max < 0.3);
+    setClass(this.bars, 'low', hp.hp / hp.max < 0.3);
     // stamina
     const st = hp.stamina / hp.staminaMax;
     this.css('.u-bars .st b', 'width', `${(st * 100).toFixed(0)}%`);
@@ -298,12 +301,15 @@ export class GameHud {
       if (loc.district && loc.district !== this.last.district) {
         this.last.district = loc.district;
         this.q('.u-loc .name').textContent = loc.district; this.q('.u-loc .street').textContent = loc.crossing;
-        this.q('.u-loc').classList.add('show'); this.shown.set('loc', 5);
+        setClass(this.q('.u-loc'), 'show', true); this.shown.set('loc', 5);
       }
-      if ((this.shown.get('loc') ?? 0) <= 0) this.q('.u-loc').classList.remove('show');
+      if ((this.shown.get('loc') ?? 0) <= 0) setClass(this.q('.u-loc'), 'show', false);
     }
 
     // the route: next turn
+    // a fare boards (or the voice changes): audio loads that voice now, so the driver's first turn isn't the placeholder
+    { const pv = this.host.player(), v = p.inVehicle ? routeVoice(VOICES, pv.companion, pv.quest) : null, pre = this.routePre.tick(v);
+      if (pre) this.host.commit?.('audio:route_preload', { voice: pre }); }
     this.turnCallout(p.x, p.z, p.inVehicle);
 
   }
@@ -316,7 +322,7 @@ export class GameHud {
     if (this.mtitle.feed(o?.mission)) { this.show('.u-objective', false); return; }
     const on = !!o && this.mode('hudObjective') !== 'off' && (this.mode('hudObjective') === 'on' || this.objT > 0) && this.subT <= 0;
     this.show('.u-objective', on);
-    this.q('.u-objective').classList.toggle('under-sub', this.subT > 0);
+    setClass(this.q('.u-objective'), 'under-sub', this.subT > 0);
     if (!o) return;
     let txt = o.text;
     if (txt.length > 40) { if (import.meta.env.DEV) console.warn(`objective over 40 chars: "${txt}"`); txt = `${txt.slice(0, 39)}…`; }
@@ -325,7 +331,7 @@ export class GameHud {
     // a new objective: its period-voice hint for 8 s under the line, and any verbs it introduces to the help cards
     const key = `${o.mission ?? ''}|${o.text}`;
     if (key !== this.hintKey) { this.hintKey = key; this.objT = 7; this.hintT = 0; if (o.hint) this.teachCards.say(o.hint, 9); for (const v of o.teach ?? []) this.teachCards.push({ verb: v }); }
-    this.q('.u-objective').classList.toggle('with-hint', this.hintT > 0);
+    setClass(this.q('.u-objective'), 'with-hint', this.hintT > 0);
     this.set('.u-objective .dist', o.target ? `${blocks(Math.hypot(o.target.x - x, o.target.z - z))}${o.target.label ? ` · ${esc(o.target.label)}` : ''}` : '');
   }
 
@@ -345,7 +351,7 @@ export class GameHud {
     const el = this.q('.u-stars');
     const ring = frac > 0 ? `<svg class="cool" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${(frac * 100).toFixed(1)} 100"/></svg>` : '';
     el.innerHTML = n ? `${ring}<span class="mtr">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="height:${40 + i * 15}%"></i>`).join('')}</span><span class="wd">${esc(word)}</span>` : '';
-    el.classList.toggle('lost', lost);
+    setClass(el, 'lost', lost);
   }
 
   private turnCallout(x: number, z: number, inVehicle: boolean) {
@@ -405,9 +411,11 @@ export class GameHud {
     if (channel === 'ambient') { this.ambT = seconds; if (this.radioT > 0) { this.radioT = 0; this.show('.u-radio', false); } }
     const lead = this.host.party().find((l) => l.short === speaker || l.name === speaker || l.id === speaker);
     const name = lead?.short ?? speaker;
-    const col = uiSettings.get('subtitleSpeakerColours') ? ` style="color:${speakerColour(lead?.id ?? name)}"` : '';
+    const col = uiSettings.get('subtitleSpeakerColours') && !(channel === 'ambient' && /^(car|unit|sector|central|dispatch|radio|precinct)\b/i.test(speaker ?? '')) ? ` style="color:${speakerColour(lead?.id ?? name)}"` : '';
     const who = uiSettings.get('subtitleSpeakerNames') && speaker ? `<span class="who"${col}>${esc(name)}:</span> ` : '';
-    this.sub.className = `t74-sub u-sub${channel === 'ambient' ? ' ambient' : ''}`;
+    // a police radio voice (a car, Central, the dispatcher) reads as a call sign on a log, not a person's colored name
+    const radio = channel === 'ambient' && /^(car|unit|sector|central|dispatch|radio|precinct)\b/i.test(speaker ?? '');
+    this.sub.className = `t74-sub u-sub${channel === 'ambient' ? ' ambient' : ''}${radio ? ' radio' : ''}`;
     this.sub.innerHTML = `${who}${esc(text)}${channel === 'ambient' ? '' : ''}`;
     this.sub.style.opacity = '1'; this.subT = seconds;
   }

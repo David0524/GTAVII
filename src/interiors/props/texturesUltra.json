@@ -1,0 +1,162 @@
+{
+ "marble_veined": {
+  "files": [
+   "textures/interiors/marble_veined/albedo.jpg",
+   "textures/interiors/marble_veined/normal.jpg",
+   "textures/interiors/marble_veined/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Marble012",
+  "assetId": "Marble012",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1,
+  "metresPerTileFrom": "estimate",
+  "note": "grey-veined white marble, polished (lobby wainscot, stall partitions, sills)",
+  "bytes": 643427,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "marble_beige": {
+  "files": [
+   "textures/interiors/marble_beige/albedo.jpg",
+   "textures/interiors/marble_beige/normal.jpg",
+   "textures/interiors/marble_beige/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Marble014",
+  "assetId": "Marble014",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1,
+  "metresPerTileFrom": "estimate",
+  "note": "beige marble, smooth (lobby floors and borders, counters)",
+  "bytes": 580060,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "wallpaper_base": {
+  "files": [
+   "textures/interiors/wallpaper_base/albedo.jpg",
+   "textures/interiors/wallpaper_base/normal.jpg",
+   "textures/interiors/wallpaper_base/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Wallpaper001A",
+  "assetId": "Wallpaper001A",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 1,
+  "metresPerTileFrom": "estimate",
+  "note": "woodchip lining paper: the paper body under the procedural print",
+  "bytes": 662510,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "metal_brass": {
+  "files": [
+   "textures/interiors/metal_brass/albedo.jpg",
+   "textures/interiors/metal_brass/normal.jpg",
+   "textures/interiors/metal_brass/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Metal048B",
+  "assetId": "Metal048B",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.6,
+  "metresPerTileFrom": "estimate",
+  "note": "STAND-IN: gold-tone metal with fingerprints for aged brass (directories, kick plates, elevator doors, rails); no CC0 brass scan",
+  "bytes": 226205,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "metal_chrome": {
+  "files": [
+   "textures/interiors/metal_chrome/albedo.jpg",
+   "textures/interiors/metal_chrome/normal.jpg",
+   "textures/interiors/metal_chrome/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Metal049A",
+  "assetId": "Metal049A",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.6,
+  "metresPerTileFrom": "estimate",
+  "note": "clean smooth silver metal (chrome trim, stools, fixtures)",
+  "bytes": 120690,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "enamel_paint": {
+  "files": [
+   "textures/interiors/enamel_paint/albedo.jpg",
+   "textures/interiors/enamel_paint/normal.jpg",
+   "textures/interiors/enamel_paint/orm.jpg"
+  ],
+  "source": "https://polyhaven.com/a/beige_wall_001",
+  "assetId": "beige_wall_001",
+  "licence": "CC0-1.0",
+  "authorOrSite": "Dimitrios Savva, Rico Cilliers (Poly Haven)",
+  "metresPerTile": 3,
+  "metresPerTileFrom": "asset metadata",
+  "note": "smooth painted plaster wall: the brush-and-roller body of enamel-painted walls, radiators, appliances (tinted by the authored colour)",
+  "bytes": 321074,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "vinyl_shiny": {
+  "files": [
+   "textures/interiors/vinyl_shiny/albedo.jpg",
+   "textures/interiors/vinyl_shiny/normal.jpg",
+   "textures/interiors/vinyl_shiny/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Leather024",
+  "assetId": "Leather024",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 0.4,
+  "metresPerTileFrom": "estimate",
+  "note": "red shiny smooth leatherette (diner and bar booth vinyl)",
+  "bytes": 909136,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ },
+ "tile_quarry": {
+  "files": [
+   "textures/interiors/tile_quarry/albedo.jpg",
+   "textures/interiors/tile_quarry/normal.jpg",
+   "textures/interiors/tile_quarry/orm.jpg"
+  ],
+  "source": "https://ambientcg.com/a/Tiles139",
+  "assetId": "Tiles139",
+  "licence": "CC0-1.0",
+  "authorOrSite": "ambientCG (Lennart Demes and contributors)",
+  "metresPerTile": 2,
+  "metresPerTileFrom": "asset metadata",
+  "note": "cream checkered floor tile, classic (diners, vestibules, bathrooms)",
+  "bytes": 592846,
+  "tiers": {
+   "512": "512/",
+   "1024": ""
+  },
+  "layout": "albedo sRGB, normal OpenGL, orm R=AO G=rough B=metal"
+ }
+}

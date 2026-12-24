@@ -5,7 +5,7 @@
  */
 export interface PedSnapshot { id: string; x: number; y: number; z: number; yaw: number; alive: boolean; /** 0..1 how brave (sim archetype trait) */ nerve?: number; child?: boolean }
 export type AgentCommand =
-  | { type: 'goto'; x: number; z: number; pace: 'walk' | 'run' | 'drive' | 'drive_fast'; }
+  | { type: 'goto'; x: number; z: number; pace: 'walk' | 'run' | 'drive' | 'drive_fast'; /** cross against the signal when traffic is clear (a man hurrying to report); default: pace === 'run' */ urgent?: boolean }
   | { type: 'flee'; fromX: number; fromZ: number }
   | { type: 'cower' }
   | { type: 'anim'; name: string }  // 'use_callbox', 'use_payphone', 'flag_down', 'hands_up', 'point', 'talk'

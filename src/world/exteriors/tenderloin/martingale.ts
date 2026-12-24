@@ -7,7 +7,7 @@
 import type { BuildingSpec, FaceSpec, FloorSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { letters } from '../props';
-import { mansard, roofOf, shadowOf, tower, type P2 } from './roofs';
+import { mansard, roofOf, shadowOf, tower, withFar, type P2 } from './roofs';
 import { strokes, strokeWidth } from '../herald/strokes';
 
 const A: P2 = [-280.8, -780.31], B: P2 = [-271.14, -756.53], C: P2 = [-268.54, -754.14], D: P2 = [-232.87, -754.15], E: P2 = [-243.11, -814.09], F: P2 = [-263.28, -814.09];
@@ -48,6 +48,6 @@ const top: BuildingSpec & { build: NonNullable<BuildingSpec['build']> } = { id: 
     { const T = 'HOTEL MARTINGALE', w = strokeWidth(T, h - 0.2), wide = 25.5; k.col = [0.95, 0.12, 0.06]; k.uvMap = () => [0, 2500]; strokes(T, h - 0.2, 0.09, (c) => k.poly('globe', c.map(([u, v]) => [m + (u - w / 2) * (wide / w), y + 0.1 + v, d + 0.16] as [number, number, number]), [0, 0, 1])); k.uvMap = null; }
     k.resetState(); k.grime = 0.8; if (lod < 2) { for (const yy of [y - 0.1, y + h + 0.1]) k.bar('iron', [m - 13.5, yy, d - 0.06], [m + 13.5, yy, d - 0.06], 0.09); for (let s = m - 13; s <= m + 13; s += 3.25) { k.bar('iron', [s, TOP - 0.2, d - 0.06], [s, y + h + 0.1, d - 0.06], 0.08); k.bar('iron', [s, TOP - 0.2, d - 2], [s, y + h * 0.8, d - 0.08], 0.06); } }
   } };
-top.proxy = shadowOf(top.build);
+top.proxy = shadowOf(top.build); top.build = withFar(top.build); top.ownFar = true;
 export const MARTINGALE: BuildingSpec[] = [main, top];
 export const MARTINGALE_GROUPS: Record<string, string[]> = { tl_martingale: ['tl_martingale', 'tl_martingale_top'] };

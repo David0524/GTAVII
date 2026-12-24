@@ -6,6 +6,7 @@
  * floor to the top, two windows between fins; two dark storeys with wide openings below. The lobby's glass of today is from 2013: left out.
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
+import { farOnly } from '../farKit';
 import type { Kit, MatKey } from '../kit';
 import { blockShadow, roofOf, type P2 } from './roofs';
 
@@ -40,7 +41,11 @@ function finWall(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, a: P2, b: P
   k.col = WHITE; for (let j = 0; j <= bays; j++) for (const e of lod === 2 ? [0] : [-0.2, 0.2]) { const w = lod === 2 ? 0.16 : 0.07, s = Math.min(L - w, Math.max(w, j * m + e)); if (lod === 2) k.wall('roofkit', s - w, s + w, y0, y1, 0.05); else k.box('roofkit', s - w, s + w, y0, y1 + 0.5, 0, 0.26, ['back', 'bottom', 'top']); } k.col = null;
 }
 const slab: BuildingSpec = { ...none, id: 'tl_1250_slab', name: '1250 Broadway, slab', address: '1250 Broadway', gameId: 470, bbox: BOX, seat: SEAT, roofH: TOWER_H, tint: TINT,
-  build: (k, oy, lod, t) => {
+  ownFar: true, build: (k, oy, lod, t, part) => {
+    if (part === 'distant') { // past 260 m: storeys of windows between the fins, dark spandrels
+      const F = farOnly(k, [0.07, 0.07, 0.075]), side = (a: P2, b: P2, y0: number, y1: number) => { const { fr, L } = t.frameFor(a, b, oy); k.f = fr; k.col = [0.13, 0.13, 0.13]; F.windows(0, L, y0, y1 - 1.1, Math.round((y1 - y0 - 1.1) / 3.5), Math.round(L / 1.7), false); k.wall('paint', 0, L, y1 - 1.1, y1 + 0.4, 0); };
+      side(LOT[6], LOT[7], FOOT_H, BASE_H); side(LOT[7], LOT[8], FOOT_H, BASE_H); side(SLAB[0], SLAB[1], 0, BASE_H); SLAB.forEach((a, i) => side(a, SLAB[(i + 1) % 4], BASE_H, TOWER_H)); k.resetState(); k.rgb = [0.06, 0.06, 0.058]; roofOf(k, LOT, oy + BASE_H, 'farwall'); roofOf(k, SLAB, oy + TOWER_H, 'farwall'); k.rgb = null; return;
+    }
     finWall(k, oy, lod, t, LOT[6], LOT[7], FOOT_H, BASE_H, 11); finWall(k, oy, lod, t, LOT[7], LOT[8], FOOT_H, BASE_H, 23);
     finWall(k, oy, lod, t, SLAB[0], SLAB[1], FOOT_H, BASE_H, 5); k.resetState(); k.grime = 0.9; k.wall(DARK, 0, t.frameFor(SLAB[0], SLAB[1], oy).L, -0.5, FOOT_H, 0);
     SLAB.forEach((a, i) => finWall(k, oy, lod, t, a, SLAB[(i + 1) % 4], BASE_H, TOWER_H, 31 + i * 7));

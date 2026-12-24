@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_rain_umbrella",
+  "volume": {
+    "at": "W 35th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "07:00",
+      "23:00"
+    ],
+    "weather": [
+      "rain"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_rain_umbrella",
+      "at": "W 35th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

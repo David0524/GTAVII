@@ -545,9 +545,9 @@ function drawBrand(lines: string[], accent: number): HTMLCanvasElement {
   g.strokeStyle = col; g.lineWidth = 10; g.strokeRect(6, 6, 500, 148);
   g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle';
   const [a, b] = lines;
-  g.font = `bold ${b ? 64 : 84}px "League Gothic", "Arial Narrow", Impact, sans-serif`;
+  g.font = `bold ${b ? 64 : 84}px "T74 Heros Cn", "Arial Narrow", Impact, sans-serif`;
   g.fillText(a, 256, b ? 58 : 82, 480);
-  if (b) { g.font = '600 30px Archivo, Helvetica, Arial, sans-serif'; g.fillStyle = '#2a2420'; g.fillText(b, 256, 120, 470); }
+  if (b) { g.font = '600 30px "Libre Franklin", Helvetica, Arial, sans-serif'; g.fillStyle = '#2a2420'; g.fillText(b, 256, 120, 470); }
   return c;
 }
 
@@ -557,7 +557,7 @@ function drawValance(text: string): HTMLCanvasElement {
   const g = c.getContext('2d')!;
   g.clearRect(0, 0, c.width, c.height);
   g.fillStyle = '#f4efe2'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `700 58px "Archivo Narrow", "Arial Narrow", Arial, sans-serif`;
+  g.font = `700 58px "T74 Heros Cn", "Arial Narrow", Arial, sans-serif`;
   g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 3;
   for (const cx of [512, 1536]) g.fillText(text, cx, 50, 960);
   return c;

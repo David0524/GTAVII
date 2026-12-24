@@ -49,7 +49,7 @@
     {
       "id": "o2",
       "type": "enter_vehicle",
-      "text": "Bring the truck round, W 30th St",
+      "text": "Bring the truck around, W 30th St",
       "vehicle": "vehicle_role.box_truck"
     },
     {

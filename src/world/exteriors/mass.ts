@@ -13,8 +13,9 @@ import { letters } from './props';
 type P2 = [number, number];
 export type MassKind = 'deco' | 'office' | 'campanile' | 'curtain';
 export interface Mass { ring: P2[]; h: number; kind: MassKind; storey?: number; bay?: number }
-export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** blocks another front draws: they only hide the walls against them */ others?: Mass[] }
+export interface MassSpec { masses: Mass[]; storey: number; bay: number; seed: number; /** 'deco' walls with relief: the panes lie back between full piers and a band at every floor */ deep?: boolean; /** a cornice this far out (m) in place of the plain parapet */ crown?: number; /** walls that aren't on `fronts` are bare lot-line walls of this brick, with a few windows */ blank?: MatKey; /** the walls' material (limestone if not given) */ wall?: MatKey; /** start this high (m) along `fronts`: a shop storey from the facade grammar stands below, as another part of the group; other walls run down plain */ above?: number; fronts?: [P2, P2][]; /** the share of lit windows after dark (absent: 0.13, offices 0.2) */ lit?: number; /** blocks another front draws: they only hide the walls against them */ others?: Mass[] }
 
+let LATE: number | undefined;
 const inRing = (r: P2[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const area = (r: P2[]) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
 
@@ -64,10 +65,10 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
   const h = (q: number) => fract(Math.sin(S.seed * 3.17 + n * 11.3 + q * 5.731) * 43758.5), st = S.storey;
   k.resetState();
   const wall: MatKey = kind === 'curtain' ? 'paint' : S.wall ?? LIME, margin = Math.min(1.1, L * 0.08), nb = Math.max(1, Math.round((L - 2 * margin) / S.bay)), bw = (L - 2 * margin) / nb;
-  const ww = kind === 'curtain' ? bw - 0.12 : kind === 'deco' ? Math.min(1.45, bw * 0.5) : kind === 'campanile' ? Math.min(1.15, bw * 0.62) : Math.min(2.1, bw * 0.6), sill = kind === 'curtain' ? 0.75 : 0.85, wh = kind === 'curtain' ? st - 0.85 : kind === 'office' ? 2.2 : 1.95;
+  const ww = kind === 'curtain' ? bw - 0.12 : kind === 'deco' ? (S.deep ? bw * 0.56 : Math.min(1.45, bw * 0.5)) : kind === 'campanile' ? Math.min(1.15, bw * 0.62) : Math.min(2.1, bw * 0.6), sill = kind === 'curtain' ? 0.75 : 0.85, wh = kind === 'curtain' ? st - 0.85 : kind === 'office' ? 2.2 : 1.95;
   const first = Math.ceil((w.from + 0.2) / st), last = Math.floor((top - 0.9) / st) - 1; // whole storeys between the roofs
   const small = L < 1.8, glass = (i: number, c: number, y: number, d: number) => { // one pane, its room packed as everywhere
-    const q = h(100 + i * 37 + c * 7); k.rgb = glassRGB(q < (kind === 'curtain' ? 0.2 : 0.13), fract(q * 91.7), ww / 2, kind !== 'curtain' && fract(q * 13.1) < 0.45 ? wh * (0.35 + fract(q * 5.3) * 0.5) : 99, kind === 'curtain' ? 0 : wh);
+    const q = h(100 + i * 37 + c * 7); k.rgb = glassRGB(q < (LATE ?? (kind === 'curtain' ? 0.2 : 0.13)), fract(q * 91.7), ww / 2, kind !== 'curtain' && fract(q * 13.1) < 0.45 ? wh * (0.35 + fract(q * 5.3) * 0.5) : 99, kind === 'curtain' ? 0 : wh);
     const s = margin + (c + 0.5) * bw; k.uvMap = (s2, yy) => [s2 - s, yy - y]; k.wall('glass', s - ww / 2, s + ww / 2, y, y + wh, d); k.rgb = null; k.uvMap = null;
   };
   const soot = (a: number, b: number, y: number, len: number, str: number) => { if (b - a < 0.15 || len < 0.2) return; k.rgb = [str, b - a, fract(a * 0.37 + y * 0.11)]; k.uvMap = (s, yy) => [(s - a) / (b - a), (y - yy) / len]; k.wall('streak', a, b, y - len, y, 0.006); k.rgb = null; k.uvMap = null; };
@@ -102,7 +103,7 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
     for (let i = Math.ceil(g / st + 0.1); i <= last && i * st < DEEP; i++) {
       const y1 = (i + 1) * st, hs = Array.from({ length: nb }, (_, c) => { const s = margin + (c + 0.5) * bw; return { s0: s - ww / 2, s1: s + ww / 2, y0: i * st + sill, y1: i * st + sill + wh, arch: false }; });
       k.grime = 0.95; wallWithHoles(k, RU, 0, L, yl, y1, hs); yl = y1;
-      hs.forEach((o, c) => { const q = h(100 + i * 37 + c * 7); k.grime = 0.9; opening(k, o, 0.28, RU, { lit: q < 0.13, seed: fract(q * 91.7), blind: fract(q * 13.1) < 0.45 ? 0.4 : 0, ac: fract(q * 7.7) < 0.1, streak: 0 }, i * st);
+      hs.forEach((o, c) => { const q = h(100 + i * 37 + c * 7); k.grime = 0.9; opening(k, o, 0.28, RU, { lit: q < (LATE ?? 0.13), seed: fract(q * 91.7), blind: fract(q * 13.1) < 0.45 ? 0.4 : 0, ac: fract(q * 7.7) < 0.1, streak: 0 }, i * st);
         k.grime = 0.95; k.box(LIME, o.s0 - 0.12, o.s1 + 0.12, o.y0 - 0.16, o.y0, 0, 0.13, ['back'], 1, 0.4); soot(o.s0 - 0.1, o.s1 + 0.1, o.y0 - 0.16, Math.min(1.5, o.y0 - 0.16 - (i * st - (st - sill - wh))), 0.55 + q * 0.4); }); // rain washes the sill's dirt down
     }
     // a belt closing the jointed base, and the soot each ledge keeps dry under it
@@ -114,12 +115,17 @@ function massWall(k: Kit, w: Wall, top: number, kind: MassKind, S: MassSpec, n: 
   k.grime = 1; k.wall(wall, 0, L, yl, top);
   if (!small) for (let i = Math.max(first, Math.ceil(yl / st - 0.01)); i <= last; i++) { if (ground && i === 0 && kind !== 'curtain') continue; for (let c = 0; c < nb; c++) glass(i, c, i * st + sill, 0.012); }
   // piers: the wall's relief from the ground up to the parapet (as the storeys above DEEP have flush panes)
-  if (LOD < 2 && !small && kind !== 'office') {
+  if (LOD < 2 && !small && S.deep && kind === 'deco') { // piers 34 cm and bands 22 cm out: every window sits in a real recess, at three quads a pier and three a floor
+    const pd = 0.34, yb = Math.max(yl, w.from), g2 = (bw - ww) / 2, jit = (q: number) => 0.88 + h(q) * 0.12;
+    for (let c = 0; c <= nb; c++) { const a = c ? margin + c * bw - g2 : -pd, b = c < nb ? margin + c * bw + g2 : L + pd; k.grime = jit(700 + c); k.box(wall, a, b, yb, top - 0.5, 0, pd, ['back', 'bottom', 'top', ...(c ? [] : ['left']), ...(c < nb ? [] : ['right'])], 1, 0.92); }
+    for (let i = first - 1; i <= last; i++) { const a = Math.max(yb, i * st + sill + wh), b = Math.min(top - 0.5, (i + 1) * st + sill); if (b - a < 0.1) continue; k.grime = jit(800 + i) * 0.96; k.box(wall, 0, L, a, b, 0, 0.22, ['back', 'left', 'right'], 1, 0.72); }
+  } else if (LOD < 2 && !small && kind !== 'office') {
     const pw = kind === 'curtain' ? 0.12 : (bw - ww) * 0.62, pd = kind === 'curtain' ? 0.16 : 0.32, yb = Math.max(yl, w.from);
     if (kind === 'curtain') k.col = [0.06, 0.047, 0.035];
     for (let c = 0; c <= nb; c++) { const s = Math.min(L - pw / 2, Math.max(pw / 2, margin + c * bw)); k.grime = 0.95; k.box(wall, s - pw / 2, s + pw / 2, yb, top - (kind === 'curtain' ? 0 : 0.5), 0, pd, ['back', 'bottom']); }
   } else if (LOD < 2 && !small) for (let i = Math.max(1, first); i <= last; i += 1) if (i * st > yl && i % 4 === 0) { k.grime = 0.85; k.box(wall, 0, L, i * st - 0.12, i * st + 0.12, 0, 0.12, ['back'], 1, 0.6); } // belt courses on the plain block
   // parapet
+  if (S.crown && L > 1.8) { const o = S.crown; k.grime = 0.92; k.box(wall, 0, L, top - 2.1, top - 1.2, 0, 0.4, ['back'], 1, 0.55); k.box(LIME, -o, L + o, top - 1.2, top - 0.3, 0, o, ['back'], 1, 0.35); k.wall(wall, 0, L, top - 0.3, top + 0.5, 0); if (LOD < 2) for (let s = 0.4; s < L - 0.3; s += LOD ? 1.5 : 0.75) k.box(LIME, s, s + 0.3, top - 1.65, top - 1.2, 0.4, o * 0.75, ['back', 'top'], 0.85, 0.5); k.col = null; return; }
   k.grime = 0.9; k.box(wall, -0.04, L + 0.04, top - 0.55, top + 0.5, 0, kind === 'curtain' ? 0.1 : 0.36, kind === 'curtain' ? ['back'] : ['back'], 1, 0.6); k.wall(wall, 0, L, top, top + 0.5, 0); k.col = null;
   if (LOD < 2 && kind !== 'curtain' && L > 3) { k.rgb = [0.8, L, h(3)]; k.uvMap = (s, y) => [s / L, (top - 0.55 - y) / 6]; k.wall('streak', 0, L, Math.max(yl, top - 6.5), top - 0.55, 0.008); k.rgb = null; k.uvMap = null; }
 }
@@ -176,15 +182,24 @@ export function loggiaAndClock(k: Kit, L: number, top: number, lod: 0 | 1 | 2) {
   k.grime = 0.85; k.box(LIME, -1, L + 1, top - 0.6, top + 0.7, 0, 1.3, ['back'], 1, 0.5);
 }
 
+/** does this wall stand on one of the street fronts? */
+const onFront = (S: MassSpec, w: Wall): boolean => { const c: P2 = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2]; return (S.fronts ?? []).some(([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), s = ((c[0] - p[0]) * (q[0] - p[0]) + (c[1] - p[1]) * (q[1] - p[1])) / l, d = Math.abs((c[0] - p[0]) * (q[1] - p[1]) - (c[1] - p[1]) * (q[0] - p[0])) / l; return d < 0.6 && s > -0.3 && s < l + 0.3; }); };
+/** a bare side wall over the neighbours: brick, a column of windows here and there, soot under the coping, patches of newer brick */
+function blankWall(k: Kit, L: number, from: number, top: number, S: MassSpec, n: number) {
+  const m = S.blank!, h = (q: number) => fract(Math.sin(S.seed * 5.71 + n * 7.7 + q * 3.913) * 43758.5); k.resetState(); k.grime = 0.8; k.wall(m, 0, L, from < 1 ? -3 : from - 0.3, top); k.grime = 0.9; k.box('stone', -0.03, L + 0.03, top, top + 0.5, -0.3, 0.1, ['bottom'], 1, 0.7);
+  if (LOD === 2 || L < 5) return; const cols = Math.floor(L / 9), st = S.storey, y0 = Math.max(from + 1, st * 2);
+  for (let c = 0; c < cols; c++) { if (h(c) < 0.3) continue; const s = ((c + 0.3 + h(c + 20) * 0.4) * L) / cols; for (let i = Math.ceil(y0 / st); (i + 1) * st < top - 1; i++) { const q = h(c * 31 + i), y = i * st + 0.9; if (q < 0.12) { k.grime = 0.6 + q * 3; k.wall(m, s - 0.55, s + 0.55, y, y + 1.7, 0.012); continue; } /* bricked up */ k.rgb = glassRGB(q > 0.86, fract(q * 91), 0.5, q < 0.5 ? 0.8 : 99, 1.7); k.uvMap = (a, b) => [a - s, b - y]; k.wall('glass', s - 0.5, s + 0.5, y, y + 1.7, 0.012); k.rgb = null; k.uvMap = null; k.grime = 0.8; k.box('stone', s - 0.62, s + 0.62, y - 0.14, y, 0, 0.1, ['back', 'bottom'], 1, 0.6); } }
+  for (let i = 0; i < L / 6; i++) { const a = h(50 + i) * (L - 3), b = a + 1.5 + h(70 + i) * 3, len = Math.min(top - from, 4 + h(90 + i) * 12); k.rgb = [0.5 + h(110 + i) * 0.5, b - a, h(i)]; k.uvMap = (s, y) => [(s - a) / (b - a), (top - y) / len]; k.wall('streak', a, Math.min(L, b), top - len, top, 0.02); k.rgb = null; k.uvMap = null; }
+}
 export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
-  const S = spec.mass!; let n = 0;
+  const S = spec.mass!; let n = 0; LATE = S.lit;
   k.heightGrime = (y) => (y < 2.4 ? 0.7 + 0.125 * Math.max(0, y) : 1); // the street's splash and hands
   for (const m of S.masses) {
     for (const w0 of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
       let w = w0; k.f = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy).fr;
+      if (S.blank && !onFront(S, w)) { blankWall(k, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), w.from, m.h, S, n++); continue; }
       if (S.above && w.from < S.above) {
-        const c: P2 = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); w = { ...w, from: S.above };
-        const shop = (S.fronts ?? []).some(([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), s = ((c[0] - p[0]) * (q[0] - p[0]) + (c[1] - p[1]) * (q[1] - p[1])) / l, d = Math.abs((c[0] - p[0]) * (q[1] - p[1]) - (c[1] - p[1]) * (q[0] - p[0])) / l; return d < 0.6 && s > -0.3 && s < l + 0.3; });
+        const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), shop = onFront(S, w); w = { ...w, from: S.above };
         if (!shop) { k.resetState(); k.grime = 0.85; k.wall(S.wall ?? LIME, 0, L, w0.from < 1 ? -3 : w0.from - 0.3, S.above - 0.25); }
         if (m.h - S.above < 1) continue;
       }
@@ -207,7 +222,7 @@ export function massShadow(k: Kit, spec: BuildingSpec, oy: number) {
   for (const m of S.masses) {
     for (const w of massWalls(S.others ? [...S.masses, ...S.others] : S.masses, m)) {
       const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); if (L < 0.3) continue; k.f = fr;
-      k.wall('shadow', 0.06, L - 0.06, w.from < 1 ? -3 : w.from - 0.3, m.h - 0.1, -0.5); k.box('shadow', 0.02, L - 0.02, m.h - 0.5, m.h + 0.45, -0.5, 0.3, ['back', 'left', 'right']);
+      k.wall('shadow', 0.06, L - 0.06, w.from < 1 ? -3 : w.from - 0.3, m.h - 0.1, -0.5); if (m.h < 30) k.box('shadow', 0.02, L - 0.02, m.h - 0.5, m.h + 0.45, -0.5, 0.3, ['back', 'left', 'right']); // (a 30 cm lip's shadow is lost from higher up)
     }
     if (m.kind === 'campanile') { // the drum and the pyramid, as campanileTop draws them
       const xs = m.ring.map((p) => p[0]), zs = m.ring.map((p) => p[1]), x0 = Math.min(...xs) + 2.4, x1 = Math.max(...xs) - 2.4, z0 = Math.min(...zs) + 2.4, z1 = Math.max(...zs) - 2.4, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = oy + m.h;
