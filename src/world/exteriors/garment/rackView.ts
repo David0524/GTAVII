@@ -3,7 +3,7 @@
  * a thing, never more than MAX: each kind and look is one shared geometry in the fronts' own plain material ('roofkit'), so nothing new compiles
  * and nothing is built on the street. 'box' and 'flowers' are carried in the arms: crowd's.
  *
- *   const racks = new RackView(scene, (k) => world.heroes.material(k), heightAt); await racks.ready;   // behind the loading screen
+ *   const racks = new GarmentRacks(scene, (k) => world.heroes.material(k), heightAt); await racks.ready;   // behind the loading screen
  *   racks.update(sim.racks(), camera.position, dt);                                                    // once a frame, after the sim
  */
 import * as THREE from 'three/webgpu';
@@ -19,9 +19,9 @@ const BUILD: Record<string, (lod: Lod, variant: number) => Arrays> = {
   garment_rack: buildDressRack, cloth_cart: buildClothCart, hand_truck_loaded: (l, v) => buildHandTruck(l, v, true), hand_truck: (l) => buildHandTruck(l, 0, false),
 };
 export const DRAWN = Object.keys(BUILD);
-interface Shown { mesh: THREE.Mesh; id: number; kind: string; look: number; lod: Lod; x: number; z: number; yaw: number; seen: number }
+interface Shown { mesh: THREE.Mesh; id: number; kind: string; look: number; lod: Lod; x: number; z: number; yaw: number; y: number; pitch: number; seen: number }
 
-export class RackView {
+export class GarmentRacks {
   readonly root = new THREE.Group();
   readonly ready: Promise<void>;
   private geo = new Map<string, THREE.BufferGeometry>();
@@ -43,7 +43,7 @@ export class RackView {
       const fresh = !s || s.kind !== r.kind || Math.hypot(s.x - r.x, s.z - r.z) > 3; // (a new one, or one that sim put somewhere else)
       if (!s) {
         s = this.shown.find((q) => q.seen < 0);
-        if (!s) { if (this.shown.length >= MAX) continue; const mesh = new THREE.Mesh(this.geo.values().next().value!, this.material); mesh.name = 'garment_rack'; mesh.castShadow = mesh.receiveShadow = true; this.root.add(mesh); s = { mesh, id: 0, kind: '', look: 0, lod: 1, x: 0, z: 0, yaw: 0, seen: -1 }; this.shown.push(s); }
+        if (!s) { if (this.shown.length >= MAX) continue; const mesh = new THREE.Mesh(this.geo.values().next().value!, this.material); mesh.name = 'garment_rack'; mesh.castShadow = mesh.receiveShadow = true; this.root.add(mesh); s = { mesh, id: 0, kind: '', look: 0, lod: 1, x: 0, z: 0, yaw: 0, y: 0, pitch: 0, seen: -1 }; this.shown.push(s); }
       }
       // sim steps 30 times a second: ease over one of its steps, so that the thing rolls with the person pushing it
       const k = fresh ? 1 : 1 - Math.exp(-dt * 30), turn = Math.atan2(Math.sin(r.yaw - s.yaw), Math.cos(r.yaw - s.yaw));
@@ -52,7 +52,8 @@ export class RackView {
       const g = this.shape(s), m = s.mesh; if (m.geometry !== g) m.geometry = g; m.visible = true;
       // sim's forward is (-sin yaw, -cos yaw), the models' +z; the thing leans with the sidewalk's slope along its length
       const h = 0.6, fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), y0 = this.ground(s.x - fx * h, s.z - fz * h), y1 = this.ground(s.x + fx * h, s.z + fz * h);
-      m.position.set(s.x, (y0 + y1) / 2, s.z); m.rotation.set(-Math.max(-0.12, Math.min(0.12, Math.atan2(y1 - y0, 2 * h))), s.yaw + Math.PI, 0, 'YXZ');
+      const e = fresh ? 1 : 1 - Math.exp(-dt * 12); s.y += ((y0 + y1) / 2 - s.y) * e; s.pitch += (Math.max(-0.16, Math.min(0.16, Math.atan2(y1 - y0, 2 * h))) - s.pitch) * e; // (over a curb it rolls, it doesn't jump)
+      m.position.set(s.x, s.y, s.z); m.rotation.set(-s.pitch, s.yaw + Math.PI, 0, 'YXZ');
     }
     for (const s of this.shown) if (s.seen !== f && s.seen >= 0) { s.seen = -1; s.mesh.visible = false; }
   }

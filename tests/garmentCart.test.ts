@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildClothCart, CART } from '../src/world/exteriors/garment/cart';
-import { DRAWN, RackView, type RackEntry } from '../src/world/exteriors/garment/rackView';
+import { DRAWN, GarmentRacks, type RackEntry } from '../src/world/exteriors/garment/rackView';
 import * as THREE from 'three/webgpu';
 import { buildCartons, buildDressRack, buildHandTruck, HAND_TRUCK, RACK } from '../src/world/exteriors/garment/goods';
 
@@ -26,7 +26,7 @@ for (const [name, g] of Object.entries(GOODS)) test(`${name}: on the ground, its
 });
 
 test('the racks on the street: one mesh each, facing sim\'s way, eased, reused, never more than sixteen', async () => {
-  const root = new THREE.Group(), view = new RackView(root, async () => new THREE.MeshBasicMaterial(), (x) => x * 0.02); await view.ready;
+  const root = new THREE.Group(), view = new GarmentRacks(root, async () => new THREE.MeshBasicMaterial(), (x) => x * 0.02); await view.ready;
   const eye = { x: 0, z: 0 }, list: RackEntry[] = [{ id: 5, kind: 'garment_rack', x: 10, z: 4, yaw: Math.PI / 2, ped: 1, variant: 2 }, { id: 6, kind: 'box', x: 1, z: 1, yaw: 0, ped: 2, variant: 0 }, { id: 7, kind: 'cloth_cart', x: 60, z: 0, yaw: 0, ped: 3, variant: 1 }, { id: 8, kind: 'hand_truck', x: 300, z: 0, yaw: 0, ped: 3, variant: 3 }];
   view.update(list, eye, 1 / 60); const seen = () => (view.root.children as THREE.Mesh[]).filter((m) => m.visible); assert.equal(seen().length, 2, 'a box in the arms and a truck 300 m off are not drawn');
   const m = seen()[0]; m.updateMatrixWorld(true); const ahead = new THREE.Vector3(0, 0, 1).transformDirection(m.matrixWorld); assert.ok(ahead.x < -0.99, 'forward is (-sin yaw, -cos yaw)'); assert.ok(ahead.y < -0.01, 'downhill ahead'); assert.ok(Math.abs(m.position.y - 0.2) < 1e-6);
