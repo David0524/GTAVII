@@ -654,6 +654,207 @@
    "clear": 4
   },
   {
+   "id": "bay_1767_1",
+   "gameId": 1767,
+   "x": -305.41,
+   "z": -1002.19,
+   "yaw": -3.1334,
+   "width": 3.62,
+   "floor": 0,
+   "building": "960 AVENUE OF THE AMERICAS",
+   "clear": 4
+  },
+  {
+   "id": "bay_2786_1",
+   "gameId": 2786,
+   "x": -300.65,
+   "z": -1062.31,
+   "yaw": 0.0074,
+   "width": 3.03,
+   "floor": 0,
+   "building": "976 AVENUE OF THE AMERICAS",
+   "clear": 3.7,
+   "blockedBy": "meter"
+  },
+  {
+   "id": "bay_2284_1",
+   "gameId": 2284,
+   "x": -293.12,
+   "z": -1081.09,
+   "yaw": -3.1326,
+   "width": 3.31,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_2312_1",
+   "gameId": 2312,
+   "x": -311.35,
+   "z": -1159.87,
+   "yaw": 3.1404,
+   "width": 3.43,
+   "floor": 0,
+   "building": "1000 AVENUE OF THE AMERICAS",
+   "clear": 4
+  },
+  {
+   "id": "bay_1257_1",
+   "gameId": 1257,
+   "x": -297.56,
+   "z": -1237.75,
+   "yaw": -3.1412,
+   "width": 3.06,
+   "floor": 0,
+   "building": "1020 AVENUE OF THE AMERICAS",
+   "clear": 4
+  },
+  {
+   "id": "bay_3203_1",
+   "gameId": 3203,
+   "x": -312.37,
+   "z": -1298.05,
+   "yaw": 0.0011,
+   "width": 2.93,
+   "floor": 0,
+   "building": "1032 AVENUE OF THE AMERICAS",
+   "clear": 4
+  },
+  {
+   "id": "bay_3800_1",
+   "gameId": 3800,
+   "x": -294.26,
+   "z": -1376.81,
+   "yaw": 0.0015,
+   "width": 3.13,
+   "floor": 0,
+   "building": "1054 AVENUE OF THE AMERICAS",
+   "clear": 3.5,
+   "blockedBy": "meter"
+  },
+  {
+   "id": "bay_5136_1",
+   "gameId": 5136,
+   "x": -293.36,
+   "z": -1315.66,
+   "yaw": -3.1403,
+   "width": 3.11,
+   "floor": 0,
+   "building": "",
+   "clear": 2.4,
+   "blockedBy": "meter"
+  },
+  {
+   "id": "bay_4387_1",
+   "gameId": 4387,
+   "x": -352.65,
+   "z": -1001.37,
+   "yaw": 3.1377,
+   "width": 2.91,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_2277_1",
+   "gameId": 2277,
+   "x": -355.64,
+   "z": -1081.39,
+   "yaw": -3.1329,
+   "width": 3.01,
+   "floor": 0,
+   "building": "1352 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_2277_2",
+   "gameId": 2277,
+   "x": -359.2,
+   "z": -1081.36,
+   "yaw": -3.1329,
+   "width": 3.01,
+   "floor": 0,
+   "building": "1352 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_4690_1",
+   "gameId": 4690,
+   "x": -354.21,
+   "z": -1158.96,
+   "yaw": 3.1372,
+   "width": 3.35,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_905_1",
+   "gameId": 905,
+   "x": -353.82,
+   "z": -1219.64,
+   "yaw": 0.0011,
+   "width": 2.78,
+   "floor": 0,
+   "building": "1017 AVENUE OF THE AMERICAS",
+   "clear": 4
+  },
+  {
+   "id": "bay_226_1",
+   "gameId": 226,
+   "x": -358.49,
+   "z": -1238.55,
+   "yaw": 3.1402,
+   "width": 3.05,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_225_1",
+   "gameId": 225,
+   "x": -351.44,
+   "z": -1297.51,
+   "yaw": -0.0013,
+   "width": 3.13,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_341_1",
+   "gameId": 341,
+   "x": -355.01,
+   "z": -1316.56,
+   "yaw": -3.1389,
+   "width": 3.02,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_1543_1",
+   "gameId": 1543,
+   "x": -471.13,
+   "z": -1002.54,
+   "yaw": -3.1367,
+   "width": 3.03,
+   "floor": 0,
+   "building": "131 WEST 35 STREET",
+   "clear": 4
+  },
+  {
+   "id": "bay_1858_1",
+   "gameId": 1858,
+   "x": -517.3,
+   "z": -1002.31,
+   "yaw": -3.1366,
+   "width": 3.25,
+   "floor": 0,
+   "building": "147 WEST 35 STREET",
+   "clear": 4
+  },
+  {
    "id": "bay_3041_1",
    "gameId": 3041,
    "x": -686.08,
@@ -761,6 +962,50 @@
    "width": 3.22,
    "floor": 0,
    "building": "357 WEST 35 STREET",
+   "clear": 4
+  },
+  {
+   "id": "bay_1244_1",
+   "gameId": 1244,
+   "x": -439.45,
+   "z": -1080.96,
+   "yaw": -3.1396,
+   "width": 3.8,
+   "floor": 0,
+   "building": "1359 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_1244_2",
+   "gameId": 1244,
+   "x": -443.8,
+   "z": -1080.95,
+   "yaw": -3.1396,
+   "width": 3.8,
+   "floor": 0,
+   "building": "1359 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_868_1",
+   "gameId": 868,
+   "x": -488.55,
+   "z": -1080.86,
+   "yaw": -3.1394,
+   "width": 3.79,
+   "floor": 0,
+   "building": "135 WEST 36 STREET",
+   "clear": 4
+  },
+  {
+   "id": "bay_2729_1",
+   "gameId": 2729,
+   "x": -504.63,
+   "z": -1080.82,
+   "yaw": -3.1394,
+   "width": 2.86,
+   "floor": 0,
+   "building": "141 WEST 36 STREET",
    "clear": 4
   },
   {
@@ -886,6 +1131,63 @@
    "clear": 4
   },
   {
+   "id": "bay_4403_1",
+   "gameId": 4403,
+   "x": -356.37,
+   "z": -1061.06,
+   "yaw": 0.0103,
+   "width": 3.3,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_754_1",
+   "gameId": 754,
+   "x": -409.22,
+   "z": -1002.79,
+   "yaw": -3.1394,
+   "width": 3.38,
+   "floor": 0,
+   "building": "1333 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_1349_1",
+   "gameId": 1349,
+   "x": -475.5,
+   "z": -1062.63,
+   "yaw": 0.0053,
+   "width": 3.06,
+   "floor": 0,
+   "building": "132 WEST 36 STREET",
+   "clear": 3.4,
+   "blockedBy": "meter"
+  },
+  {
+   "id": "bay_2426_1",
+   "gameId": 2426,
+   "x": -506.64,
+   "z": -1062.47,
+   "yaw": 0.0048,
+   "width": 3.84,
+   "floor": 0,
+   "building": "142 WEST 36 STREET",
+   "clear": 3.6,
+   "blockedBy": "meter"
+  },
+  {
+   "id": "bay_2547_1",
+   "gameId": 2547,
+   "x": -535.45,
+   "z": -1062.32,
+   "yaw": 0.0051,
+   "width": 3.16,
+   "floor": 0,
+   "building": "152 WEST 36 STREET",
+   "clear": 4
+  },
+  {
    "id": "bay_466_1",
    "gameId": 466,
    "x": -673.94,
@@ -995,6 +1297,28 @@
    "width": 3.51,
    "floor": 0,
    "building": "450 9 AVENUE",
+   "clear": 4
+  },
+  {
+   "id": "bay_638_1",
+   "gameId": 638,
+   "x": -392.29,
+   "z": -1159.73,
+   "yaw": -3.1407,
+   "width": 3.3,
+   "floor": 0,
+   "building": "1372 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_638_2",
+   "gameId": 638,
+   "x": -407.7,
+   "z": -1159.72,
+   "yaw": -3.1407,
+   "width": 3.3,
+   "floor": 0,
+   "building": "1372 BROADWAY",
    "clear": 4
   },
   {
@@ -1135,6 +1459,72 @@
    "clear": 4
   },
   {
+   "id": "bay_701_1",
+   "gameId": 701,
+   "x": -378.5,
+   "z": -1141.15,
+   "yaw": 0.0102,
+   "width": 3.86,
+   "floor": 0,
+   "building": "1372 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_701_2",
+   "gameId": 701,
+   "x": -400.55,
+   "z": -1140.92,
+   "yaw": 0.0102,
+   "width": 3.86,
+   "floor": 0,
+   "building": "1372 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_2142_1",
+   "gameId": 2142,
+   "x": -463.28,
+   "z": -1140.13,
+   "yaw": 0.0025,
+   "width": 3.31,
+   "floor": 0,
+   "building": "1367 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_2231_1",
+   "gameId": 2231,
+   "x": -475.68,
+   "z": -1140.1,
+   "yaw": 0.0019,
+   "width": 3.16,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_1331_1",
+   "gameId": 1331,
+   "x": -517.35,
+   "z": -1140.65,
+   "yaw": 0.0018,
+   "width": 3.38,
+   "floor": 0,
+   "building": "134 WEST 37 STREET",
+   "clear": 4
+  },
+  {
+   "id": "bay_2137_1",
+   "gameId": 2137,
+   "x": -554.6,
+   "z": -1114.14,
+   "yaw": -3.1396,
+   "width": 3.37,
+   "floor": 0,
+   "building": "148 WEST 37 STREET",
+   "clear": 4
+  },
+  {
    "id": "bay_1489_1",
    "gameId": 1489,
    "x": -799.07,
@@ -1222,6 +1612,39 @@
    "z": -1140.54,
    "yaw": -0.0003,
    "width": 3.12,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_4609_1",
+   "gameId": 4609,
+   "x": -492.65,
+   "z": -1237.14,
+   "yaw": 3.1391,
+   "width": 3.04,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_4609_2",
+   "gameId": 4609,
+   "x": -499.83,
+   "z": -1237.16,
+   "yaw": 3.1391,
+   "width": 3.04,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_5179_1",
+   "gameId": 5179,
+   "x": -411.52,
+   "z": -1237.85,
+   "yaw": 3.1392,
+   "width": 3.28,
    "floor": 0,
    "building": "",
    "clear": 4
@@ -1348,6 +1771,51 @@
    "clear": 4
   },
   {
+   "id": "bay_2705_1",
+   "gameId": 2705,
+   "x": -385.29,
+   "z": -1219.62,
+   "yaw": 0.0006,
+   "width": 3.69,
+   "floor": 0,
+   "building": "1372 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_1474_1",
+   "gameId": 1474,
+   "x": -412.28,
+   "z": -1219.6,
+   "yaw": 0.0009,
+   "width": 4.02,
+   "floor": 0,
+   "building": "1384 BROADWAY",
+   "clear": 1.3,
+   "blockedBy": "hydrant"
+  },
+  {
+   "id": "bay_1783_1",
+   "gameId": 1783,
+   "x": -484.78,
+   "z": -1218.94,
+   "yaw": -0.0011,
+   "width": 3.79,
+   "floor": 0,
+   "building": "1385 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_1783_2",
+   "gameId": 1783,
+   "x": -493.45,
+   "z": -1218.95,
+   "yaw": -0.0011,
+   "width": 3.79,
+   "floor": 0,
+   "building": "1385 BROADWAY",
+   "clear": 4
+  },
+  {
    "id": "bay_1140_1",
    "gameId": 1140,
    "x": -720.58,
@@ -1458,6 +1926,74 @@
    "width": 2.98,
    "floor": 0,
    "building": "500 9 AVENUE",
+   "clear": 4
+  },
+  {
+   "id": "bay_4585_1",
+   "gameId": 4585,
+   "x": -385.38,
+   "z": -1315.59,
+   "yaw": 3.1386,
+   "width": 3.72,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_3900_1",
+   "gameId": 3900,
+   "x": -415.28,
+   "z": -1316.39,
+   "yaw": -3.1388,
+   "width": 2.84,
+   "floor": 0,
+   "building": "",
+   "clear": 2.4,
+   "blockedBy": "meter"
+  },
+  {
+   "id": "bay_1136_1",
+   "gameId": 1136,
+   "x": -431.53,
+   "z": -1316.35,
+   "yaw": -3.1388,
+   "width": 3.87,
+   "floor": 0,
+   "building": "1412 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_1136_2",
+   "gameId": 1136,
+   "x": -444.79,
+   "z": -1316.31,
+   "yaw": -3.1388,
+   "width": 3.87,
+   "floor": 0,
+   "building": "1412 BROADWAY",
+   "clear": 2.2,
+   "blockedBy": "meter"
+  },
+  {
+   "id": "bay_4221_1",
+   "gameId": 4221,
+   "x": -536.34,
+   "z": -1315.73,
+   "yaw": 3.1345,
+   "width": 3.51,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_4221_2",
+   "gameId": 4221,
+   "x": -544.46,
+   "z": -1315.78,
+   "yaw": 3.1345,
+   "width": 3.51,
+   "floor": 0,
+   "building": "",
    "clear": 4
   },
   {
@@ -1608,6 +2144,39 @@
    "clear": 4
   },
   {
+   "id": "bay_1031_1",
+   "gameId": 1031,
+   "x": -427.84,
+   "z": -1297.62,
+   "yaw": -0.0014,
+   "width": 3.63,
+   "floor": 0,
+   "building": "1402 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_1031_2",
+   "gameId": 1031,
+   "x": -432.02,
+   "z": -1297.63,
+   "yaw": -0.0014,
+   "width": 3.63,
+   "floor": 0,
+   "building": "1402 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_765_1",
+   "gameId": 765,
+   "x": -382.34,
+   "z": -1297.55,
+   "yaw": -0.0017,
+   "width": 3.78,
+   "floor": 0,
+   "building": "108 WEST 39 STREET",
+   "clear": 4
+  },
+  {
    "id": "bay_3073_1",
    "gameId": 3073,
    "x": -701.04,
@@ -1739,6 +2308,61 @@
    "z": -1297.78,
    "yaw": 0.0004,
    "width": 3.1,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_462_1",
+   "gameId": 462,
+   "x": -409.75,
+   "z": -1376.52,
+   "yaw": -0.0096,
+   "width": 3.82,
+   "floor": 0,
+   "building": "110 WEST 40 STREET",
+   "clear": 4
+  },
+  {
+   "id": "bay_2214_1",
+   "gameId": 2214,
+   "x": -436.07,
+   "z": -1376.99,
+   "yaw": 0.0029,
+   "width": 3.78,
+   "floor": 0,
+   "building": "1430 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_2214_2",
+   "gameId": 2214,
+   "x": -444.72,
+   "z": -1376.96,
+   "yaw": 0.0029,
+   "width": 3.78,
+   "floor": 0,
+   "building": "1430 BROADWAY",
+   "clear": 4
+  },
+  {
+   "id": "bay_4222_1",
+   "gameId": 4222,
+   "x": -535.88,
+   "z": -1375.61,
+   "yaw": -0.0065,
+   "width": 3.51,
+   "floor": 0,
+   "building": "",
+   "clear": 4
+  },
+  {
+   "id": "bay_4222_2",
+   "gameId": 4222,
+   "x": -539.94,
+   "z": -1375.64,
+   "yaw": -0.0065,
+   "width": 3.51,
    "floor": 0,
    "building": "",
    "clear": 4

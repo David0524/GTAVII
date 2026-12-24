@@ -1,6 +1,6 @@
 /** The Garment District, W 35th to W 40th between Sixth and Ninth: this area's fronts for ../areas.ts. The tall lofts are ../setback.ts over
  *  setbacks.ts (measured steps), the rest the row kit over fronts.ts; one hero group a building or a short run of street. */
-import type { BuildingSpec } from '../facade';
+import type { BuildingSpec, FaceSpec } from '../facade';
 import { rowSpec, type RowPrev } from '../rowKit';
 import type { RowFront } from '../rowFronts';
 import { shopEdges } from '../facade';
@@ -86,12 +86,17 @@ function clearDoors(id: number, parts: BuildingSpec[]) {
     const to = i === 0 ? s - need : i === e.length - 1 ? s + need : e[i] < s ? s - need : s + need; if (to < 0.28 || to > L - 0.28) continue; e[i] = +to.toFixed(2); f.shopEdges = e;
   }
 }
+/** which way a front looks: north, south, east or west */
+const facing = (a: readonly number[], b: readonly number[]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; return Math.abs(nx) > 0.7 ? (nx > 0 ? 'e' : 'w') : nz > 0 ? 's' : 'n'; };
+const sides = (p: BuildingSpec): [string, FaceSpec[]][] => { const m = new Map<string, FaceSpec[]>(); for (const f of p.faces) if (f.kind === 'street') { const w = facing(f.a, f.b); m.set(w, [...(m.get(w) ?? []), f]); } return [...m]; };
+/** the side a part without faces of its own belongs to (signs, trade windows) */
+const SIDE = new Map<string, string>();
 /** no cloth in these windows: hotels, the savings and postwar houses, the beauty shop's rooming house */
 const NO_TRADE = new Set([2730, 522, 2842, 4617, 4620, 2264]);
 export const FIRMS = ['HALPERN PLEATING', 'RIVKIN BUTTONS', 'DORFMAN DYE WORKS', 'KAPLOWITZ HANGERS', 'VALENCIANO LACE', 'SPOOLMAN THREAD', 'ZUCKERBRAUN ZIPPERS', 'BELKOWITZ BELTS', 'SILVER LINING', 'BAAKER WOOLENS', 'LABELLE LABELS', 'DAZZELMAN SEQUINS', 'TRACEWELL PATTERNS', 'NEXT DOOR BUTTONS'];
 function inWindows(id: number, parts: BuildingSpec[]): BuildingSpec[] {
   if (NO_TRADE.has(id) || GARMENT_FRONTS.find((q) => q.id === id)?.style === 1) return []; const own = TENANTS[id] ?? [];
-  return parts.filter((p) => !p.lift && p.floors.length > 5 && p.floors[0].kind === 'shop' && p.faces.some((f) => f.kind === 'street' && (f.minLod ?? 0) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 5)).map((p) => tradeWindows(`gw_${p.id}`, p, [...own, ...FIRMS.slice(id % 9, (id % 9) + 4)]));
+  return parts.flatMap((p) => sides(p).map(([w, faces], i) => ({ ...p, id: i ? `${p.id}_${w}` : p.id, faces, seat: p.seat ?? p.faces.flatMap((f) => [f.a, f.b]) }))).filter((p) => !p.lift && p.floors.length > 5 && p.floors[0].kind === 'shop' && p.faces.some((f) => f.kind === 'street' && (f.minLod ?? 0) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 5)).map((p) => { const q = tradeWindows(`gw_${p.id}`, p, [...own, ...FIRMS.slice(id % 9, (id % 9) + 4)]); SIDE.set(q.id, facing(p.faces[0].a, p.faces[0].b)); return q; });
 }
 /** narrative's shops at the sidewalk: [building, the way the front looks, name, look] (content/signs_garment.json, content/businesses.json) */
 export const SHOPS: [number, 'n' | 's' | 'e' | 'w', string, number][] = [
@@ -133,7 +138,7 @@ export const NAMES: Record<number, { door: [number, number]; text: string; look:
   294: { door: [-760.58, -1140.92], text: 'FELD FROCKS · NINTH FLOOR', look: 1, upper: { text: 'FELD FROCKS', floor: 8 } }, // (the ninth floor is the eighth over the shops)
   2730: { door: [-912.04, -1297.78], text: 'HOTEL ARDEN', look: 2, blade: { text: 'HOTEL ARDEN', h: 11, y: 7.2 } },
 };
-function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
+function trade(id: number, parts: BuildingSpec[]): BuildingSpec[] {
   const boards: FloorSign[] = [], walls: TradeWall[] = [], names = TENANTS[id] ?? [], ground = parts.find((p) => p.faces.some((f) => (f.minLod ?? 0) < 2) && !p.lift);
   if (ground && names.length) {
     const av = ground.faces.filter((f) => Math.abs(f.b[0] - f.a[0]) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 11), side = ground.faces.filter((f) => !av.includes(f) && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > (av.length ? 20 : 12)), at = [...av, ...av, ...side];
@@ -155,7 +160,8 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
     if (own.upper) { const k = own.upper.floor, y = p.floors.slice(0, k).reduce((n, q) => n + q.h, 0), m = f.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * m) / (f.bay ?? 3.7))), bw = (L - 2 * m) / n, under = p.floors[k - 1], gap = under.h - (under.head ?? under.h - 0.7), room = gap + (p.floors[k].sill ?? 0.75), h = Math.min(0.95, room - 0.3); boards.push({ a: f.a, b: f.b, s: m + bw * Math.min(n / 2, 1.5), y: y - gap + (room - h) / 2, w: Math.min(n, 3) * bw - 0.5, h, text: own.upper.text, look: own.look }); }
   }
   boards.push(...shopNames(id, parts), ...freightWords(parts));
-  return boards.length + walls.length + blades.length ? signs(`gs${id}`, ground ?? parts[0], boards, walls, blades) : null;
+  const ways = [...new Set([...boards, ...walls, ...blades].map((g) => facing(g.a, g.b)))], on = (w: string) => <T extends { a: [number, number]; b: [number, number] }>(l: T[]) => l.filter((g) => facing(g.a, g.b) === w);
+  return ways.map((w, i) => { const q = signs(i ? `gs${id}_${w}` : `gs${id}`, ground ?? parts[0], on(w)(boards), on(w)(walls), on(w)(blades)); SIDE.set(q.id, w); return q; });
 }
 /** built so far (streets in ./rows.ts); the rest stays engine's shell until its board is judged */
 const READY = /^g_/;
@@ -166,13 +172,13 @@ for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
   const list = READY.test(run) ? ids : ids.filter((id) => ALSO.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of list) {
     const f0 = GARMENT_FRONTS.find((q) => q.id === id), f = f0 && withStory(f0), s = GARMENT_SETBACKS.find((q) => q.id === id);
-    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs)); if (g) r.specs.push(g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
+    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
     else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; dress(r.spec, row.length);
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
         const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
         const at = (x: number) => Math.abs(x - q.a[0]), e = [0.3, at(BEAUTY.shop[0]) , at(BEAUTY.shop[1]), L - 0.3].sort((m, n) => m - n).filter((v, i, l) => !i || v - l[i - 1] > 1); q.shopEdges = e.map((v) => +v.toFixed(2)); q.quiet = [Math.min(s0, s1), Math.max(s0, s1)]; q.doors = q.doors?.map((d) => ({ ...d, kindId: d.w < 1.2 ? 13 : undefined })); r.spec.blades = [];
         const p = papered('gs2842', r.spec, q, e.findIndex((v, i) => Math.abs((v + (e[i + 1] ?? 99)) / 2 - (s0 + s1) / 2) < 0.6), e); AREA_BUILDINGS[p.id] = p; row.push(p.id);
-      } AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); clearDoors(id, [r.spec]); freight(id, [r.spec], f.address); for (const q of inWindows(id, [r.spec])) { AREA_BUILDINGS[q.id] = q; row.push(q.id); } const g = trade(id, [r.spec]); if (g) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
+      } AREA_BUILDINGS[r.spec.id] = r.spec; row.push(r.spec.id); clearDoors(id, [r.spec]); freight(id, [r.spec], f.address); for (const q of inWindows(id, [r.spec])) { AREA_BUILDINGS[q.id] = q; row.push(q.id); } for (const g of trade(id, [r.spec])) { AREA_BUILDINGS[g.id] = g; row.push(g.id); } }
   }
   // a long row in stretches of about 45 m: each takes its own distance step (no more draws: engine merges all fronts by material)
   let k = 0, from = 0, part: string[] = []; const mid = (id: string) => { const b = AREA_BUILDINGS[id].bbox; return [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]; };
@@ -204,4 +210,18 @@ export const SLITS: { a: [number, number]; b: [number, number]; top: number; ids
         for (const e of [0.15, l - 0.15]) { const p: [number, number, number][] = [[e, -1.5, 0], [e, -1.5, 0.06], [e, q.top, 0.06], [e, q.top, 0]]; k.poly('brick', p, [-1, 0, 0]); k.poly('brick', [...p].reverse(), [1, 0, 0]); } } /* (along the wall the eye slips between the two planes) */, proxy: () => { /* hidden behind both walls */ } };
     AREA_GROUPS[group].push(id);
   });
+}
+
+/** A building through the block shows a front on two streets: each side is a group of its own, so that the one on the next street takes its far version
+ *  while a player walks this one (docs/patches/fronts_facing_away.patch). The first side keeps the roof, the lot walls and the cut of the old shell. */
+for (const [group, ids] of Object.entries(AREA_GROUPS)) {
+  if (group === 'g_arden_wing') continue; const more: Record<string, string[]> = {}, put = (w: string, id: string) => (more[w] ??= []).push(id); let main = '';
+  const keep = ids.filter((id) => {
+    const p = AREA_BUILDINGS[id], own = SIDE.get(id); if (own) { if (main && own !== main) { put(own, id); return false; } return true; }
+    const s = sides(p); if (!s.length) return true; if (!main) main = s[0][0]; if (s.length < 2 && s[0][0] === main) return true;
+    const first = s.find(([w]) => w === main) ?? s[0], seat = p.seat ?? p.faces.flatMap((f) => [f.a, f.b]), rest = p.faces.filter((f) => f.kind !== 'street');
+    for (const [w, faces] of s) if (w !== first[0]) { const q: BuildingSpec = { ...p, id: `${id}_${w}`, faces, lots: [], roof: undefined, cut: undefined, blades: [], seat }; AREA_BUILDINGS[q.id] = q; put(w, q.id); }
+    if (s.length > 1) AREA_BUILDINGS[id] = { ...p, faces: [...rest, ...first[1]], seat }; if (first[0] !== main) { put(first[0], id); return false; } return true;
+  });
+  AREA_GROUPS[group] = keep; for (const [w, l] of Object.entries(more)) AREA_GROUPS[`${group}_${w}`] = l;
 }
