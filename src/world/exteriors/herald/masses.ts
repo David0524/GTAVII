@@ -67,7 +67,7 @@ export function massSpecs(name: string, address: string, gameId: number, ms: Mas
     const outer = (a: P2, b: P2) => a[0] === b[0] ? a[0] === X0 || a[0] >= X1 : a[1] >= Z1 - 0.6 || a[1] === Z0;
     for (const f of faces) if (m.from > 1 && !outer(f.a, f.b)) f.minLod = 2;
     return [{
-      id: m.id, name, address, gameId, bbox: [x0, x1, z0, z1], collapse: 'faces' as const, seat, base: m.from, floors, roofH: m.to - m.from, blades: [], heads: 'lintel' as const,
+      id: m.id, name, address, gameId, bbox: [x0, x1, z0, z1], collapse: 'faces' as const, seat, ...(m.from > 0 ? { lift: m.from } : {}), floors, roofH: m.to - m.from, blades: [], heads: 'lintel' as const,
       cornice: { h: crown, proj: m.style === 'hotelBase' ? 0.8 : m.style === 'hotelWing' ? 0.55 : 0.35, frieze: STONE, corbel: STONE, cap: STONE },
       reveal: 0.22, tint: HOTEL_TINT, faces, roof: [[x0, z1], [x1, z1], [x1, z0], [x0, z0]] as P2[],
     }];

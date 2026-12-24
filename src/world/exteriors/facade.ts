@@ -74,6 +74,9 @@ export interface BuildingSpec {
   minLod?: 0 | 1 | 2;
   /** height of this part's base above the sidewalk (a penthouse on the roof) */
   base?: number;
+  /** the same for a block of a stacked building whose own walls replace shell walls (the loader cuts them; a `base` part, a penthouse, it
+   *  leaves uncut) */
+  lift?: number;
   /** vertical piers (terracotta/stone) on every bay line, storeys fromFloor..toFloor inclusive */
   piers?: { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number };
   /** 'faces': replace only the street walls (collapse shell triangles within 0.35 m of each street face) and keep the
@@ -649,7 +652,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
 } = {}): BuildResult {
   const k = new Kit();
   LOD = opts.lod ?? 0;
-  const oy = oy0 + (spec.base ?? 0);
+  const oy = oy0 + (spec.base ?? 0) + (spec.lift ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
   if (spec.build) { spec.build(k, oy, LOD, TOOLS); k.resetState(); if (opts.shadowProxy) spec.proxy?.(k, oy, TOOLS); return { kit: k, holes: 0 }; }
@@ -766,7 +769,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         }
       }
       topHoles = hs;
-      const WM: MatKey = f.mat ?? 'brick'; WALL = WM; HIGH = LOD < 2 && (spec.base ?? 0) + y0 > HIGH_Y;
+      const WM: MatKey = f.mat ?? 'brick'; WALL = WM; HIGH = LOD < 2 && (spec.base ?? 0) + (spec.lift ?? 0) + y0 > HIGH_Y;
       const dress = (): WinDress => ({ lit: rand() < 0.21, seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.26, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0, floor: fi });
       // oriel bays: their openings move out onto the oriel's front; the main wall behind is solid
       const orielBays = f.oriel ? (face.oriels ?? []).filter((b) => b < n) : [];

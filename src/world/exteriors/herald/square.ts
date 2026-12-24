@@ -68,7 +68,7 @@ function mcalpinShaft(): BuildingSpec {
   // the light courts and the back are far-version walls; the street's own fronts are the ones on the outline of the base
   for (const f of faces) { const mx = (f.a[0] + f.b[0]) / 2, mz = (f.a[1] + f.b[1]) / 2, front = mz < -892 || mz > -832.5 || (mx < -302 && Math.abs(f.b[1] - f.a[1]) > 8); if (!front) f.minLod = 2; }
   const floors: FloorSpec[] = Array.from({ length: n }, (_, i) => { const stone = i === 0 || i >= n - 3; return { kind: i >= n - 2 ? 'arched' : 'paired', h, mat: stone ? 'limestone_smooth' : 'brick', trim: 'stone', w: i >= n - 2 ? 1.5 : 0.95, sill: 0.85, head: h - 0.6, surround: !stone, ...(i === 0 || i === n - 4 ? { courseAbove: 0.35, trim: 'limestone_smooth' } : {}) } as FloorSpec; });
-  return { id: 'mcalpin_shaft', name: 'Hotel McAlpin, shaft', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(MC_SHAFT), collapse: 'faces', seat: MC_BASE, base: 14.2, floors, heads: 'brick',
+  return { id: 'mcalpin_shaft', name: 'Hotel McAlpin, shaft', address: '50 West 34th Street', gameId: 5652, bbox: bboxOf(MC_SHAFT), collapse: 'faces', seat: MC_BASE, lift: 14.2, floors, heads: 'brick',
     cornice: { h: 1.9, proj: 1.2, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'limestone_smooth' }, roofH: 87 - 14.2, reveal: 0.22, tint: MC_TINT, faces, blades: [] };
 }
 /** the vertical sign at the Broadway corner and the bronze canopy */

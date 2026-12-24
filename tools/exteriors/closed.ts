@@ -11,7 +11,7 @@ const NOT = new Set(['streak', 'lettering', 'upperletters', 'winsigns', 'spill',
 export function gaps(id: string, lod: 0 | 1 | 2, dirs = DIRS): Gap[] {
   const spec = HERO_BUILDINGS[id] as any, bays = (f: number) => { try { return (sliceBays?.(id, f) as BayEntry[] | undefined) ?? null; } catch { return null; } };
   const A = buildHeroBuilding(spec, 0, { night: true, seed: 7, lod, clearGlass: true, bays }).kit.finish(); const out: Gap[] = [];
-    const top = spec.floors.reduce((a: number, f: any) => a + f.h, 0) + (spec.base ?? 0), bot = (spec.base ?? 0) + 0.1037; // (off round numbers: a ray exactly along a shared edge falls to rounding)
+    const top = spec.floors.reduce((a: number, f: any) => a + f.h, 0) + (spec.base ?? spec.lift ?? 0), bot = (spec.base ?? spec.lift ?? 0) + 0.1037; // (off round numbers: a ray exactly along a shared edge falls to rounding)
     spec.faces.forEach((f: any, fi: number) => { if (f.kind === 'party') return; const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), t = [(f.b[0] - f.a[0]) / L, (f.b[1] - f.a[1]) / L], n = [-t[1], t[0]];
       const W = Math.floor(L / C), H = Math.floor((top - bot) / C); if (W < 4) return;
       for (const [ds, dy] of dirs) {
