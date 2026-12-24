@@ -453,6 +453,11 @@ export function withInnerSkin(g: THREE.BufferGeometry, slot: Slot, offset = 0.00
   out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
   const uv = g.getAttribute('uv');
   if (uv) { const U = new Float32Array(n * 4); U.set(uv.array as ArrayLike<number>, 0); U.set(uv.array as ArrayLike<number>, n * 2); out.setAttribute('uv', new THREE.BufferAttribute(U, 2)); }
+  // one group per slot: the inner skin or the rim often shares a slot with the outer panel, and each group is a draw
+  const bySlot = new Map<number, number[]>();
+  for (const q of out.groups) { let l = bySlot.get(q.materialIndex ?? 0); if (!l) bySlot.set(q.materialIndex ?? 0, (l = [])); for (let k = q.start; k < q.start + q.count; k++) l.push(ix[k]); }
+  out.clearGroups(); ix.length = 0;
+  for (const [mi, l] of bySlot) { out.addGroup(ix.length, l.length, mi); for (const v of l) ix.push(v); }
   out.setIndex(ix);
   out.computeBoundingBox(); out.computeBoundingSphere();
   return out;

@@ -85,11 +85,11 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       // 1973 rate format (docs/STYLE_GUIDE.md §6, ref 549869)
       const c = canvas(512, 256), g = c.getContext('2d')!;
       g.fillStyle = '#111'; g.textBaseline = 'top';
-      g.font = `bold 72px ${GOTHIC}`; g.fillText('60¢', 14, 4);
-      g.font = `bold 30px ${MONO}`; g.fillText('FIRST 1/5', 150, 14); g.fillText('MILE', 150, 46);
-      g.font = `bold 72px ${GOTHIC}`; g.fillText('10¢', 14, 112);
-      g.font = `bold 30px ${MONO}`; g.fillText('EACH ADD\'L', 150, 120); g.fillText('1/5 MILE', 150, 152);
-      g.font = `bold 22px ${MONO}`; g.fillText('PASSENGERS PAY TOLLS', 14, 216);
+      // sign painter's gothic, sized to read from the curb (thin typewriter lines broke up at 4 m)
+      g.font = `bold 108px ${GOTHIC}`; g.fillText('60¢', 10, 0); g.fillText('10¢', 10, 104);
+      g.font = `bold 54px ${GOTHIC}`; g.fillText('FIRST', 196, 2); g.fillText('1/5 MILE', 196, 50);
+      g.fillText('EACH ADD\'L', 196, 106); g.fillText('1/5 MILE', 196, 154);
+      g.font = `bold 38px ${GOTHIC}`; g.fillText('PASSENGERS PAY TOLLS', 12, 214);
       return { c, emissive: false };
     }
     case 'hack': {
@@ -119,7 +119,7 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
     }
     case 'unit': {
       const c = canvas(256, 96), g = c.getContext('2d')!;
-      g.fillStyle = '#111'; g.font = `64px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
+      g.fillStyle = '#111'; g.font = `bold 92px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
       const n = `${1 + Math.floor(r() * 9)}${String.fromCharCode(65 + Math.floor(r() * 12))}${Math.floor(10 + r() * 89)}`;
       g.fillText(n, 128, 50);
       return { c, emissive: false };
@@ -688,7 +688,7 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
     const deep = deepCabin && a.kind === 'riders'; // High/Ultra cabin in depth (its own material, shared sets or not): no flat card to paint
     const { c, emissive } = deep ? { c: canvas(1, 1), emissive: true } : draw(a.kind, s, onDark && a.kind === 'vanSide');
     const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const practical = a.kind === 'hatchIce' || a.kind === 'hatchCoffee'; // a warm bulb that is always on
     const dayLit = a.kind === 'destSign' || a.kind === 'route'; // backlit signs: on by day, brighter with the lamps
     const cabin = a.kind === 'riders' || a.kind === 'busCab'; // the coach's fluorescent cabin: dark by day, a soft glow at night

@@ -127,7 +127,8 @@ function lettering(b: GeoBuilder, word: string, h: number, pitch: number, at: (u
 function badges({ b, m, Z, halfW, topY, sideX, archR }: PhotoCtx) {
   const name = m.displayName.split(' ')[0].toUpperCase(), model = m.displayName.split(' ')[1].toUpperCase();
   const sB = m.sF + archR + 0.33, yB = 0.655;
-  for (const sx of [1, -1]) lettering(b, model, 0.03, 0.03, (u, v) => { const s = sB + (sx > 0 ? -u : u), y = yB + v; return [sx * (sideX(s, y) + 0.004), y, Z(s)]; });
+  // (a cab carries its fleet number there: two lines of small letters on one fender read as a smudge)
+  if (m.cls !== 'taxi') for (const sx of [1, -1]) lettering(b, model, 0.03, 0.03, (u, v) => { const s = sB + (sx > 0 ? -u : u), y = yB + v; return [sx * (sideX(s, y) + 0.004), y, Z(s)]; });
   // on the header panel above the grille
   lettering(b, name, 0.026, 0.05, (u, v) => { const y = topY(0) - 0.062 + v; return [-u, y, Z(m.noseRake * clamp((y - m.sillY) / (topY(0) - m.sillY), 0, 1)) - 0.004]; });
   for (const sx of [1, -1]) for (const [s, slot] of [[0.34, 'indicator'], [m.L - 0.3, 'taillamp']] as const) {

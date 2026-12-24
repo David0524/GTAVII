@@ -16,7 +16,7 @@ import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
 import { ZONES, type Zone, DMG_P } from './gen/morphs';
 import { SLOTS, partialNormals, pw } from './gen/builder';
-import { TRUCK_CAB, PASSENGER } from './gen/body';
+import { TRUCK_CAB, PASSENGER, WHEEL_UP, CAR_FLOOR } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { OneMesh, VEH_ONE } from './oneMesh';
 import { SignSheet, signsOf } from './signSheet';
@@ -352,7 +352,7 @@ export class Vehicle implements Lightable {
       paint: save?.paint ?? variant.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: variant.metallic, vinyl: variant.vinylColor, dirt: save?.dirt ?? variant.dirt,
       seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec), seed: variant.seed },
-      cabin: cabGlass ? { driver: spec.seats.driver, belt: spec.beltY, floor: spec.sillY + 0.06, heavy: spec.cls === 'taxi' ? 1 : spec.cls === 'police' ? 0.8 : 0.3, partZ: spec.cls === 'taxi' ? spec.seats.driver[2] + 0.34 : undefined } : undefined,
+      cabin: cabGlass ? { driver: spec.seats.driver, belt: spec.beltY, floor: spec.sillY + CAR_FLOOR, heavy: spec.cls === 'taxi' ? 1 : spec.cls === 'police' ? 0.8 : 0.3, partZ: spec.cls === 'taxi' ? spec.seats.driver[2] + 0.34 : undefined } : undefined,
       share: true, // cars of one material structure draw with one set (no node builds for a new car): see bind below
     });
     this.mats.bind(this.object); // every mesh under the car root draws with this car's values
@@ -647,7 +647,7 @@ export class Vehicle implements Lightable {
   steeringWheelPose() {
     const sp = this.asset.spec, d = sp.seats.driver;
     const passenger = ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(sp.cls);
-    const local = passenger ? new THREE.Vector3(d[0], sp.beltY + 0.08, d[2] - 0.42) : new THREE.Vector3(d[0], d[1] + 0.32, d[2] - 0.45);
+    const local = passenger ? new THREE.Vector3(d[0], sp.beltY + WHEEL_UP, d[2] - 0.42) : new THREE.Vector3(d[0], d[1] + 0.32, d[2] - 0.45);
     const tilt = passenger ? -0.45 : -0.75; // buses and trucks: a flatter, bus-style wheel
     const qTilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), tilt);
     const axisL = new THREE.Vector3(0, 0, 1).applyQuaternion(qTilt), upL = new THREE.Vector3(0, 1, 0).applyQuaternion(qTilt);
@@ -695,6 +695,8 @@ export class Vehicle implements Lightable {
   setAmbient(celsius: number) { this.engine.ambient = celsius; }
 
   // ============================================================ seats & entry points
+  /** The dash's height: just under the belt in a car, by the seat in a truck or bus. */
+  private get dashY() { const s = this.asset.spec; return ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(s.cls) ? s.beltY - 0.04 : s.seats.driver[1] + 0.2; }
   private seatLocal(seat: SeatId): THREE.Vector3 {
     const s = this.asset.spec.seats;
     if (seat === 'driver' || seat === 'passenger') return new THREE.Vector3(...s[seat]);
@@ -727,7 +729,7 @@ export class Vehicle implements Lightable {
     const g = this.asset.lod0;
     const doors = this.seats.map((seat) => { const s = this.seatLocal(seat); const side = s.x < 0 ? -1 : 1; return { seat, side, door: W(side * (g.halfW + 0.55), 0.9, s.z), window: W(side * (g.halfW + 0.05), this.asset.spec.beltY + 0.2, s.z) }; });
     const d = this.seatLocal('driver');
-    return { doors, dash: W(d.x * 0.6, d.y - 0.1, d.z - 0.55), trunk: W(0, this.asset.spec.beltY, g.maxZ + 0.5), hood: W(0, 1, g.minZ - 0.6) };
+    return { doors, dash: W(d.x * 0.6, this.dashY - 0.3, d.z - 0.55), trunk: W(0, this.asset.spec.beltY, g.maxZ + 0.5), hood: W(0, 1, g.minZ - 0.6) };
   }
 
   /**
@@ -1417,7 +1419,7 @@ export class Vehicle implements Lightable {
       c.rear = this.candRear;
     } else c.rear = null;
     if (dome) { this.object.localToWorld(this.candDome.pos.copy(this.domeLocal!).add(cabRear ? this.rearDomeOffset : ZERO3)); this.candDome.scale = cabRear ? 0.22 : 1; c.dome = this.candDome; } else c.dome = null;
-    if (dash) { const d = this.seatLocal('driver'); this.object.localToWorld(this.candDash.pos.set(d.x, d.y + 0.2, d.z - 0.66)); c.dash = this.candDash; } else c.dash = null;
+    if (dash) { const d = this.seatLocal('driver'); this.object.localToWorld(this.candDash.pos.set(d.x, this.dashY, d.z - 0.66)); c.dash = this.candDash; } else c.dash = null;
     c.dist2 = this.object.position.distanceToSquared(cam);
     c.priority = this.driverId === 'player' || this.isPlayer ? 1 : 0;
     return c;
@@ -2032,10 +2034,11 @@ export class Vehicle implements Lightable {
     }
   }
   private checkPartLoss(zone: Zone, sev: number, source: string | null) {
+    // (0.7 is a 10 m/s speed change, where impactSeverity's third step starts)
     const fwd = _v4.set(0, 0, zone === 'front' ? -1 : 1).applyQuaternion(this.object.quaternion);
     if (zone === 'front' || zone === 'rear') {
       const name = zone === 'front' ? 'bumperF' : 'bumperR';
-      if (this.zones[zone] > 0.82 || sev > 0.68) this.detachPart(name, { x: fwd.x * 1.5, y: 0.5, z: fwd.z * 1.5 }, source);
+      if (this.zones[zone] > 0.82 || sev > 0.7) this.detachPart(name, { x: fwd.x * 1.5, y: 0.5, z: fwd.z * 1.5 }, source);
     }
     // the hood stays on, bent open, through one hard blow; it tears off on a very hard one or on a second big hit to a wrecked front
     if (zone === 'front' && (sev > 1.3 || (this.episode.front0 > 0.9 && sev > 0.5))) this.detachPart('hood', { x: fwd.x * 0.5, y: 3, z: fwd.z * 0.5 }, source);
