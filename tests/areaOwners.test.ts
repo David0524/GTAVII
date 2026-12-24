@@ -2,6 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import type { BuildingSpec } from '../src/world/exteriors/facade';
+import { GARMENT_FRONTS } from '../src/world/exteriors/garment/fronts';
+import { GARMENT_SETBACKS } from '../src/world/exteriors/garment/setbacks';
+import { GARMENT_ROWS } from '../src/world/exteriors/garment/rows';
+import { AREA_BUILDINGS } from '../src/world/exteriors/garment';
 
 // The exteriors areas are built on separate branches: one wall, one area. Two fronts on one wall stand in each other (four did at W 40th, December 24).
 const NAMES = ['herald', 'tenderloin', 'midtown42', 'garment', 'fifth'], ROOT = new URL('../src/world/exteriors/', import.meta.url);
@@ -28,4 +32,9 @@ test('the check sees a doubled wall, and leaves a side each alone', () => {
   const s = (a: number[], b: number[]) => ({ gameId: 64, floors: [{ kind: 'shop', h: 4 }], faces: [{ a, b, kind: 'street' }] }) as unknown as BuildingSpec;
   assert.deepEqual(ownersOf([['garment', { a: s([0, 0], [8, 0]) }], ['midtown42', { b: s([2, 0.1], [9, 0.1]) }]]), ['64: garment and midtown42']);
   assert.deepEqual(ownersOf([['garment', { a: s([0, 0], [8, 0]) }], ['midtown42', { b: s([8, 0], [8, -9]) }]]), []);
+});
+test('every house in the Garment District\'s rows is built, the four south of the middle of W 40th too', () => {
+  const built = new Set(Object.values(AREA_BUILDINGS).map((s) => s.gameId)), lead = new Map(GARMENT_SETBACKS.flatMap((q) => (q.slices ?? []).map((id) => [id, q.id] as const)));
+  const missing = [...new Set(Object.entries(GARMENT_ROWS).filter(([run]) => run.startsWith('g_')).flatMap(([, ids]) => ids))].filter((id) => !built.has(lead.get(id) ?? id) && GARMENT_FRONTS.some((f) => f.id === id && f.faces.length));
+  assert.deepEqual(missing, []); for (const id of [64, 1344, 2631, 2653]) assert.ok(built.has(id), `${id} is built`);
 });

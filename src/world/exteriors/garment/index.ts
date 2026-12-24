@@ -174,8 +174,6 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec[] {
 }
 /** built so far (streets in ./rows.ts); the rest stays engine's shell until its board is judged */
 const READY = /^g_/;
-/** built by the fourth exteriors chat (42nd Street), whose fronts cover more of their sides: 612, 601, 611 and 613 Eighth Avenue */
-const THEIRS = new Set([64, 1344, 2631, 2653]);
 /** single houses out of runs not built yet: the low roof of the chase behind the Arden */
 const ALSO = new Set([1296]);
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = {}, AREA_GROUPS: Record<string, string[]> = {};
@@ -183,7 +181,7 @@ export const AREA_BUILDINGS: Record<string, BuildingSpec> = {}, AREA_GROUPS: Rec
 const LEAD = new Map(GARMENT_SETBACKS.flatMap((q) => (q.slices ?? []).map((id) => [id, q.id] as const))), stood = new Set<number>();
 for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
   const ids = [...new Set(ids0.map((id) => LEAD.get(id) ?? id))].filter((id) => { if (!LEAD.has(id)) return true; if (stood.has(id)) return false; stood.add(id); return true; });
-  const list = (READY.test(run) ? ids : ids.filter((id) => ALSO.has(id))).filter((id) => !THEIRS.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
+  const list = READY.test(run) ? ids : ids.filter((id) => ALSO.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of list) {
     const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
     if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }

@@ -215,6 +215,29 @@
    "clear": 4
   },
   {
+   "id": "bay_2653_1",
+   "gameId": 2653,
+   "x": -921.48,
+   "z": -1376.55,
+   "yaw": 0.0003,
+   "width": 3.13,
+   "floor": 0,
+   "building": "613 8 AVENUE",
+   "clear": 3.2,
+   "blockedBy": "meter"
+  },
+  {
+   "id": "bay_1344_1",
+   "gameId": 1344,
+   "x": -921.97,
+   "z": -1316.45,
+   "yaw": -3.1413,
+   "width": 3.24,
+   "floor": 0,
+   "building": "601 8 AVENUE",
+   "clear": 4
+  },
+  {
    "id": "bay_2470_1",
    "gameId": 2470,
    "x": -1135.23,
