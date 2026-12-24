@@ -159,9 +159,10 @@ export function genCorwin(c: GenCtx) {
   }
   // photoreal pass: the desk's key light, a banker's lamp with a green glass shade on the lobby side of the counter
   { const lx = cx - 0.2, lz = cz0 + 1.75, BR = tint(M.chrome, '#a88450');
+    if (!k.low) S70.bankersLamp(k, lx, 1.05, lz, -1); else {
     k.cyl(lx, 1.05, lz, 0.07, 0.02, BR, 12); k.cyl(lx, 1.07, lz, 0.008, 0.28, BR, 6);
     k.box(lx - 0.03, 1.33, lz - 0.17, lx + 0.03, 1.35, lz + 0.17, BR, { occlude: false });
-    k.box(lx - 0.075, 1.28, lz - 0.16, lx + 0.02, 1.34, lz + 0.16, tint(M.bulb, '#3a7a4a', { e: 0.35 }), { occlude: false });   // the green shade, lit through
+    k.box(lx - 0.075, 1.28, lz - 0.16, lx + 0.02, 1.34, lz + 0.16, tint(M.bulb, '#3a7a4a', { e: 0.35 }), { occlude: false }); }   // the green shade, lit through
     k.light(lx - 0.15, 1.24, lz, P.TUNGSTEN, 1.9, 'bulb', undefined, undefined, true);   // v2: the ref's warm-red key
     // WS9's desk frames (M1 o6): both faces read muddy at the window. The lamp's light coming back up off the open register
     // and the counter, at face height on each side of the grille
@@ -277,7 +278,7 @@ export function genCorwin(c: GenCtx) {
   // elevator: brass gate look, floor dial; it works (engine Elevators.ts), serving the lobby, 9 and the top floor
   P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.1, 2.25, tint(M.chrome, '#7a6a42'));
   for (let q = 0; q < 9; q++) k.box(ex - 0.5 + q * 0.125, 0.05, zl - 0.09, ex - 0.49 + q * 0.125, 2.2, zl - 0.07, tint(M.chrome, '#7a6a42'), { occlude: false });
-  k.box(ex - 0.15, 1.3, zl - 0.1, ex + 0.15, 1.5, zl - 0.095, M.sign, { occlude: false });
+  if (k.low) k.box(ex - 0.15, 1.3, zl - 0.1, ex + 0.15, 1.5, zl - 0.095, M.sign, { occlude: false }); else { k.box(ex - 0.12, 1.52, zl - 0.098, ex + 0.12, 1.6, zl - 0.094, M.woodDark, { occlude: false }); S70.numberPlate(k, ex, 1.56, zl - 0.098, 0, -1, 'ELEVATOR', 0.22, 0.062); }
   // light: shallow bowl pendants (one dead), a bare tube in the clerk's room that flickers
   const bowl = (x: number, z: number, I: number) => { k.cyl(x, H - 0.75, z, 0.008, 0.75, M.black, 4, { top: false }); k.cyl(x, H - 0.85, z, 0.12, 0.1, tint(M.chrome, '#b0a080'), 14, { r1: 0.48 }); if (I > 0) { k.cyl(x, H - 0.76, z, 0.44, 0.005, tint(M.bulb, '#ffe0b0', { e: 1.2 }), 14); k.light(x, H - 0.55, z, [1, 0.72, 0.46], I, 'neon'); k.light(x, H - 1.3, z, P.TUNGSTEN, I * 0.45, 'bulb'); } }; // uplighter: washes the ceiling, a little spills down
   bowl(colX - 0.4, WALL_T + 1.2, 2.4); bowl(colX - 0.4, WALL_T + 4.0, 0); bowl(colX - 0.4, WALL_T + 7.0, 2.0); if (zl - 1.4 > WALL_T + 8.5) bowl(colX - 0.4, zl - 1.4, 2.2);   // photoreal pass: tired 60 W bowls, pools not wash
@@ -297,7 +298,7 @@ export function genCorwin(c: GenCtx) {
   k.cyl(px, 0, pz, 0.24, 0.45, tint(M.steel, '#6a5a44'), 10, { collide: true, r1: 0.28 });
   for (let q = 0; q < 6; q++) { const a2 = q * 1.05 + r.range(-0.2, 0.2); k.tube([px, 0.45, pz], [px + Math.cos(a2) * 0.45, r.range(0.55, 0.9), pz + Math.sin(a2) * 0.45], 0.012, tint(M.paper, '#6a5030'), 4); }
   G.wallPayphone(k, { x: x0 + 0.02, z: zl - 1.9, yaw: -Math.PI / 2 }, 'lobby payphone');
-  S70.paper(k, 'corwin.phone_card', x0 + 0.002, 1.62, zl - 1.55, 1, 0); S70.paper(k, 'corwin.notice_mail', Math.min(L.x0 - 2.6, x0 + 0.3 + 1.75), 1.62, zl - 0.004, 0, -1);
+  S70.paper(k, 'corwin.phone_card', x0 + 0.002, 1.62, zl - 1.55, 1, 0); S70.paper(k, 'corwin.notice_mail', ex - 0.76, 1.5, zl - 0.004, 0, -1);
   S70.paper(k, 'corwin.desk_bell', cx - 0.22, 1.0495, cz1 - 0.42, 0, 0, { flat: -Math.PI / 2 - 0.15 }); S70.paper(k, 'corwin.desk_rates', x1 - 0.004, 1.75, cz0 + 0.12, -1, 0); S70.paper(k, 'corwin.notice_fans', L.x0 + 0.02 - 0.32, 1.6, zl - 0.004, 0, -1);
   P.radiator(k, { x: cx - 0.17, z: zl - 0.9, yaw: Math.PI / 2 }, 0.9);
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Corwin lobby');
@@ -415,7 +416,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
         else if (kind === 4) { k.cyl(gx, 0, wz + side * 0.25, 0.13, 0.04, M.steel, 10); k.cyl(gx, 0.04, wz + side * 0.25, 0.04, 0.6, M.steel, 8); k.cyl(gx, 0.64, wz + side * 0.25, 0.14, 0.05, M.steel, 12, { r1: 0.11 }); }
         else if (kind === 5) P.foldingChair(k, { x: gx, z: wz + side * 0.35, yaw });
       });
-      if (kind === 1) { k.box(gx - 0.32, y0 + 1.3, Math.min(fz, fz + side * 0.015), gx + 0.32, y0 + 1.85, Math.max(fz, fz + side * 0.015), tint(M.woodDark, '#5a3a24'), { occlude: false }); if (k.low) k.artSlot('notice', gx, y0 + 1.575, wz + side * 0.04, 0.56, 0.47, 0, side); else { k.box(gx - 0.29, y0 + 1.33, Math.min(wz + side * 0.02, wz + side * 0.024), gx + 0.29, y0 + 1.82, Math.max(wz + side * 0.02, wz + side * 0.024), tint(M.fabricBrown, '#8a6a44'), { occlude: false }); const top = floorLabel === '11'; S70.paper(k, top ? 'corwin.notice_fire' : 'corwin.notice_fans', gx - 0.14, y0 + 1.58, wz + side * 0.02, 0, side); S70.paper(k, 'corwin.notice_water', gx + 0.13, y0 + 1.56, wz + side * 0.02, 0, side); } }
+      if (kind === 1) { k.box(gx - 0.32, y0 + 1.3, Math.min(fz, fz + side * 0.015), gx + 0.32, y0 + 1.85, Math.max(fz, fz + side * 0.015), tint(M.woodDark, '#5a3a24'), { occlude: false }); if (k.low) k.artSlot('notice', gx, y0 + 1.575, wz + side * 0.04, 0.56, 0.47, 0, side); else { k.box(gx - 0.29, y0 + 1.33, Math.min(wz + side * 0.035, wz + side * 0.039), gx + 0.29, y0 + 1.82, Math.max(wz + side * 0.035, wz + side * 0.039), tint(M.fabricBrown, '#8a6a44'), { occlude: false }); const top = floorLabel === '11'; S70.paper(k, top ? 'corwin.notice_fire' : 'corwin.notice_fans', gx - 0.14, y0 + 1.58, wz + side * 0.036, 0, side); S70.paper(k, 'corwin.notice_water', gx + 0.13, y0 + 1.56, wz + side * 0.036, 0, side); } }
     }
     for (const q of rooms) if (q.front ? cr.chance(0.35) : cr.chance(0.25)) { const pz = q.front ? cz0 + 0.3 : cz1 - 0.3; k.box(q.door - 0.18, y0 + 0.001, pz - 0.12, q.door + 0.12, y0 + 0.03, pz + 0.12, tint(M.paper, '#d8d0b8'), { occlude: false }); if (cr.chance(0.4)) k.cyl(q.door + 0.25, y0, pz, 0.04, 0.22, tint(M.glass, '#f0f0ea'), 8); }
     // v5: a worn runner down the middle (faded red, bare to the weave in a lane, frayed ends), a transom over every door
