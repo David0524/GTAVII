@@ -15,7 +15,7 @@ The numbers are measured on the modeled car, so read them from the code; the tab
 - **Angle:** `open * maxOpen` radians, `maxOpen` = 1.22 (70 degrees). The hinge is the door's front edge; the rear edge swings out.
 - **kind:** `hinged`; `open` = a doorway without a door (the walk-in `walkin` and the mail van `courier`, whose driver sits on the right); `none` = the bus, whose folding door isn't modeled yet.
 - **What moves with a door** (12-24): skin, card, armrest, pull, crank, window glass and its frame, lock knob, mirror, lettering. The rear doors of the four-door cars are now 0.71 to 0.97 m long and follow the wheel arch; before, they were 0.38 to 0.58 m and ended ahead of the seat.
-- **Only full-detail cars have opening doors.** A traffic car drawn as a copy has none: call `setHero`/hand it to a `Vehicle` first, or keep the door shut.
+- **Traffic:** `trafficRenderer.carDoor({ vehicle, door: 'rear_r' | 'rear_l' | 'front_r' | 'front_l', duration })` opens a door on a moving traffic car, holds it and shuts it within `duration` seconds (out in the first quarter, back in the last). It takes the sim's `carDoor` event as it is. The car must be drawn in full detail (the nearest few, about 22 m); the event moves it up in that queue. Farther off nothing shows. No extra draw.
 - **Known wrong:** on `pumper` and `ladder` the seat is about 1 m ahead of the door. Both cabs are due to be rebuilt.
 - `feet` are estimates for the soles (pedals for the driver, floor for the others), not measured on a body.
 

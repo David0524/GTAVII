@@ -7,6 +7,7 @@ import { createMaterialSet, sharesMaterials, type Quality } from './gen/material
 import { bindTex, sharedPlateMaterial } from './gen/objTex';
 import { wearShape } from './wearShape';
 import { fixedMeshes, VEH_ONE } from './oneMesh';
+import { DOOR_SWING } from './doors';
 import { SignSheet, signsOf } from './signSheet';
 import { buildDecals } from './gen/decals';
 import { drawPlate } from './gen/decals';
@@ -77,7 +78,13 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   if (o.merged && VEH_ONE) { // the detailed cars' own mesh and shaders (oneMesh.ts)
     const f = fixedMeshes(g, mats.joined, spec.tireW + 0.04);
     car.add(f.mesh, f.shadow); own.push(f);
-    return { ...finish(scene, root, car, spec, g, v, pose, o, mats, own), steer: f.steer };
+    // lettering on a door rides on that door
+    const pivots = g.doors.map((d) => { const p = new THREE.Group(); p.position.set(...d.hinge); car.add(p); return p; });
+    return { ...finish(scene, root, car, spec, g, v, pose, o, mats, own, pivots), steer: f.steer, door: (side: 1 | -1, rear: boolean, open: number) => {
+      const i = g.doors.map((d, k) => ({ d, k })).filter((x) => x.d.side === side).sort((a, b) => a.d.z0 - b.d.z0)[rear ? 1 : 0]?.k;
+      if (i === undefined) return false;
+      const a = side * open * DOOR_SWING; f.door(i, a); pivots[i].rotation.y = a; return true;
+    } };
   }
   if (o.merged) {
     const panels = [g.body, g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, g.hood, ...g.doors.map((d) => d.geo)]
@@ -140,12 +147,13 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   return finish(scene, root, car, spec, g, v, pose, o, mats, own);
 }
 
-function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[]) {
+function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[], pivots: THREE.Group[] = []) {
   // lettering and plates
   const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
   mats.bind(root); // shared sets: this car's values (no-op for its own set)
   const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' || spec.cls === 'ladder' ? spec.cls : 'other', shared, (o.quality ?? 'high') === 'high' || o.quality === 'ultra', o.paint ?? v.paint);
   car.add(decals.group);
+  pivots.forEach((p, i) => { const d = g.doors[i]; for (const m of [...decals.group.children]) { const q = m.position; if (Math.sign(q.x) === d.side && q.z > d.z0 + 0.02 && q.z < d.z1 - 0.02 && q.y > spec.sillY - 0.05 && q.y < spec.beltY + 0.02) p.attach(m); } });
   const plateTex = new THREE.CanvasTexture(drawPlate('', { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
   plateTex.colorSpace = THREE.SRGBColorSpace;
   const plateMat = shared ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
@@ -160,6 +168,8 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
   return {
     /** Turns the front wheels (merged cars only). */
     steer: undefined as ((angle: number) => void) | undefined,
+    /** Swings a door, 0 shut .. 1 open (merged cars only); false when the model has no such door. */
+    door: undefined as ((side: 1 | -1, rear: boolean, open: number) => boolean) | undefined,
     object: root,
     /** For the interiors' own bookkeeping: the generated local extents. */
     extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside, wheels: g.wheels.map((w, i) => ({ index: i, x: w.x, z: w.z, side: w.side, front: w.z < 0 })) },

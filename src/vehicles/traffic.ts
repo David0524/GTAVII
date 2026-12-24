@@ -492,6 +492,8 @@ export class TrafficRenderer {
       if (pr?.live && this.moving) { pr.car.object.position.set(it.x, it.y, it.z); pr.car.object.rotation.y = it.yaw; }
       const spec = this.moving ? MODEL_BY_ID.get(this.resolved(it.vclass, it.variant).modelId) : undefined, steer = spec ? steerOf(f.roll, it, spec.wheelbase, dt) : 0;
       if (pr?.live && this.moving) pr.car.steer?.(steer);
+      const dr = this.doorsOpen.size ? this.doorsOpen.get(key) : undefined;
+      if (dr) { dr.t += Math.min(dt, 0.25); if (pr?.live) pr.car.door?.(dr.side, dr.rear, doorSwing(dr.t / dr.dur)); if (dr.t >= dr.dur) this.doorsOpen.delete(key); }
       draw(it, idx, pr?.live ? -f.t : f.t, f.was, steer);
       f.was[0] = it.x; f.was[1] = it.y; f.was[2] = it.z; f.was[3] = it.yaw;
     });
@@ -574,8 +576,9 @@ export class TrafficRenderer {
       if (Math.abs(it.x - cam.x) > far || Math.abs(it.z - cam.z) > far) continue;
       let d2 = bodyDist2(it, this.dims.get(this.resolved(it.vclass, it.variant).modelId), cam);
       if (this.moving) { const k = this.sizeK(it); d2 /= k * k; } // screen size: a 12 m bus at 30 m ~ a car at 12 m
-      if (d2 > keep2) continue;
       const key = keyOf(it);
+      if (this.doorsOpen.has(key)) d2 /= 4;
+      if (d2 > keep2) continue;
       if ((this.fades.get(key)?.t ?? 0) < 1 && !this.promo.has(key)) continue; // still dithering in
       near.push({ it, key, d2 });
     }
@@ -663,6 +666,16 @@ export class TrafficRenderer {
     p.car.dispose(); this.promo.delete(key);
   }
 
+  /**
+   * A door on a car near the camera opens, lets someone through and shuts again within `duration` seconds: the sim's
+   * `carDoor { vehicle, door: 'rear_r' | 'rear_l' | 'front_r' | 'front_l', duration }`. Only cars drawn in full detail
+   * have doors; the car moves up in that queue while its door is in use. No draw, no upload of its own.
+   */
+  carDoor(e: { vehicle: number | string; door: string; duration: number }) {
+    this.doorsOpen.set('i' + e.vehicle, { side: e.door.endsWith('_l') ? -1 : 1, rear: e.door.startsWith('rear'), t: 0, dur: Math.max(0.6, e.duration) });
+  }
+  private doorsOpen = new Map<string, { side: 1 | -1; rear: boolean; t: number; dur: number }>();
+
   /** Drop instances by sim view id at once, with no dither-out (a promoted car's physics body replaces it). */
   cut(ids: Iterable<number | string>) { for (const id of ids) this.fades.delete('i' + id); this.still.n = -1; }
 
@@ -723,6 +736,8 @@ export function displaced(near: readonly { key: string; d2: number }[], promo: R
   return null;
 }
 
+/** How far a door is open through its use (0..1 of the time): out in the first quarter, held, shut in the last. */
+export const doorSwing = (k: number) => { const e = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); }; return e(k / 0.25) * (1 - e((k - 0.75) / 0.23)); };
 const STAGE_DEPTH = 400;
 /** Least time between two parked-car promotions. */
 const PROMO_GAP_MS = 250;
