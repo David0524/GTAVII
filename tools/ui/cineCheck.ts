@@ -1,16 +1,17 @@
 /**
  * Checks cutscenes by measurement, on the running game: at every line and every shot, is the speaker in frame and not behind
  * something, is their face lit, is anything over the lens, is the camera level, did a wall or a person move the lens.
- *   npx tsx tools/ui/cineCheck.ts [id ...] [--port 5270] [--high] [--out dir] [--shots]   (every staged scene by default)
+ *   npx tsx tools/ui/cineCheck.ts [id ...] [--port 5270] [--high] [--out dir] [--shots] [--jobs 3]   (every staged scene by default)
  * Writes <out>/<id>.json and prints the faults. --shots keeps a small picture of each faulty moment. All branches of a choice are walked.
  */
 import { chromium } from 'playwright'; import fs from 'node:fs'; import path from 'node:path'; import { withServer } from './shots';
 const ROOT = path.resolve(import.meta.dirname, '../..'), args = process.argv.slice(2), opt = (n: string) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
-const vals = new Set([opt('--port'), opt('--out')]), ids = args.filter((x) => !x.startsWith('--') && !vals.has(x)), LAY = path.join(ROOT, 'content/cutscenes/layout');
+const vals = new Set([opt('--port'), opt('--out'), opt('--jobs')]), ids = args.filter((x) => !x.startsWith('--') && !vals.has(x)), LAY = path.join(ROOT, 'content/cutscenes/layout');
 const all = ids.length ? ids : fs.readdirSync(LAY).map((f) => f.replace('.layout.json', '')), OUT = opt('--out') ?? path.join(ROOT, 'shots/check'); fs.mkdirSync(OUT, { recursive: true });
 const J = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 await withServer(async (base) => {
-  for (const id of all) {
+  const queue = [...all], jobs = Number(opt('--jobs') ?? 1);
+  const work = async () => { for (let id = queue.shift(); id; id = queue.shift()) {
     const t0 = Date.now(), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     try {
       const page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage(), script = J(path.join(ROOT, 'content/cutscenes', id + '.json')), lay = J(path.join(LAY, id + '.layout.json'));
@@ -34,7 +35,7 @@ await withServer(async (base) => {
         await page.waitForFunction((sid) => { const c = (window as any).__T74.ui.cinema; return c?.playing && c.tl && c.cam && c.scene?.id === `cut.${sid}`; }, id, { timeout: 240_000, polling: 200 });
         if (hold && run.pick !== null) await page.evaluate((k) => { const c = (window as any).__T74.ui.cinema; for (const s of c.tl.shots.filter((q: any) => q.waitFor === 'choice')) c.pick(s.choices, k); }, run.pick);
         await page.evaluate(`import('/tools/ui/cineCheckPage.ts')`); await page.waitForFunction(() => !!(window as any).__cineCheck);
-        const marks = await page.evaluate(() => { const tl = (window as any).__T74.ui.cinema.tl; return tl.shots.flatMap((s: any, i: number) => { const st = tl.shotStart[i], L = tl.lines.filter((l: any) => l.shot === s.id).map((l: any) => [s.id, l.ref, (l.t0 + Math.min(l.t1, st + s.durationSec)) / 2]); return s.waitFor === 'choice' ? [[s.id, '', st + Math.max(0.1, s.durationSec - 0.3)]] : [...L, [s.id, '', st + s.durationSec * 0.5]]; }) as [string, string, number][]; });
+        const marks = await page.evaluate(() => { const tl = (window as any).__T74.ui.cinema.tl; return tl.shots.flatMap((s: any, i: number) => { const st = tl.shotStart[i], L = tl.lines.filter((l: any) => l.shot === s.id).map((l: any) => [s.id, l.ref, (l.t0 + Math.min(l.t1, st + s.durationSec)) / 2]); return s.waitFor === 'choice' ? [[s.id, '', st + Math.max(0.1, s.durationSec - 0.3)]] : L.length ? L : [[s.id, '', st + s.durationSec * 0.5]]; }) as [string, string, number][]; });
         for (const [sid, ref, t] of marks) {
           const key = `${sid}|${ref}`; if (done.has(key)) continue; done.add(key);
           // run into the moment, so hands, looks and clips have settled; hold it there while links and rooms finish
@@ -48,5 +49,6 @@ await withServer(async (base) => {
       console.log(`== ${id}: ${out.length} moments, ${out.filter((r) => r.faults.length).length} with faults, ${Math.round((Date.now() - t0) / 1000)} s`); for (const r of out) if (r.faults.length) console.log(`  ${r.shot} @${r.t}s ${r.line ? `"${r.line.slice(0, 40)}"` : ''} ${r.faults.join('; ')}`); for (const x of new Set(errors)) console.log('  console:', x);
     } catch (e) { console.log(`== ${id}: FAILED ${(e as Error).message.slice(0, 200)}`); }
     await browser.close();
-  }
+  } };
+  await Promise.all(Array.from({ length: jobs }, async (_, k) => { await new Promise((r) => setTimeout(r, k * 20000)); await work(); })); // one server per checkout (its lock), so the scenes share it
 });

@@ -7,12 +7,12 @@ const SCOPE = 2.39;
 const ray = new THREE.Raycaster(), a = new THREE.Vector3(), b = new THREE.Vector3(), sph = new THREE.Sphere();
 
 /** Solid things a lens can't see through: not people (they are measured by their joints), glass, vapor or the sky. */
-function solids(scene: THREE.Object3D, eye: THREE.Vector3, far: number, inside: boolean): THREE.Mesh[] {
+function solids(scene: THREE.Object3D, eye: THREE.Vector3, far: number): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];
   scene.traverseVisible((o) => {
-    const m = o as THREE.Mesh; if (!m.isMesh || (m as unknown as THREE.SkinnedMesh).isSkinnedMesh || m.userData.fx || (inside && /^(buildings|plugs|terrain|roads?|sidewalk)/.test(m.name || m.parent?.name || ''))) return; // indoors the shells round the room are hidden by their shader
+    const m = o as THREE.Mesh; if (!m.isMesh || (m as unknown as THREE.SkinnedMesh).isSkinnedMesh || m.userData.fx || /^(buildings|plugs|terrain|ground|props|roads?|sidewalk)/.test(m.name || m.parent?.name || '')) return; // the city's meshes are placed by their shaders: the physics ray stands in for them
     const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material & { opacityNode?: unknown }; if (!mat || mat.transparent || mat.side === THREE.BackSide || mat.depthWrite === false) return;
-    if (!m.geometry?.attributes?.position) return;
+    const pos = m.geometry?.attributes?.position as THREE.BufferAttribute | undefined; if (!pos || pos.normalized || !(pos.array instanceof Float32Array)) return;
     if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
     if (!(m as unknown as THREE.InstancedMesh).isInstancedMesh && m.geometry.boundingSphere) { sph.copy(m.geometry.boundingSphere).applyMatrix4(m.matrixWorld); if (sph.distanceToPoint(eye) > far) return; }
     out.push(m);
@@ -41,7 +41,7 @@ export function measure(T: any): Sample {
   const e = new THREE.Euler().setFromQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()), 'YXZ'), roll = THREE.MathUtils.radToDeg(e.z), pitch = THREE.MathUtils.radToDeg(e.x);
   m.roll = +roll.toFixed(1); m.pitch = +pitch.toFixed(0); if (Math.abs(roll) > 2.5) faults.push(`tilted ${roll.toFixed(1)} deg`);
   m.pulled = +(c.pulledIn ?? 0).toFixed(2); if (Math.abs(c.pulledIn ?? 0) > 0.7) faults.push(`lens moved ${(+c.pulledIn).toFixed(1)} m off its mark`);
-  const list = solids(T.scene, eye, 60, !!c.scene.interior);
+  const list = solids(T.scene, eye, 60);
   // the picture
   const cv = T.renderer.domElement as HTMLCanvasElement, W = 480, H = Math.round((480 * cv.height) / cv.width), o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d', { willReadFrequently: true })!; g.drawImage(cv, 0, 0, W, H);
   const lum = (x0: number, y0: number, x1: number, y1: number) => { x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); if (x1 - x0 < 1 || y1 - y0 < 1) return -1; const d = g.getImageData(x0, y0, x1 - x0, y1 - y0).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2]; return s / (d.length / 4) / 255; };
@@ -50,12 +50,14 @@ export function measure(T: any): Sample {
   let near = 0; const names: Record<string, number> = {};
   for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { a.set(-0.8 + i * 0.4, (-0.7 + j * 0.7) * visY, 0.5).unproject(cam).sub(eye).normalize().multiplyScalar(0.75).add(eye); const to = a.clone(), h = hit(list, eye, to, 0), body = people.find((p) => throughBody(eye, to, p)); if (h || body) { near++; const n = body ? body.id : h!.name; names[n] = (names[n] ?? 0) + 1; } }
   m.near = near; if (near >= 5 && !/insert|over|ots|close|choice/i.test(shot.type ?? '')) faults.push(`something at the lens covers ${Math.round((near / 15) * 100)}% (${Object.keys(names).join(', ')})`);
+  const wall = (to: THREE.Vector3) => { const L = to.distanceTo(eye), q = to.clone().sub(eye).divideScalar(L), h = c.host.cameraRay?.([eye.x, eye.y, eye.z], [q.x, q.y, q.z], L - 0.35) as number | null; return h !== null && h !== undefined && h > 0 ? h : null; };
   // the people
   const see = (p: { id: string; h: V }) => {
     const n = a.set(p.h[0], p.h[1] + 0.07, p.h[2]).clone(), q = n.clone().project(cam), front = n.clone().sub(eye).dot(cam.getWorldDirection(new THREE.Vector3())) > 0.05;
     const inside = front && Math.abs(q.x) < 0.97 && Math.abs(q.y) < visY * 0.99, d = n.distanceTo(eye), size = 0.24 / (2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * visY);
     let covered = 0, by = ''; if (inside) { const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion); for (const [x, y] of [[0, 0], [-0.06, 0], [0.06, 0], [0, 0.07], [0, -0.07]]) { const to = n.clone().addScaledVector(right, x); to.y += y; const h = hit(list, eye, to, 0.16), body = people.find((r) => r.id !== p.id && throughBody(eye, to, r)); if (h || body) { covered++; by = body ? body.id : h!.name; } } }
     const px = ((q.x + 1) / 2) * W, py = ((1 - q.y) / 2) * H, r = (0.055 / (2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)))) * H, face = inside ? lum(px - r, py - r * 0.6, px + r, py + r * 1.4) : -1;
+    if (inside && covered < 4) { const w = wall(n); if (w !== null) { const p1 = n.clone().sub(eye).normalize().multiplyScalar(w).add(eye); if (!people.some((r) => Math.hypot(r.x - p1.x, r.z - p1.z) < 0.45)) m.solid = `${p.id}: something solid ${w.toFixed(1)} m from the lens`; } }
     return { inside, x: +q.x.toFixed(2), y: +(q.y / visY).toFixed(2), size: +size.toFixed(2), covered, by, face: +face.toFixed(3), d: +d.toFixed(1) };
   };
   const seen = Object.fromEntries(people.map((p) => [p.id, see(p)])); m.people = seen;
