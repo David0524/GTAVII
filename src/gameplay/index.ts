@@ -1363,7 +1363,7 @@ export class Gameplay {
     if (f) {
       const A = Gameplay.MELEE_ASSIST; let best: { id: string; yaw: number; score: number } | null = null;
       for (const [id, t] of this.melee.fighters) {
-        if (t === f || t.team === f.team || t.state === 'down') continue;
+        if (t === f || t.team === f.team || t.state === 'down' || this.melee.spares?.(f.id, id)) continue;
         const d = Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]); if (d > A.reach || Math.abs(t.pos[1] - f.pos[1]) > 1.2) continue;
         const yaw = Math.atan2(-(t.pos[0] - f.pos[0]), -(t.pos[2] - f.pos[2])), off = Math.abs(wrapAngle(yaw - f.yaw));
         if (off > A.arcRad && d > A.closeAnyAngle) continue;
@@ -2759,6 +2759,8 @@ export class Gameplay {
       this.melee.remove(e.id);
     });
     this.healthSys.on('injured', (e) => this.emit('notice', { kind: 'injured', ...e }));
+    // in a story fight the blows find those who fight: the movers' swings at Teddy killed Mr. Hollis, who stood in his door beside them ('Walter is dead'). Whom the job says to protect can still be hurt
+    this.melee.spares = (a, t) => { const C = this.combatObj; return !!C && this.cast.has(t) && !C.ids.includes(t) && (a === this.player?.id || C.o.protect !== t); };
     this.melee.on('hit', (h) => {
       const t = this.actors.get(h.target);
       // a blow on a gunman who has you held up rocks him: the tutorial's 'stagger, then a heavy knocks the gun out'
