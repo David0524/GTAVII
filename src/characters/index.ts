@@ -27,8 +27,12 @@ import { Character, yieldTask, type CharacterDesc, type GroundFn } from './Chara
 import { HEROES } from './heroes';
 import { CrowdRenderer, type AgentView } from './crowd/CrowdRenderer';
 import { charUniforms, setFabricMaps, setSkinMaps, hairStrandsReady } from './render/materials';
-import { ArchetypeRegistry, type ArchetypeDef } from './archetypes';
+import { ArchetypeRegistry, personSeed, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
+import { cutFor, faceHairFor } from './face/cuts';
+import { loadGroom, readyGroom } from './face/groom';
+import { loadFaceShapes } from './face/FaceRig';
+import type { Appearance } from './body/appearance';
 import { HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
 export type { CastEntry } from './cast';
 export { CAST_PROPS, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
@@ -116,6 +120,12 @@ export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string
   await Promise.all(jobs);
 }
 
+/** Nick wears the cast's common head type, which can speak (oversight on board F3, 24 Dec; ?oldnick: his photo head). Teddy follows when his
+ *  jaw, neck and hair are right: ?ictleads shows him so. */
+const LQ = typeof location !== 'undefined' ? location.search : '';
+const ICT_LEADS: Record<string, string> = { ...(LQ.includes('oldnick') ? {} : { nick: 'lead_nick_ict_a' }), ...(LQ.includes('ictleads') ? { teddy: 'lead_teddy_ict_a' } : {}) };
+const leadHead = (lead: string) => ICT_LEADS[lead] ?? `lead_${lead}`;
+
 /** opts.renderer (optional): enables KTX2 head textures (GPU-compressed; ~4-8x less VRAM). Without it heads use WebP. */
 export async function createCharacterFactory(opts: { quality: Quality; baseUrl?: string; renderer?: THREE.Renderer; /** load every lead and cast head up front (test pages); the game loads them on demand (ensureCastHeads) */ eagerHeads?: boolean }): Promise<CharacterFactory> {
   const base = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/';
@@ -153,10 +163,13 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     const ktx2 = await ktx2P;
     // head maps by KTX2 quality tier where shipped (tools/characters/head-ktx2.ts), so they stay compressed on the GPU (?notiers: the WebP masters, A/B)
     const tiered = ktx2 && opts.renderer && !(typeof location !== 'undefined' && location.search.includes('notiers')) ? (b: string) => loadTexture(opts.renderer!, b, { quality: opts.quality }) : null;
+    if (opts.eagerHeads) HeadLibrary.CAP = Infinity; // (test pages load the whole cast's heads at once: at the game's cap the first ones were evicted before they were built)
     const heads = await new HeadLibrary(base + 'rb/', ktx2, tiered).init();
+    // an evicted head leaves the cast map too (the next ensureCastHeads loads it again): it kept every member's head met
+    heads.onEvict = (a) => { for (const [id, e] of castHeads) if (e?.asset === a) { castHeads.delete(id); castLoads.delete(id); } };
     // the leads' heads load when a lead is built (ensureCastHeads): up front all three uploaded their maps whoever was in the
     // scene (lead_delphine_n in M1, 9.4 texture blocker). Test pages keep the old up-front load (eagerHeads)
-    if (opts.eagerHeads) await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
+    if (opts.eagerHeads) await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(leadHead(n)); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
     return { heads, leadHeads };
   })();
   // modelled garment kits (Medium: the half-size textures; Low keeps our pieces). Up front: the crowd kits' geometry only
@@ -205,7 +218,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     cineBody = b;
     return { body: b, heads: lib, ktx2, rbg };
   })());
-  const releaseCine = () => { cineCoreP = null; cineBody = null; cineHeads.clear(); cineReady.clear(); cineWarned.clear(); };
+  const releaseCine = () => { void cineCoreP?.then((c) => c.heads.releaseAll()); cineCoreP = null; cineBody = null; cineHeads.clear(); cineReady.clear(); cineWarned.clear(); };
   const preloadCine = async (ids: readonly string[]) => {
     // other tiers: the members' own heads (loaded on demand since 9.4); Low: the cine pipeline below
     if (!lowCine) return ensureCastHeads(ids);
@@ -218,12 +231,13 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!b) { console.warn(`characters: preloadCine: unknown cast ${id}`); return; }
       const lead = leadOf(id);
       // the same head the tiers above give them: the lead's, their own baked identity, else a pool match
-      const own = (lead ? lib.lead(`lead_${lead}`) : lib.lead(`lead_cast_${id.replace(/^char\./, '')}`))?.id;
+      const own = (lead ? lib.lead(leadHead(lead)) : lib.lead(`lead_cast_${id.replace(/^char\./, '')}`))?.id;
       const hid = own ?? lib.pick(b.appearance, ownHair) ?? lib.pick(b.appearance, ownHair, true);
       const asset = hid ? await lib.load(lib.lod1(hid)).catch((e) => { console.warn('characters: cine head', hid, e); return null; }) : null;
       const packed = !!(asset?.meta as { packed?: boolean } | undefined)?.packed;
-      cineHeads.set(id, !asset ? null : lead ? { asset, ourHair: !lib.lead(`lead_${lead}`)?.ownHair }
-        : { asset, tint: own ? tintFor(asset, b.appearance.skin.tone, 0.6, 1.6) : tintFor(asset, b.appearance.skin.tone), ourHair: !!own || (!packed && !asset.hair) });
+      if (hid && !asset) return; // (not ready: the next preload, or headLater, tries again)
+      cineHeads.set(id, !asset ? null : lead ? { asset, tint: tintFor(asset, b.appearance.skin.tone, 0.45, 2.6), ourHair: !lib.lead(leadHead(lead))?.ownHair }
+        : { asset, tint: own ? tintFor(asset, b.appearance.skin.tone, 0.45, 2.6) : tintFor(asset, b.appearance.skin.tone), ourHair: !!own || (!packed && !asset.hair) });
       const jobs: Promise<unknown>[] = [];
       // their kit (the outfit they're spawned in) at 1K KTX2
       const kit = b.outfit.modelled?.id;
@@ -267,6 +281,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     });
   };
   /** cast id -> its picked head (registerCast), loaded on demand */
+  /** a person's cut and what it is laid on (face/groom.ts), before the build reads them; near detail only */
+  const loadCut = async (id: string, app: Appearance) => { if (opts.quality === 'low') return; const want = [cutFor(id, app)?.cut, ...(faceHairFor(id, app)?.grow ?? [])].filter((x): x is string => !!x); if (want.length) await Promise.all([...want.map((x) => loadGroom(base, x)), loadFaceShapes(base + 'rb/')]).catch((e) => console.warn('[characters] cut', id, e)); };
   const castPick = new Map<string, { id: string; own: boolean } | null>(), castLoads = new Map<string, Promise<void>>(), headWarned = new Set<string>();
   /** Loads the heads (and the cast's authored hair) of these leads and cast members, once each; spawnAsync awaits it, and
    *  sync spawns (cutscenes) should be preceded by it (ActorHost.preload) */
@@ -279,14 +295,15 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     p = (async () => {
       const hs = (await headsP).heads; if (!hs) return;
       const lead = leadOf(id);
-      if (lead && HEROES[id]) { if (!leadHeads.has(lead)) { const e = hs.lead(`lead_${lead}`); if (e) leadHeads.set(lead, await hs.load(e.id)); } return; }
+      if (lead && HEROES[id]) { if (hs.lead(leadHead(lead))?.source.startsWith('ICT')) await loadCut(id, HEROES[id]().appearance); if (!leadHeads.has(lead)) { const e = hs.lead(leadHead(lead)); if (e) leadHeads.set(lead, await hs.load(e.id)); } return; }
       const pk = castPick.get(id), e = cast.get(id); if (!pk || !e || castHeads.has(id)) return;
-      const app = castBuild(e).appearance, asset = await hs.load(pk.id).catch(() => null);
-      castHeads.set(id, asset ? { asset, tint: pk.own ? tintFor(asset, app.skin.tone, 0.6, 1.6) : tintFor(asset, app.skin.tone) } : null);
+      const app = castBuild(e).appearance, asset = await hs.load(pk.id); // (a failed load is thrown, warned about and asked for again: below)
+      castHeads.set(id, asset ? { asset, tint: pk.own ? tintFor(asset, app.skin.tone, 0.45, 2.6) : tintFor(asset, app.skin.tone) } : null);
       // their authored card hair (build/mhHair.ts), before the build reads it (builds are synchronous)
-      const hid0 = pk.own ? mhHairFor(app.hair.style, app.sex < 0.5, !!castBuild(e).outfit?.glasses) : null;
-      const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || (pk.own ? hid0 : null); if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: (await ktx2P) && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }).catch((err) => console.warn('characters: hair', hid, err));
-    })().catch((err) => console.warn('characters: head', id, err));
+      if (pk.own) await loadCut(id, app);
+      const hid0 = pk.own && !(cutFor(id, app) && readyGroom(cutFor(id, app)!.cut)) ? mhHairFor(app.hair.style, app.sex < 0.5, !!castBuild(e).outfit?.glasses) : null;
+      const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || hid0; if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: (await ktx2P) && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }).catch((err) => console.warn('characters: hair', hid, err));
+    })().catch((err) => { console.warn('characters: head', id, err); castLoads.delete(id); });
     castLoads.set(id, p);
     return Promise.all([p, kitP]);
   })).then(() => undefined);
@@ -297,7 +314,29 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     const gen = set ? b.wardrobeSets?.[set] : undefined;
     return (gen ? gen(1) : b.outfit)?.modelled?.id ?? null;
   };
+  /**
+   * A lead or cast member who was built without his head (a cutscene spawned him before it had loaded, or a load failed) keeps our
+   * generated one only until it arrives: asked for again after 0.5, 2, 5, 12 and 30 s (the mission chat's film of M3: Teddy with a
+   * stranger's head for four shots). ?nolatehead: the old behaviour
+   */
+  const headLater = (ch: Character, id: string, cine: boolean) => {
+    if (typeof location !== 'undefined' && location.search.includes('nolatehead')) return;
+    void (async () => {
+      for (const wait of [0, 500, 2000, 5000, 12000, 30000]) {
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+        if (ch.isDisposed) return;
+        await (cine ? preloadCine([id]) : ensureCastHeads([id])).catch(() => undefined);
+        const c = cine ? cineHeads.get(id) : undefined, l = leadHeads.get(leadOf(id)), k = castHeads.get(id);
+        const got = c ? { rbHead: c.asset, headTint: c.tint, ourHair: c.ourHair, body: cineBody ?? undefined, lod: CINE_LOD }
+          : !cine && l ? { rbHead: l, ourHair: !heads?.lead(`lead_${leadOf(id)}`)?.ownHair }
+          : !cine && k ? { rbHead: k.asset, headTint: k.tint, ourHair: k.asset.meta.lead?.startsWith('lead_cast_') || (!(k.asset.meta as { packed?: boolean }).packed && !k.asset.hair) } : null;
+        if (got && ch.adoptHead(got)) { console.info(`characters: ${id} took his own head late (${wait} ms round)`); return; }
+      }
+      if (!ch.isDisposed) console.warn(`characters: ${id} never got his own head`);
+    })();
+  };
   const spawnImpl = (scene: THREE.Object3D, desc: CharacterDesc, defer: boolean): { ch: Character; finish: () => void; cine: boolean } => {
+      const askedHead = desc.overrides?.rbHead, askedId = desc.hero, askedCine = lowCine && !!desc.cine;
       if (desc.hero && desc.overrides?.rbHead === undefined && heads && !castLoads.has(desc.hero) && (HEROES[desc.hero] || castPick.get(desc.hero)) && !headWarned.has(desc.hero)) {
         headWarned.add(desc.hero); void ensureCastHeads([desc.hero]);
         console.warn(`characters: ${desc.hero} built before its head loaded (ensureCastHeads first): our generated head this time`);
@@ -308,7 +347,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       // leads wear their Rocketbox-based heads unless a scene opts out (overrides.rbHead === false)
       const lh = desc.hero ? leadHeads.get(leadOf(desc.hero)) : undefined;
       // the leads keep our strand-card hair (it follows their sheets) over the head
-      if (lh && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { ourHair: !heads?.lead(`lead_${leadOf(desc.hero!)}`)?.ownHair, ...desc.overrides, rbHead: lh } };
+      if (lh && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { ourHair: !heads?.lead(leadHead(leadOf(desc.hero!)))?.ownHair, headTint: tintFor(lh, build!.appearance.skin.tone, 0.45, 2.6), ...desc.overrides, rbHead: lh } };
       // supporting cast: their pool head (registerCast), unless the scene picked one
       const ch0 = desc.hero && !lh ? castHeads.get(desc.hero) : undefined;
       // the sheet's hair, not the pool head's painted hair: our strand cards over the face, as on the leads (ICT shells keep their own)
@@ -322,8 +361,11 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (opts.quality === 'low' && !cine && desc.overrides?.rbGarment === undefined) desc = { ...desc, overrides: { ...desc.overrides, rbGarment: false } };
       if (desc.overrides?.rbHead === false) { const { rbHead: _x, ...rest } = desc.overrides; void _x; desc = { ...desc, overrides: rest }; }
       const forceLod = typeof location !== 'undefined' && /[?&]lod=\d/.test(location.search) ? +new URLSearchParams(location.search).get('lod')! : null; // test: ?lod=N for every spawn
+      if (desc.archetype) { const ps = personSeed(desc.archetype, desc.seed); if (ps !== desc.seed) desc = { ...desc, seed: ps }; }
       const ch = new Character(cine ? cineBody! : body, anims, desc, { lod: forceLod ?? (cine ? CINE_LOD : hero ? heroLod : pedLod), build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype), deferBuild: defer });
+      const due = !!askedId && !!hero && askedHead === undefined && !ch.hasHead && (askedCine || (!!heads && (!!HEROES[askedId] || !!castPick.get(askedId))));
       return { ch, finish: () => {
+      if (due) headLater(ch, askedId!, askedCine);
       if (build && desc.act) ch.setWardrobe(`act${desc.act}`);
         ch.setGround(ground);
     scene.add(ch.object); shadowWarm(ch.object);
@@ -348,7 +390,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!(await r.ch.buildAsync(o?.signal, r.cine ? undefined : remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
       r.finish(); return r.ch;
     },
-    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
+    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, pictures: ktx2P, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
     registerArchetypes(defs) { archetypes.register(defs); },
     registerCast(entries) {
       for (const e of entries) cast.set(e.id, e);
@@ -359,6 +401,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!heads) return Promise.resolve();
       for (const e of entries) {
         if (castPick.has(e.id) || HEROES[e.id]) continue;
+        // ?genhead: our generated head for every cast member (review boards: the ICT bake beside what it replaced)
+        if (typeof location !== 'undefined' && location.search.includes('genhead')) { castPick.set(e.id, null); continue; }
         // heads with baked scalp hair (ICT shells) would override the sheet's hair (a tall Afro on Delroy's short crop): not for the cast
         const ownHair = heads.index.filter((h) => h.ownHair).map((h) => h.id);
         const app = castBuild(e).appearance;
@@ -395,7 +439,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const leadOv = async (hero: string) => {
         const n = leadOf(hero), h = phHead(leadHeads.get(n)), kit = await phKit(HEROES[hero]?.().outfit.modelled?.id);
         // a lead whose head isn't loaded (heads load on demand) warms with our generated head: loading it here would upload it
-        return { ...(h ? { rbHead: h, ourHair: !heads?.lead(`lead_${n}`)?.ownHair } : { rbHead: false }), ...(kit ? { rbGarment: kit } : {}) };
+        return { ...(h ? { rbHead: h, ourHair: !heads?.lead(leadHead(n))?.ownHair } : { rbHead: false }), ...(kit ? { rbGarment: kit } : {}) };
       };
       await add({ seed: 11 }); await add({ seed: 12, hero: 'char.teddy_arce', overrides: await leadOv('char.teddy_arce') }); await add({ seed: 13, hero: 'char.delphine_moore', overrides: await leadOv('char.delphine_moore') });
       if (heads) {

@@ -70,6 +70,7 @@ START = {
 # stand before M3 could be talked into; M3 unlocks the cab shift).
 REQUIRES = {
  "hack_turns": {"missionsDone": ["mission.hack"]},
+ "collections_marked": {"flags": ["flag.branch_a_wire"]},   # Calloway only marks bills for the man who took the wire (M12)
  "skip_board": {"timeWindow": ["10:00", "02:00"]},   # when Abend is at his desk
 }
 

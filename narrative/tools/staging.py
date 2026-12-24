@@ -34,7 +34,7 @@ OFFSTAGE = {
 FOLLOW_TO = {   # where the person being followed is going
     ("surcharge", "o2"): "W 36th St & 7th Ave",
     ("contact_sheet", "o3"): "loc.lisle_luncheonette",
-    ("contact_sheet", "o6"): "W 34th St & 6th Ave",          # he takes a cab from here (o6b); on foot to 33rd & Seventh was too long
+    ("contact_sheet", "o6"): "loc.hotel_pennsylvania",          # on foot all the way (gameplay, 24 Dec: he cannot be seen taking a cab)
     ("independence_day", "o6"): "8th Ave & W 35th St",
     ("lunch_counter", "o5"): "loc.calloway_car",
     ("fire_watch", "o8"): "W 31st St & 5th Ave",             # Prentiss's parked car (o9)
@@ -90,27 +90,29 @@ DIALOGUE_MARKER = {
 # Scenes added in the player read-through (23 Dec): (mission, before this objective) -> objective.
 INSERT = {
     ("contact_sheet", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Bernard outside the Corwin", "script": "dlg.m05_bernard"},
-    ("contact_sheet", "o7"): {"id": "o6b", "type": "goto", "text": "He hailed a cab: the Pennsylvania, 33rd", "to": "loc.hotel_pennsylvania", "radius": 30},
-    ("contact_sheet", "o8"): {"id": "o7b", "type": "dialogue", "text": "Carl. With Lisle.", "script": "dlg.m05_mayhew"},
+    ("contact_sheet", "o8"): {"id": "o7b", "type": "dialogue", "text": "See who Lisle came to meet", "script": "dlg.m05_mayhew"},
     ("five_am", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Mayhew outside the Corwin", "script": "dlg.m10_mayhew"},
     ("cold_room", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Mayhew outside the Corwin", "script": "dlg.m14_mayhew_list"},
     ("cold_room", "o5"): {"id": "o4c", "type": "dialogue", "text": "See if Yiannis is all right", "script": "dlg.m14_after", "requireNoHeat": True},
     ("margin_call", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Eleni outside the loft", "script": "dlg.m16_eleni"},
     ("the_lease", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Tina outside the Arden", "script": "dlg.m17_tina"},
     ("cold_storage", "o7"): {"id": "o6b", "type": "dialogue", "text": "Talk to Yiannis on the dock", "script": "dlg.m18_after", "requireNoHeat": True},
-    ("cold_storage", "o8"): {"id": "o7b", "type": "dialogue", "text": "See who's feeding Wurtz", "script": "dlg.m18_delphine"},
+    ("cold_storage", "o8"): {"id": "o7b", "type": "dialogue", "text": "Watch who comes to the green sedan", "script": "dlg.m18_delphine"},
     ("partners_meeting", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Eleni outside the loft", "script": "dlg.m20_eleni_note"},
+    ("lease", "o2b"): {"id": "o2a", "type": "dialogue", "text": "Talk to Lonnie at the shop door", "script": "dlg.m31_twenty"},
+    ("partners_meeting", "o5b"): {"id": "o5a", "type": "dialogue", "text": "Ask the waiter for the check", "script": "dlg.m20_waiter"},
     ("cold_storage", None): {"id": "o10b", "type": "dialogue", "text": "Talk to Miss Moore by the dock door", "script": "dlg.m18_negatives", "requireNoHeat": True},
     ("cold_storage", "o10b"): {"id": "o10a", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
     ("exposure", "o4"): {"id": "o3b", "type": "goto", "text": "Down to the loading dock", "to": "loc.varelas_loft", "radius": 15},
     ("flip", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Eleni outside the loft", "script": "dlg.m24_message"},
     ("flip", None): {"id": "o7", "type": "dialogue", "text": "Talk to Eleni at the street door", "script": "dlg.m24_eleni", "requireNoHeat": True},
     ("labor_day", "o1"): {"id": "o0", "type": "dialogue", "text": "Answer the phone in the office", "script": "dlg.m32_call", "marker": "interior.varelas_office", "offstage": ["char.teddy_arce"]},
-    ("tax_day", None): {"id": "o7", "type": "dialogue", "text": "Hide it with Marcus", "script": "dlg.m11_marcus", "requireNoHeat": True, "marker": "interior.arden_back_stairs"},
+    ("tax_day", None): {"id": "o7", "type": "dialogue", "text": "Hide it with Marcus", "script": "dlg.m11_marcus", "requireNoHeat": True, "marker": "interior.arden_back_stairs", "room": "arden_trunk_room"},
+    ("back_stairs", "o3b"): {"id": "o3a", "type": "dialogue", "text": "Face Lonnie, Eighth & 38th", "script": "dlg.m08_stairwell"},
     ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Talk to Tina outside the Arden", "script": "dlg.m08_tina"},
 }
 TEXT = {
-    ("contact_sheet", "o6"): "Tail Lisle down to Herald Square",
+    ("contact_sheet", "o6"): "Tail Lisle to the Pennsylvania, 33rd",
     ("the_club", "o3"): "Hand Claudette her turn",
     ("the_club", "o5b"): "Fight off Lonnie's boys",
     ("five_am", "o2c"): "Beat the Carriers to Sixth Avenue",

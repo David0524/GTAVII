@@ -113,7 +113,8 @@
       "type": "dialogue",
       "text": "Talk to Lisle in his office",
       "script": "dlg.m16_lisle",
-      "place": "interior.lisle_office"
+      "place": "interior.lisle_office",
+      "room": "lisle_private_office"
     }
   ],
   "fail": [

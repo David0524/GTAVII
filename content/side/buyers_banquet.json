@@ -18,13 +18,6 @@
       "place": "interior.pennsylvania_ballroom"
     },
     {
-      "id": "o2",
-      "type": "goto",
-      "text": "Hotel Pennsylvania, 7th Ave",
-      "to": "loc.hotel_pennsylvania",
-      "radius": 20
-    },
-    {
       "id": "o3",
       "type": "dialogue",
       "text": "Seat the buyers at the right table",
@@ -50,6 +43,13 @@
         }
       ],
       "nonLethalAllowed": true,
+      "place": "interior.pennsylvania_ballroom"
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Talk to Eleni in the ballroom",
+      "script": "dlg.side_buyers_banquet_4",
       "place": "interior.pennsylvania_ballroom"
     }
   ],
@@ -183,7 +183,7 @@
       "subjects": [
         {
           "id": "w0",
-          "name": "The young waiter with the wine",
+          "name": "The waiter with the wine",
           "truth": "a waiter",
           "tells": [
             {
@@ -224,8 +224,8 @@
         },
         {
           "id": "w3",
-          "name": "The busboy",
-          "truth": "a busboy",
+          "name": "The table clearer",
+          "truth": "a table clearer",
           "tells": [
             {
               "text": "Pockets a dinner roll",

@@ -22,8 +22,8 @@
     {
       "id": "o2",
       "type": "goto",
-      "text": "Grab the birds before the gutter",
-      "to": "E 31st St & Madison Ave",
+      "text": "Stop the birds, E 32nd & Madison",
+      "to": "E 32nd St & Madison Ave",
       "radius": 35,
       "collect": {
         "item": "item.tin_bird",

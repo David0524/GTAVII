@@ -24,6 +24,13 @@ export interface PlayerView {
   /** Active side quest id, for quest-specific voices (route_calls.json voiceByPassenger, e.g. side.baby_cab). */
   quest?: string;
 }
+/** A place the subway or a cab can take you now. Stops come in the order they are shown; a line's stops stay together. */
+export interface TravelStop {
+  id: string; name: string; x: number; z: number; /** door to door, the wait included */ minutes: number; /** a cab: what the meter will run to, tip not in it */ cents: number;
+  /** subway: the trunk line's key and printed name (sim LINES), and minutes to its next train your way */ line?: string; lineName?: string; nextMin?: number;
+  /** a second line under the name: "Your room", "The mark on your map", "Change at Herald Square" */ note?: string; /** why it can't be ridden to now, as the player reads it */ blocked?: string;
+}
+export interface TravelOffer { mode: 'subway' | 'cab'; from: { name: string; x: number; z: number }; stops: TravelStop[]; /** subway: tokens in your pocket, and the price of one */ tokens?: number; tokenCents?: number; /** a cab ride cut short (black, then the curb); absent, you ride it in the world */ skip?: boolean }
 export interface ClockView { date: string; minutes: number; weather: 'clear' | 'overcast' | 'rain'; tempF?: number }
 
 export interface LeadView {
@@ -270,6 +277,9 @@ export interface UiHost {
   shop(id: string): ShopView | null;
   /** Buy from a street vendor's cart (gameplay buyFromVendor): false when he won't, or you're short. */
   vendorBuy?(vendor: string, good: string): boolean;
+  /** Subway and cab (gameplay): the `travel` event opens the screen with offer(); go() takes the money and makes the trip,
+   *  and answers when the player stands (or sits) where the trip put them; cancel() when they turn back. */
+  travel?: { offer(): TravelOffer | null; go(stop: string): { ok: boolean; text?: string } | Promise<{ ok: boolean; text?: string }>; cancel(): void };
   /** After New game / Continue: whether the lead and the speaking cast of the opening have their meshes (engine's gate).
    *  UI holds the black until ready, with a period card if it takes a moment. Absent = ready. */
   castReady?(): { ready: boolean; progress?: number; /** the factory or the spawn failed: go ahead */ failed?: boolean };

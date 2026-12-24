@@ -10,6 +10,7 @@ import * as THREE from 'three/webgpu';
 import { AudioSystem, type QualityName } from '../audio';
 import { settings } from '../settings/Settings';
 import type { Simulation } from '../sim';
+import { weather } from '../world/weather';
 
 export interface AudioGlue {
   audio: AudioSystem;
@@ -23,6 +24,7 @@ export interface AudioGlue {
 
 export function createAudio(o: { quality: QualityName; streets: unknown; sim: Simulation | null }): AudioGlue {
   const audio = new AudioSystem({ quality: o.quality });
+  audio.followWeather(weather);
   let loaded = false;
   audio.whenReady().then(() => audio.load({ streets: o.streets })).then(() => { loaded = true; if (o.sim) audio.bindSim(o.sim as never); applyVolumes(); })
     .catch((e) => console.warn('audio', e));
@@ -45,7 +47,7 @@ export function createAudio(o: { quality: QualityName; streets: unknown; sim: Si
       if (!loaded) return;
       if (held !== suspended) { suspended = held; if (held) audio.suspend(); else audio.resume(); }
       if (held) return;
-      if ((clockT -= dt) <= 0) { clockT = 1; audio.setClock(w.minutes, w.date); audio.setWeather(w.weather); }
+      if ((clockT -= dt) <= 0) { clockT = 1; audio.setClock(w.minutes, w.date); audio.setWeather(w.weather, weather.intensity); }
       const p = camera.position;
       camera.getWorldDirection(fwd); up.set(0, 1, 0).applyQuaternion(camera.quaternion);
       const v = first || dt <= 0 ? [0, 0, 0] : [(p.x - prev.x) / dt, (p.y - prev.y) / dt, (p.z - prev.z) / dt];

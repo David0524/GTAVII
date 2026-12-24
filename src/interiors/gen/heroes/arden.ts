@@ -9,7 +9,10 @@
  * vs RDR2 / GTA: a lived-in hotel bar with a back way down is the RDR2 saloon pattern (front room, a staff route, a
  * cellar with a stash); ours is seamless from the street with markers for the club-cash beat.
  */
-import { M, tint, type Mat } from '../../kit/materials';
+import { lampShade } from '../../kit/seventies';
+import { shadeArtCards } from '../../kit/artShade';
+import { M, Pat, tint, type Mat } from '../../kit/materials';
+import { wornLane } from './pennDress';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as DM from '../../kit/domestic';
@@ -22,8 +25,8 @@ import * as FS from './foreshadow';
 import * as CV from '../../kit/civic';
 import { towerLayout } from '../../layout';
 
-const WALLPAPER = tint(M.wallpaper, '#8a6a4a');
-const NICOTINE = tint(M.plasterCream, '#b89a68');
+const WALLPAPER = tint(M.wallpaper, '#684840');   // smoke-browned oxblood; less red than v3's #5e2c22, which went orange under the neutral look
+const CLEAN = tint(M.wallpaper, '#7d5b4e');   // the paper as it was, where a picture hung for forty years
 
 export function genArden(c: GenCtx) {
   const { k, unit: u } = c;
@@ -32,9 +35,10 @@ export function genArden(c: GenCtx) {
   const L = towerLayout(u, c.b);
   const x0 = PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('arden_lobby', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
-  coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#7a6a42'), M.woodDark, true);
-  k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#8e8470'), wall: WALLPAPER, ceiling: M.tin }, {}, { skip: ['z0', 'z1'] });
-  k.wall(L.x0, zl, x0, zl, 0, H, NICOTINE, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
+  k.fillOf(lobby, 0.16, 3); const artStart = k.art.length;   // photoreal pass (refs NARA 547376/547794): murky between the pools; the tubes, pendants and neon carry the room
+  coreFacade(c, lobby, { ...L, fh: H }, WALLPAPER, tint(M.chrome, '#7a6a42'), M.woodDark, true);
+  k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#6a5244', { wear: 1.4 }), wall: WALLPAPER, ceiling: tint(M.tin, '#7a6a4e', { wear: 1.5 }) }, {}, { skip: ['z0', 'z1'] });
+  k.wall(L.x0, zl, x0, zl, 0, H, WALLPAPER, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
   // ------------------------------------------------ Rita's lobby bar along the x0 wall
   const bz0 = WALL_T + 1.2, bz1 = Math.min(zl - 1.6, bz0 + 5.0), barX = x0 + 1.6;
   k.at(0, () => {
@@ -45,7 +49,7 @@ export function genArden(c: GenCtx) {
     P.cigaretteMachine(k, { x: barX + 0.6, z: bz1 + 0.5, yaw: 0 }); // face to the door
     D.phoneBooth(k, { x: x0 + 0.55, z: bz1 + 1.1, yaw: -Math.PI / 2 }, 'Arden phone booth');
   });
-  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95);
+  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95, tint(M.mirror, '#3a2e26'));   // smoked, desilvered bar mirror (~0.2 of a clean one; the shader now honours the tint)
   k.at(2.0, () => P.consoleTV(k, { x: x0 + 0.3, z: bz1 - 0.3, yaw: -Math.PI / 2 }, true));
   P.register(k, { x: barX - 0.35, z: bz1 - 0.6, yaw: -Math.PI / 2 }, 1.05);
   k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2);
@@ -91,11 +95,122 @@ export function genArden(c: GenCtx) {
   k.marker('wait', u.door.t + 1.2, 0.7, WALL_T + 0.8, "porter's stool");
   k.at(0, () => G.wallPayphone(k, { x: dx, z: zl - 0.8, yaw: Math.PI / 2 }, 'Arden lobby payphone'));
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Hotel Arden lobby');
+  // ------------------------------------------------ photoreal pass step 2 (refs NARA 547376, 556440; LoC Margolies 1972)
+  // local geometry only (no shared-stream rolls): every M6/M8 mark and the dressing above stay where they were
+  { // the bar front: a tufted oxblood vinyl apron on the counter face, a varnished rail on the lobby edge, a brass foot rail on standoffs
+    const fx = barX + 0.3, VIN = tint(M.vinylBrown, '#4a1a12'), BR = tint(M.chrome, '#a8844a');
+    k.box(fx, 0.16, bz0 + 0.04, fx + 0.05, 1.04, bz1 - 0.04, VIN, { occlude: false });
+    for (let z = bz0 + 0.3; z < bz1 - 0.2; z += 0.34) for (const y of [0.38, 0.7]) k.cyl(fx + 0.052, y, z + (y > 0.5 ? 0.17 : 0), 0.012, 0.006, tint(M.black, '#1a0a08'), 6);
+    k.tube([fx + 0.03, 1.06, bz0 + 0.02], [fx + 0.03, 1.06, bz1 - 0.02], 0.035, tint(M.woodDark, '#4a2a16'), 10);
+    k.tube([fx + 0.2, 0.2, bz0 + 0.1], [fx + 0.2, 0.2, bz1 - 0.1], 0.022, BR, 10);
+    for (let z = bz0 + 0.3; z < bz1; z += 1.2) k.tube([fx + 0.05, 0.2, z], [fx + 0.2, 0.2, z], 0.012, BR, 6);
+  }
+  { // the back bar, crammed (ref 547376): two lit beer signs, a bar clock, a snack card, hand-lettered house cards
+    const wx = x0 + 0.04;
+    for (const [z, t] of [[bz0 + 0.55, 'SHUFFLER BEER'], [bz1 - 1.35, 'RHINEGILT · EXTRA DRY']] as [number, string][]) {
+      k.box(wx - 0.02, 2.18, z - 0.4, wx + 0.06, 2.48, z + 0.4, tint(M.black, '#161410'), { occlude: false });
+      k.artSlot('sign', wx + 0.062, 2.33, z, 0.76, 0.26, 1, 0, undefined, undefined, 'int.arden.litsign_amber'); const a = k.art[k.art.length - 1]; if (a) a.text = t;
+      k.light(wx + 0.5, 2.2, z, P.TUNGSTEN, 0.7, 'bulb', undefined, undefined, true);
+    }
+    k.cyl(wx + 0.02, 2.72, (bz0 + bz1) / 2 - 1.4, 0.17, 0.04, tint(M.black, '#1a1a1a'), 20); 
+    k.artSlot('sign', wx + 0.065, 2.72, (bz0 + bz1) / 2 - 1.4, 0.3, 0.3, 1, 0, undefined, undefined, 'int.arden.clock'); { const a = k.art[k.art.length - 1]; if (a) a.text = '11:20'; }
+    const cards: [number, number, string][] = [[bz0 + 1.25, 1.95, 'NO CREDIT|NO CHECKS'], [bz0 + 1.6, 2.05, 'HAPPY HOUR|4 - 6|DRAFT 25c'], [(bz0 + bz1) / 2 + 0.5, 1.98, 'NO MINORS|PROOF OF AGE'], [bz1 - 0.6, 1.92, 'IF YOU DRINK|DON\'T DRIVE|- RITA']];
+    void cards;   // v3: the house cards moved to the shelf edge below
+    k.artSlot('poster', wx + 0.065, 2.0, (bz0 + bz1) / 2 - 0.6, 0.28, 0.4, 1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'CORN CRUNCHIES|Fresh at the bar|sun'; }
+  }
+  { // the desk (ref LoC Margolies 1972): a gooseneck lamp throwing a hot pool on the counter, mail and keys in the cubbies,
+    // a bell, the register open, a house-rule card taped to the wire
+    const cxL = dx - 1.27, cz = dz0 + 0.45, BRZ = tint(M.chrome, '#7a6038');
+    k.cyl(cxL, 1.1, cz, 0.07, 0.02, BRZ, 12); k.tube([cxL, 1.12, cz], [cxL - 0.02, 1.42, cz + 0.06], 0.008, BRZ, 6); k.tube([cxL - 0.02, 1.42, cz + 0.06], [cxL - 0.08, 1.46, cz + 0.22], 0.008, BRZ, 6);
+    k.cyl(cxL - 0.09, 1.38, cz + 0.25, 0.08, 0.09, tint(M.enamelWhite, '#2a4a3a'), 12, { r1: 0.03 }); k.cyl(cxL - 0.09, 1.379, cz + 0.25, 0.07, 0.004, tint(M.bulb, '#ffe0a8', { e: 1.6 }), 12);
+    k.light(cxL - 0.09, 1.34, cz + 0.25, P.TUNGSTEN, 5.2, 'shade', undefined, 3, true); k.light(cxL - 0.3, 1.3, cz + 0.6, P.TUNGSTEN, 1.2, 'bulb', undefined, undefined, true);
+    k.cyl(cxL + 0.02, 1.1, dz0 + 1.9, 0.05, 0.012, tint(M.black, '#181410'), 14); k.cyl(cxL + 0.02, 1.112, dz0 + 1.9, 0.044, 0.032, tint(M.chrome, '#c8b890'), 14, { r1: 0.012 });
+    k.box(cxL - 0.05, 1.1, dz0 + 1.0, cxL + 0.2, 1.108, dz0 + 1.45, tint(M.paper, '#3a1a12'), { occlude: false });
+    k.artSlot('notice', cxL + 0.075, 1.1085, dz0 + 1.22, 0.22, 0.4, 0, 0, undefined, undefined, 'int.arden.notice', { yaw: -Math.PI / 2 }); { const a = k.art[k.art.length - 1]; if (a) a.text = 'GUESTS|201 MORENO|305 KANE  PD|410 SHAW|512 DIAZ  PD|618 COLE'; }
+    k.artSlot('notice', dx - 1.112, 1.75, dz0 + 1.8, 0.22, 0.28, -1, 0, undefined, undefined, 'int.arden.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'NO VISITORS|AFTER|MIDNIGHT|NO REFUNDS'; }
+    for (let q = 0; q < 24; q++) {
+      const h = Math.sin(q * 41.7) * 43758.5453, v = h - Math.floor(h); if (v > 0.55) continue;
+      const cz2 = dz0 + 0.1 + (q % 8) * 0.28, cy = 1.3 + Math.floor(q / 8) * 0.28;
+      if (v < 0.3) k.box(dx - 0.05, cy + 0.01, cz2 + 0.03, dx - 0.025, cy + 0.12 + v * 0.2, cz2 + 0.2, tint(M.paper, ['#e0d8c4', '#d0c4a8', '#c8d0d4'][q % 3]), { occlude: false });   // letters standing in the slot
+      else { k.cyl(dx - 0.04, cy + 0.12, cz2 + 0.12, 0.006, 0.08, BRZ, 4); k.box(dx - 0.045, cy + 0.05, cz2 + 0.08, dx - 0.035, cy + 0.12, cz2 + 0.16, tint(M.paper, '#b03020'), { occlude: false }); }   // a key on its fob
+    }
+  }
+  { // v4 stools (oversight v3: "ladybugs"): a flat 7 cm cushion (top 0.775, over the kit seat and its tape) in cracked oxblood vinyl (the leather_worn scan on Ultra) with
+    // a rolled welt, a sat-in dip in the middle, no buttons, over a chrome skirt band, on the kit's chrome pedestal
+    const CH = M.chrome, VIN = tint(M.vinylBrown, '#5a1814'), WELT = tint(M.vinylBrown, '#3e100c'), DIP = tint(M.vinylBrown, '#4a1410');
+    for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) {
+      const x = barX + 0.55;
+      k.cyl(x, 0.672, z, 0.198, 0.028, CH, 20);
+      k.cyl(x, 0.705, z, 0.2, 0.07, VIN, 22);
+      k.cyl(x, 0.752, z, 0.205, 0.024, WELT, 22, { r1: 0.198 });               // the rolled welt at the rim
+      k.cyl(x + 0.01, 0.7755, z, 0.12, 0.001, DIP, 16);                         // the sat-in dip, darker and duller
+    }
+  }
+  { // step 3: the residents' wall over the sofa (ref LoC Margolies 1972's notice board): a tack board crowded with notices,
+    // a 1974 calendar, a faded card for the fights; a cast-iron radiator under the street window
+    const wx = u.w - PARTY - 0.012, zc = Math.min(zl - 2.6, dz0 + 4.4);
+    k.box(wx - 0.02, 1.35, zc - 0.75, wx, 2.2, zc + 0.75, tint(M.fabricBrown, '#6a4a30'), { occlude: false });
+    const notes: [number, number, number, number, string][] = [[-0.55, 2.0, 0.18, 0.22, 'ROOM 4 RENT|WEEKLY|SEE DESK'], [-0.28, 1.95, 0.2, 0.16, 'LOST|WATCH|REWARD'], [0.0, 2.02, 0.22, 0.17, 'NO COOKING|IN ROOMS'], [0.27, 1.97, 0.16, 0.22, 'TV REPAIR|RM 412'], [0.55, 2.0, 0.18, 0.2, 'MOVING|SALE|SAT'],
+      [-0.48, 1.6, 0.2, 0.25, 'DAY WORK|6 AM|PIER 84'], [0.48, 1.62, 0.2, 0.16, 'RIDE TO|ALBANY'], [-0.15, 1.55, 0.18, 0.2, 'BINGO|HOLY CROSS|FRI']];
+    for (const [dz, y, w, h, t] of notes) { k.artSlot('notice', wx - 0.021, y, zc + dz, w, h, -1, 0, undefined, undefined, 'int.arden.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+    k.artSlot('notice', wx - 0.022, 1.68, zc + 0.15, 0.26, 0.34, -1, 0, undefined, undefined, 'int.arden.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'OCTOBER 1974|S M T W T F S|1 2 3 4 5|6 7 8 9 10 11 12|13 14 15 16 17 18 19'; }
+    k.artSlot('poster', wx - 0.012, 1.8, zc - 1.2, 0.42, 0.6, -1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'GAMBLES|Nobody bets bigger|sun'; }
+  }
+  { // v3: the house cards taped to the top shelf's front edge so they hang over the bottles (they read now)
+    const sx = x0 + 0.48;
+    for (const [z, t] of [[bz0 + 0.9, 'NO CREDIT|NO CHECKS'], [bz0 + 1.7, 'HAPPY HOUR|4 - 6|DRAFT 25c'], [(bz0 + bz1) / 2 + 0.3, 'NO MINORS|PROOF OF AGE'], [bz1 - 0.6, 'IF YOU DRINK|DON\'T DRIVE|- RITA']] as [number, string][]) {
+      k.artSlot('notice', sx, 1.71, z, 0.17, 0.15, 1, 0, undefined, undefined, 'int.arden.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+  }
+  { // v3 bar-side dressing past the phone booth: a cast-iron radiator under a 1974 calendar and a fight card, a dented bin
+    const z = Math.min(zl - 1.0, bz1 + 2.8);
+    k.at(0, () => P.radiator(k, { x: x0 + 0.17, z, yaw: -Math.PI / 2 }, 1.0));
+    k.box(x0 + 0.01, 1.35, z - 0.23, x0 + 0.03, 1.4, z + 0.23, tint(M.woodDark, '#3a2416'), { occlude: false });
+    k.artSlot('notice', x0 + 0.032, 1.65, z, 0.3, 0.42, 1, 0, undefined, undefined, 'int.arden.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'NOVEMBER 1974|S M T W T F S|1 2|3 4 5 6 7 8 9|10 11 12 13 14 15 16'; }
+    k.artSlot('poster', x0 + 0.032, 1.75, z - 0.75, 0.4, 0.58, 1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'SHUFFLER BEER|For when you\'re having more than you should|bottle'; }
+    k.cyl(x0 + 0.35, 0, z + 0.85, 0.2, 0.55, tint(M.steel, '#4a4a40'), 14, { collide: true, r1: 0.22 });
+  }
+  // v3 maroon cast (refs 547376/547794): low, dim warm-red fills where the oxblood walls and floor would bounce the lamps,
+  // and a fill on the desk front so its silhouette reads outside the lamp pool (stable: no shared-stream rolls)
+  for (const [lx, lz] of [[(x0 + u.w) / 2, WALL_T + 3.0], [(x0 + u.w) / 2, zl - 3.0], [barX + 1.2, (bz0 + bz1) / 2]] as [number, number][]) k.light(lx, 0.6, lz, P.TUNGSTEN, 0.75, 'bulb', undefined, undefined, true);
+  k.light(dx - 2.3, 1.2, dz0 + 1.2, P.TUNGSTEN, 0.7, 'bulb', undefined, undefined, true);
+  { // v4 (oversight: "things in front"): on the bartender's side of the bar top, a pyramid of glasses upside down on a mat,
+    // a jar of pickled eggs, a cigar box; a snack clip strip hung at the bar end
+    const bx = barX - 0.18, GL = tint(M.glass, '#c8d0c8');
+    k.box(bx - 0.14, 1.05, bz0 + 2.2, bx + 0.14, 1.056, bz0 + 2.75, tint(M.black, '#1a1a16'), { occlude: false });
+    for (let row = 0; row < 3; row++) for (let q = 0; q < 3 - row; q++) k.cyl(bx, 1.056 + row * 0.095, bz0 + 2.31 + q * 0.085 + row * 0.042, 0.036, 0.095, GL, 10, { r1: 0.03 });
+    k.cyl(bx, 1.05, bz0 + 0.55, 0.09, 0.26, tint(M.glass, '#c8c4a0'), 14); k.cyl(bx, 1.31, bz0 + 0.55, 0.095, 0.03, tint(M.chrome, '#b8b098'), 14);
+    for (let q = 0; q < 6; q++) k.cyl(bx + Math.cos(q * 1.1) * 0.045, 1.07 + (q % 3) * 0.06, bz0 + 0.55 + Math.sin(q * 1.1) * 0.045, 0.026, 0.05, tint(M.enamelWhite, '#e8e0c8'), 8);   // the eggs in their brine
+    G.bb(k, { x: bx, z: bz0 + 1.25, yaw: 0.2 }, -0.11, 1.05, -0.08, 0.11, 1.11, 0.08, tint(M.wood, '#8a5a2a'), 0.006);
+    k.box(bx - 0.105, 1.111, bz0 + 1.18, bx + 0.105, 1.112, bz0 + 1.32, tint(M.paper, '#c83a20'), { occlude: false });   // its paper label
+    const sz = bz1 + 0.05;
+    k.box(x0 + 0.04, 1.15, sz - 0.03, x0 + 0.05, 1.95, sz + 0.03, tint(M.chrome, '#9a9a90'), { occlude: false });
+    for (let q = 0; q < 5; q++) k.box(x0 + 0.05, 1.2 + q * 0.15, sz - 0.07, x0 + 0.08, 1.33 + q * 0.15, sz + 0.07, tint(M.paper, ['#d8a020', '#c83020', '#2a6a3a', '#d8a020', '#3a4a8a'][q]), { occlude: false });
+  }
+  { // v4 (oversight: "no bare planes"): the back wall gets the same dark wainscot as a hotel lobby would carry, chair rail and skirting
+    const W2 = tint(M.woodDark, '#3a2014'), R2 = tint(M.woodDark, '#2a170e');
+    for (const [xa, xb] of [[x0 + 2.0, L.x0 - 0.05]] as [number, number][]) if (xb - xa > 0.4) {
+      k.box(xa, 0.14, zl - 0.02, xb, 1.0, zl, W2, { occlude: false }); k.box(xa, 0, zl - 0.03, xb, 0.15, zl, R2, { occlude: false }); k.box(xa, 1.0, zl - 0.045, xb, 1.06, zl, R2, { occlude: false });
+    }
+  }
+  // the way everybody walks (door to the bar, along the stools, back to the stair door), and what was spilled at the bar
+  if (!k.low) { wornLane(k, u.door.t, WALL_T + 0.6, barX + 1.35, bz0 + 1.6, 0.9, 0.002); wornLane(k, barX + 1.3, bz0 + 0.3, barX + 1.3, bz1 + 0.9, 0.95, 0.002); wornLane(k, barX + 1.5, bz1 + 0.4, L.x0 + 0.4, zl - 0.5, 0.8, 0.002);
+    for (const [px, pz, R] of [[barX + 0.92, bz0 + 1.75, 0.13], [barX + 1.02, bz1 - 0.9, 0.17]]) k.quad([px - R, 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] }); }
+  // a wooden bead down the back corners (daylight leaked through the seam), and two shaded bracket lamps either side of the jukebox
+  for (const cx of [u.w - PARTY - 0.012, x0 + 0.012]) k.box(cx - 0.014, 0, zl - 0.026, cx + 0.014, H, zl + 0.004, tint(M.woodDark, '#2a170e'), { occlude: false });
+  if (!k.low) for (const lx of [barX + 2.0, barX + 3.8]) { const BR = tint(M.chrome, '#8a6f42'), lz = zl - 0.15; k.tube([lx, 1.72, zl - 0.022], [lx, 1.72, zl - 0.004], 0.045, BR, 14); k.tube([lx, 1.72, zl - 0.02], [lx, 1.7, lz], 0.008, BR, 7); k.tube([lx, 1.69, lz], [lx, 1.79, lz], 0.01, BR, 7); lampShade(k, lx, 1.77, lz, 0.095, 0.14, 0.75, 1.5); }
+  shadeArtCards(k, artStart, [x0 - 0.5, -0.5, WALL_T - 0.5, u.w - PARTY + 0.5, H + 0.5, zl + 0.5]);
   // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
   // and the corners fall away
-  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, [1.0, 0.84, 0.6], 2.6, 'shade'); }
-  k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, [1.0, 0.62, 0.32], 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
-  for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, [1.0, 0.86, 0.62], 2.0, 'shade'); } // green shades over the bar, pooling on the bar top
+  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, P.TUNGSTEN, 4.4, 'shade'); }
+  k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, P.TUNGSTEN, 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
+  for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, P.TUNGSTEN, 2.9, 'shade'); }
+  // photoreal pass (ref NARA 547376): two bare fluorescent tubes on the ceiling over the back bar, greenish, the bottles and
+  // the bartender's side lit flat and hard; stable lights (no shared-stream rolls, so the M6/M8 dressing stays put)
+  for (const z of [bz0 + 1.3, bz1 - 1.3]) {
+    k.box(x0 + 0.55, H - 0.06, z - 0.62, x0 + 0.75, H, z + 0.62, tint(M.enamelWhite, '#b8b4a4'), { occlude: false });
+    for (const dx of [-0.05, 0.05]) k.box(x0 + 0.65 + dx - 0.02, H - 0.1, z - 0.58, x0 + 0.65 + dx + 0.02, H - 0.06, z + 0.58, M.tube, { occlude: false });
+    k.light(x0 + 0.65, H - 0.2, z, [0.66, 1.0, 0.7], 1.8, 'tube', undefined, undefined, true);   // distinctly green against the amber pendants (oversight)
+  } // green shades over the bar, pooling on the bar top
   // ------------------------------------------------ art pass v2 (9 Dec, GTA VI / RDR2 saloon bar): the bar's brass foot rail and
   // leather bead, a ceiling fan over the tables, water stains on the tin, peeling paper, a sagging sofa and a tired plant
   {
@@ -109,12 +224,12 @@ export function genArden(c: GenCtx) {
     for (let q = 0; q < 4; q++) { const a2 = q * Math.PI / 2 + 0.3; k.obox(fx + Math.cos(a2) * 0.42, H - 0.58, fz - Math.sin(a2) * 0.42, 0.34, 0.006, 0.07, a2, tint(M.wood, '#5a3a22')); }
     // water stains on the tin and peeling paper on the side walls
     for (let q = 0; q < 6; q++) k.cyl(x0 + 1 + k.wr.range(0, u.w - 3), H - 0.004, WALL_T + 1 + k.wr.range(0, zl - WALL_T - 2), k.wr.range(0.25, 0.7), 0.002, tint(M.plasterCream, '#8a7650'), 12);
-    for (let q = 0; q < 5; q++) { const z = WALL_T + 1.5 + q * 1.6, y = k.wr.range(1.4, 2.8), w = k.wr.range(0.25, 0.6), xw = u.w - PARTY - 0.004; if (z > dz0 - 0.3 && z < dz0 + 2.7) continue; k.box(xw - 0.004, y, z, xw, y + w * 0.8, z + w, NICOTINE, { occlude: false }); k.obox(xw - 0.03, y + w * 0.8, z + w * 0.5, 0.025, 0.004, w * 0.45, 0, tint(M.wallpaper, '#7a5a3a')); }
+    for (let q = 0; q < 5; q++) { const z = WALL_T + 1.5 + q * 1.6, y = k.wr.range(1.4, 2.8), w = k.wr.range(0.25, 0.6), xw = u.w - PARTY - 0.004; if (z > dz0 - 0.3 && z < dz0 + 2.7) continue; k.box(xw - 0.004, y, z, xw, y + w * 0.8, z + w, CLEAN, { occlude: false }); k.obox(xw - 0.03, y + w * 0.8, z + w * 0.5, 0.025, 0.004, w * 0.45, 0, tint(M.wallpaper, '#7a5a3a')); }
     // a sagging tufted sofa against the desk wall, a tired plant beside it
     k.at(0, () => { DM.floorLamp(k, u.w - PARTY - 0.4, Math.min(zl - 2.6, dz0 + 4.4) - 1.25, 0, undefined, 1.5); CV.chesterfield(k, { x: u.w - PARTY - 0.48, z: Math.min(zl - 2.6, dz0 + 4.4), yaw: Math.PI / 2 }, 1.8, tint(M.vinylBrown, '#5a3a2a')); CV.pottedPalm(k, u.w - PARTY - 0.45, Math.min(zl - 1.3, dz0 + 5.8), tint(M.enamelWhite, '#a89878'), 1.2); });
   }
   // ------------------------------------------------ hotel stair (upper floors locked)
-  stairTower(c, L, lobby, []);
+  stairTower(c, L, lobby, [], WALLPAPER);   // v4: the lobby face in the same oxblood paper, not the kit's marble
   // ------------------------------------------------ service corridor -> back stairs down -> boiler room
   const sx0 = x0 + 0.3, sx1 = x0 + 2.6, sz0 = zl, sz1 = Math.min(L.ze, zl + 4.2);
   const svc = k.cell('arden_service', [sx0, 0, sz0, sx1, H, sz1], 0); k.unitOf(svc, 'interior.arden_back_stairs');
@@ -123,11 +238,13 @@ export function genArden(c: GenCtx) {
   k.room(sx0, sz0, sx1, sz1, 0, H, { floor: M.concrete, wall: tint(M.paintGrey, '#7a766a'), ceiling: M.ceilingPlaster }, { x1: [{ s0: 0.3, s1: 1.1, y0: 0, y1: 2.05 }], x0: [{ s0: sz1 - (sz0 + 2.5), s1: sz1 - (sz0 + 1.0), y0: 0, y1: 2.2 }] }, { skip: ['z0'] });   // the boiler room's doorway (it was walled shut on this side); the trunk room's opening
   P.bareBulb(k, (sx0 + sx1) / 2, sz0 + 0.8, H, 1.5);
   k.marker('service', (sx0 + sx1) / 2, 0, sz0 + 0.6, 'door to the lobby bar (staff)');
+  k.slot('marcus_service_door', x0 + 2.25, 0, zl - 0.5, Math.PI);   // M6: beside the door, his back to the wall; scenes only
   // the back stairs: a service flight up along the corridor's far wall to a locked landing door (the hotel floors)
   k.use(svc);
-  const stW = 0.95, flightL = Math.min(sz1 - sz0 - 1.2, 3.4), rise = Math.min(H - 0.3, flightL * 0.68);
-  k.stair(sx1 - stW / 2 - 0.05, sz0 + 1.0, 0, 1, stW, 0, rise, M.concrete, { run: 0.26, rail: 'left', railMat: M.steel });
-  k.box(sx1 - stW - 0.05, rise - 0.15, sz0 + 1.0 + flightL, sx1 - 0.05, rise, sz1, M.concrete, { collide: true });
+  // its foot stood 10 cm of play from the door's wall and its rail 8 cm from the trunk room's opening, for a player 0.64 m wide (M23 o2)
+  const stW = 0.85, foot = 1.5, flightL = Math.min(sz1 - sz0 - foot - 0.2, 3.4), rise = Math.min(H - 0.3, flightL * 0.68);
+  k.stair(sx1 - stW / 2 - 0.05, sz0 + foot, 0, 1, stW, 0, rise, M.concrete, { run: 0.26, rail: 'left', railMat: M.steel });
+  k.box(sx1 - stW - 0.05, rise - 0.15, sz0 + foot + flightL, sx1 - 0.05, rise, sz1, M.concrete, { collide: true });
   k.door(`${u.id}:back_stairs_up`, sx1 - stW - 0.05, rise, sz1 - 0.05, stW, 2.05, 0, 1, { locked: true, cellA: svc, cellB: -1, mat: tint(M.steel, '#5a5a52'), key: 'key.arden.back' });
   k.marker('hide', sx0 + 0.4, 0, sz1 - 0.5, 'under the back stairs');
   trunkRoom(k, svc, sx0, sz0, H);

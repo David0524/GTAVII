@@ -41,7 +41,7 @@ export function genVarelasCo(c: GenCtx) {
   });
   k.at(0, () => { P.desk(k, { x: u.w - PARTY - 1.2, z: WALL_T + 1.4, yaw: Math.PI / 2 }, 1.2, 0.6, M.steel); P.fileCabinet(k, { x: u.w - PARTY - 0.35, z: WALL_T + 2.8, yaw: Math.PI / 2 }); });
   // dock clutter: pallets of cartons, crates, the platform scale, litter
-  k.at(0, () => { D.pallet(k, x0 + 1.2, 0, WALL_T + 3.2, 0.1); D.pallet(k, x0 + 2.6, 0, WALL_T + 3.4, -0.05); D.pallet(k, x0 + 1.4, 0, WALL_T + 4.6, 0.2, false); D.crate(k, x0 + 4.2, 0, WALL_T + 3.6); D.crate(k, x0 + 4.3, 0.48, WALL_T + 3.6, 0.5); D.platformScale(k, { x: u.w - PARTY - 2.6, z: WALL_T + 3.4, yaw: 0 }); D.timeClock(k, { x: u.w - PARTY - 0.02, z: WALL_T + 4.6, yaw: Math.PI / 2 }); D.fireBuckets(k, { x: x0 + 0.02, z: zl - 1.6, yaw: -Math.PI / 2 }, 3); });
+  k.at(0, () => { D.pallet(k, x0 + 1.2, 0, WALL_T + 3.2, 0.1); D.pallet(k, x0 + 2.6, 0, WALL_T + 3.4, -0.05); D.pallet(k, x0 + 1.4, 0, WALL_T + 4.6, 0.2, false); D.crate(k, x0 + 4.2, 0, WALL_T + 3.6); D.crate(k, x0 + 4.3, 0.48, WALL_T + 3.6, 0.5); D.platformScale(k, { x: u.w - PARTY - 2.6, z: WALL_T + 3.4, yaw: 0 }); D.timeClock(k, { x: u.w - PARTY - 0.02, z: WALL_T + 4.6, yaw: Math.PI / 2 }, false); D.fireBuckets(k, { x: x0 + 0.02, z: zl - 1.6, yaw: -Math.PI / 2 }, 3); });
   D.litter(k, x0 + 0.3, WALL_T + 0.3, u.w - PARTY - 0.3, zl - 0.3, 0, 18);
   D.ceilingPipes(k, x0, WALL_T, u.w - PARTY, zl, H);
   k.slot('receiving_clerk', u.w - PARTY - 1.7, 0, WALL_T + 1.4, Math.PI / 2);
@@ -145,7 +145,8 @@ export function genVarelasCo(c: GenCtx) {
     D.scraps(k, x0 + 5.0, WALL_T + 5.6, L.x0 - 1.2, pz - 2.2, 0, 30);
   });
   k.at(y0, () => { for (let q = 0; q < 3; q++) P.dressForm(k, x0 + 0.6 + q * 0.6, pz - 1.0); });   // (they stood 17 floors down, black in the vault)
-  k.slot('cutter', x0 + 2.4, y0, WALL_T + 2.4, -Math.PI / 2);   // in the aisle between the tables, at the first one k.slot('fur_sewer', x0 + 5.6, y0, WALL_T + 1.5, 0);
+  k.slot('cutter', x0 + 2.4, y0, WALL_T + 2.4, -Math.PI / 2);   // in the aisle between the tables, at the first one
+  k.slot('fur_sewer', x0 + 5.6, y0, WALL_T + 1.5, 0);
   for (let z = WALL_T + 1.5; z < pz; z += 2.6) for (let x = x0 + 1.5; x < L.x0 - 0.5; x += 3) P.fluorescent(k, x, z, y0 + Hp, 1.22, 2.6, 0);
   D.ceilingPipes(k, x0, WALL_T, L.x0 - 0.2, pz, y0 + Hp);
   D.litter(k, x0 + 0.3, WALL_T + 0.3, L.x0 - 0.5, pz - 0.3, y0, 20);
@@ -163,14 +164,14 @@ export function genVarelasCo(c: GenCtx) {
   k.box(mid - 0.05, y0 + 0.36, pz - 0.05, mid + 0.05, y0 + Hp, pz + 0.2, M.paneling, { collide: true }); k.box(mid - 0.05, y0 + 0.36, pz + 1.1, mid + 0.05, y0 + Hp, zEnd, M.paneling, { collide: true }); k.box(mid - 0.05, y0 + 2.46, pz + 0.2, mid + 0.05, y0 + Hp, pz + 1.1, M.paneling);
   k.door(`${u.id}:nick_office`, mid, y0 + 0.36, pz + 0.2, 0.9, 2.1, -Math.PI / 2, 1, { cellA: ph, cellB: ph, glazed: true, mat: M.paneling });
   k.at(y0 + 0.36, () => {
-    P.desk(k, { x: (x0 + mid) / 2, z: pz + 1.6, yaw: 0 }, 1.6, 0.8, M.woodDark);
-    P.armchair(k, { x: (x0 + mid) / 2, z: pz + 2.4, yaw: Math.PI }, M.vinylBrown);
+    P.desk(k, { x: (x0 + mid) / 2, z: pz + 2.0, yaw: Math.PI }, 1.6, 0.8, M.woodDark);   // the knee hole toward the chair, the front to the door
+    P.armchair(k, { x: (x0 + mid) / 2, z: pz + 2.4, yaw: 0 }, M.vinylBrown);
     P.fileCabinet(k, { x: x0 + 0.35, z: zEnd - 0.4, yaw: 0 });
-    P.desk(k, { x: (mid + L.x0 - 0.2) / 2, z: pz + 1.5, yaw: 0 }, 1.3, 0.7, M.steel);
-    P.chromeChair(k, { x: (mid + L.x0 - 0.2) / 2, z: pz + 2.2, yaw: Math.PI }, M.vinylGreen);
+    P.desk(k, { x: (mid + L.x0 - 0.2) / 2, z: pz + 1.85, yaw: Math.PI }, 1.3, 0.7, M.steel);
+    P.chromeChair(k, { x: (mid + L.x0 - 0.2) / 2, z: pz + 2.2, yaw: 0 }, M.vinylGreen);
   });
-  k.slot('nick_desk', (x0 + mid) / 2, y0 + 0.36, pz + 2.4, Math.PI);
-  k.slot('eleni_desk', (mid + L.x0 - 0.2) / 2, y0 + 0.36, pz + 2.2, Math.PI);
+  k.slot('nick_desk', (x0 + mid) / 2, y0 + 0.36, pz + 2.4, Math.PI, { pose: 'sit', seat: 0.47 });   // y0 + 0.36 is the platform's floor
+  k.slot('eleni_desk', (mid + L.x0 - 0.2) / 2, y0 + 0.36, pz + 2.2, Math.PI, { pose: 'sit', seat: 0.5 });
   k.marker('prop', (x0 + mid) / 2, y0 + 1.15, pz + 1.6, "Nick's desk (the ledger, the phone)");
   k.marker('prop', (mid + L.x0 - 0.2) / 2, y0 + 1.1, pz + 1.5, "Eleni's glass office");
   k.marker('burglary', x0 + 0.35, y0 + 0.36, zEnd - 0.4, 'office files (the books)');

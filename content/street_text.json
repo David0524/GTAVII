@@ -130,6 +130,12 @@
     },
     {
       "act": 3,
+      "text": "THE CORWIN IS OUR HOME",
+      "where": "Bedsheet banner carried by two marchers, Broadway and W 32nd St (M28)",
+      "note": "House paint on a hotel bedsheet, two poles. Nick reads it in M28 o5b: it must be readable from the NW corner of W 32nd & 6th."
+    },
+    {
+      "act": 3,
       "text": "FELD OWES US",
       "where": "W 37th St loft door",
       "requires": {
@@ -198,7 +204,7 @@
       "where": "Hell's Kitchen, 8th Ave"
     },
     {
-      "title": "VELVET MOON: 'FIST OF THE PAPER TIGER' · 'HOUSE OF THE WAX SAINT' · 'THUNDER OF THE SILVER FIST'",
+      "title": "VELVET MOON: 'FIST OF THE PAPER TIGER' · 'HOUSE OF THE WAX SAINT' · 'THUNDER OF SILVER FIST'",
       "acts": [
         1,
         2,

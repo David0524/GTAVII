@@ -53,10 +53,18 @@
       "place": "loc.poole_shine"
     },
     {
+      "id": "o2w",
+      "type": "wait",
+      "until": "23:00",
+      "text": "Wait near Earl's stand until 11 p.m.",
+      "place": "loc.poole_shine"
+    },
+    {
       "id": "o3",
       "type": "photo",
       "text": "Photograph Brannock at Earl's stand",
       "subject": "char.jimmy_brannock",
+      "with": "char.earl_poole",
       "minScreenFraction": 0.06,
       "optional": true,
       "onComplete": {
@@ -164,7 +172,7 @@
     "moneyByLead": {
       "char.delphine_moore": 1200
     },
-    "payNote": "Earl pays for Brannock's face: cheaper than going on paying Brannock."
+    "payNote": "Earl pays for Brannock's face or Wurtz's: cheaper than going on paying them."
   },
   "npcs": [
     "char.earl_poole",

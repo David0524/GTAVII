@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_tl_sundaypaper",
+  "context": "Two residents dividing a heavy newspaper.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "firm",
+      "text": "You get the front. I get the ballgames and the crossword.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "sly",
+      "text": "I already did the crossword. In ink. It's mostly right.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_dq_swedish",
+  "context": "Outside the Pharaoh, a disappointed customer.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "let down",
+      "text": "Swedish Filing Clerks. I thought it'd be, you know. Different.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.arcade_patron",
+      "emotion": "curious",
+      "text": "What was it?",
+      "voice": "man",
+      "age": "young",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "flat",
+      "text": "Filing. Two hours. In Swedish.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

@@ -22,8 +22,8 @@
     {
       "id": "o2",
       "type": "goto",
-      "text": "Walk-up at W 29th & 9th",
-      "to": "W 29th St & 9th Ave",
+      "text": "The walk-up, W 39th & Eighth",
+      "to": "loc.arden_hotel",
       "radius": 20
     },
     {
@@ -43,9 +43,10 @@
     {
       "id": "o5",
       "type": "dialogue",
-      "text": "Collect the first piano's pay",
+      "text": "Collect the pay",
       "script": "dlg.side_four_pianos_2",
-      "place": "interior.arden_back_stairs"
+      "place": "interior.arden_back_stairs",
+      "room": "arden_trunk_room"
     }
   ],
   "fail": [],

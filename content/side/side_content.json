@@ -896,7 +896,7 @@
         2
       ],
       "where": "Taxi bureau (invented), Kehoe's office, a doctor, a photo booth",
-      "hook": "Teddy wants his hack licence back. The city wants seven forms.",
+      "hook": "Teddy wants his hack license back. The city wants seven forms.",
       "twist": "A comic bureaucracy crawl across the small map: each office needs something from another. Shortcut with a bribe, or do it straight and earn Kehoe's respect.",
       "systems": [
         "bribes",
@@ -1237,7 +1237,7 @@
       ],
       "where": "Around the Deuce",
       "hook": "Someone stole the Velvet Moon's marquee letters.",
-      "twist": "Find 20 letters; the owner spells a message on the marquee chosen by you (from a list), visible for the rest of the game.",
+      "twist": "Find 20 letters; the owner spells a message on the marquee chosen by you (from marqueeMessages in content/signs_deuce.json), visible for the rest of the game.",
       "systems": [
         "street text",
         "the Deuce"
@@ -1259,7 +1259,7 @@
       "acts": [
         3
       ],
-      "where": "Bus terminal lockers, a church, a train station",
+      "where": "Penn Station lockers, a church, a mailbox",
       "hook": "Women who left the city left IOUs with the club.",
       "twist": "Find their last addresses and send their savings home by money order. Bittersweet, and it changes the club's vote.",
       "systems": [

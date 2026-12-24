@@ -540,7 +540,7 @@
      "id": "r1",
      "speaker": "char.teddy_arce",
      "emotion": "cold",
-     "text": "That's the old man's envelope. It's got his thumbprints all over it."
+     "text": "That's Mrs. Moretti's cash box. Put it down and mind the fronds."
     }
    ]
   },
@@ -944,31 +944,6 @@
     }
    ]
   },
-  "mission.shoebox#o6": {
-   "kind": "evade",
-   "fail": [
-    {
-     "id": "f1",
-     "speaker": "char.delphine_moore",
-     "emotion": "breathless",
-     "text": "Dark as a landlord's heart, and I still got seen."
-    },
-    {
-     "id": "f2",
-     "speaker": "char.jimmy_brannock",
-     "emotion": "flat",
-     "text": "I can hear your heels, sweetheart."
-    }
-   ],
-   "retry": [
-    {
-     "id": "r1",
-     "speaker": "char.delphine_moore",
-     "emotion": "focused",
-     "text": "Shoes off. Hand on the wall. Count the doors."
-    }
-   ]
-  },
   "mission.shoebox#o7": {
    "kind": "combat",
    "fail": [
@@ -1115,7 +1090,7 @@
      "id": "r1",
      "speaker": "char.teddy_arce",
      "emotion": "focused",
-     "text": "Tar roofs, July heat. He'll slip before I quit."
+     "text": "Tar roofs, August heat. He'll slip before I quit."
     }
    ]
   },
@@ -1230,9 +1205,9 @@
     },
     {
      "id": "f2",
-     "speaker": "npc.lonnie_crew",
-     "emotion": "bored",
-     "text": "She had a lease and everything."
+     "speaker": "char.lonnie_gage",
+     "emotion": "smooth",
+     "text": "You could've had a partner, Del. Look at you."
     }
    ],
    "retry": [
@@ -1240,7 +1215,7 @@
      "id": "r1",
      "speaker": "char.delphine_moore",
      "emotion": "cold",
-     "text": "My name's on this door, Lonnie. You're trespassing."
+     "text": "That's going to be my door, Lonnie. You're blocking it."
     }
    ]
   },
@@ -1665,6 +1640,44 @@
      "speaker": "char.teddy_arce",
      "emotion": "grim",
      "text": "Same rats. I think that one remembers me."
+    }
+   ]
+  },
+  "mission.side_october_envelope#o2": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.rita_haines",
+     "emotion": "amused",
+     "text": "That's the ceiling, sugar. We're lower."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.claudette_bijou",
+     "emotion": "patient",
+     "text": "Everybody sit back down. She wants it right."
+    }
+   ]
+  },
+  "mission.side_october_envelope#o2n": {
+   "kind": "photo",
+   "fail": [
+    {
+     "id": "f1",
+     "speaker": "char.claudette_bijou",
+     "emotion": "dry",
+     "text": "You got my elbow, Delphine. It's a good elbow."
+    }
+   ],
+   "retry": [
+    {
+     "id": "r1",
+     "speaker": "char.rita_haines",
+     "emotion": "warm",
+     "text": "Squeeze in, ladies. The bar can wait."
     }
    ]
   },

@@ -21,3 +21,67 @@ test('Retry asks for the step\'s own save; a step first reached after a retry ha
   rt.begin(def); p.x = 10; await until(1); assert.deepEqual(saved, ['m#0', 'm#1']); fail(); Object.assign(now, { minutes: 243, date: '1974-06-23' }); /* six hours in the hospital */ assert.ok(rt.retry()); assert.deepEqual(now, { minutes: 1290, date: '1974-06-22' }, 'and the hour'); assert.deepEqual(asked, ['m#1']); assert.deepEqual(saved, ['m#0', 'm#1'], 'the save of that step is kept as it was');
   p.x = 20; await until(2); assert.deepEqual(saved, ['m#0', 'm#1', 'm#2']); p.x = 99; fail(); assert.ok(rt.retry()); assert.deepEqual(asked, ['m#1', 'm#2']); assert.deepEqual(back, [10, 20]);
 });
+
+test('a wait for an hour: asked before it, over at once when he comes late, still asked half a day before', async () => {
+  for (const [minutes, asks] of [[1330, 1], [1395, 0], [120, 0], [600, 1]] as const) {
+    const def = { id: 'm', title: 'M', start: { type: 'auto' }, objectives: [{ id: 'a', type: 'wait', until: '23:00', text: 'a' }, { id: 'b', type: 'wait', seconds: 90, text: 'b' }] } as unknown as MissionDef; let n = 0;
+    const p = { x: 5, y: 0, z: 5, lead: 'char.teddy_arce', inCar: false, interior: null };
+    const host = { player: () => p, clock: () => ({ minutes, date: '1974-07-17' }), state: () => ({ act: 2, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, waitTo() {}, askWait: () => { n++; return new Promise(() => {}); } } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); rt.begin(def); for (let t = 0; t < 10; t++) { rt.update(0.5); await new Promise((r) => setImmediate(r)); }
+    assert.equal(n, asks, `at ${minutes}`); assert.equal(rt.active?.idx, asks ? 0 : 1, `at ${minutes}`);
+  }
+});
+
+test('a night job stays open past midnight: the calendar held on its date does not shut it until the next evening', async () => {
+  const { worldClock, advance } = await import('../src/world/Clock'); const was = { ...worldClock }, def = { id: 'n', title: 'N', number: 13, start: { type: 'talk' }, requires: { dateRange: ['1974-07-17', '1974-07-17'], timeWindow: ['22:00', '03:00'] }, objectives: [] } as unknown as MissionDef, st = { act: 2, flags: {}, missions: {} as Record<string, string>, relationships: {} };
+  const rt = new MissionRuntime({ player: () => ({ x: 0, z: 0, lead: 'a' }), clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }), state: () => st } as unknown as MissionHost, new Places([] as never, new Map(), new Map()), new Map([['n', def]]), [], new Map());
+  try {
+    Object.assign(worldClock, { date: '1974-07-17', minutes: 23 * 60 + 30, paused: false }); const pass = (m: number) => { worldClock.nextPinnedDate = rt.pinnedDate(); advance(m); };
+    assert.equal(rt.status('n'), 'available'); pass(72); assert.equal(worldClock.date, '1974-07-18'); assert.equal(rt.status('n'), 'available', 'at 0:42'); pass(180); assert.equal(rt.status('n'), 'locked', 'after three'); pass(19 * 60); assert.equal(rt.status('n'), 'available', 'the next evening');
+    pass(24 * 60); assert.equal(worldClock.date, '1974-07-18', 'and the calendar still waits for it'); assert.equal(rt.pinnedDate(false), '1974-07-17', 'the day he is told');
+  } finally { Object.assign(worldClock, was); }
+});
+
+test('nothing begins by itself while he is asked to try again, and Retry drops what did', () => {
+  const mk = (id: string, x: object) => ({ id, title: id, start: { type: 'auto' }, objectives: [{ id: 'o1', type: 'wait', seconds: 90, text: 'a' }], ...x }) as unknown as MissionDef, story = mk('m', { number: 13, start: { type: 'talk' } }), side = mk('s', { kind: 'side' });
+  const host = { player: () => ({ x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-07-17' }), state: () => ({ act: 2, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {} } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', story], ['s', side]]), [], new Map()), fail = () => (rt as unknown as { fail(r: string): void }).fail('Spotted');
+  rt.begin(story); fail(); assert.equal(rt.beginTriggered('s'), false, 'the card is up'); assert.ok(rt.retry()); assert.equal(rt.active?.def.id, 'm');
+  fail(); rt.begin(side); assert.ok(rt.retry(), 'a small job was on'); assert.equal(rt.active?.def.id, 'm'); fail(); for (let t = 0; t < 26; t++) rt.update(1); assert.ok(rt.beginTriggered('s'), 'later the street is itself again');
+});
+
+test('a small job that began on the way steps back where a story job waits, unless he is at what it wants', () => {
+  const p = { x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }, st = { act: 2, flags: {}, missions: {} as Record<string, string>, relationships: {} }, said: string[] = [], spots: Record<string, { x: number; z: number }> = { story: { x: 600, z: 0 }, poster: { x: 0, z: 0 }, office: { x: 0, z: 300 } };
+  const story = { id: 'm', title: 'M', number: 14, start: { type: 'talk', at: 'story', who: 'char.w' }, objectives: [{ id: 'o1', type: 'goto', to: 'office' }] } as unknown as MissionDef, side = { id: 's', title: 'Wanted', kind: 'side', start: { type: 'auto', at: 'poster' }, objectives: [{ id: 'o1', type: 'goto', to: 'office' }] } as unknown as MissionDef;
+  const host = { player: () => p, clock: () => ({ minutes: 700, date: '1974-07-18' }), state: () => st, objective() {}, notify: (t: string) => { said.push(t); }, discover() {}, addMoney() {}, missionEnd() {}, placeGiver: () => () => {} } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['s', side], ['m', story]]), [], new Map()); (rt as unknown as { where(r?: string): unknown }).where = (r?: string) => (r && spots[r]) || null; const run = (s: number) => { for (let t = 0; t < s; t += 0.5) rt.update(0.5); };
+  run(1); assert.equal(rt.active?.def.id, 's'); p.x = 400; run(1); assert.equal(rt.active?.def.id, 's', 'still far from the story'); p.x = 520; run(2); assert.equal(rt.active, null); assert.deepEqual(said, ['Wanted: later']); assert.equal(st.missions.s, 'available'); assert.ok(rt.nearestTalkable(600, 0, 5), 'and he who gives the story job is there');
+  Object.assign(p, { x: 0, z: 0 }); run(1); spots.story = { x: 40, z: 280 }; p.z = 260; run(2); assert.equal(rt.active?.def.id, 's', 'at the small job\'s own place it stays');
+});
+
+test('a scene with a car of its own: it is parked there once, stays over the steps after it, and goes with the job; the lead is put where he can watch', async () => {
+  const p = { x: 0, y: 0, z: 0, lead: 'char.d', inCar: false, interior: null }, log: string[] = [], at = { x: 100, z: 0 };
+  const def = { id: 'm', title: 'M', number: 18, start: { type: 'talk' }, objectives: [{ id: 'a', type: 'switch_to', character: 'char.e', cut: 'hard', at: 'spot' }, { id: 'b', type: 'dialogue', script: 'dlg.b', place: 'spot', text: 'b' }, { id: 'c', type: 'wait', seconds: 90, text: 'c' }] } as unknown as MissionDef;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-07-26' }), state: () => ({ act: 2, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, say: async () => {}, loadDialogue: async () => ({ id: 'dlg.b', lines: [] }),
+    staging: (_m: string, o: string) => (o === 'b' ? { mission: 'm', objective: 'b', people: [{ who: 'char.x' }], watch: 16, car: { paint: '#00ff00' } } : null), stage: () => () => {}, stagedAt: () => ({ x: 100, y: 0, z: 0 }), watchSpot: (x: number, z: number, m: number) => ({ x: x - m, z }),
+    sceneCar: (c: { id: string; x: number; paint?: number }) => { log.push(`car ${c.x} ${c.paint}`); return 'v'; }, sceneCarGone: () => { log.push('gone'); }, switchLead: async (lead: string, to: { x: number; z: number }) => { log.push(`to ${to.x}`); Object.assign(p, to, { lead }); return true; } } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [], new Map()); (rt as unknown as { where(r?: string): unknown }).where = (r?: string) => (r === 'spot' ? { ...at, name: 'x' } : null);
+  rt.begin(def); for (let t = 0; t < 12; t++) { rt.update(0.5); await new Promise((r) => setImmediate(r)); }
+  assert.equal(rt.active?.idx, 2, 'the scene played from 16 m off'); assert.deepEqual(log, ['car 100 65280', 'to 84'], 'the car first, then he sees it'); (rt as unknown as { fail(r: string): void }).fail('x'); assert.deepEqual(log.slice(2), ['gone']);
+});
+
+test('a small job is on and he talks to somebody of the story: the story begins, the small one waits; a story job is never dropped for another', () => {
+  const st = { act: 2, flags: {}, missions: {} as Record<string, string>, relationships: {} }, said: string[] = [], mk = (id: string, x: object) => ({ id, title: id, start: { type: 'talk' }, objectives: [{ id: 'o1', type: 'wait', seconds: 90, text: 'a' }], ...x }) as unknown as MissionDef;
+  const host = { player: () => ({ x: 0, y: 0, z: 0, lead: 'a', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-07-18' }), state: () => st, objective() {}, notify: (t: string) => { said.push(t); }, discover() {}, addMoney() {}, missionEnd() {} } as unknown as MissionHost;
+  const side = mk('s', { kind: 'side' }), a = mk('a', { number: 14 }), b = mk('b', { number: 15 }), rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['s', side], ['a', a], ['b', b]]), [], new Map());
+  const g = (rt as unknown as { givers: Map<string, object> }).givers; for (const k of ['a', 's']) g.set(k, { x: k === 'a' ? 1 : 0.5, z: 0, who: k, remove() {} });
+  assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 's'); rt.begin(side); assert.equal(rt.nearestTalkable(0, 0, 2)?.id, 'a', 'the story may interrupt, another small one not'); rt.talk('a'); assert.equal(rt.nearestTalkable(0, 0, 2), null, 'in a story job nobody offers one'); assert.equal(rt.active?.def.id, 'a'); assert.deepEqual(said, ['s: later']); assert.equal(st.missions.s, 'available'); rt.talk('b'); assert.equal(rt.active?.def.id, 'a');
+});
+
+test('an office on the eleventh floor is not entered in the street lobby: up first, and the words say so', async () => {
+  const p = { x: 0, y: 8, z: 0, lead: 'a', inCar: false, interior: 'interior.o', where: { ids: ['interior.o', 'interior.o', 'lobby'] } }, hud: string[] = [], flags: Record<string, boolean> = { wire: true };
+  const def = { id: 'm', title: 'M', number: 21, start: { type: 'talk' }, objectives: [{ id: 'a', type: 'enter_interior', marker: 'interior.o', text: 'in' }, { id: 'b', type: 'wait', seconds: 90, place: 'interior.o', room: 'corridor', if: 'burned', text: 'b' }, { id: 'c', type: 'wait', seconds: 90, place: 'interior.o', room: 'corridor', if: 'wire', text: 'c' }] } as unknown as MissionDef;
+  const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-08-06' }), state: () => ({ act: 2, flags, missions: {}, relationships: {} }), objective: (o: { text: string } | null) => { if (o) hud.push(o.text); }, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, cellSpot: () => ({ x: 0, y: 60, z: 0 }) } as unknown as MissionHost;
+  const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', def]]), [{ id: 'interior.o', name: 'Law office' }] as never, new Map()); rt.begin(def); for (let t = 0; t < 6; t++) rt.update(0.5);
+  assert.equal(rt.active?.idx, 0, 'the lobby is not the office'); assert.match(hud.at(-1)!, /^Go up to/); p.y = 60; rt.update(0.5); rt.update(0.5); assert.ok((rt.active?.idx ?? 9) > 0, 'upstairs it is done');
+});

@@ -19,13 +19,6 @@
       "place": "W 35th St & 9th Ave"
     },
     {
-      "id": "o2",
-      "type": "goto",
-      "text": "Walk-up roof, W 35th & Ninth",
-      "to": "W 35th St & 9th Ave",
-      "radius": 20
-    },
-    {
       "id": "o3",
       "type": "chase",
       "text": "Chase the thief across the roofs",
@@ -70,18 +63,11 @@
       "place": "W 35th St & 9th Ave"
     },
     {
-      "id": "o4",
-      "type": "enter_interior",
-      "text": "Down into the stairwell",
-      "marker": "interior.arden_back_stairs",
-      "at": "interior.arden_lobby"
-    },
-    {
       "id": "o5",
       "type": "dialogue",
       "text": "Return the radio",
       "script": "dlg.side_tar_beach_2",
-      "place": "interior.arden_back_stairs"
+      "place": "W 35th St & 9th Ave"
     }
   ],
   "fail": [],

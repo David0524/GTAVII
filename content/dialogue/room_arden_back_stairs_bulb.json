@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_back_stairs_bulb",
+  "context": "One bulb for two landings.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bellhop",
+      "emotion": "annoyed",
+      "text": "Bulb's out on three again.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.club_maid",
+      "emotion": "wry",
+      "text": "It's not out. It's unscrewed. Somebody's saving it for somebody.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

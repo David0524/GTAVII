@@ -19,7 +19,7 @@ def biz(id, name, trade, where, era, sign, check, story=True, note=""):
 
 
 # ---- story businesses
-biz("biz.hotel_corwin", "Hotel Corwin", "SRO hotel, 14 storeys", "loc.corwin_hotel",
+biz("biz.hotel_corwin", "Hotel Corwin", "SRO hotel, 11 stories", "loc.corwin_hotel",
     "A 1900s commercial hotel turned single-room-occupancy, typical of Broadway in the 30s by the 1970s [S6][S7].",
     ["HOTEL CORWIN (vertical neon, three letters dead: 'HOT  CO WIN')", "ROOMS · DAY · WEEK · MONTH", "NO VISITORS AFTER 11 P.M. — MGMT"], CLEARED)
 biz("biz.hotel_arden", "Hotel Arden", "SRO hotel with a lobby bar", "loc.arden_hotel",
@@ -29,7 +29,7 @@ biz("biz.shamrock_rail", "The Shamrock Rail", "Bar and grill (the cops' bar)", "
     "A neighbourhood Irish bar near a station house; a period staple.",
     ["SHAMROCK RAIL (green neon shamrock)", "BAR · GRILL · COLD BEER · SANDWICHES", "TV (hand-lettered)"], CLEARED)
 biz("biz.lisle_associates", "Lisle & Associates", "Law office", "loc.lisle_office",
-    "Gold leaf on the 11th-floor door; a lobby directory board.", ["LISLE & ASSOCIATES · COUNSELORS AT LAW · 1104"], GENERIC)
+    "Gold leaf on the 11th-floor door; a lobby directory board.", ["LISLE & ASSOCIATES · COUNSELORS AT LAW · 1100"], GENERIC)
 biz("biz.fifth_ave_luncheonette", "The Fifth Avenue Luncheonette", "Lunch counter", "loc.lisle_luncheonette",
     "A soda-fountain lunch counter with a fixed menu board.", ["LUNCHEONETTE · FOUNTAIN", "TUNA ON RYE 85¢ · EGG CREAM 35¢ · COFFEE 20¢"], GENERIC)
 biz("biz.saca", "Seventh Avenue Carriers' Association", "Garment trucking combine", "loc.carriers_garage",
@@ -73,7 +73,7 @@ biz("biz.evening_dispatch", "Manhattan Evening Dispatch", "Evening newspaper (No
     "The afternoon-paper tradition.", ["MANHATTAN EVENING DISPATCH · FINAL · 15¢"], CLEARED,
     note="A 'New York Dispatch' existed until 1899. That's no live trademark, and the full title differs.")
 biz("biz.daily_ticker", "The Daily Ticker", "Morning tabloid", "newsstands", "The morning tabloid tradition.",
-    ["THE DAILY TICKER · NEW YORK'S PICTURE-TAKING PAPER · 15¢"], CLEARED,
+    ["THE DAILY TICKER · ALL THE PICTURES. SOME OF THE FACTS · 15¢"], CLEARED,
     note="'Clarion' was rejected: it's a fictional New York paper in an existing film franchise.")
 biz("biz.wmhc", "West Midtown Housing Council", "Non-profit housing group", "loc.corwin_hotel (epilogue)", "A community housing non-profit.",
     ["WEST MIDTOWN HOUSING COUNCIL · THIS BUILDING IS HOUSING"], GENERIC)
@@ -158,7 +158,7 @@ week(1, "1974-06-21", "1974-06-27", TK, "LONGEST DAY, SHORTEST FUSE", "Heat, a b
      ["City borrows again to meet payroll, comptroller warns", "SRO row: three Broadway hotels sold in a month", "Subway graffiti arrests top last year's pace"],
      real=["short-term borrowing [S3]", "graffiti arrests [S17]"])
 week(2, "1974-06-28", "1974-07-04", DS, "A QUIET FOURTH IN A NERVOUS CITY", "Fireworks on the rivers; empty streets in midtown",
-     ["Confused Edison asks customers to 'conserve, conserve, conserve'", "Garment makers eye the South: 'New York costs too much'", "Vacate notices at a W 31st St hotel; tenants vow to stay"],
+     ["Confused Edison asks customers to 'conserve, conserve, conserve'", "Garment makers eye the South: 'New York costs too much'", "Vacate notices at a W 31st St hotel; tenants vow to stay", "Empire State's floodlights back on after eight dark months; 'We missed her,' says man looking up"],
      real=["utility conservation appeals [S15]", "runaway shops [S20]"])
 week(3, "1974-07-05", "1974-07-11", TK, "FLOWER TRUCKS SLASHED ON 28TH", "Wholesalers blame 'trucking politics'; police shrug",
      ["Confused Edison: August reserves 'negative'", "Heat sends 14 to hospital in midtown", "Special Prosecutor's office: 'investigations continue'"],
@@ -176,7 +176,7 @@ week(7, "1974-08-02", "1974-08-08", TK, "CAPITAL ON THE BRINK", "Washington wait
 week(8, "1974-08-09", "1974-08-15", TK, "PRESIDENT RESIGNS", "Historic noon hand-over; Times Square crowds listened all night",
      ["'Who's next?' Panic in the precincts as probes widen", "Trucking combine 'for sale', sources say", "Calm at the Corwin: residents keep their radio on"],
      real=["the resignation, effective at noon on 9 Aug 1974 [S16]; never named"])
-week(9, "1974-08-16", "1974-08-22", DS, "FALSE ALARM EMPTIES 31ST ST HOTEL", "Tenants walked out by neighbours; 'someone wanted us out', says committee",
+week(9, "1974-08-16", "1974-08-22", DS, "FALSE ALARM EMPTIES 31ST ST HOTEL", "Tenants walked out by neighbors; 'someone wanted us out', says committee",
      ["Fur insurance claim questioned", "Plainclothes unit 'reviewing procedures'", "Rain at last"])
 week(10, "1974-08-23", "1974-08-29", TK, "TENANTS MARCH ON HERALD SQ", "Hotel residents, garment workers and florists fill Broadway",
      ["'Who owns the Tenderloin?' signs everywhere", "Store owners close for an hour 'in sympathy'", "Owner of Corwin seen at Herald Square"])
@@ -189,7 +189,7 @@ week(11, "1974-08-30", "1974-09-02", DS, "HEAT WAVE BREAKS", "A quiet end to a l
 week(11, "1974-08-30", "1974-09-02", DS, "HOTELS SOLD FOR 'CONVERSION'", "Investors close on Broadway portfolio",
      ["Tenants given thirty days", "Boiler fire at W 31st St hotel, no injuries", "Labor Day traffic"], requires={"all": ["flag.ledger_burned"]})
 week(12, "1974-10-01", "1974-10-01", TK, "CITY FACES $1.5 BILLION GAP", "Mayor's plan: cuts, freezes, and 'shared sacrifice'",
-     ["Furs back in season on 30th St", "Corwin Hotel: see page 3", "Subway fare 'safe through winter'"], real=["the budget gap reported from Oct 1974 [S3]"])
+     ["Furs back in season on 30th St", "Hotel Corwin: see page 3", "Subway fare 'safe through winter'"], real=["the budget gap reported from Oct 1974 [S3]"])
 # ---- 26 Nov rework: combat-era stories and the economy page (street number from the track handle, results, classifieds)
 COMBAT_NEWS = {1: "Night clerk foils stick-up at W 31st St hotel (M1)", 2: "Shots on Eighth Ave on the Fourth; two men flee into Penn Station (M9)",
                3: "Dawn brawl among the palms on 28th St (M10)", 4: "Robbers routed at a fur vault on 30th St (M14)",

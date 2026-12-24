@@ -19,8 +19,8 @@
     "notFlags": [],
     "act": 1,
     "timeWindow": [
-      "12:20",
-      "14:30"
+      "08:00",
+      "10:30"
     ],
     "weather": [
       "clear",
@@ -83,7 +83,7 @@
       "type": "photo",
       "subject": "char.howard_lisle",
       "minScreenFraction": 0.08,
-      "text": "Photograph Lisle at the counter",
+      "text": "Photograph Lisle at lunch",
       "teach": [
         "photo"
       ],
@@ -97,24 +97,33 @@
       "place": "loc.lisle_luncheonette"
     },
     {
+      "id": "o5c",
+      "type": "goto",
+      "to": "W 34th St & 6th Ave",
+      "radius": 20,
+      "text": "Get ahead of Lisle: 34th & Sixth",
+      "hint": "He walks. You don't have to.",
+      "note": "Mission play, 24 Dec: the tail from the luncheonette ran 627 m in nine minutes. The player now covers this part at his own speed, on foot or by car, and the tail starts at Herald Square."
+    },
+    {
+      "id": "o5d",
+      "type": "dialogue",
+      "script": "dlg.m05_herald",
+      "text": "Spot Lisle in the Herald Square crowd",
+      "place": "W 34th St & 6th Ave"
+    },
+    {
       "id": "o6",
       "type": "follow",
       "target": "char.howard_lisle",
       "keepWithinM": 70,
-      "text": "Tail Lisle down to Herald Square",
+      "text": "Tail Lisle to the Pennsylvania, 33rd",
       "midCheckpoint": {
-        "atProgress": 0.5,
-        "at": "W 36th St & 6th Ave"
+        "atProgress": 0.6,
+        "at": "W 34th St & 7th Ave"
       },
       "avoidSpottedM": 10,
-      "to": "W 34th St & 6th Ave"
-    },
-    {
-      "id": "o6b",
-      "type": "goto",
-      "text": "He hailed a cab: the Pennsylvania, 33rd",
-      "to": "loc.hotel_pennsylvania",
-      "radius": 30
+      "to": "loc.hotel_pennsylvania"
     },
     {
       "id": "o7",
@@ -129,7 +138,7 @@
     {
       "id": "o7b",
       "type": "dialogue",
-      "text": "Carl. With Lisle.",
+      "text": "See who Lisle came to meet",
       "script": "dlg.m05_mayhew",
       "place": "loc.hotel_pennsylvania"
     },
@@ -141,7 +150,6 @@
       ],
       "breakDistanceM": 60,
       "safeZones": [
-        "loc.hotel_pennsylvania",
         "loc.herald_sq_store"
       ],
       "text": "Lisle's driver saw the camera. Lose him.",
@@ -181,6 +189,7 @@
     "o3",
     "o4",
     "o5",
+    "o5c",
     "o6",
     "o7",
     "o8"

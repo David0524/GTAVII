@@ -47,14 +47,14 @@
     {
       "id": "o1",
       "type": "enter_interior",
-      "text": "Calloway, under the Grand Central clock",
+      "text": "Meet Calloway: Grand Central's clock",
       "marker": "interior.grand_central_concourse",
       "note": "Set piece: noon rush. Calloway won't be seen with Nick, so she walks him down to the whispering arches. They stand in opposite corners, faces to the tile, and the deal crosses the arch in whispers while commuters stream between them."
     },
     {
       "id": "o1b",
       "type": "enter_interior",
-      "text": "Face the tile, the whispering arches",
+      "text": "Go to the station's whispering arches",
       "marker": "interior.gc_whispering_gallery",
       "at": "interior.grand_central_concourse"
     },
@@ -95,11 +95,11 @@
     {
       "id": "o5b",
       "type": "combat",
-      "mode": "firefight",
+      "mode": "melee",
       "targets": [
         {
           "archetype": "npc.carrier_muscle",
-          "count": 6
+          "count": 3
         }
       ],
       "nonLethalAllowed": true,
@@ -108,11 +108,15 @@
         "truck bays",
         "fuel drums"
       ],
-      "note": "Nick hires muscle beforehand or fights badly; Augie survives (lethal: false). Cops among the targets are ordinary killable police (heat only).",
+      "note": "Nick has no gun: tire irons and fists, two men, then one (missions 3: four were won 29% of the time). Nick hires muscle beforehand or fights badly; Augie survives (lethal: false). Cops among the targets are ordinary killable police (heat only).",
       "midCheckpoint": {
         "atProgress": 0.5,
         "at": "half of Villalba's drivers down"
       },
+      "waves": [
+        2,
+        1
+      ],
       "place": "interior.carriers_garage"
     },
     {
@@ -123,7 +127,7 @@
       "radius": 20,
       "getaway": {
         "startHeat": 2,
-        "pursuers": "radio cars: they heard the shooting",
+        "pursuers": "radio cars: somebody called in the fight",
         "note": "Act 3 curve: the drive home is a getaway."
       }
     },

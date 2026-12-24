@@ -4,7 +4,7 @@
  */
 import type { Ray } from './sceneFrame';
 type P = { x: number; y: number; z: number };
-export interface StreetSpots { /** somebody standing there would stand in a thing, a post or a wall */ taken(q: P): boolean; /** the nearest wall to lean on: where he stands and which way he faces, his back to it */ wall(q: P): (P & { yaw: number }) | null }
+export interface StreetSpots { /** somebody standing there would stand in a thing, a post or a wall */ taken(q: P): boolean; /** the nearest wall to lean on: where he stands and which way he faces, his back to it */ wall(q: P): (P & { yaw: number }) | null; /** the nearest open place to set somebody down: a meter clear all round, level with where he was to be, in the open (`out`); null when he has it already, or none within 5 m */ open(q: P, out: (q: P) => boolean): P | null }
 /** half a body's width, and how far off the wall he stands who leans on it (m) */
 const BODY = 0.28, BACK = 0.3;
 
@@ -25,6 +25,15 @@ export function streetSpots(ray: Ray, things: () => readonly { x: number; z: num
         if ([-1, -0.5, 0, 0.5, 1].some((k) => hit(p, a + Math.PI + k * Math.PI / 2 * 0.9, BODY) !== null)) continue;
         return { ...p, yaw: a + Math.PI };
       }
+      }
+      return null;
+    },
+    open(c, out) {
+      const free = (q: P) => out(q) && !inThing(q) && Array.from({ length: 8 }, (_, k) => k * Math.PI / 4).every((a) => hit(q, a, 1) === null);
+      if (free(c)) return null;
+      for (let r = 0.5; r <= 5; r += 0.5) for (let k = 0; k < 16; k++) {
+        const x = c.x + Math.sin(k * Math.PI / 8) * r, z = c.z + Math.cos(k * Math.PI / 8) * r, d = ray(x, c.y + 1.5, z, 0, -1, 0, 2.5); if (d === null) continue;
+        const q = { x, y: c.y + 1.5 - d, z }; if (Math.abs(q.y - c.y) <= 0.4 && free(q)) return q;
       }
       return null;
     },

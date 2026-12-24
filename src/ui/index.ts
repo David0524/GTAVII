@@ -22,6 +22,7 @@ import { Business } from './screens/Business';
 import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
 import { VendorCart } from './screens/VendorCart';
+import { Travel } from './screens/Travel';
 import { BoothDial, SlipView } from './screens/Phone';
 import { WaitPrompt, SleepMenu, GapPrompt, clock12, toHHMM } from './screens/TimeScreens';
 import { GapOffer, gapWords, type Gap } from './storyGap';
@@ -62,6 +63,8 @@ export interface UiRoot {
   /** Open a screen by name: 'hud', 'map', 'pockets', 'paper', 'business', 'record', 'saves', 'settings', 'credits', 'shop', 'leads', 'weapons', 'choices', 'wait', 'sleep', 'carlot' (param lot), 'cars', 'home'. */
   show(name: string, params?: Record<string, string>): void;
   update(dt: number): void;
+  /** something stands between the player and the street: a card, a film, a menu */
+  readonly covered: boolean;
   readonly paused: boolean;
   toast(text: string): void;
   register(name: string, open: (params: Record<string, string>) => void): void;
@@ -143,7 +146,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   // fewer top-level tabs for thumbs (oversight review): Saves, Settings and Credits live under one System tab
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
   const shop = new ShopCounter(input, host);
-  const cart = new VendorCart(input, host);
+  const cart = new VendorCart(input, host), travel = new Travel(input, host, o.model, o.heroes ?? host.heroes);
   const dial = new BoothDial(input, host), slipView = new SlipView(input, host);
   dial.onSlips = (s) => { dial.hide(true); slipView.openSlips(s); }; // read back on the line: the slips, then the street
   const clothes = new ClothingStore(input, host);
@@ -159,7 +162,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const custody = new CustodyScreen(input, host);
   const reel = new ReelCard(input, host);
   new ReceiptSlip(host);
-  const modals: Modal[] = [shop, cart, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, gapPrompt, sleep, carLot, home, custody, reel];
+  const modals: Modal[] = [shop, cart, travel, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, gapPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
@@ -258,6 +261,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
       if (hud.visible) hud.update(dt);
     },
+    /** something stands between the player and the street: a card, a film, a menu */
+    get covered() { return root.state !== 'play' || !!Modal.current || hub.open || hud.cardUp || cinema.playing; },
     get paused() { return root.state !== 'play' || !!(Modal.current && Modal.current !== choices); },
   };
   /** the offer; taken: black, the day in the house type, and the city on that day */
@@ -318,7 +323,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       if (starting) return; starting = true;
       try {
       await veil.cover();
-      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
+      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ }
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
       const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 15_000))]) : undefined;
       // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
@@ -330,8 +335,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
       if (c.kind === 'new' && hasCutscene('m01_opening')) {
-        void root.playCutscene('m01_opening');
-        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 25000) await new Promise((r) => setTimeout(r, 100));
+        let over = false; void root.playCutscene('m01_opening').then(() => { over = true; });
+        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 90_000 && !over) /* the scene waits up to a minute for its own cast */ await new Promise((r) => setTimeout(r, 100));
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       veil.lift();

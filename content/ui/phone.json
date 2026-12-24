@@ -597,7 +597,7 @@
       "mission": "mission.lunch_counter",
       "channel": "underDoor",
       "from": "char.ruth_calloway",
-      "text": "Mercy's lunch counter, Herald Sq. One o'clock. Come alone. — R.C."
+      "text": "Mercy's lunch counter, Herald Sq. Twelve-twenty. Come alone. — R.C."
     },
     {
       "mission": "mission.cold_room",
@@ -657,19 +657,19 @@
       "mission": "mission.partners_meeting",
       "channel": "office",
       "from": "char.howard_lisle",
-      "text": "Mr. Lisle, by hand: partners' meeting, the loft, today. — E."
+      "text": "Mr. Lisle, by hand: partners' meeting, his office, eleven. — E."
     },
     {
       "mission": "mission.flip",
       "channel": "office",
       "from": "char.ruth_calloway",
-      "text": "A woman from the Special Prosecutor. Mercy's lunch counter. She knew your mother's name."
+      "text": "A woman from the Special Prosecutor. Grand Central. She knew your mother's name."
     },
     {
       "mission": "mission.closing",
       "channel": "office",
       "from": "char.eleni_varelas",
-      "text": "The closing papers are on your desk. So is Mr. Lisle. Come before he reads them."
+      "text": "The closing papers are on your desk. So is a letter from Mr. Lisle. Read both."
     }
   ]
 }

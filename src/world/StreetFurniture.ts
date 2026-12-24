@@ -10,15 +10,19 @@
  *  - call boxes (red), payphone booths, hydrants, mailboxes, parking meters, newsstands, wire trash baskets,
  *    bus-stop poles: simple period forms, vertex-coloured, no brands.
  */
+import { newsstandBoxes } from './newsstandBoxes';
 import * as THREE from 'three/webgpu';
 import { attribute, float, mix, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
-import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
+import { PROP_BUILDERS as PROPS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
+import { WORK, WORK_BUILDERS, workPosts } from './streets/workKit';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
-import { mergeCasters } from '../render/shadowCaster';
+import { mergeCasters, mergePositions } from '../render/shadowCaster';
+import { buildSignPole, BLADE_H, BLADE_W, BLADE_Y } from './streets/poleKit';
+import { PoleSet, poleMatrices } from './streets/poleSet';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
 export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
@@ -47,15 +51,41 @@ export function subwayStairBoxes(): StaticBox[] {
   return out;
 }
 
+/** what the finer materials come to at 35 m and more: wire mesh, lettered plates, newsprint */
+const FAR_TONE: Partial<Record<MatKey, [number, number, number]>> = { wire: [0.05, 0.05, 0.048], propsigns: [0.42, 0.4, 0.34], papers: [0.4, 0.38, 0.33] };
+type KitArrays = ReturnType<Kit['finish']>;
+/** The far step of a prop: every material folded into the painted one, so a type is one draw. The alarm boxes keep their globes
+ *  (a light at night). Hydrants get a plain turned shape: 211 triangles was their coarsest. */
+export function foldFar(type: string, a: KitArrays): KitArrays {
+  if (type === 'hydrant') {
+    const c = a.paint!.color, k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); k.col = [c[0], c[1], c[2]]; k.grime = 1;
+    k.lathe('paint', [0, 0, 0], [0, 1, 0], [[0.16, 0], [0.12, 0.08], [0.115, 0.52], [0.145, 0.56], [0.1, 0.72], [0.03, 0.79]], 6, [false, true]);
+    k.box('paint', -0.2, 0.2, 0.36, 0.48, -0.055, 0.055, ['back']); return k.finish();
+  }
+  const parts = (Object.entries(a) as [MatKey, NonNullable<KitArrays[MatKey]>][]).filter(([k]) => k !== 'globe' || type !== 'callbox'), out: KitArrays = type === 'callbox' && a.globe ? { globe: a.globe } : {};
+  const nv = parts.reduce((n, [, q]) => n + q.position.length / 3, 0), ni = parts.reduce((n, [, q]) => n + q.index.length, 0);
+  const m = { position: new Float32Array(nv * 3), normal: new Float32Array(nv * 3), uv: new Float32Array(nv * 2), color: new Float32Array(nv * 3), index: new Uint32Array(ni) }; let v = 0, i = 0;
+  for (const [key, q] of parts) {
+    m.position.set(q.position, v * 3); m.normal.set(q.normal, v * 3); m.uv.set(q.uv, v * 2); const t = FAR_TONE[key], n = q.position.length / 3;
+    if (t) for (let k = 0; k < n; k++) m.color.set(t, (v + k) * 3); else m.color.set(q.color, v * 3);
+    for (let k = 0; k < q.index.length; k++) m.index[i + k] = q.index[k] + v; v += n; i += q.index.length;
+  }
+  out.paint = m as NonNullable<KitArrays[MatKey]>; return out;
+}
+
 /** What StreetFurniture needs from ExteriorHeroes to dress exteriors' prop kits (exteriors request 7). */
 export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<THREE.Material>; materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> }
 /** One instanced draw: a kit's material slice for (type, lod, seed). `pts` is the type's item list; an instance draws
  *  when its seed and its distance band match. */
 interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
-const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3] };
-/** Beyond this the next coarser kit LOD draws (High/Ultra 0 → 1, Medium 1 → 2; Low draws 2 only). */
-const KIT_NEAR = 35;
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], bags: [0, 1], cartons: [0, 1], stack: [0, 1, 3], handtruck: [0, 1] };
+/** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
+const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries(Object.entries(WORK).map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
+const PROP_BUILDERS = { ...PROPS, ...WORK_BUILDERS };
+/** Where each kit LOD ends (m): the tier's own up close, the next to KIT_MID, the coarsest beyond (Low draws 2 only). A meter or hydrant
+ *  past KIT_MID is a few pixels wide and hundreds stand in range. */
+const KIT_NEAR = 24, KIT_MID = 70;
 const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[((i * 2654435761) >>> 0) % s.length] : 0; };
 
 interface FurnitureData { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] }
@@ -112,6 +142,10 @@ export class StreetFurniture {
 
   async load(url: string) {
     this.data = await (await fetch(url)).json();
+    // after the furniture proper: gameplay's ids are places in that list. Drawn once the kits are in (useKits)
+    // and what the wholesale trade stacks by its doors (tools/streets/shopWork.ts)
+    const more = await Promise.all(['curbtrash.json', 'shopwork.json'].map((f) => fetch(url.replace('furniture.json', f)).then((r) => r.json()).catch((e) => { console.warn(f, e); return []; }))) as [string, number, number, number][][];
+    for (const t of more) this.data.items.push(...t);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
     const byType = new Map<string, [number, number, number, number][]>();
     this.data.items.forEach(([type, x, z, yaw], i) => (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]));
@@ -134,19 +168,21 @@ export class StreetFurniture {
    */
   async useKits(mats: KitMaterials) {
     if (!this.data) return;
-    const base = mats.lod, lods = base === 2 ? [2] : [base, base + 1] as number[];
+    const base = mats.lod, lods = base === 2 ? [2] : base === 1 ? [1, 2] : [0, 1, 2];
     setSubwayCut(true); // the pipeline cut the wells out of the ground (exteriors 7(b)): no stand-in plate over them
     SLICE_SUBWAYS.forEach(([x, z, yaw]) => this.data.items.push(['subway', x, z, yaw]));
     const byType = new Map<string, [number, number, number, number][]>();
     this.data.items.forEach(([type, x, z, yaw], i) => { if (PROP_BUILDERS[type]) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]); });
+    // beyond KIT_MID / KIT_NEAR: one folded draw a type, one look for all seeds, no shadow (a hydrant's is a few texels there)
+    const far = (lod: number) => lod === 2 && base < 2, seedsAt = (type: string, lod: number) => (far(lod) ? [0] : SEEDS[type] ?? [0]);
     let tris = 0;
     for (const [type, pts] of byType) {
       const draws: KitDraw[] = [];
       try {
-        for (const lod of lods) for (const seed of SEEDS[type] ?? [0]) {
+        for (const lod of lods) for (const seed of seedsAt(type, lod)) {
           const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1);
           PROP_BUILDERS[type](k, lod as 0 | 1 | 2, seed);
-          for (const [key, a] of Object.entries(k.finish()) as [MatKey, NonNullable<ReturnType<Kit['finish']>[MatKey]>][]) {
+          for (const [key, a] of Object.entries(far(lod) && type !== 'subway' ? foldFar(type, k.finish()) : k.finish()) as [MatKey, NonNullable<ReturnType<Kit['finish']>[MatKey]>][]) {
             const g = new THREE.BufferGeometry();
             g.setAttribute('position', new THREE.BufferAttribute(a.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
             g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
@@ -156,7 +192,7 @@ export class StreetFurniture {
             if (type === 'callbox' && key === 'globe') { flash = new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1); flash.setUsage(THREE.DynamicDrawUsage); mat = await mats.materialWith(key, instancedBufferAttribute(flash)); }
             else mat = await mats.material(key);
             const mesh = new THREE.InstancedMesh(g, mat, n); mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
-            mesh.castShadow = !mat.transparent && !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
+            mesh.castShadow = !(far(lod) && type !== 'subway') && !mat.transparent && !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
             mesh.name = `${type}.${lod}.${seed}.${key}`;
             if (lod === base && seed === (SEEDS[type]?.[0] ?? 0)) tris += a.index.length / 3;
             draws.push({ type, lod, seed, mesh, flash });
@@ -165,12 +201,16 @@ export class StreetFurniture {
       } catch (e) { console.warn(`[furniture] kit ${type}`, e); for (const d of draws) d.mesh.geometry.dispose(); continue; }
       const old = this.meshes.get(type); if (old) { old.mesh.removeFromParent(); old.mesh.geometry.dispose(); this.meshes.delete(type); }
       // one shadow caster per (LOD, seed) in place of one per material (render/shadowCaster); it shares the draws' matrices
-      for (const lod of lods) for (const seed of SEEDS[type] ?? [0]) {
+      for (const lod of lods) for (const seed of seedsAt(type, lod)) {
+        if (far(lod) && type !== 'subway') continue;
         const set = draws.filter((d) => d.lod === lod && d.seed === seed); if (!set.length) continue;
-        set[0].casters = mergeCasters(set.map((d) => d.mesh), (g, m) => {
+        // the shadow is the far step's: the outline is the same, and nobody counts a hydrant's bolts in its shadow
+        const plain = () => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); PROP_BUILDERS[type](k, 2, seed); const a = foldFar(type, k.finish()); return mergePositions(Object.values(a).map((q) => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(q!.position, 3)); b.setIndex(new THREE.BufferAttribute(q!.index, 1)); return b; })); };
+        set[0].casters = mergeCasters(set.map((d) => d.mesh), (full, m) => {
+          const g = type === 'subway' ? full : plain();
           const c = new THREE.InstancedMesh(g, m, pts.length); c.instanceMatrix = set[0].mesh.instanceMatrix;
           c.count = 0; c.visible = false; c.frustumCulled = false; c.name = `${type}.${lod}.${seed}.caster`; return c;
-        });
+        }, type !== 'subway');
         this.root.add(...set[0].casters);
       }
       for (const d of draws) this.root.add(d.mesh);
@@ -199,14 +239,26 @@ export class StreetFurniture {
 
   /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own (asked for by who else needs them). */
   obstacles(includeSignals = true, includeHydrants = false): { x: number; z: number; r: number }[] {
-    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...(includeHydrants ? { hydrant: 0.22 } : {}) };
+    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...TRASH, ...(includeHydrants ? { hydrant: 0.22 } : {}) };
     const out: { x: number; z: number; r: number }[] = [];
-    for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
+    // a newsstand is 2.7 m by 1.9: two circles along it, not one of its length, which shut the sidewalk beside it
+    for (const [type, x, z, yaw] of this.data?.items ?? []) if (type === 'newsstand') for (const d of [-0.55, 0.55]) out.push({ x: x + Math.cos(yaw) * d, z: z - Math.sin(yaw) * d, r: 1 }); else if (R[type]) out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
     // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): five circles r 1.0 along each, every corner of the rect inside one (sim saw corner clips with three)
     for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
     return out;
   }
+
+  /** The newsstands as solid boxes (Physics.addStatic). */
+  kiosks() { return newsstandBoxes((this.data?.items ?? []) as [string, number, number, number][], (x, z) => heightAt(x, z) + CURB_HEIGHT); }
+  /** the heavy goods by the shop doors, as posts for the physics */
+  solids() { return workPosts(this.data?.items ?? [], (x, z) => heightAt(x, z) + CURB_HEIGHT); }
+
+  /** what leaves its mark on the sidewalk: hydrants run rust, bus stops collect gum */
+  marks(): { x: number; z: number; kind: 'hydrant' | 'busstop' }[] { return (this.data?.items ?? []).flatMap(([type, x, z]) => (type === 'hydrant' || type === 'busstop' ? [{ x, z, kind: type as 'hydrant' | 'busstop' }] : [])); }
+
+  /** where the name-sign poles stand */
+  signPosts(): { x: number; z: number }[] { return (this.data?.signs ?? []).map(([x, z]) => ({ x, z })); }
 
   /** The OSM-placed poles (clock-driven lenses): hidden once the sim's SignalHeads take over. */
   readonly signalGroup = new THREE.Group();
@@ -241,6 +293,7 @@ export class StreetFurniture {
     lens(new THREE.Color(1, 0.12, 0.05), 3.9, 0); lens(new THREE.Color(1, 0.6, 0.05), 3.6, 1); lens(new THREE.Color(0.25, 1, 0.55), 3.3, 2);
   }
 
+  private signPoles: PoleSet | null = null;
   private buildSigns() {
     const S = this.data.signs; if (!S.length) return;
     // atlas of unique names, black on yellow
@@ -263,11 +316,10 @@ export class StreetFurniture {
     const tex = new THREE.DataTexture(r8, W, H, THREE.RedFormat, THREE.UnsignedByteType); tex.name = 'streetSigns:names'; tex.anisotropy = 4;
     tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
     const index = new Map(names.map((n, i) => [n, i]));
-    // pole
-    const poleGeo = merge([[cyl(0.04, 0.05, 3.3, 0, 1.65, 0, 6), POLE_GREEN]]);
-    const poles = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.3 }), S.length);
+    // the poles (streets/poleKit, three distance steps)
+    this.signPoles = new PoleSet('signPoles', buildSignPole(), poleMatrices(S.map(([x, z, yaw]) => ({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw }))), 250);
     // blades: one double-sided quad per name, uv offset per instance into the atlas
-    const blade = new THREE.PlaneGeometry(0.95, 0.21);
+    const blade = new THREE.PlaneGeometry(BLADE_W, BLADE_H);
     const n2 = S.length * 2; const off = new THREE.InstancedBufferAttribute(new Float32Array(n2 * 2), 2);
     blade.setAttribute('cell', off);
     const bm = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.5 });
@@ -280,26 +332,25 @@ export class StreetFurniture {
     const blades = new THREE.InstancedMesh(blade, bm, n2);
     S.forEach(([x, z, yaw, a, b], i) => {
       const y = heightAt(x, z) + CURB_HEIGHT;
-      this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, y, z); this.m.compose(this.p, this.q, this.one); poles.setMatrixAt(i, this.m);
-      [[a, 3.25, yaw], [b, 3.03, yaw + Math.PI / 2]].forEach(([nm, h, ry], k) => {
+      [[a, BLADE_Y[0], yaw], [b, BLADE_Y[1], yaw + Math.PI / 2]].forEach(([nm, h, ry], k) => {
         const id = index.get(abbreviate(nm as string)) ?? 0, j = i * 2 + k;
         off.setXY(j, (id % cols) / cols, (rows - 1 - Math.floor(id / cols)) / Math.max(1, rows));
         this.q.setFromAxisAngle(this.up, (ry as number) + Math.PI / 2);
         this.p.set(x, y + (h as number), z); this.m.compose(this.p, this.q, this.one); blades.setMatrixAt(j, this.m);
       });
     });
-    for (const im of [poles, blades]) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); }
-    poles.name = 'signPoles'; blades.name = 'signBlades';
-    this.root.add(poles, blades);
+    blades.instanceMatrix.needsUpdate = true; blades.computeBoundingSphere(); blades.name = 'signBlades';
+    this.root.add(this.signPoles.root, blades);
     void float;
   }
 
   update(dt: number, cam: THREE.Vector3) {
     furnitureUniforms.time.value += dt;
     this.flashTick(dt);
+    this.signPoles?.update(cam, dt);
     if ((this.t -= dt) > 0 || !this.data) return;
     this.t = 0.5;
-    const R = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380;
+    const reach = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380, R = reach;
     for (const { mesh, pts } of this.meshes.values()) {
       let n = 0;
       for (const [x, z, yaw, i] of pts) {
@@ -310,14 +361,15 @@ export class StreetFurniture {
       mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
     }
     for (const d of this.kitDraws) {
-      const pts = this.kitPts.get(d.type)!, mesh = d.mesh, near = d.lod === this.kitLod0(), only = this.kitLod0() === 2;
+      const pts = this.kitPts.get(d.type)!, R = TRASH[d.type] ? Math.min(TRASH_R, reach) : reach, mesh = d.mesh, base = this.kitLod0(), only = base === 2;
       let n = 0;
       for (const [x, z, yaw, i] of pts) {
         if (this.broken.has(i)) continue;
         const dx = x - cam.x, dz = z - cam.z;
         if (Math.abs(dx) > R || Math.abs(dz) > R) continue;
-        if (seedOf(d.type, i) !== d.seed) continue;
-        if (!only && (dx * dx + dz * dz < KIT_NEAR * KIT_NEAR) !== near) continue;
+        if (!(d.lod === 2 && !only) && seedOf(d.type, i) !== d.seed) continue;
+        const d2 = dx * dx + dz * dz; // the band this instance is in, as a kit LOD
+        if (!only && (d2 < KIT_NEAR * KIT_NEAR ? base : base === 0 && d2 < KIT_MID * KIT_MID ? 1 : 2) !== d.lod) continue;
         this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, heightAt(x, z) + CURB_HEIGHT, z); this.m.compose(this.p, this.q, this.one); mesh.setMatrixAt(n, this.m);
         if (d.flash) d.flash.setX(n, 1);
         this.kitSlot.set(d, this.kitSlot.get(d) ?? []); (this.kitSlot.get(d)!)[n] = i;

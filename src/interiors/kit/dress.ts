@@ -7,7 +7,7 @@
  * DOCUMERICA 1973-74 streets and stations.
  */
 import { type Kit, type V3 } from './Kit';
-import { M, type Mat, tint } from './materials';
+import { Pat, M, type Mat, tint } from './materials';
 import { toWorld, type Frame } from './props';
 import { bb } from './propsGap';
 import { W as WM } from './wear';
@@ -17,10 +17,21 @@ const W = (f: Frame, x: number, y: number, z: number): V3 => { const [wx, wz] = 
 const GLASS_COLS: Mat[] = [tint(M.glass, '#3a5a2a'), tint(M.glass, '#5a3a1a'), tint(M.glass, '#b08a4a'), tint(M.glass, '#8a9a8a'), tint(M.glass, '#6a2a1a'), tint(M.glass, '#2a3a2a')];
 
 // ---------------------------------------------------------------- bar
+const LABELS = ['#ded2b0', '#d8c9a0', '#cfc6b2', '#b8432e', '#2f3e2c', '#d9b25a', '#e6dfcc', '#7a2320'].map((c) => tint(M.paper, c)), SEAL = ['#8a2a20', '#b8923e', '#2c2a28', '#3e5a3a'].map((c) => tint(M.paper, c));
 /** One bottle (lofted body, shoulder, neck, cap) standing at (x,y,z). */
-export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat) {
-  const m = mat ?? k.wr.pick(GLASS_COLS), seg = k.low ? 5 : 8;
+export function bottle(k: Kit, x: number, y: number, z: number, h = 0.3, r = 0.04, mat?: Mat, kind = 0) {
+  const m0 = mat ?? k.wr.pick(GLASS_COLS), seg = k.low ? 5 : 12, m: Mat = k.low ? m0 : { ...m0, pat: Pat.Bottle, p: 0 };
   const ring = (rr: number, yy: number): V3[] => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return [x + Math.cos(a) * rr, yy, z - Math.sin(a) * rr] as V3; });
+  // a paper label round the body, a colored band across it, a seal on the neck; which ones is a hash of where it stands
+  if (!k.low) { const hv = Math.sin(x * 91.7 + y * 37.3 + z * 63.1) * 9187.3, u = hv - Math.floor(hv), [hh, rr, top] = kind === 1 ? [h * 0.72, r * 1.25, 0.66] : kind === 2 ? [h * 1.2, r * 0.78, 0.47] : kind === 3 ? [h, r * 1.09, 0.5] : [h, r, 0.58];
+    if (u < 0.93) { const y0 = y + hh * (0.14 + (u * 10 % 1) * 0.08), y1 = y + hh * (top - 0.03 - (u * 100 % 1) * 0.08), li = Math.floor(u * 997) % LABELS.length, band = LABELS[(li + 3) % LABELS.length], yb = y0 + (y1 - y0) * (0.45 + (u * 57 % 1) * 0.3);
+      k.loft([ring(rr * 1.015 + 0.0004, y0), ring(rr * 1.015 + 0.0004, y1)], LABELS[li]); k.loft([ring(rr * 1.02 + 0.0008, yb), ring(rr * 1.02 + 0.0008, yb + (y1 - y0) * 0.2)], band); }
+    if (kind !== 1 && u > 0.4) k.loft([ring(r * 0.36, y + hh * 0.86), ring(r * 0.35, y + hh * 0.93)], SEAL[Math.floor(u * 61) % SEAL.length]); }
+  // kinds (oversight Arden v3: "a regimented row of near-identical shapes"): 0 fifth, 1 squat rye (short, wide, stubby neck),
+  // 2 tall liqueur (slim, long neck), 3 decanter-shouldered gin; the heights and radii stay the caller's
+  if (kind === 1) { const hh = h * 0.72, rr = r * 1.25; k.loft([ring(rr, y), ring(rr, y + hh * 0.7), ring(rr * 0.4, y + hh * 0.82), ring(rr * 0.3, y + hh * 0.95)], m, { capEnd: true }); k.cyl(x, y + hh * 0.95, z, rr * 0.34, hh * 0.06, M.black, seg); return; }
+  if (kind === 2) { const hh = h * 1.2, rr = r * 0.78; k.loft([ring(rr, y), ring(rr, y + hh * 0.5), ring(rr * 0.3, y + hh * 0.72), ring(rr * 0.26, y + hh * 0.96)], m, { capEnd: true }); k.cyl(x, y + hh * 0.96, z, rr * 0.3, hh * 0.04, M.chrome, seg); return; }
+  if (kind === 3) { k.loft([ring(r * 1.05, y), ring(r * 1.1, y + h * 0.55), ring(r * 0.6, y + h * 0.66), ring(r * 0.3, y + h * 0.8), ring(r * 0.3, y + h * 0.92)], m, { capEnd: true }); k.cyl(x, y + h * 0.92, z, r * 0.34, h * 0.05, M.chrome, seg); return; }
   k.loft([ring(r, y), ring(r, y + h * 0.62), ring(r * 0.45, y + h * 0.78), ring(r * 0.32, y + h * 0.95)], m, { capEnd: true });
   k.cyl(x, y + h * 0.95, z, r * 0.36, h * 0.05, M.chrome, seg);
 }
@@ -30,7 +41,15 @@ export function backBar(k: Kit, f: Frame, len: number, tiers = 3) {
     const y = 1.1 + t * 0.36;
     bb(k, f, 0, y - 0.03, -0.05, len, y, 0.2, M.woodDark, 0.006);
     const n = lowN(k, Math.floor(len / 0.09));
-    for (let q = 0; q < n; q++) { const lx = 0.06 + (q / n) * (len - 0.12) + k.wr.range(-0.01, 0.01), lz = 0.05 + k.wr.range(0, 0.08); const [wx, wz] = toWorld(f, lx, lz); bottle(k, wx, y, wz, k.wr.range(0.24, 0.34), k.wr.range(0.03, 0.045)); }
+    for (let q = 0; q < n; q++) {
+      const lx = 0.06 + (q / n) * (len - 0.12) + k.wr.range(-0.01, 0.01), lz = 0.05 + k.wr.range(0, 0.08); const [wx, wz] = toWorld(f, lx, lz);
+      const h0 = k.wr.range(0.24, 0.34), r0 = k.wr.range(0.03, 0.045);
+      // local hash (the stream draws exactly as before): a mix of kinds, a gap where a bottle's out, a pour spout on the speed rail
+      const hv = Math.sin((t * 131 + q) * 12.9898 + f.x * 7.1 + f.z * 3.7) * 43758.5453, v = hv - Math.floor(hv);
+      if (v < 0.12) { k.wr.pick(GLASS_COLS); continue; }
+      bottle(k, wx, y, wz, h0, r0, undefined, v < 0.32 ? 1 : v < 0.5 ? 2 : v < 0.62 ? 3 : 0);
+      if (t === 0 && v > 0.82) k.tube([wx, y + h0 * 0.98, wz], [wx + Math.cos(f.yaw) * 0.04, y + h0 * 1.12, wz - Math.sin(f.yaw) * 0.04], 0.005, M.chrome, 4);   // pour spout
+    }
   }
   const [lx, lz] = toWorld(f, len / 2, 0.1); k.light(lx, 1.15, lz, [1, 0.85, 0.6], 0.5, 'neon');  // the warm under-shelf glow
 }
@@ -46,10 +65,25 @@ export function barTopClutter(k: Kit, f: Frame, len: number, y: number) {
 }
 /** A wooden telephone booth with a folding glazed door, a dome light and the phone inside (front toward -z). */
 export function phoneBooth(k: Kit, f: Frame, label = 'phone booth') {
-  bb(k, f, -0.45, 0, -0.45, 0.45, 2.2, 0.45, M.woodDark, 0.02, { collide: true });
-  bb(k, f, -0.4, 0.9, -0.452, 0.4, 2.0, -0.44, M.glass, 0.004, { glass: true });
-  bb(k, f, -0.02, 0.05, -0.47, 0.02, 2.0, -0.45, M.woodDark, 0.005);
-  bb(k, f, -0.15, 1.2, 0.38, 0.15, 1.55, 0.44, M.black, 0.02);
+  // a 1940s oak booth, hollow (oversight Arden v3: "a black box"): panelled sides and back, glazed upper sides, a bifold glass
+  // door on the front, the roof with a lit bulb, a shelf, the payphone and a directory on its chain
+  const OAK = tint(M.woodDark, '#5a3a22'), FR = tint(M.woodDark, '#3a2414'), PANE = tint(M.glass, '#3a3e3a');   // dim, smoky panes (the bulb shows behind)
+  k.collider({ c: [...(() => { const [cx, cz] = toWorld(f, 0, 0); return [cx, 1.1, cz] as [number, number, number]; })()], h: [0.45, 1.1, 0.45], yaw: f.yaw });
+  bb(k, f, -0.45, 0, 0.4, 0.45, 2.2, 0.45, OAK, 0.01);                                    // back
+  for (const sx of [-1, 1]) { bb(k, f, sx * 0.45 - 0.025, 0, -0.45, sx * 0.45 + 0.025, 1.0, 0.45, OAK, 0.01); bb(k, f, sx * 0.45 - 0.025, 1.0, -0.45, sx * 0.45 + 0.025, 1.06, 0.45, FR, 0.005);
+    bb(k, f, sx * 0.45 - 0.012, 1.06, -0.4, sx * 0.45 + 0.012, 1.95, 0.4, PANE, 0.003, { glass: true }); bb(k, f, sx * 0.45 - 0.025, 1.95, -0.45, sx * 0.45 + 0.025, 2.2, 0.45, OAK, 0.01); }
+  bb(k, f, -0.47, 2.2, -0.47, 0.47, 2.28, 0.47, FR, 0.015);                               // roof
+  bb(k, f, -0.45, 0, -0.45, 0.45, 0.03, 0.45, FR, 0.005);                                  // floor
+  for (const sx of [-1, 1]) {   // the bifold door: two leaves, wood rails and stiles round glass, one leaf folded in a little
+    const ang = sx > 0 ? 0.25 : 0; const lf = { x: toWorld(f, sx * 0.21, -0.45)[0], z: toWorld(f, sx * 0.21, -0.45)[1], yaw: f.yaw + ang * sx };
+    bb(k, lf, -0.2, 0.05, -0.02, 0.2, 0.9, 0.02, OAK, 0.006); bb(k, lf, -0.2, 0.9, -0.02, -0.17, 2.1, 0.02, FR, 0.004); bb(k, lf, 0.17, 0.9, -0.02, 0.2, 2.1, 0.02, FR, 0.004);
+    bb(k, lf, -0.2, 2.07, -0.02, 0.2, 2.15, 0.02, FR, 0.004); bb(k, lf, -0.17, 0.9, -0.006, 0.17, 2.07, 0.006, PANE, 0.002, { glass: true });
+  }
+  bb(k, f, -0.12, 2.12, -0.05, 0.12, 2.2, 0.05, tint(M.bulb, '#fff0c8', { e: 1.4 }), 0.02);   // the bulb's frosted shade
+  bb(k, f, -0.3, 0.95, 0.2, 0.3, 0.98, 0.4, OAK, 0.005);                                  // shelf
+  bb(k, f, -0.12, 1.2, 0.34, 0.12, 1.6, 0.4, tint(M.chrome, '#6a6a62'), 0.02);            // the payphone
+  bb(k, f, -0.04, 1.38, 0.31, 0.04, 1.58, 0.34, M.black, 0.015);                          // its handset
+  bb(k, f, -0.12, 0.985, 0.22, 0.1, 1.05, 0.36, tint(M.paper, '#c8b070'), 0.008);         // the directory on the shelf
   const [lx, lz] = toWorld(f, 0, 0); k.light(lx, 2.05, lz, [1, 0.9, 0.7], 0.4, 'bulb');
   const [mx, mz] = toWorld(f, 0, 0.05), [hx, hz] = toWorld(f, 0, 0.38); k.payphoneMarker(mx, mz, f.yaw + Math.PI, [hx, 1.4, hz], label);   // inside the booth, facing the phone
 }
@@ -122,6 +156,8 @@ export function steamPress(k: Kit, f: Frame) {
   bb(k, f, -0.55, 1.1, -0.2, 0.55, 1.2, 0.2, M.chrome, 0.04);
   k.tube(W(f, 0.3, 1.2, 0.15), W(f, 0.3, 1.5, 0.25), 0.03, M.steel, 6); k.tube(W(f, 0.3, 1.5, 0.25), W(f, 0.3, 0.8, 0.35), 0.03, M.steel, 6);
   k.tube(W(f, -0.3, 1.15, 0.2), W(f, -0.6, 2.2, 0.5), 0.015, M.rubber, 5);                    // steam hose up to the line
+  k.tube(W(f, -0.24, 1.24, -0.26), W(f, 0.24, 1.24, -0.26), 0.014, M.steel, 6); for (const x of [-0.24, 0.24]) k.tube(W(f, x, 1.24, -0.26), W(f, x, 1.17, -0.18), 0.012, M.steel, 5);   // the bar the presser pulls the head down by
+  bb(k, f, -0.16, 0.05, -0.46, 0.16, 0.08, -0.3, M.steel, 0.008);                              // the pedal
 }
 /** Exposed sprinkler and steam lines across a ceiling (rect in world x/z), with heads every ~3 m. */
 export function ceilingPipes(k: Kit, x0: number, z0: number, x1: number, z1: number, ceil: number) {
@@ -140,10 +176,16 @@ export function fireBuckets(k: Kit, f: Frame, n = 3) {
   const [ax, az] = toWorld(f, n * 0.16, -0.05); k.artSlot('sign', ax, 1.62, az, 0.5, 0.12, -Math.sin(f.yaw), -Math.cos(f.yaw)); // FIRE
 }
 /** Time clock and card racks by the door (frame: wall at +z). */
-export function timeClock(k: Kit, f: Frame) {
+export function timeClock(k: Kit, f: Frame, /** the slat racks at its sides (leave them out where a timeCardRack hangs beside it) */ racks = true) {
   bb(k, f, -0.18, 1.2, -0.18, 0.18, 1.6, 0, tint(M.paintGrey, '#6a6a5a'), 0.02);
-  const [cx, cz] = toWorld(f, 0, -0.185); k.cyl(cx, 1.48, cz, 0.08, 0.005, M.enamelWhite, 12);
-  for (const sx of [-0.5, 0.5]) { if (k.low) { bb(k, f, sx - 0.15, 0.9, -0.04, sx + 0.15, 1.72, 0, M.steel, 0.003); continue; } for (let q = 0; q < 8; q++) bb(k, f, sx - 0.15, 0.9 + q * 0.11, -0.04, sx + 0.15, 0.95 + q * 0.11, 0, M.steel, 0.003); }   // Low: one rack face per side
+  if (k.low) { const [cx, cz] = toWorld(f, 0, -0.185); k.cyl(cx, 1.48, cz, 0.08, 0.005, M.enamelWhite, 12); }
+  else {   // the dial with its hands, the card slot under it, the punch lever, the maker's plate
+    const P = (x: number, y: number, z: number): [number, number, number] => { const [wx, wz] = toWorld(f, x, z); return [wx, y, wz]; }, INK = tint(M.black, '#1c1a18'), CH = tint(M.chrome, '#a8a294');
+    k.tube(P(0, 1.47, -0.18), P(0, 1.47, -0.192), 0.108, CH, 20); k.tube(P(0, 1.47, -0.19), P(0, 1.47, -0.194), 0.096, tint(M.enamelWhite, '#e2dcc8'), 20);
+    for (let q = 0; q < 12; q++) { const t = q * Math.PI / 6; k.tube(P(Math.sin(t) * 0.078, 1.47 + Math.cos(t) * 0.078, -0.1945), P(Math.sin(t) * 0.09, 1.47 + Math.cos(t) * 0.09, -0.1945), 0.0022, INK, 3); }
+    k.tube(P(0, 1.47, -0.196), P(-0.052, 1.488, -0.196), 0.0035, INK, 3); k.tube(P(0, 1.47, -0.197), P(0.03, 1.542, -0.197), 0.0025, INK, 3);
+    bb(k, f, -0.07, 1.285, -0.225, 0.07, 1.33, -0.175, CH, 0.006); bb(k, f, -0.055, 1.329, -0.205, 0.055, 1.332, -0.195, INK, 0.001); bb(k, f, 0.115, 1.27, -0.235, 0.14, 1.295, -0.175, INK, 0.005); bb(k, f, -0.05, 1.225, -0.183, 0.05, 1.25, -0.179, tint(M.chrome, '#8a7440'), 0.002); }
+  if (racks) for (const sx of [-0.5, 0.5]) { if (k.low) { bb(k, f, sx - 0.15, 0.9, -0.04, sx + 0.15, 1.72, 0, M.steel, 0.003); continue; } for (let q = 0; q < 8; q++) bb(k, f, sx - 0.15, 0.9 + q * 0.11, -0.04, sx + 0.15, 0.95 + q * 0.11, 0, M.steel, 0.003); }   // Low: one rack face per side
   const [mx, mz] = toWorld(f, 0, -0.5); k.marker('prop', mx, 1.4, mz, 'time clock (punch cards)');
 }
 
@@ -246,7 +288,13 @@ export function typewriter(k: Kit, x: number, y: number, z: number, yaw: number)
   bb(k, f, -0.1, y + 0.17, 0.07, 0.1, y + 0.32, 0.075, M.paper, 0.001);
 }
 export function litter(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
-  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), r = k.wr.next(); if (r < 0.5) k.obox(x, y + 0.002, z, k.wr.range(0.05, 0.14), 0.002, k.wr.range(0.04, 0.1), k.wr.range(0, 3), r < 0.25 ? M.newsprint : M.paper); else if (r < 0.75) k.cyl(x, y, z, 0.03, 0.11, k.wr.pick([M.paintRed, M.chrome, M.enamelWhite]), 6); else k.box(x, y, z, x + 0.015, y + 0.005, z + 0.04, WM.stuffing, { occlude: false }); }
+  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), r = k.wr.next(); if (r < 0.5) {
+      // oversight (Penn v3: "flat white squares"): the same three rolls, but a sheet folded in half with one leaf lifted off
+      // the crease (newsprint), or a crumpled ball of three wads (paper), never a flat square
+      const hx = k.wr.range(0.05, 0.14), hz = k.wr.range(0.04, 0.1), yaw = k.wr.range(0, 3), c = Math.cos(yaw), s = Math.sin(yaw);
+      if (r < 0.25) { const ox = c * hx * 0.5, oz = -s * hx * 0.5; k.obox(x - ox, y + 0.003, z - oz, hx * 0.5, 0.0025, hz, yaw, tint(M.newsprint, '#cfc8b4')); k.obox(x + ox * 0.9, y + 0.012, z + oz * 0.9, hx * 0.45, 0.0025, hz * 0.96, yaw + 0.06, tint(M.newsprint, '#e0dacb')); }
+      else { const w = 0.011 + hz * 0.1; for (let i = 0; i < 5; i++) { const a = yaw + i * 1.3, d = w * (i ? 0.9 : 0); k.obox(x + Math.cos(a) * d, y + w * (i ? 0.45 : 0.75), z - Math.sin(a) * d, w * (i ? 0.8 : 1.0), w * (i ? 0.45 : 0.75), w * (i ? 0.5 : 0.9), a * 1.7, tint(M.paper, ['#d8d2c4', '#bdb5a4', '#cac2b0', '#e2dccf', '#b0a894'][i]), { occlude: false }); } }
+    } else if (r < 0.75) k.cyl(x, y, z, 0.03, 0.11, k.wr.pick([M.paintRed, M.chrome, M.enamelWhite]), 6); else k.box(x, y, z, x + 0.015, y + 0.005, z + 0.04, WM.stuffing, { occlude: false }); }
 }
 
 // ---------------------------------------------------------------- garment-district carts and floor (Arden/Varelas v3)
@@ -299,5 +347,9 @@ export function scrapBin(k: Kit, x: number, z: number) {
 export function timeCardRack(k: Kit, f: Frame, rows = 10) {
   bb(k, f, -0.25, 1.0, -0.03, 0.25, 1.0 + rows * 0.05 + 0.06, 0, tint(M.woodDark, '#5a4030'), 0.004);
   if (k.low) { for (let q = 0; q < rows * 2; q++) k.wr.chance(0.8); bb(k, f, -0.2, 1.03, -0.045, 0.2, 1.03 + rows * 0.05, -0.03, tint(M.paper, '#e8e0c8'), 0.001); return; }   // Low: the cards as one block
-  for (let q = 0; q < rows * 2; q++) { if (!k.wr.chance(0.8)) continue; const x = q % 2 ? 0.05 : -0.2, y = 1.03 + Math.floor(q / 2) * 0.05; bb(k, f, x, y, -0.045, x + 0.15, y + 0.06, -0.03, tint(M.paper, '#e8e0c8'), 0.001); }
+  // each card stands in a steel pocket, its top third showing: a printed head line, the odd salmon one of the night shift
+  const TONE = ['#e8e0c8', '#e2d8bc', '#ddd2b4', '#d9a98c'];
+  for (let q = 0; q < rows * 2; q++) { const has = k.wr.chance(0.8), x = q % 2 ? 0.025 : -0.215, y = 1.03 + Math.floor(q / 2) * 0.05, up = 0.028 + ((q * 7) % 5) * 0.003, lean = ((q * 5) % 3 - 1) * 0.004;
+    bb(k, f, x, y - 0.004, -0.05, x + 0.19, y + 0.014, -0.03, tint(M.steel, '#6a675c'), 0.002); if (!has) continue;
+    bb(k, f, x + 0.012 + lean, y, -0.042, x + 0.176 + lean, y + 0.012 + up, -0.038, tint(M.paper, TONE[(q * 11) % 13 === 0 ? 3 : (q * 3) % 3]), 0.0005); bb(k, f, x + 0.025 + lean, y + up, -0.0428, x + 0.12 + lean, y + up + 0.004, -0.042, tint(M.paper, '#4a4a5a'), 0.0003); }
 }

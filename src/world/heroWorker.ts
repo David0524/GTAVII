@@ -7,6 +7,7 @@
  */
 import { buildHeroBuilding, type BayEntry } from './exteriors/facade';
 import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
+import { buildFar } from './exteriors/far';
 import { buildRoadDressing, type Street } from './exteriors/road';
 import type { Arrays, MatKey } from './exteriors/kit';
 import { sliceBays } from '../interiors/slice';
@@ -14,11 +15,14 @@ import { loadTerrain, heightAt } from '../shared/terrain';
 import { heroBaseY } from './heroBase';
 
 export type HeroJob =
-  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number }
+  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean; /** and the few quads drawn past MILE_ON (exteriors far.ts) */ mile?: boolean; /** and the light shadow casters */ cast?: boolean }
   | { kind: 'road'; lod: 0 | 1 | 2; terrainUrl: string; streetsUrl: string; bbox: [number, number, number, number] };
+/** a caster: positions only. stand = the closed shell, always; iron = simplified fire escapes, for houses farther off; near = window reliefs and the real ironwork */
+export interface CastArrays { position: Float32Array; index: Uint32Array; /** six numbers a part: index start, index count, x0, x1, z0, z1 */ parts?: Float32Array }
+export interface HeroCast { stand?: CastArrays; iron?: CastArrays; near?: CastArrays }
 export type HeroResult =
-  | { ok: true; kind: 'hero' | 'road'; id: string; arrays: Partial<Record<MatKey, Arrays>>; stats: { tris: number; ms: number; oy?: number } }
-  | { ok: false; kind: 'hero' | 'road'; id: string; error: string };
+  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; mile?: Partial<Record<MatKey, Arrays>>; cast?: HeroCast; stats: { tris: number; ms: number; oy?: number } }
+  | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; error: string };
 
 function merge(parts: Partial<Record<MatKey, Arrays>>[]): Partial<Record<MatKey, Arrays>> {
   const out: Partial<Record<MatKey, Arrays>> = {};
@@ -36,24 +40,44 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
   const job = ev.data, id = job.kind === 'hero' ? job.id : 'road', t0 = performance.now();
   try {
     await loadTerrain(job.terrainUrl);
-    let arrays: Partial<Record<MatKey, Arrays>>, oy: number | undefined;
+    let arrays: Partial<Record<MatKey, Arrays>>, far: Partial<Record<MatKey, Arrays>> | undefined, mile: Partial<Record<MatKey, Arrays>> | undefined, cast: HeroCast | undefined, oy: number | undefined;
     if (job.kind === 'hero') {
       const ids = HERO_GROUPS[job.id] ?? [job.id];
       oy = heroBaseY(HERO_BUILDINGS[ids[0]]); // a group shares one base (the penthouse sits on the tower's roof via spec.base)
-      arrays = merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy!, {
-        night: true, seed: job.seed, lod: job.lod, clearGlass: true,
+      const build = (lod: 0 | 1 | 2, cast = false) => ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
+        night: true, seed: job.seed, lod, clearGlass: true, shadowProxy: cast, relief: cast,
         bays: (f: number) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } },
-      }).kit.finish()));
+      }).kit.finish());
+      const parts = build(job.lod, !!job.cast);
+      if (job.cast) { // three light casters in place of every wall (exteriors facade.ts): a part that has no stand-in casts from its very-far walls
+        const pos = (l: (Arrays | undefined)[][]): CastArrays | undefined => { // one list a house
+          const q = l.flat().filter((a): a is Arrays => !!a?.index.length); if (!q.length) return undefined;
+          const p = new Float32Array(q.reduce((n, a) => n + a.position.length, 0)), x = new Uint32Array(q.reduce((n, a) => n + a.index.length, 0)), runs: number[] = []; let v = 0, k = 0;
+          for (const house of l) {
+            const k0 = k; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+            for (const a of house) if (a?.index.length) { p.set(a.position, v * 3); for (const t of a.index) x[k++] = t + v; v += a.position.length / 3; for (let i = 0; i < a.position.length; i += 3) { x0 = Math.min(x0, a.position[i]); x1 = Math.max(x1, a.position[i]); z0 = Math.min(z0, a.position[i + 2]); z1 = Math.max(z1, a.position[i + 2]); } }
+            if (k > k0) runs.push(k0, k - k0, x0, x1, z0, z1);
+          }
+          return { position: p, index: x, parts: new Float32Array(runs) };
+        };
+        const stand = parts.map((p, i) => { const s = HERO_BUILDINGS[ids[i]]; return s.lot ? Object.entries(p).filter(([k]) => /brick|stone|plaster|paint|shopfront/.test(k)).map(([, a]) => a) : [p.shadow ?? buildFar(s, s.base ? oy! : heroBaseY(s)).farwall, p.awning]; });
+        cast = { stand: pos(stand), iron: pos(parts.map((p) => [p.shadowiron])), near: pos(parts.map((p) => [p.relief, p.iron])) };
+        for (const p of parts) { delete p.shadow; delete p.shadowiron; delete p.relief; }
+      }
+      arrays = merge(parts); if (job.far) far = merge(build(2));
+      if (job.mile) { mile = merge(ids.map((pid) => buildFar(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid])))); if (!Object.keys(mile).length) mile = undefined; }
     } else {
       const streets = (await (await fetch(job.streetsUrl)).json()) as Street[];
       arrays = buildRoadDressing(streets, heightAt, job.bbox).finish();
       if (job.lod === 2) delete arrays.roadgrime; // exteriors: gutters skipped at Low
     }
     let tris = 0; const bufs: ArrayBuffer[] = [];
-    for (const a of Object.values(arrays) as Arrays[]) { tris += a.index.length / 3; bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
-    const msg: HeroResult = { ok: true, kind: job.kind, id, arrays, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
+    for (const a of Object.values(arrays) as Arrays[]) tris += a.index.length / 3;
+    for (const a of [...Object.values(arrays), ...Object.values(far ?? {}), ...Object.values(mile ?? {})] as Arrays[]) { bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
+    for (const c of Object.values(cast ?? {}) as (CastArrays | undefined)[]) if (c) bufs.push(c.position.buffer as ArrayBuffer, c.index.buffer as ArrayBuffer);
+    const msg: HeroResult = { ok: true, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, arrays, far, mile, cast, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
     (self as unknown as Worker).postMessage(msg, bufs);
   } catch (e) {
-    (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, error: String(e) } satisfies HeroResult);
+    (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, error: String(e) } satisfies HeroResult);
   }
 };

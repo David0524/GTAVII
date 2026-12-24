@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_flip",
+  "context": "The day after 'Flip'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "plain",
+      "text": "Nobody came round for the envelope today.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.truck_driver",
+      "emotion": "plain",
+      "text": "So put it in your pocket and don't say it out loud.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

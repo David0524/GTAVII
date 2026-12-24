@@ -598,6 +598,51 @@ export function authoredClips(): ClipDef[] {
       { t: 1.5, j: { ...LIE, neck_01: [24, 12, 0], spine_02: [2, 0, 0], upperarm_r: [-20, 0, -45], lowerarm_r: [0, 40, 0] }, pelvis: LIE_P },
     ],
   });
+  // brought down on the run (a tackle): thrown forward with the speed he had, a last lunging step, knees, then hands and chest, a
+  // short slide; face down, chest working; up over hands and knees. The root goes on moving while the caller lets it (sim or
+  // gameplay slow it to a stop over about 0.6 s)
+  const PRONE = { pelvis: [88, 0, 0] as Euler, spine_01: [-4, 0, 0] as Euler, spine_02: [-3, 0, 0] as Euler, neck_01: [-14, 38, 0] as Euler, Head: [-6, 24, 0] as Euler, thigh_l: [6, 0, 8] as Euler, thigh_r: [-14, 0, -14] as Euler, calf_l: [8, 0, 0] as Euler, calf_r: [34, 0, 0] as Euler,
+    foot_l: [48, 0, 0] as Euler, foot_r: [44, 0, 0] as Euler, upperarm_l: [-128, 0, 42] as Euler, lowerarm_l: [0, -74, 0] as Euler, upperarm_r: [-18, 0, -34] as Euler, lowerarm_r: [0, 40, 0] as Euler };
+  const PRONE_P: [number, number, number] = [0, -0.845, 0];
+  defs.push({
+    name: 'fall_run', duration: 0.85, loop: false, base: R,
+    keys: [
+      { t: 0, j: { spine_01: [8, 0, 0], thigh_l: [-30, 0, 0], calf_l: [45, 0, 0], thigh_r: [18, 0, 0], calf_r: [45, 0, 0], upperarm_l: [-10, 0, 14], upperarm_r: [-40, 0, -14], lowerarm_l: [0, -60, 0], lowerarm_r: [0, 60, 0] }, pelvis: [0, -0.03, 0] },
+      { t: 0.16, j: { pelvis: [24, 0, 5], spine_01: [12, 0, 4], spine_02: [10, 0, 3], neck_01: [-16, 0, 0], thigh_l: [-62, 0, 4], calf_l: [58, 0, 0], thigh_r: [22, 0, -4], calf_r: [62, 0, 0], upperarm_l: [-78, 0, 34], upperarm_r: [-66, 0, -40], lowerarm_l: [0, -34, 0], lowerarm_r: [0, 40, 0] }, pelvis: [0, -0.1, 0.05] },
+      { t: 0.36, j: { pelvis: [52, 0, 8], spine_01: [8, 0, 3], spine_02: [6, 0, 2], neck_01: [-30, 0, 0], thigh_l: [-58, 0, 6], calf_l: [104, 0, 0], thigh_r: [-34, 0, -8], calf_r: [92, 0, 0], foot_l: [30, 0, 0], foot_r: [35, 0, 0], upperarm_l: [-118, 0, 30], upperarm_r: [-108, 0, -34], lowerarm_l: [0, -28, 0], lowerarm_r: [0, 30, 0] }, pelvis: [0, -0.44, 0.1] },
+      { t: 0.54, j: { pelvis: [80, 0, 5], spine_01: [-10, 0, 0], spine_02: [-8, 0, 0], neck_01: [-32, 8, 0], thigh_l: [-8, 0, 7], calf_l: [40, 0, 0], thigh_r: [-10, 0, -11], calf_r: [58, 0, 0], foot_l: [40, 0, 0], foot_r: [40, 0, 0], upperarm_l: [-130, 0, 40], upperarm_r: [-96, 0, -46], lowerarm_l: [0, -66, 0], lowerarm_r: [0, 78, 0] }, pelvis: [0, -0.79, 0.04] },
+      { t: 0.66, j: { ...PRONE, spine_01: [-9, 0, 0], neck_01: [-24, 20, 0], calf_l: [30, 0, 0], calf_r: [52, 0, 0], upperarm_r: [-60, 0, -44], lowerarm_r: [0, 66, 0] }, pelvis: [0, -0.835, 0] },
+      { t: 0.85, j: PRONE, pelvis: PRONE_P },
+    ],
+  });
+  defs.push({ // M4: the pursuer catches a runner at arm's length and shoves him between the shoulders; the contact ('shove') is the touch, when the runner's
+    // fall_run starts. Two stumbling steps after it, on his feet. The caller slows the root from the run to a stop over 1.1 s
+    name: 'shove_run', duration: 1.35, loop: false, base: R, events: [{ t: 0.2, type: 'contact', data: { hand: 'both', what: 'shove' } }],
+    keys: [
+      { t: 0, j: { spine_01: [8, 0, 0], thigh_r: [-34, 0, 0], calf_r: [48, 0, 0], thigh_l: [16, 0, 0], calf_l: [50, 0, 0], upperarm_l: [-30, 0, 8], upperarm_r: [-30, 0, -8], lowerarm_l: [0, -70, 0], lowerarm_r: [0, 70, 0] }, pelvis: [0, -0.02, 0] },
+      { t: 0.2, j: { pelvis: [8, 0, 0], spine_01: [10, 0, 0], spine_02: [6, 0, 0], neck_01: [-12, 0, 0], thigh_r: [-42, 0, 0], calf_r: [30, 0, 0], thigh_l: [26, 0, 0], calf_l: [34, 0, 0], clavicle_l: [0, -10, 0], clavicle_r: [0, 10, 0], upperarm_l: [-70, 0, 14], upperarm_r: [-70, 0, -14], lowerarm_l: [0, -44, 0], lowerarm_r: [0, 44, 0], hand_l: [0, 0, 48], hand_r: [0, 0, -48], ...fingers('l', 6), ...fingers('r', 6) }, pelvis: [0, -0.06, 0.02] },
+      { t: 0.4, j: { pelvis: [16, 0, 0], spine_01: [14, 0, 0], spine_02: [8, 0, 0], neck_01: [-20, 0, 0], thigh_r: [-26, 0, 0], calf_r: [34, 0, 0], thigh_l: [12, 0, 0], calf_l: [66, 0, 0], clavicle_l: [0, -16, 0], clavicle_r: [0, 16, 0], upperarm_l: [-90, 0, 7], upperarm_r: [-90, 0, -7], lowerarm_l: [0, -10, 0], lowerarm_r: [0, 10, 0], hand_l: [0, 0, 42], hand_r: [0, 0, -42], ...fingers('l', 4), ...fingers('r', 4) }, pelvis: [0, -0.09, 0.05] },
+      { t: 0.62, j: { pelvis: [18, 0, 3], spine_01: [16, 0, 0], neck_01: [-18, 0, 0], thigh_l: [-52, 0, 3], calf_l: [52, 0, 0], thigh_r: [18, 0, 0], calf_r: [26, 0, 0], upperarm_l: [-62, 0, 26], upperarm_r: [-50, 0, -30], lowerarm_l: [0, -34, 0], lowerarm_r: [0, 40, 0] }, pelvis: [0, -0.12, 0.04] },
+      { t: 0.9, j: { pelvis: [12, 0, -3], spine_01: [12, 0, 0], neck_01: [-12, 0, 0], thigh_r: [-44, 0, -3], calf_r: [46, 0, 0], thigh_l: [12, 0, 0], calf_l: [24, 0, 0], upperarm_l: [-24, 0, 30], upperarm_r: [-34, 0, -26], lowerarm_l: [0, -40, 0], lowerarm_r: [0, 36, 0] }, pelvis: [0, -0.1, 0.02] },
+      { t: 1.12, j: { spine_01: [12, 0, 0], neck_01: [-6, 0, 0], thigh_r: [-20, 0, -2], calf_r: [30, 0, 0], thigh_l: [-14, 0, 2], calf_l: [30, 0, 0], upperarm_l: [-8, 0, 16], upperarm_r: [-10, 0, -16], lowerarm_l: [0, -20, 0], lowerarm_r: [0, 20, 0] }, pelvis: [0, -0.05, 0] },
+      { t: 1.35, j: {} },
+    ],
+  });
+  defs.push({ // winded: the back heaves, a hand gathers under him late
+    name: 'down_prone', duration: 2.6, loop: true, base: R,
+    keys: [0, 0.65, 1.3, 1.95, 2.6].map((t, i) => { const b = i % 2; return { t, j: { ...PRONE, spine_01: [-4 - b * 2.2, 0, 0] as Euler, spine_02: [-3 - b * 2.6, 0, 0] as Euler, spine_03: [-b * 1.6, 0, 0] as Euler, neck_01: [-14 + b * 2, 38, 0] as Euler }, pelvis: [0, -0.845 + b * 0.004, 0] as [number, number, number] }; }),
+  });
+  defs.push({
+    name: 'get_up_prone', duration: 2.3, loop: false, base: R,
+    keys: [
+      { t: 0, j: PRONE, pelvis: PRONE_P },
+      { t: 0.45, j: { ...PRONE, pelvis: [80, 0, 0], spine_01: [-14, 0, 0], spine_02: [-10, 0, 0], neck_01: [-26, 8, 0], Head: [0, 0, 0], thigh_r: [-40, 0, -14], calf_r: [70, 0, 0], upperarm_l: [-62, 0, 26], lowerarm_l: [0, -78, 0], upperarm_r: [-62, 0, -26], lowerarm_r: [0, 78, 0] }, pelvis: [0, -0.755, 0] },
+      { t: 0.95, j: { pelvis: [66, 0, 0], spine_01: [4, 0, 0], neck_01: [-24, 0, 0], thigh_l: [-66, 0, 6], calf_l: [92, 0, 0], thigh_r: [-78, 0, -6], calf_r: [100, 0, 0], foot_l: [30, 0, 0], foot_r: [20, 0, 0], upperarm_l: [-72, 0, 10], lowerarm_l: [0, -14, 0], upperarm_r: [-72, 0, -10], lowerarm_r: [0, 14, 0] }, pelvis: [0, -0.47, -0.12] },
+      { t: 1.45, j: { pelvis: [26, 0, 0], spine_01: [18, 0, 0], neck_01: [-14, 0, 0], thigh_l: [-20, 0, 6], calf_l: [104, 0, 0], foot_l: [30, 0, 0], thigh_r: [-104, 0, -6], calf_r: [92, 0, 0], foot_r: [-14, 0, 0], upperarm_l: [-26, 0, 12], lowerarm_l: [0, -30, 0], upperarm_r: [-52, 0, -8], lowerarm_r: [0, 50, 0] }, pelvis: [0, -0.4, -0.06] },
+      { t: 1.9, j: { pelvis: [10, 0, 0], spine_01: [16, 0, 0], spine_02: [8, 0, 0], thigh_l: [-22, 0, 4], calf_l: [34, 0, 0], thigh_r: [-46, 0, -4], calf_r: [48, 0, 0], foot_r: [-12, 0, 0], upperarm_r: [-30, 0, -8], lowerarm_r: [0, 40, 0] }, pelvis: [0, -0.12, -0.02] },
+      { t: 2.3, j: {} },
+    ],
+  });
   // in bed (sim occupancy: ER and ward patients, pose 'lie', laid on the mattress top): on the back, head up on a pillow,
   // arms resting along the body (one hand on the belly), one knee a little raised; slow breathing, a small head turn.
   // 'down' (winded on the pavement, arms out) read as a fallen body on a hospital bed (sim, ER interiors)
@@ -895,9 +940,11 @@ function traversalClips(R: Record<string, Euler>): ClipDef[] {
 /** Adds every authored clip to the library. */
 export function registerAuthored(lib: AnimLibrary) {
   const built = new Map<string, Clip>();
-  for (const d of authoredClips()) { const c = buildClip(d); built.set(d.name, c); lib.add(c); }
+  // (a clip solved offline to places, tools/characters/moves-keyed.ts, comes with moves.bin under the same name and stands in for the angles here)
+  const solved = (n: string) => { const i = lib.byName.get(n); return i !== undefined && !!lib.clips[i].info.natural; };
+  for (const d of authoredClips()) { const c = buildClip(d); built.set(d.name, c); if (!solved(d.name)) lib.add(c); }
   // the passenger side (sim: incidentAct enterCar, walkToCar): the driver-door clips mirrored left↔right
-  for (const [from, to] of MIRRORED) { const c = built.get(from); if (c) lib.add(mirrorClip(c, to)); }
+  for (const [from, to] of MIRRORED) { const c = built.get(from); if (c && !solved(to)) lib.add(mirrorClip(c, to)); }
 }
 
 const MIRRORED: [string, string][] = [['car_enter_l', 'car_enter_r'], ['car_exit_l', 'car_exit_r'], ['pulled_out', 'pulled_out_r']];

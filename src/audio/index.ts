@@ -202,7 +202,7 @@ export class AudioSystem {
     if (!this.customStations) {
       try { const r = await fetch(this.baseUrl + 'content/radio.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const defs = stationsFromNarrative(await r.json()); if (defs.length) this.radio.system.setStations(defs); } } catch { /* no content */ }
     }
-    this.vm.hrtfLatency = this.quality.hrtf > 0 ? await measureHrtfLatency(this.runtime.ctx.sampleRate) : 0; // (no HRTF on Low: don't load its database to measure it) this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2);
+    this.vm.hrtfLatency = this.quality.hrtf > 0 ? await measureHrtfLatency(this.runtime.ctx.sampleRate) : 0; this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2); // (no HRTF on Low: don't load its database to measure it)
     await this.bank.init();
     await Promise.all(RESIDENT_GROUPS.map((g) => this.bank.loadGroup(g)));
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
@@ -231,8 +231,9 @@ export class AudioSystem {
     this.vm.listener = listener;
     // Weather smoothing: rain ramps over ~15 s; roads stay wet ~15 min after.
     const w = env.weather; const target = this.weatherTarget === 'rain' ? this.rainTarget : 0;
-    w.rain += (target - w.rain) * Math.min(1, dt / 15); if (w.rain < 1e-3) w.rain = 0;
-    w.wet = Math.max(w.rain, w.wet - dt / 900); w.kind = this.weatherTarget;
+    if (this.sharedWeather) { w.rain = this.sharedWeather.rain; w.wet = this.sharedWeather.wet; } // the game's one state (world/weather.ts)
+    else { w.rain += (target - w.rain) * Math.min(1, dt / 15); if (w.rain < 1e-3) w.rain = 0; w.wet = Math.max(w.rain, w.wet - dt / 900); }
+    w.kind = this.weatherTarget;
     this.mixer.setLineActive(this.vm.speaking()); // street (horns, sirens, traffic) under any line
     // Canyon acoustics at 10 Hz.
     let tc = performance.now();
@@ -291,6 +292,9 @@ export class AudioSystem {
   /** `rain` 0..1 for 'rain' (0.2 drizzle, 0.5 steady, 1 downpour); the level eases there over ~15 s. */
   setWeather(w: Weather, rain = 1) { this.weatherTarget = w; this.rainTarget = Math.max(0, Math.min(1, rain)); if (this.env && w === 'rain' && this.env.weather.rain === 0) this.env.weather.rain = 0.02; }
   private rainTarget = 1;
+  private sharedWeather: { readonly rain: number; readonly wet: number } | null = null;
+  /** Follow the game's rain and wetness (0..1, already smoothed) instead of easing its own, so sound and picture agree. */
+  followWeather(s: { readonly rain: number; readonly wet: number } | null) { this.sharedWeather = s; }
 
   /** area: 'all', a district id ('garment','fur','flower','eighth','deuce','herald') or 'x,z,radius'. */
   setPower(area: string, state: Power) {

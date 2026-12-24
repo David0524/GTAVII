@@ -1,0 +1,60 @@
+From ee4375a5865e5a4b8b5087b287aa11d4b587259c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:53:05 +0000
+Subject: [PATCH] Nobody is let go before the ground under him has come
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/main.ts                  | 1 +
+ src/physics/Physics.ts       | 5 +++++
+ tests/physicsCompact.test.ts | 7 +++++++
+ 3 files changed, 13 insertions(+)
+
+diff --git a/src/main.ts b/src/main.ts
+index 5ae586387..36387f0cd 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -215,6 +215,7 @@ async function main() {
+     // facades: 6 extra array fetches per wall pixel; off on Low (phones) until benched on the device, ?pbr=1 forces it
+     if (quality.name !== 'low' || params.get('pbr') === '1') void world.buildingMat.pbr.load(lib).then(() => loadReport.mark('pbr facades')).catch((e) => console.warn('[pbr] facade sets', e));
+   }
++  physics.expect(world.manifest.chunks);
+   world.onChunkReady.add((c) => physics.addChunk(c));
+   world.onChunkUnload.add((k) => physics.removeChunk(k));
+   world.fullRadius = physics.radius; // chunks keep lod0 + collider sources out to the collider radius (World.fullRadius)
+diff --git a/src/physics/Physics.ts b/src/physics/Physics.ts
+index e9ac6b655..1ecbd074d 100644
+--- a/src/physics/Physics.ts
++++ b/src/physics/Physics.ts
+@@ -221,7 +221,12 @@ export class Physics {
+   }
+ 
+   /** True when every chunk within `r` of (x,z) has colliders (e.g. before dropping the player in). */
++  /** every chunk the city has, so that one still on its way from the worker is waited for: unknown, it was no reason to wait, and on a slow start the
++   *  player was let go over nothing and stood a meter under the sidewalk, unable to move (mission play: Continue, M26) */
++  expect(chunks: readonly { key: string; i: number; j: number }[]) { this.expected = chunks; }
++  private expected: readonly { key: string; i: number; j: number }[] = [];
+   readyAround(x: number, z: number, chunkSize: number, r = 60) {
++    for (const e of this.expected) if (!this.chunks.has(e.key) && Math.max(Math.abs(x - (e.i + 0.5) * chunkSize), Math.abs(z - (e.j + 0.5) * chunkSize)) <= chunkSize / 2 + 2) return false;
+     for (const c of this.chunks.values()) {
+       const dx = Math.max(Math.abs(x - c.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.oz) - chunkSize / 2, 0);
+       if (Math.hypot(dx, dz) <= r && !c.colliders) return false;
+diff --git a/tests/physicsCompact.test.ts b/tests/physicsCompact.test.ts
+index 4e5b145b9..bb5f31282 100644
+--- a/tests/physicsCompact.test.ts
++++ b/tests/physicsCompact.test.ts
+@@ -38,3 +38,10 @@ test('sync with nowR 0 builds nothing at once; pump compacts, builds, and frees
+   p.sync(0, 0, 200, 40);   // default path: nothing left to build, the ray still hits
+   assert.ok(Math.abs(p.ray(3, 5, 3, 0, -1, 0, 10)! - 5) < 1e-3);
+ });
++
++test('the chunk under him still on its way: not ready; there and built: ready; one the city does not have is not waited for', async () => {
++  const { Physics } = await import('../src/physics/Physics'), p = await Physics.create(); p.expect([{ key: '0_0', i: 0, j: 0 }, { key: '1_0', i: 1, j: 0 }]);
++  assert.equal(p.readyAround(100, 100, 200), false, 'nothing has come yet'); assert.equal(p.readyAround(-500, 100, 200), true, 'off the map');
++  p.addChunk({ key: '0_0', ox: 100, oz: 100, parts: [new THREE.BoxGeometry(200, 2, 200).translate(0, -1, 0)] }); p.sync(100, 100, 200, 0); for (let k = 0; k < 20; k++) p.pump(8);
++  assert.equal(p.readyAround(100, 100, 200), true, 'the neighbor 100 m off is not waited for'); assert.equal(p.readyAround(199, 100, 200), false, 'he stands on the line of the one that is missing');
++});
+-- 
+2.43.0
+

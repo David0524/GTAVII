@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_crash_2",
+  "context": "The day after, near where it happened.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "plain",
+      "text": "You see the wreck?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "plain",
+      "text": "See it? I left my car in it.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

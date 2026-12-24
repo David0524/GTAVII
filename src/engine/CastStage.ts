@@ -9,11 +9,18 @@
  */
 import * as THREE from 'three/webgpu';
 import type { CastBody, CastHandle } from './CastBodies';
-import { halfCircle, type StagePerson } from '../mission/staging';
+import { halfCircle, LIT, type StagePerson } from '../mission/staging';
 import type { StreetSpots } from './streetSpot';
+import type { Talker } from './talkShot';
 
 type V3 = { x: number; y: number; z: number };
-export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void }
+const eyeL = new THREE.Vector3(), eyeR = new THREE.Vector3();
+/** where a body's eyes are now, above the place it stands on */
+export function talkerOf(ch: { object: THREE.Object3D; jointWorld?(n: string, out?: THREE.Vector3): THREE.Vector3 }, yaw?: number): Talker {
+  const o = ch.object.position; if (!ch.jointWorld) return { x: o.x, y: o.y, z: o.z, head: 1.6, yaw }; const l = ch.jointWorld('eye_l', eyeL), r = ch.jointWorld('eye_r', eyeR), y = (l.y + r.y) / 2;
+  return { x: (l.x + r.x) / 2, y: o.y, z: (l.z + r.z) / 2, head: y - o.y > 0.2 && y - o.y < 2.2 ? y - o.y : 1.6, yaw };
+}
+export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; stopAct?(name: string): void; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void; /** a body keeps its own heading and writes it over object.rotation at every update: the way he faces goes in here */ setLocomotion(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: 'walk' }): void; teleport(x: number, y: number, z: number, yaw?: number): void }
 export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number; /** inside a kiosk whose solid part covers it */ booth?: boolean }
 export interface CastStageDeps {
   /** the character factory is up */
@@ -26,6 +33,10 @@ export interface CastStageDeps {
   cellSpot?(room: string, cell: string, near?: V3): V3 | null;
   streetDoors(room: string): V3[];
   inside(room: string): boolean;
+  /** a fight of the story is on: who stands about in the scene gets down */
+  fight?(): boolean;
+  /** a point is in a built room, not out on the street before its open door */
+  indoors?(x: number, y: number, z: number): boolean;
   /** nothing solid between two points a person could stand at */
   clear(a: V3, b: V3): boolean;
   player(): V3;
@@ -35,25 +46,46 @@ export interface CastStageDeps {
   road(x: number, z: number): number;
   /** what stands on the sidewalk */
   street?: StreetSpots;
+  /** the parks' benches, and every lamp out of doors */
+  benches?(): readonly { x: number; z: number }[];
+  lamps?(): readonly { x: number; z: number }[];
+  /** the middle of a street crossing */
+  crossing?(x: number, z: number): boolean;
   /** the car seat he has been given (main's seatInCar), in the world; null: none */
   seat?(who: string): { at: THREE.Matrix4; clip: string } | null;
 }
 /** outdoors: brought when the player is this near; gone when he is this far from them */
 const NEAR = 150, FAR = 45;
+/** 'on the corner' of a crossing is this far from its middle: a few steps down the block, not among those who wait for the light (Augie was not to be found there) */
+const OFF_CORNER = 22;
 /** a sidewalk is this much above the roadway (m) */
 const KERB: [number, number] = [0.08, 0.4];
 const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms' };
 
-interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean; /** at the wheel, or beside it */ car?: boolean }) | null; ending: boolean; scene: Scene }
+interface Actor { /** on his way out of a scene that is over */ walk?: { t: number; yaw: number; off: number }; who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean; /** at the wheel, or beside it */ car?: boolean }) | null; ending: boolean; scene: Scene; /** down with his arms over his head */ ducks?: boolean; /** the way he has been told to face */ yaw?: number; /** on his way round to face the player */ turning?: boolean }
 interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
 
 /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
-export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: number, z: number): { x: number; y: number; z: number } | null {
+/** `from`: no nearer than this, and then the one nearest to `to` at that distance */
+export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: number, z: number, from = 0, to?: { x: number; z: number }): { x: number; y: number; z: number } | null {
+  if (from) for (let r = from; r <= from + 8; r += 2) { let best: { x: number; y: number; z: number } | null = null, bd = 1e9; for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r, road = d.road(px, pz), y = d.ground(px, pz, road + 40), e = to ? Math.hypot(px - to.x, pz - to.z) : k; if (y !== null && y - road >= KERB[0] && y - road <= KERB[1] && e < bd) { bd = e; best = { x: px, y, z: pz }; } } if (best) return best; }
   for (let r = 0; r <= 26; r += 2) for (let k = 0; k < (r ? 16 : 1); k++) {
     const a = (k / 16) * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r, road = d.road(px, pz), y = d.ground(px, pz, road + 40);
     if (y !== null && y - road >= KERB[0] && y - road <= KERB[1]) return { x: px, y, z: pz };
   }
   return null;
+}
+
+/** the street lamp nearest to the place, within `r` m */
+export function lampNear(lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 22): { x: number; z: number } | null {
+  let best: { x: number; z: number } | null = null, bd = r; for (const l of lamps) { const d = Math.hypot(l.x - at.x, l.z - at.z); if (d < bd) { bd = d; best = l; } } return best;
+}
+
+/** the bench a scene is told to be at ('beside a west terrace bench'): one near the place and, first of all, near a lamp, so that he is seen at night */
+export function benchNear(benches: readonly { x: number; z: number }[], lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 36): { x: number; z: number; lamp: { x: number; z: number } | null } | null {
+  let best: { x: number; z: number; lamp: { x: number; z: number } | null } | null = null, bc = 1e9;
+  for (const b of benches) { const d = Math.hypot(b.x - at.x, b.z - at.z); if (d > r) continue; let lamp: { x: number; z: number } | null = null, ld = 20; for (const l of lamps) { const q = Math.hypot(l.x - b.x, l.z - b.z); if (q < ld) { ld = q; lamp = l; } } const c = d + ld * 2; if (c < bc) { bc = c; best = { x: b.x, z: b.z, lamp }; } }
+  return best;
 }
 
 /** `n` places round `c` with nothing between, the roomiest first; where there are too few, the nearest one is shared out */
@@ -94,7 +126,8 @@ export function holdUpSpot(d: Pick<CastStageDeps, 'ground' | 'clear'>, /** the c
   return null;
 }
 
-export function createCastStage(d: CastStageDeps) {
+export function createCastStage(d0: CastStageDeps) {
+  const d = d0;
   const actors = new Set<Actor>();
   /** the place named for him, else the one with his name on it; never one that somebody of the scene has already (both ladies had one lobby seat) */
   const slotFor = (p: StagePerson, slots: StageSlot[], taken: ReadonlySet<StageSlot>) => {
@@ -114,9 +147,13 @@ export function createCastStage(d: CastStageDeps) {
   const inCar = (a: Actor) => { const q = d.seat?.(a.who); if (!q) return false; const e = q.at.elements; a.at = { x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), car: true }; a.ch?.setSeat(q.at, { hip: true, clip: q.clip }); return true; };
   /** places for a scene's people; null: not yet (the room isn't built, the street isn't loaded) */
   const place = (s: Scene): boolean => {
-    const pl = d.player();
+    const pl = d0.player();
+    // a room's people stand in it: through its open door the pavement is as flat and as clear (Miss Moore showed Nick her shop from the sidewalk, M17;
+    // Bernard planned the burglary from outside the Corwin's door, M21)
+    const d = s.room && d0.indoors ? { ...d0, ground: (x: number, z: number, y0: number) => { const y = d0.ground(x, z, y0); return y !== null && d0.indoors!(x, y + 0.2, z) ? y : null; } } : d0;
     if (s.room) {
-      const spot = s.cell ? d.cellSpot?.(s.room, s.cell, s.from) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], taken = new Set<StageSlot>(), here = d.inside(s.room); if (!slots.length && !here) return false;
+      const spot = s.cell ? d.cellSpot?.(s.room, s.cell, s.from) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
+      const taken = new Set(slots.filter((q) => [...actors].some((a) => a.scene !== s && a.at && Math.abs(a.at.y - q.y) < 1 && Math.hypot(a.at.x - q.x, a.at.z - q.z) < 0.35)));
       for (const a of s.actors) { const q = slotFor(a.person, slots, taken); if (q) { taken.add(q); a.at = into(a, q, slots); } else rest.push(a); }
       // 'at the table', with no place of his own: a free chair of the room, nearest to the others
       for (const a of [...rest]) if (a.person.pose === 'sit') {
@@ -132,7 +169,7 @@ export function createCastStage(d: CastStageDeps) {
       const mate = s.actors.find((a) => a.at)?.at ?? [...actors].find((a) => a.scene.room === s.room && a.at && !a.ending && !s.actors.includes(a))?.at;
       const own = slots.filter((q) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(q.role)).sort((a, b) => a.y - b.y), street = d.streetDoors(s.room)[0], mid = own[own.length >> 1], up = !mate && street && mid && Math.abs(mid.y - street.y) > 2.5 ? mid : null;
       const door = mate && street && Math.abs(mate.y - street.y) > 2.5 ? undefined : up ? undefined : street, seated = mate ?? up; if (!seated && !door && !here) return false;
-      const c = seated ?? door ?? pl, from = door ?? pl, spots = halfCircle(c, from, rest.length, seated ? 1.4 : 2.6);
+      const c = seated ?? door ?? pl, from = door ?? pl, spots = halfCircle(c, from, rest.length, seated ? 1.4 : 2.6).map((q) => (d.ground(q.x, q.z, c.y + 1.2) === null ? c : q));
       const open = seated || door ? roomSpots(d, c, door ?? null, slots, rest.length, !!seated) : [];
       rest.forEach((a, i) => { a.at = { ...(open[i] ?? spots[i]), y: c.y, yaw: 0 }; });
       if (!seated && !door) openSpots(pl, rest.length, (q) => d.clear(pl, q)).forEach((q, i) => { rest[i].at = { ...q, yaw: 0 }; }); // a corridor, an upstairs room: not in a wall
@@ -141,10 +178,21 @@ export function createCastStage(d: CastStageDeps) {
     if (Math.hypot(pl.x - s.at.x, pl.z - s.at.z) > NEAR) return false;
     for (const a of s.actors) if (!a.at) inCar(a);
     if (s.actors.every((a) => a.at)) return true;
-    const c = sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
+    const atBench = s.actors.some((a) => /\bbench\b/i.test(a.person.spot ?? '')) ? benchNear(d.benches?.() ?? [], d.lamps?.() ?? [], s.at) : null;
+    // beside it, on the lamp's side: clear of the seat (a bench is 2 m long and has no collider of its own)
+    const L = atBench?.lamp ? Math.hypot(atBench.lamp.x - atBench.x, atBench.lamp.z - atBench.z) || 1 : 1, beside = atBench && { x: atBench.x + (atBench.lamp ? (atBench.lamp.x - atBench.x) / L * 1.6 : 1.6), z: atBench.z + (atBench.lamp ? (atBench.lamp.z - atBench.z) / L * 1.6 : 0) };
+    // somebody of them is here since the scene before: the others come to him (Wurtz stood at the corner of 6th Avenue, to be photographed with Ricky at his bench)
+    // (nor only one of these: Brannock is photographed at Earl's stand, and Earl belongs to the scene before)
+    const stays = (s.actors.find((a) => a.ch && a.at && !a.at.car) ?? [...actors].find((a) => a.ch && a.at && !a.at.car && !a.scene.room && !s.actors.includes(a) && Math.hypot(a.scene.at.x - s.at.x, a.scene.at.z - s.at.z) < 5))?.at;
     const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; };
-    const had = s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
-    halfCircle(c, pl, s.actors.length).forEach((q, i) => {
+    // 'at his stand', 'under the streetlight': in the light of the nearest lamp, a step off its post (Earl Poole was a voice out of the dark behind a mailbox)
+    const post = !atBench && s.actors.some((a) => LIT.test(a.person.spot ?? '')) ? lampNear(d.lamps?.() ?? [], s.at) : null, lit = post && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => on(post.x + Math.sin(k * Math.PI / 4) * 1.5, post.z + Math.cos(k * Math.PI / 4) * 1.5)).filter((q): q is V3 => !!q && !d.street?.taken(q)).sort((u, v) => Math.hypot(u.x - s.at.x, u.z - s.at.z) - Math.hypot(v.x - s.at.x, v.z - s.at.z))[0];
+    const c = stays ? { x: stays.x, y: stays.y, z: stays.z } : lit ? { ...lit } : (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z, d.crossing?.(s.at.x, s.at.z) ? OFF_CORNER : 0, pl); if (!c) return false;
+    // who is still here from another scene counts as well, where he stands now (M6: Tina was put inside Brannock, who had not left the corner)
+    const had: { x: number; z: number }[] = [...s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), ...[...actors].filter((a) => a.scene !== s && a.ch && !a.scene.room).map((a) => a.ch!.object.position)], free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
+    // a step and a half from one to the next: the driver and Mr. Baek argued across two and a half metres
+    const n = s.actors.length, r = n < 2 ? 1.7 : Math.max(0.75, Math.min(2.2, 0.7 / Math.sin(Math.PI * 0.4 / (n - 1))));
+    halfCircle(c, pl, n, r).forEach((q, i) => {
       const a = s.actors[i]; if (a.at && (a.ch || a.at.car)) return; // here since the scene before
       const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
       let to = on(q.x, q.z); for (let r = 0.8; !free(to) && r <= 4; r += 0.4) for (let k = 0; k < 16 && !free(to); k++) to = on(c.x + Math.sin(k * Math.PI / 8) * r, c.z + Math.cos(k * Math.PI / 8) * r);
@@ -157,11 +205,15 @@ export function createCastStage(d: CastStageDeps) {
     if (f && f !== 'player' && !other) return null; // a thing: as he was placed
     const t = other?.at ?? d.player(); return Math.atan2(t.x - a.at!.x, t.z - a.at!.z); // bodies face +Z
   };
+  /** he faces that way: at once (put down there), or he turns to it */
+  const face = (a: Actor, yaw: number, now = false) => {
+    const ch = a.ch!, p = ch.object.position; a.yaw = yaw; ch.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: yaw, mode: 'walk' }); if (now) { ch.object.rotation.y = yaw; ch.teleport(p.x, p.y, p.z, yaw); }
+  };
   const enter = (a: Actor) => {
     const ac = a.ac = new AbortController();
     void d.spawn(a.who, ac.signal).then((ch) => {
       if (ac.signal.aborted || !a.at) { ch.object.removeFromParent(); ch.dispose(); return; }
-      a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); ch.object.rotation.y = a.at.seat !== undefined || a.at.wall ? a.at.yaw : faceYaw(a) ?? a.at.yaw;
+      a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); face(a, a.at.seat !== undefined || a.at.wall ? a.at.yaw : faceYaw(a) ?? a.at.yaw, true);
       if (a.at.car) inCar(a);
       else if (a.at.seat !== undefined) ch.setSeat(new THREE.Matrix4().makeRotationY(a.at.yaw).setPosition(a.at.x, a.at.y + a.at.seat, a.at.z), { hip: true, clip: 'sit' });
       else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose] && !(a.person.pose === 'lean' && !a.scene.room && d.street && !a.at.wall)) ch.act(POSE[a.person.pose]);
@@ -170,6 +222,7 @@ export function createCastStage(d: CastStageDeps) {
   };
   const leave = (a: Actor) => { a.ac?.abort(); a.cast?.release(); if (a.ch) { a.ch.object.removeFromParent(); a.ch.dispose(); } actors.delete(a); };
   const look = new THREE.Vector3();
+  let talk: { by: string; to: string | null; lead: string } | null = null;
   return {
     /** Bring these people to a scene; the return lets them go (they stay until the player is away from them). */
     stage(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void {
@@ -177,7 +230,7 @@ export function createCastStage(d: CastStageDeps) {
       for (const person of people) {
         // he is still standing there from the scene before, in the same place: he stays, and belongs to this one
         const here = [...actors].find((a) => a.who === person.who && a.scene.room === room && a.scene.cell === cell && Math.hypot(a.scene.at.x - at.x, a.scene.at.z - at.z) < 5);
-        if (here) { here.ending = false; here.person = person; here.scene = s; s.actors.push(here); continue; }
+        if (here) { const was = here.person.pose, now = person.pose; if (here.ch && was !== now && here.at?.seat === undefined) { if (was && POSE[was]) here.ch.stopAct?.(POSE[was]); if (now && now !== 'sit' && now !== 'lean' && POSE[now]) here.ch.act(POSE[now]); } here.walk = undefined; here.ending = false; here.person = person; here.scene = s; s.actors.push(here); continue; }
         for (const a of [...actors]) if (a.who === person.who) { if (room && a.scene.room === room && a.at) s.from = { x: a.at.x, y: a.at.y, z: a.at.z }; leave(a); }
         const a: Actor = { who: person.who, person, ch: null, cast: null, ac: null, at: null, ending: false, scene: s }; actors.add(a); s.actors.push(a);
       }
@@ -190,15 +243,56 @@ export function createCastStage(d: CastStageDeps) {
       for (const a of [...actors]) {
         if (!a.ch) continue;
         const p = a.ch.object.position, far = Math.hypot(p.x - pl.x, p.z - pl.z);
+        // his scene is over and another goes on at the same spot without him: he walks away (M4's driver stood before Mr. Baek, who was talking)
+        if (a.ending && !a.scene.room && !/\b(his|her) (stand|cart|shop|store|door|booth|desk|car|stoop|newsstand)/i.test(a.person.spot ?? '') && !a.cast?.down && a.at?.seat === undefined && !a.at?.car && (a.walk || [...scenes].some((q) => q !== a.scene && !q.room && q.actors.some((b) => !b.ending && b.ch) && Math.hypot(q.at.x - a.scene.at.x, q.at.z - a.scene.at.z) < 8))) {
+          const w = (a.walk ??= { t: 0, yaw: Math.atan2(p.x - pl.x, p.z - pl.z), off: 0 }); w.t += dt; const step = (yaw: number) => ({ x: p.x + Math.sin(yaw) * 1.2, y: p.y, z: p.z + Math.cos(yaw) * 1.2 });
+          if ((w.off -= dt) <= 0) { w.off = 0.4; for (const k of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4]) { const q = step(w.yaw + k), y = d.ground(q.x, q.z, p.y + 1.2); if (y !== null && Math.abs(y - p.y) < 0.3 && d.clear(p, q)) { w.yaw += k; break; } } }
+          p.x += Math.sin(w.yaw) * 1.35 * dt; p.z += Math.cos(w.yaw) * 1.35 * dt; const y = d.ground(p.x, p.z, p.y + 1.2); if (y !== null && Math.abs(y - p.y) < 0.4) p.y = y; a.ch.object.rotation.y = w.yaw; a.ch.lookAt(null);
+          a.ch.setLocomotion({ velocity: [Math.sin(w.yaw) * 1.35, 0, Math.cos(w.yaw) * 1.35], grounded: true, heading: w.yaw, mode: 'walk' }); a.ch.update(dt); if (w.t > 14 || far > 25) leave(a); continue;
+        }
         if (a.ending && (far > FAR || (a.scene.room && !d.inside(a.scene.room)))) { leave(a); continue; }
         // each frame, like the player at the wheel: the car settles on its springs after it is put down
-        if ((a.at?.car || d.seat?.(a.who)) && !inCar(a)) { a.ch.setSeat(null); a.at = null; if (!place(a.scene)) a.at = { x: p.x, y: d.road(p.x, p.z), z: p.z, yaw: 0 }; const q = a.at as V3; p.set(q.x, q.y, q.z); } // got in, or out
-        if (!a.cast?.down) a.ch.lookAt((a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + 1.55, pl.z) : null);
+        if ((a.at?.car || d.seat?.(a.who)) && !inCar(a)) { a.ch.setSeat(null); a.at = null; if (!place(a.scene)) a.at = { x: p.x, y: d.road(p.x, p.z), z: p.z, yaw: 0 }; const q = a.at as V3; p.set(q.x, q.y, q.z); face(a, faceYaw(a) ?? a.ch.object.rotation.y, true); } // got in, or out
+        { const duck = !!d.fight?.() && far < 30 && !a.cast?.down && a.at?.seat === undefined && !a.at?.car; if (duck !== !!a.ducks) { a.ducks = duck; if (duck) a.ch.act('cower'); else { a.ch.stopAct?.('cower'); const pose = a.person.pose && a.person.pose !== 'sit' ? POSE[a.person.pose] : undefined; if (pose && (a.person.pose !== 'lean' || a.at?.wall) && !a.cast?.down) a.ch.act(pose); } } }
+        // while somebody has the word: his eyes on whom he speaks to, everybody else's on him
+        const eyes = (() => { const T = talk; if (!T || far > 14) return undefined; const at = (w: string | null): THREE.Vector3 | null => { if (!w) return null; if (w === T.lead) return look.set(pl.x, pl.y + 1.55, pl.z); for (const b of actors) if (b.who === w && b.ch && b !== a) { const q = b.ch.object.position; return look.set(q.x, q.y + (b.at?.seat !== undefined ? 1.15 : 1.55), q.z); } return null; }; return a.who === T.by ? (T.to === 'self' ? null : at(T.to) ?? at(T.lead)) : [...actors].some((b) => b.who === T.by && b.scene === a.scene) || T.by === T.lead ? at(T.by) ?? undefined : undefined; })();
+        if (!a.cast?.down) a.ch.lookAt(eyes !== undefined ? eyes : (a.person.faces ?? 'player') === 'player' && far < 8 ? look.set(pl.x, pl.y + 1.55, pl.z) : null);
+        // he was placed facing the player when that was a street away: standing, he turns to him as he comes up (M13: Ricky talked to Delphine side-on)
+        const other = (a.person.faces ?? 'player') !== 'player'; // (two who face each other: he who was here before turns as well)
+        if (!a.cast?.down && (other || far < 8) && a.at && a.at.seat === undefined && !a.at.wall && a.person.pose !== 'crouch' && (!other || !a.scene.room)) {
+          const y = a.yaw ?? a.ch.object.rotation.y, want = faceYaw(a); if (want !== null) { const off = Math.atan2(Math.sin(want - y), Math.cos(want - y)); if (a.turning || Math.abs(off) > 0.5) { a.turning = Math.abs(off) > 0.05; face(a, y + Math.sign(off) * Math.min(Math.abs(off), 2.5 * dt)); } }
+        }
         if (far < 90) a.ch.update(dt);
       }
     },
+    /** Where the lead stands who is switched to in a room: by the place that is his there ('nick_desk'), else by the first one a person has; on bare floor.
+     *  Null: not built yet, or nowhere. */
+    leadSpot(room: string, who: string): (V3 & { yaw: number }) | null {
+      const slots = d.slots(room), first = who.replace(/^(char|npc)\./, '').split('_')[0], q = slots.find((s) => s.role.split('_')[0] === first) ?? slots.find((s) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(s.role)); if (!q) return null;
+      const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.7, 0.9, 1.2, 1.6, 2, 2.5])[0]; return by ? { ...by, yaw: q.yaw } : null;
+    },
+    /** whoever belongs to a scene that is over goes at once: the picture is black (Yiannis stood on behind Delphine, his back to her, minutes after he had
+     *  talked with Teddy and in another lead's scene) */
+    sweep() { for (const a of [...actors]) if (a.ending) leave(a); },
+    /** a sidewalk place about `m` metres from (x, z), in the open, from which a man standing there is seen */
+    watchSpot(x: number, z: number, m: number): V3 | null {
+      const c = sidewalkNear(d, x, z); if (!c) return null; let best: V3 | null = null, bc = 1e9;
+      for (const r of [m, m - 2, m + 2, m - 4, m + 4]) for (let k = 0; k < 32; k++) {
+        const px = c.x + Math.sin(k * Math.PI / 16) * r, pz = c.z + Math.cos(k * Math.PI / 16) * r, road = d.road(px, pz), y = d.ground(px, pz, road + 40); if (y === null || y - road < KERB[0] || y - road > KERB[1]) continue;
+        const q = { x: px, y, z: pz }; if (d.street?.taken(q) || !d.clear(q, c)) continue; const cost = Math.abs(r - m) + Math.abs(y - c.y) * 5; if (cost < bc) { bc = cost; best = q; }
+      }
+      return best;
+    },
     /** where one of them stands; null: not in the world (yet) */
     where(who: string) { for (const a of actors) if (a.who === who && a.ch && !a.ending) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
+    /** his eyes and the way he faces, for the camera of a talk (engine/talkShot); who stands turns to whom he talks with, so only a seat fixes it */
+    talker(who: string): Talker | null { for (const a of actors) if (a.who === who && a.ch && !a.ending) return talkerOf(a.ch, a.at?.seat !== undefined ? a.at.yaw : undefined); return null; },
+    /** who has the word now, and to whom: they look at each other (null: nobody) */
+    talk(t: { by: string; to: string | null; lead: string } | null) { talk = t; },
+    /** everybody of the scenes who is in the world */
+    bodies(): { who: string; at: V3 }[] { return [...actors].filter((a) => a.ch).map((a) => ({ who: a.who, at: a.ch!.object.position })); },
+    /** the places marked for the people of a fight: interiors name them after the men (mover_one, mover_two) */
+    fightSpots: (room: string, archetypes: string[]): [number, number, number][] => { const n = archetypes.map((q) => /([a-z]+)$/.exec(q)?.[1]).filter(Boolean); return n.length ? d.slots(room).filter((s) => n.some((q) => new RegExp(`^${q}_(one|two|three|four)$`).test(s.role))).map((s) => [s.x, s.y, s.z]) : []; },
     holdUpSpot: (room: string, seen: ((q: V3) => boolean) | null = null) => (d.inside(room) ? holdUpSpot(d, seen, d.player(), d.streetDoors(room)[0] ?? null, d.slots(room)) : null),
     /** open floor in front of the room's desk, on the side people come to it, and with room behind him for the camera: a pillar at his back had the
      *  lens in his neck, and he was not in the picture of his own telephone call */

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_cold_storage",
+  "context": "The day after 'Cold Storage'. Two people on the street.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "plain",
+      "text": "They say a truckload of mink is gone. In July.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.fur_worker",
+      "emotion": "plain",
+      "text": "Best time. Nobody misses it till October.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

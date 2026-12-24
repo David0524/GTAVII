@@ -1,0 +1,43 @@
+/**
+ * The one material for flat things in the street (world/streets/dressing.ts): iron covers, gratings, cellar plate, vault lights,
+ * patches, tar, potholes, stains. One texture array of drawn pictures (tools/streets/coverArt.py): r square root of brightness,
+ * g/b normal x/y in the picture's own frame, a coverage. Patches and potholes get the road's photographed grain on top.
+ *
+ * Blended color only: the frame's alpha is the wet street's mirror mask (WetReflections.ts), so it is left as the ground wrote it.
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import * as THREE from 'three/webgpu';
+import { attribute, cos, float, fwidth, max, mix, normalize, positionWorld, sin, smoothstep, texture, transformNormalToView, uv, varying, vec2, vec3, vertexColor } from 'three/tsl';
+import { assembleArray } from './MaterialLibrary';
+import { loadTexture, type QualityName } from './Textures';
+import { COVER_LAYERS } from '../world/streets/dressing';
+import { ASPHALT_TIGHT, LAYER_TILE, type groundDetail } from './groundDetail';
+import { wetU } from './wetness';
+
+export type StreetDecalMaterial = THREE.MeshStandardNodeMaterial & { load(renderer: THREE.Renderer, quality: QualityName): Promise<void> };
+
+export function createStreetDecalMaterial(detail: ReturnType<typeof groundDetail>): StreetDecalMaterial {
+  const m = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false }) as StreetDecalMaterial;
+  m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;
+  m.polygonOffset = true; m.polygonOffsetFactor = -3; m.polygonOffsetUnits = -6;
+  const blank = new THREE.DataArrayTexture(new Uint8Array(4 * COVER_LAYERS.length).fill(0), 1, 1, COVER_LAYERS.length); blank.needsUpdate = true; blank.name = 'streetDecals:blank';
+  const at: any = attribute('decal', 'vec4'), kind: any = (varying(at.xzw) as any).toVar(), turn: any = varying(vec2(cos(at.y), sin(at.y)));
+  const tex: any = (texture(blank, vec2(uv().x, uv().y)) as any).depth(kind.x.add(0.5).floor()), t: any = tex.toVar();
+  const p: any = positionWorld, px: any = fwidth(p.x).add(fwidth(p.z)), near: any = smoothstep(0.16, 0.03, px).mul(detail.ready), stony: any = kind.z;
+  const g: any = detail.sample(vec2(p.x, p.z.negate()).div(LAYER_TILE[ASPHALT_TIGHT]), float(ASPHALT_TIGHT)).toVar();
+  const metal: any = kind.y, soak: any = smoothstep(0, 0.6, wetU.wet);
+  m.colorNode = vec3(vertexColor() as any).mul(t.r.mul(t.r)).mul(mix(float(1), g.r.mul(2), near.mul(stony).mul(0.7))).mul(mix(float(1), mix(float(0.4), float(0.85), metal.mul(2).min(1)), soak));
+  m.opacityNode = t.a;
+  // the picture's frame: u along (cos, sin) in x/z, v a quarter turn on
+  const n: any = t.gb.mul(2).sub(1).toVar(), fl: any = g.yz.mul(2).sub(1).mul(near).mul(stony).mul(0.7);
+  m.normalNode = transformNormalToView(normalize(vec3(n.x.mul(turn.x).sub(n.y.mul(turn.y)).add(fl.x), 1, n.x.mul(turn.y).add(n.y.mul(turn.x)).sub(fl.y))));
+  m.metalnessNode = metal;
+  m.roughnessNode = max(mix(float(0.88), float(0.58).sub(t.r.sub(0.28).mul(0.7)), metal.mul(2).min(1)).sub(soak.mul(0.35)), 0.2);
+  m.load = async (renderer, quality) => {
+    const layers = await Promise.all(COVER_LAYERS.map((id) => loadTexture(renderer, `textures/streets/cover_${id}`, { quality, upload: false })));
+    const a = assembleArray(layers); a.colorSpace = THREE.NoColorSpace; a.name = `streetDecals[${layers.length}]`; a.anisotropy = quality === 'low' ? 2 : 8;
+    if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) { a.onUpdate = () => { (a as THREE.CompressedTexture).mipmaps = [] as never; a.onUpdate = null; }; for (const l of layers) { (l as THREE.CompressedTexture).mipmaps = [] as never; l.dispose(); } }
+    tex.value = a;
+  };
+  return m;
+}

@@ -790,36 +790,9 @@
    "ownHair": false
   },
   {
-   "id": "lead_delphine",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1113278,
-   "tag": null,
-   "skinRGB": [
-    90,
-    56,
-    37
-   ],
-   "lead": "lead_delphine",
-   "ownHair": true,
-   "ktx2": [
-    "c",
-    "o"
-   ],
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
    "id": "lead_delphine_l1",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 215620,
+   "bytes": 214624,
    "tag": null,
    "skinRGB": [
     90,
@@ -1088,7 +1061,7 @@
   {
    "id": "lead_teddy_ict_a",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1166982,
+   "bytes": 1206236,
    "tag": null,
    "skinRGB": [
     185,
@@ -1106,7 +1079,7 @@
   {
    "id": "lead_nick_ict_a",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1090796,
+   "bytes": 1249694,
    "tag": null,
    "skinRGB": [
     200,
@@ -1809,6 +1782,33 @@
    "lead": "lead_cast_walter_feeney",
    "ownHair": true,
    "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_delphine",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1042424,
+   "tag": null,
+   "skinRGB": [
+    90,
+    56,
+    37
+   ],
+   "lead": "lead_delphine",
+   "ownHair": true,
+   "ktx2": [
+    "c",
+    "o"
+   ],
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
     "c",
     "n",
     "o"

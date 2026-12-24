@@ -438,6 +438,116 @@
       "context": "fear",
       "emotion": "tense",
       "text": "We're from out of town! We're leaving! We're practically gone!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "That's a gift! It was going to be a gift!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "I waited an hour for that hat, and you sat on it with your ELBOW!"
+    },
+    {
+      "context": "collision",
+      "emotion": "angry",
+      "text": "There's a sale on manners! Go stand in line!"
+    },
+    {
+      "context": "collision",
+      "emotion": "annoyed",
+      "text": "Aisles are for walking. Sidewalks, too."
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "My bags! Count the bags! Six, seven... I had eight!"
+    },
+    {
+      "context": "collision",
+      "emotion": "startled",
+      "text": "Oh! You came out of nowhere like a perfume counter!"
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "The stores are closed. Go home and bump into something you own."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "annoyed",
+      "text": "Careful. I've been carrying this lamp since nine o'clock."
+    },
+    {
+      "context": "collision_night",
+      "emotion": "startled",
+      "text": "Oh! I thought you were the mannequin."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "The bag's paper! The bag's PAPER! Run!"
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Back inside. Oh, what a shame. Back inside we go."
+    },
+    {
+      "context": "rain",
+      "emotion": "dry",
+      "text": "New shoes. First day. Naturally."
+    },
+    {
+      "context": "rain",
+      "emotion": "wry",
+      "text": "Umbrellas were on four. I walked right past umbrellas."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Gun! Into Housewares! Get behind a skillet!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Take the bags! Leave the receipt!"
+    },
+    {
+      "context": "gun",
+      "emotion": "whispering",
+      "text": "Get behind that pillar. Bring the hatbox."
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "I'm only browsing! I'm only BROWSING!"
+    },
+    {
+      "context": "gun",
+      "emotion": "scared",
+      "text": "Somebody call the floorwalker! Somebody call EVERYBODY!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "That's the revolving door! It won't FIT!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "furious",
+      "text": "You've run over a layaway! I had two payments left!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "The parking's on Thirty-First. This is Handbags."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "The window! Not the window! They just did the window!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

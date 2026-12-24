@@ -1,6 +1,6 @@
 {
   "id": "mission.lease",
-  "title": "Lease",
+  "title": "The Vote",
   "number": 31,
   "act": 3,
   "chapter": 10,
@@ -52,24 +52,27 @@
       "radius": 15
     },
     {
+      "id": "o2a",
+      "type": "dialogue",
+      "text": "Talk to Lonnie at the shop door",
+      "script": "dlg.m31_twenty",
+      "place": "loc.beauty_shop"
+    },
+    {
       "id": "o2b",
       "type": "combat",
       "mode": "melee",
       "targets": [
         {
           "character": "char.lonnie_gage"
-        },
-        {
-          "archetype": "npc.lonnie_crew",
-          "count": 2
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Fight off Lonnie and his two men",
+      "text": "Fight Lonnie. His men went home.",
       "weapons": [
         "item.straight_razor"
       ],
-      "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only).",
+      "note": "The surprise (24 Dec): the player expects three; the club walks up in o2a and his two men leave. Lonnie alone. Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only).",
       "place": "loc.beauty_shop"
     },
     {
@@ -145,7 +148,8 @@
     "char.tina_mercado",
     "char.rita_haines",
     "char.mi_sook_baek",
-    "char.nick_varelas"
+    "char.nick_varelas",
+    "char.lonnie_gage"
   ],
   "archetypes": [
     "npc.strip_worker"

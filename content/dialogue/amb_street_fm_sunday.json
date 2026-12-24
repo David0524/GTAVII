@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_fm_sunday",
+  "context": "Two window shoppers with the avenue to themselves.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "cheerful",
+      "text": "I like it closed. Nobody asks if they can help me.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "dry",
+      "text": "Nobody can, dear.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

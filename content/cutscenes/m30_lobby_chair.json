@@ -153,9 +153,10 @@
       "beats": [
         "Branch: sell"
       ],
-      "durationSec": 8.4,
+      "durationSec": 12.600000000000001,
       "dialogue": [
         "dlg.m30_odessa#l_sell",
+        "dlg.m30_odessa#l_sellk",
         "dlg.m30_odessa#l_sell2"
       ],
       "showIf": {
@@ -330,6 +331,10 @@
     "dlg.m30_odessa#l2l": [
       "It's Friday.",
       "Did you find a longer word than 'sorry'?"
+    ],
+    "dlg.m30_odessa#l_sellk": [
+      "Your friend promised us forever. How long",
+      "is that, in your trade?"
     ]
   },
   "shootingNote": "Shooting script (narrative): cutOn, performance (face, eyes, body, lipSync) and pre-broken subtitles (at most 42 chars and 2 lines per card; a line over 84 chars becomes two cards: lines 1-2, then 3-4). RDR2 tempo: hold 0.6-1.2 s after a line; one breath shot per scene."

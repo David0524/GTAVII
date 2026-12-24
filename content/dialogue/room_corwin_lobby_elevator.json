@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_corwin_lobby_elevator",
+  "context": "Two residents in the lobby chairs, watching the elevator dial.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "dry",
+      "text": "It's been on six since the news.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "patient",
+      "text": "It likes six. There's a breeze on six.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { decodeChannel, encodeChannel } from '../src/render/gi/codec';
+import { groundAt, groundCode, groundOf, packGround, unpackGround, fromDiff, toDiff, encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
+import { adaptStops, atlasOf, relight, sampleAtlas, spread, writeGround, type GiLight, type GiRecords } from '../src/render/gi/relight';
+import { buildBvh, Tracer } from '../tools/gi/bvh';
+import { makeTable, surfelLookup } from '../tools/gi/surfels';
+
+const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI4', block: 't', seed: 1, date: '1974-06-21', sunKeys: keys, grids: [{ origin: [0, 0, 0], cell: [1, 1, 1], dims: [5, 3, 6] }, { origin: [0, 3, 0], cell: [4, 4, 4], dims: [2, 2, 2] }], layers: [{ name: 'skyB', peak: 0.2 }, { name: 'sun0', peak: 0.4 }, { name: 'sun1', peak: 0.4 }, { name: 'lamps', peak: 1 }] });
+/** every probe the same: open sky from above (a = b.y = 0.5), sun0 bounce from below, sun1 from +x */
+function flat(h: GiHeader, seen = 1): GiRecords {
+  return h.grids.map((g) => {
+    const n = probeCount(g), sky = new Uint8Array(n * SKY_BYTES), layers = h.layers.map(() => new Uint8Array(n * LAYER_BYTES));
+    for (let p = 0; p < n; p++) { encodeSky(0.5, 0, 0.5, 0, sky, p * SKY_BYTES); encodeLayer([0.2, 0.1, 0.05], 0, [0, -0.11, 0], 0, 0.4, layers[1], p * LAYER_BYTES); encodeLayer([0.1, 0.1, 0.1], 0, [0.1, 0, 0], 0, 0.4, layers[2], p * LAYER_BYTES); }
+    return { mask: packBits(new Uint8Array(n).fill(seen)), sky, layers };
+  });
+}
+const L = (o: Partial<GiLight> = {}): GiLight => ({ sky: [1, 1.2, 1.5], fill: [1, 1.2, 1.5], ground: [0.5, 0.4, 0.3], sun: [0, 0, 0], minutes: 600, lamps: 0, ...o });
+const lit = (h: GiHeader, r: GiRecords, l: GiLight) => { const at = atlasOf(h.grids), t = new Uint8Array(at.width * at.height * at.depth * 4); relight(h, r, at, l, t); return (level: number, p: number[], n: number[]) => sampleAtlas(h, at, t, level, p, n); };
+const near = (a: number, b: number, tol: number, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} ${a} vs ${b}`);
+
+test('an open level surface gets exactly the sky fill it had from the hemisphere light, a soffit gets none', () => {
+  const f = lit(H(), flat(H()), L());
+  for (const level of [0, 1]) { const up = f(level, [2.3, 1, 3.1], [0, 1, 0]); [1, 1.2, 1.5].forEach((v, c) => near(up[c], v, v * 0.04)); assert.ok(f(level, [2, 1, 3], [0, -1, 0])[1] < 0.02); }
+});
+test('sun bounce follows the keyframes: the first alone, then half and half', () => {
+  const h = H(), a = lit(h, flat(h), L({ sky: [0, 0, 0], sun: [3, 3, 3] }))(0, [2, 1, 2], [0, -1, 0]), b = lit(h, flat(h), L({ sky: [0, 0, 0], sun: [3, 3, 3], minutes: 750 }))(0, [2, 1, 2], [1, 0, 0]);
+  near(a[0], 3 * 0.2 * (1 + 0.11 / (0.2 * 0.2126 + 0.1 * 0.7152 + 0.05 * 0.0722)), 0.08); near(b[1], 1.5 * 0.1 + 1.5 * 0.2, 0.03);
+  assert.deepEqual(sunBlend([1, 2, 4], 3), { i: 1, j: 2, t: 0.5 }); assert.deepEqual(sunBlend([1, 2, 4], 9), { i: 2, j: 2, t: 0 });
+});
+test('probes shut inside buildings keep the hemisphere fill, so people indoors are lit as before', () => {
+  const h = H(), f = lit(h, flat(h, 0), L({ sun: [3, 3, 3] })), up = f(0, [2, 1, 2], [0, 1, 0]), down = f(0, [2, 1, 2], [0, -1, 0]);
+  near(up[0], 1, 0.05); near(down[0], 0.5, 0.05); near(down[2], 0.3, 0.05);
+});
+test('night light keeps fine steps: levels 100x under noon still come back within 5%', () => {
+  const f = lit(H(), flat(H()), L({ sky: [0.02, 0.02, 0.02] })); near(f(0, [2.5, 1.5, 2.5], [0, 1, 0])[1], 0.02, 0.001);
+});
+test('the night sky fill fades with height and leaves the street alone; the lamps do not fade', () => {
+  const h = H(); h.grids[1] = { origin: [0, 0, 0], cell: [4, 20, 4], dims: [2, 5, 2] };
+  const f = lit(h, flat(h), L({ skyFade: 0.9 })), up = (y: number) => f(1, [2, y, 2], [0, 1, 0])[1];
+  near(up(0), 1.2, 0.05); near(up(80), 0.12, 0.01); assert.ok(up(40) < up(20) && up(20) < up(0));
+});
+test('codec: smooth light survives, unreachable probes cost nothing and do no harm, big jumps use the escape', () => {
+  const d = [9, 5, 11], n = 9 * 5 * 11, v = new Uint8Array(n); for (let p = 0; p < n; p++) v[p] = p % 9 > 6 ? 250 : 60 + (p % 9) * 6;
+  const e = encodeChannel(d, (p) => (p % 9 === 8 ? NaN : v[p]), 0.5), out = new Uint8Array(n * 2), end = decodeChannel(d, e, 0, 0.5, out, 2, 1);
+  assert.equal(end, e.length); for (let p = 0; p < n; p++) if (p % 9 !== 8) near(out[p * 2 + 1], v[p], 5, `probe ${p}`);
+});
+test('bvh finds the same nearest hit as testing every triangle', () => {
+  let s = 7; const r = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return s / 4294967296; }, n = 400, P = new Float32Array(n * 9).map((_, i) => (i % 9 < 3 ? 0 : (r() - 0.5) * 2)), I = new Uint32Array(n * 3).map((_, i) => i);
+  for (let t = 0; t < n; t++) { const c = [r() * 10, r() * 10, r() * 10]; for (let k = 0; k < 9; k++) P[t * 9 + k] += c[k % 3]; }
+  const all = new Tracer(buildBvh(P, I)), one = Array.from({ length: n }, (_, t) => new Tracer(buildBvh(P.subarray(t * 9, t * 9 + 9), new Uint32Array([0, 1, 2]))));
+  for (let k = 0; k < 200; k++) {
+    const o = [r() * 10, r() * 10, r() * 10], a = r() * 6.28, y = r() * 2 - 1, q = Math.sqrt(1 - y * y), D = [q * Math.cos(a), y, q * Math.sin(a)]; let best = Infinity, id = -1;
+    one.forEach((x, t) => { if (x.closest(o[0], o[1], o[2], D[0], D[1], D[2]) >= 0 && x.t < best) { best = x.t; id = t; } });
+    assert.equal(all.closest(o[0], o[1], o[2], D[0], D[1], D[2]), id);
+  }
+});
+test('surfels: both sides of a wall on a cell border are different cells, one side is always the same one', () => {
+  const t = makeTable(8, [-10, 10, -10, 10, 14]), a = surfelLookup(t, 2, 1.5, 0.5, 1, 0, 0, false, 0), b = surfelLookup(t, 2, 1.5, 0.5, -1, 0, 0, false, 1);
+  assert.equal(a, 0); assert.equal(b, 1); for (const e of [-1e-5, 1e-5]) assert.equal(surfelLookup(t, 2 + e, 1.5, 0.5, 1, 0, 0, false), 0); assert.equal(surfelLookup(t, 7, 1.5, 0.5, 1, 0, 0, false), -4);
+});
+test('the light node adds no varying: garments sit at the WebGPU limit of 16 fragment inputs', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../src/render/gi/BakedLight.ts', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+  for (const bad of ['normalWorldGeometry', 'attribute(', 'varying', 'uv(']) assert.ok(!src.includes(bad), `BakedLight.ts uses ${bad}`);
+  assert.ok(!/positionWorld/.test(src.slice(src.indexOf('  irradiance()'), src.indexOf('  private now()'))), 'the light reads position from positionView');
+});
+test('eye adaptation: nothing in the open, never more than a stop in the dark', () => {
+  const h = H(), at = atlasOf(h.grids), go = (r: GiRecords) => { const t = new Uint8Array(at.width * at.height * at.depth * 4), l = L(); relight(h, r, at, l, t); return adaptStops(h, at, t, r.map((x) => x.mask), [[2, 1, 2]], l); };
+  assert.equal(go(flat(h)), 0);
+  const dark = flat(h); for (const g of dark) for (let i = 0; i < g.sky.length; i += 4) g.sky[i] = 8; assert.equal(go(dark), 1);
+  const half = flat(h); for (const g of half) for (let i = 0; i < g.sky.length; i += 4) g.sky[i] = 75; const e = go(half); assert.ok(e > 0.3 && e < 1, String(e));
+  // a view that runs into a building stops at the wall: the bright indoor fill behind it does not count as open street
+  const m = dark.map((x) => ({ ...x, mask: x.mask.slice() })), q = (3 * 3 + 1) * 5 + 4; m[0].mask[q >> 3] &= ~(1 << (q & 7));
+  const l = L({ fill: [9, 9, 9], ground: [9, 9, 9] }), t = new Uint8Array(at.width * at.height * at.depth * 4); relight(h, m, at, l, t); assert.equal(adaptStops(h, at, t, m.map((x) => x.mask), [[1, 1, 1], [4, 1, 3]], l), 1);
+  assert.equal(adaptStops(h, at, t, m.map((x) => x.mask), [[1, 1, 1], [4, 1, 3]], l, 1.6), 1.6);
+});
+test('contact shade: a turned car covers its own outline, far movers are left out, count follows', async () => {
+  const T = await import('three/webgpu'), { ContactShade } = await import('../src/render/gi/ContactShade'), c = new ContactShade(), cam = new T.PerspectiveCamera(), m = new T.Matrix4();
+  c.begin(cam); c.car({ x: 3, y: 0, z: -5, yaw: Math.PI / 2 }, 5.4, 2); c.person({ x: 1, y: 0, z: 2 }); c.person({ x: 90, y: 0, z: 0 }); c.end();
+  assert.equal(c.mesh.count, 2); c.mesh.getMatrixAt(0, m); const nose = new T.Vector3(0, 0, -1).applyMatrix4(m), want = new T.Vector3(0, 0, -(2.7 + 0.35)).applyAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2);
+  near(nose.x - 3, want.x, 1e-4); near(nose.z + 5, want.z, 1e-4); c.begin(cam); c.end(); assert.equal(c.mesh.visible, false);
+});
+test('the coarse boot light spreads over the fine texture: same level, shut-in probes left out, fine masks', () => {
+  const c = H(), f: GiHeader = { ...c, grids: [{ origin: [-0.25, 0, -0.25], cell: [0.5, 0.5, 0.5], dims: [9, 5, 11] }, { origin: [0, 3, 0], cell: [2, 2, 2], dims: [3, 3, 3] }] };
+  const r = flat(c), ac = atlasOf(c.grids), af = atlasOf(f.grids), t = new Uint8Array(ac.width * ac.height * ac.depth * 4), o = new Uint8Array(af.width * af.height * af.depth * 4);
+  r[0].mask[0] &= ~2; // probe 1 is inside a wall, and lit wrongly
+  const l = L({ fill: [90, 90, 90], ground: [90, 90, 90] }); relight(c, r, ac, l, t); const m = spread(c.grids, ac, t, r.map((x) => x.mask), f.grids, af, o);
+  for (const p of [[0.9, 0.3, 0.2], [2.2, 1.4, 3.1], [3.9, 1.9, 4.6]]) { const up = sampleAtlas(f, af, o, 0, p, [0, 1, 0]); [1, 1.2, 1.5].forEach((v, e) => near(up[e], v, v * 0.06, `at ${p}`)); }
+  assert.equal(m[0].length, Math.ceil((9 * 5 * 11) / 8)); assert.ok(m[0][0] & 1);
+});
+test('red and blue stored against green come back exactly, for any lamp colour; rounding green keeps the hue', () => {
+  const u = new Uint8Array([255, 190, 114, 1, 2, 3, 20, 24, 22, 4, 5, 6]), v = fromDiff(toDiff(u.slice())); assert.deepEqual([...v], [...u]);
+  const d = toDiff(u.slice()); d[7] += 2; const w = fromDiff(d); assert.deepEqual([w[6] - w[7], w[8] - w[7]], [-4, -2]);
+});
+test('grids stand on the ground: heights survive the file to 1/16 m, the texture row matches the CPU lookup, slopes included', () => {
+  const g = H().grids[0], at = atlasOf(H().grids), code = new Uint8Array(g.dims[0] * g.dims[2]).map((_, i) => groundCode(-10.9 + (i % 5) * 0.7 + Math.floor(i / 5) * 3));
+  assert.deepEqual(unpackGround(packGround(code)), code); near(groundOf(groundCode(11.97)), 11.97, 0.0626); near(groundOf(groundCode(-10.9)), -10.9, 0.0626);
+  near(groundAt(g, code, 2.5, 3), (groundOf(code[17]) + groundOf(code[18])) / 2, 1e-6);
+  const t = new Uint8Array(at.width * at.height * at.depth * 4); writeGround(g, at, code, t);
+  for (const [i, k] of [[0, 0], [4, 5], [2, 3]]) assert.equal(t[((k * at.height + at.ground) * at.width + i) * 4], code[k * 5 + i]);
+  assert.ok(at.ground >= 3 * g.dims[1], 'the row is clear of the light');
+});
+test('relight reports the sun share a cloud can take: none at night, all of it with the sky off, in between by day', () => {
+  const h = H(), at = atlasOf(h.grids), go = (o: Partial<GiLight>) => relight(h, flat(h), at, L(o), new Uint8Array(at.width * at.height * at.depth * 4));
+  assert.equal(go({}), 0); near(go({ sky: [0, 0, 0], sun: [3, 3, 3] }), 1, 1e-6); near(go({ sun: [3, 3, 3] }), 0.3 / (0.6 + 0.3), 0.02);
+});

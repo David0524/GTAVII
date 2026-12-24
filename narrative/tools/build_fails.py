@@ -95,7 +95,7 @@ R t dry: Five a.m. Empty avenue. No excuses but the coffee.
 five_am o2d
 F npc.carrier_muscle flat: Moretti pays us now. You can keep the carnation.
 F npc.carrier_muscle bored: He bled on the peonies. That's extra.
-R t cold: That's the old man's envelope. It's got his thumbprints all over it.
+R t cold: That's Mrs. Moretti's cash box. Put it down and mind the fronds.
 tax_day o4
 F char.lonnie_gage smooth: An arcade, Del? You play pinball now?
 F d vexed: He was on me like cheap perfume.
@@ -160,10 +160,6 @@ carbon_copy o9
 F npc.night_watchman apologetic: Sorry, pal. It's this or the unemployment line.
 F npc.lisle_driver cold: Mr. Lisle keeps copies too. Of people.
 R t dry: Freight stairs. Why's it always freight stairs?
-shoebox o6
-F d breathless: Dark as a landlord's heart, and I still got seen.
-F char.jimmy_brannock flat: I can hear your heels, sweetheart.
-R d focused: Shoes off. Hand on the wall. Count the doors.
 shoebox o7
 F char.jimmy_brannock flat: All those fifties. That's what you were worth.
 F char.jimmy_brannock tired: Should've paid the fifty, sweetheart.
@@ -187,7 +183,7 @@ R t cold: There's old people asleep in that building. Get up, Arce.
 fire_watch o8c
 F t winded: Over the wall and gone. He's done this roof before.
 F npc.hired_firebug winded: You run like a building inspector!
-R t focused: Tar roofs, July heat. He'll slip before I quit.
+R t focused: Tar roofs, August heat. He'll slip before I quit.
 exposure o7b
 F npc.plainclothes cold: Locker's empty, miss. So's your luck.
 F npc.plainclothes flat: Tell the lieutenant it's handled.
@@ -206,8 +202,8 @@ F npc.lisle_driver cold: Mr. Lisle will be so relieved.
 R t grim: Every name in this city's in that book. It's not leaving with them.
 lease o2b
 F char.lonnie_gage smooth: Everybody works for somebody, Del. Even now.
-F npc.lonnie_crew bored: She had a lease and everything.
-R d cold: My name's on this door, Lonnie. You're trespassing.
+F char.lonnie_gage smooth: You could've had a partner, Del. Look at you.
+R d cold: That's going to be my door, Lonnie. You're blocking it.
 labor_day o4
 F npc.plainclothes flat: Holiday weekend. Nobody'll miss you till Tuesday.
 F npc.lisle_driver cold: The bag, please. No hurry now.
@@ -275,6 +271,12 @@ R npc.librarian mortified: He's resting by the hydrant. Please hurry. Gently.
 side_passage_shops o3
 F t disgusted: Beaten by rats. I'm not telling Ma. I'm not telling anybody.
 R t grim: Same rats. I think that one remembers me.
+side_october_envelope o2
+F char.rita_haines amused: That's the ceiling, sugar. We're lower.
+R char.claudette_bijou patient: Everybody sit back down. She wants it right.
+side_october_envelope o2n
+F char.claudette_bijou dry: You got my elbow, Delphine. It's a good elbow.
+R char.rita_haines warm: Squeeze in, ladies. The bar can wait.
 side_photo_night_desk o3
 F npc.beat_cop flat: Tape's up, lady. Show's over. Buy a paper.
 R npc.ticker_editor barking: The other paper's car is on Seventh! Beat 'em!

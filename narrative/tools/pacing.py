@@ -22,7 +22,7 @@ MID = {  # (mission, objective): (atProgress, where)
  ("tax_day", "o4"): (0.5, "W 42nd St & 8th Ave"), ("tax_day", "o6"): (0.5, "8th Ave & W 40th St"),
  ("independence_day", "o6"): (0.5, "8th Ave & W 38th St"),
  ("fire_watch", "o8"): (0.5, "W 31st St & Broadway"),
- ("contact_sheet", "o3"): (0.5, "5th Ave & W 36th St"), ("contact_sheet", "o6"): (0.5, "W 36th St & 6th Ave"),
+ ("contact_sheet", "o3"): (0.5, "5th Ave & W 36th St"), ("contact_sheet", "o6"): (0.5, "W 34th St & 6th Ave"),
  ("contact_sheet", "o8"): (0.5, "W 33rd St & 7th Ave"),
  ("shoebox", "o9"): (0.5, "W 26th St & 7th Ave"),
  ("hack", "o6b"): (0.5, "8th Ave & W 38th St"),
@@ -40,14 +40,14 @@ CHECKPOINTS = {"surcharge": ["o4", "o5b"], "contact_sheet": ["o4", "o7", "o8"], 
 CURVE = {
  ("the_address", "o6b"): {"getaway": {"startHeat": 2, "pursuers": "Lonnie's crew, four of them: on foot with bottles and a nightstick, then in a car",
     "note": "Act 3 variety and curve (audit): the crowd brawl is traded for a harder getaway. Delroy drives, Delphine fights off the door."}},
- ("shoebox", "o6"): {"breakDistanceM": 90},
  ("shoebox", "o7"): {"weapons": ["item.nightstick"], "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only)."},
- ("exposure", "o7b"): {"targets": [{"archetype": "npc.plainclothes", "count": 5}], "weapons": ["item.revolver_service"], "durationSec": 75},
- ("lease", "o2b"): {"targets": [{"character": "char.lonnie_gage"}, {"archetype": "npc.lonnie_crew", "count": 2}],
-    "text": "Fight off Lonnie and his two men", "note": "His last try is his biggest (Act 3 curve). Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
- ("flip", "o5b"): {"targets": [{"archetype": "npc.carrier_muscle", "count": 6}]},
- ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: they heard the shooting", "note": "Act 3 curve: the drive home is a getaway."}},
- ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 6}], "waves": [3, 3]},
+ ("exposure", "o7b"): {"waves": [1, 1, 1, 1], "targets": [{"archetype": "npc.plainclothes", "count": 4}], "weapons": ["item.revolver_service"], "durationSec": 75},
+ ("lease", "o2b"): {"targets": [{"character": "char.lonnie_gage"}],
+    "text": "Fight Lonnie. His men went home.", "note": "The surprise (24 Dec): the player expects three; the club walks up in o2a and his two men leave. Lonnie alone. Nonlethal is allowed. Cops among the targets are ordinary killable police (heat only)."},
+ ("flip", "o5b"): {"mode": "melee", "waves": [2, 1], "targets": [{"archetype": "npc.carrier_muscle", "count": 3}]},
+ ("flip", "o6"): {"getaway": {"startHeat": 2, "pursuers": "radio cars: somebody called in the fight", "note": "Act 3 curve: the drive home is a getaway."}},
+ ("labor_day", "o4"): {"waves": [1, 1, 1, 1], "targets": [{"archetype": "npc.plainclothes", "count": 3}, {"archetype": "npc.lisle_driver", "count": 1}]},
+ ("the_march", "o2b"): {"targets": [{"archetype": "npc.prentiss_mover", "count": 3}], "waves": [2, 1]},
  ("the_car", "o3"): {"timeLimitSec": 150, "timerNote": "Mayhew's engine is running. Reach the car before he pulls away (Act 3 curve: one tight window)."},
 }
 
@@ -130,15 +130,14 @@ def apply_one(m):
         o.pop("requireNoHeat", None)
         o["getaway"] = {"startHeat": 0, "pursuers": "Lonnie's crew in a two-tone Valmonde", "note":
                         "Act 2 variety (audit): the arcade brawl is traded for a getaway with the club's money. Lose them, then the boiler room."}
-        o["text"] = "Getaway: the money to the Arden"
+        o["text"] = "Lose any tail. Money to the Arden"
     if k == "the_address":
         o = _o(m, "o6b")
         if o.get("type") == "combat":
             o.clear()
-            o.update(id="o6b", type="goto", to="W 39th St & 8th Ave", radius=20, passenger="char.tina_mercado",
-                     vehicle="vehicle_role.cab", text="Getaway: drive Tina to 39th & Eighth",
-                     getaway={"startHeat": 1, "pursuers": "Lonnie's crew, on foot then in a car",
-                              "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Delroy drives, Delphine fights off the door."})
+            o.update(id="o6b", type="escort", who="char.tina_mercado", pace="match", waitRadius=10, to="W 39th St & 8th Ave", radius=20, text="Lose any tail. Tina to 39th & Eighth",
+                     getaway={"startHeat": 1, "pursuers": "Lonnie's crew, on foot",
+                              "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Tina walks beside Delphine; no cab is needed."})
             if "vehicle_role.cab" not in m["vehicles"]: m["vehicles"].append("vehicle_role.cab")
     if k == "contact_sheet":
         o = _o(m, "o8")

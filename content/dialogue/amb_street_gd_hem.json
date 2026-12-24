@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_gd_hem",
+  "context": "Two operators eating from paper bags on a loading dock.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "gleeful",
+      "text": "Skirts are down again. That's four more inches of work. God bless Paris.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "dry",
+      "text": "Four more inches, same piece rate. Paris can hem it.",
+      "voice": "woman",
+      "age": "young",
+      "part": "b"
+    }
+  ]
+}

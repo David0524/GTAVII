@@ -65,7 +65,7 @@
       "id": "l_forgive",
       "speaker": "char.delphine_moore",
       "emotion": "quiet",
-      "text": "Come here. Rule one still stands. Count everything. Including friends.",
+      "text": "Come here. Rule two still stands. Count everything. Including friends.",
       "goto": "l_end"
     },
     {

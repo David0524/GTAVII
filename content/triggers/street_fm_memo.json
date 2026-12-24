@@ -1,0 +1,30 @@
+{
+  "id": "trigger.street_fm_memo",
+  "volume": {
+    "at": "Madison Ave & E 40th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "12:00",
+      "14:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_fm_memo",
+      "at": "Madison Ave & E 40th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ function fakeChar(log: string[], id: string) {
   const object = new THREE.Group();
   return {
     object, disposed: false,
-    setLocomotion() {}, setAim() {}, setDowned() {}, update() {}, draw: async () => {}, holster: async () => {}, melee: async () => {},
+    setLocomotion() {}, setAim() {}, setCarried() {}, holdClub() {}, setGuard() {}, setDowned() {}, update() {}, draw: async () => {}, holster: async () => {}, melee: async () => {},
     dispose() { this.disposed = true; log.push(`dispose ${id}`); object.removeFromParent(); },
   };
 }

@@ -53,7 +53,7 @@ trucking and real-estate rackets have lost their referee. **Teodoro "Teddy" Arce
 proceeding for petty "grass-eating" (free meals and a Christmas envelope) and
 resigned rather than testify against his partner, who testified against everyone
 else and kept his badge. Now Teddy works nights behind the bulletproof glass of the
-**Hotel Corwin** (invented), a 14-storey single-room-occupancy hotel on West 31st
+**Hotel Corwin** (invented), an 11-story single-room-occupancy hotel on West 31st
 Street. It's the only job he could get, and it comes with a room. Over one summer a
 quiet syndicate rebuilds the pad in a legal-looking form. Payoffs go in as "legal
 fees", "trucking surcharges" and "relocation bonuses", and vacated SRO hotels come
@@ -197,7 +197,7 @@ solstice, and sunset is around 20:30. Teddy stands at the north prow of the Flat
 facing up Broadway. He's been asked to meet someone there "where you used to stand
 your post". The first mission is a **walk-and-talk north up Broadway from 23rd to
 Herald Square** as the streetlights come on. It establishes the wholesale strip, the
-flower and fur blocks to the west, the Empire State lit ahead, the welfare hotels,
+flower and fur blocks to the west, the Empire State ahead (floodlights off until July 4, windows lit), the welfare hotels,
 and finally the Corwin. The person who asked him there is Mayhew. He has an offer.
 
 ---

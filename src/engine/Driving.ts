@@ -219,7 +219,7 @@ export class Driving {
    * A car that belongs to a scene (gameplay, M25 "Get in the car"): parked at the free kerb place nearest (x, z), or exactly there with `yaw`. It is
    * nobody's to take and stays till `sceneCarGone`. Who sits in it: `scenePose`; the player: `ride` and `getOut`.
    */
-  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number } = {}): string | null { return this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); }
+  sceneCar(id: string, vclass: string, x: number, z: number, o: { model?: string; yaw?: number; paint?: number } = {}): string | null { const v = this.placeRole(SCENE + id, vclass, x, z, o.model, o.yaw); if (v && o.paint !== undefined) this.roleCars.get(SCENE + id)?.v.respray(o.paint); return v; }
   sceneCarGone(id: string) { if (this.riding(id)) this.getOut(); this.releaseRole(SCENE + id); }
   private isScene(o: Owned) { return !!this.roleOf.get(o)?.startsWith(SCENE); }
   /** a seat of a scene car, in the world (Character.setSeat with the hip point); null: no such car */
@@ -451,6 +451,8 @@ export class Driving {
     v.on('destroyed', () => this.emit('destroyed', { vehicleId: v.id }));
   }
 
+  /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
+  talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
   private chase(dt: number, cam: THREE.PerspectiveCamera, v = this.car!.v) {
     const p = v.object.position;
     this.fwd.set(0, 0, -1).applyQuaternion(v.object.quaternion); this.fwd.y = 0; this.fwd.normalize();
@@ -461,7 +463,8 @@ export class Driving {
     const hit = this.d.physics.ray(p.x, roofY, p.z, dx / L, dy / L, dz / L, L, v.body.collider(0) as RAPIER.Collider);
     if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
     const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + 1.1;
-    const k = this.camInit ? 1 - Math.exp(-dt * 6) : 1;
+    if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
+    const k = this.camInit ? 1 - Math.exp(-dt * (this.talk ? 3 : 6)) : 1;
     this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9) : 1); this.camInit = true;
     cam.position.copy(this.camPos); cam.lookAt(this.camLook);
   }

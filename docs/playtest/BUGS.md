@@ -19,6 +19,8 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B16 | **A quick tap of Tab, the weapon wheel, opens the map**, and after a longer hold the mouse no longer turns the view until you click | short taps 2/2, long hold: map 0/1, mouse left free 1/1 | UI, engine (input) | patched `833418cf`, seen fixed: 5 taps from 0.15 to 1.2 s, never the map, the mouse still turns the view |
 | B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
 | B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | open |
+| B22 | **The camera leaves the room he is in, and stands inside newsstands.** Shop windows and the 77 sidewalk newsstands had no colliders; he could walk through a newsstand too | same spot in an office lobby: outside in 6/6 looks; rays through both Flatiron newsstands hit nothing | engine (camera), interiors | patched, one commit on integration + set 5; lobby 0/6, candy store 0/6, newsstand 0/24 and solid from four sides |
+| B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | open |
 | B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
 | B02 | An Xbox pad gets PlayStation symbols (✕ ○ OPTIONS, L1/R1) | 1/1 run, and certain from the code | engine (input) | patched, seen fixed |
@@ -33,13 +35,11 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - "Press E to talk." and "E Take cover" show while driving. UI, gameplay.
 - Mayhew follows the stolen car on foot during Mission 1 and does not get in. `img/P_drive_companion_on_foot.jpg`. Gameplay.
 - A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
-- Inside the cigar store in the Flatiron the camera stays out on the sidewalk and looks at him through the window (2 games). `img/P_camera_outside_shop.jpg`. Engine (camera). (An earlier note here said Mayhew walked through the glass; that was wrong, both men were inside.)
 - Running into people on foot goes out on the radio as "a reckless driver", with the player's description. Gameplay.
 - The cigar store in the Flatiron has a clerk and a counter but nothing to buy; the nearest of the 21 working shops is about 730 m from the start. Interiors, gameplay.
 - A save made at the wheel comes back on foot in the middle of the road, the car gone (1 try; money, health, place and time right). Engine, gameplay.
 - "Go in" at a street-point shop is a menu read while standing in the traffic; there is no room to walk into. Interiors.
 - Buying a second meal at full health for the moment takes the money and heals nothing. Gameplay.
-- The camera ends up inside the newsstand by the Flatiron (2 games). `img/P_camera_in_newsstand.jpg`. Engine (camera).
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
 
 - Gridlock at Fifth Ave and 23rd St: a bus, a wagon and a van stand in the crossing from about 8:56 to at least 9:12 PM on the clock (checked by vehicle id from 9:08), the player standing still at the curb. `img/P_gridlock_910.jpg`. Sim.
@@ -57,6 +57,9 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - Another tab in front pauses the game and the clock stops; the paused map lays itself out again at 520x900, 1600x500 and 640x360 (1 run). Good, nothing to fix. Resizing during play is right too, at 520x900, 1600x500 and back (`img/P_resize_in_play.jpg`).
 - Rain, looked at with a save changed by hand to rain (integration `374d4226`, a build for pictures only, WebGL2 Medium, 9:11 PM): rain at 0.65 and 12,000 drops drawn, yet none can be seen in a 960x540 picture; the sky stays clear and purple; nobody has an umbrella or hurries. 1 run. Weather, sim.
 - Sound: street and footsteps have signal while playing, and pausing suspends the sound. Nothing can be heard on this machine: the output has a guard that mutes it when frames come too slowly. Mute and the volume sliders are not tested.
+- One hour without a reload (`98796cbf`, WebGL2 Low, about 2 km on foot, 8:30 PM to 2:26 AM): no crash, no card, no error that repeats. Memory (JS heap) averaged 394 MB in the first ten minutes and 468 in the last; the lowest value of each stretch went from 369 to 441. It rose with new streets and did not run away; whether it goes on rising after the hour is not known. The longest frames stayed about 1.5 to 1.9 times the usual one all the way through. PERF.
+- After midnight in Mission 1 the clock says "2:26 AM FRI JUN 21" again: the story holds the date until the mission is done. Mayhew follows him 2 km through the night and never says a word about it. Narrative, gameplay.
+- "Phone 10¢" shows through the wall while he stands in the candy store. UI, gameplay.
 - Gauze used at full health is gone for nothing. Gameplay.
 
 ## Says it, does it
@@ -76,6 +79,8 @@ Every item he carries in Mission 1, every button pressed with the mouse (build: 
 From the data, not tried in play: cruller, ham on a roll, candy bar, chewing gum, cigar, wine and rye are sold but are plain objects that cannot be eaten or drunk. Aspirin ("steadies aim"), cigarettes, ice and the newspaper are used up for no effect by gameplay's `use()`; the patch gives them no "Use it" button.
 
 ## Steps
+- **B22** Office lobby 40 m up the block from the Flatiron: go in, stand by the window left of the door, look into the room. `img/P_camera_lobby_before_after.jpg`. Tests in `tests/cameraGlass.test.ts`.
+- **B23** From the start go to the prow of the Flatiron (door at x -3.5, z -12.6) and walk in.
 - **B21** Continue in Mission 2, ride to 11, lose the fight, Carry on, hold W. `respawnAt` in `main.ts` moved him before the street there had its colliders; a load already waits for them, now this does too. The mid-mission retry (`retryCheckpoint` in `main.ts`) has the same gap in the code; not seen in play.
 - **B19** Continue in Mission 2 at "Go into Hotel Corwin, 11th floor", stand at the elevator, E, 11, touch nothing. `Elevators.ts` moved him when the ride began; now 0.4 s before it ends. Test in `tests/elevators.test.ts`.
 - **B18** Outside Tenth Avenue Hospital hold E at one man until he swings, do not fight back, Carry on. A brawl ends at 25 m, and the hospital was nearer. `img/B18_hospital_again.jpg`.

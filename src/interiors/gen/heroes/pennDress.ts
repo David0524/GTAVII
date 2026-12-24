@@ -129,12 +129,13 @@ export function dressPenn(k: Kit, g: PennGeom) {
   litterAt(k, bx - 5, bz + 2.2, bx + 5, bz + 8.6, yC, 0.16);
   // concrete planters at the ends of the waiting rows, a fern in each (CC0 scanned crown on Medium+, procedural on Low)
   k.at(yC, () => { for (const sx of [-6, 6]) for (const dz of [3.0, 7.4]) { const px = bx + sx, pz = bz + dz; k.box(px - 0.6, 0, pz - 0.6, px + 0.6, 0.5, pz + 0.6, tint(M.concrete, '#8a847a'), { collide: 'cover' }); k.box(px - 0.66, 0.5, pz - 0.66, px + 0.66, 0.56, pz + 0.66, tint(M.concrete, '#9a948a'), { occlude: false }); CV.pottedPalm(k, px, pz, tint(M.concrete, '#6a645a'), 1.7); } });
-  for (let q = 0; q < lowN(k, 3); q++) { const sx = k.wr.pick([-1, 1]), row = k.wr.int(0, 2); paperLitter(k, bx + sx * 3.0 + k.wr.range(0.3, 2.9), yC + 0.47, bz + 3.0 + row * 2.2 + k.wr.range(-0.08, 0.08)); }   // on the bench seats (random spots floated off them)
+  for (let q = 0; q < lowN(k, 3); q++) { const sx = k.wr.pick([-1, 1]), row = k.wr.int(0, 2); paperLitter(k, bx + sx * 3.0 + k.wr.range(0.3, 2.9), yC + (row ? 0 : 0.47), bz + 3.0 + row * 2.2 + k.wr.range(-0.08, 0.08)); }   // on the bench seats (random spots floated off them)
   // benches facing the track gates, between the stair heads (people wait for the track call here)
   k.at(yC, () => {
     for (const cx of [mx0 + 11, mx0 + 19]) for (let row = 0; row < 2; row++) {   // clear of the column row at mz1 - 9
-      const z = mz1 - 9.2 - row * 2.2; P.bench(k, { x: cx, z, yaw: Math.PI }, 3.0, tint(M.wood, '#6a5038'));
-      k.benchSlots('traveler', { x: cx, z, yaw: Math.PI }, 3.0, { prio: row ? 3 : 2 });   // m09: waiting for the track call
+      const z = mz1 - 9.2 - row * 2.2;
+      if (row) luggageSits(k, cx - 1.5, z, 7 + Math.round(cx));   // photoreal pass: the second row is people on their cases
+      else { stationBench(k, { x: cx, z, yaw: Math.PI }, 3.0, tint(M.wood, '#6a5038')); k.benchSlots('traveler', { x: cx, z, yaw: Math.PI }, 3.0, { prio: 2 }); }   // m09: waiting for the track call
       if (r.chance(0.6)) luggage(k, cx + r.pick([-1.75, 1.75]), z);
     }
   });
@@ -191,7 +192,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
     k.box(Math.min(wx, wx + sg * 0.05), y + 0.95, z - 0.62, Math.max(wx, wx + sg * 0.05), y + 2.25, z + 0.62, tint(M.steel, '#2a2a28'), { occlude: false });
     k.box(Math.min(wx + sg * 0.05, wx + sg * 0.054), y + 0.98, z - 0.59, Math.max(wx + sg * 0.05, wx + sg * 0.054), y + 2.22, z + 0.59, tint(M.bulb, '#f4eedc', { e: 0.5 }), { occlude: false });
     k.artSlot('poster', wx + sg * 0.056, y + 1.6, z, 1.05, 1.15, sg, 0, undefined, r.pick(S.AMBIENT));
-    if (n % 2 === 0) k.at(y, () => P.trashCan(k, (n % 4 ? pass.x0 + 0.3 : pass.x1 - 0.3), z + 2.4));
+    if (n % 2 === 0) k.at(y, () => stationBin(k, (n % 4 ? pass.x0 + 0.3 : pass.x1 - 0.3), z + 2.4));
     litterAt(k, pass.x0 + 0.2, z - 4.5, pass.x0 + 1.2, z + 4.5, y, 0.18);
     litterAt(k, pass.x1 - 1.2, z - 4.5, pass.x1 - 0.2, z + 4.5, y, 0.18);
     litterAt(k, pass.x0 + 1.2, z - 4.5, pass.x1 - 1.2, z + 4.5, y, 0.03);
@@ -203,7 +204,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   // ------------------------------------------------ the IND platform and mezzanine
   k.use(g.plat);
   const { yp, px0, px1, isl0, isl1 } = g, sxm = (isl0 + isl1) / 2;
-  k.at(yp, () => { for (let x = px0 + 12; x < px1 - 4; x += 12) P.trashCan(k, x, sxm + 0.9); });
+  k.at(yp, () => { for (let x = px0 + 12; x < px1 - 4; x += 12) stationBin(k, x, sxm + 0.9); });
   litterAt(k, px0 + 1, isl0 + 0.35, px1 - 1, isl0 + 1.2, yp, 0.12);
   litterAt(k, px0 + 1, isl1 - 1.2, px1 - 1, isl1 - 0.35, yp, 0.12);
   litterAt(k, px0 + 1, isl0 + 1.2, px1 - 1, isl1 - 1.2, yp, 0.04);
@@ -213,7 +214,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   const [mx0b, mz0b, mx1b, mz1b] = g.mezBox;
   litterAt(k, mx0b + 0.3, mz0b + 0.3, mx1b - 0.3, mz1b - 0.3, yC, 0.05);
   litterAt(k, mx0b + 0.2, mz0b + 0.2, mx0b + 1.0, mz1b - 0.2, yC, 0.2);
-  k.at(yC, () => { P.trashCan(k, mx1b - 0.4, mz1b - 1.4); P.trashCan(k, mx0b + 0.4, mz0b + 2.0); });
+  k.at(yC, () => { stationBin(k, mx1b - 0.4, mz1b - 1.4); stationBin(k, mx0b + 0.4, mz0b + 2.0); });
   newspapers(k, mx0b + 1, mz0b + 1, mx1b - 1, mz1b - 1, yC, 3);
 
   // ------------------------------------------------ the 8th Ave vestibule: a rubber mat inside the doors, litter
@@ -241,7 +242,8 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
     k.quad([ax - px / 2, yC + ly, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: w / 2, wear: buffed ? 1 : 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] }); ly += 0.0004;
   };
   const [cx, cz] = g.conn;
-  for (const gx of g.gates) lane(cx, cz, gx, mz1 - 5.6, 3.0);
+  for (const gx of g.gates) { lane(cx, cz, gx, mz1 - 5.6, 3.0); lane(cx, cz, gx, mz1 - 5.6, 1.3); }   // photoreal pass: a darker worn core down each main run
+  lane(cx, cz, (pass.x0 + pass.x1) / 2, mz1 - 0.2, 1.6);
   lane(cx, cz, (pass.x0 + pass.x1) / 2, mz1 - 0.2, 3.6);
   lane(cx - 1.5, cz, cx + 12, cz + 2.2, 3.0);                                                   // toward the LIRR windows
   lane(cx + 4, mz0 + 2.05, mx1 - 6.5, mz0 + 2.05, 2.4);                                         // the queue strip at the windows
@@ -253,6 +255,10 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
   const [cxm, czm] = g.conn, px7 = (pass.x0 + pass.x1) / 2;
   for (const [ax, az, bx2, bz2, w] of [[cxm - 3, czm + 2.2, cxm + 3, czm + 2.6, 4.5], [px7 - 3, mz1 - 3.2, px7 + 3, mz1 - 3.6, 4.0], [cxm + 6, czm + 9, cxm + 13, czm + 11, 3.2]] as number[][]) lane(ax, az, bx2, bz2, w, true);
   lane(cxm, czm + 1, px7, mz1 - 1, 6.5); lane(cxm + 1, czm + 1, mx1 - 4, mz0 + 2.5, 5.0); lane(mx0 + 2, mz0 + 6, mx0 + 2, mz1 - 6, 3.0);
+  // photoreal pass (oversight: "darker grime in corners and along walls"): a grime strip hugging each wall of the hall, the
+  // corners doubled up where the mop never reaches
+  for (const [ax, az, bx2, bz2] of [[mx0 + 0.35, mz0 + 1, mx0 + 0.35, mz1 - 1], [mx1 - 0.35, mz0 + 1, mx1 - 0.35, mz1 - 1], [mx0 + 1, mz1 - 0.35, mx1 - 1, mz1 - 0.35], [mx0 + 1, mz0 + 0.35, mx1 - 1, mz0 + 0.35]] as number[][]) lane(ax, az, bx2, bz2, 0.9);
+  for (const [qx, qz] of [[mx0 + 0.8, mz0 + 0.8], [mx1 - 0.8, mz0 + 0.8], [mx0 + 0.8, mz1 - 0.8], [mx1 - 0.8, mz1 - 0.8]] as number[][]) lane(qx - 0.9, qz, qx + 0.9, qz, 1.4);
   // puddles at the two mouths (tracked-in rain)
   for (const [px, pz, R] of [[cx, cz + 1.6, 1.3], [(pass.x0 + pass.x1) / 2 - 0.6, mz1 - 2.0, 1.6], [cx + 3.2, cz + 3.4, 0.8]] as [number, number, number][])
     k.quad([px - R, yC + 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
@@ -271,7 +277,7 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
   // lit gate signs over each stair head (the TRACK art slots sit on these)
   for (const gx of g.gates) { const gz = mz1 - 3.4 - 1.6; k.box(gx - 1.3, yC + 2.38, gz - 0.06, gx + 1.3, yC + 2.86, gz - 0.02, tint(M.steel, '#1a1a18'), { occlude: false }); k.box(gx - 1.25, yC + 2.36, gz - 0.07, gx + 1.25, yC + 2.38, gz - 0.02, tint(M.bulb, '#fff0d0', { e: 1.0 }), { occlude: false }); for (const dx of [-1.1, 1.1]) k.tube([gx + dx, yC + 2.86, gz - 0.04], [gx + dx, ceil, gz - 0.04], 0.008, M.steel, 4); }
   // ceiling depth: soffit beams on the column lines (x-running), two duct runs along z, water stains on the tiles
-  for (let z = mz0 + 9; z < mz1 - 4; z += 9) k.box(mx0 + 1.3, ceil - 0.36, z - 0.3, mx1 - 1.3, ceil, z + 0.3, tint(M.plasterCream, '#b8b09c'), { occlude: false });
+  for (let z = mz0 + 9; z < mz1 - 4; z += 9) k.box(mx0 + 1.3, ceil - 0.36, z - 0.3, mx1 - 1.3, ceil, z + 0.3, tint(M.plasterCream, '#6a6258'), { occlude: false });   // photoreal pass: dark soffits
   for (const dx of [mx0 + 11, mx0 + 27]) {
     k.box(dx - 0.28, ceil - 0.36 - 0.32, mz0 + 1.6, dx + 0.28, ceil - 0.36, mz1 - 1.6, tint(M.steel, '#8a8a82'), { occlude: false });
     for (let z = mz0 + 3; z < mz1 - 2; z += 2.4) k.box(dx - 0.3, ceil - 0.69, z, dx + 0.3, ceil - 0.36, z + 0.05, tint(M.steel, '#6a6a62'), { occlude: false });   // seams
@@ -357,9 +363,9 @@ export function waterStreaks(k: Kit, wx: number, nx: number, a0: number, a1: num
 }
 
 /** Invented 1974 newsstand titles (no real mastheads): "MASTHEAD|cover line|cover line". */
-const PENN_MAGS = ['MANHATTAN NOW|The Disco Boom|Where the Nights Go', 'PRIZE FIGHT|Ali vs. Foreman: Who Wins?', 'TELE-WEEK|Fall Premieres', 'THE PICTURE MONTHLY|Gas Lines: The Long Wait', 'GOTHAM NIGHTS|Twenty Bars That Never Close',
+export const PENN_MAGS = ['MANHATTAN NOW|The Disco Boom|Where the Nights Go', 'PRIZE FIGHT|Ali vs. Foreman: Who Wins?', 'TELE-WEEK|Fall Premieres', 'THE PICTURE MONTHLY|Gas Lines: The Long Wait', 'GOTHAM NIGHTS|Twenty Bars That Never Close',
   'SPEED & SPARK|The 1975 Muscle Cars', 'CASEBOOK DETECTIVE|The Hell\'s Kitchen Torso', 'GOOD HEARTH|Thanksgiving for Twelve', 'SCREEN WHISPERS|Inside the New Hollywood', 'BALLPARK|Mets: Wait Till Next Year',
-  'STARGAZER|Your 1975 Horoscope', 'THE SATURDAY COURIER|Watergate: What Now?', 'SHOP & BENCH|Build a Quad Hi-Fi', 'ROD & CREEL|Blues off Montauk', 'TRUE CONFIDENCES|I Married a Stranger', 'NEST EGG|Beat Inflation at Home', 'GLOSS|Fall Faces, Fall Hair', 'MECHANIX MONTHLY|Fix Your Own Brakes'];
+  'STARGAZER|Your 1975 Horoscope', 'THE SATURDAY COURIER|Watergate: What Now?', 'SHOP & BENCH|Build a Quad Hi-Fi', 'ROD & CREEL|Blues off Montauk', 'TRUE CONFIDENCES|I Married a Stranger', 'NEST EGG|Beat Inflation at Home', 'GLOSS|Fall Faces, Fall Hair', 'WINGNUT MONTHLY|Fix Your Own Brakes'];
 const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING DISPATCH|TRANSIT STRIKE TALK', 'DAILY TICKER|KNICKS DROP 3RD', 'MANHATTAN TOMES|FORD ON INFLATION', 'THE EVENING DISPATCH|HEAT WAVE ENDS', 'DAILY TICKER|GARDEN FIGHT: K.O.'];
 /** Copy for the parody brands' posters and fascia signs: [display name, tag line, poster graphic]. Invented brands only. */
 const BRAND_COPY: Record<string, [string, string, string]> = {
@@ -385,7 +391,7 @@ const PENN_SIGNS: Record<string, string> = {
 export function pennCopy(k: Kit, from: number) {
   for (let i = from; i < k.art.length; i++) {
     const a = k.art[i]; if (a.text) continue;
-    if (a.art && PENN_SIGNS[a.art]) { a.text = PENN_SIGNS[a.art]; a.art = a.art === 'int.penn_departures_board' ? 'int.penn.litsign_board' : 'int.penn.litsign'; continue; }
+    if (a.art && PENN_SIGNS[a.art]) { a.text = PENN_SIGNS[a.art]; a.art = a.art === 'int.penn_departures_board' ? 'int.penn.flapboard' : a.art.includes('_tickets') ? 'int.penn.litsign_amber' : 'int.penn.litsign'; continue; }
     const b = a.brand && BRAND_COPY[a.brand.replace(/^brand\./, '')];
     if (b && a.use === 'poster') { a.art = 'int.penn.poster'; a.text = `${b[0]}|${b[1]}|${b[2]}`; }
     else if (b && a.use === 'sign') { a.art = 'int.penn.litsign'; a.text = b[0] + (a.w / a.h > 7 ? `  ·  ${b[1].toUpperCase()}` : ''); }
@@ -396,3 +402,215 @@ export function pennCopy(k: Kit, from: number) {
 const TIMETABLES = ['LI RAILWAY|PORT WASHINGTON|9:52  10:22|10:52  11:22|11:52  12:22A|2:10A',
   'LI RAILWAY|BABYLON|9:41  10:14|10:44  11:14|11:44  12:30A|1:40A', 'AMBLETRAK|SOUTHBOUND|8:00  9:00|10:00  11:00|NIGHT HERON|12:05A',
   'LI RAILWAY|HUNTINGTON|10:52  11:49|12:49A|WEEKENDS|SEE FOLDER'];
+
+/**
+ * A 1970s station bench (oversight photoreal pass: "plain planks on legs read as primitive"): four seat slats and three
+ * back slats in varnished oak, dark cast-iron standards at the ends and between every seat, chrome armrests on them, the
+ * front slat worn pale where knees and coats rub. Same frame and footprint as props.bench (x along 0..len, sitters face
+ * +z, seat top 0.47), with armrests between the 0.62 m seats of Kit.benchSlots, so the seat slots still fit.
+ */
+export function stationBench(k: Kit, f: { x: number; z: number; yaw: number }, len: number, wood: Mat) {
+  const IRON = tint(M.black, '#2a2826'), CHROME = M.chrome, worn = tint(M.wood, '#a8885c');
+  for (let i = 0; i < 4; i++) P.pbox(k, f, 0.03, 0.44, -0.19 + i * 0.1, len - 0.03, 0.47, -0.11 + i * 0.1, i === 3 ? worn : wood, { collide: i === 0 });
+  for (let i = 0; i < 3; i++) P.pbox(k, f, 0.03, 0.56 + i * 0.11, -0.25, len - 0.03, 0.64 + i * 0.11, -0.22, wood, { occlude: false });
+  const n = Math.max(1, Math.floor(len / 0.62)), lx0 = (len - (n - 1) * 0.62) / 2, posts = [0.04, len - 0.04];
+  for (let i = 0; i < n - 1; i++) posts.push(lx0 + (i + 0.5) * 0.62);
+  for (const lx of posts) {
+    P.pbox(k, f, lx - 0.022, 0, -0.24, lx + 0.022, 0.44, 0.16, IRON, { occlude: false });   // the cast standard
+    P.pbox(k, f, lx - 0.02, 0.4, -0.27, lx + 0.02, 0.88, -0.235, IRON, { occlude: false });   // the back stile (carries the back rails)
+    P.pbox(k, f, lx - 0.016, 0.47, 0.06, lx + 0.016, 0.64, 0.1, IRON, { occlude: false });   // the armrest post
+    P.pbox(k, f, lx - 0.028, 0.64, -0.2, lx + 0.028, 0.67, 0.14, CHROME, { occlude: false });   // the chrome arm
+  }
+}
+
+const hb = (a: number, b: number, c = 0) => { const h = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return h - Math.floor(h); };
+/**
+ * Photoreal pass (oversight: "overflowing trash cans"): a dark-green wire-sided city bin, rim and base hoops, a mound of
+ * crumpled paper, cups and a folded paper heaped over the rim, and spill on the floor round its foot. Local hash only
+ * (no k.rng / k.wr), so nothing else in the hall moves.
+ */
+export function stationBin(k: Kit, x: number, z: number) {
+  const GREEN = tint(M.paintGrey, '#4a5a44'), RIM = tint(M.steel, '#5a5e58');
+  const R = 0.24, H = 0.72, full = hb(x, z) ;
+  k.cyl(x, 0, z, R * 0.94, H, tint(M.newsprint, '#6e6656'), 10, { top: false, collide: true });          // the trash packed behind the wire
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; k.obox(x + Math.cos(a) * R, H / 2, z + Math.sin(a) * R, 0.012, H / 2, 0.012, -a, GREEN, { occlude: false }); }
+  for (const y of [0.03, H * 0.5, H - 0.02]) k.cyl(x, y - 0.018, z, R + 0.012, 0.036, y > H * 0.9 ? RIM : GREEN, 12, { top: false, occlude: false });
+  // the heap: crumpled paper and cups, rising above the rim when full
+  const n = 7 + Math.floor(full * 6), top = H + full * 0.16;
+  for (let q = 0; q < n; q++) {
+    const a = hb(x, z, q) * 6.28, rr = hb(z, x, q) * R * 0.85, y = H - 0.06 + hb(q, x, z) * (top - H + 0.06);
+    const m = tint(M.newsprint, ['#d8d0bc', '#c4bca6', '#e8e2d4', '#b0a48a'][q % 4]);
+    if (q % 4 === 3) k.cyl(x + Math.cos(a) * rr, y, z + Math.sin(a) * rr, 0.035, 0.09, tint(M.paper, q % 8 === 3 ? '#e8e4dc' : '#c84a2a'), 8);
+    else k.obox(x + Math.cos(a) * rr, y + 0.03, z + Math.sin(a) * rr, 0.05 + hb(q, z) * 0.04, 0.03, 0.045, a * 2, m, { occlude: false });
+  }
+  if (full > 0.4) k.obox(x + 0.05, top + 0.02, z - 0.03, 0.18, 0.006, 0.13, full * 3, tint(M.newsprint, '#d4ccb8'), { occlude: false });   // a folded paper on top
+  // spill at the foot
+  for (let q = 0; q < 2 + Math.floor(full * 4); q++) {
+    const a = hb(q, z, x) * 6.28, rr = R + 0.08 + hb(x, q) * 0.4;
+    k.obox(x + Math.cos(a) * rr, 0.012, z + Math.sin(a) * rr, 0.04 + hb(q, x) * 0.05, 0.012, 0.035, a, tint(M.newsprint, q % 2 ? '#cfc6b0' : '#b8ae96'), { occlude: false });
+  }
+}
+
+/**
+ * Photoreal pass: a two-seat shoeshine stand (oversight: "a shoeshine stand"): a raised oak platform with a step,
+ * high-backed padded chairs, brass foot-rests, the shiner's box and stool, a hand-lettered price card.
+ */
+export function shoeshineStand(k: Kit, x: number, z: number, art?: (x: number, y: number, z: number) => void) {
+  // keep the k.wr stream where the three P.chair calls this replaced left it (grade 2: broken roll, seat-wear roll,
+  // and four more when that 8% fires), so every prop placed after the stand stays put
+  for (let q = 0; q < 3; q++) { k.wr.next(); if (k.wr.next() < 0.08) for (let i = 0; i < 4; i++) k.wr.next(); }
+  const OAK = tint(M.wood, '#6a4428'), DARK = tint(M.woodDark, '#3a2414'), LEATHER = tint(M.vinylBrown, '#7a2a1c'), BRASS = tint(M.chrome, '#c8a050');
+  // platform (0.45 m) and step, facing -x
+  k.box(x - 0.6, 0, z - 1.3, x + 0.7, 0.45, z + 1.3, OAK, { collide: 'cover' });
+  k.box(x - 0.95, 0, z - 1.3, x - 0.6, 0.22, z + 1.3, DARK, { collide: 'cover' });
+  k.box(x - 0.62, 0.43, z - 1.3, x - 0.58, 0.45, z + 1.3, BRASS, { occlude: false });                 // brass nosing
+  // oversight (v3: "reads as boxes"): 1970s shine chairs: a fluted oak pedestal, a deep padded seat and a tall padded back
+  // in oxblood vinyl with tufted buttons, curved oak arms on turned posts, brass foot-rest posts with shoe-sole plates
+  const BUTTON = tint(M.vinylBrown, '#3a0e0a');
+  for (const dz of [-0.62, 0.62]) {
+    const cz = z + dz, y = 0.45;
+    k.cyl(x + 0.18, y, cz, 0.22, 0.3, DARK, 12);                                                           // pedestal
+    k.cyl(x + 0.18, y + 0.3, cz, 0.3, 0.04, OAK, 12);                                                      // its cap
+    G.bb(k, { x: x + 0.15, z: cz, yaw: 0 }, -0.26, y + 0.34, -0.29, 0.26, y + 0.48, 0.29, LEATHER, 0.05);   // padded seat
+    G.bb(k, { x: x + 0.15, z: cz, yaw: 0 }, -0.2, y + 0.47, -0.25, 0.2, y + 0.5, 0.25, LEATHER, 0.03);     // seat crown
+    G.bb(k, { x: x + 0.47, z: cz, yaw: 0 }, -0.07, y + 0.48, -0.3, 0.07, y + 1.28, 0.3, LEATHER, 0.06);    // padded back
+    k.box(x + 0.52, y + 0.46, cz - 0.31, x + 0.56, y + 1.32, cz + 0.31, OAK);                              // the back's oak shell
+    G.bb(k, { x: x + 0.5, z: cz, yaw: 0 }, -0.06, y + 1.28, -0.33, 0.07, y + 1.36, 0.33, OAK, 0.03);      // crest rail
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) k.cyl(x + 0.395, y + 0.72 + j * 0.3, cz - 0.18 + i * 0.18, 0.014, 0.012, BUTTON, 6);   // tufting
+    for (const s2 of [-1, 1]) {
+      const az = cz + s2 * 0.33;
+      k.cyl(x - 0.08, y + 0.34, az, 0.022, 0.36, OAK, 8);                                                  // turned arm post
+      k.tube([x - 0.12, y + 0.72, az], [x + 0.12, y + 0.76, az], 0.035, OAK, 8);                          // curved arm: front sweep
+      k.tube([x + 0.12, y + 0.76, az], [x + 0.46, y + 0.82, az], 0.032, OAK, 8);                          // and back to the shell
+      k.cyl(x - 0.12, y + 0.7, az, 0.04, 0.05, OAK, 8);                                                    // the scroll at the hand
+      const fz = cz + s2 * 0.11;
+      k.cyl(x - 0.52, y - 0.22, fz, 0.016, 0.3, BRASS, 8);                                                 // foot-rest post
+      k.cyl(x - 0.52, y + 0.08, fz, 0.026, 0.02, BRASS, 8);
+      G.bb(k, { x: x - 0.55, z: fz, yaw: 0 }, -0.13, y + 0.1, -0.045, 0.1, y + 0.125, 0.045, BRASS, 0.02);   // shoe-sole plate
+      k.box(x - 0.66, y + 0.125, fz - 0.035, x - 0.6, y + 0.17, fz + 0.035, BRASS, { occlude: false });   // toe stop
+    }
+  }
+  // the shiner's box: a slant-top kit box with a foot-rest, tins of polish, a brush, a dauber and a rag over the edge
+  k.box(x - 1.55, 0, z - 0.25, x - 1.15, 0.32, z + 0.05, DARK, { collide: 'cover' });
+  k.box(x - 1.57, 0.32, z - 0.27, x - 1.13, 0.34, z + 0.07, OAK);
+  G.bb(k, { x: x - 1.35, z: z - 0.1, yaw: 0 }, -0.05, 0.34, -0.09, 0.05, 0.37, 0.09, BRASS, 0.01);        // the box's own foot-rest
+  for (let q = 0; q < 3; q++) { k.cyl(x - 1.5 + q * 0.07, 0.34, z + 0.0, 0.03, 0.022, tint(M.chrome, '#a8a090'), 10); k.cyl(x - 1.5 + q * 0.07, 0.362, z + 0.0, 0.031, 0.006, tint(M.paintRed, ['#1a1a1a', '#6a2a10', '#c8a050'][q]), 10); }
+  G.bb(k, { x: x - 1.22, z: z - 0.2, yaw: 0.3 }, -0.08, 0.34, -0.025, 0.08, 0.37, 0.025, tint(M.wood, '#8a5a30'), 0.01);   // brush back
+  k.box(x - 1.29, 0.37, z - 0.215, x - 1.15, 0.39, z - 0.185, tint(M.black, '#2a2018'), { occlude: false });               // bristles
+  k.box(x - 1.58, 0.12, z - 0.2, x - 1.555, 0.34, z - 0.02, tint(M.fabricBrown, '#b8a888'), { occlude: false });          // the rag hung over the edge
+  k.box(x - 1.58, 0.33, z - 0.2, x - 1.48, 0.345, z - 0.02, tint(M.fabricBrown, '#b8a888'), { occlude: false });
+  // footstool for the customer's parcels / the shiner's low stool: a round padded top on three splayed legs
+  for (let q = 0; q < 3; q++) { const a = q * 2.09; k.tube([x - 1.35 + Math.cos(a) * 0.16, 0, z + 0.5 + Math.sin(a) * 0.16], [x - 1.35 + Math.cos(a) * 0.1, 0.36, z + 0.5 + Math.sin(a) * 0.1], 0.014, M.chrome, 6); }
+  k.cyl(x - 1.35, 0.36, z + 0.5, 0.17, 0.07, LEATHER, 12, { collide: true });
+  art?.(x + 0.62, 1.95, z);
+}
+
+/**
+ * Photoreal pass (NARA 556705: "suitcases are used for seats"): a luggage island where a bench row was: two hard cases
+ * laid flat and stacked (a 0.4 m seat), a duffel, a shopping bag, and a sit slot on each stack (root at the floor, seat 0.4, as benchSlots).
+ * Local hash only.
+ */
+export function luggageSits(k: Kit, x: number, z: number, seed: number) {
+  // oversight (v4: "scattered coloured boxes"): each spot is one party's things, grouped tight: two 1970s hard cases laid
+  // flat and stacked to sit on (rounded shells, two leather straps, an arched handle, brass corner caps, a scuffed front),
+  // the CC0 scanned vintage case stood on end beside it, and on alternate spots a duffel and a paper shopping bag
+  const SHELL = ['#5e6e7e', '#a8885a', '#6e2420', '#4e5a3a', '#c4b28c', '#3a3a40'], STRAP = tint(M.vinylBrown, '#2e1e14'), CAP = tint(M.chrome, '#b89a5a');
+  const caseAt = (cx: number, cy: number, cz: number, yaw: number, L: number, D: number, T: number, col: string, n: number) => {
+    const f = { x: cx, z: cz, yaw }, m = tint(M.vinylBrown, col);
+    G.bb(k, f, -L / 2, cy, -D / 2, L / 2, cy + T, D / 2, m, 0.045, n ? {} : { collide: 'cover' });                            // the shell
+    G.bb(k, f, -L / 2 - 0.004, cy + T * 0.47, -D / 2 - 0.004, L / 2 + 0.004, cy + T * 0.53, D / 2 + 0.004, tint(m, col, { wear: 1 }), 0.01);   // the seam band
+    for (const sx of [-0.32, 0.32]) G.bb(k, f, sx * L - 0.022, cy - 0.002, -D / 2 - 0.006, sx * L + 0.022, cy + T + 0.006, D / 2 + 0.006, STRAP, 0.008);   // straps over the lid
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) G.bb(k, f, sx * L / 2 - (sx > 0 ? 0.05 : -0.0), cy + T - 0.02, sz * D / 2 - (sz > 0 ? 0.05 : 0), sx * L / 2 + (sx > 0 ? 0.006 : 0.05), cy + T + 0.006, sz * D / 2 + (sz > 0 ? 0.006 : 0.05), CAP, 0.006);
+    G.bb(k, f, -0.08, cy + T * 0.55, -D / 2 - 0.035, 0.08, cy + T * 0.68, -D / 2 - 0.02, STRAP, 0.01);                             // the handle grip
+    for (const sx of [-0.07, 0.07]) G.bb(k, f, sx - 0.012, cy + T * 0.55, -D / 2 - 0.03, sx + 0.012, cy + T * 0.62, -D / 2, CAP, 0.004);   // its lugs
+    G.bb(k, f, -L * 0.3, cy + T * 0.12, -D / 2 - 0.003, L * 0.05, cy + T * 0.4, -D / 2 - 0.001, tint(m, col, { wear: 1 }), 0.002);   // a scuff
+  };
+  for (let q = 0; q < 3; q++) {
+    const h = hb(x + q, z, seed), sx = x - 1.0 + q * 1.0 + (h - 0.5) * 0.2, yaw = (h - 0.5) * 0.5;
+    const c1 = SHELL[(seed + q) % SHELL.length], c2 = SHELL[(seed + q + 3) % SHELL.length];
+    if (q === 1 && seed % 2) {   // a duffel and a paper shopping bag, set down together
+      const dm = tint(M.fabricBrown, c1);
+      k.tube([sx - 0.32, 0.15, z], [sx + 0.32, 0.15, z], 0.15, dm, 10);
+      for (const e of [-0.18, 0.18]) k.tube([sx + e, 0.0, z - 0.15], [sx + e, 0.3, z], 0.012, STRAP, 5);
+      k.tube([sx - 0.18, 0.3, z], [sx, 0.42, z + 0.02], 0.01, STRAP, 5); k.tube([sx, 0.42, z + 0.02], [sx + 0.18, 0.3, z], 0.01, STRAP, 5);   // the shoulder strap
+      k.box(sx + 0.38, 0, z + 0.06, sx + 0.66, 0.36, z + 0.22, tint(M.paper, '#c8a878'), { occlude: false });   // the bag
+      k.box(sx + 0.38, 0.33, z + 0.055, sx + 0.66, 0.36, z + 0.225, tint(M.paper, '#e0c8a0'), { occlude: false });   // its turned-down top
+      for (const e of [0.45, 0.59]) k.tube([e + sx, 0.36, z + 0.14], [e + sx + 0.02, 0.44, z + 0.14], 0.005, tint(M.paper, '#e8e0d0'), 4);
+      continue;
+    }
+    caseAt(sx, 0, z, yaw, 0.7, 0.46, 0.19, c1, 0);
+    caseAt(sx + 0.02, 0.19, z + 0.01, yaw + 0.08, 0.62, 0.4, 0.17, c2, 1);
+    k.model('suitcase', sx + Math.cos(yaw) * 0.6 + 0.05, 0, z - 0.32, yaw + 0.2 + h * 0.4, 0.5);   // the owner's other case, on end
+    k.slot('traveler', sx, 0, z, yaw, { pose: 'sit', seat: 0.36, prio: 3, tag: 'luggage_sit' });
+  }
+}
+/** A sleeper's floor bed (1974 Penn at night): flattened cartons, a rolled coat for a pillow, a bag and a bottle. */
+export function floorBed(k: Kit, x: number, z: number) {
+  k.box(x - 1.0, 0, z - 0.4, x + 1.0, 0.02, z + 0.4, tint(M.paper, '#a8865a'), { occlude: false });
+  k.box(x - 0.95, 0.02, z - 0.3, x - 0.1, 0.035, z + 0.36, tint(M.paper, '#9a7a50'), { occlude: false });
+  k.tube([x - 0.9, 0.1, z - 0.25], [x - 0.9, 0.1, z + 0.25], 0.08, tint(M.fabricBrown, '#4a4038'), 8);
+  k.box(x + 1.05, 0, z - 0.2, x + 1.35, 0.4, z + 0.05, tint(M.paper, '#d8d0c0'), { occlude: false });
+  k.cyl(x + 1.2, 0, z + 0.3, 0.035, 0.26, tint(M.glass, '#3a5a2a'), 8);
+}
+
+const LIGHTBOX_BRANDS = ['mercys', 'hoarder_hart', 'komodo_color', 'pan_amity', 'gambles', 'cola_coma', 'marlbrawl', 'rhinegilt'];
+/**
+ * Photoreal pass (oversight 11:26, ref NARA 556703/556706: "large backlit ad lightboxes on the walls"): a steel-framed
+ * lightbox flush on an axis-aligned wall (normal nx, nz), the brand poster on an emitter page, a warm stable light in
+ * front so the box lights its patch of floor. Brands from the registered copy only.
+ */
+export function lightbox(k: Kit, x: number, y: number, z: number, nx: number, nz: number, w: number, h: number, n: number) {
+  const along = nx !== 0 ? 'z' : 'x', d = 0.12;
+  const bx0 = nx < 0 ? x - d : nx > 0 ? x : x - w / 2 - 0.06, bx1 = nx < 0 ? x : nx > 0 ? x + d : x + w / 2 + 0.06;
+  const bz0 = nz < 0 ? z - d : nz > 0 ? z : z - w / 2 - 0.06, bz1 = nz < 0 ? z : nz > 0 ? z + d : z + w / 2 + 0.06;
+  void along;
+  k.box(bx0, y - h / 2 - 0.06, bz0, bx1, y + h / 2 + 0.06, bz1, tint(M.steel, '#2a2a28'), { occlude: false });
+  const fx = x + nx * (d + 0.004), fz = z + nz * (d + 0.004);
+  k.artSlot('poster', fx, y, fz, w, h, nx, nz, undefined, undefined, 'int.penn.litsign_poster');
+  const b = BRAND_COPY[LIGHTBOX_BRANDS[((n % LIGHTBOX_BRANDS.length) + LIGHTBOX_BRANDS.length) % LIGHTBOX_BRANDS.length]];
+  const a = k.art[k.art.length - 1]; if (a) a.text = `${b[0]}|${b[1]}|${b[2]}`;
+  k.light(x + nx * 0.7, y + 0.2, z + nz * 0.7, [1.0, 0.9, 0.74], 1.3, 'bulb', undefined, undefined, true);
+}
+/**
+ * Photoreal pass (ref NARA 556703: "new car display" on the open concourse): a carpeted turntable plinth with a chrome
+ * edge, uplights at the corners and a lit dealer sign; a 'prop' marker 'display_car' where engine/vehicles parks a
+ * static hero car (interiors has no car mesh).
+ */
+export function carDisplay(k: Kit, x: number, z: number, yaw: number) {
+  k.cyl(x, 0, z, 2.9, 0.18, tint(M.carpetRed, '#6a1a1a'), 24, { collide: 'cover' });
+  k.cyl(x, 0.17, z, 2.95, 0.025, M.chrome, 24);
+  k.cyl(x, 0, z, 3.0, 0.03, tint(M.black, '#1a1a18'), 24);
+  for (let q = 0; q < 4; q++) {
+    const a = yaw + Math.PI / 4 + q * Math.PI / 2, lx = x + Math.cos(a) * 3.3, lz = z + Math.sin(a) * 3.3;
+    k.cyl(lx, 0, lz, 0.12, 0.22, tint(M.black, '#222220'), 10, { collide: true }); k.cyl(lx, 0.22, lz, 0.09, 0.01, tint(M.bulb, '#fff4dc', { e: 2.2 }), 10);
+    k.light(lx, 0.6, lz, [1.0, 0.94, 0.82], 1.5, 'bulb', undefined, undefined, true);
+  }
+  const sx = x - Math.sin(yaw) * 3.4, sz = z - Math.cos(yaw) * 3.4;
+  k.box(sx - 0.04, 0, sz - 0.04, sx + 0.04, 1.1, sz + 0.04, M.chrome, { collide: true });
+  k.box(sx - 0.7, 1.1, sz - 0.05, sx + 0.7, 1.5, sz + 0.05, tint(M.black, '#1a1a18'));
+  for (const nz of [-1, 1]) { k.artSlot('sign', sx, 1.3, sz + nz * 0.052, 1.3, 0.32, 0, nz, undefined, undefined, 'int.penn.litsign'); const a = k.art[k.art.length - 1]; if (a) a.text = 'THE NEW 1975 MODELS · SEE THEM HERE'; }
+  k.marker('prop', x, 0.2, z, 'display_car', { yaw });
+}
+
+const FASHION: [string, string][] = [["MERCY'S", 'The fall collection is here'], ['BUSTLE BROGUES', 'Step out in 1975'], ['GAMBLES', 'Coats for every kind of cold'],
+  ['FLEETSHOE', 'Made to walk the city'], ['KOMODO COLOR', 'Look your best in every print'], ["MERCY'S", 'Junior miss · fourth floor']];
+/**
+ * Photoreal pass (oversight v4, ref NARA 556703): the concourse's main light source, a continuous high bank of backlit
+ * fashion panels on an x-facing wall (x = wx, facing -x), from z0 to z1, skipping `gaps`: a dark steel fascia, 2 m panels
+ * on emitter pages (figures in coats, the brand, a line), a lit diffuser edge between them, and a warm stable light per
+ * panel strong enough to wash the floor in front.
+ */
+export function fashionBank(k: Kit, wx: number, y0: number, y1: number, z0: number, z1: number, gaps: [number, number][]) {
+  const FR = tint(M.steel, '#26241f'), PW = 2.0;
+  let n = 0;
+  for (let z = z0; z + PW <= z1 + 0.01; z += PW + 0.08) {
+    const za = z, zb = z + PW;
+    if (gaps.some(([g0, g1]) => zb > g0 && za < g1)) continue;
+    k.box(wx - 0.16, y0 - 0.06, za - 0.04, wx, y1 + 0.06, zb + 0.04, FR, { occlude: false });                                        // the fascia
+    k.box(wx - 0.165, y0 - 0.02, za - 0.02, wx - 0.16, y1 + 0.02, zb + 0.02, tint(M.bulb, '#ffe2b0', { e: 1.2 }), { occlude: false });   // the glowing border
+    k.artSlot('poster', wx - 0.168, (y0 + y1) / 2, (za + zb) / 2, PW - 0.08, y1 - y0 - 0.06, -1, 0, undefined, undefined, 'int.penn.litsign_poster');
+    const [b, t] = FASHION[n % FASHION.length]; const a = k.art[k.art.length - 1]; if (a) a.text = `${b}|${t}|figure`;
+    k.light(wx - 1.2, y0 - 0.1, (za + zb) / 2, [1.0, 0.86, 0.66], 2.6, 'bulb', undefined, undefined, true);
+    n++;
+  }
+}

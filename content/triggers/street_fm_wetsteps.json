@@ -1,0 +1,28 @@
+{
+  "id": "trigger.street_fm_wetsteps",
+  "volume": {
+    "at": "5th Ave & W 42nd St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "09:00",
+      "19:00"
+    ],
+    "weather": [
+      "rain"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_fm_wetsteps",
+      "at": "5th Ave & W 42nd St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

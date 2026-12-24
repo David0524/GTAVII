@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_ms_clock",
+  "volume": {
+    "at": "Madison Ave & E 24th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "09:30"
+    ],
+    "weather": [
+      "any"
+    ],
+    "days": "weekday"
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_ms_clock",
+      "at": "Madison Ave & E 24th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

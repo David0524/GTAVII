@@ -16,7 +16,7 @@ import { SLICE_MS, runToEnd } from '../slice';
 import { fastTangentsSteps } from '../render/tangents';
 import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
-import { varying, faceDirection, attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
+import { vec4, varying, faceDirection, attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
 import { fabricMaps } from '../render/materials';
 import { JOINTS } from '../rig';
 import { loadTexture, type QualityName } from '../../render/Textures';
@@ -39,7 +39,7 @@ export function loadGarmentData(base: string, id: string): Promise<GarmentAsset>
     p = (async () => {
       const [buf] = await Promise.all([fetch(`${base}${id}.bin`).then((r) => r.arrayBuffer()), formatReady()]);
       const c = readContainer(buf), b = c.blobs, none = null as unknown as THREE.Texture;
-      const g: GarmentAsset = { meta: c.meta, pos: new Float32Array(0), nrm: new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: new Uint8Array(0), sw: new Uint8Array(0), idx: b.get('idx') as Uint16Array,
+      const g: GarmentAsset = { meta: c.meta, pos: new Float32Array(0), nrm: new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: (b.get('sj') as Uint8Array) ?? new Uint8Array(0), sw: (b.get('sw') as Uint8Array) ?? new Uint8Array(0), idx: b.get('idx') as Uint16Array, hung: b.get('hung') as Uint8Array | undefined,
         ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined, role: b.get('role') as Uint8Array | undefined,
         fab: b.get('fab') as Uint8Array | undefined, slot: b.get('slot') as Uint8Array | undefined, vcol: b.get('vcol') as Uint8Array | undefined, idx_l2: b.get('idx_l2') as Uint16Array | undefined, idx_l3: b.get('idx_l3') as Uint16Array | undefined,
         maps: { c: none, n: null, r: null } };
@@ -69,7 +69,7 @@ export function loadGarment(base: string, id: string, o: { quality?: QualityName
       const [cm, nm, rm] = await Promise.all([tex('c', true), has('n') ? tex('n', false) : null, has('r') ? tex('r', false) : null]);
       const mh = c.meta.kind === 'mh';
       return { meta: c.meta, pos: (b.get('pos') as Float32Array) ?? new Float32Array(0), nrm: (b.get('nrm') as Int8Array) ?? new Int8Array(0), uv: b.get('uv') as Uint16Array, sj: (b.get('sj') as Uint8Array) ?? new Uint8Array(0), sw: (b.get('sw') as Uint8Array) ?? new Uint8Array(0), idx: b.get('idx') as Uint16Array,
-        ...(mh ? { ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined, role: b.get('role') as Uint8Array | undefined, fab: b.get('fab') as Uint8Array | undefined, slot: b.get('slot') as Uint8Array | undefined, vcol: b.get('vcol') as Uint8Array | undefined, idx_l2: b.get('idx_l2') as Uint16Array | undefined, idx_l3: b.get('idx_l3') as Uint16Array | undefined } : {}), maps: { c: cm, n: nm, r: rm } };
+        ...(mh ? { hung: b.get('hung') as Uint8Array | undefined, ref: b.get('ref') as Uint16Array, w: b.get('w') as Float32Array, off: b.get('off') as Float32Array, hide: b.get('hide') as Uint16Array, piece: b.get('piece') as Uint8Array | undefined, role: b.get('role') as Uint8Array | undefined, fab: b.get('fab') as Uint8Array | undefined, slot: b.get('slot') as Uint8Array | undefined, vcol: b.get('vcol') as Uint8Array | undefined, idx_l2: b.get('idx_l2') as Uint16Array | undefined, idx_l3: b.get('idx_l3') as Uint16Array | undefined } : {}), maps: { c: cm, n: nm, r: rm } };
     })();
     p.then((g) => READY.set(id, g)).catch(() => undefined);
     cache.set(key, p);
@@ -83,7 +83,8 @@ export function loadGarment(base: string, id: string, o: { quality?: QualityName
  * loaded up to the pool size (tier-sized), least recently released evicted first: maps, materials and cache entry. */
 let kitLoader: ((id: string) => Promise<GarmentAsset>) | null = null, kitPool = 4;
 const kitLoads = new Map<string, Promise<GarmentAsset | null>>(), kitRefs = new Map<string, number>(), kitIdle: string[] = [];
-export const kitStats = { loads: 0, evictions: 0 };
+/** capHits: sync-spawned characters shown on our pieces because their kit took longer than the hide cap (Character) */
+export const kitStats = { loads: 0, evictions: 0, capHits: 0 };
 export function setKitLoader(fn: (id: string) => Promise<GarmentAsset>, pool: number) { kitLoader = fn; kitPool = pool; }
 /** loads these kits' maps (once each); failures warn and resolve */
 export function ensureKits(ids: readonly (string | null | undefined)[]): Promise<void> {
@@ -131,6 +132,7 @@ export function garmentMaterial(g: GarmentAsset) {
     const mh = g.meta.kind === 'mh';
     const mm = new THREE.MeshPhysicalNodeMaterial({ map: g.maps.c, normalMap: g.maps.n, roughnessMap: g.maps.r, roughness: g.maps.r ? 1 : 0.85, metalness: 0, side: mh ? THREE.DoubleSide : THREE.FrontSide });
     if (!mh) mm.normalScale.set(1, -1); // 3ds Max (DirectX-style) green channel
+    if (typeof location !== 'undefined' && location.search.includes('neckdbg')) (mm as any).outputNode = vec4(0, 1, 1, 1); // (the stitch gate: garments cyan)
     if (mh && g.fab) {
       // detail layers over the garment's own maps:
       //  - fabric micro-relief (CC0 Poly Haven scans, triplanar in rest pose, 0.27 m tiles) by fabric:
@@ -168,12 +170,16 @@ export function garmentMaterial(g: GarmentAsset) {
       // thin cloth lit from both sides alike: a back face (the inside, seen at a strap's or a hem's edge) took the flipped
       // normal, facing the body, and read as a grey inner face along the edge (Odessa's strap, board 113). The outer
       // normal on both faces, as thin-shell cloth in games is shaded (?clothback0)
-      mm.normalNode = mh && !(typeof location !== 'undefined' && location.search.includes('clothback0')) ? normalize(abs(det).mul(base).sub(grad)).mul(faceDirection) : normalize(abs(det).mul(base).sub(grad));
+      // (not on hung kits: their collars and hems have an inside of their own to see, which the outer normal lit grey-blue from behind)
+      mm.normalNode = mh && !g.hung && !(typeof location !== 'undefined' && location.search.includes('clothback0')) ? normalize(abs(det).mul(base).sub(grad)).mul(faceDirection) : normalize(abs(det).mul(base).sub(grad));
       const folds = cr.mul(pow(ring, float(3))).mul(mask).mul(foldOk);
       const rf = float(1).sub(sel(5).mul(0.45)).sub(sel(3).mul(0.12)).sub(sel(1).mul(0.08));
       mm.roughnessNode = (g.maps.r ? texture(g.maps.r, uvNode()).g : float(0.85)).mul(rf).clamp(0.25, 1);
       mm.sheenNode = vec3(sel(5).mul(0.3).add(sel(0).mul(0.08)));
       mm.sheenRoughnessNode = float(0.45);
+      // woven cloth throws back about a third of what a smooth surface does (its fibres scatter it): at a plastic's full share the draped
+      // trousers had white streaks down the leg in sunlight. Polyester keeps most of it; belts and buttons (slot 4) all. ?oldclothspec
+      if (!(typeof location !== 'undefined' && location.search.includes('oldclothspec'))) mm.specularIntensityNode = mix(mix(float(0.32), float(0.8), sel(5)), float(1), smoothstep(0.5, 0, abs(pk.z.sub(4))));
       // colour from the outfit: fabric colour × (texel luminance / its slot's mean), in display space, so
       // folds, seams and weave survive any recolour; gcol.a = 0 keeps the texture (patterned ties)
       // colour from the outfit (per-vertex, shaded by the kit's own low-frequency luminance; see garmentMesh);
@@ -234,11 +240,12 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
   geo.setAttribute('normal', new THREE.BufferAttribute(fit.nrm, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(Array.from(g.uv, (x) => x / 65535)), 2));
   // skirt bones (fit.skin): this fit's own weights, with indices past the body joints on the skirt bones
-  geo.setAttribute('skinIndex', new THREE.BufferAttribute(fit.skin ? fit.skin.sj : Uint16Array.from(g.sj), 4));
-  geo.setAttribute('skinWeight', new THREE.BufferAttribute(fit.skin ? fit.skin.sw : new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(fit.skin ? fit.skin.sj : Uint16Array.from(fit.follow?.sj ?? g.sj), 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(fit.skin ? fit.skin.sw : fit.follow ? fit.follow.sw : new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
   // a kit's tie (slot 5) only when the outfit wears one (colour(5) null and no own colours = no tie)
   const noTie = !!(colour && g.slot && !colour(5));
-  geo.setIndex(new THREE.BufferAttribute(noTie ? (() => { const out: number[] = []; for (let i = 0; i < g.idx.length; i += 3) if (g.slot![g.idx[i]] !== 5 && g.slot![g.idx[i + 1]] !== 5 && g.slot![g.idx[i + 2]] !== 5) out.push(g.idx[i], g.idx[i + 1], g.idx[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : g.idx, 1));
+  const I = fit.idx ?? g.idx;
+  geo.setIndex(new THREE.BufferAttribute(noTie ? (() => { const out: number[] = []; for (let i = 0; i < I.length; i += 3) if (g.slot![I[i]] !== 5 && g.slot![I[i + 1]] !== 5 && g.slot![I[i + 2]] !== 5) out.push(I[i], I[i + 1], I[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : n < 65536 && fit.idx ? Uint16Array.from(I) : I, 1));
   // the lapel reads in close-up: its facing a touch lighter, and its free outer edge darker (the shadow a
   // real lapel's thickness casts on the front). Outer edge = lapel-island boundary not shared with the front.
   if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }

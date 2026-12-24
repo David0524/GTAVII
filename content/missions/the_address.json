@@ -82,16 +82,17 @@
     },
     {
       "id": "o6b",
-      "type": "goto",
+      "type": "escort",
+      "who": "char.tina_mercado",
+      "pace": "match",
+      "waitRadius": 10,
       "to": "W 39th St & 8th Ave",
       "radius": 20,
-      "passenger": "char.tina_mercado",
-      "vehicle": "vehicle_role.cab",
-      "text": "Getaway: drive Tina to 39th & Eighth",
+      "text": "Lose any tail. Tina to 39th & Eighth",
       "getaway": {
         "startHeat": 1,
-        "pursuers": "Lonnie's crew, on foot then in a car",
-        "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Delroy drives, Delphine fights off the door."
+        "pursuers": "Lonnie's crew, on foot",
+        "note": "Act 3 variety (audit): the crowd brawl is traded for a getaway. Tina walks beside Delphine; no cab is needed."
       }
     },
     {
@@ -116,7 +117,7 @@
     {
       "id": "o9",
       "type": "goto",
-      "text": "Drive to the Pennsylvania",
+      "text": "Get to the Pennsylvania, 33rd & 7th",
       "to": "loc.hotel_pennsylvania",
       "radius": 20
     },

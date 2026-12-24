@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_tq_newsies",
+  "context": "Two pressmen with ink to the elbow, on a break.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.truck_driver",
+      "emotion": "proud",
+      "text": "Tomorrow's paper. You want to know what happens tomorrow? Ask me.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.truck_driver",
+      "emotion": "eager",
+      "text": "Okay. What happens?",
+      "voice": "man",
+      "age": "young",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.truck_driver",
+      "emotion": "dry",
+      "text": "Same as today. Two cents of it's true.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

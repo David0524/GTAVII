@@ -21,17 +21,17 @@ def b(move, at, marker, note=""):
 
 
 ROUTES = {
- # M8: Delphine escapes Brannock over the Arden's rear fire escape and the W 38th St roofs.
+ # M8: Delphine escapes Brannock over the Arden's rear wing on W 39th St.
  ("mission.back_stairs", "o4"): {
    "text": "Up the Arden fire escape, over the roofs",
    "route": [
-     b("crowd_push", "8th Ave & W 38th St, the Saturday-night sidewalk", "tv.8th_38_sidewalk", "Shoulder through; Brannock bulls through behind."),
-     b("vault", "a garbage-can row at the alley mouth, W 38th St", "tv.w38_alley_cans"),
-     b("drop_ladder", "the Arden's rear fire escape: jump and pull the counterweighted ladder down", "tv.arden_fe_ladder"),
-     b("fire_escape", "the Arden's fire escape, four landings up, past lit windows (an argument; a card game; a radio)", "tv.arden_fe_stairs"),
-     b("roof_jump", "the Arden's parapet to the lower walk-up next door, over a 2 m air shaft", "tv.w38_airshaft_gap", "Ledge grab on a near miss."),
-     b("climb", "a water-tank platform, to break line of sight", "tv.w38_watertank"),
-     b("hang_drop", "into the back stairwell bulkhead: the Arden's back stairs", "tv.arden_bulkhead", "Brannock is too heavy for the gap; he shouts from the far roof.")],
+     b("crowd_push", "8th Ave & W 38th St, the Saturday-night sidewalk", "tv.8th_38_sidewalk", "Shoulder through; Brannock bulls through behind. Then up Eighth and left on W 39th."),
+     b("vault", "the garbage cans at the mouth of the 2 m shaft beside the Arden's rear wing, W 39th St", "tv.w39_shaft_cans"),
+     b("drop_ladder", "the fire escape on the Arden's five-floor rear wing, W 39th St: jump and pull the counterweighted ladder down", "tv.arden_fe_ladder"),
+     b("fire_escape", "the wing's fire escape, four landings up, past lit windows (an argument; a card game; a radio)", "tv.arden_fe_stairs"),
+     b("roof_jump", "the wing's roof west to the slightly lower roof next door, over the 2 m shaft", "tv.w39_shaft_gap", "Ledge grab on a near miss."),
+     b("climb", "a water-tank platform on that same low roof, to break line of sight", "tv.w39_watertank"),
+     b("hang_drop", "into that building's stair bulkhead; its stairs come out on W 39th, a few doors from the Arden's service door", "tv.w39_bulkhead", "Brannock is too heavy for the gap; he shouts from the wing's roof while she walks out below.")],
    "checkpointAfter": "tv.arden_fe_stairs",
    "barks": "barks.traversal"},
  # M9: Teddy loses Lonnie's crew down Eighth Ave into Penn Station.
@@ -51,14 +51,6 @@ ROUTES = {
    "route": [
      b("turnstile_vault", "the IND turnstiles. Vault (fare evasion: +1 heat if a transit cop sees) or pay the 35¢ token and lose three seconds", "tv.herald_turnstiles",
        "Both work. It's the player's choice of risk; neither is a fail.")],
-   "barks": "barks.traversal"},
- ("mission.shoebox", "o6"): {
-   "route": [
-     b("vault", "a fallen 'PASSAGE CLOSED' sawhorse at the 33rd St gate", "tv.passage_gate"),
-     b("climb", "over a heap of dumped display fixtures from the shuttered shops", "tv.passage_fixtures"),
-     b("crowd_push", "through a sleeping-bag row by the dead lights (walk; don't run anyone over)", "tv.passage_sleepers", "Running here is a choice with a reputation cost."),
-     b("cellar_doors", "a service hatch into the Penn IND mezzanine", "tv.passage_hatch")],
-   "checkpointAfter": "tv.passage_fixtures",
    "barks": "barks.traversal"},
 }
 

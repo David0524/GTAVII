@@ -9,12 +9,6 @@
       "text": "Made it. Rule seventeen: always end up where you started. Count what changed."
     },
     {
-      "id": "l2",
-      "speaker": "char.nick_varelas",
-      "emotion": "tired",
-      "text": "I parked on the sidewalk. A ticket? Good. For once I'd like to pay what I owe."
-    },
-    {
       "id": "l2b",
       "speaker": "char.nick_varelas",
       "emotion": "wry",
@@ -27,16 +21,28 @@
       "text": "No."
     },
     {
-      "id": "l3a",
+      "id": "l2wa",
       "speaker": "char.teddy_arce",
-      "emotion": "quiet",
-      "text": "Calloway is moving me somewhere safe till the trial. Months. The desk will miss me.",
+      "emotion": "dry",
+      "text": "Calloway picked up Wurtz an hour ago. He asked for his lawyer. It's Lisle.",
       "requires": {
         "all": [
           "flag.ledger_to_prosecutor"
         ]
       },
       "if": "flag.ledger_to_prosecutor"
+    },
+    {
+      "id": "l2wd",
+      "speaker": "char.teddy_arce",
+      "emotion": "tired",
+      "text": "Wurtz walks. No book, no case. That's what the fire cost. I know it.",
+      "requires": {
+        "all": [
+          "flag.ledger_burned"
+        ]
+      },
+      "if": "flag.ledger_burned"
     },
     {
       "id": "l3b",
@@ -61,18 +67,6 @@
         ]
       },
       "if": "flag.ledger_kept"
-    },
-    {
-      "id": "l3d",
-      "speaker": "char.teddy_arce",
-      "emotion": "tired",
-      "text": "It's ashes. Nobody gets the Tenderloin. Not even me.",
-      "requires": {
-        "all": [
-          "flag.ledger_burned"
-        ]
-      },
-      "if": "flag.ledger_burned"
     },
     {
       "id": "l3e",
@@ -222,6 +216,58 @@
       "if": "flag.corwin_sold_on"
     },
     {
+      "id": "l5ta",
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "Two hundred people. I used to count them to fall asleep.",
+      "requires": {
+        "all": [
+          "flag.corwin_to_council"
+        ]
+      },
+      "if": "flag.corwin_to_council"
+    },
+    {
+      "id": "l5tb",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "You'll hear about the hot water. From all of them. Listen to all of them.",
+      "requires": {
+        "all": [
+          "flag.corwin_kept"
+        ]
+      },
+      "if": "flag.corwin_kept"
+    },
+    {
+      "id": "l5tc",
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "October first. Somebody should be at the desk when the movers come.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on"
+        ],
+        "none": [
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.corwin_sold_on && !flag.ledger_kept"
+    },
+    {
+      "id": "l5td",
+      "speaker": "char.teddy_arce",
+      "emotion": "cold",
+      "text": "I told Lisle forever. You sold it to him for forty thousand.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on",
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.corwin_sold_on && flag.ledger_kept"
+    },
+    {
       "id": "l6a",
       "speaker": "char.teddy_arce",
       "emotion": "quiet",
@@ -255,7 +301,7 @@
       "id": "l7a",
       "speaker": "char.teddy_arce",
       "emotion": "decided",
-      "text": "Walk with me. Downtown, this time.",
+      "text": "Walk with me. Downtown. Calloway's got a room for me till the trial.",
       "requires": {
         "all": [
           "flag.ledger_to_prosecutor"

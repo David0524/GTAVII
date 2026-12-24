@@ -1,0 +1,12 @@
+{
+  "id": "dlg.side_own_business_3",
+  "context": "Hanyang House, the ledger closed after the first week.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "sharp",
+      "text": "First week. The books balance. I checked them after you did. Twice. Now eat something."
+    }
+  ]
+}

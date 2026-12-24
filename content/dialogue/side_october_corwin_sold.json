@@ -1,0 +1,30 @@
+{
+  "id": "dlg.side_october_corwin_sold",
+  "context": "The sidewalk outside the Corwin, moving day. Odessa in her chair beside the door. Boxes, a lamp, residents carrying their own things. Nobody is hurried or handled.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.nick_varelas",
+      "emotion": "ashamed",
+      "text": "I said I'd be here, Mrs. Pruitt."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "level",
+      "text": "You did say. Most don't come. Don't just stand there looking sorry. Pick up a box."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.nick_varelas",
+      "emotion": "quiet",
+      "text": "Which one?"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "level",
+      "text": "The heavy one, Mr. Varelas."
+    }
+  ]
+}

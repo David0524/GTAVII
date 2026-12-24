@@ -21,7 +21,7 @@
     {
       "id": "o2",
       "type": "goto",
-      "text": "Look over Hanyang House, W 35th",
+      "text": "Look over Hanyang House, W 32nd",
       "to": "loc.korean_restaurant",
       "radius": 20
     },
@@ -34,10 +34,17 @@
     },
     {
       "id": "o4",
-      "type": "goto",
-      "text": "First week's books, W 34th & 9th",
-      "to": "W 34th St & 9th Ave",
-      "radius": 20
+      "type": "wait",
+      "text": "Go over the first week's books",
+      "seconds": 15,
+      "place": "loc.korean_restaurant"
+    },
+    {
+      "id": "o5",
+      "type": "dialogue",
+      "text": "Show Mrs. Baek the books",
+      "script": "dlg.side_own_business_3",
+      "place": "loc.korean_restaurant"
     }
   ],
   "fail": [],

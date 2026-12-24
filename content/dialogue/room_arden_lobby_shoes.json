@@ -1,0 +1,26 @@
+{
+  "id": "dlg.room_arden_lobby_shoes",
+  "context": "Two women off shift, shoes under the table.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.club_waitress",
+      "emotion": "tired",
+      "text": "Eleven hours in these. I can feel the brand name.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.club_hatcheck",
+      "emotion": "dry",
+      "text": "Read it to me. I'll know what to avoid.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

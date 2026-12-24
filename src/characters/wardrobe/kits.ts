@@ -35,9 +35,17 @@ export function uniformKit(o: Outfit, sex: number): KitChoice | null {
   return { id: want ?? 'mh_uniform_patrol', keep: [], style: { flare: 0.003 } };
 }
 
+/** Kits draped as cloth (tools/characters/drape): one hanging fits every build (the kit is bound to the body it is worn on). Null: none for this outfit yet. ?olddrape */
+export function hungKit(o: Outfit, sex: number): KitChoice | null {
+  if (typeof location !== 'undefined' && location.search.includes('olddrape')) return null;
+  if (sex >= 0.5 && !o.uniform && !o.outer && o.top.kind === 'dressShirt' && o.top.sleeve < 1) return { id: 'mh_teddy_khaki', keep: [], style: {} };
+  if (sex >= 0.5 && !o.uniform && o.outer?.kind === 'suitJacket') return { id: 'mh_nick_navy', keep: [], style: { skirt: 1 } };
+  return null;
+}
+
 export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
   if (o.uniform) return uniformKit(o, sex); // the rest keep their own construction (badges, belts) until their kits exist
-  const male = sex >= 0.5, outer = o.outer?.kind ?? null, flare = { flare: 0.03 };
+  const male = sex >= 0.5, outer = o.outer?.kind ?? null, OLD = typeof location !== 'undefined' && location.search.includes('oldcut'), flare = { flare: OLD ? 0.03 : o.bottom.flare }; // (the trousers' own cut)
   if (male) {
     if (outer === 'suitJacket') return { id: seed % 3 === 0 ? 'mh_teddy_suit' : 'mh_nick_suit', keep: [], style: { ...flare, lapel: 1.6, vDepth: 0.03, collarPoint: 0.018 } };
     if (outer === 'sportCoat' || outer === 'leisureJacket') return { id: 'mh_teddy_sportcoat', keep: [], style: flare };
@@ -45,17 +53,17 @@ export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
     return null;
   }
   if (outer === 'trench' || outer === 'raincoat' || outer === 'overcoat') return o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans' ? { id: 'mh_delphine_coat', keep: [2], style: { ...flare, legEase: 0.035, skirt: 1 } } : null;
-  if (outer === 'suitJacket' && o.bottom.kind === 'trousers') return { id: 'mh_delphine_suit', keep: [], style: { flare: 0.04, lapel: 1.6, vDepth: 0.03 } };
+  if (outer === 'suitJacket' && o.bottom.kind === 'trousers') return { id: 'mh_delphine_suit', keep: [], style: { flare: OLD ? 0.04 : o.bottom.flare, lapel: 1.6, vDepth: 0.03 } };
   if (!outer && o.dress) return { id: 'mh_delphine_dress', keep: [], style: { skirt: 1, drape: 1 } };
   // a jacket over a skirt (CC0 Toigo women's suit); a cardigan over a skirt or a dress takes the same cut in a knit
   // (the procedural cardigan read as an inflated shell over a stiff flared skirt: oversight, cast close-ups)
-  if (outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') { if (o.bottom.kind === 'skirt' || o.dress) return { id: 'mh_women_jacket_skirt', keep: [], style: {} }; }
-  if (outer === 'cardigan' && (o.bottom.kind === 'skirt' || o.dress)) return { id: 'mh_women_knit_jacket_skirt', keep: [], style: {} };
+  if (outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') { if (o.bottom.kind === 'skirt' || o.dress) return { id: 'mh_women_jacket_skirt', keep: [], style: { skirt: 1 } }; }
+  if (outer === 'cardigan' && (o.bottom.kind === 'skirt' || o.dress)) return { id: 'mh_women_knit_jacket_skirt', keep: [], style: { skirt: 1 } };
   // everyday separates (CC0 toigo pieces): a top over slacks or jeans, a top with a full skirt, a knit over slacks
   if (!outer || outer === 'cardigan' || outer === 'vest') {
     const knit = o.top.kind === 'sweater' || o.top.kind === 'turtleneck';
     const tops = ['blouse', 'tee', 'shell', 'knitPolo', 'printShirt', 'dressShirt', 'workShirt'];
-    if ((o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans') && !outer) return knit ? { id: 'mh_women_knit_slacks', keep: [], style: { flare: 0.04, drape: 0.7 } } : tops.includes(o.top.kind) ? { id: 'mh_women_top_slacks', keep: [], style: { flare: 0.04, drape: 0.7 } } : null;
+    if ((o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans') && !outer) return knit ? { id: 'mh_women_knit_slacks', keep: [], style: { flare: OLD ? 0.04 : o.bottom.flare, drape: 0.7 } } : tops.includes(o.top.kind) ? { id: 'mh_women_top_slacks', keep: [], style: { flare: OLD ? 0.04 : o.bottom.flare, drape: 0.7 } } : null;
     if (o.bottom.kind === 'skirt' && !outer && tops.includes(o.top.kind)) return { id: 'mh_women_top_skirt', keep: [], style: { skirt: 1, drape: 0.7 } };
   }
   return null;

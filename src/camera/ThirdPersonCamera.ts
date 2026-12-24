@@ -56,8 +56,9 @@ const BELOW_GRADE = 0.5;
 /** m/s: how fast a side-ray-only obstruction pulls the arm in (see the collision block) */
 const SOFT_IN = 6;
 /** Close quarters (indoors, a wall behind): with a short arm the default -3° pitch loses the feet (gameplay pass 9).
- *  Tilt down just enough that a point `feet` m below the head sits inside `edge` of the lower frame half; max 20°. */
-const CLOSE = { feet: 1.6, edge: 0.85, max: 20 * DEG, rate: 30 * DEG };
+ *  Tilt down that a point `feet` m below the head sits inside `edge` of the lower frame half, but no more than `max`: at 20° the walls and pillars of a
+ *  lobby leaned over (oversight, 24 Dec), and level walls matter more than his shoes. */
+const CLOSE = { feet: 1.6, edge: 0.85, max: 7 * DEG, rate: 30 * DEG };
 /** Extra downward pitch (radians, <= 0) to keep the feet in frame at this arm length; 0 when the user already looks low enough. */
 export function closePitchBias(arm: number, userPitch: number, vfovDeg: number) {
   const need = -(Math.atan2(CLOSE.feet, Math.max(0.3, arm)) - CLOSE.edge * (vfovDeg * DEG) / 2);
@@ -76,6 +77,8 @@ const CEIL = { from: 1.3, gap: 0.06, minAbove: 1.2 };
 const LENS = { after: 1.0, edge: 0.75, near: 2.5, turn: 0.35, radius: 0.12 };
 /** how much of the arm a conversation takes away */
 const TALK_IN = 0.42;
+/** ...and on the telephone: about two metres off, the receiver to be seen */
+const CALL_IN = 0.62;
 /** The arm from the shoulder is shorter than `below`: try it from over the head, then from the other shoulder, and glide there (1/s) when it is
  *  `better` m longer. Beside a counter, with a pillar behind one shoulder, the lens was in his neck and three metres of floor lay open. */
 const SLIDE = { below: 1.8, better: 0.4, rate: 4, every: 0.2 };
@@ -98,6 +101,8 @@ export class ThirdPersonCamera {
   lookBehind = false;
   /** In a conversation: the arm shortens so the two of them fill the picture. */
   talking = false; private talk = 0;
+  /** he is on the telephone: nearer still */
+  calling = false;
   /** Preferred side: 1 = right shoulder (settings `shoulderDefault`). */
   side: 1 | -1 = 1;
   tune: CamTune = { follow: 0.6, shake: 1, reduceMotion: false, mobile: false };
@@ -122,6 +127,9 @@ export class ThirdPersonCamera {
   /** rotation still to turn (rad), seconds since the last look input */
   /** how much of the shoulder offset is used, -1..1, and where that is going (SLIDE) */
   private slide = 1; private slideTo = 1; private slideT = 0;
+  /** a talk's own shot (engine/talkShot): the lens stands there and looks at the speaker; null: behind the player as ever */
+  shot: { eye: { x: number; y: number; z: number }; at: { x: number; y: number; z: number }; fov: number } | null = null;
+  private shotFov: number | null = null;
   private swing = 0; private swingT = 0; private lookedT = 9;
   /** seconds since the player last moved the camera */
   get sinceLooked() { return this.lookedT; }
@@ -135,8 +143,8 @@ export class ThirdPersonCamera {
   private readonly ball = new RAPIER.Ball(RADIUS);
   private readonly lensBall = new RAPIER.Ball(LENS.radius);
   private readonly rot = { x: 0, y: 0, z: 0, w: 1 };
-  /** Static world and parked cars only: pedestrians and props never pull the camera in. */
-  private readonly filter = groups(G.PLAYER, G.WORLD | G.VEHICLE);
+  /** Static world, shop glass and parked cars only: pedestrians and props never pull the camera in. */
+  private readonly filter = groups(G.PLAYER, G.WORLD | G.VEHICLE | G.GLASS);
   private readonly v = { flat: new THREE.Vector3(), head: new THREE.Vector3(), origin: new THREE.Vector3(), back: new THREE.Vector3(), right: new THREE.Vector3(), pos: new THREE.Vector3() };
 
   constructor(public camera: THREE.PerspectiveCamera, private input: Input | null, private physics: Physics, private exclude?: RAPIER.Collider) {}
@@ -223,7 +231,7 @@ export class ThirdPersonCamera {
     const pitch = THREE.MathUtils.clamp(this.pitch + pitchBias, -1.2, 0.85);
     const zoom = this.distance / 5.6;
     this.talk = approach(this.talk, this.talking && this.lookedT > 2 ? 1 : 0, dt / 1.2);
-    let want = THREE.MathUtils.lerp(this.gaitArm * zoom * (1 - TALK_IN * ease(this.talk)), AIM.arm, this.aim) + this.climb * CLIMB.arm + this.ladder * LADDER.arm + this.fall * FALL.arm;
+    let want = THREE.MathUtils.lerp(this.gaitArm * zoom * (1 - (this.calling ? CALL_IN : TALK_IN) * ease(this.talk)), AIM.arm, this.aim) + this.climb * CLIMB.arm + this.ladder * LADDER.arm + this.fall * FALL.arm;
 
     const { origin, back, right, pos } = this.v;
     const cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -343,6 +351,8 @@ export class ThirdPersonCamera {
     // at 40.4,-43.6: lens held at y 0.33 with the lead on the landing at -2.5). Below grade the arm's collider cast keeps
     // the lens out of the slab and walls.
     if (feet.y > heightAt(feet.x, feet.z) - BELOW_GRADE) pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
+    if (this.shot) { this.camera.position.set(this.shot.eye.x, this.shot.eye.y, this.shot.eye.z); this.camera.lookAt(this.shot.at.x, this.shot.at.y, this.shot.at.z); if (this.camera.fov !== this.shot.fov) { this.shotFov ??= this.camera.fov; this.camera.fov = this.shot.fov; this.camera.updateProjectionMatrix(); } return; }
+    if (this.shotFov !== null) { this.camera.fov = this.shotFov; this.shotFov = null; this.camera.updateProjectionMatrix(); }
     this.camera.position.copy(pos);
     if (this.lensT > 0) {
       this.lensT -= dt;

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_ms_late",
+  "context": "A watchman and a cleaner on the steps of the tower.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.night_watchman",
+      "emotion": "soft",
+      "text": "Four faces on that clock. After midnight each one tells a different time.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.office_cleaner",
+      "emotion": "practical",
+      "text": "I go by the one that says I can go home.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "id": "dlg.side_october_reunion",
+  "context": "1 October 1974, evening. The Corwin lobby (sold on: the same people on the sidewalk outside, among boxes). Two old seamen in good jackets, Odessa in her chair, Hollis's radio on, one empty chair beside it. Teddy found Walter Hollis on 29 July.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.cornelius_ames",
+      "emotion": "courtly",
+      "text": "Mrs. Pruitt wrote us about Walt. We came anyhow. It was his turn to pick the place."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.axel_lindgren",
+      "emotion": "dry",
+      "text": "Nine of us in 'sixty-eight. Two this year. We saved him a chair out of habit."
+    },
+    {
+      "id": "l3a",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "quiet",
+      "text": "His chair's by the radio. Nobody sits in it. Tonight you two can fight over it.",
+      "requires": {
+        "none": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "!flag.corwin_sold_on"
+    },
+    {
+      "id": "l3b",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "steady",
+      "text": "They want the lobby empty by six. So the chair came outside. So did the radio.",
+      "requires": {
+        "all": [
+          "flag.corwin_sold_on"
+        ]
+      },
+      "if": "flag.corwin_sold_on"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.cornelius_ames",
+      "emotion": "low",
+      "text": "You're the one who found him, son. So I'll ask you. Did Walt suffer?"
+    },
+    {
+      "id": "c1",
+      "choices": [
+        {
+          "text": "Tell them the truth.",
+          "goto": "l_t"
+        },
+        {
+          "text": "Tell them something kinder.",
+          "goto": "l_k"
+        }
+      ]
+    },
+    {
+      "id": "l_t",
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "It was hot, and dark, and he was by himself. I got there late."
+    },
+    {
+      "id": "l_t2",
+      "speaker": "char.cornelius_ames",
+      "emotion": "moved",
+      "text": "Thank you. Everybody else said 'peaceful.' Walt was never peaceful a day in his life.",
+      "goto": "l5"
+    },
+    {
+      "id": "l_k",
+      "speaker": "char.teddy_arce",
+      "emotion": "gentle",
+      "text": "In his sleep. Window open. He had the ballgame on."
+    },
+    {
+      "id": "l_k2",
+      "speaker": "char.axel_lindgren",
+      "emotion": "tender",
+      "text": "He wrote us that window was stuck. …Thank you, son. That's a good one."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.cornelius_ames",
+      "emotion": "warm",
+      "text": "He wrote about you. A night man who read him his mail. Slow, like it mattered."
+    },
+    {
+      "id": "l6a",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "cold",
+      "text": "He does other reading now. Sit down anyway, Mr. Arce. For Walter.",
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.ledger_kept"
+    },
+    {
+      "id": "l6b",
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "I've got an hour. There's a car across the street that counts it.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor"
+        ]
+      },
+      "if": "flag.ledger_to_prosecutor"
+    },
+    {
+      "id": "l6c",
+      "speaker": "char.teddy_arce",
+      "emotion": "warm",
+      "text": "I still read slow.",
+      "requires": {
+        "none": [
+          "flag.ledger_kept",
+          "flag.ledger_to_prosecutor"
+        ]
+      },
+      "if": "!flag.ledger_kept && !flag.ledger_to_prosecutor"
+    },
+    {
+      "id": "l7",
+      "speaker": "char.axel_lindgren",
+      "emotion": "dry",
+      "text": "Turn it up. They're in Milwaukee. Extra innings. We always lose this one."
+    }
+  ]
+}

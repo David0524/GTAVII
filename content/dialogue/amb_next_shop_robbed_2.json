@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_next_shop_robbed_2",
+  "context": "The day after, near where it happened.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "plain",
+      "text": "They've got a buzzer on the door now.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "plain",
+      "text": "I stood there ten minutes. I must look like trouble.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}
