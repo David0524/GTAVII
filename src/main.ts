@@ -2096,6 +2096,8 @@ async function main() {
       // (playtest: Continue in the Corwin). 4 s of game time at most (a save made in mid-air has no floor)
       const landed = landY === null || physics.ray(player.pos.x, landY + 0.9, player.pos.z, 0, -1, 0, 1.4, player.collider) !== null || (ready && (landT += dt) > 4);
       if ((ready && landed) || lost) {
+        // saved under the street, with no floor there (a save from when he could sink into it): on top of it, or he is stuck in the ground for good
+        const g = player.pos, sunk = landY !== null && landT > 4 && !interiors?.inside(g.x, g.y, g.z) && g.y < surfaceAt(g.x, g.z) - 0.4; if (sunk) { player.teleport(g.x, surfaceAt(g.x, g.z) + 0.02, g.z, player.heading); orbit.snap(player.pos, player.heading); }
         player.active = true; landY = null;
         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
