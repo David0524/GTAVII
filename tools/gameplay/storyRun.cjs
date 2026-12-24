@@ -17,6 +17,7 @@
  * BOT_PICK="part of an answer|part of another": the answers to give where they are offered (else the first open one). A number: at every choice that
  *   open answer (or the last there is).
  * BOT_IDLE=o6b: at that step he does nothing the first time, so that it fails; the card's Retry is then pressed, and what came back is written down.
+ * BOT_URL=lampspots=4: more for the page's address (on Low no street lamp lights a person without that one).
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
 const { chromium } = require('playwright');
@@ -158,7 +159,7 @@ const memory = () => { try { return Math.round(mine().filter((q) => /chrom/i.tes
       await p.evaluate((d) => new Promise((res, rej) => { const o = indexedDB.open('t74-saves', 1); o.onupgradeneeded = () => { o.result.createObjectStore('profiles', { keyPath: 'id' }); o.result.createObjectStore('blobs', { keyPath: 'key' }); o.result.createObjectStore('pointers', { keyPath: 'key' }); }; o.onerror = () => rej(o.error);
         o.onsuccess = () => { const t = o.result.transaction(['profiles', 'blobs', 'pointers'], 'readwrite'), json = JSON.stringify(d); t.objectStore('profiles').put({ id: 'p1', name: 'Player 1', createdAt: d.savedAt, lastPlayedAt: d.savedAt }); t.objectStore('blobs').put({ key: 'p1/auto-1/g1', json }); t.objectStore('pointers').put({ key: 'p1/auto-1', blob: 'p1/auto-1/g1', meta: { slot: 'auto-1', label: d.label, savedAt: d.savedAt, playtimeSec: d.playtimeSec, version: d.version, bytes: json.length } }); t.oncomplete = () => { o.result.close(); res(true); }; t.onerror = () => rej(t.error); }; }), SAVE);
     }
-    await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}`, { timeout: 180000 });
+    await p.goto(`${BASE}?webgl=1&quality=${process.env.BOT_QUALITY ?? 'low'}&dpr=${process.env.BOT_DPR ?? 0.5}&seed=${SEED}${process.env.BOT_URL ? `&${process.env.BOT_URL}` : ''}`, { timeout: 180000 });
     await p.waitForFunction(() => window.__T74?.screen === 'title', null, { timeout: 600000, polling: 2000 });
     const START = SAVE ? 'continue' : 'new game';
     await p.waitForFunction((t) => [...document.querySelectorAll('button')].some((x) => x.textContent.trim().toLowerCase().startsWith(t)), START, { timeout: 600000, polling: 1000 }).catch(() => {});
