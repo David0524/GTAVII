@@ -205,7 +205,7 @@ async function main() {
   // interiors hookup: facades cut at doors and storefronts, plugs fill them until an interior streams in; ?cuts=0 off
   world.interiorCuts = params.get('cuts') !== '0';
   if (world.interiorCuts) facadeUniforms.storeScale.value = 0; // the shops' light comes from the plugs and interiors
-  await world.load();
+  await world.load(); physics.expect(world.manifest.chunks);
   loadReport.mark('manifest');
   scene.add(world.root);
   // PBR step 2: material-library detail on the ground (asphalt, sidewalk) and facades (brick, brownstone, terra cotta, cast iron, tar roofs); streams in behind the title, ?pbr=0 off
@@ -1259,6 +1259,8 @@ async function main() {
     return r?.line ? (r.untilS ? `${r.line} Give it a few minutes.` : r.line) : CANT_REST[why] ?? 'Not now';
   };
   let floorWait: { y: number; t: number } | null = null;
+  /** seconds the player has been held for the street to be built */
+  let streetWait = 0;
   const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = camHold ? 'photo' : 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
   let cineActors: ReturnType<typeof charactersActors> | null = null;
   let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
@@ -1951,7 +1953,11 @@ async function main() {
     physics.pump(spawnWait ? 8 : 4);
     // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
     if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
-    if (!player.active && !floorWait && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) { player.active = true; }
+    if (!player.active && !floorWait) {
+      // a chunk that never comes (a lost download) may not hold him for ever
+      streetWait += dt; const ready = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize); if (!ready && streetWait > 30) console.warn('[player] the street did not load in 30 s; let go without it');
+      if (ready || streetWait > 30) player.active = true;
+    } else streetWait = 0;
     if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {

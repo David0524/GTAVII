@@ -21,6 +21,7 @@ player stands 0.47 m up (on furniture, it seems) and the opponent on the floor. 
 | Where | What | Seen in play |
 |---|---|---|
 | `gameplay/player/skills.ts` learn() | an endless loop: the rest of a gain shrank by rounding to 5e-324, whose share of a point is 0. 464 of 200,000 sprint frames never ended. It is where M15's first run stood still, by the debugger (`updatePlayer`) | not yet |
+| `physics/Physics.ts` readyAround, `main.ts` | after a change of lead to a street not loaded yet the player was let go at once, fell 0.9 m and stood in the pavement for good (M14, three runs: he never took a step). A chunk of the map that is still on its way now counts as not ready; let go after 30 s in any case | yes: the same save, the same switch, before and after |
 | `engine/CastStage.ts` | people in a street scene turn to the player as he comes up | not yet |
 | `engine/CastStage.ts`, `world/Parks.ts`, `main.ts` | a scene whose `spot` names a bench is at a park bench near a lamp | not yet |
 | `mission/MissionRuntime.ts` | a wait for an hour that is up to six hours past is over at once, not a day long (M26 by its hours) | not yet |
