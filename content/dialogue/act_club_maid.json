@@ -35,7 +35,7 @@
       "id": "l_col",
       "speaker": "char.delphine_moore",
       "emotion": "brisk",
-      "text": "Five dollars. Counted. Rule one.",
+      "text": "Five dollars. Counted. Rule two.",
       "goto": "l_end"
     },
     {

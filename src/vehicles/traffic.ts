@@ -2,7 +2,7 @@ import { shadeInHaze } from '../render/additive';
 import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, sharesMaterials, reflective, vehicleSkyNode, type Quality } from './gen/materials';
+import { trafficSlotColor, sharesMaterials, reflective, streetMirror, vehicleSkyNode, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
 import { skinAtlas, skinUV, skinPanel, seeded, skinLay, VAN_LETTER_UV, VAN_U, VAN_UV, BOX_UV } from './gen/boxSkin';
 import { DARK_PAINT, rollDoor, fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, CAB_ROUNDEL_SLOT, CAB_SIGN, rearOpenTexture, REAR_TEX } from './gen/decals';
@@ -16,6 +16,7 @@ import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
 import { uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionViewDirection, pow, reflectVector } from 'three/tsl';
+import { onGround } from './groundQuad';
 import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
 import { CarInstances, VEH_INST, carP, carN, carPosition } from './carInstances';
 import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from './trafficDecals';
@@ -191,6 +192,7 @@ export class TrafficRenderer {
     reverse: new THREE.Color(0xffffff).multiplyScalar(1.6), amber: new THREE.Color(0xff9a20).multiplyScalar(2),
     headOn: new THREE.Color(0xfff0cc).multiplyScalar(2), headOff: new THREE.Color(0x8a8780),
     signOn: new THREE.Color(0xfff2d0).multiplyScalar(1.8), signOff: new THREE.Color(0xc8c4b8),
+    offDuty: new THREE.Color().setRGB(8, 8, -8), // (blue below zero: the outer lamps are lit, not the number)
     destDay: new THREE.Color(0xffc870).multiplyScalar(0.9), destNight: new THREE.Color(0xffc870).multiplyScalar(1.6), // a coach's roll sign band
     beacon: new THREE.Color(0xff2010).multiplyScalar(3), beaconOff: new THREE.Color(0x5a0a08),
   };
@@ -258,7 +260,7 @@ export class TrafficRenderer {
     // the street panorama the physics cars reflect: glass and chrome read as glass and chrome, paint has a sheen
     reflective(this.mats.paint, 0.9); reflective(this.mats.fixed, 1.1);
     lampColours(this.mats.lamp as THREE.MeshBasicNodeMaterial);
-    if (VEH_MERGE) { this.mats.merged = mergedLook(this.quality === 'low', this.movingU); reflective(this.mats.merged, 1); }
+    if (VEH_MERGE) { this.mats.merged = mergedLook(this.quality === 'low', this.movingU, MIRROR && (this.quality === 'high' || this.quality === 'ultra')); reflective(this.mats.merged, 1); }
     if (VEH_DECAL) this.decals = new TrafficDecals(maxInstances + 32, this.object);
   }
 
@@ -470,7 +472,7 @@ export class TrafficRenderer {
       const tc = flash ? L.amber : lt & VehicleLights.Brake ? L.brake : lt & VehicleLights.Reverse ? L.reverse : lt & VehicleLights.Head ? L.tailRun : L.tailOff;
       const hc = lt & VehicleLights.Head ? L.headOn : L.headOff;
       const cls = MODEL_BY_ID.get(r.modelId)?.cls, police = cls !== 'taxi' && cls !== 'bus'; // emergency beacons (cars and police bikes) follow the Siren bit
-      const sc = cls === 'bus' ? (lt & VehicleLights.Head ? L.destNight : L.destDay) : police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
+      const sc = cls === 'bus' ? (lt & VehicleLights.Head ? L.destNight : L.destDay) : police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & OFF_DUTY ? L.offDuty : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
       A.tail.setXYZ(i, tc.r, tc.g, tc.b); A.head.setXYZ(i, hc.r, hc.g, hc.b); if (isInst(b.body)) A.head.setW(i, steer); A.sign.setXYZ(i, sc.r, sc.g, sc.b);
     };
     if (this.lod0Near > 0 && camera) this.promote(list, camera);
@@ -741,9 +743,9 @@ let trafficShadow: THREE.MeshBasicNodeMaterial | null = null;
 /** The share tiers' traffic contact shadow: black, alpha from the drawn mesh's own bake, faded per instance. */
 function sharedTrafficShadow() {
   if (!trafficShadow) {
-    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    const m = shadeInHaze(new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }));
     m.colorNode = vec4(0, 0, 0, (objTextureNode() as { a: unknown }).a as never);
-    fadeMask(m);
+    fadeMask(m); onGround(m);
     m.name = 'veh-shared-traffic-shadow'; m.userData.pinBuilds = true;
     trafficShadow = m;
   }
@@ -754,6 +756,7 @@ function sharedTrafficShadow() {
  * attributes (its unpacked union was 21 and failed to link): 'kps' = (kind, part, seg), 'lvb' = (livUV, vbox), the lamps'
  * lens uv in 'color'.xy, the livery slot in instWear.w, the sign colour in the w of instPaint, instVinyl and instTail.
  */
+let MIRRORED = false; // the glass gets the real reflection, so none is painted into its color
 let PACKED = false;
 /** Batches drawn by CarInstances (carInstances.ts): the merged look with the shared ground quads. */
 const INST = VEH_INST && (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmerge') !== '0'; } catch { return true; } })() && VEH_DECAL;
@@ -781,11 +784,14 @@ function at(name: string, type: 'float' | 'vec2' | 'vec3'): any {
  * LOD0, and the lamps stay only on moving traffic (the static car has none).
  */
 const VEH_MERGE = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmerge') !== '0'; } catch { return true; } })();
-function mergedLook(halfAtlas: boolean, movingU: any): THREE.Material {
+/** High and Ultra: paint and glass of the traffic's near level mirror the street panorama as the close cars do (`?vehmirror=0` for the painted-on one). */
+const MIRROR = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehmirror') !== '0'; } catch { return true; } })();
+function mergedLook(halfAtlas: boolean, movingU: any, mirrored = false): THREE.Material {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   PACKED = true;
+  MIRRORED = mirrored;
   const a = new THREE.MeshStandardNodeMaterial() as any; wearTint(a, halfAtlas);
-  const f = new THREE.MeshStandardNodeMaterial() as any; fixedLook(f, halfAtlas);
+  const f = new THREE.MeshStandardNodeMaterial() as any; fixedLook(f, halfAtlas); MIRRORED = false;
   const l = new THREE.MeshBasicNodeMaterial() as any; lampColours(l);
   const m = new THREE.MeshStandardNodeMaterial({ roughness: 0.4, metalness: 0.1 });
   const seg: any = at('seg', 'float');
@@ -794,7 +800,17 @@ function mergedLook(halfAtlas: boolean, movingU: any): THREE.Material {
   m.roughnessNode = mix(mix(a.roughnessNode, f.roughnessNode, isF), float(0.2), isL);
   m.metalnessNode = mix(mix(a.metalnessNode, f.metalnessNode, isF), float(0), isL);
   m.aoNode = lod1AO();
-  m.emissiveNode = mix((f.emissiveNode as any).mul(isF), l.colorNode, isL);
+  let glow: any = (f.emissiveNode as any).mul(isF);
+  if (mirrored) {
+    // one read for both: paint under its lacquer (duller with dirt and age; vinyl has none; truck enamel a fifth), glass sharp.
+    // The weights are the close cars' (gen/materials)
+    const w: any = at('instWear', 'vec3'), gl: any = isF.mul((step(float(0.5), at('kind', 'float')) as any).mul(step(at('kind', 'float'), float(1.5))));
+    const pt: any = float(1).sub(isF).mul(float(1).sub(isL)).mul(float(1).sub(at('part', 'float') as any)), up: any = smoothstep(float(0.75), float(0.35), (nrmC().y as any).abs());
+    const dull: any = clamp((w.x as any).mul(0.35).add(w.z.mul(0.35)), 0, 0.7), truck: any = step(float(-0.5), (at('vbox', 'vec2') as any).x);
+    const seen: any = streetMirror(mix(up.mul(3.2).add(3.8), float(1.9), gl), mix(dull.mul(0.3).add(0.06), float(0.05), gl), pt.mul(float(1).sub(dull)).mul(mix(float(1), float(0.2), truck)).add(gl));
+    if (seen) glow = glow.add(seen);
+  }
+  m.emissiveNode = mix(glow, l.colorNode, isL);
   const fa: any = attribute('instFade', 'float');
   (m as any).maskNode = (interleavedGradientNoise(screenCoordinate.xy) as any).lessThan(mix(fa.max(0), fa.abs(), isL.mul(movingU)));
   if (INST) (m as any).positionNode = carPosition;
@@ -856,7 +872,10 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   // lettering lives on the LOD0 atlas)
   const busSign: any = step(float(1.5), part).mul(step(float(2.4), p.y));
   const signK: any = mix(float(1), float(0.72), busSign);
-  m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK); // the sign box stays flat
+  // an unlit lens gives back the daylight; the colors in lampCols are its night level (brake and running colors are above 0.2)
+  const off: any = mix(step((at('instTail', 'vec3') as any).x, float(0.2)).mul(2.2), step((at('instHead', 'vec3') as any).x, float(0.9)).mul(0.9), head).mul(step(part, float(1.5)));
+  const byDay: any = float(1).add(off.mul(smoothstep(float(0.5), float(1), vehicleSkyNode())));
+  m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK).mul(byDay); // the sign box stays flat
 }
 
 /**
@@ -955,6 +974,8 @@ function rearDoorQuad(spec: ModelSpec): THREE.BufferGeometry | null {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   return g;
 }
+/** `VehicleLights.OffDuty`, which the sim adds to shared/traffic.ts. */
+const OFF_DUTY = 256;
 /** 'instLivery' of a car on whitewalls (a livery is >= 0, none is -1). */
 const WHITEWALL = -2;
 /** A cab's door roundels (two 16-sided discs just off the doors) and roof sign faces (two quads), on the trim mesh, textured from the livery atlas. */
@@ -962,7 +983,7 @@ function withCabDecals(fixed: THREE.BufferGeometry, decals: { kind: string; pos:
   const P: number[] = [], N: number[] = [], L: number[] = [], S = 16;
   for (const d of decals) {
     if (d.kind === 'taxiSign') {
-      const f = Math.sign(d.normal[2]), v = (i: number, j: number) => { P.push(d.pos[0] + f * (i - 0.5) * d.w, d.pos[1] + (0.5 - j) * d.h, d.pos[2] + f * 0.006); N.push(0, 0, f); L.push((CAB_SIGN.x + 1 + i * (CAB_SIGN.w - 2)) / 1024, 1 - (CAB_SIGN.y + 1 + j * (CAB_SIGN.h - 2)) / 256); };
+      const f = Math.sign(d.normal[2]), v = (i: number, j: number) => { P.push(d.pos[0] + f * (i - 0.5) * 0.458, d.pos[1] + (0.5 - j) * d.h, d.pos[2] + f * 0.006); N.push(0, 0, f); L.push((CAB_SIGN.x + 1 + i * (CAB_SIGN.w - 2)) / 1024, 1 - (CAB_SIGN.y + 1 + j * (CAB_SIGN.h - 2)) / 256); };
       v(0, 1); v(1, 1); v(1, 0); v(0, 1); v(1, 0); v(0, 0);
     }
     if (d.kind !== 'knight') continue;
@@ -1090,7 +1111,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const ends: any = smoothstep(float(0.17), float(0.14), (p.x as any).abs().sub(0.38).abs()).mul(smoothstep(float(0.44), float(0.4), gy)).max(smoothstep(float(0.16), float(0.12), gy));
   const seats: any = clamp(mix(ends, seatS, paneS), 0, 1);
   const through: any = mix(vec3(0.018, 0.02, 0.022), mix(vec3(0.04, 0.038, 0.036), vec3(0.012, 0.012, 0.012), seats), cab);
-  const glassCol: any = mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
+  const glassCol: any = MIRRORED ? through : mix(through, mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)).mul(mix(float(1), float(0.72), cab)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
   // tires and the underside stay near black: a trace of dust, not the doors' sandy film (it read as pale discs at night)
@@ -1103,7 +1124,12 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   m.colorNode = believable(skinned(mix(body, lt.rgb, lt.a.mul(inR)), halfAtlas)); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2).add(rubber.mul(0.28));
   // a cab's roof sign lit from inside (the merged mesh carries the instance's sign color; ?vehmerge=0 keeps it unlit)
-  if (PACKED) { const sg: any = at('instSign', 'vec3'); m.emissiveNode = lt.rgb.mul(sg).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li)); }
+  if (PACKED) {
+    const sg: any = at('instSign', 'vec3');
+    const across: any = lu.x.sub(CAB_SIGN.x / 1024).div(CAB_SIGN.w / 1024), number: any = step(float(CAB_SIGN.lamp), float(0.5).sub(float(0.5).sub(across).abs())); // 1 on the medallion number, 0 on the OFF DUTY lamps
+    const lamp: any = mix(number, float(1).sub(number), step(sg.z, float(0)));
+    m.emissiveNode = lt.rgb.mul(sg.abs()).mul(lamp).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li));
+  }
   m.aoNode = lod1AO();
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
 }
@@ -1158,7 +1184,7 @@ function wearTint(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const faded: any = mix(ip, mix(ip, vec3(luma, luma, luma).mul(0.8).add(0.14), float(0.45)), clamp(w.z, 0, 0.85).mul(up));
   // the film is a reflection: there at a grazing look along the hood, gone from above (roofs read silver from a window)
   const film: any = pow(float(1).sub((normalView as any).dot(positionViewDirection).abs().clamp(0, 1)), float(3));
-  const paint: any = mix(faded, vec3(0.33, 0.32, 0.31), up.mul(film).mul(0.55)).mul(mix(float(1), float(0.7), up));
+  const paint: any = mix(faded, vec3(0.33, 0.32, 0.31), up.mul(film).mul(MIRRORED ? 0 : 0.55)).mul(mix(float(1), float(0.7), up));
   let tint: any = mix(vec3(1, 1, 1), vec3(0.6, 0.53, 0.45), grime.mul(0.2));
   tint = mix(tint, vec3(0.62, 0.36, 0.2), rocker.mul(0.8));
   // paint and vinyl merged in one mesh (vertex 'part' 1 = vinyl): the vinyl keeps its own colour, no wear tint, and is matte

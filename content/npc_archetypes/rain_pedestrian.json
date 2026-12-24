@@ -83,5 +83,8 @@
   "barks": "barks.commuter",
   "scripted": false,
   "note": "",
+  "weather": [
+    "rain"
+  ],
   "pronouns": "mixed"
 }

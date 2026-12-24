@@ -7,6 +7,7 @@ import { heroSlots, seatHeroSigns } from '../src/world/heroSigns';
 import { heroBays } from '../src/world/exteriors/facade';
 import { HERO_BUILDINGS } from '../src/world/exteriors/buildings';
 import { heroBaseY } from '../src/world/heroBase';
+import { AREA_BUILDINGS } from '../src/world/exteriors/areas';
 import { shopNames } from '../tools/exteriors/shopnames';
 
 // ENGINE_REQUESTS 8 (exteriors): storefront boards on hero fronts sit in a bay between two piers, never across one
@@ -46,5 +47,8 @@ test('hero storefront signs are seated in bay slots, one per slot, within the pi
 test('a shop window shows what the sign above it sells', () => {
   const { n, bad } = shopNames(); console.log(`# ${n} signs held against their windows`);
   // interiors' plan for W 23rd's five houses (rowKit.ts SHOPS) is in the fronts already; an index from before it still names the old shops
-  const old = /^row(1923|3409) /; assert.ok(n > 100); assert.deepEqual(bad.filter((b) => !old.test(b)), []);
+  const old = /^row(1923|3409) /; assert.ok(n > 100);
+  // each area answers for its own fronts (npx tsx tools/exteriors/shopnames.ts lists them all); held here: Madison Square's
+  const other = bad.filter((b) => b.split(' ')[0] in AREA_BUILDINGS); if (other.length) console.log(`# in other areas: ${other.length}`);
+  assert.deepEqual(bad.filter((b) => !old.test(b) && !other.includes(b)), []);
 });

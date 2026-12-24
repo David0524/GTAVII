@@ -1,0 +1,430 @@
+From c2ce563330e63acf58ea0c8af88b450afed00624 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:46:51 +0000
+Subject: [PATCH] Missions: a drive leg needs its mission car, and losing that
+ car fails the mission
+
+- vehicle_destroyed was declared by hack, brownout, cold_storage and labor_day and read by nothing.
+- goto, deliver and race legs after enter_vehicle count only from inside the bound car; the HUD says
+  "Get back in the cab". vehicleOptional opts a leg out. Before, a fare completed on foot.
+- A needed car that is wrecked, or cannot run for 8 s, fails with a reason. A retry places a new one by
+  the player, and a wreck lets the player out.
+- `use` takes a mission car in reach before a nearer traffic car.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/Driving.ts         |  32 +++++++--
+ src/engine/MissionGlue.ts     |   3 +-
+ src/main.ts                   |   1 +
+ src/mission/MissionRuntime.ts |  81 +++++++++++++++++++--
+ tests/missionVehicle.test.ts  | 132 ++++++++++++++++++++++++++++++++++
+ 5 files changed, 238 insertions(+), 11 deletions(-)
+ create mode 100644 tests/missionVehicle.test.ts
+
+diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
+index ea0eff7d..5fcea2d8 100644
+--- a/src/engine/Driving.ts
++++ b/src/engine/Driving.ts
+@@ -21,6 +21,7 @@ import type { Gameplay } from '../gameplay';
+ import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, updateHeroRing, HERO_RING, type Vehicle, type VehicleFactory, type VehicleClass } from '../vehicles';
+ import { heightAt } from '../shared/terrain';
+ import { MODEL_BY_ID } from '../vehicles/models';
++import type { MissionCar } from '../mission/MissionRuntime';
+ 
+ /** the id main.ts gives a parked car (renderer list, takenParked): from its kerb position */
+ export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + Math.round(z * 10);
+@@ -48,6 +49,17 @@ const ENTER_R = 3.2, GET_OUT_SPEED = 3;
+ const PREP_R = 8;
+ type Cand = { kind: 'own'; o: Owned } | { kind: 'traffic'; id: number; vclass: string; variant: number; x: number; z: number; yaw: number } | { kind: 'parked'; p: ParkedRef };
+ 
++const UP = new THREE.Vector3();
++/** Can this car still be driven? A cold parked car is ok; dead means no fuel, no battery or no engine left, or on its roof. */
++export function carState(v: Vehicle): MissionCar['state'] {
++  if (v.stage === 'destroyed') return 'destroyed';
++  if (UP.set(0, 1, 0).applyQuaternion(v.object.quaternion).y < 0.2 && Math.abs(v.speed) < 0.5) return 'dead';
++  const e = v.engine;
++  if (v.components.engine <= 0.02) return 'dead'; // starts, stalls at once, starts again: never drivable
++  if (e.running) return 'ok';
++  return (e.fuelEnabled && e.fuel <= 0.05) || (e.batteryCharge <= 0.15 && Math.abs(v.speed) < 3) ? 'dead' : 'ok'; // rolling faster, it push-starts
++}
++
+ export class Driving {
+   /** the car being driven, or null on foot */
+   car: Owned | null = null;
+@@ -88,7 +100,12 @@ export class Driving {
+     return { kind: c.kind, label: c.kind === 'traffic' ? 'Take the car' : 'Get in' };
+   }
+ 
+-  private candidate(): Cand | null { return this.candidates(ENTER_R, 1)[0] ?? null; }
++  /** the car `use` takes: a mission's own car when it is in reach (dr15: a cab beside Delroy's was nearer and got carjacked),
++   *  else the nearest */
++  private candidate(): Cand | null {
++    const all = this.candidates(ENTER_R, Infinity);
++    return all.find((c) => c.kind === 'own' && this.roleOf.has(c.o)) ?? all[0] ?? null;
++  }
+   /** Takeable cars within `r` (edge distance), nearest first, at most `n` (vehicles request 24). */
+   private candidates(r: number, n: number): Cand[] {
+     const p = this.d.player.pos, out: { c: Cand; d: number }[] = [];
+@@ -251,11 +268,18 @@ export class Driving {
+     const o = this.roleCars.get(role); if (!o) return;
+     this.roleCars.delete(role); this.roleOf.delete(o);
+     const slot = this.roleSlot.get(o); this.roleSlot.delete(o);
+-    if (this.car === o) return;
++    // a wreck lets the player out beside it (a retry moves them to the checkpoint; the car would drag them back)
++    if (this.car === o) { if (carState(o.v) !== 'ok') this.tryExit(true); return; }
+     const k = this.cars.indexOf(o);
+     // never driven away: the parked car that stood in that spot comes back
+     if (k >= 0) { o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1); for (const id of slot ?? []) this.takenParked.delete(id); }
+   }
++  /** A mission car's place and state (MissionRuntime.missionVehicle); null when it no longer exists. */
++  roleState(role: string): MissionCar | null {
++    const o = this.roleCars.get(role); if (!o || !this.cars.includes(o)) return null;
++    const p = o.v.object.position;
++    return { x: p.x, z: p.z, state: carState(o.v) };
++  }
+   /** the id of the car being driven */
+   get drivingId(): string | null { return this.car?.v.id ?? null; }
+ 
+@@ -304,8 +328,8 @@ export class Driving {
+   }
+ 
+   /** `use` while driving: get out when slow enough. Returns the door point, or null if still moving. */
+-  tryExit(): THREE.Vector3 | null {
+-    const o = this.car; if (!o || o.v.speed > GET_OUT_SPEED) return null;
++  tryExit(force = false): THREE.Vector3 | null {
++    const o = this.car; if (!o || (!force && o.v.speed > GET_OUT_SPEED)) return null;
+     const door = o.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? o.v.object.position.clone();
+     o.v.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); o.v.ignition(false); o.v.setParked(true);
+     o.v.isPlayer = false;
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index 78e8db50..3734b685 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -58,6 +58,7 @@ export interface MissionGlueDeps {
+   /** mission cars (vehicle_role.*): Driving.placeRole / releaseRole */
+   placeMissionVehicle?: (role: string, x: number, z: number) => string | null;
+   releaseMissionVehicle?: (role: string) => void;
++  missionVehicle?: MissionHost['missionVehicle'];
+ }
+ 
+ interface HorseApi {
+@@ -120,7 +121,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
+     witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
+     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
+-    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle,
++    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle,
+     placeGiver: d.spawnCast ? (castId, x, z) => d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {}) : undefined,
+     questState: (id, st) => d.gameplay()?.questState?.(id, st),
+     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post
+diff --git a/src/main.ts b/src/main.ts
+index 4f8e5d32..0b279582 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1539,6 +1539,7 @@ async function main() {
+         return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model) ?? null;
+       },
+       releaseMissionVehicle: (role) => driving?.releaseRole(role),
++      missionVehicle: (role) => driving?.roleState(role) ?? null,
+       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
+       state: () => narrativeState as never,
+       setObjective: (o) => { objective = o; },
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index de3e2f71..77e990a5 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -11,6 +11,8 @@
+  *    combat and photo are NOT playable yet: they complete after a short notice, so a mission can be walked
+  *    end to end (honest placeholder, `skipped` in missionLines).
+  *  - Fail: wasted / arrested (gameplay events) → failed card, retry from the last checkpoint objective.
++ *  - Mission car: a leg driven in a bound vehicle_role car counts only from inside it, and the mission fails when a car it
++ *    still needs is wrecked or cannot be driven (the `vehicle_destroyed` fail type).
+  *  - End: rewards (money, setFlags, unlock), gameplay missionLines → UI missionEnd card; `discover` for the mission's
+  *    places with notify from the place's content (silent by default) and mission = id.
+  */
+@@ -38,7 +40,11 @@ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hin
+   herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
+   fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string;
+   /** enter_vehicle: the mission's car ('vehicle_role.cab'), placed parked at `at` (or the start) when the mission begins */
+-  vehicle?: string }
++  vehicle?: string;
++  /** a drive leg after enter_vehicle that may also be done on foot or in another car */
++  vehicleOptional?: boolean;
++  /** a chase that is a race to a place (gameplay race.ts) */
++  race?: { to?: string; [k: string]: unknown } }
+ export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string; choices?: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
+ export type Status = 'locked' | 'available' | 'active' | 'done' | 'failed';
+ export interface NarrativeState {
+@@ -58,6 +64,29 @@ export function normalizeSide(m: MissionDef): MissionDef {
+ }
+ const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+ 
++/** ok; destroyed: wrecked for good; dead: the engine cannot start again, or the car is on its roof */
++export interface MissionCar { x: number; z: number; state: 'ok' | 'dead' | 'destroyed' }
++/** a car reported dead gets this long (s) to prove otherwise before the mission fails */
++const DEAD_CAR_S = 8;
++const CAR_WORD: [RegExp, string][] = [[/cab/, 'cab'], [/van/, 'van'], [/truck/, 'truck']];
++/** what the HUD calls a mission car: 'vehicle_role.box_truck' → 'truck' */
++const carWord = (role: string) => CAR_WORD.find(([re]) => re.test(role))?.[1] ?? 'car';
++/**
++ * The role car objective `idx` must be done in, or null. enter_vehicle names it; the goto, deliver and race legs after it
++ * keep it until the player switches character. `vehicleOptional` opts a leg out; a foot chase never needs the car.
++ */
++export function legVehicle(m: MissionDef, idx: number): string | null {
++  const o = m.objectives[idx]; if (!o || o.vehicleOptional) return null;
++  if (o.type === 'enter_vehicle') return o.vehicle?.startsWith('vehicle_role.') ? o.vehicle : null;
++  if (o.type !== 'goto' && o.type !== 'deliver' && !(o.type === 'chase' && o.race)) return null;
++  for (let i = idx - 1; i >= 0; i--) {
++    const q = m.objectives[i];
++    if (q.type === 'switch_to') return null;
++    if (q.type === 'enter_vehicle') return q.vehicle?.startsWith('vehicle_role.') ? q.vehicle : null;
++  }
++  return null;
++}
++
+ export interface MissionHost {
+   /** interior: the kind (null outdoors). where: the ids the point is in (hero id, tagged child unit, cell) and the child
+    *  units tagged anywhere in that build, so 'interior.corwin_floor11' only counts on the 11th floor, not on 9F or the lobby */
+@@ -86,6 +115,8 @@ export interface MissionHost {
+   placeGiver?(castId: string, x: number, z: number): () => void;
+   /** a mission's car (vehicle_role.*) parked at a place: returns its vehicle id (null: none placed); idempotent per role */
+   placeMissionVehicle?(role: string, x: number, z: number): string | null;
++  /** a placed mission car: where it is and whether it can still be driven; null when it no longer exists */
++  missionVehicle?(role: string): MissionCar | null;
+   /** the mission ended: take its car away unless the player is in it */
+   releaseMissionVehicle?(role: string): void;
+   /** story beats for gameplay's pocketbook (g.storyEvent, 2cb4c6d3): a mission offered, a side piece found, a mission done */
+@@ -251,11 +282,13 @@ export class MissionRuntime {
+   }
+   /** vehicle_role.* → the placed car's id, for the active mission (gameplay/narrative dr3: M3 "Get in Delroy's cab") */
+   private roleCars = new Map<string, string>();
+-  private placeRoles(m: MissionDef) {
++  private placeRoles(m: MissionDef, fromObjective = 0) {
+     if (!this.host.placeMissionVehicle) return;
+-    for (const o of m.objectives) {
++    for (const [i, o] of m.objectives.entries()) {
+       if (o.type !== 'enter_vehicle' || !o.vehicle?.startsWith('vehicle_role.') || this.roleCars.has(o.vehicle)) continue;
+-      const at = this.where(o.at ?? m.start.at ?? m.start.marker); if (!at) continue;
++      // a retry past the boarding: the new car waits by the player, not back where the mission began
++      if (fromObjective > i && !m.objectives.some((_, k) => k >= fromObjective && legVehicle(m, k) === o.vehicle)) continue;
++      const at = fromObjective > i ? this.host.player() : this.where(o.at ?? m.start.at ?? m.start.marker); if (!at) continue;
+       const id = this.host.placeMissionVehicle(o.vehicle, at.x, at.z); if (id) this.roleCars.set(o.vehicle, id);
+     }
+   }
+@@ -328,7 +361,8 @@ export class MissionRuntime {
+     this.host.state().missions[m.id] = 'active';
+     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0 };
+     this.host.missionBegin?.(m.id);
+-    this.placeRoles(m);
++    this.deadCarT = 0; this.outOfCar = false;
++    this.placeRoles(m, fromObjective);
+     for (const loc of m.locations ?? []) {
+       const rec = this.placeRecs.get(loc); if (!rec) continue;
+       this.host.discover(loc, rec.discovery?.notify ?? 'silent', m.id);
+@@ -347,6 +381,7 @@ export class MissionRuntime {
+     if (o.if && !st.flags[o.if]) { a.idx++; this.enter(); return; }
+     // gameplay runtime `when` (flags / dialogue choices)
+     if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
++    this.outOfCar = false;
+     a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false;
+     this.setCompanion(this.companionFor(a.def, a.idx));
+     if (o.type !== 'dialogue') this.releaseHeldGiver();
+@@ -390,6 +425,37 @@ export class MissionRuntime {
+   }
+   private endSystem(o: Objective | null | undefined) { if (this.sysLive) { this.sysLive = false; if (o) this.host.systemEnd?.(o); } }
+ 
++  /** seconds a needed car has been reported dead */
++  private deadCarT = 0;
++  /** the HUD is showing "Get back in the cab" */
++  private outOfCar = false;
++  /** A car this or a later objective needs is lost: the fail reason, else null. A car never placed, or gone, asks nothing. */
++  private lostCar(a: NonNullable<MissionRuntime['active']>, dt: number): string | null {
++    if (!this.host.missionVehicle) return null;
++    let dead: string | null = null;
++    for (const role of this.roleCars.keys()) {
++      const car = this.host.missionVehicle(role); if (!car || car.state === 'ok') continue;
++      if (!a.def.objectives.some((_, k) => k >= a.idx && legVehicle(a.def, k) === role)) continue;
++      if (car.state === 'destroyed') return `The ${carWord(role)} is wrecked`;
++      dead = role;
++    }
++    this.deadCarT = dead ? this.deadCarT + dt : 0;
++    return dead && this.deadCarT >= DEAD_CAR_S ? `The ${carWord(dead)} won't run any more` : null;
++  }
++  /** Is the player in the car this leg is driven in? Out of it, the HUD sends them back to it. */
++  private inLegCar(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>): boolean {
++    const role = o.type === 'enter_vehicle' ? null : legVehicle(a.def, a.idx), id = role ? this.roleCars.get(role) : undefined;
++    const car = id && this.host.missionVehicle ? this.host.missionVehicle(role!) : null;
++    const ok = !car || (p.inCar && p.vehicleId === id);
++    if (ok === !this.outOfCar) return ok;
++    this.outOfCar = !ok;
++    const tgt = this.where(o.to ?? o.at ?? o.marker);
++    this.host.objective(ok
++      ? { text: o.text ?? '', target: tgt ? { x: tgt.x, z: tgt.z, label: tgt.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach }
++      : { text: `Get back in the ${carWord(role!)}`, target: { x: car!.x, z: car!.z }, mission: a.def.id });
++    return ok;
++  }
++
+   private next() {
+     const a = this.active; if (!a) return;
+     const o = this.current(); if (o && (o.type === 'sneak' || o.type === 'disguise')) this.host.stealthEnd?.();
+@@ -400,7 +466,9 @@ export class MissionRuntime {
+   }
+ 
+   private tick(dt: number, p: ReturnType<MissionHost['player']>) {
+-    const a = this.active!, o = this.current(); if (!o || a.busy) return;
++    const a = this.active!, o = this.current(); if (!o) return;
++    const lost = this.lostCar(a, dt); if (lost) { this.fail(lost); return; }
++    if (a.busy) return;
+     a.t += dt;
+     this.host.midCheckpoint?.(o, a.t);
+     // routes (escort/follow content: "a chain of goto objectives at each route point, each starting its leg's dialogue")
+@@ -429,6 +497,7 @@ export class MissionRuntime {
+       if (done) this.next();
+       return;
+     }
++    if (!this.inLegCar(a, o, p)) return;
+     switch (o.type) {
+       case 'goto': done = near(o.radius ?? 15); break;
+       case 'enter_interior': done = this.inAnyInterior([o.to, o.marker, o.at], p); break;
+diff --git a/tests/missionVehicle.test.ts b/tests/missionVehicle.test.ts
+new file mode 100644
+index 00000000..50f917f6
+--- /dev/null
++++ b/tests/missionVehicle.test.ts
+@@ -0,0 +1,132 @@
++/** Mission cars: legs driven in a bound role car, and what happens when that car is lost. Uses the shipped mission data. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import * as THREE from 'three/webgpu';
++import { Places, type PlaceRec } from '../src/mission/places';
++import { MissionRuntime, legVehicle, type MissionCar, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++import { Driving, carState } from '../src/engine/Driving';
++
++const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
++const placeRecs = new Map((read('content/places.json').places as PlaceRec[]).map((p) => [p.id, p]));
++const places = new Places(read('public/data/streets.json'), placeRecs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
++const hack = read('content/missions/hack.json') as MissionDef;
++const cab = 'vehicle_role.cab';
++const at = (m: MissionDef, id: string) => m.objectives.findIndex((o) => o.id === id);
++
++function rig(def: MissionDef = hack) {
++  const p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, vehicleId: null as string | null, interior: null as string | null };
++  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} };
++  const car: { now: (MissionCar & { id: string }) | null; n: number } = { now: null, n: 0 };
++  const placed: { role: string; x: number; z: number }[] = [], ends: { result: string; reason?: string }[] = [], hud: string[] = [];
++  const host: MissionHost = {
++    player: () => p, clock: () => ({ minutes: 720, date: '1974-06-24' }), state: () => st,
++    loadDialogue: () => new Promise(() => {}), say: async () => {}, choose: async () => '0', // a dialogue here stays open
++    objective: (o) => { if (o) hud.push(o.text); }, notify: () => {}, discover: () => {}, missionEnd: (e) => ends.push(e), addMoney: () => {},
++    placeMissionVehicle: (role, x, z) => { placed.push({ role, x, z }); car.now = { id: `veh.${++car.n}`, x, z, state: 'ok' }; return car.now.id; },
++    missionVehicle: () => car.now,
++  };
++  const rt = new MissionRuntime(host, places, new Map([[def.id, def]]), [], placeRecs);
++  const go = (ref: string) => { const w = rt.resolve(ref)!; p.x = w.x; p.z = w.z; };
++  const board = () => { p.inCar = true; p.vehicleId = car.now!.id; };
++  const run = (s: number) => { for (let t = 0; t < s; t += 0.5) rt.update(0.5); };
++  const cur = () => rt.active?.def.objectives[rt.active.idx].id ?? null;
++  return { rt, p, car, placed, ends, hud, go, board, run, cur };
++}
++
++test('legVehicle: drive legs carry the car; a foot chase, a switched lead and an opt-out do not', () => {
++  assert.deepEqual(hack.objectives.filter((_, i) => legVehicle(hack, i)).map((o) => o.id), ['o2', 'o3', 'o4', 'o6', 'o7']);
++  const labor = read('content/missions/labor_day.json') as MissionDef;
++  assert.deepEqual(labor.objectives.filter((_, i) => legVehicle(labor, i)).map((o) => o.id), ['o1', 'o2']);
++  const opt = { ...hack, objectives: hack.objectives.map((o) => (o.id === 'o3' ? { ...o, vehicleOptional: true } : o)) };
++  assert.equal(legVehicle(opt, at(opt, 'o3')), null);
++});
++
++test('M3 fare and race count only from the mission cab, and the HUD sends the player back to it', () => {
++  for (const [id, to, next] of [['o3', 'W 23rd St & 7th Ave', 'o4'], ['o4', 'W 34th St & 6th Ave', 'o5']]) {
++    const r = rig(); r.rt.begin(hack, at(hack, id)); r.go(to);
++    r.run(5); assert.equal(r.cur(), id, `${id} on foot`);
++    assert.equal(r.hud.at(-1), 'Get back in the cab');
++    r.p.inCar = true; r.p.vehicleId = 'veh.other'; r.run(5); assert.equal(r.cur(), id, `${id} in another car`);
++    assert.equal(r.hud.filter((t) => t === 'Get back in the cab').length, 1, 'shown once, not every frame');
++    r.board(); r.run(1); assert.equal(r.cur(), next, `${id} in the cab`);
++  }
++});
++
++test('back in the cab away from the destination: the leg text returns', () => {
++  const r = rig(); r.rt.begin(hack, at(hack, 'o3')); r.p.x = 9999; r.run(1); r.board(); r.run(1);
++  assert.equal(r.hud.at(-1), hack.objectives[at(hack, 'o3')].text);
++});
++
++test('a wrecked cab fails the mission once, with a reason; retry puts a new cab by the player at the checkpoint', () => {
++  const r = rig(); r.rt.begin(hack, at(hack, 'o6')); r.board(); r.run(1);
++  r.car.now!.state = 'destroyed'; r.run(3);
++  assert.deepEqual(r.ends.map((e) => [e.result, e.reason]), [['failed', 'The cab is wrecked']]);
++  assert.equal(r.rt.active, null);
++  r.p.inCar = false; r.p.vehicleId = null; r.p.x = 123; r.p.z = 456;
++  assert.ok(r.rt.retry());
++  assert.equal(r.cur(), 'o5', 'last checkpoint reached');
++  assert.deepEqual(r.placed.at(-1), { role: cab, x: 123, z: 456 });
++  r.run(20); assert.ok(r.rt.active, 'the new cab is fine: no second fail');
++});
++
++test('a cab wrecked before boarding, or during a dialogue between two drives, also fails', () => {
++  for (const id of ['o2', 'o5']) {
++    const r = rig(); r.rt.begin(hack, at(hack, id)); r.car.now!.state = 'destroyed'; r.run(1);
++    assert.equal(r.ends[0]?.reason, 'The cab is wrecked', id);
++  }
++});
++
++test('no dead end: a cab that will not run fails after 8 s, not on a stall it recovers from', () => {
++  const r = rig(); r.rt.begin(hack, at(hack, 'o3')); r.board();
++  r.car.now!.state = 'dead'; r.run(6); assert.ok(r.rt.active);
++  r.car.now!.state = 'ok'; r.run(1); r.car.now!.state = 'dead'; r.run(6); assert.ok(r.rt.active, 'the clock starts over');
++  r.run(3); assert.deepEqual(r.ends.map((e) => e.reason), ["The cab won't run any more"]);
++});
++
++test('a car nothing needs any more, or that no longer exists, never fails or blocks the mission', () => {
++  const done = rig(); done.rt.begin(hack, at(hack, 'o8')); done.run(20); assert.deepEqual(done.ends, []);
++  const past = rig(); past.rt.begin(hack, at(hack, 'o7')); past.board(); past.go('loc.penn_hack_stand'); past.run(1);
++  assert.equal(past.cur(), 'o8'); past.car.now!.state = 'destroyed'; past.run(20); assert.deepEqual(past.ends, [], 'wrecked after the last drive');
++  const gone = rig(); gone.rt.begin(hack, at(hack, 'o3')); gone.car.now = null; gone.go('W 23rd St & 7th Ave'); gone.run(1); assert.equal(gone.cur(), 'o4');
++});
++
++/** a stand-in for Vehicle with the fields carState and Driving read */
++const at3 = (x: number) => { const q = new THREE.Object3D(); q.position.x = x; return q; };
++const veh = (id: string, x: number, o: Record<string, unknown> = {}) => ({ id, stage: 'intact', speed: 0, components: { engine: 1 },
++  engine: { running: false, fuelEnabled: true, fuel: 40, batteryCharge: 1 }, object: at3(x), ...o }) as never;
++
++test('carState: parked cold is ok; no fuel, flat battery, no engine or on its roof is dead; wrecked is destroyed', () => {
++  const eng = (o: object, rest = {}) => carState(veh('v', 0, { engine: { running: false, fuelEnabled: true, fuel: 40, batteryCharge: 1, ...o }, ...rest }));
++  assert.equal(eng({}), 'ok');
++  assert.equal(eng({ fuel: 0 }), 'dead'); assert.equal(eng({ fuel: 0, fuelEnabled: false }), 'ok');
++  assert.equal(eng({ batteryCharge: 0.1 }), 'dead'); assert.equal(eng({ batteryCharge: 0.1 }, { speed: 6 }), 'ok', 'rolling: push start');
++  assert.equal(eng({ batteryCharge: 0.1, running: true }), 'ok');
++  assert.equal(eng({ running: true }, { components: { engine: 0.01 } }), 'dead');
++  assert.equal(carState(veh('v', 0, { stage: 'destroyed' })), 'destroyed');
++  const roof = new THREE.Object3D(); roof.rotation.z = Math.PI; roof.updateMatrixWorld(); assert.equal(carState(veh('v', 0, { object: roof })), 'dead');
++});
++
++test('F takes the mission car when it is in reach, even with traffic nearer (dr15); otherwise the nearest', () => {
++  const traffic = { id: 7, vclass: 'taxi', variant: 0, x: 1.5, z: 0, yaw: 0, speed: 0 };
++  const d = new Driving({ input: { isTouch: false }, player: { pos: { x: 0, z: 0 } }, sim: { vehicles: [traffic] }, parked: () => [] } as never);
++  const mine = { v: veh('veh.cab', 3), vclass: 'taxi' }; d.cars.push(mine);
++  assert.equal(d.nearestCar()?.kind, 'traffic', 'an ordinary owned car gets no priority');
++  (d as unknown as { roleOf: Map<unknown, string> }).roleOf.set(mine, cab);
++  assert.equal(d.nearestCar()?.kind, 'own');
++  (mine.v as unknown as { object: THREE.Object3D }).object.position.x = 9;
++  assert.equal(d.nearestCar()?.kind, 'traffic', 'out of reach');
++});
++
++test('when the mission lets go of its car, a wreck puts the player out beside it; a running car is left to them', () => {
++  for (const [stage, out] of [['destroyed', true], ['intact', false]] as const) {
++    const player = { pos: { x: 0, z: 0 }, active: false, collider: { setEnabled: () => {} }, teleport: () => {} };
++    const d = new Driving({ input: { isTouch: false }, player, sim: null, parked: () => [], seat: () => {}, gameplay: () => null } as never);
++    const mine = { v: veh('veh.cab', 3, { stage, speed: 9, entryPoints: () => ({ doors: [] }), setInput: () => {}, ignition: () => {}, setParked: () => {} }), vclass: 'taxi' };
++    d.cars.push(mine); d.car = mine;
++    const inner = d as unknown as { roleOf: Map<unknown, string>; roleCars: Map<string, unknown> }; inner.roleOf.set(mine, cab); inner.roleCars.set(cab, mine);
++    assert.equal(d.roleState(cab)?.state, stage === 'destroyed' ? 'destroyed' : 'ok');
++    d.releaseRole(cab);
++    assert.equal(d.car === null, out, stage); assert.equal(d.roleState(cab), null);
++  }
++});
+-- 
+2.43.0
+

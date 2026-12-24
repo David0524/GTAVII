@@ -95,9 +95,11 @@ const MILE_ON = typeof location !== 'undefined' && new URLSearchParams(location.
 
 /** Shadows come from three light casters a hero (heroWorker HeroCast), not from its walls: 600 k triangles for sixty fronts were cast into every
  *  cascade. The houses (not the whole row) within CAST_NEAR cast their window reliefs and real ironwork too, the others simplified fire escapes. ?heroshadow=full: the old way (A/B) */
-const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchParams(location.search).get('heroshadow') !== 'full'), CAST_NEAR = 26, CAST_FAR = 30, /** fire escapes and awnings cast no farther than this: a district full of them was half of all caster triangles */ CAST_FINE = 120;
+const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchParams(location.search).get('heroshadow') !== 'full'), CAST_NEAR = 26, CAST_FAR = 30,
+  /** past this even the simple fire escapes cast nothing: a rail's shadow at that distance is less than a texel of the shadow map (99 houses' escapes were half of all casters) */
+  IRON_END = 110, IRON_BACK = 100;
 /** a caster whose parts (houses) come and go with the distance: index runs [start, count, x0, x1, z0, z1] */
-interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, the others up to CAST_FINE, or both (the far cascades' own layer) */ want: 'near' | 'far' | 'all' }
+interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, the others, or (split layers) every part within reach */ want: 'near' | 'far' | 'reach' }
 
 const AWAY = typeof location === 'undefined' || new URLSearchParams(location.search).get('heroaway') !== '0'; // (?heroaway=0: A/B)
 const DRAW_BEHIND = typeof location !== 'undefined' && new URLSearchParams(location.search).get('herobehind') === '1';
@@ -281,9 +283,14 @@ export class ExteriorHeroes {
     // (all of them gone again: nothing to wait for, and the sets behind this one must not wait either)
     const wanted = [...N.ids].some((id) => this.heroes.get(id)?.pending !== undefined);
     // (with nobody new in it the set before still stands for the rest: freed before this one had ever been drawn, whole materials were missing after a jump)
-    // (a set of which nothing is in view is never drawn: waiting for that blocked every set behind it for 600 frames, and a street one came back to stood bare; found by integration)
-    const seen = N.set.group.children.some((o) => o.visible && (o as THREE.Mesh).geometry.drawRange.count > 0);
-    if ((wanted || (this.heroIds.size > 0 && seen)) && !this.host.shown!(N.set.group) && ++N.frames < 600) return;
+    // Nobody new in it, as after leaving a street: the set before, which has been drawn, stands on for all of them, and this one gives way as soon as
+    // another is asked for. It used to hold up the fronts of a street the player came back to, for as long as 600 frames when nothing of it was in view
+    // (it is never drawn then, so the budget cannot call it complete). Not swapped in unseen: fronts were missing for two frames at first sight
+    if (!wanted && this.heroIds.size && this.merged) {
+      if (this.nextBuild) { this.next = null; this.host.parent.remove(N.set.group); this.free(N.set.group); N.done(); return; }
+      if (!(N.set.group.children as THREE.Mesh[]).some((o) => o.visible && o.geometry.drawRange.count > 0)) return;
+    }
+    if ((wanted || this.heroIds.size) && !this.host.shown!(N.set.group) && ++N.frames < 600) return;
     this.next = null; this.swap(N.set);
     let any = false;
     for (const id of N.ids) { const h = this.heroes.get(id); if (h?.group && h.arrays && h.pending !== undefined) { h.pending = undefined; this.heroIds.add(id); any = true; } }
@@ -471,7 +478,7 @@ export class ExteriorHeroes {
   }
   private byPart(mesh: THREE.Mesh, a: CastArrays, want: ByPart['want']): ByPart {
     mesh.geometry.index!.setUsage(THREE.DynamicDrawUsage); mesh.geometry.setDrawRange(0, 0); mesh.visible = false;
-    return { mesh, full: a.index.slice(), parts: a.parts!, on: new Uint8Array(a.parts!.length / 6).fill(2), want };
+    return { mesh, full: a.index.slice(), parts: a.parts!, on: new Uint8Array(a.parts!.length / 6).fill(3), want };
   }
   private casters(name: string, cast: HeroCast): { group: THREE.Group; byPart: ByPart[] } {
     const group = new THREE.Group(), byPart: ByPart[] = []; group.name = name;
@@ -480,7 +487,8 @@ export class ExteriorHeroes {
       const m = this.caster(a, k === 'near' ? [NEAR_LAYER] : k === 'iron' ? [FAR_LAYER] : [NEAR_LAYER, FAR_LAYER]); group.add(m);
       // (with one layer for every cascade a house casts either its real ironwork or the simple one. The stand-in always casts: without it the sun came
       // through every window of the houses within 26 m)
-      if (a.parts && k !== 'stand') byPart.push(this.byPart(m, a, k === 'near' ? 'near' : NEAR_LAYER === undefined ? 'far' : 'all')); else m.userData.whole = true;
+      // (with engine's split layers the simple ironwork also stays while its house is near, for the farther cascades; past IRON_END it goes all the same)
+      if (a.parts && k !== 'stand') byPart.push(this.byPart(m, a, k === 'near' ? 'near' : NEAR_LAYER === undefined ? 'far' : 'reach')); else m.userData.whole = true;
     }
     return { group, byPart };
   }
@@ -488,12 +496,12 @@ export class ExteriorHeroes {
   private writeParts(c: ByPart, cam: { x: number; z: number }, on: number, off: number) {
     const P = c.parts, n = c.on.length; let moved = false;
     for (let i = 0; i < n; i++) {
-      const o = i * 6, d = Math.hypot(Math.max(P[o + 2] - cam.x, 0, cam.x - P[o + 3]), Math.max(P[o + 4] - cam.z, 0, cam.z - P[o + 5])), now = d < (c.on[i] === 1 ? off : on) ? 1 : d > CAST_FINE + (c.on[i] === 2 ? 0 : 8) ? 2 : 0;
+      const o = i * 6, d = Math.hypot(Math.max(P[o + 2] - cam.x, 0, cam.x - P[o + 3]), Math.max(P[o + 4] - cam.z, 0, cam.z - P[o + 5])), now = d < (c.on[i] === 1 ? off : on) ? 1 : d > (c.on[i] === 2 ? IRON_BACK : IRON_END) ? 2 : 0; // near, farther off, out of reach
       if (now !== c.on[i]) { c.on[i] = now; moved = true; }
     }
     if (!moved) return;
     const ix = c.mesh.geometry.index!, out = ix.array as Uint32Array; let k = 0;
-    for (let i = 0; i < n; i++) if (c.want === 'near' ? c.on[i] === 1 : c.want === 'far' ? c.on[i] === 0 : c.on[i] < 2) { out.set(c.full.subarray(P[i * 6], P[i * 6] + P[i * 6 + 1]), k); k += P[i * 6 + 1]; }
+    for (let i = 0; i < n; i++) if (c.want === 'reach' ? c.on[i] !== 2 : c.on[i] === (c.want === 'near' ? 1 : 0)) { out.set(c.full.subarray(P[i * 6], P[i * 6] + P[i * 6 + 1]), k); k += P[i * 6 + 1]; }
     ix.needsUpdate = true; c.mesh.geometry.setDrawRange(0, k); c.mesh.visible = k > 0;
   }
 

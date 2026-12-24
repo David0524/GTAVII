@@ -17,7 +17,8 @@
         "all": [
           "flag.have_marjorie_carbons"
         ]
-      }
+      },
+      "if": "flag.have_marjorie_carbons"
     },
     {
       "id": "l2b",
@@ -28,7 +29,8 @@
         "all": [
           "flag.have_kearney_list"
         ]
-      }
+      },
+      "if": "flag.have_kearney_list"
     },
     {
       "id": "l2c",
@@ -39,7 +41,8 @@
         "all": [
           "flag.have_wurtz_locker"
         ]
-      }
+      },
+      "if": "flag.have_wurtz_locker"
     },
     {
       "id": "l2d",
@@ -50,7 +53,14 @@
         "all": [
           "flag.photo_file_3"
         ]
-      }
+      },
+      "if": "flag.photo_file_3"
+    },
+    {
+      "id": "l2f",
+      "speaker": "char.bernard_ostrow",
+      "emotion": "precise",
+      "text": "Exhibit: Mr. Poole's little book. Thirty years of badge numbers. He wants it back."
     },
     {
       "id": "l2e",
@@ -61,7 +71,8 @@
         "all": [
           "flag.editor_neutralised"
         ]
-      }
+      },
+      "if": "flag.editor_neutralised"
     },
     {
       "id": "l2",

@@ -56,6 +56,9 @@ export class Parks {
   readonly root = new THREE.Group();
   private data!: ParksData;
   private trunks!: THREE.InstancedMesh; private canopy!: THREE.InstancedMesh; private canopyFar!: THREE.InstancedMesh;
+  /** where the benches stand (a scene told to be at one, engine/CastStage) */
+  get benches(): { x: number; z: number }[] { return (this.benchList ??= (this.data?.benches ?? []).map(([x, z]) => ({ x, z }))); }
+  private benchList?: { x: number; z: number }[];
   private t = 0;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
   private ground: number[] = [];

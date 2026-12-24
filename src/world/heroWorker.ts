@@ -61,7 +61,7 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
           return { position: p, index: x, parts: new Float32Array(runs) };
         };
         const stand = parts.map((p, i) => { const s = HERO_BUILDINGS[ids[i]]; return s.lot ? Object.entries(p).filter(([k]) => /brick|stone|plaster|paint|shopfront/.test(k)).map(([, a]) => a) : [p.shadow ?? buildFar(s, s.base ? oy! : heroBaseY(s)).farwall]; });
-        cast = { stand: pos(stand), iron: pos(parts.map((p) => [p.shadowiron, p.awning])), near: pos(parts.map((p) => [p.relief, p.iron, p.awning])) };
+        cast = { stand: pos(stand), iron: pos(parts.map((p) => [p.shadowiron, p.awning])), near: pos(parts.map((p) => [p.relief, p.iron, p.awning])) }; // (an awning shades its own shopfront: it goes with the ironwork, not with the walls that cast from any distance)
         for (const p of parts) { delete p.shadow; delete p.shadowiron; delete p.relief; }
       }
       arrays = merge(parts); if (job.far) far = merge(build(2));

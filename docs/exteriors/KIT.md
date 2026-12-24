@@ -80,7 +80,7 @@ A front does not cast from its walls. The worker asks the kit for three light ca
 
 **A `build` whose outline is not its street faces** (a tower over a store, a terminal) needs `ownFar: true` (or `distant`): past 260 m far.ts otherwise makes it
 from `faces` and `roofH`, and the tower is gone. Its builder is then called with `part = 'distant'`; `farKit.ts` draws in the shared material.
-- **iron**: simplified fire escapes and the awnings, for houses farther than about 28 m and no farther than 120.
+- **iron**: simplified fire escapes and the awnings, for houses farther than about 28 m and no farther than 110 (back at 100).
 - **near**: the window reveals, the real ironwork and the awnings, for houses within about 28 m of the camera, house by house. `iron` and `relief` go in by themselves.
   Anything thin of yours that should throw a shadow up close goes in the material `iron`.
 

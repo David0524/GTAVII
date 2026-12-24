@@ -22,8 +22,10 @@ import { Business } from './screens/Business';
 import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
 import { VendorCart } from './screens/VendorCart';
+import { Travel } from './screens/Travel';
 import { BoothDial, SlipView } from './screens/Phone';
-import { WaitPrompt, SleepMenu } from './screens/TimeScreens';
+import { WaitPrompt, SleepMenu, GapPrompt, clock12, toHHMM } from './screens/TimeScreens';
+import { GapOffer, gapWords, type Gap } from './storyGap';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
 import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
 import { HomeUpgrades } from './screens/HomeScreens';
@@ -47,7 +49,8 @@ import './a-screens.css';
 import './cine-a.css';
 import './gta.css'; // last: the HUD in GTA's language (playtest 2026-12-03)
 import { CinematicPlayer, type PlayOptions } from '../cinematics/CinematicPlayer';
-import { hasCutscene } from '../cinematics/content';
+import { hasCutscene, isBlocked, sceneTriggers } from '../cinematics/content';
+import { sceneFor } from '../cinematics/triggers';
 
 export type UiState = 'title' | 'play' | 'paused' | 'cutscene';
 export interface UiOptions { model: MapModel; heroes?: { name: string; x: number; z: number }[]; lab?: boolean; title?: boolean }
@@ -68,6 +71,11 @@ export interface UiRoot {
   titleReady(continueLabel: string | null): void;
   /** Play an in-engine cutscene (content/cutscenes/<id>.json); resolves when it ends or is skipped. */
   playCutscene(id: string, opts?: PlayOptions): Promise<boolean>;
+  /** MissionHost.scene: the cutscene that stands in for this dialogue objective. True once it has been shown (now, or before
+   *  a retry); false when there is none or it can't play, and the runner speaks the lines instead. Always resolves. */
+  missionScene(mission: string, objective: string, script: string): Promise<boolean>;
+  /** The objective before a scene: load its files and its cast's cutscene detail, so the cut has nothing left to wait for. */
+  prepareScene(mission: string, objective: string, script: string): void;
   readonly cinema: CinematicPlayer;
   /** Touch controls (null on non-touch devices). */
   readonly touch: TouchLayout | null;
@@ -136,7 +144,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   // fewer top-level tabs for thumbs (oversight review): Saves, Settings and Credits live under one System tab
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
   const shop = new ShopCounter(input, host);
-  const cart = new VendorCart(input, host);
+  const cart = new VendorCart(input, host), travel = new Travel(input, host, o.model, o.heroes ?? host.heroes);
   const dial = new BoothDial(input, host), slipView = new SlipView(input, host);
   dial.onSlips = (s) => { dial.hide(true); slipView.openSlips(s); }; // read back on the line: the slips, then the street
   const clothes = new ClothingStore(input, host);
@@ -144,14 +152,15 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const leads = new LeadPicker(input, host);
   const weapons = new WeaponSelect(input, host);
   const choices = new Choices(input);
-  const waitPrompt = new WaitPrompt(input, host);
-  const sleep = new SleepMenu(input, host); sleep.onToast = toast;
+  const waitPrompt = new WaitPrompt(input, host), gapPrompt = new GapPrompt(input), gap = new GapOffer(() => host.storyGap?.() ?? null);
+  host.on('missionEnd', (e) => { if (e.result === 'passed') gap.jobDone(); });
+  const sleep = new SleepMenu(input, host); sleep.onToast = toast; sleep.onSlept = () => gap.woke();
   const carLot = new CarLot(input, host); carLot.onToast = toast;
   const home = new HomeUpgrades(input, host);
   const custody = new CustodyScreen(input, host);
   const reel = new ReelCard(input, host);
   new ReceiptSlip(host);
-  const modals: Modal[] = [shop, cart, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
+  const modals: Modal[] = [shop, cart, travel, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, gapPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
@@ -196,8 +205,25 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         const prev = root.state === 'cutscene' ? 'play' : root.state;
         root.state = 'cutscene'; hub.hide(); hud.setVisible(false);
         void cinema.play(id, { ...opts, onEnd: (skipped) => { extras.cutscenesSeen.add(id); root.state = prev === 'title' ? 'play' : prev; opts.onEnd?.(skipped); res(skipped); } })
-          .catch((e) => { console.error(e); root.state = prev; res(true); });
+          .catch((e) => { console.error(e); if (!(e as { superseded?: boolean }).superseded) root.state = prev === 'title' ? 'play' : prev; opts.onError?.(e); res(true); });
+        root.state = 'cutscene'; // a scene it cut short has just handed the screen back
       });
+    },
+    async missionScene(mission, objective, script) {
+      const id = sceneFor(sceneTriggers, mission, objective, script); if (!id) return false;
+      // the scene may be on screen already (New Game opens on M1's), or another may still be running out
+      while (cinema.playing || root.state === 'cutscene') await new Promise((r) => setTimeout(r, 100));
+      if (extras.cutscenesSeen.has(id)) return true; // a retry goes on from it: its effects still count, the scene isn't shown again
+      if (!hasCutscene(id)) { console.warn(`[mission] ${mission} ${objective}: no cutscene ${id}; its lines are spoken instead`); return false; }
+      if (!isBlocked(id)) return false; // written but not staged yet
+      let failed = false;
+      await root.playCutscene(id, { onError: () => { failed = true; } });
+      if (failed) console.warn(`[mission] ${mission} ${objective}: cutscene ${id} could not play; its lines are spoken instead`);
+      return !failed;
+    },
+    prepareScene(mission, objective, script) {
+      const id = sceneFor(sceneTriggers, mission, objective, script);
+      if (id && hasCutscene(id) && isBlocked(id) && !extras.cutscenesSeen.has(id)) void cinema.prepare(id);
     },
     state: o.title ? 'title' : 'play',
     register: (n, f) => { screens.set(n, f); },
@@ -225,6 +251,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         else if (input.pressed('inventory')) root.show('pockets');
         else if (input.pressed('weaponSelect')) root.show('weapons');
       }
+      { const g = host.skipToStory ? gap.update(dt, root.state === 'play' && !Modal.current && !hub.open && !hud.cardUp && !cinema.playing && host.heat().phase === 'none') : null; if (g) askGap(g); }
       const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices && Modal.current !== cart && Modal.current !== dial;
       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
@@ -234,16 +261,28 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     },
     get paused() { return root.state !== 'play' || !!(Modal.current && Modal.current !== choices); },
   };
+  /** the offer; taken: black, the day in the house type, and the city on that day */
+  function askGap(g: Gap) {
+    const w = gapWords(host.clock().date, g), at = clock12(toHHMM(g.minutes), true);
+    gapPrompt.ask(w, at, (go) => { if (!go) { gap.notNow(g); return; } void (async () => { await veil.cover(); host.skipToStory?.(); await veil.say(w.when, w.day, `${w.date}, ${at}`); veil.lift(); })(); });
+  }
   savesTab.onLoaded = () => { hub.hide(); title?.close(); root.state = 'play'; };
   const veil = (() => {
     const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
     return {
       cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
+      /** A caption on the black for a breath: the time between two jobs. */
+      async say(top: string, big: string, under: string) {
+        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(top)}</span><b class="vl-hour">${esc(big)}</b><span class="vl-place">${esc(under)}</span></div>`; el.classList.add('card');
+        await new Promise((r) => setTimeout(r, 3200)); el.classList.remove('card'); await new Promise((r) => setTimeout(r, 250));
+      },
       lift: () => { el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
       /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
        *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */
-      async hold(card: { day: string; hour: string; place: () => string }) {
-        const ready = () => host.castReady?.() ?? { ready: true };
+      async hold(card: { day: string; hour: string; place: () => string }, also?: Promise<unknown>) {
+        // `also`: the opening's own cast detail; without it the first close-up in the game was a crowd-detail Teddy on Low
+        let more = !also; void also?.then(() => { more = true; });
+        const ready = () => { const q = host.castReady?.() ?? { ready: true }; return q.ready && !more ? { ...q, ready: false } : q; };
         if (ready().ready) return;
         // the card's fade-in and the rule's creep are CSS (compositor) animations, so they run while the main thread is
         // busy loading (P0 live 3a883d02: the card froze); the fade starts after .7 s, so a quick load never shows it
@@ -280,13 +319,14 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       if (starting) return; starting = true;
       try {
       await veil.cover();
-      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
-      else await host.newGame?.();
+      if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } gap.woke(); /* a save made between jobs asks again */ }
+      else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
+      const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 15_000))]) : undefined;
       // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
       { const c = host.clock(), d = new Date(Date.parse(`${c.date}T00:00:00Z`)), l = host.location();
         const h = Math.floor(c.minutes / 60) % 24, m = Math.floor(c.minutes % 60);
         await veil.hold({ day: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
-          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: () => { const q = host.location(); return q.crossing || q.district || l.crossing || 'Manhattan'; } }); }
+          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: () => { const q = host.location(); return q.crossing || q.district || l.crossing || 'Manhattan'; } }, prep); }
       savesTab.canSave = true;
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
@@ -308,6 +348,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   // Desktop: Esc releases pointer lock before any key event reaches the page, so losing the lock in
   // play is the pause signal (standard PC behaviour).
   document.addEventListener('pointerlockchange', () => {
+    if (Modal.letGo) { Modal.letGo = false; return; }
     if (!document.pointerLockElement && root.state === 'play' && !hub.open && !Modal.current && input.activeDevice === 'kbm') root.show('map');
   });
   window.addEventListener('keydown', async (e) => {

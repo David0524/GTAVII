@@ -1,0 +1,85 @@
+From 699a568e0a53368e2988bd4b492c9e882584837c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 20:09:31 +0000
+Subject: [PATCH] Patch 61: a beaten man backs off and goes down on the floor
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/CombatantBodies.ts               |  4 ++--
+ src/gameplay/combat/ai.ts                   | 13 +++++++++++--
+ src/gameplay/tests/combat_objective.test.ts |  6 ++++++
+ 3 files changed, 19 insertions(+), 4 deletions(-)
+
+diff --git a/src/engine/CombatantBodies.ts b/src/engine/CombatantBodies.ts
+index f7cb65c4..5c4da8df 100644
+--- a/src/engine/CombatantBodies.ts
++++ b/src/engine/CombatantBodies.ts
+@@ -23,7 +23,7 @@ import { applyHit, applyPose, type GameplayHit } from '../characters/gameplayHoo
+ interface AgentLike {
+   id: string; faction: string; squad: string; pos: [number, number, number]; yaw: number; vel: [number, number];
+   gun: { def: { id: string } } | null; state: string; stance: 'stand' | 'crouch' | 'down'; target: string | null;
+-  firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
++  gaveUpFor?: number; firing: boolean; alive: boolean; wounded?: boolean; knockedOut: boolean; holdUp?: boolean;
+ }
+ interface GameplayLike {
+   ai: { agents: Map<string, AgentLike> };
+@@ -180,7 +180,7 @@ export function createCombatantBodies(o: { factory: FactoryLike; scene: THREE.Ob
+         // down states
+         const downed = !a.alive || a.knockedOut ? 'lie' : a.wounded ? 'crawl' : ms === 'down' ? 'lie' : null;
+         if (downed !== b.downed) { b.downed = downed; c.setDowned(downed as 'lie' | 'crawl' | null); }
+-        applyPose(c, a.alive && a.state === 'surrender' ? 'handsUp' : a.alive && a.state === 'flee' && speed < 0.2 ? 'cower' : 'idle');
++        applyPose(c, a.alive && a.state === 'surrender' ? ((a.gaveUpFor ?? 0) > 3.5 ? 'cower' : 'handsUp') : a.alive && a.state === 'flee' && speed < 0.2 ? 'cower' : 'idle');
+         c.update(dt);
+       }
+       for (const [id, b] of bodies) if (!seen.has(id)) { b.c.dispose(); bodies.delete(id); }
+diff --git a/src/gameplay/combat/ai.ts b/src/gameplay/combat/ai.ts
+index 91913fdf..68825397 100644
+--- a/src/gameplay/combat/ai.ts
++++ b/src/gameplay/combat/ai.ts
+@@ -54,6 +54,8 @@ export interface Agent {
+   wounded?: boolean; spared?: boolean;
+   /** unaware agents build suspicion before they notice someone (stealth) */
+   suspicion: number; knockedOut: boolean;
++  /** seconds since he gave up */
++  gaveUpFor?: number;
+   /** a hold-up: gun on you, not firing, until hit, drawn on, or disarmed (missions/combat.ts takedown) */
+   holdUp?: boolean;
+   /** narrative's `surrender: false`: at the end of his nerve he runs, he never puts his hands up */
+@@ -351,10 +353,17 @@ export class CombatAI extends Emitter<AiEvents> {
+         break;
+       }
+       case 'flee': {
+-        if (tgt) { const dx = a.pos[0] - tgt.pos[0], dz = a.pos[2] - tgt.pos[2], L = Math.hypot(dx, dz) || 1; this.moveTo(a, [a.pos[0] + (dx / L) * 10, a.pos[2] + (dz / L) * 10], 5.5 * legMul, dt, ctx); }
++        const from = tgt ?? ctx.targets.find((t) => t.team === 'player'); a.vel = [0, 0]; // (nobody after him any more: he does not run on the spot)
++        if (from) { const dx = a.pos[0] - from.pos[0], dz = a.pos[2] - from.pos[2], L = Math.hypot(dx, dz) || 1; if (tgt || L < 30) this.moveTo(a, [a.pos[0] + (dx / L) * 10, a.pos[2] + (dz / L) * 10], 5.5 * legMul, dt, ctx); }
++        break;
++      }
++      case 'surrender': {
++        // hands up, a step or two back from whoever beat him, then down on the floor till it is over (he stood a foot from Teddy to the end of M1)
++        a.gaveUpFor = (a.gaveUpFor ?? 0) + dt; a.stance = a.gaveUpFor > 3.5 ? 'crouch' : 'stand'; a.vel = [0, 0];
++        const by = ctx.targets.find((t) => t.team === 'player'); if (!by || a.gaveUpFor > 3.5) break;
++        const dx = a.pos[0] - by.pos[0], dz = a.pos[2] - by.pos[2], L = Math.hypot(dx, dz); if (L < 1.7) this.moveTo(a, L > 0.05 ? [a.pos[0] + (dx / L) * 2, a.pos[2] + (dz / L) * 2] : [a.pos[0] + 2, a.pos[2]], 0.9, dt, ctx); this.face(a, by.pos, dt);
+         break;
+       }
+-      case 'surrender': a.stance = 'stand'; break;
+       case 'down': {
+         // wounded: crawl away from whoever shot them, slowly, pleading now and then (knocked-out ones lie still)
+         if (!a.wounded || a.spared) break;
+diff --git a/src/gameplay/tests/combat_objective.test.ts b/src/gameplay/tests/combat_objective.test.ts
+index bd676dbb..db43c52f 100644
+--- a/src/gameplay/tests/combat_objective.test.ts
++++ b/src/gameplay/tests/combat_objective.test.ts
+@@ -282,3 +282,9 @@ test('a hold-up with a spot of its own: the man stands on it, facing the player,
+     const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; assert.ok(Math.hypot(a.pos[0] - spot[0], a.pos[2] - spot[2]) < 0.05, `${a.pos} for ${spot}`);
+   }
+ });
++
++test('beaten and giving up: he backs off a step or two and goes down on the floor, and stays there', () => {
++  const r = rig(), p = (r.g as unknown as { player: { position(): [number, number, number] } }).player.position(); r.g.beginCombatObjective(M1_STICKUP, [p[0] + 3, p[1], p[2]], 0, true);
++  const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; a.pos[0] = p[0] + 0.3; a.pos[2] = p[2]; a.holdUp = false; a.state = 'surrender'; for (let i = 0; i < 60; i++) r.step(0.1);
++  assert.equal(a.state, 'surrender'); const d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]); assert.ok(d > 1.4 && d < 2.5, `${d} m`); assert.equal(a.stance, 'crouch'); assert.deepEqual(a.vel, [0, 0]);
++});
+-- 
+2.43.0
+

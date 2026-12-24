@@ -9,6 +9,7 @@
  * Park vs street tree: the pipeline makes park trees 15 m and taller and street trees 7-11 m (tools/pipeline/build.ts).
  */
 import * as THREE from 'three/webgpu';
+import { soak } from './wet';
 import { isStreetTree, type Pit } from './streetPlan';
 import { perPass, setCounts, type ViewSet } from './view';
 import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute, dot, cameraPosition, abs, sin, max, cos, floor, step, mx_cell_noise_float } from 'three/tsl';
@@ -19,6 +20,8 @@ import { applyLampLight } from '../render/lampLight';
 const DECALCLIP = typeof location !== 'undefined' && location.search.includes('novegdecalclip') ? 0 : 1; // ?novegdecalclip: unclipped (A/B)
 const RINGS = typeof location !== 'undefined' && location.search.includes('novegrings') ? 0 : 1; // ?novegrings: no dirt ring / roots
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+
+const PIT_R = 130; // a 1.2 m pit is about 5 px wide there at 1080p
 
 export class TreeGround {
   readonly root = new THREE.Group();
@@ -118,7 +121,7 @@ export class TreeGround {
       }
       const dirtMat = new THREE.MeshLambertNodeMaterial();
       // packed city soil, about 8% reflectance: the scan's light and dark only (its own hue is orange clay; 0.208 is its mean)
-      dirtMat.colorNode = vec3(0.098, 0.079, 0.058).mul(dot(texture(tex.dirt, positionWorld.xz.div(1.3)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.208).clamp(0.5, 1.5));
+      dirtMat.colorNode = vec3(0.098, 0.079, 0.058).mul(dot(texture(tex.dirt, positionWorld.xz.div(1.3)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.208).clamp(0.5, 1.5)).mul(soak(0.55));
       applyLampLight(dirtMat as never);
       const dirt = new THREE.InstancedMesh(dirtGeo, dirtMat, street.length);
       // granite edging (4 kerb stones) and, on flagged trees, an iron guard (4 posts + top rail, 45 cm)
@@ -154,12 +157,24 @@ export class TreeGround {
         if (flag) edgeGuard.setMatrixAt(ig++, m); else edgePlain.setMatrixAt(ip++, m);
       });
       for (const im of [dirt, edgePlain, edgeGuard, stakes]) { im.receiveShadow = true; im.castShadow = im === edgeGuard || im === stakes; im.computeBoundingSphere(); } // the 5 cm stone edge casts nothing one could see
-      for (const [im, c] of [[edgeGuard, guarded.length], [stakes, young.length]] as const) { perPass(im, view); setCounts(im, c, c, 0); } // near cascade only
+      // the pits of the whole map were drawn from everywhere: 4 draws and 40k triangles inside the park. Only those within PIT_R now
+      for (const im of [dirt, edgePlain, edgeGuard, stakes]) { perPass(im, view); im.frustumCulled = false; this.pitSets.push({ im, all: (im.instanceMatrix.array as Float32Array).slice(0, im.count * 16) }); setCounts(im, 0, 0); }
       dirt.name = 'vegetation:pits'; edgePlain.name = 'vegetation:pit-edges'; edgeGuard.name = 'vegetation:pit-guards'; stakes.name = 'vegetation:pit-stakes';
       this.root.add(dirt, edgePlain, edgeGuard, stakes);
     }
     void vec2;
   }
 
+  private pitSets: { im: THREE.InstancedMesh; all: Float32Array }[] = [];
+  private t = 0;
+  /** sidewalk pits near the camera (0.5 s tick) */
+  update(dt: number, cam: THREE.Vector3) {
+    if ((this.t -= dt) > 0) return; this.t = 0.5;
+    for (const { im, all } of this.pitSets) {
+      const out = im.instanceMatrix.array as Float32Array; let n = 0;
+      for (let o = 0; o < all.length; o += 16) if (Math.hypot(all[o + 12] - cam.x, all[o + 14] - cam.z) < PIT_R) { for (let k = 0; k < 16; k++) out[n * 16 + k] = all[o + k]; n++; }
+      setCounts(im, n, n, 0); if (n) im.instanceMatrix.needsUpdate = true;
+    }
+  }
   get draws() { let n = 0; this.root.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh && (o as THREE.InstancedMesh).count > 0) n++; }); return n; }
 }

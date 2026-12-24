@@ -15,7 +15,7 @@ GROW = {
   ("greet", "proud", "Coming through with the fall line! In July! That's fashion!"),
   ("greet", "wry", "You know a good tailor? I am one. Never mind."),
   ("greet", "tired", "Lunch at eleven, back at eleven-oh-five. Glamorous life."),
-  ("greet", "sly", "If Feld asks, you didn't see me sitting down."),
+  ("greet", "sly", "If the boss asks, you didn't see me sitting down."),
   ("greet", "friendly", "Buttons, zippers, thread. Thirty-Eighth has everything but sleep."),
   ("greet", "wry", "Hot one. The steam press is hotter. Enjoy your air."),
   ("player_running", "annoyed", "Around the racks, not through 'em! Through is a felony!"),
@@ -34,6 +34,20 @@ GROW = {
   ("collision", "hurt", "Watch it, I'm full of pins! Now you're full of pins too!"),
   ("collision", "annoyed", "The zippers! They're all unzipped now! Thanks a lot!")],
  "barks.deuce": [
+  ("idle", "wry", "Line starts behind the one who's asleep."),
+  ("idle", "wry", "Don't tell me the ending. I've slept through it four times."),
+  ("idle", "moved", "The Toll Collector. Two hours of exact change. I wept."),
+  ("idle", "sly", "I only come for the clam."),
+  ("idle", "dry", "Nurse on duty, the sign says. She's watching the picture."),
+  ("idle", "helpful", "Balcony's open. Mostly. Bring a hat."),
+  ("idle", "pleased", "They ran the reels out of order. It was better."),
+  ("idle", "wry", "Popcorn's from Tuesday. Which Tuesday, they won't say."),
+  ("idle", "dry", "Death Takes the Local. Should've taken the express."),
+  ("idle", "wry", "First run, second thoughts. That's the Ballyhoo for you."),
+  ("idle", "helpful", "Front row's sticky, back row's snoring. Sit in the middle."),
+  ("idle", "knowing", "Brain Won't Move Out. I had a roommate like that."),
+  ("idle", "proud", "Sheriff of Paramus! He gets 'em all at the mall!"),
+  ("idle", "dry", "Triple feature. One plot. They share it."),
   ("greet", "sly", "Psst. Watches. Real gold. Real-ish. Feel the weight. Lighter than you'd think."),
   ("greet", "sly", "You look lucky. Pick a card. Any card. Not that one."),
   ("greet", "wry", "Kung fu triple bill inside. Roof leaks during the good parts."),
@@ -178,11 +192,11 @@ GROW = {
   ("collision", "annoyed", "Careful! That domino table's older than this building!"),
   ("collision", "wry", "Easy! The chair! My chair has a name. It's Carlos.")],
  "barks.park": [
-  ("greet", "wry", "Evening. Bench is taken. All the benches are taken. By me, mostly."),
+  ("greet", "wry", "Bench is taken. All the benches are taken. By me, mostly."),
   ("greet", "low", "Spare a quarter? No? A dime? A spare word, then?"),
-  ("greet", "friendly", "Nice night. The library lions are watching. They don't miss much."),
+  ("greet", "friendly", "Nice out. The statue's watching. He doesn't miss much."),
   ("player_running", "annoyed", "Whoa! Some of us are sleeping here!"),
-  ("player_running", "dry", "Running through the park at night? Brave. Or dumb. Mostly dumb."),
+  ("player_running", "dry", "Running through the park? Brave. Or dumb. Mostly dumb."),
   ("player_running", "wry", "Go on, scare the pigeons. They had it coming."),
   ("collision", "annoyed", "You kicked my book! I was on the good part!"),
   ("collision", "hurt", "Ow! I live here, you know. This is my living room.")],
@@ -277,7 +291,7 @@ AMBIENT = {
   ("heat", "wry", "Fountain's dry. Pigeons are filing a complaint."),
   ("heat", "low", "Library's air-conditioned. Library closes at six. Then it's me and the heat."),
   ("rain", "wry", "Rain. The newspapers I sleep under are getting a second edition."),
-  ("rain", "tired", "Under the library arch. Me and six strangers and one opinion: rain stinks."),
+  ("rain", "tired", "Under the big tree. Me and six strangers and one opinion: rain stinks."),
   ],
  "barks.wholesaler": [
   ("night", "tired", "Pull the gates. Count the drawer. Count it again. Never matches."),
@@ -324,7 +338,7 @@ MARGIN = {
   ("player_running", "wry", "Running past the peep shows? First person who ever did that fast."),
   ("player_running", "excited", "Go! Go! I got two bucks says you make the light!"),
   ("player_running", "dry", "Whoever's chasing you, tell 'em the Deuce says hi."),
-  ("player_running", "wry", "Slow down, you'll miss the sign that says 'Live Girls.' It's lying anyway."),
+  ("player_running", "wry", "Slow down, you'll miss the sign that says 'Live Show.' It's lying anyway."),
   ("player_running", "alarmed", "Mind the line for the triple feature! Those people are committed!"),
   ("player_running", "wry", "Running on Forty-Second at this hour? Respect. Or a warrant."),
   ("greet", "sly", "Need a room? Need a ride? Need a friend? Two out of three, cheap."),
@@ -401,7 +415,7 @@ HELLS_KITCHEN = ("barks.hells_kitchen", "Hell's Kitchen west of 8th Ave, W 34thâ
   ("player_vehicle", "angry", "Slow down! This street's got old ladies and long memories!")])
 
 CHELSEA = ("barks.chelsea", "Chelsea, W 22ndâ€“29th between 7th and 9th: brownstones and ivy, London Terrace, the hotel "
- "on 23rd, the seminary, retired seamen, Puerto Rican families from the Ninth Ave projects, painters. Genteel and nosy.", [
+ "on 23rd, the seminary, retired seamen, Puerto Rican neighbors from the Ninth Ave projects, painters. Genteel and nosy.", [
   ("greet", "warm", "Afternoon. Lovely stoop weather. Every weather is stoop weather."),
   ("greet", "friendly", "Mind the ivy. The ivy's in charge on this block."),
   ("greet", "wry", "The hotel on Twenty-Third had a poet throw a typewriter out again."),

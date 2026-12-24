@@ -1,0 +1,1085 @@
+{
+ "format": "t74-save",
+ "version": 2,
+ "sha256": "4f6ac5dfac9e3e2daf72cdaae0ba7f2ebb187ff719a15eab9d49c1ce6ff536c5",
+ "data": {
+  "version": 2,
+  "savedAt": "2026-12-24T07:42:02.337Z",
+  "build": "production",
+  "playtimeSec": 6,
+  "label": "W 31st St & Broadway — Mon Sep 2, 9:02 PM",
+  "world": {
+   "date": "1974-09-02",
+   "minutes": 1262,
+   "weather": "clear"
+  },
+  "party": {
+   "activeCharacter": "char.nick_varelas",
+   "characters": {
+    "char.teddy_arce": {
+     "money": 40,
+     "inventory": [],
+     "wardrobe": "default",
+     "at": {
+      "x": -2.1503599927157437,
+      "y": 0.18056159994417956,
+      "z": -19.400119826308433,
+      "heading": 0.2588
+     }
+    },
+    "char.delphine_moore": {
+     "money": 25,
+     "inventory": [],
+     "wardrobe": "default",
+     "at": {
+      "x": -1.25,
+      "y": 0.15056399999999828,
+      "z": -19.4,
+      "heading": 0.2588
+     }
+    },
+    "char.nick_varelas": {
+     "money": 300,
+     "inventory": [],
+     "wardrobe": "default",
+     "at": {
+      "x": -258.0000110706121,
+      "y": 0.7279719367914368,
+      "z": -673.999932151034,
+      "heading": 0
+     }
+    }
+   }
+  },
+  "narrative": {
+   "act": 3,
+   "flags": {
+    "flag.corwin_sold": true,
+    "flag.teddy_stepped_in_baek": true,
+    "flag.saw_surcharge": true,
+    "flag.saw_lisle_mayhew": true,
+    "flag.tax_raised": true,
+    "flag.vacate_notices": true,
+    "flag.teddy_collector": true,
+    "flag.photo_file_started": true,
+    "flag.teddy_returned_tax": true,
+    "flag.act2_started": true,
+    "flag.branch_a_wire": true,
+    "flag.photo_file_3": true,
+    "flag.baek_bought_building": true,
+    "flag.vault_claim_paid": true,
+    "flag.corwin_power_cut": true,
+    "flag.corwin_power_restored": true,
+    "flag.hollis_dead": true,
+    "flag.feld_left": true,
+    "flag.have_marjorie_carbons": true,
+    "flag.act3_started": true,
+    "flag.delphine_forgave_tina": true,
+    "flag.nick_flipped": true,
+    "flag.teddy_spared_mayhew": true,
+    "flag.have_kearney_list": true,
+    "flag.arson_stopped": true,
+    "flag.bauer_burned": true,
+    "flag.editor_neutralised": true,
+    "flag.tina_stays": true,
+    "flag.have_wurtz_locker": true,
+    "flag.ledger_burned": true,
+    "flag.corwin_sold_on": true,
+    "flag.club_count_settled": true,
+    "flag.delphine_shop": true
+   },
+   "missions": {
+    "mission.dusk_on_broadway": "done",
+    "mission.night_desk": "done",
+    "mission.hack": "done",
+    "mission.surcharge": "done",
+    "mission.contact_sheet": "done",
+    "mission.the_club": "done",
+    "mission.yes": "done",
+    "mission.back_stairs": "done",
+    "mission.independence_day": "done",
+    "mission.five_am": "done",
+    "mission.tax_day": "done",
+    "mission.lunch_counter": "done",
+    "mission.contact_prints": "done",
+    "mission.cold_room": "done",
+    "mission.brownout": "done",
+    "mission.margin_call": "done",
+    "mission.the_lease": "done",
+    "mission.cold_storage": "done",
+    "mission.rewiring": "done",
+    "mission.partners_meeting": "done",
+    "mission.carbon_copy": "done",
+    "mission.the_address": "done",
+    "mission.shoebox": "done",
+    "mission.flip": "done",
+    "mission.the_car": "done",
+    "mission.fire_watch": "done",
+    "mission.exposure": "done",
+    "mission.the_march": "done",
+    "mission.the_ledger": "done",
+    "mission.closing": "done",
+    "mission.lease": "done"
+   },
+   "relationships": {
+    "char.delphine_moore/char.claudette_bijou": 3,
+    "char.delphine_moore/char.dennis_wurtz": -3,
+    "char.delphine_moore/char.earl_poole": 1,
+    "char.delphine_moore/char.jimmy_brannock": -4,
+    "char.delphine_moore/char.lonnie_gage": -3,
+    "char.delphine_moore/char.marcus_teague": 4,
+    "char.delphine_moore/char.mi_sook_baek": 2,
+    "char.delphine_moore/char.nick_varelas": 1,
+    "char.delphine_moore/char.rita_haines": 2,
+    "char.delphine_moore/char.ruth_calloway": -1,
+    "char.delphine_moore/char.teddy_arce": 1,
+    "char.delphine_moore/char.tina_mercado": 4,
+    "char.nick_varelas/char.augie_lomax": -1,
+    "char.nick_varelas/char.dennis_wurtz": -1,
+    "char.nick_varelas/char.eleni_varelas": 2,
+    "char.nick_varelas/char.gordon_whitlock": -2,
+    "char.nick_varelas/char.ignatz_hallisey": 1,
+    "char.nick_varelas/char.jung_ho_baek": 3,
+    "char.nick_varelas/char.odessa_pruitt": -1,
+    "char.nick_varelas/char.rizo_147": 1,
+    "char.nick_varelas/char.stavros_kallis": -3,
+    "char.nick_varelas/char.walter_feeney": 1,
+    "char.nick_varelas/char.yiannis_doukas": 2,
+    "char.teddy_arce/char.anna_moretti": -3,
+    "char.teddy_arce/char.augustus_kitt": 1,
+    "char.teddy_arce/char.carl_mayhew": 0,
+    "char.teddy_arce/char.carmen_arce": 5,
+    "char.teddy_arce/char.delroy_tate": 3,
+    "char.teddy_arce/char.dennis_wurtz": -2,
+    "char.teddy_arce/char.gus_wilkie": -2,
+    "char.teddy_arce/char.howard_lisle": -2,
+    "char.teddy_arce/char.janos_tibor": 1,
+    "char.teddy_arce/char.jung_ho_baek": 0,
+    "char.teddy_arce/char.luis_navarro": 4,
+    "char.teddy_arce/char.manny_soto": 2,
+    "char.teddy_arce/char.marty_fence": 1,
+    "char.teddy_arce/char.nick_varelas": 0,
+    "char.teddy_arce/char.nora_finch": 1,
+    "char.teddy_arce/char.obadiah_vane": 1,
+    "char.teddy_arce/char.odessa_pruitt": 4,
+    "char.teddy_arce/char.otto_krause": 1,
+    "char.teddy_arce/char.pat_kearney": 4,
+    "char.teddy_arce/char.walter_hollis": 2,
+    "char.teddy_arce/char.vic_prentiss": -3,
+    "char.teddy_arce/char.augie_lomax": -2,
+    "char.teddy_arce/char.dwayne_little": 1,
+    "char.teddy_arce/char.delphine_moore": 2,
+    "char.teddy_arce/char.earl_poole": 1,
+    "char.delphine_moore/char.ray_bauer": -2,
+    "char.teddy_arce/char.ruth_calloway": 2,
+    "char.nick_varelas/char.teddy_arce": 0,
+    "char.nick_varelas/char.mi_sook_baek": 2,
+    "char.nick_varelas/char.delphine_moore": 2,
+    "char.nick_varelas/char.marjorie_kell": 1,
+    "char.nick_varelas/char.howard_lisle": -5,
+    "char.nick_varelas/char.ruth_calloway": 2,
+    "char.teddy_arce/char.inez_rivera": 1,
+    "char.nick_varelas/char.jimmy_brannock": 0
+   },
+   "choices": {
+    "dlg.m01_offer": "c1.0",
+    "dlg.m02_prentiss": "c1.0",
+    "dlg.m04_baek_envelope": "c1.0",
+    "dlg.m06_the_tax": "c1.0",
+    "dlg.m07_yes": "c1.0",
+    "dlg.m09_envelope": "c1.0",
+    "dlg.m09_concourse": "c1.0",
+    "dlg.m10_moretti": "c1.0",
+    "dlg.m12_calloway": "c1.0",
+    "dlg.m15_compressors": "c1.0",
+    "dlg.m16_baeks": "c1.0",
+    "dlg.m19_gus": "c1.0",
+    "dlg.m23_tina": "c1.0",
+    "dlg.m24_calloway": "c1.0",
+    "dlg.m25_the_car": "c1.0",
+    "dlg.m27_wurtz_club": "c1.0",
+    "dlg.m28_owner": "c1.0",
+    "dlg.m29_choice": "c1.3",
+    "dlg.m30_baeks": "c1.1",
+    "dlg.m30_odessa": "c1.0",
+    "dlg.m31_lease": "c1.0"
+   }
+  },
+  "sections": {
+   "mission": {
+    "v": 1,
+    "data": null
+   },
+   "ui": {
+    "v": 3,
+    "data": {
+     "discovery": {
+      "loc.corwin_hotel": {
+       "at": 0,
+       "via": "start",
+       "seen": true
+      },
+      "loc.flatiron_prow": {
+       "at": 0,
+       "via": "mission",
+       "seen": true
+      },
+      "ui.subway.14.1": {
+       "at": 0,
+       "via": "sight",
+       "seen": true
+      },
+      "ui.subway.14.3": {
+       "at": 0,
+       "via": "sight",
+       "seen": true
+      }
+     },
+     "explored": "1|-1292|-1755|89|93|20|r7CMFVAZSB1IHUwZTBVYBlRIEVAZSB1IHUgdSB1MFoQI=",
+     "waypoint": null,
+     "annotations": [],
+     "newsRead": [],
+     "achievements": {},
+     "cutscenesSeen": [
+      "m01_opening"
+     ],
+     "news": []
+    }
+   },
+   "gameplay": {
+    "v": 1,
+    "data": {
+     "stateLead": "char.nick_varelas",
+     "teach": {
+      "shown": [
+       "alt_talk"
+      ],
+      "done": []
+     },
+     "collected": [],
+     "randomEvents": {
+      "last": {},
+      "groups": {},
+      "spent": [],
+      "realLeft": {}
+     },
+     "storyDone": 0,
+     "phone": {
+      "dir": {
+       "last": {},
+       "uses": {}
+      },
+      "slips": {
+       "n": 0,
+       "slips": []
+      },
+      "cage": [],
+      "bags": {}
+     },
+     "notebook": {
+      "char.teddy_arce": {
+       "contacts": [
+        {
+         "id": "pb.t.carl_mayhew",
+         "name": "Sgt. Carl Mayhew",
+         "note": "Old partner, Sgt. now. Walked me up Broadway with an offer. For the record: no.",
+         "where": "Midtown Central, W 31st St",
+         "character": "char.carl_mayhew",
+         "phone": "KLondike 5-0100",
+         "met": 0
+        },
+        {
+         "id": "pb.t.odessa_pruitt",
+         "name": "Odessa Pruitt",
+         "note": "Thirty years in hotel laundry. Knows every coat that comes through my door.",
+         "where": "Corwin lobby, the chair by the radiator",
+         "character": "char.odessa_pruitt",
+         "phone": "KLondike 5-0131",
+         "met": 0
+        }
+       ],
+       "jobs": [
+        {
+         "id": "mission.dusk_on_broadway",
+         "title": "Dusk on Broadway",
+         "status": "open",
+         "giver": "char.carl_mayhew",
+         "note": "Mayhew wants to walk. Flatiron, 8:15. Wear the good shoes.",
+         "at": [
+          3.4499999999999993,
+          -31.4
+         ],
+         "written": 0
+        }
+       ],
+       "addresses": [
+        {
+         "id": "loc.corwin_hotel",
+         "name": "Teddy's place",
+         "x": -200,
+         "z": -680,
+         "note": "home",
+         "written": 0
+        },
+        {
+         "id": "loc.flatiron_prow",
+         "name": "Flatiron Building, north prow",
+         "x": 3.4499999999999993,
+         "z": -31.4,
+         "note": "Broadway & 5th Ave & E 23rd St",
+         "place": "loc.flatiron_prow",
+         "written": 0
+        }
+       ]
+      },
+      "char.delphine_moore": {
+       "contacts": [],
+       "jobs": [],
+       "addresses": [
+        {
+         "id": "loc.arden_hotel",
+         "name": "Delphine's place",
+         "x": -860,
+         "z": -1180,
+         "note": "home",
+         "written": 0
+        }
+       ]
+      },
+      "char.nick_varelas": {
+       "contacts": [],
+       "jobs": [],
+       "addresses": [
+        {
+         "id": "loc.varelas_loft",
+         "name": "Nick's place",
+         "x": -470,
+         "z": -600,
+         "note": "home",
+         "written": 0
+        }
+       ]
+      }
+     },
+     "v": 4,
+     "economy": {
+      "numberSeed": 22875,
+      "supplies": {},
+      "fences": {
+       "sat": {},
+       "wants": [
+        {
+         "id": "want.w0.fence.lund.0",
+         "fence": "fence.lund",
+         "category": "jewelry",
+         "premium": 0.22,
+         "remaining": 359800
+        },
+        {
+         "id": "want.w0.fence.lund.1",
+         "fence": "fence.lund",
+         "category": "silver",
+         "premium": 0.23,
+         "remaining": 374300
+        },
+        {
+         "id": "want.w0.fence.kessel.0",
+         "fence": "fence.kessel",
+         "category": "appliances",
+         "premium": 0.2,
+         "remaining": 300000
+        },
+        {
+         "id": "want.w0.fence.kessel.1",
+         "fence": "fence.kessel",
+         "category": "electronics",
+         "premium": 0.2,
+         "remaining": 478100
+        },
+        {
+         "id": "want.w0.fence.drago.0",
+         "fence": "fence.drago",
+         "category": "furs",
+         "premium": 0.18,
+         "remaining": 415100
+        },
+        {
+         "id": "want.w0.fence.drago.1",
+         "fence": "fence.drago",
+         "category": "silver",
+         "premium": 0.13,
+         "remaining": 379900
+        },
+        {
+         "id": "want.w0.fence.mercer.0",
+         "fence": "fence.mercer",
+         "category": "jewelry",
+         "premium": 0.15,
+         "remaining": 218900
+        },
+        {
+         "id": "want.w0.fence.mercer.1",
+         "fence": "fence.mercer",
+         "category": "liquor",
+         "premium": 0.16,
+         "remaining": 385700
+        }
+       ],
+       "wantWeek": 0
+      },
+      "chop": [],
+      "registers": {
+       "till": {},
+       "safe": {}
+      },
+      "property": {
+       "owned": []
+      },
+      "loans": {
+       "loans": [],
+       "nextId": 1
+      },
+      "loot": {},
+      "numberBets": []
+     },
+     "arcade": {
+      "credits": {},
+      "scores": {
+       "arcade.night_owl": [
+        {
+         "initials": "SAL",
+         "score": 88000,
+         "day": -1
+        },
+        {
+         "initials": "RJK",
+         "score": 61500,
+         "day": -1
+        },
+        {
+         "initials": "DEE",
+         "score": 42000,
+         "day": -1
+        },
+        {
+         "initials": "MOE",
+         "score": 23300,
+         "day": -1
+        },
+        {
+         "initials": "LOU",
+         "score": 9100,
+         "day": -1
+        }
+       ],
+       "arcade.dead_eye": [
+        {
+         "initials": "ACE",
+         "score": 4800,
+         "day": -1
+        },
+        {
+         "initials": "TNT",
+         "score": 3900,
+         "day": -1
+        },
+        {
+         "initials": "KID",
+         "score": 3100,
+         "day": -1
+        },
+        {
+         "initials": "BEV",
+         "score": 2200,
+         "day": -1
+        },
+        {
+         "initials": "PAT",
+         "score": 1400,
+         "day": -1
+        }
+       ]
+      }
+     },
+     "vendors": [
+      {
+       "id": "vendor:585",
+       "kind": "flower_stand",
+       "till": 1320,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:1936",
+       "kind": "flower_stand",
+       "till": 1320,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:1943",
+       "kind": "flower_stand",
+       "till": 1320,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2314",
+       "kind": "flower_stand",
+       "till": 1320,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2657",
+       "kind": "italian_ice",
+       "till": 540,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2658",
+       "kind": "flower_stand",
+       "till": 1320,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2792",
+       "kind": "newsstand",
+       "till": 2100,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2823",
+       "kind": "hot_dog",
+       "till": 1080,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2928",
+       "kind": "newsstand",
+       "till": 2100,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2615",
+       "kind": "hot_dog",
+       "till": 1080,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2616",
+       "kind": "italian_ice",
+       "till": 540,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2931",
+       "kind": "newsstand",
+       "till": 2100,
+       "tillAt": 21,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      },
+      {
+       "id": "vendor:2647",
+       "kind": "newsstand",
+       "till": 2100,
+       "tillAt": 21.016666666666666,
+       "overturnedUntil": -1,
+       "robbedCount": 0
+      }
+     ],
+     "vendorVisits": {},
+     "vendorPerks": [],
+     "book": {
+      "markets": [],
+      "tickets": [],
+      "seq": 1
+     },
+     "questStates": {},
+     "deferred": [],
+     "luxury": {
+      "owned": {},
+      "tenancy": {}
+     },
+     "permits": {
+      "pending": {},
+      "refused": []
+     },
+     "closet": {
+      "owned": {},
+      "orders": [],
+      "looks": 0
+     },
+     "looks": [],
+     "bodies": [],
+     "stats": {
+      "char.teddy_arce": {
+       "distanceOnFoot": 0.00009115941877444378,
+       "distanceDriven": 0,
+       "shotsFired": 0,
+       "shotsHit": 0,
+       "headshots": 0,
+       "kills": 0,
+       "copsKilled": 0,
+       "knockouts": 0,
+       "meleeHits": 0,
+       "parries": 0,
+       "timesWasted": 0,
+       "timesArrested": 0,
+       "bribesPaid": 0,
+       "bribeCents": 0,
+       "bribesRefused": 0,
+       "witnessesSilenced": 0,
+       "reportsAgainst": 0,
+       "carsStolen": 0,
+       "carsBought": 0,
+       "propsBroken": 0,
+       "hydrantsOpened": 0,
+       "firesStarted": 0,
+       "moneyEarned": 1995000,
+       "moneySpent": 0,
+       "hospitalCents": 0,
+       "phoneCalls": 0,
+       "outfitsBought": 0,
+       "nightsSlept": 0,
+       "chasesEscaped": 0
+      },
+      "char.delphine_moore": {
+       "distanceOnFoot": 0.000017610331960345184,
+       "distanceDriven": 0,
+       "shotsFired": 0,
+       "shotsHit": 0,
+       "headshots": 0,
+       "kills": 0,
+       "copsKilled": 0,
+       "knockouts": 0,
+       "meleeHits": 0,
+       "parries": 0,
+       "timesWasted": 0,
+       "timesArrested": 0,
+       "bribesPaid": 0,
+       "bribeCents": 0,
+       "bribesRefused": 0,
+       "witnessesSilenced": 0,
+       "reportsAgainst": 0,
+       "carsStolen": 0,
+       "carsBought": 0,
+       "propsBroken": 0,
+       "hydrantsOpened": 0,
+       "firesStarted": 0,
+       "moneyEarned": 2635000,
+       "moneySpent": 300000,
+       "hospitalCents": 0,
+       "phoneCalls": 0,
+       "outfitsBought": 0,
+       "nightsSlept": 0,
+       "chasesEscaped": 0
+      },
+      "char.nick_varelas": {
+       "distanceOnFoot": 0.00007512599182357657,
+       "distanceDriven": 0,
+       "shotsFired": 0,
+       "shotsHit": 0,
+       "headshots": 0,
+       "kills": 0,
+       "copsKilled": 0,
+       "knockouts": 0,
+       "meleeHits": 0,
+       "parries": 0,
+       "timesWasted": 0,
+       "timesArrested": 0,
+       "bribesPaid": 0,
+       "bribeCents": 0,
+       "bribesRefused": 0,
+       "witnessesSilenced": 0,
+       "reportsAgainst": 0,
+       "carsStolen": 0,
+       "carsBought": 0,
+       "propsBroken": 0,
+       "hydrantsOpened": 0,
+       "firesStarted": 0,
+       "moneyEarned": 8450000,
+       "moneySpent": 0,
+       "hospitalCents": 0,
+       "phoneCalls": 0,
+       "outfitsBought": 0,
+       "nightsSlept": 0,
+       "chasesEscaped": 0
+      }
+     },
+     "ownership": {
+      "owned": [],
+      "week": -1
+     },
+     "cars": [],
+     "inventory": {
+      "char.teddy_arce": {
+       "money": 1999000,
+       "items": [
+        {
+         "id": "item.bandage",
+         "qty": 2
+        },
+        {
+         "id": "item.key_corwin",
+         "qty": 1
+        },
+        {
+         "id": "item.corwin_master_keys",
+         "qty": 1
+        },
+        {
+         "id": "item.photo_lisle_counter",
+         "qty": 1
+        },
+        {
+         "id": "item.photo_lisle_mayhew",
+         "qty": 1
+        },
+        {
+         "id": "item.ammo_38",
+         "qty": 1
+        },
+        {
+         "id": "item.collection_list_week1",
+         "qty": 1
+        },
+        {
+         "id": "item.revolver_service",
+         "qty": 1
+        }
+       ],
+       "loaded": {
+        "weapon.revolver_service": 0
+       },
+       "equipped": "weapon.fists",
+       "outfits": [
+        "outfit.teddy_desk",
+        "outfit.teddy_jacket"
+       ],
+       "wearing": "outfit.teddy_desk",
+       "armor": 0,
+       "plates": 0,
+       "savings": 0,
+       "guns": {
+        "weapon.revolver_service": {
+         "tier": "service",
+         "condition": 0.9,
+         "jammed": false
+        }
+       },
+       "stash": [],
+       "stashGuns": {},
+       "skills": {
+        "stamina": 50,
+        "strength": 60,
+        "shooting": 80,
+        "driving": 60,
+        "stealth": 40,
+        "lockwork": 70
+       },
+       "stamina": {
+        "value": 100,
+        "max": 100,
+        "base": 100,
+        "exhausted": false,
+        "sprintSeconds": 0
+       },
+       "grooming": "",
+       "home": []
+      },
+      "char.nick_varelas": {
+       "money": 8480000,
+       "items": [],
+       "loaded": {},
+       "equipped": "weapon.fists",
+       "outfits": [
+        "outfit.nick_suit",
+        "outfit.nick_weekend"
+       ],
+       "wearing": "outfit.nick_suit",
+       "armor": 0,
+       "plates": 0,
+       "savings": 0,
+       "guns": {},
+       "stash": [],
+       "stashGuns": {},
+       "skills": {
+        "stamina": 30,
+        "strength": 50,
+        "shooting": 30,
+        "driving": 80,
+        "stealth": 20,
+        "lockwork": 20
+       },
+       "stamina": {
+        "value": 84,
+        "max": 84,
+        "base": 84,
+        "exhausted": false,
+        "sprintSeconds": 0
+       },
+       "grooming": "",
+       "home": []
+      },
+      "char.delphine_moore": {
+       "money": 2337500,
+       "items": [
+        {
+         "id": "item.straight_razor",
+         "qty": 1
+        },
+        {
+         "id": "item.mercer_38_pocketbook",
+         "qty": 1
+        },
+        {
+         "id": "item.ammo_38",
+         "qty": 10
+        },
+        {
+         "id": "item.handbag",
+         "qty": 1
+        },
+        {
+         "id": "item.film_pack",
+         "qty": 1
+        },
+        {
+         "id": "item.bandage",
+         "qty": 1
+        },
+        {
+         "id": "item.print_brannock_1",
+         "qty": 1
+        },
+        {
+         "id": "item.print_brannock_2",
+         "qty": 1
+        },
+        {
+         "id": "item.print_wurtz_ricky",
+         "qty": 1
+        },
+        {
+         "id": "item.print_wurtz_nick",
+         "qty": 1
+        },
+        {
+         "id": "item.print_editor_lisle",
+         "qty": 1
+        }
+       ],
+       "loaded": {
+        "weapon.straight_razor": 0,
+        "weapon.mercer_38_pocketbook": 5
+       },
+       "equipped": "weapon.fists",
+       "outfits": [
+        "outfit.delphine_strip",
+        "outfit.delphine_day"
+       ],
+       "wearing": "outfit.delphine_strip",
+       "armor": 0,
+       "plates": 0,
+       "savings": 0,
+       "guns": {
+        "weapon.mercer_38_pocketbook": {
+         "tier": "street",
+         "condition": 0.9,
+         "jammed": false
+        }
+       },
+       "stash": [],
+       "stashGuns": {},
+       "skills": {
+        "stamina": 80,
+        "strength": 55,
+        "shooting": 50,
+        "driving": 30,
+        "stealth": 85,
+        "lockwork": 40
+       },
+       "stamina": {
+        "value": 124,
+        "max": 124,
+        "base": 124,
+        "exhausted": false,
+        "sprintSeconds": 0
+       },
+       "grooming": "",
+       "home": []
+      }
+     },
+     "health": {
+      "char.teddy_arce": {
+       "hp": 100,
+       "armor": 0,
+       "wear": {
+        "head": 0,
+        "torso": 0,
+        "arm_l": 0,
+        "arm_r": 0,
+        "leg_l": 0,
+        "leg_r": 0
+       },
+       "bleeds": [],
+       "penalty": 0,
+       "penaltyT": 0
+      },
+      "char.delphine_moore": {
+       "hp": 90,
+       "armor": 0,
+       "wear": {
+        "head": 0,
+        "torso": 0,
+        "arm_l": 0,
+        "arm_r": 0,
+        "leg_l": 0,
+        "leg_r": 0
+       },
+       "bleeds": [],
+       "penalty": 0,
+       "penaltyT": 0
+      },
+      "char.nick_varelas": {
+       "hp": 110,
+       "armor": 0,
+       "wear": {
+        "head": 0,
+        "torso": 0,
+        "arm_l": 0,
+        "arm_r": 0,
+        "leg_l": 0,
+        "leg_r": 0
+       },
+       "bleeds": [],
+       "penalty": 0,
+       "penaltyT": 0
+      }
+     },
+     "police": {
+      "onFile": [],
+      "payoff": {},
+      "reports": [],
+      "nextReport": 1
+     },
+     "shops": {
+      "shop.royal_cafeteria": {
+       "item.coffee": -1,
+       "item.pie": -1,
+       "item.diner_meal": -1
+      },
+      "shop.fifth_ave_luncheonette": {
+       "item.coffee": -1,
+       "item.diner_meal": -1
+      },
+      "shop.penny_lantern": {
+       "item.coffee": -1,
+       "item.diner_meal": -1
+      },
+      "shop.baxter_lowe_menswear": {},
+      "shop.eighth_ave_outlet": {},
+      "shop.eighth_ave_loan": {
+       "item.boone_22_parlor": 6,
+       "item.film_pack": 6
+      },
+      "shop.krause_hardware": {
+       "item.crowbar": 6,
+       "item.tire_iron": 6,
+       "item.candles": 6,
+       "item.flashlight": 8,
+       "item.bolt_cutters": 8,
+       "item.fan": 8
+      },
+      "shop.newsstand_herald": {
+       "item.newspaper": 6,
+       "item.cigarettes": 6,
+       "item.street_map": 8,
+       "item.chewing_gum": 8
+      },
+      "shop.drugstore_34": {
+       "item.first_aid": 6,
+       "item.aspirin": 6,
+       "item.film_pack": 6
+      },
+      "shop.liquor_9th": {
+       "item.bottle_of_rye": 8,
+       "item.bottle_of_wine": 8,
+       "item.ice": 6
+      },
+      "shop.gun_shop_38": {
+       "item.revolver_service": 6,
+       "item.ferrante_12_farmhand": 6,
+       "item.hartwell_30_longshot": 6
+      },
+      "shop.newsstand_herald_mezz": {
+       "item.newspaper": 6,
+       "item.cigarettes": 6,
+       "item.candy_bar": 8,
+       "item.chewing_gum": 8
+      },
+      "shop.pennsylvania_cigar": {
+       "item.cigarettes": 6,
+       "item.newspaper": 6,
+       "item.cigar": 8,
+       "item.pipe_tobacco": 8,
+       "item.chewing_gum": 8
+      },
+      "shop.penn_concourse_news": {
+       "item.newspaper": 6,
+       "item.cigarettes": 6,
+       "item.magazine": 8,
+       "item.candy_bar": 8,
+       "item.street_map": 8
+      },
+      "shop.penn_8th_news": {
+       "item.newspaper": 6,
+       "item.cigarettes": 6,
+       "item.candy_bar": 8
+      },
+      "shop.penn_coffee": {
+       "item.coffee": -1,
+       "item.pie": -1,
+       "item.cruller": 8,
+       "item.ham_on_a_roll": 8
+      }
+     },
+     "phones": {
+      "pending": [],
+      "messages": {}
+     },
+     "props": [],
+     "outcomes": {
+      "property": {},
+      "debt": {},
+      "heldCash": {},
+      "records": {},
+      "custody": null,
+      "day": 0
+     },
+     "activeLead": "char.nick_varelas"
+    }
+   }
+  }
+ }
+}

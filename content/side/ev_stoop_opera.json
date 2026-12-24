@@ -24,7 +24,8 @@
       "id": "o2",
       "type": "dialogue",
       "text": "Step in, or keep walking",
-      "script": "dlg.ev_stoop_opera"
+      "script": "dlg.ev_stoop_opera",
+      "place": "here"
     }
   ],
   "fail": [],
