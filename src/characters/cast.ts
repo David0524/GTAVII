@@ -11,6 +11,12 @@ import { CLOTH, LEATHER } from './wardrobe/palette';
 import type { CharacterBuild } from './Character';
 import { hashString } from './util/rng';
 
+/** the sheets' deep browns are strong colours: worn by a whole face and neck they read as brick (Walter: oversight on board 185). Same lightness, up to a quarter less colour. ?oldbrick */
+function calmTone(hex: string) {
+  const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255], l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, k = typeof location !== 'undefined' && location.search.includes('oldbrick') ? 0 : 0.26 * Math.min(1, Math.max(0, (0.55 - l / 255) / 0.2));
+  return `#${c.map((x) => Math.round(x + (l - x) * k).toString(16).padStart(2, '0')).join('')}`;
+}
+
 export interface CastEntry {
   id: string; name?: string; age?: number; tier?: string; pronouns?: string; gender?: string;
   appearance?: { build?: string; heightCm?: number; skinHex?: string; skinTone?: string; hair?: string; hairHex?: string; face?: string; posture?: string; gait?: string; wardrobeByAct?: Record<string, string> };
@@ -198,7 +204,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     if (/muscle|strong|broad|powerful|athletic/.test(build)) m.muscle = Math.min(0.9, m.muscle + 0.25);
     if (/soft|gone to fat/.test(build)) m.muscle = Math.max(0.2, m.muscle - 0.1);
     if (a.heightCm) appearance.stature = Math.max(MIN_STATURE, a.heightCm / 100);
-    if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
+    if (a.skinHex) { appearance.skin.tone = calmTone(a.skinHex.toLowerCase()); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
     // ancestry from the sheet, not the seed (Odessa, deep brown, was built mostly European and Carmen mostly African): the
     // skin's lightness, and East Asian origins/names. It shapes the face morphs and which pool head matches.
     {

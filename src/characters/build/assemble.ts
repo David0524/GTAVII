@@ -60,12 +60,12 @@ let STRAND_LOD = true;
 export function setStrandLod(on: boolean) { STRAND_LOD = on; }
 const OLD_MID_HEAD = typeof location !== 'undefined' && location.search.includes('oldmidhead');
 const OLD_UNDER = typeof location !== 'undefined' && location.search.includes('oldunder');
-export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** card hair on any tier and LOD (cutscene cast on Low) */ cards?: boolean; /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
+export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** a kit draped for its wearer: its hide list is exact */ hung?: boolean; /** card hair on any tier and LOD (cutscene cast on Low) */ cards?: boolean; /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
    *  (null keeps the kit's own colour, e.g. a patterned tie); lod picks the kit's simplified index set */
   kit?: { g: GarmentAsset; lod: number; keep?: number[]; style?: GarmentStyle; colour: (slot: number) => [number, number, number] | null } } = {}): Assembled {
   const t0 = performance.now();
-  if (opts.kit) opts = { ...opts, mhHide: opts.kit.g.hide, keepSlots: opts.kit.keep ?? [], clipKeptAbove: /coat/.test(opts.kit.g.meta.id) };
+  if (opts.kit) opts = { ...opts, mhHide: opts.kit.g.hide, hung: !!opts.kit.g.hung, keepSlots: opts.kit.keep ?? [], clipKeptAbove: /coat/.test(opts.kit.g.meta.id) };
   // heeled shoes stand the body on its heels (foot pitched in the bind pose)
   const shape1 = pitchFeet(model, shape0, heelRise(outfit.shoes));
   // a substituted head: our neck conforms to its neck's cut edge just below the seam (the head's
@@ -85,7 +85,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   })() : shape1;
   const F = computeFields(model, shape);
   const ff = faceFrame(shape, F);
-  const ctx: GarmentCtx = { model, shape, F, outfit, lod, male: app.sex >= 0.5 };
+  const ctx: GarmentCtx = { model, shape, F, outfit, lod, male: app.sex >= 0.5, noDrape: !!opts.mhHide && !(opts.keepSlots ?? []).some((s) => s === 1 || s === 3) };
   const mb = new MeshBuilder();
   const P = shape.pos;
   const gp = garmentPieces(ctx);
@@ -104,7 +104,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // 4 cm under the neck joint up; the collar draws over it. ?hideneck: the old cut
   const neckKeepY = shape.joints[JI.neck_01 * 3 + 1] - (typeof location !== 'undefined' && location.search.includes('neckkeep=') ? +new URLSearchParams(location.search).get('neckkeep')! / 100 : 0.07), NECK_KEEP = !(typeof location !== 'undefined' && location.search.includes('hideneck'));
   const keepNeck = (k: number) => NECK_KEEP && shape.pos[k * 3 + 1] > neckKeepY && (F.part[k] === PART.head || F.part[k] === PART.neck || F.part[k] === PART.torso);
-  if (opts.mhHide) for (const k of opts.mhHide) if (!keepNeck(k)) covered[k] = 1;
+  if (opts.mhHide) for (const k of opts.mhHide) if (opts.hung || !keepNeck(k)) covered[k] = 1; // (a hung kit's list was made on its wearer, edges left in)
   // the hide lists leave a patch in at the crotch and the seat, which a stride brings out under a shirt's hem: nobody sees a leg
   // inside full-length trousers. ?oldunder
   // (only where trousers are really worn: a sheet can say trousers while the kit is a skirt or a coat, and the legs were cut away
@@ -382,7 +382,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       const k = sl ? sl[v] : 3, base = watch && k === 3 ? [0.05, 0.035, 0.025] as [number, number, number] : colour(k), m = mean.get(k)!, r0 = lum(v) / Math.max(0.02, m[0] / m[1]), r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)); // far darker than its slot: a hole or gutter in the texture, not shading
       const denim = k === 2 && outfit.bottom.kind === 'jeans' && lod <= 1;
       const c: [number, number, number] = base ? [base[0] * r, base[1] * r, base[2] * r] : vc ? [s2l(vc[v * 3]), s2l(vc[v * 3 + 1]), s2l(vc[v * 3 + 2])] : [0.2, 0.2, 0.2];
-      for (let q = 0; q < 4; q++) { sj[q] = g.sj[v * 4 + q]; sw[q] = g.sw[v * 4 + q] / 255; }
+      for (let q = 0; q < 4; q++) { sj[q] = (fit.follow?.sj ?? g.sj)[v * 4 + q]; sw[q] = fit.follow ? fit.follow.sw[v * 4 + q] : g.sw[v * 4 + q] / 255; }
       mb.slot = k === 5 ? 5 : k;
       o = mb.vertex([fit.pos[v * 3], fit.pos[v * 3 + 1], fit.pos[v * 3 + 2]], [fit.nrm[v * 3], fit.nrm[v * 3 + 1], fit.nrm[v * 3 + 2]], sj, sw, { cA: c, cB: denim ? denimSeam(shape.joints, [fit.pos[v * 3], fit.pos[v * 3 + 1], fit.pos[v * 3 + 2]]) : c, m0: [denim ? 11 : 0, denim ? 0.0035 : 1, denim ? 0.9 : 0.8, 0], m1: [KIND.cloth, 0, 0.03, 0] });
       map.set(v, o); return o;
@@ -398,7 +398,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       const cut = new Map<string, [number, number] | null>();
       for (let i = 0; i < idx.length; i += 3) for (let c = 0; c < 3; c++) { const a = idx[i + c], b = idx[i + (c + 1) % 3], x = id[a], y = id[b], s = x < y ? `${x},${y}` : `${y},${x}`; cut.set(s, cut.has(s) ? null : [a, b]); }
       const inn = new Map<number, number>(), T = 0.004;
-      const inner = (v: number) => { let o = inn.get(v); if (o === undefined) { const e = emit(v), p = mb.posAt(e), N = fit.nrm, k = sl ? sl[v] : 3; for (let q = 0; q < 4; q++) { sj[q] = g.sj[v * 4 + q]; sw[q] = g.sw[v * 4 + q] / 255; }
+      const inner = (v: number) => { let o = inn.get(v); if (o === undefined) { const e = emit(v), p = mb.posAt(e), N = fit.nrm, k = sl ? sl[v] : 3; for (let q = 0; q < 4; q++) { sj[q] = (fit.follow?.sj ?? g.sj)[v * 4 + q]; sw[q] = fit.follow ? fit.follow.sw[v * 4 + q] : g.sw[v * 4 + q] / 255; }
         const base = colour(k) ?? [0.2, 0.2, 0.2]; mb.slot = k; o = mb.vertex([p[0] - N[v * 3] * T, p[1] - N[v * 3 + 1] * T, p[2] - N[v * 3 + 2] * T], [-N[v * 3], -N[v * 3 + 1], -N[v * 3 + 2]], sj, sw, { cA: [base[0] * 0.7, base[1] * 0.7, base[2] * 0.7], cB: [base[0] * 0.7, base[1] * 0.7, base[2] * 0.7], m0: [0, 1, 0.9, 0], m1: [KIND.cloth, 0, 0.03, 0] }); inn.set(v, o); } return o; };
       for (const e of cut.values()) { if (!e || g.role?.[e[0]] || (app.sex >= 0.5 && fit.pos[e[0] * 3 + 1] > shape.joints[JI.neck_01 * 3 + 1] - 0.2 && Math.abs(fit.pos[e[0] * 3] - shape.joints[JI.neck_01 * 3]) < 0.12) || (sl && (sl[e[0]] > 3 || sl[e[1]] > 3))) continue; const [a, b] = e; if (opts.kit.style?.skirt && (!sl || sl[a] === 2 || fit.pos[a * 3 + 1] < shape.joints[JI.pelvis * 3 + 1])) continue; /* a swinging skirt keeps its single edge */
         if (sl && sl[a] === 1 && fit.pos[a * 3 + 1] < shape.joints[JI.spine_01 * 3 + 1] + 0.06 && Math.abs(fit.pos[a * 3] - shape.joints[JI.pelvis * 3]) < 0.25) continue; /* a hem in or on the waistband */

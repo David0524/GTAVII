@@ -78,6 +78,8 @@ export interface GarmentCtx {
   model: BodyModel; shape: BodyShape; F: Fields; outfit: Outfit; lod: number;
   /** Men: the drape may shave small convex chest detail (never on a bust). */
   male?: boolean;
+  /** a kit replaces the top and the jacket: our own cloth's drape is not worked out (it was a fifth of a near person's build, thrown away) */
+  noDrape?: boolean;
 }
 
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -123,7 +125,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   // Their base surface is a Taubin-smoothed copy of the torso (close LODs only; arms stay exact so cuffs cut cleanly).
   // Smoothing may only move cloth outwards (bridge hollows); convex shapes stay, so the shell
   // never sinks inside the body and skin can't show through.
-  const drape = ctx.lod <= 2 ? (() => {
+  const drape = ctx.lod <= 2 && !ctx.noDrape ? (() => {
     // at LOD 0 the shoulder caps (upper arm, armS < 0.45) are draped too: on the 7k body the sleeve head followed the deltoid
     // and the doctor's, guard's and bellhop's shoulders bulged like padded armour (oversight on board 116; ?shoulderdrape0)
     // (LOD 1 drapes as LOD 0 does now that it is cut from the same body LOD: on it the finer body printed its muscles through)
@@ -288,7 +290,9 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
     // Full-length trousers don't follow the foot: below the calf the leg becomes a straight tube
     // continuing the shin, cut by a hem plane that sits low at the heel and breaks on the shoe's vamp.
     const full = b.kind !== 'shorts' && b.length >= 2.0;
-    const tube = full ? trouserTube(ctx) : null;
+    // (what the offsets below add at the hem; the tube narrows to the cut's own hem: jeans and trousers under coats were 37 cm across, 42 flared)
+    const legFit = OLD_CUT ? b.fit : Math.min(b.fit, 0.012), hemAdd = 0.006 + legFit + 0.012 + 0.004 + b.flare * 0.6, size = Math.min(1.08, Math.max(0.84, (Y0(ctx, 'calf_l') - Y0(ctx, 'foot_l')) / 0.42));
+    const tube = full ? trouserTube(ctx, OLD_CUT ? 0 : (0.076 + b.flare * 0.68) * size - hemAdd) : null;
     const backY = 0.075 - (b.length - 2.0) * 0.28, frontY = backY + 0.038;
     const hemField: Field = full ? (k) => {
       if (!isLeg(k)) return isArm(k) || isHead(k) ? -1 : 1;
@@ -300,7 +304,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       surface: 'helper-tights', fabric: b.fabric, hem: 0.005, hides: true, slot: 2, basePos: tube?.pos, baseNormal: tube?.nrm, skin: tube?.skin,
       fields: [below(waistTop), noArms, hemField],
       offset: (k) => {
-        const base = 0.006 + b.fit + (full && !OLD_LEG && isLeg(k) ? 0.012 * smooth(0.4, 0.95, F.legS[k]) : 0); // (eased at the knee: skin-tight there, the leg pinched above its flare)
+        const base = 0.006 + b.fit + (full ? (legFit - b.fit) * (isLeg(k) ? smooth(0.5, 1, F.legS[k]) : 0) : 0) + (full && !OLD_LEG && isLeg(k) ? 0.012 * smooth(0.4, 0.95, F.legS[k]) : 0); // (eased at the knee: skin-tight there, the leg pinched above its flare)
         if (!isLeg(k)) return base + (Y(k) < y.hip ? 0.004 : 0);
         const s = F.legS[k];
         // (full length: the tube below is straight already, so the flare opens evenly from the knee; ramped over the lower shin
@@ -409,7 +413,10 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
 }
 
 /** Lower trouser legs as straight tubes continuing the shin (positions for leg vertices below mid-calf). */
-function trouserTube(ctx: GarmentCtx): { pos: Map<number, [number, number, number]>; nrm: Map<number, [number, number, number]>; fwd: Map<number, number>; skin: (k: number, js: number[], ws: number[], w: number) => boolean } {
+const OLD_CUT = typeof location !== 'undefined' && location.search.includes('oldcut');
+const Y0 = (ctx: GarmentCtx, j: string) => ctx.shape.joints[JI[j] * 3 + 1];
+/** hemR: the tube's radius at the hem (m; 0: as wide as at the knee), never tighter than the ankle */
+function trouserTube(ctx: GarmentCtx, hemR = 0): { pos: Map<number, [number, number, number]>; nrm: Map<number, [number, number, number]>; fwd: Map<number, number>; skin: (k: number, js: number[], ws: number[], w: number) => boolean } {
   const { F, shape } = ctx;
   const P = shape.pos, J = shape.joints;
   const pos = new Map<number, [number, number, number]>(), fwd = new Map<number, number>(), nrm = new Map<number, [number, number, number]>();
@@ -437,7 +444,7 @@ function trouserTube(ctx: GarmentCtx): { pos: Map<number, [number, number, numbe
     const Ra = ra.length ? ra[Math.floor(ra.length * 0.85)] : 0;
     R0 = Math.max(n0 ? R0 / n0 : 0.05, Ra + 0.003);
     // a straight leg falls from the knee: as wide at the hem as at the knee, never following the calf in and out
-    Rk = nk ? Rk / nk : R0; const Rh = OLD_LEG ? R0 : Math.max(R0, Rk);
+    Rk = nk ? Rk / nk : R0; const Rh = OLD_LEG ? R0 : hemR > 0 ? Math.max((ra[ra.length >> 1] ?? 0.04) + 0.004, hemR) /* (the median: the 85th percentile caught the heel, 6-9 cm, and made every leg a bell) */ : Math.max(R0, Rk);
     for (let k = 0; k < F.n; k++) {
       if (F.part[k] !== part || F.legS[k] < S0) continue;
       const { t, r } = loc(k);
