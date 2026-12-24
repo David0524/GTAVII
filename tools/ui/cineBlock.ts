@@ -531,7 +531,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // from behind the desk glass into the lobby's depth (the script's wide: fan, dead elevator, residents in chairs); the
         // street door and Odessa's window are just out of frame to the right (aimed at them, the wide was mostly street),
         // and Prentiss walks into frame from the door with the bakery box
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-285.7, r2(Y + 1.5), -679.7], look: [-280, r2(Y + 1.25), -679.9], lensMm: 24, focusM: 5, fStop: 4 }, { t: 4, pos: [-285.65, r2(Y + 1.5), -679.6], look: [-280.2, r2(Y + 1.25), -679.4], lensMm: 24, focusM: 4.5, fStop: 4, ease: 'linear' }] },
+        // (that lens stood behind the cage, whose bars moved it out into the lounge: it is on the lobby side now, looking down
+        // to the street door, the cage and Teddy on the right)
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-282.75, r2(Y + 1.62), -680.7], look: [-282.55, r2(Y + 1.2), -676.5], lensMm: 24, focusM: 4, fStop: 4 }, { t: 4, pos: [-282.75, r2(Y + 1.6), -680.5], look: [-282.6, r2(Y + 1.2), -676.5], lensMm: 24, focusM: 2.6, fStop: 4, ease: 'linear' }] },
           actors: { teddy: T(), odessa: O(), prentiss: { keys: [{ t: 0, x: door[0], y: Y, z: r2(door[1] + 0.6), heading: 0 }, { t: 3.6, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, teddy.at)) }], clips: [{ t: 0, clip: 'Walk_Carry_Loop', loop: true }, { t: 3.4, clip: 'Idle_Talking_Loop', blend: 0.4, loop: true }], lips: 'auto' } },
           cards: [{ t: 1, text: 'Hotel Corwin · 9:40 PM', style: 'lower', seconds: 2.6 }] },
         s2: { camera: { keys: shot('medium', prentiss, teddy, S, 40, 4.2, { push: 0.2 }) }, actors: { teddy: T(), odessa: O(), prentiss: P({ expr: [{ t: 0, name: 'smile', w: 0.9, blend: 0 }, { t: 0, name: 'brow_raise', w: 0.6, blend: 0 }] }) } },
@@ -551,7 +553,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // Prentiss leaves; nobody moves until the door closes; then back to play behind the desk
         // from the lobby, over the box on the ledge, down to the street door
         s9: { camera: { toGameplay: true, keys: fixCam([-282.75, r2(Y + 1.62), -680.35], [-282.35, r2(Y + 1.25), -676.5], 28, 5) },
-          actors: { teddy: T(), odessa: O(), prentiss: { keys: [{ t: 0, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, door)) }, { t: 3.4, x: door[0], y: Y, z: r2(door[1] + 0.6), heading: r2(facing(prentiss.at, door)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
+          actors: { teddy: T(), odessa: O(), prentiss: { keys: [{ t: 0, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, teddy.at)) }, { t: 1.6, x: r2(prentiss.at[0] + 0.05), y: Y, z: r2(prentiss.at[1] + 0.7), heading: r2(facing(prentiss.at, teddy.at)) }, { t: 3.2, x: r2(prentiss.at[0] + 0.1), y: Y, z: r2(prentiss.at[1] + 1.4), heading: r2(facing(prentiss.at, door)) }, { t: 5, x: door[0], y: Y, z: r2(door[1] + 0.1), heading: r2(facing(prentiss.at, door)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }, { t: 2.9, at: null, blend: 0.4 }], lips: 'auto' } } },
       },
     };
   },
