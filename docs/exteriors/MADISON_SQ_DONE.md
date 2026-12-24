@@ -1,7 +1,7 @@
 # Madison Square: what is still missing
 
 Done means: every line of the first list is closed **in one build, on High and Ultra**, and the eight views are shot from it for the user.
-Kept by exteriors. Last judged 2026-12-24, High, WebGL2, on integration's branch (engine 9.4) with KIT 1.2. The fronts have not been seen on WebGPU yet, and Ultra only at one
+Kept by exteriors. Last judged 2026-12-24, High, WebGL2, on integration's branch (engine 9.4) with KIT 1.3. First trial board: survey/madison_trial_1.jpg. The fronts have not been seen on WebGPU yet, and Ultra only at one
 spot since 1.1. The bar is docs/briefs/PHOTOREAL_STANDARD.md; no line here has had the critic's or oversight's pass unless it says so.
 
 ## Missing before the eight pictures can be shot (most visible first)
@@ -16,7 +16,7 @@ spot since 1.1. The bar is docs/briefs/PHOTOREAL_STANDARD.md; no line here has h
 | 6 | Trucks and vans fill the lens at the Fifth Avenue spots | exteriors | choose the moment: the survey shoots three frames |
 | 7 | Gray veil over the Flatiron at golden hour | engine (glow), weather (haze) | open |
 | 8 | Low is 23% slower than allowed in integration's build | integration, all | being measured; no effect on High pictures, but it blocks the release |
-| 9 | Ultra's close-up fronts are not merged: 90 to 140 draws against 35 | exteriors | next after KIT 1.2 |
+| 9 | Ultra's draws: close-ups are merged since KIT 1.3 (one draw per material for all); the fronts' own count against the limit of 35 is still to be measured | exteriors | W 23rd whole frame 595 draws |
 | 10 | The final bake was made before KIT 1.2: painted, stone and gate colors changed a little | baked lighting, exteriors | to be judged: walls have not moved |
 
 ## Closed on the fronts
@@ -27,6 +27,8 @@ spot since 1.1. The bar is docs/briefs/PHOTOREAL_STANDARD.md; no line here has h
 | Shadows from light stand-ins, 285k to 12-18k triangles, same edges | survey/kit11_shadows_light_vs_full.jpg |
 | No visible pop at 90 and 260 m, noon and 21:50 (still pictures of both versions, not a drive) | survey/kit11_no_pop.jpg |
 | Shop glass: 8% straight on, no repeated picture, rooms lit by day (KIT 1.2) | survey/kit12_views.jpg |
+| Solid shade in front of the houses: from KIT 1.1 to 1.2 the sun came through the windows of every house within 26 m (KIT 1.3) | survey/kit13_views.jpg |
+| Rain: stone without speckles, windows that don't glow; interiors' live shops still do (KIT 1.3) | survey/kit13_views.jpg |
 | Limestone like dressed stone; rust only at edges and feet; upper windows with shades, curtains, open sashes; each sign once a front; muted side walls (KIT 1.2) | survey/kit12_views.jpg |
 
 ## The eight views
@@ -35,11 +37,11 @@ Every camera stands on a sidewalk, a crossing or a path. The sim runs; nothing i
 
 | View | Where (x, z), time | Waits for |
 |---|---|---|
-| Flatiron prow at golden hour | 8, -62, 19:20 | 1, 7 |
+| Flatiron prow at golden hour | -31, -58, 18:20 (`goldw`): the evening sun is on its Fifth Avenue side. From 8, -62 at 19:20 it is all shade | 1, 7 |
 | 23rd St shops at night with neon | -90, -41.8, 21:50 | 5 (the pawnshop is the nearest window) |
 | Wet street after rain | -22, -33, 18:00 rain | the wet street is in integration's build; not judged by exteriors yet |
 | Under the plane trees at noon | 62, -92, 12:00 | 1; the lawn and bark are new in integration's build, not judged yet |
-| A doorway looking out | -79.0, -13.2 in No. 14's shop, 12:00 | 1, 2 |
+| A doorway looking out | a new place: No. 14's shop was laid out anew; asked interiors for their best one | 5 |
 | A taxi at the curb | W 23rd north curb about -98, -20, 14:00, seed 1974 | 1, 2, 4 |
 | A busy sidewalk at eye level | -52, -42.5 or -27, 48, 12:00 | 1, 2, 3 |
 | A wide skyline | -16, -135, 19:20 | 1, 7 |
