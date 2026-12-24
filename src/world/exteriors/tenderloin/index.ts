@@ -12,6 +12,8 @@ import { NAMES } from './names';
 import { TENDERLOIN_ROWS } from './rows';
 import { WALK, WALK_GROUPS } from './walk';
 import { MARTINGALE, MARTINGALE_GROUPS } from './martingale';
+import { setbackSpecs, type SetbackStyle } from '../setback';
+import { TENDERLOIN_SETBACKS } from './setbacks';
 import { signPart, type WallSign } from './signs';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
 
@@ -55,11 +57,24 @@ function boardsFor(run: string, faces: { id: number; spec: BuildingSpec; i: numb
   }
   return out;
 }
+/** the three setback towers of the 1920s (Seventh Avenue at W 31st and at W 28th, Sixth at W 31st), each one house in place of the map's stack of footprints */
+const STYLE: Record<number, SetbackStyle> = { 5163: { manner: 3, wall: 'terracotta_buff', baseFloors: 3 }, 5603: { manner: 0, wall: 'brick', brick: 1, baseFloors: 2 }, 5155: { manner: 2, wall: 'brick', brick: 3, baseFloors: 2 } };
+const STACKED = new Set(TENDERLOIN_SETBACKS.flatMap((q) => q.parts));
+for (const d of TENDERLOIN_SETBACKS) {
+  const own = TENDERLOIN_FRONTS.filter((q) => d.parts.includes(q.id)), front: RowFront = { ...own.find((q) => q.id === d.id)!, faces: own.flatMap((q) => q.faces) }, { specs } = setbackSpecs(d, front, STYLE[d.id]);
+  for (const p of specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`t_sb${d.id}`] = specs.map((p) => p.id);
+}
+/** houses that touch no street: only their bare side walls show, over the roofs in front of them */
+const INNER = [4043];
+for (const id of INNER) {
+  const f = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(f).spec, xs = f.lots.flatMap((q) => [q[0], q[2]]), zs = f.lots.flatMap((q) => [q[1], q[3]]);
+  AREA_BUILDINGS[`tl${id}_walls`] = { ...r, id: `tl${id}_walls`, faces: [], floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, piers: undefined, seat: f.lots.map((q) => [q[0], q[1]]), roof: f.lots.map((q) => [q[0], q[1]]), cut: { ring: f.lots.flatMap((q) => [q[0], q[1]]), h: f.h }, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }; AREA_GROUPS[`t_in${id}`] = [`tl${id}_walls`];
+}
 const whole = new Map<number, BuildingSpec>();
 for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined; const ids: string[] = [], built: { id: number; spec: BuildingSpec; i: number }[] = [];
   for (const [id, i] of list) {
-    if (NOT_MINE.has(id)) continue;
+    if (NOT_MINE.has(id) || STACKED.has(id)) continue;
     let spec = whole.get(id);
     if (!spec) { const f0 = TENDERLOIN_FRONTS.find((q) => q.id === id)!, r = rowSpec(FACES[id] ? { ...f0, faces: FACES[id] } : f0, prev); r.spec.lots = [...(r.spec.lots ?? []).map((w, n) => (PLAIN[id]?.includes(n) ? { ...w, plain: true } : w)), ...(LOTS[id] ?? [])]; prev = r; if (r.spec.tint?.brick) r.spec.tint.brick = BRICK[(whole.size * 5 + id) % BRICK.length]; if (r.spec.tint?.terracotta_buff) r.spec.tint.terracotta_buff = r.spec.tint.terracotta_buff.map((v) => v * 1.16) as V3; /* (27% as it comes: a touch dark for buff glazed brick) */ whole.set(id, (spec = r.spec)); }
     const f = spec.faces[i], pid = `tl${id}_${i}`; ids.push(pid); built.push({ id, spec, i });
