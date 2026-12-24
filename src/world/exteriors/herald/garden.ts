@@ -12,6 +12,7 @@ import { letters } from '../props';
 import { GARDEN_BLOCKS } from './gardenBlocks';
 import { begin, paint, rnd } from './mercys';
 import { strokes, strokeWidth } from './strokes';
+import { Stagecraft } from '../stage';
 
 type P2 = [number, number]; type V3 = [number, number, number];
 export const DRUM = { x: -788.8, z: -744.4, r: 64.4, rim: 46, roof: 40.5 };
@@ -51,6 +52,30 @@ function gardenFar(k: Kit, oy: number, t: FacadeTools) {
   }
   k.resetState();
 }
+/** the lobby ring behind the street floor's glass, one wedge a bay half: terrazzo, a back wall in the arena's orange and brown with its gates to
+ *  the escalators, posters between them, light troughs in the ceiling. Baked light (stage.ts), seen through clear glass */
+function concourse(k: Kit, L: number, i: number, per: number, N: number) {
+  const B = -6.6, F = -0.76, y0 = 0.02, y1 = 5.16, T2 = Math.tan(Math.PI / N), a = (d: number) => -d * T2 - 0.02, b = (d: number) => L + d * T2 + 0.02, st = new Stagecraft(k, { s0: -9, s1: L + 9, y0, y1, d0: F, d1: B }), c = L / 2, bay = Math.floor(i / per), left = i % per === 0;
+  st.fill = 0.42; st.spots.push({ p: [c, y1 + 1.2, -2.6], to: [c, 0, -2.6], e: 6 }, { p: [c, y1 - 0.3, -3.4], to: [c, 2.4, B], e: 6 });
+  const quad = (d0: number, d1: number, y: number, up: number, col: V3) => { const q: V3[] = [[a(d0), y, d0], [b(d0), y, d0], [b(d1), y, d1], [a(d1), y, d1]]; st.face(up > 0 ? q : [...q].reverse(), [0, up, 0], col); };
+  const Z = [F, -2.2, -3.7, -5.2, B]; for (let q = 0; q < 4; q++) quad(Z[q], Z[q + 1], y0, 1, q % 2 ? [0.42, 0.38, 0.32] : [0.36, 0.32, 0.27]);
+  st.fill = 0.9; quad(F, B, y1, -1, [0.4, 0.37, 0.32]); for (const z of [-2.0, -4.4]) quad(z, z - 0.35, y1 - 0.02, -1, [1.35, 1.25, 1.05]); st.fill = 0.42;
+  const wall = (s0: number, s1: number, h0: number, h1: number, col: V3, d = B) => st.face([[s0, h0, d], [s1, h0, d], [s1, h1, d], [s0, h1, d]], [0, 0, 1], col), A = a(B), E = b(B), W = E - A, tone: V3 = bay % 3 === 1 ? [0.24, 0.15, 0.09] : [0.62, 0.24, 0.05];
+  for (let q = 0; q < 3; q++) { const h0 = y0 + (q * (y1 - y0)) / 3, h1 = y0 + ((q + 1) * (y1 - y0)) / 3; for (const e of [0, 1, 2, 3]) wall(A + (W * e) / 4, A + (W * (e + 1)) / 4, h0, h1, q === 2 ? [0.6, 0.54, 0.43] : tone); }
+  if (bay % 3 === 1) { // a gate to the escalators: a dark opening, its lit number board over it
+    if (left) { wall(A + 0.9, E, y0, 2.7, [0.035, 0.03, 0.028], B + 0.02); wall(A + 0.7, A + 0.9, y0, 2.9, [0.5, 0.48, 0.44], B + 0.03); wall(A + 1.2, E, 2.85, 3.35, [1.2, 1.05, 0.7], B + 0.03); }
+    else { wall(A, E - 0.9, y0, 2.7, [0.035, 0.03, 0.028], B + 0.02); wall(E - 0.9, E - 0.7, y0, 2.9, [0.5, 0.48, 0.44], B + 0.03); wall(A, E - 1.2, 2.85, 3.35, [1.2, 1.05, 0.7], B + 0.03); }
+    // an escalator going up and away: steps, steel balustrades, the rubber rails lit along their edge
+    const m = left ? A + 0.9 + (W - 0.9) * 0.5 : A + (W - 0.9) * 0.5, slab = (p0: number, p1: number, q0: number, q1: number, h0: number, h1: number, col: V3) => st.face([[p0, h0, B + 0.03], [p1, h0, B + 0.03], [q1, h1, B + 0.03], [q0, h1, B + 0.03]], [0, 0, 1], col);
+    for (let q = 0; q < 8; q++) { const u = q / 8, v = (q + 0.62) / 8, w = (x: number) => 0.62 - 0.24 * x; slab(m - w(u), m + w(u), m - w(v), m + w(v), 0.05 + u * 2.5, 0.05 + v * 2.5, [0.2, 0.19, 0.18]); }
+    for (const e of [-1, 1]) { slab(...([m + e * 0.64, m + e * 1.0].sort((x, y) => x - y) as [number, number]), ...([m + e * 0.39, m + e * 0.62].sort((x, y) => x - y) as [number, number]), 0.05, 2.62, [0.46, 0.43, 0.38]); slab(...([m + e * 1.0, m + e * 1.07].sort((x, y) => x - y) as [number, number]), ...([m + e * 0.62, m + e * 0.67].sort((x, y) => x - y) as [number, number]), 0.05, 2.66, [0.75, 0.62, 0.4]); }
+  } else { // framed bills on the wall, a bench or an ash can under them
+    const P: V3[] = [[0.6, 0.52, 0.36], [0.1, 0.2, 0.34], [0.55, 0.1, 0.06], [0.16, 0.3, 0.2]], n = Math.floor(rnd() * 4); for (const e of [0, 1]) { const m = A + W * (0.27 + e * 0.46), col = P[(n + e) % 4]; wall(m - 0.5, m + 0.5, 1.15, 2.75, [0.1, 0.09, 0.08], B + 0.02); wall(m - 0.44, m + 0.44, 1.21, 2.69, col, B + 0.03); wall(m - 0.34, m + 0.34, 2.2, 2.45, [0.66, 0.62, 0.5], B + 0.035); wall(m - 0.3, m + 0.3, 1.4, 1.95, [col[0] * 0.4, col[1] * 0.4, col[2] * 0.4], B + 0.035); }
+    if (rnd() < 0.5) st.block(c - 1, c + 1, 0.38, 0.5, B + 0.3, B + 0.75, [0.3, 0.17, 0.08]); else { st.block(c - 0.15, c + 0.15, y0, 0.75, B + 0.3, B + 0.6, [0.5, 0.48, 0.44]); }
+  }
+  // the doors' and windows' bronze frames in the glass line
+  paint([0.1, 0.08, 0.055], 1); k.box(CONC, 0, L, 2.45, 2.57, -0.74, -0.62, ['back', 'left', 'right']); for (const e of [0.25, 0.5, 0.75]) k.box(CONC, L * e - 0.035, L * e + 0.035, 0.55, 5.2, -0.74, -0.62, ['back', 'top', 'bottom']);
+}
 function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'distant' | 'flood') {
   if (part === 'distant') { gardenFar(k, oy, t); return; }
   begin(k, lod, t, 4187); const per = lod === 2 ? 1 : 2, N = 30 * per, at = (i: number, r = DRUM.r): P2 => { const a = (-i / N) * Math.PI * 2; return [DRUM.x + Math.cos(a) * r, DRUM.z + Math.sin(a) * r]; };
@@ -58,7 +83,8 @@ function garden(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, part?: 'dist
   for (let i = 0; i < N; i++) {
     const { fr, L } = t.frameFor(at(i), at(i + 1), oy); k.f = fr; const low = Math.min(...[0.3, 0.7].map((q) => { const p = k.w(L * q, 0, 0.6); return over(p[0], p[2]); })), foot = low > 0 ? low - 0.3 : FOOT;
     if (!low) { // the street floor: dark glass between piers, set back under the first ring
-      const c = L / 2; paint(SHADE, 0.55); k.wall(CONC, 0, L, FOOT, 0.6, lod === 2 ? 0 : -0.7); k.rgb = t.shopRGB(rnd() < 0.7, rnd(), c, 13, 4.6); k.uvMap = (s, y) => [s - c, y - 0.6]; k.wall('shopglass', -0.03, L + 0.03, 0.6, 5.26, lod === 2 ? 0 : -0.7); k.rgb = null; k.uvMap = null;
+      const c = L / 2; paint(SHADE, 0.55); k.wall(CONC, 0, L, FOOT, 0.6, lod === 2 ? 0 : -0.7); k.rgb = t.shopRGB(lod < 2 || rnd() < 0.7, rnd(), c, 13, 4.6); k.uvMap = (s, y) => [s - c, y - 0.6]; k.wall(lod === 2 ? 'shopglass' : 'clearglass', -0.03, L + 0.03, 0.6, 5.26, lod === 2 ? 0 : -0.7); k.rgb = null; k.uvMap = null;
+      if (lod < 2) concourse(k, L, i, per, N);
       if (lod < 2) { paint(SHADE, 0.45); k.poly(CONC, [[-0.03, 5.195, -0.74], [L + 0.03, 5.195, -0.74], [L + 0.03, 5.195, 0.05], [-0.03, 5.195, 0.05]].reverse() as V3[], [0, -1, 0]); if (i % per === 0) { paint(TAN, 0.7); k.box(CONC, -0.45, 0.45, FOOT, 5.3, -0.75, 0.1, ['back', 'top', 'bottom'], 0.9, 0.5); } }
       paint(SHADE, 0.9); k.box(CONC, -0.025, L + 0.025, 5.2, 6.4, 0, 0.35, ['back', 'left', 'right'], 1, 0.6);
     }
