@@ -90,7 +90,7 @@ export const ONE_PENN: Mass[] = [
 ];
 const ring = (r: Mass['r']): P2[] => [[r[0], r[3]], [r[1], r[3]], [r[1], r[2]], [r[0], r[2]]];
 export const MASSES: Record<string, BuildingSpec> = Object.fromEntries([
-  ...massSpecs('Hotel Pennsylvania', '401 Seventh Avenue', 4138, HOTEL, ring([X0, -468.3, Z0, Z1])),
+  ...massSpecs('Hotel Pennsylvania', '401 Seventh Avenue', 4138, HOTEL, ring([X0, -468.3, Z0, Z1]), { penn_base: [{ face: 3, s: -783.45 - Z0, w: 1.6, kindId: 13 }] /* the ballroom, interiors' z */ }),
   ...massSpecs('One Penn Plaza', '250 West 34th Street', 4199, ONE_PENN, ring([-809.7, -670.8, -892.3, -831.7])),
 ].map((s) => [s.id, s]));
 /** groups by how far apart they stand, so a wing across the block keeps its far version */
