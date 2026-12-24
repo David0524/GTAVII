@@ -19,7 +19,7 @@ function narrow(k: Kit, mat: MatKey, text: string, s: number, y: number, d: numb
 }
 
 // ---------------------------------------------------------------- Krumpette's
-const NEON: V3 = [0.2, 0.52, 1.0], VEIN: V3 = [1.0, 1.05, 1.16], SMOKE: V3 = [0.045, 0.043, 0.042];
+const NEON: V3 = [0.2, 0.52, 1.0], VEIN: V3 = [2.35, 2.93, 3.9], SMOKE: V3 = [0.045, 0.043, 0.042];
 const KP: P2[] = [[-391.94, -832.09], [-349.58, -832.1], [-346.09, -834.58], [-346.21, -861.96], [-348.17, -872.22], [-354.31, -888.33], [-359.87, -892.57], [-380.21, -892.17]];
 const KFRONT: Front = { top: 4.3, band: 4.4, name: null, letter: NEON, h: 0.5, canopy: "KRUMPETTE'S", store: 'krumpettes' };
 const K_TOP = 41.6, K_BASE = 6.2;
@@ -30,12 +30,12 @@ const WHITE: V3 = [2.0, 2.5, 3.4];
  *  name small and blue, low on the wall, and once more upright at the corner */
 function krumpettes(i: number) {
   return (k: Kit, oy: number, lod: Lod, t: FacadeTools, part?: string) => {
-    const a = KP[i], b = KP[i + 1]; begin(k, lod, t, 4380 + i); const { fr, L: len } = t.frameFor(a, b, oy); k.f = fr; const M: MatKey = 'limestone_smooth';
+    const a = KP[i], b = KP[i + 1]; begin(k, lod, t, 4380 + i); const { fr, L: len } = t.frameFor(a, b, oy); k.f = fr; const M: MatKey = 'sash'; // (no joints of its own: the ashlar set showed square seams across the slabs)
     if (part === 'distant') { k.col = [0.44, 0.43, 0.41]; k.uvMap = () => [0, -5]; k.wall('farwall', 0, len, -0.5, K_TOP + 0.35); k.col = [0.2, 0.19, 0.18]; for (let s = 1.6; s < len - 0.4; s += 1.75) k.wall('farwall', s, s + 0.28, K_BASE, K_TOP - 0.4, 0.04); k.uvMap = null; k.col = null; return; }
     // the show windows: three metres of glass in a frame, blank stone between them
     const small = len < 5, n = small ? 0 : Math.max(1, Math.round((len - 1.2) / 5.4)), bays = Array.from({ length: n }, (_, q): [number, number] => { const c = ((q + 0.5) * len) / n; return [c - 1.95, c + 1.95]; });
     showWindows(fr, len, bays, new Map(i === 2 ? [[Math.min(2, n - 1), 'plain' as const]] : i === 4 ? [[1, 'plain' as const]] : i === 6 ? [[1, 'plain' as const]] : []), WHITE, 'sash', KFRONT);
-    k.f = fr; paint(WHITE.map((v) => v * 0.45) as V3, 0.95); k.wall(M, 0, len, 4.35, K_BASE); if (lod < 2) { paint(SMOKE, 0.9); k.wall('paint', 0, len, 3.95, 3.985, 0.006); for (let s = 1.35; s < len; s += 2.7) k.wall('paint', s, s + 0.02, 3.985, K_BASE, 0.006); }
+    k.f = fr; paint(WHITE, 0.9); k.wall(M, 0, len, 4.35, K_BASE); if (lod < 2) { paint(SMOKE, 0.9); k.wall('paint', 0, len, 3.95, 3.985, 0.006); for (let s = 1.35; s < len; s += 2.7) k.wall('paint', s, s + 0.02, 3.985, K_BASE, 0.006); }
     // panels of uneven width, the slots between them
     const D = lod === 2 ? 0.0 : -0.34, S = 0.27, cuts: number[] = [0]; while (cuts[cuts.length - 1] < len - 1.7) cuts.push(cuts[cuts.length - 1] + [1.45, 1.75, 1.6, 1.95][Math.floor(rnd() * 4)]); cuts[cuts.length - 1] = len; if (cuts.length > 2 && cuts[cuts.length - 1] - cuts[cuts.length - 2] < 0.9) cuts.splice(cuts.length - 2, 1);
     paint(SMOKE, 0.9); k.wall('paint', 0, len, K_BASE - 0.05, K_TOP, D - 0.005, [0.6, 0.6, 1, 1]);
@@ -103,15 +103,16 @@ function mcalpinSigns(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   for (const sd of [1, -1]) { // the blade's two sides: a frame turned to run out from the wall
     const o: P2 = [fr.ox + fr.tx * (s + sd * 0.28) + fr.nx * (sd > 0 ? out : 0.5), fr.oz + fr.tz * (s + sd * 0.28) + fr.nz * (sd > 0 ? out : 0.5)];
     k.f = { ox: o[0], oy: fr.oy, oz: o[1], tx: -sd * fr.nx, tz: -sd * fr.nz, nx: sd * fr.tx, nz: sd * fr.tz };
-    const w = out - 0.5, RED: V3 = [0.4, 0.028, 0.02]; paint([0.56, 0.46, 0.29], 1); k.wall('globe', 0.12, w - 0.12, y0 + 0.12, y1 - 0.12, 0); // cream, lit from inside, dark letters: the pale sign of LOC ppmsca 70777
+    const w = out - 0.5, RED: V3 = [0.4, 0.028, 0.02]; paint([0.56, 0.47, 0.32], 0.95); k.wall('roofkit', 0.12, w - 0.12, y0 + 0.12, y1 - 0.12, 0); // cream painted sheet, red letters that light after dark: the pale sign of LOC ppmsca 70777 by day
     paint(RED, 1); for (const [a, b, c, d] of [[0, w, y1 - 0.22, y1], [0, w, y0, y0 + 0.22], [0, 0.16, y0, y1], [w - 0.16, w, y0, y1]]) k.wall('roofkit', a, b, c, d, 0.02);
-    let y = y1 - 0.75; [...'MCALPIN'].forEach((c, i) => { const h = i === 1 ? 2.2 : 3.2; paint(RED, 1); letters(k, 'roofkit', c, w / 2, y - h, 0.02, h, 0.06, 2); y -= h + 0.5; });
+    let y = y1 - 0.75; [...'MCALPIN'].forEach((c, i) => { const h = i === 1 ? 2.2 : 3.2; paint([0.95, 0.11, 0.05], 1); letters(k, 'globe', c, w / 2, y - h, 0.02, h, 0.06, 2); y -= h + 0.5; });
   }
   k.f = fr; paint([0.07, 0.035, 0.03], 0.8); k.box('roofkit', s - 0.28, s + 0.28, y0, y1, 0.5, out, ['left', 'right'], 1, 0.7);
   if (lod < 2) { paint(null, 0.8); for (let y = y0 + 1.5; y < y1; y += 5) { k.bar('iron', [s, y, 0], [s, y, 0.5], 0.1); k.bar('iron', [s - 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); k.bar('iron', [s + 1.4, y + 1.2, 0], [s, y, out * 0.7], 0.035); } }
   letterBand(k, 22, 0.35, 15.4, "MEN'S CLOTHES", lod); { const q = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = q.fr; letterBand(k, q.L, q.L - 13.2, q.L - 0.35, "MEN'S CLOTHES", lod); }
   const f2 = t.frameFor(MC_BASE[0], MC_BASE[1], oy); k.f = f2.fr; k.resetState(); paint([0.09, 0.066, 0.04], 1); const c = ENTC; hotelEntrance(k, ENT0, ENT1, 4.7, lod, t); paint([0.09, 0.066, 0.04], 1); k.box('roofkit', c - 3.9, c + 3.9, 3.85, 4.45, 0, 3.4, ['back', 'bottom'], 1, 0.6); paint([0.5, 0.42, 0.3], 0.9); k.poly('roofkit', [[c - 3.9, 3.85, 0], [c + 3.9, 3.85, 0], [c + 3.9, 3.85, 3.4], [c - 3.9, 3.85, 3.4]], [0, -1, 0]);
   if (lod < 2) canopyDress(k, c, lod);
+  k.resetState(); k.col = [1, 0.82, 0.52]; for (const y of [3.92, 4.38]) { const n = lod ? 26 : 39; if (lod === 2) { k.wall('globe', c - 3.8, c + 3.8, y - 0.02, y + 0.02, 3.41); continue; } for (let i = 0; i < n; i++) { const q = c - 3.8 + (i * 7.6) / (n - 1); k.box('globe', q - 0.03, q + 0.03, y - 0.03, y + 0.03, 3.4, 3.45, ['back']); } }
   k.resetState(); k.rgb = [0.75, 3.9, 0]; k.uvMap = (q, _y, d) => [Math.abs(q - c), 0.8 + Math.abs(d - 2.2) * 0.55]; /* no mullion, brightest under the lamps */ t.pavePool(k, c - 6, c + 6, 0.02, 5.2); k.rgb = null; k.uvMap = null; // the canopy's lamps on the sidewalk
  
   paint([0.62, 0.44, 0.16], 1); letters(k, 'globe', 'HOTEL MCALPIN', c, 3.98, 3.405, 0.34, 0.03, lod ? 2 : 0, 0.12); paint(null, 1);
