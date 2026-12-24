@@ -21,6 +21,9 @@ const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0]
 export const outward = (r: P2[]): P2[] => { let a = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a > 0 ? [...r].reverse() : r; };
 const STONE: MatKey = 'limestone_smooth', TERRA: MatKey = 'terracotta_buff';
 const FAR_STONE: V3 = [0.4, 0.37, 0.31], FAR_BRICK: V3 = [0.15, 0.108, 0.082], TILE: V3 = [0.2, 0.085, 0.05];
+/** the shaft's brick, the tint square.ts gives it: a paint color replaces the tint, so lighter courses are multiplied out here */
+export const BRICK: V3 = [0.51, 0.63, 0.76];
+const lighter = (v: number): V3 => [BRICK[0] * v, BRICK[1] * v, BRICK[2] * v];
 /** the podium's cornice and the shaft's foot (m over the walk) */
 export const PODIUM = 17.4;
 
@@ -110,7 +113,7 @@ export const shaftBuild = (ring: P2[]): BuildingSpec['build'] => (k, oy, lod, t,
       const y0 = Y.brick + q * FL, high = PODIUM + y0 > 30; k.resetState(); gs = row(cols, y0 + 0.7, y0 + 2.82, 1.16, 0.78); paint(null, 0.95); storey('brick', len, y0, y0 + FL, gs, 0.2, ROOMS); if (l === 2) continue;
       for (const g of gs) { k.grime = 0.95; const a = g.c - g.w / 2 - 0.12, b = g.c + g.w / 2 + 0.12; k.box(STONE, a, b, g.y0 - 0.15, g.y0, 0, 0.1, high ? ['back', 'top', 'left', 'right'] : ['back'], 1, 0.8); if (!high) for (const s of [a, b - 0.18]) k.wall(STONE, s, s + 0.18, g.y0 - 0.26, g.y0 - 0.13, 0.05); if (rnd() < (high ? 0.4 : 0.7)) soot(a, b, g.y0 - 0.14, 0.5 + rnd() * 1.1, 0.35 + rnd() * 0.5);
         if (rnd() < 0.09 && PODIUM + y0 < 55) { const s = g.c; paint(null, 0.8); k.box('acunit', s - 0.33, s + 0.33, g.y0 + 0.03, g.y0 + 0.45, -0.16, 0.3, ['back', 'top'], 0.9, 0.6); k.grime = 0.35; k.wall('acunit', s - 0.28, s + 0.28, g.y0 + 0.08, g.y0 + 0.4, 0.302); } }
-      if (l === 0 || PODIUM + y0 < 46) for (const q2 of cols) { const hw = (q2.pair ? 0.78 : 0) + 0.58 + 0.3, a = q2.c - hw, b = q2.c + hw, c = y0 + 0.38, d = y0 + 3.08; paint([1.16, 1.14, 1.12], 0.95); k.wall('brick', a, b, d - 0.2, d, 0.022); k.wall('brick', a, a + 0.2, c, d - 0.2, 0.022); k.wall('brick', b - 0.2, b, c, d - 0.2, 0.022); paint(null, 0.5); k.wall('brick', a, b, d - 0.25, d - 0.2, 0.01); if (rnd() < 0.06) { paint([1.1 + rnd() * 0.12, 1.12, 1.14], 0.95); k.wall('brick', a - 0.4, b + 0.3, d, d + 0.35, 0.008); } }
+      if (l === 0 || PODIUM + y0 < 46) for (const q2 of cols) { const hw = (q2.pair ? 0.78 : 0) + 0.58 + 0.3, a = q2.c - hw, b = q2.c + hw, c = y0 + 0.38, d = y0 + 3.08; paint(lighter(1.18), 0.95); k.wall('brick', a, b, d - 0.2, d, 0.022); k.wall('brick', a, a + 0.2, c, d - 0.2, 0.022); k.wall('brick', b - 0.2, b, c, d - 0.2, 0.022); paint(null, 0.5); k.wall('brick', a, b, d - 0.25, d - 0.2, 0.01); if (rnd() < 0.06) { paint(lighter(1.1 + rnd() * 0.14), 0.95); k.wall('brick', a - 0.4, b + 0.3, d, d + 0.35, 0.008); } }
     }
     // the white frieze: windows between shells on brick panels, a running wave below, a corbelled balustrade over it
     k.resetState(); paint(null, 0.97); storey(TERRA, len, Y.white, Y.belt, row(cols, Y.white + 0.65, Y.white + 2.5, 1.05, 0.74), 0.24, ROOMS);

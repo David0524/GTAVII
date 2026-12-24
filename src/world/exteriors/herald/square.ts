@@ -8,7 +8,7 @@ import type { Kit, MatKey } from '../kit';
 import { letters } from '../props';
 import { begin, inset, paint, rnd, showWindows, spread, type Front } from './mercys';
 import { MARBRIDGE_H, marbridgeShadow, marbridgeUpper } from './marbridge';
-import { letterBand, PODIUM, podiumBuild, podiumShadow, roofSpec, SHAFT_H, shaftBuild, shaftFaces, shaftShadow } from './mcalpin';
+import { BRICK, letterBand, PODIUM, podiumBuild, podiumShadow, roofSpec, SHAFT_H, shaftBuild, shaftFaces, shaftShadow } from './mcalpin';
 import { canopyDress, hotelEntrance } from './lobby';
 
 type P2 = [number, number]; type V3 = [number, number, number]; type Lod = 0 | 1 | 2;
@@ -69,7 +69,7 @@ function krumpettesShadow(i: number) {
 const MC_BASE: P2[] = [[-255.63, -893.1], [-316.52, -893.01], [-315.55, -870.86], [-307.1, -848.66], [-300.9, -832.98], [-255.35, -833.04]];
 /** the shaft's outline with its two light courts open to Broadway, reversed so that its walls face out */
 const MC_SHAFT: P2[] = ([[-255.11, -889.76], [-255.05, -877.64], [-263.16, -877.56], [-263.01, -861.8], [-254.97, -861.88], [-254.95, -851.8], [-264.85, -852.39], [-264.71, -847.08], [-254.89, -847.14], [-254.83, -832.3], [-300.34, -832.23], [-306.29, -847.66], [-278.06, -847.43], [-278.27, -854.37], [-308.74, -853.98], [-314.9, -869.94], [-278.36, -870.08], [-278.49, -876.37], [-315.91, -876.25], [-315.97, -892.27], [-255.12, -892.42]] as P2[]);
-const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: [0.51, 0.63, 0.76] /* dark umber: 0.41 / 0.31 / 0.26 of the podium's stone, measured on four color photographs of 2020 to 2026 (oversight), a little soot: about 0.19 / 0.135 / 0.10 */, terracotta_buff: [0.88, 0.83, 0.78], limestone: [0.95, 0.94, 0.95], limestone_smooth: [0.92, 0.92, 0.95], stone: [0.95, 1.05, 1.2], shopfront: [0.7, 0.6, 0.5] };
+const MC_TINT: BuildingSpec['tint'] = { acunit: [0.42, 0.41, 0.39] /* forty summers of soot */, brick: BRICK /* dark umber: 0.41 / 0.31 / 0.26 of the podium's stone, measured on four color photographs of 2020 to 2026 (oversight), a little soot: about 0.19 / 0.135 / 0.10 */, terracotta_buff: [0.88, 0.83, 0.78], limestone: [0.95, 0.94, 0.95], limestone_smooth: [0.92, 0.92, 0.95], stone: [0.95, 1.05, 1.2], shopfront: [0.7, 0.6, 0.5] };
 const mcDoors: Record<number, { s: number; w: number; kindId?: number }[]> = { 0: [{ s: 4.3, w: 0.95, kindId: 9 }, { s: 12.9, w: 0.95, kindId: 11 }, { s: 27.56, w: 1.6, kindId: 6 } /* the story's lunch counter (interiors' room, s 23.6 to 31.6) */, { s: 41.3, w: 0.95, kindId: 4 }, { s: 45.5, w: 0.95, kindId: 6 }, { s: 54.2, w: 0.95, kindId: 11 }], 1: [{ s: 6.9, w: 0.95, kindId: 11 }, { s: 11.8, w: 0.95, kindId: 1 }], 2: [{ s: 3, w: 0.95, kindId: 11 }, { s: 11, w: 0.95, kindId: 1 }, { s: 20.8, w: 0.95, kindId: 6 }] };
 /** the shop storey's bays on W 34th St. (4.22 m); two of them are the hotel's own entrance (lobby.ts), clear of the lunch counter's room beside it */
 const SHOP_W = (60.89 - 1.814) / 14, ENT0 = 0.907 + 3 * SHOP_W + 0.28, ENT1 = 0.907 + 5 * SHOP_W - 0.28, ENTC = (ENT0 + ENT1) / 2;
