@@ -12,7 +12,7 @@ import { installBuildBudget, staged } from './render/buildBudget';
 import { keepShaders } from './render/keepShaders';
 import { applyLoss, type LossPhase } from './engine/graphicsLoss';
 import { pictureOut } from './ui/screens/PictureOut';
-import { installAsyncLinks } from './render/asyncLinks';
+import { frameBudget, installAsyncLinks } from './render/asyncLinks';
 import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
 import { installNodeBuildStats } from './render/nodeBuildStats';
 import { PRESETS } from './engine/quality';
@@ -46,7 +46,7 @@ const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationshi
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries, speakerName } from './cinematics/content';
-import { loadTexture, setTextureCap } from './render/Textures';
+import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
@@ -75,6 +75,7 @@ import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
 import { createAudio } from './engine/AudioGlue';
 import { createInteriors, type Interiors } from './interiors';
+import { useCompressedRooms } from './interiors/runtime/roomTextures';
 import { Driving, parkedId } from './engine/Driving';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
@@ -107,7 +108,8 @@ import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, DEFAULT_LOOK, isLook, type LookName } from './render/look';
 import { warmLead } from './engine/warmLead';
-import { HOLD_MS, NearStreet } from './engine/nearStreet';
+import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
+import { JumpCover } from './engine/jumpCover';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
@@ -186,6 +188,7 @@ async function main() {
   const isLead = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (o === leadRoot) return true; return false; };
   const kept = keepShaders(renderer, params.get('keepshaders') === '0' ? 0 : undefined);
   const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => (o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) || (!!leadRoot && isLead(o)), camera, params.get('budgetfast') !== '0'); // new shaders built per frame
+  links.first = builds.wanted; // what the card waits for links first (engine/nearStreet.ts)
   links.setFocus(camera.position); // queued links go nearest-first from the main camera
   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
   const atmosphere = new Atmosphere(scene);
@@ -325,6 +328,9 @@ async function main() {
   // first-frame hitch). They load and compile while the player reads the menu; with no title, at once.
   let releaseAfterTitle!: () => void;
   const afterTitle = new Promise<void>((r) => { releaseAfterTitle = r; });
+  onNearFine(() => loadReport.mark('near-textures-full'));
+  let fineBuilds = 0; setFineBusy(() => { const n = builds.stats.builds, b = n !== fineBuilds || builds.skipped > 0; fineBuilds = n; return b; }); // no upload in a frame that builds shaders
+  void afterTitle.then(startFineTextures); // the textures' full files behind the menu (render/fineTextures.ts)
   let simReady = false, simPaused = false;
   let signals: SignalHeads | null = null, sigBuf: Uint8Array = new Uint8Array(0);
   // Per-district density (oversight: busy blocks must read 1974-busy in view). The hook is an accept
@@ -535,10 +541,18 @@ async function main() {
   const castSeen = new Set<string>();
   const castMark = (k: string, v: boolean) => { if (v && !castSeen.has(k)) { castSeen.add(k); loadReport.mark(`castReady:${k}`); } };
   // nobody is let go over a half-drawn street (engine/nearStreet.ts; ?nearhold=<s>, 0 off)
-  const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, holdMs: params.has('nearhold') ? Number(params.get('nearhold')) * 1000 : HOLD_MS,
+  const SCENE_M = 200; // how far a scene's first shot waits for fronts
+  const nearHold = params.has('nearhold') ? Number(params.get('nearhold')) * 1000 : HOLD_MS;
+  // black while a jump (a load in play, a retry, the hospital, the subway) is not drawn yet (engine/jumpCover.ts; ?jumpcover=0)
+  const cover = new JumpCover(() => document.querySelector<HTMLElement>('.t74-veil'), nearHold > 0 && params.get('jumpcover') !== '0', () => {
+    const m = Math.floor(worldClock.minutes), h = Math.floor(m / 60) % 24, at = host.location();
+    return { hour: `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: at.crossing || at.district || 'Manhattan' };
+  });
+  const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, coming: () => { const p = player.pos, n = world.progressNear(p.x, p.z, NEAR_M); return [...(n.ready < n.total ? ['blocks still loading'] : []), ...world.shellsNear(p.x, p.z, NEAR_M)]; }, holdMs: nearHold, frames: () => drawnFrames,
     people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
-  const nearMark = (why: string) => { const n = nearStreet.last; loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
+  const nearMark = (why: string) => { const n = nearStreet.last; console.info(streetLine(why, n, fineStats)); loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
+  let cardStreet = false; // the street's yes at the card stands while UI asks on (it may still wait for the opening's own cast)
   const castReady = () => {
     const built = !!chars && !(body instanceof StandInBody), lead = built && leadCompiled;
     castMark('factory', !!chars); castMark('lead-built', built); castMark('lead-drawn', lead); castMark('cast-heads', castHeads);
@@ -565,9 +579,10 @@ async function main() {
     // past the cap the card lifts with builds still running: they finish (sliced) after play starts
     const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
     if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
-    if (lead) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
+    if (lead && !cardStreet) nearStreet.begin(); // drawn whole from here, so that it is built while the other gates are still shut
     const ready0 = lead && castHeads && preDone && ((arrivalWarmed && warmIdle && builds.skipped === 0) || warmCapped); // skipped: the street in view is still being built
-    const ready = ready0 && nearStreet.done(); if (ready) nearMark('at the card');
+    if (!ready0) cardStreet = false; else if (!cardStreet && nearStreet.done()) { cardStreet = true; nearMark('at the card'); }
+    const ready = ready0 && cardStreet;
     if (!castPollT0) castPollT0 = now;
     if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold (load, respawn) gets its own budget
     else if (now - castLogT > 5000) {
@@ -715,6 +730,7 @@ async function main() {
   let insideWhere: { ids: string[]; units: string[] } | undefined;
   const unitsByBuild = new Map<string, string[]>();
   if (world.interiorCuts) void afterTitle.then(async () => {
+    useCompressedRooms(renderer); // before the rooms' material is built
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null },
       // engine request 9: glTF props lit by the cell's irradiance volume (interiors dcf6edee)
       lightProps: (cellMesh, vol) => lightPropsByVolume(cellMesh, vol),
@@ -1172,7 +1188,7 @@ async function main() {
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    frameState: frameState.stats, builds, kept, power, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, builds, kept, power, fineTextures: fineStats, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
     get drawnFrames() { return drawnFrames; },
     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
@@ -1379,8 +1395,10 @@ async function main() {
     choiceSet: async (ref) => (missions?.active ? missions.choiceSet(ref) : null),
     cutsceneCast: (ids) => castBodies.hide(ids),
     // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
-    sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
-    pendingLinks: () => links.pending(),
+    // a scene's first picture (the opening looks down from a roof): also what was left out of the last frame, and every front in the camera's
+    // detailed ring that still shows its plain shell. Each of those weighs more than the few programs the player's cinema lets pass
+    sceneReady: () => world.idle && links.pending() === 0 && builds.skipped === 0 && frameCount > 3 && !world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
+    pendingLinks: () => links.pending() + builds.skipped + 11 * world.shellsNear(camera.position.x, camera.position.z, SCENE_M).length,
     cutsceneSet: (st) => {
       // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
       // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight
@@ -2049,18 +2067,23 @@ async function main() {
     physics.pump(spawnWait ? 8 : 4);
     // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
     if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
+    if (cover.frame(player.pos, ui.state)) { nearStreet.end(); nearStreet.begin(); if (!driving?.driving) player.active = false; }
+    if (cover.on) cover.progress(nearStreet.progress());
+    // carried there in a car: nothing holds him, only the picture waits
+    if (cover.on && driving?.driving && ((physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize) && nearStreet.done()) || (streetWait += dt) > 30)) { nearMark('after a jump'); nearStreet.end(); cover.lift(); streetWait = 0; }
     if (!player.active && !floorWait) {
       // in play the street is also drawn first (a load, a respawn, a fast trip); in a car it streams in ahead as ever
-      const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving, ready = solid && (!wait || nearStreet.done()); if (ready && wait) nearMark('before control');
+      const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving, ready = solid && (!wait || nearStreet.done()); if (ready && wait) nearMark(cover.on ? 'after a jump' : 'before control');
       // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
       if (ui.state === 'play' && !driving?.driving) streetWait += dt;
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
       if (ready || lost) {
-        player.active = true; nearStreet.end();
+        player.active = true; nearStreet.end(); cover.lift();
         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
       }
-    } else streetWait = 0;
+    } else if (!cover.on) streetWait = 0;
+    if (cover.on && player.active && !driving?.driving) cover.lift(); // let go by someone else: never left in the dark
     if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {
@@ -2335,6 +2358,7 @@ async function main() {
       };
       leadRoot = body.object;
       // in play the builds get 4 ms, or 15 % of a frame that is long anyway: a slow machine must not wait in frames
+      links.syncMs = frameBudget(rawDt * 1000, warmHidden());
       try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : Math.min(300, Math.max(4, rawDt * 150)), () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
       finally {
         shadowWarm.end();
