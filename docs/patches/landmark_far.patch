@@ -1,0 +1,102 @@
+diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
+index 720a67fd..fe908a26 100644
+--- a/src/world/ExteriorHeroes.ts
++++ b/src/world/ExteriorHeroes.ts
+@@ -62,7 +62,7 @@ export function heroCuts(): HeroCut[] {
+     const bb = parts.map((p) => HERO_BUILDINGS[p].bbox).reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])]);
+     const faces = (grow: number): Rect[] => fs.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - grow, Math.max(f.a[0], f.b[0]) + grow, Math.min(f.a[1], f.b[1]) - grow, Math.max(f.a[1], f.b[1]) + grow]);
+     const byFaces = spec.collapse === 'faces';
+-    out.push({ id, rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
++    out.push({ id, ...(parts.some((p) => HERO_BUILDINGS[p].distant) ? { distant: true } : {}), rects: byFaces ? faces(0.35) : [bb as Rect], detailRects: byFaces ? faces(1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]] });
+   }
+   return out;
+ }
+@@ -97,6 +97,8 @@ export class ExteriorHeroes {
+    *  chunk's lod0 */
+   private fronts: { group: THREE.Group; key: string; box: THREE.Box3; far: number }[] = [];
+   private merged: MergedSet | null = null;
++  /** landmarks seen across the city (BuildingSpec.distant): a very light version that stands wherever the hero itself is not drawn, at any distance */
++  private distant = new Map<string, THREE.Group>();
+   private next: { set: MergedSet; ids: Set<string>; frames: number; done(): void } | null = null;
+   private building: Promise<void> = Promise.resolve(); private nextBuild: Promise<void> | null = null; private frame = 0;
+   stats = { built: 0, tris: 0, failed: 0 };
+@@ -109,6 +111,7 @@ export class ExteriorHeroes {
+     // draws its lod1 shell until the hero is installed (World), so the wait is visible as lower detail
+     for (const key of Object.keys(EXT_MATS) as MatKey[]) if (!(host.lod === 2 && key === 'roadgrime')) void this.material(key).catch(() => undefined);
+     this.worker.postMessage({ kind: 'road', lod: host.lod, terrainUrl, streetsUrl: new URL(`${host.base}streets.json`, location.href).href, bbox: ROAD_BBOX } satisfies HeroJob);
++    for (const c of this.cuts) if (c.distant) this.worker.postMessage({ kind: 'hero', id: c.id, lod: 2, distant: true, terrainUrl, seed: 7 } satisfies HeroJob);
+     void this.placeFronts().catch((e) => console.warn('exteriors fronts', e));
+   }
+ 
+@@ -181,6 +184,7 @@ export class ExteriorHeroes {
+       this.heroIds.add(h.id); this.changed();
+     }
+     for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
++    for (const [id, g] of this.distant) g.visible = !(this.heroIds.has(id) && this.heroes.get(id)?.group?.visible);
+     if (cam) this.updateNear(cam);
+     this.showMerged();
+     // (the mesh, not the material: the warm-up still has to link these programs by day)
+@@ -361,6 +365,7 @@ export class ExteriorHeroes {
+       loadReport.mark(`exteriors road dressing: ${r.stats.tris} tris, ${this.road.children.length} draws, ${r.stats.ms} ms in the worker`);
+       return;
+     }
++    if (r.distant) { const g = await this.meshes(`exteriors_${r.id}_distant`, r.arrays, false); this.host.parent.add(g); this.distant.set(r.id, g); return; }
+     const h = this.heroes.get(r.id); if (!h) return;
+     if (r.detail) { // Ultra's close-up: draws only; the LOD1 casters keep casting
+       const near = await this.meshes(`exteriors_${r.id}_near`, r.arrays, false, false); h.nearBuilding = false;
+diff --git a/src/world/heroCut.ts b/src/world/heroCut.ts
+index 746f8d9d..45e18ffb 100644
+--- a/src/world/heroCut.ts
++++ b/src/world/heroCut.ts
+@@ -10,7 +10,7 @@
+ import type { ChunkMeshes, MeshArrays } from './meshBuilder';
+ 
+ export type Rect = [number, number, number, number];
+-export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[] }
++export interface HeroCut { id: string; rects: Rect[]; detailRects: Rect[]; /** a landmark with its own version for any distance (ExteriorHeroes): the plain far shell goes too */ distant?: boolean }
+ /** the shell triangles a cut removed, for physics only */
+ export interface CutShell { position: Float32Array; index: Uint32Array }
+ 
+@@ -55,6 +55,7 @@ export function applyHeroCuts(mesh: ChunkMeshes, cuts: HeroCut[], ox: number, oz
+   const rects = mine.flatMap((c) => c.rects.map(local)), detailRects = mine.flatMap((c) => c.detailRects.map(local));
+   const b = cutMesh(mesh.buildings, rects);
+   mesh.buildings = b.m;
++  const far = mine.filter((c) => c.distant).flatMap((c) => c.rects.map(local)); if (far.length) mesh.buildingsLod1 = cutMesh(mesh.buildingsLod1, far).m;
+   mesh.props = cutMesh(mesh.props, detailRects).m; // (shell awnings stand 1.4 m out: a faces-only cut left them hanging on the new front)
+   mesh.plugs = cutMesh(mesh.plugs, rects).m; // plugUnits keep their vertex starts: vertices are untouched
+   mesh.spill = cutMesh(mesh.spill, rects).m;
+diff --git a/src/world/heroWorker.ts b/src/world/heroWorker.ts
+index d47f99fe..936b771f 100644
+--- a/src/world/heroWorker.ts
++++ b/src/world/heroWorker.ts
+@@ -14,10 +14,10 @@ import { loadTerrain, heightAt } from '../shared/terrain';
+ import { heroBaseY } from './heroBase';
+ 
+ export type HeroJob =
+-  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean }
++  | { kind: 'hero'; id: string; lod: 0 | 1 | 2; terrainUrl: string; seed: number; /** Ultra's close-up build of a hero already standing at LOD1 */ detail?: boolean; /** also build the LOD2 drawn past ExteriorHeroes' FAR_ON */ far?: boolean; /** only the landmark's version for any distance */ distant?: boolean }
+   | { kind: 'road'; lod: 0 | 1 | 2; terrainUrl: string; streetsUrl: string; bbox: [number, number, number, number] };
+ export type HeroResult =
+-  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; stats: { tris: number; ms: number; oy?: number } }
++  | { ok: true; kind: 'hero' | 'road'; id: string; detail?: boolean; distant?: boolean; arrays: Partial<Record<MatKey, Arrays>>; far?: Partial<Record<MatKey, Arrays>>; stats: { tris: number; ms: number; oy?: number } }
+   | { ok: false; kind: 'hero' | 'road'; id: string; detail?: boolean; error: string };
+ 
+ function merge(parts: Partial<Record<MatKey, Arrays>>[]): Partial<Record<MatKey, Arrays>> {
+@@ -41,7 +41,7 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
+       const ids = HERO_GROUPS[job.id] ?? [job.id];
+       oy = heroBaseY(HERO_BUILDINGS[ids[0]]); // a group shares one base (the penthouse sits on the tower's roof via spec.base)
+       const build = (lod: 0 | 1 | 2) => merge(ids.map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], HERO_BUILDINGS[pid].base ? oy! : heroBaseY(HERO_BUILDINGS[pid]), { // (houses in a row stand on their own ground)
+-        night: true, seed: job.seed, lod, clearGlass: true,
++        night: true, seed: job.seed, lod, clearGlass: true, distant: job.distant,
+         bays: (f: number) => { try { return (sliceBays(pid, f) as BayEntry[] | undefined) ?? null; } catch { return null; } },
+       }).kit.finish()));
+       arrays = build(job.lod); if (job.far) far = build(2);
+@@ -53,7 +53,7 @@ self.onmessage = async (ev: MessageEvent<HeroJob>) => {
+     let tris = 0; const bufs: ArrayBuffer[] = [];
+     for (const a of Object.values(arrays) as Arrays[]) tris += a.index.length / 3;
+     for (const a of [...Object.values(arrays), ...Object.values(far ?? {})] as Arrays[]) { bufs.push(a.position.buffer as ArrayBuffer, a.normal.buffer as ArrayBuffer, a.uv.buffer as ArrayBuffer, a.color.buffer as ArrayBuffer, a.index.buffer as ArrayBuffer); }
+-    const msg: HeroResult = { ok: true, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, arrays, far, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
++    const msg: HeroResult = { ok: true, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, distant: job.kind === 'hero' && job.distant, arrays, far, stats: { tris, ms: Math.round(performance.now() - t0), oy } };
+     (self as unknown as Worker).postMessage(msg, bufs);
+   } catch (e) {
+     (self as unknown as Worker).postMessage({ ok: false, kind: job.kind, id, detail: job.kind === 'hero' && job.detail, error: String(e) } satisfies HeroResult);
