@@ -9,6 +9,7 @@
  * vs RDR2 / GTA: a lived-in hotel bar with a back way down is the RDR2 saloon pattern (front room, a staff route, a
  * cellar with a stash); ours is seamless from the street with markers for the club-cash beat.
  */
+import { lampShade } from '../../kit/seventies';
 import { shadeArtCards } from '../../kit/artShade';
 import { M, tint, type Mat } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
@@ -190,6 +191,9 @@ export function genArden(c: GenCtx) {
       k.box(xa, 0.14, zl - 0.02, xb, 1.0, zl, W2, { occlude: false }); k.box(xa, 0, zl - 0.03, xb, 0.15, zl, R2, { occlude: false }); k.box(xa, 1.0, zl - 0.045, xb, 1.06, zl, R2, { occlude: false });
     }
   }
+  // a wooden bead down the back corners (daylight leaked through the seam), and two shaded bracket lamps either side of the jukebox
+  for (const cx of [u.w - PARTY - 0.012, x0 + 0.012]) k.box(cx - 0.014, 0, zl - 0.026, cx + 0.014, H, zl + 0.004, tint(M.woodDark, '#2a170e'), { occlude: false });
+  if (!k.low) for (const lx of [barX + 2.0, barX + 3.8]) { const BR = tint(M.chrome, '#8a6f42'), lz = zl - 0.15; k.tube([lx, 1.72, zl - 0.022], [lx, 1.72, zl - 0.004], 0.045, BR, 14); k.tube([lx, 1.72, zl - 0.02], [lx, 1.7, lz], 0.008, BR, 7); k.tube([lx, 1.69, lz], [lx, 1.79, lz], 0.01, BR, 7); lampShade(k, lx, 1.77, lz, 0.095, 0.14, 0.75, 1.5); }
   shadeArtCards(k, artStart, [x0 - 0.5, -0.5, WALL_T - 0.5, u.w - PARTY + 0.5, H + 0.5, zl + 0.5]);
   // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
   // and the corners fall away
