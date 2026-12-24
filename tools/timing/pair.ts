@@ -119,9 +119,9 @@ const order = () => { const n = S.length, t = turn++, l = S.map((_, i) => (i + (
 for (const night of [false, true]) {
   const segs = Array.from({ length: Math.ceil(HALF / SEG) }, (_, i) => Array.from({ length: Math.min(SEG, HALF - i * SEG) }, (_, j) => i * SEG + j));
   if (ST) { // stand: warm every side at the spot, then its real and its main blocks, before moving on
-    for (const ks of segs) {
+    for (let n = 0; n < REPS; n++) for (const ks of segs) { // each rep is a fresh visit: who happens to stand or drive there changes
       for (const i of order()) await block(S[i], ks.slice(0, 1), night, false, +(opt.settle ?? 60));
-      for (let n = 0; n < REPS; n++) for (const i of order()) { const r = await block(S[i], ks, night, true, 2); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
+      for (const i of order()) { const r = await block(S[i], ks, night, true, 2); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
       const mk = Array.from({ length: 10 }, (_, j) => ks[0] + (j % ks.length)); // ten frames a round at the same spot
       for (let m = 0; m < MAIN; m++) for (const i of order()) R[i].main.push(...(await block(S[i], mk, night, false, 3)).F.map((f, j) => ({ ...f, k: ks[0] * 100 + j })));
     }
