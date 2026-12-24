@@ -568,6 +568,51 @@
       "context": "bad_driving",
       "emotion": "furious",
       "text": "The bench! You hit the bench! Two people were breaking up on it!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That's not a car! There's no cars in here! Down!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Behind the tree! That's a small tree! Behind me!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Every pigeon in the park just left. I'm with them!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Hey! Hey! There's a chess game going on!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "Two moves early. Never lead with the right."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Not on the grass! Not on anybody! Stop it!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Is that somebody asleep? That's a funny way to sleep."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hello? Friend? I'm just going to touch your shoulder. All right?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Get the park man! Get anybody with a hat!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

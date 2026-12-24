@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_shot_question",
+  "context": "Two bystanders, a little after: shot.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "low",
+      "text": "The cops ask, what did we see?",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "flat",
+      "text": "A wall. I had a very good look at a wall.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

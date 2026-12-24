@@ -101,7 +101,11 @@
         "atProgress": 0.5,
         "at": "5th Ave & W 35th St"
       },
-      "to": "loc.calloway_car"
+      "to": "loc.calloway_car",
+      "dialogue": [
+        "dlg.m12_follow"
+      ],
+      "note": "`dialogue` without a `route`: it plays once, as she passes midCheckpoint.atProgress, while both keep walking."
     },
     {
       "id": "o5b",

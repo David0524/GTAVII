@@ -302,6 +302,61 @@
       "context": "gun",
       "emotion": "scared",
       "text": "Not me! Not today! I just got the all-clear from the doctor!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That's a gunshot. That's a GUNSHOT!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Get down! Down! Behind the mailbox!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Which way? Which way did it come from?"
+    },
+    {
+      "context": "shot",
+      "emotion": "dry",
+      "text": "Please be a truck. Please be a truck."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Oh! Did you see that? Right on the jaw!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Hey! Cut it out! Hey!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "Somebody needed a fan and a cold beer."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Somebody's lying there. Shouldn't we do something?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Is anybody a doctor? A nurse? A dentist?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Get a cop. There's never a... get a cop!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hey. Are you okay? Can you hear me?"
     }
   ]
 }

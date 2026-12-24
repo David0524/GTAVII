@@ -394,6 +394,51 @@
       "context": "gun",
       "emotion": "scared",
       "text": "Not the good glasses! Oh, God. Not me, either!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Down! Behind the counter! Mind the fryer!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That's a gun! Table six, under table six!"
+    },
+    {
+      "context": "shot",
+      "emotion": "whispering",
+      "text": "Turn the sign around. We're closed. We're so closed."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Outside! We just got those chairs back!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "And neither one of them's paid."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Whoa! Watch the pie! Watch the PIE!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Bring me a wet towel and a glass of water! No charge!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Hey. Hey, hon. Stay awake. What'll you have? Tell me anything."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Somebody fell! Somebody's down out front!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

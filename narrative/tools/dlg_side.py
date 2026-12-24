@@ -149,8 +149,8 @@ s("dlg.side_chop_list_2", "Back at the Dukes' garage. The man at the chalkboard 
   ("npc.stickup_man", "horrified", "That's Duke's car. That's Duke's own car. He's on the phone right now, reporting it."),
   ("npc.stickup_man", "low", "He put it on the list himself. Insurance. He forgot to tell us where he parks."),
   ("npc.stickup_man", "impressed", "Six thousand for the night. And he says bring back the hat that was on the seat."))
-s("dlg.side_coop_thief_1", "Hallisey's roof. He looks into the box the thief dropped.",
-  ("char.ignatz_hallisey", "tender", "You ran four roofs for the Admiral? He flew home an hour ago. He's asleep."),
+s("dlg.side_coop_thief_1", "W 29th St & 8th Ave. Hallisey has come down to the street. He looks into the box the thief dropped.",
+  ("char.ignatz_hallisey", "tender", "You ran all that way for the Admiral? He flew home an hour ago. He's asleep."),
   ("char.ignatz_hallisey", "wry", "This one's a street pigeon. The man stole a pigeon nobody owns."),
   ("char.ignatz_hallisey", "warm", "Seventy-five, for your knees. And Sunday, bet on the Admiral. He's had his exercise."))
 s("dlg.side_locksmith_3", "Back at Krause Hardware (Teddy).",

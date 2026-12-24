@@ -490,6 +490,51 @@
       "context": "bad_driving",
       "emotion": "alarmed",
       "text": "Off the curb! You're in Novelties! You're in NOVELTIES!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "Gate down! Gate down! Leave the boxes!"
+    },
+    {
+      "context": "shot",
+      "emotion": "scared",
+      "text": "That's a shot! Behind the crates! Not the glass ones!"
+    },
+    {
+      "context": "shot",
+      "emotion": "dry",
+      "text": "Bang. Just like that. Thirty years here. I still jump."
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Not in front of the customers! Go around the back like people!"
+    },
+    {
+      "context": "punch",
+      "emotion": "startled",
+      "text": "Hey! You break it, you bought it! That goes for noses!"
+    },
+    {
+      "context": "punch",
+      "emotion": "dry",
+      "text": "Retail. That's how they settle things in retail."
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Somebody's on the ground by the truck! Stop the truck!"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Get a hand cart! No! Get an ambulance! What am I saying?"
+    },
+    {
+      "context": "body",
+      "emotion": "worried",
+      "text": "Give me that carton. Flatten it. Put it under. Careful."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

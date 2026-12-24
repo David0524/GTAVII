@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_punch_old_days",
+  "context": "Two bystanders, a little after: punch.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "wistful",
+      "text": "In my day they took their hats off first.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "In your day they had hats.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}
