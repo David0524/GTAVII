@@ -1407,6 +1407,43 @@ Hero recipes keyed by the cell ids interiors uses; the engine passes them.
   - Writes `shots/audio/madison_interiors.ogg`.
 - **New offline-harness event `room:<family>`:** a one-shot in the listener's room, the way room tone plays them. Harness one-shots are otherwise treated as outdoor sources heard from inside, so they don't measure a room.
 
+## Audio CPU: half the cost on every tier (docs/perf/x15-plans/audio.md, 2026-12-23)
+**Result.** Audio threads, share of one core, live context, Herald Square at rush hour (`tools/audio/cpu-live.ts`, CPU time per thread from /proc):
+
+| Tier | Before | After |
+|---|---|---|
+| High | 0.514 | 0.25 |
+| High, W 29th St at 3 a.m. | 0.253 | 0.16 |
+| Low | 0.365 | 0.18 |
+| Medium | 0.462 | 0.23 |
+| Ultra | 0.551 | 0.28 |
+
+The target was 0.15 on High at rush hour. It isn't met.
+
+**Correction to the plan.** The plan said muting every voice changes nothing, so the graph must be computing inaudible sound. That test was wrong: the harness's mute is a gain of 0 applied behind the voice manager, which already drops voices under -68 dB. Measured properly (`cpu-table.ts`, every processor timed), worklet output is almost never silent. The waste was in sub-chains at level 0, in the DSP itself, and in per-block overhead.
+
+**What changed:**
+1. **Sub-chains at level 0 leave the graph** (0.476 -> 0.391 on the render thread, 10 s offline). An AI car's cabin and wet-spray paths, a parked car's road noise, a subway grating with no train. `core/perf.ts` Branch: unhooked after 1 s at 0. Switch: `audio.setCulling(false)`. Output is identical.
+2. **DSP.** Engines, traffic, early reflections, reverb, duckers and limiter are the same sound, computed cheaper. Null test against the old code: engines -134 dB, reverb -106 dB, early reflections -182 dB, duckers and limiter bit-exact. Two things draw their random numbers in a new order and match statistically (12 seeds): the crowd (2.9x cheaper, voices synthesised at half rate) and the traffic bed (3x cheaper).
+3. **512-sample render blocks** where the browser has `renderSizeHint` (128 elsewhere). Base latency 10.0 -> 11.6 ms. Switch: `new AudioSystem({ renderSize: 128 })` or the preset's `renderSize`.
+4. **Filters update once per block**, not per sample.
+
+**No audible change** (`perf-ab.ts`, old checkout against new; clips in shots/audio/perf_ab/): four scenes within 0.45 LU, bands within 0.7 dB from 63 Hz to 8 kHz over 40-60 s, except 14 kHz where a crowd is present (-0.6 to -1.2 dB). No new clicks.
+
+**What's left** is sound that is really playing: about 0.0025 of a core per voice in native nodes, 0.1 in DSP. Reaching 0.15 means fewer voices or engines on High, which is audible, so it isn't done.
+
+**Found on the way:**
+- Each car's recorded engine layer now starts at its own point in the firing cycle. Started together with the synthesis, a whole class sat up to 3 dB loud or quiet.
+- Lift-off pops no longer depend on the frame rate.
+- `preloadRoute` also loads the street names.
+
+## Frozen screen: audio fades out and comes back (user report, 2026-12-23)
+- **Cause.** The audio thread keeps playing while the game's thread is stuck, with every engine, horn and bed held at its last value: a full-level drone for as long as the freeze lasts (the check's control, -13.7 dBFS).
+- **Fix.** The last node (the limiter) watches a heartbeat from the game's audio update. After 1 s without one it fades to silence over 0.4 s, and back over 0.3 s when updates return. Switch: `audio.setStallGuard(false)`.
+- **Suspends** (menus, hidden tab) now fade 15 ms out and 30 ms in instead of cutting.
+- **`tools/audio/stall-check.ts`**, main thread blocked for real: 1 s, untouched; 5 s and 30 s, silent (-120 dBFS) from 1.7 s in and back at level; 50 suspend/resume cycles, no click above the scene's own.
+- **Limits.** A story line playing when a freeze starts runs on unheard and isn't repeated. What froze the screen is the engine's to find.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

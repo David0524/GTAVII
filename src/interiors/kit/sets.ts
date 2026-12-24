@@ -7,6 +7,7 @@
  * Sets: office, shop, bar, workshop, residential, transit. Phone budget: Low halves counts (lowN).
  * Everything is CC0-free procedural geometry: no brands, period 1974 (rotary phones, steel desks, enamel signs).
  */
+import { bentwoodChair } from './cafe';
 import type { Kit } from './Kit';
 import { M, type Mat, tint } from './materials';
 import * as P from './props';
@@ -215,8 +216,10 @@ export function midFloor(k: Kit, kind: SetKind, b: Box) {
     for (let x = b[0] + 1.4; x < b[3] - 1.3; x += step) spots.push([x + k.wr.range(-0.2, 0.2), z + k.wr.range(-0.2, 0.2)]);
   let n = 0;
   k.at(b[1], () => {
+    const sd = k.doors.find((d) => d.street && Math.abs(Math.cos(d.yaw)) > 0.9);
     for (const [x, z] of spots) {
       if (n >= cap) break;
+      if (sd && Math.hypot(sd.hinge[0] - x, sd.hinge[2] - z) < 6 && Math.abs(x - sd.hinge[0] - Math.cos(sd.yaw) * sd.w / 2) < 1.45 && z - sd.hinge[2] < 4.6) continue;   // nothing straight ahead of the street door (walked in the game: a table stopped you two steps in)
       if (!freeAt(k, b, x, z, 0.9) || Math.abs(x - (b[0] + b[3]) / 2) < 0.6 && W < 6) continue;   // narrow rooms: keep the centre aisle
       n++;
       const f = { x, z, yaw: k.wr.pick([0, Math.PI]) + k.wr.range(-0.08, 0.08) };
@@ -230,7 +233,7 @@ export function midFloor(k: Kit, kind: SetKind, b: Box) {
       } else if (kind === 'bar') {
         P.table(k, f, 0.7, 0.7, tint(M.woodDark, '#4a3424'), 0.74, M.black);
         k.cyl(x, 0.74, z, 0.06, 0.02, M.glass, 8);
-        for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.3)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); ccChair(k, cx, cz, f.yaw + a + Math.PI + k.wr.range(-0.3, 0.3)); }
+        for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { if (k.wr.chance(0.3)) continue; const [cx, cz] = P.toWorld(f, Math.sin(a) * 0.55, -Math.cos(a) * 0.55); k.wr.next(); bentwoodChair(k, { x: cx, z: cz, yaw: f.yaw + Math.PI - a + k.wr.range(-0.3, 0.3) }); }
       } else if (kind === 'workshop') {
         bb(k, f, -0.35, 0, -0.25, 0.35, 0.55, 0.25, tint(M.paintGrey, '#3a4a5a'), 0.02, { collide: 'cover' });       // engine stand
         bb(k, f, -0.3, 0.55, -0.22, 0.3, 0.95, 0.22, tint(M.steel, '#3a3a36'), 0.04);                                   // the engine block

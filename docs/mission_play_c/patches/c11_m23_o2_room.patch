@@ -1,0 +1,14 @@
+diff --git a/content/missions/shoebox.json b/content/missions/shoebox.json
+index d227ec947..0740e24ac 100644
+--- a/content/missions/shoebox.json
++++ b/content/missions/shoebox.json
+@@ -49,7 +49,8 @@
+       "type": "dialogue",
+       "text": "Talk to Marcus by the back stairs",
+       "script": "dlg.m23_marcus",
+-      "place": "interior.arden_back_stairs"
++      "place": "interior.arden_back_stairs",
++      "room": "arden_trunk_room"
+     },
+     {
+       "id": "o3",

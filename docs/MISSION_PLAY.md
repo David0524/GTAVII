@@ -7,8 +7,8 @@ Branch `claude/mission-play-74`. Split (oversight, 24 Dec): gameplay has M1, M2,
 
 Since 24 Dec, 11:30 UTC: gameplay's set 3b, plus the fixes made here: who comes along after somebody is followed (99a18fc4a), a refuge right beside
 the start of a chase stays shut until 60 m away (7ace834d1), Teddy's head (characters 65f1d0c5), "Navarro" for "Ptl." in subtitles.
-M3 run 6 and M5 run 4 play c59787eb; M6 and M7 run 1 play 1c6ef6cd (the same plus narrative 21fd4fa63).
-A joint set on engine 619a1846 is being made by gameplay; verdicts get a short repeat on it.
+M3 run 6 and M5 run 4 play c59787eb; M6 and M7 run 1 play set 4 (gameplay af0c1c457, on engine 619a1846) with narrative 21fd4fa63 on top.
+Verdicts reached before set 4 get a short repeat on it.
 Before that: set 1 (5913740a), and a368d8d9 on this branch, which M3's run 3 played.
 
 ## Checks of a368d8d9 (those of the shared set are in SET.md)

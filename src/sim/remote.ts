@@ -128,12 +128,16 @@ export class RemoteSimulation {
     };
     port.postMessage({ t: 'init', opts });
   }
+  /** time of the frames not posted (s) */
+  private owed = 0;
   /** Resolves when the host has loaded the lane graph and archetypes. */
   load(): Promise<void> { return this.readyP; }
 
   /** Same as Simulation.update: steps the host (asynchronously with a worker). */
   update(dt: number, focus: { x: number; z: number }) {
-    if (!this.ready || this.inFlight > 1) return; // the worker is behind: drop this frame's post (the next one carries the time)
+    if (!this.ready) return;
+    if (this.inFlight > 1) { this.owed = Math.min(0.25, this.owed + dt); return; } // the worker is behind: no post this frame; the next one carries its time
+    dt += this.owed; this.owed = 0;
     this.inFlight++;
     this.port.postMessage({ t: 'frame', dt, focus, view: this.view, actors: this.actors });
     this.actors = null;

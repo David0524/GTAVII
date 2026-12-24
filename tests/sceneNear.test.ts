@@ -13,7 +13,7 @@ function rig(o: { at?: { x: number; z: number } | null; inCar?: boolean; interio
   return { p, w, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } };
 }
 test('it waits, with the marker on him, and begins when the player is there', async () => {
-  const r = rig({}); await r.run(20); assert.equal(r.w.said, 0); assert.deepEqual(r.w.marks, ['Augie']); r.p.x = 14; await r.run(2); assert.equal(r.w.said, 1);
+  const r = rig({}); await r.run(20); assert.equal(r.w.said, 0); assert.deepEqual(r.w.marks, ['Augie']); r.p.x = 14; await r.run(2); assert.equal(r.w.said, 0, 'six metres off is not a talk'); r.p.x = 17.2; await r.run(2); assert.equal(r.w.said, 1);
 });
 test('from a car he need not get out; indoors nothing changes', async () => {
   const c = rig({ at: { x: 10, z: 0 }, inCar: true }); await c.run(4); assert.equal(c.w.said, 1); const f = rig({ at: { x: 10, z: 0 } }); await f.run(4); assert.equal(f.w.said, 0); const i = rig({ interior: 'hero' }); await i.run(4); assert.equal(i.w.said, 1);

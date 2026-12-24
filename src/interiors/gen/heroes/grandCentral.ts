@@ -28,7 +28,7 @@ import * as G from '../../kit/propsGap';
 import { phoneBooth } from '../../kit/dress';
 import { wornLane } from './pennDress';
 import { gcLower, corridorX, RAMP_DOOR } from './gcLower';
-import { type GenCtx, WALL_T } from '../common';
+import { type GenCtx } from '../common';
 
 const FLOOR = tint(M.marble, '#b8ab96');          // Tennessee marble, grubby
 const MARBLE_W = tint(M.marble, '#c8b896');       // Botticino wainscot
@@ -76,18 +76,19 @@ function body(c: GenCtx) {
   // ------------------------------------------------ the main waiting room (Phase 2): 42nd St doors through bronze-and-oak
   // vestibules into a 60 m hall under a flat coffered ceiling, five big chandeliers, benches in rows (sleepers at night,
   // adults only), tall windows over the street that take engine's sun shafts (BuiltInterior.shafts, lightShaft sunGated)
-  const WX0 = Math.max(4, cx - 30), WX1 = Math.min(W - 4, cx + 30), WZ0 = WALL_T, WZ1 = 16, WH = 14;
+  const WX0 = Math.max(4, cx - 30), WX1 = Math.min(W - 4, cx + 30), WZ0 = 2.6, WZ1 = 16, WH = 14;   // its street wall and glass stand clear behind exteriors' front (terminal.ts: nothing above 6.7 m nearer than 1.6 m to the building line, 0.5 m below)
   const wait = k.cell('interior.grand_central_waiting_room', [WX0, 0, WZ0, WX1, WH, WZ1], 0); k.fillOf(wait, 0.45, 0.9);
   k.floor(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, 0, FLOOR_W);
-  const vx0 = cx - 6.5, vx1 = cx + 6.5, vz0 = WALL_T, vz1 = 4.2, VH = 4.6;
+  const vx0 = cx - 6.5, vx1 = cx + 6.5, vz0 = 0.5, vz1 = 4.2, VH = 4.6;
+  k.floor(vx0, 0, vx1, WZ0, 0, FLOOR_W);
   const doorsAt = [cx - 4.2, cx, cx + 4.2];
-  // v2b (oversight 10 Dec, against period photos of the 42nd St waiting room): five bays between pilasters, each a tall arched
+  // v2b (oversight 10 Dec, against period photos of the 42nd St waiting room): bays between pilasters, each a tall arched
   // window in a deep reveal with thin dark-bronze tracery; ashlar above a bold marble wainscot; a heavy entablature under the
   // coffers; big gilt chandeliers hung low; an eared stone surround on the vestibule mouth; slatted oak benches with lamps
   const ASH = tint(M.ashlar, '#b8a486'), MARB = tint(M.marble, '#c8b896', { p: 3 }), DBRONZE = tint(M.chrome, '#3e3020');
   const EB = WH - 1.4;                                               // entablature bottom
-  const bayX = [cx - 24, cx - 12, cx, cx + 12, cx + 24], pilX = [cx - 30, cx - 18, cx - 6, cx + 6, cx + 18, cx + 30];
-  const winR = 3.1, winTop = EB - 0.2, winSpring = winTop - winR, sillOf = (x: number) => (Math.abs(x - cx) < 1 ? VH + 1.4 : 3.9);
+  const bayX = [cx - 17.4, cx, cx + 17.4], pilX = [cx - 26.1, cx - 8.7, cx + 8.7, cx + 26.1];   // on the centers of the front's three great arches
+  const winR = 3.9, winTop = EB - 0.2, winSpring = winTop - winR, sillOf = (x: number) => (Math.abs(x - cx) < 1 ? VH + 1.4 : 5.2);
   const opsWS: Opening[] = bayX.map((x) => ({ s0: x - winR - WX0, s1: x + winR - WX0, y0: sillOf(x), y1: winTop, depth: 1.2, revealMat: ASH }));
   const wband = (ax: number, az: number, bx: number, bz: number, ops: Opening[]) => { k.wall(ax, az, bx, bz, 0, 3.6, MARB, 1, ops, { collide: true }); k.wall(ax, az, bx, bz, 3.6, WH, ASH, 1, ops, { collide: true }); };
   wband(WX0, WZ0, WX1, WZ0, [...opsWS, { s0: vx0 - WX0, s1: vx1 - WX0, y0: 0, y1: VH, depth: 0.3 }]);
@@ -107,7 +108,7 @@ function body(c: GenCtx) {
     if (!k.low) for (const f of [-0.3, -0.1, 0.1, 0.3]) { const fx = Math.abs(nz) > 0.5 ? f : 0, fz = Math.abs(nz) > 0.5 ? 0 : f; k.box(x + ox + fx - (Math.abs(nz) > 0.5 ? 0.025 : 0) + nx * 0.2, 4.3, z + oz + fz - (Math.abs(nz) > 0.5 ? 0 : 0.025) + nz * 0.2, x + ox + fx + (Math.abs(nz) > 0.5 ? 0.025 : 0.005) + nx * 0.205, EB - 0.75, z + oz + fz + (Math.abs(nz) > 0.5 ? 0.005 : 0.025) + nz * 0.205, tint(ASH, '#9a8a6e'), { occlude: false }); }   // flutes
     k.box(x + ox - ax - 0.1, EB - 0.55, z + oz - az - 0.1, x + ox + ax + 0.1, EB, z + oz + az + 0.1, GILT, { occlude: false });
   };
-  for (const x of pilX.slice(1, -1)) { pilaster(x, WZ0, 0, 1); if (Math.abs(x - cx) > 5.5) pilaster(x, WZ1, 0, -1); }
+  for (const x of pilX) { pilaster(x, WZ0, 0, 1); if (Math.abs(x - cx) > 5.5) pilaster(x, WZ1, 0, -1); }
   // the passage mouth on the north wall: an eared marble surround with a cornice and a gilt clock above (v2b)
   { const zf = WZ1 - 0.24, m0 = cx - 5, m1 = cx + 5, SURR = tint(M.marble, '#d0c2a4', { p: 3 });
     for (const [xa, xb] of [[m0 - 0.6, m0], [m1, m1 + 0.6]]) k.box(xa, 0, zf, xb, 5.5, WZ1, SURR, { collide: true });
@@ -130,7 +131,7 @@ function body(c: GenCtx) {
     k.box(x - winR, y0, gz - 0.01, x + winR, winTop, gz + 0.01, M.glass, { glass: true, occlude: false });
     archInfill(k, x, winSpring, winR, WZ0, gz, SEG, ASH);
     const arcY = (dx: number) => winSpring + Math.sqrt(Math.max(0, winR * winR - dx * dx));
-    for (const f of [-0.5, 0, 0.5]) { const dx = f * winR; k.box(x + dx - 0.04, y0, gz + 0.02, x + dx + 0.04, arcY(dx) - 0.02, gz + 0.1, DBRONZE, { occlude: false }); }   // mullions
+    for (const f of [-0.6, -0.2, 0.2, 0.6]) { const dx = f * winR; k.box(x + dx - 0.04, y0, gz + 0.02, x + dx + 0.04, arcY(dx) - 0.02, gz + 0.1, DBRONZE, { occlude: false }); }   // mullions
     for (let y = y0 + 1.5; y < winSpring - 0.2; y += 1.5) k.box(x - winR, y - 0.03, gz + 0.02, x + winR, y + 0.03, gz + 0.09, DBRONZE, { occlude: false });
     k.box(x - winR, winSpring - 0.06, gz + 0.02, x + winR, winSpring + 0.06, gz + 0.11, DBRONZE, { occlude: false });   // the transom at the spring
     for (let q = 0; q < SEG; q++) { const a0 = Math.PI * (q / SEG), a1 = Math.PI * ((q + 1) / SEG); k.tube([x + Math.cos(a0) * (winR - 0.06), winSpring + Math.sin(a0) * (winR - 0.06), gz + 0.06], [x + Math.cos(a1) * (winR - 0.06), winSpring + Math.sin(a1) * (winR - 0.06), gz + 0.06], 0.04, DBRONZE, 4); }   // the arch rim
@@ -140,11 +141,11 @@ function body(c: GenCtx) {
     k.shafts.push({ cell: wait, from: [x, (y0 + winTop) / 2, WZ0], normal: [0, 0, 1], dir: [0, sd, sl], length: 18, box: [winR * 2, winTop - y0], color: [1.0, 0.9, 0.74], density: 0.045, sunGated: true });
   }
   // five chandeliers down the middle: three tiers of gilt rings of bare bulbs, about 6.5 m across, hung low
-  for (let q = 0; q < 5; q++) bigChandelier(k, cx - 24 + q * 12, (WZ0 + WZ1) / 2 + 0.5, WH);
+  for (let q = 0; q < 5; q++) bigChandelier(k, cx - 24 + q * 12, 8.65, WH);
   // the floor (oversight v2b polish: "clean, uniform cream"): waxed marble with a soft reflection of each chandelier, worn
   // matte lanes from the street doors up the centre aisle to the passage, along the aisles between the bench rows, and
   // scuffed patches where feet rest in front of the seats (shader decals in the glass pass: no hard edges)
-  if (!k.low) for (let q = 0; q < 5; q++) { const gx = cx - 24 + q * 12, gz = (WZ0 + WZ1) / 2 + 0.5, R = 3.0; k.quad([gx - R, 0.009, gz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.1 }, { glass: true, tess: 99, uv0: [-R, -R] }); }
+  if (!k.low) for (let q = 0; q < 5; q++) { const gx = cx - 24 + q * 12, gz = 8.65, R = 3.0; k.quad([gx - R, 0.009, gz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.1 }, { glass: true, tess: 99, uv0: [-R, -R] }); }
   for (const d of doorsAt) wornLane(k, d, WZ0 + 0.3, cx + (d - cx) * 0.35, vz1 + 1.2, 1.5, 0);
   wornLane(k, cx, vz1 + 0.6, cx, WZ1 - 0.4, k.low ? 2.6 : 3.0, 0);
   for (const z of k.low ? [8.8, 11.8] : [5.6, 8.8, 11.8, 14.9]) for (const [xa, xb] of [[WX0 + 1.8, cx - 2.6], [cx + 2.6, WX1 - 1.8]]) wornLane(k, xa, z, xb, z, z === 8.8 ? 1.4 : 1.15, 0);
@@ -179,8 +180,8 @@ function body(c: GenCtx) {
   k.portalRect(vest, wait, vx0 + 1.5, vz1, vx1 - 1.5, vz1, 0, 3.8);
   doorsAt.forEach((d, i) => {
     k.portalRect(vest, -1, d - 1.5, vz0, d + 1.5, vz0, 0, 2.5);
-    k.door(`${u.id}:street${i ? `_${i}` : ''}`, d - 1.5, 0, vz0 + 0.05, 1.5, 2.5, 0, -1, { street: i === 1, glazed: true, cellA: vest, cellB: -1, mat: BRONZE });
-    k.door(`${u.id}:street_${i}b`, d + 1.5, 0, vz0 + 0.05, 1.5, 2.5, Math.PI, 1, { glazed: true, cellA: vest, cellB: -1, mat: BRONZE });
+    k.door(`${u.id}:street${i ? `_${i}` : ''}`, d - 1.5, 0, vz0 + 0.05, 1.5, 2.5, 0, -1, { street: i === 1, glazed: true, push: true, cellA: vest, cellB: -1, mat: BRONZE });
+    k.door(`${u.id}:street_${i}b`, d + 1.5, 0, vz0 + 0.05, 1.5, 2.5, Math.PI, 1, { glazed: true, push: true, cellA: vest, cellB: -1, mat: BRONZE });
     k.box(d - 1.5, 2.5, vz0, d + 1.5, 2.62, vz0 + 0.12, BRONZE, { occlude: false });   // transom bar
     k.box(d - 1.5, 2.62, vz0 + 0.05, d + 1.5, 3.6, vz0 + 0.07, M.glass, { glass: true, occlude: false });
     for (let q = 1; q < 6; q++) k.box(d - 1.5 + q * 0.5 - 0.02, 2.62, vz0, d - 1.5 + q * 0.5 + 0.02, 3.6, vz0 + 0.12, BRONZE, { occlude: false });   // transom grille

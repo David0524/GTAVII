@@ -37,7 +37,7 @@ const opts = size === 'phone'
 
 await withServer(async (base) => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const ctx = await browser.newContext(opts); const page = await ctx.newPage();
+  const ctx = await browser.newContext(opts); await ctx.addInitScript('Element.prototype.requestPointerLock = async function () {}'); /* a locked mouse floods this browser with move events */ const page = await ctx.newPage();
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   log('goto');
   // the scene's own clock (the script's time, e.g. m09 22:40): the game reads ?time=HH:MM, and the player doesn't set it (in

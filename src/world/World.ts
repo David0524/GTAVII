@@ -13,6 +13,7 @@ import { createPlugMaterial } from '../render/PlugMaterial';
 import type { ExteriorHeroes } from './ExteriorHeroes';
 import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor, positionWorld, abs, Discard, If, Fn } from 'three/tsl';
 import { SLICE_SUBWAYS, STAIR } from './exteriors/props';
+import { cutSheet, type GroundOpening } from './groundSink';
 
 export interface WorldManifest {
   region: { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -140,6 +141,7 @@ export class World {
   }
 
   async load() {
+    const below = fetch(this.base + 'interiors/below.json').then((q) => (q.ok ? q.json() : null)).then((d: { cutouts?: GroundOpening[] } | null) => d?.cutouts ?? []).catch(() => [] as GroundOpening[]);
     const r = await fetch(this.base + 'world.json');
     this.manifest = await r.json();
     const S = this.manifest.chunkSize;
@@ -152,7 +154,7 @@ export class World {
       w.onmessage = (ev: MessageEvent<ChunkResponse>) => this.onWorker(k, ev.data);
       this.workers.push(w); this.busy.push(0);
     }
-    this.root.add(this.buildTerrainBase());
+    this.root.add(this.buildTerrainBase(await below));
   }
 
   /**
@@ -160,7 +162,7 @@ export class World {
    * data edge), a little below road level. Hides any gap at the modelled-region edge and reads as
    * distant ground; a huge flat plane catches the rest of the horizon.
    */
-  private buildTerrainBase(): THREE.Object3D {
+  private buildTerrainBase(holes: GroundOpening[] = []): THREE.Object3D {
     const g = new THREE.Group(); g.name = 'terrainBase';
     const R = this.manifest.region, pad = 3000, step = terrainLoaded() ? 40 : 1000;
     const x0 = R.minX - pad, z0 = R.minZ - pad, nx = Math.ceil((R.maxX - R.minX + 2 * pad) / step), nz = Math.ceil((R.maxZ - R.minZ + 2 * pad) / step);
@@ -170,6 +172,8 @@ export class World {
       const x = pos.getX(k) + x0 + (nx * step) / 2, z = pos.getZ(k) + z0 + (nz * step) / 2;
       pos.setXYZ(k, x, heightAt(x, z) - 0.35, z);
     }
+    // and none over the stairs, ramps and sunken halls inside buildings: it hid Delphine up to the hair on the way down to Herald Square station (M23)
+    if (holes.length) { const cut = cutSheet(pos.array, geo.index!.array, holes); geo.deleteAttribute('uv'); geo.deleteAttribute('normal'); geo.setAttribute('position', new THREE.BufferAttribute(cut.position, 3)); geo.setIndex(new THREE.BufferAttribute(cut.index, 1)); }
     geo.computeVertexNormals(); geo.computeBoundingSphere();
     const mat = new THREE.MeshStandardMaterial({ color: 0x1a1816, roughness: 1 });
     // the BMT stair wells (exteriors 7b) go down through it: no base under their rects, or it lids the stairs at -0.35
@@ -311,6 +315,7 @@ export class World {
     const lod0 = new THREE.Group();
     const b = new THREE.Mesh(toGeometry(m.buildings), this.buildingMat); b.name = 'buildings';
     const g = new THREE.Mesh(toGeometry(m.ground), this.groundMat); g.name = 'ground';
+    b.userData.linkPriority = g.userData.linkPriority = 0.5; // the city before anything standing in it (asyncLinks)
     b.castShadow = b.receiveShadow = true; g.receiveShadow = true;
     const pr = new THREE.Mesh(toGeometry(m.props), this.propMat); pr.name = 'props'; pr.castShadow = true; pr.receiveShadow = true;
     const detail = m.detail.map((d) => { const dm = new THREE.Mesh(toGeometry(d), this.propMat); dm.name = 'detail'; dm.castShadow = true; dm.receiveShadow = true; return dm; });
