@@ -51,7 +51,8 @@
       "marker": "interior.varelas_office",
       "power": {
         "zone": "m18",
-        "state": "off"
+        "state": "off",
+        "until": "03:00"
       }
     },
     {

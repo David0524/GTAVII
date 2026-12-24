@@ -202,6 +202,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     // retry (gameplay request 20): gameplay owns when a save is safe; the runtime just reports
     checkpoint: () => (d.gameplay() as unknown as { checkpoint?(): void } | null)?.checkpoint?.(),
     clearCheckpoint: () => (d.gameplay() as unknown as { clearCheckpoint?(): void } | null)?.clearCheckpoint?.(),
+    putAway: () => (d.gameplay() as unknown as { putAway?(): void } | null)?.putAway?.(),
     stepCheckpoint: (k) => { (d.gameplay() as unknown as { stepCheckpoint?(k: string): void } | null)?.stepCheckpoint?.(k); d.saveSoon?.(); },
     retryStep: (k) => (d.gameplay() as unknown as { retryStep?(k: string): boolean } | null)?.retryStep?.(k) ?? false,
     midCheckpoint: (o, t) => {

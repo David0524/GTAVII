@@ -460,6 +460,7 @@ export class CombatAI extends Emitter<AiEvents> {
       }
     }
     // separation from squadmates
+    const ownX = dirx, ownZ = dirz;
     for (const b of this.agents.values()) {
       if (b === a || !b.alive) continue;
       const sx = a.pos[0] - b.pos[0], sz = a.pos[2] - b.pos[2], sd = Math.hypot(sx, sz);
@@ -473,7 +474,7 @@ export class CombatAI extends Emitter<AiEvents> {
       return down ? a.pos[1] + 1.0 - down.t : Math.abs(g - a.pos[1]) < 1.5 ? g : a.pos[1];
     };
     // the way he makes for his mate's sake, else the straight one; never up onto a counter: one of Villalba's drivers fought on Augie's, 0.7 m over Nick (M24 o5b)
-    for (const [ux, uz] of [[dirx, dirz], [dx / d, dz / d]]) {
+    for (const [ux, uz] of [[dirx, dirz], [ownX, ownZ]]) {
       const L = Math.hypot(ux, uz) || 1, x = a.pos[0] + (ux / L) * step, z = a.pos[2] + (uz / L) * step, y = floor(x, z); if (y - a.pos[1] > STEP_UP) continue;
       a.vel = [(ux / L) * speed, (uz / L) * speed]; a.pos[0] = x; a.pos[1] = y; a.pos[2] = z; dirx = ux; dirz = uz;
       a.yaw += wrapAngle(Math.atan2(-dirx, -dirz) - a.yaw) * Math.min(1, dt * 8); return false;
