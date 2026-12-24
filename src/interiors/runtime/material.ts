@@ -371,6 +371,13 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const speck = c.mul(float(1).sub(sp1.mul(0.25))).add(sp2.mul(0.08));
       col.assign(select(variant.lessThan(0.5), boomCol, select(variant.lessThan(1.5), c.mul(linen), speck)).mul(ln));
     });
+    // 38 a filled bottle: liquid and glass swallow the light in the middle, the edges glow with what comes through, and a lamp and a
+    // window stand in it as tall narrow highlights
+    If(id.equal(38), () => {
+      const n = normalize(normalWorld), v = normalize(cameraPosition.sub(positionWorld)), nv = abs(dot(n, v)), r = reflect(v.negate(), n);
+      const side = atan(r.x, r.z), bar = smoothstep(0.17, 0.05, abs(side.sub(0.9))).mul(0.9).add(smoothstep(0.1, 0.03, abs(side.add(1.7))).mul(0.6)).mul(smoothstep(0.75, 0.35, abs(r.y)));
+      col.assign(c.mul(float(1).sub(nv).pow(1.6).mul(1.9).add(0.3)).add(vec3(0.85, 0.83, 0.78).mul(bar)));
+    });
     // 17 mirror: dark, silvered, view dependent
     If(id.equal(17), () => {
       // v5 (oversight: "black slabs"): smoked, antiqued silver; a bright band where the reflection looks up toward the lit

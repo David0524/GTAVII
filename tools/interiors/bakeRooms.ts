@@ -78,6 +78,10 @@ tot.set(direct);
 for (let k = 0; k < 3; k++) { await pass({ mode: 'bounce', rays: k === 2 ? rays : Math.min(64, rays), list: coarse, prev: tot, out: bou, seed: 100 + k, bad, dir: vert }); fillHalf(bou, 4); fillHalf(bad, 1); if (k === 0) { await lift(); mend(direct); } mend(bou); smooth(bou, k === 2 ? 2 : 1, 0.6); for (let i = 0; i < tot.length; i++) tot[i] = direct[i] + bou[i]; say(`bounce ${k + 1}`); }
 for (const w of W) void w.terminate(); { const d = direct.slice(); smooth(d, 1, 0.35); for (let i = 0; i < tot.length; i++) tot[i] = d[i] + bou[i]; }
 
+// window light is evened out the way an eye does it: beside a street door it is a hundred times stronger than across the room, more than a
+// picture holds. w' = (12 w)^0.65 / 5 (runtime/daylight.ts multiplies by 5): 0.01 becomes 0.05, 2 becomes 1.6. Screen spill uses the same channel and stays as it is
+if (!lamps.some((l) => l.screen)) for (let i = 0; i < N; i++) { const w = tot[4 * i + 3]; if (w <= 0) continue; const v = Math.pow(12 * w, 0.65) / 5, f = v / w; tot[4 * i + 3] = v; for (let a = 3; a < 6; a++) dir[6 * i + a] *= f; vert[2 * i + 1] *= f; }
+
 // --- write
 { const i = A.indexOf('--raw'); if (i >= 0) { const f = new Float32Array(at.W * at.H * 3); at.charts.forEach((q, c) => { for (let y = -1; y < rimmed(q.th, true) - 1; y++) for (let x = -1; x < rimmed(q.tw, true) - 1; x++) { const k = (base[c] + Math.min(q.th - 1, Math.max(0, y)) * q.tw + Math.min(q.tw - 1, Math.max(0, x))) * 4; f.set([tot[k], tot[k + 1], tot[k + 2]], ((q.y + y) * at.W + q.x + x) * 3); } }); fs.writeFileSync(A[i + 1], f); let m = 0; for (const v of f) m = Math.max(m, v); say(`raw lamp layer ${at.W} x ${at.H}, brightest ${m.toFixed(2)}`); process.exit(0); } }
 const TT = at.W * at.H, nv = meshes.reduce((s, m) => s + m.light.length / 4, 0), np = vols.reduce((s, v) => s + v.dims[0] * v.dims[1] * v.dims[2], 0), body = new Uint8Array(TT * 8 + (nv + np) * 5 + np * 8), five = new Uint8Array(5);

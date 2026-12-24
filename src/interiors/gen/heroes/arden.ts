@@ -23,8 +23,8 @@ import * as FS from './foreshadow';
 import * as CV from '../../kit/civic';
 import { towerLayout } from '../../layout';
 
-const WALLPAPER = tint(M.wallpaper, '#5c4038');   // smoke-browned oxblood; less red than v3's #5e2c22, which went orange under the neutral look
-const NICOTINE = tint(M.plasterCream, '#b3a78d');
+const WALLPAPER = tint(M.wallpaper, '#684840');   // smoke-browned oxblood; less red than v3's #5e2c22, which went orange under the neutral look
+const CLEAN = tint(M.wallpaper, '#7d5b4e');   // the paper as it was, where a picture hung for forty years
 
 export function genArden(c: GenCtx) {
   const { k, unit: u } = c;
@@ -33,7 +33,7 @@ export function genArden(c: GenCtx) {
   const L = towerLayout(u, c.b);
   const x0 = PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('arden_lobby', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
-  k.fillOf(lobby, 0.16); const artStart = k.art.length;   // photoreal pass (refs NARA 547376/547794): murky between the pools; the tubes, pendants and neon carry the room
+  k.fillOf(lobby, 0.16, 3); const artStart = k.art.length;   // photoreal pass (refs NARA 547376/547794): murky between the pools; the tubes, pendants and neon carry the room
   coreFacade(c, lobby, { ...L, fh: H }, WALLPAPER, tint(M.chrome, '#7a6a42'), M.woodDark, true);
   k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#6a5244', { wear: 1.4 }), wall: WALLPAPER, ceiling: tint(M.tin, '#7a6a4e', { wear: 1.5 }) }, {}, { skip: ['z0', 'z1'] });
   k.wall(L.x0, zl, x0, zl, 0, H, WALLPAPER, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
@@ -193,7 +193,7 @@ export function genArden(c: GenCtx) {
   shadeArtCards(k, artStart, [x0 - 0.5, -0.5, WALL_T - 0.5, u.w - PARTY + 0.5, H + 0.5, zl + 0.5]);
   // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
   // and the corners fall away
-  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, P.TUNGSTEN, 2.4, 'shade'); }
+  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, P.TUNGSTEN, 4.4, 'shade'); }
   k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, P.TUNGSTEN, 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
   for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, P.TUNGSTEN, 2.9, 'shade'); }
   // photoreal pass (ref NARA 547376): two bare fluorescent tubes on the ceiling over the back bar, greenish, the bottles and
@@ -216,7 +216,7 @@ export function genArden(c: GenCtx) {
     for (let q = 0; q < 4; q++) { const a2 = q * Math.PI / 2 + 0.3; k.obox(fx + Math.cos(a2) * 0.42, H - 0.58, fz - Math.sin(a2) * 0.42, 0.34, 0.006, 0.07, a2, tint(M.wood, '#5a3a22')); }
     // water stains on the tin and peeling paper on the side walls
     for (let q = 0; q < 6; q++) k.cyl(x0 + 1 + k.wr.range(0, u.w - 3), H - 0.004, WALL_T + 1 + k.wr.range(0, zl - WALL_T - 2), k.wr.range(0.25, 0.7), 0.002, tint(M.plasterCream, '#8a7650'), 12);
-    for (let q = 0; q < 5; q++) { const z = WALL_T + 1.5 + q * 1.6, y = k.wr.range(1.4, 2.8), w = k.wr.range(0.25, 0.6), xw = u.w - PARTY - 0.004; if (z > dz0 - 0.3 && z < dz0 + 2.7) continue; k.box(xw - 0.004, y, z, xw, y + w * 0.8, z + w, NICOTINE, { occlude: false }); k.obox(xw - 0.03, y + w * 0.8, z + w * 0.5, 0.025, 0.004, w * 0.45, 0, tint(M.wallpaper, '#7a5a3a')); }
+    for (let q = 0; q < 5; q++) { const z = WALL_T + 1.5 + q * 1.6, y = k.wr.range(1.4, 2.8), w = k.wr.range(0.25, 0.6), xw = u.w - PARTY - 0.004; if (z > dz0 - 0.3 && z < dz0 + 2.7) continue; k.box(xw - 0.004, y, z, xw, y + w * 0.8, z + w, CLEAN, { occlude: false }); k.obox(xw - 0.03, y + w * 0.8, z + w * 0.5, 0.025, 0.004, w * 0.45, 0, tint(M.wallpaper, '#7a5a3a')); }
     // a sagging tufted sofa against the desk wall, a tired plant beside it
     k.at(0, () => { DM.floorLamp(k, u.w - PARTY - 0.4, Math.min(zl - 2.6, dz0 + 4.4) - 1.25, 0, undefined, 1.5); CV.chesterfield(k, { x: u.w - PARTY - 0.48, z: Math.min(zl - 2.6, dz0 + 4.4), yaw: Math.PI / 2 }, 1.8, tint(M.vinylBrown, '#5a3a2a')); CV.pottedPalm(k, u.w - PARTY - 0.45, Math.min(zl - 1.3, dz0 + 5.8), tint(M.enamelWhite, '#a89878'), 1.2); });
   }

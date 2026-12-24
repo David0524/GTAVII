@@ -39,18 +39,24 @@ export function legs(k: Kit, f: Fr, hx: number, hz: number, h = 0.13) { for (con
 /** brass nail heads along an edge */
 export function nails(k: Kit, f: Fr, x0: number, x1: number, y: number, z: number, step = 0.055) { for (let x = x0; x <= x1; x += step) { const [ax, az] = at(f, x, z), [bx, bz] = at(f, x, z - 0.004); k.tube([ax, y, az], [bx, y, bz], 0.0055, tint(M.chrome, '#8a6c3c'), 5); } }
 
+/** A parchment shade standing on yS, its bulb inside: open above and below, so it throws a pool up and a pool down */
+export function lampShade(k: Kit, x: number, yS: number, z: number, R: number, H: number, lit: number, power: number, flicker?: number) {
+  const brass = tint(M.chrome, '#9a7c48'), ring = (r: number, yy: number, S = 18): V3[] => Array.from({ length: S }, (_, j) => { const a = (j / S) * Math.PI * 2; return [x + Math.cos(a) * r, yy, z + Math.sin(a) * r]; });
+  const r1 = R * 0.62, S = 28, pap = tint(M.bulb, lit > 0.4 ? '#f2d3a2' : '#b9a482', { p: 5, e: 0.95 * lit }), wall = (d: number, flip: boolean) => { const rs = [0, 0.25, 0.5, 0.75, 1].map((t) => ring(R + (r1 - R) * t - d, yS + H * t, S)); k.loft(rs, pap, { metres: true, flip }); };
+  wall(0, true); wall(0.003, false);
+  for (const [r, yy] of [[R, yS], [r1, yS + H]]) { const g = ring(r + 0.0015, yy - 0.006, S), g2 = ring(r + 0.0015, yy + 0.008, S); k.loft([g, g2], tint(M.fabricBrown, '#7a5c38'), { metres: true, flip: true }); }   // binding
+  k.tube([x - r1, yS + H - 0.03, z], [x + r1, yS + H - 0.03, z], 0.002, brass, 4); k.tube([x, yS + H - 0.03, z - r1], [x, yS + H - 0.03, z + r1], 0.002, brass, 4); k.cyl(x, yS + H - 0.03, z, 0.008, 0.03, brass, 8);
+  if (lit > 0) k.cyl(x, yS + H * 0.3, z, 0.028, 0.06, tint(M.bulb, '#ffe2b4', { e: 3 * lit }), 10, { r1: 0.018 });
+  k.light(x, yS + H * 0.55, z, [1.0, 0.72, 0.42], power, 'bulb', flicker); k.lights[k.lights.length - 1].shade = true;
+}
+
 /** A table lamp with a turned or glazed base and a paper shade: open above and below, glowing from its bulb. lit = 0..1 */
 export function shadeLamp(k: Kit, x: number, y: number, z: number, glaze: Mat, lit: number, power: number, o: { r?: number; h?: number; base?: number; flicker?: number } = {}) {
   const R = o.r ?? 0.2, H = o.h ?? 0.25, B = o.base ?? 0.4, brass = tint(M.chrome, '#9a7c48'), ring = (r: number, yy: number, S = 18): V3[] => Array.from({ length: S }, (_, j) => { const a = (j / S) * Math.PI * 2; return [x + Math.cos(a) * r, yy, z + Math.sin(a) * r]; });
   k.cyl(x, y, z, 0.075, 0.018, tint(M.woodDark, '#3a2416'), 18);
   k.loft([[0.05, 0.018], [0.07, 0.06], [0.082, 0.12], [0.078, 0.17], [0.05, 0.225], [0.026, 0.26], [0.03, 0.275], [0.02, 0.29]].map(([r, h]) => ring(r, y + h * (B / 0.36))), glaze, { metres: true, flip: true });
   k.cyl(x, y + B * 0.8, z, 0.009, B * 0.2 + H * 0.45, brass, 8);
-  const yS = y + B, r1 = R * 0.62, S = 28, pap = tint(M.bulb, lit > 0.4 ? '#f2d3a2' : '#b9a482', { p: 5, e: 0.95 * lit }), wall = (d: number, flip: boolean) => { const rs = [0, 0.25, 0.5, 0.75, 1].map((t) => ring(R + (r1 - R) * t - d, yS + H * t, S)); k.loft(rs, pap, { metres: true, flip }); };
-  wall(0, true); wall(0.003, false);
-  for (const [r, yy] of [[R, yS], [r1, yS + H]]) { const g = ring(r + 0.0015, yy - 0.006, S), g2 = ring(r + 0.0015, yy + 0.008, S); k.loft([g, g2], tint(M.fabricBrown, '#7a5c38'), { metres: true, flip: true }); }   // binding
-  k.tube([x - r1, yS + H - 0.03, z], [x + r1, yS + H - 0.03, z], 0.002, brass, 4); k.tube([x, yS + H - 0.03, z - r1], [x, yS + H - 0.03, z + r1], 0.002, brass, 4); k.cyl(x, yS + H - 0.03, z, 0.008, 0.03, brass, 8);
-  if (lit > 0) k.cyl(x, yS + H * 0.3, z, 0.028, 0.06, tint(M.bulb, '#ffe2b4', { e: 3 * lit }), 10, { r1: 0.018 });
-  k.light(x, yS + H * 0.55, z, [1.0, 0.72, 0.42], power, 'bulb', o.flicker); k.lights[k.lights.length - 1].shade = true;
+  lampShade(k, x, y + B, z, R, H, lit, power, o.flicker);
 }
 
 /** A banker's lamp: weighted brass foot, a stem with a pull chain, a trough of green cased glass, white inside. Glass runs along z */
@@ -127,4 +133,62 @@ export function ashStand(k: Kit, x: number, z: number, metal: Mat = tint(M.chrom
   const S = 20, ring = (r: number, y: number): V3[] => Array.from({ length: S }, (_, j) => { const a = (j / S) * Math.PI * 2; return [x + Math.cos(a) * r, y, z + Math.sin(a) * r]; });
   k.loft([[0.13, 0], [0.132, 0.012], [0.11, 0.026], [0.04, 0.04], [0.014, 0.06], [0.012, 0.28], [0.022, 0.3], [0.012, 0.32], [0.012, 0.55], [0.03, 0.57], [0.085, 0.592], [0.1, 0.62], [0.103, 0.626], [0.096, 0.628], [0.07, 0.604], [0.004, 0.6]].map(([r, y]) => ring(r, y)), metal, { metres: true, flip: true });
   for (let q = 0; q < 5; q++) { const a = q * 1.9, r = 0.03 + roll(q, 1) * 0.03; k.tube([x + Math.cos(a) * r, 0.607, z + Math.sin(a) * r], [x + Math.cos(a + 0.8) * (r + 0.02), 0.613, z + Math.sin(a + 0.8) * (r + 0.02)], 0.0038, tint(M.paper, q % 2 ? '#c8a060' : '#ddd6c6'), 6); }
+}
+
+type Bb = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat, r?: number, o?: object) => void;
+const boxes = (k: Kit, f: Fr): Bb => (x0, y0, z0, x1, y1, z1, m, r = 0.006, o = {}) => { const [wx, wz] = at(f, (x0 + x1) / 2, (z0 + z1) / 2); k.bbox(wx, (y0 + y1) / 2, wz, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, f.yaw, m, r, { occlude: false, ...o }); };
+
+/** A plain wooden chair of a bar, kitchen or office: splayed legs with rungs, a shaped seat (or a tacked pad), raked posts, a bent top rail
+ *  and three slats. Seat 0.49, back 0.92; `broken` = the back gone but for one post */
+export function woodChair(k: Kit, f: Fr, mat: Mat, seat: Mat | null, broken = false) {
+  const p = (x: number, y: number, z: number): V3 => { const [wx, wz] = at(f, x, z); return [wx, y, wz]; }, bb = boxes(k, f), low = dark(mat, 0.82);
+  for (const sx of [-1, 1]) { k.tube(p(sx * 0.215, 0, -0.205), p(sx * 0.18, 0.455, -0.175), 0.0165, mat, 7); k.tube(p(sx * 0.21, 0, 0.225), p(sx * 0.178, 0.455, 0.185), 0.0165, mat, 7);
+    k.tube(p(sx * 0.202, 0.17, -0.193), p(sx * 0.2, 0.17, 0.21), 0.009, low, 5); k.tube(p(sx * 0.194, 0.29, -0.186), p(sx * 0.192, 0.29, 0.2), 0.009, low, 5); }
+  k.tube(p(-0.2, 0.23, -0.19), p(0.2, 0.23, -0.19), 0.01, low, 5); k.tube(p(-0.196, 0.23, 0.205), p(0.196, 0.23, 0.205), 0.009, low, 5);
+  bb(-0.2, 0.415, -0.19, 0.2, 0.452, 0.195, low, 0.004); bb(-0.226, 0.45, -0.226, 0.226, seat ? 0.468 : 0.49, 0.222, mat, 0.012, { breakable: 'chair' });
+  if (seat) { cushion(k, f, -0.208, 0.466, -0.208, 0.208, 0.496, 0.19, seat, 'y', 0.006); nails(k, f, -0.19, 0.19, 0.474, -0.209, 0.05); }
+  const post = (sx: number, top: number) => { const t = (top - 0.45) / 0.45; k.tube(p(sx * 0.178, 0.45, 0.188), p(sx * (0.178 + 0.012 * t), top, 0.188 + 0.05 * t), 0.0145, mat, 7); };
+  if (broken) { post(-1, 0.74); return; } post(-1, 0.9); post(1, 0.9);
+  const rail = (y0: number, y1: number, z: number, m: Mat) => { let a = 0; const n = 5, X = (i: number) => -0.196 + (0.392 * i) / n, Z = (i: number) => z + 0.028 * (1 - Math.pow((2 * i) / n - 1, 2)); for (; a < n; a++) { const q0 = p(X(a), y0, Z(a)), q1 = p(X(a + 1), y0, Z(a + 1)), dx = q1[0] - q0[0], dz = q1[2] - q0[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, th = 0.016, h = y1 - y0;
+      // both faces, the top and the underside; the ends are inside the posts
+      k.quad([q0[0], y0, q0[2]], [dx, 0, dz], [0, h, 0], [nx, 0, nz], m, { tess: 99 }); k.quad([q0[0] - nx * th, y0, q0[2] - nz * th], [dx, 0, dz], [0, h, 0], [-nx, 0, -nz], m, { tess: 99 }); for (const [y, u] of [[y1, 1], [y0, -1]]) k.quad([q0[0], y, q0[2]], [dx, 0, dz], [-nx * th, 0, -nz * th], [0, u, 0], m, { tess: 99 }); } };
+  rail(0.835, 0.92, 0.232, mat); rail(0.57, 0.605, 0.205, low);
+  for (const x of [-0.1, 0, 0.1]) k.tube(p(x, 0.6, 0.226), p(x, 0.84, 0.25), 0.008, mat, 5);
+}
+
+/** A mechanical cash register: an enameled case on its drawer, a raked bank of round keys, the crank, amount flags behind glass */
+export function cashRegister(k: Kit, f: Fr, y: number) {
+  const p = (x: number, h: number, z: number): V3 => { const [wx, wz] = at(f, x, z); return [wx, y + h, wz]; }, bb: Bb = (x0, y0, z0, x1, y1, z1, m, r, o) => boxes(k, f)(x0, y + y0, z0, x1, y + y1, z1, m, r, o);
+  const CASE = tint(M.paintGrey, '#4b4a40', { wear: 0.6 }), TRIM = tint(M.chrome, '#a39c86'), INK = tint(M.black, '#1a1816'), IVORY = tint(M.enamelWhite, '#d8d0b8'), RED = tint(M.enamelWhite, '#8a3226');
+  bb(-0.21, 0, -0.21, 0.21, 0.095, 0.2, CASE, 0.008, { occlude: true }); bb(-0.195, 0.012, -0.217, 0.195, 0.083, -0.205, TRIM, 0.004); bb(-0.03, 0.036, -0.228, 0.03, 0.052, -0.214, INK, 0.004); k.tube(p(0.14, 0.048, -0.216), p(0.14, 0.048, -0.221), 0.009, INK, 8);   // drawer, pull, lock
+  bb(-0.2, 0.095, -0.03, 0.2, 0.33, 0.19, CASE, 0.02, { occlude: true }); bb(-0.2, 0.095, -0.17, -0.183, 0.17, 0.0, CASE, 0.006); bb(0.183, 0.095, -0.17, 0.2, 0.17, 0.0, CASE, 0.006);
+  // the raked key bed: seven columns of five
+  k.quad(p(-0.183, 0.1, -0.175), [p(0.183, 0, 0)[0] - p(-0.183, 0, 0)[0], 0, p(0.183, 0, 0)[2] - p(-0.183, 0, 0)[2]], [p(0, 0, -0.03)[0] - p(0, 0, -0.175)[0], 0.09, p(0, 0, -0.03)[2] - p(0, 0, -0.175)[2]], (() => { const [zx, zz] = at({ x: 0, z: 0, yaw: f.yaw }, 0, -1); return [zx * 0.53, 0.85, zz * 0.53] as V3; })(), INK, { tess: 99 });
+  for (let c = 0; c < 7; c++) for (let r = 0; r < 5; r++) { const x = -0.156 + c * 0.047 + (c > 4 ? 0.018 : 0), z = -0.158 + r * 0.027, h = 0.112 + r * 0.0168; k.tube(p(x, h - 0.01, z), p(x, h + 0.016, z - 0.007), 0.0088, c > 4 ? RED : r % 2 ? IVORY : INK, 6); }
+  k.tube(p(0.2, 0.2, 0.06), p(0.232, 0.2, 0.06), 0.012, TRIM, 8); k.tube(p(0.226, 0.2, 0.06), p(0.226, 0.27, -0.02), 0.007, TRIM, 6); k.tube(p(0.226, 0.27, -0.02), p(0.262, 0.27, -0.02), 0.011, INK, 8);   // crank
+  bb(-0.17, 0.325, 0.03, 0.17, 0.435, 0.13, CASE, 0.016); bb(-0.15, 0.345, 0.022, 0.15, 0.418, 0.034, INK, 0.004); for (const [x, m] of [[-0.09, IVORY], [-0.03, IVORY], [0.035, IVORY], [0.1, RED]] as [number, Mat][]) bb(x - 0.024, 0.352, 0.018, x + 0.024, 0.405, 0.0225, m, 0.002);   // amount flags
+  for (const [x, h] of [[-0.09, 1], [-0.03, 0], [0.035, 1]]) bb(x - (h ? 0.003 : 0.011), 0.362, 0.0165, x + (h ? 0.003 : 0.011), 0.395, 0.0182, INK, 0.0005);
+  bb(-0.185, 0.3, -0.036, 0.185, 0.312, -0.028, TRIM, 0.003); bb(-0.07, 0.22, -0.034, 0.07, 0.26, -0.029, tint(M.chrome, '#8a7440'), 0.003);   // trim, maker's plate
+}
+
+/** The iron foot of a small bar table: a round post on four low arms with leveling pads, a spider under the top */
+export function ironPedestal(k: Kit, f: Fr, h: number, mat: Mat) {
+  const p = (x: number, y: number, z: number): V3 => { const [wx, wz] = at(f, x, z); return [wx, y, wz]; }; k.tube(p(0, 0.05, 0), p(0, h, 0), 0.032, mat, 12); k.tube(p(0, 0.045, 0), p(0, 0.13, 0), 0.05, mat, 12);
+  for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { k.tube(p(dx * 0.02, 0.085, dz * 0.02), p(dx * 0.13, 0.06, dz * 0.13), 0.026, mat, 7); k.tube(p(dx * 0.125, 0.061, dz * 0.125), p(dx * 0.225, 0.026, dz * 0.225), 0.02, mat, 7); k.tube(p(dx * 0.218, 0, dz * 0.218), p(dx * 0.218, 0.03, dz * 0.218), 0.024, mat, 8); k.tube(p(0, h - 0.014, 0), p(dx * 0.17, h - 0.01, dz * 0.17), 0.012, mat, 5); }
+}
+
+/** A coin phonograph of the early 1960s: walnut sides, a lit amber grille behind chrome bars, the raked key bed, title strips under a glass lid */
+export function phonograph(k: Kit, f: Fr) {
+  const bb = boxes(k, f), p = (x: number, y: number, z: number): V3 => { const [wx, wz] = at(f, x, z); return [wx, y, wz]; }, dir = (x: number, y: number, z: number): V3 => { const [wx, wz] = at({ x: 0, z: 0, yaw: f.yaw }, x, z); return [wx, y, wz]; };
+  const WOOD = tint(M.wood, '#4a2f1c'), CH = tint(M.chrome, '#b2aa98'), INK = tint(M.black, '#181512'), AMBER = tint(M.neonPink, '#ff9a48', { e: 0.85 }), WARM = tint(M.neonPink, '#ffd6a0', { e: 0.55 }), STRIP = tint(M.paper, '#e8dcbc'), CARD = tint(M.paper, '#b23a2a');
+  bb(-0.4, 0.05, -0.27, 0.4, 0.98, 0.3, WOOD, 0.02, { collide: 'cover', occlude: true }); bb(-0.37, 0, -0.23, 0.37, 0.06, 0.27, INK, 0.004); for (const sx of [-1, 1]) { bb(sx * 0.405 - 0.018, 0.04, -0.29, sx * 0.405 + 0.018, 1.04, 0.3, WOOD, 0.014); k.tube(p(sx * 0.405, 0.06, -0.293), p(sx * 0.405, 1.0, -0.293), 0.009, CH, 7); }
+  // speaker grille: a warm panel, chrome bars across it, a frame
+  bb(-0.36, 0.14, -0.278, 0.36, 0.7, -0.268, AMBER, 0.004); for (let q = 0; q < 13; q++) { const x = -0.336 + q * 0.056; k.tube(p(x, 0.14, -0.284), p(x, 0.7, -0.284), 0.0052, CH, 6); } for (const y of [0.13, 0.42, 0.71]) bb(-0.375, y - 0.011, -0.296, 0.375, y + 0.011, -0.276, CH, 0.005);
+  // key bed: two rows of buttons, the coin slot and its light
+  bb(-0.375, 0.76, -0.3, 0.375, 0.93, -0.25, CH, 0.012); for (let r = 0; r < 2; r++) for (let q = 0; q < 14; q++) bb(-0.33 + q * 0.036, 0.8 + r * 0.055, -0.313, -0.304 + q * 0.036, 0.836 + r * 0.055, -0.298, r ? STRIP : tint(M.enamelWhite, '#c8bfa4'), 0.003); bb(0.22, 0.79, -0.311, 0.34, 0.9, -0.298, INK, 0.005); bb(0.274, 0.82, -0.315, 0.286, 0.875, -0.31, CH, 0.001); bb(0.232, 0.835, -0.314, 0.258, 0.86, -0.31, AMBER, 0.002);
+  // the raked title board, lit from inside, eight columns of paper strips; the glass lid over the record rack
+  { const n = dir(0, 0.62, -0.785); k.quad(p(-0.37, 0.985, -0.27), dir(0.74, 0, 0), dir(0, 0.34, 0.268), n, WARM, { tess: 99 }); const at2 = (x: number, t: number, o: number): V3 => p(x, 0.985 + 0.34 * t + 0.62 * o, -0.27 + 0.268 * t - 0.785 * o);
+    for (let c = 0; c < 8; c++) for (let r = 0; r < 7; r++) { const x = -0.352 + c * 0.089, t = 0.06 + r * 0.128; k.quad(at2(x, t, 0.002), dir(0.08, 0, 0), dir(0, 0.034, 0.0268), n, STRIP, { tess: 99 }); k.quad(at2(x + 0.004, t + 0.043, 0.0028), dir(0.072, 0, 0), dir(0, 0.0045, 0.0035), n, CARD, { tess: 99 }); k.quad(at2(x + 0.012, t + 0.018, 0.0028), dir(0.05 - ((c * 5 + r * 3) % 4) * 0.006, 0, 0), dir(0, 0.0028, 0.0022), n, INK, { tess: 99 }); k.quad(at2(x + 0.012, t + 0.074, 0.0028), dir(0.046 - ((c + r * 7) % 5) * 0.005, 0, 0), dir(0, 0.0028, 0.0022), n, INK, { tess: 99 }); }
+    k.quad(at2(-0.375, 0, 0.012), dir(0.75, 0, 0), dir(0, 0.34, 0.268), n, M.glass, { glass: true, tess: 99 }); for (const sx of [-1, 1]) k.tube(at2(sx * 0.378, -0.02, 0.01), at2(sx * 0.378, 1.03, 0.01), 0.011, CH, 7); k.tube(at2(-0.378, 1.02, 0.01), at2(0.378, 1.02, 0.01), 0.011, CH, 7); k.tube(at2(-0.378, -0.02, 0.012), at2(0.378, -0.02, 0.012), 0.012, CH, 7); }
+  bb(-0.4, 0.97, 0.0, 0.4, 1.33, 0.3, WOOD, 0.012, { occlude: true }); bb(-0.405, 1.325, -0.01, 0.405, 1.36, 0.3, CH, 0.012);
 }

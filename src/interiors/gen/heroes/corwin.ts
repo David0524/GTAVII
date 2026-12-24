@@ -38,7 +38,7 @@ export function genCorwin(c: GenCtx) {
   const L = towerLayout(u, c.b);
   const x0 = PARTY, x1 = u.w - PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('corwin_lobby', [x0, 0, WALL_T, x1, H, zl], 0);
-  k.fillOf(lobby, 0.1, 3).lampDayOf(lobby, 0.75); const artStart = k.art.length;   // photoreal pass (ref NARA 552647): dim between the pools, the desk lamp and the bowls carry the room
+  k.fillOf(lobby, 0.1, 3); const artStart = k.art.length;   // photoreal pass (ref NARA 552647): dim between the pools, the desk lamp and the bowls carry the room
   coreFacade(c, lobby, { ...L, fh: H }, LOBBY_WALL, tint(M.chrome, '#8a7a5a'), M.woodDark, true);
   k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.hexWhite, '#c9bfa6'), wall: LOBBY_WALL, ceiling: tint(M.tin, '#a0957d', { wear: 1.6 }), wallZ1: LOBBY_WALL }, {}, { skip: ['z0', 'z1'] });
   // back wall left of the stair tower (the tower draws its own front)
