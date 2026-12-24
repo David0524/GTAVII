@@ -49,6 +49,7 @@ import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGl
 const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
 const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
 /** what the city says the day after (gameplay/meta/cityAnswers.ts) */
+const AFTER_TALK = Object.values(import.meta.glob('/content/after_talk.json', { eager: true, import: 'default' }))[0];
 const ROOM_TALK = Object.values(import.meta.glob('/content/room_talk.json', { eager: true, import: 'default' }))[0];
 type Overhear = import('./audio/dialogue/dialogue').DialogueSystem['overhear'];
 const NEXT_DAY = Object.values(import.meta.glob('/content/next_day.json', { eager: true, import: 'default' }))[0];
@@ -66,6 +67,7 @@ import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, eyesOver, talkerOf, type StageBody } from './engine/CastStage';
 import { streetSpots } from './engine/streetSpot';
 import { RoomTalk } from './engine/RoomTalk';
+import { AfterTalk } from './engine/AfterTalk';
 import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
 import { isDimNight } from './mission/activities';
 import { HERO_CHILDREN } from './interiors/heroChildren';
@@ -2045,18 +2047,25 @@ async function main() {
     burden.update(dt, L.lead, has ? { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.heading + Math.PI, body: body as never } : null, q ? { ped: q.id, x: q.x, y: q.y, z: q.z, yaw: q.yaw + Math.PI } : null);
   };
   const roomTalk = new RoomTalk((ROOM_TALK ?? {}) as never); let roomVoice: { stop(): void } | null = null;
+  /** ms: the last moment a fight was on. The people in a room have nothing to say about cruises for half a minute after it (sim) */
+  let foughtAt = -1e9; const calm = () => performance.now() - foughtAt > 30_000;
+  const overhear = (script: string, at: [number, number, number], radius: number) => (audioGlue?.audio as unknown as { dialogue?: { overhear?: Overhear } } | undefined)?.dialogue?.overhear?.({ script, at, radius, falloff: 'soft' }) ?? null;
+  const afterTalk = new AfterTalk((AFTER_TALK ?? {}) as never); let afterBound: unknown = null;
   const talkShop = (dt: number) => {
+    if (gp?.g.inFight) foughtAt = performance.now();
+    if (sim && simReady && afterBound !== sim) { afterBound = sim; (sim as unknown as { on(k: string, f: (e: { act: string; cause: string; x: number; z: number }) => void): void }).on('pedReacts', (e) => { if (e.act !== 'tell') return;
+      const s = afterTalk.told(e.cause, performance.now() / 1000, Math.hypot(e.x - player.pos.x, e.z - player.pos.z), !!missions?.active?.busy || !!missions?.speaking || !!call.at || !!gp?.g.inFight || uiRef.ui?.state !== 'play' || uiRef.ui.covered); if (s) overhear(s, [e.x, heightAt(e.x, e.z) + 1.7, e.z], 14); }); }
     if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); }
     if ((lookT -= dt) <= 0) { lookT = 1; look = looks(); }
     // the street's remarks are the sim's, the shops' are ours: one look for both, and nobody talks over the story
     const q = !!missions?.speaking, key = `${look}|${q}`; if (key !== streetLook && sim) { streetLook = key; (sim as unknown as { setPlayerLook?(l: Look, quiet: boolean): void }).setPlayerLook?.(look, q); }
     if (driving?.driving) return;
     // what they say to each other, where narrative has written it (engine/RoomTalk.ts)
-    { const b = missions?.active, q = roomTalk.update(dt, { rooms: insideWhere?.ids ?? [], minutes: worldClock.minutes, busy: !!b?.busy || !!missions?.speaking || !!call.at || !!gp?.g.inFight || uiRef.ui?.state !== 'play' || uiRef.ui.covered, onJob: !!b, flag: (f) => !!(narrativeState.flags as Record<string, unknown>)[f], people: sim?.occupants ?? [], me: player.pos });
-      if (q) { roomVoice?.stop(); roomVoice = null; } if (q && q !== 'stop') roomVoice = (audioGlue?.audio as unknown as { dialogue?: { overhear?: Overhear } } | undefined)?.dialogue?.overhear?.({ script: q.script, at: q.at, radius: q.radius, falloff: 'soft' }) ?? null; }
+    { const b = missions?.active, q = roomTalk.update(dt, { rooms: insideWhere?.ids ?? [], minutes: worldClock.minutes, busy: !!b?.busy || !!missions?.speaking || !!call.at || !calm() || uiRef.ui?.state !== 'play' || uiRef.ui.covered, onJob: !!b, flag: (f) => !!(narrativeState.flags as Record<string, unknown>)[f], people: sim?.occupants ?? [], me: player.pos });
+      if (q) { roomVoice?.stop(); roomVoice = null; } if (q && q !== 'stop') roomVoice = overhear(q.script, q.at, q.radius); }
     if (!sim?.occupants.length || !insideWhere || roomTalk.on) return;
     if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
-    const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || o?.type === 'wait' || a.busy)); // (a wait: the clerk's 'Room's nine dollars' was still up while the stick-up man had his gun on Teddy)
+    const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || o?.type === 'wait' || a.busy) || !calm()); // (a wait: the clerk's 'Room's nine dollars' was still up while the stick-up man had his gun on Teddy)
     if (!l) return;
     const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean; emotion?: string }): Promise<void> } | undefined;
     if (A?.say) void A.say(l.speaker, l.text, l.at, { subtitle: false, emotion: l.emotion }).catch(() => undefined);
