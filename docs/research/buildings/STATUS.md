@@ -43,6 +43,6 @@ Blocks 755, 758, 761, 781, 783, 784, 808, 809, 810, 1013 and 1032: written by th
 Blocks 736, 737, 759, 760, 762, 763, 785 to 789, 811 to 815 and 1012: collected by helpers; the lead compared 133 of 308 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
 Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.
 
-"Missing" is said only after a look at the map itself (tools/research/game_at.py): on 2026-12-24 fifteen such verdicts were withdrawn, because the map has a building there that only lacks a front of its own.
+"Missing" is said only after a look at the map itself (tools/research/game_at.py): on 2026-12-24 eighteen such verdicts were withdrawn, because the map has a building there that only lacks a front of its own.
 
 Cross-check: building research 2 compared ten random records of building research 1 (342 with a photo) on 2026-12-24. All ten fronts held; two story counts were not provable from the photo. The other way round is still to come.
