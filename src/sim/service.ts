@@ -113,7 +113,7 @@ export function callCab(S: SimCore, x: number, z: number): number {
     if (d < cd) { cd = d; cab = v; }
   }
   if (!cab) return -1;
-  const h: Hail = { ped: -1, road: E.owner, side: E.side, x, z, claimedBy: cab.id, t: S.t };
+  const h: Hail = { ped: -1, road: E.owner, side: E.side, x, z, claimedBy: cab.id, t: S.t, back: false };
   cab.hail = h; cab.hailFrom = -1; cab.ride = { phase: 'pickup', t: S.t }; cab.dest = { x, z };
   if (S.net.g.links[cab.link].kind === LinkKind.Lane) { const cn = destConnector(S, cab); if (cn >= 0) { cab.want = cn; if (S.srcLane[cn] === cab.link) cab.next = cn; } }
   S.emit('cabCalled', { cabId: cab.id, x, z });

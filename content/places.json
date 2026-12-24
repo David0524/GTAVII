@@ -200,6 +200,7 @@
       "side": "nw_corner",
       "invented": true,
       "kind": "cafe",
+      "interior": "interior.kafeneio",
       "discovery": {
         "via": [
           "tip"
@@ -311,6 +312,7 @@
       "side": "se_corner",
       "invented": true,
       "kind": "shop",
+      "interior": "interior.lucky_quarter",
       "discovery": {
         "via": [
           "sight"
@@ -432,6 +434,7 @@
       "side": "south",
       "invented": true,
       "kind": "shop",
+      "interior": "interior.seoul_star",
       "discovery": {
         "via": [
           "mission"

@@ -46,6 +46,16 @@ export function runOccupancyTest(seed = 1974, log = console.log): { fail: string
     return { O, views: O.views, maxShown, overlap, served };
   };
 
+  { // the Feld loft's sewing floor (interiors 0eb50053): most machines worked in the day, nobody at night, the story's people left to the story, the cap kept on phones
+    const HRS: [string, string] = ['08:00', '17:30'], slots: OccSlot[] = [];
+    for (let i = 0; i < 23; i++) slots.push({ id: `w${i}`, role: 'garment_worker', x: (i % 8) * 1.3, y: 0, z: Math.floor(i / 8) * 2.75, yaw: 0, pose: 'sit', seat: 0.5, hours: HRS, tag: 'sewing' } as OccSlot);
+    for (const [k, role] of ['cutter', 'presser', 'sam_feld', 'carmen_machine', 'dwayne_freight'].entries()) slots.push({ id: role, role, x: 14, y: 0, z: k * 2, yaw: 0, ...(k < 2 ? { hours: HRS } : {}) } as OccSlot);
+    const n = (hh: string, tier: OccTier) => { const O = new InteriorOccupancy(seed); O.tier = tier; O.show('interior.feld_loft', slots, [{ x: 16, z: 0 }]); for (let t = 0; t < 20; t += 0.5) O.update(0.5, at(hh) + t / 60, MON, null); return O.views; };
+    const day = n('11:00', 'high'), sew = day.filter((v) => v.role === 'garment_worker').length, low = n('11:00', 'low').length, late = n('21:00', 'high').length;
+    report['feld_loft'] = { sewing: sew, day: day.length, low, late };
+    check(sew >= 16 && sew <= 23 && day.some((v) => v.role === 'cutter') && day.some((v) => v.role === 'presser') && !day.some((v) => /feld|carmen|dwayne/.test(v.role)) && low <= OCC_BUDGET.low && late === 0, `feld loft: ${JSON.stringify(report['feld_loft'])}`);
+  }
+
   for (const id of Object.keys(FIX)) {
     const slots = FIX[id].slots, prio1 = slots.filter((s) => s.prio === 1 && isPersonRole(s.role));
     for (const tier of ['low', 'high'] as OccTier[]) for (const [hh, wd] of [['04:00', MON], ['12:30', FRI], ['20:30', MON]] as [string, number][]) {

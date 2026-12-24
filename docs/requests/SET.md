@@ -3,6 +3,33 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 3b, 24 December: a repair, take it over sets 2 and 3
+
+- **gameplay's own fault in sets 2 and 3:** a comment written into the middle of a line had switched off the line that turns Teddy to the person he talks to. Put back.
+- The same slip in two other places, found by the new tests/swallowed.test.ts: sim's src/sim/memory.ts (`m.last` and `m.lastT` were never stored) and
+  src/audio/index.ts (one statistic only).
+- A talk's camera prefers a side from which the speaker is seen from shoulder to shoulder and Teddy down to the waist, among the sides that are clear.
+
+Checked: 1013 tests without interiorsReach and neck-seam (neither was run), 1011 pass, the same 2 fail as in set 3 (M31's film). tsc clean. Indoor scenes 125 of 125,
+street 135 of 137. Not seen in the browser yet: set 3's build was used for the run of M4.
+
+## Set 3, 24 December
+
+Base parts: narrative 9be346e1c (nobody under 25; new order in M19, M31, M11), interiors 1f8221b0, sim 42c21ccf; engine 70fa1d27, UI a42eeb91 and crowd c3077b8a as before.
+
+New from gameplay:
+- a talk while the player sits in his car, standing still: the camera leaves its place behind the car and shows who speaks (Navarro and Delroy in M3); a man who has
+  just been caught is turned to as well (the runaway in M3);
+- newsstands: 22 of 77 stood across the sidewalk and left under 1.6 m; 12 turned along the kerb, 10 taken out. M4's man to follow was stuck at one;
+- tests/saveEveryStep.test.ts: every step of all 32 missions, saved and loaded, comes back with its words, marker, companion and time. Headless: people of a
+  scene and rooms are not in it, so the check in play per mission stays;
+- the search for loops that cannot end: only learn() had the fault. Two angle wraps in gameplay were made safe;
+- the bot follows a man by its own way-finding, and a lost man is a FAIL.
+
+Checked: 1012 tests, 1010 pass, 2 fail; tests/neck-seam.test.ts was run before the last commits (0 fail), interiorsReach.test.ts not at all. The two that fail are cineGrammar
+and cutsceneWalks, both for m31_the_vote: its beauty shop moved, and UI has been asked to set the film's marks again. Indoor scenes 125 of 125, street 135 of 137 (M25 o4, M26 o7).
+tsc clean. Not seen in the browser: the talk from the car and the caught man. World coordinates changed for Feld's loft, the beauty shop and the taxi bureau.
+
 ## Set 2, 24 December: patches to 90, and the other chats' fixes
 
 Base parts as in set 1 (engine 70fa1d27, UI a42eeb91, interiors 72b2f5e0 with the wall cuts, crowd c3077b8a, sim 750b1cd0, narrative 64a26b11).

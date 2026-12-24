@@ -163,14 +163,14 @@ export function genVarelasCo(c: GenCtx) {
   k.box(mid - 0.05, y0 + 0.36, pz - 0.05, mid + 0.05, y0 + Hp, pz + 0.2, M.paneling, { collide: true }); k.box(mid - 0.05, y0 + 0.36, pz + 1.1, mid + 0.05, y0 + Hp, zEnd, M.paneling, { collide: true }); k.box(mid - 0.05, y0 + 2.46, pz + 0.2, mid + 0.05, y0 + Hp, pz + 1.1, M.paneling);
   k.door(`${u.id}:nick_office`, mid, y0 + 0.36, pz + 0.2, 0.9, 2.1, -Math.PI / 2, 1, { cellA: ph, cellB: ph, glazed: true, mat: M.paneling });
   k.at(y0 + 0.36, () => {
-    P.desk(k, { x: (x0 + mid) / 2, z: pz + 1.6, yaw: 0 }, 1.6, 0.8, M.woodDark);
-    P.armchair(k, { x: (x0 + mid) / 2, z: pz + 2.4, yaw: Math.PI }, M.vinylBrown);
+    P.desk(k, { x: (x0 + mid) / 2, z: pz + 2.0, yaw: Math.PI }, 1.6, 0.8, M.woodDark);   // the knee hole toward the chair, the front to the door
+    P.armchair(k, { x: (x0 + mid) / 2, z: pz + 2.4, yaw: 0 }, M.vinylBrown);
     P.fileCabinet(k, { x: x0 + 0.35, z: zEnd - 0.4, yaw: 0 });
-    P.desk(k, { x: (mid + L.x0 - 0.2) / 2, z: pz + 1.5, yaw: 0 }, 1.3, 0.7, M.steel);
-    P.chromeChair(k, { x: (mid + L.x0 - 0.2) / 2, z: pz + 2.2, yaw: Math.PI }, M.vinylGreen);
+    P.desk(k, { x: (mid + L.x0 - 0.2) / 2, z: pz + 1.85, yaw: Math.PI }, 1.3, 0.7, M.steel);
+    P.chromeChair(k, { x: (mid + L.x0 - 0.2) / 2, z: pz + 2.2, yaw: 0 }, M.vinylGreen);
   });
-  k.slot('nick_desk', (x0 + mid) / 2, y0 + 0.36, pz + 2.4, Math.PI);
-  k.slot('eleni_desk', (mid + L.x0 - 0.2) / 2, y0 + 0.36, pz + 2.2, Math.PI);
+  k.slot('nick_desk', (x0 + mid) / 2, y0 + 0.36, pz + 2.4, Math.PI, { pose: 'sit', seat: 0.47 });   // y0 + 0.36 is the platform's floor
+  k.slot('eleni_desk', (mid + L.x0 - 0.2) / 2, y0 + 0.36, pz + 2.2, Math.PI, { pose: 'sit', seat: 0.5 });
   k.marker('prop', (x0 + mid) / 2, y0 + 1.15, pz + 1.6, "Nick's desk (the ledger, the phone)");
   k.marker('prop', (mid + L.x0 - 0.2) / 2, y0 + 1.1, pz + 1.5, "Eleni's glass office");
   k.marker('burglary', x0 + 0.35, y0 + 0.36, zEnd - 0.4, 'office files (the books)');
