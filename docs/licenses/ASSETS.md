@@ -79,3 +79,4 @@ Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped
 
 ### Clothes cut and draped here (tools/characters/drape)
 `mh_teddy_khaki`: the shirt, collar, buttons and belt are our own flat pattern hung on Teddy's body by our own cloth solver; no outside asset in them. Its trousers are Toigo's (`toigo_male_suit_tie_and_jacket`, CC0). `mh_nick_navy`: the coat, its lapels, collar, pockets and buttons and the shirt cuffs are ours in the same way; shirt front, tie and trousers are Toigo's (`toigo_male_suit_3`, CC0). Tools used offline only, none of them shipped: numpy, scipy, numba (BSD), Pillow (HPND), Blender's `bpy` package for ray casting (GPL; a tool, its output is ours).
+`mh_h_shirt_tie`, `mh_h_longshirt`, `mh_h_longshirt_tie`, `mh_h_bowtie`, `mh_h_rolled`, `mh_h_polo`, `mh_h_tee`, `mh_h_shirt_out` (shared men's shirts): shirt, collar, tie, braces, belt and trousers all our own cut and drape; no outside asset.
