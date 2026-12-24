@@ -259,6 +259,8 @@ export class Vehicle implements Lightable {
   private weather = { wet: 0, rainMinutes: 999 };
   private crankCooldown = 0;
   private lastSource: string | null = null;
+  /** drawn or not, its shadow and the light it throws on the road with it: they lie in a group of their own, and stayed where a hidden car stood (M25's film) */
+  setDrawn(on: boolean) { this.object.visible = on; this.ground.visible = on; }
   // ---- ground: contact shadow + cheap light pools, laid on the road under the wheels
   private ground = new THREE.Group();
   private shadowMesh: THREE.Mesh;
