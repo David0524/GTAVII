@@ -25,8 +25,8 @@ const main: BuildingSpec = {
   id: 'tl_grand', name: 'Old Grand Hotel', address: '1232 Broadway', gameId: 3743, bbox: BOX, seat: SEAT, floors, heads: 'lintel', crown: 'bracket', tint: TINT, blades: [], phase: 4,
   cornice: { h: CORN, proj: 0.95 }, mansard: { h: MANS, inset: INSET, dormers: true, open: true }, roofH: TOP, reveal: 0.26,
   faces: [
-    face(W0, W1, { bay: 2.22, hipB: false, shopBay: 4.7, doors: [{ s: 3.2, w: 0.95, kindId: 0 }, { s: 13, w: 0.95, kindId: 13 }, { s: 22, w: 0.95, kindId: 0 }] }),
-    face(E1, N0, { bay: 2.58, hipA: false, shopBay: 4.8, doors: [{ s: 12.6, w: 1.6, kindId: 13 }] }),
+    face(W0, W1, { bay: 2.22, hipB: false, shopBay: 4.7, doors: [{ s: 5.16, w: 0.95, kindId: 11 }, { s: 7, w: 0.95, kindId: 6 }, { s: 17.33, w: 0.95, kindId: 1 }, { s: 21.29, w: 0.95, kindId: 14 }, { s: 25.25, w: 0.95, kindId: 4 }] }),
+    face(E1, N0, { bay: 2.58, hipA: false, shopBay: 4.8, doors: [{ s: 6.37, w: 1.6, kindId: 13 }, { s: 15.49, w: 0.95, kindId: 1 }, { s: 21.12, w: 0.95, kindId: 3 }, { s: 26.74, w: 0.95, kindId: 4 }] }),
   ],
   lots: [{ a: W1, b: S1, from: 0 }, { a: S1, b: S2, from: 0 }, { a: S2, b: S3, from: 0 }],
 };
@@ -74,7 +74,7 @@ const loft: BuildingSpec = {
   tint: { terracotta_buff: [0.66, 0.6, 0.52], shopfront: [0.5, 0.5, 0.6] },
   floors: [{ kind: 'shop', h: 5, mat: 'limestone_smooth', courseAbove: 0.35, trim: 'limestone_smooth' }, ...Array.from({ length: 10 }, (_, i): FloorSpec => ({ kind: i > 8 ? 'arched' : 'paired', h: 3.75, mat: 'terracotta_buff', trim: 'terracotta_buff', w: i > 8 ? 1.6 : 1.2, sill: 0.8, head: 3.2, surround: false, ...(i === 1 || i === 8 ? { courseAbove: 0.35 } : {}) }))],
   cornice: { h: 1.5, proj: 0.9, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'paint' }, roofH: LOFT_H, reveal: 0.24,
-  faces: [{ a: LA, b: LB, kind: 'street', bay: 3.55, margin: 0.5, shopBay: 4.7, doors: [{ s: 2.8, w: 1.2, kindId: 13 }, { s: 9, w: 0.95, kindId: 0 }] }],
+  faces: [{ a: LA, b: LB, kind: 'street', bay: 3.55, margin: 0.5, shopBay: 4.7, doors: [{ s: 3.52, w: 0.95, kindId: 2 }, { s: 10.57, w: 0.95, kindId: 6 }] }],
   lots: [{ a: LB, b: LC, from: 25 }, { a: LC, b: LD, from: 0 }, { a: LD, b: LA, from: 0 }],
 };
 export const GRAND: BuildingSpec[] = [main, parts, loft];

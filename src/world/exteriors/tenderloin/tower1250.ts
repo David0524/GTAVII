@@ -24,7 +24,7 @@ const base: BuildingSpec = {
   id: 'tl_1250', name: '1250 Broadway, base', address: '1250 Broadway', gameId: 470, bbox: BOX, seat: SEAT, crown: 'parapet', heads: 'lintel', tint: TINT, blades: [], phase: 2,
   floors: [{ kind: 'shop', h: 5.0, mat: 'brick_paint', trim: DARK, courseAbove: 0.25 }, { kind: 'single', h: FOOT_H - 5.0, mat: DARK, trim: DARK, w: 4.3, sill: 0.5, head: FOOT_H - 5.0 - 0.35, surround: false }],
   cornice: { h: 0.1, proj: 0.08 }, roofH: BASE_H, reveal: 0.3,
-  faces: [street(LOT[6], LOT[7], { bay: 5.2, doors: [{ s: 17, w: 1.6, kindId: 13 }] }), street(LOT[7], LOT[8], { bay: 5.2 })],
+  faces: [street(LOT[6], LOT[7], { bay: 5.2, doors: [{ s: 3.38, w: 0.95, kindId: 10 }, { s: 12.58, w: 0.95, kindId: 8 }, { s: 19.32, w: 0.95, kindId: 6 }, { s: 23.62, w: 0.95, kindId: 12 }] }), street(LOT[7], LOT[8], { bay: 5.2, doors: [{ s: 6.07, w: 1.6, kindId: 13 }, { s: 17.2, w: 0.95, kindId: 7 }, { s: 22.96, w: 0.95, kindId: 4 }, { s: 26.75, w: 0.95, kindId: 11 }, { s: 32.51, w: 0.95, kindId: 15 }] })],
   lots: [{ a: LOT[8], b: LOT[9], from: 0 }, { a: LOT[10], b: LOT[0], from: 0 }, { a: LOT[0], b: LOT[1], from: 0 }],
 };
 /** pairs of windows between paired white fins, a dark spandrel under each storey */
