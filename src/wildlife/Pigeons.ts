@@ -20,13 +20,17 @@ const REACH: Record<QualityName, [number, number, number]> = { ultra: [12, 40, 1
 const CAP = 160, STEP_M = 0.095; // birds per distance; ground covered per step (one head bob each)
 
 /** what we remember of a bird between frames */
-interface Bird { seen: number; fly: number; peck: number; walk: number; flap: number; amp: number; pitch: number; bank: number; look: number; lookTo: number; timer: number; bout: number; yaw: number; y: number; air: number; seed: number }
+interface Bird { seen: number; fly: number; peck: number; walk: number; flap: number; amp: number; pitch: number; bank: number; look: number; lookTo: number; timer: number; bout: number; yaw: number; y: number; air: number; seed: number;
+  /** where it is drawn beside the sim's place (m), so no two stand in each other; how fast that moves; a quarrel: seconds left, + lunges, - gives way */ ox: number; oz: number; side: number; row: number; ax: number; az: number }
 const ease = (a: number, b: number, rate: number, dt: number) => a + (b - a) * (1 - Math.exp(-rate * dt));
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const hash = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 
 /** the head keeps its place in the world while the body walks on under it, then darts ahead: offset in metres, -1..1 over a step */
 export const bob = (phase: number) => { const f = phase - Math.floor(phase), H = 0.7; if (f < H) return 1 - (2 * f) / H; const t = (f - H) / (1 - H); return -1 + 2 * t * t * (3 - 2 * t); };
+
+/** a bird's reach towards another, seen from above: an oval 32 cm long and 15 cm wide */
+const reachOf = (yaw: number, dx: number, dz: number) => { const f = -Math.sin(yaw) * dx - Math.cos(yaw) * dz; return Math.sqrt(0.0256 * f * f + 0.0056 * (1 - f * f)); };
 
 export class Pigeons {
   readonly root = new THREE.Group();
@@ -47,21 +51,46 @@ export class Pigeons {
   get count() { return this.meshes.reduce((n, m) => n + m.geometry.instanceCount, 0); }
 
   sync(views: readonly AnimalView[], dt: number, cam: THREE.Vector3) {
-    if (this.off) return; const n = [0, 0, 0]; this.frame++;
+    if (this.off) return; const n = [0, 0, 0]; this.frame++; this.spread(views, dt, cam);
     for (const v of views) {
       if (v.species !== 'pigeon') continue;
       const d = Math.hypot(v.x - cam.x, v.y - cam.y, v.z - cam.z), lv = d < this.reach[0] ? 0 : d < this.reach[1] ? 1 : 2; if (d > this.reach[2] || n[lv] >= CAP) continue;
-      const b = this.step(v, dt), o = n[lv]++ * 20, a = this.bufs[lv].array as Float32Array, walking = Math.min(1, v.speed / 0.2) * (1 - b.fly);
+      const b = this.step(v, dt), o = n[lv]++ * 20, a = this.bufs[lv].array as Float32Array, go = Math.max(v.speed, b.side), walking = Math.min(1, go / 0.2) * (1 - b.fly);
       // flight 0..1, wing stroke (rad), its phase, head bob (m) · peck 0..1, step phase, head turn, walking 0..1 · morph, seed, band, tail spread · place, yaw · pitch, bank
-      a.set([b.fly, b.amp, b.flap % (Math.PI * 2), bob(b.walk) * 0.021 * Math.min(1, v.speed / 0.25) * (1 - b.fly), b.peck, b.walk % 2, b.look, walking, morph(v.variant, b.seed), b.seed, v.banded ? 1 : 0, b.fly * Math.min(1, Math.max(0.25, b.pitch * 1.6)), v.x, v.y, v.z, b.yaw, b.pitch, b.bank, 0, 0], o);
+      a.set([b.fly, b.amp, b.flap % (Math.PI * 2), bob(b.walk) * 0.021 * Math.min(1, go / 0.25) * (1 - b.fly), b.peck, b.walk % 2, b.look, walking, morph(v.variant, b.seed), b.seed, v.banded ? 1 : 0, b.fly * Math.min(1, Math.max(0.25, b.pitch * 1.6)), v.x + b.ox, v.y, v.z + b.oz, b.yaw, b.pitch, b.bank, 0, 0], o);
     }
     this.meshes.forEach((im, lv) => { im.geometry.instanceCount = n[lv]; im.visible = n[lv] > 0; if (n[lv]) this.bufs[lv].needsUpdate = true; });
     if (this.frame % 240 === 0) for (const [id, b] of this.birds) if (this.frame - b.seen > 240) this.birds.delete(id);
   }
 
+  /** where a bird is drawn (tests) */
+  placeOf(v: AnimalView) { const b = this.birds.get(v.id); return { x: v.x + (b?.ox ?? 0), z: v.z + (b?.oz ?? 0), yaw: b?.yaw ?? v.yaw }; }
+
+  private near: AnimalView[] = [];
+  /** The sim lets birds of a flock cross; here they give each other room. Two that meet slide apart, and now and then one lunges and the other hops off. */
+  private spread(views: readonly AnimalView[], dt: number, cam: THREE.Vector3) {
+    const h = Math.min(dt, 0.1), L = this.near; L.length = 0; if (h <= 0) return;
+    for (const v of views) {
+      if (v.species !== 'pigeon' || Math.hypot(v.x - cam.x, v.y - cam.y, v.z - cam.z) > this.reach[1]) continue;
+      const b = this.birds.get(v.id); if (!b) continue; b.ax = b.ox; b.az = b.oz;
+      if (v.state === 'peck' || v.state === 'walk') L.push(v); else { b.ox = ease(b.ox, 0, 2, h); b.oz = ease(b.oz, 0, 2, h); b.row = 0; }
+    }
+    for (const v of L) { const b = this.birds.get(v.id)!; b.ox = ease(b.ox, 0, 0.25, h); b.oz = ease(b.oz, 0, 0.25, h); b.row = b.row > 0 ? Math.max(0, b.row - h) : Math.min(0, b.row + h); }
+    for (let pass = 0; pass < 3; pass++) for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const v = L[i], q = L[j], a = this.birds.get(v.id)!, b = this.birds.get(q.id)!; let dx = q.x + b.ox - v.x - a.ox, dz = q.z + b.oz - v.z - a.oz, d = Math.hypot(dx, dz); if (d > 0.5) continue;
+      if (d < 1e-3) { dx = Math.cos(a.seed * 6.28); dz = Math.sin(a.seed * 6.28); d = 1; dx *= 1e-3; dz *= 1e-3; d = 1e-3; }
+      const ux = dx / d, uz = dz / d, room = reachOf(a.yaw, ux, uz) + reachOf(b.yaw, ux, uz) + (a.row && b.row ? 0.12 : 0.02), gap = room - d; if (gap <= 0) continue;
+      if (!pass && !a.row && !b.row && gap > 0.02 && hash(v.id * 7.1 + q.id * 3.3 + this.frame) < h * 0.5) { a.row = 0.55; b.row = -0.55; }
+      // slide past on the same side, as people do, a little faster than they walk
+      const m = Math.min(gap, 0.6 * h) / 3, c = 0.82, s = 0.57, px = (ux * c - uz * s) * m, pz = (ux * s + uz * c) * m, wa = b.row < 0 ? 0.1 : a.row < 0 ? 0.9 : 0.5;
+      a.ox -= px * wa * 2; a.oz -= pz * wa * 2; b.ox += px * (1 - wa) * 2; b.oz += pz * (1 - wa) * 2;
+    }
+    for (const v of L) { const b = this.birds.get(v.id)!, r = Math.hypot(b.ox, b.oz); if (r > 0.6) { b.ox *= 0.6 / r; b.oz *= 0.6 / r; } b.side = ease(b.side, Math.hypot(b.ox - b.ax, b.oz - b.az) / h, 10, h); }
+  }
+
   private step(v: AnimalView, dt: number): Bird {
     let b = this.birds.get(v.id);
-    if (!b) { const seed = hash(v.id + 0.37); b = { seen: 0, fly: v.state === 'fly' ? 1 : 0, peck: 0, walk: seed * 9, flap: seed * 6, amp: 0, pitch: 0, bank: 0, look: 0, lookTo: 0, timer: seed, bout: 0, yaw: v.yaw, y: v.y, air: 0, seed }; this.birds.set(v.id, b); }
+    if (!b) { const seed = hash(v.id + 0.37); b = { seen: 0, fly: v.state === 'fly' ? 1 : 0, peck: 0, walk: seed * 9, flap: seed * 6, amp: 0, pitch: 0, bank: 0, look: 0, lookTo: 0, timer: seed, bout: 0, yaw: v.yaw, y: v.y, air: 0, seed, ox: 0, oz: 0, side: 0, row: 0, ax: 0, az: 0 }; this.birds.set(v.id, b); }
     b.seen = this.frame; const h = Math.min(dt, 0.1); if (h <= 0) return b;
     const flying = v.state === 'fly' && v.speed > 0.05, climb = (v.y - b.y) / h; b.y = v.y;
     const turn = wrap(v.yaw - b.yaw); b.yaw += turn * (1 - Math.exp(-(flying ? 9 : 12) * h));
@@ -75,7 +104,8 @@ export class Pigeons {
       return b;
     }
     b.air = 0; b.fly = ease(b.fly, 0, 7, h); b.amp = ease(b.amp, 0, 9, h); b.flap += h * 8 * Math.PI * 2 * b.fly; b.pitch = ease(b.pitch, 0, 7, h); b.bank = ease(b.bank, 0, 7, h);
-    if (v.speed > 0.04) { b.walk += (v.speed * h) / STEP_M; b.peck = ease(b.peck, 0, 16, h); b.look = ease(b.look, 0, 10, h); b.timer = 0.1; return b; }
+    if (b.row > 0) { b.peck = 0.75 * Math.sin(Math.min(1, (0.55 - b.row) / 0.5) * Math.PI); b.amp = 0.5; b.fly = Math.max(b.fly, 0.16); return b; } // a lunge: neck out, wings half up
+    const go = Math.max(v.speed, b.side); if (go > 0.06) { b.walk += (go * h) / STEP_M; b.peck = ease(b.peck, 0, 16, h); b.look = ease(b.look, 0, 10, h); b.timer = 0.1; return b; }
     // on the spot: bursts of two to five pecks, and quick looks round in between (perched birds only look)
     b.timer -= h;
     if (b.bout > 0) { // one peck: down in 0.09 s, up in 0.16 s
