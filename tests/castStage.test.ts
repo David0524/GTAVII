@@ -154,3 +154,9 @@ test('the next scene at the same spot: who stays takes his new pose, who is not 
 test('on a corner: a few steps down the block, on the player\'s side, not in the middle of those who wait for the light', () => {
   const d = { road: () => 0, ground: () => 0.15 }, p = sidewalkNear(d, 0, 0, 22, { x: 0, z: 90 })!; assert.ok(Math.abs(Math.hypot(p.x, p.z) - 22) < 0.01 && p.z > 21); assert.equal(sidewalkNear(d, 0, 0)!.x, 0);
 });
+
+test('somebody of the last scene is still on the corner: the next one is not put inside him (M6, Tina and Brannock)', async () => {
+  const r = rig(); Object.assign(r.player, { x: 8, z: 6 }); const go = r.s.stage([{ who: 'char.brannock' }], { x: 8, z: 0 }, null); await r.tick(); go();
+  r.s.stage([{ who: 'char.tina' }], { x: 8, z: 0 }, null); for (let i = 0; i < 4 && !r.bodies.has('char.tina'); i++) await r.tick(1);
+  const t = r.bodies.get('char.tina')!.o.position; for (const w of ['char.brannock']) { const q = r.bodies.get(w)!.o.position; assert.ok(Math.hypot(t.x - q.x, t.z - q.z) > 0.6, `${w} ${Math.hypot(t.x - q.x, t.z - q.z).toFixed(2)} m`); }
+});
