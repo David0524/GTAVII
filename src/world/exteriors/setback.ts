@@ -21,9 +21,11 @@ export interface SetbackStyle {
 }
 
 const on = (b: V3, c: V3): V3 => [c[0] / b[0], c[1] / b[1], c[2] / b[2]];
-const BRICK_MEAN: V3 = [0.199, 0.0862, 0.0513];
+/** the brick set as drawn, clean: its texture's mean times the material's own tint (materials.ts) */
+const BRICK_MEAN: V3 = [0.37, 0.2146, 0.1344];
 /** sooted brick as drawn reflectance, 15 to 30%: red, plum-brown, tan, liver gray, orange-buff */
 const REDS: V3[] = [[0.23, 0.115, 0.078], [0.19, 0.125, 0.1], [0.27, 0.19, 0.135], [0.2, 0.165, 0.14], [0.29, 0.175, 0.105]];
+export const brickTint = (i: number): V3 => on(BRICK_MEAN, REDS[i % REDS.length]);
 const BUFFS: V3[] = [[0.63, 0.61, 0.5], [0.52, 0.46, 0.36], [0.72, 0.69, 0.57], [0.56, 0.54, 0.5]];
 const ENAMEL: V3[] = [[1, 1, 1], [0.7, 0.6, 0.62], [1.25, 0.95, 0.55], [0.8, 0.95, 1.35], [1.5, 0.7, 0.55]];
 
@@ -37,7 +39,7 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
   const buff = style.wall ? style.wall === 'terracotta_buff' : brick >= 5, WALL: MatKey = style.wall ?? (buff ? 'terracotta_buff' : 'brick'), STONE: MatKey = 'limestone_smooth';
   const st = 0.55 + rnd() * 0.42, warm = rnd() * 0.16, tint: BuildingSpec['tint'] = { limestone_smooth: [st, st * (1 - warm * 0.6), st * (1.02 - warm * 1.6)], // gray, cream or tan stone
     shopfront: ENAMEL[Math.floor(rnd() * ENAMEL.length)], paint: ([[0.2, 0.21, 0.215], [0.07, 0.11, 0.085], [0.13, 0.085, 0.06]] as V3[])[Math.floor(rnd() * 3)] };
-  if (buff) tint.terracotta_buff = BUFFS[(brick - 5 + BUFFS.length) % BUFFS.length]; else tint.brick = on(BRICK_MEAN, REDS[brick % REDS.length]);
+  if (buff) tint.terracotta_buff = BUFFS[(brick - 5 + BUFFS.length) % BUFFS.length]; else tint.brick = brickTint(brick);
   Object.assign(tint, style.tint);
 
   const shopH = style.shopH ?? 5.0 + rnd() * 0.7, sto = 3.6 + rnd() * 0.25, bay = style.bay ?? [3.7, 3.5, 4.1, 3.9, 2.5][manner] + (rnd() - 0.5) * 0.4, base = style.baseFloors ?? 1 + Math.floor(rnd() * 3), CROWN = 1.1;
