@@ -8,6 +8,7 @@ import { brickTint, setbackSpecs, type SetbackStyle } from '../setback';
 import { GARMENT_FRONTS } from './fronts';
 import { GARMENT_SETBACKS } from './setbacks';
 import { GARMENT_ROWS } from './rows';
+import { ARDEN, roofThings } from './arden';
 import { papered, signs, type Blade, type FloorSign, type TradeWall } from './signs';
 
 /** what a building's own pictures or records say; everything else is seeded */
@@ -15,6 +16,7 @@ const STYLE: Record<number, SetbackStyle> = {
   // the Garment Center Capitol, 1921: one design on both sides of W 37th, plain buff brick on a tall stone base
   1896: { wall: 'terracotta_buff', manner: 2, baseFloors: 4, bay: 4.0 }, 1190: { wall: 'terracotta_buff', manner: 2, baseFloors: 4, bay: 4.0 },
   2634: { wall: 'brick', manner: 0, baseFloors: 4, brick: 4 }, 2840: { wall: 'brick', manner: 0, brick: 2 },
+  1296: { shopH: 5.4, sto: 3.95 }, // its low roof at exactly 18 m: the player lands on it
   // neighbors on the avenue, set apart by brick and window rhythm
   2185: { wall: 'brick', manner: 1, brick: 0, bay: 4.4 }, 2764: { wall: 'brick', manner: 0, brick: 3, bay: 3.6 }, 276: { wall: 'brick', manner: 3, brick: 1 }, 2359: { wall: 'terracotta_buff', manner: 4, bay: 2.6 }, 931: { wall: 'brick', manner: 2, brick: 4, bay: 3.4 }, 2017: { wall: 'terracotta_buff', manner: 1, bay: 4.8 },
 };
@@ -41,7 +43,8 @@ const WALLS: { id: number; near: [number, number]; y: number; w: number; h: numb
 ];
 /** street doors of the story rooms, where interiors built them (1f8221b0): building -> [x, z, width]. They win over the index's shop doors in their way */
 export const STORY_DOORS: Record<number, [number, number, number][]> = { 294: [[-760.58, -1140.92, 1.6]], 2842: [[-708.9, -1159.29, 1.6], [-714.1, -1159.29, 0.95]], 1896: [[-671.9, -1080.74, 1.6]],
-  3131: [[-865.72, -1174.03, 1.6]], 2180: [[-911.84, -1237.6, 1.6]], 2730: [[-912.04, -1297.78, 1.6]] };
+  3131: [[-865.72, -1174.03, 1.6]], 2180: [[-911.84, -1237.6, 1.6]], 2730: [[-912.04, -1297.78, 1.6]],
+  1296: [[-936.9, -1297.79, 1]] /* the stairs down from the chase's roof */ };
 /** No. 221 W 37th: the closed beauty shop, 5 m wide beside the hotel stair. Papered over until the lease, no name on it */
 const BEAUTY = { id: 2842, shop: [-711.4, -706.4] as const };
 function withStory(f0: RowFront): RowFront {
@@ -101,12 +104,14 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
 }
 /** built so far (streets in ./rows.ts); the rest stays engine's shell until its board is judged */
 const READY = /^g_(sev|ei|w37._78)/;
+/** single houses out of runs not built yet: the low roof of the chase behind the Arden */
+const ALSO = new Set([1296]);
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = {}, AREA_GROUPS: Record<string, string[]> = {};
 for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
-  if (!READY.test(run)) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
-  for (const id of ids) {
+  const list = READY.test(run) ? ids : ids.filter((id) => ALSO.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
+  for (const id of list) {
     const f0 = GARMENT_FRONTS.find((q) => q.id === id), f = f0 && withStory(f0), s = GARMENT_SETBACKS.find((q) => q.id === id);
-    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); if (g) r.specs.push(g); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
+    if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); if (g) r.specs.push(g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
     else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; dress(r.spec, row.length);
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
         const q = r.spec.faces[0], s0 = Math.abs(BEAUTY.shop[1] - q.a[0]), s1 = Math.abs(BEAUTY.shop[0] - q.a[0]), L = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]);
@@ -116,3 +121,5 @@ for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
   }
   if (row.length) AREA_GROUPS[run] = row;
 }
+for (const p of ARDEN) AREA_BUILDINGS[p.id] = p;
+AREA_GROUPS.g_arden_wing = ARDEN.map((p) => p.id);

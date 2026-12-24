@@ -2,7 +2,7 @@
  *  src/world/exteriors/setback.ts.   npx tsx tools/exteriors/garment_rows.ts -> src/world/exteriors/garment/setbacks.ts */
 import fs from 'node:fs'; import { readChunk } from '../../src/shared/chunkFormat';
 type P = [number, number]; interface Part { bottom: number; top: number; ring: P[] }
-const M = JSON.parse(fs.readFileSync('docs/exteriors/garment_massing.json', 'utf8')) as { buildings: { building: number; was: number; address: string; parts: Part[] }[] };
+const M = JSON.parse(fs.readFileSync('docs/exteriors/garment_massing.json', 'utf8')) as { buildings: { building: number; was: number; address: string; built?: string; parts: Part[] }[] };
 const dir = 'public/data/chunks/', D = fs.readdirSync(dir).filter((f) => /^-?\d+_-?\d+\.bin$/.test(f)).map((f) => { const u = fs.readFileSync(dir + f); return readChunk(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer); }).filter((d) => d.i >= -7 && d.i <= -1 && d.j >= -8 && d.j <= -4);
 const W = (d: { i: number; j: number }, r: ArrayLike<number>) => Array.from(r, (v, i) => v + ((i % 2 ? d.j : d.i) + 0.5) * 200);
 const hit = (p: number[], x: number, z: number) => { let c = false; for (let i = 0, j = p.length / 2 - 1; i < p.length / 2; j = i++) { const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
@@ -14,6 +14,7 @@ const roof = (x: number, z: number, not: number) => { let h = 0; for (const b of
 const road = (x: number, z: number) => G.some((g) => within(g, x, z)), r2 = (v: number) => +v.toFixed(2);
 const lines: string[] = []; let count = [0, 0, 0];
 for (const m of M.buildings) {
+  if (m.built) continue; // (its own file draws it; the others still see its outline and height)
   const parts = m.parts.map((p) => { const o = p.ring.slice(0, -1), a = o.reduce((s, v, i) => { const q = o[(i + 1) % o.length]; return s + v[0] * q[1] - q[0] * v[1]; }, 0); let q = a > 0 ? [...o].reverse() : o;
     for (let i = 0; q.length > 3 && i < q.length; ) { const u = q[(i + q.length - 1) % q.length], v = q[i], w = q[(i + 1) % q.length], L = Math.hypot(w[0] - u[0], w[1] - u[1]); if (L > 0.01 && Math.abs((v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0])) / L < 0.12) { q = q.filter((_, j) => j !== i); i = 0; } else i++; } // corners that turn nothing
     return { ...p, o: q }; }); // so that n = (-tz, tx) points out

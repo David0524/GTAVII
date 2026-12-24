@@ -18,6 +18,8 @@ export interface SetbackStyle {
   /** 0 paired sashes between unbroken piers, 1 broad loft windows, 2 paired and flat, 3 paired over an arcaded base, 4 narrow single windows */
   manner?: 0 | 1 | 2 | 3 | 4;
   bay?: number; shopH?: number; baseFloors?: number;
+  /** storey height, where a roof must lie at an exact level (a roof the player walks on) */
+  sto?: number;
   /** which of the brick tones (brickTint) */
   brick?: number;
 }
@@ -45,7 +47,7 @@ export function setbackSpecs(d: SetbackData, front: RowFront | undefined, style:
   if (buff) tint.terracotta_buff = BUFFS[brick % BUFFS.length]; else tint.brick = brickTint(brick);
   Object.assign(tint, style.tint);
 
-  const shopH = style.shopH ?? 5.0 + rnd() * 0.7, sto = 3.6 + rnd() * 0.25, bay = style.bay ?? [3.7, 3.5, 4.1, 3.9, 2.5][manner] + (rnd() - 0.5) * 0.4, base = style.baseFloors ?? 1 + Math.floor(rnd() * 3), CROWN = 1.1;
+  const shopH = style.shopH ?? 5.0 + rnd() * 0.7, sto = style.sto ?? 3.6 + rnd() * 0.25, bay = style.bay ?? [3.7, 3.5, 4.1, 3.9, 2.5][manner] + (rnd() - 0.5) * 0.4, base = style.baseFloors ?? 1 + Math.floor(rnd() * 3), CROWN = 1.1;
   /** the storey line nearest a measured height (never under the third) */
   const n = (y: number) => Math.max(3, Math.round((y - CROWN - shopH) / sto)), line = (k: number) => shopH + k * sto, roofAt = (y: number) => line(n(y)) + CROWN;
   /** a wall's foot: a terrace of this building snaps with it; a neighbor's roof takes the storey line below */
