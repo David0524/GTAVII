@@ -248,6 +248,13 @@ export class Interiors {
    * direction toward it, at this hour and power. False outside every loaded room and where a cell has no probes; `out` is then left alone.
    * No memory and no allocation: easing, and snapping on a cut, are the caller's.
    */
+  /** The room a world point is in, as a box in its own frame, and its light at local points (the crowd reads whole rooms: characters/render/roomVolume.ts). Null outdoors. */
+  roomRound(x: number, y: number, z: number): { key: string; box: CellOut['box']; inv: THREE.Matrix4; light(x: number, y: number, z: number, out: PersonLight): void } | null {
+    const p = this.tmpLit; let bL: Live | null = null, bC = -1, bs = Infinity;
+    for (const L of this.live.values()) { p.set(x, y, z).applyMatrix4(L.inv); const hit = pickCell(L.built.cells, [p.x, p.y, p.z]); if (hit && hit.score < bs) { const i = L.built.cells.indexOf(hit.cell as CellOut); if (L.built.cells[i]?.irradiance) { bL = L; bC = i; bs = hit.score; } } }
+    if (!bL) return null; const L = bL, c = L.built.cells[bC], look = L.cells[bC].opaque.userData.interior as InteriorLook;
+    return { key: `${L.id}/${bC}`, box: c.box, inv: L.inv, light: (a, b, d, out) => { lightInVolume(c.irradiance!, a, b, d, look, out); softLimit(out); const k = roomLevel.value * viewAdapt.value; for (const q of [out.fillUp, out.fillDown, out.key]) for (let i = 0; i < 3; i++) q[i] *= k; } };
+  }
   lightAt(x: number, y: number, z: number, out: PersonLight): boolean {
     const p = this.tmpLit; let bL: Live | null = null, bC = -1, bs = Infinity;
     for (const L of this.live.values()) { p.set(x, y, z).applyMatrix4(L.inv); const hit = pickCell(L.built.cells, [p.x, p.y, p.z]); if (hit && hit.score < bs) { const i = L.built.cells.indexOf(hit.cell as CellOut); if (L.built.cells[i]?.irradiance) { bL = L; bC = i; bs = hit.score; } } }

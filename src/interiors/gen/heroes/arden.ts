@@ -193,7 +193,7 @@ export function genArden(c: GenCtx) {
     }
   }
   // the way everybody walks (door to the bar, along the stools, back to the stair door), and what was spilled at the bar
-  if (!k.low) { wornLane(k, u.door.t, WALL_T + 0.6, barX + 1.35, bz0 + 1.6, 0.9, 0.002); wornLane(k, barX + 1.3, bz0 + 0.3, barX + 1.3, bz1 + 0.9, 0.95, 0.002); wornLane(k, barX + 1.5, bz1 + 0.4, L.x0 + 0.4, zl - 0.5, 0.8, 0.002);
+  if (!k.low) { wornLane(k, u.door.t, WALL_T + 0.6, barX + 1.35, bz0 + 1.6, 0.9, 0.002, [0.34, 0.27, 0.22]); wornLane(k, barX + 1.3, bz0 + 0.3, barX + 1.3, bz1 + 0.9, 0.95, 0.002, [0.34, 0.27, 0.22]); wornLane(k, barX + 1.5, bz1 + 0.4, L.x0 + 0.4, zl - 0.5, 0.8, 0.002, [0.34, 0.27, 0.22]);
     for (const [px, pz, R] of [[barX + 0.92, bz0 + 1.75, 0.13], [barX + 1.02, bz1 - 0.9, 0.17]]) k.quad([px - R, 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] }); }
   // a wooden bead down the back corners (daylight leaked through the seam), and two shaded bracket lamps either side of the jukebox
   for (const cx of [u.w - PARTY - 0.012, x0 + 0.012]) k.box(cx - 0.014, 0, zl - 0.026, cx + 0.014, H, zl + 0.004, tint(M.woodDark, '#2a170e'), { occlude: false });
