@@ -1,0 +1,562 @@
+[
+ {
+  "lot": {
+   "1974": "1-811-1",
+   "today": "1-811-1"
+  },
+  "gameId": 2017,
+  "address": "463-467 Seventh Avenue, corner of W 35th",
+  "name": "Arsenal Building",
+  "built": "1925 (Penn Station area survey and 6tocelebrate)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 22,
+  "footprint": null,
+  "use": "Garment lofts and showrooms over shops",
+  "front": {
+   "seventhAvenue": "Four-story base clad in ornamented terracotta with tall arched openings at the street; plain brick shaft with a regular grid of single windows; a deep corbelled arcade band; set-back top floors with cornices.",
+   "west35th": "Same design, longer."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709768f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709768f-a",
+    "date": "1926",
+    "shows": "Seventh Avenue east side north from 35th",
+    "rights": "NYPL; study only, rights not checked"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709765f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709765f-a",
+    "date": "1929",
+    "shows": "The corner from above",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental study: 22-story loft by Buchman & Kahn, brick and terracotta, four-story base, projecting cornice; storefronts and entrance altered",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "ch. 8"
+   },
+   {
+    "what": "6 to Celebrate, Arsenal Building (Buchman and Kahn, 1925, 22 stories)",
+    "link": "https://6tocelebrate.org/site/arsenal-building/",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The 1926 photo's count is 21 or 22",
+   "One web listing gives 21 stories and 1924",
+   "Tenants in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 23 floors with setbacks and a corbel cornice; real 22. The game's shaft is buff terracotta where sources say brick, and its stone base is 3 floors, not 4.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-811-9",
+   "today": "1-811-9"
+  },
+  "gameId": null,
+  "address": "155 West 35th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "1 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Employment agency",
+  "front": {
+   "west35th": "A slot about 2.5 m wide: a glazed door with stacked black sign boards above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: Top Job Personnel, Eveready Helpers (employment agencies).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height of what stood here; only the door and signs show"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The game has nothing in this narrow gap between the Arsenal Building and 147.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-10",
+   "today": "1-811-10"
+  },
+  "gameId": 1858,
+  "address": "147-153 West 35th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "18 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west35th": "Loft with a stone base of wide openings and piers, cornice over the third floor, brick above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: coffee shop sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 17 floors, stone base and brick. City says 18.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-16",
+   "today": "1-811-16"
+  },
+  "gameId": 1543,
+  "address": "131-139 West 35th Street",
+  "name": null,
+  "built": "1913 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "13 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west35th": "Tall pale upper front with upright piers and setbacks; the lower floors are lost in shadow."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The photo shows only the upper part. The game draws 15 floors; the city says 13.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-47",
+   "today": "1-811-47"
+  },
+  "gameId": 1128,
+  "address": "124-126 West 36th Street",
+  "name": null,
+  "built": "1922 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Lofts over shops and a gallery",
+  "front": {
+   "west36th": "Pale masonry, two wide bays of grouped windows on each of six floors over the shop. No fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: canopy and an upright gallery sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 6 floors of dark brick with 5 bays and a fire escape. Real: 7 floors, pale, 2 wide bays, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-49",
+   "today": "1-811-49"
+  },
+  "gameId": 2116,
+  "address": "128-130 West 36th Street",
+  "name": null,
+  "built": "1927 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shops and offices",
+  "front": {
+   "west36th": "Modern panelled front: three bays of windows with pale spandrel panels between dark upright strips, a sloping top edge."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: dark canopy, a tall upright sign next door.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 49",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the panel front was there in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 3 floors of buff terracotta. Real: 4 floors with a panelled modern front.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-811-51",
+   "today": "1-811-51"
+  },
+  "gameId": 1349,
+  "address": "132-138 West 36th Street",
+  "name": null,
+  "built": "1922 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west36th": "Two-story pale base with large windows, brick shaft in even bays."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 51",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 12 floors of brick on a pale base. City says 12.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-55",
+   "today": "1-811-55"
+  },
+  "gameId": 2927,
+  "address": "140 West 36th Street",
+  "name": null,
+  "built": "1923 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "5 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west36th": "Dark brick with three bays of paired windows and pale sills, a cornice at the top; the street floors are hidden."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height: check another source; the photo seems taller than the record"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The photo appears to show more floors than the city's 5 and the game's 4, but may include a neighbor.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-56",
+   "today": "1-811-56"
+  },
+  "gameId": 2426,
+  "address": "142-148 West 36th Street",
+  "name": null,
+  "built": "1922 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west36th": "Tall loft with large windows at the base and setbacks above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 56",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 16 floors; city says 16. Photo too dark for detail.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-60",
+   "today": "1-811-60"
+  },
+  "gameId": 2331,
+  "address": "150 West 36th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Lofts over a restaurant",
+  "front": {
+   "west36th": "Dark metal and glass front: four floors of wide windows with thin spandrels in a narrow brick frame, a painted sign board over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: restaurant signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 60",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether this front dates from before 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Five floors in both, but the game draws painted brick with 2 small windows a floor. Real: windows the full width.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-62",
+   "today": "1-811-62"
+  },
+  "gameId": 2547,
+  "address": "152-156 West 36th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 8,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "west36th": "Pale stone or cream masonry: two-story base with a cornice, then pairs and threes of windows in three bays to the top.",
+   "note": "Seven or eight floors can be counted; the city record says 8."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Eight floors in both; the game draws buff terracotta in 4 bays. Real: 3 bays on a two-story stone base.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-811-68",
+   "today": "1-811-7501"
+  },
+  "gameId": 276,
+  "address": "469-479 Seventh Avenue, corner of W 36th",
+  "name": null,
+  "built": "1921 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "seventhAvenue": "Three-story pale stone base with wide windows, dark brick shaft with groups of three windows, cornice at the top.",
+   "west36th": "Same design."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709768f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709768f-a",
+    "date": "1926",
+    "shows": "Beyond the Arsenal Building",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Old lot number 68 is taken from the photo caption, 469-79 Seventh"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game: tall brick loft on a pale base, 18 floors with its setbacks; city says 16, and the photo shows about that many.",
+  "grade": null,
+  "visibility": 0.102
+ },
+ {
+  "lot": {
+   "1974": "1-811-21",
+   "today": "1-811-7502"
+  },
+  "gameId": 754,
+  "address": "1333-1349 Broadway, W 35th to W 36th",
+  "name": null,
+  "built": "1915 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts and offices over shops",
+  "front": {
+   "broadway": "Wedge-shaped front: three-story white base with a colonnade at the second floor and two white bands, red-brown brick above with windows in even rows, a rounded corner, a cornice band near the top.",
+   "west35th": "Same design."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: white shop fronts and signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00811/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 811 lot 21",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Old lot number 21 is from the photo caption, 1333-49 Broadway"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 11 floors, two of stone, gray-toned brick. Real: about 12, a three-story white base and red-brown brick.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

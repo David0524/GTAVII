@@ -1,0 +1,605 @@
+[
+ {
+  "lot": {
+   "1974": "1-812-1",
+   "today": "1-812-7501"
+  },
+  "gameId": 309,
+  "address": "481-489 Seventh Avenue, corner of W 36th",
+  "name": null,
+  "built": "1906 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "17 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "seventhAvenue": "Rusticated stone base of about three floors, brick shaft with groups of three windows, a stone-colored terracotta top of about four floors with piers, a heavy projecting cornice.",
+   "west36th": "Same design, long side."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709772f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709772f-a",
+    "date": "1926",
+    "shows": "Seventh Avenue east side north from 36th",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Old lot number 1 is from the photo caption, 481-89 Seventh"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 13 floors of brick. The 1926 photo shows about 16 or 17 (city 17), with a pale terracotta top and a deep cornice.",
+  "grade": 2,
+  "visibility": 0.14
+ },
+ {
+  "lot": {
+   "1974": "1-812-6",
+   "today": "1-812-6"
+  },
+  "gameId": 2764,
+  "address": "491-495 Seventh Avenue, corner of W 37th",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "25 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts over shops and a restaurant",
+  "front": {
+   "seventhAvenue": "Three-story stone base with an arched doorway and two floors of wide windows, cornice, then brick in narrow piers with a tight grid of windows; setbacks high up."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: restaurant signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 6",
+    "date": "1983-88",
+    "shows": "Lower floors and shaft; top cut off",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709772f-a",
+    "archive": "New York Public Library, shown by OldNYC",
+    "callNumber": "709772f-a",
+    "date": "1926",
+    "shows": "The tall tower beyond the corner building; identified by position",
+    "rights": "NYPL; study only, rights not checked"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: tall brick tower with setbacks on a pale base, 24 floors; city says 25.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-812-12",
+   "today": "1-812-12"
+  },
+  "gameId": 2839,
+  "address": "153 West 36th Street",
+  "name": null,
+  "built": "1917 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Restaurant, floors above",
+  "front": {
+   "west36th": "Narrow pale front with a full-width strip window on each of four floors, small cornice; a dark sign band and canopy below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: restaurant 'Damon's' (name partly read), red upright sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 4 floors of brick with a fire escape. Real: 5 floors of strip windows, no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-13",
+   "today": "1-812-13"
+  },
+  "gameId": "1938, 3148",
+  "address": "149-151 West 36th Street",
+  "name": null,
+  "built": "1909 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; no photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Whether the lot held one building or two in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No 1980s photo for lot 13. The game splits the lot into a 3-floor front and a 12-floor front; the city gives one building of 13.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-812-16",
+   "today": "1-812-16"
+  },
+  "gameId": 2729,
+  "address": "141-147 West 36th Street",
+  "name": "Herald Square Building",
+  "built": "1911-12 (Landmarks report LP-2688; city record says 1911)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 22,
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west36th": "Tall loft with thin upright piers running up the whole shaft, stone lower floors.",
+   "note": "22 stories is from the Landmarks report, not counted in the photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Fashion Tower, LP-2688, 2025",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2688.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Base design: the photo is dark"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game: 21 floors; the Landmarks report gives 22.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-19",
+   "today": "1-812-19"
+  },
+  "gameId": 868,
+  "address": "135-139 West 36th Street",
+  "name": "Fashion Tower",
+  "built": "1925-26 (Landmarks report: completed February 1926)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 20,
+  "footprint": null,
+  "use": "Store, showrooms, offices and garment lofts",
+  "front": {
+   "west36th": "Three-story sandstone base: arched lobby and freight entrances beside one wide storefront, five wide windows on the third floor. Fourth floor a round-arched arcade of ten openings. Floors 5 and 6 under five double-height arches. Patterned tan brick piers from 7 to 20 with dark terracotta spandrels. Shallow setbacks at 17, 18 and 19, terracotta urns at the top, three brick roof pavilions."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The lobby entrance, storefront, freight doors and windows are later replacements (Landmarks report); the report does not date them.",
+  "photos": [
+   {
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2688.pdf",
+    "archive": "Landmarks report (includes a Municipal Archives view of about 1940 and views of 2025)",
+    "callNumber": "LP-2688",
+    "date": "about 1940 and 2025",
+    "shows": "Whole front",
+    "rights": "City document; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmarks Preservation Commission, Fashion Tower, LP-2688, 2025",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2688.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "The 1980s tax photo for lot 19 shows a low front with a balustrade behind a truck, which does not match the Landmarks description; it was not used",
+   "Ground floor tenant in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game: 19 floors of buff terracotta on a 3-floor stone base. Real: 20 floors, the arcade and tall arches at floors 4 to 6, brick piers with dark spandrels.",
+  "grade": 2,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-812-22",
+   "today": "1-812-22"
+  },
+  "gameId": 1244,
+  "address": "1353-1365 Broadway (game: 1359), W 36th to W 37th",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "21 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts and offices over shops",
+  "front": {
+   "broadway": "Stone base of three or four floors with tall pilasters at the chamfered corner and a cornice over the shops; brick shaft with close upright piers; ornamented stone near the top of the lower section.",
+   "west36th": "Same design."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: white shop sign band at the corner.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 22",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: tall brick building on a 4-floor stone base with setbacks, 22 floors; city says 21.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-56",
+   "today": "1-812-56"
+  },
+  "gameId": 2142,
+  "address": "1367-1369 Broadway, corner of W 37th",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "broadway": "Tan or gray masonry, wide windows in a plain grid of piers on five floors over the shops, flat parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 56",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws 5 floors of painted brick. Real: 6 floors with wide grouped windows.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-62",
+   "today": "1-812-62"
+  },
+  "gameId": 2231,
+  "address": "126-128 West 37th Street",
+  "name": "Church of the Holy Innocents",
+  "built": "1869-70, Patrick C. Keely (Wikipedia; city record says 1920, wrong)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Church",
+  "front": {
+   "west37th": "Gothic Revival stone church: arched doors, a row of small arches, a large rose window and a steep gable with pinnacles. (2 stories is the city's figure for a church; the gable stands about as high as 7 floors.)"
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: flags over the door.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0062.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 62",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Holy Innocents Church (New York City)",
+    "link": "https://en.wikipedia.org/wiki/Holy_Innocents_Church_(New_York_City)",
+    "page": null
+   },
+   {
+    "what": "Landmarks Preservation Commission, Fashion Tower, LP-2688, 2025",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/2688.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The game draws a 6-floor brick house with a fire escape where the Church of the Holy Innocents stands.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-161",
+   "today": "1-812-161"
+  },
+  "gameId": 2543,
+  "address": "128 West 37th Street, house west of the church",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Church house or rectory (inferred from position)",
+  "front": {
+   "west37th": "Dark stone ground floor with a window and an arched door; three floors of pale painted front above with three windows each."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0161.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 161",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether it is the church's rectory"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Four floors in both; the game draws one bay, real three windows a floor on a darker stone ground floor.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-162",
+   "today": "1-812-162"
+  },
+  "gameId": 1161,
+  "address": "130 West 37th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 (city tax record; no photo)",
+  "footprint": null,
+  "use": "Not known",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "City record shows an alteration in 2004.",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Front in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No 1980s photo. The game draws 4 floors with a fire escape.",
+  "grade": null,
+  "visibility": null
+ },
+ {
+  "lot": {
+   "1974": "1-812-63",
+   "today": "1-812-63"
+  },
+  "gameId": 1331,
+  "address": "134-142 West 37th Street",
+  "name": null,
+  "built": "1914 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west37th": "Wide tall loft: stone base, brick above with a close grid of windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 13 floors; city says 12.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-68",
+   "today": "1-812-68"
+  },
+  "gameId": 2748,
+  "address": "144-146 West 37th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west37th": "Dark banded (rusticated) masonry, three bays of double-hung windows on each floor, a cornice with a small center crest over the second floor and another below the top floor. No fire escape seen."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: a truck hides the street floor.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Six floors in both; the game draws 2 bays of plain brick and a fire escape. Real: 3 bays, banded masonry.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-69",
+   "today": "1-812-69"
+  },
+  "gameId": 2137,
+  "address": "148-156 West 37th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "14 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "west37th": "Stone lower floors, brick shaft with regular windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00812/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 812 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game: 13 floors; city says 14. Photo dark.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-812-167",
+   "today": "1-812-167"
+  },
+  "gameId": null,
+  "address": "West 37th Street, unnumbered city lot 167",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Not known",
+  "front": {},
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What this lot is"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "A vacant-land lot record with no address, position among 134 to 144; no photo, nothing found about 1974.",
+  "grade": null,
+  "visibility": null
+ }
+]

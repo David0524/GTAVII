@@ -18,15 +18,17 @@ Confidence: A photo within five years of 1974; B photos before and after agree; 
 | [781](781.md) | Seventh to Eighth Avenue, W 31st to W 33rd: whole block | 2 | 0 | 1 | 1 | 0 | 0 | 2 | 0 |
 | [783](783.md) | Seventh to Eighth Avenue, W 33rd to W 34th: whole block, one corner in part | 3 | 0 | 0 | 3 | 0 | 0 | 2 | 0 |
 | [784](784.md) | Seventh to Eighth Avenue, W 34th to W 35th: whole block, a few lots open | 23 | 2 | 2 | 18 | 0 | 1 | 16 | 0 |
-| [785](785.md) | Seventh to Eighth Avenue, W 35th to W 36th: whole block | 18 | 0 | 4 | 14 | 0 | 0 | 6 | 0 |
+| [785](785.md) | Seventh to Eighth Avenue, W 35th to W 36th: whole block | 18 | 0 | 3 | 15 | 0 | 0 | 6 | 0 |
 | [786](786.md) | Seventh to Eighth Avenue, W 36th to W 37th: whole block | 16 | 2 | 0 | 14 | 0 | 0 | 6 | 0 |
 | [808](808.md) | Sixth to Seventh Avenue, W 32nd to W 33rd: the hotel | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
 | [809](809.md) | Sixth to Seventh Avenue, W 33rd to W 34th: Seventh, W 34th, part of W 33rd | 20 | 0 | 1 | 19 | 0 | 0 | 18 | 0 |
 | [810](810.md) | Broadway to Seventh Avenue, W 34th to W 35th: Seventh Avenue side | 2 | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
-| **All** | | **198** | 5 | 49 | 139 | 4 | 1 | 139 | 0 |
+| [811](811.md) | Broadway to Seventh Avenue, W 35th to W 36th: whole block west of Broadway | 13 | 0 | 2 | 11 | 0 | 0 | 7 | 0 |
+| [812](812.md) | Broadway to Seventh Avenue, W 36th to W 37th: whole block west of Broadway | 15 | 0 | 3 | 9 | 2 | 1 | 7 | 0 |
+| **All** | | **226** | 5 | 53 | 160 | 6 | 2 | 153 | 0 |
 
 ## Checked by the lead
 
 Blocks 755, 758, 761, 781, 783, 784, 808, 809 and 810: written by the lead from the pictures.
-Blocks 736, 737, 759, 760, 762, 763, 785 and 786: collected by helpers; the lead compared 50 of 134 records with the photos, all avenue corners included. The facts held in all; six verdicts were made stricter (wrong wall material is grade 2, not ok) and one color was withdrawn as not proven.
+Blocks 736, 737, 759, 760, 762, 763, 785, 786, 811 and 812: collected by helpers; the lead compared 60 of 162 records with the photos, all avenue corners included. The facts held in all but one (206-240 W 36th); seven verdicts were made stricter (wrong wall material is grade 2, not ok) and one color, one story count and one B were withdrawn as not proven.
 Random check of ten C records against the photos, 2026-12-24: nine held; one (458 Seventh Avenue) had four stories from the tax record where the photo shows two. All other story counts on W 34th were then checked again.

@@ -592,12 +592,11 @@
   "built": "1924 (SKYDB database, not checked)",
   "demolished": null,
   "heightM": null,
-  "storeys": 12,
+  "storeys": "tall, not countable in the photo (12 in an online building list, not checked)",
   "footprint": null,
   "use": "Telephone company building",
   "front": {
-   "west36th": "One large building across the whole frontage: tall pale or buff masonry loft-like front with regular grouped windows and setbacks (1922 view); in the 1980s photo it is in deep shade.",
-   "note": "12 stories is from the SKYDB database, not counted in a photo."
+   "west36th": "One tall building across the whole frontage, dark in the 1980s photo: brick-like wall, windows in even rows of two high up, a step back at the top, a high plain lower part."
   },
   "sides": null,
   "shops1974": [],
@@ -616,7 +615,7 @@
     "archive": "New York Public Library, shown by OldNYC",
     "callNumber": "712347f",
     "date": "1922",
-    "shows": "West 36th south side; caption names part of the Telephone Company building",
+    "shows": "West 36th south side; caption names part of the Telephone Company building. Which part of the view is this building is not certain; not used for the front.",
     "rights": "NYPL; study only, rights not checked"
    }
   ],
@@ -627,15 +626,16 @@
     "page": null
    }
   ],
-  "confidence": "B",
+  "confidence": "C",
   "openQuestions": [
    "Exact story count, width and wall color",
    "The 1922 photo is small; which part of the view is the telephone building is not certain"
   ],
   "verdict": "wrong building",
-  "verdictWhy": "The game draws five small houses of 2 to 9 stories here. One large telephone building of about 12 stories stood on the lot.",
+  "verdictWhy": "The game draws five small houses of 2 to 9 stories here. The 1980s photo shows one tall building over the whole lot, the telephone company's.",
   "grade": 1,
-  "visibility": 0.019
+  "visibility": 0.019,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
  },
  {
   "lot": {
