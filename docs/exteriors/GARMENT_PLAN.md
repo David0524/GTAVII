@@ -65,11 +65,11 @@ and the city's landmark reports would not download, so I will check each named b
 - **First chat:** a heading for `garment/` in `areas.ts`, and the setback patch taken when it comes. **Engine:** `exteriors_heroes.patch`, then the outlines.
 - **Narrative:** about 60 names. **Interiors:** which doors open, and the two story questions above. **Sim:** I send loading bays once W 37th is laid out.
 
-## Where it stands, December 24, 12:20 UTC
+## Where it stands, December 24, 17:15 UTC
 
-- Built: every street from W 35th to W 40th between Sixth and Ninth, both sides of Seventh, Eighth, Ninth and Sixth. Board 3 (`shots/exteriors/garment/board3.jpg`) was taken before Broadway, Sixth and the blocks between them went in.
-- Still the old shell: the towers at 1411 and 1407 Broadway, the Navarre tower's upper parts (512 Seventh), the savings bank (2277), and the stepped towers on Broadway and Sixth that the map cuts into slices (ids over 4300).
-- Weight at High: the board's noon views measure 140k to 295k front triangles. With `docs/patches/fronts_facing_away.patch` in the loader and each side of a building in its own group, the estimate for 640 eye points in the area is at most 276k. Ultra has not been measured.
+- Built: every visible building from W 35th to W 40th, both sides of Sixth to both sides of Ninth, the nine towers included. Exteriors 4 has 601, 611, 612 and 613 Eighth Avenue. Board 4: `shots/exteriors/garment/board4.jpg`.
+- Weight at High on board 4: 76k to 286k front triangles, 14k to 18k shadow casters. By estimate one of 640 eye points is over 300k (306k, W 37th at Seventh).
+- 1411 Broadway's front is a guess (docs/refs/exteriors.md); its plaza is not built, shops stand there.
 - Street goods: `garment/rackView.ts` draws `sim.racks()`; `docs/patches/garment_racks.patch` holds the lines for main.ts.
-- Regenerate after a merge of interiors' index: `npx tsx tools/exteriors/bayfloors.ts`. After a change of fronts: `npx tsx tools/exteriors/garment_bays.ts`.
-- Known test failures: `sb2634_g_16_0` and `sb523_g_8_0` in `garmentClosed.test.ts`, a shared edge 0.03 mm apart in float32, not a hole.
+- Regenerate after a merge of interiors' index: `npx tsx tools/exteriors/bayfloors.ts`. After a change of fronts: `garment_bays.ts` and `garment_doors.ts` (and tell streets and sim).
+- Towers: `tools/exteriors/garment_towers.py`, then `garment_rows.ts`.
