@@ -7,7 +7,6 @@ The game draws each of these as one block at one height. The outlines and measur
 | Mercy's, 1948 | 97.7 m over the whole site | East 61%: 51 m. West: 61 m at the street, stepping back to 98 m | 41.5 m | 1.1 m |
 | Hotel Pennsylvania, 4138 | 86 m solid box | 18 m base, four wings of 78 to 90 m open to W 32nd St, a 22 m annex at the east end | 4.2 m | 0.5 m |
 | Fumbels, 402 | 57.2 m | 51 m flat (engine's default; the 57 m level has no period source) | 2.6 m | not compared: the survey includes the later level |
-
 | One Penn Plaza, 4199 to 4202 (added Dec 24) | 229, 50, 219 and 30 m; no block on the north side | 223, 47, 210 and 27 m, and a 4 m deep north strip at 210 m | 3.7 m | 0.5 m |
 
 **Change in one step:** drawn shell (near and far), collision, roof surface, minimap outline, skyline layer if they are in it, baked wall occlusion.
