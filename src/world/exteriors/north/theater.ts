@@ -16,6 +16,17 @@ export type P2 = [number, number]; export type V3 = [number, number, number]; ex
 export const BULB: V3 = [1.35, 1.02, 0.56], DEAD: V3 = [0.2, 0.18, 0.15], OPAL: V3 = [0.92, 0.84, 0.66], INK: V3 = [0.02, 0.018, 0.018], RED_LETTER: V3 = [0.3, 0.018, 0.012];
 export const TUBE = { red: [1.5, 0.12, 0.05] as V3, pink: [1.4, 0.2, 0.5] as V3, blue: [0.16, 0.42, 1.5] as V3, green: [0.12, 1.15, 0.34] as V3, gold: [1.45, 0.72, 0.1] as V3, white: [1.1, 1.05, 0.95] as V3 };
 
+/** a lit rectangle for the light bake: centre, half width and half depth as vectors, the way it shines (world), color times strength on the shop
+ *  windows' scale (a lit shop window is 1) */
+export interface SignLight { x: number; y: number; z: number; u: V3; v: V3; n: V3; rgb: V3 }
+let lights: SignLight[] | null = null;
+/** the signs' light while `fn` builds them, so the list can't drift from what is drawn */
+export function collectLights(fn: () => void): SignLight[] { const o: SignLight[] = []; lights = o; try { fn(); } finally { lights = null; } return o; }
+/** note a rectangle given in the present frame (s, y, d); it is moved 3 cm out along its normal, clear of its own bulbs and letters */
+function glow(k: Kit, c: V3, u: V3, v: V3, n: V3, col: V3, strength: number) {
+  if (!lights) return; const w = k.w(c[0] + n[0] * 0.03, c[1] + n[1] * 0.03, c[2] + n[2] * 0.03), m = Math.max(...col); lights.push({ x: w[0], y: w[1], z: w[2], u: k.wd(...u), v: k.wd(...v), n: k.wd(...n), rgb: col.map((q) => (q / m) * strength) as V3 });
+}
+
 /** run `fn` in a frame along P → Q of the present one (s, d), its normal to the outside when the outline is walked with s */
 export function along(k: Kit, P: P2, Q: P2, fn: (len: number) => void) {
   const f = k.f, ds = Q[0] - P[0], dd = Q[1] - P[1], len = Math.hypot(ds, dd), tx = (f.tx * ds + f.nx * dd) / len, tz = (f.tz * ds + f.nz * dd) / len;
@@ -50,6 +61,7 @@ export interface Marquee {
 export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   const c = (M.s0 + M.s1) / 2, y0 = M.y, yb = y0 + 0.34, yt = yb + M.board, y1 = yt + 0.3, plan: P2[] = [[M.s0, 0], [c - M.nose / 2, M.out], [c + M.nose / 2, M.out], [M.s1, 0]];
   if (Math.abs(M.nose - (M.s1 - M.s0)) < 0.2) { plan[1][0] = M.s0; plan[2][0] = M.s1; }
+  glow(k, [c, y0, M.out / 2], [(M.s1 - M.s0 + M.nose) / 4, 0, 0], [0, 0, M.out / 2], [0, -1, 0], [1, 0.76, 0.42], 1);
   // underside: a pressed-metal ceiling full of bulbs, the metal round them lit by them
   const at = (q: number, e: number): P2 => { const l = [plan[0][0] + (plan[1][0] - plan[0][0]) * e, M.out * e], r = [plan[3][0] + (plan[2][0] - plan[3][0]) * e, M.out * e]; return [l[0] + (r[0] - l[0]) * q, l[1]]; };
   paint([0.34, 0.25, 0.135], 1); k.poly('globe', [...plan].reverse().map(([s, d]) => [s, y0 + 0.05, d] as V3), [0, -1, 0]);
@@ -65,6 +77,7 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
     // the board: opal glass over tubes that have aged apart
     const text = nose ? (M.front ?? (M.nose > 3 ? M.lines : [])) : M.lines, e0 = 0.16, e1 = len - 0.16;
     if (e1 - e0 < 0.5) return;
+    glow(k, [len / 2, (yb + yt) / 2, 0], [(e1 - e0) / 2, 0, 0], [0, (yt - yb) / 2, 0], [0, 0, 1], OPAL, 0.7);
     paint(M.trim, 0.9); k.wall('roofkit', 0, e0, yb, yt, 0.012); k.wall('roofkit', e1, len, yb, yt, 0.012);
     const cells = lod === 2 ? 1 : Math.max(1, Math.round((e1 - e0) / 1.5)); for (let j = 0; j < cells; j++) { const a = e0 + ((e1 - e0) * j) / cells, b = e0 + ((e1 - e0) * (j + 1)) / cells, v = rnd() < 0.08 ? 0.4 : 0.8 + rnd() * 0.2, m = (yb + yt) / 2;
       paint([OPAL[0] * v, OPAL[1] * v, OPAL[2] * v], 1); if (lod === 2) k.wall('globe', a, b, yb, yt, 0); else { k.wall('globe', a, b, yb, m, 0, [0.72, 0.72, 1, 1]); k.wall('globe', a, b, m, yt, 0, [1, 1, 0.72, 0.72]); } }
@@ -94,6 +107,7 @@ export function blade(k: Kit, B: Blade, lod: Lod) {
     // the side facing +s runs from its outer edge back to the wall; the other the other way (readable from both)
     const s = B.s + sd * half, o = sd > 0 ? B.d1 : B.d0;
     k.f = { ...f, ox: f.ox + f.tx * s + f.nx * o, oz: f.oz + f.tz * s + f.nz * o, tx: -sd * f.nx, tz: -sd * f.nz, nx: sd * f.tx, nz: sd * f.tz };
+    glow(k, [w / 2, (B.y0 + B.y1) / 2, 0], [w / 2, 0, 0], [0, H / 2, 0], [0, 0, 1], B.tube, 0.3); // (tubes on dark enamel: a third of the face shines)
     paint(B.enamel, 0.95); k.wall('paint', 0, w, B.y0, B.y1, 0, [0.7, 0.7, 1, 1]); paint(B.trim, 0.9); for (const [a, b, c, e] of [[0, w, B.y0, B.y0 + 0.09], [0, w, B.y1 - 0.09, B.y1], [0, 0.09, B.y0, B.y1], [w - 0.09, w, B.y0, B.y1]]) k.wall('roofkit', a, b, c, e, 0.01);
     const n = B.text.length, top = B.y1 - 0.45, h = (H - 0.8) / Math.max(1, n), lh = Math.min(h * 0.8, w * 1.05), z = Math.min(1, (w - 0.62) / (lh * 0.67));
     paint(B.tube, 1); if (lod === 2) { if (n) k.wall('globe', w * 0.38, w * 0.62, B.y0 + 0.6, B.y1 - 0.6, 0.012); }
@@ -159,7 +173,7 @@ export function entrance(k: Kit, E: Entrance, lod: Lod, t: FacadeTools) {
   for (let i = 0; i < E.pairs; i++) {
     const a = d0 + i * (dw + mull), b = a + dw, m = (a + b) / 2;
     if (i) { paint(E.metal, 0.9); if (lod === 2) k.wall('roofkit', a - mull, a, 0, hd + 0.1, D); else k.box('roofkit', a - mull - 0.02, a + 0.02, -0.1, hd + 0.13, D - 0.05, D + 0.1, ['back', 'bottom']); }
-    k.rgb = t.shopRGB(true, rnd(), dw / 2, 13, hd - 0.1); k.uvMap = (s, y) => [s - m, y - 0.1]; k.wall('shopglass', a - 0.04, b + 0.04, 0, hd + 0.14, D - (lod < 2 ? 0.02 : 0)); k.rgb = null; k.uvMap = null;
+    k.rgb = t.glassRGB(true, rnd(), dw / 2, 99, hd); k.uvMap = (s, y) => [s - m, y - 0.1]; k.wall('glass', a - 0.04, b + 0.04, 0, hd + 0.14, D - (lod < 2 ? 0.02 : 0)); k.rgb = null; k.uvMap = null;
     if (lod < 2) { paint(E.metal, 0.95); for (const [l0, l1] of [[a, m], [m, b]]) { for (const [p, r, e, f] of [[l0, l0 + 0.07, 0, hd], [l1 - 0.07, l1, 0, hd], [l0, l1, 0.04, 0.3], [l0, l1, hd - 0.1, hd + 0.1]]) k.box('roofkit', p, r, e, f, D - 0.02, D + 0.03, lod ? ['back', 'top', 'bottom', 'left', 'right'] : ['back']); k.box('roofkit', l0 + 0.1, l1 - 0.1, 1.0, 1.07, D + 0.03, D + 0.08, ['back']); } }
   }
   // cases either side of the doors, and down the porch

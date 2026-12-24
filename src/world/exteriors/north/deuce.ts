@@ -4,11 +4,11 @@
  * Times Square and Apollo's shared limestone front with a central colonnade. Outlines are the game's own footprints; heights are in
  * docs/exteriors/north_massing.json.
  */
-import type { BuildingSpec, FacadeTools } from '../facade';
+import { buildHeroBuilding, type BuildingSpec, type FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
 import { BILLS, SHOP_SIGNS as SS } from './bills';
-import { blade, entrance, marquee, shopSign, wash, INK, RED_LETTER, TUBE, type Lod, type P2, type V3 } from './theater';
+import { blade, collectLights, entrance, marquee, shopSign, wash, INK, RED_LETTER, TUBE, type Lod, type P2, type SignLight, type V3 } from './theater';
 
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
 const G = 4.6, FOOT = -0.9; // the shop storey; walls run down past the lowest sidewalk
@@ -51,7 +51,7 @@ const moon: Draw = (k, lod, t, len, i) => {
   if (lod < 2) for (let q = 0; q <= n; q++) { const c = q === 0 ? 0.32 : q === n ? len - 0.32 : (cs[q - 1] + cs[q]) / 2; paint(null, 0.92); pilaster(k, TC, c, 0.5, y6 + 0.05, yc, 0.1, lod); }
   paint(null, 0.95); band(TC, len, yc, H - 0.35, 0.75, { dent: 0.36 }); k.box('stone', -0.02, len + 0.02, H - 0.35, H, -0.4, 0.1, ['bottom', 'back']);
   if (main) {
-    marquee(k, { s0: 2.6, s1: 14.0, out: 3.7, nose: 1.5, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36] }, lod, t);
+    marquee(k, { s0: 3.9, s1: 12.7, out: 3.7, nose: 1.5, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36] }, lod, t);
     blade(k, { s: 8.3, y0: 9.9, y1: 20.4, d0: 0.7, d1: 2.7, text: B.blade, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36], top: 'moon' }, lod);
   }
 };
@@ -79,7 +79,7 @@ const twin: Draw = (k, lod, t, len) => {
   paint(null, 0.95); band(LS, len, y2, 16.3, 0.6, { dent: 0.3 }); paint(null, 0.95); k.box(LS, 0, len, 16.3, H, -0.35, 0.02, ['bottom', 'back'], 1, 0.8); if (lod < 2) { k.box(LS, -0.02, len + 0.02, H, H + 0.2, -0.4, 0.1, ['bottom', 'back']); for (const c of even(C0, C1, nb)) k.box(LS, c - 1.1, c + 1.1, 16.7, H - 0.3, 0, 0.07, ['back'], 0.92, 0.75); }
   runs(k, [[0.2, len - 0.2]], H, 1.8, 0.5, lod); paint(null, 1); wash(k, [[0.2, 1.1], [7.4, C0 - 0.1]], 6.3, 9.6, 0.02, 0.8, lod);
   marquee(k, { s0: 0.35, s1: 8.5, out: 3.5, nose: 8.15, y: 3.65, board: 1.35, lines: W.lines, name: W.name, tube: TUBE.green, enamel: [0.02, 0.06, 0.06], trim: [0.45, 0.45, 0.43] }, lod, t);
-  marquee(k, { s0: 11.9, s1: 22.7, out: 3.8, nose: 1.6, y: 3.65, board: 1.45, lines: E.lines, name: E.name, tube: TUBE.gold, enamel: [0.13, 0.02, 0.015], trim: [0.42, 0.33, 0.16] }, lod, t);
+  marquee(k, { s0: 12.55, s1: 22.05, out: 3.8, nose: 1.6, y: 3.65, board: 1.45, lines: E.lines, name: E.name, tube: TUBE.gold, enamel: [0.13, 0.02, 0.015], trim: [0.42, 0.33, 0.16] }, lod, t);
   blade(k, { s: 4.5, y0: 6.9, y1: 17.6, d0: 0.7, d1: 2.2, text: W.blade, tube: TUBE.green, enamel: [0.02, 0.06, 0.06], trim: [0.45, 0.45, 0.43], top: 'step' }, lod);
   blade(k, { s: 23.6, y0: 6.9, y1: 15.4, d0: 0.75, d1: 2.4, text: E.blade, tube: TUBE.gold, enamel: [0.13, 0.02, 0.015], trim: [0.42, 0.33, 0.16], top: 'sun' }, lod);
 };
@@ -109,7 +109,7 @@ const victory: Draw = (k, lod, t, len) => {
   if (lod < 2) for (let q = 0; q <= 7; q++) { const c = q === 0 ? 0.42 : q === 7 ? len - 0.42 : (cs[q - 1] + cs[q]) / 2; paint(null, 0.95); pilaster(k, M, c, 0.46, y1, y3, 0.14, lod); }
   paint(null, 0.95); band(M, len, y3, y3 + 1.5, 0.75, { dent: 0.4 }); paint(null, 0.92); k.wall(M, 0, len, y3 + 1.5, H); if (lod < 2) for (const c of even(0.9, len - 0.9, 7)) k.box(M, c - 0.95, c + 0.95, y3 + 1.95, H - 0.45, 0, 0.06, ['back'], 0.95, 0.7); k.box(M, -0.02, len + 0.02, H - 0.25, H, -0.4, 0.14, ['bottom', 'back']);
   paint(null, 1); wash(k, clear(3.2, len - 3.2, g2), 6.2, 9.6, 0.02, 0.35, lod);
-  marquee(k, { s0: 4.9, s1: 16.2, out: 3.6, nose: 1.5, y: 3.65, board: 1.45, lines: B.lines, name: B.name, tube: TUBE.red, enamel: [0.1, 0.085, 0.02], trim: [0.44, 0.44, 0.42] }, lod, t);
+  marquee(k, { s0: 6.0, s1: 15.1, out: 3.6, nose: 1.5, y: 3.65, board: 1.45, lines: B.lines, name: B.name, tube: TUBE.red, enamel: [0.1, 0.085, 0.02], trim: [0.44, 0.44, 0.42] }, lod, t);
 };
 
 // ---------------------------------------------------------------- the Pharaoh, 226 W 42nd: an Egyptian gateway beside a plain loft front with shops
@@ -159,13 +159,15 @@ const lyre: Draw = (k, lod, t, len) => {
 
 const LIME: BuildingSpec['tint'] = { limestone_smooth: [0.78, 0.77, 0.74] };
 export const HOUSES: House[] = [
-  { id: 'moon', name: 'The Velvet Moon', address: '229 West 42nd Street', gameId: 3839, h: 26, seed: 229, draw: moon, tint: { brick: [0.86, 0.9, 0.92], terracotta_buff: [0.82, 0.77, 0.68], shopfront: [0.7, 0.5, 0.45] }, faces: [[[-745.87, -1564.42], [-739.51, -1564.41]], [[-739.33, -1565.79], [-722.72, -1565.75]]], casts: [[1, 2.6, 14, 2.6]],
+  { id: 'moon', name: 'The Velvet Moon', address: '229 West 42nd Street', gameId: 3839, h: 26, seed: 229, draw: moon, tint: { brick: [0.86, 0.9, 0.92], terracotta_buff: [0.82, 0.77, 0.68], shopfront: [0.7, 0.5, 0.45] }, faces: [[[-745.87, -1564.42], [-739.51, -1564.41]], [[-739.33, -1565.79], [-722.72, -1565.75]]], casts: [[1, 3.9, 12.7, 2.6]],
     lots: [[-745.89, -1594.43, -745.87, -1564.42, 0], [-739.51, -1564.41, -739.51, -1565.79, 0], [-722.72, -1565.75, -722.74, -1594.38, 18.3]] },
-  { id: 'twin215', name: 'The Cormorant and the Daphne', address: '215 West 42nd Street', gameId: 1356, h: 18.3, seed: 215, draw: twin, tint: LIME, faces: [[[-722.72, -1564.37], [-690.79, -1564.29]]], casts: [[0, 0.35, 8.5, 3.5], [0, 11.9, 22.7, 2.6]], lots: [[-722.72, -1565.75, -722.72, -1564.37, 0]] },
+  { id: 'twin215', name: 'The Cormorant and the Daphne', address: '215 West 42nd Street', gameId: 1356, h: 18.3, seed: 215, draw: twin, tint: LIME, faces: [[[-722.72, -1564.37], [-690.79, -1564.29]]], casts: [[0, 0.35, 8.5, 3.5], [0, 12.55, 22.05, 2.6]], lots: [[-722.72, -1565.75, -722.72, -1564.37, 0]] },
   { id: 'house213', name: 'The Madrigal', address: '213 West 42nd Street', gameId: 2293, h: 23.6, seed: 213, draw: narrowHouse, tint: { ...LIME, brick_soot: [1.1, 1.0, 0.95] }, faces: [[[-690.79, -1564.29], [-684.4, -1564.27]]], casts: [[0, 0.2, 6.2, 2.9]], lots: [[-690.8, -1585.61, -690.79, -1564.29, 18.3], [-684.4, -1564.27, -684.41, -1574.07, 21.1]] },
-  { id: 'house207', name: 'The Little Valor', address: '207 West 42nd Street', gameId: 782, h: 21.1, seed: 207, draw: victory, tint: { brownstone: [1.35, 1.5, 1.6] }, faces: [[[-684.4, -1564.27], [-663.31, -1564.22]]], casts: [[0, 4.9, 16.2, 2.6]], lots: [[-663.31, -1564.22, -663.31, -1568.18, 0], [-663.31, -1568.18, -663.32, -1587.82, 18.7]] },
+  { id: 'house207', name: 'The Little Valor', address: '207 West 42nd Street', gameId: 782, h: 21.1, seed: 207, draw: victory, tint: { brownstone: [1.35, 1.5, 1.6] }, faces: [[[-684.4, -1564.27], [-663.31, -1564.22]]], casts: [[0, 6, 15.1, 2.6]], lots: [[-663.31, -1564.22, -663.31, -1568.18, 0], [-663.31, -1568.18, -663.32, -1587.82, 18.7]] },
   { id: 'pharaoh', name: 'The Pharaoh', address: '226 West 42nd Street', gameId: 796, h: 22.2, seed: 226, draw: pharaoh, tint: { limestone_smooth: [0.72, 0.66, 0.55] }, faces: [[[-726.14, -1533.68], [-756.54, -1533.62]]], casts: [[0, 2.1, 13.3, 2.6]], lots: [[-726.14, -1474.3, -726.14, -1533.68, 4.7]] },
   { id: 'lyre', name: 'The Gilded Lyre', address: '236 West 42nd Street', gameId: 795, h: 21.5, seed: 236, draw: lyre, tint: { terracotta_buff: [0.95, 0.88, 0.76] }, faces: [[[-756.54, -1533.62], [-771.74, -1533.59]]], casts: [[0, 2, 13.2, 2.6]] },
 ];
 export const DEUCE: Record<string, BuildingSpec> = Object.fromEntries(HOUSES.map((q) => [q.id, house(q)]));
 export const DEUCE_GROUPS: Record<string, string[]> = Object.fromEntries(HOUSES.map((q) => [q.id, [q.id]]));
+/** every marquee's underside and letter boards and every blade sign, for the light bake; `oy`: the house's ground height, as the loader seats it */
+export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => Object.values(DEUCE).flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));

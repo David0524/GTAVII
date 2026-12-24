@@ -54,16 +54,16 @@ Before frustum culling. "Room left" is what the 300k limit leaves for named buil
 
 - A theater should cost at most 7k triangles at High near the camera and under 1k past 110 m. The first six fronts (seven houses) measure 42k near;
   the Velvet Moon (8.6k) and the Pharaoh (8.3k) are still over and need trimming.
-- **About 110k triangles are lost before I start:** from 42nd St the game already draws the far versions of the Madison Square and Herald Square
-  fronts (110,482 measured, none of mine). Fronts more than a few blocks away should not be drawn at all; the merge patch needs that change.
+- Herald Square's fronts are still shown from 42nd St in their far version, 47k triangles. They come out of the same 300k.
 - 35 facade draws or fewer. No new material, program or texture: marquee bulbs, neon and letters are small lit shapes in materials the kit already
   draws. No light objects at all.
-- Shadow casters: named buildings get a plain stand-in, 3k a view in all.
+- Shadow casters: named buildings get a plain stand-in, 3k a view in all. Not met yet: today casters are made from the detailed front, about 8k for
+  the Velvet Moon alone.
 
 ## What I need
 
 - **Engine:** `exteriors_heroes.patch` first; then the massing file.
-- **First exteriors chat:** three small changes to the shared kit (`docs/patches/north_kit.patch`), and fronts that switch off with distance.
+- **First exteriors chat:** two small changes to the shared kit (`docs/patches/north_kit.patch`).
 - **Settled:** narrative has named all eleven houses, written their bills and named the hotel and the stores. Interiors gave the story doors: on 42nd St
   only the Velvet Moon opens so far. Baked lighting takes a list of lit rectangles from my code; the sidewalk pools stay until 42nd St is baked.
 

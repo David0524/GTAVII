@@ -1,7 +1,9 @@
 /** 42nd Street, Bryant Park, Grand Central and Fifth Avenue in the running game: every camera stands where a player can, the sim runs, nothing is
  *  hidden or moved but the HUD (survey.ts's way). From a built tree:
  *    npx tsx tools/exteriors/north_shots.ts <out dir> <HH:MM> <view,view…|all> [port] [tier] [extra query]
- *  Prints draws and triangles of the whole frame, and of exteriors' own meshes. */
+ *  WGPU_PROBE=<path to tools/perf/wgpuProbe.js of claude/perf-74> draws with WebGPU instead of WebGL2: each frame waits for the GPU to finish the one
+ *  before, and the picture is read back from the frame's own texture (this container can't put a WebGPU canvas on a page).
+ *  Prints draws and triangles of the whole frame, and of exteriors' own: facades (seen, before culling), shadow casters (never seen), road dressing. */
 import { chromium } from 'playwright'; import { spawn } from 'node:child_process'; import fs from 'node:fs';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 type P3 = [number, number, number];
@@ -11,26 +13,35 @@ export const VIEWS: Record<string, { at: P3; to: P3 }> = {
   times: { at: [-655, 1.7, -1538], to: [-585, 42, -1573] }, busterm: { at: [-880, 1.7, -1561], to: [-1000, 14, -1520] }, bryant: { at: [-300, 1.7, -1538], to: [-185, 34, -1580] },
   library: { at: [-11, 1.7, -1435], to: [-70, 12, -1468] }, fifth: { at: [-11, 1.7, -1190], to: [-40, 26, -1300] }, terminal: { at: [206, 1.7, -1538], to: [290, 22, -1588] }, commodore: { at: [440, 1.7, -1538], to: [330, 24, -1575] },
 };
-const [out, time, names, port = '8811', tier = 'high', extra = ''] = process.argv.slice(2), PORT = +port;
+const [out, time, names, port = '8811', tier = 'high', extra = ''] = process.argv.slice(2), PORT = +port, PROBE = process.env.WGPU_PROBE;
 fs.mkdirSync(out, { recursive: true });
 // one preview server per tree: use the one that is up (several of these can share it), or start our own
 const up = async () => { try { return (await fetch(`http://localhost:${PORT}/data/world.json`)).ok; } catch { return false; } };
 const srv = (await up()) ? null : spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
 for (let k = 0; k < 60 && !(await up()); k++) await new Promise((r) => setTimeout(r, 500));
 await loadTerrain(`http://localhost:${PORT}/data/terrain.bin`);
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ args: [...(PROBE ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader'] : []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   const pose = (n: string) => { const v = VIEWS[n], [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y; return [x, +y.toFixed(2), z, +((-Math.atan2(dx, -dz) * 180) / Math.PI).toFixed(1), +((Math.atan2(dy, Math.hypot(dx, dz)) * 180) / Math.PI).toFixed(1)]; };
   const vs = names === 'all' ? Object.keys(VIEWS) : names.split(',');
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(600_000); p.on('pageerror', (e) => console.log('pageerror', e.message)); p.on('console', (m) => { if (/exteriors|hero/i.test(m.text()) && m.type() !== 'log') console.log(m.type(), m.text().slice(0, 300)); });
-  await p.goto(`http://localhost:${PORT}/?webgl=1&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time}&weather=clear&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0]).join(',')}${extra ? '&' + extra : ''}`);
+  if (PROBE) await p.addInitScript({ path: PROBE });
+  await p.goto(`http://localhost:${PORT}/?${PROBE ? 'webgpu=1' : 'webgl=1'}&quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time}&weather=clear&seed=1974&autoq=0&asynclink=0&look=hdr&clearhold=0&cam=${pose(vs[0]).join(',')}${extra ? '&' + extra : ''}`);
   await p.waitForFunction('window.__T74'); await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.addStyleTag({ content: 'body *{visibility:hidden!important}#surveycv{visibility:visible!important}' });
   for (const n of vs) {
     const t0 = Date.now(); await p.evaluate(`window.__T74.setCamera(${pose(n).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(4000);
     await p.waitForFunction(`(() => { const h = window.__T74.world.heroes; if (!h) return true; const n = h.heroIds.size + '/' + !!h.nextBuild, w = window.__hw ??= { n: '', t: 0 }; if (n !== w.n) { w.n = n; w.t = performance.now(); } return !h.nextBuild && performance.now() - w.t > 6000; })()`);
     const f0 = (await p.evaluate('window.__T74.drawnFrames')) as number; await p.waitForFunction(`window.__T74.drawnFrames > ${f0 + 4}`);
-    await p.screenshot({ path: `${out}/${n}_${time.replace(':', '')}.jpg`, type: 'jpeg', quality: 86, timeout: 300_000 });
-    const load = await p.evaluate(`(() => { const t = window.__T74, i = t.renderer.info.render; let ext = 0, draws = 0; t.scene.traverse((o) => { if (!o.isMesh || !o.geometry.index) return; let q = o, v = true, mine = false; while (q) { v = v && q.visible; mine = mine || /^(ext|hero)/.test(q.name || ''); q = q.parent; } if (v && mine) { ext += Math.min(o.geometry.index.count, o.geometry.drawRange.count) / 3; draws++; } }); return JSON.stringify({ calls: i.drawCalls ?? i.calls, tris: i.triangles, exteriorTris: Math.round(ext), exteriorDraws: draws }); })()`);
+    const file = `${out}/${n}_${time.replace(':', '')}${PROBE ? '_webgpu' : ''}.jpg`;
+    if (!PROBE) await p.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 300_000 });
+    else {
+      const url = (await p.evaluate(`(async () => { const W = window.__wgpu, t = W.canvasTex, d = W.dev, w = t.width, h = t.height, row = Math.ceil((w * 4) / 256) * 256, b = d.createBuffer({ size: row * h, usage: 9 }), e = d.createCommandEncoder();
+        e.copyTextureToBuffer({ texture: t }, { buffer: b, bytesPerRow: row }, [w, h]); d.queue.submit([e.finish()]); await b.mapAsync(1); const a = new Uint8Array(b.getMappedRange()), o = new ImageData(w, h), bgr = t.format.startsWith('bgra');
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * row + x * 4, j = (y * w + x) * 4; o.data[j] = a[i + (bgr ? 2 : 0)]; o.data[j + 1] = a[i + 1]; o.data[j + 2] = a[i + (bgr ? 0 : 2)]; o.data[j + 3] = 255; }
+        const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(o, 0, 0); return c.toDataURL('image/jpeg', 0.86); })()`)) as string;
+      fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64')); console.log(await p.evaluate(`JSON.stringify({ errors: window.__wgpu.errorCount, first: window.__wgpu.errors[0], lost: window.__wgpu.lost, failed: window.__wgpu.failed.map((f) => f.label) })`));
+    }
+    const load = await p.evaluate(`(() => { const t = window.__T74, i = t.renderer.info.render; const n = { facade: 0, casters: 0, road: 0 }; let draws = 0; t.scene.traverse((o) => { if (!o.isMesh || !o.geometry.index) return; let q = o, v = true, r = ''; while (q) { v = v && q.visible; if (/^exteriors_/.test(q.name || '')) r = q.name; q = q.parent; } if (!v || !r) return; const c = Math.min(o.geometry.index.count, o.geometry.drawRange.count) / 3; if (o.name === 'ext_caster') n.casters += c; else if (r === 'exteriors_road') n.road += c; else { n.facade += c; if (c) draws++; } }); for (const k in n) n[k] = Math.round(n[k]); return JSON.stringify({ calls: i.drawCalls ?? i.calls, tris: i.triangles, ...n, facadeDraws: draws }); })()`);
     console.log(n, time, tier, pose(n).join(','), load, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
 } finally { await b.close(); if (srv) process.kill(-srv.pid!); }
