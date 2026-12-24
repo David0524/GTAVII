@@ -121,10 +121,10 @@ const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.include
 const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : typeof location !== 'undefined' && location.search.includes('oldnecktop') ? 22 : 10) / 1000;
 export class Character {
   readonly object = new THREE.Group();
-  readonly desc: CharacterDesc;
+  desc: CharacterDesc;
   appearance: Appearance;
   outfit: Outfit;
-  readonly lod: number;
+  lod: number;
   private model: BodyModel;
   private lib: AnimLibrary;
   private asm!: Assembled;
@@ -909,6 +909,22 @@ export class Character {
     this.applyOutfitOverrides();
     this.build();
     this.applyHands();
+  }
+
+  /** draws a library head (not our generated one) */
+  get isDisposed() { return this.disposed; }
+  get hasHead() { return !!this.headHeld; }
+  /**
+   * A named character built before its head was there takes it once it is (index.ts headLater): rebuilt in place, pose, clothes and
+   * props kept. body, lod: a cutscene's full-detail body on Low. False: gone meanwhile, still being built, or the head is no longer alive.
+   */
+  adoptHead(o: { rbHead: HeadAsset; headTint?: [number, number, number]; ourHair?: boolean; body?: BodyModel; lod?: number }): boolean {
+    if (this.disposed || this.deferredPending || this.staging || !headLive(o.rbHead)) return false;
+    const { rbGarment, ...rest } = (this.desc.overrides ?? {}) as Record<string, unknown>, keep = o.body ? rest : { ...rest, ...(rbGarment === undefined ? {} : { rbGarment }) }; // (the full body wears its kit)
+    this.desc = { ...this.desc, overrides: { ...keep, rbHead: o.rbHead, ...(o.headTint ? { headTint: o.headTint } : {}), ourHair: o.ourHair } as CharacterDesc['overrides'] };
+    acquireHead(o.rbHead); if (this.headHeld) releaseHead(this.headHeld); this.headHeld = o.rbHead; this.prebuiltHead = null;
+    if (o.body) { this.model = o.body; this.lod = o.lod ?? this.lod; }
+    this.build(); this.animator.setRestJoints(this.asm.joints); this.applyHands(); return true;
   }
 
   setWardrobe(set: string) {
