@@ -39,14 +39,14 @@ function canopy(k: Kit, c: number, lod: Lod) {
   paint([0.5, 0.42, 0.26], 1); const f = k.f; k.f = { ...f, ox: f.ox + f.nx * (out + 0.01), oz: f.oz + f.nz * (out + 0.01) }; for (const e of [-7.4, 0, 7.4]) letters(k, 'roofkit', e ? 'TO ALL TRAINS' : 'GRAND CENTRAL', c + e, y0 + 0.13, 0, 0.26, 0.01, 2, 0.24); k.f = f; paint(null, 1);
 }
 /** narrative's paper on the front (content/times_square.json, grandCentral): the railroad's board, the chalk answer on it, petition bills, a card in a door */
-function papers(k: Kit, d0: number, step: number, lod: Lod) {
+function papers(k: Kit, piers: number[], leaf: number, lod: Lod) {
   const R: MatKey = 'roofkit', b0 = 1.6, b1 = 12.0, y0 = 6.95, y1 = 9.25, m = (b0 + b1) / 2, D = 0.42; paint([0.62, 0.6, 0.55], 1); k.box(R, b0, b1, y0, y1, 0, D, ['back'], 1, 0.9);
   const line = (t: string, s: number, y: number, h: number, d: number, col: V3, pen = 0.16, q = 1) => { paint(col, 1); say(k, R, t, s, y, d, h, h * pen, q); };
   if (lod < 2) { line('AIR RIGHTS AVAILABLE', m, y1 - 0.9, 0.62, D + 0.012, [0.04, 0.1, 0.3], 0.2); line('55 STORIES OF OPPORTUNITY', m, y1 - 1.36, 0.27, D + 0.012, INK); line('PENN CONTINENTAL · AIR NOT INCLUDED', m, y1 - 1.7, 0.17, D + 0.012, RED_LETTER); line('IT HAS A ROOF ALREADY', m - 0.4, y0 + 0.13, 0.3, D + 0.014, [0.2, 0.2, 0.21], 0.09); }
   if (lod === 2) { paint([0.25, 0.28, 0.38], 1); k.wall(R, m - 4.2, m + 4.2, y1 - 0.9, y1 - 0.3, D + 0.012); return; }
-  for (const j of [0, 1, 4, 5, 6, 10, 11]) { const s = d0 + j * step + (rnd() - 0.5) * 0.04, y = 1.5 + rnd() * 0.12, d = 0.126; paint([0.6, 0.55, 0.4], 0.85 + rnd() * 0.15); k.wall(R, s - 0.15, s + 0.15, y, y + 0.44, d); if (lod) { paint(INK, 1); k.wall(R, s - 0.11, s + 0.11, y + 0.24, y + 0.38, d + 0.003); continue; }
+  for (const j of [2, 3, 4, 5, 6, 7]) { const s = piers[j] + (rnd() - 0.5) * 0.04, y = 1.5 + rnd() * 0.12, d = 0.126; paint([0.6, 0.55, 0.4], 0.85 + rnd() * 0.15); k.wall(R, s - 0.15, s + 0.15, y, y + 0.44, d); if (lod) { paint(INK, 1); k.wall(R, s - 0.11, s + 0.11, y + 0.24, y + 0.38, d + 0.003); continue; }
     line('SAVE THE', s, y + 0.34, 0.052, d + 0.003, RED_LETTER, 0.18); line('STATION', s, y + 0.265, 0.056, d + 0.003, RED_LETTER, 0.18); line('WE ALREADY', s, y + 0.19, 0.03, d + 0.003, INK); line('LOST ONE', s, y + 0.145, 0.03, d + 0.003, INK); line('SIGN INSIDE,', s, y + 0.085, 0.02, d + 0.003, INK); line('UNDER THE CLOCK', s, y + 0.05, 0.02, d + 0.003, INK, 0.16, 0.95); }
-  if (!lod) { const s = d0 + 3.5 * step - 0.35, y = 1.45, d = -0.335; paint([0.68, 0.62, 0.46], 1); k.wall(R, s - 0.2, s + 0.2, y, y + 0.24, d); line('MEET ME', s, y + 0.17, 0.036, d + 0.003, INK); line('UNDER THE CLOCK', s, y + 0.115, 0.032, d + 0.003, INK); line('BE SPECIFIC.', s, y + 0.065, 0.02, d + 0.003, INK); line('THERE ARE MANY', s, y + 0.03, 0.02, d + 0.003, INK); }
+  if (!lod) { const s = leaf - 0.42, y = 1.45, d = -0.335; paint([0.68, 0.62, 0.46], 1); k.wall(R, s - 0.2, s + 0.2, y, y + 0.24, d); line('MEET ME', s, y + 0.17, 0.036, d + 0.003, INK); line('UNDER THE CLOCK', s, y + 0.115, 0.032, d + 0.003, INK); line('BE SPECIFIC.', s, y + 0.065, 0.02, d + 0.003, INK); line('THERE ARE MANY', s, y + 0.03, 0.02, d + 0.003, INK); }
   paint(null, 1);
 }
 /** the clock group: Mercury standing, Hercules and Minerva seated either side, eagles' wings behind, on a stepped base */
@@ -71,12 +71,14 @@ function build(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     if (south) {
       // street level: rusticated piers, shops, and the row of doors in the middle (interiors' street door is the middle one)
       const half = 13; paint(null, 0.75); for (const [p, q] of [[0, c - half], [c + half, len]] as P2[]) { const e = [p + 0.6, ...Array.from({ length: 5 }, (_, j) => p + 0.6 + ((j + 1) * (q - p - 1.2)) / 6), q - 0.6]; k.resetState(); t.shopFloor(k, len, e, 5.2, M, e.slice(1).map((v, j) => ({ unit: null, door: { s: (e[j] + v) / 2, w: 0.95, h: 2.25 }, kindId: p ? [4, 23, 17, 12, 13, 21][j] : [12, 9, 16, 12, 2, 5][j] })), false, 0.21 + p * 0.01, 1, null); k.resetState(); for (let j = 0; j < 6; j++) shopSign(k, e[j] + 0.32, e[j + 1] - 0.32, 5.2, TRADES[(p ? 6 : 0) + j], 'opal', j % 3 === 1 ? RED_LETTER : INK, [0.05, 0.06, 0.045], lod); paint(null, 0.8); k.wall(M, p, e[0] - 0.27, FOOT, 5.2); k.wall(M, e[e.length - 1] + 0.27, q, FOOT, 5.2); }
-      const D = lod === 2 ? 0 : -0.35, dw = 1.9, n = 11, d0 = c - (n * (dw + 0.36)) / 2; paint(null, 0.8); for (let j = 0; j <= n; j++) { const p = d0 + j * (dw + 0.36); k.box(M, p - 0.2, p + 0.2, FOOT, 5.2, D, 0.12, ['back', 'bottom'], 0.95, 0.7); }
-      for (const [p, q] of [[c - half, d0 + 0.05], [d0 + n * (dw + 0.36) - 0.05, c + half]] as P2[]) k.wall(M, p, q, FOOT, 5.2); 
-      for (let j = 0; j < n; j++) { const p = d0 + j * (dw + 0.36) + 0.15, q = p + dw + 0.06, m = (p + q) / 2; k.rgb = t.glassRGB(true, rnd(), dw / 2, 99, 3.2); k.uvMap = (s, y) => [s - m, y]; k.wall('glass', p, q, 0, 3.6, D); k.rgb = null; k.uvMap = null; paint(null, 0.7); k.wall(M, p, q, 3.55, 5.2, D + 0.01); k.wall(M, p, q, FOOT, 0.06, D + 0.01);
+      // nine bays: interiors' three pairs of bronze doors (3.0 m wide, 4.2 m apart) stand in the middle ones, open here to their leaves
+      const D = lod === 2 ? 0 : -0.35, bays = [-11.33, -9.22, -7.11, -4.2, 0, 4.2, 7.11, 9.22, 11.33].map((q) => ({ m: c + q, h: Math.abs(q) < 5 ? 1.5 : 0.87, open: Math.abs(q) < 5 && lod < 2 })), n = bays.length, d0 = bays[0].m - bays[0].h - 0.2, d1 = bays[n - 1].m + bays[n - 1].h + 0.2;
+      const piers: P2[] = [[d0, bays[0].m - bays[0].h], ...bays.slice(1).map((b, j): P2 => [bays[j].m + bays[j].h, b.m - b.h]), [bays[n - 1].m + bays[n - 1].h, d1]]; paint(null, 0.8); for (const [p, q] of piers) k.box(M, p, q, FOOT, 5.2, D, 0.12, ['back', 'bottom'], 0.95, 0.7);
+      for (const [p, q] of [[c - half, d0 + 0.05], [d1 - 0.05, c + half]] as P2[]) k.wall(M, p, q, FOOT, 5.2); 
+      for (const { m, h, open } of bays) { const p = m - h - 0.02, q = m + h + 0.02, dw = h * 2; if (open) { paint(null, 0.7); k.wall(M, p, q, 3.6, 5.2, D + 0.01); k.poly(M, [[p, 3.6, D + 0.01], [p, 3.6, -0.75], [q, 3.6, -0.75], [q, 3.6, D + 0.01]], [0, -1, 0]); k.wall(M, p, q, FOOT, 0.02, D + 0.01); continue; } k.rgb = t.glassRGB(true, rnd(), dw / 2, 99, 3.2); k.uvMap = (s, y) => [s - m, y]; k.wall('glass', p, q, 0, 3.6, D); k.rgb = null; k.uvMap = null; paint(null, 0.7); k.wall(M, p, q, 3.55, 5.2, D + 0.01); k.wall(M, p, q, FOOT, 0.06, D + 0.01);
         if (lod < 2) { paint(BRONZE, 1); for (const [x0, x1, y0, y1] of [[p, p + 0.12, 0, 3.55], [q - 0.12, q, 0, 3.55], [m - 0.06, m + 0.06, 0, 2.4], [p, q, 2.35, 2.55], [p, q, 0, 0.35], [p, q, 3.4, 3.58]]) k.box('roofkit', x0, x1, y0, y1, D, D + 0.08, ['back']); } }
-      if (lod < 2) { paint(null, 0.4); k.poly(M, [[d0, 5.2, 0], [d0, 5.2, D], [d0 + n * (dw + 0.36), 5.2, D], [d0 + n * (dw + 0.36), 5.2, 0]], [0, -1, 0]); }
-      canopy(k, c, lod); papers(k, d0, dw + 0.36, lod);
+      if (lod < 2) { paint(null, 0.4); k.poly(M, [[d0, 5.2, 0], [d0, 5.2, D], [d1, 5.2, D], [d1, 5.2, 0]], [0, -1, 0]); }
+      canopy(k, c, lod); papers(k, piers.map(([p, q]) => (p + q) / 2), bays[1].m, lod);
       paint(null, 0.85); band(M, len, 5.2, Y.deck, 0.35);
       // the window storey: three arches, the end pavilions
       const A = [-17.4, 0, 17.4].map((q): Group => ({ c: c + q, w: 10.4, n: 5, y0: Y.sill, y1: Y.arch, arch: true })), ends = [4.4, 9.2, len - 9.2, len - 4.4].flatMap((q): Group[] => [{ c: q, w: 2.0, n: 1, y0: 9.4, y1: 14.6 }]), hi = ends.map((g): Group => ({ ...g, y0: 17.6, y1: 21.6 }));
