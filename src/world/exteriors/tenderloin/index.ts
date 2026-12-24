@@ -8,6 +8,7 @@ import { CORWIN, CORWIN_GROUPS } from './corwin';
 import { TENDERLOIN_FRONTS } from './fronts';
 import type { RowFront } from '../rowFronts';
 import { GRAND, GRAND_GROUPS } from './grand';
+import { eyeLevelPart } from './eyeLevel';
 import { NAMES } from './names';
 import { TENDERLOIN_ROWS } from './rows';
 import { RETURNS } from './returns';
@@ -97,6 +98,7 @@ for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   // here as street faces of a part that draws nothing (the filler itself is the front's)
   for (const { id, spec, i } of built) { const fill = i ? [] : (spec.lots ?? []).filter((w) => w.fill); if (!fill.length) continue; const xs = fill.flatMap((w) => [w.a[0], w.b[0]]), zs = fill.flatMap((w) => [w.a[1], w.b[1]]), pid = `tl${id}_filler`;
     AREA_BUILDINGS[pid] = { id: pid, name: 'filler walls', address: '', gameId: id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces', floors: [{ kind: 'single', h: 0.1 }], cornice: { h: 0, proj: 0 }, roofH: spec.roofH, reveal: 0, ownSigns: true, seat: AREA_BUILDINGS[`tl${id}_${i}`].seat, faces: fill.map((w) => ({ a: w.a, b: w.b, kind: 'street' as const })), ownFar: true, build: () => {}, proxy: () => {} }; ids.push(pid); }
+  for (const { id, spec, i } of built) { const p = eyeLevelPart(`tl${id}_${i}_eye`, spec, spec.faces[i], i ? [] : (spec.lots ?? []).filter((w) => w.fill)); if (p) { p.seat = AREA_BUILDINGS[`tl${id}_${i}`].seat; AREA_BUILDINGS[p.id] = p; ids.push(p.id); } }
   const hung = boardsFor(run, built), g = SIGNS[run] ?? (hung.length ? { gameId: built[0].id, list: hung } : undefined); if (g) { const p = signPart(`${run}_signs`, whole.get(g.gameId)!.faces.flatMap((q) => [q.a, q.b]), g.gameId, g.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   const ad = ADS[run]; if (ad) { const p = signPart(`${run}_ad`, whole.get(ad.gameId)!.faces.flatMap((q) => [q.a, q.b]), ad.gameId, ad.list); AREA_BUILDINGS[p.id] = p; ids.push(p.id); }
   AREA_GROUPS[run] = ids;

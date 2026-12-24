@@ -59,7 +59,9 @@ branch. WebGPU: 2 pictures, no errors, no lost device. They need `buildbudget=0`
 minutes and 21 frames, and the picture shows the old blocks. How long that takes on a real graphics card has not been measured.
 
 **Still wrong**
-1. Eye level is thin for the first 300 meters: no newsstand, buzzers, torn posters or handwritten signs of mine; streets' cartons and flowers are not in this build.
+1. Eye level is still thin for the first 300 meters. Added after the board: bells and mail slots beside entrance halls, pasted bills on blank walls and some piers
+   (`eyeLevel.ts`, 58k triangles for the whole district). Missing: a newsstand (asked of streets) and fuller wholesalers' windows (rattan, wigs, notions; interiors'
+   goods). Streets' cartons and flowers are not in this build.
 2. The three towers and most row fronts are the kit's grammar over measured outlines, not portraits; no photographs of them have been looked at.
 3. Fifth Avenue's old generic blocks stand in the views east until exteriors 6's fronts are merged.
 4. A plain brown box stands on the W 28th St sidewalk (`w28`); it is not a front, its owner is not known yet.
