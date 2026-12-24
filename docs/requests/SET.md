@@ -3,6 +3,26 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 2, 24 December: patches to 90, and the other chats' fixes
+
+Base parts as in set 1 (engine 70fa1d27, UI a42eeb91, interiors 72b2f5e0 with the wall cuts, crowd c3077b8a, sim 750b1cd0, narrative 64a26b11).
+
+| New | From |
+|---|---|
+| the freeze while sprinting: `learn()` could loop for ever; a park bench by a lamp; "wait until" an hour already past; who faces the player turns to him | mission play 2, bea1dcaa and c4e20580 |
+| Continue during a mission goes on at its step | playtest, bffdc7e9 |
+| the ground is open over stairs (c7); weather of a story job (c1); fightCheck by place (c2); cancelled bodies (c3); the pencilled route (c4); no Wait prompt in a job (c5); the room a step names (c6, c6b) | mission play 3 |
+| a handgun that is put away is seen by nobody, whatever he wears; a drawn one is | oversight's ruling |
+| 85 to 89: the desk telephone, the elevator, level camera, no "Phone" in a fight, bumping people, a giver on his own floor, the tackle, witness marks | gameplay |
+| `shove_run` | characters, 1b12efdfb |
+| a man pushed from behind falls forwards (`CrowdRenderer.pushedForward`) | gameplay, for crowd to take over |
+| the story bot: full Chromium (about twice as fast), quit and Continue, saves, picks, slows down for people, stands still = looks what is on the screen | all, except mission play 2's own changes |
+
+**Left out:** characters' late heads (65f1d0c5): with it tests/neck-seam.test.ts finds open necks on char.marjorie_kell and char.odessa_pruitt. Not yet in: narrative, interiors 1f8221b0, sim 42c21ccf (set 3).
+
+Checked: the full suite had 1005 of 1010 pass and 3 fail; all three are dealt with (the turn's commit was missing; the necks came from 65f1d0c5) and the test files concerned pass, but the whole suite was not run again. tsc clean. Indoor scenes 124 of 124, street scenes 133 of 135 as before.
+Seen in the browser: M4's first step, the tackle. The rest of the table has not been.
+
 ## Set 1, 24 December: patches to 84
 
 | Part | Commit |

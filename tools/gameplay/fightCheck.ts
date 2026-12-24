@@ -23,7 +23,7 @@ type V3 = [number, number, number];
 interface Box { c: number[]; h: number[]; yaw: number; pitch?: number }
 interface Cell { name: string; unit?: string; variant?: unknown; outdoor?: boolean; box: number[] }
 interface Slot { role: string; x: number; y: number; z: number; yaw: number }
-interface Obj { id: string; type: string; mode?: string; room?: string; marker?: string; at?: string; to?: string; targets?: { count?: number }[]; waves?: unknown }
+interface Obj { place?: string; route?: string[]; safeZones?: string[]; id: string; type: string; mode?: string; room?: string; marker?: string; at?: string; to?: string; targets?: { count?: number }[]; waves?: unknown }
 const units = new Map<string, { b: unknown; u: { id: string } }>(); for (const b of decodeIndex(read('public/data/interiors/index.json'), () => undefined).buildings) for (const u of b.units) units.set(u.id, { b, u });
 
 function room(id: string) {
@@ -45,7 +45,7 @@ const cellAt = (cells: Cell[], x: number, y: number, z: number) => cells.filter(
 const only = process.argv[3] ? Number(process.argv[3]) : null, out: { fight: string; room: string; mode: string; begun: number; bad: Record<string, number>; example: Record<string, string> }[] = [];
 const defs = ['missions', 'side'].flatMap((d) => fs.readdirSync(path.join(W, 'content', d)).filter((f) => f.endsWith('.json')).map((f) => read(`content/${d}/${f}`))).filter((m) => m.objectives && (only === null || m.number === only)).sort((a, b) => (a.number ?? 99) - (b.number ?? 99));
 const silent = console.warn; console.warn = () => undefined;
-for (const m of defs) { let at = m.start?.marker ?? m.start?.at ?? ''; for (const o of m.objectives as Obj[]) { const here = o.marker ?? o.at ?? o.to; if (here) at = here; if (o.type !== 'combat' || !at.startsWith('interior.')) continue;
+for (const m of defs) { let at = m.start?.marker ?? m.start?.at ?? ''; for (const o of m.objectives as Obj[]) { const own0 = o.type === 'combat' && o.place && o.place !== 'here' ? o.place : undefined, here = own0 ?? o.marker ?? o.at ?? o.route?.at(-1) ?? o.to ?? o.safeZones?.at(-1); if (here) at = here; if (o.type !== 'combat' || !at.startsWith('interior.')) continue;
   const id = (HERO_CHILDREN as Record<string, string>)[at] ?? at, R = room(id); if (!R) { console.log(`${m.id} ${o.id}: no room ${at}`); continue; } const { B, ray } = R;
   const own = (c: Cell | null) => !!c && !c.outdoor && (o.room ? c.name === o.room || c.unit === o.room : id === at || c.unit === at || c.name === at);
   const floorAt = (x: number, y: number, z: number) => { const t = ray([x, y + 1.0, z], [0, -1, 0], 2.4); return t === null ? null : y + 1.0 - t; };

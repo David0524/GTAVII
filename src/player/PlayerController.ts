@@ -199,7 +199,8 @@ export class PlayerController {
 
     // safety: never fall through the world
     const g = heightAt(this.pos.x, this.pos.z);
-    if (this.pos.y < g - 3) { this.pos.y = g + 0.2; this.vel.y = 0; }
+    // through the ground, with nothing under him: back on top. Somebody on the stairs of a subway station is as deep, and has a floor
+    if (this.pos.y < g - 3 && this.physics.ray(this.pos.x, this.pos.y + 1, this.pos.z, 0, -1, 0, 15, this.collider) === null) { this.pos.y = g + 0.2; this.vel.y = 0; }
     this.body.setNextKinematicTranslation({ x: this.pos.x, y: this.pos.y + FOOT_TO_CENTER, z: this.pos.z });
 
     // face movement direction

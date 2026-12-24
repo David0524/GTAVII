@@ -18,8 +18,14 @@ export interface SinkQuad { q: number[]; top: number; minX: number; maxX: number
 /** How far below the floor the ground sits inside a unit (m). */
 export const SINK = 0.12;
 
-export function sinkQuads(units: UnitFloor[], ox: number, oz: number): SinkQuad[] {
+/** An opening down (interiors' below.json): four corners, world x and z in pairs. */
+export type GroundHole = number[];
+
+/** `holes`: stairs, ramps and sunken floors. The ground is cut there as in a unit, but no panel takes its place: with one, nobody
+ *  could go down into Herald Square station or Grand Central's main hall (M23, M24; ENGINE_REQUESTS 12). */
+export function sinkQuads(units: UnitFloor[], ox: number, oz: number, holes: GroundHole[] = []): SinkQuad[] {
   const out: SinkQuad[] = [];
+  for (const h of holes) { const p = h.map((v, i) => v - (i % 2 ? oz : ox)), xs = [p[0], p[2], p[4], p[6]], zs = [p[1], p[3], p[5], p[7]]; out.push({ q: area2(p) < 0 ? [p[0], p[1], p[6], p[7], p[4], p[5], p[2], p[3]] : p, top: -Infinity, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) }); }
   for (const u of units) {
     const add = (n0: number, n1: number, top: number) => {
       if (n1 - n0 < 1e-3) return;
@@ -30,7 +36,7 @@ export function sinkQuads(units: UnitFloor[], ox: number, oz: number): SinkQuad[
     const t = Math.min(WALL_T, u.d);
     add(0, t, u.y); add(t, u.d, u.y - SINK);
   }
-  return out.sort((a, b) => a.top - b.top); // where two units overlap the lower floor wins
+  return out.sort((a, b) => (a.top === b.top ? 0 : a.top - b.top)); // (two holes: -Infinity less -Infinity is no number)  where two units overlap the lower floor wins
 }
 
 const area2 = (p: number[]) => { let a = 0; for (let k = 0, n = p.length; k < n; k += 2) { const j = (k + 2) % n; a += p[k] * p[j + 1] - p[j] * p[k + 1]; } return a; };
@@ -71,5 +77,5 @@ export function outsideSinks(tri: number[], sinks: SinkQuad[]): number[][] {
 /** The flat panels that take the ground's place inside the units, facing up. sinks are sorted lowest first, so where two
  *  units overlap each panel gives way to the lower ones. */
 export function sinkPanels(sinks: SinkQuad[]): { poly: number[]; top: number }[] {
-  return sinks.flatMap((s, k) => [[0, 2, 1], [0, 3, 2]].flatMap((t) => outsideSinks(t.flatMap((v) => [s.q[2 * v], s.q[2 * v + 1]]), sinks.slice(0, k)).map((poly) => ({ poly, top: s.top }))));
+  return sinks.flatMap((s, k) => s.top === -Infinity ? [] : [[0, 2, 1], [0, 3, 2]].flatMap((t) => outsideSinks(t.flatMap((v) => [s.q[2 * v], s.q[2 * v + 1]]), sinks.slice(0, k)).map((poly) => ({ poly, top: s.top }))));
 }
