@@ -43,7 +43,10 @@ export function planChase(o: ChaseObjective, at: Pt, where: (ref?: string) => Pt
   const car = kind === 'race' || who.startsWith('vehicle_role.') || (kind === 'shake' && !!o.vehicleAllowed);
   // he starts on the side he is heading for (a pursuer: on the side the player is coming from)
   const open = kind === 'shake' ? (o.safeZones ?? []).map((r) => where(r)).find((q): q is Pt => !!q && Math.hypot(q.x - at.x, q.z - at.z) > SHUT_M) : undefined; // never between him and the refuge he is to run to
-  const to = open ?? route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
+  // the way there begins with the corner content names, not with the straight line through the houses: behind him on that (M11: Lonnie came out of the
+  // side street she had to run past, or stood round its corner and had lost her before she moved)
+  const lead = kind === 'shake' && mid && Math.hypot(mid.x - at.x, mid.z - at.z) > 15 ? mid : undefined;
+  const to = lead ?? open ?? route[0] ?? after, L = to ? Math.hypot(to.x - at.x, to.z - at.z) : 0, dir = to && L > 1 ? { x: (to.x - at.x) / L, z: (to.z - at.z) / L } : { x: 0, z: 1 };
   const off = kind === 'shake' ? -(car ? START.shakeCar : START.shake) : START[kind];
   return { kind, dest, safe: (o.safeZones ?? []).map((r) => where(r)).filter((p): p is Pt => !!p),
     spec: { who, ...(kind === 'race' ? { race: true } : {}), body: car ? 'car' : 'foot', role: kind === 'catch' ? 'quarry' : kind === 'shake' ? 'pursuer' : car ? 'driver' : 'tail', x: at.x + dir.x * off, z: at.z + dir.z * off, ...(route.length && kind !== 'shake' ? { route } : {}), ...(kind === 'tail' && !car ? { noticeM: minds ? o.avoidSpottedM ?? 9 : 0 } : {}) } };
