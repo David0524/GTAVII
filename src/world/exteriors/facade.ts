@@ -1044,7 +1044,7 @@ export function heroSignSlots(spec: BuildingSpec, oy: number) {
     const { fr, L } = frameFor(face, oy), e = shopEdges(face, L);
     for (let i = 0; i + 1 < e.length; i++) {
       const s = (e[i] + e[i + 1]) / 2, bw = e[i + 1] - e[i], d = 0.17;
-      if (bw < 2 || face.freight?.includes(i)) continue; // a stair or freight door, not a shop
+      if (bw < 2 || face.freight?.includes(i) || (face.quiet && e[i + 1] > face.quiet[0] + 0.1 && e[i] < face.quiet[1] - 0.1)) continue; // a stair or freight door, or a front that carries no name
       out.push({ x: fr.ox + fr.tx * s + fr.nx * d, y: oy + shop.h - 0.54, z: fr.oz + fr.tz * s + fr.nz * d, yaw: Math.atan2(fr.nx, fr.nz), width: bw - 0.55 - 0.1, height: 0.8, face: fi });
     }
   });
