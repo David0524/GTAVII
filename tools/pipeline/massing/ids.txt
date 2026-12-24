@@ -1,9 +1,79 @@
+14: part0 14, part1 6342, part2 6343, part3 6344, part4 6345, part5 6346
+276: part0 276, part1 6172, part2 6173
 402: store 402
+462: part0 462, part1 6357
+470: podium 470, tower 6371
+484: part0 484, part1 6261
 485: liggett 485, prudence 6133, vanderbilt_ave 6134
+512: part0 512, part1 6300, part2 6301, part3 6302, part4 6303, part5 6304
+523: part0 523, part1 6273, part2 6274, part3 6275, part4 6276, part5 6277
+606: part0 606, part1 6347, part2 6348, part3 6349, part4 6350, part5 6351
+634: part0 634, part1 6180, part2 6181, part3 6182, part4 6183
+640: part0 640, part1 6295, part2 6296, part3 6297, part4 6298, part5 6299
+701: part0 701, part1 6246
+704: part0 704, part1 6242, part2 6243, part3 6244, part4 6245
+711: part0 711, part1 6335
+765: part0 765, part1 6332, part2 6333, part3 6334
+771: part0 771, part1 6283, part2 6284, part3 6285, part4 6286, part5 6287
+931: part0 931, part1 6197, part2 6198, part3 6199
+992: part0 992, part1 6305, part2 6306, part3 6307, part4 6308, part5 6309
+1031: part0 1031, part1 6221, part2 6222, part3 6223, part4 6224, part5 6225
+1119: part0 1119, part1 6262, part2 6263, part3 6264, part4 6265, part5 6266
+1136: part0 1136, part1 6235, part2 6236, part3 6237
+1140: part0 1140, part1 6326, part2 6327, part3 6328, part4 6329, part5 6330, part6 6331
+1190: part0 1190, part1 6145, part2 6146
+1244: part0 1244, part1 6188, part2 6189
+1296: part0 1296, part1 6254, part2 6255, part3 6256, part4 6257, part5 6258
+1298: part0 1298, part1 6310, part2 6311, part3 6312, part4 6313, part5 6314
+1339: part0 1339, part1 6358, part2 6359, part3 6360, part4 6361, part5 6362
+1474: part0 1474, part1 6251, part2 6252, part3 6253
+1489: part0 1489, part1 6226, part2 6227, part3 6228
+1767: part0 1767, part1 6320
+1778: part0 1778, part1 6363, part2 6364, part3 6365, part4 6366, part5 6367, part6 6368
+1783: part0 1783, part1 6193, part2 6194, part3 6195, part4 6196
+1822: part0 1822, part1 6229, part2 6230, part3 6231, part4 6232, part5 6233, part6 6234
+1829: part0 1829, part1 6161, part2 6162
+1841: part0 1841, part1 6259, part2 6260
+1896: part0 1896, part1 6135, part2 6136, part3 6137, part4 6138, part5 6139
 1948: store_east 1948, store_east_attic 6108, east_roof_block 6109, east_roof_ridge 6110, west_shaft 6111, west_step1 6112, west_step2 6113, west_step3 6114, west_top_a 6115, west_top_b 6116
+1955: part0 1955, part1 6206, part2 6207, part3 6208, part4 6209, part5 6210
+2017: part0 2017, part1 6190, part2 6191, part3 6192
+2094: part0 2094, part1 6267, part2 6268, part3 6269
+2180: part0 2180, part1 6184, part2 6185, part3 6186, part4 6187
+2185: part0 2185, part1 6167, part2 6168
+2214: part0 2214, part1 6238, part2 6239, part3 6240, part4 6241
+2294: part0 2294, part1 6278, part2 6279, part3 6280, part4 6281, part5 6282
+2351: part0 2351, part1 6217, part2 6218, part3 6219, part4 6220
+2359: part0 2359, part1 6156, part2 6157, part3 6158, part4 6159, part5 6160
+2377: part0 2377, part1 6200, part2 6201, part3 6202, part4 6203, part5 6204, part6 6205
+2571: part0 2571, part1 6288, part2 6289, part3 6290, part4 6291, part5 6292, part6 6293
+2634: part0 2634, part1 6147, part2 6148, part3 6149, part4 6150, part5 6151
+2693: part0 2693, part1 6270, part2 6271, part3 6272
+2705: part0 2705, part1 6321, part2 6322, part3 6323, part4 6324, part5 6325
+2730: part0 2730, part1 6211, part2 6212, part3 6213
+2749: part0 2749, part1 6214, part2 6215, part3 6216
+2764: part0 2764, part1 6169, part2 6170, part3 6171
+2805: part0 2805, part1 6369, part2 6370
+2840: part0 2840, part1 6163, part2 6164, part3 6165, part4 6166
+2861: part0 2861, part1 6352, part2 6353, part3 6354, part4 6355, part5 6356
+2926: part0 2926, part1 6315, part2 6316, part3 6317, part4 6318, part5 6319
+3131: part0 3131, part1 6152, part2 6153, part3 6154, part4 6155
+3163: part0 3163, part1 6174, part2 6175, part3 6176, part4 6177, part5 6178, part6 6179
+3469: part0 3469, part1 6336, part2 6337, part3 6338, part4 6339, part5 6340, part6 6341
+3743: west 3743, east 6372
+3817: part0 3817, part1 6140, part2 6141, part3 6142, part4 6143, part5 6144
+3833: part0 3833, part1 6247, part2 6248, part3 6249, part4 6250
 3842: terminal_1950 3842, eighth_south 6130, eighth_cafeteria 6131, eighth_corner 6132
 4138: base 4138, east_annex 6117, wing1 6118, wing1_top 6119, wing1_mid 6120, spine 6121, north_block 6122, north_top 6123, wing2 6124, wing3 6125, wing4 6126, wing4_mid 6127, wing4_top 6128
 4199: tower 4199
 4200: mid 4200
 4201: south 4201, north 6129
 4202: low 4202
+4388: part0 4388
+4389: part0 4389
+4406: part0 4406
+4586: part0 4586
+4608: part0 4608
+4610: part0 4610, part1 6294
+4686: part0 4686
+5010: part0 5010

@@ -402,26 +402,29 @@ for (const r of RESTORED_BUILDINGS) {
   log(`building ids: ${kept} kept, ${fresh} new${seeding ? ' (ledger seeded)' : ''}, next ${ledger.next}`);
 }
 
-// ------------------------------------------------------------------ measured shapes (exteriors: Herald Square, 42nd St)
+// ------------------------------------------------------------------ measured shapes (exteriors: Herald Square, 42nd St, Garment District, Tenderloin)
 // The city data draws some blocks as one box over a site with several heights, or as today's. tools/pipeline/massing/*.json
 // (exteriors' files, taken as they are) gives those buildings their 1974 shapes: `top` alone changes a height; `parts` split
 // the building (rings may overlap, `bottom` says where an upper part starts), `with` names others the parts replace. One
-// part keeps the building's id, the rest get their own, kept in the ledger under building and part name so they never move.
+// `remove` takes away what wasn't there in 1974, and so does a `top` that leaves less than a metre of a roof piece. One
+// part keeps the building's id (`keepsId`, or the first where the file names none), the rest get their own, kept in the ledger under building and part name so they never move.
 {
   const DIR = path.join(ROOT, 'tools/pipeline/massing'), LEDGER = path.join(ROOT, 'data/building_ids.json');
   const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8')) as { next: number; ids: Record<string, number> };
-  type Part = { id: string; keepsId?: boolean; top: number; bottom?: number; year?: number; ring: P[] };
-  type Entry = { building: number; with?: number; top?: number; parts?: Part[]; ground?: { kind: string; ring?: P[] }[] };
-  const ids: Record<string, Record<string, number>> = {}; let changed = 0, made = 0;
+  type Part = { id?: string; keepsId?: boolean; top: number; bottom?: number; year?: number; ring: P[] };
+  type Entry = { building: number; with?: number; top?: number; remove?: boolean; parts?: Part[]; ground?: { kind: string; ring?: P[] }[] };
+  const ids: Record<string, Record<string, number>> = {}; let changed = 0, made = 0, gone = 0;
   for (const f of fs.readdirSync(DIR).filter((n) => n.endsWith('.json')).sort()) for (const e of (JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as { buildings: Entry[] }).buildings) {
     const k = buildings.findIndex((b) => b.id === e.building); if (k < 0) throw new Error(`massing ${f}: no building ${e.building}`);
+    if (e.remove || (e.top !== undefined && e.top - buildings[k].minHeight < 1)) { buildings.splice(k, 1); gone++; continue; }
     const b = buildings[k], fh = (b.height - b.minHeight) / Math.max(1, b.floors), storeys = (h: number) => Math.max(1, Math.round(h / Math.min(4.6, Math.max(3, fh))));
     if (!e.parts) { b.height = e.top!; b.floors = storeys(e.top! - b.minHeight); changed++; continue; }
+    e.parts.forEach((p, i) => { p.id ??= `part${i}`; }); if (!e.parts.some((p) => p.keepsId)) e.parts[0].keepsId = true;
     const keep = e.parts.filter((p) => p.keepsId); if (keep.length !== 1) throw new Error(`massing ${f}: ${e.building} needs one part that keeps the id`);
     const out = e.parts.map((p): Bldg => {
       const poly = cleanPoly([p.ring]); if (!poly) throw new Error(`massing ${f}: ${e.building} ${p.id} has no area`);
       const key = `massing:${e.building}:${p.id}`, id = p.keepsId ? b.id : (ledger.ids[key] ??= ledger.next++), min = p.bottom ?? 0, year = p.year ?? b.year, floors = storeys(p.top - min);
-      (ids[e.building] ??= {})[p.id] = id; made++;
+      (ids[e.building] ??= {})[p.id!] = id; made++;
       return { ...b, id, poly, height: p.top, minHeight: min, year, floors, name: p.keepsId ? b.name : undefined, flags: p.keepsId ? b.flags : b.flags & ~BuildingFlag.Hero, style: p.year ? classify(year, b.use, floors, p.top, '') : b.style };
     });
     buildings.splice(k, 1, ...out);
@@ -430,7 +433,7 @@ for (const r of RESTORED_BUILDINGS) {
   }
   fs.writeFileSync(LEDGER, JSON.stringify({ next: ledger.next, ids: Object.fromEntries(Object.entries(ledger.ids).sort((a, b) => a[1] - b[1])) }));
   fs.writeFileSync(path.join(DIR, 'ids.txt'), Object.entries(ids).map(([b, p]) => `${b}: ${Object.entries(p).map(([n, i]) => `${n} ${i}`).join(', ')}`).join('\n') + '\n');
-  log(`measured shapes: ${changed} heights changed, ${made} parts`);
+  log(`measured shapes: ${changed} heights changed, ${made} parts, ${gone} removed`);
 }
 
 // ------------------------------------------------------------------ streets (centrelines, 1974 directions)
