@@ -129,6 +129,10 @@ export interface Ped {
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
   turnTo?: number; turnNode?: number;
   /** looking at the player until this sim time (someone who greets or remarks on them) */ eyesT: number; /** when they last kept out of the player's way (memory.ts) */ shunT: number; /** where this ped is in the views (writePedViews) */ vi: number;
+  /** reactions (react.ts): which one ('' none), its beat, who they're gathered round; what they react to; until when they're shaken / won't take
+   *  notice of a gun again / have told someone; when they last started; a dive's sideways speed */
+  /** what shook them last: shot | punch | gun | car */ why: string;
+  rk: string; rp: number; rq: number; srcX: number; srcZ: number; shakenT: number; gunT: number; toldT: number; startT: number; diveV: number;
   /** knocked down at a run: the speed they went down at (0: not sliding), and for how long so far */ slideV: number; slideT: number;
 }
 
@@ -205,6 +209,7 @@ export interface SimCore {
   parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number; near(x: number, z: number, r: number): { x: number; z: number; yaw: number; len: number; wid: number }[] };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
+  /** people's reactions (react.ts) */ react?: import('./react').Reactions;
   /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */
   gust?: { x: number; z: number; r: number; dx: number; dz: number; k: number } | null;
   /** storefront spot -> shop bay id (setShopBays) */

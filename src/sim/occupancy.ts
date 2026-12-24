@@ -41,6 +41,7 @@ export interface OccupantView {
   booth: boolean;
   /** seated: seat height above y (y stays the floor: the seated clip's root) */
   seat?: number;
+  /** just startled: an upper-body flinch for 0.6 s */ startled?: boolean;
 }
 export type OccTier = 'low' | 'medium' | 'high';
 export const OCC_BUDGET: Record<OccTier, number> = { low: 10, medium: 20, high: 40 };
@@ -195,9 +196,11 @@ interface Person {
   via?: [number, number];
   /** queue: the order place they're at now (shuffles down as the head is served); -1 = at a window */
   order: number; window?: string; shown: boolean; leaveWhenHidden: boolean;
+  /** a scare (a shot, a gun, a punch): its beat, when it ends, what it's from; running for the door */
+  scare: '' | 'flinch' | 'down' | 'up' | 'hit' | 'stare' | 'back'; scareT: number; sx: number; sz: number; run: boolean; startT: number; nerve: number;
 }
 interface Line { id: string; places: OccSlot[]; servers: OccSlot[]; t: number; busy: Map<string, number>; target: number }
-interface Hero { id: string; exits: { x: number; z: number }[]; slots: OccSlot[]; byId: Map<string, OccSlot>; people: Map<string, Person>; lines: Map<string, Line>; hourKey: number }
+interface Hero { id: string; exits: { x: number; z: number }[]; slots: OccSlot[]; byId: Map<string, OccSlot>; people: Map<string, Person>; lines: Map<string, Line>; hourKey: number; /** nobody new, and the lines stand still, until then */ quietT: number }
 
 export class InteriorOccupancy {
   private heroes = new Map<string, Hero>();
@@ -215,10 +218,88 @@ export class InteriorOccupancy {
     const lines = new Map<string, Line>();
     for (const s of slots) if (s.line) { const L: Line = lines.get(s.line) ?? { id: s.line, places: [], servers: [], t: 0, busy: new Map(), target: 0 }; L.places.push(s); lines.set(s.line, L); }
     for (const L of lines.values()) { L.places.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); L.servers = slots.filter((s) => s.serves === L.id); }
-    this.heroes.set(interior, { id: interior, exits, slots, byId, people: new Map(), lines, hourKey: -1 });
+    this.heroes.set(interior, { id: interior, exits, slots, byId, people: new Map(), lines, hourKey: -1, quietT: -1 });
   }
   /** A named resident's slot now (see residentSlot), in the hero's world-space slots; null if not shown or out. */
   residentAt(interior: string, role: string, minute: number): OccSlot | null { const H = this.heroes.get(interior); return H ? residentSlot(H.slots, role, minute) : null; }
+  // ------------------------------------------------------------------ people react (react.ts is the street's half)
+  /** someone ran out of a street door (x, z), away from (fx, fz) */
+  onFled: ((x: number, z: number, fx: number, fz: number, archetype: string) => void) | null = null;
+  /** `pedReacts` for audio and narrative */
+  onReact: ((id: number, act: string, cause: string, x: number, z: number, archetype: string) => void) | null = null;
+  private gun = { drawn: false, aiming: false, yaw: 0 };
+  readonly reacted = { flinched: 0, ran: 0, hid: 0, froze: 0, hit: 0, stared: 0 };
+  /** is (x, z) in one of the rooms shown: within reach of someone's place there, on that floor? */
+  inside(x: number, z: number, y?: number): boolean {
+    for (const H of this.heroes.values()) for (const s of H.slots) if (Math.hypot(s.x - x, s.z - z) < 5 && (y === undefined || Math.abs(s.y - y) < 2.5)) return true;
+    return false;
+  }
+  private fright(p: Person, scare: Person['scare'], secs: number, x: number, z: number) { p.scare = scare; p.scareT = this.t + secs; p.sx = x; p.sz = z; p.speed = 0; if (scare !== 'back') p.via = undefined; }
+  private face(p: Person) { p.yaw = Math.atan2(-(p.sx - p.x), -(p.sz - p.z)); }
+  /** A shot at (x, z): everyone in the building who hears it starts, then hides, freezes or runs for the street. */
+  shot(x: number, z: number, y: number | undefined, inside: boolean) {
+    for (const H of this.heroes.values()) {
+      let heard = false, screams = 0;
+      for (const p of H.people.values()) {
+        const d = Math.hypot(p.x - x, p.z - z) + (y === undefined ? 0 : Math.abs(p.y - y) * 2); if (d > (inside ? 60 : 30)) continue;
+        heard = true; if (this.t - p.startT > 0.8) { p.startT = this.t; this.reacted.flinched++; }
+        if (p.slot.pose === 'lie') continue;
+        if (p.run) continue;
+        if (p.scare === 'down' || p.scare === 'up') { p.scareT += 4; continue; }
+        if (p.nerve < 0.45 && screams < 2 && p.shown && d < 25) { screams++; this.onReact?.(p.id, 'scream', 'shot', p.x, p.z, archetypeFor(p.slot.role)); }
+        this.fright(p, inside ? 'flinch' : 'stare', inside ? 0.35 + 0.4 * u01(hash(p.variant, Math.floor(this.t * 5))) : 2 + 3 * p.nerve, x, z);
+      }
+      if (heard && inside) H.quietT = this.t + 100;
+    }
+  }
+  /** One of them was hit by someone at (x, z). */
+  punch(id: number, x: number, z: number): boolean {
+    for (const H of this.heroes.values()) for (const p of H.people.values()) if (p.id === id) {
+      this.reacted.hit++; p.startT = this.t; this.fright(p, 'hit', 2.2, x, z); this.face(p); H.quietT = Math.max(H.quietT, this.t + 40);
+      this.onReact?.(p.id, p.nerve > 0.5 ? 'shout' : 'gasp', 'punch', p.x, p.z, archetypeFor(p.slot.role));
+      for (const q of H.people.values()) if (q !== p && !q.scare && !q.run && q.slot.pose !== 'lie' && Math.hypot(q.x - x, q.z - z) < 12 && Math.abs(q.y - p.y) < 2) { this.reacted.stared++; this.fright(q, 'stare', 3 + 5 * q.nerve, x, z); }
+      return true;
+    }
+    return false;
+  }
+  setGun(drawn: boolean, aiming: boolean, yaw?: number) { this.gun.drawn = drawn; this.gun.aiming = aiming; if (Number.isFinite(yaw)) this.gun.yaw = yaw!; }
+  private gunStep(H: Hero, cam: { x: number; y?: number; z: number } | null) {
+    if (!cam) return; const fx = -Math.sin(this.gun.yaw), fz = -Math.cos(this.gun.yaw);
+    for (const p of H.people.values()) {
+      if (p.run || p.slot.pose === 'lie' || (cam.y !== undefined && Math.abs(cam.y - p.y) > 3.5)) continue;
+      const dx = p.x - cam.x, dz = p.z - cam.z, d = Math.hypot(dx, dz); if (d > 16 || d < 0.2) continue;
+      const aimed = this.gun.aiming && (dx * fx + dz * fz) / d > (d < 4 ? 0.9 : 0.98);
+      if (aimed && p.scare === 'up') { p.scareT = Math.max(p.scareT, this.t + 1.5); continue; }
+      if (p.scare) continue;
+      const sees = (Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz) / d > 0; if (!aimed && !sees) continue;
+      if (H.quietT < this.t + 40) H.quietT = this.t + 60;
+      p.startT = this.t; this.reacted.froze++; this.fright(p, 'up', aimed ? 3 : 1.5 + 2 * u01(hash(p.variant, 31)), cam.x, cam.z); this.face(p); this.onReact?.(p.id, 'gasp', 'gun', p.x, p.z, archetypeFor(p.slot.role));
+    }
+  }
+  /** True while they're busy being scared (no rounds, no queue). */
+  private scared(H: Hero, p: Person, dt: number): boolean {
+    p.speed = 0;
+    if (this.t < p.scareT) {
+      if (p.scare === 'flinch') p.state = 'act:flinch';
+      else if (p.scare === 'down') p.state = 'act:cower';
+      else if (p.scare === 'up') { p.state = 'act:hands_up'; this.face(p); }
+      else if (p.scare === 'hit') p.state = p.scareT - this.t > 1.7 ? 'act:hit' : 'act:hold_face';
+      else { p.state = p.slot.pose === 'sit' ? poseState(p.slot) : 'act:stare'; if (p.slot.pose !== 'sit') this.face(p); }
+      return true;
+    }
+    const was = p.scare; p.scare = '';
+    if (was === 'stare') { this.back(p); return false; }
+    const near = H.exits.some((e) => Math.hypot(e.x - p.x, e.z - p.z) < 22 && Math.hypot(e.x - p.sx, e.z - p.sz) > 3), staff = isStaff(p.slot.role);
+    // whoever runs the place gets down behind it; the rest make for the street if there's a door near and the gun isn't in it
+    if (was !== 'down' && was !== 'hit' && (staff || !near || (p.nerve < 0.35 && Math.hypot(p.x - p.sx, p.z - p.sz) > 3))) { this.reacted.hid++; this.fright(p, 'down', (staff ? 14 : 8) + 14 * u01(hash(p.variant, 41)), p.sx, p.sz); return true; }
+    if (near && (!staff || was === 'hit')) { this.reacted.ran++; this.leave(H, p); p.run = true; return false; }
+    this.back(p); void dt; return false;
+  }
+  /** back to what they were at */
+  private back(p: Person) {
+    p.state = p.order >= 0 ? 'queue' : poseState(p.slot);
+    if (p.tx === undefined && p.order < 0 && !p.window) { p.yaw = p.slot.yaw + Math.PI; p.tx = p.slot.x; p.tz = p.slot.z; p.ty = p.slot.y; p.next = 'home'; }
+  }
   /** Its rooms streamed out: everyone inside goes. */
   hide(interior: string) { this.heroes.delete(interior); }
   shown(): string[] { return [...this.heroes.keys()]; }
@@ -232,14 +313,15 @@ export class InteriorOccupancy {
     empty(this.views);
     for (const H of this.heroes.values()) {
       const hourKey = Math.floor(minute / 60);
-      if (hourKey !== H.hourKey) { H.hourKey = hourKey; this.refill(H, minute, weekday, cam); }
-      this.stepLines(H, dt, cam);
-      for (const p of H.people.values()) this.move(H, p, dt, cam);
+      if (hourKey !== H.hourKey && this.t > H.quietT) { H.hourKey = hourKey; this.refill(H, minute, weekday, cam); }
+      if (this.t > H.quietT) this.stepLines(H, dt, cam);
+      if (this.gun.drawn) this.gunStep(H, cam);
+      for (const p of H.people.values()) if (!p.scare || !this.scared(H, p, dt)) this.move(H, p, dt, cam);
       this.pick(H, cam);
       for (const p of H.people.values()) if (p.shown) {
         const s = p.slot;
         this.views.push({ id: p.id, archetype: archetypeFor(s.role), variant: p.variant, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, state: p.state, carry: s.role === 'traveler' ? TRAVELER_BAGS[strHash(s.id) % TRAVELER_BAGS.length] : '',
-          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order, seat: s.seat });
+          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order, seat: s.seat, startled: this.t - p.startT < 0.6 });
       }
     }
   }
@@ -291,7 +373,7 @@ export class InteriorOccupancy {
     }
   }
   private person(s: OccSlot, variant: number): Person {
-    const p: Person = { id: ID_BASE + (strHash(s.id) % 0x3fffffff), slot: s, variant, x: s.x, y: s.y, z: s.z, yaw: s.yaw + Math.PI, speed: 0, state: poseState(s), dwell: 10 + 25 * u01(hash(variant, 3)), order: s.order ?? -1, shown: false, leaveWhenHidden: false };
+    const p: Person = { id: ID_BASE + (strHash(s.id) % 0x3fffffff), slot: s, variant, x: s.x, y: s.y, z: s.z, yaw: s.yaw + Math.PI, speed: 0, state: poseState(s), dwell: 10 + 25 * u01(hash(variant, 3)), order: s.order ?? -1, shown: false, leaveWhenHidden: false, scare: '', scareT: 0, sx: 0, sz: 0, run: false, startT: -1e9, nerve: u01(hash(variant, 17)) };
     return p;
   }
 
@@ -358,7 +440,7 @@ export class InteriorOccupancy {
     if (p.leaveWhenHidden && (!cam || !visible(p, cam))) { for (const [k, q] of H.people) if (q === p) H.people.delete(k); return; }
     if (p.tx !== undefined && p.tz !== undefined) {
       const gx = p.via ? p.via[0] : p.tx, gz = p.via ? p.via[1] : p.tz;
-      const dx = gx - p.x, dz = gz - p.z, d = Math.hypot(dx, dz), v = p.next === 'slot' ? 0.7 : 1.1;
+      const dx = gx - p.x, dz = gz - p.z, d = Math.hypot(dx, dz), v = p.run ? 3.6 : p.next === 'slot' ? 0.7 : 1.1;
       if (p.via && d < 0.15) { p.via = undefined; return; }
       if (d > 0.05) {
         let mx = dx / d, mz = dz / d, lat = 0, blocked = false;
@@ -370,16 +452,16 @@ export class InteriorOccupancy {
           if (r > R || r < 1e-3) continue;
           const ahead = rx * mx + rz * mz, side = rx * -mz + rz * mx;
           if (ahead > -0.1) lat -= Math.sign(side || (p.id < q.id ? 1 : -1)) * (R - r) * 2.2;
-          if (ahead > 0 && ahead < 0.5 && Math.abs(side) < 0.3 && Math.hypot(gx - q.x, gz - q.z) < 0.45) blocked = true;
+          if (!p.run && ahead > 0 && ahead < 0.5 && Math.abs(side) < 0.3 && Math.hypot(gx - q.x, gz - q.z) < 0.45) blocked = true;
         }
         if (blocked) { p.speed = 0; p.state = 'idle'; return; }
         const nx = mx - mz * lat, nz = mz + mx * lat, nl = Math.hypot(nx, nz) || 1; mx = nx / nl; mz = nz / nl;
         const st = Math.min(d, v * dt); p.x += mx * st; p.z += mz * st; p.y = p.ty ?? p.y;
-        p.yaw = Math.atan2(-mx, -mz); p.speed = v; p.state = 'walk'; return;
+        p.yaw = Math.atan2(-mx, -mz); p.speed = v; p.state = p.run ? 'flee' : 'walk'; return;
       }
       p.x = p.tx; p.z = p.tz; p.tx = p.tz = undefined; p.speed = 0;
       const s = p.slot;
-      if (p.next === 'out') { for (const [k, q] of H.people) if (q === p) H.people.delete(k); return; }
+      if (p.next === 'out') { if (p.run) this.onFled?.(p.x, p.z, p.sx, p.sz, archetypeFor(s.role)); for (const [k, q] of H.people) if (q === p) H.people.delete(k); return; }
       if (p.next === 'served') { const w = H.byId.get(p.window!); if (w) p.yaw = w.yaw; p.state = 'idle'; const L = H.lines.get(s.line!); if (L) L.busy.set(p.window!, this.t + 60 + 120 * u01(hash(p.variant, Math.floor(this.t)))); }
       else if (p.next === 'slot') { const pl = H.lines.get(s.line!)?.places[p.order]; p.yaw = (pl?.yaw ?? s.yaw) + Math.PI; p.state = 'queue'; }
       else if (p.next === 'dwell') { p.state = 'idle'; p.dwell = 8 + 12 * u01(hash(p.variant, Math.floor(this.t))); }

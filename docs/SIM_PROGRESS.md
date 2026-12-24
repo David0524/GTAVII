@@ -2817,3 +2817,41 @@ really wait for one another at the corner.
 **State of the test gate for this push (work in progress):** seeds 7 and 23 pass. Seed 1974 fails two mission-car checks: a chase car
 entering a junction beside a cab jumps to and fro and overlaps it by 1.1 m (an older fault, not from this push), and the man being
 tailed is held 8.6 s by people planted in his way (limit 8). Both are next.
+
+## People react (24 Dec 2026)
+
+Playtest fired three shots in a hotel lobby and nobody moved. Now the street and the rooms answer (`src/sim/react.ts`,
+`src/sim/occupancy.ts`; test `npx tsx tools/sim/reactions.ts --seed N`, in the gate as `reactions`). Seeds 7, 23 and 1974:
+
+| What happens | What people do | Measured |
+|---|---|---|
+| A shot | Everybody who hears it starts at once; close by they duck, freeze with their hands up or run, farther off they look and leave. Drivers brake or put their foot down. Walkers turn back at the edge of the place; later a few stop and stare. | 15, 40 and 25 people within 25 m: nobody stands or strolls on. After 60 s 0, 0 and 2 are left; people are back after 3.5 min |
+| A punch | The person hit holds their face, then shouts, backs off, runs or squares up; shaken for 5 minutes, walks faster, tells someone, remembers the player. | 8 to 16 bystanders stop and stare |
+| A drawn gun | Whoever sees it backs off and goes. Whoever it points at puts their hands up, for as long as it points at them. | hands up 5.2 s for 5 s of aiming |
+| A car on the sidewalk | They jump aside, stare after it, one yells. | 33 of 36 people in its path got out of it, **3 did not** |
+| Someone on the ground | Up to seven gather, one kneels. Three in ten only look and walk on. | nobody stands on them |
+| A shot indoors | The room starts, ducks or runs for the door and comes out on the street. | six rooms, 4 to 33 people each: nobody carries on |
+
+Words are narrative's (contexts shot, punch, gun, bad_driving, body), spoken through `pedGreets`; `pedReacts` carries the voice.
+
+The body movements are by movement (claude/movement-74), under the names used here; they are not merged on this branch yet;
+until then people here show the nearest pose there is. Not filmed yet either. The times above are chosen by
+judgment, not taken from footage.
+
+**vs GTA V / VI / RDR2:** from memory, not measured. GTA V's people scatter just as fast, but the street fills up again as soon as you
+look away and nobody remembers; ours keeps away for a minute or two, and people come back in ones and twos. RDR2 is ahead in the bodies: its people
+have a movement for every one of these moments, ours do not yet.
+
+### In the same push
+
+- **The packed corner at Herald Square.** People in line at the curb squeezed into the back of whoever stood in front. Only the first
+  in line squeezes through now, slower when someone is right at their nose.
+- **Cabs** look for a gap at the curb with room to swing in behind it, not one with a parked car close behind.
+- **A sidewalk to wake on** (`sidewalkSpot`) is always inside the playable city, and every bus stop but one has its sign again.
+- **`street(e)`**: the engine's word for what the street sees (gameplay's `streetSees.ts`).
+- **Lane builder:** junctions wider than their streets can have their corners, crosswalks and stop lines set by hand (`WIDE`), and a
+  street can say it has no room for parking (`np: 1`). Tried on the plan for Madison Square: people cross from W 24th by Worth Square
+  to the park, signal poles stand on sidewalks, each channel beside the islands has two lanes. Today's map comes out unchanged.
+- **The test itself:** the steering check now runs until it has seen seven cab stops (up to 700 s) and the fender-bender is staged if
+  none happens by itself in two minutes. The limits are unchanged.
+- **Not done:** a cab called by phone still often takes too long or never comes; that is next.
