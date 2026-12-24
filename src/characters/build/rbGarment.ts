@@ -11,7 +11,7 @@
  *      normal, and the push is smoothed over the garment so it never creases.
  * The fitted mesh is a third skinned draw with its own textured material (colour, normal, roughness).
  */
-import { beltParts, sizeBuckle, type BeltLook } from './belt';
+import { beltHidden, beltParts, sizeBuckle, type BeltLook } from './belt';
 import { releaseAfterUpload } from '../render/releaseTexture';
 import { SLICE_MS, runToEnd } from '../slice';
 import { fastTangentsSteps } from '../render/tangents';
@@ -232,11 +232,16 @@ export function garmentMaterial(g: GarmentAsset) {
         const pin = line(fu, eu, 0.5, 0.04).mul(0.8), shirtStripe = line(fu, eu, 0.5, 0.16), hoop = line(fv, ev, 0.5, 0.22);
         // tweed: a slubbed two-colour yarn; rib: fine lengthwise ridges in shade
         const tweed = weave.mul(0.7).add(mx_noise_float(vec3(U, V, 0).mul(1.7)).mul(0.35)).clamp(0, 1).mul(0.6), rib = line(fu, eu, 0.5, 0.25).mul(0.35);
-        // prints: floral (staggered blossoms of 5 petals with a dark eye), geometric (diamond lattice)
+        // prints: floral (blossoms of five round petals and a pale eye, each with its own place, turn and size, small ones scattered between), geometric (diamond lattice)
         const row = floor(V), su = U.add(row.mul(0.5)), cu = fract(su).sub(0.5), cv = fv.sub(0.5);
-        const rr = cu.mul(cu).add(cv.mul(cv)).sqrt(), ang = atan(cv, cu);
-        const petal = smoothstep(0.36, 0.3, rr.div(cos(ang.mul(5)).mul(0.25).add(0.75)));
-        const flower = max(petal, smoothstep(0.09, 0.06, rr));
+        const rnd = (x: any, y: any, k: number) => fract(sin(x.mul(127.1).add(y.mul(311.7)).add(k)).mul(43758.5453));
+        const bloom = (a: any, b: any, k: number, r0: number) => { // one per cell of this lattice, wholly inside it
+          const ci = floor(a), cj = floor(b), h1 = rnd(ci, cj, k), h2 = rnd(ci, cj, k + 7), h3 = rnd(ci, cj, k + 13), R = h3.mul(0.4).add(0.75).mul(r0);
+          const x = fract(a).sub(0.5).sub(h1.sub(0.5).mul(0.9 - 2 * r0)), y = fract(b).sub(0.5).sub(h2.sub(0.5).mul(0.9 - 2 * r0)), r = x.mul(x).add(y.mul(y)).sqrt(), t = atan(y, x).add(h3.mul(6.28));
+          const edge = abs(cos(t.mul(2.5))).pow(0.55).mul(0.42).add(0.58).mul(R), e = max(eu, ev).mul(1.2).add(0.012);
+          return smoothstep(edge.add(e), edge.sub(e), r).mul(float(1).sub(smoothstep(R.mul(0.3).add(e), R.mul(0.3).sub(e), r).mul(0.75)));
+        };
+        const flower = max(bloom(U.mul(0.62), V.mul(0.62), 1, 0.36), bloom(U.mul(1.35).add(0.4), V.mul(1.35).add(0.7), 31, 0.2).mul(0.7));
         const dia = abs(cu).add(abs(cv)), geo = smoothstep(0.32, 0.29, dia).sub(smoothstep(0.2, 0.17, dia)).max(smoothstep(0.08, 0.06, dia));
         const pm = pick([0, hound, plaid, pane, pin, flower, geo, shirtStripe, hoop, 0, tweed, rib] as never);
         // fine patterns fade to their average where a pixel spans a repeat (no moiré at distance)
@@ -290,7 +295,8 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
   const noTie = !!(colour && g.slot && !colour(5)); // (nor braces, slot 6)
   const off = new Set<number>(colour && g.slot ? [5, 6].filter((s) => !colour(s)) : []);
   let I = fit.idx ?? g.idx;
-  if (bp && !belt!.buckle) { const out: number[] = []; for (let i = 0; i < I.length; i += 3) if (bp[I[i]] !== 2) out.push(I[i], I[i + 1], I[i + 2]); I = n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); }
+  const gone = bp ? beltHidden(g, belt!) : null;
+  if (gone && (gone(1) || gone(2))) { const out: number[] = []; for (let i = 0; i < I.length; i += 3) if (!gone(bp![I[i]])) out.push(I[i], I[i + 1], I[i + 2]); I = n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); }
   geo.setIndex(new THREE.BufferAttribute(off.size && (noTie || g.slot!.includes(6)) ? (() => { const out: number[] = []; for (let i = 0; i < I.length; i += 3) if (!off.has(g.slot![I[i]]) && !off.has(g.slot![I[i + 1]]) && !off.has(g.slot![I[i + 2]])) out.push(I[i], I[i + 1], I[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : n < 65536 && fit.idx ? Uint16Array.from(I) : I, 1));
   // the lapel reads in close-up: its facing a touch lighter, and its free outer edge darker (the shadow a
   // real lapel's thickness casts on the front). Outer edge = lapel-island boundary not shared with the front.

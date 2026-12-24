@@ -38,6 +38,7 @@ import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import type { ClimbPose } from './anim/Ladder';
 import { twoBoneIK, rotateWorld, KNEE_SOFT, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
+import { strapOver } from './build/strapOver';
 import { clearCollar } from './build/collarClear';
 import { snapRim } from './heads/rimSnap';
 import { FaceActor, type FaceInput } from './face/FaceActor';
@@ -559,6 +560,7 @@ export class Character {
       if (ga.hung && !(typeof location !== 'undefined' && location.search.includes('oldcollar'))) {
         const J0 = this.asm.joints, nj = JI.neck_01 * 3, hm = this.faceOn?.mesh, m1 = main.geometry.attributes.m1, hk = hm?.geometry.attributes.hkind, q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('collargap')?.split(',').map((x) => +x / 1000) : undefined;
         clearCollar(fit.pos, this.asm.lift, [J0[nj], J0[nj + 1], J0[nj + 2]], [{ geo: main.geometry, skin: (v) => !m1 || m1.getX(v) === 0 }, ...(hm ? [{ geo: hm.geometry, skin: (v: number) => !hk || hk.getX(v) === 0 }] : [])], { front: q?.[0] ?? 0.002, back: q?.[1] ?? 0.006 });
+        if (this.outfit.props.includes('shoulderBag')) strapOver(main.geometry, fit.pos, ga.idx, this.asm.lift, [J0[JI.spine_03 * 3], J0[JI.spine_03 * 3 + 1], J0[JI.spine_03 * 3 + 2]], ...(fit.follow ? [fit.follow.sj, fit.follow.sw] as const : [ga.sj, Float32Array.from(ga.sw, (x) => x / 255)] as const));
       }
       this.skirt?.skeleton.dispose(); this.skirt = null;
       if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift, undefined, undefined, fit.skin.hung); }

@@ -10,10 +10,10 @@ import { lin } from '../build/garments';
 
 export interface KitChoice { id: string; keep: number[]; style: GarmentStyle }
 /** every kit the crowd may use (the factory preloads their geometry) */
-export const CROWD_KITS = ['mh_uniform_patrol', 'mh_delphine_suit', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks',
+export const CROWD_KITS = ['mh_uniform_patrol', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks',
   // draped (hungKit)
   'mh_teddy_khaki', 'mh_nick_navy', ...['longshirt', 'longshirt_tie', 'rolled', 'shirt_tie', 'shirt_out', 'bowtie', 'polo', 'tee', 'sportcoat', 'blouson', 'cardigan', 'smock', 'overcoat',
-    'blouse_slacks', 'blouse_skirt', 'shift', 'shirtwaist', 'cardigan_dress', 'cardigan_skirt', 'wsuit', 'wcoat', 'wcoat_slacks', 'wsmock', 'wsmock_slacks'].map((k) => `mh_h_${k}`)];
+    'blouse_slacks', 'blouse_skirt', 'shift', 'shirtwaist', 'cardigan_dress', 'cardigan_skirt', 'wsuit', 'wsuit_slacks', 'wcoat', 'wcoat_slacks', 'wsmock', 'wsmock_slacks'].map((k) => `mh_h_${k}`)];
 
 /**
  * Uniform kits (docs/plans/characters_uniform_kits.md, police and guard first): the shirt-and-trousers kits (CC0 Toigo /
@@ -66,12 +66,12 @@ export function hungKit(o: Outfit, sex: number): KitChoice | null {
 function hungWomen(o: Outfit): KitChoice | null {
   const kit = (id: string, skirt = 1): KitChoice => ({ id, keep: [], style: skirt ? { skirt } : { flare: o.bottom.flare, legEase: 0.009 } }); // (slacks open to the hem as the outfit says, and a finger more: they clear the instep)
   // ?hungw=<kit>: every woman in it (fit on many builds)
-  const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hungw') : null; if (want) return kit(want, /slacks/.test(want) ? 0 : 1);
+  const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hungw') : null; if (want) return kit(want, /(blouse|wsuit)_slacks/.test(want) ? 0 : 1);
   const outer = o.outer?.kind, legs = o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans', skirted = o.dress || o.bottom.kind === 'skirt';
   if (outer === 'trench' || outer === 'raincoat' || outer === 'overcoat') return kit(legs && !o.dress ? 'mh_h_wcoat_slacks' : 'mh_h_wcoat');
   if (outer === 'smock') return kit(legs && !o.dress ? 'mh_h_wsmock_slacks' : 'mh_h_wsmock');
   if (outer === 'cardigan' && skirted) return kit(o.dress ? 'mh_h_cardigan_dress' : 'mh_h_cardigan_skirt');
-  if ((outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') && skirted) return kit('mh_h_wsuit');
+  if (outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') { if (skirted) return kit('mh_h_wsuit'); if (legs) return kit('mh_h_wsuit_slacks', 0); } // (over slacks it goes with the thighs, like the men's long coats)
   if (outer) return null;
   if (o.dress) return o.top.kind === 'dressShirt' || o.top.collar === 'spread' ? kit('mh_h_shirtwaist') : kit('mh_h_shift');
   if (!['blouse', 'dressShirt', 'printShirt', 'workShirt', 'shell', 'knitPolo', 'tee'].includes(o.top.kind)) return null; // (polos and tees too: their old separates had a mottled skirt to the ankle, where in 1973 none of 12 counted reached the calf: crowd)
@@ -108,6 +108,8 @@ export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
 
 /** Linear colour per tint slot from the outfit's fabrics (1 top, 2 bottom, 3 outer, 5 tie); null keeps the kit's own texture colour. */
 export function outfitSlotColour(o: Outfit) {
+  // ?slotcol: each layer its own colour (1 red, 2 green, 3 white, 4 blue), to see what comes through what
+  if (typeof location !== 'undefined' && location.search.includes('slotcol')) return (slot: number) => ([[1, 0, 1], [1, 0, 0], [0, 1, 0], [0.8, 0.8, 0.8], [0, 0, 1], [1, 1, 0], [0, 1, 1]] as [number, number, number][])[slot] ?? null;
   return (slot: number): [number, number, number] | null => {
     const f = slot === 1 ? o.top.fabric : slot === 2 ? o.bottom.fabric : slot === 3 ? (o.outer?.fabric ?? o.top.fabric) : slot === 5 ? o.tie : null;
     if (slot === 6) return o.braces ? lin(o.braces) : null;

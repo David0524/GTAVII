@@ -5,7 +5,7 @@
  *   hair draw: scalp/hair shells, long-hair curtains, facial hair, brows and lashes.
  * Pure data; runs on the main thread or in a worker.
  */
-import { beltLook, beltParts, sizeBuckle } from './belt';
+import { beltHidden, beltLook, beltParts, sizeBuckle } from './belt';
 import { hideSkinUnder, OLD_SKIN_HIDE } from './skinHide';
 import type { BodyModel, BodyShape } from '../body/BodyModel';
 import type { Appearance } from '../body/appearance';
@@ -124,7 +124,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // (a hung kit's list was made on its wearer, edges left in. A blouse's or a dress's open neck lies elsewhere on another build: the skin of
   // the opening stays, what the cloth really covers of it goes in hideSkinUnder)
   const nj = JI.neck_01 * 3, openNeck = (k: number) => shape.pos[k * 3 + 1] > shape.joints[nj + 1] - 0.32 && Math.abs(shape.pos[k * 3] - shape.joints[nj]) < 0.09;
-  if (opts.mhHide) for (const k of opts.mhHide) if (opts.hung ? !(opts.openNeck && opts.headCutY !== undefined && (keepNeck(k) || openNeck(k))) : !keepNeck(k)) covered[k] = 1;
+  // (and 5 cm of forearm above the hand: on a longer arm, or a bent one, the sleeve ends higher than on the wearer it was cut for, and the hand hung loose
+  // under it. What the cuff covers goes in hideSkinUnder)
+  const wrist = (k: number) => { for (const h of [JI.hand_l, JI.hand_r]) if (Math.hypot(shape.pos[k * 3] - shape.joints[h * 3], shape.pos[k * 3 + 1] - shape.joints[h * 3 + 1], shape.pos[k * 3 + 2] - shape.joints[h * 3 + 2]) < 0.05) return true; return false; };
+  if (opts.mhHide) for (const k of opts.mhHide) if (opts.hung ? !(opts.openNeck && opts.headCutY !== undefined && (keepNeck(k) || openNeck(k))) && !(lod <= 1 && wrist(k)) : !keepNeck(k)) covered[k] = 1;
   // (from 13 m on: the armpit under a draped sleeve, where the coarse body's few triangles bridge arm and ribs through the cloth)
   if (opts.hung && lod >= 2) for (const s of ['l', 'r']) {
     const J = shape.joints, a = JI[`upperarm_${s}`] * 3, b = JI[`lowerarm_${s}`] * 3, c = [0, 1, 2].map((q) => J[a + q] + (J[b + q] - J[a + q]) * 0.36); c[1] -= 0.05; // (the middle of a short sleeve's underside)
@@ -397,7 +400,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     const { g, colour } = opts.kit, ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]);
     const fit = fitGarment(g, { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids), skinJ: model.skinJ, skinW: model.skinW }, opts.kit.style ?? {});
     const belt = beltLook(outfit), bp = belt ? beltParts(g) : null; if (bp && belt!.buckle) sizeBuckle(bp, fit.pos, belt!.size);
-    let idx = (opts.kit.lod >= 3 ? g.idx_l3 : opts.kit.lod >= 2 ? g.idx_l2 : null) ?? fit.idx ?? g.idx; if (bp && !belt!.buckle) idx = idx.filter((_: number, i: number) => bp[idx[i - (i % 3)]] !== 2) as typeof idx;
+    let idx = (opts.kit.lod >= 3 ? g.idx_l3 : opts.kit.lod >= 2 ? g.idx_l2 : null) ?? fit.idx ?? g.idx; const gone = bp ? beltHidden(g, belt!) : null; if (gone && (gone(1) || gone(2))) { const I0 = idx; idx = I0.filter((_: number, i: number) => !gone(bp![I0[i - (i % 3)]])) as typeof idx; }
     const vc = g.vcol, sl = g.slot;
     // the kit's own luminance per slot (folds, seams, buttons) modulates the outfit's fabric colour
     const lum = (v: number) => vc ? (0.2126 * vc[v * 3] + 0.7152 * vc[v * 3 + 1] + 0.0722 * vc[v * 3 + 2]) / 255 : 0.5;

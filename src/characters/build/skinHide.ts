@@ -13,7 +13,7 @@ import { mixWeights } from './garmentFit';
 const OLD_FOLLOW = typeof location !== 'undefined' && location.search.includes('oldfollow');
 export const OLD_SKIN_HIDE = typeof location !== 'undefined' && location.search.includes('oldskinhide');
 /** cloth this far in front of the skin covers it, or this far behind it (the skin already came through) */
-const OLD_COLLAR = typeof location !== 'undefined' && location.search.includes('collarflecks'), COLLAR_GAP = 0.008;
+const OLD_COLLAR = typeof location !== 'undefined' && location.search.includes('collarflecks'), COLLAR_GAP = 0.008, WRIST_GAP = 0.024;
 const OVER = 0.06, BEHIND = 0.05, SIDE = 0.02;
 
 /** tint: covered skin that stays drawn (a triangle half under) takes the cloth's colour and kind (crowd templates: the shirt's simplified
@@ -56,7 +56,7 @@ export function* hideSkinUnderSteps(main: GeoArrays, joints: Float32Array, kit?:
   /** how far the nearest cloth lies over the skin here, the inmost layer, any side of it (m; under 0 = the skin is through it) */
   const inmost = (x: number, y: number, z: number, dx: number, dy: number, dz: number) => {
     let best = Infinity, last = -1;
-    for (let s = -0.03; s <= 0.031; s += 0.02) {
+    for (let s = -0.03; s <= 0.051; s += 0.02) {
       const k = key(Math.floor((x + dx * s) / cell), Math.floor((y + dy * s) / cell), Math.floor((z + dz * s) / cell)); if (k === last) continue; last = k;
       for (const t of grid.get(k) ?? []) {
         const a = cloth[t] * 3, b = cloth[t + 1] * 3, c = cloth[t + 2] * 3;
@@ -101,13 +101,16 @@ let c = 0; for (const [sx, sy, sz] of [[ax, 0, az], [-ax, 0, -az], [bx, by, bz],
   if (o < I.length) { main.index = I.slice(0, o); main.triangleCount = o / 3; }
   // the neck and shoulder tops, which stay whole for the head's stitch: where a collar lies on them or in them they sink under its inmost layer
   // (skin came through the shirt collar in brown flecks on every wider neck). None within 4 cm of where the head begins. ?collarflecks
-  if (kit && !OLD_COLLAR) {
-    const nj = joints[JI.neck_01 * 3 + 1], seen = new Set<number>(), deep = new Map<number, number>();
+  // The wrist and the ankle too: they turn inside the cuff, and stood through it
+  if (!OLD_COLLAR) {
+    const nj = joints[JI.neck_01 * 3 + 1], seen = new Set<number>(), deep = new Map<number, number>(), up = kit?.lift ?? 0, hands = [JI.hand_l, JI.hand_r, JI.foot_l, JI.foot_r].map((h) => [joints[h * 3], joints[h * 3 + 1] + up, joints[h * 3 + 2]]);
     for (let i = 0; i < o; i++) {
-      const v = I[i], y = P[v * 3 + 1]; if (seen.has(v)) continue; seen.add(v);
-      if (main.m1[v * 4] !== KIND.skin || tuck.has(v) || y < neckY - 0.06 || y > nj + 0.045 || (kit.seam && y > kit.seam(P[v * 3], P[v * 3 + 2]) - 0.02) || arms.has(main.skinIndex[v * 4])) continue;
+      const v = I[i], x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; if (seen.has(v)) continue; seen.add(v);
+      if (main.m1[v * 4] !== KIND.skin || tuck.has(v)) continue;
+      const wrist = hands.some((h) => Math.hypot(x - h[0], y - h[1], z - h[2]) < (h[1] < 0.3 ? 0.12 : 0.08));
+      if (!wrist && (!kit || y < neckY - 0.06 || y > nj + 0.045 || (kit.seam && y > kit.seam(x, z) - 0.02) || arms.has(main.skinIndex[v * 4]))) continue;
       if ((i & 63) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
-      const d = inmost(P[v * 3], y, P[v * 3 + 2], N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); if (d < COLLAR_GAP) deep.set(v, (COLLAR_GAP - d) * Math.min(1, (nj + 0.045 - y) / 0.03, kit.seam ? (kit.seam(P[v * 3], P[v * 3 + 2]) - 0.02 - y) / 0.02 : 1));
+      const gap = wrist ? WRIST_GAP : COLLAR_GAP, d = inmost(x, y, z, N[v * 3], N[v * 3 + 1], N[v * 3 + 2]); if (d < gap || (wrist && y < hands[2][1] + 0.1 && d < 0.045)) deep.set(v, (wrist && y < hands[2][1] + 0.1 ? 0.022 : Math.min(wrist ? 0.03 : 0.02, gap - d)) * (wrist ? 1 : Math.min(1, (nj + 0.045 - y) / 0.03, kit!.seam ? (kit!.seam(x, z) - 0.02 - y) / 0.02 : 1)));
     }
     for (const [v, d] of deep) for (let k = 0; k < 3; k++) main.position[v * 3 + k] -= N[v * 3 + k] * d;
   }

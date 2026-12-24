@@ -1,10 +1,10 @@
 /**
- * under.ts <kit id> [outer slots 1,3] [margin 0.035] [press]: (press, metres: layers that lie on each other all over, a coat on a dress: only what is wholly under goes, and the
+ * under.ts <kit id> [outer slots 1,3] [margin 0.035] [press] [follow]: (follow: with press, a shirt under a jacket takes the jacket's weights too) (press, metres: layers that lie on each other all over, a coat on a dress: only what is wholly under goes, and the
  * covered cloth that stays is pressed in until it lies that far under its cover; its weights stay its own)
  * takes out the trousers' (and a coat's shirt's) cloth lying well under the layer above it, in every level of
  * detail, and gives the covered cloth that stays the weights of what lies over it, so both bend alike. Taken out: at least `margin` above that layer's hem and 4 cm from its open edges, where nobody can look in. What is not there cannot come through when he sits.
  */
-import fs from 'node:fs'; import * as THREE from 'three/webgpu';
+import fs from 'node:fs'; import { JOINT_INDEX as JI } from '../../../src/characters/rig'; import * as THREE from 'three/webgpu';
 import { BodyModel } from '../../../src/characters/body/BodyModel'; import { formatReady, readContainer, writeContainer } from '../../../src/characters/format';
 import { generateAppearance } from '../../../src/characters/body/appearance'; import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { assemble } from '../../../src/characters/build/assemble'; import { fitGarment } from '../../../src/characters/build/garmentFit'; import { loadGarmentData } from '../../../src/characters/build/rbGarment';
@@ -22,10 +22,10 @@ import { assemble } from '../../../src/characters/build/assemble'; import { fitG
     const s = [O[0] - P[A], O[1] - P[A + 1], O[2] - P[A + 2]], u = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) / det; if (u < 0 || u > 1) continue; const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]], w = (D[0] * q[0] + D[1] * q[1] + D[2] * q[2]) / det; if (w < 0 || u + w > 1) continue;
     const d = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det; if (d > -0.01 && d < 0.09) { at = [i, u, w]; far = d; return true; } } return false; };
   const under = new Uint8Array(n), SJ = Uint8Array.from(g.sj), SW = Uint8Array.from(g.sw), cnt: Record<string, number> = {};
-  for (let v = 0; v < n; v++) for (const s of tops) { if (slot[v] === 0 || slot[v] >= s && slot[v] !== 2 || slot[v] === s || slot[v] === 2 && s === 2) continue; if (slot[v] === 4) continue; const D = [N[v * 3], 0, N[v * 3 + 2]], l = Math.hypot(D[0], D[2]); if (l < 0.2) continue; D[0] /= l; D[2] /= l; const O = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]];
+  for (let v = 0; v < n; v++) for (const s of tops) { if (slot[v] === 0 || slot[v] >= s && slot[v] !== 2 || slot[v] === s || slot[v] === 2 && s === 2) continue; if (slot[v] === 4) continue; const D = slot[v] === 2 && s === 3 ? [P[v * 3], 0, P[v * 3 + 2] - sh.joints[JI.pelvis * 3 + 2]] : [N[v * 3], 0, N[v * 3 + 2]] /* (slacks under a jacket: straight out from the hips; in the seat's cleft the cloth faces sideways and found no cover) */, l = Math.hypot(D[0], D[2]); if (l < (slot[v] === 2 && s === 3 ? 0.03 : 0.2)) continue; D[0] /= l; D[2] /= l; const O = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]];
     // (from 3 cm behind: cloth that already stands out through its cover is found too)
     if (press && hit([O[0] - D[0] * 0.03, O[1], O[2] - D[2] * 0.03], D, up[s])) { const by = press - (far - 0.03); if (by > 0) { cnt.pressed = (cnt.pressed ?? 0) + 1; for (const ax of [0, 2]) { const [a, b, q] = per[g.piece![v]][ax], sc = Math.abs(B[a * 3 + ax] - B[b * 3 + ax]) / q; OFF[v * 3 + ax] -= D[ax] * by / sc; } } }
-    if (!press && hit(O, D, up[s])) { const [t, u, w] = at, m = new Map<number, number>(); [1 - u - w, u, w].forEach((b, q) => { const c = up[s][t + q]; for (let k = 0; k < 4; k++) if (g.sw[c * 4 + k]) m.set(g.sj[c * 4 + k], (m.get(g.sj[c * 4 + k]) ?? 0) + b * g.sw[c * 4 + k]); });
+    if ((!press || (process.argv[6] === 'follow' && slot[v] === 1)) && hit(O, D, up[s])) { const [t, u, w] = at, m = new Map<number, number>(); [1 - u - w, u, w].forEach((b, q) => { const c = up[s][t + q]; for (let k = 0; k < 4; k++) if (g.sw[c * 4 + k]) m.set(g.sj[c * 4 + k], (m.get(g.sj[c * 4 + k]) ?? 0) + b * g.sw[c * 4 + k]); });
       const e = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), sum = e.reduce((x, y) => x + y[1], 0); for (let k = 0; k < 4; k++) { SJ[v * 4 + k] = e[k]?.[0] ?? 0; SW[v * 4 + k] = e[k] ? Math.round(e[k][1] / sum * 255) : 0; } SW[v * 4] += 255 - (SW[v * 4] + SW[v * 4 + 1] + SW[v * 4 + 2] + SW[v * 4 + 3]); cnt.weights = (cnt.weights ?? 0) + 1; }
     if (([[0, 0], [0, -margin], [0.04, 0], [-0.04, 0], [0.04, -margin], [-0.04, -margin], [0, 0.02]] as const).every(([side, dy]) => hit([O[0] + D[2] * side, O[1] + dy, O[2] - D[0] * side], D, up[s]))) { under[v] = 1; break; } }
   const c = readContainer(ab(file)) , out: Record<string, ArrayBufferView> = {};

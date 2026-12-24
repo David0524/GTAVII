@@ -835,6 +835,15 @@ function weldedNormals(Q: Float32Array, idx: ArrayLike<number>, src: Int8Array |
     if (src) { const ox = src[v * 3] / 127, oy = src[v * 3 + 1] / 127, oz = src[v * 3 + 2] / 127; if (nx * ox + ny * oy + nz * oz < 0.5) { nx = ox; ny = oy; nz = oz; } }
     N[v * 3] = nx; N[v * 3 + 1] = ny; N[v * 3 + 2] = nz;
   }
+  // cloth folded back on itself: its two faces cancel to a normal of no length, which shades pure black (slits on jackets, by the buttons and at
+  // the armpits). Such a point takes its neighbours'
+  const dead = (v: number) => N[v * 3] * N[v * 3] + N[v * 3 + 1] * N[v * 3 + 1] + N[v * 3 + 2] * N[v * 3 + 2] < 0.25;
+  let any = false; for (let i = 0; i < idx.length && !any; i++) any = dead(idx[i]);
+  for (let pass = 0; any && pass < 3; pass++) {
+    const sum = new Map<number, [number, number, number]>(); any = false;
+    for (let i = 0; i < idx.length; i += 3) for (let c = 0; c < 3; c++) { const v = idx[i + c]; if (!dead(v)) continue; const w = wid[v], q = sum.get(w) ?? [0, 0, 0]; for (const u of [idx[i + (c + 1) % 3], idx[i + (c + 2) % 3]]) if (!dead(u)) { q[0] += N[u * 3]; q[1] += N[u * 3 + 1]; q[2] += N[u * 3 + 2]; } sum.set(w, q); }
+    for (let v = 0; v < n; v++) { const q = sum.get(wid[v]); if (!q || !dead(v)) continue; const l = Math.hypot(...q); if (l > 0.05) { N[v * 3] = q[0] / l; N[v * 3 + 1] = q[1] / l; N[v * 3 + 2] = q[2] / l; } else if (pass === 2) N[v * 3 + 2] = 1; else any = true; }
+  }
   return N;
 }
 
