@@ -1,0 +1,2976 @@
+{
+ "_note": "Cards taped inside shop windows, summer 1974, by trade. Built by narrative/tools/window_cards.py; edit there. No two cards have the same words. All text is ours: no brand, no telephone number. Prices follow content/shops.json and content/items where the thing is sold in the game (coffee 20¢, beer 50¢, blue plate $1.75, rye $4.50, film $4.50, fan $16); the others are estimates.",
+ "_use": "`kindId` is interiors' SHOP_KIND_ID; a trade without one has no number yet. To keep a block from repeating: go along the block front in order, both sides of a corner, and give each window the next card of its trade that this block has not used; when a trade runs out, take one from `any`. Start each block at a different card (hash of the block). A window shows one card, a third of them two. In each trade the cards stand in order of use, so a smaller sheet takes the first ones.",
+ "trades": [
+  {
+   "trade": "any",
+   "kindId": 0,
+   "cards": [
+    {
+     "id": "card.any.1",
+     "lines": [
+      "OPEN"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.any.2",
+     "lines": [
+      "BACK IN",
+      "10 MINUTES"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.any.3",
+     "lines": [
+      "AIR CONDITIONED",
+      "COME IN AND",
+      "STAND THERE"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.any.4",
+     "lines": [
+      "NO CHECKS",
+      "NOT EVEN",
+      "YOURS"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.any.5",
+     "lines": [
+      "STORE FOR RENT",
+      "INQUIRE SUPER"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.any.6",
+     "lines": [
+      "HELP WANTED",
+      "MUST SHOW UP"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.any.7",
+     "lines": [
+      "PLEASE CLOSE",
+      "THE DOOR",
+      "COOL AIR COSTS"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.any.8",
+     "lines": [
+      "YES WE'RE OPEN",
+      "THE GATE",
+      "IS STUCK"
+     ],
+     "style": "marker",
+     "stock": "orange",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "bar",
+   "kindId": 1,
+   "cards": [
+    {
+     "id": "card.bar.1",
+     "lines": [
+      "COLD BEER",
+      "50¢"
+     ],
+     "style": "paint",
+     "stock": "green",
+     "ink": "black"
+    },
+    {
+     "id": "card.bar.2",
+     "lines": [
+      "OPENS 8 A.M."
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.bar.3",
+     "lines": [
+      "HOT LUNCH",
+      "12 TO 2"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "red"
+    },
+    {
+     "id": "card.bar.4",
+     "lines": [
+      "BALLGAME",
+      "IN COLOR"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "blue"
+    },
+    {
+     "id": "card.bar.5",
+     "lines": [
+      "NO CREDIT",
+      "DON'T ASK",
+      "FRANK"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.bar.6",
+     "lines": [
+      "LADIES WELCOME",
+      "GENTS TOLERATED"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.bar.7",
+     "lines": [
+      "SHUFFLEBOARD",
+      "IN BACK"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.bar.8",
+     "lines": [
+      "WE CASH",
+      "PAYCHECKS"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "barber",
+   "kindId": 2,
+   "cards": [
+    {
+     "id": "card.barber.1",
+     "lines": [
+      "HAIRCUT $2.75"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.barber.2",
+     "lines": [
+      "WALK-INS WELCOME"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.barber.3",
+     "lines": [
+      "SHAVE $1.75",
+      "HOT TOWEL"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.barber.4",
+     "lines": [
+      "2 CHAIRS",
+      "NO WAITING",
+      "MUCH"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.barber.5",
+     "lines": [
+      "LONG HAIR",
+      "ALSO CUT"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.barber.6",
+     "lines": [
+      "UNION SHOP"
+     ],
+     "style": "print",
+     "stock": "buff",
+     "ink": "blue"
+    },
+    {
+     "id": "card.barber.7",
+     "lines": [
+      "WE FIX WHAT",
+      "YOUR WIFE DID"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "beauty",
+   "kindId": 3,
+   "cards": [
+    {
+     "id": "card.beauty.1",
+     "lines": [
+      "PERMANENT WAVES",
+      "$12.50"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.beauty.2",
+     "lines": [
+      "WASH AND SET",
+      "$4.50"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.beauty.3",
+     "lines": [
+      "MANICURE $2"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.beauty.4",
+     "lines": [
+      "FROSTING",
+      "TIPPING",
+      "STREAKING",
+      "HAIR ONLY"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "red"
+    },
+    {
+     "id": "card.beauty.5",
+     "lines": [
+      "SENIORS",
+      "HALF PRICE",
+      "TUESDAYS"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.beauty.6",
+     "lines": [
+      "SIT UNDER",
+      "THE DRYER",
+      "HEAR EVERYTHING"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "blue"
+    },
+    {
+     "id": "card.beauty.7",
+     "lines": [
+      "AFROS SHAPED",
+      "$5"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "bodega",
+   "kindId": 4,
+   "cards": [
+    {
+     "id": "card.bodega.1",
+     "lines": [
+      "COLD SODA",
+      "25¢"
+     ],
+     "style": "paint",
+     "stock": "green",
+     "ink": "black"
+    },
+    {
+     "id": "card.bodega.2",
+     "lines": [
+      "LOTTERY TICKETS"
+     ],
+     "style": "print",
+     "stock": "yellow",
+     "ink": "red"
+    },
+    {
+     "id": "card.bodega.3",
+     "lines": [
+      "PLANTAINS",
+      "6 FOR $1"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "green"
+    },
+    {
+     "id": "card.bodega.4",
+     "lines": [
+      "ICE 5 LB",
+      "40¢"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.bodega.5",
+     "lines": [
+      "CAFE CON LECHE",
+      "20¢"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.bodega.6",
+     "lines": [
+      "CANDLES 60¢",
+      "IN CASE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.bodega.7",
+     "lines": [
+      "FRESH BREAD",
+      "7 A.M.",
+      "GONE BY 9"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.bodega.8",
+     "lines": [
+      "SE HABLA",
+      "DE TODO"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "clothing",
+   "kindId": 5,
+   "cards": [
+    {
+     "id": "card.clothing.1",
+     "lines": [
+      "SLACKS $14"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.clothing.2",
+     "lines": [
+      "FINAL REDUCTIONS",
+      "ON THE RACK"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.clothing.3",
+     "lines": [
+      "LEISURE SUITS",
+      "NO TIE NEEDED"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.clothing.4",
+     "lines": [
+      "BELL BOTTOMS",
+      "STILL"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.clothing.5",
+     "lines": [
+      "SPORT SHIRTS",
+      "2 FOR $15"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.clothing.6",
+     "lines": [
+      "IRREGULARS",
+      "SO ARE WE"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.clothing.7",
+     "lines": [
+      "LOST OUR LEASE",
+      "AGAIN"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "red"
+    },
+    {
+     "id": "card.clothing.8",
+     "lines": [
+      "EVERYTHING GOES",
+      "EXCEPT THE CAT"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "blue"
+    }
+   ]
+  },
+  {
+   "trade": "coffee_shop",
+   "kindId": 6,
+   "cards": [
+    {
+     "id": "card.coffee_shop.1",
+     "lines": [
+      "HOT COFFEE",
+      "20¢"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.coffee_shop.2",
+     "lines": [
+      "2 EGGS TOAST",
+      "COFFEE 85¢"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "red"
+    },
+    {
+     "id": "card.coffee_shop.3",
+     "lines": [
+      "ICED COFFEE",
+      "30¢"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.coffee_shop.4",
+     "lines": [
+      "TUNA MELT",
+      "$1.10"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.coffee_shop.5",
+     "lines": [
+      "BOTTOMLESS CUP",
+      "WITHIN REASON"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.coffee_shop.6",
+     "lines": [
+      "COUNTER ONLY",
+      "12 TO 2"
+     ],
+     "style": "print",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.coffee_shop.7",
+     "lines": [
+      "PIE LIKE MOTHER",
+      "BOUGHT"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.coffee_shop.8",
+     "lines": [
+      "WE DELIVER",
+      "TO YOUR DESK"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    }
+   ]
+  },
+  {
+   "trade": "deli",
+   "kindId": 7,
+   "cards": [
+    {
+     "id": "card.deli.1",
+     "lines": [
+      "HERO",
+      "ALL COLD CUTS",
+      "$1.35"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.deli.2",
+     "lines": [
+      "POTATO SALAD",
+      "79¢ LB"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.deli.3",
+     "lines": [
+      "CORNED BEEF",
+      "LEAN $1.60",
+      "NOT LEAN $1.50"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.deli.4",
+     "lines": [
+      "PICKLES",
+      "FROM THE BARREL"
+     ],
+     "style": "paint",
+     "stock": "green",
+     "ink": "black"
+    },
+    {
+     "id": "card.deli.5",
+     "lines": [
+      "PLATTERS",
+      "FOR ANY",
+      "OCCASION"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.deli.6",
+     "lines": [
+      "ASK ABOUT",
+      "THE SOUP",
+      "OR DON'T"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.deli.7",
+     "lines": [
+      "FRANKS & BEANS",
+      "95¢"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "diner",
+   "kindId": 8,
+   "cards": [
+    {
+     "id": "card.diner.1",
+     "lines": [
+      "BREAKFAST",
+      "SPECIAL 99¢"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "red"
+    },
+    {
+     "id": "card.diner.2",
+     "lines": [
+      "BLUE PLATE",
+      "$1.75"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.diner.3",
+     "lines": [
+      "OPEN LATE"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.diner.4",
+     "lines": [
+      "MEAT LOAF",
+      "TODAY"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.diner.5",
+     "lines": [
+      "LIVER & ONIONS",
+      "SOMEBODY",
+      "ORDERS IT"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.diner.6",
+     "lines": [
+      "MILK SHAKES",
+      "THICK 65¢"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.diner.7",
+     "lines": [
+      "BOOTHS FOR 2",
+      "OR MORE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.diner.8",
+     "lines": [
+      "SOUP CHANGES",
+      "DAILY. MOSTLY."
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "florist",
+   "kindId": 9,
+   "cards": [
+    {
+     "id": "card.florist.1",
+     "lines": [
+      "ROSES",
+      "$3 A DOZEN"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.florist.2",
+     "lines": [
+      "FERNS $2"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "green"
+    },
+    {
+     "id": "card.florist.3",
+     "lines": [
+      "WEDDINGS",
+      "FUNERALS",
+      "SAME DAY"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.florist.4",
+     "lines": [
+      "FORGOT?",
+      "WE DIDN'T"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.florist.5",
+     "lines": [
+      "GLADIOLUS",
+      "99¢ BUNCH"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "red"
+    },
+    {
+     "id": "card.florist.6",
+     "lines": [
+      "ORCHID",
+      "CORSAGES"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.florist.7",
+     "lines": [
+      "WATER ME",
+      "THE PLANT SAYS"
+     ],
+     "style": "marker",
+     "stock": "green",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "laundromat",
+   "kindId": 10,
+   "cards": [
+    {
+     "id": "card.laundromat.1",
+     "lines": [
+      "WASH 25¢",
+      "DRY 10¢"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.laundromat.2",
+     "lines": [
+      "DROP OFF",
+      "SAME DAY"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.laundromat.3",
+     "lines": [
+      "LAST WASH",
+      "9 P.M."
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.laundromat.4",
+     "lines": [
+      "NO DYEING",
+      "WE CAN TELL"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.laundromat.5",
+     "lines": [
+      "SOAP 10¢",
+      "BLEACH 15¢"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "blue"
+    },
+    {
+     "id": "card.laundromat.6",
+     "lines": [
+      "SHIRTS 30¢",
+      "ON HANGERS"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.laundromat.7",
+     "lines": [
+      "UNCLAIMED SOCKS",
+      "IN THE BOX"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "liquor",
+   "kindId": 11,
+   "cards": [
+    {
+     "id": "card.liquor.1",
+     "lines": [
+      "RYE $4.50 QT"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.liquor.2",
+     "lines": [
+      "WINE $2.50",
+      "GALLON $4.95"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.liquor.3",
+     "lines": [
+      "CLOSED SUNDAYS",
+      "IT'S THE LAW"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.liquor.4",
+     "lines": [
+      "CHILLED WINE",
+      "NO CHARGE",
+      "FOR THE CHILL"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.liquor.5",
+     "lines": [
+      "CASE DISCOUNT"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.liquor.6",
+     "lines": [
+      "IMPORTED",
+      "FROM JERSEY"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.liquor.7",
+     "lines": [
+      "GIFT WRAPPED",
+      "IN A BAG"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "newsstand",
+   "kindId": 12,
+   "cards": [
+    {
+     "id": "card.newsstand.1",
+     "lines": [
+      "LATE EDITION",
+      "HERE"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.newsstand.2",
+     "lines": [
+      "EGG CREAMS",
+      "30¢"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.newsstand.3",
+     "lines": [
+      "CIGARS 25¢",
+      "AND UP"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.newsstand.4",
+     "lines": [
+      "MAGAZINES",
+      "THIS IS NOT",
+      "A LIBRARY"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.newsstand.5",
+     "lines": [
+      "OUT OF TOWN",
+      "PAPERS"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.newsstand.6",
+     "lines": [
+      "RACING FORMS"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "red"
+    },
+    {
+     "id": "card.newsstand.7",
+     "lines": [
+      "CHANGE",
+      "WITH PURCHASE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.newsstand.8",
+     "lines": [
+      "STREET MAPS 50¢",
+      "DIRECTIONS 60¢"
+     ],
+     "style": "marker",
+     "stock": "orange",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "office_lobby",
+   "kindId": 13,
+   "cards": [
+    {
+     "id": "card.office_lobby.1",
+     "lines": [
+      "OFFICES TO LET"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.office_lobby.2",
+     "lines": [
+      "FLOORS 4 AND 9",
+      "AVAILABLE"
+     ],
+     "style": "print",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.office_lobby.3",
+     "lines": [
+      "MESSENGERS",
+      "USE FREIGHT CAR"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.office_lobby.4",
+     "lines": [
+      "NO SOLICITING",
+      "THIS MEANS YOU"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "pawn",
+   "kindId": 14,
+   "cards": [
+    {
+     "id": "card.pawn.1",
+     "lines": [
+      "LOANS ON",
+      "ANYTHING"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.pawn.2",
+     "lines": [
+      "WE BUY GOLD"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.pawn.3",
+     "lines": [
+      "UNREDEEMED",
+      "WATCHES $9 UP"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.pawn.4",
+     "lines": [
+      "GUITARS $25",
+      "BLUES EXTRA"
+     ],
+     "style": "marker",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.pawn.5",
+     "lines": [
+      "CAMERAS",
+      "BOUGHT & SOLD"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.pawn.6",
+     "lines": [
+      "WEDDING RINGS",
+      "LIKE NEW"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.pawn.7",
+     "lines": [
+      "TRUMPET $40",
+      "ONE OWNER",
+      "GAVE UP"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.pawn.8",
+     "lines": [
+      "NO QUESTIONS",
+      "2 FORMS OF I.D."
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    }
+   ]
+  },
+  {
+   "trade": "pool_hall",
+   "kindId": 15,
+   "cards": [
+    {
+     "id": "card.pool_hall.1",
+     "lines": [
+      "TABLES $1.50",
+      "AN HOUR"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "green"
+    },
+    {
+     "id": "card.pool_hall.2",
+     "lines": [
+      "UPSTAIRS"
+     ],
+     "style": "print",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.pool_hall.3",
+     "lines": [
+      "CUES RETIPPED",
+      "75¢"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.pool_hall.4",
+     "lines": [
+      "NO GAMBLING",
+      "HA"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "red"
+    },
+    {
+     "id": "card.pool_hall.5",
+     "lines": [
+      "BRING A FRIEND",
+      "OR MEET ONE"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "shoe_repair",
+   "kindId": 16,
+   "cards": [
+    {
+     "id": "card.shoe_repair.1",
+     "lines": [
+      "SHOE SHINE",
+      "50¢"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.shoe_repair.2",
+     "lines": [
+      "HALF SOLES",
+      "$3.50"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.shoe_repair.3",
+     "lines": [
+      "HEELS",
+      "WHILE YOU WAIT"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.shoe_repair.4",
+     "lines": [
+      "PLATFORMS",
+      "MADE SAFER"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.shoe_repair.5",
+     "lines": [
+      "ZIPPERS BAGS",
+      "BELTS FIXED"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.shoe_repair.6",
+     "lines": [
+      "SHOES LEFT",
+      "30 DAYS SOLD",
+      "ASK HAROLD"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "tailor",
+   "kindId": 17,
+   "cards": [
+    {
+     "id": "card.tailor.1",
+     "lines": [
+      "ALTERATIONS"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.tailor.2",
+     "lines": [
+      "CUFFS $1.25"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.tailor.3",
+     "lines": [
+      "LAPELS NARROWED",
+      "OR WIDENED"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.tailor.4",
+     "lines": [
+      "SUITS PRESSED",
+      "WHILE YOU HIDE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.tailor.5",
+     "lines": [
+      "INVISIBLE",
+      "WEAVING",
+      "SEE SAMPLE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.tailor.6",
+     "lines": [
+      "LET OUT",
+      "OR TAKEN IN",
+      "WE DON'T JUDGE"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.tailor.7",
+     "lines": [
+      "TUXEDOS",
+      "FOR HIRE"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "hardware",
+   "kindId": 21,
+   "cards": [
+    {
+     "id": "card.hardware.1",
+     "lines": [
+      "KEYS MADE",
+      "50¢"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.hardware.2",
+     "lines": [
+      "FANS $16",
+      "WHILE THEY LAST"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.hardware.3",
+     "lines": [
+      "POLICE LOCKS",
+      "INSTALLED"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "red"
+    },
+    {
+     "id": "card.hardware.4",
+     "lines": [
+      "CANDLES",
+      "FLASHLIGHTS",
+      "YOU KNOW WHY"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.hardware.5",
+     "lines": [
+      "PAINT",
+      "ANY COLOR",
+      "LANDLORDS WHITE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "green"
+    },
+    {
+     "id": "card.hardware.6",
+     "lines": [
+      "ROACH POWDER",
+      "WE USE IT TOO"
+     ],
+     "style": "marker",
+     "stock": "green",
+     "ink": "black"
+    },
+    {
+     "id": "card.hardware.7",
+     "lines": [
+      "PLUNGERS $2",
+      "CHEAPER THAN HIM"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.hardware.8",
+     "lines": [
+      "WINDOW GATES",
+      "MEASURED FREE"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "jewelry",
+   "kindId": 22,
+   "cards": [
+    {
+     "id": "card.jewelry.1",
+     "lines": [
+      "WATCHES",
+      "REPAIRED"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.jewelry.2",
+     "lines": [
+      "RINGS SIZED",
+      "TODAY"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.jewelry.3",
+     "lines": [
+      "WE BUY",
+      "OLD SILVER"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.jewelry.4",
+     "lines": [
+      "EARS PIERCED",
+      "$4 THE PAIR"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.jewelry.5",
+     "lines": [
+      "ENGRAVING",
+      "SPELL IT FIRST"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.jewelry.6",
+     "lines": [
+      "EASY PAYMENTS",
+      "LONG MEMORY"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    }
+   ]
+  },
+  {
+   "trade": "drugstore",
+   "kindId": 23,
+   "cards": [
+    {
+     "id": "card.drugstore.1",
+     "lines": [
+      "PRESCRIPTIONS"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "green"
+    },
+    {
+     "id": "card.drugstore.2",
+     "lines": [
+      "ASPIRIN 79¢"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.drugstore.3",
+     "lines": [
+      "SUNTAN LOTION",
+      "$1.49"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.drugstore.4",
+     "lines": [
+      "FILM DEVELOPED",
+      "3 DAYS"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.drugstore.5",
+     "lines": [
+      "CORN PLASTERS",
+      "NEW YORK SIZE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.drugstore.6",
+     "lines": [
+      "COLD CREAM",
+      "2 JARS $1"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "blue"
+    },
+    {
+     "id": "card.drugstore.7",
+     "lines": [
+      "FANS SOLD OUT",
+      "TRY TALCUM"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    }
+   ]
+  },
+  {
+   "trade": "bakery",
+   "cards": [
+    {
+     "id": "card.bakery.1",
+     "lines": [
+      "RYE BREAD 55¢",
+      "SLICED FREE"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.bakery.2",
+     "lines": [
+      "BIRTHDAY CAKES",
+      "NAMES EXTRA"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.bakery.3",
+     "lines": [
+      "CRULLERS 15¢"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.bakery.4",
+     "lines": [
+      "YESTERDAY'S",
+      "HALF PRICE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.bakery.5",
+     "lines": [
+      "CANNOLI",
+      "FILLED NOW"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    }
+   ]
+  },
+  {
+   "trade": "butcher",
+   "cards": [
+    {
+     "id": "card.butcher.1",
+     "lines": [
+      "CHUCK STEAK",
+      "99¢ LB"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.butcher.2",
+     "lines": [
+      "SOUP BONES"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.butcher.3",
+     "lines": [
+      "PORK CHOPS",
+      "$1.39 LB"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.butcher.4",
+     "lines": [
+      "LAMB SHOULDER",
+      "ASK THE OLD MAN"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "red"
+    },
+    {
+     "id": "card.butcher.5",
+     "lines": [
+      "BEEF IS UP",
+      "DON'T LOOK",
+      "AT ME"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "fish",
+   "cards": [
+    {
+     "id": "card.fish.1",
+     "lines": [
+      "FLOUNDER",
+      "$1.29 LB"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.fish.2",
+     "lines": [
+      "CLAMS",
+      "DOZEN $1"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.fish.3",
+     "lines": [
+      "BLUEFISH",
+      "THIS MORNING'S"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.fish.4",
+     "lines": [
+      "HEADS FREE",
+      "FOR SOUP"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "produce",
+   "cards": [
+    {
+     "id": "card.produce.1",
+     "lines": [
+      "TOMATOES",
+      "39¢ LB"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.produce.2",
+     "lines": [
+      "CORN 10 EARS",
+      "79¢"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "green"
+    },
+    {
+     "id": "card.produce.3",
+     "lines": [
+      "CANTALOUPE",
+      "2 FOR $1"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.produce.4",
+     "lines": [
+      "DON'T SQUEEZE",
+      "I'LL SQUEEZE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "pizza",
+   "cards": [
+    {
+     "id": "card.pizza.1",
+     "lines": [
+      "SLICE 40¢"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.pizza.2",
+     "lines": [
+      "WHOLE PIE",
+      "$2.75"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.pizza.3",
+     "lines": [
+      "FOLD IT"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "red"
+    },
+    {
+     "id": "card.pizza.4",
+     "lines": [
+      "CALZONE 85¢",
+      "NAPKINS FREE"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "red"
+    }
+   ]
+  },
+  {
+   "trade": "restaurant",
+   "cards": [
+    {
+     "id": "card.restaurant.1",
+     "lines": [
+      "LUNCH $1.95",
+      "SOUP TO NUTS"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.restaurant.2",
+     "lines": [
+      "TABLES",
+      "IN THE REAR"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.restaurant.3",
+     "lines": [
+      "NEW CHEF"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.restaurant.4",
+     "lines": [
+      "NEW CHEF",
+      "BACK AGAIN"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.restaurant.5",
+     "lines": [
+      "PRIVATE PARTIES",
+      "NOT TOO PRIVATE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    }
+   ]
+  },
+  {
+   "trade": "cleaners",
+   "cards": [
+    {
+     "id": "card.cleaners.1",
+     "lines": [
+      "SUITS $1.90",
+      "2 PIECE"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.cleaners.2",
+     "lines": [
+      "IN BY 9",
+      "OUT BY 5"
+     ],
+     "style": "print",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.cleaners.3",
+     "lines": [
+      "DRAPES",
+      "BY THE PLEAT"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.cleaners.4",
+     "lines": [
+      "SPOTS OUT",
+      "OR WE SAY SORRY"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.cleaners.5",
+     "lines": [
+      "FURS STORED",
+      "TILL FALL"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "shoes",
+   "cards": [
+    {
+     "id": "card.shoes.1",
+     "lines": [
+      "PUMPS $11.95"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.shoes.2",
+     "lines": [
+      "MEN'S OXFORDS",
+      "$14.95"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.shoes.3",
+     "lines": [
+      "PLATFORMS $16",
+      "SEE THE PARADE"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.shoes.4",
+     "lines": [
+      "SECOND PAIR",
+      "HALF PRICE"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.shoes.5",
+     "lines": [
+      "NARROW TO",
+      "EXTRA WIDE"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "blue"
+    }
+   ]
+  },
+  {
+   "trade": "hats",
+   "cards": [
+    {
+     "id": "card.hats.1",
+     "lines": [
+      "STRAWS $6"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.hats.2",
+     "lines": [
+      "HATS CLEANED",
+      "& BLOCKED"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.hats.3",
+     "lines": [
+      "MEN USED TO",
+      "WEAR THESE"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.hats.4",
+     "lines": [
+      "FELTS",
+      "WAIT TILL FALL"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "wigs",
+   "cards": [
+    {
+     "id": "card.wigs.1",
+     "lines": [
+      "WIGS $15 UP"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.wigs.2",
+     "lines": [
+      "STYLED FREE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.wigs.3",
+     "lines": [
+      "WASHABLE",
+      "YOU ASKED"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.wigs.4",
+     "lines": [
+      "BE A REDHEAD",
+      "TILL SIX"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.wigs.5",
+     "lines": [
+      "TOUPEES",
+      "SIDE ENTRANCE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    }
+   ]
+  },
+  {
+   "trade": "luggage",
+   "cards": [
+    {
+     "id": "card.luggage.1",
+     "lines": [
+      "2-SUITER $24"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.luggage.2",
+     "lines": [
+      "HANDLES FIXED"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.luggage.3",
+     "lines": [
+      "TRUNKS",
+      "FOR LONG STORIES"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.luggage.4",
+     "lines": [
+      "LEAVING TOWN?",
+      "20% OFF"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "blue"
+    }
+   ]
+  },
+  {
+   "trade": "furs",
+   "cards": [
+    {
+     "id": "card.furs.1",
+     "lines": [
+      "STORAGE",
+      "COLD VAULT"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.furs.2",
+     "lines": [
+      "REMODELING",
+      "JULY PRICES"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.furs.3",
+     "lines": [
+      "WHOLESALE ONLY",
+      "OR NEARLY"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.furs.4",
+     "lines": [
+      "TRY IT ON",
+      "IT'S 90 DEGREES"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "fabric",
+   "cards": [
+    {
+     "id": "card.fabric.1",
+     "lines": [
+      "DOUBLE-KNITS",
+      "$1.98 YD"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.fabric.2",
+     "lines": [
+      "REMNANTS",
+      "3 YDS $2"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.fabric.3",
+     "lines": [
+      "CUT TO ORDER",
+      "NOT BY EYE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.fabric.4",
+     "lines": [
+      "SILK",
+      "ASK TO SEE IT"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "notions",
+   "cards": [
+    {
+     "id": "card.notions.1",
+     "lines": [
+      "ZIPPERS",
+      "5¢ AND UP"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.notions.2",
+     "lines": [
+      "BUTTONS",
+      "BY THE POUND"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.notions.3",
+     "lines": [
+      "ONE BUTTON?",
+      "SURE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.notions.4",
+     "lines": [
+      "SEQUINS SWEPT",
+      "DAILY"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "cameras",
+   "cards": [
+    {
+     "id": "card.cameras.1",
+     "lines": [
+      "FILM $4.50",
+      "THE PACK"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.cameras.2",
+     "lines": [
+      "WE REPAIR"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.cameras.3",
+     "lines": [
+      "PASSPORT PHOTOS",
+      "LOOK HONEST"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.cameras.4",
+     "lines": [
+      "LENSES TRADED"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.cameras.5",
+     "lines": [
+      "TOURIST PRICE",
+      "ASK FOR OTHER"
+     ],
+     "style": "marker",
+     "stock": "orange",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "radio_tv",
+   "cards": [
+    {
+     "id": "card.radio_tv.1",
+     "lines": [
+      "PORTABLES $19"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.radio_tv.2",
+     "lines": [
+      "TUBES TESTED",
+      "FREE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.radio_tv.3",
+     "lines": [
+      "COLOR SETS",
+      "$20 DOWN"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "red"
+    },
+    {
+     "id": "card.radio_tv.4",
+     "lines": [
+      "REPAIRS",
+      "WE KNOW",
+      "YOU KICKED IT"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.radio_tv.5",
+     "lines": [
+      "CALCULATORS",
+      "$39.95",
+      "WAS $79"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    }
+   ]
+  },
+  {
+   "trade": "records",
+   "cards": [
+    {
+     "id": "card.records.1",
+     "lines": [
+      "LPs $4.44"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.records.2",
+     "lines": [
+      "45s 79¢"
+     ],
+     "style": "paint",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.records.3",
+     "lines": [
+      "SALSA",
+      "IN THE REAR"
+     ],
+     "style": "marker",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.records.4",
+     "lines": [
+      "CUTOUTS 99¢"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.records.5",
+     "lines": [
+      "YES WE KNOW",
+      "THE ONE THAT",
+      "GOES LA LA"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "books",
+   "cards": [
+    {
+     "id": "card.books.1",
+     "lines": [
+      "USED BOOKS",
+      "39¢ EACH"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.books.2",
+     "lines": [
+      "WE BUY",
+      "LIBRARIES"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.books.3",
+     "lines": [
+      "MYSTERIES",
+      "ENDING INTACT"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.books.4",
+     "lines": [
+      "NO COFFEE",
+      "NEAR HISTORY"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "souvenirs",
+   "cards": [
+    {
+     "id": "card.souvenirs.1",
+     "lines": [
+      "POSTCARDS",
+      "10 FOR 49¢"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "blue"
+    },
+    {
+     "id": "card.souvenirs.2",
+     "lines": [
+      "PENNANTS"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.souvenirs.3",
+     "lines": [
+      "STATUES",
+      "3 SIZES"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "green"
+    },
+    {
+     "id": "card.souvenirs.4",
+     "lines": [
+      "SENT YOU HERE?",
+      "TELL THEM HI"
+     ],
+     "style": "marker",
+     "stock": "pink",
+     "ink": "black"
+    },
+    {
+     "id": "card.souvenirs.5",
+     "lines": [
+      "T-SHIRTS",
+      "$3 PRINTED"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "novelty",
+   "cards": [
+    {
+     "id": "card.novelty.1",
+     "lines": [
+      "MASKS",
+      "ALL FACES"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.novelty.2",
+     "lines": [
+      "MAGIC TRICKS",
+      "SHOWN ONCE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.novelty.3",
+     "lines": [
+      "FAKE NOSES 35¢"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "red"
+    },
+    {
+     "id": "card.novelty.4",
+     "lines": [
+      "HAND BUZZERS",
+      "NO SAMPLES"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    }
+   ]
+  },
+  {
+   "trade": "printer",
+   "cards": [
+    {
+     "id": "card.printer.1",
+     "lines": [
+      "CARDS 1000",
+      "$7.95"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.printer.2",
+     "lines": [
+      "RESUMES",
+      "WHILE U WAIT"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.printer.3",
+     "lines": [
+      "MENUS FLYERS",
+      "STATIONERY"
+     ],
+     "style": "print",
+     "stock": "buff",
+     "ink": "blue"
+    },
+    {
+     "id": "card.printer.4",
+     "lines": [
+      "TYPOS FREE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    }
+   ]
+  },
+  {
+   "trade": "typewriters",
+   "cards": [
+    {
+     "id": "card.typewriters.1",
+     "lines": [
+      "RENTALS",
+      "$8 A MONTH"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.typewriters.2",
+     "lines": [
+      "RIBBONS",
+      "ALL MAKES"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.typewriters.3",
+     "lines": [
+      "THE E STICKS",
+      "$20 AS IS"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "music",
+   "cards": [
+    {
+     "id": "card.music.1",
+     "lines": [
+      "GUITAR STRINGS"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.music.2",
+     "lines": [
+      "LESSONS UPSTAIRS",
+      "SORRY"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.music.3",
+     "lines": [
+      "DRUMS",
+      "TRY SOFTLY"
+     ],
+     "style": "marker",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.music.4",
+     "lines": [
+      "SAXOPHONE",
+      "RENT TO OWN"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "optician",
+   "cards": [
+    {
+     "id": "card.optician.1",
+     "lines": [
+      "EYES EXAMINED"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.optician.2",
+     "lines": [
+      "FRAMES $12 UP"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "blue"
+    },
+    {
+     "id": "card.optician.3",
+     "lines": [
+      "2ND FLOOR",
+      "IF YOU CAN",
+      "READ THIS"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.optician.4",
+     "lines": [
+      "SUNGLASSES",
+      "PRESCRIPTION"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "furniture",
+   "cards": [
+    {
+     "id": "card.furniture.1",
+     "lines": [
+      "DINETTES $79"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.furniture.2",
+     "lines": [
+      "MATTRESSES",
+      "FULL $49"
+     ],
+     "style": "paint",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.furniture.3",
+     "lines": [
+      "FLOOR MODELS",
+      "SAT ON"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    },
+    {
+     "id": "card.furniture.4",
+     "lines": [
+      "CARRIED UP",
+      "TO 5 FLIGHTS"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "travel",
+   "cards": [
+    {
+     "id": "card.travel.1",
+     "lines": [
+      "MIAMI $99"
+     ],
+     "style": "paint",
+     "stock": "yellow",
+     "ink": "blue"
+    },
+    {
+     "id": "card.travel.2",
+     "lines": [
+      "SAN JUAN",
+      "NIGHT FLIGHT"
+     ],
+     "style": "paint",
+     "stock": "orange",
+     "ink": "black"
+    },
+    {
+     "id": "card.travel.3",
+     "lines": [
+      "PASSPORTS VISAS"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.travel.4",
+     "lines": [
+      "ANYWHERE BUT",
+      "AUGUST HERE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    }
+   ]
+  },
+  {
+   "trade": "tickets",
+   "cards": [
+    {
+     "id": "card.tickets.1",
+     "lines": [
+      "SEATS TONIGHT"
+     ],
+     "style": "print",
+     "stock": "yellow",
+     "ink": "black"
+    },
+    {
+     "id": "card.tickets.2",
+     "lines": [
+      "2 ON THE AISLE"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.tickets.3",
+     "lines": [
+      "SOLD OUT",
+      "ASK ANYWAY"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "guns",
+   "cards": [
+    {
+     "id": "card.guns.1",
+     "lines": [
+      "LICENSED DEALER"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.guns.2",
+     "lines": [
+      "PERMITS CHECKED",
+      "EVERY TIME"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "red"
+    },
+    {
+     "id": "card.guns.3",
+     "lines": [
+      "CLEANING KITS"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    }
+   ]
+  },
+  {
+   "trade": "hotel",
+   "cards": [
+    {
+     "id": "card.hotel.1",
+     "lines": [
+      "ROOMS",
+      "DAY WEEK MONTH"
+     ],
+     "style": "print",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.hotel.2",
+     "lines": [
+      "VACANCY"
+     ],
+     "style": "print",
+     "stock": "yellow",
+     "ink": "red"
+    },
+    {
+     "id": "card.hotel.3",
+     "lines": [
+      "HOT PLATES",
+      "NO"
+     ],
+     "style": "marker",
+     "stock": "white",
+     "ink": "black"
+    },
+    {
+     "id": "card.hotel.4",
+     "lines": [
+      "FANS AT DESK",
+      "$1 A NIGHT"
+     ],
+     "style": "marker",
+     "stock": "buff",
+     "ink": "black"
+    }
+   ]
+  }
+ ]
+}

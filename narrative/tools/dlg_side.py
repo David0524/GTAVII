@@ -25,12 +25,12 @@ CAST = [
  svc("char.marty_fence", "Marty Glass", 55, "Fence with a weekly want list", "Back room behind a radio-repair shop, W 39th St & 9th Ave",
      ["This week I want a radio, a camera, and a fur. Don't ask about the fur.", "Thirty percent. Forty if it's clean. Nothing's clean.", "I don't buy from cops, drunks, or people who cry."],
      "Cardigan, jeweller's loupe on a cord, a radio always half-assembled on the counter"),
- svc("char.cornelius_ames", "Cornelius Ames", 76, "Retired bosun; sailed with Walter Hollis and wrote him letters", "The Corwin, October only",
+ dict(svc("char.cornelius_ames", "Cornelius Ames", 76, "Retired bosun; sailed with Walter Hollis and wrote him letters", "The Corwin, October only",
      ["Bosun, thirty-one years. I still count heads.", "Walt cooked. We complained. That's a ship.", "It was his turn to pick the place."],
-     "Navy blazer with one button replaced, a cap he takes off indoors, a cane he denies needing", note="He writes the letter in dlg.act_desk_letter. The Reunion (October)."),
- svc("char.axel_lindgren", "Axel Lindgren", 73, "Retired deckhand; the bosun's friend and the other half of the reunion", "The Corwin, October only",
+     "Navy blazer with one button replaced, a cap he takes off indoors, a cane he denies needing", note="He writes the letter in dlg.act_desk_letter. The Reunion (October)."), pronouns="he"),
+ dict(svc("char.axel_lindgren", "Axel Lindgren", 73, "Retired deckhand; the bosun's friend and the other half of the reunion", "The Corwin, October only",
      ["Nine of us in 'sixty-eight.", "He's the bosun. I just carry the sandwiches.", "We always lose this one."],
-     "Tall, stooped, a good brown jacket too wide for him now, hands scarred by rope", note="The Reunion (October)."),
+     "Tall, stooped, a good brown jacket too wide for him now, hands scarred by rope", note="The Reunion (October)."), pronouns="he"),
  svc("char.lou_ferraro", "Lou Ferraro", 66, "Projectionist on the Deuce; lost the reels of 'Pier Seventeen' (1949)", "The Velvet Moon projection booth",
      ["Twelve reels. Nineteen forty-nine. Shot on these streets. I lost them.", "Every grindhouse on the Deuce has had one. Some still do.", "Bring me a reel, I'll show you a city that's gone."],
      "Thick glasses, a cardigan with burn holes, smells of acetate"),
@@ -225,6 +225,8 @@ s("dlg.side_tar_beach_2", "Returning it.", ("npc.hotel_bar_regular", "delighted"
 s("dlg.side_telegrams_1", "A telegraph office on W 34th St.", ("npc.bank_teller", "brisk", "Twelve telegrams. Births, deaths, one horse-race result. Bad news after six p.m. only."), ("npc.bank_teller", "brisk", "Company policy. People take it better after supper."))
 s("dlg.side_the_lost_husband_1", "Mrs. Cho at the Velvet Moon's box office.", (CHO, "certain", "Harold is alive. I saw him Tuesday. Third feature, second reel."), (CHO, "proud", "He always said he'd be in pictures. Nobody believed him."), (CHO, "steady", "I'm not crazy. I'm a widow. It's different."))
 s("dlg.side_the_lost_husband_2", "The projectionist's booth.", (LOU, "gentle", "Harold Cho? Bit part in 'Pier Seventeen', forty-nine. A waiter. Two lines. Good lines."), (LOU, "gentle", "I'll run the reel for her. Midnight. No charge. Some things you don't charge for."))
+# Only once Mrs. Cho has her reel: the film is hers then, and the picture isn't run a second time for the finder.
+s("dlg.side_projectionist_2", "The Velvet Moon at midnight, the screen dark. Mrs. Cho has found her husband's film already.", (LOU, "warm", "I'm saving the picture for Mrs. Cho. You get the coffee. It's from Tuesday."), (LOU, "wistful", "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run."), (LOU, "gentle", "Your reel goes in the can beside Harold's. Nobody loses them again."))
 # The midnight screening (reward of The Projectionist's Reels and Mrs. Cho's Late Husband; UI cutscene cut.side_screening).
 # Lou's lost picture and Harold's film are one and the same: 'Pier Seventeen' (Harrowgate Pictures, 1949). Film lines play
 # from the screen (period mono, light hiss); Mrs. Cho says Harold's last line with him (l8 overlaps l7).

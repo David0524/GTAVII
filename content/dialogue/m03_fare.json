@@ -1,0 +1,30 @@
+{
+  "id": "dlg.m03_fare",
+  "context": "M3 o6. The last fare, in the back of Delroy's cab, going up Eighth. It plays while Teddy drives.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.fare_runner",
+      "emotion": "friendly",
+      "text": "Nice cab. Yours?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "A friend's. I'm keeping it warm for him."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.fare_runner",
+      "emotion": "sly",
+      "text": "That his cash box up front? Smart. Right where he can see it."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "That's the idea."
+    }
+  ]
+}

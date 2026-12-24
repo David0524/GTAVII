@@ -1,0 +1,12 @@
+{
+  "id": "dlg.m23_platform",
+  "context": "M23 o7b. Penn Station's subway platform, Brannock beaten, before the downtown train. Delphine's inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "He'll have a car on Thirty-Second. I'll ride past it to Twenty-Third and walk back up."
+    }
+  ]
+}

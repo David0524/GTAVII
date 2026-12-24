@@ -17,9 +17,9 @@ C = Path(__file__).resolve().parents[2] / "content"
 MOVES = {"chase", "evade", "follow", "escort", "herd", "enter_vehicle"}   # these end wherever the other party goes
 H = "here"
 M = {   # main missions; M29's hand-over plays in whichever room the branch step before it entered
-    "the_ledger": {"o4": H},
+    "the_ledger": {"o4": H}, "five_am": {"o2d": "W 38th St & 6th Ave"},
     "brownout": {"o2": "7th Ave & W 33rd St"}, "cold_storage": {"o2": "loc.varelas_loft"}, "labor_day": {"o1": "W 30th St & 7th Ave"},
-    "margin_call": {"o4b": "loc.kallis_furs"}, "partners_meeting": {"o5b": "loc.steakhouse"}, "shoebox": {"o6": "interior.passage_33rd", "o7": "interior.herald_sq_station"},
+    "margin_call": {"o4b": "loc.kallis_furs"}, "partners_meeting": {"o5b": "loc.steakhouse"}, "shoebox": {"o6": "interior.passage_33rd", "o7": "interior.penn_ind_platform"},
 }
 S = {"tar_beach": {"o5": "W 35th St & 9th Ave"},    # side pieces: the room behind the door, not the corner outside it
     "brownout_relief": {"o1": H}, "bulldog_scoop": {"o1": "W 34th St & 7th Ave", "o2": "W 34th St & 7th Ave", "o6": "interior.ticker_bureau"},
@@ -45,7 +45,7 @@ OVER["activity.postcards", "o1"] = "{landmark}"
 # the part of a building a step is in: interiors' own cell names
 ROOM = {("mission.night_desk", "o4"): "room_1112", ("mission.night_desk", "o4b"): "floor11_corridor", ("mission.night_desk", "o4c"): "floor11_corridor",
         ("mission.rewiring", "o5"): "room_1112", ("mission.partners_meeting", "o3"): "interior.lisle_conference",
-        ("mission.partners_meeting", "o4"): "lisle_reception", ("mission.carbon_copy", "o8"): "lisle_corridor",
+        ("mission.partners_meeting", "o4"): "lisle_reception", ("mission.carbon_copy", "o8"): "interior.lisle_records",
         ("mission.carbon_copy", "o8b"): "lisle_private_office",
         ("mission.tax_day", "o7"): "arden_trunk_room", ("mission.margin_call", "o8"): "lisle_private_office", ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.shoebox", "o7"): "subway_platform", ("mission.side_four_pianos", "o5"): "arden_trunk_room"}
 

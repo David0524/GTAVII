@@ -3,6 +3,12 @@
   "context": "M18 o5. (Teddy.) W 30th St in the dark. A box truck at the Varelas dock. Plainclothes on the corner.",
   "lines": [
     {
+      "id": "l0",
+      "speaker": "char.teddy_arce",
+      "emotion": "inner",
+      "text": "Mayhew's note said Thirtieth Street, midnight. It didn't say why."
+    },
+    {
       "id": "l1",
       "speaker": "char.teddy_arce",
       "emotion": "inner",

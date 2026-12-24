@@ -45,7 +45,7 @@
       "id": "o5",
       "type": "wait",
       "until": "00:00",
-      "text": "Lou runs it at midnight",
+      "text": "Lou's house at midnight, Velvet Moon",
       "place": "interior.velvet_moon_auditorium"
     },
     {
@@ -57,7 +57,20 @@
       "offstage": [
         "char.pier17_detective",
         "char.harold_cho"
-      ]
+      ],
+      "when": {
+        "notFlag": "flag.harold_on_screen"
+      }
+    },
+    {
+      "id": "o7",
+      "type": "dialogue",
+      "text": "Talk to Lou in the Velvet Moon",
+      "script": "dlg.side_projectionist_2",
+      "when": {
+        "flag": "flag.harold_on_screen"
+      },
+      "place": "interior.velvet_moon_auditorium"
     }
   ],
   "fail": [],

@@ -96,7 +96,16 @@
       "to": "W 42nd St & 8th Ave",
       "radius": 20,
       "text": "Fare: up Eighth to 42nd St",
-      "hint": "Eighth runs uptown. Don't try Seventh."
+      "hint": "Eighth runs uptown. Don't try Seventh.",
+      "route": [
+        "W 34th St & 6th Ave",
+        "W 34th St & 8th Ave",
+        "W 42nd St & 8th Ave"
+      ],
+      "dialogue": [
+        "dlg.m03_fare"
+      ],
+      "note": "The fare talks while Teddy drives: the talk starts at 34th & Eighth. He is the man who runs with the cash box in o6b."
     },
     {
       "id": "o6b",
