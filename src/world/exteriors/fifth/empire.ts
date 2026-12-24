@@ -49,7 +49,7 @@ const FLOORS: { y: number; h: number }[] = LEVELS.flatMap(([a, b, n]) => Array.f
 
 const LIME: MatKey = 'limestone_smooth';
 /** linear reflectance: aluminium spandrels gone dull, the chrome-nickel strips beside the windows, polished black granite, the metal of the mast */
-const SPANDREL: V3 = [0.15, 0.152, 0.155], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.36, 0.365, 0.37], ANTENNA: V3 = [0.13, 0.12, 0.115];
+const SPANDREL: V3 = [0.15, 0.152, 0.155], STEEL: V3 = [0.46, 0.455, 0.44], GRANITE: V3 = [0.03, 0.03, 0.032], ALU: V3 = [0.4, 0.4, 0.39], METAL: V3 = [0.95, 0.95, 0.92], /** window and spandrel together, from far off */ MEAN: V3 = [0.085, 0.087, 0.092], MAST: V3 = [0.36, 0.365, 0.37], ANTENNA: V3 = [0.13, 0.12, 0.115];
 /** strip widths by the number of windows side by side */
 const WIDTH = [0, 1.5, 3.04, 4.66], MULL = 0.2;
 
@@ -200,7 +200,7 @@ function pier(c: number, w: number) {
 }
 /** one shop front of glass standing 0.9 m out from the wall: granite foot, panes, a door set back, goods behind, the black band above */
 function shop(a: number, b: number, i: number, first: boolean, last: boolean, lettered: boolean) {
-  const mid = (a + b) / 2, hw = (b - a) / 2, [name, kind] = TRADES[(i * 5 + 3) % TRADES.length], open = i % 4 !== 1, seed = rnd(), y0 = 0.5, y1 = SHOP, sale = i % 5 === 2;
+  const mid = (a + b) / 2, hw = (b - a) / 2, [name, kind] = TRADES[(i * 5 + 3) % TRADES.length], open = i % 4 !== 1, seed = rnd(), y0 = 0.5, y1 = SHOP - 0.92, sale = i % 5 === 2;
   const glass = (s0: number, s1: number, lo: number, hi: number, d: number) => { K.rgb = T.shopRGB(open, seed, hw, kind, y1 - y0); K.uvMap = (s, y) => [s - mid, y - y0]; K.wall('shopglass', s0, s1, lo, hi, d); K.rgb = null; K.uvMap = null; };
   const door = L < 2 && b - a > 4, ds = i % 2 ? a + 1.35 : b - 1.35, d0 = ds - 0.85, d1 = ds + 0.85, IN = 0.07;
   paint(GRANITE, 1);
@@ -214,12 +214,14 @@ function shop(a: number, b: number, i: number, first: boolean, last: boolean, le
     paint(ALU, 0.9); K.box('roofkit', d0, d1, 0.03, 0.3, IN, IN + 0.05, ['back']); K.box('roofkit', d0, d1, 2.2, 2.32, IN, IN + 0.06, ['back']); for (const x of [d0 + 0.06, ds - 0.5, ds + 0.5, d1 - 0.06]) K.box('roofkit', x - 0.045, x + 0.045, 0.03, 2.75, IN, IN + 0.06, ['back']); glass(d0, d1, 0.3, 2.75, IN + 0.01); paint(STEEL, 1.2); K.box('roofkit', ds + 0.32, ds + 0.36, 0.95, 1.35, IN + 0.05, IN + 0.12, ['back']);
   }
   // moulded aluminium posts at the shop's ends and between its panes, finials on the band
-  if (L < 2) { paint(ALU, 1); const post = (x: number, w: number, y: number, p: number) => K.box('roofkit', x - w / 2, x + w / 2, 0, y, OUT - 0.03, OUT + p, ['back', 'bottom'], 1, 0.6);
-    post(a, 0.2, BAND + 0.35, 0.12); if (last) post(b, 0.2, BAND + 0.35, 0.12); if (!door) post(mid, 0.07, y1, 0.04); else if (i % 2) post((d1 + b) / 2, 0.07, y1, 0.04); else post((a + d0) / 2, 0.07, y1, 0.04); K.box('roofkit', a, b, y1 - 0.95, y1 - 0.89, OUT - 0.02, OUT + 0.03, ['back', 'left', 'right']); }
+  if (L < 2) { paint(METAL, 1); const post = (x: number, w: number, y: number, p: number) => K.box('rail', x - w / 2, x + w / 2, 0, y, OUT - 0.03, OUT + p, ['back', 'bottom'], 1, 0.6);
+    post(a, 0.2, BAND + 0.35, 0.12); if (last) post(b, 0.2, BAND + 0.35, 0.12); if (!door) post(mid, 0.07, y1, 0.04); else if (i % 2) post((d1 + b) / 2, 0.07, y1, 0.04); else post((a + d0) / 2, 0.07, y1, 0.04); K.box('rail', a, b, y1 - 0.03, y1 + 0.04, OUT - 0.02, OUT + 0.04, ['back', 'left', 'right']); }
   for (const [x, on] of [[a, first], [b, last]] as [number, boolean][]) if (on) { const q = x === a ? -1 : 1; K.rgb = T.shopRGB(open, seed, hw, kind, y1 - y0); K.uvMap = (_s, y, d) => [d, y - y0]; K.poly('shopglass', q < 0 ? [[x, y0, 0], [x, y0, OUT], [x, y1, OUT], [x, y1, 0]] : [[x, y0, OUT], [x, y0, 0], [x, y1, 0], [x, y1, OUT]], [q, 0, 0]); K.rgb = null; K.uvMap = null; paint(GRANITE, 1); K.poly('roofkit', q < 0 ? [[x, -1.2, 0], [x, -1.2, OUT], [x, y0, OUT], [x, y0, 0]] : [[x, -1.2, OUT], [x, -1.2, 0], [x, y0, 0], [x, y0, OUT]], [q, 0, 0]); }
+  // over the glass the ceiling was dropped long ago: the transom is painted out, each shop its own way
+  paint(([[0.42, 0.39, 0.31], [0.13, 0.19, 0.16], [0.36, 0.35, 0.33], [0.24, 0.1, 0.07], [0.3, 0.33, 0.35], [0.45, 0.4, 0.25]] as V3[])[(i * 5 + 1) % 6], 0.85); K.wall('roofkit', a, b, y1, SHOP, OUT - 0.012, [0.75, 0.75, 0.55, 0.55]); if (first) K.poly('roofkit', [[a, y1, 0], [a, y1, OUT], [a, SHOP, OUT], [a, SHOP, 0]], [-1, 0, 0], 0.6); if (last) K.poly('roofkit', [[b, y1, OUT], [b, y1, 0], [b, SHOP, 0], [b, SHOP, OUT]], [1, 0, 0], 0.6);
   // the band: black granite between aluminium mouldings
   paint(GRANITE, 1.1); K.box('roofkit', a, b, SHOP, BAND, 0, OUT + 0.02, ['back', ...(first ? [] : ['left']), ...(last ? [] : ['right'])], 1, 0.8);
-  if (L < 2) { paint(ALU, 1); for (const y of [SHOP + 0.02, BAND - 0.26, BAND - 0.12]) K.box('roofkit', a, b, y, y + 0.07, OUT, OUT + 0.07, ['back', 'left', 'right']); }
+  if (L < 2) { paint(METAL, 1); for (const y of [SHOP + 0.02, BAND - 0.26, BAND - 0.12]) K.box('rail', a, b, y, y + 0.07, OUT, OUT + 0.07, ['back', 'left', 'right']); }
   if (L < 2 && (lettered || i % 2 === 0)) { paint(sale ? [0.75, 0.06, 0.04] : [0.62, 0.6, 0.54], 1); const size = 0.42, room = b - a - 0.6, want = name.length * 0.72 * size; letters(K, 'roofkit', name, mid, SHOP + 0.24, OUT + 0.03, Math.min(size, (size * room) / want), 0.03, 2, 0.16); }
   if (open) { K.rgb = [0.75 + seed * 0.4, hw - 0.1, 0]; K.uvMap = (s, _y, d) => [s - mid, d - OUT]; T.pavePool(K, a - 1.8, b + 1.8, OUT + 0.02, 4.1); K.rgb = null; K.uvMap = null; }
 }
