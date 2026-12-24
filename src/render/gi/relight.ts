@@ -46,8 +46,16 @@ export interface GiLight {
   lamps: number;
   /** lit shop windows' radiance (layer 'shops': their direct and bounced light; older bakes have none) */
   shops?: number;
+  /** parts of town without power: there the light of lamps and windows is `level` of itself (0 a blackout). x0, z0, x1, z1 in world metres */
+  dark?: { rect: [number, number, number, number]; level: number }[];
   /** how much of the sky's light is gone at FADE[1] metres up (night: the city's glow comes from the streets; 0 by day) */
   skyFade?: number;
+}
+/** the share of lamp and window light left at (x, z): over EDGE metres across a zone's border, as light from the lit side reaches in */
+export const EDGE = 12;
+export function powerOf(dark: GiLight['dark'], x: number, z: number): number {
+  let p = 1; if (dark) for (const { rect: r, level } of dark) { const t = Math.min(1, Math.max(0, Math.min(x - r[0], r[2] - x, z - r[1], r[3] - z) / EDGE + 0.5)); p = Math.min(p, 1 - (1 - level) * t * t * (3 - 2 * t)); }
+  return p;
 }
 /** world heights between which `skyFade` sets in */
 export const FADE = [8, 60];

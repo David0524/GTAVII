@@ -10,7 +10,7 @@
  */
 import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE } from '../../world/lampField';
 import { fromS8, GROUND_RANGE, groundOf, LAYER_BYTES, SKY_BYTES, sunBlend, type GiGrid, type GiHeader } from './format';
-import { FADE, pack, unpackE, type GiLight, type GiRecords } from './relight';
+import { FADE, pack, powerOf, unpackE, type GiLight, type GiRecords } from './relight';
 
 export type BoxName = 'near' | 'far' | 'walls' | 'high';
 export interface Box { name: BoxName; /** probes across, up, across */ dims: [number, number, number]; cell: [number, number, number]; /** first probe's height above the ground */ y: number; /** texel of channel 0's probe (0, 0, 0), and the step to the next channel */ base: [number, number, number]; step: [number, number, number] }
@@ -64,12 +64,12 @@ export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, 
       const g = h.grids[v]; if (g.cell.some((c, e) => c !== B.cell[e])) continue; // (another resolution: not this box's)
       const { mask, sky, layers } = rec[v], [gx, gy, gz] = g.dims, ox = latticeOf(g.origin[0], g.cell[0]), oz = latticeOf(g.origin[2], g.cell[2]);
       const i0 = Math.max(0, px - ox), i1 = Math.min(gx, px + nx - ox), k0 = Math.max(0, pz - oz), k1 = Math.min(gz, pz + nz - oz); if (i0 >= i1 || k0 >= k1) continue;
-      const bl = sunBlend(h.sunKeys, L.minutes), li = (n: string) => h.layers.findIndex((l) => l.name === n), use: [number, number, number, number, boolean][] = [];
+      const bl = sunBlend(h.sunKeys, L.minutes), li = (n: string) => h.layers.findIndex((l) => l.name === n), use: [number, number, number, number, boolean][] = []; let first = 99; // from here on: lamps and windows
       const add = (n: string, r: number, gg: number, bb: number, sun = false) => { const i = li(n); if (i >= 0 && layers[i]) use.push([i, r, gg, bb, sun]); };
       if (L.sun[1] > 1e-5) { add(`sun${bl.i}`, L.sun[0] * (1 - bl.t), L.sun[1] * (1 - bl.t), L.sun[2] * (1 - bl.t), true); if (bl.t > 0) add(`sun${bl.j}`, L.sun[0] * bl.t, L.sun[1] * bl.t, L.sun[2] * bl.t, true); }
-      if (L.lamps > 0) add('lamps', L.lamps, L.lamps, L.lamps); if (L.shops) add('shops', L.shops, L.shops, L.shops);
+      first = use.length; if (L.lamps > 0) add('lamps', L.lamps, L.lamps, L.lamps); if (L.shops) add('shops', L.shops, L.shops, L.shops);
       const skyB = li('skyB'), pk = use.map((u) => h.layers[u[0]].peak / 65025), skyPk = skyB >= 0 && layers[skyB] ? h.layers[skyB].peak / 65025 : 0;
-      const rank = ranks(mask, gx * gy);
+      const rank = ranks(mask, gx * gy), power = L.dark?.length ? Float32Array.from({ length: gx * gz }, (_, q) => powerOf(L.dark, g.origin[0] + (q % gx) * g.cell[0], g.origin[2] + Math.floor(q / gx) * g.cell[2])) : null;
       for (let k = k0; k < k1; k++) for (let j = 0; j < Math.min(gy, ny); j++) {
         let p = (k * gy + j) * gx + i0, r = rank[k] - 1; for (let e = k * gy * gx; e < p; e++) r += (mask[e >> 3] >> (e & 7)) & 1;
         const hk = rows[j];
@@ -82,9 +82,9 @@ export function fillBoxes(src: Record<BoxName, Block[]>, at: Place, L: GiLight, 
             for (let c = 0; c < 3; c++) { const S = L.sky[c] * hk; a[c] = vis * S; b[c * 3] = vx * S; b[c * 3 + 1] = vy * S; b[c * 3 + 2] = vz * S; cc[c] = vis * fromS8(sky[s + 4]) * S; cd += vis * fromS8(sky[s + 5]) * S * LUM[c]; }
             const o = r * LAYER_BYTES;
             for (let m = -1; m < use.length; m++) {
-              const q = m < 0 ? layers[skyB] : layers[use[m][0]]; if (!q) continue; const P = m < 0 ? skyPk : pk[m], dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]), d2 = fromS8(q[o + 6]), d3 = fromS8(q[o + 7]);
+              const q = m < 0 ? layers[skyB] : layers[use[m][0]]; if (!q) continue; const W = power && m >= first ? power[k * gx + i] : 1; if (!W) continue; const P = m < 0 ? skyPk : pk[m], dx = fromS8(q[o + 3]), dy = fromS8(q[o + 4]), dz = fromS8(q[o + 5]), d2 = fromS8(q[o + 6]), d3 = fromS8(q[o + 7]);
               if (m >= 0 && use[m][4] && name === 'near') sunY += q[o + 1] * q[o + 1] * P * use[m][2];
-              for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * P * (m < 0 ? L.sky[c] * hk : (use[m][1 + c] as number)); a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; cc[c] += e * d2; cd += e * d3 * LUM[c]; }
+              for (let c = 0; c < 3; c++) { const e = q[o + c] * q[o + c] * P * (m < 0 ? L.sky[c] * hk : (use[m][1 + c] as number)) * W; a[c] += e; b[c * 3] += e * dx; b[c * 3 + 1] += e * dy; b[c * 3 + 2] += e * dz; cc[c] += e * d2; cd += e * d3 * LUM[c]; }
             }
             if (name === 'near') { allY += a[1]; const q = (mod(oz + k, nz) * ny + j) * nx + mod(ox + i, nx); open[q >> 3] |= 1 << (q & 7); }
           }
