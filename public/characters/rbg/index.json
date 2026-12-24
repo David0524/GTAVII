@@ -266,19 +266,11 @@
    ]
   },
   {
-   "id": "mh_h_blouse_skirt",
-   "source": "own cut and drape (tools/characters/drape)",
-   "kind": "mh",
-   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 243312,
-   "tris": 5843
-  },
-  {
    "id": "mh_h_shirtwaist",
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 216032,
+   "bytes": 216272,
    "tris": 4935
   },
   {
@@ -286,16 +278,72 @@
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 155184,
+   "bytes": 155424,
    "tris": 3411
+  },
+  {
+   "id": "mh_h_blouse_skirt",
+   "source": "own cut and drape (tools/characters/drape)",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 243476,
+   "tris": 5843
   },
   {
    "id": "mh_h_blouse_slacks",
    "source": "own cut and drape (tools/characters/drape)",
    "kind": "mh",
    "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
-   "bytes": 256888,
-   "tris": 6047
+   "bytes": 257392,
+   "tris": 6062
+  },
+  {
+   "id": "mh_h_wcoat",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_shirtwaist",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 272660,
+   "tris": 6018
+  },
+  {
+   "id": "mh_h_wcoat_slacks",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_slacks",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 294220,
+   "tris": 6667
+  },
+  {
+   "id": "mh_h_cardigan_skirt",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_skirt",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 270872,
+   "tris": 6310
+  },
+  {
+   "id": "mh_h_cardigan_dress",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_shirtwaist",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 269372,
+   "tris": 6168
+  },
+  {
+   "id": "mh_h_wsuit",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_blouse_skirt",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 272516,
+   "tris": 6240
+  },
+  {
+   "id": "mh_h_wsmock",
+   "source": "own cut and drape (tools/characters/drape), over mh_h_shirtwaist",
+   "kind": "mh",
+   "licence": "own work, CC0 (body binding: MakeHuman base mesh, CC0)",
+   "bytes": 268784,
+   "tris": 6056
   }
  ]
 }

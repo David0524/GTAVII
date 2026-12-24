@@ -727,7 +727,8 @@ export function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share
     // cloth over one leg may follow that leg (it moves with it, and can't be passed through); cloth bridging the legs
     // (weights split left/right: the centre front and back, where LBS tears) goes to the skirt bones
     const bridge = wl + wr > 0.05 ? 1 - Math.abs(wl - wr) / (wl + wr) : 1;
-    const h = Math.min(1, Math.max(0, (hipY + 0.02 - Q[v * 3 + 1]) / 0.15)) * share * (minShare + (1 - minShare) * Math.sqrt(bridge));
+    // (a draped kit says it by its weights: cloth on the pelvis is skirt, slacks under a coat are the legs' own)
+    const h = g.hung && wl + wr > 0.05 ? 0 : Math.min(1, Math.max(0, (hipY + 0.02 - Q[v * 3 + 1]) / 0.15)) * share * (minShare + (1 - minShare) * Math.sqrt(bridge));
     if (legW > 0) {
       // the leg share that stays (tight cloth, the top of the skirt) keeps the original leg weights
       if (h < 1) for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c], w = g.sw[v * 4 + c] / 255; if (w && legs.has(j)) acc.set(j, (acc.get(j) ?? 0) + w * (1 - h)); }

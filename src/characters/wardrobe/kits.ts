@@ -47,7 +47,12 @@ function hungWomen(o: Outfit): KitChoice | null {
   const kit = (id: string, skirt = 1): KitChoice => ({ id, keep: [], style: skirt ? { skirt } : {} });
   // ?hungw=<kit>: every woman in it (fit on many builds)
   const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hungw') : null; if (want) return kit(want, /slacks/.test(want) ? 0 : 1);
-  if (o.outer) return null;
+  const outer = o.outer?.kind, legs = o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans', skirted = o.dress || o.bottom.kind === 'skirt';
+  if (outer === 'trench' || outer === 'raincoat' || outer === 'overcoat') return kit(legs && !o.dress ? 'mh_h_wcoat_slacks' : 'mh_h_wcoat');
+  if (outer === 'smock') return kit(legs && !o.dress ? 'mh_h_wsmock_slacks' : 'mh_h_wsmock');
+  if (outer === 'cardigan' && skirted) return kit(o.dress ? 'mh_h_cardigan_dress' : 'mh_h_cardigan_skirt');
+  if ((outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') && skirted) return kit('mh_h_wsuit');
+  if (outer) return null;
   if (o.dress) return o.top.kind === 'dressShirt' || o.top.collar === 'spread' ? kit('mh_h_shirtwaist') : kit('mh_h_shift');
   if (!['blouse', 'dressShirt', 'printShirt', 'workShirt', 'shell'].includes(o.top.kind)) return null;
   if (o.bottom.kind === 'skirt') return kit('mh_h_blouse_skirt');
