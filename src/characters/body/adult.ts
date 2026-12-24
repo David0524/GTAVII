@@ -21,9 +21,10 @@ export function readsYoung(a: Pick<Appearance, 'sex' | 'age' | 'stature' | 'body
   if (weight < 0.33 && H < (man ? 1.78 : 1.7)) return 'slight';
   if (weight < 0.24) return 'very thin';
   if (man && muscle < 0.33) return 'narrow shoulders';
-  // (after looking at 146 people one by one, 24 Dec: smooth faces drawn at 25 to 29 read as 20; a clean-shaven man with long soft hair as a boy)
+  // (after looking at 276 people one by one, 24 Dec: the generated face has no lines before about 33 and reads as 20 to 22. To be loosened when the faces are
+  // older-looking; a clean-shaven man with long soft hair as a boy)
   const beard = man && /moustache|beard|goatee|horseshoe/i.test(a.facialHair);
-  if (a.age < 30 && !beard) return 'under thirty with a smooth face';
+  if (a.age < (man ? 32 : 33) && !beard) return 'a smooth face of about thirty';
   if (a.age < 45 && YOUNG_HAIR.test(a.hair.style) && !beard && (man || H < 1.66 || weight < 0.38)) return `young haircut (${a.hair.style})`;
   return null;
 }
@@ -37,6 +38,6 @@ export function adultSeed(seed: number): number {
   const w = (x: Appearance) => (x.body.macro as { weight?: number }).weight ?? 0.5;
   let s = seed, best = seed, bd = Infinity, n = 0;
   for (let k = 0; k < 400 && n < 30; k++) { s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; const b = generateAppearance(s); if ((b.sex >= 0.5) !== (a.sex >= 0.5) || readsYoung(b)) continue; n++;
-    const d = Math.abs(b.stature - a.stature) * 22 + Math.abs(w(b) - w(a)) + Math.abs(b.skin.melanin - a.skin.melanin) * 2.5 + Math.abs(b.age - Math.max(30, a.age)) * 0.03; if (d < bd) { bd = d; best = s; } }
+    const d = Math.abs(b.stature - a.stature) * 22 + Math.abs(w(b) - w(a)) + Math.abs(b.skin.melanin - a.skin.melanin) * 2.5 + Math.abs(b.age - Math.max(33, a.age)) * 0.03; if (d < bd) { bd = d; best = s; } }
   if (kept.size > 2000) kept.clear(); kept.set(id, best); return best;
 }
