@@ -7,6 +7,9 @@ Light and materials are judged against modern photographs and measured values; p
 (`tools/look/spots.ts`), sky pinned cloudless. WebGPU High was compared at one spot so far (W 23rd St, noon): same light and
 materials, no GPU errors. **Not judged yet:** Ultra, the other WebGPU spots, anything in motion.
 
+The two rain spots were taken at whatever wetness the street had reached, so rain pictures from different runs can't be compared yet;
+the script now sets rain and wetness directly.
+
 Two of my own spots were wrong in this set and don't count as evidence: `herald_noon` stood inside a building, and the
 people placed for `face_sun` and `face_shade` stood in profile. The script is corrected; `face_shade` has been retaken in the trial.
 

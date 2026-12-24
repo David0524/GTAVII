@@ -84,6 +84,8 @@ const settle = async (ms: number) => {
 const place = (n: string) => page.evaluate(async (S) => {
   const T = (window as any).__T74, W = window as any, C = (W.__look ??= { people: {}, cars: {} }), [h, m] = S.time.split(':').map(Number);
   T.worldClock.weather = S.weather; if (T.setTime) T.setTime(S.time); else T.worldClock.minutes = h * 60 + m;
+  // rain eases in and streets soak for 90 s of real time: go straight to where this weather ends up, or two runs differ
+  T.weather.rain = S.weather === 'rain' ? T.weather.intensity : 0; T.weather.wet = S.weather === 'rain' ? Math.min(1, T.weather.rain * 2.5) : 0;
   const g = (x: number, z: number) => T.surfaceAt(x, z) ?? 0;
   let y0 = g(S.at[0], S.at[2]);
   if (S.room) { let best = 1e9; for (const x of T.interiors.allUnits()) { const u = x.u ?? x; const d = Math.hypot(u.ox + u.ux * u.door.t - S.at[0], u.oz + u.uz * u.door.t - S.at[2]); if (u.kind === S.room && d < best) { best = d; y0 = u.y; C.unit = u.id; } } await Promise.race([T.interiors.ensure(C.unit), new Promise((r) => setTimeout(r, 60000))]); }
@@ -113,7 +115,7 @@ const shoot = async (list: string[], tag = '') => { for (const n of list) try {
   await frames(TIER === 'ultra' ? 10 : 2);
   const f = path.join(OUT, `${n}${tag}.png`);
   if (GPU) fs.writeFileSync(f, Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64')); else await page.screenshot({ path: f, timeout: 240_000 });
-  const info = await page.evaluate(() => { const T = (window as any).__T74, r = T.renderer.info; return { clock: T.worldClock.minutes, weather: T.worldClock.weather, sun: T.atmosphere.state?.sunElevation ?? null, exposure: T.renderer.toneMappingExposure, gi: T.gi ? { mix: T.gi.mix } : null, draws: r.render.drawCalls, tris: r.render.triangles, frameErrors: T.frameGuard?.total ?? 0 }; });
+  const info = await page.evaluate(() => { const T = (window as any).__T74, r = T.renderer.info; return { clock: T.worldClock.minutes, weather: T.worldClock.weather, rain: T.weather.rain, wet: T.weather.wet, sun: T.atmosphere.state?.sunElevation ?? null, exposure: T.renderer.toneMappingExposure, gi: T.gi ? { mix: T.gi.mix } : null, draws: r.render.drawCalls, tris: r.render.triangles, frameErrors: T.frameGuard?.total ?? 0 }; });
   const gpu = GPU ? await page.evaluate('({ errors: __wgpu.errorCount, refused: __wgpu.failed.length, lost: __wgpu.lost.length })') : null;
   await page.setViewportSize(SMALL); const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
   fs.writeFileSync(f.replace('.png', '.json'), JSON.stringify({ name: n, label: SPOTS[n].label, tier: TIER, backend: GPU ? 'webgpu' : 'webgl2', settled: ok && ok2, at, ...info, gpu, log: bad.slice(0, 12) }, null, 1));
