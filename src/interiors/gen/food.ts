@@ -10,6 +10,8 @@ import { coffeeHero } from './rowShops';
 import { deliDress } from './shops3';
 import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
+import * as D from '../kit/dress';
+import * as S70 from '../kit/seventies';
 import { type GenCtx, type ShopShell, shopShell, shopLights, backGap, backRun, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
 import { smokeStain } from '../kit/wear';
 import { wornLane } from './heroes/pennDress';
@@ -121,7 +123,9 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     for (const [y, dz] of [[topY, 0.3], [topY + 0.32, 0.18], [topY + 0.62, 0.12]] as [number, number][]) {
       const tf = wallFrame(s, side, along0 + 0.35, dz + 0.04);
       P.pbox(k, tf, 0, y, 0, len - 0.7, y + 0.025, dz, M.woodDark, { occlude: false });
-      for (let q = 0.05; q < len - 0.8; q += r.range(0.08, 0.14)) { const [wx, wz] = P.toWorld(tf, q, dz / 2); const bc = r.pick([tint(M.glass, '#5a3a1a'), tint(M.glass, '#2e4a2a'), tint(M.glass, '#b08a4a'), M.glass, tint(M.glass, '#7a2a1a')]); k.cyl(wx, y + 0.025, wz, 0.035, r.range(0.2, 0.28), bc, 7, { top: false, glass: true, breakable: 'bottle' }); k.cyl(wx, y + 0.27, wz, 0.012, 0.06, bc, 5); }
+      for (let q = 0.05; q < len - 0.8; q += r.range(0.08, 0.14)) { const [wx, wz] = P.toWorld(tf, q, dz / 2); const bc = r.pick([tint(M.glass, '#5a3a1a'), tint(M.glass, '#2e4a2a'), tint(M.glass, '#b08a4a'), M.glass, tint(M.glass, '#7a2a1a')]); const bh = r.range(0.2, 0.28);
+        if (k.low) { k.cyl(wx, y + 0.025, wz, 0.035, bh, bc, 7, { top: false, glass: true, breakable: 'bottle' }); k.cyl(wx, y + 0.27, wz, 0.012, 0.06, bc, 5); }
+        else { const v = Math.abs(Math.sin(wx * 57.3 + wz * 91.7 + y * 13.1) * 9187.3) % 1; if (v > 0.1) D.bottle(k, wx, y + 0.025, wz, bh + 0.03, 0.036, bc, v < 0.3 ? 1 : v < 0.5 ? 2 : v < 0.62 ? 3 : 0, 8); } }
     }
     // beer taps on the counter
     for (let q = 0; q < 3; q++) { const z = zStart + len * 0.4 + q * 0.18; k.cyl(counterFrontX - sx * 0.45, 1.07, z, 0.015, 0.3, M.chrome, 6); k.box(counterFrontX - sx * 0.45 - 0.02, 1.3, z - 0.02, counterFrontX - sx * 0.45 + 0.02, 1.42, z + 0.02, M.black, { occlude: false }); }
@@ -215,7 +219,7 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     k.quad([wallX + sx * (backD + 0.08), 0.0012, gz - 0.6], [sx * 0.6, 0, 0], [0, 0, 1.2], [0, 1, 0], { c: [1, 1, 1], pat: 31, p: 0.5, wear: 0, e: 0 } as never, { glass: true, tess: 99, uv0: [-0.3, -0.6] });   // greasy sheen on the tile
   }
   // a worn path down the customer aisle (stools to booths) and in from the door
-  { const ax = cfx + sx * 1.0; wornLane(k, ax, s.z0 + 0.6, ax, s.z1 - 1.2, 0.42, 0.0015); wornLane(k, s.doorX, s.z0 + 0.2, ax, s.z0 + 2.4, 0.35, 0.0015); }
+  { const ax = cfx + sx * 1.0; const DUST: [number, number, number] = [0.5, 0.48, 0.44]; wornLane(k, ax, s.z0 + 0.6, ax, s.z1 - 1.2, 0.42, 0.0015, DUST); wornLane(k, s.doorX, s.z0 + 0.2, ax, s.z0 + 2.4, 0.35, 0.0015, DUST); }
   // odd tiles: a few replacement squares a shade off, one cracked (the floor was re-laid piecemeal)
   for (let i = 0; i < (k.low ? 4 : 10); i++) {
     const tx = s.x0 + 0.3 + Math.floor(h(i, 4) * ((s.x1 - s.x0 - 0.6) / 0.3)) * 0.3, tz = s.z0 + 0.3 + Math.floor(h(i, 5) * ((s.z1 - s.z0 - 0.6) / 0.3)) * 0.3;
@@ -242,7 +246,7 @@ export function genBar(c: GenCtx) {
   counterRun(c, s, side, zStart, zEnd, { seat: r.pick([M.vinylRed, M.vinylBrown, M.black]), top: M.woodDark, front: r.pick([M.paneling, M.woodDark, M.vinylRed]), backBar: 'bar', aisle: 0.8 });
   // dim lighting: a few pendants over the bar, wall sconces
   const lx = side === 'x1' ? s.x1 - 1.6 : s.x0 + 1.6;
-  for (let z = zStart + 0.8; z < zEnd; z += 2.2) P.pendant(k, lx, z, s.H, Math.min(1.5, s.H - 2.2), 1.1, tint(M.enamelCream, '#b07a3a'));
+  for (let z = zStart + 0.8; z < zEnd; z += 2.2) P.pendant(k, lx, z, s.H, Math.min(1.5, s.H - 2.2), k.low ? 1.1 : 1.5, tint(M.enamelCream, '#b07a3a'));
   const ox = side === 'x1' ? s.x0 : s.x1, inward = side === 'x1' ? 1 : -1;
   const freeW = W - 2.9;
   if (freeW > 1.4) {
@@ -250,9 +254,9 @@ export function genBar(c: GenCtx) {
     for (let z = s.z0 + 1.8; z < s.z1 - 1.2; z += 1.9) {
       if (z + 1.8 > s.z1 - backGap(s, side === 'x1' ? 'x0' : 'x1') && backGap(s, side === 'x1' ? 'x0' : 'x1')) break;
       if (r.chance(0.5) && freeW > 2.3) { P.booth(k, { x: ox + inward * 0.6, z, yaw: 0 }, 1.8, M.vinylRed, M.woodDark); z += 0.1; }
-      else { const x = ox + inward * 0.7; P.table(k, { x, z: z + 0.5, yaw: 0 }, 0.6, 0.6, M.woodDark, 0.74, M.black); P.chair(k, { x: x + inward * 0.45, z: z + 0.5, yaw: inward > 0 ? -Math.PI / 2 : Math.PI / 2 }); }
-      k.light(ox + inward * 0.1, 2.0, z + 0.8, [1, 0.7, 0.42], 0.55, 'bulb');
-      k.box(ox + inward * 0.01, 1.85, z + 0.7, ox + inward * 0.08, 2.05, z + 0.9, tint(M.bulb, '#ffc080', { e: 1.2 }), { occlude: false });
+      else { const x = ox + inward * 0.7; P.table(k, { x, z: z + 0.5, yaw: 0 }, 0.6, 0.6, M.woodDark, 0.74, M.black, true); P.chair(k, { x: x + inward * 0.45, z: z + 0.5, yaw: inward > 0 ? -Math.PI / 2 : Math.PI / 2 }); }
+      if (k.low) { k.light(ox + inward * 0.1, 2.0, z + 0.8, [1, 0.7, 0.42], 0.55, 'bulb'); k.box(ox + inward * 0.01, 1.85, z + 0.7, ox + inward * 0.08, 2.05, z + 0.9, tint(M.bulb, '#ffc080', { e: 1.2 }), { occlude: false }); }
+      else { const b = tint(M.chrome, '#8a6a3a'), x0 = ox + inward * 0.01, xs = ox + inward * 0.13; k.box(Math.min(x0, x0 + inward * 0.02), 1.7, z + 0.76, Math.max(x0, x0 + inward * 0.02), 1.92, z + 0.84, b, { occlude: false }); k.tube([x0, 1.78, z + 0.8], [xs, 1.78, z + 0.8], 0.008, b, 6); k.cyl(xs, 1.77, z + 0.8, 0.012, 0.09, b, 8); S70.lampShade(k, xs, 1.84, z + 0.8, 0.085, 0.12, 0.9, 1.1); }   // a brass arm, a small paper shade
     }
   }
   // pool table in a deep room, cigarette machine and payphone, jukebox

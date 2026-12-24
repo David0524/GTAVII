@@ -121,7 +121,7 @@ export class GameHud {
     this.ctx = new ContextPrompt(host); this.el.appendChild(this.ctx.el);
     this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);
     // teaching on touch (gameplay onboarding audit): help cards, the first-10-s ghost thumbs, the witness marks
-    this.teachCards = new TeachCards(host); this.ghost = new GhostThumbs(host); this.witness = new WitnessMarks(host); this.pickupMarks = new PickupMarks(host);
+    this.teachCards = new TeachCards(host); this.teachCards.busy = () => this.radioT > 0 || this.mcard.open || this.mtitle.el.classList.contains('on'); this.ghost = new GhostThumbs(host); this.witness = new WitnessMarks(host); this.pickupMarks = new PickupMarks(host);
     this.el.append(this.teachCards.el, this.ghost.el, this.witness.el, this.pickupMarks.el);
     this.notes = this.q('.u-notes'); this.sub = this.q('.u-sub');
     // touch: the weapon chip opens the wheel (index.ts listens; a long-press on the Weapon button still works)
@@ -191,6 +191,8 @@ export class GameHud {
   /** a job's end card is on screen */
   get cardUp() { return this.mcard.open; }
   get asking() { return this.mcard.asking; }
+  /** the help cards met so far (pause menu, System, Help) */
+  get lessonsMet() { return this.teachCards.judge.met; }
 
   update(dt: number) {
     if (!this.visible) return;

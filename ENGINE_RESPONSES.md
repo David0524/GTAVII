@@ -1297,3 +1297,10 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - `surface`: `'wet'` from the weather step's road wetness and `'steel'` on the plates streets places; otherwise `'asphalt'`. Cobble waits until the streets chat has data for it.
 - **Audio 31: doors. REDIRECTED** to interiors for the calls (`Interiors.update` is theirs): `onDoor?(state, [x, y, z], { material, old, bell })`. Engine passes it to `audio.door` in main.ts, and adds the car door on `tryEnter`, `tryExit`, `ride` and `getOut`.
 - **Flags for the user:** none. No architecture change and no scope cut.
+
+## 2026-12-24 (c) — audio 32 and 33
+
+- **Audio 30, car doors: SHIPPED by audio.** `attachAudio` hears every door that swings (claude/audio-hooks-74), so engine adds no calls of its own for them.
+- **Audio 32: road surface and manhole covers. ACCEPTED**, in the same step as claude/streets-74. In `src/engine/AudioGlue.ts`, once `audio.load()` has resolved: `loadRoadNoise(...).then(() => audio.setRoadBlocks(blockShowing))` and `audio.setManholes(coversNear)`. This replaces the "cobble waits" of audio 30.
+- **Audio 33: pigeons and umbrellas. REDIRECTED.** Umbrellas to the crowd chat, which now draws them: it exposes the open ones as `umbrellasNear(x, z, r)` and engine passes that to `audio.followUmbrellas`. Pigeons to whoever draws them; engine passes on `audio.flock` once a flock exists.
+- **Flags for the user:** none. No architecture change and no scope cut.

@@ -1,3 +1,4 @@
+import { VEH_ONE } from './gen/join';
 import * as THREE from 'three/webgpu';
 import { generate, type GeneratedModel } from './gen/body';
 import { addDamageMorphs, damageMorphSteps, stripDamageMorphs, DMG_P, DMG_N } from './gen/morphs';
@@ -47,10 +48,22 @@ export function shadeOf(hex: number, h: number): number {
   return _sc.getHex(THREE.SRGBColorSpace);
 }
 
+/**
+ * HDR audit (oversight): body paint base colour at most sRGB 214 per channel (~0.67 linear). Real white and cream car
+ * paint sits near 0.6-0.7 linear; the palette's near-whites (sRGB 240) rendered near clip on every face at night.
+ * Hue is kept (all three channels scale together).
+ */
+export const PAINT_MAX_SRGB = 214;
+function capPaint(hex: number): number {
+  const r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255, m = Math.max(r, g, b);
+  if (m <= PAINT_MAX_SRGB) return hex;
+  const k = PAINT_MAX_SRGB / m;
+  return (Math.round(r * k) << 16) | (Math.round(g * k) << 8) | Math.round(b * k);
+}
 /** Deterministic variant from an integer: paint, trim level, vinyl roof, wheels, grime. */
 export function variantOf(spec: ModelSpec, variant: number): Variant {
   const r = rng((variant * 977 + strHash(spec.id)) >>> 0);
-  let paint = spec.palette[Math.floor(r() * spec.palette.length)];
+  let paint = capPaint(spec.palette[Math.floor(r() * spec.palette.length)]);
   const metallic = r() < spec.metallicChance;
   const car = spec.cls === 'sedan' || spec.cls === 'coupe' || spec.cls === 'compact' || spec.cls === 'wagon';
   const hasVinyl = r() < spec.vinylChance;
@@ -235,6 +248,28 @@ export function releaseIdleAssets(keep = 0) { while (idle.size > keep) stripMorp
 const heroIdle = new Map<string, GeneratedModel>();
 const heroKeyOf = new WeakMap<GeneratedModel, string>();
 let HERO_KEEP = 8;
+/**
+ * PERF 15x: High/Ultra also cap the unshown heroes' bytes (CPU arrays), 64 MB: bytes are what the budget is about and
+ * a bus hero is ~4x a coupe's. 0 = count cap only (`?herocap=0`, and Low/Medium).
+ */
+let HERO_BYTES = 0;
+const HEROCAP = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('herocap') !== '0'; } catch { return true; } })();
+const heroBytesOf = new WeakMap<GeneratedModel, number>();
+let heroIdleBytes = 0;
+function bytesOf(g: GeneratedModel): number {
+  let b = heroBytesOf.get(g);
+  if (b === undefined) {
+    b = 0;
+    for (const x of geosOf(g)) {
+      const seen = new Set<unknown>();
+      for (const a of Object.values(x.attributes)) { const arr = (a as THREE.BufferAttribute).array; if (arr && !seen.has(arr)) { seen.add(arr); b += arr.byteLength; } }
+      for (const list of Object.values(x.morphAttributes)) for (const a of list) b += (a as THREE.BufferAttribute).array?.byteLength ?? 0;
+      b += x.index?.array.byteLength ?? 0;
+    }
+    heroBytesOf.set(g, b);
+  }
+  return b;
+}
 function geosOf(g: GeneratedModel): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   const take = (x: unknown) => {
@@ -247,12 +282,16 @@ function geosOf(g: GeneratedModel): THREE.BufferGeometry[] {
 }
 function heroIdleAdd(g: GeneratedModel) {
   const k = heroKeyOf.get(g); if (!k) return;
-  heroIdle.delete(k); heroIdle.set(k, g);
-  while (heroIdle.size > HERO_KEEP) {
+  if (heroIdle.delete(k)) heroIdleBytes -= bytesOf(g);
+  heroIdle.set(k, g); heroIdleBytes += bytesOf(g);
+  // (PERF 30-min soak: heroCache 103 MB in 793 GPU buffers) an unshown hero keeps only its CPU arrays: every GPU
+  // buffer is freed now, not at eviction, and three uploads them again if a car takes the mesh back (~15 MB, one car
+  // at a time through the hero ring). GPU-resident hero memory is then the shown heroes only.
+  for (const x of geosOf(g)) x.dispose();
+  while (heroIdle.size > HERO_KEEP || (HERO_BYTES > 0 && heroIdleBytes > HERO_BYTES && heroIdle.size > 1)) {
     const [k0, g0] = heroIdle.entries().next().value!;
-    heroIdle.delete(k0);
+    heroIdle.delete(k0); heroIdleBytes -= bytesOf(g0);
     if (heroCache.get(k0) === g0) heroCache.delete(k0);
-    for (const x of geosOf(g0)) x.dispose();
   }
 }
 function heroCached(key: string, g: GeneratedModel) { heroCache.set(key, g); heroKeyOf.set(g, key); heroIdleAdd(g); }
@@ -262,21 +301,23 @@ function heroCached(key: string, g: GeneratedModel) { heroCache.set(key, g); her
  */
 export function setVehicleCacheBudget(q: 'low' | 'medium' | 'high' | 'ultra') {
   HERO_KEEP = q === 'low' ? 3 : q === 'medium' ? 4 : 8;
+  HERO_BYTES = HEROCAP && (q === 'high' || q === 'ultra') ? 64 * 1024 * 1024 : 0;
   IDLE_KEEP = q === 'low' ? 2 : 4;
   while (idle.size > IDLE_KEEP) stripMorphs(idle.values().next().value!);
   const any = heroIdle.values().next().value; if (any) heroIdleAdd(any); // trims to the new budget
 }
 /** Hero meshes in the cache, and how many no car shows (tests and the heap report). */
 export function heroCacheSize() { return { cached: heroCache.size, idle: heroIdle.size }; }
+/** Bytes (CPU arrays) the unshown hero meshes keep (tests and the heap report). */
+export function heroIdleBytesNow() { return heroIdleBytes; }
 /** A car shows this hero mesh. Pair with releaseHero. */
-export function holdHero(g: GeneratedModel) { const k = heroKeyOf.get(g); if (k) heroIdle.delete(k); holds.set(g, (holds.get(g) ?? 0) + 1); }
+export function holdHero(g: GeneratedModel) { const k = heroKeyOf.get(g); if (k && heroIdle.delete(k)) heroIdleBytes -= bytesOf(g); holds.set(g, (holds.get(g) ?? 0) + 1); }
 /** No car shows the hero mesh any more: free its GPU copy and three's morph texture (the mesh stays cached for reuse). */
 export function releaseHero(g: GeneratedModel) {
   const n = (holds.get(g) ?? 0) - 1;
   if (n > 0) { holds.set(g, n); return; }
   holds.delete(g);
-  for (const x of panels(g)) x.dispose();
-  heroIdleAdd(g);
+  heroIdleAdd(g); // frees every GPU buffer (panels included)
 }
 /** Cars holding the asset (tests and the heap report). */
 export function assetHolds(a: ModelAsset) { return holds.get(a) ?? 0; }
@@ -287,8 +328,14 @@ type TrimKey = Pick<Variant, 'vinyl' | 'whitewall' | 'wheelStyle'>;
 let heroDensity = 1;
 /** Hero mesh density: 1 standard, 2 close-up tier (ultra quality; photo mode / cutscenes). New hero meshes only. */
 export function setHeroDensity(n: 1 | 2) { heroDensity = n; }
+/** The reference cars' close-up detail on hero meshes (High and Ultra). */
+let heroPhoto = false;
+export function setHeroPhoto(on: boolean) { heroPhoto = on; }
 export function heroDensityLevel() { return heroDensity; }
-const heroKey = (spec: ModelSpec, v: TrimKey) => `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}|h${heroDensity}`;
+/** Which hero mesh: 'near' the tier's full mesh for the car beside you, 'mid' the same at standard density. */
+export type HeroDetail = 'near' | 'mid';
+const heroBuild = (d: HeroDetail) => ({ heroSub: d === 'near' ? heroDensity : 1, photo: heroPhoto });
+const heroKey = (spec: ModelSpec, v: TrimKey, d: HeroDetail) => { const b = heroBuild(d); return `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}|h${b.heroSub}${b.photo && spec.photo ? 'p' : ''}`; };
 
 // ---- worker pipeline: hero meshes are built off the main thread, never during a frame
 let worker: Worker | null | undefined;
@@ -357,22 +404,22 @@ export function requestAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitew
 }
 
 /** The hero mesh if it has been built, else null (and nothing is generated). */
-export function heroModelIfReady(spec: ModelSpec, v: TrimKey): GeneratedModel | null { return heroCache.get(heroKey(spec, v)) ?? null; }
+export function heroModelIfReady(spec: ModelSpec, v: TrimKey, d: HeroDetail = 'near'): GeneratedModel | null { return heroCache.get(heroKey(spec, v, d)) ?? null; }
 /**
  * Build the hero mesh in the background: in a Web Worker where available, otherwise in an idle
  * callback. Call at spawn / when a car approaches; promote it (setHero) once the promise resolves.
  */
-export function requestHeroModel(spec: ModelSpec, v: TrimKey): Promise<GeneratedModel> {
-  const key = heroKey(spec, v);
+export function requestHeroModel(spec: ModelSpec, v: TrimKey, d: HeroDetail = 'near'): Promise<GeneratedModel> {
+  const key = heroKey(spec, v, d);
   const have = heroCache.get(key);
   if (have) return Promise.resolve(have);
   let p = pending.get(key);
   if (p) return p;
   const w = heroWorker();
   p = new Promise<GeneratedModel>((resolve, reject) => {
-    if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle }, heroSub: heroDensity }); }
+    if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle }, ...heroBuild(d), join: VEH_ONE }); }
     else {
-      const run = () => { pending.delete(key); try { resolve(getHeroModel(spec, v)); } catch (e) { reject(e); } };
+      const run = () => { pending.delete(key); try { resolve(getHeroModel(spec, v, d)); } catch (e) { reject(e); } };
       const ric = (globalThis as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
       if (ric) ric(run); else setTimeout(run, 0);
     }
@@ -382,11 +429,11 @@ export function requestHeroModel(spec: ModelSpec, v: TrimKey): Promise<Generated
 }
 
 /** Hero LOD0, generated synchronously on this thread (tools / tests; the game uses requestHeroModel). */
-export function getHeroModel(spec: ModelSpec, v: TrimKey): GeneratedModel {
-  const key = heroKey(spec, v);
+export function getHeroModel(spec: ModelSpec, v: TrimKey, d: HeroDetail = 'near'): GeneratedModel {
+  const key = heroKey(spec, v, d);
   let g = heroCache.get(key);
   if (g) return g;
-  g = generate(spec, { lod: 0, hero: true, heroSub: heroDensity, ...v });
+  g = generate(spec, { lod: 0, hero: true, ...heroBuild(d), ...v });
   addDamageMorphs(g.body, g, strHash(spec.id) % 97);
   if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
   for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);

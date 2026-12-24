@@ -73,6 +73,12 @@
       "fStop": 4,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "nick",
+      "from": 1.3
+     }
     ]
    },
    "actors": {
@@ -189,6 +195,14 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     },
+     {
+      "actor": "odessa"
+     }
     ]
    },
    "actors": {
@@ -272,6 +286,11 @@
       "lensMm": 65,
       "focusM": 1.22,
       "fStop": 2.8
+     }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
      }
     ]
    },
@@ -364,6 +383,11 @@
       "lensMm": 65,
       "focusM": 1.22,
       "fStop": 2.8
+     }
+    ],
+    "sees": [
+     {
+      "actor": "odessa"
      }
     ]
    },
@@ -540,6 +564,14 @@
       "focusM": 2.4,
       "fStop": 2.8
      }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     },
+     {
+      "actor": "odessa"
+     }
     ]
    },
    "actors": {
@@ -626,6 +658,14 @@
       "lensMm": 40,
       "focusM": 2.2,
       "fStop": 2.8
+     }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     },
+     {
+      "actor": "odessa"
      }
     ]
    },
@@ -728,6 +768,14 @@
       "lensMm": 40,
       "focusM": 2.2,
       "fStop": 2.8
+     }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
+     },
+     {
+      "actor": "odessa"
      }
     ]
    },
@@ -853,6 +901,11 @@
        0,
        0
       ]
+     }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
      }
     ]
    },

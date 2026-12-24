@@ -135,3 +135,12 @@ test('the goal on another floor: the way begins at the elevator; on this floor, 
   assert.equal(wayByElevator([bank], { x: 0, y: 0.8, z: 0 }, 46.2)?.label, 'Elevator to 11'); assert.equal(wayByElevator([bank], { x: 0, y: 46.2, z: 0 }, 0.9)?.label, 'Elevator to the lobby');
   assert.equal(wayByElevator([bank], { x: 0, y: 0.8, z: 0 }, 1.2), null); assert.equal(wayByElevator([bank], { x: 0, y: 0.8, z: 0 }, 20), null);
 });
+
+test('the picture waits for a floor that is still loading, but not for ever', () => {
+  const s0 = standPoint(tower, 0), ride = (floor: () => boolean) => {
+    const r = rig([{ ...tower, stops: [tower.stops[0], tower.stops[2]] }], { x: s0.x, y: 0, z: s0.z }); (r.e as unknown as { d: { floor: () => boolean } }).d.floor = floor;
+    r.e.use(); let t = 0; for (; r.e.busy && t < 20; t += 1 / 60) r.e.update(1 / 60); return t; };
+  const there = ride(() => true); let n = 0;
+  assert.ok(Math.abs(ride(() => ++n > 60) - there - 1) < 0.1, 'a second late: a second longer');
+  assert.ok(Math.abs(ride(() => false) - there - 3) < 0.1, 'never there: three seconds at most');
+});

@@ -23,7 +23,7 @@ export interface UiSaveV1 {
 /** v2 adds the explored grid (fog of war): a string from Explored.serialize(), or null on a freshly migrated v1 save (seeded on load). */
 export interface UiSaveV2 extends UiSaveV1 { explored: string | null }
 /** v3 adds the news the player made (src/ui/news/PlayerNews.ts): the week's notable acts, for the front page. */
-export interface UiSaveV3 extends UiSaveV2 { news: NewsEvent[] }
+export interface UiSaveV3 extends UiSaveV2 { news: NewsEvent[]; /** jobs done and the day each ended, for the morning paper (absent in older saves) */ jobs?: [string, string][] }
 export const UI_SECTION_VERSION = 3;
 
 export function emptyUi(): UiSaveV3 { return { explored: new Explored().serialize(), discovery: {}, waypoint: null, annotations: [], newsRead: [], achievements: {}, cutscenesSeen: [], news: [] }; }
@@ -51,7 +51,7 @@ registerSection<UiSaveV3>({ name: 'ui', version: UI_SECTION_VERSION, migrations:
 export function uiSectionProvider(model: MapModel, extra: { newsRead: Set<string>; achievements: Record<string, string>; cutscenesSeen: Set<string>; news?: PlayerNews }, playerAt?: () => { x: number; z: number } | null) {
   return {
     name: 'ui',
-    capture: (): UiSaveV3 => ({ ...model.serialize(), explored: model.explored.serialize(), newsRead: [...extra.newsRead], achievements: { ...extra.achievements }, cutscenesSeen: [...extra.cutscenesSeen], news: extra.news?.serialize() ?? [] }),
+    capture: (): UiSaveV3 => ({ ...model.serialize(), explored: model.explored.serialize(), newsRead: [...extra.newsRead], achievements: { ...extra.achievements }, cutscenesSeen: [...extra.cutscenesSeen], news: extra.news?.serialize() ?? [], jobs: [...(extra.news?.done ?? [])] }),
     restore: (raw: unknown) => {
       const d = (raw ?? emptyUi()) as UiSaveV3;
       const at = playerAt?.(); if (at) model.lastPos = at;
@@ -59,7 +59,7 @@ export function uiSectionProvider(model: MapModel, extra: { newsRead: Set<string
       extra.newsRead.clear(); for (const n of d.newsRead) extra.newsRead.add(n);
       for (const k of Object.keys(extra.achievements)) delete extra.achievements[k]; Object.assign(extra.achievements, d.achievements);
       extra.cutscenesSeen.clear(); for (const c of d.cutscenesSeen) extra.cutscenesSeen.add(c);
-      extra.news?.restore(d.news);
+      extra.news?.restore(d.news); extra.news?.done.clear(); for (const [m, day] of d.jobs ?? []) extra.news?.done.set(m, day);
     },
   };
 }

@@ -111,3 +111,12 @@ test('two men in one picture: the one who was followed here walks on up to the o
   assert.deepEqual(ask('char.lisle', { x: 25, z: 0 }, { x: 0, y: 0, z: 0 }), [[1.4, 0]]); assert.equal(ready, false, 'no picture while he is on his way'); assert.deepEqual(ask('char.lisle', { x: 2, z: 0 }, { x: 0, y: 0, z: 0 }), [], 'already with him'); assert.equal(ready, true);
   assert.deepEqual(ask('char.lisle', { x: 25, z: 0 }, null), [], 'the other is not there yet'); assert.deepEqual(ask(null, { x: 25, z: 0 }, { x: 0, y: 0, z: 0 }), [], 'nobody was followed here');
 });
+
+test('a scene watched from afar: who stands behind the one that was followed stands behind him, and only once he has stopped (M9: Lonnie stood at Delphine\'s elbow)', () => {
+  const run = (watch: number | undefined, idx: number, held: string | null) => { const at: number[][] = [], d = { ...def, objectives: [{ id: 'f', type: 'follow', target: 'char.teddy_arce', text: 'f' }, { id: 'w', type: 'dialogue', place: 'here', text: 'w' }] } as unknown as MissionDef;
+    const host = { player: () => ({ x: 0, z: 0, lead: 'char.delphine_moore', inCar: false, interior: null }), clock: () => ({ minutes: 1, date: '1974-07-04' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, agentBegin: () => {}, agentState: () => ({ x: 14, z: 0 }), agentEnd() {},
+      staging: (_m: string, o: string) => (o === 'w' ? { people: [{ who: 'char.teddy_arce' }, { who: 'char.lonnie_gage', spot: 'in a doorway behind teddy_arce' }], watch } : null), stage: (_l: unknown, q: { x: number; z: number }) => { at.push([q.x, q.z]); return () => {}; } } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d]]), [], new Map()) as unknown as { begin(d: MissionDef, i?: number): void; active: { idx: number } | null; heldAgent: string | null; bringPeople(a: unknown): void };
+    rt.begin(d); at.length = 0; rt.active!.idx = idx; rt.heldAgent = held; (rt as unknown as { staged: unknown }).staged = null; rt.bringPeople(rt.active); return at; };
+  assert.deepEqual(run(16, 0, null), [], 'he is still walking'); assert.deepEqual(run(16, 1, 'char.teddy_arce'), [[17.5, 0]]); assert.equal(run(undefined, 1, 'char.teddy_arce')[0]?.[0] === 17.5, false, 'only where the scene is watched');
+});

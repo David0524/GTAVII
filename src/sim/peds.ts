@@ -1420,6 +1420,7 @@ function stepFree(S: SimCore, p: Ped, every: number) {
     else if (then === 'deliver') S.deliveryArrived?.(p);
     else if (then === 'queue' || then === 'watch') { p.state = then; p.timer = then === 'queue' ? S.rng.range(60, 150) : S.rng.range(25, 80); } // at a street vendor (vendors.ts)
     else if (then === 'waitBus') { p.state = 'waitBus'; p.timer = S.rng.range(60, 240); p.yaw = g.spots[p.spot].heading; }
+    else if (then === 'meet') { reproject(S, p, 9); p.x = p.tx; p.z = p.tz; p.jaywalking = false; p.v = 0; p.actPrev = 'walk'; p.state = 'act'; p.actName = 'idle'; p.timer = Infinity; p.onRoad = !kerbside(S, p.x, p.z); p.y = p.onRoad ? 0 : SIDEWALK_Y; return; } // stands with whom he came to
     else if (then === 'hail') {
       p.state = 'hail'; p.timer = S.rng.range(45, 100); // people wait a while for a cab
       const E = g.walkEdges[p.edge];
@@ -1435,7 +1436,7 @@ function stepFree(S: SimCore, p: Ped, every: number) {
     const k = freePeople(S, p, d);
     p.x += FA[0] * sp * k * dt; p.z += FA[1] * sp * k * dt; p.yaw = Math.atan2(-FA[0], -FA[1]);
   }
-  if (p.jaywalking || p.roadLeg) { p.onRoad = true; p.y = 0; } else { p.onRoad = false; p.y = SIDEWALK_Y; }
+  if (p.then === 'meet' ? !kerbside(S, p.x, p.z) : p.jaywalking || p.roadLeg) { p.onRoad = true; p.y = 0; } else { p.onRoad = false; p.y = SIDEWALK_Y; }
 }
 
 /** bumped: stumbling, down, getting up, angry */
@@ -2026,6 +2027,19 @@ function goalSpeed(S: SimCore, p: Ped): number {
   if (leadAhead) return Math.min(max, base * 1.4);
   return Math.max(0.8, Math.min(max, hyp(t.vx, t.vz)));
 }
+/** On the sidewalk here (and not out in the road). */
+function kerbside(S: SimCore, x: number, z: number): boolean {
+  kbNear.clear(); S.net.sidewalksNear(x, z, 6, kbNear);
+  for (const e of kbNear) { const E = S.net.g.walkEdges[e]; if (E.kind === WalkKind.Sidewalk && projectOnPoly(E.pts, x, z).d <= E.half + 0.2) return true; }
+  return false;
+}
+const kbNear = new Set<number>();
+/** Straight from a to b over sidewalk and roadway only: no house's corner in between. Asked once per walk. */
+function openWay(S: SimCore, ax: number, az: number, bx: number, bz: number): boolean {
+  const d = hyp(bx - ax, bz - az), n = Math.max(1, Math.ceil(d)); if (d > 20) return false;
+  for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (!kerbside(S, x, z) && !S.net.g.roads.some((R) => projectOnPoly(R.pts, x, z).d < R.width / 2 + 1)) return false; }
+  return true;
+}
 export function setPedGoal(S: SimCore, p: Ped, goal: PedGoal | null) {
   if (p.state === 'dead') return;
   p.goal = goal; p.path = [];
@@ -2038,6 +2052,10 @@ export function setPedGoal(S: SimCore, p: Ped, goal: PedGoal | null) {
     return;
   }
   if (goal.kind === 'flee') { threatenOne(S, p, goal.x ?? p.x, goal.z ?? p.z, goal.speed); p.goal = null; return; }
+  if (goal.kind === 'goto' && goal.direct && goal.x !== undefined && goal.z !== undefined && openWay(S, p.x, p.z, goal.x, goal.z)) {
+    // (M5: 9 m short of the man he came to meet, in the middle of 33rd Street, he was sent round by three crossings and stood at the lights a minute later)
+    p.goal = null; p.crossNext = -1; p.turnNode = -1; p.actName = ''; p.jaywalking = true; if (goal.speed) p.speed = goal.speed; goFree(p, goal.x, goal.z, 'meet'); return;
+  }
   if (goal.kind === 'flagDownCar') {
     const E = S.net.g.walkEdges[p.edge];
     if (E.kind !== WalkKind.Sidewalk) { p.goal = null; return; }

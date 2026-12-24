@@ -1,0 +1,18 @@
+Story run: missions 10 to 10, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 128 | New Game to play | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found); warn characters: cine spawn of npc.park_sleeper:0 before preloadCine resolved: Low detail | 2485 |
+| 255 | M10 five_am begins | PASS | CLOCK set by the bot, 1974-06-21 20:16 to 1974-07-08 4:35; JUMPED to -470,-425 (BOT_NEAR); waypoint on the map; to its start: WALKED 417 m in 96 game s; carl_mayhew stands 9.1 m off; WALKED up to him, 8 m; context talk; available, act 2, 1974-07-08; NOT played before it, closed with their pay, things and flags: 8,5,1,3,9,2,4,6,7 |  | 3184 |
+| 273 | M10.o2b started here | PASS | JUMPED: BOT_AT, not a played mission |  | 2962 |
+| 293 | M10.o2b enter_vehicle: Take Moretti's van, W 28th St | PASS | WALKED to it, 2 m; in the mission car with F [7 game s] |  | 3126 |
+| 616 | M10.o2c chase: Beat the Carriers to Sixth & 38th | PASS | race: he is there, 59 m; up to 80 m off after 3 game s; AI-DRIVEN by the sim's debug driver: 907 m in 295 game s (arrived); the rival got there first, after 200 s; finished without a jump;  [300 game s] |  | 3081 |
+| 652 | M10.o2d combat: Take Moretti's cash box back | PASS | 2 of them, melee; FOUGHT with fists: 13 blows in 24 game s, health 40;  [27 game s] |  | 3328 |
+| 654 | M10 failed at o2d | FAIL | card ""; what he took last: [{"t":424,"type":"melee","by":"obj.o2d.4211.0.0","dealt":22,"left":78,"at":[-333,-1213]},{"t":431.7,"type":"melee","by":"obj.o2d.4211.0.1","dealt":45,"left":33,"at":[-333,-1216]},{"t":431.7,"type":"melee","by":"obj.o2d.4211.0.1","dealt":13,"left":20,"at":[-333,-1216]},{"t":450.2,"type":"impact","by":null,"dealt":40,"left":60,"at":[-1144,-560]}]; retried |  | 3338 |
+| 675 | M10 Retry on the card | PASS | Enter on the fail card; now {"job":"mission.five_am","step":"o2d","at":[-333,5,-1208],"inCar":false,"clock":"1974-07-08 8:04","money":399000,"car":{"state":"ok","off":31,"stage":"intact","engine":1}} |  | 3158 |
+| 694 | M10.o2d combat: Take Moretti's cash box back | PASS | 2 of them, melee; FOUGHT with fists: 6 blows in 5 game s, health 7;  [8 game s] |  | 3202 |
+| 1080 | M10.o3 goto: The Baeks' shop, W 29th St | PASS | WALKED back to the car, 25 m, in with F; to loc.baek_wholesale: AI-DRIVEN 1186 m in 344 game s; HUD "Collect from Mr. Baek. Again." [359 game s] |  | 3419 |
+| 1115 | M10.o4 dialogue: Collect from Mr. Baek. Again. | PASS | the scene waited; walked up from 14 m; DRIVEN up to them with the keys, 7 m; char.jung_ho_baek 13.2 m, char.mi_sook_baek 14 m;  [24 game s] |  | 3316 |
+| 1315 | M10.o5 enter_interior: Bring it to Mayhew, the Shamrock Rail | PASS | to interior.shamrock_rail: WALKED in 791 m in 178 game s; in by the door ("Go in"); HUD "Watch Mayhew count" [181 game s] |  | 3357 |
+| 1341 | M10.o6 dialogue: Watch Mayhew count | PASS | HUD "Watch Mayhew count"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 8 m; char.carl_mayhew 2.3 m; room shop (interior.shamrock_rail): 77 m2, 13 places, 0 m above the street;  [15 game s] |  | 3517 |
+| 1347 | M10 five_am ends | PASS | PLAYED WITH 2 SKIPPED STEPS (its start, M10.o2b); steps with a fault: M10 failed; the clock was set by the bot at its start; before anyone has looked at the pictures; {"status":"done","act":2} |  | 3517 |

@@ -1,0 +1,17 @@
+Story run: missions 16 to 16, seed 1974. Jumps, clock changes and rigged fights are the bot's; see the script's header.
+
+| t (s) | step | result | notes | errors | MB |
+|---|---|---|---|---|---|
+| 141 | Continue from before_M16_wire.json | PASS | debug handles {"missions":true,"player":true,"party":true,"driving":true,"interiors":true,"gameplay":true,"sim":true,"physics":true,"orbit":true,"worldClock":true} | Failed to load resource: the server responded with a status of 404 (Not Found); Failed to load resource: the server responded with a status of 404 (Not Found) | 2424 |
+| 159 | M16 margin_call begins | PASS | waypoint on the map; to its start: WALKED 1 m in 1 game s; eleni_varelas stands 5.4 m off; WALKED up to him, 4 m; context talk; available, act 2, 1974-07-22 |  | 2627 |
+| 180 | M16.o0 dialogue: Talk to Eleni outside the loft | PASS | char.eleni_varelas 1.2 m;  [6 game s] |  | 2474 |
+| 425 | M16.o1 enter_interior: Ashgrove Trust, 34th St branch | PASS | to interior.bank_branch: WALKED in 816 m in 184 game s; in by the door ("null"); HUD "Talk to Whitlock at the bank" [210 game s] |  | 2986 |
+| 456 | M16.o2 dialogue: Talk to Whitlock at the bank | PASS | HUD "Talk to Whitlock at the bank"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 5 m; char.gordon_whitlock 2.5 m; room ashgrove_whitlock_office (interior.bank_branch): 23 m2, 1 places, 0 m above the street;  [23 game s] |  | 3107 |
+| 748 | M16.o3 enter_interior: Kallis wants a word, 29th & Seventh | PASS | to interior.kallis_salon: WALKED in 1005 m in 209 game s; in by the door ("Go in"); HUD "Hear Kallis's 'fair' price" [219 game s] |  | 3094 |
+| 782 | M16.o4 dialogue: Hear Kallis's 'fair' price | PASS | HUD "Hear Kallis's 'fair' price"; WALKED in 0 m in 0 game s; already in it; the scene waited; walked up from 10 m; char.stavros_kallis 1.6 m; room shop (interior.kallis_salon): 87 m2, 3 places, 0 m above the street;  [17 game s] |  | 3016 |
+| 826 | M16.o4b chase: Kallis's men are tailing you. Lose them. | PASS | out to the street; shake: he is there, 16 m; up to 23 m off after 3 game s; still after him, 23 m off, after 0 places; then JUMPED to safety [14 game s] | warn [mission] unresolved place the tail drops back once; restore with them 100 m behind | 3008 |
+| 942 | M16.o5 goto: The Baeks' shop, W 29th St | PASS | to loc.baek_wholesale: WALKED 259 m in 67 game s; HUD "Hear the Baeks' offer at their shop" [74 game s] |  | 3279 |
+| 1009 | M16.o6 dialogue: Hear the Baeks' offer at their shop | PASS | the scene waited; walked up from 14 m; char.jung_ho_baek 3.8 m, char.mi_sook_baek 2.4 m;  [52 game s] |  | 3274 |
+| 1264 | M16.o7 enter_interior: Lisle's office, Fifth & 36th | PASS | to interior.lisle_office: WALKED in 829 m in 177 game s; in by the door ("Go in"); ; "Talk to Lisle in his office": elevator to 11; HUD "Talk to Lisle in his office" [193 game s] |  | 3288 |
+| 1336 | M16.o8 dialogue: Talk to Lisle in his office | PASS | walked to lisle_private_office, 94 m (5 m short after 40 game s); spoken to on the way there; HUD "Talk to Lisle in his office"; WALKED in 0 m in 0 game s; already in it; char.howard_lisle 2.8 m, char.marjorie_kell 3.4 m; room lisle_private_office (interior.lisle_office): 48 m2, 1 places, 43.4 m above the street;  [59 game s] |  | 3213 |
+| 1344 | M16 margin_call ends | PASS | PLAYED WITH 1 SKIPPED STEPS (M16.o4b); before anyone has looked at the pictures; {"status":"done","act":2} |  | 3235 |

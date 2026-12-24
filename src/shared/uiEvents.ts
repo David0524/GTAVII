@@ -35,6 +35,8 @@ export interface UiEvents {
   /** gameplay `notice {kind:'receipt'}`: every purchase. Cents; `day`/`minutes` = the game clock at the till. */
   /** A street vendor's cart (gameplay's notice vendorMenu, forwarded): what he has, at what price, today. */
   vendorMenu: { vendor: string; kind: string; regular?: boolean; refuses?: boolean; open?: boolean; goods: { id: string; name: string; cents: number; listCents?: number; perk?: boolean; affordable?: boolean }[] };
+  /** Something the player did that the paper will write up (gameplay's copKilled, fire, a shop robbed, a pileup). */
+  deed: { kind: 'officer' | 'shop_wrecked' | 'shop_robbed' | 'hero' | 'fire' | 'crash' };
   /** The player went down a subway entrance, or got into a cab: gameplay asks where to (UI Travel, host.travel). */
   travel: { mode: 'subway' | 'cab' };
   /** A slip in the lead's hand: picked up at the desk, under the door, or read back by the service or the office. */

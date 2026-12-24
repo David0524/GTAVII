@@ -33,4 +33,4 @@ export function halfCircle(at: { x: number; z: number }, from: { x: number; z: n
 }
 
 /** a `spot` that is in a street lamp's light */
-export const LIT = /\bhis stand\b|\b(street)?(lamp|light)\b/i;
+export const LIT = /\bhis stand\b|\b(street)?(lamp|light)\b|\bmarquee\b/i;

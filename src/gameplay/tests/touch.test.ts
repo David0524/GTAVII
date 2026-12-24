@@ -157,6 +157,7 @@ test('touch: UiHost.touch helpers: mode, armed, draw/swap, cover-or-roll, short 
   const drawn = r.g.pc.weapon;
   assert.equal(r.g.drawWeapon(), 'weapon.fists'); assert.equal(r.g.touchMode(), 'foot');
   assert.equal(r.g.drawWeapon(), drawn, 'draw brings back the last gun');
+  r.g.putAway(); assert.equal(r.g.pc.weapon, 'weapon.fists', 'a scene begins'); r.g.putAway(); assert.equal(r.g.drawWeapon(), drawn);
   const order = r.g.weaponList().map((w) => w.id);
   assert.equal(r.g.swapWeapon(1), order[(order.indexOf(drawn) + 1) % order.length]);
   r.g.holster();
