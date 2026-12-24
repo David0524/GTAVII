@@ -78,9 +78,13 @@ export function groomMaterial(): THREE.MeshPhysicalNodeMaterial {
   const raw = t.a.mul(mip.mul(0.1).add(1)), cut = mix(float(0.44), float(0.36), mip.mul(0.3).clamp(0, 1));
   const sharp = raw.sub(cut).div(max(fwidth(raw).mul(1.4), 0.3)).add(0.5).clamp(0, 1), card = mix(sharp, raw.mul(1.15).clamp(0, 1), mip.sub(0.6).mul(0.5).clamp(0, 0.6)).mul(smoothstep(1.0, 0.8, along)).mul(smoothstep(-0.02, 0.1, along));
   const fuzz = mx_noise_float(P.mul(vec3(1500, 700, 1500))).mul(0.5).add(0.5), scalp = smoothstep(0.0, 1.0, along.mul(1.55).sub(fuzz.mul(0.55)));
-  const ign = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))))), a0 = select(cap, scalp, card) as N;
+  // the hairline's single hairs are thinner than a pixel: their share of it, never a cut-out chip
+  const fine = smoothstep(0.1, 0.2, A.w), across = fract(uv().x.mul(8)).mul(2).sub(1).abs().oneMinus(), thin = raw.mul(1.25).clamp(0, 0.9).mul(smoothstep(0.05, 0.6, across)).mul(smoothstep(1.0, 0.55, along)).mul(smoothstep(-0.02, 0.15, along));
+  const ign = fract(float(52.9829189).mul(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))))), a0 = select(cap, scalp, mix(card, thin, fine)) as N;
   m.opacityNode = a0.add(ign.sub(0.5).mul(0.16).mul(a0.mul(a0.oneMinus()).mul(4).clamp(0, 1))).clamp(0, 1);
-  m.alphaTest = 0.06; m.alphaToCoverage = true;
+  // no alphaTest: with alpha to coverage three.js turns everything just over the test value fully solid (NodeMaterial.setupDiffuseColor),
+  // which threw away every part-covered edge. A mask drops the empty texels; shadows keep the solid part
+  m.alphaTest = 0; m.alphaToCoverage = true; (m as N).maskNode = a0.greaterThan(0.02); (m as N).maskShadowNode = a0.greaterThan(0.4);
   // ---- colour: strand tone, locks a shade apart, darker at the root and deep inside, single grey strands
   const id = t.b, w = mip.mul(0.14).add(0.05), g = uL.x, gk = smoothstep(g.oneMinus().sub(w), g.oneMinus().add(w), id.mul(0.98)).mul(smoothstep(0, 0.03, g));
   const grey = select(cap, g, gk) as N, body = mix(uC, uG.mul(mix(0.9, 1.08, fract(id.mul(7.3)))), grey);

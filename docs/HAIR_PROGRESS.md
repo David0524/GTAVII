@@ -13,6 +13,10 @@ belong to the faces chat (`docs/FACES_PROGRESS.md`), hats and clothes to the fir
   share one MakeHuman hair (`hairMap.ts`: set curls, pressed curls and buns are all `short01`).
 - **Grey hair at night:** on black hair the white highlight was several times the hair's own colour at grazing angles, with little
   of the light lost to the hair in front of it.
+- **Every hair edge was a hard cut-out.** Alpha to coverage was on and the frame has 4 samples, but three.js turns everything just over
+  `alphaTest` fully solid when a material sets both (`NodeMaterial.setupDiffuseColor`), so part cover never reached the samples.
+  Grown hair uses `alphaTest = 0` with `maskNode` / `maskShadowNode`. The same applies to any other material that sets both
+  (brows, lashes, leaves).
 
 ## How it works now (`src/characters/hair/`)
 - `scalp.ts` measures the head: skull and ear radius in every direction, the ear's place, a hairline drawn from its eyes and ears.

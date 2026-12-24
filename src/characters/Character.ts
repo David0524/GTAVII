@@ -372,7 +372,7 @@ export class Character {
     this.skirt?.skeleton.dispose(); this.skirt = null;
     const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near') : null;
     if (rig) { const pj = JI.pelvis * 3, J = this.asm.joints, pv = rig.skin.pivot; this.skirt = new SkirtBones(bones, skeleton, [pv[0] - J[pj], pv[1] - J[pj + 1], pv[2] - J[pj + 2]], rig.skin, 0, rig.slots, rig.low); }
-    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, grown || merge || sepHair ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
+    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, grown || merge || sepHair || cutOn ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
     this.skirtSeat = rig ? { rig, geo: main.geometry, sit: false, hung: { j: new Uint16Array(rig.seated.j.length), w: new Float32Array(rig.seated.w.length) } } : null;
     let hair = hair0;
     // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a

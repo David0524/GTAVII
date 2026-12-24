@@ -17,6 +17,7 @@ export interface Layer {
   /** 0 deep in the hair .. 1 its surface: shading */ depth?: [number, number]; /** tips drop toward the head, 0..1 */ tuck?: number; /** lies over the ear */ over?: boolean;
   /** roots spread this far (mm) outside the hairline */ edge?: number;
   /** kept however far away the detail drops */ core?: boolean;
+  /** fine single hairs (the hairline): part cover instead of a cut-out edge */ soft?: boolean;
 }
 export interface Style {
   line: Hairline; /** raises (+) or lowers the whole front, mm */ front?: number;
@@ -92,6 +93,8 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
       }
       if (pts.length < 3) continue; nor.push(nor[nor.length - 1]); tan.push(tan[tan.length - 1]);
       const M = pts.length, base = P.length / 3, roll = (rnd() - 0.5) * 0.7, col = tile % 8, row = tile >> 3, flip = rnd() < 0.5;
+      // the cropped tiles are short strands all over: a short card takes a piece in proportion, not the whole length squeezed
+      const span = tile >= 14 ? clamp(len * mm / w / 4, 0.05, 1) : 1, v0 = (1 - span) * rnd();
       const R0 = L.ring ? rg(L.ring.r) * mm : 0, turns = L.ring ? len / rg(L.ring.pitch) : 0, ph0 = L.ring ? rnd() * 6.283 : 0, hand = rnd() < 0.5 ? -1 : 1;
       const wph = L.wave ? field(d0, 5, 23) * 3 : 0, cs: V3[] = [], ns: V3[] = [];
       for (let i = 0; i < M; i++) {
@@ -107,7 +110,7 @@ export function* groomSteps(sc: Scalp, st: Style, o: { seed: number; detail?: nu
         const hw = w * 0.5 * (0.72 + 0.28 * smooth(0, 0.2, t)) * (1 - 0.45 * t * t), V0 = sc.dir(cs[i]);
         // lit as part of a rounded lock on a rounded head, not as a flat card
         N = norm(mad(N, V0, stand > 0.3 ? 2.2 : R0 ? 0.55 : 2));
-        for (const e of [-1, 1]) { P.push(...mad(cs[i], S, hw * e)); Nn.push(...norm(mad(N, S, (R0 ? 0.42 : 0.2) * e))); T.push(...F); const u = (flip ? -e : e) * 0.47 + 0.5; UV.push((col + u) / 8, 1 - (row + clamp(t, 0.004, 0.992)) / 2); A.push(t, dep, cr, 0); }
+        for (const e of [-1, 1]) { P.push(...mad(cs[i], S, hw * e)); Nn.push(...norm(mad(N, S, (R0 ? 0.42 : 0.2) * e))); T.push(...F); const u = (flip ? -e : e) * 0.47 + 0.5; UV.push((col + u) / 8, 1 - (row + clamp(v0 + span * t, 0.004, 0.992)) / 2); A.push(t, dep, cr, L.soft ? 0.25 : 0); }
         if (i) { const b = base + i * 2; I.push(b - 2, b - 1, b, b - 1, b + 1, b); }
       }
       card++;
