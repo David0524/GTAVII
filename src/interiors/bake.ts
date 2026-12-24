@@ -165,7 +165,7 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
     state.samplers.set(c.id, smp);
     if (o.meshes === false) continue;
     for (const mesh of [c.opaque, c.glass]) if (mesh) { const f = bakeMesh(mesh, c, smp); if (mesh === c.opaque) { state.fills.set(c.id, f); state.tints.set(c.id, albedoTints(mesh)); } }
-    if (!c.variant && o.quality !== 'low') c.irradiance = probeVolume(c, smp, state.fills.get(c.id) ?? [0, 0, 0]);
+    if (!c.variant) c.irradiance = probeVolume(c, smp, state.fills.get(c.id) ?? [0, 0, 0], o.quality === 'low');
   }
   return state;
 }
@@ -178,14 +178,14 @@ export const IRR_MAX = 65536;
  * frame), RGBA linear = lamp RGB (one-bounce fill included, as on the walls) + window light in A, the same channels and
  * units as the vertex bake and the lightmap. Edge probes sit 5 cm inside the box so they never sample through a wall.
  */
-function probeVolume(c: CellOut, smp: Sampler, fill: [number, number, number]): NonNullable<CellOut['irradiance']> {
+function probeVolume(c: CellOut, smp: Sampler, fill: [number, number, number], /** Low: 1.5 m apart, for people only (no props there) */ coarse = false): NonNullable<CellOut['irradiance']> {
   const b = c.box, ext = [b[3] - b[0], b[4] - b[1], b[5] - b[2]];
-  let cell = 0.25, dims: [number, number, number] = [0, 0, 0];
+  let cell = coarse ? 1.5 : 0.25, dims: [number, number, number] = [0, 0, 0];
   for (;;) { dims = ext.map((e) => Math.max(2, Math.ceil(e / cell) + 1)) as [number, number, number]; if (dims[0] * dims[1] * dims[2] <= IRR_MAX || cell >= 4) break; cell *= 2; }
   const [nx, ny, nz] = dims, data = new Float32Array(nx * ny * nz * 4), o = new Float64Array(5);
   const at = (i: number, a: number, n: number) => Math.min(b[a + 3] - 0.05, Math.max(b[a] + 0.05, b[a] + Math.min(i, n - 1) * cell));
   // direct light on every fourth probe (bake cost: the traced lights dominate; perf 10 Dec), trilinear in between
-  const F = 4, cx = Math.ceil((nx - 1) / F) + 1, cy = Math.ceil((ny - 1) / F) + 1, cz = Math.ceil((nz - 1) / F) + 1, D = new Float32Array(cx * cy * cz * 5);
+  const F = coarse ? 1 : 4, cx = Math.ceil((nx - 1) / F) + 1, cy = Math.ceil((ny - 1) / F) + 1, cz = Math.ceil((nz - 1) / F) + 1, D = new Float32Array(cx * cy * cz * 5);
   for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
     const px = at(F * i, 0, nx), py = at(F * j, 1, ny), pz = at(F * k, 2, nz);
     smp(px, py, pz, 0, 0, 0, o, 5); const r0 = o[0], g0 = o[1], b0 = o[2], w0 = o[3];

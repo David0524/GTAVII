@@ -3,7 +3,7 @@
  * up front), goods down the walls, a back room. Fixtures are 1974: mechanical registers, wire
  * racks, enamel signs, fluorescent tubes on 1950s-60s remodels.
  */
-import { fullShop } from '../slice';
+import { fullShop, wholeShop } from '../slice';
 import { M, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import { type GenCtx, type ShopShell, shopShell, shopLights, backRun, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
@@ -18,6 +18,7 @@ import { wallFrame } from './food';
 import { beautyHero, pawnHero, salonBasin, pledges, nearZ } from './sliceHero';
 import { hardwareHero, shoeHero } from './rowShops';
 import { barberHero, menswearHero } from './rowShops2';
+import { bottleRun, liquorDress, newsDress } from './shops3';
 import type { ShopKind } from '../catalog';
 
 /** the vertical slice's units: their hero dressing (sliceHero.ts) replaces a few generic props below */
@@ -42,6 +43,12 @@ export function genLiquor(c: GenCtx) {
   const { k } = c; const s = shopShell(c, 'liquor'); shopLights(c, s, { kind: 'fluor' });
   const side = frontCounter(c, s, Math.min(3, s.z1 - s.z0 - 3));
   const D = s.z1 - s.z0;
+  if (fullShop(c.unit)) {   // painted bottles beyond a few meters, modelled ones near the door (shops3.ts)
+    const near = k.low ? s.z0 + 1.9 : nearZ(k, s) - 0.4, q = backRun(s, 0.3, s.x1 - s.x0 - 0.6), runs: [ReturnType<typeof wallFrame>, number, string][] = [[wallFrame(s, opp(side), 1.0, 0.36), D - 1.4, 'w'], [wallFrame(s, side, side === 'x1' ? D - 0.2 - Math.min(3, D - 3) : 0.2, 0.32), Math.min(3, D - 3), 'c'], ...(q ? [[wallFrame(s, 'z1', q[0], 0.36), q[1], 'b'] as [ReturnType<typeof wallFrame>, number, string]] : [])];
+    for (const [f, len, t] of runs) { P.shelves(k, f, len, { goods: 'bottles', h: 2.3, levels: 6, d: 0.32, fill: 0, mat: tint(M.wood, '#7a5230', { wear: 0.5 }) }); goodsStrips(k, f, len, { h: 2.3, d: 0.32, levels: 6, row: 1, seed: `${c.unit.id}${t}`, from: near }); }
+    k.variant('goods', { lod: 'near' }, () => { for (const [f, len, t] of runs) bottleRun(k, f, len, { h: 2.3, levels: 6 }, near, `${c.unit.id}${t}`); });
+    liquorDress(c, s, side); backRoom(c, s, 'office'); return;
+  }
   P.shelves(k, wallFrame(s, opp(side), 1.0, 0.36), D - 1.4, { goods: 'bottles', h: 2.3, levels: 6, d: 0.32 });
   { const q = backRun(s, 0.3, s.x1 - s.x0 - 0.6); if (q) P.shelves(k, wallFrame(s, 'z1', q[0], 0.36), q[1], { goods: 'bottles', h: 2.3, levels: 6, d: 0.32 }); }
   P.shelves(k, wallFrame(s, side, 0.2, 0.32), Math.min(3, D - 3), { goods: 'bottles', h: 2.3, levels: 6, d: 0.3 });
@@ -74,7 +81,7 @@ export function genPawn(c: GenCtx) {
 }
 
 export function genBarber(c: GenCtx, beauty = false) {
-  if (!beauty && fullShop(c.unit) && c.unit.w > 5 && c.unit.d > 10) return barberHero(c);
+  if (!beauty && wholeShop(c.unit)) return barberHero(c);
   const { k, r } = c; const s = shopShell(c, beauty ? 'beauty' : 'barber'); shopLights(c, s);
   const D = s.z1 - s.z0, W = s.x1 - s.x0;
   const side: 'x0' | 'x1' = s.doorX < (s.x0 + s.x1) / 2 ? 'x1' : 'x0';
@@ -164,6 +171,7 @@ export function genNewsstand(c: GenCtx) {
   const D = s.z1 - s.z0;
   const side = frontCounter(c, s, Math.min(2.6, D - 3), { glass: 'candy' });
   // magazine rack (stepped) down the other wall, newspaper piles by the door, soda fountain or cooler at the back
+  if (fullShop(c.unit)) { const [a, l] = runClear(s, opp(side), 0.5, 1.0, D - 2); newsDress(c, s, side, a, l); const q = D > 6 ? backRun(s, 0.3, Math.min(2.4, s.x1 - s.x0 - 0.6), 0.8) : null; if (q) P.cooler(k, wallFrame(s, 'z1', q[0], 0.72), q[1], { goods: 'soda' }); backRoom(c, s, 'storage'); return; }
   const [ma, ml] = runClear(s, opp(side), 0.5, 1.0, D - 2), mf = wallFrame(s, opp(side), ma, 0.5);
   for (let t = 0; t < 5; t++) P.pbox(k, mf, 0, 0.5 + t * 0.32, 0.4 - t * 0.08, ml, 0.53 + t * 0.32, 0.5 - t * 0.08, M.woodDark, { occlude: false });
   for (let a = 0.05; a < ml - 0.1; a += 0.24) for (let t = 0; t < 5; t++) P.pbox(k, mf, a, 0.53 + t * 0.32, 0.38 - t * 0.08, a + 0.21, 0.53 + t * 0.32 + 0.28, 0.4 - t * 0.08, r.pick([M.newsprint, tint(M.newsprint, '#b2302a'), tint(M.newsprint, '#e3a92a'), tint(M.newsprint, '#3c4a63'), M.sign]), { occlude: false });
@@ -175,7 +183,7 @@ export function genNewsstand(c: GenCtx) {
 }
 
 export function genClothing(c: GenCtx, kind: ShopKind) {
-  if (kind === 'clothing' && fullShop(c.unit) && c.unit.w > 5 && c.unit.d > 10) return menswearHero(c);
+  if (kind === 'clothing' && wholeShop(c.unit)) return menswearHero(c);
   const { k, r } = c; const s = shopShell(c, kind); shopLights(c, s, { kind: kind === 'fur_showroom' ? 'globe' : undefined, intensity: 1.15 });
   const D = s.z1 - s.z0, W = s.x1 - s.x0;
   const side: 'x0' | 'x1' = s.doorX < (s.x0 + s.x1) / 2 ? 'x1' : 'x0';
