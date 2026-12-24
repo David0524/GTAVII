@@ -264,10 +264,11 @@ export class World {
 
   /** What within r of (x,z) still shows a plain shell in place of what is wanted: 'a block' whose full version is on its way, and heroes by id that
    *  are being built or wait for their programs. A shell counts as drawn, so a gate that asks only about drawn meshes lets it through. */
-  shellsNear(x: number, z: number, r: number): string[] {
-    const S = this.manifest.chunkSize, out = new Set<string>();
+  shellsNear(x: number, z: number, r: number, /** only blocks this view can show */ view?: THREE.Frustum): string[] {
+    const S = this.manifest.chunkSize, box = new THREE.Box3(), out = new Set<string>();
     for (const c of this.chunks.values()) {
       if (c.status !== 'ready' || Math.hypot(Math.max(Math.abs(x - c.cx) - S / 2, 0), Math.max(Math.abs(z - c.cz) - S / 2, 0)) > r) continue;
+      if (view && !view.intersectsBox(box.set(new THREE.Vector3(c.cx - S / 2, -20, c.cz - S / 2), new THREE.Vector3(c.cx + S / 2, 450, c.cz + S / 2)))) continue;
       if (c.upgrading && !c.full) out.add('a block');
       if (c.heroWait && c.full && this.heroes) for (const id of c.heroCut ?? []) if (!this.heroes.heroIds.has(id)) out.add(id);
     }

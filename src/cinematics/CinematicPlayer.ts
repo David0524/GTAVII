@@ -72,6 +72,9 @@ export class CinematicPlayer {
   /** still behind black: the first picture is not ready (UI keeps its card up over it) */
   get warming() { return this.playing && this.warmUntil > 0; }
   get warmProgress() { return this.rehearsal?.progress ?? 0; }
+  /** the wait has been long enough for a key press to end it (UI's card says so and calls warmGo) */
+  get warmMayGo() { return this.warming && !!this.rehearsal?.mayGo; }
+  warmGo() { return !!this.rehearsal?.go(); }
   private warmFadeT = -1;
   private warmT0 = 0;
   private readySince = 0;
