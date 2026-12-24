@@ -195,3 +195,16 @@ export function buildMasses(k: Kit, spec: BuildingSpec, oy: number) {
   }
   k.heightGrime = null;
 }
+
+/** the stand-in for the far shadow cascades: every wall half a metre behind its lit face (the street storeys' openings go 0.42 m deep), a slab
+ *  for the parapet's edge, the roofs */
+export function massShadow(k: Kit, spec: BuildingSpec, oy: number) {
+  const S = spec.mass!;
+  for (const m of S.masses) {
+    for (const w of massWalls(S.masses, m)) {
+      const { fr, L } = frameFor({ a: w.a, b: w.b, kind: 'party' }, oy); if (L < 0.3) continue; k.f = fr;
+      k.wall('shadow', 0.06, L - 0.06, w.from < 1 ? -3 : w.from - 0.3, m.h - 0.1, -0.5); k.box('shadow', 0.02, L - 0.02, m.h - 0.5, m.h + 0.45, -0.5, 0.3, ['back', 'left', 'right']);
+    }
+    for (const t of earclip(m.ring)) k.worldPoly('shadow', t.map((i) => [m.ring[i][0], oy + m.h - 0.05, m.ring[i][1]] as [number, number, number]), [0, 1, 0]);
+  }
+}

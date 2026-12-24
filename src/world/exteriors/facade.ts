@@ -15,7 +15,7 @@ import { Kit, frame, type Frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
 import { fireEscape } from './fireEscape';
 import { buildFireSite } from './lot';
-import { buildMasses, type MassSpec } from './mass';
+import { buildMasses, massShadow, type MassSpec } from './mass';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
 
 export type HeadStyle = 'frame' | 'lintel' | 'hood' | 'brick';
@@ -667,7 +667,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   const oy = oy0 + (spec.base ?? 0) + (spec.lift ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
-  if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); return { kit: k, holes: 0 }; }
+  if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); if (opts.shadowProxy) massShadow(k, spec, oy); return { kit: k, holes: 0 }; }
   if (spec.build) { spec.build(k, oy, LOD, TOOLS); k.resetState(); if (opts.shadowProxy) spec.proxy?.(k, oy, TOOLS); return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
