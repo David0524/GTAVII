@@ -87,12 +87,13 @@ import { PlayerController } from './player/PlayerController';
 import { StandInBody, type PlayerBody } from './player/StandInBody';
 import { Party } from './player/Party';
 import { SaveManager } from './save/SaveManager';
-import type { SaveData } from './save/schema';
+import { registerSection, type SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
 import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
-import { applyLampLight, setLampGrid, lampUniforms, lampIrradiance } from './render/lampLight';
+import { PowerGrid, type PowerSave } from './world/PowerGrid';
+import { applyLampLight, setLampGrid, setLampJitters, lampUniforms, lampIrradiance } from './render/lampLight';
 import { groundSkyView } from './render/GroundMaterial';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
 import { Locator } from './world/Districts';
@@ -244,6 +245,15 @@ async function main() {
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
   setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps]));
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
+  // area power (M15, M18): lamps, windows, signs, signals and rooms of a zone; rooms and signals hear of it when they are there
+  const allLamps: Lamp[] = [...streetLights.userData.lamps, ...parkLamps];
+  const power = new PowerGrid({
+    lamps: allLamps,
+    lampsChanged: (ids) => { setLampJitters(ids, (i) => allLamps[i].jitter); streetLights.userData.jitters(ids); },
+    signals: (r, on) => { const J = sim?.network?.g.junctions; if (J) for (const j of J) if (j.x >= r.x0 && j.x <= r.x1 && j.z >= r.z0 && j.z <= r.z1) sim!.setSignalPower({ x: j.x, z: j.z, radius: 0.5 }, on); },
+    rooms: (r, st) => interiors?.setPower(`rect:${r.x0},${r.z0},${r.x1},${r.z1}`, st),
+    sound: (r, st) => audioGlue?.audio.setPower(`${(r.x0 + r.x1) / 2},${(r.z0 + r.z1) / 2},${Math.sqrt(((r.x1 - r.x0) * (r.z1 - r.z0)) / Math.PI)}`, st),
+  });
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
   // exteriors hero-block hook (oversight 9.4): the slice's hero buildings replace their shells on every tier, at the
@@ -680,6 +690,8 @@ async function main() {
   });
   // the running mission's objective; a save from before this section has none and starts its mission again
   saves.provideSection({ name: 'mission', capture: () => missions?.capture() ?? null, restore: (d) => { savedMission = d as SavedMission | null; missions?.loaded(savedMission); } });
+  registerSection<PowerSave>({ name: 'power', version: 1, migrations: {}, empty: () => ({ zones: [] }) }); // (older saves: the lights are on)
+  saves.provideSection({ name: 'power', capture: () => power.capture(), restore: (d) => power.restore(d as PowerSave) });
   // ---------------------------------------------------------------- gameplay core (wiring step 6)
   let gp: GameplayGlue | null = null;
   const pendingPay: [string, number][] = []; // mission pay before gameplay loaded (paid in on bind)
@@ -740,7 +752,7 @@ async function main() {
       flag: (id) => cineFlags.has(id) || !!(narrativeState.flags as Record<string, unknown>)[id],
       quest: (id) => { const st = String((narrativeState.missions as Record<string, string>)[id] ?? ''); return st.startsWith('done') ? 'done' : st === 'active' ? 'active' : 'unmet'; },
     });
-    scene.add(it.object); interiors = it; loadReport.mark('interiors');
+    scene.add(it.object); interiors = it; power.tell(); loadReport.mark('interiors');
     // every shared interior program (cell/door, glass, sun patches; all tiers) in the shared warm passes (interiors 8c47f143;
     // perf 10 Dec: 1.3-2.1 s link at the first interior). Registered after the title pass, so a late pass picks it up
     registerWarmup('interiors', (g) => it.warmProvider(g));
@@ -1150,7 +1162,7 @@ async function main() {
   let hudT = 0, frameCount = 0, drawnFrames = 0, syncT = 0, titleReady = false, titleWarmT0 = 0, titleWarmFrame = 0, titleViewDrawn = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    frameState: frameState.stats, builds, kept, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    frameState: frameState.stats, builds, kept, power, nearStreet, backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, setLook, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     /** frames whose picture was drawn to the end: a rig waits for N more after moving the camera, then shoots */
     get drawnFrames() { return drawnFrames; },
     get mode() { return mode; }, setMode, companionLog, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
@@ -1581,7 +1593,7 @@ async function main() {
     newGame: () => {
       // how the leads feel about people when the story opens (narrative's relationship_seeds.json; every trust gate counts from these)
       narrativeState.relationships = { ...(RELATIONSHIP_SEEDS.seeds ?? {}), ...narrativeState.relationships };
-      loadReport.mark('new-game'); if (lossStage === 'boot') lossStage = 'opening';
+      power.restore(); loadReport.mark('new-game'); if (lossStage === 'boot') lossStage = 'opening';
       // M1's named cast (its giver and escort) prebuilt behind the card (?prebuild=0 turns it off, for A/B card times)
       if (params.get('prebuild') !== '0') { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
       // gameplay's first-hour bot: a new game left the clock at the demo's 12:31, and M1 (dusk_on_broadway) needs 20:15-21:45
@@ -1712,6 +1724,7 @@ async function main() {
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
+      power: (zone, state, seconds) => power.set(zone, state, seconds),
       stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id, (at) => inFull((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at)); if (q) glance = { ...q, left: 2.5 }; return q; }, putBack: (at) => { player.teleport(at.x, at.y + 0.05, at.z, player.heading); placeAt(); floorWait = { y: at.y, t: 0 }; }, inPicture: (at) => { const ray = (x: number, y: number, z: number, ax: number, ay: number, az: number, len: number) => physics.ray(x, y, z, ax, ay, az, len, player.collider); return frameSide(ray, player.pos, at, orbit.yaw).clear; }, cellSpot: (r, c) => interiors?.cellSpot(HERO_CHILDREN[r] ?? r, c) ?? null, deskSpot: (r) => castStage.deskSpot(r), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
@@ -1797,6 +1810,7 @@ async function main() {
   const flat = world.manifest.heroes.find((h) => h.id === 'lm.flatiron') ?? { x: 0, z: 0 };
   let titleT = 0;
   let dimT = 0, dimNow = false;
+  let simTold = false;
   // what the people in shops say (engine/ShopTalk.ts): heard lines are kept with the story, so in the save
   const barkFile = (n: string) => ((Object.values(import.meta.glob('/content/barks/{shops,service,passerby}.json', { eager: true, import: 'default' })) as { id: string; lines: Bark[] }[]).find((f) => f.id === `barks.${n}`)?.lines ?? []);
   let shopTalk: ShopTalk | null = null, shopTalkFor: unknown = null, shopT = 0, lookT = 0, look: Look = null, drove = -1e9, drivenHp = 1, streetLook = '';
@@ -1984,7 +1998,9 @@ async function main() {
     setStreetLightsOn(light.lightsOn);
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
     updateStreetLightShadows(streetLights, camera.position);
-    renderer.toneMappingExposure = light.exposure * expMul;
+    // in a street without power the eyes open slowly, by a stop and a half at the most (PowerGrid.adapted)
+    { const P = mode === 'onfoot' ? player.pos : camera.position; guard.run('power', () => power.update(playing && !frozen ? dt : 0, P.x, P.z)); }
+    renderer.toneMappingExposure = light.exposure * expMul * 2 ** (1.5 * power.adapted * light.lightsOn);
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
     postfx?.setTimeOfDay(light.night, light.blueHour);
@@ -1998,8 +2014,9 @@ async function main() {
     // brownout nights (mission/activities.ts isDimNight): the signals go dark, every crossing an all-way stop. A mission's own
     // brownout is the mission's: nothing is touched while one is running
     if ((dimT -= dt) <= 0) {
-      dimT = 1; const dim = String(narrativeState.missions['mission.brownout'] ?? '').startsWith('done') && isDimNight(worldClock.date, worldClock.minutes);
-      if (dim !== dimNow && sim && (!missions?.active || missions.active.def.kind === 'side')) { dimNow = dim; sim.setSignalsDark(dim); }
+      dimT = 1; if (!simTold && sim?.network) { simTold = true; power.tell(); } // (a loaded save switched the zone before the lanes were here)
+      const dim = String(narrativeState.missions['mission.brownout'] ?? '').startsWith('done') && isDimNight(worldClock.date, worldClock.minutes);
+      if (dim !== dimNow && sim && (!missions?.active || missions.active.def.kind === 'side')) { dimNow = dim; sim.setSignalsDark(dim); power.tell(); }
     }
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize, spawnWait ? 0 : 40); syncT = 0.2; }
     physics.pump(spawnWait ? 8 : 4);

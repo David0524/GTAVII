@@ -16,6 +16,7 @@ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { streetLightUniforms } from './StreetLights';
 import type { QualitySettings } from '../engine/quality';
+import { powerAt } from './PowerGrid';
 
 interface ParksData { trees: number[][]; benches: number[][]; lamps: number[][]; rails: number[][] }
 export const parkUniforms = { time: uniform(0), wind: uniform(1) };
@@ -126,7 +127,7 @@ export class Parks {
     const L = this.data.lamps, g = new THREE.Group();
     const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.1, 3.6, 6).translate(0, 1.8, 0), new THREE.MeshStandardMaterial({ color: 0x1f2420, roughness: 0.7, metalness: 0.3 }), L.length);
     const globeMat = new THREE.MeshStandardNodeMaterial({ color: 0xd8d2c0, roughness: 0.3 });
-    globeMat.emissiveNode = vec3(1.0, 0.82, 0.55).mul(streetLightUniforms.lightsOn).mul(3.0); // incandescent park globes
+    globeMat.emissiveNode = vec3(1.0, 0.82, 0.55).mul(streetLightUniforms.lightsOn).mul(powerAt()).mul(3.0); // incandescent park globes
     const globe = new THREE.InstancedMesh(new THREE.SphereGeometry(0.22, 10, 6).translate(0, 3.85, 0), globeMat, L.length);
     L.forEach(([x, z], i) => { this.m.makeTranslation(x, heightAt(x, z) + CURB_HEIGHT, z); post.setMatrixAt(i, this.m); globe.setMatrixAt(i, this.m); });
     for (const im of [post, globe]) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); }

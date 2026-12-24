@@ -208,6 +208,8 @@ export interface MissionHost {
   agentEnd?(how: 'hold' | 'ambient' | 'remove'): void;
   /** the rhythm game has a screen: 'done' once it has been played */
   rhythmState?(): 'done' | 'playing' | null;
+  /** the lights of a zone (world/PowerGrid): 'm15', 'm18' or a rectangle; `seconds` of play later they come back, left out: when it is switched on again. Saved and restored with the game */
+  power?(zone: import('../world/PowerGrid').PowerZone, state: 'on' | 'dim' | 'off', seconds?: number): void;
   /** the people of a scene, brought before the player gets there; the return lets them go once he is away */
   stage?(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void;
   /** narrative's staging for a dialogue objective (content/scene_staging.json), if it has one */
