@@ -4,11 +4,11 @@
  * Times Square and Apollo's shared limestone front with a central colonnade. Outlines are the game's own footprints; heights are in
  * docs/exteriors/north_massing.json.
  */
-import { buildHeroBuilding, type BuildingSpec, type FacadeTools } from '../facade';
+import type { BuildingSpec, FacadeTools } from '../facade';
 import type { Kit, MatKey } from '../kit';
 import { begin, paint, rnd, storey, band, type Group } from '../herald/mercys';
 import { BILLS, SHOP_SIGNS as SS } from './bills';
-import { blade, collectLights, entrance, marquee, shopSign, wash, INK, RED_LETTER, TUBE, type Lod, type P2, type SignLight, type V3 } from './theater';
+import { blade, entrance, marquee, shopSign, wash, INK, RED_LETTER, TUBE, type Lod, type P2, type V3 } from './theater';
 
 const bboxOf = (p: P2[]): BuildingSpec['bbox'] => [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))];
 const G = 4.6, FOOT = -0.9; // the shop storey; walls run down past the lowest sidewalk
@@ -51,7 +51,7 @@ const moon: Draw = (k, lod, t, len, i) => {
   if (lod < 2) for (let q = 0; q <= n; q++) { const c = q === 0 ? 0.32 : q === n ? len - 0.32 : (cs[q - 1] + cs[q]) / 2; paint(null, 0.92); pilaster(k, TC, c, 0.5, y6 + 0.05, yc, 0.1, lod); }
   paint(null, 0.95); band(TC, len, yc, H - 0.35, 0.75, { dent: 0.36 }); k.box('stone', -0.02, len + 0.02, H - 0.35, H, -0.4, 0.1, ['bottom', 'back']);
   if (main) {
-    marquee(k, { s0: 3.9, s1: 12.7, out: 3.7, nose: 1.5, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36] }, lod, t);
+    marquee(k, { curb: 7.7, s0: 3.9, s1: 12.7, out: 3.7, nose: 1.5, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36] }, lod, t);
     blade(k, { s: 8.3, y0: 9.9, y1: 20.4, d0: 0.7, d1: 2.7, text: B.blade, tube: TUBE.pink, enamel: [0.03, 0.022, 0.1], trim: [0.42, 0.4, 0.36], top: 'moon' }, lod);
   }
 };
@@ -182,7 +182,7 @@ const palisade: Draw = (k, lod, t, len) => {
   const g2 = cs.filter((_, i) => i !== 2 && i !== 3).map((c): Group => ({ c, w: 1.6, n: 1, y0: y1 + 1.2, y1: y2 - 1.0 })), g3 = cs.map((c): Group => ({ c, w: 1.4, n: 1, y0: y2 + 0.9, y1: y3 - 0.9 })); paint(null, 0.95); storey(M, len, y1, y2, g2, 0.2, { lit: 0.1, blinds: 1, sill: M }); paint(null, 0.95); storey(M, len, y2, y3, g3, 0.2, { lit: 0.15, blinds: 1, sill: M }); paint(null, 0.95); k.wall(M, 0, len, y3, H); k.box('stone', -0.02, len + 0.02, H - 0.25, H, -0.4, 0.12, ['bottom', 'back']);
   if (lod < 2) { const scar = (a: number, b: number, y: number, z: number) => { const v = 1.0 + rnd() * 0.35; paint([3.4 * v, 3.1 * v, 3.6 * v], 0.8); k.wall('brick_paint', a, b, y, z, 0.008); }; for (let q = 0; q <= 6; q++) { const c = q === 0 ? 0.42 : q === 6 ? len - 0.42 : (cs[q - 1] + cs[q]) / 2; scar(c - 0.24, c + 0.24, y1 + 0.3 + rnd() * 0.8, y3 - rnd() * 0.5); } scar(0.1, len - 0.1, y3 + 0.2, y3 + 0.62); }
   runs(k, clear(0.2, len - 0.2, g3), y3, 5, 0.9, lod); runs(k, [[0.3, len - 0.3]], H - 0.25, 2.6, 0.7, lod); paint(null, 1); wash(k, [[e0 + 0.4, e1 - 0.4]], 6.4, 9.6, 0.02, 0.35, lod);
-  marquee(k, { s0: 7.0, s1: 17.5 - 0.2, out: 3.6, nose: 1.5, y: 3.65, board: 1.45, lines: B.lines, name: B.name, tube: TUBE.white, enamel: [0.13, 0.015, 0.015], trim: [0.44, 0.44, 0.42] }, lod, t);
+  marquee(k, { curb: 10.4, s0: 7.0, s1: 17.3, out: 3.6, nose: 1.5, y: 3.65, board: 1.45, lines: B.lines, name: B.name, tube: TUBE.white, enamel: [0.13, 0.015, 0.015], trim: [0.44, 0.44, 0.42] }, lod, t);
   blade(k, { s: 12.2, y0: 7.2, y1: 17, d0: 0.7, d1: 2.2, text: B.blade, tube: TUBE.red, enamel: [0.03, 0.03, 0.035], trim: [0.44, 0.44, 0.42] }, lod);
 };
 
@@ -206,7 +206,7 @@ const ballyhoo: Draw = (k, lod, t, len, i) => {
     if (lod < 2) { paint(STEEL, 0.95); for (const v of [w0 - 0.07, w1, y + 0.55, y + 0.75]) k.box('roofkit', -e, len + e, v, v + 0.07, 0, 0.08, ['back', 'left', 'right'], 1, 0.6); } }
   paint(CREAM, 0.95); k.wall('paint', 0, len, H - 1.6, H); paint(BLACK, 1); k.wall('paint', 0, len, H - 1.2, H - 0.45, 0.01); paint(STEEL, 1); k.box('roofkit', -e, len + e, H - 0.12, H, -0.35, 0.12, ['bottom', 'back', 'left', 'right']); runs(k, [[0, len]], H - 1.6, 3, 0.4, lod);
   if (main) {
-    marquee(k, { s0: 5.2, s1: 14.0, out: 3.8, nose: 8.8, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.red, enamel: BLACK, trim: STEEL }, lod, t);
+    marquee(k, { curb: 9.9, s0: 5.2, s1: 14.0, out: 3.8, nose: 8.8, y: 3.65, board: 1.5, lines: B.lines, name: B.name, tube: TUBE.red, enamel: BLACK, trim: STEEL }, lod, t);
     blade(k, { s: 16.4, y0: 7.2, y1: 18.2, d0: 0.7, d1: 2.4, text: B.blade, tube: TUBE.red, enamel: BLACK, trim: STEEL, top: 'step' }, lod);
   }
 };
@@ -226,5 +226,3 @@ export const HOUSES: House[] = [
 ];
 export const DEUCE: Record<string, BuildingSpec> = Object.fromEntries(HOUSES.map((q) => [q.id, house(q)]));
 export const DEUCE_GROUPS: Record<string, string[]> = Object.fromEntries(HOUSES.map((q) => [q.id, [q.id]]));
-/** every marquee's underside and letter boards and every blade sign, for the light bake; `oy`: the house's ground height, as the loader seats it */
-export const signLights = (oy: (house: BuildingSpec) => number): SignLight[] => Object.values(DEUCE).flatMap((h) => collectLights(() => buildHeroBuilding(h, oy(h), { night: true, lod: 2 })));

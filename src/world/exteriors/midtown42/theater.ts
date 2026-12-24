@@ -37,13 +37,21 @@ export function say(k: Kit, m: MatKey, text: string, s: number, y: number, d: nu
   const x0 = s - (strokeWidth(text, h) * squeeze) / 2; strokes(text, h, pen, (q) => k.poly(m, q.map(([u, v]) => [x0 + u * squeeze, y + v, d] as V3), [0, 0, 1]));
 }
 const hex = (c: number, y: number, r: number): P2[] => [0, 1, 2, 3, 4, 5].map((j) => [c + r * Math.cos((j * Math.PI) / 3), y + r * Math.sin((j * Math.PI) / 3)]);
+/** marquee letters: cast shapes hung one by one on a rail, thick, a little crooked; now and then one is missing, borrowed from another set or
+ *  the wrong size. `red`: the set this line is made up from */
+export function hang(k: Kit, text: string, s: number, y: number, d: number, h: number, room: number, red: boolean) {
+  const pen = h * 0.27, adv = (c: string) => strokeWidth(c + 'I', h) - strokeWidth('I', h) + h * 0.05, w = [...text].reduce((n, c) => n + adv(c), 0), z = Math.min(1, room / w), a: V3 = red ? RED_LETTER : INK, b: V3 = red ? INK : RED_LETTER; let x = s - (w * z) / 2;
+  for (const c of text) { const step = adv(c) * z; if (c !== ' ' && !(rnd() < 0.02)) { const big = rnd() < 0.05 ? 0.86 : 1, tilt = rnd() < 0.12 ? (rnd() - 0.5) * 0.16 : 0, dy = (rnd() - 0.5) * h * 0.07; paint(rnd() < 0.06 ? b : a, 1);
+      strokes(c, h * big, pen, (q) => k.poly('roofkit', q.map(([u, v]) => [x + u * z + pen * 0.5 * z - v * tilt, y + v + dy, d] as V3), [0, 0, 1])); } x += step; }
+}
 /** a row of bulbs from s0 to s1; one in fifteen is dead */
 export function bulbs(k: Kit, s0: number, s1: number, y: number, d: number, step: number, r: number, lod: Lod) {
   if (lod === 2) { paint([BULB[0] * 0.55, BULB[1] * 0.55, BULB[2] * 0.55], 1); k.wall('globe', s0, s1, y - r * 0.8, y + r * 0.8, d); return; }
   const n = Math.max(1, Math.round((s1 - s0) / step)), q = (s1 - s0) / n;
-  for (let i = 0; i < n; i++) { const c = s0 + (i + 0.5) * q, g = 0.85 + rnd() * 0.3; paint(rnd() < 0.066 ? DEAD : BULB, g);
+  for (let i = 0; i < n; i++) { const c = s0 + (i + 0.5) * q, g = 0.85 + rnd() * 0.3; paint(rnd() < 0.066 ? DEAD : BULB, g); k.uvMap = () => [i, 1001];
     if (lod === 0) { const p = hex(c, y, r).map(([u, v]) => [u, v, d] as V3), o: V3 = [c, y, d + r * 0.9]; for (let j = 0; j < 6; j++) k.poly('globe', [p[j], p[(j + 1) % 6], o], [0, 0, 1]); }
     else k.poly('globe', hex(c, y, r).map(([u, v]) => [u, v, d] as V3), [0, 0, 1]); }
+  k.uvMap = null;
 }
 /** warm light the signs throw on the masonry: one soft additive strip per stretch of wall clear of windows, strongest at `from` */
 export function wash(k: Kit, gaps: P2[], from: number, to: number, d: number, power: number, lod: Lod) {
@@ -55,7 +63,7 @@ export function wash(k: Kit, gaps: P2[], from: number, to: number, d: number, po
 
 export interface Marquee {
   s0: number; s1: number; /** how far it reaches over the sidewalk */ out: number; /** width of its front edge: as wide as the marquee makes a box, narrower a wedge */ nose: number;
-  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number;
+  y: number; /** letter board height */ board: number; lines: string[]; /** the house's name on the crest; '' leaves the crest dark */ name: string; tube: V3; enamel: V3; trim: V3; /** a second board on the front of a wedge */ front?: string[]; /** strength of the underside in the light bake: 1.5 a busy house, 0.5 a tired one */ bright?: number; /** from the wall to the curb */ curb?: number;
 }
 /** the marquee; returns its underside for baked lighting */
 export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
@@ -83,8 +91,7 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
       paint([OPAL[0] * v, OPAL[1] * v, OPAL[2] * v], 1); if (lod === 2) k.wall('globe', a, b, yb, yt, 0); else { k.wall('globe', a, b, yb, m, 0, [0.72, 0.72, 1, 1]); k.wall('globe', a, b, m, yt, 0, [1, 1, 0.72, 0.72]); } }
     if (lod === 2) { paint(INK, 1); text.forEach((_, j) => { const row = M.board / text.length, y = yt - (j + 1) * row + row * 0.3; k.wall('roofkit', e0 + len * 0.08, e1 - len * 0.08, y, y + row * 0.3, 0.01); }); return; }
     const row = M.board / Math.max(1, text.length); text.forEach((l, j) => {
-      const h = row * 0.62, y = yt - (j + 1) * row + row * 0.19, w = strokeWidth(l, h), room = e1 - e0 - 0.24, z = Math.min(1, room / w); paint(j === 1 ? RED_LETTER : INK, 1);
-      say(k, 'roofkit', l, len / 2 + (rnd() - 0.5) * Math.max(0, room - w * z) * 0.25, y + (rnd() - 0.5) * 0.03, 0.02, h, h * 0.19, z); // letters clipped on a rail
+      const h = row * 0.68, y = yt - (j + 1) * row + row * 0.16, room = e1 - e0 - 0.2; hang(k, l, len / 2, y, 0.02, h, room, j === 1);
       paint([0.12, 0.115, 0.1], 1); k.wall('roofkit', e0, e1, y - 0.035, y - 0.02, 0.01); });
   }));
   // the crest: the house's name in tubes on a stepped panel over the front edge, a panel on each long side of a wedge
@@ -96,7 +103,10 @@ export function marquee(k: Kit, M: Marquee, lod: Lod, t: FacadeTools) {
   // hung from the wall on rods
   if (lod < 2) { paint(null, 0.6); for (const q of [0.12, 0.5, 0.88]) { const s = M.s0 + (M.s1 - M.s0) * q; k.bar('iron', [s, y1, M.out * 0.55], [s, y1 + 2.5, 0.02], 0.045); } }
   // its light on the sidewalk
-  k.rgb = [1.5, (M.s1 - M.s0) / 2 - 0.6, 0]; k.uvMap = (s, _y, d) => [s - c, 0.35 + d * 0.42]; t.pavePool(k, M.s0 - 2.4, M.s1 + 2.4, 0.02, 5.6); k.rgb = null; k.uvMap = null; paint(null, 1);
+  const half = (M.s1 - M.s0) / 2, CURB = M.curb ?? 6.3, far = CURB + 4.2; k.rgb = [2.1, half - 0.4, 0]; k.uvMap = (s, _y, d) => [(s - c) * 0.92, 0.35 + (d * 3) / far];
+  t.pavePool(k, M.s0 - 3.4, M.s1 + 3.4, 0.02, CURB); // the sidewalk, then the roadway 15 cm lower, cars standing in it
+  for (let i = 0; i < 3; i++) { const a = M.s0 - 3.4 + ((half * 2 + 6.8) * i) / 3, b = a + (half * 2 + 6.8) / 3, y = (s: number, d: number) => { const p = k.w(s, 0, d), g = t.groundAt(p[0], p[2]); return g === null ? -0.13 : Math.max(-1, Math.min(0.8, g + 0.03 - p[1])); }; k.poly('pavespill', [[a, y(a, CURB), CURB], [a, y(a, far), far], [b, y(b, far), far], [b, y(b, CURB), CURB]], [0, 1, 0]); }
+  k.rgb = null; k.uvMap = null; paint(null, 1);
 }
 
 export interface Blade { s: number; y0: number; y1: number; /** first and last distance from the wall */ d0: number; d1: number; text: string; tube: V3; enamel: V3; trim: V3; top?: 'moon' | 'step' | 'sun' }
@@ -193,6 +203,7 @@ function booth(k: Kit, c: number, d: number, E: Entrance, lod: Lod, t: FacadeToo
 export function shopSign(k: Kit, a: number, b: number, top: number, text: readonly [string, string], look: 'neon' | 'opal', col: V3, field: V3, lod: Lod) {
   const y0 = top - 0.98, y1 = top - 0.06, c = (a + b) / 2, w = b - a - 0.3, d = 0.4; paint(field, 0.9); k.box('paint', a, b, y0, y1, 0.1, d, ['back'], 1, 0.7);
   if (look === 'opal') { paint([OPAL[0] * 0.9, OPAL[1] * 0.9, OPAL[2] * 0.95], 1); k.wall('globe', a + 0.06, b - 0.06, y0 + 0.06, y1 - 0.06, d + 0.01); }
+  glow(k, [c, (y0 + y1) / 2, d + 0.03], [(b - a) / 2, 0, 0], [0, (y1 - y0) / 2, 0], [0, 0, 1], look === 'opal' ? OPAL : col, look === 'opal' ? 0.6 : 0.35);
   const m: MatKey = look === 'neon' ? 'globe' : 'roofkit'; paint(col, 1); if (lod === 2) { k.wall(m, c - w * 0.4, c + w * 0.4, y0 + 0.42, y0 + 0.66, d + 0.02); return; }
   const h = 0.4; say(k, m, text[0], c, y0 + 0.4, d + 0.025, h, look === 'neon' ? 0.05 : 0.085, Math.min(1, w / strokeWidth(text[0], h))); if (text[1]) say(k, m, text[1], c, y0 + 0.14, d + 0.025, 0.17, look === 'neon' ? 0.025 : 0.035, Math.min(1, w / strokeWidth(text[1], 0.17)));
   if (look === 'neon') for (const y of [y0 + 0.07, y1 - 0.09]) k.wall('globe', a + 0.08, b - 0.08, y, y + 0.03, d + 0.02);
