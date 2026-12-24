@@ -4,7 +4,7 @@
  * can be run again without harm.
  *   npx tsx tools/interiors/heraldFronts.ts && npx tsx tools/interiors/clearHeroes.ts && npx tsx tools/interiors/bakeCuts.ts
  *   1. No generated shops where exteriors' own glass has mapped rooms: Krumpette's 4380, Hotel Pennsylvania 4138, One Penn 4202,
- *      Marbridge 457, McAlpin 5652, the corner building 2519. Story rooms stay.
+ *      Marbridge 457, McAlpin 5652, the corner building 2519, W 34th's south side and Seventh from 33rd to 34th. Story rooms stay.
  *   2. Mercy's lunch counter (Mission 12) moves into Mercy's (1948): behind the middle Broadway entrance, its front 1.6 m in from
  *      the wall, the back of a porch. The room itself does not change, so what is staged in it moves rigidly (MOVE below).
  *   3. The old lunch counter room in the McAlpin stays open as an ordinary coffee shop.
@@ -20,7 +20,8 @@ type Unit = (number | string)[]; const units = (id: number) => (I.b.find((b) => 
 const tb = fs.readFileSync(path.join(DATA, 'terrain.bin')), T = decodeTerrain(tb.buffer.slice(tb.byteOffset, tb.byteOffset + tb.byteLength) as ArrayBuffer);
 const heightAt = (x: number, z: number) => { const fx = Math.min(Math.max((x - T.minX) / T.cell, 0), T.nx - 1.001), fz = Math.min(Math.max((z - T.minZ) / T.cell, 0), T.nz - 1.001), i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j, k = j * T.nx + i, h = T.h; return ((h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + T.nx] * (1 - a) + h[k + T.nx + 1] * a) * b) / 100; };
 let off = 0;
-for (const id of [4380, 4138, 4202, 457, 5652, 2519]) units(id).forEach((u, k) => { if (I.kinds[u[0] as number] === 'hero' || (id === 5652 && k === 0) || (u[11] as number) & GONE) return; u[11] = (u[11] as number) | GONE; off++; });
+const SHOPS = [4380, 4138, 4202, 457, 5652, 2519, 2148, 5341, 3065, 2938, 603, 547, 2462, 1323, 610, 2529, 1572, 1958, 1607, 2599, 2598, 1521, 2401, 2000, 3066, 3505, 5337, 5339];
+for (const id of SHOPS) units(id).forEach((u, k) => { if (I.kinds[u[0] as number] === 'hero' || (id === 5652 && k === 0) || (u[11] as number) & GONE) return; u[11] = (u[11] as number) | GONE; off++; });
 // ---- Mercy's, Broadway: the front runs from W 34th to W 35th; the middle entrance is halfway along it
 const LUNCH = 'interior.herald_lunch_counter', A = [-372.27, -933.09], B = [-391.92, -983.66], L = Math.hypot(B[0] - A[0], B[1] - A[1]), IN = 1.6;
 const u = [(A[0] - B[0]) / L, (A[1] - B[1]) / L], n = [-u[1], u[0]], door = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], back = [door[0] + n[0] * IN, door[1] + n[1] * IN];   // u along the room's front, n into the building
