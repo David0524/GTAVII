@@ -977,7 +977,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // as if in the open they glowed orange behind a talking mouth). ?openmouth
   if (packed && !(typeof location !== 'undefined' && location.search.includes('openmouth'))) {
     const row = step(0.25, uv().y).mul(step(uv().y, 0.5)), gum = row.mul(step(0.5, uv().x)).mul(step(uv().x, 0.75)), tooth = row.mul(step(0.25, uv().x)).mul(step(uv().x, 0.5));
-    m.colorNode = (m.colorNode as any).mul(mix(vec3(1), vec3(0.2, 0.17, 0.17), gum)).mul(mix(float(1), float(0.72), tooth));
+    m.colorNode = (m.colorNode as any).mul(mix(vec3(1), vec3(0.2, 0.17, 0.17), gum)).mul(mix(float(1), float(0.5), tooth));
     // where the lips meet they shade each other: that line stood lit from end to end, a bright thread across every closed mouth (the face
     // cell's v 0.464 above, 0.397 below at the middle, together at the corners: ict_tex.py). ?litlips
     if (!(typeof location !== 'undefined' && location.search.includes('litlips'))) {
@@ -1025,7 +1025,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
     const glint = pow(max(dot(R, L), float(0)), float(120)).mul(0.9).add(pow(max(dot(R, L), float(0)), float(12)).mul(0.04));
     // and an eye fill: a floor of light on the eye (≈0.1 of its albedo), what a film eye light adds; nothing next to
     // daylight, but in a dim house the sclera no longer drops below the skin
-    m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP).mul(eyeLight));
+    m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP).mul(eyeLight).mul(typeof location !== 'undefined' && location.search.includes('oldeyelight') ? 1 : 0)); // (a constant light of their own: in open shade, darker since the light step, the eyes glowed. The mirrored window above dims with the scene. ?oldeyelight)
   }
   // ?hnrmviz: the head's shading normal as colour (unlit): which way the neck faces, and front/back faces (red = back)
   if (typeof location !== 'undefined' && location.search.includes('hnrmviz')) { m.colorNode = vec3(0); m.roughnessNode = float(1); m.emissiveNode = mix(vec3(1, 0, 0), normalView.mul(0.5).add(0.5), float(frontFacing)); }

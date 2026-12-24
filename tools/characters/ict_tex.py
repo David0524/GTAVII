@@ -178,14 +178,14 @@ fl = float(job.get('flush', 0.35)); sideK = 1 + 0.25 * (fbm(p * np.array([1, 0, 
 bloodM = np.clip(0.9 * np.maximum(blob(u, v, 0.31, 0.6, 0.09, 0.075), blob(u, v, 0.69, 0.6, 0.09, 0.075)) + 0.95 * blob(u, v, 0.5, 0.59, 0.05, 0.045) + 0.45 * blob(u, v, 0.5, 0.3, 0.07, 0.04) + 0.55 * ss(0.15, 0.06, np.minimum(u, 1 - u)) * ss(0.42, 0.5, v) * ss(0.73, 0.65, v) + 0.3 * eyeM, 0, 1.2)
 bloodM *= (0.55 + 0.9 * fbm(p + 5.5, 90, 3)) * sideK * (isF)
 kb = (0.35 + fl) * (0.45 + 0.55 * fair) * (0.6 if SK_ else 1)
-col *= 1 - (bloodM * kb)[:, None] * np.array([0.06, 0.40, 0.36])[None]
+col *= 1 - (bloodM * kb * (.35 + .65 * fair if SK_ else 1))[:, None] * np.array([0.06, 0.40, 0.36])[None]
 # the forehead a little yellower, the beard's area a little cooler on men; freckles and moles where asked
 col *= 1 - (blob(u, v, 0.5, 0.86, 0.22, 0.07) * isF)[:, None] * np.array([0, 0.015, 0.06])[None]
 if job.get('freckles'):
     fk = ss(0.72, 0.84, vnoise(p * 420 + 3)) * (0.4 + 0.6 * vnoise(p * 60)) * np.clip(bloodM * 1.6, 0, 1); col *= 1 - (float(job['freckles']) * fk)[:, None] * np.array([0.25, 0.42, 0.5])[None]
 if SK_:
     # deep skin: redness shows less, light and dark marks as much
-    wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.55 + 0.45 * fair); col = col * np.exp(np.clip(wd, -.5, .4) + np.clip(SK_['hi'], -.9, .6) * (1 - 0.0 * lipM[:, None]) * (1 - .5 * hairM[:, None]))
+    wv_ = SK_['wide']; wl_ = (wv_ @ np.array([.3, .6, .1]))[:, None]; wd = wl_ * (1.5 - .5 * fair) + (wv_ - wl_) * np.array([1, .8, .7]) * (0.2 + 0.8 * fair); col = col * np.exp(np.clip(wd, -.5, .4) + np.clip(SK_['hi'], -.9, .6) * (1 - 0.0 * lipM[:, None]) * (1 - .5 * hairM[:, None]))
     lipC = lipC * np.exp(np.clip(SK_['hi'], -.5, .4))
 col = col * (1 - lipM[:, None]) + lipC * lipM[:, None]
 # brows: strands along the arc
@@ -382,7 +382,7 @@ rough = rough * (1 - lipM) + (0.42 - 0.12 * lipInner) * lipM
 rough += 0.06 * (fbm(p + 9.1, 120, 2) - 0.5) * skinMask
 if SK_: rough -= np.clip(0.085 * SK_['gloss'], -.12, .14) * (1 - lipM) * isF
 rough = np.where(hairM > 0.5, 0.6, rough) - 0.12 * scarM
-rough = rough * (1 - rimM) + .16 * rimM
+rough = rough * (1 - rimM) + .26 * rimM   # (under 0.12 the material takes a texel for eyeball)
 rough[r == EYE] = 0.06
 rough[r == TEETH] = 0.22; rough[r == GUMS] = 0.28; rough[r == MOUTH] = 0.35; rough[r == SOCKET] = 0.25
 cav = np.ones(N)
