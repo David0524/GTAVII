@@ -4,7 +4,7 @@
  */
 /** per SHOP_KIND_ID: 0 none, 1 bottles, 2 cans and boxes, 3 dress forms and hats, 4 cakes, 5 flowers, 6 magazines,
  *  7 radios and cameras, 8 shoes, 9 toys, 10 jewelry */
-export const GOODS_CAT = [2, 1, 1, 3, 2, 3, 4, 2, 4, 5, 0, 1, 6, 0, 7, 0, 8, 3, 0, 9, 2, 2, 10, 1];
+export const GOODS_CAT = [2, 0, 1, 3, 2, 3, 4, 2, 4, 5, 0, 1, 6, 0, 7, 0, 8, 3, 0, 9, 2, 0, 10, 1];
 
 /** For exteriors, when laying out bays: a shop kind for a bay with no slice kind, seeded, and never the same window-display
  *  category as the previous bay (oversight v4.2: "bays 1 and 2 share the box-tower hero"). Pass the previous bay's kind

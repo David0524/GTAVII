@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(`--${k}`); return i >= 0 ? A[i + 1] : d; };
 const dist = path.resolve(opt('dist', 'dist')), out = path.resolve(opt('out', 'shots/look')), unit = opt('unit', 'interior.corwin_lobby'), only = opt('cams', '').split(',').filter(Boolean), [W, H] = opt('size', '960x540').split('x').map(Number);
-const cams = JSON.parse(fs.readFileSync(opt('camfile', path.join(import.meta.dirname, 'lookCams.json')), 'utf8')).filter((c) => (c.unit ?? 'interior.corwin_lobby') === unit && (!only.length || only.includes(c.name)));
+const cams = JSON.parse(fs.readFileSync(opt('camfile', path.join(import.meta.dirname, 'lookCams.json')), 'utf8')).filter((c) => (opt("kind") || (c.unit ?? "interior.corwin_lobby") === unit) && (!only.length || only.includes(c.name)));
 fs.mkdirSync(out, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(dist, decodeURIComponent(new URL(q.url, 'http://x').pathname)), g = f.endsWith('/') ? f + 'index.html' : f; if (!g.startsWith(dist) || !fs.existsSync(g) || fs.statSync(g).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(g)] ?? 'application/octet-stream' }); fs.createReadStream(g).pipe(r); });
@@ -18,7 +18,7 @@ try {
   await Promise.all(opt('times', '14:00').split(',').map(async (time) => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }), c0 = cams[0]; page.on('pageerror', (e) => say('[pageerror]', e.message.slice(0, 400))); page.on('console', (m) => { if (m.type() === 'error' || /failed|stale/.test(m.text())) say('[page]', m.text().slice(0, 300)); });
     if (gpu) await page.addInitScript({ path: opt('probe', 'tools/perf/wgpuProbe.js') });
-    await page.goto(`http://localhost:${srv.address().port}/?interiors=1&${gpu ? '' : 'webgl=1&'}quality=${opt('quality', 'high')}&t=${time}&gallery=hero&unit=${unit}&view=cam&story=none&look=hdr&atlas=1&fov=65&cam=${[...c0.at, c0.yaw + 180, 0].join(',')}&${opt('qs', '')}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`http://localhost:${srv.address().port}/?interiors=1&${gpu ? '' : 'webgl=1&'}quality=${opt('quality', 'high')}&t=${time}&gallery=${opt("kind", "hero")}&unit=${unit}&view=cam&story=none&look=hdr&atlas=1&fov=65&cam=${[...c0.at, c0.yaw + 180, 0].join(',')}&${opt('qs', '')}`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__INT?.ready, null, { timeout: 120_000 });
     await page.waitForFunction(() => window.__INT.renderer.info.render.drawCalls > 5, null, { timeout: 60_000, polling: 200 }); await page.waitForTimeout(+opt('settle', '1500'));
     for (const c of cams) {
