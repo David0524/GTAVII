@@ -17,7 +17,6 @@ import {
   mrt,
   toneMappingExposure, atan,
 } from 'three/tsl';
-import { roomColour, roomDetail } from './roomTextures';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
 import { lmTextures } from './lightmaps';
 import { LM_RANGE, LM_WIN } from '../bake';
@@ -422,10 +421,10 @@ function albedoNode(ultra = false) {
       const tuv = ultra ? select(isMarble!, uvv.div(tile).add(vec2(h21(slabId), h21(slabId.add(vec2(7.3, 1.9)))).mul(5.0)), uvv.div(tile)) : uvv.div(tile);
       const seamD = min(min(slabF.x, float(1).sub(slabF.x)).mul(slab.x), min(slabF.y, float(1).sub(slabF.y)).mul(slab.y));
       const seam = ultra ? select(isMarble!, float(1).sub(float(1).sub(smoothstep(0.0015, 0.0045, seamD)).mul(0.45)), float(1)) : float(1);
-      const a = roomColour(albedoArray, tuv, layer);
+      const a = texture(albedoArray, tuv).depth(layer).rgb;
       const meanS = texture(meanTex, vec2(layer.add(0.5).div(SLOTS.length), 0.5)).rgb;
       const mean = pow(max(meanS, vec3(0.02)), vec3(2.2));
-      const det = roomDetail(detailArray, tuv, layer);
+      const det = texture(detailArray, tuv).depth(layer);
       const nx = det.r.mul(2).sub(1), ny = det.g.mul(2).sub(1), nz = sqrt(max(float(0), float(1).sub(nx.mul(nx)).sub(ny.mul(ny))));
       const cavity = det.b.mul(0.35).add(0.65).mul(nz.mul(0.3).add(0.7));
       const lumA = dot(a, vec3(0.3, 0.59, 0.11)), lumM = dot(mean, vec3(0.3, 0.59, 0.11));
@@ -506,7 +505,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
     ];
     let lay: N = float(-1), tl: N = float(1), str: N = float(0);
     for (const [slot, t, k, cond] of G) { const li = slotIndex(slot); if (li < 0) continue; const cc = cond(); lay = select(cc, float(li), lay); tl = select(cc, float(t), tl); str = select(cc, float(k), str); }
-    const det = roomDetail(detailArray, uvU.div(tl), max(lay, float(0)));
+    const det = texture(detailArray, uvU.div(tl)).depth(max(lay, float(0)));
     const nxU = det.r.mul(2).sub(1), nyU = det.g.mul(2).sub(1);
     const nU = normalize(normalWorld.add(vec3(nxU, nyU, nxU.negate()).mul(0.35)));   // the scan's relief tilts the sheen
     const nv = abs(dot(nU, normalize(cameraPosition.sub(positionWorld))));

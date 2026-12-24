@@ -38,7 +38,6 @@ import { roofHatchesWorld } from '../layout';
 import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
-import { useCompressedRooms } from '../runtime/roomTextures';
 import { startFineTextures, fineStats } from '../../render/fineTextures';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
@@ -52,7 +51,7 @@ export async function runInteriorsTest() {
   const params = new URLSearchParams(location.search);
   const quality = qualityFromUrl();
   const app = document.getElementById('app')!;
-  const { renderer, backend } = await createRenderer(app, quality.pixelRatio); useCompressedRooms(renderer); startFineTextures(); // no menu here: the full maps at once
+  const { renderer, backend } = await createRenderer(app, quality.pixelRatio); startFineTextures(); // no menu here: the full maps at once
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.08, 30000);
   const onResize = () => { camera.aspect = innerWidth / innerHeight; camera.fov = +(new URLSearchParams(location.search).get('fov') ?? 0) || (camera.aspect > 2 ? 52 : 60); /* &fov=: a lens match (cutscene boards) */ camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };

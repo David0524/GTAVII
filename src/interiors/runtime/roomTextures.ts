@@ -1,7 +1,10 @@
 /**
  * The rooms' surface maps as the shader reads them, compressed where the card can (desktop: BC7 colour, BC5 normal, BC5 AO and
  * roughness, a third of the memory of the RGBA8 pair), else the RGBA8 pair of surfaceTextures.ts. material.ts asks for
- * roomColour() and roomDetail() and never sees which. Call useCompressedRooms(renderer) before the material is built.
+ * roomColour() and roomDetail() and never sees which.
+ * NOT IN USE until interiors 2 has seen the side-by-side. To switch on, both of these, or the rooms stay grey:
+ *   - material.ts: texture(albedoArray, uv).depth(l).rgb -> roomColour(albedoArray, uv, l); texture(detailArray, uv).depth(l) -> roomDetail(detailArray, uv, l)
+ *   - useCompressedRooms(renderer) before the material is built (main.ts before createInteriors, test/testScene.ts)
  */
 import * as THREE from 'three/webgpu';
 import { texture, vec4 } from 'three/tsl';
