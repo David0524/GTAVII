@@ -6,7 +6,7 @@
  * What is not a player's hand: the camera is turned by script once a frame (a mouse would do it), and the car is driven by
  * the sim (AI-driven: streets, lights and traffic as any cab, no jump).
  */
-module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null }) {
+module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null, snap: shoot = null }) {
   /** the pilot in the page: picks the way each frame and turns the camera to it; the keys are pressed from outside */
   const install = async () => { await ev((src) => { window.__sidewalk ??= (0, eval)(`(${src})`); }, require('./sidewalk.cjs').toString()); return ev(() => {
     if (window.__pilot) return true;
@@ -143,6 +143,20 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null 
     return (await inRoom(ref)) ? { ok: true, path, s, note } : { ok: false, why: `inside, but not in the room (${w.why ?? 'walked to its middle'})`, path };
   };
 
+  /** What the step wants used, by hand (M19: the main switch at the top of the shaft): to its foot, up the ladder with W, to the thing, E. */
+  const useThing = async () => {
+    let note = ''; const spot = () => ev(() => { const T = window.__T74, u = T.missions.useWanted, P = T.player.pos, i = T.interiors.inside(P.x, P.y + 1, P.z); if (!u || !i) return null; const m = T.interiors.markers(i.interiorId).find((q) => q.name === u.marker); return m ? { x: m.x, y: m.y - 1.3, z: m.z, up: m.y - 1.3 - P.y } : null; });
+    let q = await spot(); if (!q || q.__err) return { ok: false, why: 'the thing to use is not in this building' };
+    await install(); let way = Math.abs(q.up) < 1 ? q : null;
+    if (!way) { const foot = await ev(() => { const T = window.__T74, P = T.player.pos, i = T.interiors.inside(P.x, P.y + 1, P.z), f = T.interiors.traversal(i.interiorId).filter((k) => k.kind === 'ladder').sort((a, b) => a.a[1] - b.a[1])[0]; return f ? { x: f.a[0] + f.n[0] * 0.5, y: f.a[1], z: f.a[2] + f.n[1] * 0.5 } : null; }); if (!foot) return { ok: false, why: 'no ladder' };
+      const f0 = await onFoot(foot), g = f0 && !f0.__err ? f0 : foot, w = await walkTo(g, { radius: 0.7, budget: 90, run: false, route: false }); let act = null; for (let i = 0; i < 8 && act !== 'Climb'; i++) { await sleep(500); act = await ev(() => window.__T74.host.interactable()?.label ?? null); }
+      if (act !== 'Climb') return { ok: false, why: `at the ladder's foot, no "Climb" (${act}; ${w.ok ? 'there' : w.why})` }; const y0 = (await where()).y, g0 = await gameT(); await tap('KeyE'); await sleep(500); await p.keyboard.down('KeyW'); let shot = false;
+      while ((await gameT()) - g0 < 90 && (await ev(() => window.__T74.player.onLadder)) === true) { await sleep(400); if (!shot && (await where()).y - y0 > 6) { shot = true; await p.keyboard.up('KeyW'); await shoot?.('on the ladder'); await p.keyboard.down('KeyW'); } } await p.keyboard.up('KeyW'); await sleep(800);
+      const y1 = (await where()).y; note += `climbed ${(y1 - y0).toFixed(1)} m in ${((await gameT()) - g0).toFixed(0)} game s; `; q = await spot(); if (!q || Math.abs(q.up) > 1) return { ok: false, why: `off the ladder at ${y1.toFixed(1)}, the thing ${q?.up.toFixed(1)} m above him`, note }; }
+    const g = await onFoot(q), w = await walkTo(g && !g.__err ? g : q, { radius: 0.9, budget: 60, run: false, route: false }); let act = null; const want = await ev(() => window.__T74.missions.useWanted?.label ?? null); for (let i = 0; i < 8 && act !== want; i++) { await sleep(500); act = await ev(() => window.__T74.host.interactable()?.label ?? null); }
+    if (act !== want) return { ok: false, why: `beside it, no "${want}" (${act}; ${w.ok ? 'there' : w.why})`, note }; await shoot?.('at the switch'); await tap('KeyE'); await sleep(1500); return { ok: true, note: `${note}"${want}" with E; ` };
+  };
+
   /** To a point out of doors, in the car if he is in one. */
   const drive = async (t, { radius = 12, budget = 420, stop = null } = {}) => {
     const g0 = await gameT(), w0 = Date.now(); await draw(false);
@@ -232,5 +246,5 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw, stopped = null 
       } else await mouse(false);
       if (d > 2.2) { await ev(() => { const f = window.__foe(); if (f) window.__near = f; }); const f = await ev(() => window.__near); if (f) await walkTo({ x: f.x, z: f.z }, { radius: 1.4, budget: 6, run: false, route: false, stop }); await aim(); } else if (d > 1.5) { await p.keyboard.down('KeyW'); await sleep(Math.min(700, d * 180)); await p.keyboard.up('KeyW'); } else { await tap('KeyV'); blows++; await sleep(200); } } return done({ ok: false, why: `not over after ${budget} game s, ${blows} blows and ${shots} shots` }); } finally { await mouse(false); await p.keyboard.up('KeyW'); await ev(() => { window.__pilot.on = false; }); }
   };
-  return { install, walkTo, goIn, goOut, ride, drive, driveKeys, creep, fight, where, inRoom, roomPoint, bareIn };
+  return { install, walkTo, useThing, goIn, goOut, ride, drive, driveKeys, creep, fight, where, inRoom, roomPoint, bareIn };
 };
