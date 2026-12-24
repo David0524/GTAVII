@@ -132,7 +132,7 @@ test('an evade indoors: they come in at the gate once he is on his way, the far 
     const gate = { x: at.x, y: 0, z: at.z }, far = { x: at.x + 38, y: 0, z: at.z }, begun: { o: Objective; w: unknown }[] = [], went: string[] = []; let over = 0;
     const r = rig([{ id: 'e', type: 'evade', from: ['char.b', 'npc.plainclothes'], text: 'Run', indoors: { room: 'R', gate: 'g', far: 'f', startM: 10, to: { room: 'S', slot: 't' } } }, END], {}, {
       roomSlot: (_r, s) => (s === 'g' ? gate : far), combatBegin: (o, w) => { begun.push({ o, w }); return true; }, combatEnd: () => { over++; }, combatState: () => ({ done: false, failed: null }), takeTo: async (room, slot) => { went.push(`${room}/${slot}`); return ok; } });
-    r.rt.begin(r.def); r.run(5); assert.equal(begun.length, 0, 'he has only just come in'); r.p.x += 12; r.run(5); assert.equal(begun.length, 1); assert.deepEqual(begun[0].w, gate);
+    r.rt.begin(r.def); r.run(5); assert.equal(begun.length, 0, 'he has only just come in'); r.p.x -= 12; r.run(5); assert.equal(begun.length, 0, 'out by the way he came: nobody comes for him there'); r.p.x += 24; r.run(5); assert.equal(begun.length, 1); assert.deepEqual(begun[0].w, gate);
     assert.deepEqual((begun[0].o as { targets?: unknown }).targets, [{ character: 'char.b' }, { archetype: 'npc.plainclothes', count: 1 }]); assert.equal(r.cur(), 'e');
     r.p.x = far.x - 1; r.run(1); assert.equal(over, 1); assert.deepEqual(went, ['S/t']); await new Promise((f) => setImmediate(f));
     if (ok) assert.equal(r.cur(), 'end'); else assert.deepEqual(r.ends.map((e) => e.result), ['failed']);

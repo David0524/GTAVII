@@ -77,7 +77,7 @@ export interface Objective { /** where it happens when no marker, to or at says 
   race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
   /** chase, follow, evade: mission/chase.ts */
   from?: string | string[]; vehicleAllowed?: boolean; invert?: boolean; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown };
-  /** an evade inside a building: the men of `from` come in at `gate` once the player is that far from it (m), and it is over at the slot `far`, from where he comes out at `to` */
+  /** an evade inside a building: the men of `from` come in at `gate` once the player is that far in from it (m), and it is over at the slot `far`, from where he comes out at `to` */
   indoors?: { room: string; gate: string; far: string; startM?: number; to?: { room: string; slot: string } } }
 export interface DialogueLine { /** seconds of silence after it, where no voice was heard (a clip carries its own) */ pause?: number; id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
   requires?: Requires; ifRelationship?: Record<string, string>; ifGrade?: string; repeatOnly?: boolean; setFlags?: string[]; setRelationships?: Record<string, number>;
@@ -899,7 +899,8 @@ export class MissionRuntime {
     const I = o.indoors!, far = this.host.roomSlot!(I.room, I.far), gate = this.host.roomSlot!(I.room, I.gate); if (!far || !gate) return;
     const off = (q: { x: number; y: number; z: number }) => (p.y !== undefined && Math.abs(p.y - q.y) > 2.5 ? Infinity : Math.hypot(q.x - p.x, q.z - p.z));
     if ((a.hudT = (a.hudT ?? 0) - 1) <= 0) { a.hudT = 60; this.host.objective({ text: o.text ?? '', target: { x: far.x, z: far.z }, mission: a.def.id, hint: o.hint, teach: o.teach }); }
-    if (!this.combatLive && off(gate) >= (I.startM ?? 10) && off(gate) < 200 && (a.spawnT === undefined || this.retryDue(a))) {
+    // so far in toward the far end, not only so far from the gate: she had gone back up to the street, and they came for her there
+    if (!this.combatLive && off(far) <= Math.hypot(far.x - gate.x, far.z - gate.z) - (I.startM ?? 10) && (a.spawnT === undefined || this.retryDue(a))) {
       a.spawnT ??= a.t + SPAWN_RETRY_S; const from = Array.isArray(o.from) ? o.from : o.from ? [o.from] : ['npc.plainclothes'];
       this.combatLive = !!this.host.combatBegin?.({ id: o.id, type: 'combat', mode: 'melee', targets: from.map((w) => (w.startsWith('char.') ? { character: w } : { archetype: w, count: 1 })), enemyWeapons: ['item.nightstick'], level: this.levelOf(a.def) } as never, gate);
     }
