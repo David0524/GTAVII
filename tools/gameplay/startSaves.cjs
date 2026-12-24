@@ -15,7 +15,7 @@ if (!W || !OUT || !['wire', 'burned'].includes(BRANCH)) { console.error('usage: 
 fs.mkdirSync(OUT, { recursive: true }); const wire = BRANCH === 'wire';
 const PICK = { 'dlg.m04_baek_envelope': 'flag.teddy_stepped_in_baek', 'dlg.m07_yes': 'flag.mayhew_saw_photo', 'dlg.m09_concourse': 'flag.teddy_returned_tax', 'dlg.m10_moretti': 'flag.moretti_let_slide', 'dlg.m16_baeks': 'flag.baek_bought_building' };
 (async () => {
-  const PORT = 4900 + Math.floor(Math.random() * 90), srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true }), kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
+  const PORT = 4900 + Math.floor(Math.random() * 90), srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: W, stdio: 'ignore', detached: true }), kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
   for (let i = 0; i < 180; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 500)); }
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } });
   p.on('pageerror', (e) => console.log('page error', e.message.slice(0, 200))); p.on('console', (m) => { if (/^\[mission\]/.test(m.text())) console.log(m.text().slice(0, 200)); });

@@ -28,9 +28,8 @@ const staging = new Map((fs.existsSync(path.join(W, 'content/scene_staging.json'
 const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss,comm,args', { maxBuffer: 1 << 24 }).toString().split('\n')) { const m = l.trim().match(/^(\d+)\s+(\S+)\s+(.*)$/); if (!m || !/chrom/i.test(m[2])) continue; const k = m[3].match(/--type=([a-z-]+)/)?.[1] ?? 'browser'; by[k] = (by[k] ?? 0) + Number(m[1]) / 1024; } return Math.round(Object.values(by).reduce((a, b) => a + b, 0)); } catch { return null; } };
 
 (async () => {
-  // (two servers begun in the same second: one of them died, twice, and the run waited 90 s for nobody)
-  let up = false; const serve = () => { const q = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true }); q.on('exit', (c) => { if (!up) { console.log(`the server ended (${c}) before it answered; begun again`); setTimeout(() => { srv = serve(); }, 1500); } }); return q; };
-  let srv = serve();
+  // (vite lets one preview server run per folder; several runs of one build at a time only read the same files. A server that ends is said, not waited for)
+  let up = false; const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: W, stdio: ['ignore', 'ignore', 'pipe'], detached: true }); let said = ''; srv.stderr.on('data', (d) => { said += d; }); srv.on('exit', (c) => { if (!up) { console.log(`FAIL the server ended (${c}): ${said.slice(0, 400)}`); process.exit(1); } });
   const kill = () => { try { process.kill(-srv.pid); } catch {} }; process.on('exit', kill);
   const BASE = `http://localhost:${PORT}/`;
   for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) { up = true; break; } } catch {} await new Promise((r) => setTimeout(r, 1000)); }
