@@ -116,6 +116,14 @@
     {
       "id": "item.ice",
       "name": "Ice block"
+    },
+    {
+      "id": "item.buckwheat_flour",
+      "name": "Buckwheat flour (2 lb, dark)"
+    },
+    {
+      "id": "item.rice_pot",
+      "name": "Carmen's rice pot"
     }
   ]
 }

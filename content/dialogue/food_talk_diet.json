@@ -1,0 +1,20 @@
+{
+  "id": "dlg.food_talk_diet",
+  "context": "W 38th St & 7th Ave. Two people pass, talking about food.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "proud",
+      "text": "I'm on a diet. Just the half sandwich."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "dry",
+      "text": "That's my half."
+    }
+  ]
+}

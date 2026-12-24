@@ -1,0 +1,91 @@
+{
+  "id": "mission.side_night_owl_special",
+  "kind": "side",
+  "title": "Night Owl Special",
+  "number": null,
+  "leads": [
+    "any"
+  ],
+  "acts": [
+    1,
+    2,
+    3
+  ],
+  "requires": {
+    "timeWindow": [
+      "00:00",
+      "05:00"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "o1",
+      "type": "dialogue",
+      "text": "Talk to Takis, the Penny Lantern",
+      "script": "dlg.side_night_owl_special_1",
+      "place": "W 23rd St & 9th Ave"
+    },
+    {
+      "id": "o2",
+      "type": "dialogue",
+      "text": "Meet the inspector, the Penny Lantern",
+      "script": "dlg.side_night_owl_special_2",
+      "place": "W 23rd St & 9th Ave"
+    },
+    {
+      "id": "o3",
+      "type": "follow",
+      "text": "Follow the inspector up Ninth Avenue",
+      "target": "char.walter_dunphy",
+      "keepWithinM": 60,
+      "to": "W 26th St & 9th Ave"
+    },
+    {
+      "id": "o4",
+      "type": "dialogue",
+      "text": "Talk to the inspector, 26th & Ninth",
+      "script": "dlg.side_night_owl_special_3",
+      "place": "W 26th St & 9th Ave"
+    },
+    {
+      "id": "o5",
+      "type": "goto",
+      "text": "Back to the Penny Lantern, 23rd & 9th",
+      "to": "W 23rd St & 9th Ave",
+      "radius": 20
+    },
+    {
+      "id": "o6",
+      "type": "dialogue",
+      "text": "Give Takis his money back",
+      "script": "dlg.side_night_owl_special_4",
+      "place": "W 23rd St & 9th Ave"
+    }
+  ],
+  "fail": [],
+  "checkpoints": [
+    "o3"
+  ],
+  "rewards": {
+    "text": "Free eggs at the Penny Lantern. The special is also free.",
+    "money": 20,
+    "payNote": "Free eggs at the Penny Lantern. The special is also free."
+  },
+  "where": "The Penny Lantern, W 23rd St & 9th Ave",
+  "systems": [
+    "follow",
+    "dialogue choice"
+  ],
+  "mobile": "A slow follow on foot; losing him only starts it again.",
+  "rank": 59,
+  "slice": false,
+  "twist": "The inspector is a fake and the food really is that bad. He knows the kitchen because Takis fed him when he was broke.",
+  "durationMin": 12,
+  "heat": 0,
+  "discoveryNotify": "toast",
+  "start": {
+    "type": "talk",
+    "at": "W 23rd St & 9th Ave",
+    "who": "char.takis_lekas"
+  }
+}

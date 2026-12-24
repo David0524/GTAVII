@@ -3,6 +3,18 @@
   "context": "M16 o6. Seoul Star Imports. The Baeks behind the counter. Mrs. Baek holds an envelope.",
   "lines": [
     {
+      "id": "l0a",
+      "speaker": "char.mi_sook_baek",
+      "emotion": "brisk",
+      "text": "You came at lunch, Mr. Varelas. So you eat. Hold this."
+    },
+    {
+      "id": "l0b",
+      "speaker": "char.nick_varelas",
+      "emotion": "touched",
+      "text": "I was at my bank an hour ago. They didn't offer me water."
+    },
+    {
       "id": "l1",
       "speaker": "char.jung_ho_baek",
       "emotion": "formal",

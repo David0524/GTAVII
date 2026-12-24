@@ -1,6 +1,6 @@
 # Food in Tenderloin '74
 
-A proposal. No mission text has been changed. Food here always does a job: it shows who pays, who shares, who is too worried to eat. The player never has to eat.
+Approved by oversight on 24 December. The mission lines, stories 1, 2, 4 and 6, and `content/food.json` are written; props wait for the mission teams. Food here always does a job: it shows who pays, who shares, who is too worried to eat. The player never has to eat.
 
 **Count:** 22 of 32 missions get a food moment. 13 already have one in words, 9 are new. The other 10 stay without on purpose.
 
@@ -53,7 +53,7 @@ Totals: 8 keep, 13 props or words, 1 step. The prop scenes need the food models 
 | **Delphine** | coffee and pie at the Royal, 4 a.m., back to the wall | anything a man sends over | for the club on Sundays | what everyone owes for lunch, to the nickel |
 | **Nick** | steak, corner table, on account | to look at the bill | nothing since 1950 | being hungry under his first shop's table |
 | Carmen | nothing; she brings her own | "I already ate" | rice, pernil | who came back for seconds |
-| Eleni | keeps the August fast | restaurant fish | beans in oil, Sunday lamb | every meal Nick missed |
+| Eleni | keeps the August fast | restaurant fish | beans, Sunday lamb | every meal Nick missed |
 | Mrs. Pruitt | tea | a landlord's crullers | Savannah red rice | thirty years of hotel leftovers |
 | Mayhew | eggs, franks, never the check | fish | – | who paid last (it wasn't him) |
 | Lisle | tuna on rye 12:40; steak 7:15 | dessert | – | the time |
@@ -66,14 +66,14 @@ Totals: 8 keep, 13 props or words, 1 step. The prop scenes need the food models 
 
 ## 3. Eight food stories
 
-Everyone in them is 25 or older. New place names are working names; none has been searched yet.
+Everyone in them is 25 or older. New place names were searched by exact name on 24 December; none belongs to a real restaurant we could find. "Ocho Dragones" was dropped: too close to a real one in Miami.
 
 1. **The Last Pan Roast** (Oyster Room, until 31 July). A counterman with thirty years behind him wants to cook one last pan roast for a regular who has stopped coming. Find the regular before four o'clock on the 31st. Miss the date and the story is gone; only the paper sign is left.
-2. **Buckwheat** (Hanyang House, Korean). *The one that hurts.* The cook left Pyongyang in 1950 and wants to make cold noodles the way her mother did. You find the buckwheat. She tastes it and says, "Yes." Then: "No. It was colder there." She serves everyone and doesn't sit down.
-3. **Two Sides to the Menu** (Cuban-Chinese counter, Eighth Avenue, "Ocho Dragones Lunch"). *Funny.* Two old friends from Havana's Chinatown haven't spoken for a week over which side of the menu the fried rice belongs on. Manny Soto is asked to rule, and sends you instead.
+2. **Buckwheat** (Hanyang House, Korean). *The one that hurts.* The cook left Pyongyang in 1950 and wants to make cold noodles the way her mother did. You find the buckwheat. She tastes it and says, "Yes." Then: "No. It was colder there." (Cold noodles were winter food in the North.) She serves everyone and doesn't sit down.
+3. **Two Sides to the Menu** (Cuban-Chinese counter, Eighth Avenue, "La Perla de Cantón"). *Funny.* Two old friends from Havana's Chinatown haven't spoken for a week over which side of the menu the fried rice belongs on. Manny Soto is asked to rule, and sends you instead.
 4. **The Pot** (after M19, Puerto Rican and Korean). *Funny, warm.* Carmen's rice pot never came back from the wake. Follow it through three kitchens. It ends with the Baeks, who scraped the crust from the bottom and served it. So does Carmen. Two cooks, no shared language, the same best part.
 5. **Mayonnaise** (Jewish deli, Seventh Avenue, "Zelnick's"). *Funny.* A buyer from Dallas orders pastrami on white with mayonnaise. The waiter refuses on principle, and Feld's order for 400 dresses is sitting at that table. Bribe, persuade, or swap the plates.
-6. **Night Owl Special** (Penny Lantern, Greek diner, night shift). *Terrible food.* Everything Stavros cooks is gray. An "inspector" wants $50 a week to keep him off the health list. The inspector is a fake; the food really is that bad. The cab drivers defend it to the last man, because it's the only light on at four.
+6. **Night Owl Special** (Penny Lantern, Greek diner, night shift). *Terrible food.* Everything Takis cooks is gray. An "inspector" wants $50 a week to keep him off the health list. The inspector is a fake; the food really is that bad. The cab drivers defend it to the last man, because it's the only light on at four.
 7. **Eleven Minutes** (Garment District lunch rush). Dwayne's rack, fourteen lunches, three lofts, eleven minutes before the machines start again. Two orders are switched, and both people prefer the wrong one.
 8. **Red Rice** (soul food, the Corwin). *Funny.* Mrs. Pruitt is from Savannah, Earl Poole from Charleston. Each says the other's red rice is a mistake. You are asked to judge. There is no right answer, and both remember yours.
 
@@ -122,11 +122,11 @@ Short reviews, for the newspaper:
 
 ## 7. What the research supports
 
-I read search summaries, not the full pages, so anything the player will read as fact should be checked again.
+The Oyster Room, the fast and the Cuban-Chinese counters were read in full. The rest are search summaries.
 
 **Supported**
-- The Oyster Bar in Grand Central closed on 31 July 1974 at 4 p.m. and reopened that autumn; one of its own histories says two years ([history](https://www.iridetheharlemline.com/?p=8212)).
-- The Orthodox fast runs 1–14 August, without meat; fish is allowed on the 6th ([Orthodox Times](https://orthodoxtimes.com/the-dormition-fast/)).
+- The Oyster Bar in Grand Central closed on 31 July 1974 at 4 p.m. and reopened that autumn; its own history says two years. After it closed, the head cook let a newspaper print the pan roast recipe; ours does too ([history](https://www.iridetheharlemline.com/?p=8212)).
+- The Orthodox fast runs 1–14 August, without meat; on weekdays not even oil; fish is allowed on the 6th ([Orthodox Times](https://orthodoxtimes.com/the-dormition-fast/)).
 - Cuban-Chinese places clustered on Eighth Avenue in Chelsea in the 1960s and '70s, with ropa vieja and fried rice on one menu ([NY Press](https://www.nypress.com/news/local-news/two-sides-to-the-menu-DBNP1020160105160109944)).
 - Garment workers filled a big cafeteria on Seventh Avenue at 38th ([Dubrow's](https://en.wikipedia.org/wiki/Dubrow%27s_Cafeteria)). Ours stays invented.
 - Refugees brought cold buckwheat noodles south during the Korean War, and buckwheat was scarce ([Korea Times](https://www.koreatimes.co.kr/lifestyle/travel-food/20250628/guide-to-naengmyeon-koreas-summer-noodles)).
@@ -135,14 +135,32 @@ I read search summaries, not the full pages, so anything the player will read as
 - Sugar roughly tripled in autumn 1974 and people stole it from tables ([restaurant history](https://restaurant-ingthroughhistory.com/tag/sugar-bowls/)). Good for the October visits, wrong for summer.
 
 **Weak or not found**
-- **Prices.** The one New York price I found is a Big Mac at 85¢ in 1974 ([source](https://www.tastingtable.com/1817109/big-mac-price-comparison/)). Our tuna on rye at 85¢ sits beside it well enough, but every cart and menu price in the game is still an estimate.
+- **Prices.** The one New York price from 1974 I found is a Big Mac at 85¢ in 1974 ([source](https://www.tastingtable.com/1817109/big-mac-price-comparison/)). A second one, from 1968: fried rice at $1.05 in a Cuban-Chinese place on 54th Street ([source](https://revista.drclas.harvard.edu/?p=18670)). Our tuna on rye at 85¢ sits beside it well enough, but every cart and menu price in the game is still an estimate.
 - **Korean restaurants.** Midtown had one by 1972 ([student paper](https://studentpapers.commons.gc.cuny.edu/?p=122)), but most sources date 32nd Street itself to the late 1970s or later. Hanyang House is a few years early there.
 - **Soul food in midtown.** Sources point to Harlem, so "Red Rice" is cooked at home, not in a restaurant.
 - **A published health list in 1974.** Not confirmed; in the story it is only a threat.
 - The Korean, Greek and Puerto Rican details need a reader who grew up with that kitchen.
 
-## 8. What I need decided
+## 8. Worth crossing town for
 
-1. Yes or no to the table, above all the one new step in M31.
-2. Which stories come first. I suggest 1, 2, 4 and 6: one with a deadline, one that hurts, one warm, one terrible.
-3. Whether gameplay can count visits per place. Without it, section 4 shrinks to the daily specials.
+One proud dish in each district, in `content/food.json`. Nobody marks it on the map: two people talk about lunch in another part of town, and the player hears where to go.
+
+| District | Dish | Where |
+|---|---|---|
+| Chelsea | ropa vieja with fried rice | La Perla de Cantón, 25th & Eighth |
+| Madison Square | the first pretzel of the morning | Peppy's cart, before 10:30 |
+| Fur District | spinach pie, Thursdays only | Kafeneio Kastoria |
+| W 32nd Street | cold noodles in iced broth | Hanyang House |
+| Garment District | pastrami on rye | Zelnick's, 38th & Seventh |
+| Herald Square | coconut cake | Mercy's lunch counter |
+| Ninth Avenue | sausage and peppers | the pork store, 40th & Ninth |
+| The Deuce | two franks and a papaya drink | Mr. Lucky's Lunch |
+| Grand Central | oyster pan roast | the Oyster Room, until 31 July |
+
+**The place to sit** is La Perla de Cantón: five stools at an open window on Eighth Avenue. The plate comes, the camera settles, the city goes by. No goal, no call, no reward beyond a good meal, and any movement leaves. It is on the street, so it needs no room.
+
+## 9. Still open
+
+- M31's new step: waiting for missions 3.
+- Stories 5 and 3, then 7 and 8.
+- Regulars wait for Gameplay's visit count.

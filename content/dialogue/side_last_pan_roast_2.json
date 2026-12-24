@@ -1,0 +1,30 @@
+{
+  "id": "dlg.side_last_pan_roast_2",
+  "context": "Bryant Park. Franklin Pell on a bench, a tie, polished shoes, a folded newspaper.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.franklin_pell",
+      "emotion": "wry",
+      "text": "Artie sent you. He would."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.franklin_pell",
+      "emotion": "plain",
+      "text": "I punched tickets for the railroad for forty years. Then the railroad went broke."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.franklin_pell",
+      "emotion": "quiet",
+      "text": "I can't pay for a pan roast now. And a man doesn't sit there and order water."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.franklin_pell",
+      "emotion": "softening",
+      "text": "The last one? …Is my tie straight?"
+    }
+  ]
+}

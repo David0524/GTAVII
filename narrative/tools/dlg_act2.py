@@ -94,6 +94,7 @@ S("dlg.m11_rounds", "M11 o1. Rita's bar, afternoon. Delphine sets out her day.",
   (RIT, "warm", "It's under my bar. Take it. And collect the Royal first. Tina's always late."))
 S("dlg.m11_tina", "M11 o3. Royal Cafeteria. Tina picks at pie and won't look up.",
   (TIN, "funny", "Del! Rule twelve: there is no rule twelve. I'm tired of rules."),
+  L("l1p", D, "noticing", "You haven't touched your pie. Most nights you finish mine."),
   (D, "quiet", "Two weeks behind, Tina. That isn't like you. Look at me."),
   (TIN, "deflecting", "Family stuff. My cousin. Lawyers cost money. I'll catch up."),
   (D, "noticing", "Lonnie's at the window, Tina. Waving like somebody in here owes him."),
@@ -246,6 +247,8 @@ S("dlg.m16_kallis", "M16 o4. Kallis Fur Salon. Kallis pours two coffees. Neither
   (KAL, "cutting", "I want your crew. Yiannis especially. The firm comes with them, sadly."),
   (N, "cold", "I nailed skins for your uncle in forty-eight. I remember your prices."))
 S("dlg.m16_baeks", "M16 o6. Seoul Star Imports. The Baeks behind the counter. Mrs. Baek holds an envelope.",
+  L("l0a", MIS, "brisk", "You came at lunch, Mr. Varelas. So you eat. Hold this."),
+  L("l0b", N, "touched", "I was at my bank an hour ago. They didn't offer me water."),
   (BAE, "formal", "Mr. Varelas. You own our building. We would like to own it instead."),
   (MIS, "sharp", "Kye is twelve families, one pot. The pot is here. Cash, today."),
   (N, "surprised", "You'd buy a building in this city, now? Everyone else is leaving."),
@@ -352,6 +355,8 @@ S("dlg.m19_wake", "M19 o7. Lobby, evening. Folding chairs. Hollis's radio on the
   (ODE, "grieving", "Forty years at sea, and he died in a hotel. He said he wouldn't. He was a liar."),
   (CAR, "gentle", "Mijo. I brought rice. And… Feld left. Last night. The machines are gone."),
   (MCH, "flat", "Cutting table sold. He owes us severance. He left a note. One word. 'Ponce.'"),
+  L("l3a", ODE, "quiet", "Walter cooked for ships. He'd say this rice needs salt."),
+  L("l3b", CAR, "gentle", "It does need salt. Somebody pass it."),
   (PRE, "friendly", "Folks. Terrible thing. Terrible. The owners send their condolences. And flowers."),
   (ODE, "cold", "Take your flowers outside, Mr. Prentiss. This room is full."),
   (T, "quiet", "Hollis's radio stays on the desk. Nobody turns it off."))
@@ -398,6 +403,8 @@ S("dlg.m20_waiter", "M20 o5a. The Iron Gate, after lunch alone. The waiter takes
   ("npc.chop_house_waiter", "polite", "Since March, sir. Seven-fifteen, every night. He never takes dessert."),
   (N, "dry", "So I own his hotels and I buy his steak. Bring him a dessert. On me. It's all on me."))
 S("dlg.m20_eleni_call", "M20 o6. A street phone booth, after the tail is lost. Nick on the payphone.",
+  L("l0a", N, "low", "Eleni. I've been buying Howard's steaks since March. I just had one too."),
+  L("l0b", ELE, "dry", "Steak, Nikos? It's the first day of the fast."),
   (N, "low", "Eleni. In Kastoria we say a signature is a small fence. I signed a whole city."),
   (ELE, "dry", "Of course you did, Nikos. You sign. That's what you're for."),
   (N, "low", "What do I do?"),

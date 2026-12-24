@@ -1,0 +1,369 @@
+{
+  "_note": "Built by narrative/tools/build_food.py; edit there. Plan: narrative/FOOD.md. The player never has to eat. All prices are 1974 estimates. Nothing here is announced or marked on the map; `tip` talk is how the player hears of a place.",
+  "worthCrossingTownFor": [
+    {
+      "id": "food.perla",
+      "district": "Chelsea",
+      "dish": "Ropa vieja with fried rice",
+      "place": "La Perla de Cantón",
+      "at": "W 25th St & 8th Ave",
+      "price": "$1.95",
+      "hours": [
+        "11:00",
+        "23:00"
+      ],
+      "why": "Havana on the left of the menu, Canton on the right. He cooks both in one pan and won't discuss it.",
+      "tip": {
+        "script": "dlg.food_tip_perla",
+        "at": "W 37th St & 7th Ave"
+      }
+    },
+    {
+      "id": "food.pretzel",
+      "district": "Madison Square",
+      "dish": "The first pretzel of the morning",
+      "place": "Peppy's cart",
+      "at": "W 23rd St & Broadway",
+      "price": "25¢",
+      "hours": [
+        "09:00",
+        "10:30"
+      ],
+      "why": "Before ten they are still soft. After that they are for the pigeons.",
+      "tip": {
+        "script": "dlg.food_tip_pretzel",
+        "at": "W 34th St & 6th Ave"
+      }
+    },
+    {
+      "id": "food.spinach_pie",
+      "district": "The Fur District",
+      "dish": "Spinach pie, Thursdays only",
+      "place": "Kafeneio Kastoria",
+      "at": "W 29th St & 8th Ave",
+      "price": "60¢",
+      "hours": [
+        "10:00",
+        "14:00"
+      ],
+      "days": [
+        "thu"
+      ],
+      "why": "Somebody's mother makes one tray. When it's gone, the men go back to playing cards.",
+      "tip": {
+        "script": "dlg.food_tip_spinach_pie",
+        "at": "W 30th St & 7th Ave"
+      }
+    },
+    {
+      "id": "food.cold_noodles",
+      "district": "W 32nd Street",
+      "dish": "Cold noodles in iced broth",
+      "place": "Hanyang House",
+      "at": "W 32nd St & Broadway",
+      "price": "$2.25",
+      "hours": [
+        "11:30",
+        "22:00"
+      ],
+      "why": "Mrs. Noh makes twenty bowls a day in the heat. She counts them.",
+      "tip": {
+        "script": "dlg.food_tip_cold_noodles",
+        "at": "W 29th St & Broadway"
+      }
+    },
+    {
+      "id": "food.pastrami",
+      "district": "The Garment District",
+      "dish": "Pastrami on rye, cut by hand",
+      "place": "Zelnick's",
+      "at": "W 38th St & 7th Ave",
+      "price": "$1.85",
+      "hours": [
+        "10:00",
+        "20:00"
+      ],
+      "why": "No mayonnaise. There is a sign. The sign is polite; the waiter isn't.",
+      "tip": {
+        "script": "dlg.food_tip_pastrami",
+        "at": "E 42nd St & Vanderbilt Ave"
+      }
+    },
+    {
+      "id": "food.coconut_cake",
+      "district": "Herald Square",
+      "dish": "Coconut cake at the lunch counter",
+      "place": "Mercy's",
+      "at": "W 34th St & Broadway",
+      "price": "55¢",
+      "hours": [
+        "11:00",
+        "17:30"
+      ],
+      "why": "Five layers. Shoppers come in for gloves and leave with cake on their gloves.",
+      "tip": {
+        "script": "dlg.food_tip_coconut_cake",
+        "at": "W 26th St & 8th Ave"
+      }
+    },
+    {
+      "id": "food.sausage",
+      "district": "Ninth Avenue",
+      "dish": "Sausage and peppers on a roll",
+      "place": "The pork store",
+      "at": "W 40th St & 9th Ave",
+      "price": "90¢",
+      "hours": [
+        "11:00",
+        "16:00"
+      ],
+      "why": "He makes the sausage in the back and the argument in the front. Fennel, he says. Always fennel.",
+      "tip": {
+        "script": "dlg.food_tip_sausage",
+        "at": "W 38th St & 9th Ave"
+      }
+    },
+    {
+      "id": "food.papaya",
+      "district": "The Deuce",
+      "dish": "Two franks and a papaya drink",
+      "place": "Mr. Lucky's Lunch",
+      "at": "W 41st St & 8th Ave",
+      "price": "95¢",
+      "hours": [
+        "00:00",
+        "24:00"
+      ],
+      "why": "The franks snap. The drink is orange, and nobody has ever asked further.",
+      "tip": {
+        "script": "dlg.food_tip_papaya",
+        "at": "W 42nd St & 7th Ave"
+      }
+    },
+    {
+      "id": "food.pan_roast",
+      "district": "Grand Central",
+      "dish": "Oyster pan roast",
+      "place": "The Concourse Oyster Room",
+      "at": "E 42nd St & Vanderbilt Ave",
+      "price": "$3.50",
+      "hours": [
+        "11:00",
+        "16:00"
+      ],
+      "until": "1974-07-31",
+      "why": "Butter, cream, a little chili, toast underneath. Gone after 31 July.",
+      "tip": {
+        "script": "dlg.food_tip_pan_roast",
+        "at": "E 42nd St & Vanderbilt Ave"
+      }
+    }
+  ],
+  "overheard": [
+    {
+      "script": "dlg.food_talk_frank",
+      "at": "W 34th St & 7th Ave"
+    },
+    {
+      "script": "dlg.food_talk_soup",
+      "at": "W 23rd St & 9th Ave"
+    },
+    {
+      "script": "dlg.food_talk_empty",
+      "at": "W 42nd St & 8th Ave"
+    },
+    {
+      "script": "dlg.food_talk_pan",
+      "at": "W 28th St & 9th Ave"
+    },
+    {
+      "script": "dlg.food_talk_fork",
+      "at": "W 32nd St & Broadway"
+    },
+    {
+      "script": "dlg.food_talk_diet",
+      "at": "W 38th St & 7th Ave"
+    }
+  ],
+  "sit": {
+    "id": "food.perla_stool",
+    "place": "La Perla de Cantón",
+    "biz": "biz.perla_canton",
+    "at": "W 25th St & 8th Ave",
+    "hours": [
+      "11:00",
+      "23:00"
+    ],
+    "what": "Five stools at an open counter window, facing Eighth Avenue. Ropa vieja, fried rice, a small coffee. The city goes by.",
+    "how": [
+      "The player takes a stool. The plate comes; the camera settles low, over the counter, toward the avenue.",
+      "Nothing starts: no goal, no call, no toast, no police interest. The clock and the traffic run on.",
+      "Leaving is any movement. Staying has no limit.",
+      "The plate empties by itself, slowly. Nothing is asked and nothing is pressed.",
+      "It gives what a good meal gives (health), and nothing on top. No score, no collectible, no line about it."
+    ],
+    "sound": "A pan, a radio in Spanish through the kitchen hatch, traffic. The cook hums and doesn't finish the tune.",
+    "lines": [
+      "Sit, sit. The avenue's free.",
+      "No rush. The rice isn't going anywhere.",
+      "Rain's coming. You've got the good stool."
+    ],
+    "linesNote": "At most one line per sitting, the first minute only; often none. The rain line only before rain. Speaker: the cook.",
+    "by": {
+      "rain": "The awning drips; people run past and nobody at the counter moves.",
+      "night": "The sign lights the plate red, then green.",
+      "heat": "A fan turns on the counter; the coffee comes over ice."
+    }
+  },
+  "regulars": {
+    "how": "Counted per place in visits (a new day or 6 hours apart). `third` from the 3rd visit, `tenth` once at the 10th, `away` once after 10 days without one. Otherwise the shop's own greeting.",
+    "places": [
+      {
+        "biz": "biz.royal_cafeteria",
+        "third": "The usual? Tray's already out.",
+        "tenth": "I gave you the end piece. Don't tell the line.",
+        "away": "We thought you moved."
+      },
+      {
+        "biz": "biz.penny_lantern",
+        "third": "Eggs. I know. Everybody who comes back has the eggs.",
+        "tenth": "That's the clean fork.",
+        "away": "You were sick? Not from here."
+      },
+      {
+        "biz": "biz.fifth_ave_luncheonette",
+        "third": "Same stool, same thing. I like that in a person.",
+        "tenth": "Extra pickle. Don't make a speech.",
+        "away": "I gave your stool to nobody."
+      },
+      {
+        "biz": "biz.shamrock_rail",
+        "third": "What you had?",
+        "tenth": "That one's on the house. It happens twice a year.",
+        "away": "Look who's not dead."
+      },
+      {
+        "biz": "biz.hanyang_house",
+        "third": "You again. Good. Sit there.",
+        "tenth": "This isn't on the menu. This is what we eat.",
+        "away": "You got thin."
+      }
+    ]
+  },
+  "specials": {
+    "how": "One special a day at the diners and lunch counters. Weather beats the weekday. `say` is what the counter answers when it's looked at.",
+    "byDay": {
+      "mon": {
+        "dish": "Meat loaf",
+        "say": "Saturday was hamburger. You can work it out."
+      },
+      "tue": {
+        "dish": "Chicken à la king",
+        "say": "It was chicken on Sunday."
+      },
+      "wed": {
+        "dish": "Beef stew",
+        "say": "The stew's honest. It's been on since six."
+      },
+      "thu": {
+        "dish": "Corned beef and cabbage",
+        "say": "Get it. It's the one day he tries."
+      },
+      "fri": {
+        "dish": "Fried fish",
+        "say": "Fish came this morning. I saw it."
+      },
+      "sat": {
+        "dish": "Eggs any way, all day",
+        "say": "Any way but poached."
+      },
+      "sun": {
+        "dish": "Pot roast",
+        "say": "His mother's recipe. She'd say it's dry."
+      }
+    },
+    "byWeather": {
+      "heat": {
+        "dish": "Cold plate and iced coffee",
+        "say": "It's too hot to cook, so he didn't."
+      },
+      "rain": {
+        "dish": "Soup, whatever it is",
+        "say": "It's hot. That's the special."
+      },
+      "brownout": {
+        "dish": "Everything in the icebox, half price",
+        "say": "Eat fast. So is the ice cream."
+      }
+    },
+    "whenBad": [
+      "Not the fish. It's Monday.",
+      "Cook's off today. That's his brother-in-law.",
+      "I'd have the toast.",
+      "It's fresh. I didn't say from when.",
+      "You're brave. I'll bring water."
+    ]
+  },
+  "reviews": [
+    {
+      "id": "review.oyster_room",
+      "dateRange": [
+        "1974-06-21",
+        "1974-07-31"
+      ],
+      "masthead": "biz.evening_dispatch",
+      "head": "THE CONCOURSE OYSTER ROOM",
+      "text": "Half the tables are empty and the pan roast is as good as ever. Go this month."
+    },
+    {
+      "id": "review.oyster_recipe",
+      "dateRange": [
+        "1974-08-01",
+        "1974-08-14"
+      ],
+      "masthead": "biz.evening_dispatch",
+      "head": "HOW TO MAKE A PAN ROAST",
+      "text": "The Oyster Room is dark. Its cook has let this paper print the recipe. It will not taste the same."
+    },
+    {
+      "id": "review.hanyang",
+      "dateRange": [
+        "1974-07-08",
+        "1974-09-02"
+      ],
+      "masthead": "biz.evening_dispatch",
+      "head": "HANYANG HOUSE",
+      "text": "Order the noodles in iced broth and forgive the city. The small dishes are free and keep coming."
+    },
+    {
+      "id": "review.penny_lantern",
+      "dateRange": [
+        "1974-06-28",
+        "1974-09-02"
+      ],
+      "masthead": "biz.evening_dispatch",
+      "head": "THE PENNY LANTERN",
+      "text": "The special was brown on Tuesday and brown on Thursday. Open all night, which is no small thing."
+    },
+    {
+      "id": "review.iron_gate",
+      "dateRange": [
+        "1974-06-21",
+        "1974-09-02"
+      ],
+      "masthead": "biz.evening_dispatch",
+      "head": "THE IRON GATE",
+      "text": "The steak is excellent. So is everyone's memory of who paid for it."
+    },
+    {
+      "id": "review.perla",
+      "dateRange": [
+        "1974-07-15",
+        "1974-09-02"
+      ],
+      "masthead": "biz.evening_dispatch",
+      "head": "LA PERLA DE CANTÓN",
+      "text": "Five stools and no door. This critic stayed two hours and wrote nothing down until now."
+    }
+  ]
+}
