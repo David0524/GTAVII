@@ -33,9 +33,9 @@ function tower(t: Tower): BuildingSpec[] {
 const box = ([, x0, x1, z0, z1, , h]: (typeof STEPS)[number]): Mass => ({ h, ring: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], kind: 'office' }), part = ([, h, ring]: TowerPart): Mass => ({ h, ring, kind: 'office' });
 const towers = [
   // the 33rd St side of 112 W 34th (1954) and the 1960 block beside it: pale brick stepping back from the street; w34.ts draws the front on 34th
-  tower({ id: 'back112', name: '112 West 34th Street, 33rd St side', address: '111 West 33rd Street', parts: BACK_112, gameId: 5335, storey: 3.65, bay: 3.35, wall: 'brick_paint', tint: [1.45, 1.75, 3.0], seed: 112, kind: 'office', others: [...STEPS.map(box), ...W33_130.map(part)], fronts: [
+  tower({ id: 'back112', name: '112 West 34th Street, 33rd St side', address: '111 West 33rd Street', parts: BACK_112, gameId: 5335, storey: 3.65, bay: 3.35, wall: 'brick_paint', tint: [4.4, 3.9, 4.7], seed: 112, kind: 'office', others: [...STEPS.map(box), ...W33_130.map(part)], fronts: [
     [-460.73, -832.01, -414.49, -832.06, [[8, 0.95, 6], [23, 1.6, 13], [38, 0.95, 4]]], [-414.49, -832.06, -391.94, -832.09, [[11, 0.95, 11]]]] }),
-  tower({ id: 'w33_130', name: '130 West 34th Street, 33rd St side', address: '125 West 33rd Street', parts: W33_130, gameId: 5350, storey: 3.6, bay: 3.1, wall: 'brick_paint', tint: [0.95, 1.12, 1.7], seed: 130, kind: 'office', others: BACK_112.map(part), fronts: [
+  tower({ id: 'w33_130', name: '130 West 34th Street, 33rd St side', address: '125 West 33rd Street', parts: W33_130, gameId: 5350, storey: 3.6, bay: 3.1, wall: 'brick_paint', tint: [3.5, 3.05, 3.8], seed: 130, kind: 'office', others: BACK_112.map(part), fronts: [
     [-498.52, -831.97, -475.65, -832, [[6, 1.6, 13], [17, 0.95, 10]]], [-475.65, -832, -460.73, -832.01, [[7, 0.95, 5]]]] }),
   tower({ id: 'nelson', name: 'Nelson Tower', address: '450 Seventh Avenue', parts: NELSON, gameId: 4731, storey: 3.72, bay: 2.9, wall: 'terracotta_buff', tint: [0.78, 0.72, 0.62], seed: 450, fronts: [
     [-659.42, -922.92, -639.15, -922.94, [[6.84, 1.6, 13], [16.7, 0.95, 0]]], [-621.5, -934.72, -621.59, -967.56, [[28.73, 0.95, 4], [17.34, 0.95, 11]]]] }),

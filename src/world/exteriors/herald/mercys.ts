@@ -12,7 +12,7 @@
  */
 import type { BuildingSpec, FacadeTools, Hole } from '../facade';
 import type { Frame, Kit, MatKey } from '../kit';
-import { letters } from '../props';
+import { letters, lettersWidth } from '../props';
 import { GLYPHS_SLAB } from '../glyphsSlab';
 import { windowSet } from './windowSets';
 
@@ -111,7 +111,7 @@ export function canopy(s: number, w: number, y: number, out: number, text?: stri
     for (const q of [-0.42, 0.42]) K.bar('roofkit', [s + q * w, y + h, out - 0.2], [s + q * w, y + 3.2, 0.05], 0.05);
     paint([1, 0.86, 0.62], 1); const n = Math.max(2, Math.round(w / 1.4)); for (let i = 0; i < n; i++) for (const d of [out * 0.35, out * 0.75]) { const c = s - w / 2 + ((i + 0.5) * w) / n; K.poly('globe', [[c - 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d - 0.12], [c + 0.12, y - 0.025, d + 0.12], [c - 0.12, y - 0.025, d + 0.12]], [0, -1, 0]); }
   }
-  if (text) { paint(GILT, 1); letters(K, 'roofkit', text, s, y + 0.15, out + 0.005, 0.3, 0.03, L ? 2 : 0, 0.12); }
+  if (text) { paint(GILT, 1); const lh = Math.min(0.3, (0.3 * (w - 0.5)) / lettersWidth(text, 0.3, 0.12)); letters(K, 'roofkit', text, s, y + 0.3 - lh / 2, out + 0.005, lh, 0.03, L ? 2 : 0, 0.12); }
   K.rgb = [0.9, w / 2, 0.8]; K.uvMap = (q, _y, d) => [q - s, d]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
 }
 /** four glazed bronze doors under a transom, set back in a marble-lined porch */

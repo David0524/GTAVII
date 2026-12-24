@@ -26,7 +26,7 @@ const slab = STEPS.map(([gameId, x0, x1, z0, z1, from, to]): BuildingSpec => {
   const faces = F.map(([a, b], i): FaceSpec => ({ a, b, kind: 'street', bay: i ? Math.abs(b[1] - a[1]) : bay, margin: i ? 0.4 : 0.3, shopBay: i ? 3 : 4.4, hipA: true, hipB: true }));
   return { id: `slab112_${gameId}`, name: '112 West 34th Street', address: '112 WEST 34 STREET', gameId, bbox: [x0, x1, z0, z1], collapse: 'faces', ...(ground ? {} : { lift: from }), floors,
     cornice: { h: 0.7, proj: 0.08, frieze: PALE, corbel: PALE, cap: 'paint' }, crown: 'corbel', heads: 'lintel', roofH: to - from, reveal: 0.12, faces, blades: [], phase: gameId % 6, roof: [[x0, z1], [x1, z1], [x1, z0], [x0, z0]],
-    seat: [[-431.87, -892.1], [-394.4, -892.1], [-394.35, -881.5], [-431.8, -881.5]], tint: { brick_paint: [1.45, 1.75, 3.0], paint: [0.34, 0.35, 0.36], shopfront: [2.2, 1.3, 1.4], limestone_smooth: [0.7, 0.7, 0.7] } };
+    seat: [[-431.87, -892.1], [-394.4, -892.1], [-394.35, -881.5], [-431.8, -881.5]], tint: { brick_paint: [4.4, 3.9, 4.7] /* the set averages 0.095 0.105 0.08: this makes 42% pale brick */, paint: [0.34, 0.35, 0.36], shopfront: [2.2, 1.3, 1.4], limestone_smooth: [0.7, 0.7, 0.7] } };
 });
 
 export const W34: Record<string, BuildingSpec> = Object.fromEntries([...rows, ...slab].map((s) => [s.id, s]));
