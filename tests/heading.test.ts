@@ -55,3 +55,11 @@ test('melee lunge (gameplay notice {kind:"lunge"}) steps the body the asked dist
   for (let k = 0; k < 15; k++) { p.fixedUpdate(1 / 60, idle, 0, false); ph.world.step(); }
   assert.ok(p.pos.x - x1 < 0.32, `stopped by the wall after ${(p.pos.x - x1).toFixed(3)} m`);
 });
+
+test('a player still waiting for the ground reports standing, not falling (arms out, one knee up: spawn, load, free camera)', async () => {
+  const { ph, p } = await world(); const idle = fakeInput(0, 0);
+  p.active = false; p.fixedUpdate(1 / 60, idle, 0, false); assert.equal(p.loco().grounded, true);
+  p.active = true; p.teleport(0, 3, 0); assert.equal(p.loco().grounded, true);
+  for (let k = 0; k < 5; k++) { p.fixedUpdate(1 / 60, idle, 0, false); ph.world.step(); }
+  assert.equal(p.loco().grounded, false, 'a real drop still falls');
+});

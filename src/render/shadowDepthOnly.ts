@@ -1,4 +1,4 @@
-import type * as THREE from 'three/webgpu';
+import * as THREE from 'three/webgpu';
 import { vec4 } from 'three/tsl';
 
 /**
@@ -69,7 +69,23 @@ function reducedKey(o: ShadowRO, m: NonNullable<ShadowRO['material']>): string {
 const seenKeys = new Set<string>();
 export const shadowDepthOnlyStats = { depthOnly: 0, kept: 0, reducedKeys: 0, reducedDistinct: 0, samples: [] as string[] };
 
+/** three gives every shadow map an RGBA8 colour buffer as big as its depth. Only coloured shadows
+ *  (renderer.shadowMap.transmitted, which we never turn on) and VSM's own targets are ever sampled, so it is made one
+ *  channel: 12 MB less per 2048 map (High 36 MB, Medium 6 MB). Point lights' cube maps are left alone. */
+function installSlimShadowColour(renderer: THREE.WebGPURenderer): void {
+  type Setup = (this: unknown, shadow: unknown, builder: unknown) => { shadowMap: THREE.RenderTarget; depthTexture: THREE.DepthTexture };
+  const P = (THREE as unknown as { ShadowNode: { prototype: { setupRenderTarget: Setup & { slim?: boolean } } } }).ShadowNode.prototype;
+  const orig = P.setupRenderTarget; if (orig.slim) return;
+  const next: Setup & { slim?: boolean } = function (shadow, builder) {
+    const r = orig.call(this, shadow, builder);
+    if (!(renderer.shadowMap as { transmitted?: boolean }).transmitted && r.shadowMap.texture.type === THREE.UnsignedByteType) r.shadowMap.texture.format = THREE.RedFormat;
+    return r;
+  };
+  next.slim = true; P.setupRenderTarget = next;
+}
+
 export function installShadowDepthOnly(renderer: THREE.WebGPURenderer): void {
+  installSlimShadowColour(renderer);
   if (typeof location !== 'undefined' && location.search.includes('shadowcolor')) return;
   const r = renderer as unknown as { _getShadowNodes?(m: Mat): ShadowNodes; __depthOnlyShadows?: boolean };
   if (typeof r._getShadowNodes !== 'function' || r.__depthOnlyShadows) return;

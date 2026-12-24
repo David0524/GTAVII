@@ -15,6 +15,24 @@
       "text": "It's been hot in here since 1956, Mr. Varelas. You're the new thing."
     },
     {
+      "id": "l2w",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "dry",
+      "text": "You walk too fast, too. But you walked.",
+      "ifRelationship": {
+        "char.nick_varelas/char.odessa_pruitt": ">=2"
+      }
+    },
+    {
+      "id": "l2l",
+      "speaker": "char.odessa_pruitt",
+      "emotion": "cold",
+      "text": "It's Friday. Did you find a longer word than 'sorry'?",
+      "ifRelationship": {
+        "char.nick_varelas/char.odessa_pruitt": "<2"
+      }
+    },
+    {
       "id": "l3",
       "speaker": "char.nick_varelas",
       "emotion": "honest",
@@ -78,7 +96,7 @@
       "id": "l_sell",
       "speaker": "char.nick_varelas",
       "emotion": "ashamed",
-      "text": "I have to sell. The bank. My wife. I'm sorry. October first."
+      "text": "Forty thousand, Mrs. Pruitt. The bank. My wife. I'm sorry. October first."
     },
     {
       "id": "l_sell2",

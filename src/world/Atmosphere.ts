@@ -6,7 +6,7 @@ import { preetham, hemisphereMean } from './skyModel';
 import { uniform, positionLocal, normalize, vec3, mix, smoothstep, max, dot, float } from 'three/tsl';
 import { TRUE_NORTH } from '../shared/geo';
 import { worldClock, exactMinutes, sunPosition } from './Clock';
-import { SHADOW_ONLY_LAYER } from '../render/warmup';
+import { sunShadowLayers } from '../render/warmup';
 
 /** World-space direction for a true-compass azimuth (deg, clockwise from north) and elevation (deg). */
 export function compassToWorld(azimuthDeg: number, elevationDeg: number, out = new THREE.Vector3()) {
@@ -66,7 +66,7 @@ export class Atmosphere {
     const zenith = vec3(0.05, 0.1, 0.32), horizon = vec3(0.22, 0.2, 0.38);
     const sunward = max(dot(vec3(d.x, 0, d.z).normalize(), vec3(sunDir.x, 0, sunDir.z).normalize()), 0).pow(3).mul(float(1).sub(smoothstep(0.0, 0.35, up)));
     m.colorNode = mix(horizon, zenith, smoothstep(0.0, 0.6, up)).add(vec3(0.35, 0.16, 0.08).mul(sunward)).mul(amount);
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), m);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), m); mesh.name = 'Background sun';
     mesh.scale.setScalar(20000); mesh.renderOrder = -1; mesh.frustumCulled = false;
     return { mesh, amount, sunDir };
   })();
@@ -129,7 +129,7 @@ export class Atmosphere {
     const cam = sh.camera as THREE.OrthographicCamera;
     cam.left = -80; cam.right = 80; cam.top = 80; cam.bottom = -80; cam.near = 10; cam.far = 1200;
     sh.bias = -0.0004; sh.normalBias = 0.6;
-    cam.layers.enable(0); cam.layers.enable(SHADOW_ONLY_LAYER); // the single map sees shadow-only casters too
+    sunShadowLayers(cam.layers, true); // the single map sees shadow-only casters too
     if (cascades > 1) {
       const csm = new CachedCSM(this.sun, { cascades, maxFar, mode: 'practical', lightMargin: 250 });
       csm.fade = true;
@@ -145,6 +145,8 @@ export class Atmosphere {
     this.sun.position.set(sx + this.lightDir.x * 500, y + this.lightDir.y * 500, sz + this.lightDir.z * 500);
     this.sun.target.updateMatrixWorld();
   }
+  /** render/look.ts: fill, bounce and haze without the period warm cast (levels kept, hue only) */
+  neutralFill = false;
   readonly state: LightState = { sunElevation: 0, night: 0, lightsOn: 0, exposure: 1, blueHour: 0 };
 
   /** Recompute sun, sky, lights and haze from the world clock. Cheap; call every frame. */
@@ -167,16 +169,17 @@ export class Atmosphere {
     // area across the street (cos el), a higher one more pavement, which the slight upward tilt carries
     const hx = -this.sunDir.x, hz = -this.sunDir.z, hl = Math.hypot(hx, hz) || 1;
     this.bounce.position.set(hx / hl, -0.12, hz / hl).multiplyScalar(1000);
-    this.bounce.color.copy(this.sun.color).lerp(C(0.95, 0.78, 0.62), 0.5);
+    this.bounce.color.copy(this.sun.color).lerp(this.neutralFill ? C(0.84, 0.8, 0.75) : C(0.95, 0.78, 0.62), 0.5);
     this.bounce.intensity = moonUp > 0.5 ? 0 : this.bounceK * this.bounceScale * 3.1 * day * (1 - 0.45 * golden) * (0.55 + 0.45 * Math.cos(THREE.MathUtils.degToRad(Math.max(el, 0))));
     // sky / ground fill: blue skylight by day, sodium-lit city glow bouncing up at night
     // Midday fill: hazy summer skylight, less blue than a clean sky (1974 Midtown haze; refs read warm, not blue)
-    lerpC(C(0.7, 0.68, 0.7), C(0.42, 0.4, 0.52), golden, this.tmp.a);
-    lerpC(this.tmp.a, C(0.16, 0.13, 0.13), night, this.hemi.color); // night: sodium-lit sky glow (1974 Midtown never went black)
+    const nf = this.neutralFill;
+    if (nf) lerpC(C(0.6, 0.69, 0.84), C(0.36, 0.41, 0.56), golden, this.tmp.a); else lerpC(C(0.7, 0.68, 0.7), C(0.42, 0.4, 0.52), golden, this.tmp.a);
+    lerpC(this.tmp.a, nf ? C(0.13, 0.136, 0.15) : C(0.16, 0.13, 0.13), night, this.hemi.color); // night: sodium-lit sky glow (1974 Midtown never went black)
     // blue hour: the sky fill turns cool while the street lights are already on (the warm/cool split of the look)
     const blue = smooth(-0.5, -3, el) * (1 - smooth(-7, -11, el));
     this.hemi.color.lerp(C(0.22, 0.3, 0.55), blue * 0.85);
-    lerpC(C(0.42, 0.32, 0.24), C(0.3, 0.18, 0.09), night, this.hemi.groundColor); // warm street / brick bounce
+    if (nf) lerpC(C(0.36, 0.335, 0.3), C(0.21, 0.198, 0.165), night, this.hemi.groundColor); else lerpC(C(0.42, 0.32, 0.24), C(0.3, 0.18, 0.09), night, this.hemi.groundColor); // warm street / brick bounce
     this.hemi.intensity = (this.envEnabled ? 1.0 : 1.5) * day + 0.9 * night + 0.2;
     // blue hour: the twilight sky is still a big, bright, blue light source; golden hour: low sun, but the
     // whole midsummer sky still lights the canyons (D at 19:30 measured p50 25 against 50..80)
@@ -186,8 +189,8 @@ export class Atmosphere {
     this.sky.turbidity.value = 6 + 4 * golden;
     this.sky.rayleigh.value = 1.6 + 1.2 * golden + 2.8 * blue; // luminous deep-blue twilight dome
     // haze colour follows the sky: bleached day, rose dusk, sodium-brown night
-    lerpC(C(0.66, 0.63, 0.6), C(0.52, 0.42, 0.42), golden, this.tmp.b);
-    lerpC(this.tmp.b, C(0.09, 0.075, 0.07), night, (this.scene.fog as THREE.Fog).color);
+    if (nf) lerpC(C(0.6, 0.638, 0.68), C(0.46, 0.44, 0.44), golden, this.tmp.b); else lerpC(C(0.66, 0.63, 0.6), C(0.52, 0.42, 0.42), golden, this.tmp.b);
+    lerpC(this.tmp.b, nf ? C(0.076, 0.079, 0.086) : C(0.09, 0.075, 0.07), night, (this.scene.fog as THREE.Fog).color);
     (this.scene.fog as THREE.Fog).color.lerp(C(0.16, 0.2, 0.32), blue * 0.7);
     // late-night windows thin out between 1:00 and 5:30
     const m = worldClock.minutes, late = m > 60 && m < 330 ? 0.45 : 1;
@@ -209,6 +212,8 @@ export class Atmosphere {
     this.sun.intensity *= 1 - 0.75 * oc;
     this.bounce.intensity *= 1 - 0.75 * oc;
     this.hemi.intensity *= 1 + 0.33 * oc * day;
+    const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) : 1;
+    this.state.exposure *= cloudEv; // a camera (or an eye) opens up under a cloud deck
     this.sky.showSunDisc.value = 1 - this.overcast;
     if (this.hdri) {
       const now = performance.now(), dt = this.lastFrame ? Math.min(0.1, (now - this.lastFrame) / 1000) : 0;
@@ -218,7 +223,7 @@ export class Atmosphere {
       // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * smooth(-1, 10, el);
-      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, this.state.exposure, this.sun.color, dt);
+      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, this.state.exposure / cloudEv, this.sun.color, dt); // the sky brightens with the opened exposure
       this.hdri.sunDisc.value.multiplyScalar(1 - this.overcast); // the photographed overcast has no sun; ours goes with it
       const k = this.hdri.mesh.visible ? (this.hdri.amount.value as number) : 0;
       // the photographs carry their own twilight; the additive dome would double it
@@ -230,6 +235,10 @@ export class Atmosphere {
       const fog = (this.scene.fog as THREE.Fog).color, fl = fog.r * 0.2126 + fog.g * 0.7152 + fog.b * 0.0722;
       const hz = this.hdri.horizon, hl = hz.r * 0.2126 + hz.g * 0.7152 + hz.b * 0.0722;
       if (hl > 1e-6) fog.lerp(this.tmp.a.copy(hz).multiplyScalar(fl / hl), k * this.fogFromSky);
+      // HDR look: the haze's level follows the sky's horizon too (0.7 of the way in stops), so the band is neither darker
+      // than the sky by day nor a white glow under it at night
+      if (this.neutralFill && hl > 1e-6 && fl > 1e-6) fog.multiplyScalar(Math.pow(hl / fl, 0.7 * k));
+      this.hdri.haze.value.copy(fog);
     } // ~0.6 noon, ~1.1 golden, ~1.7 night (night shots: p50 5-9 vs band 12-40)
     return this.state;
   }

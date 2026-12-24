@@ -284,7 +284,8 @@ export function surfaceNodes(tint?: (col: any) => any) {
     return h;
   });
 
-  const col = tint ? tint(color()) : color();
+  // (one copy of the colour: the crowd tint reads it on both sides of a select, and each side got the whole colour graph again)
+  const col = tint ? Fn(() => tint(color().toVar()))() : color();
   return { color: col, roughness: roughness(), height: height(), kind, m0, m1, detail: vec3(fa.x, fa.y, fb.z), skinDet: skinTex.mul(0.5) };
 }
 

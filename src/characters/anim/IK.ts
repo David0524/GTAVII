@@ -11,6 +11,7 @@ const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _pole = new THREE.Ve
 
 export function worldPos(b: THREE.Object3D, out: THREE.Vector3) { return out.setFromMatrixPosition(b.matrixWorld); }
 
+const _qe = new THREE.Quaternion();
 /** Rotate bone `b` (local) by a world-space rotation `qw`, then refresh its subtree matrices. */
 export function rotateWorld(b: THREE.Object3D, qw: THREE.Quaternion) {
   const parentQ = _q2;
@@ -104,8 +105,9 @@ export function lookAt(chain: { bone: THREE.Bone; w: number }[], eyes: THREE.Bon
     const lim = 0.45;
     const ang = ef.angleTo(et);
     const tt = ang > lim ? lim / ang : 1;
-    _q2.setFromUnitVectors(ef, et).slerp(new THREE.Quaternion(), 1 - tt * blend);
-    rotateWorld(e, _q2);
+    // (a quaternion of its own: rotateWorld keeps the parent's rotation in _q2, so handed _q2 it turned the eyes by the head's
+    // heading instead, up to 177 degrees: empty sockets whenever someone who looks at something faces away from +z)
+    rotateWorld(e, _qe.setFromUnitVectors(ef, et).slerp(new THREE.Quaternion(), 1 - tt * blend));
   }
   void _m;
 }

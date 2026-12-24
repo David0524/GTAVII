@@ -48,7 +48,7 @@ M.append({
  "start": {"type": "enter_interior", "marker": "interior.corwin_lobby", "at": "loc.corwin_hotel"},
  "objectives": [
   {"id": "o1", "type": "dialogue", "script": "dlg.m02_notice", "text": "Read the notice on the mailboxes"},
-  {"id": "o2", "type": "dialogue", "script": "dlg.m02_prentiss", "text": "Meet the 'new management'"},
+  {"id": "o2", "type": "dialogue", "script": "dlg.m02_prentiss", "text": "Talk to the 'new management', lobby"},
   {"id": "o3", "type": "enter_interior", "marker": "interior.corwin_floor11", "text": "Check on Mr. Hollis, 11th floor"},
   {"id": "o4", "type": "dialogue", "script": "dlg.m02_hollis", "text": "Talk to Mr. Hollis, room 1112"},
   {"id": "o5", "type": "enter_interior", "marker": "interior.corwin_lobby", "text": "Back to the desk, lobby"},
@@ -76,7 +76,7 @@ M.append({
    "hint": "Seventh runs downtown. Straight shot."},
   {"id": "o4", "type": "goto", "to": "W 34th St & 6th Ave", "radius": 20, "text": "Fare: up Sixth to Herald Square",
    "hint": "Sixth runs uptown. Cut over on 23rd, it's two-way."},
-  {"id": "o5", "type": "dialogue", "script": "dlg.m03_navarro", "text": "Navarro's waving you down"},
+  {"id": "o5", "type": "dialogue", "script": "dlg.m03_navarro", "text": "Pull over for the cop, 34th & Sixth"},
   {"id": "o6", "type": "goto", "to": "W 42nd St & 8th Ave", "radius": 20, "text": "Fare: up Eighth to 42nd St",
    "hint": "Eighth runs uptown. Don't try Seventh."},
   {"id": "o7", "type": "goto", "to": "loc.penn_hack_stand", "radius": 15, "text": "Bring the cab back to Penn Station"},
@@ -94,18 +94,18 @@ M.append({
 M.append({
  "id": "mission.surcharge", "title": "Surcharge", "number": 4, "act": 1, "chapter": 2,
  "playAs": T, "date": "1974-06-26", "durationMin": 15, "pillars": ["P1", "P3"], "giver": "char.sam_feld",
- "requires": {"flags": [], "notFlags": [], "act": 1, "timeWindow": ["07:00", "15:00"], "weather": ["clear", "overcast"], "dateRange": ["1974-06-25", "1974-07-04"]},
- "start": {"type": "talk", "who": "char.sam_feld", "at": "loc.feld_loft", "note": "Carmen set it up: twenty dollars for a day's carrying."},
+ "requires": {"flags": [], "notFlags": [], "act": 1, "timeWindow": ["08:00", "15:00"], "weather": ["clear", "overcast"], "dateRange": ["1974-06-25", "1974-07-04"]},
+ "start": {"type": "talk", "who": "char.sam_feld", "at": "loc.feld_loft", "note": "Carmen set it up: four hundred dollars, because his buyers leave today."},
  "objectives": [
   {"id": "o1", "type": "dialogue", "script": "dlg.m04_feld", "text": "See Mr. Feld, W 37th St loft"},
   {"id": "o2", "type": "follow", "target": "char.dwayne_little", "keepWithinM": 40, "text": "Follow Dwayne and the racks"},
   {"id": "o3", "type": "deliver", "item": "item.feld_sample_racks", "to": "W 35th St & 7th Ave", "text": "Racks to the store dock, W 35th St",
    "note": "Loading dock of the Herald Square department store (generic until N6 names it)."},
   {"id": "o4", "type": "deliver", "item": "item.feld_sample_bags", "to": "loc.baek_wholesale", "text": "Sample bags to W 29th St"},
-  {"id": "o5", "type": "dialogue", "script": "dlg.m04_baek_envelope", "text": "Watch the truck at the Baeks'",
+  {"id": "o5", "type": "dialogue", "script": "dlg.m04_baek_envelope", "text": "See what's wrong at Mr. Baek's door",
    "note": "A Carriers' driver demands the surcharge from Baek. Choice: step in, or walk on."},
   {"id": "o6", "type": "goto", "to": "W 37th St & 7th Ave", "radius": 20, "text": "Back to 37th & Seventh"},
-  {"id": "o7", "type": "dialogue", "script": "dlg.m04_augie", "text": "Augie Lomax wants a word"}
+  {"id": "o7", "type": "dialogue", "script": "dlg.m04_augie", "text": "Talk to Augie Lomax, 37th & Seventh"}
  ],
  "fail": [{"type": "target_lost"}], "checkpoints": ["o2", "o3", "o5", "o6"],
  "rewards": {"money": 20, "setFlags": ["flag.saw_surcharge"], "unlock": ["mission.contact_sheet"],
@@ -130,7 +130,7 @@ M.append({
   {"id": "o4", "type": "photo", "subject": "char.howard_lisle", "minScreenFraction": 0.08, "text": "Photograph Lisle at the counter"},
   {"id": "o5", "type": "dialogue", "script": "dlg.m05_recognition", "text": "Remember where you've seen him"},
   {"id": "o6", "type": "follow", "target": "char.howard_lisle", "keepWithinM": 70, "text": "Tail Lisle to the Hotel Pennsylvania"},
-  {"id": "o7", "type": "photo", "subject": "char.carl_mayhew", "with": "char.howard_lisle", "minScreenFraction": 0.06, "text": "Photograph who he's meeting"}
+  {"id": "o7", "type": "photo", "subject": "char.carl_mayhew", "with": "char.howard_lisle", "minScreenFraction": 0.06, "text": "Photograph who Lisle meets at the hotel"}
  ],
  "fail": [{"type": "target_lost"}, {"type": "spotted", "by": "char.howard_lisle", "withinM": 6, "note": "Proposed fail type (ENGINE_REQUESTS 8). Fallback: target_lost only."}],
  "checkpoints": ["o3", "o5", "o6"],
@@ -154,9 +154,9 @@ M.append({
    "note": "Staff entrance on W 33rd St. On foot down Eighth Ave."},
   {"id": "o3", "type": "dialogue", "script": "dlg.m06_claudette", "text": "Hand Claudette her month"},
   {"id": "o4", "type": "goto", "to": "8th Ave & W 38th St", "radius": 20, "text": "Back up Eighth to 38th St"},
-  {"id": "o5", "type": "dialogue", "script": "dlg.m06_the_tax", "text": "Brannock's waiting at 38th St"},
+  {"id": "o5", "type": "dialogue", "script": "dlg.m06_the_tax", "text": "Talk to Brannock at his car, 38th St"},
   {"id": "o6", "type": "enter_interior", "marker": "interior.arden_lobby", "text": "Get back to the Arden, W 39th St"},
-  {"id": "o7", "type": "dialogue", "script": "dlg.m06_marcus_stairs", "text": "Marcus has something to show you"}
+  {"id": "o7", "type": "dialogue", "script": "dlg.m06_marcus_stairs", "text": "Talk to Marcus at the service door"}
  ],
  "fail": [], "checkpoints": ["o2", "o5"],
  "rewards": {"money": 0, "setFlags": ["flag.tax_raised"], "unlock": ["mission.yes"],
@@ -200,11 +200,11 @@ M.append({
   {"id": "o1", "type": "goto", "to": "8th Ave & W 38th St", "radius": 25, "text": "Find Brannock's car, Eighth & 38th"},
   {"id": "o2", "type": "photo", "subject": "char.jimmy_brannock", "with": "char.lonnie_gage", "minScreenFraction": 0.06,
    "text": "Photograph the handoff"},
-  {"id": "o3", "type": "dialogue", "script": "dlg.m08_spotted", "text": "Brannock saw the flash"},
+  {"id": "o3", "type": "dialogue", "script": "dlg.m08_spotted", "text": "Talk your way past Brannock"},
   {"id": "o4", "type": "evade", "from": ["char.jimmy_brannock"], "breakDistanceM": 80, "safeZones": ["interior.arden_back_stairs", "loc.bauer_arcade"],
    "fallback": "goto interior.arden_back_stairs with timeLimitSec 90 (timer fail = caught)", "text": "Lose him: the Arden's back stairs"},
   {"id": "o5", "type": "enter_interior", "marker": "interior.arden_lobby", "text": "Sit at Rita's bar like nothing happened"},
-  {"id": "o6", "type": "dialogue", "script": "dlg.m08_rita", "text": "Let Rita cover for you"}
+  {"id": "o6", "type": "dialogue", "script": "dlg.m08_rita", "text": "Talk to Rita at her bar"}
  ],
  "fail": [{"type": "caught", "note": "Proposed (ENGINE_REQUESTS 8). Fallback: timer."}], "checkpoints": ["o2", "o4"],
  "rewards": {"money": 0, "setFlags": ["flag.photo_file_started"], "unlock": ["mission.independence_day"],
@@ -224,11 +224,11 @@ M.append({
  "objectives": [
   {"id": "o1", "type": "goto", "to": "loc.poole_shine", "radius": 15, "text": "First collection: Earl, 42nd & Seventh"},
   {"id": "o2", "type": "dialogue", "script": "dlg.m09_earl", "text": "Collect from Earl Poole"},
-  {"id": "o3", "type": "enter_interior", "marker": "interior.royal_cafeteria", "text": "Next: Royal Cafeteria, Eighth & 40th"},
+  {"id": "o3", "type": "enter_interior", "marker": "interior.royal_cafeteria", "text": "Next: Royal Cafeteria, Eighth & 41st"},
   {"id": "o4", "type": "dialogue", "script": "dlg.m09_envelope", "text": "Collect from the woman in oxblood"},
   {"id": "o5", "type": "switch_to", "character": D, "cut": "transition", "text": "(Delphine)"},
   {"id": "o6", "type": "follow", "target": T, "keepWithinM": 70, "avoidSpottedM": 10, "text": "Follow your money down Eighth"},
-  {"id": "o7", "type": "dialogue", "script": "dlg.m09_ambush", "text": "Lonnie's men, 35th & Eighth"},
+  {"id": "o7", "type": "dialogue", "script": "dlg.m09_ambush", "text": "Watch Teddy and the man in the doorway"},
   {"id": "o8", "type": "switch_to", "character": T, "cut": "hard", "text": "(Teddy)"},
   {"id": "o9", "type": "evade", "from": ["npc.lonnie_crew"], "breakDistanceM": 90, "safeZones": ["interior.penn_station_concourse"],
    "fallback": "goto interior.penn_station_concourse with timeLimitSec 120", "text": "Lose them in Penn Station, Eighth Ave"},
@@ -261,12 +261,12 @@ COMBAT = {
     {"id": "o8", "type": "dialogue", "script": "dlg.m01_stickup_after", "text": "Deal with the witness and the call box"}]},
    "duration": 15, "checkpoints": ["o2", "o4", "o7"], "items": ["item.corwin_master_keys"]},
  "mission.night_desk": {"after": {"o4": [
-    CB("o4b", "melee", "Throw Prentiss's 'movers' off eleven", [{"archetype": "npc.prentiss_mover", "count": 2}], tutorial="melee combos, using a corridor"),
-    {"id": "o4c", "type": "dialogue", "script": "dlg.m02_movers_after", "text": "Check Mr. Hollis is all right"}]},
+    CB("o4b", "melee", "Fight the two movers in the corridor", [{"archetype": "npc.prentiss_mover", "count": 2}], tutorial="melee combos, using a corridor"),
+    {"id": "o4c", "type": "dialogue", "script": "dlg.m02_movers_after", "text": "Check on Mr. Hollis at his door"}]},
    "duration": 13, "checkpoints": ["o3", "o4b", "o5"]},
  "mission.hack": {"after": {"o6": [
     {"id": "o6b", "type": "chase", "target": "npc.fare_runner", "catchDistanceM": 4, "vehicleAllowed": True,
-     "text": "Catch the fare who took the cash box", "note": "He runs down the 1974 one-ways; the route-knowledge shortcut is 41st St westbound."},
+     "text": "Run down the fare who took the cash box", "note": "He runs down the 1974 one-ways; the route-knowledge shortcut is 41st St westbound."},
     {"id": "o6c", "type": "dialogue", "script": "dlg.m03_runner_caught", "text": "Get Delroy's cash box back"}]},
    "duration": 16, "checkpoints": ["o3", "o5", "o6b", "o7"]},
  "mission.surcharge": {"after": {"o5": [
@@ -281,7 +281,7 @@ COMBAT = {
  "mission.the_club": {"after": {"o5": [
     CB("o5b", "melee", "Lonnie's boys want the payout", [{"archetype": "npc.lonnie_crew", "count": 2}], weapons=["item.straight_razor"],
        tutorial="Delphine: fast strikes, dodges, the razor; break away into the crowd"),
-    {"id": "o5c", "type": "dialogue", "script": "dlg.m06_after_fight", "text": "Count the money. Still all there."}]},
+    {"id": "o5c", "type": "dialogue", "script": "dlg.m06_after_fight", "text": "Count the money with Tina"}]},
    "duration": 15, "checkpoints": ["o2", "o5", "o5b"]},
  "mission.yes": {"after": {"o7": [
     {"id": "o8", "type": "dialogue", "script": "dlg.m07_revolver", "text": "Mayhew's gift: your old revolver"},
@@ -289,11 +289,11 @@ COMBAT = {
        tutorial="shooting: soft lock, cover, reload; non-lethal disarm still possible")]},
    "duration": 14, "checkpoints": ["o2", "o4", "o6", "o9"], "items": ["item.revolver_service", "item.ammo_38"]},
  "mission.back_stairs": {"after": {"o3": [
-    CB("o3b", "melee", "Lonnie blocks the stairwell", [{"character": "char.lonnie_gage"}], weapons=["item.straight_razor"],
+    CB("o3b", "melee", "Fight past Lonnie, Eighth & 38th", [{"character": "char.lonnie_gage"}], weapons=["item.straight_razor"],
        note="Lonnie is essential here (he has an Act 3 arc); the mission fails if he dies.", lethal=False)]},
    "duration": 13, "checkpoints": ["o2", "o3b", "o4"]},
  "mission.independence_day": {"after": {"o8": [
-    CB("o8b", "survive", "Lonnie's crew opens fire on Eighth Ave", [{"archetype": "npc.lonnie_crew", "count": 4}], weapons=["item.revolver_service"],
+    CB("o8b", "survive", "Shoot back at Lonnie's crew, Eighth Ave", [{"archetype": "npc.lonnie_crew", "count": 4}], weapons=["item.revolver_service"],
        cover=["parked cars", "the post office steps"], durationSec=90, note="Delphine fights as a companion NPC with her razor and snub-nose.")]},
    "duration": 20, "checkpoints": ["o3", "o5", "o8", "o8b", "o10"]},
 }

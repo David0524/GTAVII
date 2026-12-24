@@ -3,6 +3,7 @@
  * up front), goods down the walls, a back room. Fixtures are 1974: mechanical registers, wire
  * racks, enamel signs, fluorescent tubes on 1950s-60s remodels.
  */
+import { fullShop, wholeShop } from '../slice';
 import { M, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import { type GenCtx, type ShopShell, shopShell, shopLights, backRun, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
@@ -17,10 +18,10 @@ import { wallFrame } from './food';
 import { beautyHero, pawnHero, salonBasin, pledges, nearZ } from './sliceHero';
 import { hardwareHero, shoeHero } from './rowShops';
 import { barberHero, menswearHero } from './rowShops2';
+import { bottleRun, liquorDress, newsDress } from './shops3';
 import type { ShopKind } from '../catalog';
 
 /** the vertical slice's units: their hero dressing (sliceHero.ts) replaces a few generic props below */
-const SLICE_ID = /^b\d+s\d+$/;
 
 /** Counter near the door on one side with a register and a staff slot; returns the counter side. */
 function frontCounter(c: GenCtx, s: ShopShell, len: number, o: { top?: typeof M.formicaCream; front?: typeof M.formicaRed; glass?: 'jewelry' | 'candy' | 'cigars' | 'watches'; h?: number } = {}): 'x0' | 'x1' {
@@ -42,6 +43,12 @@ export function genLiquor(c: GenCtx) {
   const { k } = c; const s = shopShell(c, 'liquor'); shopLights(c, s, { kind: 'fluor' });
   const side = frontCounter(c, s, Math.min(3, s.z1 - s.z0 - 3));
   const D = s.z1 - s.z0;
+  if (fullShop(c.unit)) {   // painted bottles beyond a few meters, modelled ones near the door (shops3.ts)
+    const near = k.low ? s.z0 + 1.9 : nearZ(k, s) - 0.4, q = backRun(s, 0.3, s.x1 - s.x0 - 0.6), runs: [ReturnType<typeof wallFrame>, number, string][] = [[wallFrame(s, opp(side), 1.0, 0.36), D - 1.4, 'w'], [wallFrame(s, side, side === 'x1' ? D - 0.2 - Math.min(3, D - 3) : 0.2, 0.32), Math.min(3, D - 3), 'c'], ...(q ? [[wallFrame(s, 'z1', q[0], 0.36), q[1], 'b'] as [ReturnType<typeof wallFrame>, number, string]] : [])];
+    for (const [f, len, t] of runs) { P.shelves(k, f, len, { goods: 'bottles', h: 2.3, levels: 6, d: 0.32, fill: 0, mat: tint(M.wood, '#7a5230', { wear: 0.5 }) }); goodsStrips(k, f, len, { h: 2.3, d: 0.32, levels: 6, row: 1, seed: `${c.unit.id}${t}`, from: near }); }
+    k.variant('goods', { lod: 'near' }, () => { for (const [f, len, t] of runs) bottleRun(k, f, len, { h: 2.3, levels: 6 }, near, `${c.unit.id}${t}`); });
+    liquorDress(c, s, side); backRoom(c, s, 'office'); return;
+  }
   P.shelves(k, wallFrame(s, opp(side), 1.0, 0.36), D - 1.4, { goods: 'bottles', h: 2.3, levels: 6, d: 0.32 });
   { const q = backRun(s, 0.3, s.x1 - s.x0 - 0.6); if (q) P.shelves(k, wallFrame(s, 'z1', q[0], 0.36), q[1], { goods: 'bottles', h: 2.3, levels: 6, d: 0.32 }); }
   P.shelves(k, wallFrame(s, side, 0.2, 0.32), Math.min(3, D - 3), { goods: 'bottles', h: 2.3, levels: 6, d: 0.3 });
@@ -57,31 +64,31 @@ export function genPawn(c: GenCtx) {
   // a second L of display cases across the back; guitars, radios and TVs on wall shelves
   if (clearOfDoor(s, s.x0 + 0.5, s.x0 + 0.5 + Math.max(1, s.x1 - s.x0 - 2), s.z1 - 1.4)) { const q = backRun(s, 0.5, Math.max(1, s.x1 - s.x0 - 2)); if (q) P.displayCase(k, wallFrame(s, 'z1', q[0], 1.4), q[1], { goods: 'watches' }); }   // a shallow pawnshop has no room for the back L
   const of = wallFrame(s, opp(side), 0.8, 0.4);
-  P.shelves(k, of, D - 1.6, { goods: 'hardware', h: 2.4, levels: 4, d: 0.4, fill: SLICE_ID.test(c.unit.id) ? 0 : 0.08 });
-  goodsStrips(k, of, D - 1.6, { h: 2.4, d: 0.4, levels: 4, row: 7, seed: `${c.unit.id}p`, from: SLICE_ID.test(c.unit.id) ? (k.low ? nearZ(k, s) + 1.8 : s.z1) : undefined });
-  if (SLICE_ID.test(c.unit.id)) k.variant('goods', { lod: 'near' }, () => pledges(k, of, D - 1.6, { h: 2.4, d: 0.4, levels: 4 }, (k.low ? nearZ(k, s) + 1.8 : s.z1), `${c.unit.id}p`));   // slice review: radios, cameras and TVs from the goods atlas, not grey cubes
-  if (!SLICE_ID.test(c.unit.id)) for (let a = 0.6; a < D - 1; a += 0.55) {   // guitars hung by the neck (slice sidewalk review: they were flat boards): lower and upper bouts, waist, sound hole, neck, headstock
+  P.shelves(k, of, D - 1.6, { goods: 'hardware', h: 2.4, levels: 4, d: 0.4, fill: fullShop(c.unit) ? 0 : 0.08 });
+  goodsStrips(k, of, D - 1.6, { h: 2.4, d: 0.4, levels: 4, row: 7, seed: `${c.unit.id}p`, from: fullShop(c.unit) ? (k.low ? nearZ(k, s) + 1.8 : s.z1) : undefined });
+  if (fullShop(c.unit)) k.variant('goods', { lod: 'near' }, () => pledges(k, of, D - 1.6, { h: 2.4, d: 0.4, levels: 4 }, (k.low ? nearZ(k, s) + 1.8 : s.z1), `${c.unit.id}p`));   // slice review: radios, cameras and TVs from the goods atlas, not grey cubes
+  if (!fullShop(c.unit)) for (let a = 0.6; a < D - 1; a += 0.55) {   // guitars hung by the neck (slice sidewalk review: they were flat boards): lower and upper bouts, waist, sound hole, neck, headstock
     const [wx, wz] = P.toWorld(wallFrame(s, opp(side), a, 0.06), 0, 0), gm = r.pick([M.wood, M.woodLight, M.paintRed, M.black]), cy = Math.min(2.4, c.H - 1.0);
     k.obox(wx, cy, wz, 0.19, 0.19, 0.05, of.yaw, gm); k.obox(wx, cy + 0.27, wz, 0.14, 0.13, 0.05, of.yaw, gm); k.obox(wx, cy + 0.15, wz, 0.12, 0.06, 0.05, of.yaw, gm);
     k.obox(wx, cy + 0.06, wz, 0.045, 0.045, 0.052, of.yaw, tint(M.black, '#0a0806'));
     k.obox(wx, cy + 0.62, wz, 0.025, 0.24, 0.02, of.yaw, tint(M.woodDark, '#2a1a10')); k.obox(wx, cy + 0.9, wz, 0.04, 0.06, 0.018, of.yaw, tint(M.woodDark, '#2a1a10'));
   }
   // window display: watches, a guitar, a typewriter
-  for (const [w0, w1] of s.windows) for (let x = w0 + 0.3; x < w1 - 0.3; x += 0.6) { const hh = r.range(0.1, 0.45), m = r.pick([M.chrome, M.wood, M.black, M.paintGrey]); if (!SLICE_ID.test(c.unit.id)) k.box(x - 0.18, 0.55, 0.5, x + 0.18, 0.55 + hh, 0.8, m); }   // slice shopfronts carry the painted window display instead (gen/windowDisplay.ts)
+  for (const [w0, w1] of s.windows) for (let x = w0 + 0.3; x < w1 - 0.3; x += 0.6) { const hh = r.range(0.1, 0.45), m = r.pick([M.chrome, M.wood, M.black, M.paintGrey]); if (!fullShop(c.unit)) k.box(x - 0.18, 0.55, 0.5, x + 0.18, 0.55 + hh, 0.8, m); }   // slice shopfronts carry the painted window display instead (gen/windowDisplay.ts)
   k.box(s.x0, 2.3, s.z0 + 0.05, s.x1, 2.35, s.z0 + 0.1, M.steel, { occlude: false }); // security gate rail
   backRoom(c, s, 'office');
-  if (SLICE_ID.test(c.unit.id)) pawnHero(c, s, side);   // the slice's hero pawnshop: a dense second pass (sliceHero.ts)
+  if (fullShop(c.unit)) pawnHero(c, s, side);   // the slice's hero pawnshop: a dense second pass (sliceHero.ts)
 }
 
 export function genBarber(c: GenCtx, beauty = false) {
-  if (!beauty && SLICE_ID.test(c.unit.id) && c.unit.w > 5 && c.unit.d > 10) return barberHero(c);
+  if (!beauty && wholeShop(c.unit)) return barberHero(c);
   const { k, r } = c; const s = shopShell(c, beauty ? 'beauty' : 'barber'); shopLights(c, s);
   const D = s.z1 - s.z0, W = s.x1 - s.x0;
   const side: 'x0' | 'x1' = s.doorX < (s.x0 + s.x1) / 2 ? 'x1' : 'x0';
   const n = Math.max(1, Math.min(4, Math.floor((D - 2.5) / 1.6)));
   const mx = side === 'x1' ? s.x1 : s.x0, sx = side === 'x1' ? -1 : 1;
   // long mirror + shelf on the station wall, chairs facing it
-  const hero = beauty && SLICE_ID.test(c.unit.id);   // sliceHero.ts brings its own mirrors, chairs and dryers
+  const hero = beauty && fullShop(c.unit);   // sliceHero.ts brings its own mirrors, chairs and dryers
   const mf = wallFrame(s, side, 1.4, 0.02);
   if (!hero) P.pbox(k, mf, 0, 1.0, 0, n * 1.6, 1.9, 0.02, M.mirror, { occlude: false });
   if (!hero) P.pbox(k, mf, 0, 0.92, -0.25, n * 1.6, 0.96, 0.02, M.formicaCream, { occlude: false });
@@ -103,7 +110,7 @@ export function genBarber(c: GenCtx, beauty = false) {
   k.marker('shop', mx + sx * 1.2, 0, s.z0 + 1.0, beauty ? 'beauty parlor' : 'barber');
   P.wallClock(k, (s.x0 + s.x1) / 2, 2.5, s.z1 - 0.02, 0, -1);
   backRoom(c, s, 'storage');
-  if (beauty && SLICE_ID.test(c.unit.id)) beautyHero(c, s, side);   // the slice's hero parlor (sliceHero.ts)
+  if (beauty && fullShop(c.unit)) beautyHero(c, s, side);   // the slice's hero parlor (sliceHero.ts)
 }
 
 export function genLaundromat(c: GenCtx) {
@@ -126,7 +133,7 @@ export function genLaundromat(c: GenCtx) {
 }
 
 export function genShoeRepair(c: GenCtx) {
-  if (SLICE_ID.test(c.unit.id)) return shoeHero(c);
+  if (fullShop(c.unit)) return shoeHero(c);
   const { k, r } = c; const s = shopShell(c, 'shoe_repair'); shopLights(c, s, { kind: c.era === 'modern' ? 'fluor' : 'bulb' });
   const side = frontCounter(c, s, Math.min(2.4, s.z1 - s.z0 - 3), { front: M.paneling });
   const D = s.z1 - s.z0;
@@ -164,6 +171,7 @@ export function genNewsstand(c: GenCtx) {
   const D = s.z1 - s.z0;
   const side = frontCounter(c, s, Math.min(2.6, D - 3), { glass: 'candy' });
   // magazine rack (stepped) down the other wall, newspaper piles by the door, soda fountain or cooler at the back
+  if (fullShop(c.unit)) { const [a, l] = runClear(s, opp(side), 0.5, 1.0, D - 2); newsDress(c, s, side, a, l); const q = D > 6 ? backRun(s, 0.3, Math.min(2.4, s.x1 - s.x0 - 0.6), 0.8) : null; if (q) P.cooler(k, wallFrame(s, 'z1', q[0], 0.72), q[1], { goods: 'soda' }); backRoom(c, s, 'storage'); return; }
   const [ma, ml] = runClear(s, opp(side), 0.5, 1.0, D - 2), mf = wallFrame(s, opp(side), ma, 0.5);
   for (let t = 0; t < 5; t++) P.pbox(k, mf, 0, 0.5 + t * 0.32, 0.4 - t * 0.08, ml, 0.53 + t * 0.32, 0.5 - t * 0.08, M.woodDark, { occlude: false });
   for (let a = 0.05; a < ml - 0.1; a += 0.24) for (let t = 0; t < 5; t++) P.pbox(k, mf, a, 0.53 + t * 0.32, 0.38 - t * 0.08, a + 0.21, 0.53 + t * 0.32 + 0.28, 0.4 - t * 0.08, r.pick([M.newsprint, tint(M.newsprint, '#b2302a'), tint(M.newsprint, '#e3a92a'), tint(M.newsprint, '#3c4a63'), M.sign]), { occlude: false });
@@ -175,7 +183,7 @@ export function genNewsstand(c: GenCtx) {
 }
 
 export function genClothing(c: GenCtx, kind: ShopKind) {
-  if (kind === 'clothing' && SLICE_ID.test(c.unit.id) && c.unit.w > 5 && c.unit.d > 10) return menswearHero(c);
+  if (kind === 'clothing' && wholeShop(c.unit)) return menswearHero(c);
   const { k, r } = c; const s = shopShell(c, kind); shopLights(c, s, { kind: kind === 'fur_showroom' ? 'globe' : undefined, intensity: 1.15 });
   const D = s.z1 - s.z0, W = s.x1 - s.x0;
   const side: 'x0' | 'x1' = s.doorX < (s.x0 + s.x1) / 2 ? 'x1' : 'x0';
@@ -201,7 +209,7 @@ export function genClothing(c: GenCtx, kind: ShopKind) {
 }
 
 export function genHardware(c: GenCtx) {
-  if (SLICE_ID.test(c.unit.id)) return hardwareHero(c);
+  if (fullShop(c.unit)) return hardwareHero(c);
   const { k, r } = c; const s = shopShell(c, 'hardware'); shopLights(c, s, { kind: 'bulb', intensity: 1.2 });
   const side = frontCounter(c, s, 2.2);
   const D = s.z1 - s.z0, W = s.x1 - s.x0;

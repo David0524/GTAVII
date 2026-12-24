@@ -29,6 +29,10 @@ export interface StaticCarOptions {
   /** Dirt override (0..1); default the variant's own. */
   dirt?: number;
   onGround?: boolean;
+  /** Rain on the paint and the glass, 0..1 (as Vehicle.setWetness). */
+  wet?: number;
+  /** Its lamps are lit; the beam itself is the caller's (a LightCandidate for the CarLightPool, `beam()` below). */
+  headlights?: boolean;
   quality?: Quality;
   /** Draw with the tier's shared material sets (parked promotions: a car costs no node builds once its structure is warm). */
   share?: boolean;
@@ -58,6 +62,8 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   const v = variantOf(spec, o.variant ?? 0);
   const g = getAsset(spec, v).lod0;
   const mats = createMaterialSet(o.quality ?? 'high', { ...staticSetOptions(spec, v, g, o.dirt), share: o.share });
+  if (o.wet) mats.u.wet.value = o.wet;
+  if (o.headlights) { mats.lamps.headlamp.value = 1.6; mats.lamps.taillamp.value = 1; }
   const root = new THREE.Group();
   root.name = `static-car:${modelId}`;
   const car = new THREE.Group();
@@ -143,6 +149,8 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
   scene.add(root);
   return {
     object: root,
+    /** Headlamp centre and aim in the world, as Vehicle.lightCandidate gives them. */
+    beam() { root.updateMatrixWorld(true); const y = 0.75; return { pos: car.localToWorld(new THREE.Vector3(0, y, g.minZ - 0.05)), target: car.localToWorld(new THREE.Vector3(0, 0.35, g.minZ - 12)) }; },
     /** For the interiors' own bookkeeping: the generated local extents. */
     extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside, wheels: g.wheels.map((w, i) => ({ index: i, x: w.x, z: w.z, side: w.side, front: w.z < 0 })) },
     dispose() {

@@ -15,7 +15,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The prophet's barometer pitch",
-      "script": "dlg.side_weather_prophet_1"
+      "script": "dlg.side_weather_prophet_1",
+      "place": "W 34th St & Broadway"
     },
     {
       "id": "o2",
@@ -35,13 +36,15 @@
       "id": "o4",
       "type": "wait",
       "text": "Read the gauge",
-      "seconds": 10
+      "seconds": 10,
+      "place": "W 31st St & 7th Ave"
     },
     {
       "id": "o5",
       "type": "dialogue",
       "text": "Report the first reading",
-      "script": "dlg.side_weather_prophet_2"
+      "script": "dlg.side_weather_prophet_2",
+      "place": "W 31st St & 7th Ave"
     }
   ],
   "fail": [],

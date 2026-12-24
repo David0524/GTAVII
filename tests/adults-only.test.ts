@@ -19,7 +19,22 @@ test('every generated body is 18 or older, whatever is asked for', () => {
     assert.ok(a.age >= MIN_ADULT_AGE && a.body.macro.age >= MIN_ADULT_AGE, `asked ${age}: got ${a.age}`);
   }
   // the morph space's child target never gets weight
-  for (const y of [0, 5, 11, 17, 18]) assert.ok(ageWeights(y)[0] <= ageWeights(MIN_ADULT_AGE)[0]);
+  for (let y = 0; y <= 90; y++) assert.equal(ageWeights(y)[0], 0, `child shape at ${y}`);
+});
+
+test('no generated young adult has a child\'s features: head, cheeks, eyes, forehead, nose and chin stay in adult ranges', () => {
+  for (let s = 1; s <= 5000; s++) {
+    const a = generateAppearance(s * 2654435761 >>> 0), l = a.body.locals; if (a.age >= 36) continue;
+    assert.ok((l['head/head-round'] ?? 0) <= 0.12 && l['cheek/lr-cheek-volume-incr'] <= 0 && l['eyes/lr-eye-scale-incr'] <= 0 && l['forehead/forehead-scale-vert-incr'] <= 0 && l['chin/chin-prominent-incr'] > 0 && l['nose/nose-scale-vert-incr'] > 0, `seed ${s}`);
+    if (a.age < 32) assert.equal(a.hair.grey, 0, `seed ${s}: grey at ${a.age}`);
+  }
+});
+
+test('heads that read too young are out of the street pool', async () => {
+  const { HeadLibrary } = await import('../src/characters/heads/rocketbox');
+  const lib = Object.create(HeadLibrary.prototype) as { index: unknown[]; pool: { id: string }[] };
+  lib.index = ['Female_Adult_01', 'Female_Adult_11', 'Female_Adult_12'].map((id) => ({ id, tag: {} }));
+  assert.deepEqual(lib.pool.map((h) => h.id), ['Female_Adult_01']);
 });
 
 test('cast sheets build adults even with a child age written in', () => {

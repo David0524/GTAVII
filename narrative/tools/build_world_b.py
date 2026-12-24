@@ -34,7 +34,7 @@ radio = {"_note": "Invented stations with no call letters or dial frequencies (r
    "patter": [
      {"text": "¡Radio Caribe Nueva York! From the Bronx to Penn South, ¡todo el mundo a bailar!"},
      {"text": "Saludos to the ladies at the machines on Thirty-Seventh. Forty years. ¡Respeto!"},
-     {"text": "Hydrant's open on Twenty-Seventh. Kids are happy. Turn it up for the kids."},
+     {"text": "Hydrant's open on Twenty-Seventh. Block's happy. Turn it up for the block."},
      {"text": "Se fue la luz on the West Side. Radio Caribe on batteries. ¡No se apaga!", "context": "brownout"},
      {"text": "From Mayagüez to Manhattan, this bolero is for every mother who fed us. Mamá, te quiero."},
      {"text": "March on Herald Square Friday. Bring your flag, bring your chair, bring your abuela.", "dateRange": ["1974-08-19", "1974-08-23"]},

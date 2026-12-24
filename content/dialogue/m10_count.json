@@ -6,7 +6,22 @@
       "id": "l1",
       "speaker": "char.carl_mayhew",
       "emotion": "pleased",
-      "text": "Flowers, wigs, Earl. Look at you, kid. A natural."
+      "text": "Flowers. Wigs. All before breakfast. Look at you, kid. A natural.",
+      "if": "!flag.moretti_let_slide"
+    },
+    {
+      "id": "l1s",
+      "speaker": "char.carl_mayhew",
+      "emotion": "suspicious",
+      "text": "Wigs. Where's flowers? They open at five. They always open at five.",
+      "if": "flag.moretti_let_slide"
+    },
+    {
+      "id": "l1s2",
+      "speaker": "char.teddy_arce",
+      "emotion": "flat",
+      "text": "Somebody cut her tires, Carl. She can't pay you and a mechanic.",
+      "if": "flag.moretti_let_slide"
     },
     {
       "id": "l2a",
@@ -33,7 +48,7 @@
       "id": "l2",
       "speaker": "char.carl_mayhew",
       "emotion": "warm",
-      "text": "Two hundred. And here's the list for next week. The furs are on it. Easy people."
+      "text": "Fifteen hundred, yours. Here's next week's list. The furs are on it. Easy people."
     },
     {
       "id": "l3",

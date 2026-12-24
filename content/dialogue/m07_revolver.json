@@ -22,9 +22,16 @@
     },
     {
       "id": "l4",
-      "speaker": "npc.off_duty_cop",
-      "emotion": "alarmed",
-      "text": "Back door! Somebody's at the back door with a gun!"
+      "speaker": "char.teddy_arce",
+      "emotion": "quiet",
+      "text": "It's heavier than I remember."
+    },
+    {
+      "id": "l5",
+      "speaker": "char.carl_mayhew",
+      "emotion": "wry",
+      "text": "That's not the gun, kid.",
+      "pause": 1
     }
   ]
 }

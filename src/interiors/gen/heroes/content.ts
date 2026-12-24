@@ -116,7 +116,7 @@ const DRESS: Record<string, Dress> = {
     for (let x = b[0] + 0.5; x < b[3] - 0.6; x += 1.5) { k.box(x, b[1] + 1.05, b[5] - 2.0, x + 1.2, b[1] + 2.2, b[5] - 1.98, M.glass, { glass: true, occlude: false }); k.slot('clerk', x + 0.6, b[1], b[5] - 1.4, Math.PI); }
     k.bbox(b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 0.15, 0.2, 0.12, 0, M.paintRed, 0.02);
     k.marker('prop', b[0] + 0.4, b[1] + 1.2, b[2] + 1.0, 'numbered-ticket machine (always broken)');
-    at(k, b, () => { for (let z = b[2] + 2; z < b[5] - 3; z += 1.2) P.bench(k, { x: b[0] + 1.5, z, yaw: 0 }, Math.min(3, W - 3), M.woodLight); });
+    at(k, b, () => { for (let z = b[2] + 2; z < b[5] - 3; z += 1.2) P.bench(k, { x: c.unit.door.t + 1.0, z, yaw: 0 }, Math.min(3, b[3] - c.unit.door.t - 1.3), M.woodLight); });   // to one side: the way from the door to the windows stays open
     k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.6, 'hack license windows');
     k.artSlot('poster', b[3] - 0.03, b[1] + 1.6, b[2] + 2.0, 0.7, 1.0, -1, 0, undefined, undefined, 'int.taxi_bureau.poster_cab'); k.art[k.art.length - 1].text = 'STALEMATE CAB|Nobody\'s moving, Mac|cab';   // (brand.checkmate_cab, renamed)
   },
@@ -188,9 +188,9 @@ const DRESS: Record<string, Dress> = {
   },
   // Kallis salon (fur showroom): Kallis's desk
   'interior.kallis_salon': (k, b) => {
-    at(k, b, () => { P.desk(k, { x: b[3] - 1.2, z: b[5] - 1.4, yaw: 0 }, 1.4, 0.7, M.woodDark); P.chair(k, { x: b[3] - 1.2, z: b[5] - 0.8, yaw: Math.PI }); });
-    k.slot('kallis', b[3] - 1.2, b[1], b[5] - 0.8, Math.PI);
-    k.marker('prop', b[3] - 1.2, b[1] + 0.8, b[5] - 1.4, "Kallis's desk");
+    at(k, b, () => { P.desk(k, { x: b[3] - 1.2, z: b[5] - 1.95, yaw: 0 }, 1.4, 0.7, M.woodDark); P.chair(k, { x: b[3] - 0.7, z: b[5] - 0.6, yaw: 0.25 }); });
+    k.slot('kallis', b[3] - 1.35, b[1], b[5] - 0.75, Math.PI);   // behind the desk, facing the room and the street door
+    k.marker('prop', b[3] - 1.2, b[1] + 0.8, b[5] - 1.6, "Kallis's desk");
   },
   // Iron Gate: Nick's table is the last booth of the row (gen/food.ts booth row: 1.85 m booths from 1.9 m inside the front),
   // he sits on its far side, facing the street door. M20 has him in a booth here on the house phone

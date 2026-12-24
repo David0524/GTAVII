@@ -29,6 +29,9 @@
     "dateRange": [
       "1974-07-24",
       "1974-07-24"
+    ],
+    "missionsDone": [
+      "mission.margin_call"
     ]
   },
   "start": {
@@ -36,6 +39,13 @@
     "at": "loc.arden_hotel"
   },
   "objectives": [
+    {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Talk to Tina outside the Arden",
+      "script": "dlg.m17_tina",
+      "place": "loc.arden_hotel"
+    },
     {
       "id": "o1",
       "type": "goto",
@@ -46,8 +56,9 @@
     {
       "id": "o2",
       "type": "dialogue",
-      "text": "The agent says no. Politely.",
-      "script": "dlg.m17_agent"
+      "text": "Talk to the agent at the shop door",
+      "script": "dlg.m17_agent",
+      "place": "loc.beauty_shop"
     },
     {
       "id": "o2b",
@@ -60,11 +71,12 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's boys are smashing the shop",
+      "text": "Stop Lonnie's boys smashing the shop",
       "weapons": [
         "item.straight_razor"
       ],
-      "note": "Cops among the targets are ordinary killable police (heat only)."
+      "note": "Cops among the targets are ordinary killable police (heat only).",
+      "place": "loc.beauty_shop"
     },
     {
       "id": "o3",
@@ -76,22 +88,25 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Two bankers, one table",
+      "text": "Talk to Mr. Varelas at his desk",
       "script": "dlg.m17_two_bankers",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "place": "interior.varelas_office"
     },
     {
       "id": "o5",
       "type": "switch_to",
-      "text": "(Nick)",
+      "text": "Switch to Nick",
       "character": "char.nick_varelas",
-      "cut": "transition"
+      "cut": "transition",
+      "at": "interior.varelas_office"
     },
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Eleni reads Miss Moore's numbers",
-      "script": "dlg.m17_eleni"
+      "text": "Talk to Eleni at her office door",
+      "script": "dlg.m17_eleni",
+      "place": "interior.varelas_office"
     },
     {
       "id": "o7",
@@ -104,7 +119,8 @@
       "id": "o8",
       "type": "dialogue",
       "text": "Stand in the empty shop together",
-      "script": "dlg.m17_shop"
+      "script": "dlg.m17_shop",
+      "place": "interior.beauty_shop"
     }
   ],
   "fail": [
@@ -141,7 +157,7 @@
     "moneyByLead": {
       "char.delphine_moore": 1500
     },
-    "payNote": "Nick's agent's goodwill deposit for the W 37th St shop, if Delphine signs."
+    "payNote": "Nick pays for what Lonnie's boys did to the shop."
   },
   "npcs": [
     "char.nick_varelas",
