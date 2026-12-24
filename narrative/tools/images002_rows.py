@@ -129,3 +129,6 @@ USED.update({
     "gore.brothers": "src/vehicles/props/vendorArt.ts, the brothers' shared umbrella",
     "cart.sunrise": "src/vehicles/props/vendorArt.ts, the Sunrise cart's side",
 })
+_P = "tools/exteriors/papers.py -> signs/papers.png, "
+USED.update({f"cover.{n}": f"{_P}covers slot {i}" for i, n in enumerate("manhattan_now screen_whispers prize_fight good_hearth speed_spark tele_week casebook_detective gloss".split(), 1)})
+USED.update({f"poster.{n}": f"{_P}bills slot {i}" for i, n in enumerate("wrestling dance_hall tenants_meeting roller moving_man lost_cat".split(), 1)})

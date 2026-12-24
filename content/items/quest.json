@@ -132,6 +132,14 @@
     {
       "id": "item.menus",
       "name": "Bundle of menus (200)"
+    },
+    {
+      "id": "item.lunch_bags",
+      "name": "Paper lunch bags"
+    },
+    {
+      "id": "item.red_rice",
+      "name": "Earl's pot of red rice"
     }
   ]
 }

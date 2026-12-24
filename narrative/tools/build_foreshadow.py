@@ -17,6 +17,8 @@ F = {
  "the_pot": [("prop", "The Corwin lobby", "A round clean mark on the desk where a hot pot stood", "interiors", None)],
  "mayonnaise": [("sign", "W 38th St & 7th Ave", "Zelnick's window card: PLEASE DO NOT ASK FOR MAYONNAISE", "engine", None)],
  "two_sides": [("prop", "W 25th St & 8th Ave", "La Perla's old menu in the window, the fried rice crossed out on both sides", "engine", None)],
+ "eleven_minutes": [("prop", "W 37th St & 7th Ave", "A dress rack at the curb hung with paper lunch bags, names in grease pencil", "engine", None)],
+ "red_rice": [("prop", "The Corwin lobby", "A covered pot on the front desk, a folded note under the lid: NOT FOR THE HOUSE", "interiors", None)],
  "night_owl_special": [("prop", "W 23rd St & 9th Ave", "A card in the Penny Lantern's window: SPECIAL, with the rest scratched out", "engine", None)],
  "coop_thief": [("prop", "Roofs W 32nd–38th St", "An empty wire basket left on a parapet, feathers in it", "interiors", None)],
  "night_rate_stunts": [("sign", "9th Ave & W 42nd St", "A yellow film-shoot notice taped to a lamppost: 'KETTLE & CRANE · NIGHT SHOOT · NO PARKING'", "engine", None)],
