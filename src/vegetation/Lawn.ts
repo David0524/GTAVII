@@ -67,6 +67,18 @@ export class Lawns {
   setTrees(pts: number[][]) {
     for (const [x, z] of pts) { const k = `${Math.floor(x / 10)},${Math.floor(z / 10)}`; (this.trunks.get(k) ?? this.trunks.set(k, []).get(k)!).push(x, z); }
   }
+  /** weeds in the sidewalk tree pits: most in the empty ones */
+  setPits(pits: { x: number; z: number; state: string }[]) {
+    for (const { x, z, state } of pits) {
+      const n = state === 'empty' ? 14 : state === 'dead' ? 7 : 3, key = `${Math.floor(x / 20)},${Math.floor(z / 20)}`;
+      for (let i = 0; i < n; i++) {
+        const h = hash1(x + i * 3.1, z - i * 1.7), g = hash1(z + i * 2.3, x + i); if (h < 0.3) continue;
+        // along the stone edge, where feet and dogs miss
+        const e = 0.3 + 0.18 * hash1(i, x), a = (g - 0.5) * 0.9, q = Math.floor(h * 97) % 4, px = q < 2 ? a : q === 2 ? e : -e, pz = q < 2 ? (q ? e : -e) : a;
+        (this.railWeeds.get(key) ?? this.railWeeds.set(key, []).get(key)!).push(x + px, z + pz, 0.4 + h * 0.5, h * 40);
+      }
+    }
+  }
   /** park benches [x, z, yaw]: feet and mowers leave a fringe of grass round their legs */
   private benches = new Map<string, number[]>();
   setBenches(list: number[][]) {
