@@ -20,6 +20,7 @@ import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../re
 import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import type { HeroCut, Rect } from './heroCut';
 import type { HeroJob, HeroResult } from './heroWorker';
+import { powerAt } from './PowerGrid';
 import { loadReport } from '../engine/debug/LoadReport';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -160,7 +161,7 @@ export class ExteriorHeroes {
   }
   /** the material context for exteriors' buildExtMaterial (lampAt rides along for ExtCtx.lampAt, request 11a) */
   private ctx(extra: { flash?: unknown }) {
-    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, lampAt: this.host.lampAt, simpleGlass: this.host.lod === 2, ...extra };
+    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, lampAt: this.host.lampAt, power: powerAt(), simpleGlass: this.host.lod === 2, ...extra };
     return c as Parameters<typeof buildExtMaterial>[3];
   }
   /** The tier's kit LOD (Ultra 0, High/Medium 1, Low 2). */

@@ -27,6 +27,12 @@
       "text": "And you told him. Lord, Ricky."
     },
     {
+      "id": "l4b",
+      "speaker": "char.ricky_vail",
+      "emotion": "jittery",
+      "text": "See the library? Cleaners do the top row last. It goes dark, he comes."
+    },
+    {
       "id": "l5",
       "speaker": "char.ricky_vail",
       "emotion": "ashamed",

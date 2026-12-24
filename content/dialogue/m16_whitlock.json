@@ -31,6 +31,18 @@
       "speaker": "char.nick_varelas",
       "emotion": "cold",
       "text": "Rumors from a man in a white suit, I'd guess."
+    },
+    {
+      "id": "l6",
+      "speaker": "char.gordon_whitlock",
+      "emotion": "smooth",
+      "text": "Take a toaster on your way out. They're for new accounts, but take one."
+    },
+    {
+      "id": "l7",
+      "speaker": "char.nick_varelas",
+      "emotion": "dry",
+      "text": "I come for bread, Gordon. You give me the toaster."
     }
   ]
 }

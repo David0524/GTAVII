@@ -471,6 +471,17 @@
       "ids": []
     },
     {
+      "id": "brand.la_quijada",
+      "real": "El Quijote",
+      "name": "La Quijada",
+      "category": "Spanish restaurant",
+      "similarity": 0.7,
+      "joke": "Quijada is Spanish for the jaw. The portions explain it.",
+      "art": "Red script; a knight's helmet with an open visor and a lobster claw for a plume. Not the real restaurant's knight, lettering or mural.",
+      "status": "in use: ground floor of the Hotel Chelsea, W 23rd St (exteriors 7)",
+      "ids": []
+    },
+    {
       "id": "brand.pep_up",
       "real": "Pepsi-Cola",
       "name": "Pep-Up Cola",

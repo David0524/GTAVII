@@ -46,7 +46,16 @@
           "flag.corwin_power_cut"
         ]
       },
-      "marker": "interior.corwin_lobby"
+      "marker": "interior.corwin_lobby",
+      "power": {
+        "zone": {
+          "x0": -300,
+          "z0": -706,
+          "x1": -262,
+          "z1": -668
+        },
+        "state": "off"
+      }
     },
     {
       "id": "o2",
@@ -107,7 +116,16 @@
       "type": "enter_interior",
       "text": "Check on Mr. Hollis, 11th floor",
       "marker": "interior.corwin_floor11",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "power": {
+        "zone": {
+          "x0": -300,
+          "z0": -706,
+          "x1": -262,
+          "z1": -668
+        },
+        "state": "on"
+      }
     },
     {
       "id": "o5",
