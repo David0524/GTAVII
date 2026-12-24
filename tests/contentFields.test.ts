@@ -11,7 +11,7 @@ import fs from 'node:fs';
 const DEBT = 'tests/fixtures/field_debt.json';
 const set = (s: string) => new Set(s.trim().split(/\s+/));
 const READ = {
-  objective: set(`id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
+  objective: set(`car indoors id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
     enemyWeapons waves requireNoHeat durationSec witness catchDistanceM vehicle vehicleOptional seconds until calm herd pickup item
     onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut subject with minScreenFraction avoidSpottedM optional offstage seats place room
     race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones indoors car`),

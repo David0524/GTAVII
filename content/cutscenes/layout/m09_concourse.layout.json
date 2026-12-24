@@ -192,6 +192,9 @@
    ]
   },
   "s2": {
+   "film": {
+    "exposureEV": 0.4
+   },
    "camera": {
     "handheld": 0.3,
     "keys": [
@@ -317,6 +320,9 @@
    }
   },
   "s3": {
+   "film": {
+    "exposureEV": 0.4
+   },
    "camera": {
     "keys": [
      {
@@ -655,6 +661,9 @@
    }
   },
   "s5a": {
+   "film": {
+    "exposureEV": 0.4
+   },
    "camera": {
     "keys": [
      {
@@ -840,6 +849,9 @@
    }
   },
   "s5b": {
+   "film": {
+    "exposureEV": 0.4
+   },
    "camera": {
     "keys": [
      {

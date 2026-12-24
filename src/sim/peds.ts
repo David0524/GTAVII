@@ -699,6 +699,13 @@ export function spawnPedAt(S: SimCore, x: number, z: number, reason: string) {
 }
 
 /** A ped of a given archetype on the sidewalk nearest (x,z) (wildlife feeders, scripted spawns). */
+/** the point of a sidewalk nearest to (x, z), within r */
+export function sidewalkAt(S: SimCore, x: number, z: number, r: number): [number, number] | null {
+  let best: [number, number] | null = null, bd = r; const o: [number, number, number, number] = [0, 0, 0, 0];
+  for (const e of S.net.sidewalksNear(x, z, r, new Set())) { const pts = S.net.g.walkEdges[e].pts, pr = projectOnPolyQ(pts, x, z); if (pr.d < bd) { bd = pr.d; sampleAt(pts, S.net.walkCum[e], pr.s, o); best = [o[0], o[1]]; } }
+  return best;
+}
+
 export function spawnPedNear(S: SimCore, x: number, z: number, arch: ArchetypeRt, r: number): Ped | null {
   const near = S.net.sidewalksNear(x, z, r, new Set());
   let best = -1, bd = r, bs = 0;

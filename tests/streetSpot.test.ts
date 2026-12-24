@@ -33,7 +33,7 @@ test('open: who is set down in a doorway steps out in front of it, not into the 
 function rig(boxes: number[][], things: { x: number; z: number; r: number }[]) {
   const bodies = new Map<string, { o: THREE.Object3D; acts: string[] }>();
   const s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 40 }), road: () => 0, ground: (x) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 20), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, street: streetSpots(rayIn(boxes), () => things),
-    spawn: async (who) => { const b = { o: new THREE.Object3D(), acts: [] as string[] }; bodies.set(who, b); return { object: b.o, setDowned() {}, update() {}, dispose() {}, act: (n: string) => b.acts.push(n), lookAt() {}, setSeat() {} } as unknown as StageBody; }, bind: () => ({ down: false, release() {} }) });
+    spawn: async (who) => { const b = { o: new THREE.Object3D(), acts: [] as string[] }; bodies.set(who, b); return { object: b.o, setDowned() {}, ...(() => { let yaw = 0, want = 0; return { setLocomotion: (l: { heading: number }) => { want = l.heading; }, teleport: (_x: number, _y: number, _z: number, w?: number) => { if (w !== undefined) yaw = w; }, update: () => { yaw = want; b.o.rotation.set(0, yaw, 0); } }; })(), dispose() {}, act: (n: string) => b.acts.push(n), lookAt() {}, setSeat() {} } as unknown as StageBody; }, bind: () => ({ down: false, release() {} }) });
   return { s, bodies, tick: async () => { for (let i = 0; i < 3; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } } };
 }
 test('three people by a corner full of things: each on free sidewalk, none in another', async () => {

@@ -69,13 +69,16 @@ export interface MissionGlueDeps {
   placeMissionVehicle?: (role: string, x: number, z: number) => string | null;
   releaseMissionVehicle?: (role: string) => void;
   missionVehicle?: MissionHost['missionVehicle'];
-  sceneCar?: MissionHost['sceneCar']; sceneCarGone?: MissionHost['sceneCarGone']; seatInCar?: MissionHost['seatInCar']; ride?: MissionHost['ride'];
+  sceneCar?: MissionHost['sceneCar']; watchSpot?: MissionHost['watchSpot']; sceneCarGone?: MissionHost['sceneCarGone']; seatInCar?: MissionHost['seatInCar']; ride?: MissionHost['ride'];
 }
 
 interface PhotoApi { beginPhoto?(o: unknown): boolean; photoState?(): 'pending' | 'taken' | 'spotted' | null; endPhoto?(): void }
 /** who stands where in each dialogue (narrative): "mission#objective" */
 const stagingFile = Object.values(import.meta.glob('/content/scene_staging.json', { eager: true, import: 'default' }))[0] as { scenes?: SceneStaging[] } | undefined;
 const staging = new Map((stagingFile?.scenes ?? []).map((s) => [`${s.mission}#${s.objective}`, s]));
+
+/** whom each line is said to (narrative/tools/talk_eyes.py) */
+const eyesFile = Object.values(import.meta.glob('/content/talk_eyes.json', { eager: true, import: 'default' }))[0] as { scripts?: Record<string, { to?: Record<string, string> }> } | undefined;
 
 interface HorseApi {
   bindHorse?(at: [number, number] | { id: number }): number | null;
@@ -126,7 +129,8 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', { ...e, cash: e.cash === undefined ? undefined : e.cash / 100 }); }, // the runtime counts cents, the card dollars ("Your cut $38,000" for M3's $380)
-    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, setWeather: d.setWeather, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how),
+    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, setWeather: d.setWeather, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how), agentWalk: (x, z) => d.agents?.walk(x, z) ?? false,
+    saidTo: (script, line) => eyesFile?.scripts?.[script]?.to?.[line] ?? null,
     stage: d.stage, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
     photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
     wanted: d.wanted, switchLead: d.switchLead,
@@ -143,10 +147,10 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
     witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
-    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle, sceneCar: d.sceneCar, sceneCarGone: d.sceneCarGone, seatInCar: d.seatInCar, ride: d.ride,
+    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle, missionVehicle: d.missionVehicle, sceneCar: d.sceneCar, watchSpot: d.watchSpot, sceneCarGone: d.sceneCarGone, seatInCar: d.seatInCar, ride: d.ride,
     // a named giver on the street is the engine's cast; one in a room, or somebody without a name, is staged like a scene's people
-    placeGiver: d.spawnCast ? (castId, x, z, room) => {
-      if (d.stage && d.staged && (room || castId.startsWith('npc.'))) return Object.assign(d.stage([{ who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
+    placeGiver: d.spawnCast ? (castId, x, z, room, as) => {
+      if (d.stage && d.staged && (room || as || castId.startsWith('npc.'))) return Object.assign(d.stage([as ?? { who: castId, faces: 'player' }], { x, z }, room ?? null), { at: () => d.staged!(castId) });
       return d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {});
     } : undefined,
     stagedAt: d.staged, inDoorway: d.inDoorway, inPicture: d.inPicture, putBack: d.putBack, roomSlot: d.roomSlot, takeTo: d.takeTo, cellSpot: d.cellSpot, deskSpot: d.deskSpot, streetY: d.streetY, holdUpSpot: d.holdUpSpot, fightSpots: d.fightSpots, fails: Object.values(failsFile)[0] ?? null, nameOf: speakerName,

@@ -2,7 +2,8 @@
  * Blows and reloads on the body, in the time the rules give them. The clips used to run at their own pace: an opponent's fist was out after 0.20 s and
  * his blow landed at 0.38 s, a heavy one looked like a jab, a shot had to be reloaded in 2.6 s and the hands were done after 1.7, or never began.
  */
-export interface Shown { play?(action: string, o?: { loop?: boolean; speed?: number; blendIn?: number }): Promise<void>; stopAct?(name: string): void }
+export interface Shown { play?(action: string, o?: { loop?: boolean; speed?: number; blendIn?: number }): Promise<void>; stopAct?(name: string): void;
+  /** characters' whole-body blows, guard and revolver reload (moves.bin) */ blow?(kind: Blow | 'shove', windup: number): Promise<unknown>; reload?(o: { seconds?: number; rounds?: number }): Promise<unknown>; stopReload?(): void }
 export type Blow = 'light' | 'heavy' | 'kick' | 'grapple';
 
 /** when the fist has arrived in the clip, at its own pace (s); measured on the body, tests/fightShow.test.ts */
@@ -16,13 +17,15 @@ const SLOW = 0.5, FAST = 1.8;
 export function blowClip(kind: Blow, windup: number): { clip: keyof typeof CONTACT; speed: number } {
   const clip = kind === 'heavy' || kind === 'kick' ? 'punch_heavy' : 'punch_light'; return { clip, speed: Math.max(SLOW, Math.min(FAST, CONTACT[clip] / Math.max(0.05, windup))) };
 }
-export function showBlow(c: Shown, kind: Blow, windup: number) { const b = blowClip(kind, windup); void c.play?.(b.clip, { speed: b.speed, blendIn: Math.min(0.12, windup * 0.4) }).catch(() => undefined); }
+export function showBlow(c: Shown, kind: Blow, windup: number) { if (c.blow) { void c.blow(kind, windup)?.catch(() => undefined); return; } const b = blowClip(kind, windup); void c.play?.(b.clip, { speed: b.speed, blendIn: Math.min(0.12, windup * 0.4) }).catch(() => undefined); }
 
-interface Gun { reloading?: { dur: number; perRound: boolean } | null }
+interface Gun { reloading?: { dur: number; perRound: boolean } | null; loaded?: number; def?: { family?: string; magazine?: number } }
 /** Call every frame with the gun in his hands; `was` is what the last call returned. Round by round (the pump gun, the rifle): over and over until the last one is in. */
 export function showReload(c: Shown, gun: Gun | null | undefined, was: boolean): boolean {
   const r = gun?.reloading ?? null; if (!!r === was) return was;
-  if (r) void c.play?.('reload', r.perRound ? { loop: true, speed: 1 } : { speed: RELOAD_CLIP / Math.max(0.5, r.dur), blendIn: 0.15 }).catch(() => undefined); else c.stopAct?.('reload');
+  // a revolver: loose rounds, two at a time, as many as are missing, in the time the rules give
+  if (r && c.reload && gun?.def?.family === 'revolver') { void c.reload({ rounds: Math.max(1, (gun.def.magazine ?? 6) - (gun.loaded ?? 0)), seconds: r.dur })?.catch(() => undefined); return true; }
+  if (r) void c.play?.('reload', r.perRound ? { loop: true, speed: 1 } : { speed: RELOAD_CLIP / Math.max(0.5, r.dur), blendIn: 0.15 }).catch(() => undefined); else { c.stopReload?.(); c.stopAct?.('reload'); }
   return !!r;
 }
 

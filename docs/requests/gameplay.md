@@ -1270,3 +1270,26 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **`84_one_of_him.patch`:** in a tail the man to follow was spawned twice, ahead of the player and at his shoulder as his companion. This concerns the tails of a person on foot: M4, M5, M9, M12, M26 and several side jobs. A test fails without the fix.
 - After a Retry on the spot, the companion who was let go no longer walks away beside the new one. That line is type-checked only.
 - **Checked:** 882 tests, 876 pass, 0 fail; tsc clean. **Not seen in the browser.**
+
+## 2026-12-24: 85. On the telephone, out of the elevator, level walls
+
+- **`85_phone_elevator_level.patch`**, most of it from oversight's list for M1 and M2:
+  - A scene on a fixed telephone ("Answer the desk phone"): he steps up to the set with the receiver at his ear, and the camera stands beside him about two metres off. Uses characters' `phone` act and handset, and interiors' `payphone` markers.
+  - Set down by an elevator, the camera looks where there is room to show him.
+  - In close quarters the camera tilts down 7° at most, not 20°. Jammed views stay the same: 4.3% of 1,836, before 4.2%.
+  - With a man on him the context button offers no telephone, counter or stranger. A street booth is no longer offered on the floors above it.
+  - Nobody chats from behind a counter during a wait: the clerk's "Room's nine dollars" stood on the screen with a gun on Teddy.
+  - One or two people knocked over in passing are no crime; three in 30 s are reckless, six an assault. It was reckless from the first and assault from the third, and the story bot had the police after it for running down the sidewalk.
+- **Checked:** 886 tests, 880 pass, 0 fail; tsc clean. **Not seen in the browser.**
+
+## 2026-12-24: 86. A giver on his own floor
+
+- **`86_giver_on_his_floor.patch`:** somebody who gives a job is offered to talk to only on his floor. "Talk" for Mr. Feld on the ninth stood in the diner below (seen in run pl19).
+- **Checked:** 887 tests, 881 pass, 0 fail; tsc clean. **Not seen in the browser.**
+
+## 2026-12-24: 87. The tackle is seen
+
+- **`87_tackle_seen.patch`:** a tackle was rules only: the man fell where he was, and the player's body did nothing. Now the player runs up to his back, the man falls when he is touched (0.2 to 0.4 s later), and the player stumbles two steps and stops at his feet. The stick has no say meanwhile, walls do. A miss is the same run with a stumble at the end.
+- Needs characters' `shove_run` (1b12efdfb). Without it the run is there and the hands are not.
+- New notice `tackleLanded`; a mission's "bring him down" counts from there.
+- **Checked:** 888 tests, 882 pass, 0 fail; tsc clean. **Not seen in the browser.**

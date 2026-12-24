@@ -31,6 +31,7 @@ import { FlyCamera } from '../../camera/FlyCamera';
 import { Input } from '../../input/Input';
 import { FrameStats } from '../../engine/debug/DebugHud';
 import { createInteriors } from '../index';
+import { daylight, isTraced, windowLight } from '../runtime/daylight';
 import { placeModels, cellLights, setDayLights } from '../runtime/models';
 import { buildShell, type ShellArrays, type WindowArrays } from './testShell';
 import { createWindowRoomMaterial } from '../windowRooms';
@@ -106,7 +107,8 @@ export async function runInteriorsTest() {
   if (params.get('house') === 'up') houseLights.level = HOUSE_UP;       // house lights up
   if (galleryKind) {
     const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra', lightmap: quality.name === 'high' || quality.name === 'ultra' }), glass = createGlassMaterial({ low: quality.name === 'low' });
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.84, 0.89, 0.98).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
+    if (params.has('noon')) daylight.traced = +params.get('noon')!;   // try another daylight strength
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: windowLight(new THREE.Color(), day, false), ambient: 0.01, flicker: 0, haze: 0, day };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     if (params.has('amb')) look.ambient = +params.get('amb')!;   // debug fill for review shots of torch-lit spaces (the M19 shaft)
     const holder = new THREE.Group(); scene.add(holder);
@@ -146,6 +148,7 @@ export async function runInteriorsTest() {
       if (look.lampPower === 0.35 && built.cells[0]?.lampShut) look.lampPower = built.cells[0].lampShut;   // as the runtime: lamps left on in a shut shop
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
+      if (isTraced(built.cells)) windowLight(look.window, day, true);
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;
       let tris = 0;

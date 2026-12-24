@@ -63,6 +63,8 @@ export interface UiRoot {
   /** Open a screen by name: 'hud', 'map', 'pockets', 'paper', 'business', 'record', 'saves', 'settings', 'credits', 'shop', 'leads', 'weapons', 'choices', 'wait', 'sleep', 'carlot' (param lot), 'cars', 'home'. */
   show(name: string, params?: Record<string, string>): void;
   update(dt: number): void;
+  /** something stands between the player and the street: a card, a film, a menu */
+  readonly covered: boolean;
   readonly paused: boolean;
   toast(text: string): void;
   register(name: string, open: (params: Record<string, string>) => void): void;
@@ -259,6 +261,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
       if (hud.visible) hud.update(dt);
     },
+    /** something stands between the player and the street: a card, a film, a menu */
+    get covered() { return root.state !== 'play' || !!Modal.current || hub.open || hud.cardUp || cinema.playing; },
     get paused() { return root.state !== 'play' || !!(Modal.current && Modal.current !== choices); },
   };
   /** the offer; taken: black, the day in the house type, and the city on that day */
@@ -331,8 +335,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
       if (c.kind === 'new' && hasCutscene('m01_opening')) {
-        void root.playCutscene('m01_opening');
-        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 25000) await new Promise((r) => setTimeout(r, 100));
+        let over = false; void root.playCutscene('m01_opening').then(() => { over = true; });
+        const t0 = performance.now(); while (!cinema.playing && performance.now() - t0 < 90_000 && !over) /* the scene waits up to a minute for its own cast */ await new Promise((r) => setTimeout(r, 100));
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       veil.lift();
@@ -348,6 +352,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   // Desktop: Esc releases pointer lock before any key event reaches the page, so losing the lock in
   // play is the pause signal (standard PC behaviour).
   document.addEventListener('pointerlockchange', () => {
+    if (Modal.letGo) { Modal.letGo = false; return; }
     if (!document.pointerLockElement && root.state === 'play' && !hub.open && !Modal.current && input.activeDevice === 'kbm') root.show('map');
   });
   window.addEventListener('keydown', async (e) => {

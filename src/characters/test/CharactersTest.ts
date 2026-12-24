@@ -546,7 +546,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   } else if (scene === 'leads') {
     const act = num('act', 1);
     // review shots: each lead in their own idle (relaxed weight shift, hands behind, hands in pockets)
-    const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_pockets' };
+    const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_relaxed' };
     // wset=a,b,c: a wardrobe set per lead (ours or gameplay's named sets, e.g. teddy.desk,delphine.day,nick.suit)
     const wsets = qp.get('wset')?.split(',');
     // &cine=1: cutscene detail (factory.preloadCine, then { cine: true }): on Low the full body, 1024 heads, kits, card hair
@@ -879,12 +879,16 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
 }
 
 /** Someone running is brought down (sim's timing): &s=seed &t=seconds after the hit (negative: before) &v=m/s. The root slows to a stop over 0.6 s,
- *  the hands let go, 4 s on the ground, then up. Seen from behind and a little to the side, as the player who made the tackle; &side=1 profile */
+ *  the hands let go, 4 s on the ground, then up. &by=char.nick_varelas: with the one who shoves him, touching at 0. Seen from behind and a little to the side, as the player who made the tackle; &side=1 profile */
 async function tackle(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: CharacterFactory) {
   floor(world, 60, 0x55504a); const v = num('v', 5), end = num('t', 0.4), h = 1 / 60, RUN = 1.5, SLOW = 0.6, c = factory.spawn(world, { seed: num('s', 14), archetype: qp.get('arch') ?? undefined }); c.setGround((() => ({ y: 0 })) as never);
   let z = -v * RUN, hit = false, up = false; const N = Math.round((RUN + end) / h);
+  const by = qp.get('by') ? factory.spawn(world, { hero: qp.get('by')!, seed: 1 }) : null, REACH = num('reach', 0.62); by?.setGround((() => ({ y: 0 })) as never); let zb = -v * RUN - REACH, go = false;
   for (let f = 0; f < N; f++) { const t = f * h - RUN, sp = t < 0 ? v : v * Math.max(0, 1 - t / SLOW); z += sp * h; c.object.position.z = z;
     if (t >= 0 && !hit) { hit = true; c.dropCarried([0, 0, v]); void c.play('fall_run', { blendIn: 0.08 }).catch(() => {}); }
+    if (by) { // (he closes at the runner's speed, starts the shove 0.2 s before the touch, then has under half his speed left and runs it out over 1.1 s, so he stops at the feet of the fallen man)
+      const vb = t < 0 ? v : v * 0.42 * Math.max(0, 1 - t / 1.1); zb += vb * h; by.object.position.z = zb; by.object.position.x = 0.02; if (t >= -0.2 && !go) { go = true; void by.play('shove_run', { blendIn: 0.08 }).catch(() => {}); }
+      by.setLocomotion({ velocity: [0, 0, vb], heading: 0, grounded: true, mode: vb > 2 ? 'run' : 'walk' }); by.update(h); }
     if (t >= 4 && !up) { up = true; void c.play('get_up_prone', { blendIn: 0.2 }).catch(() => {}); }
     c.setLocomotion({ velocity: [0, 0, t < 0 ? v : 0], heading: 0, grounded: true, mode: t < 0 ? 'run' : 'walk' }); c.update(h); if (f % 6 === 0) await Promise.resolve(); }
   camera.fov = 40; if (qp.has('side')) { camera.position.set(4.6, 1.1, z); camera.lookAt(0, 0.7, z); } else { camera.position.set(0.9, 1.65, -2.4 + Math.min(0, z)); camera.lookAt(0, 0.75, 1.0 + Math.min(0, z)); } camera.updateProjectionMatrix();

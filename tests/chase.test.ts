@@ -104,3 +104,8 @@ test('it is on the street and he is still upstairs: it sets off when he comes ou
   assert.equal(r.cur(), 'o6b'); assert.equal(r.specs.length, 0, 'nobody runs yet'); assert.deepEqual(r.ends, []); Object.assign(r.p, { interior: null }); r.run(1); assert.equal(r.specs.length, 1);
   const q = rig(hack, () => st({ distance: 8 })); Object.assign(q.p, w, { interior: 'hero' }); q.rt.begin(hack, i('o6b')); q.run(310); assert.equal(q.specs.length, 1, 'not for ever');
 });
+
+test('an escape on foot leaves time to read what is asked: a pursuer at 5.4 m/s is not upon a player who starts running after four seconds', () => {
+  const s = plan({ type: 'evade', from: ['char.gage'], safeZones: ['E'] }, { x: 100, z: 0 }), d = Math.hypot(s.spec.x, s.spec.z);
+  assert.ok(d - 4 * 5.4 > 2.5, `${d.toFixed(0)} m off at the start`); assert.ok(d < 60, 'and not shaken off before it begins');
+});

@@ -90,8 +90,9 @@ export function genHeraldSquare(c: GenCtx) {
   k.ceiling(xe + 0.34, sz0 - 0.04, xe + 2.86, land + 1.44, 3.0, tint(M.ceilingPlaster, '#9a968a'));
   k.wall(xe + 2.8, land + 1.4, xe + 0.4, land + 1.4, 0.2, 3.0, TILE, 1, [], { collide: false });
   k.ceiling(xe + 0.34, land + 1.36, xe + 2.86, mz0 + 0.02, 0.2, tint(M.ceilingPlaster, '#9a968a'));
-  P.globeLight(k, xe + 1.6, sz0 + 1.2, 3.0, 0.5); P.globeLight(k, xe + 1.6, land + 2.0, 0.2, 0.45);   // v3.1 (oversight: "stair opening blown out"): dim globes, the shaft lit by cool daylight from the street door
+  P.globeLight(k, xe + 1.6, sz0 + 1.2, 3.0, 0.5); P.globeLight(k, xe + 1.6, land + 2.0, 0.2, 0.9);   // v3.1 (oversight: "stair opening blown out"): dim globes, the shaft lit by cool daylight from the street door
   k.light(xe + 1.6, 1.6, WALL_T + 0.9, [0.82, 0.9, 1.0], 1.3, 'shade'); k.light(xe + 1.6, -0.6, land + 0.4, [0.8, 0.88, 1.0], 0.7, 'shade');
+  k.slot('street_stair_landing', xe + 1.6, -2.1, land + 0.95, 0);   // scenes only: Brannock over the token booth (M23), feet to waist from the mezzanine
   void sz1;
   // ------------------------------------------------ mezzanine (-4.2)
   const ym = -4.2, Hm = 2.9, mx0 = x0 - 3, mx1 = x0 + W + 3, mzE = mz0 + 14;
@@ -227,8 +228,14 @@ export function genHeraldSquare(c: GenCtx) {
   k.portalRect(mez, pas, mx0, pasz0, mx0, pasz1, ym, ym + 2.5);
   tileRoom(k, pasx0, pasz0, pasx1, pasz1, ym, 2.8, {}, ['x1']);
   // the half-shuttered gate (locked roll-down grille) a little way in
-  for (let y = ym + 1.2; y < ym + 2.5; y += 0.1) k.box(pasx1 - 1.0, y, pasz0, pasx1 - 0.98, y + 0.02, pasz1, M.steel, { occlude: false });
+  // the grille is rolled most of the way up: over the gate there is room for a body
+  k.tube([pasx1 - 0.99, ym + 2.42, pasz0], [pasx1 - 0.99, ym + 2.42, pasz1], 0.09, tint(M.steel, '#5a5a52'), k.low ? 6 : 12);
+  for (let y = ym + 2.12; y < ym + 2.36; y += 0.1) k.box(pasx1 - 1.0, y, pasz0, pasx1 - 0.98, y + 0.02, pasz1, M.steel, { occlude: false });
   k.door(`${u.id}:passage_gate`, pasx1 - 1.0, ym, pasz0 + 0.05, pasz1 - pasz0 - 0.1, 1.2, -Math.PI / 2, -1, { locked: true, cellA: pas, cellB: mez, mat: tint(M.steel, '#4a4a42'), key: 'key.teddy.passage' });
+  { // a sawhorse knocked over in front of it, its board still on
+    const sx = pasx1 + 0.75, sz = pasz1 - 0.75, W = tint(M.wood, '#b8843c', { wear: 0.8 });
+    k.obox(sx, ym + 0.36, sz, 0.045, 0.06, 0.6, 0.35, W, { occlude: false }); for (const e of [-0.5, 0.5]) { const ex = sx + Math.sin(0.35) * e, ez = sz + Math.cos(0.35) * e; k.tube([ex, ym + 0.36, ez], [ex + 0.62, ym + 0.03, ez + 0.1], 0.025, W, 5); k.tube([ex, ym + 0.36, ez], [ex + 0.05, ym + 0.02, ez - 0.06], 0.025, W, 5); }
+    k.artSlot('notice', sx - 0.05, ym + 0.26, sz, 0.95, 0.24, -Math.cos(0.35), Math.sin(0.35), undefined, undefined, 'int.herald_sq.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'PASSAGE CLOSED'; } }
   FS.fsPadlock(k, pasx1 - 1.0, ym + 1.0, (pasz0 + pasz1) / 2);   // foreshadow: a padlock newer than the gate
   // shuttered shop windows, dead bulbs, the flooded dip, rats
   // v3 (oversight: "black rectangles read as missing textures"): old shop windows boarded with plywood and battens, alternating
