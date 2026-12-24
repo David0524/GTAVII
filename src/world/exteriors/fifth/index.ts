@@ -5,9 +5,10 @@ import { rowSpec, type RowPrev } from '../rowKit';
 import { EMPIRE } from './empire';
 import { FIFTH_FRONTS } from './fronts';
 import { FIFTH_ROWS } from './rows';
+import { STORE } from './store';
 
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE };
-export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'] };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = { empire: EMPIRE, ...Object.fromEntries(STORE.map((s) => [s.id, s])) };
+export const AREA_GROUPS: Record<string, string[]> = { empire: ['empire'], ...Object.fromEntries(STORE.map((s) => [s.id, [s.id]])) };
 
 /** the kit's red brick as it comes, brown, plum, liver-gray, tan by turns, so a block is not one color */
 const BRICK: [number, number, number][] = [[0.95, 0.9, 0.88], [0.7, 0.84, 0.86], [0.62, 0.66, 0.78], [0.86, 1.02, 1.1], [0.52, 0.64, 0.74], [0.84, 0.76, 0.78]];
