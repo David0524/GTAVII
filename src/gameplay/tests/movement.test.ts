@@ -137,7 +137,7 @@ test('tackle: the context button finishes a foot chase on the quarry; non-lethal
   r2.g.spawnCombatant({ id: 'bystander', faction: 'hood', squad: 'b', pos: [0, 0, -1.5], weapon: null, hp: 40 });
   r2.g.setContext({ speed: 6, sprinting: true });
   const crimes: string[] = []; r2.g.on('crimeWitnessed', (e: any) => crimes.push(JSON.stringify(e)));
-  r2.g.tackle();
+  r2.g.tackle(); r2.step(0.6);
   assert.ok(crimes.some((c) => c.includes('assault')), 'tackling a bystander is an assault');
   r2.step(TACKLE.stun + 1);
   assert.notEqual(r2.g.ai.agents.get('bystander')!.state, 'down', 'a bystander gets up and runs');

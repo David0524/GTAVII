@@ -760,9 +760,9 @@ async function main() {
         // offered as a choice (talk your way out / give it up) until narrative scripts bluff dialogue
         // he goes for him: up to the man's back, both hands on it (characters' shove_run, the touch 0.2 s in), then two stumbling steps; a miss is the
         // same run with nobody at the end of it
-        x.g.on('tackle', (e: { target: string | null; hit: boolean; run?: { yaw: number; touchIn: number; speed: number } }) => {
-          if (driving?.driving) return; const r = e.run ?? { yaw: player.heading, touchIn: 0.2, speed: 4 }, act = (n: string) => void (body as { play?(n: string, o?: object): Promise<void> }).play?.(n, { blendIn: 0.08 })?.catch?.(() => undefined);
-          player.rushTo(r.yaw, r.speed, r.touchIn, r.speed * (e.hit ? 0.4 : 0.6), e.hit ? 1.1 : 0.8); tackleAct = { name: e.hit ? 'shove_run' : 'stumble', t: e.hit ? r.touchIn - 0.2 : r.touchIn, play: act };
+        x.g.on('tackle', (e: { target: string | null; hit: boolean; run?: { yaw: number; touchIn: number; speed: number; after: number } }) => {
+          if (driving?.driving) return; const r = e.run ?? { yaw: player.heading, touchIn: 0.2, speed: 4, after: 2 }, act = (n: string) => void (body as { play?(n: string, o?: object): Promise<void> }).play?.(n, { blendIn: 0.08 })?.catch?.(() => undefined);
+          player.rushTo(r.yaw, r.speed, r.touchIn, e.hit ? r.after : r.speed * 0.6, e.hit ? 1.1 : 0.8, e.hit && e.target ? () => { const q = (x.g as unknown as { actors?: Map<string, { pos(): [number, number, number] }> }).actors?.get(e.target!)?.pos(); return q ? { x: q[0], z: q[2] } : null; } : null); tackleAct = { name: e.hit ? 'shove_run' : 'stumble', t: e.hit ? r.touchIn - 0.2 : r.touchIn, play: act };
         });
         x.g.on('notice', (e: { kind: string; target?: string }) => { if (e.kind === 'tackleLanded' && e.target && e.target === tackling.id) tackling.hit = true; });
         x.g.on('stealth', (e: { kind: string; resolution?: string }) => {

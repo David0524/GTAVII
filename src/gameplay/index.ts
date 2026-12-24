@@ -4068,23 +4068,24 @@ export class Gameplay {
     const chance = tackleChance({ sprinting: this.pc.sprinting, speed: this.pc.speed, quarrySpeed, strength: this.inv.ensure(this.player.lead).skills.strength ?? 50, s: this.moverState() });
     const hit = this.rng.chance(chance);
     const ct = this.chaseTargets.get(t.id), a = this.actors.get(t.id)!;
-    // the act itself is seen whether it lands or not
-    if (!(ct?.lawful)) this.crime(a.kind === 'cop' || this.policeSys.units.has(t.id) ? 'assault_officer' : 'assault', { victim: t.id, noise: 8 });
+    // the act itself is seen whether it lands or not: when he is touched (at once, the man stood cowering before anybody was near him)
+    const act = ct?.lawful ? null : () => this.crime(a.kind === 'cop' || this.policeSys.units.has(t.id) ? 'assault_officer' : 'assault', { victim: t.id, noise: 8 });
+    if (!hit) act?.();
     // the run-in: from here to his back, with the man still running; nobody goes down before he is touched
-    const me = this.player.position(), to = a.pos(), touchIn = Math.max(TACKLE.handsUpS, (t.dist - TACKLE.touchM) / TACKLE.gain), run = { yaw: Math.atan2(-(to[0] - me[0]), -(to[2] - me[2])), touchIn: +touchIn.toFixed(3), speed: +Math.min(9, Math.max(0, quarrySpeed) + Math.max(0, t.dist - TACKLE.touchM) / touchIn).toFixed(2) };
+    const me = this.player.position(), to = a.pos(), touchIn = Math.max(TACKLE.handsUpS, (t.dist - TACKLE.touchM) / TACKLE.gain), run = { yaw: Math.atan2(-(to[0] - me[0]), -(to[2] - me[2])), touchIn: +touchIn.toFixed(3), speed: +Math.min(9, Math.max(0, quarrySpeed) + Math.max(0, t.dist - TACKLE.touchM) / touchIn).toFixed(2), after: +(0.5 + 0.4 * Math.max(0, quarrySpeed)).toFixed(2) };
     if (!hit) { this.stumbleUntil = this.time + TACKLE.stumble; this.emit('tackle', { target: t.id, hit: false, quarry: !!ct, chance, run }); return { hit: false, target: t.id }; }
     if (ct?.lawful) { const ap = a.pos(); this.remember('helped', ap); } // the street saw you stop a purse snatcher
     const hs = this.healthSys.state(t.id);
     if (hs) this.applyDamage(t.id, { amount: Math.min(TACKLE.damage, Math.max(0, hs.hp - 1)), type: 'melee', source: this.player.id });
-    this.tackleLand.push({ id: t.id, agent: !!agent, at: this.time + touchIn }); this.stumbleUntil = this.time + touchIn + 0.6; // (one at a time)
+    this.tackleLand.push({ id: t.id, agent: !!agent, at: this.time + touchIn, act }); this.stumbleUntil = this.time + touchIn + 0.6; // (one at a time)
     this.emit('tackle', { target: t.id, hit: true, quarry: !!ct, chance, pin: TACKLE.pin, stun: TACKLE.stun, run });
     if (ct) this.emit('notice', { kind: 'caught', target: t.id });
     return { hit: true, target: t.id };
   }
-  private tackleLand: { id: string; agent: boolean; at: number }[] = [];
+  private tackleLand: { id: string; agent: boolean; at: number; act: (() => void) | null }[] = [];
   private updateTackles() {
     for (const l of [...this.tackleLand]) if (this.time >= l.at) {
-      this.tackleLand.splice(this.tackleLand.indexOf(l), 1);
+      this.tackleLand.splice(this.tackleLand.indexOf(l), 1); l.act?.();
       if (l.agent) { this.ai.knockOut(l.id); this.tackleRecover.push({ id: l.id, at: this.time + TACKLE.stun }); } else this.port.command(l.id, { type: 'anim', name: 'tackled' });
       this.emit('notice', { kind: 'tackleLanded', target: l.id });
     }

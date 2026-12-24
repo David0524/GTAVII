@@ -99,8 +99,9 @@ export class PlayerController {
   }
 
   /** a tackle under way: at `v` to the man's back for `tIn` s, then what is left of it (`out` m/s) runs out over `tOut` s; the stick has no say */
-  private rush: { yaw: number; v: number; tIn: number; out: number; tOut: number; t: number } | null = null;
-  rushTo(yaw: number, v: number, tIn: number, out: number, tOut = 1.1) { if (this.climb) return; this.guide = null; this.step = null; this.crouched = false; this.rush = { yaw, v, tIn, out, tOut, t: 0 }; }
+  private rush: { yaw: number; v: number; tIn: number; out: number; tOut: number; t: number; at: (() => { x: number; z: number } | null) | null } | null = null;
+  /** `at`: where the man is by now; the run is to his back (`BODY_GAP` short of him), wherever he goes or stops */
+  rushTo(yaw: number, v: number, tIn: number, out: number, tOut = 1.1, at: (() => { x: number; z: number } | null) | null = null) { if (this.climb) return; this.guide = null; this.step = null; this.crouched = false; this.rush = { yaw, v, tIn, out, tOut, t: 0, at }; }
   get rushing() { return this.rush !== null; }
   /** a guided walk in progress (door "Go in", oversight 9.4): waypoints left, seconds left, best distance so far */
   private guide: { pts: { x: number; z: number }[]; t: number; best: number; stall: number } | null = null;
@@ -152,7 +153,9 @@ export class PlayerController {
     this.vel.x += (tx - this.vel.x) * k; this.vel.z += (tz - this.vel.z) * k;
 
     if (this.rush) {
-      const r = this.rush, v = r.t < r.tIn ? r.v : r.out * Math.max(0, 1 - (r.t - r.tIn) / r.tOut); r.t += h; if (r.t >= r.tIn + r.tOut) this.rush = null;
+      const r = this.rush, q = r.t < r.tIn ? r.at?.() ?? null : null;
+      if (q) { const ax = q.x - this.pos.x, az = q.z - this.pos.z, d = Math.hypot(ax, az); if (d > 0.3) r.yaw = Math.atan2(-ax, -az); r.v = Math.min(9.5, Math.max(0, d - 0.62) / Math.max(h, r.tIn - r.t)); }
+      const v = r.t < r.tIn ? r.v : r.out * Math.max(0, 1 - (r.t - r.tIn) / r.tOut); r.t += h; if (r.t >= r.tIn + r.tOut) this.rush = null;
       this.vel.x = -Math.sin(r.yaw) * v; this.vel.z = -Math.cos(r.yaw) * v; this.heading = r.yaw; this.mode = v > 2 ? 'run' : 'walk'; jumpPressed = false;
     }
     // jump / climb

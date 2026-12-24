@@ -54,3 +54,9 @@ test('a tackle: up to the man\'s back by the touch, then a few steps and still; 
   const g = await go(false); assert.ok(Math.abs(g.gap - 0.62) < 0.25, `${g.gap.toFixed(2)} m between them at the touch`); assert.ok(g.end < g.man + 0.7 && g.end > g.man - 1.6, `he ends at ${g.end.toFixed(2)}, the man was touched at ${g.man.toFixed(2)}`);
   assert.ok((await go(true)).end > -1.1, 'not through a wall');
 });
+
+test('a tackle on a man who has stopped: the player is at his back at the touch, not two metres past him', async () => {
+  const ph = await floor(), p = new PlayerController(ph, 0, 0.05, 0, 0); p.active = true; const man = { x: 0.3, z: -1.9 }; let at = 9; p.rushTo(0, 8.5, 0.28, 0.9, 1.1, () => man);
+  for (let k = 0; k < 120 && p.rushing; k++) { p.fixedUpdate(1 / 60, stick(0), 0, false); ph.world.step(); if (k === 17) at = near(p, man); }
+  assert.ok(Math.abs(at - 0.62) < 0.15, `${at.toFixed(2)} m at the touch`); assert.ok(near(p, man) < 0.75, `${near(p, man).toFixed(2)} m at the end`);
+});
