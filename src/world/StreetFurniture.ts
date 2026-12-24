@@ -49,6 +49,28 @@ export function subwayStairBoxes(): StaticBox[] {
   return out;
 }
 
+/** what the finer materials come to at 35 m and more: wire mesh, lettered plates, newsprint */
+const FAR_TONE: Partial<Record<MatKey, [number, number, number]>> = { wire: [0.05, 0.05, 0.048], propsigns: [0.42, 0.4, 0.34], papers: [0.4, 0.38, 0.33] };
+type KitArrays = ReturnType<Kit['finish']>;
+/** The far step of a prop: every material folded into the painted one, so a type is one draw. The alarm boxes keep their globes
+ *  (a light at night). Hydrants get a plain turned shape: 211 triangles was their coarsest. */
+export function foldFar(type: string, a: KitArrays): KitArrays {
+  if (type === 'hydrant') {
+    const c = a.paint!.color, k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); k.col = [c[0], c[1], c[2]]; k.grime = 1;
+    k.lathe('paint', [0, 0, 0], [0, 1, 0], [[0.16, 0], [0.12, 0.08], [0.115, 0.52], [0.145, 0.56], [0.1, 0.72], [0.03, 0.79]], 6, [false, true]);
+    k.box('paint', -0.2, 0.2, 0.36, 0.48, -0.055, 0.055, ['back']); return k.finish();
+  }
+  const parts = (Object.entries(a) as [MatKey, NonNullable<KitArrays[MatKey]>][]).filter(([k]) => k !== 'globe' || type !== 'callbox'), out: KitArrays = type === 'callbox' && a.globe ? { globe: a.globe } : {};
+  const nv = parts.reduce((n, [, q]) => n + q.position.length / 3, 0), ni = parts.reduce((n, [, q]) => n + q.index.length, 0);
+  const m = { position: new Float32Array(nv * 3), normal: new Float32Array(nv * 3), uv: new Float32Array(nv * 2), color: new Float32Array(nv * 3), index: new Uint32Array(ni) }; let v = 0, i = 0;
+  for (const [key, q] of parts) {
+    m.position.set(q.position, v * 3); m.normal.set(q.normal, v * 3); m.uv.set(q.uv, v * 2); const t = FAR_TONE[key], n = q.position.length / 3;
+    if (t) for (let k = 0; k < n; k++) m.color.set(t, (v + k) * 3); else m.color.set(q.color, v * 3);
+    for (let k = 0; k < q.index.length; k++) m.index[i + k] = q.index[k] + v; v += n; i += q.index.length;
+  }
+  out.paint = m as NonNullable<KitArrays[MatKey]>; return out;
+}
+
 /** What StreetFurniture needs from ExteriorHeroes to dress exteriors' prop kits (exteriors request 7). */
 export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<THREE.Material>; materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> }
 /** One instanced draw: a kit's material slice for (type, lod, seed). `pts` is the type's item list; an instance draws
@@ -142,14 +164,16 @@ export class StreetFurniture {
     SLICE_SUBWAYS.forEach(([x, z, yaw]) => this.data.items.push(['subway', x, z, yaw]));
     const byType = new Map<string, [number, number, number, number][]>();
     this.data.items.forEach(([type, x, z, yaw], i) => { if (PROP_BUILDERS[type]) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]); });
+    // beyond KIT_MID / KIT_NEAR: one folded draw a type, one look for all seeds, no shadow (a hydrant's is a few texels there)
+    const far = (lod: number) => lod === 2 && base < 2, seedsAt = (type: string, lod: number) => (far(lod) ? [0] : SEEDS[type] ?? [0]);
     let tris = 0;
     for (const [type, pts] of byType) {
       const draws: KitDraw[] = [];
       try {
-        for (const lod of lods) for (const seed of SEEDS[type] ?? [0]) {
+        for (const lod of lods) for (const seed of seedsAt(type, lod)) {
           const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1);
           PROP_BUILDERS[type](k, lod as 0 | 1 | 2, seed);
-          for (const [key, a] of Object.entries(k.finish()) as [MatKey, NonNullable<ReturnType<Kit['finish']>[MatKey]>][]) {
+          for (const [key, a] of Object.entries(far(lod) && type !== 'subway' ? foldFar(type, k.finish()) : k.finish()) as [MatKey, NonNullable<ReturnType<Kit['finish']>[MatKey]>][]) {
             const g = new THREE.BufferGeometry();
             g.setAttribute('position', new THREE.BufferAttribute(a.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
             g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
@@ -159,7 +183,7 @@ export class StreetFurniture {
             if (type === 'callbox' && key === 'globe') { flash = new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1); flash.setUsage(THREE.DynamicDrawUsage); mat = await mats.materialWith(key, instancedBufferAttribute(flash)); }
             else mat = await mats.material(key);
             const mesh = new THREE.InstancedMesh(g, mat, n); mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
-            mesh.castShadow = !mat.transparent && !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
+            mesh.castShadow = !(far(lod) && type !== 'subway') && !mat.transparent && !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
             mesh.name = `${type}.${lod}.${seed}.${key}`;
             if (lod === base && seed === (SEEDS[type]?.[0] ?? 0)) tris += a.index.length / 3;
             draws.push({ type, lod, seed, mesh, flash });
@@ -168,7 +192,8 @@ export class StreetFurniture {
       } catch (e) { console.warn(`[furniture] kit ${type}`, e); for (const d of draws) d.mesh.geometry.dispose(); continue; }
       const old = this.meshes.get(type); if (old) { old.mesh.removeFromParent(); old.mesh.geometry.dispose(); this.meshes.delete(type); }
       // one shadow caster per (LOD, seed) in place of one per material (render/shadowCaster); it shares the draws' matrices
-      for (const lod of lods) for (const seed of SEEDS[type] ?? [0]) {
+      for (const lod of lods) for (const seed of seedsAt(type, lod)) {
+        if (far(lod) && type !== 'subway') continue;
         const set = draws.filter((d) => d.lod === lod && d.seed === seed); if (!set.length) continue;
         set[0].casters = mergeCasters(set.map((d) => d.mesh), (g, m) => {
           const c = new THREE.InstancedMesh(g, m, pts.length); c.instanceMatrix = set[0].mesh.instanceMatrix;
@@ -321,7 +346,7 @@ export class StreetFurniture {
         if (this.broken.has(i)) continue;
         const dx = x - cam.x, dz = z - cam.z;
         if (Math.abs(dx) > R || Math.abs(dz) > R) continue;
-        if (seedOf(d.type, i) !== d.seed) continue;
+        if (!(d.lod === 2 && !only) && seedOf(d.type, i) !== d.seed) continue;
         const d2 = dx * dx + dz * dz; // the band this instance is in, as a kit LOD
         if (!only && (d2 < KIT_NEAR * KIT_NEAR ? base : base === 0 && d2 < KIT_MID * KIT_MID ? 1 : 2) !== d.lod) continue;
         this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, heightAt(x, z) + CURB_HEIGHT, z); this.m.compose(this.p, this.q, this.one); mesh.setMatrixAt(n, this.m);

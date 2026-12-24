@@ -31,7 +31,7 @@ try {
     const [view, time = '12:30', weather = 'clear'] = st.split('@'), name = `${view}_${time.replace(':', '')}_${weather}`;
     if (i) { await p.evaluate(`{ const T = window.__T74; T.setTime('${time}'); T.worldClock.weather = '${weather}'; T.setCamera(${poseOf(view)}) }`); await settle(); }
     await p.evaluate(`{ const w = window.__T74.weather; if (w) { w.pinRain = ${weather === 'rain' ? 0.6 : 0}; w.pinWet = ${weather === 'rain' ? 1 : 0}; } }`);
-    await frames(i ? 40 : 6); await settle();
+    await frames(!i ? 6 : states[i - 1].split('@').slice(1).join() === st.split('@').slice(1).join() ? 12 : 40); await settle();
     await p.setViewportSize({ width: W, height: H }); await p.waitForFunction('window.__T74.renderer.domElement.width > 192'); await frames(3); await settle(); await frames(2);
     const info = await p.evaluate(async () => {
       const T = (window as any).__T74, R = T.renderer, B = R.backend, names: Record<string, number> = {}, d = B.draw;
