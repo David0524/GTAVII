@@ -1,0 +1,37 @@
+/** Ground lab: the real chunks, ground material and street map under one sun and a plain sky, a few seconds a look.
+ *  Not a game picture: for tuning only. Driven by lab-shot.ts through window.lab. */
+import * as THREE from 'three/webgpu';
+import { readChunk } from '../../src/shared/chunkFormat';
+import { buildChunk, type MeshArrays } from '../../src/world/meshBuilder';
+import { loadTerrain, heightAt } from '../../src/shared/terrain';
+import { createGroundMaterial } from '../../src/render/GroundMaterial';
+import { WetMap, wetU } from '../../src/render/wetness';
+const q = new URLSearchParams(location.search), get = async (u: string) => (await fetch(`/data/${u}`));
+const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: q.get('gpu') !== '1' }); await renderer.init();
+renderer.setSize(+(q.get('w') ?? 960), +(q.get('h') ?? 540)); document.body.append(renderer.domElement);
+renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.0; renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0.35, 0.45, 0.6);
+const sun = new THREE.DirectionalLight(0xfff2e0, 5.2), sky = new THREE.HemisphereLight(0xbfd0e8, 0x6b6258, 1.5); scene.add(sun, sun.target, sky);
+await loadTerrain('/data/terrain.bin');
+const world = await (await get('world.json')).json(), streets = await (await get('streets.json')).json(), S = world.chunkSize;
+const ground = createGroundMaterial(), wall = new THREE.MeshStandardMaterial({ color: 0x8a7f72, roughness: 0.9 }), wet = new WetMap(streets);
+await ground.detail.load(renderer as never, 'high');
+const have = new Set<string>(), geo = (m: MeshArrays) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); if (m.facade) g.setAttribute('facade', new THREE.BufferAttribute(m.facade, 4)); g.setIndex(new THREE.BufferAttribute(m.index, 1)); return g; };
+export const extra: ((x: number, z: number, scene: THREE.Scene, sources: { data: ReturnType<typeof readChunk>; ox: number; oz: number; key: string }[]) => Promise<void> | void)[] = [];
+const fresh: { data: ReturnType<typeof readChunk>; ox: number; oz: number; key: string }[] = [];
+async function around(x: number, z: number, r = 130) {
+  for (const c of world.chunks) { const ox = (c.i + 0.5) * S, oz = (c.j + 0.5) * S; if (have.has(c.key) || Math.abs(x - ox) > S / 2 + r || Math.abs(z - oz) > S / 2 + r) continue; have.add(c.key);
+    const data = readChunk(await (await get(`chunks/${c.key}.bin`)).arrayBuffer()), m = buildChunk(data, S, (a, b) => heightAt(ox + a, oz + b), ox, { oz });
+    const g = new THREE.Mesh(geo(m.ground), ground), b = new THREE.Mesh(geo(m.buildings), wall); for (const o of [g, b]) { o.position.set(ox, 0, oz); o.receiveShadow = o.castShadow = true; scene.add(o); } fresh.push({ data, ox, oz, key: c.key }); }
+}
+const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 2000);
+(window as unknown as { lab: unknown }).lab = {
+  async look(at: number[], to: number[], o: { sun?: number[]; k?: number; wet?: number; shade?: boolean; fov?: number } = {}) {
+    await around(at[0], at[2]); for (const f of extra) await f(at[0], at[2], scene, fresh.splice(0));
+    wet.update(at[0], at[2], true); wetU.wet.value = o.wet ?? 0;
+    const d = new THREE.Vector3(...((o.sun ?? [0.5, 0.75, 0.45]) as [number, number, number])).normalize(); sun.position.set(at[0], 0, at[2]).addScaledVector(d, 300); sun.target.position.set(at[0], 0, at[2]); sun.intensity = 5.2 * (o.k ?? 1);
+    sun.castShadow = !!o.shade; const s = sun.shadow.camera; s.left = s.bottom = -90; s.right = s.top = 90; s.far = 700; sun.shadow.mapSize.set(2048, 2048); s.updateProjectionMatrix();
+    cam.fov = o.fov ?? 60; cam.updateProjectionMatrix(); cam.position.set(at[0], at[1] + heightAt(at[0], at[2]), at[2]); cam.lookAt(to[0], to[1] + heightAt(to[0], to[2]), to[2]);
+    renderer.render(scene, cam); await new Promise((r) => requestAnimationFrame(r)); renderer.render(scene, cam); return renderer.info.render.triangles;
+  },
+};
