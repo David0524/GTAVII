@@ -5,6 +5,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 
 | # | What a player meets | Seen | Owner | State |
 |---|---|---|---|---|
+| B25 | **The help cards eat the player's keys.** E at the Corwin's elevator does nothing, so Mission 2 stops in the lobby; crouch is dead, reload and cover by the code | set 7 with integration: elevator 0 rides in 5 presses, crouch 0/1 | UI, gameplay | patched `5a5da97fa`, seen fixed (elevator 2/2, crouch 1/1) |
 | B00 | **Quit during Mission 1, press Continue, and the story is over.** No objective, no Mayhew, no marker; nothing brings it back | 2/2: engine `654e2fa9` + UI patches, and integration `639c6cc7` | engine + gameplay | patched; the broken save itself was opened in the patched build and the mission came back |
 | B17 | **On keyboard, mouse or pad nobody can ever hold a gun**, and no bandage can be used on any device. The wheel shows the gun as "Drawn"; he keeps bare hands | gun 2/2; bandage: Pockets has no button for it | engine, UI, gameplay | patched `e52cb57a`; shots fired in play on keyboard and mouse (WebGL2 and WebGPU) and on a simulated pad (WebGL2); gauze used |
 | B21 | **Die far from a hospital and you wake inside the sidewalk, sometimes for good.** The view is from under the street; he is falling on the spot, and W and Space do nothing. Only a reload gets him out | unpatched: sank 4/5 wakes after dying at the Corwin, 860 m away; stuck for good 2/5 | engine | patched `98796cbf`; seen fixed 3/3, he walks off |
@@ -18,11 +19,11 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B15 | On a second visit to a shop, Enter walks you out: the focus stays on Leave from last time while the first item looks chosen. With the mouse buying works | 2/2 repeat visits | UI | patched `2f2ed1fc`, not yet seen fixed (first retest spoiled by the mouse resting on Leave) |
 | B16 | **A quick tap of Tab, the weapon wheel, opens the map**, and after a longer hold the mouse no longer turns the view until you click | short taps 2/2, long hold: map 0/1, mouse left free 1/1 | UI, engine (input) | patched `833418cf`, seen fixed: 5 taps from 0.15 to 1.2 s, never the map, the mouse still turns the view |
 | B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
-| B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | open |
+| B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | weather `5b12e1c91` plays the real summer of 1974; not yet seen in play |
 | B22 | **The camera leaves the room he is in, and stands inside newsstands.** Shop windows and the 77 sidewalk newsstands had no colliders; he could walk through a newsstand too | same spot in an office lobby: outside in 6/6 looks; rays through both Flatiron newsstands hit nothing | engine (camera), interiors | patched, one commit on integration + set 5; lobby 0/6, candy store 0/6, newsstand 0/24 and solid from four sides |
-| B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | open |
+| B23 | **The cigar store by the start cannot be entered.** The door opens, then he stops on the threshold: the building's own wall mesh stands about 0.6 m behind the door | newest integration `ced196e9` + set 5: 3 visits, 0 got in; the other 8 street doors loaded there are clear. The older build let him in | exteriors, interiors | fixed by interiors `df272c33e`, seen: he walks in, the camera with him (1/1) |
 | B24 | **Muggers do not fight.** "Break up the mugging": both back away at his walking pace; when he runs and hits one, that man flees and gives up, the other drifts 90 m off still switching between charge and retreat, and the job never ends | 1 encounter, 200 s, no blow thrown at him (health 69 all through); 3 frames a second here, so try it on a real machine | gameplay | open, new with set 5's fights |
-| B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again. On `0399aa33` (integration + set 5) hailing works: prompt at the curb, the cab stops beside him, a list of places with fares and a map, he arrives and pays (1/1). The phoned cab and the subway are not tried there |
+| B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again. On `0399aa33` (integration + set 5) hailing works: prompt at the curb, the cab stops beside him, a list of places with fares and a map, he arrives and pays (1/1). On `a296b44a5` (set 7, sim `4917aca63`): the phoned cab comes, called at 2:27, close by at 2:40; it stood 6 m off until he stepped out of the road, then "Your cab is at the curb", 8 m away with no marker (1/1). The subway from 42nd to 34th works (1/1) |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
 | B02 | An Xbox pad gets PlayStation symbols (✕ ○ OPTIONS, L1/R1) | 1/1 run, and certain from the code | engine (input) | patched, seen fixed |
 | B03 | M does not close the map, I does not close Pockets, and neither goes to the other; only Esc gets out | M 3/3, I 2/2 | UI | patched, seen fixed 5/5 presses |
@@ -30,6 +31,24 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B05 | At 960x540 the direction box over the minimap covers the start of the subtitle: "ayhew: Walk with me" | 3/3 pictures with both up | UI | open |
 | B06 | Settings that do nothing are offered with "Takes effect in a later update" (Sprint, Aim, Hold delay, Tap assist…) | 2/2 | UI | open; hide them until they work |
 | B07 | Settings from the title shows $40.00, a street, a clock and "Esc Resume" before any game exists | 4/4 | UI | open, small |
+
+## Fights in numbers (oversight's rule: a passive player against two men lasts 10 to 12 s, one attacker at a time, a clear wind-up)
+| Fight | Build | First hit | Passive player lasts | Clean hits a man takes |
+|---|---|---|---|---|
+| Mission 2, two movers, 11th floor | `a296b44a5` | about 2.5 s after the picture is back; wind-up 0.5 to 0.9 s | 4.4 s after the first hit, three hits (20, 14, 26), but he began with 60 health; not yet measured with 100 | 3 each (19 to 26 a hit); one gave up, one ran; won with 60 of 100 left. One attacker at a time: yes |
+| Mission 1, the stick-up man | `0399aa33` | never in 2.5 minutes | no limit | 1 |
+| "Break up the mugging", two men | `0399aa33` | never in 200 s | no limit | 1 hit, then he fled |
+
+## What made me smile (do not break these)
+- Teddy after losing to the movers: "Eleven floors down. One of us is taking the long way."
+- Walter Hollis: "My furniture is a chair and a radio. I'm keeping both."
+- His mother on the desk phone at two in the morning: "Short lady, worries a lot, fed you for thirty years?" and "Lonely men don't buy cigars for the whole counter."
+- Mr. Lefkowitz to the police: "Yes, the Corwin. The night man hit him. Hit him good." And Mrs. Pruitt after: "In his slippers. He's proud of himself."
+- The radio car "stuck behind a bus on Broadway".
+- The elevator card: "It gets there. Don't rush it." The map card: "The street signs are honest. Mostly." The cab: "It won't wait all night."
+- A bar on 22nd Street: "I asked for rye. This is a rumor of rye."
+- The next train at four in the morning is 19 minutes off, and the arrival is a white station sign in the dark.
+- Two people cower and a third runs for the payphone when he hits someone.
 
 ## Seen working in play on `0399aa33` (integration `ced196e9` + set 5 + camera patch)
 Mission 1 from the film to the end card (with one Continue in the middle, which brought back place, health, goal and Mayhew); Mayhew's talk on the way; the offer scene at 31st St with its choice; the hold-up; Lefkowitz's call and the radio; "Lose the police first"; the last talk with its own camera; the card for the next day; a hailed cab to 42nd St. `img/P_second_hour_good.jpg`
@@ -41,7 +60,7 @@ Mission 1 from the film to the end card (with one Continue in the middle, which 
 - A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
 - Running into people on foot goes out on the radio as "a reckless driver", with the player's description. Gameplay.
 - The cigar store in the Flatiron has a clerk and a counter but nothing to buy; the nearest of the 21 working shops is about 730 m from the start. Interiors, gameplay.
-- A save made at the wheel comes back on foot in the middle of the road, the car gone (1 try; money, health, place and time right). Engine, gameplay.
+- A save made at the wheel comes back on foot in the middle of the road, the car gone (2 tries on 2 builds, the last on `a296b44a5`; money, health, place and time right). Engine, gameplay.
 - "Go in" at a street-point shop is a menu read while standing in the traffic; there is no room to walk into. Interiors.
 - Buying a second meal at full health for the moment takes the money and heals nothing. Gameplay.
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
@@ -68,6 +87,11 @@ Mission 1 from the film to the end card (with one Continue in the middle, which 
 - Mr. Lefkowitz reports the Corwin lobby to the police; radio cars search for about 45 clock minutes and nobody comes into the lobby, where Teddy stands the whole time. 1 try. Gameplay, sim.
 - Cab list: "Hotel Pennsylvania (ballroom, lobby)" and "Mercy's, Herald Square (department store: lunch counter, fur salon)" still carry the writers' notes. UI, narrative.
 - Opening film on `0399aa33`: no longer in the tree, faces are in the picture, the newsstand shot is good; in the medal close-up his hand hovers beside the medal. 1 run. UI, characters.
+- Walking 110 m the wrong way in Mission 1, and hitting two strangers beside him: Mayhew says nothing. The route hint also disappears down there. 1 try. Gameplay, narrative.
+- The candy store and the cigar store by the start are open and staffed and sell nothing; the nearest shop that sells is 725 m away. Gameplay, interiors.
+- At 960x540 "Hang up" slides off the bottom of the phone list once a call is open. The dispatcher reads "Late" and comes anyway. UI.
+- The health note reads "ARM_R · WOUND". UI.
+- At 42nd and Eighth the "Subway, 35¢" prompt is in front of a grocer's window; no stairs to be seen there. Exteriors, gameplay.
 - Gauze used at full health is gone for nothing. Gameplay.
 
 ## Says it, does it
