@@ -25,7 +25,7 @@ ROWS = """
 3 o5 | W 34th St & 6th Ave | luis_navarro: at the curb by the driver's window, stand
 3 o6c | W 41st St & 8th Ave | npc.fare_runner: against the wall where he was caught, crouch
 3 o8 | loc.penn_hack_stand | delroy_tate: at his cab's hood, stand
-4 o1 | interior.feld_loft | sam_feld: slot:sam_feld, stand; carmen_arce: slot:carmen_machine, sit; dwayne_little: slot:dwayne_freight, stand
+4 o1 | interior.feld_loft | sam_feld: slot:sam_feld, stand; carmen_arce: slot:carmen_machine, sit; dwayne_little: slot:presser, stand
 4 o5 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand, faces hector_villalba; hector_villalba: on the sidewalk in front of him, stand, faces jung_ho_baek; dwayne_little: beside the player, stand, faces hector_villalba
 4 o5c | loc.baek_wholesale | jung_ho_baek: on the pavement by his door among spilled wigs, crouch; dwayne_little: beside the player, stand, faces jung_ho_baek
 4 o7 | W 37th St & 7th Ave | augie_lomax: on the corner, stand
@@ -89,7 +89,7 @@ ROWS = """
 18 o7b | loc.varelas_loft | nick_varelas: by the green sedan with an envelope, stand, faces char.dennis_wurtz; dennis_wurtz: at the curb by his green sedan, stand, faces char.nick_varelas
 18 o10 | interior.varelas_vault | yiannis_doukas: slot:vault_racks, stand; eleni_varelas: slot:vault_door, stand
 19 o1 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; inez_rivera: slot:resident_lobby, sit; manny_soto: slot:staff_desk_clerk, stand
-19 o3 | interior.corwin_basement | gus_wilkie: slot:gus, stand
+19 o3 | interior.corwin_basement | gus_wilkie: beside the main panel, stand
 19 o5 | interior.corwin_floor11 | odessa_pruitt: behind the player at the door of 1112, stand, faces the room
 19 o7 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; carmen_arce: by the desk with a covered dish, stand; mei_lin_chow: beside carmen_arce, stand; vic_prentiss: inside the street door with flowers, stand, faces odessa_pruitt
 18 o10b | loc.varelas_loft | delphine_moore: by the dock door with her bag, lean
@@ -104,7 +104,7 @@ ROWS = """
 21 o5 | interior.iron_gate | howard_lisle: slot:nick_guest, sit
 21 o8 | interior.lisle_office | -
 21 o8b | interior.lisle_office | -
-21 o10 | interior.corwin_lobby | bernard_ostrow: slot:resident_tenant, sit; odessa_pruitt: slot:resident_lobby, sit
+21 o10 | interior.corwin_lobby | bernard_ostrow: slot:resident_lobby, sit; odessa_pruitt: slot:resident_lobby, sit
 22 o1 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit, faces the radio; bernard_ostrow: by the desk, stand, faces the radio; manny_soto: slot:staff_desk_clerk, stand, faces the radio; npc.radio_crowd: around the desk, stand, faces the radio
 22 o3 | interior.shamrock_rail | carl_mayhew: at the bar, stand
 22 o6 | W 42nd St & 7th Ave | rita_haines: beside the player, stand; tina_mercado: at a payphone 10 m off, stand, faces the phone
@@ -113,7 +113,7 @@ ROWS = """
 23 o2 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
 23 o4 | interior.herald_sq_station | npc.token_clerk: slot:token_clerk, sit; jimmy_brannock: on the landing of the street stairs, stand
 23 o10 | interior.hanyang_house | mi_sook_baek: at the steel cabinet in the back room, stand
-23 o12 | interior.arden_lobby | tina_mercado: slot:public_bar, sit
+23 o12 | interior.arden_lobby | tina_mercado: at the end of the bar, sit
 24 o0 | loc.varelas_loft | eleni_varelas: by the street door with a message slip, stand
 24 o2 | interior.gc_whispering_gallery | ruth_calloway: slot:whisper_b, stand, faces the tile
 24 o4 | interior.carriers_garage | augie_lomax: slot:dispatcher, stand
@@ -128,7 +128,7 @@ ROWS = """
 27 o3 | interior.varelas_office | dennis_wurtz: slot:cutter, stand
 27 o4 | loc.varelas_loft | jimmy_brannock: on the loading dock, lean
 27 o7 | loc.penn_station_lockers | -
-27 o10 | interior.arden_lobby | tina_mercado: slot:public_bar, stand
+27 o10 | interior.arden_lobby | tina_mercado: at the bar, stand
 28 o1 | interior.corwin_lobby | odessa_pruitt: by the door in her church hat, stand; carmen_arce: inside the street door, stand; bernard_ostrow: by the desk with a paper, stand
 28 o4 | W 34th St & 7th Ave | carmen_arce: at the front of the banner, stand; mei_lin_chow: beside carmen_arce, stand
 28 o7 | loc.herald_sq_store | odessa_pruitt: at the center of the crowd, stand; npc.marcher: around her, stand

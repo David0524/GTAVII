@@ -266,7 +266,7 @@
         },
         {
           "who": "char.dwayne_little",
-          "slot": "dwayne_freight",
+          "slot": "presser",
           "pose": "stand",
           "faces": "player"
         }
@@ -1531,7 +1531,7 @@
       "people": [
         {
           "who": "char.gus_wilkie",
-          "slot": "gus",
+          "spot": "beside the main panel",
           "pose": "stand",
           "faces": "player"
         }
@@ -1788,7 +1788,7 @@
       "people": [
         {
           "who": "char.bernard_ostrow",
-          "slot": "resident_tenant",
+          "slot": "resident_lobby",
           "pose": "sit",
           "faces": "player"
         },
@@ -1993,7 +1993,7 @@
       "people": [
         {
           "who": "char.tina_mercado",
-          "slot": "public_bar",
+          "spot": "at the end of the bar",
           "pose": "sit",
           "faces": "player"
         }
@@ -2285,7 +2285,7 @@
       "people": [
         {
           "who": "char.tina_mercado",
-          "slot": "public_bar",
+          "spot": "at the bar",
           "pose": "stand",
           "faces": "player"
         }
