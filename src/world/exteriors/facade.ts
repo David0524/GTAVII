@@ -684,7 +684,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   {
     const F = spec.faces, n = F.length, cornerLen = (f: FaceSpec) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
     for (let i = 0; i < n; i++) {
-      if (F[i].kind !== 'corner' || F[(i - 1 + n) % n].kind === 'corner') continue;
+      if (F[i].kind !== 'corner' || (F[(i - 1 + n) % n].kind === 'corner' && !(i === 0 && F.every((f) => f.kind === 'corner')))) continue; // (a part that is all round corner starts at its first segment)
       const run: FaceSpec[] = []; for (let j = i; F[j % n].kind === 'corner' && run.length < n; j++) run.push(F[j % n]);
       const len = run.reduce((t, f) => t + cornerLen(f), 0); let off = 0;
       for (const f of run) { runOf.set(f, { off, len }); off += cornerLen(f); }

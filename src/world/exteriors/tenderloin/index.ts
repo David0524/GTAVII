@@ -8,6 +8,7 @@ import { TENDERLOIN_FRONTS } from './fronts';
 import type { RowFront } from '../rowFronts';
 import { GRAND, GRAND_GROUPS } from './grand';
 import { TENDERLOIN_ROWS } from './rows';
+import { WALK, WALK_GROUPS } from './walk';
 import { signPart, type WallSign } from './signs';
 import { TOWER1250, TOWER1250_GROUPS } from './tower1250';
 
@@ -28,9 +29,9 @@ const SIGNS: Record<string, { gameId: number; list: WallSign[] }> = {
   t_bwaye_30: { gameId: 2140, list: [{ a: [-221.05, -626.84], b: [-209.63, -597.05], s: 15.5, y: 8.4, w: 19, h: 1.1, lines: ['MADIGAN DOLLS WHOLESALE'], style: 'board', ground: [0.05, 0.075, 0.13], ink: [0.58, 0.55, 0.47] }] },
 };
 /** built so far, by run; the rest stays engine's shell until its board is judged */
-const READY = /^t_(w31._b6.?|bway._3[01]|sixthe_3[01])$/;
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND].map((s) => [s.id, s]));
-export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS };
+const READY = /^t_(w31._b6.?|bway._(2[789]|3[01])[ab]?|w2[89]._b6[a-d]?|w27n_b6.?|w30[ns]_b6.?|sixthe_3[01])$/;
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([...CORWIN, ...TOWER1250, ...GRAND, ...WALK].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...CORWIN_GROUPS, ...TOWER1250_GROUPS, ...GRAND_GROUPS, ...WALK_GROUPS };
 const whole = new Map<number, BuildingSpec>();
 for (const [run, list] of Object.entries(TENDERLOIN_ROWS)) {
   if (!READY.test(run)) continue; let prev: RowPrev | undefined; const ids: string[] = [];

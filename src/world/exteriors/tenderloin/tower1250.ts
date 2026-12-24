@@ -7,16 +7,14 @@
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { earclip } from '../mass';
+import { roofOf, type P2 } from './roofs';
 
-type P2 = [number, number];
 export const BASE_H = 43, TOWER_H = 141;
 /** the lot, walls facing out; the notch at the 32nd St corner is where the slab reaches the ground */
 const LOT: P2[] = [[-205.37, -730.56], [-224.48, -730.65], [-245.88, -721.82], [-248.42, -720.77], [-245.66, -714.08], [-246.63, -713.68], [-250.4, -712.12], [-238.28, -680.63], [-202.89, -680.42], [-202.8, -716.96], [-205.4, -716.97]];
 const SLAB: P2[] = [[-222.3, -731.5], [-248.8, -721.1], [-232.8, -680.4], [-206.2, -690.8]];
 const SEAT = LOT, BOX: BuildingSpec['bbox'] = [-250.4, -202.8, -730.65, -680.42];
 const TINT: BuildingSpec['tint'] = { paint: [0.075, 0.075, 0.08], limestone_smooth: [0.66, 0.66, 0.67], shopfront: [0.42, 0.36, 0.42], brick_paint: [0.8, 0.72, 0.95] };
-function roofOf(k: Kit, r: P2[], y: number) { k.grime = 0.8; for (const t of earclip(r)) { const q = t.map((i) => [r[i][0], y, r[i][1]] as [number, number, number]), up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; k.worldPoly('roof', up ? q : [q[0], q[2], q[1]], [0, 1, 0]); } }
 const none = { floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[] };
 const street = (a: P2, b: P2, o: Partial<FaceSpec> = {}): FaceSpec => ({ a, b, kind: 'street', bay: 3.2, margin: 0.4, shopBay: 5.2, hipA: true, hipB: true, ...o });
 const FOOT_H = 8.6, WHITE: [number, number, number] = [0.4, 0.4, 0.385], DARK: MatKey = 'paint';

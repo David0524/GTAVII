@@ -7,10 +7,9 @@
  */
 import type { BuildingSpec, FaceSpec, FacadeTools, FloorSpec } from '../facade';
 import type { Kit, MatKey } from '../kit';
-import { earclip } from '../mass';
+import { roofOf, tower, type P2 } from './roofs';
 import { drawSign, line } from './signs';
 
-type P2 = [number, number];
 const E1: P2 = [-195.24, -656.61], N0: P2 = [-230.42, -656.41], W0: P2 = [-231.31, -655.2], W1: P2 = [-220.32, -626.84], S1: P2 = [-206.87, -626.92], S2: P2 = [-206.89, -629.15], S3: P2 = [-195.17, -629.21];
 const RING: P2[] = [W0, W1, S1, S2, S3, E1, N0], SEAT = RING, BOX: BuildingSpec['bbox'] = [-231.31, -179.9, -657.41, -626.84];
 const MARBLE: MatKey = 'limestone_smooth', F = [4.9, 3.95, 3.85, 3.7, 3.6, 3.5], WALL_H = F.reduce((a, b) => a + b, 0), CORN = 1.25, MANS = 5.6, INSET = 1.5, TOP = WALL_H + CORN + MANS;
@@ -43,17 +42,8 @@ function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
     const q = t.frameFor(a, b, oy); k.f = q.fr; k.resetState();
     for (const s0 of at) { const s = Math.min(q.L - 0.36, s0); if (lod === 2) { k.grime = 0.8; k.wall(MARBLE, s - 0.3, s + 0.3, F[0], WALL_H, 0.02); continue; } for (let y = F[0]; y < WALL_H - 0.2; y += 0.62) { k.grime = 0.84; k.box(MARBLE, s - 0.34, s + 0.34, y, y + 0.56, 0, 0.09, ['back', 'top']); } }
   }
-  // the towers: a straight-sided one on the corner, a bowed one over the middle of the Broadway front, each a steep slate frustum with a hooded dormer
-  const tower = (a: P2, b: P2, s0: number, s1: number, h: number) => {
-    const q = t.frameFor(a, b, oy), y0 = WALL_H + CORN, y1 = y0 + h, i = 1.15; k.f = q.fr; k.resetState(); k.grime = 0.9;
-    k.strip('slate', [[s0, y0, 0.12], [s1, y0, 0.12]], [[s0 + i, y1, -i], [s1 - i, y1, -i]]); k.strip('slate', [[s0, y0, -4.4], [s0, y0, 0.12]], [[s0 + i, y1, -4.4 + i], [s0 + i, y1, -i]]); k.strip('slate', [[s1, y0, 0.12], [s1, y0, -4.4]], [[s1 - i, y1, -i], [s1 - i, y1, -4.4 + i]]);
-    k.strip('slate', [[s1, y0, -4.4], [s0, y0, -4.4]], [[s1 - i, y1, -4.4 + i], [s0 + i, y1, -4.4 + i]]);
-    k.grime = 0.8; k.box('roof', s0 + i - 0.2, s1 - i + 0.2, y1 - 0.1, y1 + 0.45, -4.4 + i - 0.2, -i + 0.2, []);
-    if (lod === 2) return; const m = (s0 + s1) / 2, dy = y0 + 0.5; // the dormer: a dark hood on posts over one tall window
-    k.grime = 0.8; k.box('paint', m - 0.85, m + 0.85, dy, dy + 3.1, -1.6, 0.2, ['back', 'bottom']); k.box('paint', m - 1.05, m + 1.05, dy + 3.1, dy + 3.4, -1.7, 0.42, ['back'], 0.9, 0.4);
-    k.rgb = t.glassRGB(false, 0.4, 0.5, 1.2, 2.3); k.uvMap = (s, v) => [s - m, v - dy - 0.4]; k.wall('glass', m - 0.5, m + 0.5, dy + 0.4, dy + 2.7, 0.212); k.rgb = null; k.uvMap = null;
-  };
-  tower(W0, W1, 0.1, 5.2, MANS + 2.4); tower(W0, W1, 11.9, 18.6, MANS + 1.6); tower(E1, N0, 11.2, 23.9, MANS + 1.0);
+  // the towers: one on the corner, one over the middle of each front
+  const yT = WALL_H + CORN; tower(k, oy, lod, t, W0, W1, 0.1, 5.2, yT, MANS + 2.4); tower(k, oy, lod, t, W0, W1, 11.9, 18.6, yT, MANS + 1.6); tower(k, oy, lod, t, E1, N0, 11.2, 23.9, yT, MANS + 1.0);
   // THE GRAND, a painted sheet-metal blade on each front, and an importer's big flat letters over the corner shop
   for (const [a, b, s] of [[W0, W1, 11.5], [E1, N0, 23.4]] as [P2, P2, number][]) {
     const q = t.frameFor(a, b, oy), y0 = 8.2, y1 = 19.4, d0 = 0.5, d1 = 1.75, f = q.fr; k.f = f; k.resetState(); k.col = [0.3, 0.035, 0.03]; k.box('roofkit', s - 0.12, s + 0.12, y0, y1, d0, d1, ['left', 'right'], 0.95, 0.8);
@@ -63,7 +53,7 @@ function extras(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) {
   const NAVY: [number, number, number] = [0.03, 0.04, 0.1], BONE: [number, number, number] = [0.52, 0.5, 0.42];
   drawSign(k, oy, lod, t, { a: E1, b: N0, s: 27.5, y: 4.42, w: 5.6, h: 0.98, lines: ['TRANSIENT · WEEKLY'], style: 'board', ground: NAVY, ink: BONE });
   drawSign(k, oy, lod, t, { a: W0, b: W1, s: 3.6, y: 4.42, w: 6.4, h: 1.0, lines: ['IMPORTERS'], style: 'board', ground: BONE, ink: [0.26, 0.03, 0.025] });
-  k.resetState(); k.grime = 0.8; for (const tr of earclip(RING)) { const q = tr.map((i) => [RING[i][0], oy + TOP - 0.4, RING[i][1]] as [number, number, number]), up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; void up; k.worldPoly('roof', (up ? q : [q[0], q[2], q[1]]).map(([x, y, z]) => [-211 + (x + 211) * 0.88, y, -642 + (z + 642) * 0.88] as [number, number, number]), [0, 1, 0]); }
+  k.resetState(); roofOf(k, RING.map(([x, z]) => [-211 + (x + 211) * 0.88, -642 + (z + 642) * 0.88]), oy + TOP - 0.4);
 }
 const none = { floors: [{ kind: 'single', h: 0.1 }] as FloorSpec[], cornice: { h: 0, proj: 0 }, reveal: 0, faces: [] as FaceSpec[] };
 const parts: BuildingSpec = { ...none, id: 'tl_grand_top', name: 'Old Grand Hotel, towers', address: '1232 Broadway', gameId: 3743, bbox: BOX, seat: SEAT, roofH: TOP, tint: TINT, build: extras };

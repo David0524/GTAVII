@@ -10,9 +10,9 @@ const set = (t: string) => t.replace(/·/g, '-').replace(/,/g, '');
 export function line(k: Kit, text: string, s: number, y: number, d: number, h: number, max: number, pen: number) {
   const T = set(text), w = strokeWidth(T, h), q = Math.min(1, max / w); strokes(T, h, h * pen, (c) => k.poly('roofkit', c.map(([u, v]) => [s + (u - w / 2) * q, y + v, d] as V3), [0, 0, 1]));
 }
-export interface WallSign { /** the wall, as a face: a to b with the street on its outer side */ a: P2; b: P2; /** the sign's box on it */ s: number; y: number; w: number; h: number; lines: string[]; style: 'wall' | 'ghost' | 'board'; ground: V3; ink: V3 }
+export interface WallSign { /** the wall, as a face: a to b with the street on its outer side */ a: P2; b: P2; /** the sign's box on it */ s: number; y: number; w: number; h: number; lines: string[]; style: 'wall' | 'ghost' | 'board'; ground: V3; ink: V3; /** how far its face stands from the wall (a board over projecting piers) */ out?: number }
 export function drawSign(k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools, g: WallSign) {
-  const { fr } = t.frameFor(g.a, g.b, oy); k.f = fr; k.resetState(); const s0 = g.s - g.w / 2, s1 = g.s + g.w / 2, board = g.style === 'board', D = board ? 0.16 : 0.03, worn = (c: V3, q: number): V3 => (g.style === 'ghost' ? [c[0] * q + 0.075, c[1] * q + 0.05, c[2] * q + 0.04] : c);
+  const { fr } = t.frameFor(g.a, g.b, oy); k.f = fr; k.resetState(); const s0 = g.s - g.w / 2, s1 = g.s + g.w / 2, board = g.style === 'board', D = g.out ?? (board ? 0.16 : 0.03), worn = (c: V3, q: number): V3 => (g.style === 'ghost' ? [c[0] * q + 0.075, c[1] * q + 0.05, c[2] * q + 0.04] : c);
   // painted ground: laid in patches that weathered unevenly, so the panel has no hard flat look
   if (board) { k.col = g.ground; k.box('roofkit', s0, s1, g.y, g.y + g.h, 0, D, ['back'], 0.95, 0.75); }
   else if (lod === 2) { k.col = worn(g.ground, 0.55); k.wall('roofkit', s0, s1, g.y, g.y + g.h, D); }

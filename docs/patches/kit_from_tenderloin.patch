@@ -1,5 +1,5 @@
 diff --git a/src/world/exteriors/facade.ts b/src/world/exteriors/facade.ts
-index 15fe1557..b7b8f80f 100644
+index 15fe1557..ab1eba46 100644
 --- a/src/world/exteriors/facade.ts
 +++ b/src/world/exteriors/facade.ts
 @@ -35,6 +35,8 @@ export interface FaceSpec {
@@ -38,6 +38,15 @@ index 15fe1557..b7b8f80f 100644
    // the painted sign first: windows keep off it
    const ad = L > 9 && H > 7 && h(2) < (w.from > 0 ? 0.6 : 0.2), aw = Math.min(L - 1.6, 13, (H - 2) * 1.9), ah = aw / 2, a0 = h(3) < 0.5 ? 0.8 : L - 0.8 - aw, ay = top - 1.1 - ah;
    if (ad) { const e = Math.floor(h(4) * 8); k.rgb = [1, 1, 1]; k.uvMap = (s, y) => [((e % 2) + (s - a0) / aw) / 2, 1 - (Math.floor(e / 2) + 1 - (y - ay) / ah) / 4]; k.wall('ghostad', a0, a0 + aw, ay, ay + ah, 0.012); k.rgb = null; k.uvMap = null; }
+@@ -682,7 +684,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
+   {
+     const F = spec.faces, n = F.length, cornerLen = (f: FaceSpec) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
+     for (let i = 0; i < n; i++) {
+-      if (F[i].kind !== 'corner' || F[(i - 1 + n) % n].kind === 'corner') continue;
++      if (F[i].kind !== 'corner' || (F[(i - 1 + n) % n].kind === 'corner' && !(i === 0 && F.every((f) => f.kind === 'corner')))) continue; // (a part that is all round corner starts at its first segment)
+       const run: FaceSpec[] = []; for (let j = i; F[j % n].kind === 'corner' && run.length < n; j++) run.push(F[j % n]);
+       const len = run.reduce((t, f) => t + cornerLen(f), 0); let off = 0;
+       for (const f of run) { runOf.set(f, { off, len }); off += cornerLen(f); }
 @@ -747,7 +749,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
        continue;
      }
