@@ -48,6 +48,9 @@ const mirror = (keys: PoseKey[]): PoseKey[] => keys.map((k) => {
 const TABLE = 1.13, TL: HandKey = { at: [0.12, TABLE, 0.36], elbow: [0.8, -0.5, -0.2], turn: 10 }, TR: HandKey = { at: [-0.13, TABLE, 0.34], elbow: [-0.8, -0.5, -0.2], turn: -10 };
 /** an old man's hands on his knees: 5 cm over the seat's height, half a metre ahead of the hips */
 const KL: HandKey = { at: [0.17, 0.95, 0.36], elbow: [0.8, -0.4, -0.3] }, KR: HandKey = { at: [-0.17, 0.95, 0.36], elbow: [-0.8, -0.4, -0.3] };
+/** on the way into the trouser pockets, in them, and the thumb on a medal under the shirt, at the breastbone */
+const PL0: HandKey = { at: [0.27, 0.98, 0.05], elbow: [0.8, -0.2, -0.6], turn: 0 }, PR0: HandKey = { at: [-0.27, 0.98, 0.05], elbow: [-0.8, -0.2, -0.6], turn: 0 }, PL: HandKey = { at: [0.225, 0.89, 0.07], elbow: [0.8, -0.2, -0.6], turn: 10 }, PR: HandKey = { at: [-0.225, 0.89, 0.07], elbow: [-0.8, -0.2, -0.6], turn: -10 };
+const MEDAL: HandKey = { at: [-0.045, 1.225, 0.2], elbow: [-0.45, -0.95, -0.15], turn: 20 };
 const stroke = (t: number, hand: 'l' | 'r' | 'both') => [{ t, type: 'stroke', data: { hand } }];
 /** Gestures for dialogue: rest, start, stroke (the event, to be put about 0.45 s before its word), hold, return. */
 const GESTURES: Choreo[] = [
@@ -71,6 +74,19 @@ const GESTURES: Choreo[] = [
   { name: 'g_arms_folded', duration: 5, loop: true, mask: 'upper', note: 'listening with the arms folded', keys: [
     { t: 0, chest: [-3, 0, 0], head: [2, 3, 0], lh: { at: [-0.11, 1.2, 0.27], elbow: [0.75, -0.7, 0.05], turn: 40 }, rh: { at: [0.12, 1.16, 0.2], elbow: [-0.75, -0.7, 0.05], turn: -20 } }, { t: 1.4, chest: [-4, 1, 0], head: [1, 5, 3], lh: { at: [-0.11, 1.206, 0.275], elbow: [0.75, -0.7, 0.05], turn: 40 }, rh: { at: [0.12, 1.166, 0.205], elbow: [-0.75, -0.7, 0.05], turn: -20 } }, { t: 2.3, head: [1, 5, 3] }, { t: 2.55, head: [8, 4, 2] }, { t: 2.85, head: [1, 4, 2] },
     { t: 3.6, chest: [-3, -1, 0], head: [2, 0, -1], lh: { at: [-0.11, 1.2, 0.27], elbow: [0.75, -0.7, 0.05], turn: 40 }, rh: { at: [0.12, 1.16, 0.2], elbow: [-0.75, -0.7, 0.05], turn: -20 } }] },
+  /*
+   * Teddy at the Flatiron's prow, waiting (the opening's shots 2 to 4, and the corner after it): hands in the pockets, the weight on one hip, a long look down the avenue, the weight over,
+   * and the right thumb turning the medal through the shirt. The trunk's own small living movement is a filmed man's, standing (`live`).
+   */
+  { name: 'wait_corner', duration: 17, fps: 15, live: 'm-idle-neutral-01', note: 'waiting: pockets, weight, a look down the avenue, the medal', keys: [
+    { t: 0, hips: [0, -0.004, 0], hipTurn: [0, 0, 0], chest: [0, 0, 0], head: [0, 0, 0], l: { at: [0.1, 0.0], yaw: 9 }, r: { at: [-0.11, 0.0], yaw: -11 }, lh: 'hang', rh: 'hang' },
+    { t: 0.5, hips: [0.02, -0.006, 0], hipTurn: [0, 2, -1], chest: [1, 0, 1], head: [5, 0, 0], lh: PL0, rh: PR0 }, { t: 0.95, hips: [0.02, -0.008, 0], chest: [-1, 0, 2], head: [2, 0, 0], lh: PL, rh: PR },
+    { t: 1.8, hips: [-0.045, -0.012, 0], hipTurn: [0, -5, 4], chest: [-2, 3, -4], head: [0, 4, 1] }, { t: 4.3, hips: [-0.05, -0.012, 0], hipTurn: [0, -5, 4], chest: [-1, 2, -4], head: [2, -3, 1] },
+    { t: 4.75, chest: [-1, 4, -4], head: [1, 16, 0] }, { t: 5.3, hips: [-0.042, -0.01, 0.008], hipTurn: [0, 1, 3], chest: [2, 13, -3], head: [0, 40, -2] }, { t: 6.6, hips: [-0.038, -0.01, 0.014], hipTurn: [0, 2, 3], chest: [4, 15, -3], head: [-3, 44, -3] }, { t: 7.7, chest: [3, 14, -3], head: [-1, 36, -2] },
+    { t: 8.5, hips: [-0.04, -0.01, 0.0], hipTurn: [0, -2, 3], chest: [0, 2, -3], head: [5, 4, 0] }, { t: 9.2, hips: [-0.03, -0.01, 0], hipTurn: [0, 0, 2], chest: [1, 0, -2], head: [7, 0, 0] },
+    { t: 10.0, hips: [0.045, -0.012, 0], hipTurn: [0, 4, -4], chest: [-1, -3, 4], head: [3, -4, -1], lh: PL, rh: PR }, { t: 10.5, chest: [0, -2, 3], head: [6, -3, -1], rh: { at: [-0.26, 1.02, 0.12], elbow: [-0.8, -0.4, -0.5], turn: 0 } },
+    { t: 11.2, chest: [1, 0, 3], head: [12, -2, -1], rh: MEDAL }, { t: 11.6, rh: { ...MEDAL, at: [-0.041, 1.233, 0.2] } }, { t: 12.0, head: [9, -4, -1], rh: { ...MEDAL, at: [-0.049, 1.221, 0.2] } }, { t: 12.45, rh: { ...MEDAL, at: [-0.04, 1.232, 0.2] } }, { t: 12.9, chest: [0, -1, 3], head: [0, -10, 0], rh: { ...MEDAL, at: [-0.048, 1.223, 0.2] } }, { t: 13.7, hips: [0.048, -0.012, 0], hipTurn: [0, 4, -4], head: [-1, -13, 0], rh: MEDAL },
+    { t: 14.4, chest: [1, 0, 3], head: [4, -6, 0], rh: { at: [-0.27, 1.0, 0.1], elbow: [-0.8, -0.4, -0.5], turn: 0 } }, { t: 14.9, head: [3, -3, 0], rh: PR }, { t: 17, hips: [0.045, -0.011, 0], hipTurn: [0, 4, -4], chest: [-1, -2, 4], head: [1, 0, 0], l: { at: [0.1, 0.0], yaw: 9 }, r: { at: [-0.11, 0.0], yaw: -11 }, lh: PL, rh: PR }] },
   // hands go into the trouser pockets, then the weight goes over from the left leg to the right, the free knee easing
   { name: 'g_shift_pockets', duration: 3, note: 'hands into the pockets, the weight from one leg to the other', events: [{ t: 1.35, type: 'stroke', data: { hand: 'both' } }], keys: [
     { t: 0, hips: [0, -0.004, 0], hipTurn: [0, 0, 0], chest: [0, 0, 0], head: [0, 0, 0], l: { at: [0.1, 0.0], yaw: 9 }, r: { at: [-0.11, 0.0], yaw: -11 }, lh: 'hang', rh: 'hang' }, { t: 0.4, hips: [0.03, -0.008, 0], hipTurn: [0, 2, -2], chest: [1, 0, 2], head: [4, 0, 0], lh: { at: [0.27, 0.98, 0.05], elbow: [0.8, -0.2, -0.6], turn: 0 }, rh: { at: [-0.27, 0.98, 0.05], elbow: [-0.8, -0.2, -0.6], turn: 0 } },
