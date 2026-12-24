@@ -638,7 +638,7 @@ export class Animator {
     let W = side;
     if (r?.shift) { const T = 11 + ((seed >> 4) % 10), u = this.time / T + ((seed >> 8) % 7) / 7, k = Math.floor(u), f = (u - k) * T, now = (k & 1 ? -1 : 1) * side; W = -now + 2 * now * sm(0, 1.5, f); }
     this.fkLegs(out); const sp = this.restPelvis[1] / 0.93, foot: number[][] = [];
-    for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3], FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.055 : -0.05) * amt * sp, FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * (s === lead ? 0.12 : 0.04) * amt]); }
+    for (const s of [1, -1]) { const f = s > 0 ? JI.foot_l : JI.foot_r; foot.push([FP[f * 3] + s * 0.017 * this.standN * w, FP[f * 3 + 1], FP[f * 3 + 2] + (s === lead ? 0.055 : -0.05) * amt * sp, FQ[f * 4], FQ[f * 4 + 1], FQ[f * 4 + 2], FQ[f * 4 + 3], s * (s === lead ? 0.12 : 0.04) * amt]); }
     const roll = 0.1 * W * amt; out.pelvis[0] += 0.05 * W * amt * sp; out.pelvis[1] -= 0.013 * amt * sp;
     rotLocal(out, JI.pelvis, 0, 0.05 * lead * -amt, roll); rotLocal(out, JI.spine_01, 0, 0, -roll * 0.6); rotLocal(out, JI.spine_02, 0, 0.03 * lead * amt, -roll * 0.45); rotLocal(out, JI.spine_03, 0, 0.02 * lead * amt, -roll * 0.3); rotLocal(out, JI.neck_01, 0, 0, roll * 0.3);
     rotLocal(out, JI.upperarm_l, 0.05 * lead * amt, 0, 0); rotLocal(out, JI.upperarm_r, -0.05 * lead * amt, 0, 0); // (the arms not in one line either)

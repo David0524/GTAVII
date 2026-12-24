@@ -61,7 +61,7 @@ export function handShape(side: 'l' | 'r', shape: 'relaxed' | 'grip' | 'pinch'):
       ? { index: [14, 12, 6], middle: [18, 14, 8], ring: [55, 70, 35], pinky: [60, 72, 38] }
       : { index: [20, 28, 14], middle: [25, 32, 16], ring: [28, 35, 18], pinky: [30, 36, 18] };
   for (const [f, c] of Object.entries(curls)) { o[`${f}_01_${side}`] = [0, 0, sgn * c[0]]; o[`${f}_02_${side}`] = [0, 0, sgn * c[1]]; o[`${f}_03_${side}`] = [0, 0, sgn * c[2]]; }
-  const thumb = shape === 'grip' ? [30, 35] : [18, 18];
+  const thumb = shape === 'grip' ? [30, 35] : shape === 'pinch' ? [18, 18] : [30, 22];
   o[`thumb_01_${side}`] = [0, sgn * thumb[0], 0]; o[`thumb_02_${side}`] = [0, 0, sgn * thumb[1]]; o[`thumb_03_${side}`] = [0, 0, sgn * 8];
   return o;
 }
