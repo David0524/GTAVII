@@ -169,6 +169,8 @@ export interface PedGoal {
   urgent?: boolean;
   /** a chase (agents.ts): across through the traffic whenever no car is inside its stopping distance, light or no light */
   dash?: boolean; /** held up by someone in the way: 1 tries the other side, 2 squeezes past */ balked?: number;
+  /** goto: a few steps straight up to somebody, over the kerb if need be (waiting for cars), and stand there; where a house is in between, the ordinary way */
+  direct?: boolean;
   /** goto: what to do on arrival ('subway' = go down the stairs and leave the street) */
   then?: 'subway' | 'door'; doorId?: string;
   x?: number; z?: number; speed?: number;

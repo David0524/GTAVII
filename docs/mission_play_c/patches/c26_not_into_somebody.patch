@@ -1,0 +1,54 @@
+From 6712d3ad3b15317fb11c9de7b912d711f90b00cc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 17:57:05 +0000
+Subject: [PATCH] A change of lead sets nobody down in somebody of the scene
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/engine/CastStage.ts  | 2 ++
+ src/main.ts              | 2 +-
+ tests/streetSpot.test.ts | 1 +
+ 3 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index 1940b200a..40c4ea1d4 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -284,6 +284,8 @@ export function createCastStage(d0: CastStageDeps) {
+       return best;
+     },
+     /** where one of them stands; null: not in the world (yet) */
++    /** somebody of a scene stands (or is about to) within `r` m of there, on about that floor */
++    somebodyAt(q: V3, r = 0.9) { for (const a of actors) { const p = a.ch && !a.ending ? a.ch.object.position : a.at; if (p && Math.abs(p.y - q.y) < 1.5 && Math.hypot(p.x - q.x, p.z - q.z) < r) return true; } return false; },
+     where(who: string) { for (const a of actors) if (a.who === who && a.ch && !a.ending) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
+     /** his eyes and the way he faces, for the camera of a talk (engine/talkShot); who stands turns to whom he talks with, so only a seat fixes it */
+     talker(who: string): Talker | null { for (const a of actors) if (a.who === who && a.ch && !a.ending) return talkerOf(a.ch, a.at?.seat !== undefined ? a.at.yaw : undefined); return null; },
+diff --git a/src/main.ts b/src/main.ts
+index 3e1b4220c..8dc9f74e8 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1782,7 +1782,7 @@ async function main() {
+           const ok = changeLead(lead, to); if (ok) castStage.sweep();
+           for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
+           // a place's mark is its door, in the line of the front: he was set down between the jambs, the camera in the wall behind him (M26 o6, the Corwin)
+-          if (ok && to && !room && player.active) { const p = player.pos, out = (q: { x: number; y: number; z: number }) => !interiors?.inside(q.x, q.y + 0.1, q.z) && physics.ray(q.x, q.y + 1.8, q.z, 0, 1, 0, 60, player.collider) === null; const q = street.open({ x: p.x, y: p.y, z: p.z }, out); if (q) { player.teleport(q.x, q.y, q.z, party.active.at.heading); Object.assign(party.active.at, q); } }
++          if (ok && to && !room && player.active) { const p = player.pos, out = (q: { x: number; y: number; z: number }) => !castStage.somebodyAt(q) && !interiors?.inside(q.x, q.y + 0.1, q.z) && physics.ray(q.x, q.y + 1.8, q.z, 0, 1, 0, 60, player.collider) === null; const q = street.open({ x: p.x, y: p.y, z: p.z }, out); if (q) { player.teleport(q.x, q.y, q.z, party.active.at.heading); Object.assign(party.active.at, q); } }
+           // the story has him in a room: at his own place there, once it is built (Nick was shown out on 30th Street a second after he had sat at his desk)
+           if (ok && room) { let q: { x: number; y: number; z: number; yaw: number } | null = null; for (let t = 0; !(q = castStage.leadSpot(room, lead)) && t < 8000; t += 100) await wait(100);
+             if (q) { player.teleport(q.x, q.y + 0.05, q.z, q.yaw); placeAt(); floorWait = { y: q.y, t: 0 }; for (let t = 0; !player.active && t < 10_000; t += 100) await wait(100); } else console.warn(`[mission] ${lead} has no place in ${room}: he stays at its door`); }
+diff --git a/tests/streetSpot.test.ts b/tests/streetSpot.test.ts
+index e6482fda2..aa164b4b7 100644
+--- a/tests/streetSpot.test.ts
++++ b/tests/streetSpot.test.ts
+@@ -40,6 +40,7 @@ test('three people by a corner full of things: each on free sidewalk, none in an
+   const things = [[8, -1.7], [9.2, -1.2], [6.8, -1.2], [8, 1.5], [9.3, 0.4]].map(([x, z]) => ({ x, z, r: 0.4 })), r = rig([WALL], things), spots = streetSpots(rayIn([WALL]), () => things);
+   r.s.stage([{ who: 'char.a' }, { who: 'char.b' }, { who: 'char.c' }], { x: 8, z: 0 }, null); await r.tick(); const at = [...r.bodies.values()].map((b) => b.o.position); assert.equal(at.length, 3);
+   at.forEach((p, i) => { assert.equal(p.y, 0.15); assert.ok(!spots.taken(p), `${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); for (const q of at.slice(i + 1)) assert.ok(p.distanceTo(q) > 0.75); });
++  for (const p of at) assert.ok(r.s.somebodyAt({ x: p.x + 0.4, y: p.y, z: p.z }), 'nobody is set down in him'); assert.ok(!r.s.somebodyAt({ x: at[0].x, y: 9, z: at[0].z }) && !r.s.somebodyAt({ x: 8, y: 0.15, z: 20 }));
+ });
+ test('who leans leans on the wall; with no wall he stands', async () => {
+   const r = rig([WALL], []); r.s.stage([{ who: 'char.a', pose: 'lean' }], { x: 8, z: 0 }, null); await r.tick(); const b = r.bodies.get('char.a')!; assert.ok(Math.abs(b.o.position.x - 9.7) < 0.05); assert.ok(Math.sin(b.o.rotation.y) < -0.99); assert.deepEqual(b.acts, ['lean_wall']);
+-- 
+2.43.0
+

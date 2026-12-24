@@ -106,3 +106,27 @@ test('every dialogue has the people who speak in it, there before it begins', as
   console.warn = warn;
   assert.deepEqual(missing, []);
 });
+
+test('an open side job never keeps the story from beginning: its giver comes, the talk is offered, an automatic one starts, and the side job can be taken up again (M11, M12)', async () => {
+  const { MissionRuntime } = await import('../src/mission/MissionRuntime'), { Places } = await import('../src/mission/places');
+  const at = (x: number) => ({ id: `loc.p${x}`, name: `p${x}`, x, z: 0 });
+  const job = (id: string, o: object) => ({ id, title: id, objectives: [{ id: 'o1', type: 'goto', to: 'loc.p900', text: 'go' }], requires: {}, ...o });
+  const play = (start: object, talk: boolean) => { const said: string[] = [], put: string[] = [], st = { act: 1, flags: {}, missions: {} as Record<string, string>, relationships: {} };
+    const host = { player: () => ({ x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-10' }), state: () => st, objective() {}, notify: (t: string) => said.push(t), discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: () => new Promise(() => {}), placeGiver: (w: string) => { put.push(w); return () => {}; } };
+    const side = job('side.cart', { kind: 'side', start: { type: 'auto', at: 'nowhere' } }), main = job('mission.m', { number: 11, start });
+    const recs = [at(20), at(900)] as never[], places = Object.assign(Object.create(new Places([] as never, new Map(), new Map())), { resolve: (r: string) => (recs as unknown as { id: string }[]).find((q) => q.id === r) ?? null });
+    const rt = new MissionRuntime(host as never, places as never, new Map([['side.cart', side], ['mission.m', main]]) as never, [], new Map()) as unknown as { begin(m: unknown): void; update(dt: number): void; talk(id: string): void; active: { def: { id: string } } | null; nearestTalkable(x: number, z: number, r: number): { id: string } | null };
+    rt.begin(side); for (let i = 0; i < 4; i++) rt.update(0.6); const offered = rt.nearestTalkable(20, 0, 5)?.id ?? null; if (talk) rt.talk('mission.m'); return { put, offered, said, now: rt.active?.def.id, side: st.missions['side.cart'] }; };
+  assert.deepEqual(play({ type: 'talk', who: 'char.rita_haines', at: 'loc.p20' }, true), { put: ['char.rita_haines'], offered: 'mission.m', said: ['side.cart: later'], now: 'mission.m', side: 'available' });
+  const a = play({ type: 'auto', at: 'loc.p20' }, false); assert.deepEqual([a.now, a.said, a.side], ['mission.m', ['side.cart: later'], 'available']);
+});
+
+test('who waits with a side job of her own steps aside when the scene brings her (M10: two Mrs. Baeks at the shop door)', () => {
+  const gone: string[] = [], put: string[] = [], staged: string[] = [];
+  const m = { id: 'm', title: 'M', number: 10, start: { type: 'auto', at: 'here' }, objectives: [{ id: 'a', type: 'dialogue', script: undefined, place: 'here', text: 'a' }] } as never;
+  const host = { player: () => ({ x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 800, date: '1974-07-10' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, loadDialogue: () => new Promise(() => {}),
+    staging: () => ({ people: [{ who: 'char.mi_sook_baek' }] }), stage: (l: { who: string }[]) => { staged.push(...l.map((q) => q.who)); return () => {}; } };
+  const rt = new MissionRuntime(host as never, new Places([] as never, new Map(), new Map()), new Map([['m', m]]) as never, [], new Map()) as unknown as { givers: Map<string, { remove(): void; x: number; z: number; who: string }>; begin(m: unknown): void };
+  for (const [id, who] of [['side.a', 'char.mi_sook_baek'], ['side.b', 'char.sam_feld']]) { put.push(who); rt.givers.set(id, { remove: () => { gone.push(who); }, x: 0, z: 0, who }); }
+  rt.begin(m); assert.deepEqual(staged, ['char.mi_sook_baek']); assert.deepEqual(gone, ['char.mi_sook_baek'], 'she, and nobody else'); assert.ok(rt.givers.has('side.b'));
+});

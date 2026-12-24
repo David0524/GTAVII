@@ -1,0 +1,24 @@
+{
+  "id": "dlg.side_the_pot_1",
+  "context": "Carmen's kitchen, Penn South. An empty place on the stove.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.carmen_arce",
+      "emotion": "accusing",
+      "text": "Mijo. My caldero. I took it to the wake and it never came home."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.teddy_arce",
+      "emotion": "patient",
+      "text": "It's a pot, Ma."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.carmen_arce",
+      "emotion": "firm",
+      "text": "It came from Mayagüez on my lap. In an airplane. Find it."
+    }
+  ]
+}

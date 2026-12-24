@@ -41,7 +41,7 @@ async function follow({ m, o, idx }: (typeof TAILS)[number], seed: number) {
     }
     step(); rt.update(SIM_DT);
   }
-  return { ok: !!rt.active && rt.active.idx !== idx, t: Math.round(t), walked: Math.round(walked), stood: Math.round(stood), far: Math.round(far), ends };
+  return { ok: !!rt.active && rt.active.idx !== idx, t: Math.round(t), walked: Math.round(walked), stood: Math.round(stood), far: Math.round(far), ends, agents, step };
 }
 
 test('every tail of the main story sets off and arrives, with a player walking behind', { skip: !has && 'this sim has no mission agents' }, async () => {
@@ -49,4 +49,15 @@ test('every tail of the main story sets off and arrives, with a player walking b
   for (const T of TAILS) { const name = `M${T.m.number} ${T.o.id} ${T.o.target}`; if (only && !name.startsWith(only)) continue;
     const r = await follow(T, 1974); console.log(`# ${name}: ${r.ok ? 'there' : `NOT there (${r.ends})`} after ${r.t} s; he walked ${r.walked} m, stood still ${r.stood} s at most, up to ${r.far} m off`); if (!r.ok) bad.push(name); }
   assert.deepEqual(bad, []);
+});
+
+test('followed right up to the man he came to meet, he walks straight on to him: not back to the curb and round by three crossings (M5: 25 m off after a minute)', { skip: !has && 'this sim has no mission agents' }, async () => {
+  setTerrainData(await bin('terrain.bin')); const T = TAILS.find((q) => q.m.number === 5 && q.o.id === 'o6')!, at = { x: -593.3, z: -840.9 }, slow: string[] = []; // where Mayhew stood in the run
+  for (const seed of [1974, 7, 42]) {
+    const r = await follow(T, seed); assert.ok(r.ok); r.agents.end('hold'); let leg = 0, t = 0, d = 99; const track: string[] = [];
+    for (; t < 60; t += SIM_DT) { const s = r.agents.state(); assert.ok(s && s !== 'failed'); const dx = s.x - at.x, dz = s.z - at.z; d = Math.hypot(dx, dz); if (d < 2) break; const l = d < 14 ? 2 : 1; if (leg < l && r.agents.walk!(at.x + dx / d * 1.4, at.z + dz / d * 1.4)) leg = l; r.step(); if (Math.round(t / SIM_DT) % 60 === 0) track.push(`${s.x.toFixed(0)},${s.z.toFixed(0)}`); }
+    console.log(`# seed ${seed}: with him after ${t.toFixed(0)} s, ${d.toFixed(1)} m; ${track.join(' ')}`); if (t > 40) slow.push(`${seed}: ${d.toFixed(1)} m off`);
+    for (let k = 0; k < 10; k += SIM_DT) r.step(); const s = r.agents.state(); assert.ok(s && s !== 'failed' && Math.hypot(s.x - at.x, s.z - at.z) < 2.6, 'and stays there');
+  }
+  assert.deepEqual(slow, []);
 });

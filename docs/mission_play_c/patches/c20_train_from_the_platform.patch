@@ -1,0 +1,84 @@
+From c212d1ac4f19d1bfb2406acd19d3aec847a5675c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 17:15:29 +0000
+Subject: [PATCH] From a platform the train can be taken; gameplay knows when
+ he is indoors, and no cab is hailed there
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/gameplay/index.ts | 8 ++++++--
+ src/main.ts           | 1 +
+ tests/travel.test.ts  | 6 ++++++
+ 3 files changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index af11b565a..2dd3065a8 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -2231,11 +2231,15 @@ export class Gameplay {
+     return best;
+   }
+   private travelVerb(p: readonly number[]): { kind: 'subway' | 'hailCab' | 'cabIn'; label: string; target?: string } | null {
++    const pf = !this.noTravel && this.pc.carrying === 'none' && this.platformStation(); if (pf) return { kind: 'subway', label: 'Take the train', target: `station:${pf.id}` };
+     if (this.noTravel || this.pc.indoors || this.pc.carrying !== 'none' || p[1] - this.world.ground(p[0], p[2]) > 2.5) return null;
+     if (this.cab?.state === 'ready' && this.cab.kerb && Math.hypot(this.cab.kerb[0] - p[0], this.cab.kerb[1] - p[2]) < 6) return { kind: 'cabIn', label: 'Get in the back', target: String(this.cab.id) };
+     const st = this.stationNear(p[0], p[2], 4); if (st && st.line !== 'path' && st.entrances.some((e) => Math.hypot(e.x - p[0], e.z - p[2]) < 4)) return { kind: 'subway', label: `Subway, ${TOKEN}¢`, target: `station:${st.id}` };
+     return null;
+   }
++  /** The platform he stands on, by the engine: its line ('' any). He is past the turnstile already, so the train costs him nothing more (M23: out by the 8th Avenue local). */
++  onPlatform: { line: string } | null = null;
++  private platformStation() { const f = this.onPlatform, p = this.player?.position(); if (!f || !p) return null; let best: SubwayStation | null = null, bd = 260; for (const s of this.subway?.subwayStations() ?? []) { const d = Math.hypot(s.x - p[0], s.z - p[2]); if ((!f.line || s.line === f.line) && s.line !== 'path' && d < bd) { bd = d; best = s; } } return best; }
+   /** is this the kerb, or the roadway? (engine: the street's own heights) */
+   atKerb: ((x: number, z: number) => boolean) | null = null;
+   private asked: 'subway' | 'cab' | null = null; 
+@@ -2244,7 +2248,7 @@ export class Gameplay {
+   travelOffer(places: { id: string; name: string; x: number; z: number; note?: string }[], street = 'The street') {
+     if (!this.player || !this.asked) return null; const p = this.player.position();
+     if (this.asked === 'cab') { const stops = cabStops(p, places); return stops.length ? { mode: 'cab' as const, skip: true, from: { name: street, x: p[0], z: p[2] }, stops } : null; }
+-    const st = this.stationNear(p[0], p[2], 8); if (!st || !this.subway) return null;
++    const st = this.platformStation() ?? this.stationNear(p[0], p[2], 8); if (!st || !this.subway) return null;
+     const stops = subwayStops(this.subway as never, st as never); return stops.length ? { mode: 'subway' as const, from: { name: st.name, x: st.x, z: st.z }, tokens: 0, tokenCents: TOKEN, stops } : null;
+   }
+   /** Pays and rides. Where he comes out is for the engine to stand him on; `want`: the place he is after, for the way up nearest to it. */
+@@ -2254,7 +2258,7 @@ export class Gameplay {
+       const c = this.cab, r = this.cabTo(s.x, s.z); if (!r?.ok) return { ok: false, text: 'You can\'t cover the fare.' };
+       if (c) this.simLike?.leaveCab?.(c.id); this.cab = null; this.asked = null; this.emit('cab', { kind: 'arrived', cabId: c?.id ?? -1, fare: r.fare, tip: r.tip, paid: true, x: s.x, z: s.z }); return { ok: true, x: s.x, z: s.z };
+     }
+-    if (!this.enterSubway()) return { ok: false, text: 'You need thirty-five cents for a token.' };
++    if (this.platformStation()) this.setContext({ subway: true }); else if (!this.enterSubway()) return { ok: false, text: 'You need thirty-five cents for a token.' };
+     const st = this.subway!.subwayStations().find((q) => `station:${q.id}` === id)!, up = wayUp(st as never, want); this.rideSubwayTo(up.x, up.z, s.minutes); this.asked = null; return { ok: true, x: up.x, z: up.z };
+   }
+   /** He thought better of it. The cab is let go. */
+diff --git a/src/main.ts b/src/main.ts
+index eb9d36c68..8a1320c90 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -2319,6 +2319,7 @@ async function main() {
+         insideT = 0.2;
+         const ins = interiors.inside(f.x, f.y, f.z), k = ins?.kind ?? null, key = ins ? `${k}|${ins.interiorId}|${/^interior\./.test(ins.cell) ? ins.cell : ''}` : null;
+         insideWhere = ins ? { ids: [ins.interiorId, ins.unit, ins.cell], units: unitsByBuild.get(ins.interiorId) ?? [] } : undefined;
++        if (gp) { const P = /subway_platform$/.test(ins?.cell ?? '') ? '' : ins?.cell === 'interior.penn_ind_platform' ? 'eighth' : null; gp.g.onPlatform = P === null ? null : { line: P }; if (gp.g.pc.indoors !== (mode === 'onfoot' && k !== null)) gp.g.setContext({ indoors: mode === 'onfoot' && k !== null }); } // nobody hails a cab from a platform
+         if (key !== insideKey) { insideKey = key; insideKind = k; audioGlue?.interior(k, ins?.roomVolume, ins && /^interior\./.test(ins.cell) ? ins.cell : ins?.interiorId); } // audio 18: id per hero; a child room (Velvet Moon auditorium, Corwin basement) is its cell
+       }
+     }
+diff --git a/tests/travel.test.ts b/tests/travel.test.ts
+index f145d0c4a..120b8e4b0 100644
+--- a/tests/travel.test.ts
++++ b/tests/travel.test.ts
+@@ -25,6 +25,12 @@ test('a token is paid, the time passes, he comes up at the way out nearest to wh
+   assert.equal(r.g.travelOffer([]), null, 'asked once, ridden once'); inv.money = 20; r.g.doContextAction(); const no = r.g.travelGo(r.g.travelOffer([])!.stops[0].id, []); assert.equal(no.ok, false); assert.equal(inv.money, 20);
+ });
+ 
++test('from the platform itself: the train is there without another token, indoors or not; not with somebody of the story beside him, and not in any other room', () => {
++  const r = rig(); r.g.bindSubway(sim as never); const s = sim.subwayStations().find((q) => q.line === 'eighth')!, inv = r.g.inv.ensure(T); r.pos[0] = s.x + 40; r.pos[2] = s.z; inv.money = 0; r.g.setContext({ indoors: true });
++  assert.notEqual(r.g.contextAction()?.kind, 'subway'); r.g.onPlatform = { line: 'eighth' }; assert.equal(r.g.contextAction()?.label, 'Take the train'); r.g.noTravel = true; assert.notEqual(r.g.contextAction()?.kind, 'subway'); r.g.noTravel = false;
++  r.g.doContextAction(); const o = r.g.travelOffer([])!; assert.equal(o.from.name, s.name); const go = r.g.travelGo(o.stops[0].id, []); assert.ok(go.ok); assert.equal(inv.money, 0);
++});
++
+ test('a cab: known addresses, not the one across the street; the meter and a tip are paid; let go if he thinks better of it', () => {
+   const r = rig(), left: number[] = [], g = r.g as unknown as { simLike: object; cab: unknown; contextAction(): { kind: string } | null }; g.simLike = { callCab: () => 7, leaveCab: (id: number) => { left.push(id); return true; }, vehicles: [{ x: 20, z: 0, vclass: 'taxi', lights: 64 }] };
+   assert.notEqual(g.contextAction()?.kind, 'hailCab', 'not from the middle of the sidewalk'); r.g.atKerb = () => true; assert.equal(g.contextAction()?.kind, 'hailCab'); r.g.doContextAction(); assert.ok(g.cab); g.cab = { id: 7, state: 'ready', kerb: [2, 1] };
+-- 
+2.43.0
+

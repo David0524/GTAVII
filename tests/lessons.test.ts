@@ -21,3 +21,10 @@ test('keys are named as they are printed, and a missing one leaves the touch lin
   assert.equal(wordsOf(LESSON.get('sprint')!, 'keys', () => 'Shift')[0], 'Hold Shift to run.'); assert.equal(wordsOf(LESSON.get('sprint')!, 'pad', () => null)[0], LESSON.get('sprint')!.touch);
   for (const l of LESSONS) for (const on of ['keys', 'pad', 'touch'] as const) for (const w of wordsOf(l, on, () => 'X')) assert.ok(!/[{}]/.test(w ?? ''), l.verb);
 });
+
+test('a new step takes the last one\'s card with it, and leaves one the moment itself asks for', () => {
+  const calm: Sense = { busy: false, inCar: false, inHand: 60, stillView: 0, hasMoved: true, jobNear: true, bleeding: false, calm: 99, weapons: 1, gun: false, empty: false, cash: 5, jobDone: false, otherLead: false, canTravel: false, lost: 0 };
+  const j = new Judge(); j.step(['wait']); j.need('wait'); assert.ok(j.tick(0.25, calm)); assert.equal(j.cur?.verb, 'wait');
+  j.step(['melee']); assert.equal(j.cur, null, 'the card about waiting is gone');
+  const k = new Judge(); k.step(['wound']); assert.ok(k.tick(0.25, { ...calm, bleeding: true })); assert.equal(k.cur?.verb, 'wound'); k.step([]); assert.equal(k.cur?.verb, 'wound', 'he still bleeds');
+});

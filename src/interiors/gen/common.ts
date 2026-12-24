@@ -173,6 +173,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     // the bed keeps out of the way in: a show window beside a flush door in the same bay ran up to its frame
     const e0 = recess > 0 || s0 > dt ? Math.max(s0, recess > 0 ? s0 : dt + dw / 2 + 0.36) : s0, e1 = recess > 0 || s1 < dt ? Math.min(s1, recess > 0 ? s1 : dt - dw / 2 - 0.36) : s1;
     if (e1 - e0 > 0.2) k.box(e0, 0, WALL_T, e1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
+    if (!boarded) k.beds.push({ x0: e0 + 0.02, x1: e1 - 0.02, y: sill + 0.002, z0: WALL_T, z1: WALL_T + bedD - 0.03, top: winTop });
     k.box(e0, sill, WALL_T + bedD - 0.03, e1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
     if (theirs) continue;
     // transom bars and a mullion every ~1.5 m
@@ -213,7 +214,9 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   k.marker('spawn', dt, 0, doorZ + 1.2, 'entry');
   // room shell (facade wall built above)
   // architecture layer: pre-war shops get a dado (tile for food, beadboard or panelled wainscot elsewhere)
-  const dado = c.era === 'modern' ? undefined : (['diner', 'deli', 'bakery', 'butcher', 'luncheonette', 'bar'] as string[]).includes(kind) ? (r.chance(0.5) ? M.subway : tint(M.hexWhite, '#d8d0bc')) : r.chance(0.75) ? (r.chance(0.5) ? M.paneling : tint(M.panelingLight, '#8a6a48')) : undefined;
+  let dado: Mat | undefined = c.era === 'modern' ? undefined : (['diner', 'deli', 'bakery', 'butcher', 'luncheonette', 'bar'] as string[]).includes(kind) ? (r.chance(0.5) ? M.subway : tint(M.hexWhite, '#d8d0bc')) : r.chance(0.75) ? (r.chance(0.5) ? M.paneling : tint(M.panelingLight, '#8a6a48')) : undefined;
+  // tile stops at door-head height and paint goes on above it (look critic 7: "one repeated tile" up to the ceiling)
+  const tiled = (kind === 'diner' || kind === 'coffee_shop') && wall.pat === M.subway.pat, tile = wall; if (tiled) { wall = tint(M.plasterCream, '#cdbf98', { wear: 0.75 }); if (fullShop(c.unit)) wall = { ...wall, c: [wall.c[0] * 0.8, wall.c[1] * 0.78, wall.c[2] * 0.72] }; dado = tile; k.dadoTop = 1.98; }
   k.room(x0, z0, x1, zb, 0, H, { floor, wall, ceiling: ceilS }, {}, { skip: ['z0', ...(backDepth > 0 ? ['z1' as const] : [])], dado });
   // side walls between facade and z0 (wall thickness strip) closed by the party walls already
   k.floor(x0, 0.0, a0, z0, 0, floor); k.floor(a1, 0.0, x1, z0, 0, floor);
@@ -225,7 +228,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     const bop: Opening = { s0: x1 - (bdx + 0.9), s1: x1 - bdx, y0: 0, y1: 2.1, depth: 0.12 };
     // partition, visible both sides
     k.wall(x1, zb, x0, zb, 0, H, wall, 1, [bop]);
-    k.trimEdge(x1, zb, x0, zb, 0, H, [bop], wall, dado, false);
+    k.trimEdge(x1, zb, x0, zb, 0, H, [bop], wall, dado, false); k.dadoTop = 1.05;
     backCell = k.cell('back', [x0, 0, zb + 0.12, x1, H, z1], 0);
     k.wall(x0, zb + 0.12, x1, zb + 0.12, 0, H, M.plasterCream, 1, [{ s0: bdx - x0, s1: bdx - x0 + 0.9, y0: 0, y1: 2.1 }], { collide: false });
     k.room(x0, zb + 0.12, x1, z1, 0, H, { floor: M.concrete, wall: r.pick([M.plasterCream, M.brickPainted, M.brick]), ceiling: M.ceilingPlaster }, {}, { skip: ['z0'] });

@@ -1,0 +1,18 @@
+{
+  "id": "dlg.m12_follow",
+  "context": "M12 o5, half way. Delphine a little behind Calloway on the way to Fifth. It plays while she walks. Her inner voice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "Five blocks, and she hasn't looked in one window. Nobody does that on a lunch hour."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.delphine_moore",
+      "emotion": "inner",
+      "text": "That's a woman on somebody's clock. I'd like to know whose."
+    }
+  ]
+}

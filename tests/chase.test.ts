@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import { judgeChase, planChase, refuge, type AgentSpec, type AgentState } from '../src/mission/chase';
 import { Places, type PlaceRec } from '../src/mission/places';
 import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
-import { createMissionAgents } from '../src/engine/MissionAgents';
+import { createMissionAgents, simClass } from '../src/engine/MissionAgents';
+import { VEHICLE_CLASSES } from '../src/shared/traffic';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const recs = new Map((read('content/places.json').places as PlaceRec[]).map((p) => [p.id, p]));
@@ -77,7 +78,7 @@ test('refused, or no word of him: other spots, then the job is called off; never
 test('a race lost is not a job lost, but its flag is set, once', () => {
   const five = { ...read('content/missions/five_am.json') } as MissionDef, k = five.objectives.findIndex((o) => o.id === 'o2c'), r = rig(five, () => st({}));
   r.rt.begin(five, k); r.run(3); assert.equal(r.cur(), 'o2c'); r.set(st({ state: 'arrived' })); r.run(5); assert.ok(r.state.flags['flag.five_am_race_lost']); assert.equal(r.log.filter((x) => /first/.test(x)).length, 1); assert.equal(r.cur(), 'o2c');
-  Object.assign(r.p, at('W 28th St & 6th Ave')!); r.run(1); assert.equal(r.cur(), 'o2d', 'the fight that only a lost race brings');
+  Object.assign(r.p, at((five.objectives[k] as { race?: { to?: string } }).race!.to)!); r.run(1); assert.equal(r.cur(), 'o2d', 'the fight that only a lost race brings');
 });
 
 test('the bridge to the sim: a refusal is heard, a late word about the last one is not', () => {
@@ -85,7 +86,7 @@ test('the bridge to the sim: a refusal is heard, a late word about the last one 
   const a = createMissionAgents({ startAgent: (s) => { calls.push(`${(s as { id: string }).id} ${(s as { vclass?: string }).vclass ?? (s as { cast: string }).cast}`); return -1; }, stopAgent: (id, how) => { calls.push(`${id} ${how}`); return true; }, get agentStates() { return views as never; }, on: (_t, f) => { cb = f; } }, () => 'truck', (w, p) => held.push([w, p]))!;
   a.begin({ who: 'npc.x', role: 'quarry', body: 'foot', x: 0, z: 0 }); assert.equal(a.state(), null); cb({ id: 'mission1', what: 'failed' }); assert.equal(a.state(), 'failed');
   a.begin({ who: 'vehicle_role.ice_truck', role: 'driver', body: 'car', x: 0, z: 0 }); cb({ id: 'mission1', what: 'failed' }); assert.equal(a.state(), null); views.push({ id: 'mission2', agentId: 7 }); assert.ok(a.state());
-  a.end('hold'); assert.deepEqual(held.at(-1), ['vehicle_role.ice_truck', 7]); assert.deepEqual(calls, ['mission1 npc.x', 'mission1 remove', 'mission2 truck', 'mission2 hold']); assert.equal(createMissionAgents({}, () => ''), undefined, 'a sim without agents');
+  a.end('hold'); assert.deepEqual(held.at(-1), ['vehicle_role.ice_truck', 7]); assert.deepEqual(calls, ['mission1 npc.x', 'mission1 remove', 'mission2 box_truck', 'mission2 hold']); assert.equal(createMissionAgents({}, () => ''), undefined, 'a sim without agents');
 });
 
 test('a chase that ends in a tackle: reach is not enough, bringing him down is; without a tackle in the build, reach will do', () => {
@@ -108,4 +109,17 @@ test('it is on the street and he is still upstairs: it sets off when he comes ou
 test('an escape on foot leaves time to read what is asked: a pursuer at 5.4 m/s is not upon a player who starts running after four seconds', () => {
   const s = plan({ type: 'evade', from: ['char.gage'], safeZones: ['E'] }, { x: 100, z: 0 }), d = Math.hypot(s.spec.x, s.spec.z);
   assert.ok(d - 4 * 5.4 > 2.5, `${d.toFixed(0)} m off at the start`); assert.ok(d < 60, 'and not shaken off before it begins');
+});
+
+test('every car a job can put on the street has a name the sim knows (M10: the race asked for a truck and never began)', () => {
+  for (const [role, r] of Object.entries(read('content/vehicle_roles.json').roles as Record<string, { class: string }>)) { const c = simClass(r.class); assert.ok((VEHICLE_CLASSES as readonly string[]).includes(c), role); assert.ok(c !== 'sedan' || r.class === 'sedan', `${role}: ${r.class} became a sedan`); }
+  const asked: { vclass?: string }[] = []; createMissionAgents({ startAgent: (s: object) => { asked.push(s); return 0; } } as never, () => 'boxtruck')!.begin({ who: 'npc.flower_truck_driver', role: 'driver', body: 'car', x: 0, z: 0 }); assert.equal(asked[0].vclass, 'box_truck');
+});
+
+test('a thought on a long tail: once, when she has come half way, and the walk goes on (M12 o5)', () => {
+  const def = read('content/missions/lunch_counter.json') as MissionDef, k = def.objectives.findIndex((o) => o.id === 'o5'), a = at('W 34th St & Broadway')!, z = at('loc.calloway_car')!, asked: string[] = [];
+  const way = (f: number) => st({ x: a.x + (z.x - a.x) * f, z: a.z + (z.z - a.z) * f, distance: 15 }), r = rig(def, () => way(0));
+  (r.rt as unknown as { host: MissionHost }).host.loadDialogue = (s: string) => { asked.push(s); return new Promise(() => {}); };
+  Object.assign(r.p, a, { inCar: false }); r.rt.begin(def, k); asked.length = 0; const heard = () => asked.filter((s) => s === 'dlg.m12_follow').length;
+  r.run(3); assert.equal(heard(), 0, 'not at the start'); r.set(way(0.4)); r.run(2); assert.equal(heard(), 0); r.set(way(0.6)); r.run(2); assert.equal(heard(), 1); r.set(way(0.8)); r.run(5); assert.equal(heard(), 1, 'once'); assert.equal(r.cur(), 'o5');
 });

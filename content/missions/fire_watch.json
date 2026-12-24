@@ -72,7 +72,7 @@
       "type": "photo",
       "text": "Photograph the man with the cans",
       "subject": "npc.hired_firebug",
-      "minScreenFraction": 0.06,
+      "minScreenFraction": 0.14,
       "at": "W 31st St & 6th Ave, SW corner"
     },
     {
@@ -132,7 +132,7 @@
       "type": "chase",
       "target": "npc.hired_firebug",
       "catchDistanceM": 3,
-      "text": "Catch the firebug on the W 31st roofs",
+      "text": "Catch the firebug, W 31st & Fifth",
       "finish": "tackle",
       "lawful": true,
       "then": {
@@ -141,43 +141,7 @@
         "walkTo": "Prentiss's car (o9)",
         "doneOn": "restrained, then o9 begins at the car"
       },
-      "barks": "barks.traversal",
-      "traversal": [
-        {
-          "move": "drop_ladder",
-          "at": "a dry-cleaner's rear fire escape off W 31st, ladder already down (he used it)",
-          "marker": "tv.w31_fe_ladder"
-        },
-        {
-          "move": "fire_escape",
-          "at": "five landings up, past a window where an old man is watching the ballgame",
-          "marker": "tv.w31_fe_stairs"
-        },
-        {
-          "move": "vault",
-          "at": "over a skylight frame on the roof (don't step on the glass)",
-          "marker": "tv.w31_skylight"
-        },
-        {
-          "move": "roof_jump",
-          "at": "across a 1.5 m gap to the next walk-up, the firebug's gas can bouncing ahead",
-          "marker": "tv.w31_gap",
-          "note": "He drops the can; it rolls, leaking. Don't fire near it."
-        },
-        {
-          "move": "ladder",
-          "at": "down a steel roof ladder to a lower setback roof",
-          "marker": "tv.w31_setback"
-        },
-        {
-          "move": "climb",
-          "at": "up onto a billboard catwalk, where he's cornered",
-          "marker": "tv.w31_billboard",
-          "note": "Nowhere left to run: the catch."
-        }
-      ],
-      "traversalMobile": "One context button (climb/vault), auto-aligned. No precise timing. A missed roof jump catches the ledge or drops to the fire-escape landing below. The quarry rubber-bands (never more than ~40 m ahead), so no timer fails the player.",
-      "checkpointAfterMarker": "tv.w31_fe_stairs",
+      "note": "Through the streets, W 31st toward W 30th & Broadway (no roofs; missions 3, 24 Dec).",
       "place": "W 31st St & 5th Ave"
     },
     {

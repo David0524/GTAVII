@@ -73,6 +73,12 @@ export class Judge {
     verb = nameOf(verb); this.queue = this.queue.filter((q) => q.verb !== verb); if (!LESSON.has(verb) || this.met[verb]?.done) return;
     this.met[verb] = { ...(this.met[verb] ?? { n: 0, at: 0 }), done: true }; this.save(this.met); if (this.cur?.verb === verb) this.close();
   }
+  /** The job's step has changed: a card the last one asked for goes, unless this one or the moment itself wants it too. */
+  step(next: readonly string[]) {
+    const names = next.map(nameOf), old = (v: string) => this.asked.has(v) && !names.includes(v) && !this.live.has(v);
+    this.queue = this.queue.filter((q) => !old(q.verb)); if (this.cur && old(this.cur.verb)) this.close(); this.asked = new Set(names);
+  }
+  private asked = new Set<string>();
   private close() { this.cur = null; this.gone = this.t; }
 
   /** One look at the moment; returns whether a card belongs on screen now. */

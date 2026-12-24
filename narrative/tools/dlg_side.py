@@ -52,6 +52,17 @@ CAST = [
  svc("char.ezekiel_barber", "Ezekiel “Zeke” Moss", 72, "Barber on W 38th St; lets Tina practise after hours", "Moss Barbers, W 38th St & 8th Ave",
      ["Chair's yours after eight. Don't cut anybody I like.", "Forty years of heads. Every one tells you something.", "Hair's patient, miss. People ain't."],
      "White smock, half-glasses, scissors in his breast pocket like a pen"),
+ # food stories (build_food.py)
+ dict(svc("char.artie_quill", "Artie Quill", 62, "Counterman at the Concourse Oyster Room for thirty-one years", "Grand Central lower level, until 31 July",
+     ["Thirty-one years. One man, every Wednesday.", "It was always good. Eat."], "White jacket gone soft with washing, a towel over one shoulder, burn marks on both wrists", note="The Last Pan Roast."), pronouns="he"),
+ dict(svc("char.franklin_pell", "Franklin Pell", 71, "Retired train conductor; the end stool", "Bryant Park, a bench by the library",
+     ["Is my tie straight?", "A man doesn't sit there and order water."], "Pressed gray suit from 1955, polished shoes, a railroad watch", note="The Last Pan Roast. His pension shrank after the railroad's bankruptcy (1970)."), pronouns="he"),
+ dict(svc("char.noh_bok_soon", "Noh Bok-soon", 55, "Cook at Hanyang House", "Hanyang House, the kitchen",
+     ["Dark flour. If it's white, it's a lie.", "Later. There are four more tables."], "Small, strong forearms, white apron, hair tied under a cotton scarf", note="Buckwheat. Left Pyongyang in December 1950. Called Mrs. Noh."), pronouns="she"),
+ dict(svc("char.takis_lekas", "Takis Lekas", 54, "Owner and cook of the Penny Lantern", "The Penny Lantern, W 23rd St & 9th Ave",
+     ["Don't ask what's in it. I stopped asking.", "Tomorrow I clean the grill."], "Paper hat, mustache, an apron with a history", note="Night Owl Special."), pronouns="he"),
+ dict(svc("char.walter_dunphy", "Walter Dunphy", 49, "Laid-off apron salesman playing a health inspector", "Ninth Avenue, after midnight",
+     ["What's that color? Is that a color?", "The eggs were always all right."], "A hat a size too big, a clipboard with nothing on it, worn cuffs", note="Night Owl Special."), pronouns="he"),
  svc("char.otto_krause", "Otto Krause", 64, "Hardware store owner; sends Teddy on lock call-outs", "Krause Hardware, 6th Ave & W 31st St",
      ["Lady on Twenty-Seventh locked out. Dead husband's place. Be gentle.", "You want a key made or a door opened? Opening's extra.", "Fans in stock. Sold out by noon. Every day."],
      "Brown shop coat, a pencil, a ring of key blanks on his belt"),
@@ -76,7 +87,7 @@ def ch(*opts):
         out.append(d)
     return {"id": "c1", "choices": out}
 
-CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective", "char.cornelius_ames", "char.axel_lindgren"))
+CHO, OBA, RIZ, MAR, LOU, JAN, MYR, KIT, ZEK, OTT = (c["id"] for c in CAST if c["id"] not in ("char.harold_cho", "char.pier17_detective", "char.cornelius_ames", "char.axel_lindgren", "char.artie_quill", "char.franklin_pell", "char.noh_bok_soon", "char.takis_lekas", "char.walter_dunphy"))
 HAROLD, DET = "char.harold_cho", "char.pier17_detective"
 s("dlg.side_cardiac_fare_1", "Encounter: a woman flags the cab; her husband Artie (adult, a print-shop foreman) is having a heart attack.",
   ("npc.cab_fare_night_worker", "strained", "Pennington General. Now. Not in a minute. Now. It's his heart."),
@@ -149,8 +160,8 @@ s("dlg.side_chop_list_2", "Back at the Dukes' garage. The man at the chalkboard 
   ("npc.stickup_man", "horrified", "That's Duke's car. That's Duke's own car. He's on the phone right now, reporting it."),
   ("npc.stickup_man", "low", "He put it on the list himself. Insurance. He forgot to tell us where he parks."),
   ("npc.stickup_man", "impressed", "Six thousand for the night. And he says bring back the hat that was on the seat."))
-s("dlg.side_coop_thief_1", "Hallisey's roof. He looks into the box the thief dropped.",
-  ("char.ignatz_hallisey", "tender", "You ran four roofs for the Admiral? He flew home an hour ago. He's asleep."),
+s("dlg.side_coop_thief_1", "W 29th St & 8th Ave. Hallisey has come down to the street. He looks into the box the thief dropped.",
+  ("char.ignatz_hallisey", "tender", "You ran all that way for the Admiral? He flew home an hour ago. He's asleep."),
   ("char.ignatz_hallisey", "wry", "This one's a street pigeon. The man stole a pigeon nobody owns."),
   ("char.ignatz_hallisey", "warm", "Seventy-five, for your knees. And Sunday, bet on the Admiral. He's had his exercise."))
 s("dlg.side_locksmith_3", "Back at Krause Hardware (Teddy).",
@@ -225,6 +236,8 @@ s("dlg.side_tar_beach_2", "Returning it.", ("npc.hotel_bar_regular", "delighted"
 s("dlg.side_telegrams_1", "A telegraph office on W 34th St.", ("npc.bank_teller", "brisk", "Twelve telegrams. Births, deaths, one horse-race result. Bad news after six p.m. only."), ("npc.bank_teller", "brisk", "Company policy. People take it better after supper."))
 s("dlg.side_the_lost_husband_1", "Mrs. Cho at the Velvet Moon's box office.", (CHO, "certain", "Harold is alive. I saw him Tuesday. Third feature, second reel."), (CHO, "proud", "He always said he'd be in pictures. Nobody believed him."), (CHO, "steady", "I'm not crazy. I'm a widow. It's different."))
 s("dlg.side_the_lost_husband_2", "The projectionist's booth.", (LOU, "gentle", "Harold Cho? Bit part in 'Pier Seventeen', forty-nine. A waiter. Two lines. Good lines."), (LOU, "gentle", "I'll run the reel for her. Midnight. No charge. Some things you don't charge for."))
+# Only once Mrs. Cho has her reel: the film is hers then, and the picture isn't run a second time for the finder.
+s("dlg.side_projectionist_2", "The Velvet Moon at midnight, the screen dark. Mrs. Cho has found her husband's film already.", (LOU, "warm", "I'm saving the picture for Mrs. Cho. You get the coffee. It's from Tuesday."), (LOU, "wistful", "Forty-Second Street, forty-nine. Ties, hats, and the Moon was first run."), (LOU, "gentle", "Your reel goes in the can beside Harold's. Nobody loses them again."))
 # The midnight screening (reward of The Projectionist's Reels and Mrs. Cho's Late Husband; UI cutscene cut.side_screening).
 # Lou's lost picture and Harold's film are one and the same: 'Pier Seventeen' (Harrowgate Pictures, 1949). Film lines play
 # from the screen (period mono, light hiss); Mrs. Cho says Harold's last line with him (l8 overlaps l7).

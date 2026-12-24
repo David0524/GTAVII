@@ -338,7 +338,7 @@ export class GameHud {
     this.set('.u-objective .txt', tl && txt.includes(tl) ? esc(txt).replace(esc(tl), `<b>${esc(tl)}</b>`) : esc(txt));
     // a new objective: its period-voice hint for 8 s under the line, and any verbs it introduces to the help cards
     const key = `${o.mission ?? ''}|${o.text}`;
-    if (key !== this.hintKey) { this.hintKey = key; this.objT = 7; this.hintT = 0; if (o.hint) this.teachCards.say(o.hint, 9); for (const v of o.teach ?? []) this.teachCards.push({ verb: v }); }
+    if (key !== this.hintKey) { this.hintKey = key; this.objT = 7; this.hintT = 0; this.teachCards.stepOver(o.teach ?? []); if (o.hint) this.teachCards.say(o.hint, 9); for (const v of o.teach ?? []) this.teachCards.push({ verb: v, step: true } as never); }
     setClass(this.q('.u-objective'), 'with-hint', this.hintT > 0);
     this.set('.u-objective .dist', o.target ? `${blocks(Math.hypot(o.target.x - x, o.target.z - z))}${o.target.label ? ` · ${esc(o.target.label)}` : ''}` : '');
   }

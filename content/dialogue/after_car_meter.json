@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_car_meter",
+  "context": "Two bystanders, a little after: car.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "amazed",
+      "text": "It went between me and the parking meter.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "Then it's the only thing on this block that fits.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

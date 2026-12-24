@@ -327,6 +327,189 @@
     "l3": "npc.club_waitress"
    }
   },
+  "dlg.after_body_coat": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.after_body_crowd": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_body_heat": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_body_name": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_body_siren": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_body_sleeping": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_car_cart": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_car_curb": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_car_license": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_car_meter": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_car_school": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_car_walk": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_gun_call": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_gun_legs": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_gun_quiet": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_gun_real": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_gun_size": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_gun_wallet": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_punch_heat": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.after_punch_old_days": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_punch_score": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_punch_shoe": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_punch_start": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_punch_step": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_shot_count": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_shot_hands": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_shot_move": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.after_shot_question": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_shot_radio": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.after_shot_truck": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
   "dlg.amb_brothers_finale": {
    "to": {
     "l1": "player",
@@ -494,9 +677,9 @@
   },
   "dlg.amb_next_officer_2": {
    "to": {
-    "l1": "other",
-    "l2": "other",
-    "l3": "other"
+    "l1": "npc.passerby_witness",
+    "l2": "npc.cab_driver",
+    "l3": "npc.passerby_witness"
    }
   },
   "dlg.amb_next_rewiring": {
@@ -516,13 +699,14 @@
   "dlg.amb_next_shop_robbed_1": {
    "to": {
     "l1": "npc.passerby_witness",
-    "l2": "npc.cart_vendor"
+    "l2": "npc.shopper"
    }
   },
   "dlg.amb_next_shop_robbed_2": {
    "to": {
-    "l1": "other",
-    "l2": "other"
+    "l1": "npc.passerby_witness",
+    "l2": "npc.cart_vendor",
+    "l3": "npc.passerby_witness"
    }
   },
   "dlg.amb_next_shop_wrecked_1": {
@@ -1595,6 +1779,105 @@
     "l_e": "all"
    }
   },
+  "dlg.food_talk_diet": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.food_talk_empty": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.food_talk_fork": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.food_talk_frank": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.food_talk_pan": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.food_talk_soup": {
+   "to": {
+    "l1": "other",
+    "l2": "other"
+   }
+  },
+  "dlg.food_tip_coconut_cake": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.food_tip_cold_noodles": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.food_tip_pan_roast": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.food_tip_papaya": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.food_tip_pastrami": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.food_tip_perla": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.food_tip_pretzel": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.food_tip_sausage": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
+  "dlg.food_tip_spinach_pie": {
+   "to": {
+    "l1": "other",
+    "l2": "other",
+    "l3": "other"
+   }
+  },
   "dlg.m01_lobby": {
    "to": {
     "l1": "char.teddy_arce",
@@ -1821,6 +2104,12 @@
   "dlg.m05_close": {
    "to": {
     "l1": "self"
+   }
+  },
+  "dlg.m05_follow": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
    }
   },
   "dlg.m05_herald": {
@@ -2113,11 +2402,13 @@
   "dlg.m11_tina": {
    "to": {
     "l1": "char.delphine_moore",
+    "l1p": "char.tina_mercado",
     "l2": "char.tina_mercado",
     "l3": "char.delphine_moore",
     "l4": "char.tina_mercado",
     "l5": "char.delphine_moore",
-    "l6": "char.lonnie_gage"
+    "l6": "char.lonnie_gage",
+    "l7": "self"
    }
   },
   "dlg.m12_calloway": {
@@ -2146,6 +2437,17 @@
     "l4": "char.delphine_moore",
     "l5": "char.ruth_calloway",
     "l6": "char.delphine_moore"
+   }
+  },
+  "dlg.m12_follow": {
+   "to": {
+    "l1": "self",
+    "l2": "self"
+   }
+  },
+  "dlg.m12_note": {
+   "to": {
+    "l1": "self"
    }
   },
   "dlg.m12_watching": {
@@ -2267,6 +2569,8 @@
   },
   "dlg.m16_baeks": {
    "to": {
+    "l0a": "char.nick_varelas",
+    "l0b": "char.mi_sook_baek",
     "l1": "char.nick_varelas",
     "l2": "char.nick_varelas",
     "l3": "char.jung_ho_baek",
@@ -2441,6 +2745,8 @@
     "l1": "char.teddy_arce",
     "l2": "char.teddy_arce",
     "l3": "char.teddy_arce",
+    "l3a": "all",
+    "l3b": "all",
     "l4": "all",
     "l5": "char.vic_prentiss",
     "l6": "all"
@@ -2449,6 +2755,8 @@
   "dlg.m20_eleni_call": {
    "phone": true,
    "to": {
+    "l0a": "char.eleni_varelas",
+    "l0b": "char.nick_varelas",
     "l1": "char.eleni_varelas",
     "l2": "char.nick_varelas",
     "l3": "char.eleni_varelas",
@@ -2625,11 +2933,18 @@
    "to": {
     "l0a": "char.delphine_moore",
     "l0b": "char.mi_sook_baek",
+    "l0c": "char.delphine_moore",
+    "l0d": "char.mi_sook_baek",
     "l1": "char.delphine_moore",
     "l2": "char.delphine_moore",
     "l3": "char.mi_sook_baek",
     "l4": "char.delphine_moore",
     "l5": "char.delphine_moore"
+   }
+  },
+  "dlg.m23_platform": {
+   "to": {
+    "l1": "self"
    }
   },
   "dlg.m23_tina": {
@@ -2660,7 +2975,11 @@
     "l3": "char.nick_varelas",
     "l4": "char.nick_varelas",
     "l4b": "char.nick_varelas",
-    "l5": "char.augie_lomax"
+    "l5": "char.augie_lomax",
+    "l6": "char.nick_varelas",
+    "l7": "char.hector_villalba",
+    "l8": "char.nick_varelas",
+    "l9": "char.augie_lomax"
    }
   },
   "dlg.m24_calloway": {
@@ -2683,7 +3002,9 @@
     "l2": "char.eleni_varelas",
     "l3": "char.nick_varelas",
     "l4t": "char.eleni_varelas",
-    "l4r": "char.eleni_varelas"
+    "l4r": "char.eleni_varelas",
+    "l5": "char.nick_varelas",
+    "l6": "char.eleni_varelas"
    }
   },
   "dlg.m24_message": {
@@ -2691,14 +3012,6 @@
     "l1": "char.nick_varelas",
     "l2": "char.eleni_varelas",
     "l3": "char.nick_varelas"
-   }
-  },
-  "dlg.m24_villalba": {
-   "to": {
-    "l1": "char.nick_varelas",
-    "l2": "char.hector_villalba",
-    "l3": "char.nick_varelas",
-    "l4": "char.augie_lomax"
    }
   },
   "dlg.m25_kearney": {
@@ -2754,7 +3067,8 @@
     "l2": "char.teddy_arce",
     "l3": "char.teddy_arce",
     "l4": "char.manny_soto",
-    "l5": "all"
+    "l5": "all",
+    "l6": "char.manny_soto"
    }
   },
   "dlg.m27_brannock_key": {
@@ -2886,6 +3200,7 @@
     "l1c": "char.teddy_arce",
     "l2c": "char.howard_lisle",
     "l3c": "char.teddy_arce",
+    "l4c": "other",
     "l1d": "char.gus_wilkie",
     "l2d": "char.teddy_arce"
    }
@@ -2925,6 +3240,7 @@
     "l2": "char.nick_varelas",
     "l2w": "char.nick_varelas",
     "l2l": "char.nick_varelas",
+    "l2r": "char.nick_varelas",
     "l3": "char.odessa_pruitt",
     "l4": "char.nick_varelas",
     "l_sell": "char.odessa_pruitt",
@@ -2944,7 +3260,8 @@
     "l2b": "char.claudette_bijou",
     "l2c": "char.claudette_bijou",
     "l3b": "char.claudette_bijou",
-    "l2": "char.delphine_moore"
+    "l2": "char.delphine_moore",
+    "l3": "char.rita_haines"
    }
   },
   "dlg.m31_kye": {
@@ -3257,6 +3574,31 @@
     "l1": "player"
    }
   },
+  "dlg.side_buckwheat_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.side_buckwheat_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_buckwheat_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "self",
+    "l4": "char.mi_sook_baek",
+    "l5": "char.noh_bok_soon",
+    "l6": "char.mi_sook_baek"
+   }
+  },
   "dlg.side_bulldog_scoop_1": {
    "to": {
     "l1": "char.teddy_arce",
@@ -3547,6 +3889,32 @@
     "l1": "self"
    }
   },
+  "dlg.side_last_pan_roast_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.side_last_pan_roast_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player"
+   }
+  },
+  "dlg.side_last_pan_roast_3": {
+   "to": {
+    "l1": "char.artie_quill",
+    "l2": "char.franklin_pell",
+    "l3": "char.artie_quill",
+    "l4": "char.franklin_pell",
+    "l5": "char.artie_quill",
+    "l6": "char.franklin_pell"
+   }
+  },
   "dlg.side_last_train_1": {
    "to": {
     "l1": "player"
@@ -3613,6 +3981,38 @@
   "dlg.side_monte_2": {
    "to": {
     "l1": "player"
+   }
+  },
+  "dlg.side_night_owl_special_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "char.takis_lekas",
+    "l4": "player"
+   }
+  },
+  "dlg.side_night_owl_special_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l_badge": "player",
+    "l_eat": "player",
+    "l_end": "player"
+   }
+  },
+  "dlg.side_night_owl_special_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_night_owl_special_4": {
+   "to": {
+    "l1": "npc.cab_driver",
+    "l2": "char.takis_lekas",
+    "l3": "npc.cab_driver",
+    "l4": "char.takis_lekas"
    }
   },
   "dlg.side_numbers_runner_1": {
@@ -3849,6 +4249,13 @@
     "l2": "player"
    }
   },
+  "dlg.side_projectionist_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
   "dlg.side_purse_snatch_1": {
    "to": {
     "l1": "player",
@@ -4002,6 +4409,39 @@
    "to": {
     "l1": "player",
     "l2": "player"
+   }
+  },
+  "dlg.side_the_pot_1": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carmen_arce",
+    "l3": "char.teddy_arce"
+   }
+  },
+  "dlg.side_the_pot_2": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.odessa_pruitt",
+    "l3": "char.teddy_arce",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce"
+   }
+  },
+  "dlg.side_the_pot_3": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.teddy_arce",
+    "l3": "char.mi_sook_baek",
+    "l4": "char.teddy_arce",
+    "l5": "char.teddy_arce",
+    "l6": "char.teddy_arce"
+   }
+  },
+  "dlg.side_the_pot_4": {
+   "to": {
+    "l1": "char.teddy_arce",
+    "l2": "char.carmen_arce",
+    "l3": "char.teddy_arce"
    }
   },
   "dlg.side_three_am_phone_1": {

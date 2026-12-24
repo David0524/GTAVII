@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_punch_shoe",
+  "context": "Two bystanders, a little after: punch.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "puzzled",
+      "text": "Somebody lost a shoe.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "Somebody won a shoe.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

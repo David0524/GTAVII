@@ -1,0 +1,20 @@
+{
+  "id": "dlg.food_talk_pan",
+  "context": "W 28th St & 9th Ave. Two people pass, talking about food.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chelsea_stoop",
+      "emotion": "low",
+      "text": "She left him. Took the good pan."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chelsea_stoop",
+      "emotion": "grave",
+      "text": "Then she really left him."
+    }
+  ]
+}

@@ -92,9 +92,13 @@ S("dlg.m23_marcus", "M23 o2. The Arden's trunk room, next to the boiler room, ra
   (MAR, "formal", "He doesn't know it's here. Yet. Ricky's still thinking."),
   (D, "decisive", "Then we move it tonight. Claudette knows a Mrs. Baek with a steel cabinet."),
   (MAR, "formal", "Back stairs, Miss Moore. I said I hoped you'd never need them. I lied a little."))
+S("dlg.m23_platform", "M23 o7b. Penn Station's subway platform, Brannock beaten, before the downtown train. Delphine's inner voice.",
+  (D, "inner", "He'll have a car on Thirty-Second. I'll ride past it to Twenty-Third and walk back up."))
 S("dlg.m23_mi_sook", "M23 o5. Hanyang House, the back room. Mi-sook unlocks a steel cabinet behind the kimchi crocks.",
   L("l0a", MIS, "sharp", "You're soaked. And that's a nightstick bruise."),
   L("l0b", D, "breathless", "Detective Brannock missed his train. I didn't."),
+  L("l0c", MIS, "firm", "Soup first. Ox bones, all night on the fire. Then you talk."),
+  L("l0d", D, "quiet", "I didn't know I was shaking."),
   (MIS, "sharp", "Kye is twelve families, one pot. Same as your club, Miss Moore."),
   (MIS, "sharp", "Your money sleeps next to ours. Nobody robs twelve Korean grandmothers."),
   (D, "warm", "Rule thirteen: trust a woman who counts faster than you."),
@@ -133,14 +137,14 @@ S("dlg.m24_calloway", "M24 o2. (Nick.) Grand Central, the whispering arches: Nic
   L("l_refuse", N, "proud", "I came here with nothing. I'll leave my own way. Good afternoon."),
   L("l_refuse2", CAL, "cold", "Then I'll see you in a courtroom, Mr. Varelas. On the wrong side.", goto="l_end"),
   L("l_end", N, "inner", "Everybody gets paid. Today I found out what I cost."))
-S("dlg.m24_augie", "M24 o4. Carriers' garage, dispatch booth. Augie grey in the face, coughing, cigar unlit.",
+S("dlg.m24_augie", "M24 o4. Carriers' garage, dispatch booth. Augie grey in the face, coughing, cigar unlit. Then Villalba on the dispatch radio.",
   (AUG, "gruff", "Varelas. You come to my garage? You never come to my garage."),
   (N, "direct", "Augie, my friend. Lisle says you sell the Association. To him. Tell me he lies."),
   (AUG, "tired", "I'm sick, Varelas. Doctor gives me a year. Who gets my drivers? A lawyer."),
   (AUG, "bitter", "Forty years I fought the old rackets off these streets. Look what I built instead."),
   L("l4b", AUG, "gruff", "Eight thousand. What I skimmed off your coats. Take it before the lawyer gets it."),
-  (N, "honest", "Same as me, Augie. Same as all of us."))
-S("dlg.m24_villalba", "M24 o5. Villalba on the dispatch radio, too calm. Augie listening.",
+  (N, "honest", "Same as me, Augie. Same as all of us."),
+  # Villalba breaks in on the dispatch radio, too calm (one talk since 24 Dec; it was a step of its own, dlg.m24_villalba)
   (VIL, "radio", "Unit one, unit one. Mr. Lisle's office calling for Mr. Varelas. Urgent."),
   (AUG, "stunned", "How does Lisle know you're here? Hector. Hector, how does he know?"),
   (VIL, "radio", "Augie thinks it's his. Lisle thinks it's his. The trucks know whose it is."),
@@ -155,7 +159,9 @@ S("dlg.m24_eleni", "M24 o7. (Nick.) Outside the Varelas loft after the garage. E
   (N, "charming", "Ventilation. We'll charge extra."),
   (ELE, "low", "Howard has called four times. He says 'at your convenience.' He's frightened."),
   L("l4t", N, "firm", "Good. Next time, tell him I'm reading.", requires={"all": ["flag.nick_flipped"]}),
-  L("l4r", N, "tired", "Tell him I sent the prosecutor home. Then don't tell him why.", requires={"none": ["flag.nick_flipped"]}))
+  L("l4r", N, "tired", "Tell him I sent the prosecutor home. Then don't tell him why.", requires={"none": ["flag.nick_flipped"]}),
+  L("l5", ELE, "dry", "The fast ends tonight. Tomorrow we eat, Nikos. Both of us. At one table."),
+  L("l6", N, "quiet", "I'll be there. Write it down."))
 S("dlg.m25_kearney", "M25 o2. Midtown Central, front desk, near midnight. Kearney opens his bottom drawer.",
   (KEA, "gruff", "Arce. Sit. Not there, that's evidence. There."),
   (KEA, "quiet", "Christmas list. Sixty-nine, seventy, seventy-one. Who paid. Who collected."),
@@ -184,7 +190,8 @@ S("dlg.m26_rumour", "M26 o1. Night desk. Manny stayed late. Inez in the lobby wi
   (INE, "urgent", "I took his five hundred. He told me 'Leave by Tuesday. For your own good.'"),
   (INE, "firm", "Mama's at my sister's. I'm staying. I want to see his face."),
   (T, "flat", "Buildings burn, old wiring, nobody's fault. I've heard that speech."),
-  (T, "decisive", "Nobody sleeps on four tonight. Manny, keep the service door. Inez, wake the floors at two."))
+  (T, "decisive", "Nobody sleeps on four tonight. Manny, keep the service door. Inez, wake the floors at two."),
+  (T, "dry", "And I know a woman with a camera who never sleeps. She gets the corner."))
 S("dlg.m26_false_alarm", "M26 o7. (Teddy.) 02:40. Fire bells. Engines on W 31st. Tenants on the sidewalk in robes. No smoke.",
   ("npc.firefighter", "annoyed", "Who pulled the box? Somebody pulled the box. Building's fine."),
   L("l1b", ODE, "steady", "I pulled it, sir. In July I waited to be sure. Not this time."),
@@ -319,6 +326,7 @@ S("dlg.m29_handover", "M29 o4. The hand-over, with lines keyed to the Branch B f
     requires={"all": ["flag.ledger_kept"]}),
   L("l2c", T, "cold", "Arce. And the Corwin stays open. Forever, counsel. Notwithstanding.", requires={"all": ["flag.ledger_kept"]}),
   L("l3c", LIS, "soft", "Thirty-five thousand. The first month feels heavy, Mr. Arce. Only the first.", requires={"all": ["flag.ledger_kept"]}),
+  L("l4c", LIS, "satisfied", "Waiter. The cheesecake, please. I believe I'll have dessert.", requires={"all": ["flag.ledger_kept"]}),
   L("l1d", T, "inner", "Forty pages into the boiler. Lisle's voice, going up the chimney.",
     requires={"all": ["flag.ledger_burned"]}),
   L("l2d", GUS, "quiet", "Boiler's from 1911. I'm a priest. I do last rites.", requires={"all": ["flag.ledger_burned"]}))
@@ -342,6 +350,7 @@ S("dlg.m30_odessa", "M30 o6. Corwin lobby. Nick sits in the chair next to Odessa
   (ODE, "dry", "It's been hot in here since 1956, Mr. Varelas. You're the new thing."),
   L("l2w", ODE, "dry", "You walk too fast, too. But you walked.", ifRelationship={f"{N}/{ODE}": ">=2"}),
   L("l2l", ODE, "cold", "It's Friday. Did you find a longer word than 'sorry'?", ifRelationship={f"{N}/{ODE}": "<2"}),
+  L("l2r", ODE, "firm", "That's red rice, Mr. Varelas. Savannah's, not Charleston's. Eat while you talk."),
   (N, "honest", "I can sell it on, keep it, or give it away to people who'll keep it housing."),
   (ODE, "steady", "And which one are you, Mr. Varelas?"),
   C(ch("Sell it on to Lisle's people.", "l_sell", setFlags=["flag.corwin_sold_on"], setRelationships=r((N, ODE, -3))),
@@ -364,7 +373,8 @@ S("dlg.m31_count", "M31 o1. Saturday, the Arden's back table. Claudette with her
   L("l2b", D, "honest", "It's eleven hundred short. Tina's cousin. My mistake. I'll make it good.", requires={"none": ["flag.club_count_settled", "flag.tina_told_table"]}),
   L("l2c", D, "steady", "It's eleven hundred short. Tina told you why herself. The rest is all there.", requires={"all": ["flag.tina_told_table"], "none": ["flag.club_count_settled"]}),
   L("l3b", TIN, "brave", "My mistake, not Del's. I'll pay it back. Every week. You can count it.", requires={"all": ["flag.tina_stays"], "none": ["flag.club_count_settled"]}, setFlags=["flag.club_count_settled"]),
-  (RIT, "warm", "Sit down, sugar. Nobody makes a good decision standing up. Vote."))
+  (RIT, "warm", "Sit down, sugar. Nobody makes a good decision standing up. Vote."),
+  (CLA, "firm", "Not here. At the shop. I want to see the sink we're voting on."))
 S("dlg.m31_twenty", "M31 o2a. The sidewalk outside the shop, W 37th. Lonnie and two of his men in the doorway; then the club comes round the corner behind Delphine.",
   (LON, "smug", "Del, baby. Nobody signs a lease on my avenue without me."),
   (CLA, "steady", "Twenty of us, Lonnie. You always wanted to know who's in the club. Count."),

@@ -147,6 +147,7 @@ const STORY_BAYS: Record<string, Record<number, [number, string, number, number]
   mcalpin_base: { 0: [[6, 'b5652u0', 27.56, 1.6]] },   // the coffee shop the lunch counter was built as (tools/interiors/heraldFronts.ts)
   mercys_bway: { 0: [[4, 'interior.herald_lunch_counter', 27.12, 1.6]] },
   tl_corwin: { 0: [[2, 'interior.corwin_lobby', 15.12, 1.6]] },   // docs/exteriors/tenderloin_bays.json
+  tl2291_0: { 0: [[6, 'interior.kallis_salon', 26.01, 1.6]] }, tl2821_3: { 0: [[3, 'interior.varelas_office', 14.9, 1.6]] }, sb5155_g_15_0: { 0: [[3, 'interior.krause_hardware', 15.11, 1.6]] },
   marbridge: { 4: [[5, 'interior.herald_sq_station', 22.93, 1.6]] },
   penn_base: { 2: [[7, 'interior.pennsylvania_ballroom', 30.85, 1.6]] },
 };

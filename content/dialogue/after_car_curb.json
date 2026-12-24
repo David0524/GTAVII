@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_car_curb",
+  "context": "Two bystanders, a little after: car.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "indignant",
+      "text": "What's the curb for? I ask you. What do we have a curb for?",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "So they know when they've arrived.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

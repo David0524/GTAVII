@@ -1,0 +1,30 @@
+{
+  "id": "dlg.side_buckwheat_1",
+  "context": "Hanyang House, the kitchen door. Mrs. Noh, flour to the elbows, a pot of broth cooling in ice.",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.noh_bok_soon",
+      "emotion": "brisk",
+      "text": "You. You walk all over this city. Where is there buckwheat?"
+    },
+    {
+      "id": "l2",
+      "speaker": "char.noh_bok_soon",
+      "emotion": "scornful",
+      "text": "Cold noodles need buckwheat. Here they sell me spaghetti."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.noh_bok_soon",
+      "emotion": "plain",
+      "text": "My mother made them, in Pyongyang. I left in December, 1950. I said, back in spring."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.noh_bok_soon",
+      "emotion": "brisk",
+      "text": "Dark flour. If it's white, it's a lie."
+    }
+  ]
+}

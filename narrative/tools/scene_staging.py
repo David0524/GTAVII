@@ -61,6 +61,7 @@ ROWS = """
 11 o3 | interior.royal_cafeteria | tina_mercado: slot:tina_mercado, sit; lonnie_gage: at the window, then the table, stand
 11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand
 11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
+12 o0 | loc.corwin_hotel | -
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
 12 o3b | interior.herald_lunch_counter | -
 12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand
@@ -114,13 +115,13 @@ ROWS = """
 22 o8 | interior.varelas_office | -
 22 o10 | loc.hotel_pennsylvania | augie_lomax: under the marquee, stand; ray_bauer: by the front doors, stand; nora_finch: on the sidewalk with a notebook, stand
 23 o2 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
-23 o4 | interior.herald_sq_station | npc.token_clerk: slot:token_clerk, sit; jimmy_brannock: on the landing of the street stairs, stand
+23 o4 | interior.herald_sq_station | npc.token_clerk: slot:token_clerk, sit; jimmy_brannock: slot:street_stair_landing, stand
+23 o7b | interior.penn_ind_platform | -
 23 o10 | interior.hanyang_house | mi_sook_baek: at the steel cabinet in the back room, stand
 23 o12 | interior.arden_lobby | tina_mercado: at the end of the bar, sit
 24 o0 | loc.varelas_loft | eleni_varelas: by the street door with a message slip, stand
 24 o2 | interior.gc_whispering_gallery | ruth_calloway: slot:whisper_b, stand, faces the tile
 24 o4 | interior.carriers_garage | augie_lomax: slot:dispatcher, stand
-24 o5 | interior.carriers_garage | augie_lomax: slot:dispatcher, stand, faces the radio
 24 o7 | loc.varelas_loft | eleni_varelas: at the street door, stand
 25 o2 | interior.station_house_desk | pat_kearney: slot:staff_desk_sergeant, sit
 25 o4 | W 35th St & 8th Ave | carl_mayhew: driver's seat of his car, sit, faces the windshield
@@ -153,11 +154,14 @@ ROWS = """
 SIDE_ROWS = """
 projectionist o1 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand
 projectionist o6 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand; albertine_cho: slot:house_albertine, stand
+projectionist o7 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand
 the_lost_husband o4 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand
 the_lost_husband o7 | interior.velvet_moon_auditorium | lou_ferraro: slot:house_lou, stand; albertine_cho: slot:house_albertine, stand
 four_pianos o5 | interior.arden_back_stairs | janos_tibor: slot:back_stairs_a, stand
 platform_dip o4 | interior.penn_ind_platform | npc.subway_rider: slot:platform_one, stand
 rizo_147 o5 | interior.penn_ind_platform | rizo_147: slot:platform_one, stand
+the_pot o2 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; inez_rivera: beside odessa_pruitt with a bag of sewing, stand
+the_pot o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: just inside the door with the pot, stand
 october_reunion o1 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit; cornelius_ames: by the desk near the radio, stand; axel_lindgren: beside cornelius_ames, stand
 october_reunion o1s | loc.corwin_hotel | odessa_pruitt: in her chair beside the hotel door, sit; cornelius_ames: by the radio on a box, stand; axel_lindgren: beside cornelius_ames, stand
 october_envelope o1 | interior.beauty_shop | rita_haines: between the two old chairs, stand; claudette_bijou: beside rita_haines with an envelope, stand
@@ -171,7 +175,8 @@ NOTE = "Who must be placed for each main-mission dialogue, and for side pieces i
 
 
 # watched, not spoken to (missions 2, 24 Dec): the lead stops this many meters off; a car stands at the curb until the job ends
-EXTRA = {(18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
+EXTRA = {(9, "o7"): {"watch": 16},
+         (18, "o7b"): {"watch": 16, "car": {"vclass": "sedan", "model": "bancroft", "paint": "#2f4a35"}},
          (6, "o5"): {"car": {"vclass": "sedan", "model": "bancroft", "paint": "#1c222c"}}}   # Brannock's unmarked car: dark blue, nearly black
 
 

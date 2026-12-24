@@ -192,3 +192,27 @@ test('a fight breaks out: who stands about gets down, and gets up when it is ove
   const tick = async () => { for (let i = 0; i < 3; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
   s.stage([{ who: 'char.a' }], { x: 8, z: 0 }, null); await tick(); assert.deepEqual(log, []); on = true; await tick(); on = false; await tick(); assert.deepEqual(log, ['cower', '-cower']);
 });
+
+test('"at a payphone": at it, turned to it and with the receiver, not in the half circle with the others; no phone about, with them', async () => {
+  for (const phone of [{ x: 9, z: 14 }, null]) {
+    const at = new Map<string, THREE.Object3D>(), acts: string[] = [], s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 30 }), road: () => 0, ground: (x) => ground(x), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, phone: () => phone, bind: () => ({ down: false, release() {} }),
+      spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act: (n: string) => { acts.push(`${who} ${n}`); }, lookAt() {}, setSeat() {} } as StageBody; } });
+    s.stage([{ who: 'char.r' }, { who: 'char.t', spot: 'at a payphone 10 m off', faces: 'the phone' }], { x: 8, z: 0 }, null); for (let i = 0; i < 6; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); }
+    const t = at.get('char.t')!, D = Math.hypot(t.position.x - 9, t.position.z - 14); if (!phone) { assert.ok(D > 9); assert.deepEqual(acts, []); continue; }
+    assert.ok(D > 0.9 && D < 1.6, `${D} m`); assert.ok(Math.sin(t.rotation.y) * (9 - t.position.x) + Math.cos(t.rotation.y) * (14 - t.position.z) > 0.8 * D, 'faces it'); assert.deepEqual(acts, ['char.t phone']);
+  }
+});
+
+test('whoever stands in a scene is in the way of the lead; who sits, or is on another floor, is not', async () => {
+  const r = rig(); r.player.z = 20; r.s.stage([{ who: 'char.a' }], { x: 0, z: 0 }, null); await r.tick(); const p = r.bodies.get('char.a')!.o.position;
+  assert.equal(r.s.standing({ x: p.x + 1, y: p.y, z: p.z }, 4).length, 1); assert.equal(r.s.standing({ x: p.x + 1, y: p.y + 4, z: p.z }, 4).length, 0); assert.equal(r.s.standing({ x: p.x + 9, y: p.y, z: p.z }, 4).length, 0);
+});
+
+test('his next scene is in another corner of the room: he is seen where he was until his body is there (M4, Sam Feld in his first line)', async () => {
+  const at = new Map<number, THREE.Object3D>(); let n = 0, slow: ((v: unknown) => void) | null = null, gone = 0;
+  const s = createCastStage({ ready: () => true, player: () => ({ x: 0, y: 0, z: 0 }), road: () => 0, ground: () => 0, slots: () => [], streetDoors: () => [{ x: 0, y: 0, z: 0 }], inside: () => true, clear: () => true, bind: () => ({ down: false, release() {} }),
+    spawn: async () => { const o = new THREE.Object3D(); at.set(n++, o); if (n === 2) await new Promise((r) => { slow = r; }); return { object: o, setDowned() {}, ...turns(o), dispose() { gone++; }, act() {}, lookAt() {}, setSeat() {} } as StageBody; } });
+  const tick = async (k = 4) => { for (let i = 0; i < k; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  const go = s.stage([{ who: 'char.sam' }], { x: 0, z: 0 }, 'interior.r'); await tick(); assert.ok(s.where('char.sam')); s.stage([{ who: 'char.sam' }], { x: 20, z: 0 }, 'interior.r'); go(); await tick(); assert.ok(s.where('char.sam'), 'still there'); assert.equal(gone, 0);
+  slow!(null); await tick(); assert.ok(s.where('char.sam')); assert.equal(gone, 1, 'and only one of him in the end');
+});

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_car_walk",
+  "context": "Two bystanders, a little after: car.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "bitter",
+      "text": "Seventy-one years I look both ways. Now I have to look behind me.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "dry",
+      "text": "Walk with me. I'm slower. They'll get me first.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

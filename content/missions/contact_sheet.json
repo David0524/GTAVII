@@ -123,7 +123,10 @@
         "at": "W 34th St & 7th Ave"
       },
       "avoidSpottedM": 10,
-      "to": "loc.hotel_pennsylvania"
+      "to": "loc.hotel_pennsylvania",
+      "dialogue": [
+        "dlg.m05_follow"
+      ]
     },
     {
       "id": "o7",

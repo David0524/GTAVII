@@ -41,6 +41,8 @@ export class TeachCards {
     host.on('missionEnd', (e) => { if (e.result === 'passed') this.jobs++; });
   }
   push(e: UiEvents['teach']) { if (e.done) this.judge.did(e.verb); else if (e.text) this.judge.say(e.text); else this.judge.need(e.verb); }
+  /** The step has changed: a card only the last one asked for goes (the card about waiting stood there while a man held up the desk) */
+  stepOver(next: readonly string[]) { this.judge.step(next); }
   /** A plain line in the help box (the objective's period hint), never counted. */
   say(text: string, seconds = 9) { this.judge.say(this.named(text), seconds); }
 

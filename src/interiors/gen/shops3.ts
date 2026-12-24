@@ -19,7 +19,7 @@ export function bottle(k: Kit, x: number, y: number, z: number, kind: number, gl
   k.cyl(x, y, z, r, h * sh, glass, S, { top: false }); k.cyl(x, y + h * sh, z, r, h * 0.13, glass, S, { r1: nr * 1.15, top: false }); k.cyl(x, y + h * (sh + 0.13), z, nr, h * (0.87 - sh) - 0.022, glass, Math.max(5, S - 2), { top: false });
   k.cyl(x, y + h - 0.026, z, nr * 1.25, 0.026, cap, Math.max(5, S - 2)); k.cyl(x, y + h * 0.13, z, r + 0.0012, h * sh * 0.5, label, S, { top: false }); if (!k.low) k.cyl(x, y + h * 0.13 + h * sh * 0.3, z, r + 0.0018, h * sh * 0.09, cap, S, { top: false });
 }
-const GLASS = ['#5a2f12', '#6a3a14', '#23351c', '#2e4a24', '#7a4a1a', '#cfd6cc', '#b9742a'], LABEL = ['#e6dcc0', '#d8c79a', '#1f2430', '#8a1f1a', '#e2d6b4', '#2f4a36', '#c9a24a'], CAPS = ['#8a1f1a', '#2a2420', '#b8923a', '#1f3a5a', '#4a4a44'];
+export const GLASS = ['#5a2f12', '#6a3a14', '#23351c', '#2e4a24', '#7a4a1a', '#cfd6cc', '#b9742a'], LABEL = ['#e6dcc0', '#d8c79a', '#1f2430', '#8a1f1a', '#e2d6b4', '#2f4a36', '#c9a24a'], CAPS = ['#8a1f1a', '#2a2420', '#b8923a', '#1f3a5a', '#4a4a44'];
 /** bottles on a P.shelves run in front of z = `to`: runs of one bottling, a gap where some sold */
 export function bottleRun(k: Kit, f: { x: number; z: number; yaw: number }, len: number, o: { h: number; levels: number }, to: number, seed: string) {
   const R = rng(seed + 'btl'), step = (o.h - 0.25) / o.levels;

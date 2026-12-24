@@ -1,0 +1,26 @@
+{
+  "id": "dlg.food_tip_coconut_cake",
+  "context": "W 26th St & 8th Ave. Two people talk about lunch; the player can hear where it is.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "certain",
+      "text": "Mercy's has a coconut cake. Right there at the lunch counter."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "doubtful",
+      "text": "I thought you went for shoes."
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.penn_south_neighbor",
+      "emotion": "certain",
+      "text": "I came home with cake. I regret the shoes."
+    }
+  ]
+}

@@ -68,6 +68,13 @@ export function carState(v: Vehicle): MissionCar['state'] {
  *  8 cm into the cushion: at the seat's own height the crown of a tall man came through a sedan's roof. */
 export const seatFacing = (v: { seatPose(s: 'driver' | 'passenger'): THREE.Matrix4 }, seat: 'driver' | 'passenger') => v.seatPose(seat).multiply(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, -0.08, 0));
 
+/** The camera behind a car of this size (its top over the ground and half its length, m): how far back, how high, from where above the roof its way is
+ *  probed, and how high it looks. The probe never begins under the roof and always rises, so pulled in as far as it may be it is never inside him. */
+export function chaseEye(s: { top: number; half: number }, speed: number) {
+  const roof = Math.max(1.6, s.top + 0.15), up = Math.max(2.3, roof + 0.6) + Math.min(0.8, speed * 0.02);
+  return { roof, up, back: Math.max(6.2, s.half + 3.6) + Math.min(2.5, speed * 0.06), look: Math.max(1.1, s.top * 0.6) };
+}
+
 export class Driving {
   /** the car being driven, or null on foot */
   car: Owned | null = null;
@@ -225,7 +232,7 @@ export class Driving {
   /** a seat of a scene car, in the world (Character.setSeat with the hip point); null: no such car */
   scenePose(id: string, seat: 'driver' | 'passenger'): THREE.Matrix4 | null { const o = this.roleCars.get(SCENE + id); return o && this.cars.includes(o) ? seatFacing(o.v, seat) : null; }
   /** a cutscene with a car of its own: ours is not drawn beside it */
-  hideSceneCars(on: boolean) { for (const [r, o] of this.roleCars) if (r.startsWith(SCENE)) o.v.object.visible = !on; }
+  hideSceneCars(on: boolean) { for (const [r, o] of this.roleCars) if (r.startsWith(SCENE)) o.v.setDrawn(!on); }
   /** the player gets in beside the driver */
   ride(id: string): boolean {
     const o = this.roleCars.get(SCENE + id); if (!o || !this.cars.includes(o) || this.car) return false;
@@ -453,19 +460,39 @@ export class Driving {
 
   /** who speaks to the player in his car, and from where the camera shows him (engine/sceneFrame carTalk); null: behind the car as ever */
   talk: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null;
+  private sizes = new WeakMap<object, { top: number; half: number }>();
+  /** how high and how long (half) he is, measured once on the body that is drawn */
+  private sizeOf(v: Vehicle) {
+    let s = this.sizes.get(v); if (s) return s;
+    const box = new THREE.Box3(), b = new THREE.Box3(), inv = v.object.matrixWorld.clone().invert(), m = new THREE.Matrix4();
+    v.object.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (!(o as THREE.Mesh).isMesh || !g || !o.visible) return; if (!g.boundingBox) g.computeBoundingBox(); if (g.boundingBox && !g.boundingBox.isEmpty()) box.union(b.copy(g.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); });
+    const spec = MODEL_BY_ID.get((v as unknown as { modelId?: string }).modelId ?? ''), ok = !box.isEmpty() && box.max.y < 6 && box.max.z < 9;
+    s = { top: Math.max(1.4, ok ? box.max.y : 0), half: Math.max(2, ok ? box.max.z : 0, (spec?.L ?? 0) / 2) }; if (ok) this.sizes.set(v, s); return s;
+  }
   private chase(dt: number, cam: THREE.PerspectiveCamera, v = this.car!.v) {
     const p = v.object.position;
     this.fwd.set(0, 0, -1).applyQuaternion(v.object.quaternion); this.fwd.y = 0; this.fwd.normalize();
-    const speed = v.speed, back = 6.2 + Math.min(2.5, speed * 0.06), up = 2.3 + Math.min(0.8, speed * 0.02);
+    const speed = v.speed, size = this.sizeOf(v), at = chaseEye(size, speed), back = at.back, up = at.up;
     const want = this.tmp.copy(p).addScaledVector(this.fwd, -back); want.y = p.y + up;
-    // keep walls out of the frame: pull in along the ray from the roof
-    const roofY = p.y + 1.6, dx = want.x - p.x, dy = want.y - roofY, dz = want.z - p.z, L = Math.hypot(dx, dy, dz);
-    const hit = this.d.physics.ray(p.x, roofY, p.z, dx / L, dy / L, dz / L, L, v.body.collider(0) as RAPIER.Collider);
+    // keep walls out of the frame: pull in along the ray from the roof. From above his own roof, and past every part of him: from 1.6 m it began inside
+    // Moretti's van, hit it at once, and the race was driven looking at the back of the cabin (M10)
+    const roofY = p.y + at.roof, dx = want.x - p.x, dy = want.y - roofY, dz = want.z - p.z, L = Math.hypot(dx, dy, dz);
+    const hit = this.d.physics.ray(p.x, roofY, p.z, dx / L, dy / L, dz / L, L, undefined, v.body as RAPIER.RigidBody);
     if (hit !== null) want.set(p.x + (dx / L) * Math.max(1.2, hit - 0.3), roofY + (dy / L) * Math.max(1.2, hit - 0.3), p.z + (dz / L) * Math.max(1.2, hit - 0.3));
-    const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + 1.1;
+    const look = new THREE.Vector3().copy(p).addScaledVector(this.fwd, 4 + speed * 0.15); look.y = p.y + at.look;
     if (this.talk && speed < 1) { want.set(this.talk.from.x, this.talk.from.y, this.talk.from.z); look.set(this.talk.to.x, this.talk.to.y + 1.35, this.talk.to.z); }
     const k = this.camInit ? 1 - Math.exp(-dt * (this.talk ? 3 : 6)) : 1;
     this.camPos.lerp(want, k); this.camLook.lerp(look, this.camInit ? 1 - Math.exp(-dt * 9) : 1); this.camInit = true;
-    cam.position.copy(this.camPos); cam.lookAt(this.camLook);
+    cam.position.copy(this.camPos); cam.lookAt(this.camLook); this.lens(cam, dt, !!this.talk && speed < 1);
+  }
+  private wide: number | null = null;
+  /** the one who speaks at the car's window fills the picture, not the house behind him (M10: Mr. Baek a hand high on the screen); wide again after it, at once
+   *  when he gets out in the middle of it (dt 0) */
+  lens(cam: THREE.PerspectiveCamera, dt: number, close: boolean) {
+    if (this.wide === null) { if (!close) return; this.wide = cam.fov; }
+    const to = close ? Math.min(this.wide, TALK_FOV) : this.wide, f = dt > 0 ? cam.fov + (to - cam.fov) * (1 - Math.exp(-dt * 4)) : to;
+    cam.fov = Math.abs(f - to) < 0.1 ? to : f; cam.updateProjectionMatrix(); if (!close && cam.fov === to) this.wide = null;
   }
 }
+/** the lens for a talk out of the car, 3 to 6 m off (degrees, vertical) */
+export const TALK_FOV = 30;

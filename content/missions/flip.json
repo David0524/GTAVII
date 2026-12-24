@@ -80,13 +80,6 @@
       "type": "dialogue",
       "text": "Talk to Augie at the dispatch booth",
       "script": "dlg.m24_augie",
-      "place": "interior.carriers_garage"
-    },
-    {
-      "id": "o5",
-      "type": "dialogue",
-      "text": "Listen to Villalba on Augie's radio",
-      "script": "dlg.m24_villalba",
       "offstage": [
         "char.hector_villalba"
       ],

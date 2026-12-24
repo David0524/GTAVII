@@ -3,6 +3,18 @@
   "context": "M20 o6. A street phone booth, after the tail is lost. Nick on the payphone.",
   "lines": [
     {
+      "id": "l0a",
+      "speaker": "char.nick_varelas",
+      "emotion": "low",
+      "text": "Eleni. I've been buying Howard's steaks since March. I just had one too."
+    },
+    {
+      "id": "l0b",
+      "speaker": "char.eleni_varelas",
+      "emotion": "dry",
+      "text": "Steak, Nikos? It's the first day of the fast."
+    },
+    {
       "id": "l1",
       "speaker": "char.nick_varelas",
       "emotion": "low",

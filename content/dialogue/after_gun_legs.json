@@ -1,0 +1,26 @@
+{
+  "id": "dlg.after_gun_legs",
+  "context": "Two bystanders, a little after: gun.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.passerby_witness",
+      "emotion": "shaken",
+      "text": "My legs went one way and I went the other.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.passerby_witness",
+      "emotion": "warm",
+      "text": "You were very fast. I was behind you.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

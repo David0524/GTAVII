@@ -3,6 +3,40 @@
 One set for everybody who plays missions. Gameplay keeps it: send shared-code changes as small patches, do not commit here.
 A new set is a new row at the top; nothing is rebased, so `git merge origin/claude/gameplay-74-set` is enough.
 
+## Set 7, 24 December: engine 9.4.2 and everybody's newest work
+
+- Engine 9.4.2 (60d39b9a3) is in. Its headless-cast and seated-shot changes sit beside the talk camera; nothing of either was dropped.
+- On a telephone the caller's own face is in the picture. Nobody holds his fists up while he talks to a man who has not hit him yet.
+- Help cards are UI's new judge (`src/ui/lessons.ts`): one at a time, 20 s apart, danger first, never over a voice, with moments for all of narrative's cards. A new step takes the last step's card with it (`Judge.step`).
+- The game is saved within two seconds at every new step of a job. The gun goes away when a scene begins (`Gameplay.putAway`). Steps can put a zone's lights out (`power`).
+- Nobody in a fight steps onto a counter or a desk; nobody of a scene is walked into, and a change of lead sets nobody down inside somebody. A person is at a scene once only.
+- The driving camera stays out of vans, trucks and buses. A dialogue can run while following somebody. The man of a chase can be tackled with the last breath.
+- The goal line gives way at once to a spoken line. The day's paper, the credits and the page after the last October visit are UI's new ones.
+- Two versions of the same change arrived twice (saving at a step, staying off counters): mission play 3's are kept, with mission play 2's way round a blocked path.
+- From others: mission play 1 (ce217ab76), 2 (227594cb1), 3 (f1c267ae9), narrative e8b447345 (food talk), UI 794410f65, interiors 957e6ca07.
+- Known: `tests/layers.test.ts` (a shirt 11 mm through a suit), the phoned cab (sim), M23 o4 and the two faces in M14 o4 and M18 o10.
+
+## Set 6, 24 December: after M4 passed on set 5
+
+- M4 is passed (docs/bot_runs/pl29_m4_set5). From that run: who speaks stays in sight until his body for the scene is there; cuts follow the speaker sooner; fighters keep a body's width apart.
+- Talk camera: a seated speaker turns his head on his chair, and the shot does not show the standing one without a head.
+- The camera comes into a shop after him instead of looking through its window from the street. After a film, the view of play is chosen while it still runs.
+- Shops serve during the quiet steps of a job (`MissionRuntime.maySpare`): not in a talk, a fight, a chase, a tail or against the clock.
+- "Drop it" works, and what is dropped can be picked up; food, drink and smokes can be used; gauze is not spent on a whole man; rounds are counted one by one.
+- The goal line leads to the elevator when the goal is on another floor (`wayByElevator`).
+- Help cards use narrative's words (`content/ui/lessons.json`); bleeding, an empty gun and cover are taught when they matter.
+- The police look for what each lead really wears, by act. An officer who sees him strike the first blow of a story fight calls it an assault.
+- The street talks the next day about jobs done and about his deeds (`content/next_day.json`, `src/gameplay/meta/cityAnswers.ts`): two passers-by, from the next morning, for three days.
+- People in the story's rooms talk to each other while he looks about (`content/room_talk.json`, `src/engine/RoomTalk.ts`).
+- Overheard talks have a place again. The engine gave audio `{x, y, z}` where it takes `[x, y, z]`, behind a cast; the real type is used now.
+- For sim: `street(e)` is called for shots, blows and drawn guns, if the simulation has it (`src/engine/streetSees.ts`).
+- From others: mission play 1 (91bba4529), 2 (1ef928c62) and 3 (47e533cab), narrative 1c3078d7a, interiors, UI, and playtest's 98796cbf (nobody wakes inside the sidewalk).
+- Known: a phoned cab often does not come (`tests/cabLive.test.ts`, with sim).
+
+Checked: typecheck clean; suite 1179 of 1181 (interiorsReach and neck-seam not run). The two: the 11 mm shirt fault from set 5, and sim's cab, marked to do. After that run came the shot
+from above his shoulder down to a seated speaker, and help cards that go with their step; their own tests or the typecheck pass. Scenes: rooms 127 of 130 without a fault (new: M23 o4, Brannock
+is 7.6 m away at best), street 143 of 151. In the browser: M1 up to the lobby (docs to follow); most of the list above has not been seen there yet.
+
 ## Set 5, 24 December: the talk camera, fights that take turns, nobody hurt behind a black screen
 
 - Talks on foot are cut to whoever speaks (`src/engine/talkShot.ts`): over the listener's shoulder where there is room, else the speaker alone, 1.35 to 3.3 m from the face, always from the same
