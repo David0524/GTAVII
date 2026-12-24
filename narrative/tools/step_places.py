@@ -44,7 +44,7 @@ ROOM = {("mission.night_desk", "o4"): "room_1112", ("mission.night_desk", "o4b")
         ("mission.rewiring", "o5"): "room_1112", ("mission.partners_meeting", "o3"): "interior.lisle_conference",
         ("mission.partners_meeting", "o4"): "lisle_reception", ("mission.carbon_copy", "o8"): "lisle_corridor",
         ("mission.carbon_copy", "o8b"): "lisle_private_office",
-        ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.side_four_pianos", "o5"): "arden_trunk_room",
+        ("mission.tax_day", "o7"): "arden_trunk_room", ("mission.shoebox", "o2"): "arden_trunk_room", ("mission.side_four_pianos", "o5"): "arden_trunk_room",
         ("mission.side_tar_beach", "o5"): "arden_trunk_room"}
 
 
@@ -59,6 +59,8 @@ def places(pid, start, steps, staged):
         room = ROOM.get((pid, o["id"]))
         if own(o):
             cur = own(o)
+            if room:
+                out[o["id"]] = (None, room)
             continue
         p = OVER.get((pid, o["id"])) or staged.get((pid, o["id"])) or (None if "side_ev_" in pid else cur) or H
         if isinstance(p, tuple):
