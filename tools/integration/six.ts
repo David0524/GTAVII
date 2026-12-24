@@ -15,7 +15,7 @@ import fs from 'node:fs'; import http from 'node:http'; import path from 'node:p
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 
 type V3 = [number, number, number];
-export const SPOTS: Record<string, { at: V3; to: V3 }> = {
+export const SPOTS: Record<string, { at: V3; to: V3; room?: string }> = {
   '23rd': { at: [-22, 1.7, -33], to: [-60, 5, -30] },          // west along W 23rd: road, shops, traffic
   shops: { at: [-90, 1.7, -36], to: [-104, 2.2, -45.6] },      // storefronts and the sidewalk's people
   flatiron: { at: [21, 1.6, -57], to: [7, 20, 0] },            // the hero building from the park's corner
@@ -28,8 +28,11 @@ export const SPOTS: Record<string, { at: V3; to: V3 }> = {
   wshops: { at: [-90, 1.7, -42], to: [-104, 2.2, -45.6] },
   wflatiron: { at: [28, 1.6, -60], to: [7, 20, 0] },
   wavenue: { at: [-29, 1.7, -70], to: [-18, 13, -230] },
+  // rooms (look critic's cameras): heights are above the street door's floor. Not first in a list: the page opens outdoors
+  diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
+  bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
 };
-const STATES: Record<string, [string, string]> = { noon: ['13:00', 'clear'], golden: ['19:15', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
+const STATES: Record<string, [string, string]> = { noon: ['13:00', 'clear'], golden: ['19:15', 'clear'], late: ['21:50', 'clear'], night: ['22:30', 'clear'], rain: ['15:00', 'rain'] };
 const opt = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^--([^=]+)=?([\s\S]*)$/.exec(a)!; return [m[1], m[2] || '1']; }));
 const DIST = path.resolve(opt.dist), OUT = path.resolve(opt.out), TIER = opt.tier ?? 'high', GPU = !!opt.gpu;
 const [W, H] = (opt.size ?? '960x540').split('x').map(Number);
@@ -93,10 +96,17 @@ try {
   if (!(await settle(GPU ? 1_500_000 : 300_000))) say('WARNING: the city never settled at the first spot');
   await page.waitForTimeout(8000); // people and cars are built after the city
   for (const st of states) {
-    await page.evaluate(([t, w]) => { const T = (window as any).__T74; const [h, m] = t.split(':').map(Number); T.worldClock.weather = w; if (T.setTime) T.setTime(t); else T.worldClock.minutes = h * 60 + m; }, STATES[st]);
+    await page.evaluate(([t, w]) => { const T = (window as any).__T74; const [h, m] = t.split(':').map(Number); T.worldClock.weather = w; if (T.setTime) T.setTime(t); else T.worldClock.minutes = h * 60 + m;
+      // rain eases in and streets soak for 90 s of real time: go straight to where this weather ends up (look critic's fix), or two builds differ
+      if (T.weather) { T.weather.rain = w === 'rain' ? T.weather.intensity : 0; T.weather.wet = w === 'rain' ? Math.min(1, T.weather.rain * 2.5) : 0; } }, STATES[st]);
     for (const sp of spots) {
       const name = `${sp}-${st}`;
-      await page.evaluate((p) => (window as any).__T74.setCamera(...p), pose(sp));
+      const ps = pose(sp), S = SPOTS[sp];
+      if (S.room) { // wait for the nearest room of that kind, and stand on its floor
+        const y0 = await page.evaluate(async ([kind, x, z]) => { const T = (window as any).__T74; let best = 1e9, id = '', y = NaN; for (const e of T.interiors.allUnits()) { const u = e.u ?? e, d = Math.hypot(u.ox + u.ux * u.door.t - x, u.oz + u.uz * u.door.t - z); if (u.kind === kind && d < best) { best = d; id = u.id; y = u.y; } } await Promise.race([T.interiors.ensure(id), new Promise((r) => setTimeout(r, 60000))]); return y; }, [S.room, S.at[0], S.at[2]] as [string, number, number]);
+        ps[1] = +(y0 + S.at[1]).toFixed(2); ps[4] = +(Math.atan2(S.to[1] - S.at[1], Math.hypot(S.to[0] - S.at[0], S.to[2] - S.at[2])) * 180 / Math.PI).toFixed(1);
+      }
+      await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
       // small picture while the sky eases over, streaming catches up and shadows refresh
       await frames(st === states[0] || sp !== spots[0] ? 12 : 60);
       const a = (await sky()) && (await settle(GPU ? 900_000 : 150_000)) && (await baked());
@@ -123,7 +133,7 @@ try {
         // every texture a drawn material holds, by name, with its size: who added the new ones
         const tex: Record<string, string> = {}; T.scene.traverse((o: any) => { for (const m of [o.material].flat()) if (m) for (const [k, v] of Object.entries(m) as [string, any][]) if (v?.isTexture) { const i = v.image; tex[v.uuid] = `${v.name || v.source?.data?.src?.split('/').pop() || k} ${i?.width ?? '?'}x${i?.height ?? '?'}${i?.depth > 1 ? 'x' + i.depth : ''} | ${o.name || m.name || o.type}`; } });
         const r = T.renderer.info;
-        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, gi: T.gi ? { mix: T.gi.mix, settled: T.gi.settled ?? null } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by, texList: Object.values(tex).sort() };
+        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, rain: T.weather?.rain ?? null, wet: T.weather?.wet ?? null, gi: T.gi ? { mix: T.gi.mix, settled: T.gi.settled ?? null } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by, texList: Object.values(tex).sort() };
       });
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
