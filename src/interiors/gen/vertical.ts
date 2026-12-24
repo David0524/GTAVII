@@ -358,7 +358,7 @@ function loftFloor(c: GenCtx, rc: [number, number, number, number], y0: number, 
     const ss = { x, z, yaw: Math.PI };
     k.box(x - 0.55, y0, z - 0.3, x + 0.55, y0 + 0.74, z + 0.3, M.woodLight, { collide: 'cover', faces: 0b111000 | 0b000011, occlude: false });
     void ss; k.at(y0, () => P.sewingMachine(k, { x, z, yaw: Math.PI }));
-    if (r.chance(0.35)) k.slot('garment_worker', x, y0, z + 0.65, Math.PI);
+    if (r.chance(0.35)) k.slot('staff_garment_worker', x, y0, z + 0.65, Math.PI);
     k.light(x, y0 + 1.15, z, [1, 0.85, 0.65], 0.25, 'bulb');
   }
   if (mode !== 'sewing') { const len = Math.min(D - 3, 9); k.at(y0, () => P.cuttingTable(k, { x: rc[0] + W * (mode === 'mixed' ? 0.62 : 0.3), z: rc[1] + 1.5, yaw: -Math.PI / 2 }, len)); k.slot('cutter', rc[0] + W * 0.62 + 1.0, y0, rc[1] + 3, -Math.PI / 2); }

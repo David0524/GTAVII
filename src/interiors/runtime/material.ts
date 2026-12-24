@@ -431,6 +431,17 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
       const word = step(0.35, noise2(vec2(uvv.x.mul(18), row.mul(3.1)))).mul(step(0.12, fract(uvv.x.mul(16))));
       const ink = inRow.mul(word).mul(step(0.25, h21(vec2(row, 2))));
       col.assign(select(variant.greaterThan(1.5), mix(c, vec3(0.85, 0.8, 0.7), ink), mix(c, vec3(0.06, 0.05, 0.05), ink.mul(0.8))));
+      // variant 1, a newspaper page (0.37 x 0.4 m, folded): a headline in blocks of heavy type under a rule, a halftone picture, six columns of small print
+      If(variant.equal(1), () => {
+        const page = vec2(uvv.x.div(0.37), uvv.y.div(0.4)), pg = floor(page), P = fract(page), px = length(fwidth(uvv)), rn = h21(pg.add(7.7));
+        const margin = step(0.04, P.x).mul(step(P.x, 0.96)).mul(step(0.03, P.y)).mul(step(P.y, 0.97)), top = float(1).sub(P.y);
+        const cx = P.x.mul(6), gutter = step(0.07, fract(cx)).mul(step(fract(cx), 0.93)), ln = uvv.y.div(0.0034), line = step(0.42, fract(ln)).mul(step(fract(cx), h21(vec2(floor(ln), floor(cx))).mul(0.5).add(0.62))), letters = noise2(vec2(uvv.x.mul(620), floor(ln))).mul(0.6).add(0.25), small = mix(float(0.44), line.mul(letters).mul(1.2), smoothstep(0.0026, 0.0009, px)).mul(gutter);
+        const hl = fract(top.sub(0.1).div(0.075)), heavy = step(0.2, hl).mul(step(hl, 0.86)).mul(step(0.3, noise2(vec2(uvv.x.mul(95), floor(top.div(0.075)).mul(3.7).add(rn))))).mul(step(P.x, rn.mul(0.25).add(0.68))).mul(0.9);
+        const inHead = step(0.1, top).mul(step(top, 0.25)), mast = step(0.035, top).mul(step(top, 0.08)).mul(step(0.24, P.x)).mul(step(P.x, 0.76)).mul(step(0.35, noise2(vec2(uvv.x.mul(120), 2)))).mul(0.85), rule = step(abs(top.sub(0.092)), 0.0018).mul(0.8);
+        const ix = P.x.sub(0.36), iy = top.sub(0.3), pic = step(0, ix).mul(step(ix, 0.44)).mul(step(0, iy)).mul(step(iy, 0.26)), tone = noise2(vec2(ix.mul(9), iy.mul(13)).add(rn.mul(31))).mul(0.75).add(0.15);
+        const body = select(pic.greaterThan(0.5), tone, small.mul(step(0.27, top)));
+        col.assign(mix(c, vec3(0.09, 0.08, 0.075), max(max(body, inHead.mul(heavy)), max(mast, rule)).mul(margin).mul(0.82)));
+      });
     });
     // 22 carpet: patterned (medallions on a field)
     If(id.equal(22), () => {
@@ -469,6 +480,7 @@ function albedoNode(ultra = false, /** High and Ultra: the light's direction alo
     feat = select(id.equal(10).and(variant.greaterThan(1.5)), float(0.07), feat);
     feat = select(id.equal(7).and(variant.greaterThan(0.5)), float(0.03), feat);
     feat = select(id.equal(10).and(variant.lessThan(1.5)), float(0.022), feat); feat = select(id.equal(7).and(variant.lessThan(0.5)), float(0.02), feat);
+    feat = select(id.equal(21).and(variant.equal(1)), float(0.05), feat);   // a newspaper filters its own small print
     feat = select(id.equal(3).and(variant.greaterThan(0.5)), float(0.03), feat);   // the strip floor keeps its strips to mid distance
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
