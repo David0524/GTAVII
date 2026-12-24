@@ -76,6 +76,8 @@ try {
     if (last!.guard) fail.push(`${last!.guard} caught frame errors: ${await ask('JSON.stringify([...__T74.frameGuard.errors].slice(0, 5))')}`);
   }
   res.last = last; res.render = await ask(`({ draws: __T74.renderer.info.render.drawCalls, tris: __T74.renderer.info.render.triangles, mouseLocked: !!document.pointerLockElement, lockAsked: globalThis.__lockAsked, heapMB: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1048576), marks: __T74.load.marks.slice(-30) })`);
+  // a lost WebGPU device makes the game reload on WebGL2 without a word: ask what runs now, not what was asked for
+  res.backend = await ask<string>('__T74.backend'); if (res.backend !== (GPU ? 'webgpu' : 'webgl2')) fail.push(`the game runs on ${res.backend}, not on ${GPU ? 'webgpu' : 'webgl2'}`);
   if (GPU) {
     const g = await ask<{ errors: number; first: unknown[]; refused: string[]; lost: unknown[] }>('({ errors: __wgpu.errorCount, first: __wgpu.errors.slice(0, 8), refused: __wgpu.failed.map((f) => f.phase + " " + f.label + ": " + f.message), lost: __wgpu.lost, totals: __wgpu.totalsNow() })', 120_000);
     res.gpu = g; if (!g) fail.push('no answer from the GPU probe'); else { if (g.errors) fail.push(`${g.errors} WebGPU errors: ${JSON.stringify(g.first).slice(0, 900)}`); if (g.refused.length) fail.push(`${g.refused.length} refused pipelines: ${g.refused.slice(0, 4).join(' | ').slice(0, 900)}`); if (g.lost.length) fail.push(`device lost: ${JSON.stringify(g.lost)}`); }

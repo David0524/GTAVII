@@ -32,7 +32,7 @@ Doubled houses between Garment and 42nd: row64, row1344, row2631, row2653. The m
 | madison | 759d4f8f2 | yes, new format |
 | corwin | 63c6c54c4 | no; merged locally with the Tenderloin fronts |
 
-## The stack (in the build since 12-24, 18:20 UTC; for pictures only, not a base until the WebGPU run and the timing are in)
+## The stack (in the build since 12-24, 18:14 UTC; for pictures only, not a base until the WebGPU run and the timing are in)
 
 W 33rd and its lanes (streets f76f126ba), baked light 4ef575e6 + 759d4f8f2, room light 682f65fac, engine 9.4.2 (60d39b9a3), clear air, UI's opening layout (d993dd5f6, that file only).
 
@@ -40,10 +40,20 @@ W 33rd and its lanes (streets f76f126ba), baked light 4ef575e6 + 759d4f8f2, room
 
 | part | newest or named | what blocks it |
 |---|---|---|
-| hair | 37006cda9 | after the stack; rain and lamp-light pictures |
 | UI: rest of the opening set, help cards, newspaper, credits | d993dd5f6 | after the stack; clashes in src/main.ts |
 | crowd release | not named | the owner names a sha |
-| faces, Teddy's new head | not named | the owner names a sha |
 | full clear air | not named | weather names a sha |
 | near streets ready before the opening | loading 93721177d | engine and loading agree on one commit |
 | look critic's light patch | not named | the owner names a sha |
+| Tenderloin fronts + Corwin light | f22b843f1 + 63c6c54c4 | merged locally, in test |
+| hair + faces | cb6fda181 + e179ee8be | merged locally on top of Tenderloin; tests and pictures queued |
+
+## For everyone who tests on WebGPU without a graphics card
+
+Found by the vehicles chat: the headless browser can lose its WebGPU device ("SharedImageStub: Unable to create shared image"). The game then reloads on
+WebGL2 without saying so, and the "WebGPU" picture is not one.
+
+- Every WebGPU test must read the running backend (`__T74.backend`) at the moment it takes the picture, and fail if it says `webgl2`.
+  `tools/integration/six.ts` and `play.ts` do this.
+- Flags that worked for the vehicles chat: `--enable-unsafe-webgpu --enable-features=Vulkan --use-webgpu-adapter=swiftshader --use-vulkan=swiftshader
+  --use-angle=vulkan --disable-vulkan-surface --ignore-gpu-blocklist`

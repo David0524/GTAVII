@@ -156,7 +156,9 @@ try {
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
       await frames(4); const b = await settle(GPU ? 900_000 : 90_000); await frames(2);
-      Object.assign(info, { heapMB });
+      const ran = await page.evaluate('__T74.backend') as string; Object.assign(info, { heapMB });
+      // a lost WebGPU device makes the game reload on WebGL2 without a word: ask what runs now, not what was asked for
+      if (ran !== (GPU ? 'webgpu' : 'webgl2')) { say(`FAIL ${name}: the game runs on ${ran}, not on ${GPU ? 'webgpu' : 'webgl2'}`); process.exitCode = 1; throw new Error(`wrong backend: ${ran}`); }
       if (GPU) {
         fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await page.evaluate('__wgpu.readCanvas()') as string, 'base64'));
         (info as any).gpu = await page.evaluate('({errors: __wgpu.errorCount, first: __wgpu.errors.slice(0, 6), refused: __wgpu.failed.map((f) => f.label + ": " + f.message).slice(0, 8), lost: __wgpu.lost, totals: __wgpu.totalsNow()})');
@@ -166,7 +168,7 @@ try {
       }
       await page.setViewportSize({ width: 192, height: 108 });
       const bad = log.filter((l) => !/404|deprecat|GPU stall|ReadPixels/i.test(l)); log = [];
-      fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ name, tier: TIER, backend: GPU ? 'webgpu' : 'webgl2', pose: pose(sp), size: `${W}x${H}`, settled: a && b, ...info, log: bad.slice(0, 40) }, null, 1));
+      fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ name, tier: TIER, backend: ran, pose: pose(sp), size: `${W}x${H}`, settled: a && b, ...info, log: bad.slice(0, 40) }, null, 1));
       say(`${name}${a && b ? '' : ' NOT SETTLED'} clock ${(info.clock / 60).toFixed(2)} h sun ${info.sun} ${info.weather} sky ${info.sky} draws ${info.draws} tris ${(info.tris / 1e6).toFixed(2)}M passes ${info.passes} heap ${heapMB} MB peds ${info.simPeds40mAll} cars ${info.simCars40mAll}${GPU ? ` gpuErrors ${(info as any).gpu.errors} refused ${(info as any).gpu.refused.length} lost ${(info as any).gpu.lost.length}` : ` glError ${(info as any).glError}`}${bad.length ? ` | ${bad.length} messages: ${bad[0].slice(0, 200)}` : ''}`);
     }
   }
