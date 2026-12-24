@@ -18,6 +18,11 @@ const STYLE: Record<number, SetbackStyle> = {
   1896: { wall: 'terracotta_buff', manner: 2, baseFloors: 4, bay: 4.0 }, 1190: { wall: 'terracotta_buff', manner: 2, baseFloors: 4, bay: 4.0 },
   2634: { wall: 'brick', manner: 0, baseFloors: 4, brick: 4 }, 2840: { wall: 'brick', manner: 5, brick: 2 }, 3817: { wall: 'brick', manner: 5, brick: 3 }, 634: { wall: 'terracotta_buff', manner: 5 }, 3163: { wall: 'brick', manner: 5, brick: 1 },
   1296: { shopH: 5.4, sto: 3.95 }, // its low roof at exactly 18 m: the player lands on it
+  // 1407 Broadway, Kahn & Jacobs 1950: green ribbon windows in vermilion frames between bands of serpentine green brick (Historic Districts Council, 2007)
+  4610: { wall: 'brick_soot', manner: 6, baseFloors: 0, shopH: 5.4, tint: { brick_soot: [0.46, 0.74, 0.7], paint: [0.42, 0.085, 0.04] } },
+  // 1411 Broadway, 1969: a slab on a low base; pale piers and dark glass (its front is not confirmed by a picture yet)
+  4220: { wall: 'brick', manner: 7, baseFloors: 0, shopH: 5.6, tint: { limestone_smooth: [0.98, 0.96, 0.92], paint: [0.05, 0.05, 0.048] } },
+  4586: { wall: 'terracotta_buff', manner: 1 }, 5177: { wall: 'terracotta_buff', manner: 5 }, 5010: { wall: 'brick', manner: 0, brick: 1 }, 4388: { wall: 'terracotta_buff', manner: 2 },
   // neighbors on the avenue, set apart by brick and window rhythm
   2185: { wall: 'brick', manner: 1, brick: 0, bay: 4.4 }, 2764: { wall: 'brick', manner: 0, brick: 3, bay: 3.6 }, 276: { wall: 'brick', manner: 3, brick: 1 }, 2359: { wall: 'terracotta_buff', manner: 4, bay: 2.6 }, 931: { wall: 'brick', manner: 2, brick: 4, bay: 3.4 }, 2017: { wall: 'terracotta_buff', manner: 1, bay: 4.8 },
 };
@@ -33,7 +38,7 @@ function dress(spec: BuildingSpec, i: number) {
 /** who rents which floor on the avenue, W 36th to W 38th (narrative's block for each name) */
 export const TENANTS: Record<number, string[]> = {
   1896: ['ABELMAR DRESS CO.', 'LUSTGARDEN COATS', 'FISCHBAUM MODES', 'THREE COUSINS SUITS'], 1486: ['MISS PRUDENCE JUNIORS', "MODEL'S OWN SAMPLES", 'CAROUSELLA CASUALS'], 2764: ['REGALETTE GOWNS', 'HAPPILY EVER BRIDAL'], 309: ['WEXELBLUM & WEXELBLUM'],
-  1190: ['GOTTESBLUM BLOUSE', 'PLOTNITSKY SUITS', 'TRI-STATE BUYING OFFICE'], 2185: ['PARIS BY TUESDAY', 'ROSALBA KNITWEAR', 'SWEET SPITE DRESSES'], 5012: ['POLYESTER PAVILION', 'MACKINLOW RAINWEAR'],
+  1190: ['GOTTESBLUM BLOUSE', 'PLOTNITSKY SUITS', 'TRI-STATE BUYING OFFICE'], 2185: ['PARIS BY TUESDAY', 'ROSALBA KNITWEAR', 'SWEET SPITE DRESSES'], 5010: ['POLYESTER PAVILION', 'MACKINLOW RAINWEAR'],
   2377: ['VALENCIANO LACE'], 2693: ['TRACEWELL PATTERNS'],
 };
 /** walls over the low roofs, seen down the avenue: [building, lot wall that starts near here, from what height, sign] */
@@ -92,7 +97,7 @@ const sides = (p: BuildingSpec): [string, FaceSpec[]][] => { const m = new Map<s
 /** the side a part without faces of its own belongs to (signs, trade windows) */
 const SIDE = new Map<string, string>();
 /** no cloth in these windows: hotels, the savings and postwar houses, the beauty shop's rooming house */
-const NO_TRADE = new Set([2730, 522, 2842, 4617, 4620, 2264]);
+const NO_TRADE = new Set([2730, 522, 2842, 4610, 4220, 4586, 2264]);
 export const FIRMS = ['HALPERN PLEATING', 'RIVKIN BUTTONS', 'DORFMAN DYE WORKS', 'KAPLOWITZ HANGERS', 'VALENCIANO LACE', 'SPOOLMAN THREAD', 'ZUCKERBRAUN ZIPPERS', 'BELKOWITZ BELTS', 'SILVER LINING', 'BAAKER WOOLENS', 'LABELLE LABELS', 'DAZZELMAN SEQUINS', 'TRACEWELL PATTERNS', 'NEXT DOOR BUTTONS'];
 function inWindows(id: number, parts: BuildingSpec[]): BuildingSpec[] {
   if (NO_TRADE.has(id) || GARMENT_FRONTS.find((q) => q.id === id)?.style === 1) return []; const own = TENANTS[id] ?? [];
@@ -139,9 +144,9 @@ export const NAMES: Record<number, { door: [number, number]; text: string; look:
   2730: { door: [-912.04, -1297.78], text: 'HOTEL ARDEN', look: 2, blade: { text: 'HOTEL ARDEN', h: 11, y: 7.2 } },
 };
 function trade(id: number, parts: BuildingSpec[]): BuildingSpec[] {
-  const boards: FloorSign[] = [], walls: TradeWall[] = [], names = TENANTS[id] ?? [], ground = parts.find((p) => p.faces.some((f) => (f.minLod ?? 0) < 2) && !p.lift);
+  const boards: FloorSign[] = [], walls: TradeWall[] = [], names = TENANTS[id] ?? [], fronts = parts.filter((p) => p.faces.some((f) => (f.minLod ?? 0) < 2) && !p.lift), ground = fronts.find((p) => p.faces.some((f) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 12)) ?? fronts[0];
   if (ground && names.length) {
-    const av = ground.faces.filter((f) => Math.abs(f.b[0] - f.a[0]) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 11), side = ground.faces.filter((f) => !av.includes(f) && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > (av.length ? 20 : 12)), at = [...av, ...av, ...side];
+    const av = ground.faces.filter((f) => Math.abs(f.b[0] - f.a[0]) < 2 && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > 11), side = ground.faces.filter((f) => !av.includes(f) && Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]) > (av.length ? 20 : 12)), at = [...av, ...av, ...side]; if (!at.length) at.push(ground.faces.reduce((p, q) => (Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) > Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) ? q : p)));
     const onTan = ground.floors.some((f) => f.mat === 'terracotta_buff');
     names.forEach((text, i) => {
       const f = at[i % at.length], L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), k = Math.min(ground.floors.length - 2, 1 + ((i * 2 + (id % 2)) % 7)), y = ground.floors.slice(0, k + 1).reduce((n, q) => n + q.h, 0), under = ground.floors[k], room = under.h - (under.head ?? under.h - 0.7) + (ground.floors[k + 1].sill ?? 0.75);
@@ -168,10 +173,13 @@ const READY = /^g_/;
 /** single houses out of runs not built yet: the low roof of the chase behind the Arden */
 const ALSO = new Set([1296]);
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = {}, AREA_GROUPS: Record<string, string[]> = {};
-for (const [run, ids] of Object.entries(GARMENT_ROWS)) {
+/** a tower that the map cuts into slices stands once, under the id that leads it */
+const LEAD = new Map(GARMENT_SETBACKS.flatMap((q) => (q.slices ?? []).map((id) => [id, q.id] as const))), stood = new Set<number>();
+for (const [run, ids0] of Object.entries(GARMENT_ROWS)) {
+  const ids = [...new Set(ids0.map((id) => LEAD.get(id) ?? id))].filter((id) => { if (!LEAD.has(id)) return true; if (stood.has(id)) return false; stood.add(id); return true; });
   const list = READY.test(run) ? ids : ids.filter((id) => ALSO.has(id)); if (!list.length) continue; let prev: RowPrev | undefined, last: { manner: number; brick: number } | undefined; const row: string[] = [];
   for (const id of list) {
-    const f0 = GARMENT_FRONTS.find((q) => q.id === id), f = f0 && withStory(f0), s = GARMENT_SETBACKS.find((q) => q.id === id);
+    const s = GARMENT_SETBACKS.find((q) => q.id === id), one = GARMENT_FRONTS.find((q) => q.id === id), all = s?.slices ? GARMENT_FRONTS.filter((q) => s.slices!.includes(q.id)) : [], f0 = all.length ? { ...(one ?? all[0]), id, address: one?.address || all.find((q) => q.address)?.address || '', faces: all.flatMap((q) => q.faces) } : one, f = f0 && withStory(f0);
     if (s) { const r = setbackSpecs(s, f, STYLE[id], last); last = r; clearDoors(id, r.specs); freight(id, r.specs, f?.address ?? ''); const g = trade(id, r.specs); r.specs.push(...inWindows(id, r.specs), ...g); if (id === 1296) r.specs.push(roofThings(r.specs[0])); for (const p of r.specs) AREA_BUILDINGS[p.id] = p; AREA_GROUPS[`g_sb${id}`] = r.specs.map((p) => p.id); }
     else if (f?.faces.length) { const r = rowSpec(f, prev); prev = r; dress(r.spec, row.length);
       if (id === BEAUTY.id) { // a narrow stair door and one shop; the paper is garment/signs.ts
