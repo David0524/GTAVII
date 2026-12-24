@@ -50,9 +50,9 @@ function panoramaData(night: number): { f: Float32Array; W: number; H: number } 
       const ww = 3 + rnd() * 2, wh = 4 + rnd() * 3, gx = ww + 2 + rnd() * 3, gy = wh + 3 + rnd() * 3;
       for (let wy = top + 5; wy < horizon - 4; wy += gy) for (let wx = x + 3; wx < x + w - ww - 1; wx += gx) {
         const r = rnd();
-        // day: glass shows the sky opposite, a grey-blue a little over the wall, few bright (a near-white 45% read as
-        // white squares on a van's flat side through the lacquer)
-        g.fillStyle = night > 0.5 ? (r < 0.35 ? '#f0c878' : '#141418') : r < 0.12 ? '#a4aebb' : r < 0.7 ? '#566170' : '#1a1a1e';
+        // day: glass shows the sky opposite, a grey-blue a little over the wall, all much alike (bright ones here and
+        // there read as squares stuck on a flat door or roof through the lacquer)
+        g.fillStyle = night > 0.5 ? (r < 0.24 ? '#b89458' : '#141418') : r < 0.5 ? '#4c5663' : '#434c58';
         g.fillRect(wx, wy, ww, wh);
       }
       if (rnd() < 0.3) { g.strokeStyle = 'rgba(20,18,16,0.8)'; g.lineWidth = 1; for (let fy = top + 10; fy < horizon - 6; fy += gy * 2) g.strokeRect(x + w * 0.3, fy, w * 0.4, gy * 1.6); } // fire escape

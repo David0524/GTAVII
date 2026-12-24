@@ -83,6 +83,8 @@ const FLOOR = 3.6;
 export const EYE = 1;
 
 /** Rows are stored bottom-up, as a DataTexture is. `sunK`: how strong the sun is (0 overcast or night, 1 clear). */
+/** 0 outside, 1 inside, over a band `w` wide around the edge. */
+const soft = (d: number, w: number) => { const t = Math.min(1, Math.max(0, d / w + 0.5)); return t * t * (3 - 2 * t); };
 export function* paintStreet(s: StreetScan, night: number, sunK: number, W = 1024, H = 512): Generator<void, Float32Array> {
   const f = new Float32Array(W * H * 4), col = new Uint16Array(W), ca = new Float32Array(W);
   for (let x = 0; x < W; x++) { col[x] = Math.min(COLS - 1, Math.floor(((x + 0.5) / W) * COLS)); ca[x] = azimuth((x + 0.5) / W); }
@@ -129,10 +131,13 @@ export function* paintStreet(s: StreetScan, night: number, sunK: number, W = 102
           } else if (h > top - 0.9) { kr *= 1.7; kg *= 1.7; kb *= 1.7; } // the cornice
           else {
             const gw = 2 + hash(B * 3) * 1.4, fx = Math.floor(u / gw), fy = Math.floor((h - H1) / FLOOR), ux = u / gw - fx, uy = (h - H1) / FLOOR - fy;
-            const z = hash(fx * 131 + fy * 7919 + B * 17), on = night > 0.5 ? (z < 0.3 ? [1.05, 0.66, 0.26] : [0.012, 0.013, 0.017]) : z < 0.14 ? [0.34, 0.39, 0.46] : z < 0.7 ? [0.1, 0.125, 0.155] : [0.02, 0.02, 0.022];
+            const z = hash(fx * 131 + fy * 7919 + B * 17), on = night > 0.5 ? (z < 0.24 ? [0.6, 0.38, 0.16] : [0.012, 0.013, 0.017]) : [0.085 + 0.05 * z, 0.1 + 0.055 * z, 0.125 + 0.06 * z];
+            // By day the panes are nearly alike: a few bright ones at random read, on a flat door or a roof, as squares stuck
+            // on the paint. Soft edges too: a flat panel magnifies this picture until the pixels show.
+            const ex = 0.09 + (1.5 * px) / gw, ey = 0.09 + (1.5 * px) / FLOOR;
             // far windows are smaller than a pixel: their mean, so the wall doesn't crawl
-            const blur = Math.min(1, Math.max(0, (px / gw - 0.18) / 0.25)), inWin = ux > 0.22 && ux < 0.78 && uy > 0.22 && uy < 0.8 ? 1 : 0, m = mix(inWin, 0.32, blur);
-            const mean = night > 0.5 ? [0.32, 0.21, 0.09] : [0.12, 0.14, 0.17];
+            const blur = Math.min(1, Math.max(0, (px / gw - 0.1) / 0.2)), inWin = soft(0.28 - Math.abs(ux - 0.5), ex) * soft(0.29 - Math.abs(uy - 0.51), ey), m = mix(inWin, 0.32, blur);
+            const mean = night > 0.5 ? [0.15, 0.1, 0.05] : [0.11, 0.13, 0.155];
             kr = mix(kr, mix(on[0], mean[0], blur), m); kg = mix(kg, mix(on[1], mean[1], blur), m); kb = mix(kb, mix(on[2], mean[2], blur), m);
           }
           // haze with distance, towards the horizon's colour
