@@ -160,6 +160,10 @@ carbon_copy o9
 F npc.night_watchman apologetic: Sorry, pal. It's this or the unemployment line.
 F npc.lisle_driver cold: Mr. Lisle keeps copies too. Of people.
 R t dry: Freight stairs. Why's it always freight stairs?
+shoebox o6
+F d breathless: Dark as a landlord's heart, and I still got seen.
+F char.jimmy_brannock flat: I can hear your heels, sweetheart.
+R d focused: Shoes off. Hand on the wall. Count the doors.
 shoebox o7
 F char.jimmy_brannock flat: All those fifties. That's what you were worth.
 F char.jimmy_brannock tired: Should've paid the fifty, sweetheart.

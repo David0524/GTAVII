@@ -509,16 +509,18 @@ for m in M:
      O("o3", "enter_interior", "Down into Herald Square station", marker="interior.herald_sq_station"),
      O("o4", "dialogue", "Buy a token at the booth", script="dlg.m23_token_booth"),
      O("o5", "enter_interior", "Into the old 33rd Street passage", marker="interior.passage_33rd"),
-     O("o6", "wait", "Keep still in the dark. Let them pass.", seconds=20, hazards=["rats (swarm, startle)", "dead lights"]),
-     CB("o7", "melee", "Fight Brannock in the station", [{"character": "char.jimmy_brannock", "lethal": False}], weapons=["item.straight_razor"],
+     O("o6", "evade", "Lose them: the door to Penn's platform", **{"from": ["char.jimmy_brannock", "npc.plainclothes"]}, breakDistanceM=60,
+       safeZones=["interior.penn_ind_platform"], hazards=["rats (swarm, startle)", "flooded section", "dead lights"],
+       fallback="goto interior.penn_ind_platform with timeLimitSec 150"),
+     CB("o7", "melee", "Fight Brannock on the platform", [{"character": "char.jimmy_brannock", "lethal": False}], weapons=["item.straight_razor"],
         hazards=["platform edge", "an arriving train (timed, telegraphed)"], note="Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only."),
-     O("o8", "goto", "Take the downtown local to 23rd St", to="W 23rd St & 6th Ave", radius=20, note="Ride one stop; the train is a moving set (sway, flickering lights, graffiti cars)."),
+     O("o8", "goto", "Take the downtown local to 23rd St", to="W 23rd St & 8th Ave", radius=20, note="Ride one stop; the train is a moving set (sway, flickering lights, graffiti cars)."),
      O("o9", "deliver", "Box to Hanyang House, W 32nd St", item="item.club_shoebox", to="interior.hanyang_house"),
      O("o10", "dialogue", "Talk to Mi-sook in the back room", script="dlg.m23_mi_sook"),
      O("o11", "enter_interior", "Back to the Arden. Tina's waiting.", marker="interior.arden_lobby"),
      O("o12", "dialogue", "Talk to Tina at the end of the bar", script="dlg.m23_tina")]
     m["checkpoints"] = ["o3", "o5", "o7", "o9"]
-    m["locations"] = ["loc.arden_hotel", "W 34th St & 6th Ave", "W 23rd St & 6th Ave", "loc.korean_restaurant"]
+    m["locations"] = ["loc.arden_hotel", "W 34th St & 6th Ave", "8th Ave & W 33rd St", "W 23rd St & 8th Ave", "loc.korean_restaurant"]
     m["archetypes"] = sorted(set(m["archetypes"] + ["npc.subway_rider", "npc.token_clerk", "npc.rat_swarm"]))
     m["mobile"] = ("The underground is navigated by lit signs and the passage's single track of bulbs; route knowledge (the passage links Herald Square to Penn "
                    "Station) is the solution. Rats are a startle, not damage. The train arrival is telegraphed 6+ seconds ahead. Melee on soft lock.")

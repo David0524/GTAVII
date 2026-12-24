@@ -40,6 +40,7 @@ CHECKPOINTS = {"surcharge": ["o4", "o5b"], "contact_sheet": ["o4", "o7", "o8"], 
 CURVE = {
  ("the_address", "o6b"): {"getaway": {"startHeat": 2, "pursuers": "Lonnie's crew, four of them: on foot with bottles and a nightstick, then in a car",
     "note": "Act 3 variety and curve (audit): the crowd brawl is traded for a harder getaway. Delroy drives, Delphine fights off the door."}},
+ ("shoebox", "o6"): {"breakDistanceM": 90},
  ("shoebox", "o7"): {"weapons": ["item.nightstick"], "note": "Brannock fights with his nightstick (a weapon melee; Act 3 curve). Hazards: the platform edge and an arriving train. Content rule: no instructional detail about the third rail; it's a visible 'do not' hazard only. Cops among the targets are ordinary killable police (heat only)."},
  ("exposure", "o7b"): {"targets": [{"archetype": "npc.plainclothes", "count": 5}], "weapons": ["item.revolver_service"], "durationSec": 75},
  ("lease", "o2b"): {"targets": [{"character": "char.lonnie_gage"}],
