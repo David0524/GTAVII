@@ -39,7 +39,7 @@ import { roofHatchesWorld } from '../layout';
 import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
-import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
+import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP, viewInside } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFontsReady } from '../runtime/artCards';
 import { atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
@@ -150,7 +150,7 @@ export async function runInteriorsTest() {
       const vIssues = params.has('validate') ? validateBuilt(built) : null;
       if (vIssues) { console.log('[validate]', vIssues); (debug as Record<string, unknown>).validate = vIssues; }
       if (built.tv) { look.tv = new THREE.Vector4(built.tv[0], built.tv[1], built.tv[2], 1); look.tvDir = new THREE.Vector3(built.tv[3], 0, built.tv[4]).normalize(); }
-      if (isTraced(built.cells)) windowLight(look.window, day, true);
+      if (isTraced(built.cells)) { windowLight(look.window, day, true); viewInside.value = 1; }
       look.haze = params.has('haze') ? +params.get('haze')! : (built.haze ?? 0);
       const ms = performance.now() - t0;
       let tris = 0;
