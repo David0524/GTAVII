@@ -25,7 +25,7 @@ await page.waitForFunction(() => (window as any).__T74?.interiors);
 await page.evaluate(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 90_000))])); say('idle');
 await page.waitForTimeout(3000);
 const state = () => page.evaluate(() => { const T = (window as any).__T74, R = T.renderer, i = R.info, B = R.backend, W = (window as any).__wgpu;
-  return { textures: i.memory.textures, textureMB: +(window as any).__tex.mb().toFixed(1), peakMB: +(window as any).__tex.peak().toFixed(1), pipelines: R._pipelines?.caches?.size ?? null, programs: R._pipelines ? R._pipelines.programs.fragment.size : null, gpuPipelines: W ? W.sync.length + W.async.length : null, backend: B.isWebGPUBackend ? 'webgpu' : 'webgl2', fine: { ...T.fineTextures } }; });
+  return { textures: i.memory.textures, textureMB: +(window as any).__tex.mb().toFixed(1), peakMB: +(window as any).__tex.peak().toFixed(1), pipelines: R._pipelines?.caches?.size ?? null, programs: R._pipelines ? R._pipelines.programs.fragment.size : null, gpuPipelines: W ? W.sync.length + W.async.length : null, backend: B.isWebGPUBackend ? 'webgpu' : 'webgl2', fine: { ...T.fineTextures, steps: T.fineTextures.steps?.length } }; });
 const shot = (n: string) => (SH ? page.screenshot({ path: path.join(SH, n) }) : null); if (SH) fs.mkdirSync(SH, { recursive: true });
 console.log('before', JSON.stringify(await state())); await shot('first.png');
 const dist = await page.evaluate(() => { const T = (window as any).__T74, out: Record<string, number> = {}, P = { x: -1.7, y: 1, z: -20 };
@@ -41,9 +41,13 @@ if (process.argv.includes('--drop')) { // the connection is lost for 10 s in the
 for (let k = 0, last = -1, still = 0; still < 20; k++) {
   const f = await page.evaluate(() => (window as any).__T74.fineTextures); if (f.queued > 0 && f.done + f.broken >= f.queued) break;
   if (/finetex=0/.test(arg('qs', '')) && k > 10) break; // the control: same waits and looks, no full textures
-  still = f.done === last ? still + 1 : 0; last = f.done; if (k % 4 === 0) say(`${JSON.stringify(f)} waiting files ${srv.hits.filter((h) => !h.done).length}`); await page.waitForTimeout(5000);
+  still = f.done === last ? still + 1 : 0; last = f.done; if (k % 4 === 0) say(`${JSON.stringify({ ...f, steps: f.steps?.length })} waiting files ${srv.hits.filter((h) => !h.done).length}`); await page.waitForTimeout(5000);
 }
 await look((-4 * Math.PI) / 180); await page.waitForTimeout(12_000); say('all in');
 console.log('after ', JSON.stringify(await state())); await shot('full.png');
+const steps = await page.evaluate(() => (window as any).__T74.fineTextures.steps as [string, number, number, number][]);
+if (steps?.length) { const ms = steps.map((x) => x[3]).sort((a, b) => a - b), MB = steps.reduce((n, x) => n + x[2], 0) / 1e6, sum = ms.reduce((a, b) => a + b, 0);
+  console.log(`steps ${steps.length}, ${MB.toFixed(0)} MB, median ${ms[ms.length >> 1]} ms, longest ${ms.at(-1)} ms, over 2 ms: ${ms.filter((x) => x > 2).length}, ${(sum / MB).toFixed(2)} ms per MB`);
+  console.log([...steps].sort((a, b) => b[3] - a[3]).slice(0, 8).map((x) => `  ${x[3]} ms ${(x[2] / 1e6).toFixed(1)} MB ${x[0]} #${x[1]}`).join('\n')); if (arg('steps', '')) fs.writeFileSync(arg('steps', ''), steps.map((x) => x.join('\t')).join('\n')); }
 console.log('biggest', (await page.evaluate(() => (window as any).__tex.big(12))).join(' | '));
 console.log('errors', errs.length, errs.slice(0, 4)); await b.close(); srv.stop(); process.exit(0);

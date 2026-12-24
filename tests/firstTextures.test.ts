@@ -8,7 +8,7 @@ import { read, write } from 'ktx-parse';
 import { firstLevels } from '../tools/load/first';
 import * as THREE from 'three/webgpu';
 import { assembleArray, emptyArray, putLayer } from '../src/render/MaterialLibrary';
-import { queueFine, startFineTextures, fineSettled, resetFine, fineStats, onNearFine, setFineHidden } from '../src/render/fineTextures';
+import { queueFine, startFineTextures, fineSettled, resetFine, fineStats, onNearFine, setFineBusy } from '../src/render/fineTextures';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), dir = path.join(ROOT, 'public/basis');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -82,8 +82,8 @@ test('near files come six at a time', async () => {
   const { r, job } = rig(); for (let k = 0; k < 9; k++) job(`near${k}`, 5); job('far', 40); startFineTextures(); await fineSettled();
   assert.equal(r.mostLoading, 6); assert.equal(r.order.at(-1), 'far'); assert.equal(r.up.length, 10);
 });
-test('behind the card several steps go up a frame, in view one again', async () => {
-  const { r, job } = rig(); let card = true; setFineHidden(() => card); onNearFine(() => { card = false; });
-  job('near', 5, { steps: 12 }); startFineTextures(); await fineSettled(); assert.equal(r.most, 6); assert.ok(r.frames <= 4);
-  r.most = 0; job('far', 40, { steps: 5 }); await fineSettled(); assert.equal(r.most, 1);
+test('no upload in a frame that builds shaders, unless that never ends', async () => {
+  const { r, job } = rig(); let builds = 5; setFineBusy(() => { const b = builds > 0; if (b) builds--; else assert.equal(builds, 0); return b; });
+  job('near', 5, { steps: 3 }); startFineTextures(); await fineSettled(); assert.equal(r.up.length, 3); assert.equal(r.most, 1); assert.equal(fineStats.heldFrames, 5); assert.ok(r.frames >= 8);
+  setFineBusy(() => true); job('stuck', 5); await fineSettled(); assert.equal(r.up.length, 4); assert.equal(fineStats.heldFrames, 5 + 599);
 });

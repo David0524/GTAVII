@@ -99,7 +99,7 @@ export function loadSurfaceTextures(base: string, size: 256 | 512 | 1024 = 512):
       if (!r) throw new Error('a map did not arrive');
       // an array not on the GPU yet goes up whole at its first draw: a layer update then would leave the others empty
       const send = (t: THREE.DataArrayTexture) => { if (up.has(t)) { t.addLayerUpdate(k); t.needsUpdate = true; } };
-      return [() => { put(k, { ...r, detail: null }); send(albedoArray); meanTex.needsUpdate = true; }, () => { put(k, { ...r, albedo: null }); send(detailArray); if (--left === 0) release(); }];
+      return [() => { put(k, { ...r, detail: null }); send(albedoArray); meanTex.needsUpdate = true; return layer; }, () => { put(k, { ...r, albedo: null }); send(detailArray); if (--left === 0) release(); return layer; }];
     } }));
   })();
   return loading;

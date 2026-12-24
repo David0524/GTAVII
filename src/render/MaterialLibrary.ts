@@ -16,7 +16,7 @@ import { texture, uniform, select } from 'three/tsl';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Node = any;
 import { loadTexture, type QualityName } from './Textures';
-import { queueFine } from './fineTextures';
+import { queueFine, mipBytes } from './fineTextures';
 
 export interface MaterialSetInfo { id: string; tile: number; source: string; use: string; /** mean linear albedo (for detail-ratio shading) */ mean?: [number, number, number] }
 export interface MaterialSet { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture; tile: number; mean: [number, number, number] }
@@ -180,7 +180,7 @@ export function pbrArrayLayer(ids: string[]) {
         const maps: Map3[] = ['albedo', 'normal', 'orm'], b = {} as Record<Map3, THREE.CompressedArrayTexture>;
         const steps = maps.flatMap((m) => ids.map((_, k) => () => {
           const grow = b[m] ??= emptyArray(all.map((s) => s[m])); if (!k) grow.name = `matlib:${m}[${n}]`;
-          putLayer(grow, all[k][m], k); lib.upload(grow);
+          putLayer(grow, all[k][m], k); lib.upload(grow); return mipBytes(grow, n);
         }));
         return [...steps, () => {
           use({ ...a, ...b, levels: b.albedo.mipmaps.length });

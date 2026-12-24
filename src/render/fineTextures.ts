@@ -1,14 +1,16 @@
 /**
  * The second half of a texture's download (tools/load/first.ts cuts the first): Textures.ts shows a texture from its small
  * first file and hands it over here; the full file is fetched later, at low network priority, and takes
- * its place in the same texture object, one upload step a frame (more behind the card). The first file is the full file's own small mip levels, so a
+ * its place in the same texture object, one upload step a frame. The first file is the full file's own small mip levels, so a
  * surface far enough away to sample those does not change at all when the full one arrives.
  * Nothing is fetched before startFineTextures() (the menu is up: from then on the network is free).
  * A file that fails (a dropped connection) is asked for again, quietly: after 2 s, doubling to a minute, or at once when the
  * browser is back online. Until then the first file stays on show.
  * No three import: tested in Node.
  */
-export interface FineJob { url: string; /** lower first; startDistance(url) unless given */ order?: number; /** fetched, unpacked: the steps that put it up, one a frame */ load(): Promise<(() => void)[]> }
+/** one frame's upload; returns the bytes it sent, for the records */
+export type FineStep = () => number | void;
+export interface FineJob { url: string; /** lower first; startDistance(url) unless given */ order?: number; /** fetched, unpacked: the steps that put it up, one a frame */ load(): Promise<FineStep[]> }
 
 /**
  * The new game's start (E 23rd & 5th), nearest first: metres from the player to the nearest surface that shows the texture, measured
@@ -28,24 +30,25 @@ export const startDistance = (url: string) => START_M.find(([p]) => url.startsWi
 const NEAR_AT_ONCE = 6, AT_ONCE = 2;
 type Queued = FineJob & { order: number; tries: number; due: number };
 let queue: Queued[] = [], active = 0, started = false, waiting: (() => void)[] = [], timer: ReturnType<typeof setTimeout> | null = null;
-/** stepMs: the longest step's time on the main thread (the upload calls) */
-export const fineStats = { queued: 0, /** still to come of what stands within NEAR_M of the start */ nearLeft: 0, done: 0, retried: 0, broken: 0, stepMs: 0, /** which that was */ slowest: '' };
+export const fineStats = { queued: 0, /** still to come of what stands within NEAR_M of the start */ nearLeft: 0, done: 0, retried: 0, broken: 0, /** frames an upload waited for shader builds */ heldFrames: 0, /** every step: url, its number, bytes, ms on the main thread */ steps: [] as [string, number, number, number][] };
 let nextFrame: (cb: () => void) => void = (cb) => (typeof requestAnimationFrame === 'undefined' ? setTimeout(cb, 0) : requestAnimationFrame(() => cb()));
 let retryMs = 2000;
 /** upload steps leave here one a frame, a job's in a row */
-const ready: { steps: (() => void)[]; next: number; url: string; near: boolean }[] = []; let ticking = false;
-/** while this says so (the card covers the picture) up to HIDDEN_STEPS go up a frame */
-let hidden: () => boolean = () => false; const HIDDEN_STEPS = 6;
-export function setFineHidden(f: () => boolean) { hidden = f; }
+const ready: { steps: FineStep[]; next: number; url: string; near: boolean }[] = []; let ticking = false;
+/** Never more than one step a frame, and none in a frame that builds shaders (`busy`, asked once a frame). A scene that never
+ *  stops building must not keep the street coarse for good: after PATIENCE frames one step goes all the same. */
+let busy: () => boolean = () => false, held = 0; const PATIENCE = 600;
+export function setFineBusy(f: () => boolean) { busy = f; }
 const tick = () => {
-  for (let n = hidden() ? HIDDEN_STEPS : 1; n > 0 && ready.length; n--) step();
+  if (busy() && ++held < PATIENCE) { fineStats.heldFrames++; nextFrame(tick); return; }
+  held = 0; step();
   if (ready.length) nextFrame(tick); else { ticking = false; settle(); }
 };
 const step = () => {
-  const j = ready[0], t = performance.now();
-  try { j.steps[j.next++]?.(); if (j.next >= j.steps.length) { ready.shift(); fineStats.done++; } } catch (e) { ready.shift(); fineStats.broken++; console.warn(`[textures] ${j.url}`, e); }
+  const j = ready[0], t = performance.now(); let bytes = 0;
+  try { bytes = j.steps[j.next++]?.() || 0; if (j.next >= j.steps.length) { ready.shift(); fineStats.done++; } } catch (e) { ready.shift(); fineStats.broken++; console.warn(`[textures] ${j.url}`, e); }
   if (ready[0] !== j && j.near && !--fineStats.nearLeft) nearDone.splice(0).forEach((f) => f());
-  const ms = performance.now() - t; if (ms > fineStats.stepMs) { fineStats.stepMs = ms; fineStats.slowest = `${j.url} #${j.next}`; }
+  const ms = performance.now() - t; fineStats.steps.push([j.url, j.next, bytes, +ms.toFixed(2)]);
 };
 const nearDone: (() => void)[] = [];
 /** called once, when everything near the start has its full size */
@@ -73,4 +76,6 @@ export function startFineTextures() { if (typeof location !== 'undefined' && /[?
 /** Every full texture asked for so far is in place (screenshots, tests). */
 export function fineSettled(): Promise<void> { return new Promise((r) => { waiting.push(r); settle(); }); }
 /** tests */
-export function resetFine(frame?: typeof nextFrame, retry = 2000) { if (timer) clearTimeout(timer); timer = null; queue = []; active = 0; started = false; waiting = []; ready.length = 0; ticking = false; hidden = () => false; retryMs = retry; Object.assign(fineStats, { queued: 0, nearLeft: 0, done: 0, retried: 0, broken: 0, stepMs: 0, slowest: '' }); if (frame) nextFrame = frame; }
+export function resetFine(frame?: typeof nextFrame, retry = 2000) { if (timer) clearTimeout(timer); timer = null; queue = []; active = 0; started = false; waiting = []; ready.length = 0; ticking = false; busy = () => false; held = 0; retryMs = retry; Object.assign(fineStats, { queued: 0, nearLeft: 0, done: 0, retried: 0, broken: 0, heldFrames: 0, steps: [] }); if (frame) nextFrame = frame; }
+/** bytes of a compressed texture's mips (of one layer, when it has several) */
+export const mipBytes = (t: { mipmaps?: unknown }, layers = 1) => ((t.mipmaps ?? []) as { data?: { byteLength: number } }[]).reduce((n, m) => n + (m.data?.byteLength ?? 0), 0) / layers;

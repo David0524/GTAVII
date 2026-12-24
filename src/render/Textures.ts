@@ -12,8 +12,8 @@
 import * as THREE from 'three/webgpu';
 
 import { tierOrder, type QualityName, type TextureKind } from './textureTiers';
-import { queueFine } from './fineTextures';
-export { startFineTextures, fineSettled, fineStats, onNearFine, setFineHidden } from './fineTextures';
+import { queueFine, mipBytes } from './fineTextures';
+export { startFineTextures, fineSettled, fineStats, onNearFine, setFineBusy } from './fineTextures';
 export { TIER_FOR_QUALITY, pickTier, tierOrder, gpuBytes, type QualityName, type TextureKind } from './textureTiers';
 
 type KTX2LoaderT = import('three/examples/jsm/loaders/KTX2Loader.js').KTX2Loader;
@@ -101,14 +101,15 @@ function fineLater(renderer: THREE.Renderer, l: KTX2LoaderT, t: THREE.Texture, u
     const full = await fetchKtx2Late(l, url);
     return [() => {
       t.removeEventListener('dispose', onGone);
-      if (gone) return; // its owner let it go meanwhile
+      if (gone) return 0; // its owner let it go meanwhile
       const c = t as THREE.CompressedTexture;
       // another size is another GPU texture: free the first one, then this version is created afresh and rebound (same
       // object, same format, so no material or pipeline changes)
       t.dispose();
       c.mipmaps = full.mipmaps; c.image = { width: full.image.width, height: full.image.height } as never; c.format = full.format;
-      releaseAfterUpload(t); t.needsUpdate = true;
+      const bytes = mipBytes(full); releaseAfterUpload(t); t.needsUpdate = true;
       (renderer as unknown as { initTexture?(t: THREE.Texture): void }).initTexture?.(t);
+      return bytes;
     }];
   } });
 }

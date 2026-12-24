@@ -41,7 +41,7 @@ const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.j
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries } from './cinematics/content';
-import { startFineTextures, fineStats, onNearFine, setFineHidden, loadTexture, setTextureCap } from './render/Textures';
+import { startFineTextures, fineStats, onNearFine, setFineBusy, loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
@@ -297,6 +297,7 @@ async function main() {
   let releaseAfterTitle!: () => void;
   const afterTitle = new Promise<void>((r) => { releaseAfterTitle = r; });
   onNearFine(() => loadReport.mark('near-textures-full'));
+  let fineBuilds = 0; setFineBusy(() => { const n = builds.stats.builds, b = n !== fineBuilds || builds.skipped > 0; fineBuilds = n; return b; }); // no upload in a frame that builds shaders
   void afterTitle.then(startFineTextures); // the textures' full files behind the menu (render/fineTextures.ts)
   let simReady = false, simPaused = false;
   let signals: SignalHeads | null = null, sigBuf: Uint8Array = new Uint8Array(0);
@@ -1134,7 +1135,6 @@ async function main() {
   // provider can regress it). UI's veil is the .t74-veil.on element (src/ui/index.ts).
   let veilEl: Element | null = null;
   const warmHidden = () => ui.state === 'title' || !!(veilEl ??= document.querySelector('.t74-veil'))?.classList.contains('on');
-  setFineHidden(() => ui.state !== 'title' && warmHidden()); // behind the card the full textures go up faster
   // oversight 9.3.1: a provider aborted at the 6 s cap is not dropped: it runs again behind the next veil (its programs
   // already compiled stay compiled, so the rerun resumes where it stopped). Up to 3 reruns a provider. These do not
   // hold the arrival card (unlike lateWarmProviders).
