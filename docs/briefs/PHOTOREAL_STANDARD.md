@@ -2,7 +2,7 @@
 
 User, 2026-12-24: "Make sure the cars and NPCs and literally everything in the game is held to the same exact standard."
 
-**The bar.** Stop the game anywhere and take a picture: it passes for a photograph of 1974 Manhattan, beyond GTA VI, in the browser. This goes for buildings, streets, light, weather, trees, people, clothes, hair, cars, rooms, props, signs, animals, effects, animation and cutscenes. No part is excused because it is small, far away, moving, or "only" background.
+**The bar: real life** (user, 2026-12-24: "Not today's best camera, real life."). It looks the way that street in 1974 would look to someone standing on it with their own eyes, beyond GTA VI, in the browser. Not like a photo of it, and not like a film of it. This goes for buildings, streets, light, weather, trees, people, clothes, hair, cars, rooms, props, signs, animals, effects, animation and cutscenes. No part is excused because it is small, far away, moving, or "only" background.
 
 ## Every part passes the same six checks
 
@@ -24,7 +24,9 @@ User, 2026-12-24: "really across the board, everyone should be using references.
 - **Two kinds of reference, never mixed** (user, 2026-12-24: 1970s cameras were not as good, and photorealistic is not what 1970s footage looks like):
   - *What was there*: 1970s photos and film. Buildings, cars, clothes, hair, signs, clutter, behavior. Nothing else.
   - *How it looks*: modern, high-quality photographs and video of comparable subjects, and measured values. Color, contrast, sharpness, brightness, shadow detail, skin, materials, haze.
-  - The picture we want: standing on that street in 1974 with today's best camera, or your own eyes. No grain, faded or yellow color, soft focus, crushed blacks, blown skies or jerky motion because old footage has them. Film footage often runs at the wrong speed: check it before taking timing from it.
+  - The picture we want: standing on that street in 1974 with your own eyes. Modern photographs are evidence of real light and materials, not the goal: correct for what a camera adds or loses. The eye sees into shade and bright sky at once, sharp wherever it looks, with neutral color that adapts to the light.
+  - So during play no camera effects: no lens flare, vignette, color fringing, grain, bloom beyond real glare, strong motion blur or background blur. Cutscenes may frame and focus gently.
+  - No grain, faded or yellow color, soft focus, crushed blacks, blown skies or jerky motion because old footage has them. Film footage often runs at the wrong speed: check it before taking timing from it.
 
 ## Automatic rejects
 
