@@ -379,7 +379,9 @@ test('two men in a gap between counters: neither steps up onto one to make room 
   assert.ok(high < 0.1, `up at ${high} m`); assert.ok(near < 1.8, `nearest ${near} m`);
 });
 
-test('a hold-up man does not stand there for good: after twenty seconds of nothing he comes or shoots; in M1, where it is learned, he waits', () => {
+test('a hold-up man does not stand there for good: after twenty seconds of nothing he comes or shoots; in M1, where it is learned, he waits longer; blows at the air shorten it', () => {
   const stand = (o: object) => { const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear(); r.g.beginCombatObjective({ ...M1_STICKUP, ...o } as never, [0, 0, 0], 0); const a = [...r.g.ai.agents.values()][0]; let shots = 0; r.g.on('shot', (e) => { if (e.shooter === a.id) shots++; }); r.step(14); assert.ok(a.holdUp, 'not before'); assert.equal(shots, 0); r.step(12); return a; };
   assert.equal(stand({ tutorial: undefined }).holdUp, false); assert.ok(stand({ tutorial: 'melee + disarm' }).holdUp);
+  const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear(); r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0); const a = [...r.g.ai.agents.values()][0]; r.step(1); a.pos[2] = -4; const was = a.patience!; r.g.meleeAttack('light'); r.step(1); assert.ok(was - a.patience! > 5, `${was} to ${a.patience}`);
+  let down = false; r.g.on('wasted', () => { down = true; }); r.step(90); assert.ok(down, 'and who does nothing at all goes down in the end');
 });
