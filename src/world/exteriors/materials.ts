@@ -57,7 +57,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.293, 0.389, 0.555], roughMul: 0.95, weather: 0.6 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
   limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.37, 1.43, 1.53], roughMul: 1.0, kind: 'rustic' },
-  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.4, 1.46, 1.53], roughMul: 1.0 },
+  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.3 }, // sawn and rubbed: at full strength a whole wall of it read as rough-cast plaster
   terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, weather: 0.8, tint: [0.78, 0.8, 0.96], roughness: 0.55 }, // cream to light buff glaze, clean 0.58 / 0.54 / 0.46 (red/blue 1.27, beside the limestone's 1.29); it was ochre at 2.4
   roadgrime: { set: null, tile: 1, color: [0.025, 0.022, 0.02], kind: 'roadgrime' },
   roadpatch: { set: 'textures/exteriors/asphalt_patched', tile: 2.2, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
