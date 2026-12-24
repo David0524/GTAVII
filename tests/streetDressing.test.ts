@@ -7,6 +7,7 @@ import { groundMesh } from '../src/world/meshBuilder';
 import { buildDressing, COVER_LAYERS, groundSurface, type Avoid } from '../src/world/streets/dressing';
 import { edgeOpenings, setOpeningsIndex, unitFloorsIn } from '../src/world/openings';
 import { decodeIndex } from '../src/interiors/indexFormat';
+import { coversNear, dropCovers, setCovers } from '../src/world/streets/covers';
 import { STEAM_VENTS } from '../src/world/steamVents';
 
 const bytes = (f: string) => new Uint8Array(fs.readFileSync(f)).buffer as ArrayBuffer, json = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -40,4 +41,12 @@ test('dressing: cellar doors, vault lights, gratings and covers keep off doors a
       for (const a of near) assert.ok(Math.hypot(a.x - x - ox, a.z - z - oz) > a.r, `${c.key}: ${COVER_LAYERS[l]} under furniture at ${a.x}, ${a.z}`);
       if (l === 3 || l === 4) for (const q of data.doors) { const s = Math.abs((x - q.x) * Math.cos(q.yaw) - (z - q.z) * Math.sin(q.yaw)), o = Math.hypot(x - q.x, z - q.z); assert.ok(o > 1.9 || s > q.width / 2 - 0.05, `${c.key}: ${COVER_LAYERS[l]} before a door at ${q.x + ox}, ${q.z + oz}`); } } }
   console.log(`${n} pieces checked`);
+});
+
+test('the cover list for sound is the covers that are drawn', () => {
+  let n = 0; for (const { d, c, ox, oz } of all) { const P = d.decals.position, D = d.decals.decal, drawn: [number, number][] = [];
+    for (let v = 0; v < D.length / 4; v += 4) { if (D[4 * v] > 1) continue; let x = ox, z = oz; for (let q = 0; q < 4; q++) { x += P[3 * (v + q)] / 4; z += P[3 * (v + q) + 2] / 4; } drawn.push([x, z]); }
+    assert.equal(d.covers.length, drawn.length * 2, c.key); setCovers(c.key, d.covers); n += drawn.length;
+    for (const [x, z] of drawn) assert.ok(coversNear(x, z, 0.05).length >= 1, `${c.key}: ${x}, ${z}`); dropCovers(c.key); if (drawn.length) assert.equal(coversNear(drawn[0][0], drawn[0][1], 0.01).length, 0); }
+  console.log(`${n} covers in the city`); assert.ok(n > 1000);
 });

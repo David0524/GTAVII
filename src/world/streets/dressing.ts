@@ -17,7 +17,7 @@ export interface Avoid { x: number; z: number; r: number }
 export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' }
 /** decal: x picture (LAYER), y the picture's turn (radians), z metalness, w surface: 0 as drawn, 1 stony (asphalt grain is laid over it) */
 export interface DecalArrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; decal: Float32Array; index: Uint32Array }
-export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number> }
+export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number>; /** the manhole covers, x, z pairs in world meters (streets/covers.ts) */ covers: Float32Array }
 /** cover pictures, in the order of tools/streets/coverArt.py */
 export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20 } as const;
 export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift'];
@@ -136,7 +136,8 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
   const half = size / 2, counts: Record<string, number> = {}, surf = o.ground && groundSurface(o.ground), D = new Decals(hf, surf), mine = (x: number, z: number) => Math.abs(x) < half && Math.abs(z) < half;
   const avoid = (o.avoid ?? []).map((a) => ({ x: a.x - ox, z: a.z - oz, r: a.r })).filter((a) => Math.abs(a.x) < half + 6 && Math.abs(a.z) < half + 6);
   const taken: Avoid[] = [], free = (x: number, z: number, r: number) => avoid.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r) && taken.every((a) => Math.hypot(a.x - x, a.z - z) > a.r + r);
-  const put = (what: string, x: number, z: number, r: number) => { counts[what] = (counts[what] ?? 0) + 1; taken.push({ x, z, r }); };
+  const covers: number[] = [];
+  const put = (what: string, x: number, z: number, r: number) => { if (what === 'manhole') covers.push(x + ox, z + oz); counts[what] = (counts[what] ?? 0) + 1; taken.push({ x, z, r }); };
   // street segments near this chunk, chunk-local
   const segs: { ax: number; az: number; ux: number; uz: number; L: number; h: number; st: DressStreet; first: boolean }[] = [];
   for (const st of o.streets) { if (st.g) continue; for (let k = 2; k < st.p.length; k += 2) { const ax = st.p[k - 2] - ox, az = st.p[k - 1] - oz, bx = st.p[k] - ox, bz = st.p[k + 1] - oz, m = half + 24; if (Math.max(ax, bx) < -m || Math.min(ax, bx) > m || Math.max(az, bz) < -m || Math.min(az, bz) > m) continue; const L = Math.hypot(bx - ax, bz - az); if (L < 0.5) continue; segs.push({ ax, az, ux: (bx - ax) / L, uz: (bz - az) / L, L, h: st.w / 2, st, first: k === 2 }); } }
@@ -245,5 +246,5 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
       }
     }
   }
-  return { curb, decals: D.finish(), counts };
+  return { curb, decals: D.finish(), counts, covers: new Float32Array(covers) };
 }

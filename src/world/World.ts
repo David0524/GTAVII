@@ -9,6 +9,7 @@ import { createGroundMaterial } from '../render/GroundMaterial';
 import { additiveLight } from '../render/additive';
 import { createStreetDecalMaterial } from '../render/streetDecals';
 import type { Avoid, Dressing, DressStreet, Mark } from './streets/dressing';
+import { dropCovers, setCovers } from './streets/covers';
 import { loadReport } from '../engine/debug/LoadReport';
 import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
@@ -337,6 +338,7 @@ export class World {
     if (m.spill.index.length) { const sm = new THREE.Mesh(toGeometry(m.spill), this.spillMat); sm.name = 'spill'; sm.renderOrder = 2; lights.push(sm); }
     if (m.marquee.index.length) { const mm = new THREE.Mesh(toGeometry(m.marquee), this.marqueeMat); mm.name = 'marquee'; lights.push(mm); }
     const street: THREE.Mesh[] = [];
+    if (dressing) setCovers(m.key, dressing.covers);
     if (dressing) for (const [name, mat, a] of [['curbs', this.groundMat, { position: dressing.curb.position, normal: dressing.curb.normal, facade: dressing.curb.facade!, index: dressing.curb.index }], ['streetDecals', this.streetDecalMat, dressing.decals]] as [string, THREE.Material, Record<string, Float32Array | Uint32Array>][]) {
       if (!a.index.length) continue;
       const sg = new THREE.BufferGeometry(); for (const k of Object.keys(a)) if (k !== 'index') sg.setAttribute(k, new THREE.BufferAttribute(a[k], k === 'uv' ? 2 : k === 'facade' || k === 'decal' ? 4 : 3));
@@ -476,7 +478,7 @@ export class World {
     this.root.remove(c.group);
     Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, street: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined, heroCut: undefined });
     this.stats.ready--;
-    this.heroes?.chunkGone(c.key);
+    this.heroes?.chunkGone(c.key); dropCovers(c.key);
     for (const cb of this.onChunkUnload) cb(c.key);
   }
 }
