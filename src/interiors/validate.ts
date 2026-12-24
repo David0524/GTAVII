@@ -162,7 +162,8 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
         const sc = cellOf(s.x, s.y + 0.1, s.z), fy = floorAt(s.x, s.y, s.z, sc ? sc.box[1] : s.y);
         const onSeat = tops(s.x, s.z, 0.12).find((c) => c[4] > s.y - 0.1 && c[4] < s.y + 0.1 && c[4] > fy + 0.25 && c[1] > fy + 0.05 - 1);
         if (onSeat && s.y > fy + 0.25) { out.push({ kind: 'slot', cell: sc?.name ?? '-', at: at0(s), detail: `${s.role} (sit) root at seat height ${(s.y - fy).toFixed(2)} m: it must be the floor at the seat` }); continue; }
-        const seat = tops(s.x, s.z, 0.35).find((c) => c[4] >= s.y + 0.33 && c[4] <= s.y + 0.65)
+        const lo = s.seat && s.seat > 0.65 ? s.seat - 0.12 : 0.33, top = s.seat && s.seat > 0.65 ? s.seat + 0.08 : 0.65;   // a bar stool: the slot says how high its seat is
+        const seat = tops(s.x, s.z, 0.35).find((c) => c[4] >= s.y + lo && c[4] <= s.y + top)
           ?? dbg.records.find((q) => /sofa|chair|bench|stool|seat/.test(q.type) && s.x > q.box[0] - 0.2 && s.x < q.box[3] + 0.2 && s.z > q.box[2] - 0.2 && s.z < q.box[5] + 0.2 && Math.abs(q.box[1] - s.y) < 0.15)?.box;   // CC0 model furniture: a record, no contact boxes
         if (!seat) { const hi = s.y > fy + 0.2 ? 1 : 0; out.push({ kind: 'slot', cell: cellOf(s.x, s.y + 0.1, s.z)?.name ?? '-', at: at0(s), detail: `${s.role} (sit) has no seat 0.33-0.65 m above its root${hi ? ' (the root is at seat height: it must be the floor)' : ''}` }); continue; }
         const bx = s.x - Math.sin(s.yaw) * 0.1, bz = s.z - Math.cos(s.yaw) * 0.1;

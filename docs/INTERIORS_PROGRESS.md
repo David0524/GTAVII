@@ -17,6 +17,57 @@ first and update it last.
 | Subway stations and tunnels, homes, hospital, booking room | Not started (new requirements) |
 | Walk-in frame sequences | **v1 done:** diner, bar, loft, tenement to roof, Corwin lobby, Corwin 11th-floor window (`docs/interiors/*.png`). Phone numbers are pending the user's device |
 
+## Slice hero shops (beauty, pawn, bodega): approved for the post-9.4 delta
+- Limits (oversight, 2026-12-23): High 45k and Low 20k vertices a shop; draws and card pages no higher than `docs/interiors/slice_beauty_pawn_v5.jpg`.
+- Head: **22f3223c** (4bc8bd5f plus every occupant facing the right way and face light at Corwin's desk; `npx tsx tools/interiors/slotScan.ts` checks 304 units and exits 1 on a fault). Vertices in the street at 200 Fifth, High / Low: beauty (b4914s5) 41.5k / 18.1k, pawn (s6) 28.4k / 14.6k, bodega (s8) 43.5k / 19.2k. The bodega was over too (gallery unit 56.3k / 27.3k) and was trimmed with the salon. The gallery's bodega is a larger unit and still reads about 22k on Low; it is not one of the slice shops.
+- PERF's frame-time A/B was agreed with 80745399 as its B side (board `docs/interiors/slice_hdr_v6.jpg`). This head has fewer vertices on Low and in the bodega, and Corwin's oxblood lower wall band; draws and pages are no higher.
+- Blocked on engine: the sidewalk surface runs under the buildings and shows through shop floors (`docs/interiors/slice_doorways_v1.jpg`). Every street run of a shop now includes a picture from its doorway and one looking back at the door.
+- Asked sim (2026-12-23): its occupant list skips many ordinary roles, so those places are empty in game, among them `counterman` (the bodega's counter) and `beautician`. Slots named after a story character are never filled; they are only marked positions (Nick's booth at the Iron Gate, the Varelas office desks).
+- Counter customers now sit on their stools facing the counter (none on a torn seat). Nick's and Eleni's desks at Varelas Co. face the door, with their chairs behind them and seated slots. The Garden's back corridor has an empty `augustus_kitt` slot at the PROMOTER door (it replaces `public_promoter`).
+- Penn Station is back in the arena on 8th Ave (building 4188, door at x -863.07, z -727.06). The pin to 1137 was an interiors mistake of 3 Dec (Carmen's commit), not the renumbering. `tests/interiorsPins.test.ts` compares every pin with its street and cross streets and checks each hero door is cut through its wall.
+- Story release: branch `claude/interiors-story-rooms` on engine 83fe5015, b9317e9d (Penn alone) and a72a1c86 (gallery, lower concourse, Garden lobby, arden_back_stairs), without the shops.
+- Carmen's flat moved to building 1137 (Penn South, 8th Ave and W 26th; door on the lawn side, x -916.11, z -253.21), slots carmen_table, carmen_guest, carmen_visitor, carmen_stove. Old saves: `src/interiors/movedRooms.ts` relocateSaved(), to be called once by the save schema's v2 to v3 migration (engine).
+- To walk on the merged build before calling them playable: Penn (8th Ave door, stairs, concourse, lockers, 7th Ave exit and back), the whispering gallery, the Garden lobby.
+- Penn's stair down needs the engine's ground cut under buildings; the 7th Ave stair needs the cut-out in public/data/interiors/below/-4_-4.json (ENGINE_REQUESTS 12, not read by the engine yet).
+- To do when engine's ground cut lands: re-shoot the doorways, then oversight takes the branch head.
+- Next, low priority: vary roughness (worn floor paths, glossy tile, reflecting chrome, dust on the pawn's top shelf); round vanity bulbs with a hot center and falloff.
+- Recheck after engine's exposure and lamp white-balance fix, no tuning before it: the dark lower halves of Teddy's room and Arden. Arden keeps its dark wallpaper.
+
+## W 23rd St row (exteriors' new fronts, Nos. 14 to 22)
+- Layout: `src/interiors/slice.ts` row(), from exteriors' `docs/exteriors/row_bays.json`: the narrow bay is a stair door, the wide one a shop with its door in the middle. No reveals of ours; the fronts are exteriors'.
+- Built (`src/interiors/gen/rowShops.ts`, board `docs/interiors/w23_shops_v1.jpg`, gallery only): No. 14 hardware, No. 16 shoe repair, No. 18 coffee shop. High 45k / Low 20k vertices a shop at most.
+- No. 20 men's clothing and No. 22 barber shop (2026-12-23, `src/interiors/gen/rowShops2.ts`, board `docs/interiors/w23_shops_20_22_v1.jpg`).
+- Light (`rowLight`): by day the show window lights the front and the lamps drop to 42%; in the evening the lamps carry the room and are 1.25 to 1.6 times as strong as before. All five, day beside evening: `docs/interiors/w23_shops_v2_day_evening.jpg`.
+- No. 18's back counter has steel sheets, a range, a stained hood and plates.
+- Next, in exteriors' order: buildings 1462, 2833, 1865, 2105 ...
+
+## Story rooms
+- **Every story room can be walked to** (2026-12-23): `npx tsx tools/interiors/reachRooms.ts origin/claude/sharp-maxwell-jnb6hr` walks each of the 49 rooms from its street door and lists shut-off, hollow or floorless places; `--cams file.json` then `capture.ts rooms file.json outdir` takes one picture per room (`docs/interiors/room_check_1.jpg` to `_3.jpg`). It does not cover the street or engine's ground.
+- **Story rooms are kept clear** (2026-12-23): `tools/interiors/clearHeroes.ts` (end of every index build) shortens, shuts or takes out any generated unit whose rooms or walls stand in a story room; `reachRooms.ts` loads the neighbors and fails on any that do. Before it, 16 of 49 rooms had a neighbor's walls inside.
+- **New places** (2026-12-23): a boiler room under the Corwin lobby (M29, `cine.m29_open` opens the firebox), a trunk room off the Arden's back stairs, seats at Lisle's conference table, standing room behind the Velvet Moon's last row. Board of the Feld street hall: `docs/interiors/feld_hall_v3.jpg`.
+- **Feld loft v2** (2026-12-23): sewing stations, cutting table, work bins and a dressed hall. Board `docs/interiors/feld_loft_v2.jpg`.
+- **Brick, tile and mirrors** (2026-12-23): brick is laid in common bond at true size, subway tile is 6 x 3 in, and shop mirrors show a soft reflection that moves with the camera. Building 2814 (E 23rd St) is a vacant lot with no rooms.
+- **Entry spike** (2026-12-23): drawing a room's cards and sending whole 2048 pages to the GPU used to land in one frame. Cards are now drawn about 3 ms a frame, card pages are made empty, and only changed cards go up, at most one 512 square (High) or 256 square (Low) a frame. The card mesh appears once all its cards are up; `stats.pending` counts rooms still drawing. `npx tsx tools/interiors/entrySpike.ts <unit id>` measures it (byte counts are exact; its ms are software GL and only good for comparing).
+
+  | worst single frame | before | after |
+  |---|---|---|
+  | W 23rd hardware shop, High: textures, streaming in | 209.7 MB (includes the shared arrays, which the title warm pass normally sends) | 1.05 MB |
+  | same, walking to the door | 33.6 MB | 1.05 MB |
+  | same, install | 526 to 762 ms | 12 ms |
+  | same, Low: textures, any phase | 15.2 MB | 0.52 MB |
+  | Shamrock Rail, High: textures / install | 33.6 MB / 49 ms | 1.05 MB / 4 ms |
+  | Penn concourse, High: textures / install | not measured / 190 ms of card drawing | 1.05 MB / 22 ms |
+
+  Follow-up the same day: the goods picture is painted at the title, long shelves are drawn at half size, so one card takes 18 ms at most here (High; 9 ms on Low). On WebGPU (`--webgpu` with PERF's probe) the same walk uploads at most 1.05 MB of texture a frame, with no errors.
+
+  Left over: vertex buffers reach 7.8 MB in a frame when a block of shops first shows, and Penn's install is 22 ms (its cells).
+- Moved since f26acecf: Corner Pocket to building 2092 (W 40th St, 8th-9th Aves, south side), Herald Square's entrance behind its doorway. Both in `movedRooms.ts`.
+- Abend's street door keeps hours, 10:00 to 02:00 (`HERO_HOURS` in `indexFormat.ts`), with a `clerk` slot for the same hours.
+- Known, for later: 597 units have a step of more than 3 cm between the floor and the pavement at the door (engine's count).
+- Head: **97df644c**. All 48 interiors listed in narrative's content resolve to a built room: `npx tsx tools/interiors/contentRooms.ts <ref>` (exit 1 on a missing one).
+- New: `interior.gc_whispering_gallery`, `interior.grand_central_lower` (both inside the Grand Central hero) and `interior.garden_lobby`. Board `docs/interiors/gc_whispering_v1.jpg`; dimensions, sources and what is unverified in `docs/interiors/GC_WHISPERING_GALLERY.md`.
+- **Penn Station stands in the wrong place.** It is pinned to building 1137, a 1963 apartment slab at 8th Ave and about W 26th St; its address is 8th Ave and W 33rd St. The building ids were renumbered after the pin. The right building is 4188 (the arena's 8th Ave front). Not moved: other teams may have built around it. Waiting for oversight.
+
 ## Coverage (measured, `docs/interiors/coverage.json`; playable bounds from `src/shared/bounds.ts` after the shrink)
 | Metric | Value | Target |
 |---|---|---|
@@ -1391,3 +1442,47 @@ the same sizes, seat heights, colliders and random rolls. Low is unchanged.
 
 **Pictures.** `roomShots.mjs`: the test page, all four cameras day and night in about 20 s. `lookShots.mjs`: the real game, either graphics
 system. Cameras: `lookCams.json`.
+## Hotel Corwin lobby, reference-led photoreal pass (17 Dec)
+
+References: `docs/interiors/corwin_photoreal_refs.md` (NARA DOCUMERICA 552647, LoC Gottscho and Margolies, all PD). Boards:
+`corwin_photoreal_v0.jpg` (refs vs before), `_v1`, `_v2`, `_v3` (oversight's same 5 rows each round).
+
+- v1: fill and pools, banker's-lamp key, panelled desk front, the clerk's TV and calendar, a scarred table and cork board.
+- v2: oxblood paint over a real dark wainscot (chair rail, skirting, stiles), modelled desk props (open register, rotary
+  phone, bell, portable TV, bronze pass-through, sand urn), mail in the pigeonholes, triple the paper, vinyl sofas.
+- v3: cards now carry a per-card `shade` (ArtSlotOut.shade, from the lamps that reach them; runtime card material and the
+  gallery multiply by it), so paper no longer glows in a dark room; aged and taped notice stock with curls and torn
+  corners; `*.poster_faded` brand cards; tight hot pools from the banker's lamp and a pendant over the table; glowing lamp
+  shades; the TV flickers; chipped pillar corners and a scuffed base; the tin ceiling yellowed and water-stained.
+
+Accepted by oversight at 8a883f55 (17 Dec). Follow-ups, for later:
+- desk props to scan quality (CC0 scans or a modelled set with real bevels and wear);
+- 1974 decal typography for the notices and signs (ingested period lettering rather than the code-drawn paper cards);
+- push the table pool to about 4 stops over the room (now about 3);
+- brand cards less red at distance;
+- Ultra visibility at low exposure: a dimmer warm reflection probe so SSR has something to pick up on the floor.
+
+## Hotel Arden lobby + bar, reference-led photoreal pass (17 Dec)
+
+References: `docs/interiors/arden_photoreal_refs.md` (NARA DOCUMERICA 547376, 546676, 547794, 556440; LoC Margolies 1972;
+all labelled US substitutes, no rights-clear NYC hotel-bar interior was found). Boards `arden_photoreal_v0`..`v4`.
+Accepted by oversight at v4 (9f860ea2) with the mirror/glass must-fix (crop `arden_mirror_glass_fix.jpg`): the mirror
+pattern (17) and the glass pass now honour the authored tint as a ratio to the kit default (untinted is unchanged); the
+bar mirror is smoked (~0.2), the booth panes dim.
+Follow-ups: bottle rim highlights from the green tubes; a less uniform top-shelf bottle row.
+
+## One interiors branch (24 Dec)
+
+`claude/interiors-tenderloin` and `claude/interiors-story-rooms` are the same commit from here on.
+
+- Only on tenderloin before: the W 23rd St row (Nos. 14 to 22) and its shops, the slice shops of buildings 436, 3742 and 4914, the
+  rebuilt Shamrock Rail, Penn's ticket windows, benches and display car, the Feld street hall's freight and card racks, the vacant
+  lot (2814), stable unit ids, seated counter customers, the entry-hitch fix, `entrySpike.ts`, `perfab.ts`, `distCheck.ts`.
+- Only on story before: every scene mark and the rooms made for scenes, wall cuts, roof stairs, live Herald bays, the three neighbor
+  rooms, traced Corwin light and the 1974 kit (from `claude/interiors-look-74`).
+- Moved: Feld Frocks to 240 W 37th St (building 294), the closed beauty shop to 221 W 37th St, north side (building 2842)
+  (`tools/interiors/moveRooms.ts`). Old saves inside either room load outside the new door (`movedRooms.ts`).
+- Fixed: deli countermen stood inside the display case, garage dispatchers and movie cashiers inside a solid booth; the Corwin's
+  mailboxes hung across the basement door.
+- `validate.ts` without arguments now covers every story room and slice shop (80). It used to cover 16, so older notes here that say
+  "all rooms" from a run without arguments mean those 16.

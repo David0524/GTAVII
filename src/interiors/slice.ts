@@ -11,7 +11,7 @@
  * (a corner) and to = n runs it to the b end. Unit frames follow our index convention (u reversed from the face's a->b,
  * inward normal on the left), so a unit's origin is the face point at its far edge (the larger s).
  */
-export interface SliceFace { a: [number, number]; b: [number, number]; margin: number; bay: number; street: string }
+export interface SliceFace { a: [number, number]; b: [number, number]; margin: number; bay: number; street: string; /** pier centres measured by exteriors (docs/exteriors/row_bays.json), for fronts not on an even bay */ edges?: number[]; /** top of the glass and of the door leaf over the pavement (m) */ head?: number; doorH?: number }
 export interface SliceUnit {
   id: string;
   face: number;
@@ -99,11 +99,24 @@ export const SLICE: Record<string, SliceHero> = {
       { id: 'b436s12', face: 32, from: 9, to: 10, kind: 'tailor', door: 10, depth: 6 },
     ],
   },
+  // the north side of W 23rd St west of 186 Fifth: a shop and a stair door behind each of exteriors' new fronts (No. 14 to No. 22); keyed by exteriors' hero ids
+  row1197: row(1197, [-73.61, -16.29], [-82.1, -16.28], [0.3, 1.95, 8.19], 3.579, 'hardware', 'loft'),
+  row2442: row(2442, [-82.1, -16.28], [-87.88, -16.28], [0.3, 3.83, 5.48], 3.54, 'shoe_repair', 'loft'),
+  row3587: row(3587, [-87.88, -16.28], [-94.09, -16.28], [0.3, 1.95, 5.91], 3.266, 'coffee_shop', 'tenement'),
+  row1923: row(1923, [-94.09, -16.28], [-102.76, -16.28], [0.3, 6.72, 8.37], 3.389, 'clothing', 'pool_hall'),
+  row3409: row(3409, [-102.76, -16.28], [-111.24, -16.28], [0.3, 1.95, 8.18], 3.602, 'barber', 'loft'),
 };
+/** a two-bay row house front: the narrow bay is the door to the stair, the wide one the shop with its door in the middle */
+function row(building: number, a: [number, number], b: [number, number], edges: number[], head: number, shop: string, stair: string): SliceHero {
+  const st = edges[1] - edges[0] < edges[2] - edges[1] ? 0 : 1, span = (i: number) => (i === 0 ? { from: -1, to: 0 } : { from: 1, to: 2 });
+  return { building, faces: { 0: { a, b, margin: edges[0], bay: 3, street: 'West 23rd Street', edges, head, doorH: 2.25 } },
+    units: [{ id: `b${building}s1`, face: 0, ...span(1 - st), kind: shop, door: 1 - st }, { id: `b${building}s2`, face: 0, ...span(st), kind: stair, door: st }] };
+}
 
 const len = (f: SliceFace) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
 /** Pier centres along a face (s from its a end): n + 1 values. */
 export function bayEdges(f: SliceFace): number[] {
+  if (f.edges) return f.edges;
   const L = len(f), n = Math.max(1, Math.round((L - 2 * f.margin) / f.bay)), bw = (L - 2 * f.margin) / n;
   return Array.from({ length: n + 1 }, (_, i) => f.margin + i * bw);
 }
@@ -122,6 +135,7 @@ export interface SliceBay { unit: string | null; door: { s: number; w: number; h
 const STORY_BAYS: Record<string, Record<number, [number, string, number, number][]>> = {
   mcalpin_base: { 0: [[6, 'b5652u0', 27.56, 1.6]] },   // the coffee shop the lunch counter was built as (tools/interiors/heraldFronts.ts)
   mercys_bway: { 0: [[4, 'interior.herald_lunch_counter', 27.12, 1.6]] },
+  tl_corwin: { 0: [[2, 'interior.corwin_lobby', 15.12, 1.6]] },   // docs/exteriors/tenderloin_bays.json
   marbridge: { 4: [[5, 'interior.herald_sq_station', 22.93, 1.6]] },
   penn_base: { 2: [[7, 'interior.pennsylvania_ballroom', 30.85, 1.6]] },
 };
@@ -137,7 +151,7 @@ export function sliceBays(hero: string, face: number): SliceBay[] {
       if (fi !== face) return;
       for (let i = Math.max(0, a); i <= Math.min(out.length - 1, b); i++) {
         out[i].unit = u.id;
-        if (door && i === u.door) { const w = u.doorW ?? 1.0; out[i].door = { s: (e[i] + e[i + 1]) / 2, w, h: w > 1.2 ? 2.6 : 2.3 }; }
+        if (door && i === u.door) { const w = u.doorW ?? 1.0; out[i].door = { s: (e[i] + e[i + 1]) / 2, w, h: f.doorH ?? (w > 1.2 ? 2.6 : 2.3) }; }
       }
     };
     mark(u.face, u.from, u.to, true);
