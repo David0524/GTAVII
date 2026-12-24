@@ -33,11 +33,13 @@ const dist = await page.evaluate(() => { const T = (window as any).__T74, out: R
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) + e[12] - P.x, y = p.getY(i) + e[13] - P.y, z = p.getZ(i) + e[14] - P.z, d = x * x + y * y + z * z; if (d < m) m = d; } out[o.name] = Math.min(out[o.name] ?? 1e9, +Math.sqrt(m).toFixed(1)); });
   return Object.entries(out).sort((a, b) => a[1] - b[1]); });
 console.log('nearest m', JSON.stringify(dist)); say('stream opened'); open();
+// the uploads go one a frame, and a software frame of the street takes 5 to 10 s: look at the sky meanwhile
+const look = (pitch: number) => page.evaluate((p) => (window as any).__T74.fly.set(-1.7, 1.75, -16.5, (-5 * Math.PI) / 180, p), pitch); await look(1.5);
 for (let k = 0, last = -1, still = 0; still < 20; k++) {
   const f = await page.evaluate(() => (window as any).__T74.fineTextures); if (f.queued > 0 && f.done + f.broken >= f.queued) break;
   still = f.done === last ? still + 1 : 0; last = f.done; if (k % 4 === 0) say(`${JSON.stringify(f)} waiting files ${srv.hits.filter((h) => !h.done).length}`); await page.waitForTimeout(5000);
 }
-await page.waitForTimeout(1500); say('all in');
+await look((-4 * Math.PI) / 180); await page.waitForTimeout(12_000); say('all in');
 console.log('after ', JSON.stringify(await state())); await shot('full.png');
 console.log('biggest', (await page.evaluate(() => (window as any).__tex.big(12))).join(' | '));
 console.log('errors', errs.length, errs.slice(0, 4)); await b.close(); srv.stop(); process.exit(0);
