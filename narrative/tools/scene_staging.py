@@ -115,8 +115,8 @@ ROWS = """
 22 o8 | interior.varelas_office | -
 22 o10 | loc.hotel_pennsylvania | augie_lomax: under the marquee, stand; ray_bauer: by the front doors, stand; nora_finch: on the sidewalk with a notebook, stand
 23 o2 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
-23 o4 | interior.herald_sq_station | npc.token_clerk: slot:token_clerk, sit; jimmy_brannock: on the landing of the street stairs, stand
-23 o7b | interior.herald_sq_station | -
+23 o4 | interior.herald_sq_station | npc.token_clerk: slot:token_clerk, sit; jimmy_brannock: slot:street_stair_landing, stand
+23 o7b | interior.penn_ind_platform | -
 23 o10 | interior.hanyang_house | mi_sook_baek: at the steel cabinet in the back room, stand
 23 o12 | interior.arden_lobby | tina_mercado: at the end of the bar, sit
 24 o0 | loc.varelas_loft | eleni_varelas: by the street door with a message slip, stand

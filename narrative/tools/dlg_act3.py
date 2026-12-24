@@ -92,7 +92,7 @@ S("dlg.m23_marcus", "M23 o2. The Arden's trunk room, next to the boiler room, ra
   (MAR, "formal", "He doesn't know it's here. Yet. Ricky's still thinking."),
   (D, "decisive", "Then we move it tonight. Claudette knows a Mrs. Baek with a steel cabinet."),
   (MAR, "formal", "Back stairs, Miss Moore. I said I hoped you'd never need them. I lied a little."))
-S("dlg.m23_platform", "M23 o7b. Herald Square station, Brannock beaten. Delphine picks up the shopping bag. Her inner voice.",
+S("dlg.m23_platform", "M23 o7b. Penn Station's subway platform, Brannock beaten, before the downtown train. Delphine's inner voice.",
   (D, "inner", "He'll have a car on Thirty-Second. I'll ride past it to Twenty-Third and walk back up."))
 S("dlg.m23_mi_sook", "M23 o5. Hanyang House, the back room. Mi-sook unlocks a steel cabinet behind the kimchi crocks.",
   L("l0a", MIS, "sharp", "You're soaked. And that's a nightstick bruise."),
