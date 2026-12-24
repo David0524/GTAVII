@@ -18,18 +18,22 @@ import { generateOutfit } from '../../../src/characters/wardrobe/outfit';
 import { kitFor } from '../../../src/characters/wardrobe/kits';
 import { HEROES } from '../../../src/characters/heroes';
 
+import { castBuild } from '../../../src/characters/cast';
+let SHEETS: { id: string }[] = [];
+const castOf = (id: string) => castBuild(SHEETS.find((e) => e.id === id) as never);
 let body: BodyModel, lib: AnimLibrary; const kits = new Map<string, Awaited<ReturnType<typeof loadGarmentData>>>();
 const NAME: Record<number, string> = { 0: 'skin', 1: 'shirt', 2: 'trousers', 3: 'jacket' };
 export async function init(fs: { readFileSync(f: string): Buffer }) {
   if (body) return; THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
+  SHEETS = ['cast_principals', 'cast_secondary', 'cast_side'].flatMap((f) => JSON.parse(fs.readFileSync(`src/characters/test/fixtures/${f}.json`).toString()));
   body = new BodyModel(rd('public/characters/body.bin')); lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
 }
 export interface Through { pose: string; pair: string; n: number; worst: number; y: number }
 /** seed: a street person; or a lead's name */
 export async function layers(who: number | string, lod = 1): Promise<{ who: string; covered: number; out: Through[] }> {
   let a, o, kc: { id: string; keep: number[]; style: object } | null;
-  if (typeof who === 'string') { const b = HEROES[who](); a = b.appearance; o = b.outfit; kc = o.modelled ? { id: o.modelled.id, keep: o.modelled.keep ?? [], style: o.modelled.style ?? {} } : null; }
+  if (typeof who === 'string') { const b = HEROES[who] ? HEROES[who]() : castOf(who); a = b.appearance; o = b.outfit; kc = o.modelled ? { id: o.modelled.id, keep: o.modelled.keep ?? [], style: o.modelled.style ?? {} } : null; }
   else { const a0 = generateAppearance(who); o = generateOutfit(who ^ 0x5bd1e995, { sex: a0.sex, age: a0.age }); a = dutyFit(a0, o.uniform); kc = kitFor(o, a.sex, who) as never; }
   if (kc && !kits.has(kc.id)) kits.set(kc.id, await loadGarmentData('public/characters/rbg/', kc.id));
   const asm = assemble(body, body.evaluate({ ...a.body, stature: a.stature }), a, o, lod, false, { ...(kc ? { kit: { g: kits.get(kc.id)!, lod, keep: kc.keep, style: kc.style, colour: () => null } } : {}), noStrands: true } as never), M = asm.main as unknown as { position: Float32Array; normal: Float32Array; index: ArrayLike<number>; m1: Float32Array; slot: ArrayLike<number>; skinIndex: ArrayLike<number>; skinWeight: ArrayLike<number>; vertexCount: number };
@@ -57,7 +61,7 @@ export async function layers(who: number | string, lod = 1): Promise<{ who: stri
     }
     if (hit) cov.push(hit);
   }
-  const c = new Character(body, lib, (typeof who === 'string' ? { seed: 1, hero: who } : { seed: who }) as never, { lod: 3, ...(typeof who === 'string' ? { build: HEROES[who]() } : {}) } as never), bones = (c as unknown as { bones: THREE.Bone[] }).bones, out: Through[] = [];
+  const c = new Character(body, lib, (typeof who === 'string' ? { seed: 1, ...(HEROES[who] ? { hero: who } : {}) } : { seed: who }) as never, { lod: 3, ...(typeof who === 'string' ? { build: HEROES[who] ? HEROES[who]() : castOf(who) } : {}) } as never), bones = (c as unknown as { bones: THREE.Bone[] }).bones, out: Through[] = [];
   const Q = new Float32Array(n * 3), pose = (name: string) => {
     c.object.updateMatrixWorld(true); const m = bones.map((b, j) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, new THREE.Matrix4().makeTranslation(-asm.joints[j * 3], -asm.joints[j * 3 + 1] - asm.lift, -asm.joints[j * 3 + 2])).elements), done = new Uint8Array(n);
     const at = (v: number) => { if (done[v]) return; done[v] = 1; for (let r = 0; r < 3; r++) { let s = 0; for (let q = 0; q < 4; q++) { const w = M.skinWeight[v * 4 + q], e = m[M.skinIndex[v * 4 + q]]; if (w && e) s += w * (e[r] * P[v * 3] + e[4 + r] * P[v * 3 + 1] + e[8 + r] * P[v * 3 + 2] + e[12 + r]); } Q[v * 3 + r] = s; } };

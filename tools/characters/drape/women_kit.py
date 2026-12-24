@@ -76,9 +76,10 @@ else:
     N0 = at(x); Nn = unit(at(nrm)); c0 = N0.mean(0); tg = unit(np.gradient(N0, axis=0)); Dn = unit(np.cross(tg, Nn)); Dn *= np.sign((Dn * (N0 - c0)).sum(1))[:, None]; q = np.minimum(s, ls[-1] - s) / (ls[-1] / 2); away = tg * np.where(s < ls[-1] / 2, 1, -1)[:, None]
     stand = 0.010 + 0.016 * sm(q / 0.55); up = unit(np.array([0, 1., 0]) - Dn * [1, 0, 1] * 0.1); Tp = N0 + up * stand[:, None]; Tp = offskin(Tp, *((0.014, 0.020) if IN else (0.005, 0.011))); Tp[1:-1] = (Tp[:-2] + 2 * Tp[1:-1] + Tp[2:]) / 4
     fall = 0.012 + 0.078 * (1 - sm(q / 0.6)); sp = 0.75 * np.clip(1 - q / 0.4, 0, 1); O = N0 + unit(Dn + away * sp[:, None]) * fall[:, None]
-    for _ in range(3): O = tp.above(O, 0.0042, False); O[1:-1] = (O[:-2] + 2 * O[1:-1] + O[2:]) / 4
-    O = tp.above(O, 0.0038); outw = unit((O - Tp) * [1, 0, 1]); F0 = Tp + up * 0.0025 + outw * 0.0035
-    rows = [N0 - Nn * 0.001, Tp, F0] + [tp.above(F0 * (1 - t) + O * t + outw * 0.0035 * np.sin(np.pi * t), 0.004) for t in (0.22, 0.5, 0.78)] + [O, O - unit(O - F0) * 0.012 - tp.Ns[tp.kd.query(O)[1]] * 0.0014]; R = len(rows); P = np.stack(rows, 1).reshape(-1, 3); G = grid(NS, R); Vn = vnormals(P, G).reshape(NS, R, 3); G = G if (Vn[:, 4] * tp.Ns[tp.kd.query(P.reshape(NS, R, 3)[:, 4])[1]]).sum() > 0 else G[:, ::-1]
+    up_ = 0.0055 if IN else 0. # (over the collar she wears under it)
+    for _ in range(3): O = tp.above(O, 0.0042 + up_, False); O[1:-1] = (O[:-2] + 2 * O[1:-1] + O[2:]) / 4
+    O = tp.above(O, 0.0038 + up_); outw = unit((O - Tp) * [1, 0, 1]); F0 = Tp + up * 0.0025 + outw * 0.0035
+    rows = [N0 - Nn * 0.001, Tp, F0] + [tp.above(F0 * (1 - t) + O * t + outw * 0.0035 * np.sin(np.pi * t), 0.004 + up_) for t in (0.22, 0.5, 0.78)] + [O, O - unit(O - F0) * 0.012 - tp.Ns[tp.kd.query(O)[1]] * 0.0014]; R = len(rows); P = np.stack(rows, 1).reshape(-1, 3); G = grid(NS, R); Vn = vnormals(P, G).reshape(NS, R, 3); G = G if (Vn[:, 4] * tp.Ns[tp.kd.query(P.reshape(NS, R, 3)[:, 4])[1]]).sum() > 0 else G[:, ::-1]
     li = loop[np.clip(np.searchsorted(ls, s), 0, len(loop) - 1)]; part(P, G, patch('collar', np.repeat(s / s[-1], R), np.tile([0, 0.33, 0.38, 0.5, 0.68, 0.85, 0.98, 1], NS)), tp, np.repeat(li, R), tp.slot, fab=FAB, vc=np.tile([0.45, 0.7, 1, 1, 1, 1, 0.95, 0.4], NS))
     def disc(c, n, r, h, k=8): t = unit(np.cross(n, [0, 1., 0.1])); b = np.cross(n, t); a = np.arange(k) / k * 2 * np.pi; ring = np.cos(a)[:, None] * t + np.sin(a)[:, None] * b; P = np.concatenate([c + ring * r, c + ring * r * 0.92 + n * h, [c + n * h * 0.7]]); return P, np.array([q for i in range(k) for q in ((i, (i + 1) % k, k + i), ((i + 1) % k, k + (i + 1) % k, k + i), (k + i, k + (i + 1) % k, 2 * k))])
     mid = E['e0_mid']; yb = float(tp.z['nd']) - float(tp.z['opening']) - 0.012; WY = tp.top if what == 'blouse' else 0.55 if IN else float(tp.z['WI'])
@@ -118,7 +119,7 @@ def band(Q, sj_, sw_, y0, y1, slot, pt, fab, proud=0.0035, buckle=False, NB=40):
         part(P2, np.arange(len(P2)).reshape(-1, 3), patch('metal', 0.5 + 0.4 * np.cos(np.arange(len(P2)) * 1.7), 0.5 + 0.4 * np.sin(np.arange(len(P2)) * 1.7)), None, None, 4, fab=5, sj=sj_[[j] * len(P2)], sw=sw_[[j] * len(P2)])
 if SL: band(SK['x'], SK['sj'], SK['sw'] / 255., tp.top - 0.030, tp.top, 4, 'belt', 5, 0.005, True)
 elif opt('skirt'): band(sk.x, sk.sj, sk.sw, sk.top - 0.030, sk.top + 0.001, 2, 'sbelt', 3, 0.0045)
-elif what == 'coat': wi = float(tp.z['WI']); band(tp.x, tp.sj, tp.sw, wi - 0.020, wi + 0.020, 3, 'sbelt', 1, 0.004, True)
+elif what == 'coat': wi = float(tp.z['WI']); nt_ = ~np.isin(tp.panel, (3, 4)); band(tp.x[nt_], tp.sj[nt_], tp.sw[nt_], wi - 0.020, wi + 0.020, 3, 'sbelt', 1, 0.004, True)
 elif what == 'shirtwaist': wi = float(tp.z['WI']); band(tp.x, tp.sj, tp.sw, wi - 0.026, wi + 0.004, 4, 'belt', 5, 0.004, True)
 for p in parts:
     if p['sw'].dtype != np.uint8: p['sw'] = np.round(p['sw'] * (255 if p['sw'].max() <= 1 else 1)).astype(np.uint8)
@@ -161,10 +162,12 @@ if IN: # ---- what she has on under it: what is well covered goes, what stays mo
         if h[0] is None or armk[v] > 0.4: continue
         p = np.array(h[0]); dd = do_.query(p)[0]; cov_[v] = dd; a = sm(dd / 0.03) * (legk[v] < 0.05)
         if a > 0: t_ = tt[h[2]]; A_ = np.linalg.lstsq(np.stack([tp.lx[t_[1]] - tp.lx[t_[0]], tp.lx[t_[2]] - tp.lx[t_[0]]], 1), p - tp.lx[t_[0]], rcond=None)[0]; m_ = np.clip([1 - A_.sum(), *A_], 0, 1); m_ /= m_.sum(); W2[v] = W2[v] * (1 - a) + (ltw[t_] * m_[:, None]).sum(0) * a
-        gap = 0.007 * sm(dd / 0.03); e_ = ((kidle[v] - p) @ kn[v]); 
+        gap = 0.012 * sm(dd / 0.025); e_ = ((kidle[v] - p) @ kn[v]); 
         if e_ > -gap: kx[v] = kidle[v] - (e_ + gap) * kn[v]
     # (sleeves under the outer sleeve go wholly: only a cuff would show)
-    gone = (cov_[it] > 0.05).all(1) | (armk[it] > 0.35).all(1); it = it[~gone]; kv = np.unique(it); kr = np.full(len(kidle), -1); kr[kv] = np.arange(len(kv)); kj, kw = top4(W2[kv]); f = lambda n, t: np.fromfile(f'{d}/{n}', t)
+    gone = (cov_[it] > 0.032).all(1) | (armk[it] > 0.35).all(1)
+    if what == 'coat': gone |= (kidle[it][:, :, 1] < float(tp.z['WI'])).all(1) & (legk[it] < 0.05).all(1) # (a coat longer than the skirt under it)
+    it = it[~gone]; kv = np.unique(it); kr = np.full(len(kidle), -1); kr[kv] = np.arange(len(kv)); kj, kw = top4(W2[kv]); f = lambda n, t: np.fromfile(f'{d}/{n}', t)
     parts.append(dict(x=kx[kv], rest=unskin(idle, kx[kv], kj, kw / 255.), tri=kr[it], sj=kj, sw=kw, slot=o.kslot[kv], fab=f('kit_fab.u8', 'u1')[kv], piece=1, role=0, hung=2, vcol=f('kit_vcol.u8', 'u1').reshape(-1, 3)[kv])); UV = np.concatenate([UV, f('kit_uv.u16', 'u2').reshape(-1, 2)[kv] / 65535. * [1, 0.5]]); lum0 = list(g0['slotLum']); lum0[3] = base; slum = lum0; print('under it', len(it), 'of', len(o.ktri))
 u = o.used; bS = skin(tp.start, o.pos, o.sj, o.sw); hid = []
 if what != 'skirt':
