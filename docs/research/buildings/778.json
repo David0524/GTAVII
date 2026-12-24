@@ -1,0 +1,1296 @@
+[
+ {
+  "lot": {
+   "1974": "1-778-71",
+   "today": "1-778-71"
+  },
+  "gameId": 2646,
+  "address": "378 Eighth Avenue, corner of W 29th",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or converted house over a shop",
+  "front": {
+   "eighthAvenue": "Red brick, four stories, single windows with plain lintels, dark cornice.",
+   "west29th": "Plain red brick side wall with two small windows; in front of it a one-story painted shop wing under a tiled awning (1980s)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 71",
+    "date": "1983-88",
+    "shows": "Corner, both sides",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710140f",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710140f",
+    "date": "1928",
+    "shows": "Eighth Avenue front at W 29th, corner and neighbors",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Date of the one-story side wing and tile awning"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.8 m here, without a front of its own yet. Four stories in the photos; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-778-72",
+   "today": "1-778-72"
+  },
+  "gameId": 1800,
+  "address": "376 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "all": "Red brick, three bays, four stories, fire escape, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 72",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710140f",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710140f",
+    "date": "1928",
+    "shows": "Front with fire escape next to the corner",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.9 m here, without a front of its own yet. Four stories in the photos; a little low at most.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-778-73",
+   "today": "1-778-73"
+  },
+  "gameId": 2968,
+  "address": "374 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "all": "Tan brick, three bays, three stories, patterned brick parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Deli and grocery sign in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 73",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710140f",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710140f",
+    "date": "1928",
+    "shows": "Row of three-story houses",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the patterned parapet replaced a cornice before 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.5 m here, without a front of its own yet. Three stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-778-74",
+   "today": "1-778-74"
+  },
+  "gameId": 1049,
+  "address": "372 Eighth Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "all": "White painted brick, three bays, three stories, plain top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 74",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710139f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710139f-a",
+    "date": "1928",
+    "shows": "East side of the avenue north from W 28th",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Paint color in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.3 m here, without a front of its own yet. Three stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-778-75",
+   "today": "1-778-75"
+  },
+  "gameId": 1635,
+  "address": "370 Eighth Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "all": "Gray-brown front, five stories, narrow, several windows with round heads, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710139f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710139f-a",
+    "date": "1928",
+    "shows": "Five-story tenement with fire escapes",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.7 m here, without a front of its own yet. Five stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-778-3",
+   "today": "1-778-3"
+  },
+  "gameId": 166,
+  "address": "368 Eighth Avenue",
+  "name": null,
+  "built": "1890 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "all": "Light painted front, three bays, four stories, window hoods, bracketed cornice, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 1",
+    "date": "1983-88",
+    "shows": "Lot 368 is the third front from the corner, seen at left",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710139f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710139f-a",
+    "date": "1928",
+    "shows": "Four-story front with round-headed windows",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "No 1980s photo under lot 3; identified by position between 366 and 370"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.6 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-778-1",
+   "today": "1-778-7501"
+  },
+  "gameId": 3401,
+  "address": "362-366 Eighth Avenue, corner of W 28th",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats over bars or shops",
+  "front": {
+   "eighthAvenue": "Two houses. Corner (362-364): white painted brick, six bays, four stories, flat lintels, dark cornice. 366: white, three bays, four stories, round-headed windows, a tall curved gable on top, fire escape.",
+   "west28th": "White painted side wall with two or three windows per floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by the building now at 261 W 28th (city tax record: 2006). Dark awnings in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 1",
+    "date": "1983-88",
+    "shows": "Corner and neighbors",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710137f-b",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710137f-b",
+    "date": "1928-29",
+    "shows": "Corner from above, four stories, curved gable beside it",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Whether the white paint was on in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. Four stories in the 1928 and 1980s photos; height fits.",
+  "grade": null,
+  "visibility": 0.045,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-778-7",
+   "today": "1-778-7"
+  },
+  "gameId": 2663,
+  "address": "253-255 West 28th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tan brick, five stories in the photo, rows of single windows, stone-banded second floor, heavy dark cornice. West side wall carried a large painted mural in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 7",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Tax record says 7 stories, photo shows 5",
+   "Date of the mural"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. The photo shows five stories (the tax record says 7); height fits five.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-16",
+   "today": "1-778-18"
+  },
+  "gameId": 4064,
+  "address": "247 West 28th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Car park",
+  "front": {
+   "all": "Open parking lot in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has a low block of 4.7 m over lots 16 to 18; this part was an open car park in the 1980s.",
+  "grade": 1,
+  "visibility": 0.001,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-18",
+   "today": "1-778-18"
+  },
+  "gameId": 4064,
+  "address": "241-243 West 28th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 7",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Dark red brick loft, windows paired under arches, fire escape; blank party wall with parking signs beside it (1980s)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 20",
+    "date": "1983-88",
+    "shows": "Same loft at left",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count",
+   "Which part of the lot the loft covered"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The photos of lots 18 and 20 show a red brick loft of about seven stories next to 239; the map has only a 4.7 m block.",
+  "grade": 1,
+  "visibility": 0.001,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-20",
+   "today": "1-778-20"
+  },
+  "gameId": 647,
+  "address": "239 West 28th Street",
+  "name": null,
+  "built": "1917 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (city tax record; top not clearly countable in the photo)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Light tan brick tower with close piers and many window rows, two-story stone base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 20",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 54.9 m here, without a front of its own yet. The photo shows a tall light loft; height is plausible.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-25",
+   "today": "1-778-25"
+  },
+  "gameId": 4036,
+  "address": "225-227 West 28th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shops and workrooms",
+  "front": {
+   "all": "Yellow brick, two stories, stepped parapet with brick patterns, wide windows upstairs, fire escape, two shop fronts."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by a newer building (city tax record: 2019).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 25",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 15.2 m here; a two-story yellow brick building stood here in the 1980s.",
+  "grade": 1,
+  "visibility": 0.027,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-27",
+   "today": "1-778-25"
+  },
+  "gameId": 4036,
+  "address": "223 West 28th Street (number by position)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Garage with rooms above",
+  "front": {
+   "all": "Narrow white painted brick house, three stories, small windows, wide garage door."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by a newer building.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 27",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number is read from position, the caption is cut off"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has 15.2 m here; the photo shows a three-story white garage house.",
+  "grade": 1,
+  "visibility": 0.027,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-28",
+   "today": "1-778-25"
+  },
+  "gameId": 4036,
+  "address": "221 West 28th Street (number by position)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "White painted loft, four bays, six stories, round arches on the third floor, heavy dark cornice, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by a newer building.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 28",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number is read from position"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 15.2 m building here; the photo shows a six-story white loft with arched windows.",
+  "grade": 1,
+  "visibility": 0.027,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-29",
+   "today": "1-778-7502"
+  },
+  "gameId": 4060,
+  "address": "219 West 28th Street (number by position)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Car park",
+  "front": {
+   "all": "Open parking lot."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 29",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "House number is read from position"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has a building of 32.7 m here; the lot was an open car park in the 1980s.",
+  "grade": 1,
+  "visibility": 0.038,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-30",
+   "today": "1-778-7502"
+  },
+  "gameId": 4060,
+  "address": "217 West 28th Street (number by position)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Car park",
+  "front": {
+   "all": "Open parking lot with a small attendant's hut at the back."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "House number is read from position"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has a building of 32.7 m here; the lot was an open car park in the 1980s.",
+  "grade": 1,
+  "visibility": 0.038,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-31",
+   "today": "1-778-7502"
+  },
+  "gameId": 4060,
+  "address": "215 West 28th Street (number by position)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House over a shop or garage",
+  "front": {
+   "all": "Light painted brick, three bays, four stories, flat lintels, bracketed cornice, fire stair across the front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by a newer building (city tax record: 2019).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 32.7 m building here; a four-story house stood here.",
+  "grade": 1,
+  "visibility": 0.038,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-32",
+   "today": "1-778-7502"
+  },
+  "gameId": 4060,
+  "address": "213 West 28th Street (number by position)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Loft or tenement",
+  "front": {
+   "all": "Pale gray painted front, three bays, five stories, banded second floor, pedimented windows, dark cornice, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by a newer building (city tax record: 2019).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 32",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 32.7 m building here; a five-story front stood here.",
+  "grade": 1,
+  "visibility": 0.038,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-33",
+   "today": "1-778-33"
+  },
+  "gameId": 2662,
+  "address": "211 West 28th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tan brick, three bays with the middle one arched, six stories, dark shop front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 33",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Tax record says 14 stories, photo shows 6"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.9 m here, without a front of its own yet. Six stories in the photo (tax record says 14); height fits six.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-34",
+   "today": "1-778-34"
+  },
+  "gameId": 2528,
+  "address": "207-209 West 28th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Light cream or gray front, a tight grid of many narrow windows between thin piers, six stories, dark cornice. No fire escape seen on the front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact bay count",
+   "Whether the light color is stone, iron or paint"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front tl2528 has six floors, but brick with five bays and a fire escape. The photo shows a light front with about eight window columns and no fire escape.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-36",
+   "today": "1-778-36"
+  },
+  "gameId": 4059,
+  "address": "322-326 Seventh Avenue, corner of W 28th",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Light gray front, wide triple windows between flat piers, six stories, shop base with a doorway at the right."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by a newer building (city tax record: 2020).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 36",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map and game front tl4059 show a 12-floor building (about 50 m); the 1980s photo shows a six-story one.",
+  "grade": 1,
+  "visibility": 0.08,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-43",
+   "today": "1-778-43"
+  },
+  "gameId": 1484,
+  "address": "328-336 Seventh Avenue, corner of W 29th",
+  "name": null,
+  "built": "1929 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "21 (city tax record; the photo shows about that many, the setbacks are hard to count)",
+  "footprint": null,
+  "use": "Offices and lofts",
+  "front": {
+   "seventhAvenue": "Tall light tan office loft, piers and close window grid, three-story base with larger windows, setbacks at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game front tl1484: 21 floors, light stone and buff terracotta, matching the photo's height and color.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-46",
+   "today": "1-778-46"
+  },
+  "gameId": 1867,
+  "address": "210 West 29th Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "9 (city tax record; top not clearly countable in the photo)",
+  "footprint": null,
+  "use": "Fur district loft",
+  "front": {
+   "all": "Narrow light brick loft with dark window bays, double-height second floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 46",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 35.9 m here, without a front of its own yet. Height fits a loft of about nine or ten stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-47",
+   "today": "1-778-47"
+  },
+  "gameId": 2343,
+  "address": "212 West 29th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Loft or showroom building",
+  "front": {
+   "all": "Tan stone or brick, three floors of very wide windows over the shop, small balustrade on top, vertical sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.3 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-48",
+   "today": "1-778-48"
+  },
+  "gameId": 1240,
+  "address": "214-222 West 29th Street",
+  "name": null,
+  "built": "1925-1926 (landmark study, Henry I. Oser)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 16,
+  "footprint": null,
+  "use": "Fur district loft building",
+  "front": {
+   "all": "Tan brick with mottled stone Gothic ornament, nine recessed bays of three windows between piers, setbacks above the seventh floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 36",
+    "date": "2022",
+    "shows": "Front today, from the street",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #34 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 70.9 m here, without a front of its own yet. Sixteen stories per the study; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974.",
+  "today": {
+   "wall": "tan-brown brick",
+   "trim": "mottled light stone ornament",
+   "note": "Under a sidewalk shed in the photo",
+   "seenIn": "view 36",
+   "light": "clear sky, front partly in shade"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-778-52",
+   "today": "1-778-52"
+  },
+  "gameId": 2465,
+  "address": "224 West 29th Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "14 (city tax record; setbacks make an exact count hard)",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Tan brick loft, dark recessed window bays between strong piers, setbacks toward the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0052.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 52",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 57.1 m here, without a front of its own yet. Height fits about fourteen stories.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-55",
+   "today": "1-778-55"
+  },
+  "gameId": 162,
+  "address": "228-230 West 29th Street",
+  "name": "Fur Center Synagogue",
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "2 (tall; the front is blank)",
+  "footprint": null,
+  "use": "Synagogue",
+  "front": {
+   "all": "Modern blank light stone wall with a large framed menorah panel, lettering for the Fur Center Synagogue, dark doors below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 55",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Date of the stone front"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 9.1 m here, without a front of its own yet. The photo shows a low blank-walled synagogue; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-778-57",
+   "today": "1-778-57"
+  },
+  "gameId": null,
+  "address": "238 West 29th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House over shops",
+  "front": {
+   "all": "Dark brick house, three bays, three stories, flat lintels, plain top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The tax lot now holds a newer building at 232 W 29th (city tax record: 2005).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 57",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building here; a three-story brick house stood next to the synagogue.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-66",
+   "today": "1-778-18"
+  },
+  "gameId": 4063,
+  "address": "250 West 29th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Car park",
+  "front": {
+   "all": "Parking lot with a large board of parking signs on the blank back wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0066.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 66",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 36.2 m building here; this was a car park in the 1980s.",
+  "grade": 1,
+  "visibility": 0.011,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-778-70",
+   "today": "1-778-70"
+  },
+  "gameId": 1340,
+  "address": "252-258 West 29th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Light stone or buff front, two-story base with piers, five floors of regular windows, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00778/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 778 lot 70",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.9 m here, without a front of its own yet. About seven stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

@@ -1,0 +1,210 @@
+[
+ {
+  "lot": {
+   "1974": "1-751-1",
+   "today": "1-751-1"
+  },
+  "gameId": "1047, 802, 551, 3180",
+  "address": "270-296 Ninth Avenue (superblock, W 27th to W 28th)",
+  "name": "Penn South (Mutual Redevelopment Houses)",
+  "built": "1962 (landmark study: Penn South, Herman Jessor)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 22,
+  "footprint": null,
+  "use": "Cooperative apartment towers",
+  "front": {
+   "all": "Penn South towers standing free in planted grounds: dark red-brown brick, light concrete floor lines, metal windows, stacked corner balconies, larger balconies on the top three floors. 22 stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00751/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 751 lot 1",
+    "date": "1983-88",
+    "shows": "Towers from Ninth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 39",
+    "date": "2022",
+    "shows": "Towers today from Ninth Avenue at W 29th",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #37 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has towers of 59 to 64 m here, without fronts of their own yet. Twenty-two stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Built in 1962 and unchanged in form; windows may have been replaced since 1974.",
+  "today": {
+   "wall": "red-brown brick",
+   "trim": "light concrete floor bands and balcony edges",
+   "note": "Read against blue sky",
+   "seenIn": "view 39",
+   "light": "sun"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-751-76",
+   "today": "1-751-76"
+  },
+  "gameId": 4852,
+  "address": "298 Ninth Avenue, corner of W 28th",
+  "name": "Church of the Holy Apostles",
+  "built": "1848 (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Church",
+  "front": {
+   "all": "Brick church with a gabled roof and a tall tower with a pointed spire on Ninth Avenue."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00751/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 751 lot 76",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710353f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710353f-a",
+    "date": "1929",
+    "shows": "Church with spire across Chelsea Park",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #37 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Roof covering color in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has the church here (15 m body, a 45 m part for the spire), without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-751-75",
+   "today": "1-751-7501"
+  },
+  "gameId": 1728,
+  "address": "House on West 28th Street beside the Church of the Holy Apostles (number cut off, likely 360)",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House",
+  "front": {
+   "all": "Dark brick house standing alone, three bays, three floors of windows over a raised basement, high stoop, plain flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00751/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 751 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number",
+   "Whether this is today's lot 7501 (tax record says a building of 2002)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. Height fits the house.",
+  "grade": null,
+  "visibility": 0.018,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-751-20",
+   "today": "1-751-7502"
+  },
+  "gameId": null,
+  "address": "335 Eighth Avenue, corner of W 26th",
+  "name": "Shop building of Penn South (supermarket in later years)",
+  "built": "1960 (city footprint record)",
+  "demolished": "2023",
+  "heightM": 14,
+  "storeys": "2, very tall; no windows upstairs",
+  "footprint": null,
+  "use": "Shops below; the use upstairs in 1974 is not known",
+  "front": {
+   "eighthAvenue and west26th": "A big box of buff brick without a single upper window. The brick is laid in a checkerboard of lighter and darker tan squares, about 2.7 m each. Shop floor below, set under a slightly projecting band.",
+   "roof": "In 2023 a high wire fence round a tennis court; its date is not known."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The gray-tan molded band over the shops looks later than 1960.",
+  "photos": [
+   {
+    "link": "https://newyorkyimby.com/2023/06/demolition-prep-underway-at-335-eighth-avenue-in-chelsea-manhattan.html",
+    "archive": "New York YIMBY, Michael Young",
+    "callNumber": "three photos in the article",
+    "date": "June 2023",
+    "shows": "Both street sides just before demolition, in color",
+    "rights": "photographer's copyright; study only"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Height: about 14 m to the wall top by the photo; the city record says 21.9 m, perhaps with the roof fence",
+   "Shops in 1974",
+   "Roof fence and band in 1974"
+  ],
+  "verdict": "missing",
+  "verdictWhy": "The map has open ground at this corner. A long buff brick box stood here from about 1960 to 2023.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "No evidence.",
+  "today": {
+   "wall": "buff brick in two tones, checkerboard",
+   "trim": "gray-tan band over the shops",
+   "note": "photo of 2023, before demolition",
+   "seenIn": "New York YIMBY, June 2023",
+   "light": "low sun and shade in the same set"
+  }
+ }
+]

@@ -1,0 +1,1417 @@
+[
+ {
+  "lot": {
+   "1974": "1-754-36",
+   "today": "1-754-36"
+  },
+  "gameId": 2650,
+  "address": "403 Eighth Avenue, corner of W 30th",
+  "name": "Star Hotel (1980s sign)",
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Hotel over a shop",
+  "front": {
+   "eighthAvenue": "Red brick, four bays, four stories, dark cornice, hotel lettering on the frieze.",
+   "west30th": "Red brick, long side with a fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Signs read Star Hotel in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 36",
+    "date": "1983-88",
+    "shows": "Corner, both sides",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710141f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710141f-a",
+    "date": "about 1913",
+    "shows": "Corner",
+    "rights": "NYPL; study only, check rights before reuse"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711968f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711968f-a",
+    "date": "1940",
+    "shows": "Corner",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Hotel name in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front row2650 has three floors and painted brick. Photos from 1913, 1940 and the 1980s show four stories of brick.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-754-37",
+   "today": "1-754-37"
+  },
+  "gameId": 834,
+  "address": "405 Eighth Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "all": "White painted brick, three small windows per floor, three stories, plain raised top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Shop lettering on the top of the wall in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 37",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710142f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710142f-a",
+    "date": "1928",
+    "shows": "West side of the avenue north from W 30th",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Paint in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front row834 has three floors but two bays; the photo shows three bays of white painted brick.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-754-38",
+   "today": "1-754-38"
+  },
+  "gameId": 979,
+  "address": "407 Eighth Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop with rooms above",
+  "front": {
+   "all": "Light painted front, three bays of tall windows, three stories, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 38",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710142f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710142f-a",
+    "date": "1928",
+    "shows": "West side of the avenue north from W 30th",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front row979 has three floors but two bays of brick; the photo shows three bays, light painted.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-754-39",
+   "today": "1-754-39"
+  },
+  "gameId": 1523,
+  "address": "409 Eighth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shop and workroom",
+  "front": {
+   "all": "Low building, two stories: one wide strip window upstairs, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 39",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710142f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710142f-a",
+    "date": "1928",
+    "shows": "West side of the avenue north from W 30th",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Game front row1523 has two floors; stories match. The upper floor was one wide window, drawn as two bays.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-754-40",
+   "today": "1-754-40"
+  },
+  "gameId": 2278,
+  "address": "411 Eighth Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "all": "Four stories, gray front with tall window openings between columns, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 40",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710142f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710142f-a",
+    "date": "1928",
+    "shows": "West side of the avenue north from W 30th",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [
+   "Wall color and material"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front row2278 has three floors; the photo shows four.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-754-41",
+   "today": "1-754-41"
+  },
+  "gameId": 414,
+  "address": "413 Eighth Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "all": "Dark brick, four stories, fire escape, dark cornice; white painted side wall toward the north."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 41",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#710142f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "710142f-a",
+    "date": "1928",
+    "shows": "West side of the avenue north from W 30th",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front row414 has three floors; the photo shows four.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-754-44",
+   "today": "1-754-44"
+  },
+  "gameId": null,
+  "address": "415 Eighth Avenue, corner of W 31st",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Car park",
+  "front": {
+   "all": "Open parking lot with an attendant's booth."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "The map has no building here, and the 1980s photo shows a car park.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-1",
+   "today": "1-754-1"
+  },
+  "gameId": 3204,
+  "address": "352-358 Ninth Avenue, corner of W 30th",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Auto service station",
+  "front": {
+   "all": "One-story auto center, painted white above and blue below, big shop windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Great Bear Auto Centers signs in the 1980s photo. Replaced by a newer building (city tax record: 2000).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What stood here in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 32.7 m building here; a one-story auto service building stood here in the 1980s.",
+  "grade": 1,
+  "visibility": 0.104,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-5",
+   "today": "1-754-5"
+  },
+  "gameId": 2378,
+  "address": "360 Ninth Avenue",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "all": "Narrow dark brick front, four stories, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front row2378 has three floors; the photo shows four.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-8",
+   "today": "1-754-8"
+  },
+  "gameId": 2383,
+  "address": "361 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "White painted brick row house, three stories, three bays, bracketed dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.2 m here, without a front of its own yet. Three stories; perhaps a little tall.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-9",
+   "today": "1-754-9"
+  },
+  "gameId": 1306,
+  "address": "359 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "White painted brick row house, three stories, bracketed dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 9",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.8 m here, without a front of its own yet. Three stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-7501",
+   "today": "1-754-7501"
+  },
+  "gameId": 1232,
+  "address": "357 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "all": "White painted house with a projecting bay and an outside iron stair, three stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 9",
+    "date": "1983-88",
+    "shows": "Lot 359; this house is at right",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "No photo under its own lot number; identified as the neighbor seen beside 359"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.3 m here, without a front of its own yet. Three stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-11",
+   "today": "1-754-12"
+  },
+  "gameId": 1613,
+  "address": "355 West 30th Street (number by position)",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "White painted house with two two-story projecting bay windows, three stories, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "House number is read from position"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 23.0 m here, without a front of its own yet. The photo shows three stories.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-12",
+   "today": "1-754-12"
+  },
+  "gameId": 1613,
+  "address": "353 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "White painted brick row house, three bays, three floors of windows over a shaded base, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether there is a full basement floor"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 23.0 m here, without a front of its own yet. The photo shows three or four stories, not six or seven.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-13",
+   "today": "1-754-13"
+  },
+  "gameId": 914,
+  "address": "351 West 30th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "Dark brick row house over a high stoop, two bays, three stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.2 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-14",
+   "today": "1-754-14"
+  },
+  "gameId": 2076,
+  "address": "349 West 30th Street",
+  "name": null,
+  "built": "1840 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "Light painted row house with shutters, high stoop, two bays, three stories, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 14",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-15",
+   "today": "1-754-15"
+  },
+  "gameId": 1610,
+  "address": "347 West 30th Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "Dark brick house, three bays, white painted basement floor, four stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0015.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 15",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.6 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-18",
+   "today": "1-754-18"
+  },
+  "gameId": 1221,
+  "address": "341 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "Dark brick house, two or three bays, four stories, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.1 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-16",
+   "today": "1-754-16"
+  },
+  "gameId": 1627,
+  "address": "345 West 30th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Not known",
+  "front": {
+   "all": "Not known: the 1980s photo shows a new apartment building (city tax record: 1987), which does not belong."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "New building, city tax record 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 16",
+    "date": "1983-88",
+    "shows": "The newer building",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood on this lot in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. What stood here in 1974 is not known; the photo shows an 11-story building dated 1987.",
+  "grade": null,
+  "visibility": 0.014,
+  "mayHaveChanged": "Nothing here is evidence for 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-754-19",
+   "today": "1-754-19"
+  },
+  "gameId": 1615,
+  "address": "337 West 30th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Not known",
+  "front": {
+   "all": "Not known: the 1980s photo shows a new apartment building (city tax record: 1987), which does not belong."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "New building, city tax record 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 19",
+    "date": "1983-88",
+    "shows": "The newer building",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood on this lot in summer 1974"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has a building of 39.7 m here, without a front of its own yet. It matches the tower dated 1987, which did not exist in 1974; what stood here then is not known.",
+  "grade": 1,
+  "visibility": 0.02,
+  "mayHaveChanged": "Nothing here is evidence for 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-754-31",
+   "today": "1-754-31"
+  },
+  "gameId": 627,
+  "address": "313 West 30th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Not known",
+  "front": {
+   "all": "Not known: the 1980s photo shows a new apartment building (city tax record: 1987), which does not belong."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "New building, city tax record 1987.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 31",
+    "date": "1983-88",
+    "shows": "The newer building",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood on this lot in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 4.7 m here, without a front of its own yet. The tower here is dated 1987; what stood in 1974 is not known.",
+  "grade": null,
+  "visibility": 0.003,
+  "mayHaveChanged": "Nothing here is evidence for 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-754-21",
+   "today": "1-754-21"
+  },
+  "gameId": 1856,
+  "address": "327 West 30th Street",
+  "name": null,
+  "built": "1963 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "all": "Light brick apartment house, seven stories, plain windows, two stacks of fire escapes, entrance canopy."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 21",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.0 m here, without a front of its own yet. Seven stories; slightly low at most.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-25",
+   "today": "1-754-25"
+  },
+  "gameId": 3091,
+  "address": "325 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "all": "One of a matching row: red brick, four stories, white or gray painted ground floor with a pedimented door frame, flat lintels, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 25",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.5 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-26",
+   "today": "1-754-26"
+  },
+  "gameId": 481,
+  "address": "323 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "all": "One of a matching row: red brick, four stories, white or gray painted ground floor with a pedimented door frame, flat lintels, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 26",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.1 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-27",
+   "today": "1-754-27"
+  },
+  "gameId": 963,
+  "address": "321 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "all": "One of a matching row: red brick, four stories, white or gray painted ground floor with a pedimented door frame, flat lintels, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 27",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.8 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-28",
+   "today": "1-754-28"
+  },
+  "gameId": 3107,
+  "address": "319 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "all": "One of a matching row: red brick, four stories, white or gray painted ground floor with a pedimented door frame, flat lintels, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 28",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.0 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-29",
+   "today": "1-754-29"
+  },
+  "gameId": 1456,
+  "address": "317 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "all": "One of a matching row: red brick, four stories, white or gray painted ground floor with a pedimented door frame, flat lintels, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 29",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.3 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-30",
+   "today": "1-754-30"
+  },
+  "gameId": 2152,
+  "address": "315 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "all": "Red brick row house, painted ground floor, three stories, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Story count: construction next door hides part"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.3 m here, without a front of its own yet. Three stories in the photo; perhaps a little tall.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-34",
+   "today": "1-754-34"
+  },
+  "gameId": 2157,
+  "address": "307 West 30th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "Light painted house, three bays, four stories, dark window hoods and bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.6 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-35",
+   "today": "1-754-35"
+  },
+  "gameId": null,
+  "address": "305 West 30th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "House or flats",
+  "front": {
+   "all": "Orange-brown brick, three bays, four stories, dark cornice, food shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Food mart sign in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 35",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has no building at this spot; a four-story brick house with a shop stood here.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-51",
+   "today": "1-754-51"
+  },
+  "gameId": 1897,
+  "address": "312-338 West 31st Street",
+  "name": null,
+  "built": "1953 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Commercial and school or service building",
+  "front": {
+   "all": "White panel front with three long ribbon windows over the ground floor, four stories; low old masonry walls and garage doors beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 51",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Occupant in 1974",
+   "How much of the lot the low part covered"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front row1897 has four floors of 25 single windows in brick and terracotta. The photo shows a white front with long ribbon windows, and a low part.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-63",
+   "today": "1-754-63"
+  },
+  "gameId": 3042,
+  "address": "340 West 31st Street",
+  "name": null,
+  "built": "1972 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "8 (city tax record; levels not countable through the screen)",
+  "footprint": null,
+  "use": "Parking garage",
+  "front": {
+   "all": "Open parking garage behind a dark metal screen grid, lighter ground-floor band, tall vertical parking sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 63",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front row3042 draws six floors of stone with eight bays of windows. The photo shows a dark screened garage.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-68",
+   "today": "1-754-68"
+  },
+  "gameId": 1326,
+  "address": "350 West 31st Street",
+  "name": null,
+  "built": "1924 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 8",
+  "footprint": null,
+  "use": "Loft building",
+  "front": {
+   "all": "Gray-brown brick loft, two-story base, paired windows, setbacks at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0068.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 68",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Game front row1326: eight floors of brick with paired windows, which matches the photo.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-754-78",
+   "today": "1-754-78"
+  },
+  "gameId": 839,
+  "address": "362 Ninth Avenue, corner of W 31st",
+  "name": null,
+  "built": "1931 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "16 (city tax record; consistent with the photo)",
+  "footprint": null,
+  "use": "Loft and office building",
+  "front": {
+   "ninthAvenue": "Uniform light gray-buff loft, regular grid of triple windows, taller base, small setbacks at the top.",
+   "west31st": "Same, running far back."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00754/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 754 lot 78",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the stone or brick was darker in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Game front row839 has 19 floors with soot-dark brick above the base. The photo shows about 16 floors in one light color.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

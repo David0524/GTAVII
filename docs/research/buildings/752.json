@@ -1,0 +1,62 @@
+[
+ {
+  "lot": {
+   "1974": "1-752-1",
+   "today": "1-752-1"
+  },
+  "gameId": "1648, 2015",
+  "address": "305 Ninth Avenue (superblock, W 28th to W 29th)",
+  "name": "Penn South (Mutual Redevelopment Houses)",
+  "built": "1962 (landmark study: Penn South, Herman Jessor)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 22,
+  "footprint": null,
+  "use": "Cooperative apartment towers",
+  "front": {
+   "all": "Penn South towers standing free in planted grounds: dark red-brown brick, light concrete floor lines, metal windows, stacked corner balconies, larger balconies on the top three floors. 22 stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00752/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 752 lot 1",
+    "date": "1983-88",
+    "shows": "Towers from Ninth Avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 39",
+    "date": "2022",
+    "shows": "Towers today from Ninth Avenue at W 29th",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #37 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has towers of 63.6 and 65.0 m here, without fronts of their own yet. Twenty-two stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Built in 1962 and unchanged in form; windows may have been replaced since 1974.",
+  "today": {
+   "wall": "red-brown brick",
+   "trim": "light concrete floor bands and balcony edges",
+   "note": "Read against blue sky",
+   "seenIn": "view 39",
+   "light": "sun"
+  }
+ }
+]

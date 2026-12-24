@@ -1,0 +1,2241 @@
+[
+ {
+  "lot": {
+   "1974": "1-753-1",
+   "today": "1-753-1"
+  },
+  "gameId": 579,
+  "address": "332 Ninth Avenue, corner of W 29th",
+  "name": "White Rose Bar (1980s sign)",
+  "built": "1946 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Bar and restaurant",
+  "front": {
+   "all": "One-story brick bar with large script lettering on a raised brick top, green awning, big windows on both streets."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the White Rose was open here in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 4.1 m here, without a front of its own yet. One story; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-2",
+   "today": "1-753-2"
+  },
+  "gameId": 1810,
+  "address": "334 Ninth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Check cashing",
+  "front": {
+   "all": "One-story brick front, high small windows and a door, check-cashing sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 2",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether upper floors were removed after 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The map has a building of 16.1 m here, without a front of its own yet. The photo shows one story (tax record says 5).",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-3",
+   "today": "1-753-3"
+  },
+  "gameId": 859,
+  "address": "336 Ninth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick, three bays, four stories, shop below, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop signs in the photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 3",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.6 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-4",
+   "today": "1-753-4"
+  },
+  "gameId": 2037,
+  "address": "338 Ninth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick, three bays, four stories, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop signs in the photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 4",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.9 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-5",
+   "today": "1-753-5"
+  },
+  "gameId": 2158,
+  "address": "340 Ninth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick, three bays, four stories, shop below; the 1980s photo is washed out by glare."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s shop signs in the photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 5",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.0 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-6",
+   "today": "1-753-6"
+  },
+  "gameId": 2166,
+  "address": "359 West 29th Street",
+  "name": null,
+  "built": "1921 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4, with a taller part of about 6",
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Tan brick front with narrow vertical windows, four stories; a taller gabled brick part beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 6",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the flat tan front is a change made after 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.6 m here, without a front of its own yet. The taller part may reach that.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-8",
+   "today": "1-753-8"
+  },
+  "gameId": 1453,
+  "address": "355 West 29th Street",
+  "name": null,
+  "built": "1852 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 5",
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick with pale stone bands, a many-sided bay running up the front, flat cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 8",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.1 m here, without a front of its own yet. About five stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-10",
+   "today": "1-753-10"
+  },
+  "gameId": 3681,
+  "address": "351 West 29th Street",
+  "name": "Lamartine Place row",
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Row house divided into apartments",
+  "front": {
+   "all": "Greek Revival row house of the late 1840s or early 1850s in brick, painted olive-tan, three bays, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0010.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 10",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which color each house had in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-11",
+   "today": "1-753-11"
+  },
+  "gameId": 3271,
+  "address": "349 West 29th Street",
+  "name": "Lamartine Place row",
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Row house divided into apartments",
+  "front": {
+   "all": "Greek Revival row house of the late 1840s or early 1850s in brick, painted pale gray, three bays, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0011.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 11",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which color each house had in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.6 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-12",
+   "today": "1-753-12"
+  },
+  "gameId": 3694,
+  "address": "347 West 29th Street",
+  "name": "Lamartine Place row",
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 5",
+  "footprint": null,
+  "use": "Row house divided into apartments",
+  "front": {
+   "all": "Greek Revival row house of the late 1840s or early 1850s in brick, red brick, dark cornice; a tree hides much of it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0012.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 12",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which color each house had in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.5 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-13",
+   "today": "1-753-13"
+  },
+  "gameId": 828,
+  "address": "345 West 29th Street",
+  "name": "Lamartine Place row",
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 5",
+  "footprint": null,
+  "use": "Row house divided into apartments",
+  "front": {
+   "all": "Greek Revival row house of the late 1840s or early 1850s in brick, red brick, three bays, flat stone lintels, bracketed cornice, high stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 13",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which color each house had in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-14",
+   "today": "1-753-14"
+  },
+  "gameId": 3265,
+  "address": "343 West 29th Street",
+  "name": "Lamartine Place row",
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 5",
+  "footprint": null,
+  "use": "Row house divided into apartments",
+  "front": {
+   "all": "Greek Revival row house of the late 1840s or early 1850s in brick, red brick, fire escape, high stoop; trees hide part."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0014.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 14",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which color each house had in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-16",
+   "today": "1-753-16"
+  },
+  "gameId": 3661,
+  "address": "339 West 29th Street",
+  "name": "Lamartine Place row",
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4, over a basement",
+  "footprint": null,
+  "use": "Row house divided into apartments",
+  "front": {
+   "all": "Greek Revival row house of the late 1840s or early 1850s in brick, red brick, three bays, white sash, iron fence."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 16",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which color each house had in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.2 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-17",
+   "today": "1-753-17"
+  },
+  "gameId": 3678,
+  "address": "337 West 29th Street",
+  "name": "Lamartine Place row",
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Row house divided into apartments",
+  "front": {
+   "all": "Greek Revival row house of the late 1840s or early 1850s in brick, brown brick, three bays, stone lintels, arched openings at the entrance floor, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 17",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which color each house had in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-18",
+   "today": "1-753-18"
+  },
+  "gameId": 3623,
+  "address": "335 West 29th Street",
+  "name": "Lamartine Place row",
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Row house divided into apartments",
+  "front": {
+   "all": "Greek Revival row house of the late 1840s or early 1850s in brick, orange-red painted brick, round-headed top windows, full-width fire-escape balconies, ornate cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which color each house had in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-19",
+   "today": "1-753-19"
+  },
+  "gameId": 3700,
+  "address": "333 West 29th Street",
+  "name": "Lamartine Place row",
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 5",
+  "footprint": null,
+  "use": "Row house divided into apartments",
+  "front": {
+   "all": "Greek Revival row house of the late 1840s or early 1850s in brick, dark red brick, round-headed window at top, fire escape; a tree hides the lower floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 19",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Which color each house had in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-7501",
+   "today": "1-753-7501"
+  },
+  "gameId": 4008,
+  "address": "341 West 29th Street",
+  "name": null,
+  "built": "late 1840s to early 1850s (landmark study)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "4 (city tax record; no photo of its own)",
+  "footprint": null,
+  "use": "Row house",
+  "front": {
+   "all": "Part of the Lamartine Place row of brick houses; its own front was not checked."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 38",
+    "date": "2022",
+    "shows": "The row today, seen together",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #36 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27, 8-28"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No 1980s photo found (old lot 15 gives none)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.8 m here, without a front of its own yet. Height fits the row.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Only the present-day view of the row."
+ },
+ {
+  "lot": {
+   "1974": "1-753-24",
+   "today": "1-753-24"
+  },
+  "gameId": 1908,
+  "address": "321 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Tan-brown brick apartment house, wide windows, central fire escape, six stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0024.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 24",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-26",
+   "today": "1-753-26"
+  },
+  "gameId": 2806,
+  "address": "317 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Brown brick, small windows, five stories, crenellated parapet, entrance awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 26",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-28",
+   "today": "1-753-28"
+  },
+  "gameId": 3069,
+  "address": "315 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick house, five stories with a painted base, plain top, garden wall in front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 28",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-29",
+   "today": "1-753-29"
+  },
+  "gameId": 2600,
+  "address": "313 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick house, five stories with a painted base, plain top, garden wall in front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 29",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-30",
+   "today": "1-753-30"
+  },
+  "gameId": 1196,
+  "address": "311 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Flat light gray front with two bays of dark windows, five stories, no cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0030.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 30",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the plain new-looking front is later than 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-31",
+   "today": "1-753-31"
+  },
+  "gameId": 1248,
+  "address": "309 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Light painted house, three bays, cornice, stoop, four stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 31",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-32",
+   "today": "1-753-32"
+  },
+  "gameId": 958,
+  "address": "307 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Plain gray-tan brick front, two bays, five stories, top floor in a raised part."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 32",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the plain new-looking front is later than 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.5 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-33",
+   "today": "1-753-33"
+  },
+  "gameId": 1846,
+  "address": "305 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick, three bays, five stories, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 33",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-34",
+   "today": "1-753-34"
+  },
+  "gameId": 1264,
+  "address": "303 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Brick house, gray-brown in shade, five stories, dark cornice, garden in front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 34",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.6 m here, without a front of its own yet. Five stories; perhaps one floor tall.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-35",
+   "today": "1-753-35"
+  },
+  "gameId": 1241,
+  "address": "301 West 29th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick, four stories, fire escape, cornice, shop or office below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 35",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.7 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-36",
+   "today": "1-753-36"
+  },
+  "gameId": 2666,
+  "address": "383-385 Eighth Avenue, corner of W 29th",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats over a grocery",
+  "front": {
+   "eighthAvenue": "Gray-tan painted brick, four stories, cornice, grocery below.",
+   "west29th": "Dark red brick with fire escapes."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Grocery and fruit market signs in the 1980s photo.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 36",
+    "date": "1983-88",
+    "shows": "Corner, both sides",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#711936f-a",
+    "archive": "NYPL, Photographic Views of New York City, shown by OldNYC",
+    "callNumber": "711936f-a",
+    "date": "1928",
+    "shows": "29th Street north side west from Eighth",
+    "rights": "NYPL; study only, check rights before reuse"
+   }
+  ],
+  "records": [],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.4 m here, without a front of its own yet. Four stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974."
+ },
+ {
+  "lot": {
+   "1974": "1-753-37",
+   "today": "1-753-37"
+  },
+  "gameId": 2774,
+  "address": "387 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "all": "Red brick, four stories, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s restaurant and shop signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 37",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.3 m here, without a front of its own yet. Four stories; height fits or is slightly low.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-38",
+   "today": "1-753-38"
+  },
+  "gameId": 1691,
+  "address": "389 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "all": "Red brick, four stories, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s restaurant and shop signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0038.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 38",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.9 m here, without a front of its own yet. Four stories; height fits or is slightly low.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-39",
+   "today": "1-753-39"
+  },
+  "gameId": 2887,
+  "address": "391 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Flats over a shop",
+  "front": {
+   "all": "Gray-brown painted brick, three bays, four stories, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s restaurant and shop signs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0039.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 39",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.9 m here, without a front of its own yet. Four stories; height fits or is slightly low.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-40",
+   "today": "1-753-40"
+  },
+  "gameId": 1574,
+  "address": "393 Eighth Avenue",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shops and offices",
+  "front": {
+   "all": "Remodeled front: tan panel wall with two long bands of windows over the shops, three stories, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 40",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether this modern front was already there in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.9 m here, without a front of its own yet. Three stories in the photo (tax record says 4).",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ },
+ {
+  "lot": {
+   "1974": "1-753-42",
+   "today": "1-753-7503"
+  },
+  "gameId": 3037,
+  "address": "397 Eighth Avenue",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 4",
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Brick front with cornice and shop below, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by the building at 300 W 30th (city tax record: 2020).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0042.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 42",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 50.2 m here, without a front of its own yet. Low old brick buildings stood here in the 1980s.",
+  "grade": 1,
+  "visibility": 0.109,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-43",
+   "today": "1-753-7503"
+  },
+  "gameId": 3037,
+  "address": "399 Eighth Avenue",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 4",
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Brick front with cornice and shop below, fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by the building at 300 W 30th (city tax record: 2020).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 43",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 50.2 m here, without a front of its own yet. Low old brick buildings stood here in the 1980s.",
+  "grade": 1,
+  "visibility": 0.109,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-44",
+   "today": "1-753-7503"
+  },
+  "gameId": 3037,
+  "address": "401 Eighth Avenue, near W 30th",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 5",
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Brick front with cornice and shop below; a taller building with a roof tank."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by the building at 300 W 30th (city tax record: 2020).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 44",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 50.2 m here, without a front of its own yet. Low old brick buildings stood here in the 1980s.",
+  "grade": 1,
+  "visibility": 0.109,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-45",
+   "today": "1-753-7503"
+  },
+  "gameId": 3037,
+  "address": "302 West 30th Street",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick house, three bays, four stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Replaced by a newer building (city tax record: 2020).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 45",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a building of 50.2 m here, without a front of its own yet. A four-story brick house stood here.",
+  "grade": 1,
+  "visibility": 0.109,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-46",
+   "today": "1-753-46"
+  },
+  "gameId": 882,
+  "address": "304 West 30th Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick, three or four bays, five stories, stone lintels, pedimented door frame on a painted base."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 46",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.6 m here, without a front of its own yet. Five stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-47",
+   "today": "1-753-47"
+  },
+  "gameId": 688,
+  "address": "306 West 30th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick row house, four stories, arched door and first-floor windows, stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0047.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 47",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.5 m here, without a front of its own yet. Four stories; perhaps one floor tall.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-48",
+   "today": "1-753-7502"
+  },
+  "gameId": 472,
+  "address": "308-312 West 30th Street",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "11 (city tax record; matches the photo roughly)",
+  "footprint": null,
+  "use": "Loft or apartment building",
+  "front": {
+   "all": "Tall brick building, plain light side wall, grid of dark windows over a two-story base of piers."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 48",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 31.8 m here, without a front of its own yet. Eleven stories would be nearer 36 m or more.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-51",
+   "today": "1-753-51"
+  },
+  "gameId": 2516,
+  "address": "314 West 30th Street",
+  "name": null,
+  "built": "1964 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 7,
+  "footprint": null,
+  "use": "Apartment house",
+  "front": {
+   "all": "Dark brick apartment house, regular single windows, seven stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 51",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.4 m here, without a front of its own yet. Seven stories; height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-56",
+   "today": "1-753-56"
+  },
+  "gameId": 2826,
+  "address": "326-330 West 30th Street (and 329 West 29th)",
+  "name": "Former French Hospital",
+  "built": "1928-1929 (landmark study, Crow, Lewis and Wickenhaefer)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "12 (landmark study)",
+  "footprint": null,
+  "use": "Built as the French Hospital; apartments later",
+  "front": {
+   "all": "Tan-brown brick and stone, center set back between two front wings, two-story stone entrance pavilion with pilasters and balustrade."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 56",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "S/docs/psac8.pdf",
+    "archive": "Pennsylvania Station Area Civic and Land Use Improvement Project, chapter 8 (2022 copy held here)",
+    "callNumber": "view 37",
+    "date": "2022",
+    "shows": "Front today",
+    "rights": "not stated; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station Area project, historic resources chapter, resource #35 (2022)",
+    "link": "S/docs/psac8.txt",
+    "page": "8-27"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Use of the building in summer 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 54.9 m here, without a front of its own yet. Twelve stories and roof masses; height is plausible.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Older and later photos agree on the shape. Shop fronts, signs, awnings, sashes and wall paint may differ from 1974.",
+  "today": {
+   "wall": "tan-brown brick",
+   "trim": "cream stone base and balconies",
+   "note": "Sunlit front",
+   "seenIn": "view 37",
+   "light": "clear sky, sun"
+  }
+ },
+ {
+  "lot": {
+   "1974": "1-753-65",
+   "today": "1-753-65"
+  },
+  "gameId": 12,
+  "address": "342 West 30th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Tan brick and stone tenement, rusticated base, arched and hooded windows, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0065.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 65",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 20.1 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-67",
+   "today": "1-753-67"
+  },
+  "gameId": 1466,
+  "address": "346 West 30th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Tan brick and stone tenement, stone base, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0067.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 67",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-69",
+   "today": "1-753-69"
+  },
+  "gameId": 2709,
+  "address": "350 West 30th Street",
+  "name": null,
+  "built": "1926 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 6,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Light tan brick apartment house, painted stone ground floor with an arched door, central fire escape."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0069.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 69",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 21.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-71",
+   "today": "1-753-71"
+  },
+  "gameId": 1869,
+  "address": "354 West 30th Street",
+  "name": null,
+  "built": "1901 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red painted brick row house, two bays, shutters, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0071.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 71",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the red paint was on in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.8 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-72",
+   "today": "1-753-72"
+  },
+  "gameId": 1176,
+  "address": "356 West 30th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red painted brick row house, iron balconies."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0072.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 72",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the red paint was on in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-73",
+   "today": "1-753-73"
+  },
+  "gameId": 3027,
+  "address": "358 West 30th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red painted brick row house, iron balconies."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0073.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 73",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the red paint was on in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.8 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-74",
+   "today": "1-753-74"
+  },
+  "gameId": 939,
+  "address": "360 West 30th Street",
+  "name": null,
+  "built": "1905 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Narrow light house with two tall projecting window bays, dark cornices, stoop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0074.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 74",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.8 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-75",
+   "today": "1-753-75"
+  },
+  "gameId": 2674,
+  "address": "362 West 30th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick row house over a basement, four bays, stoop, dark bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0075.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 75",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.1 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-76",
+   "today": "1-753-76"
+  },
+  "gameId": 976,
+  "address": "364 West 30th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick row house, five windows across as seen, dark bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0076.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 76",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.4 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-77",
+   "today": "1-753-77"
+  },
+  "gameId": 1404,
+  "address": "366 West 30th Street",
+  "name": null,
+  "built": "1900 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 3,
+  "footprint": null,
+  "use": "Tenement or flats",
+  "front": {
+   "all": "Red brick row house over a high stoop, four bays, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0077.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 77",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.9 m here, without a front of its own yet. Height fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-753-78",
+   "today": "1-753-78"
+  },
+  "gameId": 1023,
+  "address": "342-350 Ninth Avenue, corner of W 30th",
+  "name": null,
+  "built": "not known",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Vacant lot",
+  "front": {
+   "all": "Vacant lot behind a plywood fence with posters."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00753/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 753 lot 78",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "Tax record gives this lot a 13-story building of 1940, which the photo does not show"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has a building of 44.3 m here, without a front of its own yet. The 1980s photo shows an empty fenced lot.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

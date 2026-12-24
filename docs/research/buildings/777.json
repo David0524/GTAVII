@@ -1,0 +1,124 @@
+[
+ {
+  "lot": {
+   "1974": "1-777-1",
+   "today": "1-777-1"
+  },
+  "gameId": 3054,
+  "address": "340 Eighth Avenue (Fashion Institute of Technology)",
+  "name": "Fashion Institute of Technology",
+  "built": "1971 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "about 9 (tax record says 10; not all floors have windows)",
+  "footprint": null,
+  "use": "College building",
+  "front": {
+   "all": "Precast concrete panels in gray-buff, few narrow windows, a tall recessed slot, flat top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00777/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 777 lot 1",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Exact story count"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 42.3 m here, without a front of its own yet. Height is plausible.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-777-18",
+   "today": "1-777-18"
+  },
+  "gameId": 1200,
+  "address": "207-243 West 27th Street (Fashion Institute of Technology)",
+  "name": "Fashion Institute of Technology",
+  "built": "1971 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "10 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "College building",
+  "front": {
+   "all": "Long blank wall of ribbed precast concrete along W 27th."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00777/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 777 lot 18",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "The photo looks along the wall; which of the buildings in view belong to this lot"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 46.6 m here, without a front of its own yet. The photo does not let the height be checked.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-777-37",
+   "today": "1-777-37"
+  },
+  "gameId": 3868,
+  "address": "300 Seventh Avenue (Fashion Institute of Technology)",
+  "name": "Fashion Institute of Technology",
+  "built": "1971 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": null,
+  "storeys": "6 (city tax record; not countable in the photo)",
+  "footprint": null,
+  "use": "College building",
+  "front": {
+   "seventhAvenue": "White precast concrete. A heavy upper block with a few slit windows overhangs a glazed lower floor and piers; the school's name in letters on a white band.",
+   "west27th": "Same white concrete."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00777/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 777 lot 37",
+    "date": "1983-88",
+    "shows": "Front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "Game fronts tl3868 draw painted brick with 20 or more single windows per side and a cornice. The photo shows nearly blank white concrete, slit windows, an overhang and no cornice.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer. The modern covering itself may be later."
+ }
+]
