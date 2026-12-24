@@ -154,3 +154,15 @@ test("a scene's car (M25): not to be taken, the player rides in it without contr
   const out = d.getOut()!; assert.ok(out.x > 5, 'the passenger side'); assert.ok(!d.driving && player.solid); assert.equal(seats.at(-1), null);
   d.ride('m25'); d.sceneCarGone('m25'); assert.ok(!d.driving && player.solid, 'the car goes: he is out first'); assert.equal(d.cars.length, 0); assert.equal(d.takenParked.size, 0);
 });
+
+test('a job\'s car stands where its step says, not where the job began (M10: Moretti\'s van was at the Corwin; Bulldog Scoop had none at all)', () => {
+  let n = 0;
+  for (const dir of ['content/missions', 'content/side']) for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const def = read(`${dir}/${f}`) as MissionDef; if (!Array.isArray(def.objectives)) continue;
+    for (const o of def.objectives as (MissionDef['objectives'][number] & { place?: string })[]) {
+      if (o.type !== 'enter_vehicle' || !o.vehicle?.startsWith('vehicle_role.')) continue; const w = places.resolve(o.at ?? o.place ?? ''); if (!w) continue; n++;
+      const r = rig(def); r.rt.begin(def); const c = r.placed.find((q) => q.role === o.vehicle); assert.ok(c, `${def.id}: ${o.vehicle} is not placed`); assert.ok(Math.hypot(c.x - w.x, c.z - w.z) < 1, `${def.id} ${o.id}: ${Math.hypot(c.x - w.x, c.z - w.z).toFixed(0)} m from ${o.at ?? o.place}`);
+    }
+  }
+  assert.ok(n > 8, `${n} cars looked at`);
+});

@@ -37,11 +37,21 @@ On Low no lamp lights a person (`LAMP_SPOT_BUDGET.low` is 0), so night scenes ar
 
 | Mission | State |
 |---|---|
-| M13 Contact Prints | Last run q13j, one jump (o7), NOT passed |
-| M14 Cold Room | Last run q14j, its start jumped, NOT passed |
-| M17 The Lease | Last run q17c, stopped by the bot's time limit, NOT passed |
-| M18 Cold Storage | First run q18a, two steps skipped, NOT passed |
-| M15, M16, M19 to M22 | not played yet |
+| M13 Contact Prints | v13a: played from start to end in one run, no jump, no skipped step. Pictures right but for Rita, too dim to read (o8). Retry, Continue still to be seen |
+| M14 Cold Room | t14a: o4b lost, Yiannis shot by the crew at once (changed since); everything else on foot and right |
+| M15 Brownout | not played: needs the blackout (engine) |
+| M16 Margin Call | being played |
+| M17 The Lease | v17a: played from start to end in one run, no jump, no skipped step. Pictures right but for Tina, hidden behind Delphine (o0). Continue still to be seen; Retry seen in r17b |
+| M18 Cold Storage | q18a: two steps skipped; needs the blackout; o7b and the gun changed since |
+| M19, M20 | not played |
+| M21 Carbon Copy, wire | v21a: played to the end, Retry in the fight. The ledger was copied in the corridor (the records room stayed locked: changed since); a guard stands in the air in the fight |
+| M22 The Address | queued |
+
+### Runs v13a, v17a, v21a (24 Dec, set 4b and before the talk camera of set 5), boards beside their story.md
+
+Seen right for the first time: Earl under a street lamp, facing Delphine; Brannock with him, and Wurtz with Ricky, in the picture while she photographs them; Eleni at her desk with Nick
+at her door; the shop scene in the shop; Bernard at his table; the office on the eleventh floor reached by elevator. The bot's mark on M17 o8 ("not the room") is its own fault: the room is right.
+"She bled to death" (q17c, below) was a guess and is withdrawn: bleeding ends at a tenth of the player's health, and in v17a she walked 817 m with 3 left. What struck her is not known.
 
 ### Runs q13j, q14j, q17c, q18a (24 Dec), boards beside their story.md
 

@@ -9,6 +9,7 @@
  * Doors (interiors doorsForChunk), vehicles (player driving) and talkables (mission runtime) bind when
  * those land in the main game; gameplay's own fallbacks cover them until then.
  */
+import { bindStreetSees, type StreetSight } from './streetSees';
 import { worldClock } from '../world/Clock';
 import * as THREE from 'three/webgpu';
 import { Gameplay, type Quality } from '../gameplay';
@@ -81,6 +82,7 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
 
   let boundLead = o.lead(), aiming = false, firing = false, slideT = 0;
   const carPoses = new Map<string, { x: number; z: number; yaw: number }>();
+  const sees = bindStreetSees(g as never, (e) => { (o.sim as unknown as { street?(e: StreetSight): void } | undefined)?.street?.(e); });
   const glue: GameplayGlue = {
     g, lastMs: 0,
     update(dt, ctx) {
@@ -89,7 +91,7 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
       g.setClock({ minutes: ctx.minutes, date: worldClock.date }); // the date pays the dated rewards (Vito's at Labor Day)
       // in a car, Driving sets speed/vehicle itself
       g.setContext(ctx.inCar ? { raining: ctx.raining, device: ctx.device } : { speed: Math.hypot(o.player.vel.x, o.player.vel.z), sprinting: ctx.sprinting, raining: ctx.raining, device: ctx.device, crouch: o.player.crouched });
-      g.update(dt);
+      g.update(dt); sees.update();
       glue.lastMs = performance.now() - t0;
     },
     health() {

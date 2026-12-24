@@ -198,9 +198,20 @@ export class CombatAI extends Emitter<AiEvents> {
       if (a.think <= 0) { a.think += 1 / THINK_HZ; const s = now(); this.decide(a, ctx); thinkMs += now() - s; }
       this.act(a, dt, ctx);
     }
+    this.keepApart(dt, ctx);
     this.stats.agents = n; this.stats.thinkMs = thinkMs; this.stats.moveMs = now() - t0 - thinkMs;
   }
 
+  /** a body's width and an elbow between any two who are up, whether they walk or stand (the Carriers' men stood one inside the other, M4) */
+  static ELBOW = 1;
+  private keepApart(dt: number, ctx: AiCtx) {
+    const up = [...this.agents.values()].filter((a) => a.alive && !a.knockedOut && a.state !== 'down' && a.state !== 'inCover' && a.state !== 'peek');
+    for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) {
+      const a = up[i], b = up[j]; let x = a.pos[0] - b.pos[0], z = a.pos[2] - b.pos[2], d = Math.hypot(x, z); if (d >= CombatAI.ELBOW || Math.abs(a.pos[1] - b.pos[1]) > 1) continue;
+      if (d < 0.01) { x = Math.sin(i * 2.4 + 1); z = Math.cos(i * 2.4 + 1); d = 1; } const step = Math.min((CombatAI.ELBOW - Math.min(d, CombatAI.ELBOW)) / 2 + 0.02, 0.9 * dt);
+      for (const [q, s] of [[a, 1], [b, -1]] as const) { const nx = q.pos[0] + (x / d) * step * s, nz = q.pos[2] + (z / d) * step * s; if (ctx.walkable && !ctx.walkable(q.pos[0], q.pos[2], q.pos[0] + (x / d) * s * 0.35, q.pos[2] + (z / d) * s * 0.35, q.pos[1])) continue; q.pos[0] = nx; q.pos[2] = nz; }
+    }
+  }
   private clock = 0;
   /** whose turn it is to strike each of their targets, and when the next blow may fall */
   private turns = new Map<string, { id: string; next: number; swung: number; since: number }>();

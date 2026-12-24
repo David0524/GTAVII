@@ -33,6 +33,8 @@ export interface CastStageDeps {
   cellSpot?(room: string, cell: string, near?: V3): V3 | null;
   streetDoors(room: string): V3[];
   inside(room: string): boolean;
+  /** the payphone on the street nearest to a point, within 30 m */
+  phone?(x: number, z: number): { x: number; z: number } | null;
   /** a fight of the story is on: who stands about in the scene gets down */
   fight?(): boolean;
   /** a point is in a built room, not out on the street before its open door */
@@ -60,9 +62,9 @@ const NEAR = 150, FAR = 45;
 const OFF_CORNER = 22;
 /** a sidewalk is this much above the roadway (m) */
 const KERB: [number, number] = [0.08, 0.4];
-const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms' };
+const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms', phone: 'phone' };
 
-interface Actor { /** on his way out of a scene that is over */ walk?: { t: number; yaw: number; off: number }; who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean; /** at the wheel, or beside it */ car?: boolean }) | null; ending: boolean; scene: Scene; /** down with his arms over his head */ ducks?: boolean; /** the way he has been told to face */ yaw?: number; /** on his way round to face the player */ turning?: boolean }
+interface Actor { /** his body for the next scene, on its way: he is seen until then */ until?: Actor; /** on his way out of a scene that is over */ walk?: { t: number; yaw: number; off: number }; who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean; /** at the wheel, or beside it */ car?: boolean; /** at a payphone, its receiver in the hand */ phone?: boolean }) | null; ending: boolean; scene: Scene; /** down with his arms over his head */ ducks?: boolean; /** the way he has been told to face */ yaw?: number; /** on his way round to face the player */ turning?: boolean }
 interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
 
 /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
@@ -76,9 +78,9 @@ export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: numbe
   return null;
 }
 
-/** the street lamp nearest to the place, within `r` m */
-export function lampNear(lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 22): { x: number; z: number } | null {
-  let best: { x: number; z: number } | null = null, bd = r; for (const l of lamps) { const d = Math.hypot(l.x - at.x, l.z - at.z); if (d < bd) { bd = d; best = l; } } return best;
+/** the street lamps within `r` m of the place, nearest first */
+export function lampsNear(lamps: readonly { x: number; z: number }[], at: { x: number; z: number }, r = 26): { x: number; z: number }[] {
+  return lamps.map((l) => ({ l, d: Math.hypot(l.x - at.x, l.z - at.z) })).filter((q) => q.d < r).sort((a, b) => a.d - b.d).map((q) => q.l);
 }
 
 /** the bench a scene is told to be at ('beside a west terrace bench'): one near the place and, first of all, near a lamp, so that he is seen at night */
@@ -186,14 +188,21 @@ export function createCastStage(d0: CastStageDeps) {
     const stays = (s.actors.find((a) => a.ch && a.at && !a.at.car) ?? [...actors].find((a) => a.ch && a.at && !a.at.car && !a.scene.room && !s.actors.includes(a) && Math.hypot(a.scene.at.x - s.at.x, a.scene.at.z - s.at.z) < 5))?.at;
     const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; };
     // 'at his stand', 'under the streetlight': in the light of the nearest lamp, a step off its post (Earl Poole was a voice out of the dark behind a mailbox)
-    const post = !atBench && s.actors.some((a) => LIT.test(a.person.spot ?? '')) ? lampNear(d.lamps?.() ?? [], s.at) : null, lit = post && [0, 1, 2, 3, 4, 5, 6, 7].map((k) => on(post.x + Math.sin(k * Math.PI / 4) * 1.5, post.z + Math.cos(k * Math.PI / 4) * 1.5)).filter((q): q is V3 => !!q && !d.street?.taken(q)).sort((u, v) => Math.hypot(u.x - s.at.x, u.z - s.at.z) - Math.hypot(v.x - s.at.x, v.z - s.at.z))[0];
+    // (the light hangs over the roadway: the nearest free sidewalk to it. A post in the middle of the crossing, as at 42nd & 7th, has none: the next lamp)
+    const lit = !atBench && s.actors.some((a) => LIT.test(a.person.spot ?? '')) ? lampsNear(d.lamps?.() ?? [], s.at).map((post) => [1, 1.6, 2.3, 3, 3.8].map((r) => Array.from({ length: 16 }, (_, k) => on(post.x + Math.sin(k * Math.PI / 8) * r, post.z + Math.cos(k * Math.PI / 8) * r)).find((q): q is V3 => !!q && !d.street?.taken(q))).find((q) => q)).find((q) => q) : null;
     const c = stays ? { x: stays.x, y: stays.y, z: stays.z } : lit ? { ...lit } : (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z, d.crossing?.(s.at.x, s.at.z) ? OFF_CORNER : 0, pl); if (!c) return false;
-    // who is still here from another scene counts as well, where he stands now (M6: Tina was put inside Brannock, who had not left the corner)
-    const had: { x: number; z: number }[] = [...s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), ...[...actors].filter((a) => a.scene !== s && a.ch && !a.scene.room).map((a) => a.ch!.object.position)], free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
+    // (who is still here from another scene counts too, where he stands now: M6, Tina was put inside Brannock)
+    const had: { x: number; z: number }[] = [...actors].filter((a) => a.ch && !a.scene.room && (a.at || a.scene !== s)).map((a) => (a.scene === s ? a.at! : a.ch!.object.position)), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
     // a step and a half from one to the next: the driver and Mr. Baek argued across two and a half metres
     const n = s.actors.length, r = n < 2 ? 1.7 : Math.max(0.75, Math.min(2.2, 0.7 / Math.sin(Math.PI * 0.4 / (n - 1))));
+    // 'at a payphone 10 m off': at the nearest one, the receiver at the ear and the back to everybody (Tina stood beside them, looking into the lens, while
+    // Delphine said "back to us", M22)
+    for (const a of s.actors) if (!a.at && /\bpay ?phone\b/i.test(a.person.spot ?? '')) {
+      const f = d.phone?.(s.at.x, s.at.z), near = f && [1.05, 1.25, 1.5].flatMap((r) => Array.from({ length: 12 }, (_, k) => on(f.x + Math.sin(k * Math.PI / 6) * r, f.z + Math.cos(k * Math.PI / 6) * r))).find((q): q is V3 => !!q && !d.street?.taken(q));
+      if (near) { a.at = { ...near, yaw: Math.atan2(f.x - near.x, f.z - near.z), wall: true, phone: true }; had.push(a.at); }
+    }
     halfCircle(c, pl, n, r).forEach((q, i) => {
-      const a = s.actors[i]; if (a.at && (a.ch || a.at.car)) return; // here since the scene before
+      const a = s.actors[i]; if (a.at && (a.ch || a.at.car || a.at.phone)) return; // here since the scene before
       const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
       let to = on(q.x, q.z); for (let r = 0.8; !free(to) && r <= 4; r += 0.4) for (let k = 0; k < 16 && !free(to); k++) to = on(c.x + Math.sin(k * Math.PI / 8) * r, c.z + Math.cos(k * Math.PI / 8) * r);
       a.at = free(to) ? { ...to, yaw: 0 } : { x: c.x + (i - (s.actors.length - 1) / 2) * 0.8, y: c.y, z: c.z, yaw: 0 }; had.push(a.at);
@@ -216,6 +225,7 @@ export function createCastStage(d0: CastStageDeps) {
       a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); face(a, a.at.seat !== undefined || a.at.wall ? a.at.yaw : faceYaw(a) ?? a.at.yaw, true);
       if (a.at.car) inCar(a);
       else if (a.at.seat !== undefined) ch.setSeat(new THREE.Matrix4().makeRotationY(a.at.yaw).setPosition(a.at.x, a.at.y + a.at.seat, a.at.z), { hip: true, clip: 'sit' });
+      else if (a.at.phone) ch.act(POSE.phone);
       else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose] && !(a.person.pose === 'lean' && !a.scene.room && d.street && !a.at.wall)) ch.act(POSE[a.person.pose]);
       a.cast = d.bind(a.who, ch);
     }).catch((e) => { a.ac = null; if ((e as Error)?.name !== 'AbortError') { actors.delete(a); console.error(`[stage] ${a.who} failed to build`, e); } });
@@ -231,8 +241,9 @@ export function createCastStage(d0: CastStageDeps) {
         // he is still standing there from the scene before, in the same place: he stays, and belongs to this one
         const here = [...actors].find((a) => a.who === person.who && a.scene.room === room && a.scene.cell === cell && Math.hypot(a.scene.at.x - at.x, a.scene.at.z - at.z) < 5);
         if (here) { const was = here.person.pose, now = person.pose; if (here.ch && was !== now && here.at?.seat === undefined) { if (was && POSE[was]) here.ch.stopAct?.(POSE[was]); if (now && now !== 'sit' && now !== 'lean' && POSE[now]) here.ch.act(POSE[now]); } here.walk = undefined; here.ending = false; here.person = person; here.scene = s; s.actors.push(here); continue; }
-        for (const a of [...actors]) if (a.who === person.who) { if (room && a.scene.room === room && a.at) s.from = { x: a.at.x, y: a.at.y, z: a.at.z }; leave(a); }
-        const a: Actor = { who: person.who, person, ch: null, cast: null, ac: null, at: null, ending: false, scene: s }; actors.add(a); s.actors.push(a);
+        let old: Actor | null = null; // he stays where he is until his body for this scene is there (Sam Feld was not to be seen in his first line)
+        for (const a of [...actors]) if (a.who === person.who) { if (room && a.scene.room === room && a.at) s.from = { x: a.at.x, y: a.at.y, z: a.at.z }; if (a.ch && !a.until) old = a; else leave(a); }
+        const a: Actor = { who: person.who, person, ch: null, cast: null, ac: null, at: null, ending: false, scene: s }; actors.add(a); s.actors.push(a); if (old) { old.until = a; old.walk = undefined; }
       }
       return () => { for (const a of s.actors) if (a.scene === s) { a.ending = true; if (!a.ch) leave(a); } };
     },
@@ -241,6 +252,7 @@ export function createCastStage(d0: CastStageDeps) {
       const pl = d.player(), scenes = new Set([...actors].map((a) => a.scene));
       for (const s of scenes) if (s.actors.some((a) => !a.at) && place(s)) for (const a of s.actors) if (!a.ac) enter(a);
       for (const a of [...actors]) {
+        if (a.until) { if (a.until.ch || !actors.has(a.until)) leave(a); else a.ch?.update(dt); continue; }
         if (!a.ch) continue;
         const p = a.ch.object.position, far = Math.hypot(p.x - pl.x, p.z - pl.z);
         // his scene is over and another goes on at the same spot without him: he walks away (M4's driver stood before Mr. Baek, who was talking)
@@ -283,12 +295,12 @@ export function createCastStage(d0: CastStageDeps) {
       }
       return best;
     },
-    /** where one of them stands; null: not in the world (yet) */
     /** somebody of a scene stands (or is about to) within `r` m of there, on about that floor */
     somebodyAt(q: V3, r = 0.9) { for (const a of actors) { const p = a.ch && !a.ending ? a.ch.object.position : a.at; if (p && Math.abs(p.y - q.y) < 1.5 && Math.hypot(p.x - q.x, p.z - q.z) < r) return true; } return false; },
-    where(who: string) { for (const a of actors) if (a.who === who && a.ch && !a.ending) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
+    /** where one of them stands; null: not in the world (yet) */
+    where(who: string) { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
     /** his eyes and the way he faces, for the camera of a talk (engine/talkShot); who stands turns to whom he talks with, so only a seat fixes it */
-    talker(who: string): Talker | null { for (const a of actors) if (a.who === who && a.ch && !a.ending) return talkerOf(a.ch, a.at?.seat !== undefined ? a.at.yaw : undefined); return null; },
+    talker(who: string): Talker | null { for (const a of actors) if (a.who === who && a.ch && (!a.ending || a.until)) return talkerOf(a.ch, a.at?.seat !== undefined ? a.at.yaw : undefined); return null; },
     /** who has the word now, and to whom: they look at each other (null: nobody) */
     talk(t: { by: string; to: string | null; lead: string } | null) { talk = t; },
     /** everybody of the scenes who is in the world */

@@ -39,6 +39,7 @@ test('boxing gym: training costs a buck an hour and builds the skill; a bout end
 
 test('usable: only what does something when used; a token or a roll of film is not eaten by "Use it"', () => {
   const r = rig('char.teddy_arce'), t = (id: string) => r.g.usable(id);
+  r.g.healthSys.state('player')!.hp = 60; // (gauze is not for a whole man)
   assert.ok(t('item.bandage') && t('item.sandwich') && t('item.whiskey') && t('item.vest'));
   for (const id of ['item.subway_token', 'item.dime', 'item.film_pack', 'item.candles', 'weapon.fists', 'item.nothing']) assert.ok(!t(id), id);
 });
