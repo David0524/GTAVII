@@ -10,3 +10,6 @@ Story run: missions 3 to 3, seed 1974. Jumps, clock changes and rigged fights ar
 | 618 | M3.o3 goto: Fare: down Seventh to 23rd St | PASS | to W 23rd St & 7th Ave: AI-DRIVEN 596 m in 140 game s; HUD "Beat a rival cab to Herald Square" [146 game s] |  | 7881 |
 | 1108 | M3.o4 chase: Beat a rival cab to Herald Square | PASS | race: he is there, 16 m; up to 17 m off after 2 game s; AI-DRIVEN by the sim's debug driver: 1159 m in 176 game s (arrived); the rival was not there first; finished without a jump;  [181 game s] |  | 3504 |
 | 1220 | M3.o5 dialogue: Pull over for the cop, 34th & Sixth | PASS | the scene waited; walked up from 28 m; JUMPED the car up to them; char.luis_navarro 6 m;  [36 game s] |  | 3544 |
+| 1936 | M3.o6 goto: Fare: up Eighth to 42nd St | PASS | to W 42nd St & 8th Ave: AI-DRIVEN 1143 m in 249 game s; HUD "Run down the fare who took the cash box" [256 game s] |  | 6880 |
+
+ENDED BY THE WATCHDOG at 2020 s (browser 9542 MB) as o6b began: not finished, whatever the rows say.

@@ -73,3 +73,6 @@
   trace race {"gs":407,"me":[-331,-876,"drive"],"left":34,"rival":[-328,-859,"drive"],"rivalLeft":50}
 [1108s] PASS M3.o4 chase: Beat a rival cab to Herald Square | race: he is there, 16 m; up to 17 m off after 2 game s; AI-DRIVEN by the sim's debug driver: 1159 m in 176 game s (arrived); the rival was not there first; finished without a jump;  [181 game s]
 [1220s] PASS M3.o5 dialogue: Pull over for the cop, 34th & Sixth | the scene waited; walked up from 28 m; JUMPED the car up to them; char.luis_navarro 6 m;  [36 game s]
+[1936s] PASS M3.o6 goto: Fare: up Eighth to 42nd St | to W 42nd St & 8th Ave: AI-DRIVEN 1143 m in 249 game s; HUD "Run down the fare who took the cash box" [256 game s]
+[2020s] FAIL ended by the watchdog: silent 0 s, browser 9542 MB
+[2020s] done: 9/9 pass; errors in 0 rows
