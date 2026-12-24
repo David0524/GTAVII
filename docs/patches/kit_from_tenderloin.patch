@@ -65,6 +65,53 @@ index 15fe1557..ab1eba46 100644
      const [x0, x1, z0, z1] = spec.bbox, ins = spec.mansard.inset, yt = oy + yc + spec.mansard.h;
      const streetN = spec.faces.some((f) => f.kind === 'street' && f.a[1] === f.b[1] && f.a[1] === z0);
      const streetE = spec.faces.some((f) => f.kind === 'street' && f.a[0] === f.b[0] && f.a[0] === x1);
+diff --git a/src/world/exteriors/materials.ts b/src/world/exteriors/materials.ts
+index 4daf1187..9e38ac41 100644
+--- a/src/world/exteriors/materials.ts
++++ b/src/world/exteriors/materials.ts
+@@ -41,7 +41,7 @@ export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: s
+ export const EXT_MATS: Record<MatKey, ExtMat> = {
+   brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.86, 2.49, 2.62], normalScale: 1.2, weather: 1 },
+   brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [2.82, 3.85, 3.95], weather: 1 },
+-  stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05 },
++  stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [1.37, 1.91, 2.33], roughMul: 1.05, normalScale: 0.5 },
+   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
+   slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.379, 0.43, 0.481] },
+   iron: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [3.2, 3.15, 2.85], roughMul: 0.9, doubleSide: true },
+@@ -56,8 +56,8 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
+   brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [2.73, 3.38, 3.48], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
+   brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.293, 0.389, 0.555], roughMul: 0.95, weather: 0.6 },
+   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
+-  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.37, 1.43, 1.53], roughMul: 1.0, kind: 'rustic' },
+-  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.4, 1.46, 1.53], roughMul: 1.0 },
++  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.37, 1.43, 1.53], roughMul: 1.0, normalScale: 0.5 /* the same concrete scan as limestone_smooth: half its relief, or cut blocks look crumpled */, kind: 'rustic' },
++  limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [1.4, 1.46, 1.53], roughMul: 1.0, normalScale: 0.35 }, // dressed stone: the set is a cast concrete scan, at full depth its relief read as crumpled paper
+   terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, weather: 0.8, tint: [0.78, 0.8, 0.96], roughness: 0.55 }, // cream to light buff glaze, clean 0.58 / 0.54 / 0.46 (red/blue 1.27, beside the limestone's 1.29); it was ochre at 2.4
+   roadgrime: { set: null, tile: 1, color: [0.025, 0.022, 0.02], kind: 'roadgrime' },
+   roadpatch: { set: 'textures/exteriors/asphalt_patched', tile: 2.2, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
+diff --git a/src/world/exteriors/nodes.ts b/src/world/exteriors/nodes.ts
+index e2812541..90b869b8 100644
+--- a/src/world/exteriors/nodes.ts
++++ b/src/world/exteriors/nodes.ts
+@@ -419,8 +419,16 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null,
+     // instancing multiplies a per-instance `flash` (the alarm box during a call) into the glow; 1 when absent
+     const g = new THREE.MeshStandardNodeMaterial({ side });
+     const flash: N = ctx.flash ?? float(1);
+-    g.colorNode = vc.mul(0.6); g.roughnessNode = K(def.roughness ?? 0.15); g.metalnessNode = float(0);
+-    g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
++    g.colorNode = vc.mul(0.6); g.metalnessNode = float(0);
++    g.roughnessNode = mix(K(def.roughness ?? 0.15), float(0.9), step(normalWorld.y, -0.7)); // a lit panel facing down (a marquee's underside) is dusty painted metal: as glass it mirrored a white glare at noon
++    // sign bulbs that chase: uv.y over 1000 marks a bulb, uv.x is its place in the row; every fourth is bright and the wave steps along
++    // (the rest of the globes keep uv in metres, far below the mark, and burn steadily)
++    const step4: N = fract(floor(uv().x.add(0.5)).mul(0.25).sub(floor(T.time.mul(5)).mul(0.25))), chase: N = mix(float(1), mix(float(0.5), float(1.35), step(0.7, step4)), step(1000, uv().y).mul(step(uv().y, 2000)));
++    // uv.y over 2000 marks a neon tube: switched off by day it is grey glass, whatever colour its gas burns
++    // uv.y over 3000: the transformer is going (over 4000: the painted letter behind such a tube, which keeps its paint by day). The sign is out for a third of every 3.7 s, on the same wave as interiors' red wash in Teddy's room
++    const fail: N = mix(float(1), mix(float(0.1), float(1), smoothstep(-0.55, -0.45, sin(T.time.mul(1.7)))), step(3000, uv().y));
++    const tube: N = step(2000, uv().y).mul(step(uv().y, 4000)); g.colorNode = mix(vc.mul(0.6), vec3(0.3, 0.3, 0.29), tube);
++    g.emissiveNode = vc.mul(mix(mix(float(0.04), float(0), tube), float(0.75), ctx.lightsOn)).mul(flash).mul(chase).mul(fail); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
+     return g;
+   }
+   if (def.kind === 'nosing') {
 diff --git a/tools/exteriors/closed.ts b/tools/exteriors/closed.ts
 index f6e60435..ee74d8b1 100644
 --- a/tools/exteriors/closed.ts

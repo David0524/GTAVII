@@ -41,3 +41,19 @@ the round corners' windows. WebGPU: 2 pictures, no errors, no lost device.
 4. Shut roll-down gates look blue and blotchy in the shade (shared material).
 5. The Corwin's three notes still stand: lumpy stone, the Grand's front, no blinking neon.
 6. No hand trucks, crates or bales. No Ultra picture.
+
+## The rest of the district (Dec 24, not a finished board yet)
+
+**Built:** 321 buildings, 8 of them named. New: Hotel Martingale (the Martinique) and the row fronts of W 27th to W 33rd, Sixth and Seventh, with
+narrative's trade names. Fifth Avenue's fronts belong to the sixth exteriors chat.
+
+**Oversight's notes, done:** cut stone at half its relief (`limestone_smooth` is the fourth chat's fix, taken over; `limestone` and `stone` follow it); the
+Grand's pavilions stand forward and its signs moved; the Corwin's neon goes dark a third of every 3.7 s.
+
+**Checked:** hero tests 564 of 564. No WebGPU picture since the neon shader changed. `exteriorsClosed` has not been run on the 170-odd fronts added last.
+
+**Still wrong**
+1. Weight on High: 370k to 502k exteriors triangles a view and 345k to 471k shadow casters. Over the limit in every view until the loader leaves
+   hidden fronts out.
+2. The flower market has names but no stalls, boxes or plants. Narrative's painted wall ads are not up yet.
+3. Buildings the laser survey disagrees with, about 25 of the 110 checked, still have the game's heights; the newest 170 are unchecked.
