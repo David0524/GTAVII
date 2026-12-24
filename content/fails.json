@@ -944,31 +944,6 @@
     }
    ]
   },
-  "mission.shoebox#o6": {
-   "kind": "evade",
-   "fail": [
-    {
-     "id": "f1",
-     "speaker": "char.delphine_moore",
-     "emotion": "breathless",
-     "text": "Dark as a landlord's heart, and I still got seen."
-    },
-    {
-     "id": "f2",
-     "speaker": "char.jimmy_brannock",
-     "emotion": "flat",
-     "text": "I can hear your heels, sweetheart."
-    }
-   ],
-   "retry": [
-    {
-     "id": "r1",
-     "speaker": "char.delphine_moore",
-     "emotion": "focused",
-     "text": "Shoes off. Hand on the wall. Count the doors."
-    }
-   ]
-  },
   "mission.shoebox#o7": {
    "kind": "combat",
    "fail": [

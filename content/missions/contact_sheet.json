@@ -141,7 +141,6 @@
       ],
       "breakDistanceM": 60,
       "safeZones": [
-        "loc.hotel_pennsylvania",
         "loc.herald_sq_store"
       ],
       "text": "Lisle's driver saw the camera. Lose him.",
