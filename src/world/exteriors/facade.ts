@@ -54,6 +54,8 @@ export interface FaceSpec {
   oriels?: number[];
 }
 export interface BuildingSpec {
+  /** a long low building with a row of shops: each shop (two bays) paints its own front in the next of these */
+  enamels?: [number, number, number][];
   id: string; name: string; address: string; gameId: number;
   /** footprint bbox (world) of the procedural shell this replaces */
   bbox: [number, number, number, number];
@@ -453,11 +455,13 @@ const bladeTile = (spec: BuildingSpec, fI: number, i: number): number | undefine
 const FASCIA_BY_KIND: Record<number, number[]> = { 6: [3], 7: [3], 8: [3, 2], 11: [6], 21: [4], 23: [5] };
 const CARDS_BY_KIND: Record<number, number[]> = { 1: [8, 0], 2: [5, 0], 3: [4, 5], 4: [8, 9], 5: [15, 1], 6: [10, 11], 7: [8, 10], 8: [11, 10], 9: [0, 1], 10: [14, 2], 11: [8, 9], 12: [9, 0], 14: [6, 7], 16: [12, 13], 17: [15, 2], 21: [13, 1], 22: [6, 1], 23: [1, 2] };
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
+let ENAMELS: [number, number, number][] | null = null; // the building's `enamels`, likewise
 let QUIET: [number, number] | null = null; // the face's `quiet` stretch, while its shop storey is built
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0, floors: (number | null)[] | null = null) {
   const pier = 0.55, glassD = -0.35;
-  const edges = bays;
+  const edges = bays, tint0 = k.tint, shop = (i: number) => { if (ENAMELS) k.tint = { ...tint0, shopfront: ENAMELS[Math.floor((i + phase) / 2) % ENAMELS.length] }; };
   for (let i = 0; i < edges.length; i++) {
+    shop(i);
     const s = edges[i];
     k.grime = 0.7; k.box(pierMat, s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.92, 0.68); // painted-over piers, dirtiest at kick height
     if (i + 1 >= edges.length) break;
@@ -607,7 +611,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.col = null; k.grime = 1;
   }
   // sign fascia band across the whole front (painted sheet metal over the old lintel), a drip cap on top
-  k.grime = 0.75; k.box('shopfront', edges[0] - pier / 2, edges[edges.length - 1] + pier / 2, h - 1.0, h - 0.08, 0, 0.16, ['back'], 0.8, 0.6);
+  k.grime = 0.75; if (!ENAMELS) k.box('shopfront', edges[0] - pier / 2, edges[edges.length - 1] + pier / 2, h - 1.0, h - 0.08, 0, 0.16, ['back'], 0.8, 0.6);
+  else for (let i = 0; i + 1 < edges.length; i++) { shop(i); k.box('shopfront', edges[i] - (i ? 0 : pier / 2), edges[i + 1] + (i + 2 < edges.length ? 0 : pier / 2), h - 1.0, h - 0.08, 0, 0.16, ['back'], 0.8, 0.6); }
+  k.tint = tint0;
   k.box('iron', edges[0] - pier / 2 - 0.02, edges[edges.length - 1] + pier / 2 + 0.02, h - 0.08, h, 0, 0.22, ['back']);
   k.grime = 1; void L;
 }
@@ -774,7 +780,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           const kindId = known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind); prevKind = kindId;
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
-        QUIET = face.quiet ?? null;
+        QUIET = face.quiet ?? null; ENAMELS = spec.enamels ?? null;
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.275, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.275, L, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]);

@@ -3,7 +3,7 @@
 import type { BuildingSpec, FaceSpec } from '../facade';
 import type { MatKey } from '../kit';
 import { massWalls, type Mass } from '../mass';
-import { rowSpec, type RowPrev } from '../rowKit';
+import { ENAMEL, rowSpec, type RowPrev } from '../rowKit';
 import { NELSON, NEW_YORKER, TERMINAL, type TowerPart } from './towerParts';
 import { WEST_FRONTS } from './westFronts';
 
@@ -12,7 +12,7 @@ const ROW: Record<string, number[]> = {
   w34_ne: [2134, 1518, 456, 455, 454], w34_225: [1689], w34_nm: [3404, 4129, 2350], w34_nw: [4126, 2626, 4127, 4128], eighth_ne: [61, 2237], w34_s: [155, 479, 3838, 3913, 1784], sev_35: [806, 3196, 680],
   sev_392: [425, 474], sev_371: [2525, 3853], sev_se: [1744, 2070], sev_363: [577], w31: [476, 2353, 1562, 2380], eighth_e: [1452, 1454, 3523, 1735], eighth_461: [2723], eighth_w: [1523, 2278, 2650, 414, 834, 979],
 };
-const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = WEST_FRONTS.find((q) => q.id === id); if (!f || !f.faces.length) continue; const r = rowSpec(f, prev); prev = r; rows.push(r.spec); } }
+const rows: BuildingSpec[] = []; { let prev: RowPrev | undefined; for (const id of Object.values(ROW).flat()) { const f = WEST_FRONTS.find((q) => q.id === id); if (!f || !f.faces.length) continue; const r = rowSpec(f, prev); prev = r; const n = id % ENAMEL.length; rows.push(f.faces.some((q) => Math.hypot(q[2] - q[0], q[3] - q[1]) > 16) ? { ...r.spec, enamels: [...ENAMEL.slice(n), ...ENAMEL.slice(0, n)] } : r.spec); } }
 
 /** street faces with their doors [s, width, shop kind], as rowdata.ts gives them for these ids */
 type Front = [number, number, number, number, [number, number, number][]];
