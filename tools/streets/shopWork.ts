@@ -23,6 +23,7 @@ for (const f of bays.fronts) f.faces.forEach((F, fi) => {
     const o = W.deep / 2 + 0.06, x = F.a[0] + ux * s + nx * o, z = F.a[1] + uz * s + nz * o;
     if (road(F.a[0] + ux * s + nx * W.deep, F.a[1] + uz * s + nz * W.deep).d < 2.6) { skip('too little sidewalk'); continue; }
     if (Math.hypot(x + 282.1, z + 675.1) < 5) { skip('the Corwin door'); continue; }
+    if ([[-199.53, -570.85], [-195.49, -559.67], [-208.32, -531.21], [-191.44, -548.89]].some(([a, b]) => Math.hypot(a - x, b - z) < 0.5)) { skip('sim saw people held up there'); continue; }
     if (things.some((h) => Math.hypot(h.x - x, h.z - z) < h.r + W.r + 1.3) || stairClearance(x, z) < 1.5) { skip('furniture, trash or stairs'); continue; }
     put.push([s, W.half]); out.push([t, +x.toFixed(2), +z.toFixed(2), +(Math.atan2(nx, nz) + (t === 'trashcan' ? R() * 6 : (R() - 0.5) * 0.08)).toFixed(3)]);
   }
