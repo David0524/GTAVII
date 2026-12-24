@@ -114,6 +114,9 @@ async function main() {
     : slip === 'underDoor' ? { id: 'u1', channel: 'underDoor', text: 'Burn this. Then come.', time: '' }
     : { id: 'd1', channel: 'desk', from: 'Your mother', time: '2:15 PM', text: 'Your mother called. 2:15. Says you know what about. — M.' },
     { id: 'd2', channel: 'desk', from: 'No name', time: '6:40 PM', text: "Man called, wouldn't leave name. Called again. Said 'the bench.' — M." }].slice(0, slip === 'desk' ? 2 : 1) as never }), 400);
+  // ?travel=subway / cab / broke
+  const tr = q.get('travel');
+  if (tr) { host.travelMode = tr === 'cab' ? 'cab' : 'subway'; if (tr === 'broke') { host.tokens = 0; for (const k of Object.keys(host.cash)) host.cash[k] = 0.2; } setTimeout(() => host.emit('travel', { mode: host.travelMode }), 400); }
   // ?cart=1 (a hot-dog cart; =closed / =refuses / =regular for the other states)
   const cart = q.get('cart');
   if (cart) setTimeout(() => host.emit('vendorMenu', { vendor: 'v1', kind: 'hot_dog', open: cart !== 'closed', refuses: cart === 'refuses', regular: cart === 'regular',

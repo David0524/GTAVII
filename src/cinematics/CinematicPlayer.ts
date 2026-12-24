@@ -460,7 +460,7 @@ export class CinematicPlayer {
     const cam = this.cam;
     if (cam) {
       cam.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
-      this.unblock(cam, pose.look);
+      if (!this.tl?.shots[this.tl.shotIndexAt(this.t)]?.camera?.free) this.unblock(cam, pose.look); else this.pulledIn = 0;
       // clear the street crowd off the set and out of the lens's line to the subject
       // a populated interior (or a scene with setRadius) clears only round the cast's marks and the corridor, so its seated,
       // queueing and booth people stay in the frame behind the scene (oversight P1); streets clear 12 m round the anchor

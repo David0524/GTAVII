@@ -9,7 +9,15 @@ import { generateAppearance, MIN_STATURE, type FacialHair, type HairStyle } from
 import { generateOutfit, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
 import type { CharacterBuild } from './Character';
+import { GLASSES_OFF } from './face/cuts';
+import { SHEET_TONE, skinAlbedo } from './face/skinTone';
 import { hashString } from './util/rng';
+
+/** the sheets' deep browns are strong colours: worn by a whole face and neck they read as brick (Walter: oversight on board 185). Same lightness, up to a quarter less colour. ?oldbrick */
+function calmTone(hex: string) {
+  const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255], l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, k = typeof location !== 'undefined' && location.search.includes('oldbrick') ? 0 : 0.26 * Math.min(1, Math.max(0, (0.55 - l / 255) / 0.2));
+  return `#${c.map((x) => Math.round(x + (l - x) * k).toString(16).padStart(2, '0')).join('')}`;
+}
 
 export interface CastEntry {
   id: string; name?: string; age?: number; tier?: string; pronouns?: string; gender?: string;
@@ -198,7 +206,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     if (/muscle|strong|broad|powerful|athletic/.test(build)) m.muscle = Math.min(0.9, m.muscle + 0.25);
     if (/soft|gone to fat/.test(build)) m.muscle = Math.max(0.2, m.muscle - 0.1);
     if (a.heightCm) appearance.stature = Math.max(MIN_STATURE, a.heightCm / 100);
-    if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
+    if (a.skinHex) { appearance.skin.tone = SHEET_TONE ? calmTone(a.skinHex.toLowerCase()) : skinAlbedo(a.skinHex.toLowerCase(), /ruddy|flushed|florid/i.test(`${a.skinTone ?? ''}`) ? 0.45 : 0); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; if (SHEET_TONE) appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
     // ancestry from the sheet, not the seed (Odessa, deep brown, was built mostly European and Carmen mostly African): the
     // skin's lightness, and East Asian origins/names. It shapes the face morphs and which pool head matches.
     {
@@ -231,6 +239,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     if (!o.uniform) o.props = [...new Set([...o.props, ...sheetProps])];
     if (!o.glasses && /sunglasses|shades|dark glasses/.test(faceT)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
     else if (!o.glasses && /glasses|spectacles|bifocals|wire-?rims|horn-?rims/.test(faceT)) o.glasses = { kind: 'horn', frame: '#4a2a18', tint: 0, scale: 1.0 };
+    if (GLASSES_OFF.has(e.id)) o.glasses = null; // (on a chain, in the hair, or for reading: not on the nose)
     return o;
   };
   for (const [k, text] of Object.entries(acts)) if (!/not seen|offstage/i.test(text)) sets[k] = () => finishCast(faceGlasses(outfitFromText(text, seed ^ hashString(k), female, age)), seed ^ hashString(k), text);
