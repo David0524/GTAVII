@@ -2,7 +2,7 @@
  * The room light tracer's core (bakeRooms.ts): a triangle BVH and the gather loops, run in worker threads over shared arrays.
  * Light is stored as irradiance / pi, the unit of bake.ts: a surface shows albedo * light.
  */
-export interface Lamp { x: number; y: number; z: number; r: number; g: number; b: number; kind: 0 | 1 | 2; /** half length along x or z for tubes */ hx: number; hz: number; rad: number; screen: boolean }
+export interface Lamp { x: number; y: number; z: number; r: number; g: number; b: number; kind: 0 | 1 | 2 | 3; /** half length along x or z for tubes */ hx: number; hz: number; rad: number; screen: boolean }
 export interface Pane { a: number[]; ex: number[]; ey: number[]; n: number[]; area: number; k: number }
 export interface Scene { pos: Float32Array; tri: Uint32Array; /** per triangle: albedo rgb */ alb: Float32Array; /** per triangle vertex: where its light is read from: index into sites, -1 none */ site: Int32Array; nodes: Float32Array; meta: Int32Array; /** per triangle: chart texel coordinates of its corners */ uvs: Float32Array; order: Uint32Array; lamps: Lamp[]; panes: Pane[] }
 
@@ -57,11 +57,11 @@ export function makeTracer(S: Scene) {
 }
 
 /** One worker's share of a pass. sites: position + normal of every light sample (6 floats). prev/next: rgb + window per site. */
-export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: number, to: number, mode: 'direct' | 'bounce', rays: number, prev: Float32Array, out: Float32Array, seed: number, /** bounce: share of rays that met a surface from behind (the site is inside something) */ bad?: Float32Array) {
+export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: number, to: number, mode: 'direct' | 'bounce', rays: number, prev: Float32Array, out: Float32Array, seed: number, /** bounce: share of rays that met a surface from behind (the site is inside something) */ bad?: Float32Array, /** direct: sum of the light's directions, by strength */ dir?: Float32Array) {
   const { ray, hit } = makeTracer(S); let s = (seed * 7919 + 13) >>> 0; const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   const nL = S.lamps.length, near = 0.34;
   for (let li = from; li < to; li++) {
-    const i = list[li], o = i * 6, nx = sites[o + 3], ny = sites[o + 4], nz = sites[o + 5], probe = nx === 0 && ny === 0 && nz === 0, eps = probe ? 0 : 0.004, x = sites[o] + nx * eps, y = sites[o + 1] + ny * eps, z = sites[o + 2] + nz * eps; let r = 0, g = 0, b = 0, w = 0, behind = 0;
+    const i = list[li], o = i * 6, nx = sites[o + 3], ny = sites[o + 4], nz = sites[o + 5], probe = nx === 0 && ny === 0 && nz === 0, eps = probe ? 0 : 0.004, x = sites[o] + nx * eps, y = sites[o + 1] + ny * eps, z = sites[o + 2] + nz * eps; let r = 0, g = 0, b = 0, w = 0, behind = 0, ax = 0, ay = 0, az = 0;
     if (mode === 'direct') {
       for (let l = 0; l < nL; l++) {
         const L = S.lamps[l], cx = L.x - x, cy = L.y - y, cz = L.z - z, d0 = cx * cx + cy * cy + cz * cz; if (d0 > 400 || (L.r + L.g + L.b) / (d0 + 0.1) < 0.006) continue;
@@ -72,16 +72,16 @@ export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: nu
           // a point on the lamp: along the tube, or in its ball
           const f = ((q + rnd()) / N) * 2 - 1, th = rnd() * 6.2832, rr = L.rad * Math.sqrt(rnd()), lx = cx + f * L.hx + Math.cos(th) * rr, ly = cy + (rnd() - 0.5) * L.rad * 0.6, lz = cz + f * L.hz + Math.sin(th) * rr;
           const d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2); let c = probe ? 0.25 : (lx * nx + ly * ny + lz * nz) / d; if (c <= 0) continue;
-          if (L.kind === 1) c *= ly > 0 ? 0.03 + 2 * Math.pow(Math.min(1, Math.max(0, (ly / d - 0.62) / 0.3)), 1.5) : 0.02; else if (L.kind === 0) c *= ly > 0 ? 1 : 0.55;
+          if (L.kind === 1) c *= ly > 0 ? 0.03 + 2 * Math.pow(Math.min(1, Math.max(0, (ly / d - 0.62) / 0.3)), 1.5) : 0.02; else if (L.kind === 0) c *= ly > 0 ? 1 : 0.55; else if (L.kind === 3) { const v = Math.abs(ly) / d, t = Math.min(1, Math.max(0, (v - 0.52) / 0.16)); c *= 0.34 + 1.25 * t * t * (3 - 2 * t); }
           if (d > near && ray(x, y, z, lx / d, ly / d, lz / d, d - near, true)) { shut++; continue; } open++;   // the lamp's own fixture never shades it
           e += c / (d2 + 0.08);
         }
-        e *= 1.25 / n; if (L.screen) w += e * (L.r + L.g + L.b) / 3; else { r += e * L.r; g += e * L.g; b += e * L.b; }
+        e *= 1.7 / n; if (L.screen) w += e * (L.r + L.g + L.b) / 3; else { r += e * L.r; g += e * L.g; b += e * L.b; } { const f = e * (0.3 * L.r + 0.59 * L.g + 0.11 * L.b) / Math.sqrt(d0 + 1e-4); ax += cx * f; ay += cy * f; az += cz * f; }
       }
       for (const P of S.panes) {
         const N = 16; let e = 0; { const dx = P.a[0] + (P.ex[0] + P.ey[0]) / 2 - x, dy = P.a[1] + (P.ex[1] + P.ey[1]) / 2 - y, dz = P.a[2] + (P.ex[2] + P.ey[2]) / 2 - z; if (Math.abs(dy) > 8 || dx * dx + dy * dy + dz * dz > 900) continue; }
         for (let q = 0; q < N; q++) { const su = ((q % 4) + rnd()) / 4, sv = ((q >> 2) + rnd()) / 4, lx = P.a[0] + P.ex[0] * su + P.ey[0] * sv - x, ly = P.a[1] + P.ex[1] * su + P.ey[1] * sv - y, lz = P.a[2] + P.ex[2] * su + P.ey[2] * sv - z, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2), c = probe ? 0.25 : (lx * nx + ly * ny + lz * nz) / d; if (c <= 0) continue; const cw = Math.abs(lx * P.n[0] + ly * P.n[1] + lz * P.n[2]) / d; if (cw < 0.01 || ray(x, y, z, lx / d, ly / d, lz / d, d - 0.03, true)) continue; e += c * cw * (0.6 + 0.6 * sv) / (d2 + 0.02); }   // brighter from the sky half
-        w += e / N * P.area / Math.PI * P.k;
+        const v = e / N * P.area / Math.PI * P.k; w += v; { const dx = P.a[0] + (P.ex[0] + P.ey[0]) / 2 - x, dy = P.a[1] + (P.ex[1] + P.ey[1]) / 2 - y, dz = P.a[2] + (P.ex[2] + P.ey[2]) / 2 - z, f = v / Math.hypot(dx, dy, dz); ax += dx * f; ay += dy * f; az += dz * f; }
       }
     } else {
       // cosine-weighted directions about the normal (the whole sphere for a probe), stratified
@@ -100,6 +100,7 @@ export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: nu
       }
       if (bad) bad[i] = behind / (m * m); const k = 1 / (m * m); r *= k; g *= k; b *= k; w *= k;
     }
+    if (dir) { dir[3 * i] = ax; dir[3 * i + 1] = ay; dir[3 * i + 2] = az; }
     const q = i * 4; out[q] = r; out[q + 1] = g; out[q + 2] = b; out[q + 3] = w;
   }
 }

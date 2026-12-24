@@ -3,6 +3,7 @@
  * build worker in place of the quick bake (bake.ts). Same two channels as that one: lamps in RGB, windows and the street door in A, so
  * power cuts, dimmed lamps and the time of day keep working. The file holds:
  *   - the lightmap atlas: every flat face of at least CHART_MIN gets texels (layout from packCharts, the same code on both sides),
+ *     Beside the window light it keeps where the light comes from along the face (u and v, -1..1), so plaster and carpet can show relief,
  *   - light per vertex for all the rest (turned, curved and tiny pieces, door leaves in their closed pose),
  *   - one volume of probes per cell, for prop models and for people.
  * A file made for other geometry (hash) is ignored: the room falls back to the quick bake.
@@ -51,14 +52,14 @@ export function litMeshes(b: { cells: CellOut[]; doors: { mesh: MeshArrays }[] }
   return [...b.cells.flatMap((c) => [c.opaque, c.glass].filter((m): m is MeshArrays => !!m)), ...b.doors.map((d) => d.mesh)];
 }
 /** FNV-1a over every position to the millimetre: a moved piece makes the file stale */
-export function lightHash(b: { cells: CellOut[]; doors: { mesh: MeshArrays }[] }): string {
+export function lightHash(b: { cells: CellOut[]; doors: { mesh: MeshArrays }[]; art: unknown[] }): string {
   let h = 0x811c9dc5; const put = (v: number) => { h = Math.imul(h ^ (v & 0xffff), 0x01000193); h = Math.imul(h ^ (v >>> 16), 0x01000193); };
-  for (const m of litMeshes(b)) { put(m.position.length); for (let i = 0; i < m.position.length; i++) put(Math.round(m.position[i] * 1000)); }
+  put(b.art.length); for (const m of litMeshes(b)) { put(m.position.length); for (let i = 0; i < m.position.length; i++) put(Math.round(m.position[i] * 1000)); }
   return (h >>> 0).toString(16);
 }
 
 export const VOL_RANGE = 8;
-export interface RoomLightHead { id: string; hash: string; w: number; h: number; texel: number; verts: number[]; vols: { cell: number; origin: [number, number, number]; step: number; dims: [number, number, number] }[] }
+export interface RoomLightHead { id: string; hash: string; w: number; h: number; texel: number; /** per art card: lamp light and window light at its middle */ cards: [number, number][]; vols: { cell: number; origin: [number, number, number]; step: number; dims: [number, number, number] }[] }
 export function encodeRgbm(r: number, g: number, b: number, w: number, out: Uint8Array, o: number, range = LM_RANGE) {
   let m = Math.min(1, Math.max(r, g, b, 1e-6) / range); m = Math.ceil(m * 255) / 255; const s = 255 / (m * range);
   out[o] = Math.min(255, Math.round(r * s)); out[o + 1] = Math.min(255, Math.round(g * s)); out[o + 2] = Math.min(255, Math.round(b * s)); out[o + 3] = Math.round(m * 255);
@@ -72,12 +73,13 @@ export function applyRoomLight(b: BuiltInterior, buf: ArrayBuffer): boolean {
   if (head.hash !== lightHash(b)) return false;
   const at = packCharts(b.cells, ROOM_LIGHT[b.id]?.texel ?? head.texel); if (!at || at.H !== head.h) return false;
   const d = new Uint8Array(buf, 4 + n); let o = 0;
-  const T = head.w * head.h, lm: Lightmap = { w: head.w, h: head.h, texel: head.texel, rgbm: d.slice(0, T * 4), win: d.slice(T * 4, T * 5) }; o = T * 5;
+  const T = head.w * head.h, lm: Lightmap = { w: head.w, h: head.h, texel: head.texel, rgbm: d.slice(0, T * 4), win: d.slice(T * 4, T * 8) }; o = T * 8;
   for (const m of litMeshes(b)) for (let v = 0; v < m.light.length; v += 4, o += 5) decode(d, o, m.light, v);
   for (const q of head.vols) {
     const N = q.dims[0] * q.dims[1] * q.dims[2], data = new Float32Array(N * 4); for (let i = 0; i < N; i++, o += 5) decode(d, o, data, i * 4);
     b.cells[q.cell].irradiance = { origin: q.origin, cell: q.step, dims: q.dims, data };
   }
+  head.cards.forEach(([shade, sky], i) => { const a = b.art[i]; if (a && !/litsign/.test(a.art ?? '')) { a.shade = Math.min(1.3, Math.max(0.03, shade)); a.sky = sky; } });
   b.lightmap = lm; return true;
 }
 
