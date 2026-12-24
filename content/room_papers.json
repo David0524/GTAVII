@@ -45,6 +45,172 @@
       "hand": "typed on yellow"
     },
     {
+      "id": "paper.corwin.notice_mail",
+      "room": "interior.corwin_lobby",
+      "kind": "house notice",
+      "where": "beside the mailboxes",
+      "sizeM": [
+        0.22,
+        0.28
+      ],
+      "text": [
+        "MAIL",
+        "COMES AT TEN. OR IT DOESN'T.",
+        "WE DO NOT READ IT.",
+        "WE DO NOT HOLD IT FOR THE DEAD.",
+        "— MGMT."
+      ],
+      "when": "always",
+      "hand": "typed card"
+    },
+    {
+      "id": "paper.corwin.notice_water",
+      "room": "interior.corwin_floor11",
+      "kind": "house notice",
+      "where": "corridor wall",
+      "sizeM": [
+        0.22,
+        0.28
+      ],
+      "text": [
+        "HOT WATER",
+        "6 TO 9 A.M.",
+        "RUN IT TWO MINUTES.",
+        "BROWN IS NORMAL. GREEN, TELL GUS."
+      ],
+      "when": "always",
+      "hand": "typed card"
+    },
+    {
+      "id": "paper.corwin.notice_fans",
+      "room": "interior.corwin_lobby",
+      "kind": "house notice",
+      "where": "corridor by the stairs",
+      "sizeM": [
+        0.22,
+        0.28
+      ],
+      "text": [
+        "FANS",
+        "ONE PER ROOM.",
+        "NO AIR CONDITIONERS WITHOUT PERMISSION.",
+        "NOBODY HAS EVER HAD PERMISSION."
+      ],
+      "when": "always",
+      "hand": "typed card"
+    },
+    {
+      "id": "paper.corwin.notice_fire",
+      "room": "interior.corwin_floor11",
+      "kind": "house notice",
+      "where": "stair door",
+      "sizeM": [
+        0.22,
+        0.28
+      ],
+      "text": [
+        "IN CASE OF FIRE",
+        "WALK DOWN. DO NOT RUN.",
+        "KNOCK ON EVERY DOOR YOU PASS."
+      ],
+      "when": "always",
+      "hand": "typed card; Odessa underlined the last line"
+    },
+    {
+      "id": "paper.corwin.notice_chairs",
+      "room": "interior.corwin_lobby",
+      "kind": "house notice",
+      "where": "over the lobby chairs",
+      "sizeM": [
+        0.22,
+        0.28
+      ],
+      "text": [
+        "LOBBY CHAIRS",
+        "ARE FOR RESIDENTS.",
+        "SLEEPING IS DONE UPSTAIRS.",
+        "THE ONE BY THE RADIATOR IS TAKEN."
+      ],
+      "when": "always",
+      "hand": "typed card"
+    },
+    {
+      "id": "paper.corwin.counter_sign",
+      "room": "interior.corwin_lobby",
+      "kind": "handwritten sign",
+      "where": "on the counter",
+      "sizeM": [
+        0.18,
+        0.12
+      ],
+      "text": [
+        "BACK IN 5 MIN.",
+        "(LOOK FOR ME ON 11)"
+      ],
+      "when": "always",
+      "hand": "Teddy, pen"
+    },
+    {
+      "id": "paper.corwin.photo_opening",
+      "room": "interior.corwin_lobby",
+      "kind": "photo caption",
+      "where": "framed photograph behind the desk",
+      "sizeM": [
+        0.14,
+        0.03
+      ],
+      "text": [
+        "OPENING NIGHT, 1911. BOTH ELEVATORS WORKING."
+      ],
+      "when": "always",
+      "hand": "brass plate; staff on the front steps, faces small"
+    },
+    {
+      "id": "paper.corwin.photo_band",
+      "room": "interior.corwin_lobby",
+      "kind": "photo caption",
+      "where": "framed photograph behind the desk",
+      "sizeM": [
+        0.14,
+        0.03
+      ],
+      "text": [
+        "THE CORWIN ROOF BAND, 1926"
+      ],
+      "when": "always",
+      "hand": "brass plate; six invented musicians by the roof tank"
+    },
+    {
+      "id": "paper.corwin.photo_snow",
+      "room": "interior.corwin_lobby",
+      "kind": "photo caption",
+      "where": "framed photograph behind the desk",
+      "sizeM": [
+        0.14,
+        0.03
+      ],
+      "text": [
+        "W 31ST ST, THE BIG SNOW, 1947"
+      ],
+      "when": "always",
+      "hand": "brass plate; the street buried, nobody recognizable"
+    },
+    {
+      "id": "paper.corwin.photo_staff",
+      "room": "interior.corwin_lobby",
+      "kind": "photo caption",
+      "where": "framed photograph behind the desk",
+      "sizeM": [
+        0.14,
+        0.03
+      ],
+      "text": [
+        "STAFF PICNIC, 1953. IT RAINED."
+      ],
+      "when": "always",
+      "hand": "brass plate; adults under a tarpaulin"
+    },
+    {
       "id": "paper.corwin.desk_rates",
       "room": "interior.corwin_lobby",
       "kind": "rate card",

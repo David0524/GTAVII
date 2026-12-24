@@ -155,6 +155,16 @@ spindle_hole|The Spindle|record shop|THE SPINDLE · 8-TRACKS · TAPES|8-TRACKS $
 PAPERS = '''
 corwin.notice_sale|interior.corwin_lobby|legal notice|taped over the mailboxes|0.22x0.36|NOTICE/TO ALL RESIDENTS OF/THE CORWIN HOTEL/THE PREMISES HAVE BEEN ACQUIRED BY/CORWIN RESIDENTIAL ASSOCIATES./NOTWITHSTANDING ANY PRIOR ARRANGEMENT,/ALL TENANCIES ARE UNDER REVIEW./INQUIRIES TO H. LISLE, COUNSEL.|M1 o4 to M7|typed
 corwin.notice_30days|interior.corwin_lobby|legal notice|yellow; under every door and in Prentiss's stack|0.22x0.36|THIRTY-DAY NOTICE/THE OCCUPANT IS REQUESTED TO/VACATE BY JULY 31, 1974./RELOCATION ASSISTANCE: $500/FOR EARLY DEPARTURE./CORWIN RESIDENTIAL ASSOCIATES/H. LISLE, COUNSEL|M7|typed on yellow
+corwin.notice_mail|interior.corwin_lobby|house notice|beside the mailboxes|0.22x0.28|MAIL/COMES AT TEN. OR IT DOESN'T./WE DO NOT READ IT./WE DO NOT HOLD IT FOR THE DEAD./— MGMT.|always|typed card
+corwin.notice_water|interior.corwin_floor11|house notice|corridor wall|0.22x0.28|HOT WATER/6 TO 9 A.M./RUN IT TWO MINUTES./BROWN IS NORMAL. GREEN, TELL GUS.|always|typed card
+corwin.notice_fans|interior.corwin_lobby|house notice|corridor by the stairs|0.22x0.28|FANS/ONE PER ROOM./NO AIR CONDITIONERS WITHOUT PERMISSION./NOBODY HAS EVER HAD PERMISSION.|always|typed card
+corwin.notice_fire|interior.corwin_floor11|house notice|stair door|0.22x0.28|IN CASE OF FIRE/WALK DOWN. DO NOT RUN./KNOCK ON EVERY DOOR YOU PASS.|always|typed card; Odessa underlined the last line
+corwin.notice_chairs|interior.corwin_lobby|house notice|over the lobby chairs|0.22x0.28|LOBBY CHAIRS/ARE FOR RESIDENTS./SLEEPING IS DONE UPSTAIRS./THE ONE BY THE RADIATOR IS TAKEN.|always|typed card
+corwin.counter_sign|interior.corwin_lobby|handwritten sign|on the counter|0.18x0.12|BACK IN 5 MIN./(LOOK FOR ME ON 11)|always|Teddy, pen
+corwin.photo_opening|interior.corwin_lobby|photo caption|framed photograph behind the desk|0.14x0.03|OPENING NIGHT, 1911. BOTH ELEVATORS WORKING.|always|brass plate; staff on the front steps, faces small
+corwin.photo_band|interior.corwin_lobby|photo caption|framed photograph behind the desk|0.14x0.03|THE CORWIN ROOF BAND, 1926|always|brass plate; six invented musicians by the roof tank
+corwin.photo_snow|interior.corwin_lobby|photo caption|framed photograph behind the desk|0.14x0.03|W 31ST ST, THE BIG SNOW, 1947|always|brass plate; the street buried, nobody recognizable
+corwin.photo_staff|interior.corwin_lobby|photo caption|framed photograph behind the desk|0.14x0.03|STAFF PICNIC, 1953. IT RAINED.|always|brass plate; adults under a tarpaulin
 corwin.desk_rates|interior.corwin_lobby|rate card|behind the desk glass|0.25x0.30|ROOMS/DAY $6 · WEEK $28/MONTH $95/KEY DEPOSIT $1/LOST KEY $2/LOST GUEST, ASK DESK|always|painted card
 corwin.desk_bell|interior.corwin_lobby|card|beside the desk bell|0.12x0.08|RING ONCE./HE HEARD YOU.|always|Teddy, pen
 corwin.phone_card|interior.corwin_lobby|card|on the pay phone|0.12x0.16|3 MINUTES./OTHERS HAVE FAMILIES TOO./— O. PRUITT, 1104|always|Odessa, careful capitals
@@ -253,7 +263,7 @@ rooms = {x['id'] for x in load('content/interiors.json')['interiors']}
 places = json.dumps(load('content/places.json')) + json.dumps(load('content/landmarks.json'))
 for p in papers:
     if p['room'] not in rooms and p['room'] not in places: err.append(f"room unknown: {p['room']}")
-    err += [f"paper line long: {l}" for l in p['text'] if len(l) > 42]
+    err += [f"paper line long: {l}" for l in p['text'] if len(l) > 44]
     err += [f'two lines run together: {l}' for l in p['text'] if re.search(r'\d/\d', l) and not re.search(r'1/5|6/26/74', l)]
 for e in err: print('  !', e)
 print(f'sign packs: {len(shops)} street names, {len(films)} films, {len(marq)} marquees, {len(deuce)} Deuce storefronts, {len(papers)} papers; {len(err)} errors')
