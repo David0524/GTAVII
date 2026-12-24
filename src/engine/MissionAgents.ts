@@ -36,7 +36,7 @@ export function createMissionAgents(sim: AgentSim | null, vclass: (role: string)
     },
     state() { if (!who) return null; if (failed) return 'failed'; if (gone) return null; const v = view(); if (!v || !quarry || !tackle) return v;
       if (!marked) { marked = true; tackle.on(v.agentId); } return { ...v, tackled: tackle.hit() }; },
-    walk(x, z) { const v = who ? view() : null; if (!v || !sim.setGoal) return false; sim.setGoal(v.agentId, { kind: 'goto', x, z, speed: 1.4 }); return true; },
+    walk(x, z) { const v = who ? view() : null; if (!v || !sim.setGoal) return false; sim.setGoal(v.agentId, { kind: 'goto', x, z, speed: 1.4, ...(Math.hypot(v.x - x, v.z - z) < 14 ? { direct: true } : {}) }); return true; },
     end(how) { if (!who) return; if (marked) tackle?.on(null); marked = quarry = false; const v = view(); if (how === 'hold' && v) held(who, v.agentId); else held(who, null); sim.stopAgent!(`${ID}${n}`, how); if (how !== 'hold') who = null; },
   };
 }

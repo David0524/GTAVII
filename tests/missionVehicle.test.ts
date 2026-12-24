@@ -166,3 +166,11 @@ test('a job\'s car stands where its step says, not where the job began (M10: Mor
   }
   assert.ok(n > 8, `${n} cars looked at`);
 });
+
+test('the camera behind a car: a sedan as ever, a van, a truck and a bus from outside, also when a wall stands right behind them (M10)', async () => {
+  const { chaseEye } = await import('../src/engine/Driving');
+  assert.deepEqual([chaseEye({ top: 1.4, half: 2.6 }, 0).back, chaseEye({ top: 1.4, half: 2.6 }, 0).up, chaseEye({ top: 1.4, half: 2.6 }, 0).roof], [6.2, 2.3, 1.6]);
+  for (const [name, top, half] of [['van', 2.0, 2.43], ['box truck', 3.2, 4], ['bus', 3.0, 6.1], ['cab with its sign', 1.65, 2.7]] as const) for (const speed of [0, 15]) {
+    const e = chaseEye({ top, half }, speed); assert.ok(e.back > half + 2, `${name}: ${e.back} m back`); assert.ok(e.roof > top && e.up > e.roof, `${name}: the way back begins over the roof and rises`);
+  }
+});
