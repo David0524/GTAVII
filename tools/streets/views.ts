@@ -21,6 +21,8 @@ export const VIEWS: Record<string, { at: V3; to: V3 }> = {
   w28_market: { at: [-556, 1.65, -436.2], to: [-546, 0.6, -439.6] },   // the flower market, north side, 4:00 to 9:30
   w28_close: { at: [-585, 1.65, -436.4], to: [-588.5, 0.4, -438.8] },  // pails from two meters
   msg_north: { at: [-806, 1.7, -827.5], to: [-788, 1.2, -809] },      // Madison Square Garden's plaza, before the 33rd Street marquee
+  msg_33rd: { at: [-770, 1.7, -831.3], to: [-800, 2.2, -815] },       // the same from across W 33rd Street, once it is a street again
+  msg_33drive: { at: [-640, 1.5, -826], to: [-700, 1.6, -824] },     // driving west along the Garden
   msg_south: { at: [-774, 1.7, -668.5], to: [-790, 1.2, -680] },      // the same on 31st Street
   w35_freight: { at: [-537.99, 1.7, -1156.03], to: [-532.49, 0.2, -1158.82] },   // a freight door of the Garment District
   w35_scraps: { at: [-531.39, 1.6, -1156.22], to: [-532.99, 0, -1158.62] },    // the sidewalk before it
