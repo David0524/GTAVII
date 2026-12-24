@@ -42,6 +42,7 @@ import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP, viewInside } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign, paperFontsReady } from '../runtime/artCards';
+import { pageTextures } from '../runtime/cardPainter';
 import { atlasCard, cardVerts, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
@@ -70,7 +71,7 @@ export async function runInteriorsTest() {
   const base = import.meta.env.BASE_URL + 'data/';
   await loadTerrain();
 
-  useLightBlocks(renderer);
+  useLightBlocks(renderer); pageTextures();   // (this page paints its own cards)
   const interiors = createInteriors({ quality: quality.name, content: { interiors: null, places: null }, propModels: !params.has('noModels') });
   await interiors.ready;
   if (params.get('power')) interiors.setPower('all', params.get('power') as 'dim' | 'off');
