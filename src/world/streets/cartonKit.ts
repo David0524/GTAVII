@@ -40,6 +40,13 @@ export function carton(k: Kit, c: Carton, lod: 0 | 1 | 2) {
   k.col = null;
 }
 
+/** cardboard folded flat and tied for the carter: two bundles on the ground, one leaning on them */
+export function cardboard(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const g0 = k.grime; k.grime = 1; const S = seed * 5 + 200, flat = (y: number, x: number, z: number, i: number, w: number, d: number, t: number) => { const n = lod === 0 ? 7 : lod === 1 ? 5 : 1, h = t / n; for (let j = 0; j < n; j++) carton(k, { x: x + (rnd(S, i + j) - 0.5) * 0.06, y: y + j * h, z: z + (rnd(S, i + j + 9) - 0.5) * 0.05, w: w * (0.86 + rnd(S, i + j + 3) * 0.14), d: d * (0.86 + rnd(S, i + j + 6) * 0.14), t: h * 0.9, turn: (rnd(S, i + j + 15) - 0.5) * 0.12, seed: S + i + j, board: Math.floor(rnd(S, i + j + 20) * 5), wet: j ? 0 : 0.8 }, lod === 0 ? 1 : 2);
+    if (lod < 2) { k.col = [0.36, 0.3, 0.19]; for (const s of [-0.22, 0.2]) { k.bar('roofkit', [x + s * w * 1.6, y + 0.005, z + d / 2 + 0.006], [x + s * w * 1.6, y + t + 0.004, z + d / 2 + 0.006], 0.01); k.bar('roofkit', [x + s * w * 1.6, y + t + 0.004, z + d / 2], [x + s * w * 1.6, y + t + 0.004, z - d / 2], 0.01); } k.col = null; } };
+  flat(0, -0.12, 0.02, 1, 0.92, 0.5, 0.2 + rnd(S, 0) * 0.08); if (seed % 2 === 0) flat(0.29, -0.08, 0, 31, 0.8, 0.44, 0.15);
+  k.grime = g0; k.col = null;
+}
 /** put out at the curb: three or four ways a morning's cartons end up there */
 export function cartons(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   const g0 = k.grime; k.grime = 1; const S = seed * 7, B = (o: Partial<Carton> & { x: number }, i: number) => carton(k, { y: 0, z: (rnd(S, i) - 0.5) * 0.14, w: 0.46 + rnd(S, i + 5) * 0.12, d: 0.34 + rnd(S, i + 9) * 0.08, t: 0.28 + rnd(S, i + 13) * 0.14, turn: (rnd(S, i + 17) - 0.5) * 0.7, seed: S + i, ...o }, lod);

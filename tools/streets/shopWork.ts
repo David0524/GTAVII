@@ -2,7 +2,7 @@
  *    npx tsx tools/streets/shopWork.ts <tenderloin_bays.json>   ->  public/data/shopwork.json  [type, x, z, yaw][]
  *  The bays file is exteriors' (docs/exteriors, claude/exteriors-tenderloin-74): every front, its piers and doors. Nothing within
  *  0.6 m of a door's jamb, nor near the Corwin's door where missions play; 2 m stay free to walk; clear of furniture and trash. */
-import fs from 'node:fs'; import { WORK } from '../../src/world/streets/workKit'; import { FLOWERS } from '../../src/world/streets/flowerKit'; import { BASKETS } from '../../src/world/streets/places'; import { stairClearance } from '../../src/world/exteriors/props'; import { placeStreetLights } from '../../src/world/StreetLights';
+import fs from 'node:fs'; import { WORK } from '../../src/world/streets/workKit'; import { FLOWERS } from '../../src/world/streets/flowerKit'; import { onWalk } from './onWalk'; import { FREIGHT } from '../../src/world/streets/freightDoors'; import { BASKETS } from '../../src/world/streets/places'; import { stairClearance } from '../../src/world/exteriors/props'; import { placeStreetLights } from '../../src/world/StreetLights';
 type Face = { a: number[]; b: number[]; length: number; pierCentres?: number[]; doors: { s: number; w: number }[] };
 const J = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')), bays = J(process.argv[2]) as { fronts: { id: string; faces: Face[] }[] }, furn = J('public/data/furniture.json');
 const segs = (J('public/data/streets.json') as { n?: string; w: number; p: number[]; g?: number }[]).filter((s) => !s.g).flatMap((s) => s.p.slice(2).flatMap((_, i) => (i % 2 ? [] : [{ n: s.n ?? '', ax: s.p[i], az: s.p[i + 1], dx: s.p[i + 2] - s.p[i], dz: s.p[i + 3] - s.p[i + 1], h: s.w / 2 }])));
@@ -24,11 +24,22 @@ for (const f of bays.fronts) f.faces.forEach((F, fi) => {
     const s = (market ? [0] : [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1]).map((o) => pier + o).find(clear); if (s === undefined) { skip('a door or the corner'); continue; }
     const o = W.deep / 2 + 0.06, x = F.a[0] + ux * s + nx * o, z = F.a[1] + uz * s + nz * o;
     if (road(F.a[0] + ux * s + nx * W.deep, F.a[1] + uz * s + nz * W.deep).d < (market ? 2.1 : 2.6)) { skip('too little sidewalk'); continue; }
+    if (!onWalk(x, z)) { skip('no sidewalk there'); continue; }
     if (Math.hypot(x + 282.1, z + 675.1) < 5) { skip('the Corwin door'); continue; }
     if ([[-199.53, -570.85], [-195.49, -559.67], [-208.32, -531.21], [-191.44, -548.89]].some(([a, b]) => Math.hypot(a - x, b - z) < 0.5)) { skip('sim saw people held up there'); continue; }
     if (things.some((h) => Math.hypot(h.x - x, h.z - z) < h.r + W.r + 1.3) || stairClearance(x, z) < 1.5) { skip('furniture, trash or stairs'); continue; }
     put.push([s, W.half]); out.push([t, +x.toFixed(2), +z.toFixed(2), +(Math.atan2(nx, nz) + (t === 'trashcan' ? R() * 6 : (R() - 0.5) * 0.08)).toFixed(3)]);
   }
 });
+// beside the garment trade's freight doors, never before one; the ten that stand open keep 3 m clear for sim's racks
+const doors = FREIGHT.map(([x, z, yaw, w]) => ({ x, z, w, tx: Math.cos(yaw), tz: -Math.sin(yaw), nx: Math.sin(yaw), nz: Math.cos(yaw) })); let freight = 0;
+FREIGHT.forEach(([dx, dz, yaw, w, open], i) => { if (open) return; const d = doors[i]; let q = Math.imul(i + 11, 2654435761) >>> 0; const R = () => { q = (q + 0x6d2b79f5) >>> 0; let t = Math.imul(q ^ (q >>> 15), q | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (const side of [-1, 1]) { if (R() > 0.6) continue; const u = R(), t = u < 0.45 ? 'cardboard' : u < 0.72 ? 'stack' : u < 0.88 ? 'bales' : 'handtruck', W = WORK[t], s = side * (w / 2 + 0.35 + W.half), o = W.deep / 2 + 0.06, x = dx + d.tx * s + d.nx * o, z = dz + d.tz * s + d.nz * o;
+    if (road(dx + d.tx * s + d.nx * W.deep, dz + d.tz * s + d.nz * W.deep).d < 2.4) { skip('freight: too little sidewalk'); continue; }
+    if (!onWalk(x, z)) { skip('freight: no sidewalk there'); continue; }
+    if (doors.some((e, j) => { const a = (x - e.x) * e.tx + (z - e.z) * e.tz, b = (x - e.x) * e.nx + (z - e.z) * e.nz; return Math.abs(a) < e.w / 2 + W.half + 0.3 && b > -1 && b < 3 || (FREIGHT[j][4] === 1 && Math.hypot(x - e.x, z - e.z) < e.w / 2 + 3 + W.half); })) { skip('freight: before another freight door'); continue; }
+    if (things.some((h) => Math.hypot(h.x - x, h.z - z) < h.r + W.r + 1.1) || stairClearance(x, z) < 1.5 || out.some((h) => Math.hypot(h[1] - x, h[2] - z) < W.r + 0.9)) { skip('freight: furniture, trash or goods'); continue; }
+    out.push([t, +x.toFixed(2), +z.toFixed(2), +(yaw + (R() - 0.5) * 0.08).toFixed(3)]); freight++; } });
+console.log(freight, 'pieces by freight doors');
 for (const [x, z, yaw] of BASKETS) out.push(['trash', x, z, yaw]);
 fs.writeFileSync('public/data/shopwork.json', JSON.stringify(out)); const n: Record<string, number> = {}; for (const q of out) n[q[0]] = (n[q[0]] ?? 0) + 1; console.log(out.length, n, 'left out:', no);

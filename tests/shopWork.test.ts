@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { readChunk } from '../src/shared/chunkFormat';
 import { Kit, frame } from '../src/world/exteriors/kit';
 import { WORK, WORK_BUILDERS, workPosts } from '../src/world/streets/workKit';
 import { FLORA, FLOWERS, FLOWER_BUILDERS, marketOpen } from '../src/world/streets/flowerKit';
@@ -28,6 +29,17 @@ test('placed goods: known kinds, none in another, the Corwin door clear', () => 
     assert.ok(WORK[t] || FLOWERS[t] || t === 'trashcan' || t === 'bundles' || t === 'trash', t); assert.ok(Math.hypot(x + 282.1, z + 675.1) >= 5);
     for (const [u, a, b] of L.slice(i + 1)) assert.ok(Math.hypot(a - x, b - z) > 0.55, `${t} ${x},${z} in ${u}`);
   });
+});
+
+test('everything placed on the sidewalk is on a sidewalk, not in a house or the road', () => {
+  const S = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8')).chunkSize as number, cache = new Map<string, ReturnType<typeof readChunk>>();
+  const inRing = (x: number, z: number, r: ArrayLike<number>) => { let s = false; for (let i = 0, n = r.length / 2, j = n - 1; i < n; j = i++) { const a = r[2 * i + 1], b = r[2 * j + 1]; if (a > z !== b > z && x < ((r[2 * j] - r[2 * i]) * (z - a)) / (b - a) + r[2 * i]) s = !s; } return s; };
+  const bad: string[] = []; let n = 0;
+  for (const f of ['shopwork.json', 'curbtrash.json', 'busstops.json']) for (const [t, x, z] of JSON.parse(fs.readFileSync(`public/data/${f}`, 'utf8')) as [string, number, number, number][]) {
+    const i = Math.floor(x / S), j = Math.floor(z / S), k = `${i}_${j}`; if (!cache.has(k)) cache.set(k, readChunk(new Uint8Array(fs.readFileSync(`public/data/chunks/${k}.bin`)).buffer)); const c = cache.get(k)!, lx = x - (i + 0.5) * S, lz = z - (j + 0.5) * S; n++;
+    if (c.buildings.some((b) => inRing(lx, lz, b.rings[0])) || !c.ground.some((g) => (g.kind === 1 || g.kind === 4) && inRing(lx, lz, g.rings[0]) && !g.rings.slice(1).some((r) => inRing(lx, lz, r)))) bad.push(`${f} ${t} ${x}, ${z}`);
+  }
+  assert.equal(bad.length, 0, `${bad.length} of ${n}: ${bad.slice(0, 5).join(' | ')}`);
 });
 
 test('goods are solid where they stand, turned with them, and light trash is not', () => {

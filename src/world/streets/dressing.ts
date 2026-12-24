@@ -11,6 +11,7 @@ import { GroundKind, Style } from '../../shared/chunkFormat';
 import type { HeightFn, MeshArrays } from '../meshBuilder';
 import type { Span } from '../openings';
 import { KEEP, PLACES } from './places';
+import { FREIGHT } from './freightDoors';
 
 export interface DressStreet { n?: string; w: number; p: number[]; g?: number }
 export interface Avoid { x: number; z: number; r: number }
@@ -20,8 +21,8 @@ export interface Mark { x: number; z: number; kind: 'hydrant' | 'busstop' }
 export interface DecalArrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; decal: Float32Array; index: Uint32Array }
 export interface Dressing { curb: MeshArrays; decals: DecalArrays; counts: Record<string, number>; /** the manhole covers, x, z pairs in world meters (streets/covers.ts) */ covers: Float32Array }
 /** cover pictures, in the order of tools/streets/coverArt.py */
-export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20 } as const;
-export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift'];
+export const LAYER = { waffle: 0, vented: 1, grating: 2, plate: 3, vault: 4, basin: 5, cap: 6, patch: 7, tar: 8, pothole: 9, stain: 10, chute: 11, soot: 12, drips: 13, gum: 14, patchWorn: 15, patchSawn: 16, scraps: 17, leaves: 18, tire: 19, drift: 20, cloth: 21 } as const;
+export const COVER_LAYERS = ['0_cover_waffle', '1_cover_vented', '2_grating', '3_plate', '4_vault_light', '5_basin', '6_cap', '7_patch', '8_tar', '9_pothole', '10_stain', '11_chute', '12_soot', '13_drips', '14_gum', '15_patch_worn', '16_patch_sawn', '17_scraps', '18_leaves', '19_tire', '20_drift', '21_cloth'];
 /** facade.x of the curbstones in the ground material: y meters along its stone plus ten times a random number, z meters round the profile from the back of the top, w the stone's own number, over 0.95 a cement repair, < 0 steel-nosed */
 export const CURB_STONE = 11;
 export const CURB_TOP = 0.17;
@@ -89,6 +90,9 @@ class Decals {
 
 /** paper on pale concrete: white cups, dark wrappers, brown bags, handbills on colored stock (reflectance over the drawn picture's own) */
 const PAPER: RGB[] = [[1.75, 1.72, 1.62], [1.6, 1.55, 1.4], [0.38, 0.36, 0.34], [0.95, 0.68, 0.42], [1.25, 0.34, 0.28], [0.4, 0.56, 0.98], [1.6, 1.3, 0.5], [0.5, 0.5, 0.48]];
+
+/** what a season's cutting tables throw out: solid colors, prints on cream, denim, mustard, rust, bottle green (over the picture's own gray) */
+const CLOTH: RGB[] = [[1.5, 0.3, 0.26], [0.42, 0.6, 1.25], [1.7, 1.66, 1.5], [1.65, 1.15, 0.28], [0.3, 0.62, 0.36], [1.45, 0.72, 0.84], [0.34, 0.33, 0.36], [1.2, 0.52, 0.2], [0.5, 0.95, 1.05]];
 
 /** the curb's section from the back of its top round to below the gutter: [out past the edge, height above the road, normal out, normal up] */
 const PROFILE: [number, number, number, number][] = [[-CURB_TOP, WALK + LIFT, 0, 1], [-0.028, WALK + LIFT, 0, 1], [-0.004, WALK - 0.004, 0.5, 0.866], [0.012, WALK - 0.028, 0.94, 0.34], [0.018, -0.04, 1, 0.03]];
@@ -265,6 +269,17 @@ export function buildDressing(data: ChunkData, size: number, hf: HeightFn, ox: n
       const c = Math.cos(a), s = Math.sin(a), x = p.x - ox + c * (p.r + 0.42), z = p.z - oz + s * (p.r + 0.42), v = 0.85 + R() * 0.4, f = R() < 0.5; if (R() < 0.75) bit(x + c * R() * 0.5 - s * (R() - 0.5), z + s * R() * 0.5 + c * (R() - 0.5), LIFT * 1.1);
       if (!ok(x, z)) continue; D.rect(x, z, s, -c, [[-1.06, +f], [1.06, +!f]], [[-0.4, 1], [0.4, 0]], LIFT * 0.9, [v, v * 0.95, v * 0.86], LAYER.drift); counts.places = (counts.places ?? 0) + 1;
     }
+  }
+  // ---- the garment trade's freight doors: snippets, thread and pattern paper swept out and walked about, wrapping paper, a soiled sill, oil where the trucks stand
+  for (const [fx, fz, yaw, w] of FREIGHT) {
+    const x0 = fx - ox, z0 = fz - oz; if (Math.abs(x0) > half + 8 || Math.abs(z0) > half + 8) continue; const R = seq(strHash(`freight${fx}|${fz}`)), nx = Math.sin(yaw), nz = Math.cos(yaw), at = (s: number, o: number): V2 => [x0 + nz * s + nx * o, z0 - nx * s + nz * o], busy = 0.6 + R() * 0.8;
+    for (let k = 0; k < 19 * busy; k++) { // thickest by the sill, thinning to the curb and along the wall
+      const o = 0.25 + R() * R() * 4.2, s = (R() + R() - 1) * (w * 0.5 + 2.2 + o * 0.5), [x, z] = at(s, o), q = R(), t = R() * 6.28, h = 0.1375 * (0.9 + R() * 0.4), a = R() < 0.5, b = R() < 0.5, cloth = R() < 0.72, g = cloth ? (q < 0.14 ? 1 : q < 0.43 ? 0 : q < 0.76 ? 2 : 3) : (q < 0.3 ? 1 : 3), c = cloth ? (g === 1 ? [1.25, 1.1, 0.82] as RGB : CLOTH[Math.floor(R() * CLOTH.length)]) : PAPER[Math.floor(R() * 4)];
+      if (!mine(x, z) || !onWalk(x, z) || built(x, z) || !free(x, z, 0.2)) continue; D.rect(x, z, Math.cos(t), Math.sin(t), [[-h, (g + +a) / 4], [h, (g + +!a) / 4]], [[-h * 2, +b], [h * 2, +!b]], LIFT, c, cloth ? LAYER.cloth : LAYER.scraps); counts.garment = (counts.garment ?? 0) + 1;
+    }
+    for (let k = 0; k < 3; k++) { const [x, z] = at((R() - 0.5) * w, 0.6 + R() * 1.6), t = R() * 6.28, d = 1.1 + R() * 0.9, v = 0.5 + R() * 0.4; if (mine(x, z) && onWalk(x, z) && !built(x, z) && free(x, z, 0.3)) D.stamp(x, z, Math.cos(t), Math.sin(t), d, d, LIFT * 0.45, [v, v * 0.95, v * 0.88], LAYER.stain); }
+    // out from the door to the parking lane
+    D.base = 0; for (let o = 2; o < 12; o += 0.25) { const [x, z] = at((R() - 0.5) * 2, o); if (road(x, z)[0] < 1.1) continue; const t = R() * 6.28, d = 1.2 + R() * 0.8; if (mine(x, z) && free(x, z, 0.4)) D.stamp(x, z, Math.cos(t), Math.sin(t), d, d, LIFT * 0.6, [0.42, 0.4, 0.38], LAYER.stain); break; } D.base = WALK;
   }
   return { curb, decals: D.finish(), counts, covers: new Float32Array(covers) };
 }
