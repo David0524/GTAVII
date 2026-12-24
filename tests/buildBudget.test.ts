@@ -82,6 +82,16 @@ test("a person's programs link one by one, but the person appears whole; a secon
   const z = who('z'); z.add(Object.assign(new THREE.Mesh(), { name: 'z never' })); let n = 0; while (!frame(z) && n < 1000) n++;
   assert.ok(n > 100 && n < 400, `a part that never links hid them for ${n} frames`);
 });
+test('a building marked whole builds part by part, draws nothing until all have linked, then says so', () => {
+  const f = fake(10), P = { isReady: () => true }, seen: string[] = [], r = f.r as unknown as Record<string, unknown> & typeof f.r; r._pipelines = P;
+  r._objects = { get: (o: { name: string }) => Object.assign(o, { object: o }) as never };
+  const build = r._renderObjectDirect; r._renderObjectDirect = (o) => { build(o); if ((P.isReady as (o: unknown) => boolean)(o)) seen.push(o.name); }; r._handleObjectFunction = r._renderObjectDirect;
+  const b = installBuildBudget(r as unknown as THREE.WebGPURenderer, true, f.now), hero = new THREE.Group(); hero.userData.whole = true;
+  hero.add(...['wall', 'glass', 'roof', 'sign'].map((n) => Object.assign(new THREE.Mesh(), { name: n })));
+  const per: number[] = [];
+  for (let n = 0; n < 6; n++) { seen.length = 0; const was = b.shown(hero); b.frame(0, () => { for (const o of hero.children) (r._handleObjectFunction as (o: unknown) => void)(o); }); per.push(seen.length); if (was) assert.equal(seen.length, 4); }
+  assert.ok(per.every((n) => n === 0 || n === 4), per.join()); assert.equal(per[5], 4); assert.ok(b.shown(hero));
+});
 test('what is put off is served by nearness and size, people and cars first, not in drawing order', () => {
   const f = fake(10), eye = new THREE.PerspectiveCamera(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
   const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };

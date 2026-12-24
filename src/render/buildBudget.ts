@@ -18,7 +18,9 @@
  * is kept for the top one. Shadow passes come after the picture: what the picture still waits for casts no shadow either (a
  * shadow without a body looks worse than neither), and while anything waits, shadows get one build every fourth frame. The programs of one
  * person link apart as well, and three draws each part as soon as its own is ready: a man stood headless for a minute (WebGPU Ultra
- * 23 Dec). So a person's draws are held until every part has linked. `watchedSkipped` tells the warm pass that a slice isn't done.
+ * 23 Dec). So a person's draws are held until every part has linked. An object with
+ * `userData.whole` is held the same way, though its parts build one by one like anything else, and `shown(root)` says when it
+ * is complete: a hero building replaces its plain shell only then (WebGPU 24 Dec: 200 Fifth with its windows up and no walls). `watchedSkipped` tells the warm pass that a slice isn't done.
  */
 import type * as THREE from 'three/webgpu';
 import { Object3D as THREE_Object3D } from 'three/webgpu';
@@ -34,10 +36,10 @@ type R = {
   _bindings?: { get(ro: object): { initialized?: boolean }; delete(ro: object): unknown; deleteForRender(ro: object): void };
   _nodes: { get(ro: RO): { nodeBuilderState?: unknown }; nodeBuilderCache: Map<unknown, unknown>; getForRenderCacheKey(ro: RO): unknown };
 };
-export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number } }
+export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number }; /** has everything under a `userData.whole` root (or a person) linked and been drawn together? */ shown(root: THREE.Object3D): boolean }
 
 export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, view?: THREE.Camera): BuildBudget {
-  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 } };
+  const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 }, shown: () => true };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
   // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
   // builds the shader to find out which, then counts down the uniform group every object in the pass shares, and at zero
@@ -48,6 +50,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   /** this frame's choice for each person, per render (shadows and the picture choose apart) */
   const people = new Map<unknown, Map<object, boolean>>();
   const personOf = (o: THREE.Object3D) => { for (let n: THREE.Object3D | null = o; n; n = n.parent) if (n.name.startsWith('character:')) return n; return null; };
+  const wholeOf = (o: THREE.Object3D) => { for (let n: THREE.Object3D | null = o; n; n = n.parent) if (n.userData.whole || n.name.startsWith('character:')) return n; return null; };
   /** who gets the next frame's first build (a person's root, or the object), and the best of those put off this frame */
   let next: object | null = null, served = false, best: object | null = null, bestScore = Infinity;
   /** what the picture put off last frame, and is putting off in this one */
@@ -67,6 +70,16 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   type Held = { frame: number; all: boolean; shown: boolean; tries: number };
   const held = new WeakMap<object, WeakMap<object, Held>>(), linked = new Set<unknown>(), noted = new WeakSet<object>(), P = r._pipelines;
   let args: unknown[] = [];
+  const complete = new WeakSet<object>();
+  /** this root's state in the current render; a new frame settles the last one */
+  const stateOf = (root: object, first: () => boolean) => {
+    const ctx = r._currentRenderContext as object; let of = held.get(ctx); if (!of) held.set(ctx, (of = new WeakMap()));
+    let st = of.get(root); if (!st) of.set(root, (st = { frame: frameNo, all: true, shown: first(), tries: 0 }));
+    // 300: a program that never links must not hide it for good
+    if (!st.shown && st.frame !== frameNo) { st.shown = st.all || ++st.tries > 300; st.frame = frameNo; st.all = true; }
+    if (st.shown) complete.add(root);
+    return st;
+  };
   /** has every part's program been linked before, for someone else? Then nobody has to wait a frame (the crowd hides its own figure as the near body arrives) */
   const known = (who: THREE.Object3D) => {
     let all = true;
@@ -79,18 +92,16 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   if (P) {
     const isReady = P.isReady;
     P.isReady = function (ro) {
-      const ok = isReady.call(P, ro), who = active && (!view || ro.camera === view) ? personOf(ro.object) : null;
+      const ok = isReady.call(P, ro), who = active && (!view || ro.camera === view) ? wholeOf(ro.object) : null;
       if (!who) return ok;
       if (ok && !noted.has(ro)) { noted.add(ro); linked.add(r._nodes.getForRenderCacheKey(ro)); }
-      const ctx = r._currentRenderContext as object; let of = held.get(ctx); if (!of) held.set(ctx, (of = new WeakMap()));
-      let st = of.get(who); if (!st) of.set(who, (st = { frame: frameNo, all: true, shown: ok && known(who), tries: 0 }));
+      const st = stateOf(who, () => ok && known(who));
       if (st.shown) return ok;
-      if (st.frame !== frameNo) { st.shown = st.all || ++st.tries > 300; st.frame = frameNo; st.all = true; } // 300: a program that never links must not hide someone for good
       if (!ok) st.all = false;
-      if (st.shown) return ok;
       waits.add(who); return false;
     };
   }
+  if (P) api.shown = (root) => complete.has(root);
   const direct = r._renderObjectDirect;
   const noAfter = THREE_Object3D.prototype.onAfterRender, whole = new WeakSet<object>();
   /** every attribute on the GPU, not only those this pass reads (AttributeType VERTEX 1, INDEX 2) */
@@ -117,6 +128,7 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
       let m = people.get(r._currentRenderContext); if (!m) people.set(r._currentRenderContext, (m = new Map()));
       const had = m.get(who); if (had === undefined) m.set(who, go); else go = had;
     }
+    if (!go && P && !shadow) { const w = wholeOf(o); if (w) stateOf(w, () => false).all = false; }
     if (!go) { if (!ready) { api.skipped++; if (api.watch?.has(o)) api.watchedSkipped++; api.stats.deferred++; if (view) { if (!shadow) waits.add(key); const v = score(o, who) + (shadow ? 1e6 : 0); if (v < bestScore) { bestScore = v; best = key; } } } return; }
     if (ready) return direct.apply(r, a);
     if (own) { shadowBuilt = true; api.stats.builds++; return direct.apply(r, a); }
