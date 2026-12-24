@@ -1242,10 +1242,12 @@ export class MissionRuntime {
   private failsAt: { at: string; n: number } | null = null;
   private skipTo: number | null = null;
   /** the job that just failed can be carried on past the objective it keeps failing at */
-  get canSkip() { return this.skipTo !== null && !!this.lastFailed && !this.active; }
+  get canSkip() { return this.skipTo !== null && !!this.lastFailed && !(this.active && isMain(this.active.def)); }
   /** Carry on with the job that just failed from the objective after that one. */
+  /** A small street job begins by itself, also behind the Failed card. Who presses Retry wants the job he failed: the street's lets go. A story job in its place does not */
+  private wayFree(): boolean { if (this.active && !isMain(this.active.def) && this.active.def.id !== this.lastFailed) this.abandon(); return !this.active; }
   skip(): boolean {
-    const id = this.lastFailed, m = id ? this.missions.get(id) : undefined, to = this.skipTo; if (!m || to === null || this.active) return false;
+    const id = this.lastFailed, m = id ? this.missions.get(id) : undefined, to = this.skipTo; if (!m || to === null || !this.wayFree()) return false;
     this.failsAt = null; this.skipTo = null; this.retrying = true; this.resumeAt = null; this.lastFailed = null;
     const back = this.stood.id === m.id ? this.stood.at.get(to) ?? this.stood.at.get(to - 1) : undefined; this.backTo(back);
     this.regrant(m.id, to, this.host.retryStep?.(`${m.id}#${to - 1}`) ? to - 1 : 0); this.begin(m, to); return true;
@@ -1259,7 +1261,7 @@ export class MissionRuntime {
    * is skipped (gameplay skipDialogue).
    */
   retry(mid?: { objective: string; elapsed: number } | null) {
-    const id = this.lastFailed; if (!id || this.active) return false;
+    const id = this.lastFailed; if (!id || !this.missions.has(id) || !this.wayFree()) return false;
     const m = this.missions.get(id); if (!m) return false;
     let idx = this.resumeAt?.id === id ? this.resumeAt.idx : 0;
     if (mid) { const k = m.objectives.findIndex((o) => o.id === mid.objective); if (k >= 0) idx = k; }

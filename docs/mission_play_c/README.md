@@ -71,3 +71,11 @@ Runs are played on a checkout of set 2 with the patches below on top, not with t
 - M23 o5: the way is walkable, down the stairs, over the turnstiles, over the passage gate and into the passage (`img/m23_passage_walkable.jpg`). But the gate carries a padlock and a steel grille up to
   the ceiling: it looks shut, no door's `key` is read by any code, and she jumps through the grille. With interiors.
 - M23 run 9 (set 1): o6 failed ("They caught up with you") because the bot had been set down in the street. Retry then said step o1, clock 4:40. To be tried again on set 2.
+- **M23 run 10** (Low, set 2 with c8): o1, o3, o4 and o5 walked without a jump: the first time anybody has got through Herald Square station. Clerk, Brannock and Delphine are in
+  the picture at the booth.
+  - o2: Marcus stands exactly behind Delphine's head (`img/m23_o2_marcus_behind_her_head_run10.jpg`); the scene began while she was in the corridor. Patch c11: the step names the trunk room.
+  - o4: "Brannock at the top of the stairs" is said while he stands 0.9 m from her (`img/m23_o4_brannock_beside_her_run10.jpg`). With narrative.
+  - o6 cannot be played as written: the HUD says "Out to the street" in the very passage she is to lose them in (`img/m23_o6_out_to_the_street_run10.jpg`). With gameplay.
+  - **Retry did nothing**, in runs 9 and 10: a small street job had begun by itself behind the Failed card, and Retry refuses while any job runs. This can happen after any
+    failed mission. Patch c10, with a test that fails without it; not yet seen in the game.
+- M24 run 7: the bot had walked into a tailor's shop on W 30th by its open door and did not find out again (so did the runs before it). Bot changed.
