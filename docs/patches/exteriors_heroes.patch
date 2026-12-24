@@ -1,5 +1,5 @@
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index a301fef14..647e21ab4 100644
+index a301fef14..76cf77c80 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
 @@ -15,7 +15,10 @@ import * as THREE from 'three/webgpu';
@@ -59,20 +59,19 @@ index a301fef14..647e21ab4 100644
  
  export class ExteriorHeroes {
    readonly heroIds = new Set<string>();
-@@ -67,6 +86,12 @@ export class ExteriorHeroes {
+@@ -67,6 +86,11 @@ export class ExteriorHeroes {
    private worker: Worker;
    private mats = new Map<MatKey, Promise<THREE.Material>>();
    private road: THREE.Group | null = null;
 +  /** exteriors' placed groups: one-off fronts outside the slice (Penn Station's 8th Ave doors) and the curb's trash, each shown with its
 +   *  chunk's lod0 */
 +  private fronts: { group: THREE.Group; key: string; box: THREE.Box3; far: number }[] = [];
-+  private merged: { group: THREE.Group; m: MergedHeroes; shown: string } | null = null;
-+  private mergeRun = 0;
-+  private rebuilding: Promise<void> = Promise.resolve();
++  private merged: { group: THREE.Group; parts: Map<MatKey, MergedHeroes>; shown: string } | null = null;
++  private building: Promise<void> = Promise.resolve(); private nextBuild: Promise<void> | null = null; private frame = 0;
    stats = { built: 0, tris: 0, failed: 0 };
  
    constructor(private host: HeroHost) {
-@@ -77,6 +102,16 @@ export class ExteriorHeroes {
+@@ -77,6 +101,16 @@ export class ExteriorHeroes {
      // draws its lod1 shell until the hero is installed (World), so the wait is visible as lower detail
      for (const key of Object.keys(EXT_MATS) as MatKey[]) if (!(host.lod === 2 && key === 'roadgrime')) void this.material(key).catch(() => undefined);
      this.worker.postMessage({ kind: 'road', lod: host.lod, terrainUrl, streetsUrl: new URL(`${host.base}streets.json`, location.href).href, bbox: ROAD_BBOX } satisfies HeroJob);
@@ -89,7 +88,7 @@ index a301fef14..647e21ab4 100644
    }
  
    /** Warm-up provider (render/warmup): one small quad per exteriors material at this LOD, so a hero coming into view
-@@ -109,7 +144,7 @@ export class ExteriorHeroes {
+@@ -109,7 +143,7 @@ export class ExteriorHeroes {
        h.chunks.add(key); h.gone = false;
        if (!h.group && !h.building) {
          h.building = true;
@@ -98,12 +97,13 @@ index a301fef14..647e21ab4 100644
        }
      }
    }
-@@ -124,15 +159,77 @@ export class ExteriorHeroes {
+@@ -124,15 +158,97 @@ export class ExteriorHeroes {
    }
  
    /** Per frame: a hero shows while one of its chunks draws lod0. */
 -  update(lod0: (key: string) => boolean) {
 +  update(lod0: (key: string) => boolean, cam?: { x: number; z: number }) {
++    this.frame++;
      for (const h of this.heroes.values()) if (h.group) h.group.visible = [...h.chunks].some(lod0);
 +    for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
 +    if (cam) this.updateNear(cam);
@@ -143,24 +143,43 @@ index a301fef14..647e21ab4 100644
 +    const ids = new Set<string>(); for (const h of this.heroes.values()) if (h.group?.visible && h.arrays && !h.nearShown) ids.add(h.farShown ? `${h.id}~far` : h.id);
 +    const key = [...ids].sort().join(); if (key === M.shown) return;
 +    M.shown = key;
-+    const idx = M.m.indexFor(ids);
++    const done = new Map<MergedHeroes, Partial<Record<MatKey, Uint32Array>>>();
 +    for (const o of M.group.children as THREE.Mesh[]) {
-+      const run = idx[o.userData.key as MatKey]!, a = o.geometry.index!;
++      const k = o.userData.key as MatKey, m = M.parts.get(k)!; let idx = done.get(m); if (!idx) done.set(m, (idx = m.indexFor(ids)));
++      const run = idx[k]!, a = o.geometry.index!;
 +      (a.array as Uint32Array).set(run); a.needsUpdate = true; o.geometry.setDrawRange(0, run.length); o.visible = run.length > 0;
 +    }
 +  }
-+  /** builds the merged meshes from every installed hero (at an install or a removal) */
-+  private rebuild(): Promise<void> { return (this.rebuilding = this.buildMerged()); }
++  /** Builds the merged meshes from every installed hero (at an install or a removal). One build at a time; calls made while it runs share
++   *  the next one, so a row of fronts streaming in costs a build or two, not one each. */
++  private rebuild(): Promise<void> {
++    return (this.nextBuild ??= this.building.then(() => { this.nextBuild = null; return (this.building = this.buildMerged()); }));
++  }
++  /** until the next drawn frame (a hidden tab draws none: 100 ms) */
++  private nextFrame(): Promise<void> {
++    const f = this.frame; return new Promise((res) => { const t0 = performance.now(), look = () => (this.frame !== f || performance.now() - t0 > 100 ? res() : void setTimeout(look, 4)); look(); });
++  }
++  /** About 6 ms or 4 MB of materials a frame (all at once for the first set, behind the loading screen or a bare street): merging all of them took 50-70 ms in one go, and the buffers went up to the GPU together. Each new mesh waits
++   *  beside the old set, drawing nothing (its buffers go up), and the sets change over in one frame at the end. */
 +  private async buildMerged(): Promise<void> {
-+    const run = ++this.mergeRun, src = new Map<string, Partial<Record<MatKey, Arrays>>>();
++    const src = new Map<string, Partial<Record<MatKey, Arrays>>>();
 +    for (const h of this.heroes.values()) if (h.group && h.arrays) { src.set(h.id, h.arrays); if (h.far) src.set(`${h.id}~far`, h.far); }
-+    const m = mergeHeroes(src, this.standLod);
-+    // (the meshes own the index they rewrite; indexFor reads the full one)
-+    const own = Object.fromEntries(Object.entries(m.arrays).map(([k, a]) => [k, { ...a, index: a!.index.slice() }])) as Partial<Record<MatKey, Arrays>>;
-+    const group = await this.meshes('exteriors_merged', own, false, false);
-+    if (run !== this.mergeRun) { for (const o of group.children as THREE.Mesh[]) o.geometry.dispose(); return this.rebuilding; } // a newer build has this hero too
-+    const old = this.merged; this.merged = { group, m, shown: '\0' };
-+    this.showMerged(); this.host.parent.add(group);
++    const lod = this.standLod, group = new THREE.Group(), parts = new Map<MatKey, MergedHeroes>(); group.name = 'exteriors_merged'; this.host.parent.add(group);
++    // (Low folds small trims into other materials, so its set, a tenth of the size, is merged whole)
++    const steps = lod === 2 ? [src] : [...new Set([...src.values()].flatMap((a) => Object.keys(a) as MatKey[]))].map((k) => new Map([...src].flatMap(([id, a]) => (a[k] ? [[id, { [k]: a[k] }] as [string, Partial<Record<MatKey, Arrays>>]] : []))));
++    const pace = !!this.merged; let t0 = performance.now(), bytes = 0;
++    for (const step of steps) {
++      const m = mergeHeroes(step, lod);
++      for (const a of Object.values(m.arrays)) bytes += a!.position.byteLength * 2 + a!.uv.byteLength + a!.color.byteLength + a!.index.byteLength;
++      // (the meshes own the index they rewrite; indexFor reads the full one)
++      const own = Object.fromEntries(Object.entries(m.arrays).map(([k, a]) => [k, { ...a, index: a!.index.slice() }])) as Partial<Record<MatKey, Arrays>>;
++      const g = await this.meshes('step', own, false, false);
++      for (const o of [...g.children] as THREE.Mesh[]) { parts.set(o.userData.key as MatKey, m); o.geometry.setDrawRange(0, 0); o.frustumCulled = false; group.add(o); }
++      if (pace && (performance.now() - t0 > 6 || bytes > 4e6)) { await this.nextFrame(); t0 = performance.now(); bytes = 0; }
++    }
++    for (const o of group.children as THREE.Mesh[]) o.frustumCulled = true;
++    const old = this.merged; this.merged = { group, parts, shown: '\0' };
++    this.showMerged();
 +    if (old) { this.host.parent.remove(old.group); this.free(old.group); }
 +  }
 +  private free(g: THREE.Group) {
@@ -178,7 +197,7 @@ index a301fef14..647e21ab4 100644
      if (this.heroIds.delete(h.id)) this.changed();
    }
  
-@@ -168,7 +265,7 @@ export class ExteriorHeroes {
+@@ -168,7 +284,7 @@ export class ExteriorHeroes {
      return p;
    }
  
@@ -187,7 +206,7 @@ index a301fef14..647e21ab4 100644
      const group = new THREE.Group(); group.name = name;
      for (const [key, a] of Object.entries(arrays) as [MatKey, Arrays][]) {
        const g = new THREE.BufferGeometry();
-@@ -178,7 +275,7 @@ export class ExteriorHeroes {
+@@ -178,7 +294,7 @@ export class ExteriorHeroes {
        g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
        g.setIndex(new THREE.BufferAttribute(a.index, 1));
        g.computeBoundingSphere(); g.computeBoundingBox();
@@ -196,7 +215,7 @@ index a301fef14..647e21ab4 100644
        mesh.receiveShadow = true;
        if (road) mesh.renderOrder = 2;
        else {
-@@ -188,12 +285,13 @@ export class ExteriorHeroes {
+@@ -188,12 +304,13 @@ export class ExteriorHeroes {
        }
        group.add(mesh);
      }
@@ -212,7 +231,7 @@ index a301fef14..647e21ab4 100644
      if (r.kind === 'road') {
        this.road = await this.meshes('exteriors_road', r.arrays, true);
        this.host.parent.add(this.road);
-@@ -201,11 +299,28 @@ export class ExteriorHeroes {
+@@ -201,11 +318,28 @@ export class ExteriorHeroes {
        return;
      }
      const h = this.heroes.get(r.id); if (!h) return;
@@ -297,6 +316,18 @@ index acbeb9ae3..1babf8595 100644
      want.sort((a, b) => a.d - b.d);
      for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
      upgrade.sort((a, b) => a.d - b.d);
+diff --git a/src/world/heroBase.ts b/src/world/heroBase.ts
+index be0a8459d..743f7ff6d 100644
+--- a/src/world/heroBase.ts
++++ b/src/world/heroBase.ts
+@@ -5,6 +5,6 @@ const SIDEWALK_H = 0.15; // meshBuilder's kerb height
+ /** The ground under a hero: the mean terrain height over its footprint corners (meshBuilder seats a shell's roof on
+  *  the same mean), plus the kerb. Shared by the hero worker (the build) and the main thread (sign slots). */
+ export function heroBaseY(spec: BuildingSpec): number {
+-  const pts: [number, number][] = spec.roof ? [...spec.roof] : spec.faces.flatMap((f) => [f.a, f.b]);
++  const pts: [number, number][] = spec.seat ? [...spec.seat] : spec.roof ? [...spec.roof] : spec.faces.flatMap((f) => [f.a, f.b]);
+   return pts.reduce((a, p) => a + heightAt(p[0], p[1]), 0) / Math.max(1, pts.length) + SIDEWALK_H;
+ }
 diff --git a/src/world/heroCut.ts b/src/world/heroCut.ts
 index de510da50..746f8d9df 100644
 --- a/src/world/heroCut.ts
@@ -384,7 +415,7 @@ index efe292337..d47f99fe4 100644
    }
  };
 diff --git a/tests/heroCut.test.ts b/tests/heroCut.test.ts
-index f9a39feee..9036b3b1f 100644
+index f9a39feee..a35e14828 100644
 --- a/tests/heroCut.test.ts
 +++ b/tests/heroCut.test.ts
 @@ -28,9 +28,16 @@ test('cutMesh drops only triangles with every corner inside a rect', () => {
@@ -415,7 +446,7 @@ index f9a39feee..9036b3b1f 100644
 -  assert.ok(Math.abs(oy - (g + 0.15)) < 0.15, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
 -  console.log(`# ${id}: cut ${tris(r.shell!)} shell tris; base ${oy.toFixed(2)} m, shell ground + kerb ${(g + 0.15).toFixed(2)}, board rule ${board.toFixed(2)} (rec height ${rec!.height.toFixed(1)}, LiDAR ${SHELL_HEIGHT[id]})`);
 +  const board = g + rec!.height - SHELL_HEIGHT[part] + 0.15;
-+  const tol = parts.length > 1 && !spec.roof && spec.collapse === 'faces' ? 0.5 : 0.15; // a row front stands on the pavement along its own face; a deep lot on a slope has another mean
++  const tol = spec.mass ? 0.6 : parts.length > 1 && !spec.roof && spec.collapse === 'faces' ? 0.5 : 0.15; // a row front stands on the pavement along its own face; a deep lot on a slope has another mean; a landmark's block-wide outline likewise
 +  assert.ok(Math.abs(oy - (g + 0.15)) < tol, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
 +  console.log(`# ${id}: cut ${tris(r.shell!)} shell tris; base ${oy.toFixed(2)} m, shell ground + kerb ${(g + 0.15).toFixed(2)}, board rule ${board.toFixed(2)} (rec height ${rec!.height.toFixed(1)}, LiDAR ${SHELL_HEIGHT[part]})`);
  });

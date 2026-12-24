@@ -15,6 +15,7 @@ import { Kit, frame, type Frame, type MatKey } from './kit';
 import { heightAt, terrainLoaded } from '../../shared/terrain';
 import { fireEscape } from './fireEscape';
 import { buildFireSite } from './lot';
+import { buildMasses, type MassSpec } from './mass';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
 
 export type HeadStyle = 'frame' | 'lintel' | 'hood' | 'brick';
@@ -94,6 +95,8 @@ export interface BuildingSpec {
   blades?: number[];
   /** not a building: the fire site's builder (lot.ts) in place of faces and floors */
   lot?: 'firesite';
+  /** a landmark of stacked masses (mass.ts) in place of floors and faces */
+  mass?: MassSpec;
   /** a landmark front the grammar can't say: its own builder draws everything, with the kit's walls, openings and glass (FacadeTools).
    *  `faces` still lists the street walls: the shell's cut and its distance box come from them */
   build?: (k: Kit, oy: number, lod: 0 | 1 | 2, t: FacadeTools) => void;
@@ -112,7 +115,7 @@ export interface BuildingSpec {
 
 /** Frame for a face from a to b: s runs a → b, the outward normal is on the right of the viewer facing the wall... we
  *  pick n so that (s, y, d) is right-handed: t = (nz, -nx) ⇔ n = (-tz, tx). */
-function frameFor(f: FaceSpec, oy: number) {
+export function frameFor(f: FaceSpec, oy: number) {
   const dx = f.b[0] - f.a[0], dz = f.b[1] - f.a[1], L = Math.hypot(dx, dz), tx = dx / L, tz = dz / L;
   return { fr: frame(f.a[0], oy, f.a[1], tx, tz, -tz, tx), L };
 }
@@ -122,7 +125,7 @@ export interface Hole { s0: number; s1: number; y0: number; y1: number; arch: bo
 /** Level of detail for the current build (set by buildHeroBuilding):
  *  0 Ultra: everything; 1 High: reveals + glass, piers, oriels, courses, cornice without modillions, no sashes / AC /
  *  carved panels / balusters; 2 Low (iPhone): massing only, glass flush on solid walls, no decals. */
-let LOD: 0 | 1 | 2 = 0;
+export let LOD: 0 | 1 | 2 = 0;
 let HEADS: HeadStyle = 'frame', WALL: MatKey = 'brick';
 /** above this (m over the sidewalk) a window is only ever seen from far below: its reveal, drawn sash, sill and air conditioner stay; the sill's top,
  *  soot decals, paper signs, box fans and carved surrounds go, and the wall is one strip under a row of windows and one over it */
@@ -130,7 +133,7 @@ const HIGH_Y = 25;
 let HIGH = false;
 
 /** Wall plane with rectangular / round-arched holes, between y0 and y1, s0..s1. Holes must not overlap. */
-function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: number, y1: number, holes: Hole[], d = 0) {
+export function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: number, y1: number, holes: Hole[], d = 0) {
   const hs = holes.filter((h) => h.s1 > s0 && h.s0 < s1).sort((a, b) => a.s0 - b.s0);
   let s = s0;
   if (HIGH && hs.length > 1 && hs.every((h) => !h.arch && h.y0 === hs[0].y0 && h.y1 === hs[0].y1)) {
@@ -157,18 +160,18 @@ function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: number, y1
 export interface WinDress { lit: boolean; seed: number; blind: number; ac: boolean; streak: number; /** storey index (0 = ground) */ floor?: number }
 
 /** Pack a glass vertex colour: r = lit (≥ 0.5) + seed, g = pane half width (m), b = blind bottom height (m) / 3. */
-const fract = (v: number) => v - Math.floor(v);
+export const fract = (v: number) => v - Math.floor(v);
 /** shop glass: blue packs interiors' shop kind for shopRoomNode (0.5 + kindId / 64; window blinds stay under 0.5) */
 const SLICE_KIND = new Map<string, number>((sliceBays as { id: string; kindId?: number }[]).map((b) => [b.id, b.kindId ?? 0]));
 const shopRGB = (lit: boolean, seed: number, halfW: number, kindId = 0, top = 2.4): [number, number, number] =>
   [(lit ? 0.5 : 0) + Math.min(0.49, seed * 0.49), halfW, Math.round(top * 20) + 0.5 + kindId / 64]; // blue: integer part = glass top (uv y, 5 cm steps) for shopRoomNode's room height; fraction = kind
 /** window glass: blue's integer part = pane height in 5 cm steps when the shader draws the sash (High, Medium, Low; 0 on Ultra, whose
  *  sashes are geometry), its fraction = blind bottom (m) / 6 */
-const glassRGB = (lit: boolean, seed: number, halfW: number, blindBottom: number, height = 0): [number, number, number] =>
+export const glassRGB = (lit: boolean, seed: number, halfW: number, blindBottom: number, height = 0): [number, number, number] =>
   [(lit ? 0.5 : 0) + Math.min(0.49, seed * 0.49), halfW, Math.round(height * 20) + Math.min(0.98, Math.max(0, blindBottom) / 6)];
 
 /** Reveal (jambs, head/soffit, sill bed) + sash window + interior-mapped glass for one hole, set back `depth`. */
-function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress, floorY0: number) {
+export function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress, floorY0: number) {
   const g0 = k.grime;
   // window by window: real sashes, louvres and brackets only where someone on the sidewalk can get near them; above ~11 m the glass shader
   // draws the sash, as on High (sashes alone were 265k of the named fronts' and rows' 690k triangles at Ultra)
@@ -613,8 +616,8 @@ function lotWall(k: Kit, spec: BuildingSpec, w: NonNullable<BuildingSpec['lots']
   k.resetState();
   if (w.fill) { const F = spec.floors, s = F[0]; k.grime = 0.8; k.wall(s.mat ?? 'brick_paint', 0, L, -0.5, s.h); k.grime = 0.92; k.wall(F[1]?.mat ?? s.mat ?? 'brick', 0, L, s.h, top); return; }
   k.f = { ...k.f, ox: k.f.ox + k.f.nx * 0.05, oz: k.f.oz + k.f.nz * 0.05 };
-  // most are plain red-brown common brick, a third sooted black-brown; one tone a wall (k.col), so a row of them doesn't read as one
-  const soot = (spec.gameId ?? 0) % 3 === 0, M: MatKey = soot ? 'brick_soot' : 'brick', tone = 0.75 + h(8) * 0.4, C: [number, number, number] = soot ? [tone * 1.2, tone * 1.15, tone * 1.1] : [tone, tone * 0.97, tone * 0.92];
+  // plain red-brown common brick, a third of them sooted brown-gray (the sooty set's 1 m tile showed as a grid at this size); one tone a wall (k.col), so a row of them doesn't read as one
+  const soot = (spec.gameId ?? 0) % 3 === 0, M: MatKey = 'brick', tone = 0.75 + h(8) * 0.4, C: [number, number, number] = soot ? [tone * 0.62, tone * 0.72, tone * 0.78] : [tone, tone * 0.97, tone * 0.92];
   k.col = C; k.wall(M, 0, L, y0, top, 0, [0.92, 0.92, 0.8, 0.8]); k.col = null;
   k.grime = 0.75; k.box(h(1) < 0.5 ? 'stone' : 'terracotta', -0.05, L + 0.05, top, top + 0.16, -0.3, 0.05, ['back'], 0.9, 0.5);
   if (L < 4 || H < 3.5) return;
@@ -657,6 +660,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   const oy = oy0 + (spec.base ?? 0) + (spec.lift ?? 0);
   k.tint = spec.tint ?? null; HEADS = spec.heads ?? 'frame';
   if (spec.lot) { buildFireSite(k, oy, LOD); return { kit: k, holes: 0 }; }
+  if (spec.mass) { buildMasses(k, spec, oy); k.resetState(); return { kit: k, holes: 0 }; }
   if (spec.build) { spec.build(k, oy, LOD, TOOLS); k.resetState(); if (opts.shadowProxy) spec.proxy?.(k, oy, TOOLS); return { kit: k, holes: 0 }; }
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };

@@ -56,7 +56,7 @@ export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: Building
   const tint: BuildingSpec['tint'] = { shopfront: pick(ENAMEL), paint: pick(type === 'castiron' ? METAL.slice(0, 4) : METAL) };
   if (wall === 1) tint.brick_paint = pick(PAINT); else tint.brick_paint = pick([PAINT[5], [1, 1, 1] as V3, [1, 1, 1] as V3]); // (the shop piers' old paint)
   if (wall === 2) tint.brick = pick(BRICKS);
-  if (wall === 6) tint.terracotta_buff = pick([[0.73, 0.69, 0.54], [0.8, 0.77, 0.64], [0.63, 0.61, 0.5]] as V3[]); // sixty years of soot on buff brick: grey-tan, not yellow
+  if (wall === 6) tint.terracotta_buff = pick([[0.74, 0.65, 0.55], [0.81, 0.73, 0.64], [0.64, 0.57, 0.5]] as V3[]); // sixty years of soot on buff brick: grey-tan, not yellow
   if (wall === 0) tint.brownstone = pick([[1, 1, 1], [1.2, 1.12, 1.05], [0.85, 0.85, 0.88]] as V3[]);
   const stoneT = 0.75 + rnd() * 0.5; tint.stone = wall === 0 ? [stoneT * 0.75, stoneT * 0.62, stoneT * 0.55] : [stoneT, stoneT, stoneT];
 
