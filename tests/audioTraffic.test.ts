@@ -10,6 +10,9 @@ test('brakes squeal now and then, as often on a fast machine as on a slow one', 
   const queue = Array.from({ length: 40 }, (_, i) => ({ id: i + 1, x: () => i * 1.7 - 34, speed: 1.2, lights: VehicleLights.Brake })), per = (fps: number) => street(queue, fps, 240).filter((n) => n === 'brake.squeal').length / 4, slow = per(20), fast = per(120);
   assert.ok(slow >= 3 && slow <= 13, `${slow} a minute at 20 fps`); assert.ok(fast >= 3 && fast <= 13, `${fast} a minute at 120 fps`);
 });
+test('a frame that takes 0.7 s does not cut and restart the engines', () => {
+  const parked = [{ id: 10, x: () => 5, speed: 0, lights: 0 }]; assert.equal(street(parked, 1.4, 20).filter((n) => n === 'traffic.10').length, 1);
+});
 test('two cars at about the same distance do not trade an engine back and forth', () => {
   const near = [10, 11, 12].map((id, k) => ({ id, x: (t: number) => 8 + 0.6 * Math.sin(t * 9 + k * 2.1), speed: 0, lights: 0 })), starts = street(near, 30, 20).filter((n) => n.startsWith('traffic.1')).length;
   assert.equal(starts, 2);
