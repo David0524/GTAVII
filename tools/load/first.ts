@@ -19,6 +19,12 @@ export const FIRST: [string, number][] = [
   ['textures/exteriors/', 256], ['textures/materials/', 256], ['vegetation/tex/', 256], ['vehicles/ktx2/', 256], ['characters/rbh/', 512],
 ];
 
+/** Largest tier worth sending, where a larger one is never sampled. A texture's level 0 is used only when one screen pixel covers
+ *  less than one of its texels: nearer than (screen px per metre at 1 m) / (texels per metre). At 1440p and 60 degrees that is
+ *  1247 px: rubber (9 repeats a metre, vehicles/gen/materials.ts) needs its 2048 within 7 cm, 1024 within 14 cm; leather
+ *  (5 to 6 a metre) 2048 within 12 cm, 1024 within 24 cm. */
+export const MAX: Record<string, number> = { 'vehicles/ktx2/rubber': 1024, 'vehicles/ktx2/leather': 1024 };
+
 /** The container without its mip levels larger than px. null when nothing would be dropped. */
 export function firstLevels(c: KTX2Container, px: number): KTX2Container | null {
   const long = Math.max(c.pixelWidth, c.pixelHeight);
@@ -37,10 +43,10 @@ export function buildFirst(pub: string) {
       if (!e.name.endsWith('.json')) continue;
       let m: { kind?: string; tiers?: number[] }; try { m = JSON.parse(fs.readFileSync(path.join(pub, rel), 'utf8')); } catch { continue; }
       if (!m?.kind || !m.tiers?.length) continue;
-      const base = rel.replace(/\.json$/, ''), rec: (typeof bases)[string] = { k: m.kind, t: m.tiers };
+      const base = rel.replace(/\.json$/, ''), cap = MAX[base] ?? Infinity, tiers = m.tiers.filter((t) => t <= cap), rec: (typeof bases)[string] = { k: m.kind, t: tiers };
       const px = FIRST.find(([p]) => base.startsWith(p))?.[1];
       // cut from the largest tier up to 2048 (what High and Ultra load): the two files share their levels exactly
-      const top = Math.max(...m.tiers.filter((t) => t <= 2048));
+      const top = Math.max(...tiers.filter((t) => t <= 2048));
       const src = path.join(pub, `${base}.${top}.ktx2`);
       if (px && top > px && fs.existsSync(src)) {
         const buf = fs.readFileSync(src), cut = firstLevels(read(buf), px);

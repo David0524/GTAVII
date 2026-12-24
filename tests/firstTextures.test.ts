@@ -6,7 +6,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { read, write } from 'ktx-parse';
 import { firstLevels } from '../tools/load/first';
-import { queueFine, startFineTextures, fineSettled, resetFine, fineStats } from '../src/render/fineTextures';
+import * as THREE from 'three/webgpu';
+import { assembleArray, emptyArray, putLayer } from '../src/render/MaterialLibrary';
+import { queueFine, startFineTextures, fineSettled, resetFine, fineStats, onNearFine } from '../src/render/fineTextures';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), dir = path.join(ROOT, 'public/basis');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -34,19 +36,45 @@ test('a texture no larger than the first size is not split', () => {
   assert.equal(firstLevels(read(fs.readFileSync(path.join(ROOT, 'public/textures/materials/sidewalk/normal.512.ktx2'))), 512), null);
 });
 
-test('full files: none before the start, two at a time in order, one upload a frame, a failure keeps the rest going', async () => {
-  let frames = 0, inFrame = 0, most = 0, loading = 0, mostLoading = 0; const order: string[] = [], up: string[] = [];
-  resetFine((cb) => { frames++; setTimeout(() => { inFrame = 0; cb(); }, 1); });
-  const job = (url: string, o: number, fail = false) => queueFine({ url, order: o, load: async () => {
-    order.push(url); mostLoading = Math.max(mostLoading, ++loading); await new Promise((r) => setTimeout(r, 2)); loading--;
-    if (fail) throw new Error('HTTP 404');
-    return () => { up.push(url); most = Math.max(most, ++inFrame); };
-  } });
-  job('car', 2); job('wall', 0); job('tree', 1, true); job('ground', -1);
-  await new Promise((r) => setTimeout(r, 5)); assert.deepEqual(order, []);
-  const warn = console.warn; console.warn = () => undefined;
-  startFineTextures(); await fineSettled(); console.warn = warn;
-  assert.deepEqual(order, ['ground', 'wall', 'tree', 'car']); assert.deepEqual(up.sort(), ['car', 'ground', 'wall']);
-  assert.equal(most, 1); assert.ok(frames >= 3); assert.equal(mostLoading, 2);
-  assert.deepEqual(fineStats, { queued: 4, done: 3, failed: 1 });
+/** a queue run by hand-made frames; steps: how many upload steps each job has */
+const rig = (retry = 1) => {
+  const r = { frames: 0, order: [] as string[], up: [] as string[], most: 0, mostLoading: 0 }; let inFrame = 0, loading = 0;
+  resetFine((cb) => { r.frames++; setTimeout(() => { inFrame = 0; cb(); }, 1); }, retry);
+  const job = (url: string, order: number | undefined, o: { fails?: number; steps?: number } = {}) => { let fails = o.fails ?? 0; queueFine({ url, order, load: async () => {
+    r.order.push(url); r.mostLoading = Math.max(r.mostLoading, ++loading); await new Promise((f) => setTimeout(f, 2)); loading--;
+    if (fails-- > 0) throw new Error('connection lost');
+    return Array.from({ length: o.steps ?? 1 }, () => () => { r.up.push(url); r.most = Math.max(r.most, ++inFrame); });
+  } }); };
+  return { r, job };
+};
+test('full files: none before the start, two at a time in order, one upload step a frame', async () => {
+  const { r, job } = rig(); job('car', 2); job('wall', 0, { steps: 3 }); job('tree', 1); job('ground', -1);
+  await new Promise((f) => setTimeout(f, 5)); assert.deepEqual(r.order, []);
+  startFineTextures(); await fineSettled();
+  assert.deepEqual(r.order, ['ground', 'wall', 'tree', 'car']); assert.equal(r.up.length, 6); assert.equal(r.most, 1); assert.ok(r.frames >= 6); assert.equal(r.mostLoading, 2);
+  assert.equal(r.up.lastIndexOf('wall') - r.up.indexOf('wall'), 2, 'a job\'s steps stay together');
+});
+test('full files: a dropped connection is retried until it works, quietly, without holding the others up', async () => {
+  const { r, job } = rig(5), warn = console.warn; let said = 0; console.warn = () => { said++; };
+  job('ground', 0, { fails: 3 }); job('wall', 1); startFineTextures(); await fineSettled(); console.warn = warn;
+  assert.deepEqual(r.up, ['wall', 'ground']); assert.equal(fineStats.retried, 3); assert.equal(fineStats.done, 2); assert.equal(fineStats.broken, 0); assert.equal(said, 0);
+});
+test('full files: an upload that throws ends only its own job', async () => {
+  const { r, job } = rig(), warn = console.warn; console.warn = () => undefined;
+  queueFine({ url: 'bad', order: 0, load: async () => [() => { throw new Error('x'); }] }); job('good', 1); startFineTextures(); await fineSettled(); console.warn = warn;
+  assert.deepEqual(r.up, ['good']); assert.equal(fineStats.broken, 1);
+});
+test('layer by layer gives the same array as all at once, and marks only the layer it put', () => {
+  const layer = (v: number) => new THREE.CompressedTexture([{ data: new Uint8Array(64).fill(v), width: 8, height: 8 }, { data: new Uint8Array(16).fill(v + 1), width: 4, height: 4 }] as never, 8, 8, THREE.RGBA_BPTC_Format as never);
+  const once = assembleArray([layer(1), layer(5), layer(9)]) as THREE.CompressedArrayTexture, src = [layer(1), layer(5), layer(9)], step = emptyArray(src);
+  src.forEach((t, k) => { putLayer(step, t, k); assert.deepEqual([...step.layerUpdates], [k]); step.clearLayerUpdates(); assert.equal(t.mipmaps.length, 0); });
+  assert.deepEqual(step.mipmaps, once.mipmaps); assert.equal(step.image.depth, 3); assert.equal(step.format, once.format);
+  assert.throws(() => emptyArray([layer(1), new THREE.CompressedTexture([{ data: new Uint8Array(16), width: 4, height: 4 }] as never, 4, 4, THREE.RGBA_BPTC_Format as never)]), /differ/);
+});
+test('full files come nearest first, and the near ones say when they are all in', async () => {
+  const { r, job } = rig(); let near = 0; onNearFine(() => { near = r.up.length; });
+  for (const u of ['vegetation/tex/bark_elm_normal', 'textures/exteriors/slate_roof/normal', 'textures/exteriors/brick_painted/orm', 'materials/brick_tenement+brownstone', 'materials/asphalt_road+sidewalk']) job(u, undefined);
+  assert.equal(fineStats.nearLeft, 2); startFineTextures(); await fineSettled();
+  assert.deepEqual(r.order, ['materials/asphalt_road+sidewalk', 'textures/exteriors/brick_painted/orm', 'materials/brick_tenement+brownstone', 'vegetation/tex/bark_elm_normal', 'textures/exteriors/slate_roof/normal']);
+  assert.ok(near >= 2); assert.equal(fineStats.nearLeft, 0);
 });

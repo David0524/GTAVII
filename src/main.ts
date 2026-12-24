@@ -40,7 +40,7 @@ const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.j
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries } from './cinematics/content';
-import { startFineTextures, fineStats, loadTexture, setTextureCap } from './render/Textures';
+import { startFineTextures, fineStats, onNearFine, loadTexture, setTextureCap } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
 import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
@@ -292,6 +292,7 @@ async function main() {
   // first-frame hitch). They load and compile while the player reads the menu; with no title, at once.
   let releaseAfterTitle!: () => void;
   const afterTitle = new Promise<void>((r) => { releaseAfterTitle = r; });
+  onNearFine(() => loadReport.mark('near-textures-full'));
   void afterTitle.then(startFineTextures); // the textures' full files behind the menu (render/fineTextures.ts)
   let simReady = false, simPaused = false;
   let signals: SignalHeads | null = null, sigBuf: Uint8Array = new Uint8Array(0);

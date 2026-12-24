@@ -83,22 +83,23 @@ export function loadSurfaceTextures(base: string, size: 256 | 512 | 1024 = 512):
   const up = new Set<THREE.Texture>(); let last = false;
   for (const t of [albedoArray, detailArray]) t.onUpdate = () => { up.add(t); if (last) { (t.image as { data: Uint8Array | null }).data = null; t.onUpdate = null; } };
   const release = () => { last = true; worker?.terminate(); worker = null; };
+
   loading = (async () => {
     await Promise.all(SLOTS.map(async (name, k) => { const r = await slot({ size: px, urls: urls(name, '512/') }, false); if (r) put(k, r); }));   // 256 (phones) downsamples the 512 files
     if (px <= 512) release();
     albedoArray.needsUpdate = true; detailArray.needsUpdate = true; meanTex.needsUpdate = true; texturesReady = true;
     if (px <= 512) return;
     let left = SLOTS.length;
-    SLOTS.forEach((name, k) => queueFine({ url: `textures/interiors/${name}`, order: 50, load: async () => {
+    SLOTS.forEach((name, k) => queueFine({ url: `textures/interiors/${name}`, load: async () => {
       const r = await slot({ size: px, urls: urls(name, '') }, true);
-      return () => {
-        if (r) put(k, r);
+      if (!r) throw new Error('a map did not arrive');
+      return [() => {
+        put(k, r);
         if (--left === 0) release();
         // an array not on the GPU yet goes up whole at its first draw: a layer update then would leave the others empty.
-        // The last slot always updates, so the CPU copy is let go even if its files failed
-        if (r || last) for (const t of [albedoArray, detailArray]) if (up.has(t)) { t.addLayerUpdate(k); t.needsUpdate = true; }
-        if (r) meanTex.needsUpdate = true;
-      };
+        for (const t of [albedoArray, detailArray]) if (up.has(t)) { t.addLayerUpdate(k); t.needsUpdate = true; }
+        meanTex.needsUpdate = true;
+      }];
     } }));
   })();
   return loading;

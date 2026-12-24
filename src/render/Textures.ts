@@ -13,7 +13,7 @@ import * as THREE from 'three/webgpu';
 
 import { tierOrder, type QualityName, type TextureKind } from './textureTiers';
 import { queueFine } from './fineTextures';
-export { startFineTextures, fineSettled, fineStats } from './fineTextures';
+export { startFineTextures, fineSettled, fineStats, onNearFine } from './fineTextures';
 export { TIER_FOR_QUALITY, pickTier, tierOrder, gpuBytes, type QualityName, type TextureKind } from './textureTiers';
 
 type KTX2LoaderT = import('three/examples/jsm/loaders/KTX2Loader.js').KTX2Loader;
@@ -86,8 +86,6 @@ function applyCap(base: string, t: THREE.Texture) {
   c.name = (c.name || ktx2Name(base)) + `@${keep[0].width}`;
 }
 
-/** the street's own surfaces first, then what stands on it */
-const FINE_ORDER = ['textures/exteriors/', 'vegetation/', 'vehicles/', 'characters/'];
 const fineQueued = new WeakSet<THREE.Texture>();
 const lowPriority = (url: string) => fetch(url, { priority: 'low' } as RequestInit).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); });
 /** unpack a KTX2 file fetched at low priority */
@@ -95,13 +93,13 @@ export async function fetchKtx2Late(l: KTX2LoaderT, url: string): Promise<THREE.
   const buf = await lowPriority(url);
   return new Promise((res, rej) => { void (l as unknown as { parse(b: ArrayBuffer, ok: (t: THREE.CompressedTexture) => void, no: (e: unknown) => void): void }).parse(buf, res, rej); });
 }
-function fineLater(renderer: THREE.Renderer, l: KTX2LoaderT, t: THREE.Texture, url: string, order: number) {
+function fineLater(renderer: THREE.Renderer, l: KTX2LoaderT, t: THREE.Texture, url: string, base: string) {
   if (fineQueued.has(t)) return; fineQueued.add(t); // callers of one file share its texture
   let gone = false; const onGone = () => { gone = true; }; t.addEventListener('dispose', onGone);
-  queueFine({ url, order: order < 0 ? 99 : order, load: async () => {
-    if (gone) return () => undefined;
+  queueFine({ url: base, load: async () => {
+    if (gone) return [];
     const full = await fetchKtx2Late(l, url);
-    return () => {
+    return [() => {
       t.removeEventListener('dispose', onGone);
       if (gone) return; // its owner let it go meanwhile
       const c = t as THREE.CompressedTexture;
@@ -111,7 +109,7 @@ function fineLater(renderer: THREE.Renderer, l: KTX2LoaderT, t: THREE.Texture, u
       c.mipmaps = full.mipmaps; c.image = { width: full.image.width, height: full.image.height } as never; c.format = full.format;
       releaseAfterUpload(t); t.needsUpdate = true;
       (renderer as unknown as { initTexture?(t: THREE.Texture): void }).initTexture?.(t);
-    };
+    }];
   } });
 }
 
@@ -147,12 +145,13 @@ export async function loadTexture(renderer: THREE.Renderer, base: string, o: { q
     if (L?.f && o.full !== true && want > L.f) {
       try {
         const t = finish(await l.loadAsync(`${url}.first.ktx2`));
-        if (!(low && cap!.px <= L.f) && o.upload !== false) fineLater(renderer, l, t, `${url}.${want}.ktx2`, FINE_ORDER.findIndex((p) => base.startsWith(p)));
+        if (!(low && cap!.px <= L.f) && o.upload !== false) fineLater(renderer, l, t, `${url}.${want}.ktx2`, base);
         return t;
       } catch { /* the tier itself, below */ }
     }
+    if (o.late) return finish(await fetchKtx2Late(l, `${url}.${want}.ktx2`)); // its own size or nothing: a dropped connection is retried (fineTextures.ts), not settled for less
     for (const tier of tierOrder(m.tiers, o.quality)) {
-      try { return finish(await (o.late ? fetchKtx2Late(l, `${url}.${tier}.ktx2`) : l.loadAsync(`${url}.${tier}.ktx2`))); } catch { /* next tier down */ }
+      try { return finish(await l.loadAsync(`${url}.${tier}.ktx2`)); } catch { /* next tier down */ }
     }
   }
   for (const ext of o.fallbackExt ?? ['webp', 'png', 'jpg']) {

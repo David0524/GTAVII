@@ -16,7 +16,8 @@ const TYPES: Record<string, string> = { html: 'text/html', js: 'application/java
   png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', m4a: 'audio/mp4', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', ktx2: 'image/ktx2', glb: 'model/gltf-binary', bin: 'application/octet-stream', txt: 'text/plain' };
 const COMPRESS = /^(text\/|application\/(json|javascript|manifest\+json|wasm|octet-stream)|image\/svg|model\/)/;
 
-export async function startServer(dist: string, o: { mbit: number; rttMs: number }) {
+export async function startServer(dist0: string, o: { mbit: number; rttMs: number }) {
+  let dist = dist0;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loadcert-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', `${tmp}/k`, '-out', `${tmp}/c`, '-days', '2', '-subj', '/CN=localhost'], { stdio: 'ignore' });
   const cacheDir = path.join(os.tmpdir(), 'loadbr'); fs.mkdirSync(cacheDir, { recursive: true });
@@ -70,5 +71,5 @@ export async function startServer(dist: string, o: { mbit: number; rttMs: number
   // the browser trusts exactly this key: with a blanket --ignore-certificate-errors Chromium keeps nothing in its HTTP cache,
   // and files fetched twice would be counted twice
   const spki = crypto.createHash('sha256').update(new crypto.X509Certificate(fs.readFileSync(`${tmp}/c`)).publicKey.export({ type: 'spki', format: 'der' })).digest('base64');
-  return { hits, spki, url: `https://localhost:${port}/`, stop: () => { srv.close(); fs.rmSync(tmp, { recursive: true, force: true }); } };
+  return { hits, /** a new build goes live at the same address */ setDist: (d: string) => { dist = d; }, spki, url: `https://localhost:${port}/`, stop: () => { srv.close(); fs.rmSync(tmp, { recursive: true, force: true }); } };
 }

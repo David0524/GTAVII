@@ -1,6 +1,8 @@
 /**
  * --bytes: what is downloaded only, in about a minute: small picture, shader warm-up off. Its times mean nothing.
  * From a cold cache to first control, in the real order: title, New game, opening cutscene (skipped), play.
+ * --max=30: exit 1 when more than that many MB are waited for before first control (the check for a merge).
+ * --then=<dist>: afterwards the same player comes back, to that build (the same one, or a newer one), as far as the menu.
  * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
  *   npx tsx tools/load/measure.ts --quality=high --backend=webgl|webgpu --mbit=100 [--dist=dist] [--out=file.json] [--qs=]
  */
@@ -49,6 +51,16 @@ try {
   const rows = srv.hits.map((h) => ({ ...h, t0: h.t0 - origin, t1: (h.t1 || Date.now()) - origin, phase: phase(h), behind: behind(h) }));
   fs.writeFileSync(OUT, JSON.stringify({ quality: Q, asked: BACK, backend, mbit: MBIT, nav: nav - origin, marks, rows, errors }));
   const sum: Record<string, number> = {}; for (const r of rows) sum[r.phase] = (sum[r.phase] ?? 0) + r.wire;
-  console.log(JSON.stringify({ quality: Q, backend, mbit: MBIT, titleS: +((at('title-ready') - origin) / 1000).toFixed(1), clickToPlayS: +((at('playable') - at('new-game')) / 1000).toFixed(1), MB: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / 1e6).toFixed(1)])), waitedMB: +(rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), firstControlMB: +(rows.filter((r) => r.phase !== 'after').reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), requests: rows.length, notFound: rows.filter((r) => r.status === 404).length, errors: errors.length }));
+  console.log(JSON.stringify({ quality: Q, backend, mbit: MBIT, menuS: +((at('ui:title') - origin) / 1000).toFixed(1), titleS: +((at('title-ready') - origin) / 1000).toFixed(1), clickToPlayS: +((at('playable') - at('new-game')) / 1000).toFixed(1), MB: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / 1e6).toFixed(1)])), waitedMB: +(rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), firstControlMB: +(rows.filter((r) => r.phase !== 'after').reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), requests: rows.length, notFound: rows.filter((r) => r.status === 404).length, errors: errors.length }));
+  const waited = rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6, max = +arg('max', '0');
+  if (max) { const ok = waited <= max; if (!ok) code = 1; console.log(`${ok ? 'PASS' : 'FAIL'} waited for before first control: ${waited.toFixed(1)} MB (limit ${max})`); }
+  const then = arg('then', '');
+  if (then) {
+    await page.waitForFunction(() => { const f = (window as any).__T74?.fineTextures; return !f || (f.queued > 0 && f.done + f.broken >= f.queued); }).catch(() => undefined);
+    const url = page.url(); await page.goto('about:blank'); srv.hits.length = 0; srv.setDist(path.resolve(then));
+    await page.goto(url, { waitUntil: 'commit' }); await until(['title-ready']); await page.waitForTimeout(5000);
+    const h = srv.hits, m = await page.evaluate(() => (window as any).__T74.load.marks as [string, number][]);
+    console.log(JSON.stringify({ again: then, requests: h.length, unchanged304: h.filter((x) => x.status === 304).length, MB: +(h.reduce((s, x) => s + x.wire, 0) / 1e6).toFixed(2), menuS: +((m.find(([k]) => k === 'ui:title')?.[1] ?? 0) / 1000).toFixed(1), biggest: [...h].sort((x, y) => y.wire - x.wire).slice(0, 6).map((x) => `${(x.wire / 1e6).toFixed(2)} ${x.path}`) }));
+  }
 } catch (e) { code = 1; console.error('FAILED', e, errors.slice(0, 5)); fs.writeFileSync(OUT + '.failed', JSON.stringify({ rows: srv.hits, errors })); }
 await browser.close(); srv.stop(); fs.rmSync(profile, { recursive: true, force: true }); process.exit(code);

@@ -51,6 +51,24 @@ export function assembleArray(layers: THREE.Texture[]): THREE.Texture {
   return arr;
 }
 
+/** An array sized for `layers` (their format, size and mips) with nothing in it yet: putLayer fills it one by one. */
+export function emptyArray(layers: THREE.Texture[]): THREE.CompressedArrayTexture {
+  const ts = layers as THREE.CompressedTexture[], f = ts[0];
+  for (const t of ts) if (t.format !== f.format || t.mipmaps.length !== f.mipmaps.length || t.mipmaps[0].width !== f.mipmaps[0].width) throw new Error('emptyArray: layers differ in format, size or mip count');
+  const mips = f.mipmaps.map((m) => ({ data: new Uint8Array((m.data as unknown as Uint8Array).byteLength * ts.length), width: m.width, height: m.height }));
+  const arr = new THREE.CompressedArrayTexture(mips as never, mips[0].width, mips[0].height, ts.length, f.format, f.type);
+  arr.colorSpace = f.colorSpace; arr.wrapS = arr.wrapT = THREE.RepeatWrapping; arr.anisotropy = f.anisotropy;
+  arr.minFilter = THREE.LinearMipmapLinearFilter; arr.magFilter = THREE.LinearFilter; arr.generateMipmaps = false;
+  return arr;
+}
+/** Layer k from a texture, whose own mips are let go; only this layer goes to the GPU at the next upload. */
+export function putLayer(arr: THREE.CompressedArrayTexture, from: THREE.Texture, k: number) {
+  const t = from as THREE.CompressedTexture;
+  t.mipmaps.forEach((m, l) => { const d = m.data as unknown as Uint8Array; (arr.mipmaps[l].data as unknown as Uint8Array).set(d, d.byteLength * k); });
+  t.mipmaps = [] as never; t.dispose();
+  arr.addLayerUpdate(k); arr.needsUpdate = true;
+}
+
 const keepCpu = () => typeof location !== 'undefined' && location.search.includes('keepcpu');
 /** Drop a compressed (array) texture's CPU mip chain once the renderer has uploaded it (it is never re-uploaded). */
 function dropMipsAfterUpload<T extends THREE.Texture>(t: T): T {
@@ -78,17 +96,16 @@ function create(renderer: THREE.Renderer, quality: QualityName) {
     .then((j: { sets: MaterialSetInfo[] }) => new Map(j.sets.map((s) => [s.id, s])));
   const sets = new Map<string, Promise<MaterialSet>>();
   /** full: the tier's own files; else the small first ones where they exist (tools/load/first.ts) */
-  const set = (id: string, full = true, late = false) => sets.get(id + full) ?? sets.set(id + full, (async () => {
+  const set = (id: string, full = true) => sets.get(id + full) ?? sets.set(id + full, (async () => {
     const info = (await index()).get(id);
     if (!info) throw new Error(`material set ${id} is not in ${base}/index.json`);
-    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality, upload: false, full, late })));
+    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality, upload: false, full })));
     // normal/ORM are capped at 1K (repo policy) while albedo goes to 2K: arrays need one size per map, which holds.
     return { albedo, normal, orm, tile: info.tile, mean: info.mean ?? [0.5, 0.5, 0.5] };
   })()).get(id + full)!;
-  /** late: behind everything else, one set after the other */
-  const array = async (ids: string[], full = true, late = false): Promise<MaterialArray> => {
-    if (late) for (const id of ids) await set(id, full, true);
-    const all = await Promise.all(ids.map((id) => set(id, full, late)));
+  /** full: the tier's own files; else the small first ones (tools/load/first.ts) where they exist */
+  const array = async (ids: string[], full = true): Promise<MaterialArray> => {
+    const all = await Promise.all(ids.map((id) => set(id, full)));
     const out: MaterialArray = {
       albedo: dropMipsAfterUpload(assembleArray(all.map((s) => s.albedo))), normal: dropMipsAfterUpload(assembleArray(all.map((s) => s.normal))),
       orm: dropMipsAfterUpload(assembleArray(all.map((s) => s.orm))), ids, tiles: all.map((s) => s.tile), means: all.map((s) => s.mean),
@@ -103,7 +120,14 @@ function create(renderer: THREE.Renderer, quality: QualityName) {
     if (!keepCpu()) for (const s of all) for (const t of [s.albedo, s.normal, s.orm]) { (t as THREE.CompressedTexture).mipmaps = [] as never; t.dispose(); }
     return out;
   };
-  return { index, set, array, quality };
+  /** a set's full maps behind everything else, not kept (the caller takes their mips) */
+  const fresh = async (id: string): Promise<MaterialSet> => {
+    const info = (await index()).get(id); if (!info) throw new Error(`material set ${id} is not in ${base}/index.json`);
+    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality, upload: false, full: true, late: true })));
+    return { albedo, normal, orm, tile: info.tile, mean: info.mean ?? [0.5, 0.5, 0.5] };
+  };
+  const upload = (t: THREE.Texture) => (renderer as unknown as { initTexture(t: THREE.Texture): void }).initTexture(t);
+  return { index, set, array, fresh, upload, quality };
 }
 
 /** 1×1×n placeholder array: lets a material compile before the real array arrives. */
@@ -148,10 +172,19 @@ export function pbrArrayLayer(ids: string[]) {
       const use = (a: MaterialArray) => { for (const m of made) m.node.value = a[m.map]; lowLevel.value = Math.max(0, a.levels - 5); };
       const a = await lib.array(ids, false);
       use(a);
-      // the full arrays later, in place of the first ones (fineTextures.ts); same format and layers, only more mips
-      if (lib.quality !== 'low') queueFine({ url: `materials/${ids.join('+')}`, order: -1, load: async () => {
-        const b = await lib.array(ids, true, true);
-        return () => { if (b.levels <= a.levels) { for (const t of [b.albedo, b.normal, b.orm]) t.dispose(); return; } use(b); for (const t of [a.albedo, a.normal, a.orm]) t.dispose(); };
+      // the full arrays later, beside the first ones, a layer's one map a frame; shown once complete (fineTextures.ts). Same
+      // format and layer count, so no material or pipeline changes
+      if (lib.quality !== 'low') queueFine({ url: `materials/${ids.join('+')}`, load: async () => {
+        const all: MaterialSet[] = []; for (const id of ids) all.push(await lib.fresh(id));
+        const maps: Map3[] = ['albedo', 'normal', 'orm'], b = {} as Record<Map3, THREE.CompressedArrayTexture>;
+        const steps = maps.flatMap((m) => ids.map((_, k) => () => {
+          const grow = b[m] ??= emptyArray(all.map((s) => s[m])); if (!k) grow.name = `matlib:${m}[${n}]`;
+          putLayer(grow, all[k][m], k); lib.upload(grow);
+        }));
+        return [...steps, () => {
+          use({ ...a, ...b, levels: b.albedo.mipmaps.length });
+          for (const m of maps) { b[m].mipmaps = [] as never; a[m].dispose(); }
+        }];
       } });
       a.tiles.forEach((t, i) => { tiles[i].value = t; });
       a.means.forEach((m, i) => means[i].value.set(m[0], m[1], m[2]));
