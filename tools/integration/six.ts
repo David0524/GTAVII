@@ -35,6 +35,7 @@ export const SPOTS: Record<string, { at: V3; to: V3; room?: string; cam?: number
   corwin: { at: [0, 0, 0], to: [0, 0, 1], cam: [-280.24, 2.47, -676.59, 4, -5] },
   loft: { at: [0, 0, 0], to: [0, 0, 1], cam: [-764.58, 30.97, -1138.71, 180, -8] },
   arden: { at: [0, 0, 0], to: [0, 0, 1], cam: [-913.34, 0.2, -1293.78, 120, -6] },
+  south: { at: [-58.5, 1.65, -20.6], to: [-63, 0.8, -23] }, // look critic's taxi_shade: the south sidewalk of W 23rd, in the shade of its own row at 13:00
   // rooms (look critic's cameras): heights are above the street door's floor. Not first in a list: the page opens outdoors
   diner: { at: [-35, 1.65, 0.4], to: [-46, 1.1, 0.9], room: 'diner' },
   bar: { at: [-68.4, 1.65, -48.5], to: [-66.6, 1.1, -60], room: 'bar' },
@@ -115,7 +116,7 @@ try {
         const y0 = await page.evaluate(async ([kind, x, z]) => { const T = (window as any).__T74; let best = 1e9, id = '', y = NaN; for (const e of T.interiors.allUnits()) { const u = e.u ?? e, d = Math.hypot(u.ox + u.ux * u.door.t - x, u.oz + u.uz * u.door.t - z); if (u.kind === kind && d < best) { best = d; id = u.id; y = u.y; } } await Promise.race([T.interiors.ensure(id), new Promise((r) => setTimeout(r, 60000))]); return y; }, [S.room, S.at[0], S.at[2]] as [string, number, number]);
         ps[1] = +(y0 + S.at[1]).toFixed(2); ps[4] = +(Math.atan2(S.to[1] - S.at[1], Math.hypot(S.to[0] - S.at[0], S.to[2] - S.at[2])) * 180 / Math.PI).toFixed(1);
       }
-      if (S.cam) { ps.splice(0, 5, ...S.cam); await page.evaluate(([x, y, z, yaw]) => { const T = (window as any).__T74; T.player.teleport(x, y - 1.6, z, yaw * Math.PI / 180); }, S.cam); }
+      if (S.cam) { ps.splice(0, 5, ...S.cam); await page.evaluate(([x, y, z, yaw]) => { const T = (window as any).__T74; T.player.teleport(x, y - 1.6, z, yaw * Math.PI / 180); T.scene.traverse((o: any) => { if (/^character:char\.teddy_arce/.test(o.name)) o.traverse((m: any) => m.layers.disableAll()); }); }, S.cam); } // (the lead stands where the camera is: without his body, or it looks out of his head)
       await page.evaluate((p) => (window as any).__T74.setCamera(...p), ps);
       if (S.cam) await frames(120); // the room streams in
       // small picture while the sky eases over, streaming catches up and shadows refresh
