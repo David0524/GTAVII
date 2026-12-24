@@ -809,13 +809,782 @@
    "lodOf": "lead_delphine"
   },
   {
+   "id": "lead_teddy_ict_a",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1088888,
+   "tag": null,
+   "skinRGB": [
+    185,
+    138,
+    103
+   ],
+   "lead": "lead_teddy_ict_a",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_nick_ict_a",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1082282,
+   "tag": null,
+   "skinRGB": [
+    200,
+    161,
+    126
+   ],
+   "lead": "lead_nick_ict_a",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_teddy_ict_b",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1046106,
+   "tag": null,
+   "skinRGB": [
+    185,
+    138,
+    103
+   ],
+   "lead": "lead_teddy_ict_b",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_nick_ict_b",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1039024,
+   "tag": null,
+   "skinRGB": [
+    200,
+    161,
+    126
+   ],
+   "lead": "lead_nick_ict_b",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_marjorie_kell",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1301324,
+   "tag": null,
+   "skinRGB": [
+    233,
+    205,
+    185
+   ],
+   "lead": "lead_cast_marjorie_kell",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_odessa_pruitt",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1407336,
+   "tag": null,
+   "skinRGB": [
+    78,
+    48,
+    34
+   ],
+   "lead": "lead_cast_odessa_pruitt",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_albertine_cho",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1310902,
+   "tag": null,
+   "skinRGB": [
+    216,
+    179,
+    140
+   ],
+   "lead": "lead_cast_albertine_cho",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_mei_lin_chow",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1239264,
+   "tag": null,
+   "skinRGB": [
+    225,
+    191,
+    152
+   ],
+   "lead": "lead_cast_mei_lin_chow",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_mi_sook_baek",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1201464,
+   "tag": null,
+   "skinRGB": [
+    217,
+    181,
+    145
+   ],
+   "lead": "lead_cast_mi_sook_baek",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_carl_mayhew",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1386646,
+   "tag": null,
+   "skinRGB": [
+    226,
+    181,
+    154
+   ],
+   "lead": "lead_cast_carl_mayhew",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_howard_lisle",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1237726,
+   "tag": null,
+   "skinRGB": [
+    232,
+    205,
+    181
+   ],
+   "lead": "lead_cast_howard_lisle",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_ruth_calloway",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1137270,
+   "tag": null,
+   "skinRGB": [
+    141,
+    90,
+    59
+   ],
+   "lead": "lead_cast_ruth_calloway",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_augie_lomax",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1102702,
+   "tag": null,
+   "skinRGB": [
+    216,
+    181,
+    150
+   ],
+   "lead": "lead_cast_augie_lomax",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_eleni_varelas",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1198718,
+   "tag": null,
+   "skinRGB": [
+    210,
+    177,
+    144
+   ],
+   "lead": "lead_cast_eleni_varelas",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_jung_ho_baek",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1221342,
+   "tag": null,
+   "skinRGB": [
+    216,
+    180,
+    142
+   ],
+   "lead": "lead_cast_jung_ho_baek",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_walter_hollis",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1302204,
+   "tag": null,
+   "skinRGB": [
+    94,
+    64,
+    47
+   ],
+   "lead": "lead_cast_walter_hollis",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_bernard_ostrow",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1431078,
+   "tag": null,
+   "skinRGB": [
+    235,
+    205,
+    184
+   ],
+   "lead": "lead_cast_bernard_ostrow",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_gus_wilkie",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1344594,
+   "tag": null,
+   "skinRGB": [
+    221,
+    179,
+    151
+   ],
+   "lead": "lead_cast_gus_wilkie",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_pat_kearney",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1141296,
+   "tag": null,
+   "skinRGB": [
+    227,
+    180,
+    154
+   ],
+   "lead": "lead_cast_pat_kearney",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_jimmy_brannock",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1059810,
+   "tag": null,
+   "skinRGB": [
+    226,
+    177,
+    147
+   ],
+   "lead": "lead_cast_jimmy_brannock",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_sam_feld",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1317758,
+   "tag": null,
+   "skinRGB": [
+    226,
+    196,
+    170
+   ],
+   "lead": "lead_cast_sam_feld",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_lonnie_gage",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1042998,
+   "tag": null,
+   "skinRGB": [
+    230,
+    201,
+    179
+   ],
+   "lead": "lead_cast_lonnie_gage",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_rita_haines",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1090128,
+   "tag": null,
+   "skinRGB": [
+    98,
+    65,
+    49
+   ],
+   "lead": "lead_cast_rita_haines",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_claudette_bijou",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1047408,
+   "tag": null,
+   "skinRGB": [
+    78,
+    51,
+    39
+   ],
+   "lead": "lead_cast_claudette_bijou",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_nora_finch",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1155036,
+   "tag": null,
+   "skinRGB": [
+    237,
+    207,
+    184
+   ],
+   "lead": "lead_cast_nora_finch",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_ricky_vail",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 967088,
+   "tag": null,
+   "skinRGB": [
+    232,
+    205,
+    184
+   ],
+   "lead": "lead_cast_ricky_vail",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_gordon_whitlock",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 993516,
+   "tag": null,
+   "skinRGB": [
+    227,
+    188,
+    158
+   ],
+   "lead": "lead_cast_gordon_whitlock",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_harold_cho",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1048602,
+   "tag": null,
+   "skinRGB": [
+    210,
+    172,
+    134
+   ],
+   "lead": "lead_cast_harold_cho",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_pier17_detective",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1046630,
+   "tag": null,
+   "skinRGB": [
+    224,
+    191,
+    164
+   ],
+   "lead": "lead_cast_pier17_detective",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_lou_ferraro",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1374476,
+   "tag": null,
+   "skinRGB": [
+    216,
+    188,
+    158
+   ],
+   "lead": "lead_cast_lou_ferraro",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_myrna_pelletier",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1253500,
+   "tag": null,
+   "skinRGB": [
+    239,
+    211,
+    190
+   ],
+   "lead": "lead_cast_myrna_pelletier",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_marty_fence",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1083230,
+   "tag": null,
+   "skinRGB": [
+    221,
+    187,
+    154
+   ],
+   "lead": "lead_cast_marty_fence",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_janos_tibor",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1367748,
+   "tag": null,
+   "skinRGB": [
+    226,
+    184,
+    154
+   ],
+   "lead": "lead_cast_janos_tibor",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_augustus_kitt",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1385134,
+   "tag": null,
+   "skinRGB": [
+    224,
+    181,
+    150
+   ],
+   "lead": "lead_cast_augustus_kitt",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_ezekiel_barber",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1406252,
+   "tag": null,
+   "skinRGB": [
+    82,
+    56,
+    41
+   ],
+   "lead": "lead_cast_ezekiel_barber",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_otto_krause",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1400176,
+   "tag": null,
+   "skinRGB": [
+    234,
+    198,
+    174
+   ],
+   "lead": "lead_cast_otto_krause",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_ignatz_hallisey",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1291632,
+   "tag": null,
+   "skinRGB": [
+    230,
+    191,
+    163
+   ],
+   "lead": "lead_cast_ignatz_hallisey",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_cast_walter_feeney",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 1045670,
+   "tag": null,
+   "skinRGB": [
+    235,
+    205,
+    182
+   ],
+   "lead": "lead_cast_walter_feeney",
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "lead_delphine",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 884122,
+   "tag": null,
+   "skinRGB": [
+    90,
+    56,
+    37
+   ],
+   "lead": "lead_delphine",
+   "ownHair": true,
+   "ktx2": [
+    "c",
+    "o"
+   ],
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
+  },
+  {
+   "id": "ict__topo",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 733854,
+   "tag": null,
+   "skinRGB": [
+    138,
+    96,
+    72
+   ],
+   "lead": null,
+   "ownHair": true
+  },
+  {
    "id": "ict_m_afr_20s",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 163362,
+   "bytes": 158376,
    "tag": {
     "sex": 1,
     "age": [
-     18,
+     25,
      32
     ],
     "anc": [
@@ -836,7 +1605,7 @@
   {
    "id": "ict_m_afr_30s",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 160290,
+   "bytes": 156490,
    "tag": {
     "sex": 1,
     "age": [
@@ -861,7 +1630,7 @@
   {
    "id": "ict_m_afr_50s",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 162364,
+   "bytes": 159270,
    "tag": {
     "sex": 1,
     "age": [
@@ -886,7 +1655,7 @@
   {
    "id": "ict_m_afr_65",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 160320,
+   "bytes": 157178,
    "tag": {
     "sex": 1,
     "age": [
@@ -911,11 +1680,11 @@
   {
    "id": "ict_f_afr_20s",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 164992,
+   "bytes": 159730,
    "tag": {
     "sex": 0,
     "age": [
-     18,
+     25,
      32
     ],
     "anc": [
@@ -936,7 +1705,7 @@
   {
    "id": "ict_f_afr_35",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 161412,
+   "bytes": 156922,
    "tag": {
     "sex": 0,
     "age": [
@@ -961,7 +1730,7 @@
   {
    "id": "ict_f_afr_55",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 166576,
+   "bytes": 161534,
    "tag": {
     "sex": 0,
     "age": [
@@ -986,7 +1755,7 @@
   {
    "id": "ict_m_cau_60",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 169034,
+   "bytes": 165680,
    "tag": {
     "sex": 1,
     "age": [
@@ -1011,7 +1780,7 @@
   {
    "id": "ict_m_cau_45",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 168846,
+   "bytes": 166344,
    "tag": {
     "sex": 1,
     "age": [
@@ -1036,7 +1805,7 @@
   {
    "id": "ict_m_lat_50",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 166962,
+   "bytes": 163850,
    "tag": {
     "sex": 1,
     "age": [
@@ -1059,760 +1828,129 @@
    "ownHair": true
   },
   {
-   "id": "lead_teddy_ict_a",
+   "id": "ict_f_afr_48",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1043346,
-   "tag": null,
+   "bytes": 162608,
+   "tag": {
+    "sex": 0,
+    "age": [
+     39,
+     57
+    ],
+    "anc": [
+     1,
+     0,
+     0
+    ],
+    "hair": "curly"
+   },
    "skinRGB": [
-    185,
-    138,
-    103
+    74,
+    46,
+    31
    ],
-   "lead": "lead_teddy_ict_a",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
+   "lead": null,
+   "ownHair": true
   },
   {
-   "id": "lead_nick_ict_a",
+   "id": "ict_f_cau_45",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1059402,
-   "tag": null,
-   "skinRGB": [
-    200,
-    161,
-    126
-   ],
-   "lead": "lead_nick_ict_a",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_teddy_ict_b",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1016686,
-   "tag": null,
-   "skinRGB": [
-    185,
-    138,
-    103
-   ],
-   "lead": "lead_teddy_ict_b",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_nick_ict_b",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1003654,
-   "tag": null,
-   "skinRGB": [
-    200,
-    161,
-    126
-   ],
-   "lead": "lead_nick_ict_b",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_marjorie_kell",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1257218,
-   "tag": null,
-   "skinRGB": [
-    233,
-    205,
-    185
-   ],
-   "lead": "lead_cast_marjorie_kell",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_odessa_pruitt",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1364672,
-   "tag": null,
-   "skinRGB": [
-    78,
-    48,
-    34
-   ],
-   "lead": "lead_cast_odessa_pruitt",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_albertine_cho",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1282874,
-   "tag": null,
-   "skinRGB": [
-    216,
-    179,
-    140
-   ],
-   "lead": "lead_cast_albertine_cho",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_mei_lin_chow",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1298576,
-   "tag": null,
-   "skinRGB": [
-    225,
-    191,
-    152
-   ],
-   "lead": "lead_cast_mei_lin_chow",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_mi_sook_baek",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1287928,
-   "tag": null,
+   "bytes": 183020,
+   "tag": {
+    "sex": 0,
+    "age": [
+     36,
+     54
+    ],
+    "anc": [
+     0,
+     0,
+     1
+    ],
+    "hair": "curly"
+   },
    "skinRGB": [
     217,
-    181,
-    145
-   ],
-   "lead": "lead_cast_mi_sook_baek",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_carl_mayhew",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1349092,
-   "tag": null,
-   "skinRGB": [
-    226,
-    181,
-    154
-   ],
-   "lead": "lead_cast_carl_mayhew",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_howard_lisle",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1203478,
-   "tag": null,
-   "skinRGB": [
-    232,
-    205,
-    181
-   ],
-   "lead": "lead_cast_howard_lisle",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_ruth_calloway",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1113182,
-   "tag": null,
-   "skinRGB": [
-    141,
-    90,
-    59
-   ],
-   "lead": "lead_cast_ruth_calloway",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_augie_lomax",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1062078,
-   "tag": null,
-   "skinRGB": [
-    216,
-    181,
-    150
-   ],
-   "lead": "lead_cast_augie_lomax",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_eleni_varelas",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1190416,
-   "tag": null,
-   "skinRGB": [
-    210,
-    177,
+    174,
     144
    ],
-   "lead": "lead_cast_eleni_varelas",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
+   "lead": null,
+   "ownHair": true
   },
   {
-   "id": "lead_cast_jung_ho_baek",
+   "id": "ict_f_cau_56",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1193800,
-   "tag": null,
+   "bytes": 177868,
+   "tag": {
+    "sex": 0,
+    "age": [
+     47,
+     65
+    ],
+    "anc": [
+     0,
+     0,
+     1
+    ],
+    "hair": "long"
+   },
    "skinRGB": [
-    216,
+    230,
+    200,
+    178
+   ],
+   "lead": null,
+   "ownHair": true
+  },
+  {
+   "id": "ict_f_asn_44",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 184314,
+   "tag": {
+    "sex": 0,
+    "age": [
+     35,
+     53
+    ],
+    "anc": [
+     0,
+     1,
+     0
+    ],
+    "hair": "tied"
+   },
+   "skinRGB": [
+    224,
+    192,
+    156
+   ],
+   "lead": null,
+   "ownHair": true
+  },
+  {
+   "id": "ict_f_asn_55",
+   "source": "ICT-FaceKit Light, synthesised identity",
+   "bytes": 180118,
+   "tag": {
+    "sex": 0,
+    "age": [
+     46,
+     64
+    ],
+    "anc": [
+     0,
+     1,
+     0
+    ],
+    "hair": "short"
+   },
+   "skinRGB": [
+    217,
     180,
     142
    ],
-   "lead": "lead_cast_jung_ho_baek",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_walter_hollis",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1265420,
-   "tag": null,
-   "skinRGB": [
-    94,
-    64,
-    47
-   ],
-   "lead": "lead_cast_walter_hollis",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_bernard_ostrow",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1388526,
-   "tag": null,
-   "skinRGB": [
-    235,
-    205,
-    184
-   ],
-   "lead": "lead_cast_bernard_ostrow",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_gus_wilkie",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1311458,
-   "tag": null,
-   "skinRGB": [
-    221,
-    179,
-    151
-   ],
-   "lead": "lead_cast_gus_wilkie",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_pat_kearney",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1097188,
-   "tag": null,
-   "skinRGB": [
-    227,
-    180,
-    154
-   ],
-   "lead": "lead_cast_pat_kearney",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_jimmy_brannock",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1024054,
-   "tag": null,
-   "skinRGB": [
-    226,
-    177,
-    147
-   ],
-   "lead": "lead_cast_jimmy_brannock",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_sam_feld",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1275608,
-   "tag": null,
-   "skinRGB": [
-    226,
-    196,
-    170
-   ],
-   "lead": "lead_cast_sam_feld",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_lonnie_gage",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1010670,
-   "tag": null,
-   "skinRGB": [
-    230,
-    201,
-    179
-   ],
-   "lead": "lead_cast_lonnie_gage",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_rita_haines",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1053224,
-   "tag": null,
-   "skinRGB": [
-    98,
-    65,
-    49
-   ],
-   "lead": "lead_cast_rita_haines",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_claudette_bijou",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1023354,
-   "tag": null,
-   "skinRGB": [
-    78,
-    51,
-    39
-   ],
-   "lead": "lead_cast_claudette_bijou",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_nora_finch",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 983200,
-   "tag": null,
-   "skinRGB": [
-    237,
-    207,
-    184
-   ],
-   "lead": "lead_cast_nora_finch",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_ricky_vail",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 943868,
-   "tag": null,
-   "skinRGB": [
-    232,
-    205,
-    184
-   ],
-   "lead": "lead_cast_ricky_vail",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_gordon_whitlock",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 984022,
-   "tag": null,
-   "skinRGB": [
-    227,
-    188,
-    158
-   ],
-   "lead": "lead_cast_gordon_whitlock",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_harold_cho",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1014096,
-   "tag": null,
-   "skinRGB": [
-    210,
-    172,
-    134
-   ],
-   "lead": "lead_cast_harold_cho",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_pier17_detective",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1016620,
-   "tag": null,
-   "skinRGB": [
-    224,
-    191,
-    164
-   ],
-   "lead": "lead_cast_pier17_detective",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_lou_ferraro",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1337176,
-   "tag": null,
-   "skinRGB": [
-    216,
-    188,
-    158
-   ],
-   "lead": "lead_cast_lou_ferraro",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_myrna_pelletier",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1223184,
-   "tag": null,
-   "skinRGB": [
-    239,
-    211,
-    190
-   ],
-   "lead": "lead_cast_myrna_pelletier",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_marty_fence",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1046568,
-   "tag": null,
-   "skinRGB": [
-    221,
-    187,
-    154
-   ],
-   "lead": "lead_cast_marty_fence",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_janos_tibor",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1321402,
-   "tag": null,
-   "skinRGB": [
-    226,
-    184,
-    154
-   ],
-   "lead": "lead_cast_janos_tibor",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_augustus_kitt",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1352190,
-   "tag": null,
-   "skinRGB": [
-    224,
-    181,
-    150
-   ],
-   "lead": "lead_cast_augustus_kitt",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_ezekiel_barber",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1366368,
-   "tag": null,
-   "skinRGB": [
-    82,
-    56,
-    41
-   ],
-   "lead": "lead_cast_ezekiel_barber",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_otto_krause",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1360256,
-   "tag": null,
-   "skinRGB": [
-    234,
-    198,
-    174
-   ],
-   "lead": "lead_cast_otto_krause",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_ignatz_hallisey",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1251224,
-   "tag": null,
-   "skinRGB": [
-    230,
-    191,
-    163
-   ],
-   "lead": "lead_cast_ignatz_hallisey",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_cast_walter_feeney",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1004510,
-   "tag": null,
-   "skinRGB": [
-    235,
-    205,
-    182
-   ],
-   "lead": "lead_cast_walter_feeney",
-   "ownHair": true,
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ]
-  },
-  {
-   "id": "lead_delphine",
-   "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 852414,
-   "tag": null,
-   "skinRGB": [
-    90,
-    56,
-    37
-   ],
-   "lead": "lead_delphine",
-   "ownHair": true,
-   "ktx2": [
-    "c",
-    "o"
-   ],
-   "tiers": [
-    "c",
-    "n",
-    "o"
-   ],
-   "cine": [
-    "c",
-    "n",
-    "o"
-   ]
+   "lead": null,
+   "ownHair": true
   }
  ]
 }
