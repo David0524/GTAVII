@@ -34,6 +34,7 @@ import type { AnimLibrary } from './anim/AnimLibrary';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import { FaceActor, type FaceInput } from './face/FaceActor';
+import { restOf } from './face/rest';
 import { FaceRig, loadFaceShapes, readyShapes } from './face/FaceRig';
 import { groomMesh, joinGrooms, readyGroom, type Groom } from './face/groom';
 import { cutFor, faceHairFor } from './face/cuts';
@@ -792,7 +793,7 @@ export class Character {
   /** speech, expression and blinks (docs/CUTSCENE_PERFORMANCE.md: ActorFrame.visemes, expr, blinks). The first call loads the face shapes;
    *  heads without them (Rocketbox, generated) ignore it. Cutscene bodies start by themselves, so nobody stares. ?noface */
   setFace(f: FaceInput) {
-    (this.faceActor ??= new FaceActor(this.desc.seed)).input = f;
+    (this.faceActor ??= new FaceActor(this.desc.seed, restOf(this.desc.hero))).input = f;
     const on = this.faceOn; if (!on || this.faceFor === on.mesh || !(on.head.meta as { packed?: boolean }).packed || NO_FACE) return;
     this.faceFor = on.mesh; this.faceRig = null;
     void loadFaceShapes(import.meta.env.BASE_URL + 'characters/rb/').then((S) => {
