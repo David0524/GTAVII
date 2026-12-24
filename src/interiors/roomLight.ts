@@ -79,7 +79,7 @@ export function applyRoomLight(b: BuiltInterior, buf: ArrayBuffer): boolean {
     const N = q.dims[0] * q.dims[1] * q.dims[2], data = new Float32Array(N * 4); for (let i = 0; i < N; i++, o += 5) decode(d, o, data, i * 4);
     b.cells[q.cell].irradiance = { origin: q.origin, cell: q.step, dims: q.dims, data };
   }
-  if (o + head.vols.reduce((s, q) => s + q.dims[0] * q.dims[1] * q.dims[2] * 6, 0) <= d.length) for (const q of head.vols) { const n6 = q.dims[0] * q.dims[1] * q.dims[2] * 6; b.cells[q.cell].irradiance!.dirs = new Int8Array(d.slice(o, o + n6).buffer); o += n6; }
+  if (o + head.vols.reduce((s, q) => s + q.dims[0] * q.dims[1] * q.dims[2] * 8, 0) <= d.length) for (const q of head.vols) { const n8 = q.dims[0] * q.dims[1] * q.dims[2] * 8; b.cells[q.cell].irradiance!.dirs = new Int8Array(d.slice(o, o + n8).buffer); o += n8; }
   head.cards.forEach(([shade, sky], i) => { const a = b.art[i]; if (a && !/litsign/.test(a.art ?? '')) { a.shade = Math.min(1.3, Math.max(0.03, shade)); a.sky = sky; } });
   b.lightmap = lm; return true;
 }

@@ -55,7 +55,7 @@ export interface CellOut {
    *  data is RGBA float, x fastest then y then z: lamp RGB (bounce fill included) + window light in A, linear, the
    *  same channels as MeshArrays.light. Spacing 0.25 m, doubled until a cell has at most 65,536 probes. */
   irradiance?: { origin: [number, number, number]; cell: number; dims: [number, number, number]; data: Float32Array;
-    /** traced rooms: where the light comes from at each probe, six values a probe: toward the lamps, then toward the windows, each -127..127 with the length = the share that has a direction (runtime/peopleLight.ts) */ dirs?: Int8Array };
+    /** traced rooms: where the light comes from at each probe, eight values a probe, -127..127: toward the lamps (3) and toward the windows (3), length = the share that has a direction; then for lamps and windows how much more of the soft light falls from above than rises from below (runtime/peopleLight.ts) */ dirs?: Int8Array };
   /** window sun patches (kit/sun.ts): floor decals drawn with the multiplicative sun material */
   sun?: MeshArrays;
   /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */

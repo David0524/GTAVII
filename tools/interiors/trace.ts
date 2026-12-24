@@ -57,7 +57,7 @@ export function makeTracer(S: Scene) {
 }
 
 /** One worker's share of a pass. sites: position + normal of every light sample (6 floats). prev/next: rgb + window per site. */
-export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: number, to: number, mode: 'direct' | 'bounce', rays: number, prev: Float32Array, out: Float32Array, seed: number, /** bounce: share of rays that met a surface from behind (the site is inside something) */ bad?: Float32Array, /** direct: sums of the light's directions by strength, six a site: lamps, windows */ dir?: Float32Array) {
+export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: number, to: number, mode: 'direct' | 'bounce', rays: number, prev: Float32Array, out: Float32Array, seed: number, /** bounce: share of rays that met a surface from behind (the site is inside something) */ bad?: Float32Array, /** direct: sums of the light's directions by strength, six a site: lamps, windows; bounce: two a probe, how much more comes from above than from below (brightness times the ray's height) */ dir?: Float32Array) {
   const { ray, hit } = makeTracer(S); let s = (seed * 7919 + 13) >>> 0; const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   const nL = S.lamps.length, near = 0.34;
   for (let li = from; li < to; li++) {
@@ -96,11 +96,11 @@ export function gather(S: Scene, sites: Float32Array, list: Int32Array, from: nu
         if (B < 0) { // on a chart: B = -1 - row stride, the texel comes from the corner coordinates in S.uvs
           const c = S.uvs, k = 6 * T, U = Math.round(c[k] * e + c[k + 2] * hit.u + c[k + 4] * hit.v), V = Math.round(c[k + 1] * e + c[k + 3] * hit.u + c[k + 5] * hit.v), j = (A + V * -(B + 1) + U) * 4; hr = prev[j]; hg = prev[j + 1]; hb = prev[j + 2]; hw = prev[j + 3];
         } else { const p = A * 4, q2 = B * 4, t2 = C * 4; hr = prev[p] * e + prev[q2] * hit.u + prev[t2] * hit.v; hg = prev[p + 1] * e + prev[q2 + 1] * hit.u + prev[t2 + 1] * hit.v; hb = prev[p + 2] * e + prev[q2 + 2] * hit.u + prev[t2 + 2] * hit.v; hw = prev[p + 3] * e + prev[q2 + 3] * hit.u + prev[t2 + 3] * hit.v; }
-        r += hr * a; g += hg * gg; b += hb * bb; w += hw * (0.3 * a + 0.59 * gg + 0.11 * bb);
+        r += hr * a; g += hg * gg; b += hb * bb; w += hw * (0.3 * a + 0.59 * gg + 0.11 * bb); if (probe && dir) { ay += dy * (0.3 * hr * a + 0.59 * hg * gg + 0.11 * hb * bb); wy += dy * hw * (0.3 * a + 0.59 * gg + 0.11 * bb); }
       }
-      if (bad) bad[i] = behind / (m * m); const k = 1 / (m * m); r *= k; g *= k; b *= k; w *= k;
+      if (bad) bad[i] = behind / (m * m); const k = 1 / (m * m); r *= k; g *= k; b *= k; w *= k; ay *= k; wy *= k;
     }
-    if (dir) { const q = 6 * i; dir[q] = ax; dir[q + 1] = ay; dir[q + 2] = az; dir[q + 3] = wx; dir[q + 4] = wy; dir[q + 5] = wz; }
+    if (dir && mode === 'bounce') { if (probe) { dir[2 * i] = ay; dir[2 * i + 1] = wy; } } else if (dir) { const q = 6 * i; dir[q] = ax; dir[q + 1] = ay; dir[q + 2] = az; dir[q + 3] = wx; dir[q + 4] = wy; dir[q + 5] = wz; }
     const q = i * 4; out[q] = r; out[q + 1] = g; out[q + 2] = b; out[q + 3] = w;
   }
 }
