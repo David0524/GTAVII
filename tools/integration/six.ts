@@ -105,11 +105,11 @@ try {
       const heapMB = Math.round((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576);
       const info = await page.evaluate(async () => {
         const T = (window as any).__T74, be = T.renderer.backend, oBegin = be.beginRender, oDraw = be.draw;
-        let passes = 0; const by: Record<string, [number, number]> = {};
+        let passes = 0; const by: Record<string, [number, number, number]> = {}; // draws, instances, triangles
         be.beginRender = function (c: unknown) { passes++; return oBegin.call(this, c); };
         be.draw = function (ro: any, i: unknown) {
           let o = ro.object, k = ''; for (let q = o; q && !k; q = q.parent) k = q.name; k ||= o.type;
-          const e = (by[k] ??= [0, 0]); e[0]++; e[1] += o.isInstancedMesh ? o.count : 1; return oDraw.call(this, ro, i);
+          const e = (by[k] ??= [0, 0, 0]), c = o.isInstancedMesh ? o.count : 1, g = o.geometry, all = g?.index?.count ?? g?.attributes?.position?.count ?? 0; e[0]++; e[1] += c; e[2] += (Math.min(all, g?.drawRange?.count ?? Infinity) / 3) * (ro.group ? ro.group.count / Math.max(1, all) : 1) * c; return oDraw.call(this, ro, i);
         };
         const until = (n: number) => new Promise<void>((r) => { const t = () => (T.drawnFrames >= n ? r() : requestAnimationFrame(t)); t(); });
         await until(T.drawnFrames + 1); passes = 0; for (const k of Object.keys(by)) delete by[k];
@@ -118,10 +118,12 @@ try {
         for (let k = 1; k <= n; k++) { await until(f0 + k); per.push([T.renderer.info.render.drawCalls, T.renderer.info.render.triangles]); }
         const med = (i: 0 | 1) => [...per].sort((x, y) => x[i] - y[i])[n >> 1][i], worst = (i: 0 | 1) => Math.max(...per.map((x) => x[i]));
         const drawn = T.drawnFrames - f0, ms = (performance.now() - t0) / drawn; be.beginRender = oBegin; be.draw = oDraw;
-        for (const e of Object.values(by)) { e[0] = +(e[0] / drawn).toFixed(1); e[1] = +(e[1] / drawn).toFixed(1); }
+        for (const e of Object.values(by)) { e[0] = +(e[0] / drawn).toFixed(1); e[1] = +(e[1] / drawn).toFixed(1); e[2] = Math.round(e[2] / drawn); }
         const c = T.camera?.position ?? { x: 0, z: 0 }, near = (l: any) => { let k = 0, all = 0; for (const e of l ?? []) { all++; if (Math.hypot(e.x - c.x, e.z - c.z) < 40) k++; } return [k, all]; };
+        // every texture a drawn material holds, by name, with its size: who added the new ones
+        const tex: Record<string, string> = {}; T.scene.traverse((o: any) => { for (const m of [o.material].flat()) if (m) for (const [k, v] of Object.entries(m) as [string, any][]) if (v?.isTexture) { const i = v.image; tex[v.uuid] = `${v.name || v.source?.data?.src?.split('/').pop() || k} ${i?.width ?? '?'}x${i?.height ?? '?'}${i?.depth > 1 ? 'x' + i.depth : ''} | ${o.name || m.name || o.type}`; } });
         const r = T.renderer.info;
-        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, gi: T.gi ? { mix: T.gi.mix, settled: T.gi.settled ?? null } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by };
+        return { clock: T.worldClock.minutes, sun: +(T.atmosphere?.state?.sunElevation ?? NaN).toFixed(1), weather: T.worldClock.weather, gi: T.gi ? { mix: T.gi.mix, settled: T.gi.settled ?? null } : null, sky: T.atmosphere?.hdri ? [T.atmosphere.hdri.curA, T.atmosphere.hdri.curB, +T.atmosphere.hdri.amount.value.toFixed(2)] : null, screen: T.screen, mode: T.mode, draws: med(0), tris: med(1), worstDraws: worst(0), worstTris: worst(1), passes: +(passes / drawn).toFixed(1), geometries: r.memory.geometries, textures: r.memory.textures, softwareFrameMs: Math.round(ms), simPeds40mAll: near(T.sim?.peds), simCars40mAll: near(T.sim?.vehicles), prof: T.prof?.text?.() ?? null, guard: { ...T.frameGuard }.total ?? T.frameGuard?.total ?? null, frameState: T.frameState, by, texList: Object.values(tex).sort() };
       });
       await page.setViewportSize({ width: W, height: H });
       await page.waitForFunction('__T74.renderer.domElement.width > 192');
