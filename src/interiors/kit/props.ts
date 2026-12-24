@@ -87,6 +87,7 @@ export function chromeChair(k: Kit, f: Frame, seat: Mat = M.vinylRed) {
 /** Diner/bar booth: two benches facing each other with a table, along local x width w (~1.2). Frame z points along the booth's length. */
 const WOOD_BOOTH = tint(M.woodDark, '#4a3020');
 export function booth(k: Kit, f: Frame, len: number, seat: Mat, table: Mat = M.formicaRed) {
+  if (!k.low && seat.pat === Pat.Vinyl) seat = { ...seat, p: 2 };
   const w = 1.15;
   for (const side of [-1, 1]) {
     const z0 = side < 0 ? 0 : len - 0.55, z1 = side < 0 ? 0.55 : len;

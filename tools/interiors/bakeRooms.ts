@@ -80,7 +80,8 @@ for (const w of W) void w.terminate(); { const d = direct.slice(); smooth(d, 1, 
 
 // window light is evened out the way an eye does it: beside a street door it is a hundred times stronger than across the room, more than a
 // picture holds. w' = (12 w)^0.65 / 5 (runtime/daylight.ts multiplies by 5): 0.01 becomes 0.05, 2 becomes 1.6. Screen spill uses the same channel and stays as it is
-if (!lamps.some((l) => l.screen)) for (let i = 0; i < N; i++) { const w = tot[4 * i + 3]; if (w <= 0) continue; const v = Math.pow(12 * w, 0.65) / 5, f = v / w; tot[4 * i + 3] = v; for (let a = 3; a < 6; a++) dir[6 * i + a] *= f; vert[2 * i + 1] *= f; }
+const EVEN = id === 'interior.feld_loft' ? 0.88 : 0.65;   // a deep loft lit from one side: the rows by the glass bright, the aisle dark (equal to the others at w = 0.25)
+if (!lamps.some((l) => l.screen)) for (let i = 0; i < N; i++) { const w = tot[4 * i + 3]; if (w <= 0) continue; const v = EVEN < 1 ? Math.pow(12 * w, EVEN) / 5 * Math.pow(3, 0.65 - EVEN) : w, f = v / w; tot[4 * i + 3] = v; for (let a = 3; a < 6; a++) dir[6 * i + a] *= f; vert[2 * i + 1] *= f; }
 
 // --- write
 { const i = A.indexOf('--raw'); if (i >= 0) { const f = new Float32Array(at.W * at.H * 3); at.charts.forEach((q, c) => { for (let y = -1; y < rimmed(q.th, true) - 1; y++) for (let x = -1; x < rimmed(q.tw, true) - 1; x++) { const k = (base[c] + Math.min(q.th - 1, Math.max(0, y)) * q.tw + Math.min(q.tw - 1, Math.max(0, x))) * 4; f.set([tot[k], tot[k + 1], tot[k + 2]], ((q.y + y) * at.W + q.x + x) * 3); } }); fs.writeFileSync(A[i + 1], f); let m = 0; for (const v of f) m = Math.max(m, v); say(`raw lamp layer ${at.W} x ${at.H}, brightest ${m.toFixed(2)}`); process.exit(0); } }
