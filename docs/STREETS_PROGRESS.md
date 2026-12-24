@@ -81,7 +81,7 @@ Open shade: the concrete is neutral (red/blue 1.05), the picture is not (0.75 on
 After 0ce405a1c, not in board 05: asphalt by age (old lanes 11 to 13%, wheel tracks to about 15%, newer 8 to 10%), a drift of litter in the gutters, shop goods on
 Broadway W 27th to W 32nd (`tools/streets/shopWork.ts`), 18 lamps on Madison Square's inner walks (`squareLamps.ts`; their places are our choice), pieces moved
 where sim saw people stuck. References: `docs/refs/streets.md`; most photos there have not been looked at yet.
-Not measured: GPU time, main-thread time, load time. The player and cars do not collide with trash or shop goods.
+Not measured: GPU time, main-thread time, load time. Shop goods stop people and cars; bags, cans and cartons at the curb do not.
 
 ## Tools
 
