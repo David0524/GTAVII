@@ -95,6 +95,86 @@ W 28th St
 fur_workers_lunch|Skinners' Lunch|lunch counter|7th-8th|SKINNERS' LUNCH · SOUP · KASHA|SKINNERS' LUNCH/SOUP · KASHA/EAT, THEN CUT|awning
 '''
 
+# Garment Center, W 35th to W 40th, 6th to 9th: same fields as SHOPS. Wall line 1 = name, 2 = trade, 3 = the painter's extra line
+GARMENT = '''
+7th Ave
+abelmar_dress|Abelmar Dress Co.|dresses|36th-37th|ABELMAR DRESS CO.|ABELMAR/DRESSES/SIZES 8 TO HOPEFUL|wall
+miss_priscilla|Miss Prudence Juniors|dresses|36th-37th|MISS PRUDENCE JUNIORS|MISS PRUDENCE/JUNIOR DRESSES/SHE'S FORTY-ONE|wall
+lustgarden_coats|Lustgarden Coats|coats|36th-37th|LUSTGARDEN COATS|LUSTGARDEN/COATS/MADE IN JULY. THINK ABOUT IT|wall
+three_cousins|Three Cousins Suits|suits|36th-37th|THREE COUSINS SUITS|THREE COUSINS/LADIES' SUITS/TWO ARE SPEAKING|wall
+regalette|Regalette Gowns|evening gowns|36th-37th|REGALETTE GOWNS|REGALETTE/EVENING GOWNS/WORN ONCE, PAID FOR TWICE|wall
+fishbein_mode|Fischbaum Modes|dresses|36th-37th|FISCHBAUM MODES|FISCHBAUM/HALF SIZES/THE OTHER HALF IS UPSTAIRS|wall
+carousel_casuals|Carousella Casuals|sportswear|36th-37th|CAROUSELLA CASUALS|CAROUSELLA/SPORTSWEAR/NO SPORT REQUIRED|wall
+wexelman|Wexelblum & Wexelblum|coats|36th-37th|WEXELBLUM & WEXELBLUM|WEXELBLUM/& WEXELBLUM/COATS · WANT THE OTHER ONE?|wall
+bridal_tower|Happily Ever Bridal|bridal gowns|36th-37th|HAPPILY EVER BRIDAL|HAPPILY EVER/BRIDAL GOWNS/ALTERATIONS. NO ANNULMENTS|wall
+sample_king|Model's Own Samples|sample dresses|36th-37th|MODEL'S OWN SAMPLES · 2ND FL.|MODEL'S OWN/SAMPLE DRESSES/ONE SIZE. HERS|wall
+gottesfeld_blouse|Gottesblum Blouse|blouses|37th-38th|GOTTESBLUM BLOUSE|GOTTESBLUM/BLOUSES/BOWS ARE BACK. WE NEVER LEFT|wall
+knockoff_house|Paris by Tuesday|dresses|37th-38th|PARIS BY TUESDAY|PARIS BY TUESDAY/DRESSES/WE SAW IT MONDAY|wall
+rosalba_knits|Rosalba Knitwear|knitwear|37th-38th|ROSALBA KNITWEAR|ROSALBA/KNITWEAR/PULL A THREAD, YOU BOUGHT IT|wall
+manny_moe_suits|Plotnitsky Suits|suits|37th-38th|PLOTNITSKY SUITS|PLOTNITSKY/SUITS & SEPARATES/SEPARATED SINCE 1958|wall
+duchess_robes|Duchess of Canarsie|robes|37th-38th|DUCHESS OF CANARSIE · ROBES|DUCHESS OF CANARSIE/ROBES · HOUSECOATS|wall
+sweetbriar|Sweet Spite Dresses|dresses|37th-38th|SWEET SPITE DRESSES|SWEET SPITE/PARTY DRESSES/HE SHOULD SEE YOU NOW|wall
+polyester_palace|Polyester Pavilion|double-knits|37th-38th|POLYESTER PAVILION|POLYESTER PAVILION/DOUBLE-KNITS/KEEP FROM OPEN FLAME|wall
+raincoat_co|Mackinlow Rainwear|raincoats|37th-38th|MACKINLOW RAINWEAR|MACKINLOW/RAINWEAR/SAMPLES NOT WATERPROOF|wall
+uptown_uplift|Grand Illusion Foundations|girdles|37th-38th|GRAND ILLUSION FOUNDATIONS|GRAND ILLUSION/GIRDLES · FOUNDATIONS/ENGINEERS ON STAFF|ghost
+buyers_office|Tri-State Buying Office|buyers' office|37th-38th|TRI-STATE BUYING OFFICE · 11TH FL.|TRI-STATE BUYERS/ALL LINES SEEN/NO FREE LUNCH AFTER ONE|wall
+W 35th St
+buttonhole_ben|Buttonhole Benny|buttonholes|7th-8th|BUTTONHOLE BENNY|BUTTONHOLE BENNY/BUTTONHOLES WHILE YOU WAIT/BUTTONS NEXT DOOR|wall
+next_door_buttons|Next Door Buttons|buttons|7th-8th|NEXT DOOR BUTTONS|NEXT DOOR/BUTTONS · BUCKLES/WHOLESALE ONLY|wall
+pressing_matter|Pressing Matters|pressing equipment|8th-9th|PRESSING MATTERS|PRESSING MATTERS/STEAM IRONS · BOILERS/STAND BACK|wall
+W 36th St
+zipperman|Zuckerbraun Zippers|zippers|7th-8th|ZUCKERBRAUN ZIPPERS|ZUCKERBRAUN/ZIPPERS/UPS AND DOWNS SINCE 1939|wall
+spool_house|Spoolman Thread|thread|7th-8th|SPOOLMAN THREAD|SPOOLMAN/THREAD/900 COLORS. 40 ARE BEIGE|wall
+belt_buckle|Belkowitz Belts|belts|6th-7th|BELKOWITZ BELTS|BELKOWITZ/BELTS · BUCKLES/ONE MORE HOLE, NO CHARGE|wall
+W 37th St
+lace_place|Valenciano Lace|lace|7th-8th|VALENCIANO LACE|VALENCIANO/LACE · VEILING/PRICED BY THE HOLE|wall
+pattern_makers|Tracewell Patterns|patterns|7th-8th|TRACEWELL PATTERNS · 4TH FL.|TRACEWELL/PATTERNS · GRADING/CUT ONCE. PRAY TWICE|wall
+machine_mart|Bobbin & Sons|sewing machines|8th-9th|BOBBIN & SONS · MACHINES|BOBBIN & SONS/SEWING MACHINES/REPAIRED BY EAR|wall
+W 38th St
+lining_man|Silver Lining Co.|linings|7th-8th|SILVER LINING CO.|SILVER LINING/LININGS · INTERFACING/EVERY COAT HAS ONE|wall
+wool_exchange|Baaker Woolens|woolens|7th-8th|BAAKER WOOLENS|BAAKER/WOOLENS/NO SHEEP WAS CONSULTED|wall
+sequin_mile|Dazzelman Sequins|sequins|6th-7th|DAZZELMAN SEQUINS|DAZZELMAN/SEQUINS · RHINESTONES/YOU'LL FIND THEM FOR YEARS|wall
+shoulder_pads|Broadshoulder Pads|shoulder pads|7th-8th|BROADSHOULDER PADS|BROADSHOULDER/PADS/THEY'LL BE BACK|ghost
+W 39th St
+remnant_ridge|Remnant Rabinoff|fabric|7th-8th|REMNANT RABINOFF · FABRIC|REMNANT RABINOFF/FABRIC BY THE YARD/ENOUGH FOR ONE SLEEVE|wall
+label_maker|Labelle Label Co.|labels|8th-9th|LABELLE LABELS · WOVEN|LABELLE/WOVEN LABELS/BE PARISIAN BY NOON|wall
+W 36th St
+steam_iron_lunch|The Hot Iron|luncheonette|7th-8th|THE HOT IRON · LUNCHEONETTE|HOT IRON/EGGS · FRANKS · COFFEE|awning
+pushboys_lunch|Pushboys' Lunch|luncheonette|8th-9th|PUSHBOYS' LUNCH · NO RACKS INSIDE|PUSHBOYS' LUNCH/SOUP 45¢|awning
+W 37th St
+pastrami_loft|Mendelbloom's Deli|deli|7th-8th|MENDELBLOOM'S DELI · PASTRAMI|MENDELBLOOM'S/PASTRAMI $1.60/LEAN COSTS EXTRA, SO DOES FAT|neon
+bobbin_coffee|The Dropped Stitch|coffee shop|6th-7th|THE DROPPED STITCH · COFFEE|DROPPED STITCH/COFFEE 20¢/SIT DOWN BEFORE YOU FALL DOWN|awning
+W 38th St
+models_salad|The Thin Model|coffee shop|6th-7th|THE THIN MODEL · SALADS|THE THIN MODEL/SALADS · BLACK COFFEE/PIE FOR EVERYONE ELSE|awning
+czars_dairy|Blintz Brothers|dairy restaurant|7th-8th|BLINTZ BROTHERS · DAIRY|BLINTZ BROTHERS/BLINTZES · SOUR CREAM/THE THIRD ONE IS A MISTAKE|awning
+W 39th St
+cutters_counter|Cutters' Counter|luncheonette|7th-8th|CUTTERS' COUNTER · 6 A.M.|CUTTERS' COUNTER/HAM & EGG 65¢/NINE FINGERS, TEN PERCENT OFF|awning
+W 40th St
+salesman_grill|The Expense Account|grill|7th-8th|THE EXPENSE ACCOUNT · GRILL|EXPENSE ACCOUNT/STEAKS · CHOPS/RECEIPTS WITH ANY NUMBER|neon
+W 35th St
+hernias_trucking|Lift & Lament Trucking|trucking|8th-9th|LIFT & LAMENT TRUCKING|LIFT & LAMENT/GARMENT TRUCKING/YOU POINT, WE GROAN|wall
+hangar_garage|Rack & Van Rentals|van rental|8th-9th|RACK & VAN · RENTALS|RACK & VAN/BY THE HOUR/BRING IT BACK WITH THE DOORS|wall
+W 36th St
+overnight_freight|Tomorrow Freight|freight|8th-9th|TOMORROW FREIGHT|TOMORROW FREIGHT/OVERNIGHT TO BOSTON/THE NAME IS THE PROMISE|wall
+W 38th St
+park_and_pray|Park & Pray Garage|garage|8th-9th|PARK & PRAY · $2 A DAY|PARK & PRAY/$2 ALL DAY/NOT RESPONSIBLE. NEVER WERE|wall
+W 39th St
+axle_brothers|Achselrod Truck Repair|truck repair|8th-9th|ACHSELROD TRUCK REPAIR|ACHSELROD/TRUCKS REPAIRED/IT WAS LIKE THAT|wall
+9th Ave
+prime_cut|Scaramella Prime Meats|butcher|37th-38th|SCARAMELLA PRIME MEATS|SCARAMELLA/VEAL · LAMB · TRIPE/POINT, DON'T TOUCH|awning
+fish_hook|Baccalaro Fish|fish|38th-39th|BACCALARO FISH|BACCALARO/FISH · CLAMS · EELS/IT WAS SWIMMING WHEN WE MET|awning
+produce_king|Tomato Tommasino|produce|38th-39th|TOMATO TOMMASINO · PRODUCE|TOMATO TOMMASINO/3 LBS. $1/SQUEEZE YOUR OWN HUSBAND|awning
+spice_house|Paprikas & Daughters|spices|39th-40th|PAPRIKAS & DAUGHTERS · SPICES|PAPRIKAS/& DAUGHTERS/SPICES · OLIVES · FETA|awning
+bread_street|Crostarella Bakery|bakery|38th-39th|CROSTARELLA BAKERY|CROSTARELLA/BREAD · RINGS · BISCOTTI/SOLD OUT BY TEN|awning
+longshore_bar|The Eighth Hour|bar|36th-37th|THE EIGHTH HOUR · BAR|EIGHTH HOUR/BAR · GRILL/OPENS AT EIGHT. A.M.|neon
+nuts_bolts|Nutzbaum Hardware|hardware|36th-37th|NUTZBAUM HARDWARE · KEYS|NUTZBAUM/KEYS · PAINT · ROPE/WE DON'T ASK ABOUT THE ROPE|awning
+wash_wring|Wash & Wring Laundry|laundry|35th-36th|WASH & WRING LAUNDRY|WASH & WRING/SHIRTS 30¢/WE RETURN MOST BUTTONS|awning
+cheese_cave|Provolini Cheese|cheese|39th-40th|PROVOLINI CHEESE|PROVOLINI/CHEESE · SALAMI/FOLLOW YOUR NOSE|awning
+live_poultry|Chickarelli Poultry|poultry|37th-38th|CHICKARELLI POULTRY|CHICKARELLI/POULTRY · EGGS/THEY KNEW NOTHING|awning
+pasta_shop|Zitella Macaroni|macaroni|39th-40th|ZITELLA MACARONI|ZITELLA/FRESH MACARONI/41 SHAPES. ONE TASTE|awning
+flophouse_shoes|Heel & Farewell|shoe repair|35th-36th|HEEL & FAREWELL · SHOE REPAIR|HEEL & FAREWELL/SHOES REPAIRED/30 DAYS, THEN THEY'RE MINE|awning
+'''
+
 # title | poster line | genre | theater
 FILMS = '''
 FIST OF THE PAPER TIGER|Fold him once and he folds you twice.|kung fu|velvet_moon
@@ -260,12 +340,12 @@ def rows(s, n):
     return out
 
 NOTE = 'Built by narrative/tools/build_sign_packs.py; edit there. Every name is invented. '
-shops, street = [], None
-for r in rows(SHOPS, 7):
+shops, garment = [], []
+for out, r in [(shops, r) for r in rows(SHOPS, 7)] + [(garment, r) for r in rows(GARMENT, 7)]:
     if isinstance(r, str): street = r; continue
     i, name, trade, block, front, wall, style = r
     # the painted name is the display name; keep them the same
-    shops.append(dict(id='shopsign.' + re.sub(r'[^a-z0-9]+', '_', name.lower()).strip('_'), name=name, trade=trade, street=street, block=block,
+    out.append(dict(id='shopsign.' + re.sub(r'[^a-z0-9]+', '_', name.lower()).strip('_'), name=name, trade=trade, street=street, block=block,
                       storefront=front, wallSign=wall.split('/'), style=style))
 OLD = {'velvet_moon', 'cormorant', 'gilded_lyre', 'pharaoh', 'comet'}
 theater = lambda t: None if t == 'spare' else ('biz.' if t in OLD else 'house.') + t
@@ -283,18 +363,19 @@ for i, room, kind, where, size, text, when, hand in rows(PAPERS, 8):
 
 OUT = {
  'signs_tenderloin.json': dict(_note=NOTE + 'W 27th to W 33rd. `storefront` goes over the window; `wallSign` is painted high on brick, first line largest. style: wall (fresh paint), ghost (faded, 1920s to 1940s), awning, neon. Exact building is the exteriors team\'s choice within `block` (avenues; streets for Broadway). Joke lines are small print.', shops=shops),
+ 'signs_garment.json': dict(_note=NOTE + 'W 35th to W 40th, 6th to 9th Aves. Same fields as signs_tenderloin.json. Upper-floor houses go on windows, door directories and walls. The wall sign\'s last line is the sign painter\'s joke; set it small.', shops=garment),
  'signs_deuce.json': dict(_note=NOTE + 'W 42nd St, 7th to 8th Aves. Films are for marquees and one-sheets; nothing explicit, posters show no nudity. The six existing titles (Hot Asphalt, The Brass Fist of Canal Street, Blood Moon Over Bayonne, Switchyard, Pier Seventeen, Night Rate) stay. `houses`: six more theaters. `marqueeMessages`: the player\'s choice at the end of side.marquee_letters (`choice` is the menu text; empty `rows` = a blank board). Never put PIER SEVENTEEN on the Velvet Moon before side_screening.', films=films, houses=houses, marquees=marq, marqueeMessages=messages, buildings=stores, storefronts=deuce),
  'room_papers.json': dict(_note=NOTE + 'Papers for the Corwin and the rooms of M1 to M6. Finished art in assets/prompts/sources/interiors.json keeps its own text; these add to it. `when`: mission window, or always. `hand`: who wrote it or how it is printed. Korean lines need a native reader before release. Prices are 1974 estimates.', papers=papers),
 }
 err = []
 def load(p): return json.load(open(os.path.join(ROOT, p)))
 known = {b['name'].lower() for b in load('content/businesses.json')['businesses']}
-names = [s['name'] for s in shops + deuce]
+names = [s['name'] for s in shops + garment + deuce]
 for n in names:
     if names.count(n) > 1 or n.lower() in known: err.append(f'name used twice: {n}')
-ids = [x['id'] for x in shops + deuce + films + papers]
+ids = [x['id'] for x in shops + garment + deuce + films + papers]
 err += [f'id used twice: {i}' for i in set(ids) if ids.count(i) > 1]
-for s in shops:
+for s in shops + garment:
     if len(s['storefront']) > 36: err.append(f"storefront long: {s['storefront']}")
     err += [f'wall line long: {l}' for l in s['wallSign'] if len(l) > 30]
     key = re.sub(r"[^A-Z]", '', s['name'].upper())[:5]
@@ -313,7 +394,7 @@ for p in papers:
     err += [f"paper line long: {l}" for l in p['text'] if len(l) > 44]
     err += [f'two lines run together: {l}' for l in p['text'] if re.search(r'\d/\d', l) and not re.search(r'1/5|6/26/74', l)]
 for e in err: print('  !', e)
-print(f'sign packs: {len(shops)} street names, {len(films)} films, {len(marq)} marquees, {len(houses)} new houses, {len(messages)} messages, {len(deuce)} Deuce storefronts, {len(papers)} papers; {len(err)} errors')
+print(f'sign packs: {len(shops)} street names, {len(garment)} Garment Center names, {len(films)} films, {len(marq)} marquees, {len(houses)} new houses, {len(messages)} messages, {len(deuce)} Deuce storefronts, {len(papers)} papers; {len(err)} errors')
 if '--check' not in sys.argv and not err:
     for f, d in OUT.items():
         with open(os.path.join(ROOT, 'content', f), 'w') as h: json.dump(d, h, ensure_ascii=False, indent=2); h.write('\n')
