@@ -1,6 +1,6 @@
 # M3 to M14, read as a player who knows nothing (24 Dec 2026)
 
-**What it rests on.** The bot has records for M3 (run 5), M13 (q13j) and M14 (q14j) only. For M4 to M12 this is a reading of the steps and the talks as written, in order, without looking at our own notes. **Written in since (24 Dec):** M12 o3b, one new line for Earl in M13 (which also says who pays), and a shorter tail in M5. The rest is unchanged in the content: the mission chats decide on timing, and most new lines would need a voice. New lines are at most 90 characters, objectives at most 40.
+**What it rests on.** The bot has records for M3 (run 5), M13 (q13j) and M14 (q14j) only. For M4 to M12 this is a reading of the steps and the talks as written, in order, without looking at our own notes. **Written in since (24 Dec):** M12 o3b, one new line for Earl in M13 (which also says who pays), a shorter tail in M5, Teddy's report on the vault in M14 o6, and mission play's five: M3 o6 (the fare talks), M5 o9, M6 o5 and o5b, M11 o1. The rest is unchanged in the content: the mission chats decide on timing, and most new lines would need a voice. New lines are at most 90 characters, objectives at most 40.
 
 Kinds: **why** = the player cannot tell why the lead does this. **talk** = two talks with nothing to do between. **end** = it stops without a word.
 

@@ -164,7 +164,8 @@ S("dlg.m06_the_tax", "M6 o5. 8th Ave & W 38th St. Brannock's car at the curb, Lo
   {"id": "l_pay", "speaker": D, "emotion": "cold", "text": "Here. Count it. I know you can count to fifty.", "goto": "l_end"},
   {"id": "l_read", "speaker": D, "emotion": "cold", "text": "Here. Your badge says Brannock and your ring says married. I read both, honey."},
   {"id": "l_read2", "speaker": BRA, "emotion": "amused", "text": "Read all you want, sweetheart. The precinct don't take book reports.", "goto": "l_end"},
-  {"id": "l_end", "speaker": LON, "emotion": "smooth", "text": "Everybody on this avenue works for somebody. You just don't know who."})
+  {"id": "l_end", "speaker": LON, "emotion": "smooth", "text": "Everybody on this avenue works for somebody. You just don't know who."},
+  {"id": "l_end2", "speaker": LON, "emotion": "cold", "text": "That was Jimmy's. The rest of the roll is mine. Get her bag, fellas."})
 S("dlg.m06_marcus_stairs", "M6 o7. The Arden's service corridor. Marcus opens a grey door.",
   (MAR, "formal", "Miss Moore. A minute. I want to show you something you won't need."),
   (MAR, "formal", "Service stairs. Basement to roof. Door on Thirty-Ninth. Door to Rita's bar."),
@@ -284,6 +285,11 @@ S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 
   (HOL, "cheerful", "Shipmate! Two of 'em! Like the old days in Marseille!"),
   (T, "breathless", "They said they were moving your furniture, Mr. Hollis."),
   (HOL, "cheerful", "My furniture is a chair and a radio. I'm keeping both."))
+S("dlg.m03_fare", "M3 o6. The last fare, in the back of Delroy's cab, going up Eighth. It plays while Teddy drives.",
+  ("npc.fare_runner", "friendly", "Nice cab. Yours?"),
+  (T, "dry", "A friend's. I'm keeping it warm for him."),
+  ("npc.fare_runner", "sly", "That his cash box up front? Smart. Right where he can see it."),
+  (T, "flat", "That's the idea."))
 S("dlg.m03_runner_caught", "M3 o6c. The fare who ran with Delroy's cash box, caught on W 41st St.",
   ("npc.fare_runner", "panicked", "Okay! Okay! It's all there! I got laid off Tuesday, man!"),
   (T, "tired", "So did half the city. Give me the box. Go home."),
@@ -317,6 +323,8 @@ S("dlg.m05_bernard", "M5 o0. Outside the Corwin, mid-morning. Bernard has a came
 S("dlg.m05_mayhew", "M5 o7b. Hotel Pennsylvania, through the lens. Teddy's inner voice.",
   (T, "inner", "Carl. Buying lunch for the man who bought my hotel."),
   (T, "inner", "He offered me the job the same night the notice went up. That's not luck. That's Carl."))
+S("dlg.m05_close", "M5 o9. Herald Square, the driver shaken off. Teddy's inner voice.",
+  (T, "inner", "The Dispatch gets Lisle. Carl's picture stays in my pocket. For now."))
 S("dlg.m08_tina", "M8 o0. Outside the Arden, night. Tina, the bruise showing under the streetlight.",
   (TIN, "low", "It wasn't the door, Del. I told Brannock fifty was too much. He disagreed."),
   (D, "cold", "Thank you, honey. That's all I needed to hear."),
