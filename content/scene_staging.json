@@ -2728,21 +2728,6 @@
       ]
     },
     {
-      "mission": "mission.side_tar_beach",
-      "objective": "o5",
-      "script": "dlg.side_tar_beach_2",
-      "place": "interior.arden_back_stairs",
-      "mode": "live",
-      "people": [
-        {
-          "who": "npc.hotel_bar_regular",
-          "slot": "back_stairs_a",
-          "pose": "stand",
-          "faces": "player"
-        }
-      ]
-    },
-    {
       "mission": "mission.side_platform_dip",
       "objective": "o4",
       "script": "dlg.side_platform_dip_1",

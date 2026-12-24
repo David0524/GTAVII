@@ -21,7 +21,7 @@ M = {   # main missions; M29's hand-over plays in whichever room the branch step
     "brownout": {"o2": "7th Ave & W 33rd St"}, "cold_storage": {"o2": "loc.varelas_loft"}, "labor_day": {"o1": "W 30th St & 7th Ave"},
     "margin_call": {"o4b": "loc.kallis_furs"}, "partners_meeting": {"o5b": "loc.steakhouse"}, "shoebox": {"o7": "interior.penn_ind_platform"},
 }
-S = {   # side pieces: the room behind the door, not the corner outside it
+S = {"tar_beach": {"o5": "W 35th St & 9th Ave"},    # side pieces: the room behind the door, not the corner outside it
     "brownout_relief": {"o1": H}, "bulldog_scoop": {"o1": "W 34th St & 7th Ave", "o2": "W 34th St & 7th Ave", "o6": "interior.ticker_bureau"},
     "buyers_banquet": dict.fromkeys(("o3", "o4", "o5"), "interior.pennsylvania_ballroom"), "caption": {"o4": "W 43rd St & 6th Ave"},
     "cardiac_fare": {"o4": "interior.pennington_er"}, "chop_list": dict.fromkeys(("o2", "o6"), "interior.dukes_garage"),

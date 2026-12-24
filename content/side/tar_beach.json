@@ -67,7 +67,7 @@
       "type": "dialogue",
       "text": "Return the radio",
       "script": "dlg.side_tar_beach_2",
-      "place": "interior.arden_back_stairs"
+      "place": "W 35th St & 9th Ave"
     }
   ],
   "fail": [],
