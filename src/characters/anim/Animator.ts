@@ -57,7 +57,7 @@ export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; lo
   duck_cart: { clip: 'duck_cart', layer: 'full', loop: true }, right_cart: { clip: 'right_cart', layer: 'full' }, shine_shoes: { clip: 'shine_shoes', layer: 'full', loop: true },
   deal_cards: { clip: 'deal_cards', layer: 'full', loop: true }, queue: { clip: 'queue_wait', layer: 'full', loop: true }, pay: { clip: 'pay', layer: 'upper' },
   watch: { clip: 'watch_lean', layer: 'full', loop: true }, eat_walk: { clip: 'eat_walk', layer: 'upper', loop: true }, sip_walk: { clip: 'sip_walk', layer: 'upper', loop: true },
-  fall_down: { clip: 'fall_down', layer: 'full' }, fall_run: { clip: 'fall_run', layer: 'full', then: 'down_prone' }, down_prone: { clip: 'down_prone', layer: 'full', loop: true }, get_up_prone: { clip: 'get_up_prone', layer: 'full' }, down: { clip: 'down_lie', layer: 'full', loop: true }, lie_bed: { clip: 'lie_bed', layer: 'full', loop: true }, get_up: { clip: 'get_up', layer: 'full' }, angry: { clip: 'argue', layer: 'upper', loop: true },
+  shove_run: { clip: 'shove_run', layer: 'full' }, fall_down: { clip: 'fall_down', layer: 'full' }, fall_run: { clip: 'fall_run', layer: 'full', then: 'down_prone' }, down_prone: { clip: 'down_prone', layer: 'full', loop: true }, get_up_prone: { clip: 'get_up_prone', layer: 'full' }, down: { clip: 'down_lie', layer: 'full', loop: true }, lie_bed: { clip: 'lie_bed', layer: 'full', loop: true }, get_up: { clip: 'get_up', layer: 'full' }, angry: { clip: 'argue', layer: 'upper', loop: true },
   ride: { clip: 'ride_sit', layer: 'full', loop: true },
   car_enter_l: { clip: 'car_enter_l', layer: 'full' }, car_exit_l: { clip: 'car_exit_l', layer: 'full' }, pulled_out: { clip: 'pulled_out', layer: 'full' },
   car_enter_r: { clip: 'car_enter_r', layer: 'full' }, car_exit_r: { clip: 'car_exit_r', layer: 'full' }, pulled_out_r: { clip: 'pulled_out_r', layer: 'full' },
@@ -425,8 +425,14 @@ export class Animator {
     const g = this.p.girth ?? 0;
     if (g) { rotLocal(out, JI.upperarm_l, 0, 0, g); rotLocal(out, JI.upperarm_r, 0, 0, -g); }
     if (!OLD_ARMS && this.restJoints) this.hangArms(out, moveW, crouch, g);
+    // a standing person's feet are under the hips: the body's rest pose spreads the legs, which left the ankles 33-36 cm apart. ?oldstance
+    if (STANCE && this.grounded && !crouch) {
+      let w = (1 - moveW) * (1 - Math.min(1, Math.abs(this.turnRate) / 1.5)); /* (turning on the spot he steps wider) */ for (const a of this.actions) if (a.layer === 'full') w *= 1 - Math.min(1, a.w); this.stanceW += (w - this.stanceW) * 0.25;
+      if (this.stanceW > 0.01) for (const s of [1, -1]) { const a = -s * STANCE * this.stanceW; rotLocal(out, s > 0 ? JI.thigh_l : JI.thigh_r, 0, 0, a); rotLocal(out, s > 0 ? JI.foot_l : JI.foot_r, 0, 0, -a); }
+    }
     if (!OLD_FLOOR && this.restJoints) this.keepOnFloor(out);
   }
+  private stanceW = 1;
 
   /**
    * Falling, lying and getting up: nothing goes through the ground. The clips are keyed on one body; on others a hand, a shin or a foot
@@ -620,6 +626,7 @@ const LIMBS: [number, number, number][][] = (['l', 'r'] as const).flatMap((s) =>
 ] as [number, number, number][][]);
 const QT = [0, 0, 0, 1], QP = [0, 0, 0, 1], QC = [0, 0, 0, 1], QR = [0, 0, 0, 1], VD = [0, 0, 0];
 /** sideways angles of free arms (radians, + away from the body) */
+const STANCE = typeof location !== 'undefined' && location.search.includes('oldstance') ? 0 : 0.062;
 const ARM_HANG = { upper: 0.115, fore: 0.03, lift: typeof location !== 'undefined' && location.search.includes('lift=') ? +new URLSearchParams(location.search).get('lift')! : -0.06 };
 const OLD_ARMS = typeof location !== 'undefined' && location.search.includes('oldarms');
 export function rotLocal(p: Pose, j: number, x: number, y: number, z: number) {
