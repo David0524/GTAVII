@@ -1,0 +1,21 @@
+# Request to engine: 42nd Street's shapes, one change
+
+Outlines and heights are in `north_massing.json`, in the form of `herald_massing.json`. Please change drawn shell (near and far), collision, roof
+surface, map outline and skyline in one step.
+
+| Place | Now | 1974 | How sure |
+|---|---|---|---|
+| Bus terminal, 3842 | One block from W 40th to W 42nd, built over W 41st St | The 1950 terminal ends at W 41st. W 41st is open. A low row of three on Eighth Ave, a parking lot behind it along 42nd | The cut is sourced: the 42nd St wing opened in 1979. **The row and the lot are assumed**; no photograph found |
+| Madison to Vanderbilt, 485 and 486 | One-storey shops | Towers of 23 and 14 storeys on Madison, 18 on Vanderbilt | Storeys sourced; metres mostly worked out from them |
+| The Velvet Moon, 3839 | 54.6 m | 26 m | Six storeys, sourced |
+| The Gilded Lyre, 795 | 32.7 m stand-in | 21.5 m | Assumed |
+| The Palisade, 813 | 50.2 m stand-in | 18 m | Assumed |
+
+**Mind these**
+- The Royal Cafeteria is a room inside 3842 today. Its door is at x -897.52, z -1502.03. After the cut it stands in the part `eighth_cafeteria`,
+  which needs a building id that interiors can move the room to.
+- Interiors' ordinary garage door on W 40th St (x -1039.64, z -1394.18) can stay: that side does not change. Interiors offered to remove it.
+- No mission or side job in `content/` was found that uses the 42nd St wing.
+- Please drop the placeholder marquee flag from the doors of 42nd St between Seventh and Eighth (buildings 84, 279, 280, 416, 782, 794, 796, 813,
+  1356, 2876, 3963). The houses bring their own marquees and the old bulb bands show through.
+- `tools/exteriors/north_massing.ts` makes the height changes and drops the flags in a built copy, for testing.

@@ -36,6 +36,9 @@ buildings that is about 91%. The rest stays engine's shell.
 | Velvet Moon, 3839 | 55 m | Its model, the Selwyn, had a six-storey front: about 26 m |
 | Vanderbilt to Madison, 485 and 486 | One-storey shops, 5 and 8 m | A 23-storey tower at Madison and an 18-storey building at Vanderbilt |
 
+**Assumed, not proven:** the corner of 42nd and Eighth. No 1974 photograph found; the Port Authority owned it from 1965 and one commentary calls the
+1975 site an empty lot. Built as a low row on Eighth Ave (it holds the Royal Cafeteria) with a parking lot behind, W 41st St open. Agreed with oversight.
+
 These are the three I have checked; more of the Deuce's south side is invented filler, and I will check each house before I build it. Engine gets
 one file with outlines and heights, in the second chat's format. I will not draw fronts that disagree with the collision.
 
