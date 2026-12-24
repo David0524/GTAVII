@@ -32,7 +32,7 @@ Houses 64, 1344, 2631, 2653 (Eighth Ave, south of the middle of W 40th): Garment
 | madison | 759d4f8f2 | yes, new format |
 | corwin | 63c6c54c4 | no; merged locally with the Tenderloin fronts |
 
-## The stack (in the build since 12-24, 18:14 UTC; 029681ec6: A BASE since 18:35 UTC, WebGPU High and Low passed)
+## The stack (in the build since 12-24, 18:14 UTC; 029681ec6: passed WebGPU High and Low, but A BASE ONLY WITH THE FIX for returning fronts, which comes with the next push)
 
 W 33rd and its lanes (streets f76f126ba), baked light 4ef575e6 + 759d4f8f2, room light 682f65fac, engine 9.4.2 (60d39b9a3), clear air, UI's opening layout (d993dd5f6, that file only).
 
@@ -51,11 +51,12 @@ loading's patch is in.
 | part | newest or named | what blocks it |
 |---|---|---|
 | UI: rest of the opening set, help cards, newspaper, credits | d993dd5f6 | after the stack; clashes in src/main.ts |
+| fix: fronts and curbs missing for up to 600 frames after leaving a street and returning (since KIT 1.2) | local 032b156a4 | in the next push; first-sight check running |
 | streets: ash cans, cartons, newsstand | 76bd4a608 | merged locally after hair + faces; High's cost not measured |
 | sim (traffic and people), with its lanes and bus stops | b2e3cbbe0 | after Herald, before characters; main thread to be timed on its own against 9.4 |
 | characters, then new walks (one step after sim) | characters-74, movement-74 e2de8f818 or later | one green sha with the neck fix 46b16141c; heavy walk switched off |
 | crowd release | not named | after the walks; the owner names a sha |
-| full clear air | not named | weather names a sha |
+| full weather branch: clear air, summer of 1974, storms, dusk | 8dea903c6 | its own step; Low timing first; four clashes and one line in main.ts for the missions' host |
 | near streets ready before the opening | loading 93721177d | engine and loading agree on one commit |
 | look critic's light patch | not named | the owner names a sha |
 | Tenderloin fronts + Corwin light | f22b843f1 + 63c6c54c4 | merged locally, in test |
