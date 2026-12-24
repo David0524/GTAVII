@@ -17,7 +17,7 @@
  *    places with notify from the place's content (silent by default) and mission = id.
  */
 import { linePlays, lineIf, meets, type Requires, type WalkState } from './dialogueWalk';
-import { peopleFor, speakersOf, type SceneStaging, type StagePerson } from './staging';
+import { LIT, peopleFor, speakersOf, type SceneStaging, type StagePerson } from './staging';
 import { judgeChase, planChase, refuge, type AgentSpec, type AgentState, type Chase } from './chase';
 import type { Places, PlaceRec } from './places';
 import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
@@ -201,7 +201,7 @@ export interface MissionHost {
   companion?(castId: string): () => void;
   /** giver standing at a place, talkable; returns a remover */
   /** `room`: he waits inside it. The return lets him go; its `at` says where he stands (null: not there yet) */
-  placeGiver?(castId: string, x: number, z: number, room?: string): (() => void) & { at?: () => { x: number; y: number; z: number } | null };
+  placeGiver?(castId: string, x: number, z: number, room?: string, /** his place in the scene he begins with */ as?: StagePerson): (() => void) & { at?: () => { x: number; y: number; z: number } | null };
   /** Someone to chase, tail, shake off or race (the sim's mission agents). One at a time; begin again replaces him. */
   agentBegin?(spec: AgentSpec): void;
   /** where he is and how it stands; 'failed': he could not be placed; null: on his way */
@@ -620,7 +620,7 @@ export class MissionRuntime {
         if (d < 150 && !giver && !taken && this.host.placeGiver && who) { 
           // two people with something to offer at one door stand side by side, not in each other
           let x = at.x, z = at.z; if (!room) while ([...this.givers.values()].some((g) => Math.hypot(g.x - x, g.z - z) < 2)) { x += 1.6; z += 1.6; }
-          const h = this.host.placeGiver(who, x, z, room); this.givers.set(m.id, { remove: h, x, z, who, at: h.at });
+          const h = this.host.placeGiver(who, x, z, room, this.giverPlace(m, who, room)); this.givers.set(m.id, { remove: h, x, z, who, at: h.at });
         }
         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
       } else if (m.start.type === 'phone') {
@@ -936,6 +936,11 @@ export class MissionRuntime {
     if (this.notYet(a, o, p, dt)) { a.t = 0; return true; }
     if (a.said) { a.said = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id, hint: o.hint, teach: o.teach }); }
     return false;
+  }
+  /** the place the giver has in the scene his job begins with: his seat in a room; on the street only a light to stand in (Earl at his stand was a voice out
+   *  of the dark), else he is where he always was */
+  private giverPlace(m: MissionDef, who: string, room?: string): StagePerson | undefined {
+    const o = m.objectives[0], q = o?.type === 'dialogue' ? this.host.staging?.(m.id, o.id)?.people?.find((x) => x.who === who) : undefined; return q && (room || LIT.test(q.spot ?? '')) ? q : undefined;
   }
   /** Whoever gives a job at a building's address but tells it in a room there waits in the room: Mr. Feld in his loft, not on the sidewalk below it. */
   private giverRoom(m: MissionDef): string | null {

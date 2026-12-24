@@ -161,3 +161,12 @@ test("'at his stand' is in the light of the nearest lamp, a step off its post; w
   const go = s.stage([{ who: 'char.e', spot: 'at his stand' }], { x: 8, z: 0 }, null); await tick(); const e = bodies.get('char.e')!.position; assert.ok(Math.hypot(e.x - 6.5, e.z - 12) < 3.6 && Math.hypot(e.x - 6.5, e.z - 12) > 0.5, `${e.x}, ${e.z}`);
   go(); s.stage([{ who: 'char.b', faces: 'away' }], { x: 8, z: 0 }, null); await tick(); const b = bodies.get('char.b')!.position, D = Math.hypot(b.x - e.x, b.z - e.z); assert.ok(D > 0.7 && D < 4.5, `${D} m`);
 });
+
+test('nobody of a room stands out on the pavement before its open door; who sits there already keeps his chair', async () => {
+  const at = new Map<string, THREE.Object3D>(), chairs: StageSlot[] = [{ role: 'resident_lobby', x: 3, y: 0, z: 3, yaw: 0, pose: 'sit', seat: 0.45 }, { role: 'resident_lobby', x: 4, y: 0, z: 3, yaw: 0, pose: 'sit', seat: 0.45 }];
+  const s = createCastStage({ ready: () => true, player: () => ({ x: 0, y: 0, z: -4 }), road: () => 0, ground: () => 0, slots: () => chairs, streetDoors: () => [{ x: 0, y: 0, z: 0.6 }], inside: () => true, indoors: (_x, _y, z) => z > 0, clear: () => true, bind: () => ({ down: false, release() {} }),
+    spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, ...turns(o), dispose() {}, act() {}, lookAt() {}, setSeat(m: THREE.Matrix4 | null) { if (m) o.position.setFromMatrixPosition(m); } } as StageBody; } });
+  s.stage([{ who: 'char.a' }, { who: 'char.b' }, { who: 'char.c' }], { x: 0, z: 0 }, 'interior.r'); s.stage([{ who: 'char.d', slot: 'resident_lobby', pose: 'sit' }], { x: 0, z: 0 }, 'interior.r'); s.stage([{ who: 'char.e', slot: 'resident_lobby', pose: 'sit' }], { x: 0, z: 0 }, 'interior.r');
+  for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); }
+  for (const w of ['char.a', 'char.b', 'char.c']) assert.ok(at.get(w)!.position.z > 0, `${w} at z ${at.get(w)!.position.z}`); assert.notEqual(at.get('char.d')!.position.x, at.get('char.e')!.position.x, 'one chair each');
+});

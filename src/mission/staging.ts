@@ -30,3 +30,6 @@ export function halfCircle(at: { x: number; z: number }, from: { x: number; z: n
   const base = Math.atan2(at.x - from.x, at.z - from.z);
   return Array.from({ length: n }, (_, i) => { const a = base + (n === 1 ? 0 : (i / (n - 1) - 0.5) * Math.PI * 0.8); return { x: at.x + Math.sin(a) * r, z: at.z + Math.cos(a) * r }; });
 }
+
+/** a `spot` that is in a street lamp's light */
+export const LIT = /\bhis stand\b|\b(street)?(lamp|light)\b/i;
