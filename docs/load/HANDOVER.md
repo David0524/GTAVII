@@ -14,14 +14,18 @@ the menu, the nearest first and roofs last: the total stays about the same.
    connection; at most one upload step a frame and none in a frame that builds shaders (after 600 such frames in a row one goes anyway).
 4. *render/bandUpload.ts* (new): a step is at most 1.5 MB. A hidden texture is filled, then changes places with the visible one. This reaches into three's
    backend records (`backend.get(texture)`), so **look here first when three is updated**; `canBand` falls back to whole uploads.
-5. *interiors/runtime/surface\*.ts, roomTextures.ts, render/bcEncode.ts*: rooms start from 256 maps, the full ones follow; packing moved to workers. On Low,
-   Medium and High the arrays are compressed on the player's machine where the card can (BC7, BC5): 84 MB on the card instead of 224. Ultra keeps the plain
-   arrays until its marble, brass and chrome have been compared. `material.ts`: three reads and an import.
+5. *interiors/runtime/surface\*.ts, roomTextures.ts, render/bcEncode.ts*: rooms start from 256 maps, the full ones follow; packing moved to workers. The
+   arrays are compressed on the player's machine where the card can (BC7, BC5): 84 MB on the card instead of 224 on High, 116 instead of 309 on Ultra.
+   Compared: Corwin lobby on WebGPU, 2 of 255 at most; marble, brass and chrome on Ultra (tower lobby 6, Arden lobby 2, diner 1, bank 13 on 0.01 % of the
+   picture, not visible at three times the size). `material.ts`: three reads and an import.
 6. *vite.config.ts* `tools/load/rapierWasm.ts`: the physics wasm is a file instead of base64 text, same bytes.
 7. *vite.config.ts* `tools/load/planes.ts`, *characters/format.ts*: character files are laid out by byte planes, which brotli packs better; the same bytes
    after reading. `PLANES=0` builds without.
 8. *engine/nearStreet.ts* (new), *render/buildBudget.ts*, *characters/prebuild.ts*: nobody gets control before what stands within 60 m has been drawn, for at
    most 5 s. The console says how it went: `[near street] at the card: 108 of 108 meshes within 60 m drawn, waited 1.2 s; ...`.
+   A jump in play (a save, a retry, the hospital, the precinct, the subway; `engine/jumpCover.ts`) goes black on its first frame, through UI's veil, until
+   the blocks there have arrived and what stands within 60 m is drawn, for at most 20 s. `?jumpcover=0` turns it off.
+   *render/MaterialLibrary.ts* `loadLayers`: any texture array from small first files, the full ones later; for streets' ground, not called yet.
 9. *main.ts*: a few lines for 3, 5 and 8, debug fields, imports.
 
 **What was checked**, on 9.4 with this patch (b1e18a7): 440 tests pass, 0 fail (2 known open neck items). A full New Game on High reaches play: WebGL2 28.2 MB

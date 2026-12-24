@@ -85,6 +85,29 @@ function dropMipsAfterUpload<T extends THREE.Texture>(t: T): T {
   return t;
 }
 
+/**
+ * One array out of single files that share size and format (streets' ground and covers): from their small first files at once, the
+ * tier's own beside it later (fineTextures.ts), one band of one layer a frame, and `use` is called again with that once it is complete.
+ * Without first files (dev, a folder not in FIRST of tools/load/first.ts) or on Low the tier's own come at once. `use` puts the array
+ * into the texture nodes; same format and layer count, so nothing recompiles. The page keeps no copy.
+ */
+export async function loadLayers(renderer: THREE.Renderer, urls: string[], o: { quality: QualityName; name: string; colorSpace?: string; anisotropy?: number; use(a: THREE.Texture): void }): Promise<void> {
+  const get = (late: boolean) => Promise.all(urls.map((u) => loadTexture(renderer, u, { quality: o.quality, upload: false, ...(late ? { full: true, late: true } : {}) })));
+  const free = (t: THREE.Texture) => { if (!keepCpu()) (t as THREE.CompressedTexture).mipmaps = [] as never; t.dispose(); };
+  const style = <T extends THREE.Texture>(a: T): T => { a.colorSpace = (o.colorSpace ?? THREE.NoColorSpace) as never; a.name = `${o.name}[${urls.length}]`; a.anisotropy = o.anisotropy ?? (o.quality === 'low' ? 2 : 8); return a; };
+  const small = await get(false), first = dropMipsAfterUpload(style(assembleArray(small))); small.forEach(free); o.use(first);
+  if (o.quality === 'low' || !(await hasFirst(urls[0]))) return;
+  queueFine({ url: urls[0], load: async () => {
+    const all = await get(true), mips = all.map((t) => (t as THREE.CompressedTexture).mipmaps as unknown as Mip[]), direct = mips.every((m) => canBand(renderer, m));
+    let b: THREE.CompressedArrayTexture | null = null;
+    const steps = direct ? mips.flatMap((m, k) => bands(m, k).map((step, i, of) => () => {
+      if (!b) { b = style(emptyArray(all, false)); reserve(renderer, b); }
+      const sent = sendBands(renderer, b, step); if (i === of.length - 1) free(all[k]); return sent;
+    })) : all.map((t, k) => () => { const g = b ??= style(emptyArray(all)); putLayer(g, t, k); (renderer as unknown as { initTexture(t: THREE.Texture): void }).initTexture(g); return mipBytes(g, all.length); });
+    return [...steps, () => { o.use(b!); if (!keepCpu()) b!.mipmaps = [] as never; first.dispose(); }];
+  } });
+}
+
 const libs = new Map<string, ReturnType<typeof create>>();
 export function materialLibrary(renderer: THREE.Renderer, quality: QualityName) {
   const k = quality; // one renderer per page

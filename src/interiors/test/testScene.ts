@@ -65,7 +65,7 @@ export async function runInteriorsTest() {
   const base = import.meta.env.BASE_URL + 'data/';
   await loadTerrain();
 
-  if (quality.name !== 'ultra') useCompressedRooms(renderer);
+  useCompressedRooms(renderer);
   const interiors = createInteriors({ quality: quality.name, content: { interiors: null, places: null }, propModels: !params.has('noModels') });
   await interiors.ready;
   if (params.get('power')) interiors.setPower('all', params.get('power') as 'dim' | 'off');

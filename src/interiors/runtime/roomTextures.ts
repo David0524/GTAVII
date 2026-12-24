@@ -2,8 +2,8 @@
  * The rooms' surface maps as the shader reads them, compressed where the card can (desktop: BC7 colour, BC5 normal, BC5 AO and
  * roughness, a third of the memory of the RGBA8 pair), else the RGBA8 pair of surfaceTextures.ts. material.ts asks for
  * roomColour() and roomDetail() and never sees which.
- * On when useCompressedRooms(renderer) ran before the material was built (main.ts and test/testScene.ts, before createInteriors). Ultra
- * stays on the RGBA8 pair until its sheen (marble, brass, chrome) has been compared. Off everywhere: ?roombc=0
+ * On when useCompressedRooms(renderer) ran before the material was built (main.ts and test/testScene.ts, before createInteriors).
+ * Off: ?roombc=0
  */
 import * as THREE from 'three/webgpu';
 import { texture, vec4 } from 'three/tsl';

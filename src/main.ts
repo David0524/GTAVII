@@ -101,7 +101,8 @@ import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, isLook, type LookName } from './render/look';
 import { warmLead } from './engine/warmLead';
-import { HOLD_MS, NearStreet, streetLine } from './engine/nearStreet';
+import { HOLD_MS, NEAR_M, NearStreet, streetLine } from './engine/nearStreet';
+import { COVER_MS, JumpCover } from './engine/jumpCover';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
@@ -519,7 +520,10 @@ async function main() {
   const castSeen = new Set<string>();
   const castMark = (k: string, v: boolean) => { if (v && !castSeen.has(k)) { castSeen.add(k); loadReport.mark(`castReady:${k}`); } };
   // nobody is let go over a half-drawn street (engine/nearStreet.ts; ?nearhold=<s>, 0 off)
-  const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, holdMs: params.has('nearhold') ? Number(params.get('nearhold')) * 1000 : HOLD_MS,
+  const nearHold = params.has('nearhold') ? Number(params.get('nearhold')) * 1000 : HOLD_MS;
+  // black while a jump (a load in play, a retry, the hospital, the subway) is not drawn yet (engine/jumpCover.ts; ?jumpcover=0)
+  const cover = new JumpCover(() => document.querySelector<HTMLElement>('.t74-veil'), nearHold > 0 && params.get('jumpcover') !== '0');
+  const nearStreet = new NearStreet({ scene, camera, budget: builds, at: () => player.pos, arrived: () => { const n = world.progressNear(player.pos.x, player.pos.z, NEAR_M); return n.ready === n.total; }, holdMs: () => (cover.on ? Math.max(COVER_MS, nearHold) : nearHold),
     people: () => [...(body instanceof StandInBody ? [] : [body.object]), ...(prebuilt?.bodies() ?? []).map((b) => b.object)] });
   nearStreet.stillHidden = (o) => o === body.object || !!prebuilt?.bodies().some((b) => b.object === o);
   const nearMark = (why: string) => { const n = nearStreet.last; console.info(streetLine(why, n, fineStats)); loadReport.mark(`near-street ${why}: ${n.capped ? `held ${(n.heldMs / 1000).toFixed(1)} s, still missing ${n.missing.join(', ')}` : `complete, ${n.meshes} meshes, held ${(n.heldMs / 1000).toFixed(1)} s`}`); };
@@ -697,7 +701,7 @@ async function main() {
   let insideWhere: { ids: string[]; units: string[] } | undefined;
   const unitsByBuild = new Map<string, string[]>();
   if (world.interiorCuts) void afterTitle.then(async () => {
-    if (quality.name !== 'ultra') useCompressedRooms(renderer); // Ultra keeps the plain arrays until its sheen has been compared
+    useCompressedRooms(renderer); // before the rooms' material is built
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null },
       // engine request 9: glTF props lit by the cell's irradiance volume (interiors dcf6edee)
       lightProps: (cellMesh, vol) => lightPropsByVolume(cellMesh, vol),
@@ -2001,18 +2005,22 @@ async function main() {
     physics.pump(spawnWait ? 8 : 4);
     // put back on an upstairs floor: held until that floor is built (at most 20 s of play; then he goes to the street door, never through the building)
     if (floorWait && !player.active) { floorWait.t += dt; const P = player.pos, there = physics.ray(P.x, floorWait.y + 0.9, P.z, 0, -1, 0, 1.6, player.collider) !== null; if (there) floorWait = null; else if (floorWait.t > 20) { console.warn('[retry] no floor where the step began; at street level'); floorWait = null; player.teleport(P.x, heightAt(P.x, P.z) + SIDEWALK_H, P.z, player.heading); placeAt(); } } else floorWait = null;
+    if (cover.frame(player.pos, ui.state)) { nearStreet.end(); nearStreet.begin(); if (!driving?.driving) player.active = false; }
+    // carried there in a car: nothing holds him, only the picture waits
+    if (cover.on && driving?.driving && ((physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize) && nearStreet.done()) || (streetWait += dt) > 30)) { nearMark('after a jump'); nearStreet.end(); cover.lift(); streetWait = 0; }
     if (!player.active && !floorWait) {
       // in play the street is also drawn first (a load, a respawn, a fast trip); in a car it streams in ahead as ever
-      const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving, ready = solid && (!wait || nearStreet.done()); if (ready && wait) nearMark('before control');
+      const solid = physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize), wait = ui.state === 'play' && !driving?.driving, ready = solid && (!wait || nearStreet.done()); if (ready && wait) nearMark(cover.on ? 'after a jump' : 'before control');
       // a chunk that never comes (a lost download) may not hold him for ever; only play counts, not a title on a slow line
       if (ui.state === 'play' && !driving?.driving) streetWait += dt;
       const lost = !ready && streetWait > 30; if (lost) console.warn('[player] the street did not load in 30 s; let go without it');
       if (ready || lost) {
-        player.active = true; nearStreet.end();
+        player.active = true; nearStreet.end(); cover.lift();
         // feet up to knee-deep in the floor (an old save, a teleport to the terrain's height): the controller lifts him 2 mm a step, so put him on it
         const P = player.pos, d = physics.ray(P.x, P.y + 1, P.z, 0, -1, 0, 1, player.collider), up = d === null ? 0 : 1 - d; if (up > 0.02 && up < 0.5) player.teleport(P.x, P.y + up, P.z, player.heading);
       }
-    } else streetWait = 0;
+    } else if (!cover.on) streetWait = 0;
+    if (cover.on && player.active && !driving?.driving) cover.lift(); // let go by someone else: never left in the dark
     if (player.active && ui.state === 'play') { lossStage = 'play'; loadReport.mark('playable'); } // first frame with control (after any intro cutscene)
 
     if (!playing && ui.state !== 'title' && ui.state !== 'cutscene') {

@@ -18,12 +18,12 @@ import { read, write, type KTX2Container } from 'ktx-parse';
 /** px of the first file by folder; the first match wins. Faces and garments are seen close up in the opening: not split. */
 export const FIRST: [string, number][] = [
   ['textures/exteriors/signs/', 512], // lettering
-  ['textures/exteriors/', 256], ['textures/materials/', 256], ['vegetation/tex/', 256], ['vehicles/ktx2/', 256], ['characters/rbh/', 512],
+  ['textures/exteriors/', 256], ['textures/materials/', 256], ['textures/streets/', 256], ['vegetation/tex/', 256], ['vehicles/ktx2/', 256], ['characters/rbh/', 512],
 ];
 
 /** Low shows these at 256 px, taken from the 512 file (main.ts setTextureCap): <base>.low.ktx2 is that file's own levels of 256 and
  *  below. Not the first file: its levels come down from 2048 in more steps and are a little softer. */
-export const LOW: { in: string[]; not: string[] } = { in: ['textures/exteriors/', 'textures/materials/', 'vegetation/'], not: ['textures/exteriors/signs/'] };
+export const LOW: { in: string[]; not: string[] } = { in: ['textures/exteriors/', 'textures/materials/', 'textures/streets/cover_', 'vegetation/'], not: ['textures/exteriors/signs/'] };
 
 /** Largest tier worth sending, where a larger one is never sampled. A texture's level 0 is used only when one screen pixel covers
  *  less than one of its texels: nearer than (screen px per metre at 1 m) / (texels per metre). At 1440p and 60 degrees that is

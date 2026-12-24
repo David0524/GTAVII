@@ -3,6 +3,7 @@
  * From a cold cache to first control, in the real order: title, New game, opening cutscene (skipped), play.
  * --max=30 (or auto: Low 22, the others 30): exit 1 when more than that many MB are waited for before first control (the check for a merge).
  * --then=<dist>: afterwards the same player comes back, to that build (the same one, or a newer one), as far as the menu.
+ * --late: also <out>-late.json, what the near street still waited for, and every shader build with its time (lateProbe.js).
  * Writes every response with its size on the wire and the phase it arrived in, and the load marks.
  *   npx tsx tools/load/measure.ts --quality=high --backend=webgl|webgpu --mbit=100 [--dist=dist] [--out=file.json] [--qs=]
  */
@@ -30,8 +31,9 @@ try {
   await page.addInitScript(() => { const W = window as any; let n = 0, seen = ''; W.__phases = []; const f = () => { n++; const T = W.__T74, x = T?.fineTextures, s = T?.screen ?? T?.load?.marks?.at?.(-1)?.[0]; const has = (k: string) => T?.load?.marks?.some(([m]: [string]) => m === k);
     const now = ['title-ready', 'new-game', 'castReady:lead-drawn', 'cutscene', 'playable'].filter(has).at(-1) ?? ''; void s; if (now !== seen) { seen = now; W.__phases.push({ at: now, s: +(performance.now() / 1000).toFixed(1), frames: n, steps: x?.steps?.length, files: x?.done, nearLeft: x?.nearLeft, held: x?.heldFrames, builds: T?.builds?.stats?.builds }); } requestAnimationFrame(f); }; requestAnimationFrame(f); });
   if (BACK === 'webgpu') await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
+  if (process.argv.includes('--late')) await page.addInitScript({ path: path.join(import.meta.dirname, 'lateProbe.js') });
   page.on('pageerror', (e) => errors.push('page: ' + String(e).slice(0, 300)));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); if (/^\[near street\]/.test(m.text())) console.log(m.text().slice(0, 500)); });
   const nav = Date.now();
   await page.goto(`${srv.url}?quality=${Q}&seed=1974&autoq=0&adaptive=0${BACK === 'webgl' ? '&webgl=1' : ''}${QS}`, { waitUntil: 'commit' });
   const origin = await page.evaluate(() => performance.timeOrigin);
@@ -56,6 +58,7 @@ try {
   const sum: Record<string, number> = {}; for (const r of rows) sum[r.phase] = (sum[r.phase] ?? 0) + r.wire;
   console.log(JSON.stringify({ quality: Q, backend, mbit: MBIT, menuS: +((at('ui:title') - origin) / 1000).toFixed(1), titleS: +((at('title-ready') - origin) / 1000).toFixed(1), clickToPlayS: +((at('playable') - at('new-game')) / 1000).toFixed(1), MB: Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, +(v / 1e6).toFixed(1)])), waitedMB: +(rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), firstControlMB: +(rows.filter((r) => r.phase !== 'after').reduce((s, r) => s + r.wire, 0) / 1e6).toFixed(1), requests: rows.length, notFound: rows.filter((r) => r.status === 404).length, errors: errors.length }));
   for (const [k] of marks) if (/^near-street/.test(k)) console.log(k.slice(0, 400));
+  if (process.argv.includes('--late')) fs.writeFileSync(OUT.replace(/\.json$/, '-late.json'), JSON.stringify(await page.evaluate(() => { const L = (window as any).__late; return { ...L, meshes: [...L.meshes.values()] }; })));
   console.log('phases', JSON.stringify(await page.evaluate(() => (window as any).__phases)));
   const waited = rows.filter((r) => r.phase !== 'after' && !r.behind).reduce((s, r) => s + r.wire, 0) / 1e6, max = arg('max', '0') === 'auto' ? { low: 22 }[Q] ?? 30 : +arg('max', '0');
   if (max) { const ok = waited <= max; if (!ok) code = 1; console.log(`${ok ? 'PASS' : 'FAIL'} waited for before first control: ${waited.toFixed(1)} MB (limit ${max})`);

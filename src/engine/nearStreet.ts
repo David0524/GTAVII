@@ -18,7 +18,8 @@ export interface NearHost {
   scene: THREE.Object3D; camera: THREE.Camera; budget: { track?: Track | null };
   /** where the player stands (or will) */ at(): { x: number; z: number };
   /** the lead and the scene's people; hidden ones are shown while this holds */ people(): THREE.Object3D[];
-  now?(): number; holdMs?: number;
+  /** are the blocks within NEAR_M here at all? What has not arrived is on no list */ arrived?(): boolean;
+  now?(): number; /** the cap; 0: never holds */ holdMs?: number | (() => number);
 }
 type Mesh = THREE.Mesh & { count?: number };
 
@@ -34,9 +35,10 @@ export class NearStreet {
   constructor(private h: NearHost) {}
   private now() { return this.h.now?.() ?? performance.now(); }
   get holding() { return !!this.track; }
+  private get cap() { const h = this.h.holdMs ?? HOLD_MS; return typeof h === 'function' ? h() : h; }
 
   /** from here on the near street is drawn whole (behind a card, or while the player waits) */
-  begin() { if ((this.h.holdMs ?? HOLD_MS) <= 0) return; if (this.track) { if (this.now() - this.listed > 250) this.list(); return; } this.track = this.h.budget.track = new Map(); this.since = 0; this.list(); }
+  begin() { if (this.cap <= 0) return; if (this.track) { if (this.now() - this.listed > 250) this.list(); return; } this.track = this.h.budget.track = new Map(); this.since = 0; this.list(); }
 
   private drawable(m: Mesh) {
     const g = m.geometry; if (!m.isMesh || !g || m.count === 0 || !m.layers.test(this.h.camera.layers)) return false;
@@ -61,13 +63,14 @@ export class NearStreet {
   /** what is not there yet, one name a kind */
   missing(): string[] {
     const out = new Set<string>(); for (const m of this.near) if (!this.track?.get(m)?.ok && this.drawable(m)) { let n = m.name; for (let o: THREE.Object3D | null = m; o; o = o.parent) if (o.name.startsWith('character:')) n = o.name; out.add(n || 'unnamed'); }
+    if (this.h.arrived && !this.h.arrived()) out.add('blocks still loading');
     return [...out];
   }
   /** the other gates are open: is the street? True at the latest after holdMs. */
   done(): boolean {
-    if ((this.h.holdMs ?? HOLD_MS) <= 0) return true;
+    if (this.cap <= 0) return true;
     this.begin(); const t = this.now(); if (!this.since) this.since = t;
-    const missing = this.missing(), heldMs = Math.round(t - this.since), capped = missing.length > 0 && heldMs >= (this.h.holdMs ?? HOLD_MS);
+    const missing = this.missing(), heldMs = Math.round(t - this.since), capped = missing.length > 0 && heldMs >= this.cap;
     // nothing listed at all: the world has not arrived, which is the other gates' business, not a reason to wait here
     if (missing.length && !capped) return false;
     this.last = { heldMs, meshes: this.near.length, drawn: this.near.filter((m) => this.track!.get(m)?.ok || !this.drawable(m)).length, missing, capped }; this.end(); return true;
