@@ -39,7 +39,7 @@ Every camera stands on a sidewalk, a crossing, a path or a roof with a way up, i
 |---|---|---|
 | Flatiron prow at golden hour | -31, -92, 17:45 (`goldfar`): the whole building, sun almost down to the shops, Fifth's west sidewalk with people: survey/madison_flatiron_1745.jpg. Closer and later (`gold1845`) it is half shade and half sky | oversight's look; 7 |
 | 23rd St shops at night with neon | -90, -41.8, 21:50 | 5 (the pawnshop is the nearest window) |
-| Wet street after rain | -22, -33, 18:00 rain | the wet street is in integration's build; not judged by exteriors yet |
+| Wet street after rain | -29, -42, 18:00 rain (it stood in the roadway at -22, -33 before) | the wet street is in integration's build; not judged by exteriors yet |
 | Under the plane trees at noon | 62, -92, 12:00 | 1; the lawn and bark are new in integration's build, not judged yet |
 | A doorway looking out | a new place: No. 14's shop was laid out anew; asked interiors for their best one | 5 |
 | A taxi at the curb | W 23rd south sidewalk by No. 14 to 24, 14:00, seed 1974 (`tools/exteriors/taxi.ts`): shot, survey/madison_taxi.jpg (High, WebGL2, integration d63c1cc78) | oversight's look |
