@@ -14,7 +14,7 @@ export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail'; foot?: 'l' | 'r'; data?: any; speed?: number }
-export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
+export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number; /** how this person stands: a number of their own; shift: changes legs now and then (not in a baked loop) */ rest?: { seed: number; shift: boolean }; sex?: 'm' | 'f'; /** in a skirt or a dress: shorter, quicker steps */ skirt?: boolean; /** what the hands carry ('bag': in the left hand): no walks with the hands put away */ carry?: '' | 'bag' | 'thing'; /** their own cruising speed (m/s, the sim's PedView.pace) */ pace?: number }
 
 interface Action { clip: number; t: number; w: number; target: number; loop: boolean; layer: 'full' | 'upper'; resolve?: () => void; done?: boolean; speed: number; name: string; /** stays on under its successor until that has faded in */ hold?: boolean; linger?: boolean }
 
@@ -670,16 +670,18 @@ export class Animator {
     let w = this.grounded && !crouch ? (1 - moveW) * (still && !this.stands ? 1 : 0) + Math.max(0, moveW - gait.jog - gait.sprint - this.natural) : 0;
     // (the shoulders' lift goes with every way of standing or walking, posed hands or not)
     let l = this.grounded && !crouch ? 1 - moveW * Math.min(1, gait.sprint) : 0, free = 1 - Math.max(this.gun.readyW, this.gun.aimW); for (const a of this.actions) free *= 1 - Math.min(1, a.w);
-    w *= free; l *= free; this.hangW += (w - this.hangW) * 0.25; this.liftW += (l - this.liftW) * 0.25; w = this.hangW; if (w < 0.01 && this.liftW < 0.01) return;
+    w *= free; l *= free; this.hangW += (w - this.hangW) * 0.25; this.liftW += (l - this.liftW) * 0.25; w = this.hangW;
+    // a bag in the left hand is carried clear of a skirt (it hung through the cloth on the captured walks and stands)
+    const clear = this.p.skirt && this.p.carry === 'bag' && this.grounded ? free : 0; if (w < 0.01 && this.liftW < 0.01 && clear < 0.01) return;
     for (let i = 0; i < 4; i++) QT[i] = out.q[JI.pelvis * 4 + i];
     for (const j of [JI.spine_01, JI.spine_02, JI.spine_03]) mulQ(QT, QT, 0, out.q, j * 4);
     for (const s of [1, -1]) {
       const cl = s > 0 ? JI.clavicle_l : JI.clavicle_r, up = s > 0 ? JI.upperarm_l : JI.upperarm_r, lo = s > 0 ? JI.lowerarm_l : JI.lowerarm_r, ha = s > 0 ? JI.hand_l : JI.hand_r;
       // (the collarbones let down a little: raised, they put the shoulders level with the chin; oversight on board 184)
-      rotLocal(out, cl, 0, 0, s * ARM_HANG.lift * this.liftW); if (w < 0.01) continue; mulQ(QP, QT, 0, out.q, cl * 4);
-      for (const [j, child, want] of [[up, lo, ARM_HANG.upper + girth * 0.6], [lo, ha, ARM_HANG.fore + girth * 0.3]] as const) {
+      rotLocal(out, cl, 0, 0, s * ARM_HANG.lift * this.liftW); const bag = s > 0 ? clear : 0; if (w < 0.01 && bag < 0.01) continue; mulQ(QP, QT, 0, out.q, cl * 4);
+      for (const [j, child, want, off] of [[up, lo, ARM_HANG.upper + girth * 0.6, 0.27], [lo, ha, ARM_HANG.fore + girth * 0.3, 0.16]] as const) {
         mulQ(QC, QP, 0, out.q, j * 4); rotV(VD, QC, J[child * 3] - J[j * 3], J[child * 3 + 1] - J[j * 3 + 1], J[child * 3 + 2] - J[j * 3 + 2]);
-        const side = Math.atan2(VD[0] * s, Math.max(0.02, -VD[1])), d = (want - side) * w * s; // (+ = away from the body)
+        const side = Math.atan2(VD[0] * s, Math.max(0.02, -VD[1])), own = (want - side) * w, d = (own + Math.max(0, off + girth * 0.4 - side - own) * bag) * s; // (+ = away from the body)
         // turned about the body's forward axis: local' = parent^-1 . Rz(d) . parent . local
         const c = Math.cos(d / 2), n = Math.sin(d / 2); rotV(VD, [-QP[0], -QP[1], -QP[2], QP[3]], 0, 0, 1);
         QR[0] = VD[0] * n; QR[1] = VD[1] * n; QR[2] = VD[2] * n; QR[3] = c;
