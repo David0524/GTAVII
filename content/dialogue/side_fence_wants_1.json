@@ -13,6 +13,12 @@
       "speaker": "char.marty_fence",
       "emotion": "dry",
       "text": "I don't buy from cops, drunks, or people who cry. You're none of those. Today."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.marty_fence",
+      "emotion": "flat",
+      "text": "That lamp? Don't read the tag. …I know it says 'Room Six.' I said don't read it."
     }
   ]
 }

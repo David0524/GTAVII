@@ -104,7 +104,7 @@ for id, name, trade, where, sign in [
     ("pawn_8th", "Eighth Avenue Loan Office", "Pawnshop", "8th Ave & W 37th St", "LOANS · 8TH AVE LOAN OFFICE · WE BUY GOLD"),
     ("cormorant", "The Cormorant", "Grindhouse cinema (ex-legit house)", "W 42nd St, 7th–8th Aves (north side)", "CORMORANT · KUNG FU · HORROR · CONTINUOUS"),
     ("gilded_lyre", "The Gilded Lyre", "Grindhouse cinema (gilt 1910s house, peeling)", "W 42nd St, 7th–8th Aves (south side)", "GILDED LYRE · 2 HITS · AIR COOLED"),
-    ("pharaoh", "The Pharaoh", "Grindhouse cinema (Egyptian-revival facade)", "W 42nd St, 7th–8th Aves (south side)", "PHARAOH · ACTION · 24 HRS · 99¢"),
+    ("pharaoh", "The Pharaoh", "Grindhouse cinema (narrow white stone front, one tall arched window)", "W 42nd St, 7th–8th Aves (south side)", "PHARAOH · ACTION · 24 HRS · 99¢"),
     ("kodiak", "Kodger Color", "Film and camera maker (the Grand Central display)", "Grand Central, east balcony", "KODGER COLOR · SLIGHTLY FADED"),
     ("gc_oyster_room", "The Concourse Oyster Room", "Vaulted seafood restaurant, Grand Central lower level. Tired and half-empty until 31 Jul 1974; then shuttered, with a REOPENING sign through August and September", "Grand Central, lower level", "THE CONCOURSE OYSTER ROOM · CHOWDER · PAN ROASTS (from 1 Aug: CLOSED · REOPENING THIS FALL UNDER NEW MANAGEMENT)"),
     ("gc_trackside_news", "Trackside News", "Newsstand, Grand Central concourse", "Grand Central, Main Concourse", "TRACKSIDE NEWS · PAPERS · MAGAZINES · CIGARETTES"),

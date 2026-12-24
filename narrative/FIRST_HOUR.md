@@ -11,12 +11,12 @@ Built by `narrative/tools/build_first_hour.py`. The words live in `content/ui/le
 | 1 | talk | somebody to talk to is within reach, and no car | Press {use} to talk. | taught at 10 s; also shows while driving (playtest) |
 | 2 | sprint | 20 m walked without running | Hold {sprint} to run. | taught, by gameplay |
 | 3 | alt_talk | a passer-by is within reach, no mission talk within 20 s | Hold {use} to mouth off. *New Yorkers mouth back.* | taught at 40 s, during the walk with Mayhew |
-| 4 | map | the first walk ends, or 30 s without getting nearer the goal | Press {map} for the map. *The street signs are honest. Mostly.* | not taught; a key strip shows the word Map |
+| 4 | map | the first walk ends, or 30 s without getting nearer the goal | Press {map} for the map. *Streets cross avenues. Uptown counts higher.* | not taught; a key strip shows the word Map |
 | 10 | wait | a step waits for an hour | Press {use} at the desk to wait. *Shops close. Streets change.* | taught; keys and pads get the touch words, 'Tap Wait' |
 | 11 | melee | somebody hostile within 4 m | Press {melee} to punch. | taught, but in a pile of three cards (now fixed in M1) |
 | 12 | disarm | a gun is held on the player within 5 m | Hold {melee}: a heavy blow frees the gun. *Stagger them first.* | taught, in the same pile (fixed) |
 | 12 | heavy | two light blows have landed | Hold {melee} for a heavy blow. *It opens a guard.* | taught, in the same pile (fixed) |
-| 13 | witness | a witness sets off for a call box | A witness is running for the call box. *Lean on them, pay them, or let them call.* | taught, with two more cards behind it (fixed) |
+| 13 | witness | a witness sets off for a call box | A witness is running for the police call box. *The red box on a post. Stop them or pay them.* | taught, with two more cards behind it (fixed) |
 | 14 | heat | the police are looking for the player for the first time | Get out of their sight. Stay out. *Corners, doorways, a change of clothes.* | taught; the card points at the subway, which cannot be entered |
 | 15 | save | the first mission has ended and its card is gone | The game saves itself as you go. *Your own copy: pause, System, Saves.* | NOT TAUGHT. The game saves itself every 90 s and never says so |
 | 16 | wound | bleeding, and no fight for 3 s | You're bleeding. Use the gauze: {inventory}. *No gauze? A hot plate at a diner does it.* | NOT TAUGHT. Teddy starts with two gauze rolls and is never told (playtest: 'nothing said what to do') |

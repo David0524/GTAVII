@@ -63,7 +63,7 @@
       "keys": "Press {map} for the map.",
       "pad": "Press {map} for the map.",
       "touch": "Tap the small map to open it.",
-      "second": "The street signs are honest. Mostly."
+      "second": "Streets cross avenues. Uptown counts higher."
     },
     {
       "verb": "wait",
@@ -119,10 +119,10 @@
       "minute": 13,
       "when": "a witness sets off for a call box",
       "from": "gameplay",
-      "keys": "A witness is running for the call box.",
-      "pad": "A witness is running for the call box.",
-      "touch": "A witness is running for the call box.",
-      "second": "Lean on them, pay them, or let them call."
+      "keys": "A witness is running for the police call box.",
+      "pad": "A witness is running for the police call box.",
+      "touch": "A witness is running for the police call box.",
+      "second": "The red box on a post. Stop them or pay them."
     },
     {
       "verb": "heat",

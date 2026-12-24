@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_quiet",
+  "context": "Two sewing machine operators near the church between the lofts.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.garment_cutter",
+      "emotion": "quiet",
+      "text": "I go in at noon. Ten minutes. Nobody's sewing.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.garment_cutter",
+      "emotion": "amused",
+      "text": "You're not even Catholic.",
+      "voice": "woman",
+      "age": "older",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.garment_cutter",
+      "emotion": "quiet",
+      "text": "I sit in the back. It's quiet back there for everybody.",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

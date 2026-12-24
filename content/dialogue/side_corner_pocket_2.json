@@ -7,6 +7,12 @@
       "speaker": "npc.arcade_patron",
       "emotion": "sour",
       "text": "Okay. Okay. You're not terrible either. Eight hundred. Don't come back."
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "impressed",
+      "text": "You shot for Ninth Avenue. Took me eleven years to shoot for Ninth Avenue."
     }
   ]
 }

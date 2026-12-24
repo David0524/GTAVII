@@ -137,7 +137,7 @@
       "beats": [
         "Exchange l2–l4"
       ],
-      "durationSec": 13.4,
+      "durationSec": 14.2,
       "dialogue": [
         "dlg.m01_prow#l2",
         "dlg.m01_prow#l3",
@@ -204,8 +204,8 @@
       "full of old men. Some career."
     ],
     "dlg.m01_prow#l4": [
-      "It's a job. Name me one other",
-      "place hiring ex-cops with a file."
+      "I kept quiet and lost a badge. You",
+      "talked and kept yours. So. It's a job."
     ],
     "dlg.m01_prow#l5": [
       "Walk with me. Broadway, uptown, nice and",

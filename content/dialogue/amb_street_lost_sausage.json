@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_lost_sausage",
+  "context": "Two shoppers outside the pork butcher's.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.shopper",
+      "emotion": "approving",
+      "text": "He makes the sausage right in the window. So you can trust him.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.shopper",
+      "emotion": "wary",
+      "text": "Do you watch?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.shopper",
+      "emotion": "firm",
+      "text": "I trust him. I don't watch.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    }
+  ]
+}

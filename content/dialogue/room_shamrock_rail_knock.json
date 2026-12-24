@@ -1,0 +1,44 @@
+{
+  "id": "dlg.room_shamrock_rail_knock",
+  "context": "The last stool is empty. Nobody has taken it.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "curious",
+      "text": "Carl's third one used to be on the house.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.barman",
+      "emotion": "flat",
+      "text": "I used to knock for everybody.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.hotel_bar_regular",
+      "emotion": "careful",
+      "text": "And now?",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l4",
+      "speaker": "npc.barman",
+      "emotion": "flat",
+      "text": "Now I look who's sitting there.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

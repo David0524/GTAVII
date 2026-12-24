@@ -157,7 +157,7 @@ One proud dish in each district, in `content/food.json`. Nobody marks it on the 
 | The Deuce | two franks and a papaya drink | Mr. Lucky's Lunch |
 | Grand Central | oyster pan roast | the Oyster Room, until 31 July |
 
-**The place to sit** is La Perla de Cantón: five stools at an open window on Eighth Avenue. The plate comes, the camera settles, the city goes by. No goal, no call, no reward beyond a good meal, and any movement leaves. It is on the street, so it needs no room.
+**The place to sit** is La Perla de Cantón, 288 Eighth Avenue, east side, four houses south of W 25th: five stools at an open window, Penn South across the avenue. The plate comes, the camera settles, the city goes by. No goal, no call, no reward beyond a good meal, and any movement leaves. It is on the street, so it needs no room.
 
 ## 9. Still open
 
