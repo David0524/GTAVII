@@ -190,6 +190,7 @@ export class TrafficRenderer {
     reverse: new THREE.Color(0xffffff).multiplyScalar(1.6), amber: new THREE.Color(0xff9a20).multiplyScalar(2),
     headOn: new THREE.Color(0xfff0cc).multiplyScalar(2), headOff: new THREE.Color(0x8a8780),
     signOn: new THREE.Color(0xfff2d0).multiplyScalar(1.8), signOff: new THREE.Color(0xc8c4b8),
+    offDuty: new THREE.Color().setRGB(1.8, 1.6, -1.2), // (blue below zero: the outer lamps are lit, not the number)
     destDay: new THREE.Color(0xffc870).multiplyScalar(0.9), destNight: new THREE.Color(0xffc870).multiplyScalar(1.6), // a coach's roll sign band
     beacon: new THREE.Color(0xff2010).multiplyScalar(3), beaconOff: new THREE.Color(0x5a0a08),
   };
@@ -469,7 +470,7 @@ export class TrafficRenderer {
       const tc = flash ? L.amber : lt & VehicleLights.Brake ? L.brake : lt & VehicleLights.Reverse ? L.reverse : lt & VehicleLights.Head ? L.tailRun : L.tailOff;
       const hc = lt & VehicleLights.Head ? L.headOn : L.headOff;
       const cls = MODEL_BY_ID.get(r.modelId)?.cls, police = cls !== 'taxi' && cls !== 'bus'; // emergency beacons (cars and police bikes) follow the Siren bit
-      const sc = cls === 'bus' ? (lt & VehicleLights.Head ? L.destNight : L.destDay) : police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
+      const sc = cls === 'bus' ? (lt & VehicleLights.Head ? L.destNight : L.destDay) : police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & OFF_DUTY ? L.offDuty : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
       A.tail.setXYZ(i, tc.r, tc.g, tc.b); A.head.setXYZ(i, hc.r, hc.g, hc.b); if (isInst(b.body)) A.head.setW(i, steer); A.sign.setXYZ(i, sc.r, sc.g, sc.b);
     };
     if (this.lod0Near > 0 && camera) this.promote(list, camera);
@@ -954,6 +955,8 @@ function rearDoorQuad(spec: ModelSpec): THREE.BufferGeometry | null {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   return g;
 }
+/** `VehicleLights.OffDuty`, which the sim adds to shared/traffic.ts. */
+const OFF_DUTY = 256;
 /** 'instLivery' of a car on whitewalls (a livery is >= 0, none is -1). */
 const WHITEWALL = -2;
 /** A cab's door roundels (two 16-sided discs just off the doors) and roof sign faces (two quads), on the trim mesh, textured from the livery atlas. */
@@ -961,7 +964,7 @@ function withCabDecals(fixed: THREE.BufferGeometry, decals: { kind: string; pos:
   const P: number[] = [], N: number[] = [], L: number[] = [], S = 16;
   for (const d of decals) {
     if (d.kind === 'taxiSign') {
-      const f = Math.sign(d.normal[2]), v = (i: number, j: number) => { P.push(d.pos[0] + f * (i - 0.5) * d.w, d.pos[1] + (0.5 - j) * d.h, d.pos[2] + f * 0.006); N.push(0, 0, f); L.push((CAB_SIGN.x + 1 + i * (CAB_SIGN.w - 2)) / 1024, 1 - (CAB_SIGN.y + 1 + j * (CAB_SIGN.h - 2)) / 256); };
+      const f = Math.sign(d.normal[2]), v = (i: number, j: number) => { P.push(d.pos[0] + f * (i - 0.5) * 0.74, d.pos[1] + (0.5 - j) * d.h, d.pos[2] + f * 0.006); N.push(0, 0, f); L.push((CAB_SIGN.x + 1 + i * (CAB_SIGN.w - 2)) / 1024, 1 - (CAB_SIGN.y + 1 + j * (CAB_SIGN.h - 2)) / 256); };
       v(0, 1); v(1, 1); v(1, 0); v(0, 1); v(1, 0); v(0, 0);
     }
     if (d.kind !== 'knight') continue;
@@ -1102,7 +1105,12 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   m.colorNode = believable(skinned(mix(body, lt.rgb, lt.a.mul(inR)), halfAtlas)); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2).add(rubber.mul(0.28));
   // a cab's roof sign lit from inside (the merged mesh carries the instance's sign color; ?vehmerge=0 keeps it unlit)
-  if (PACKED) { const sg: any = at('instSign', 'vec3'); m.emissiveNode = lt.rgb.mul(sg).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li)); }
+  if (PACKED) {
+    const sg: any = at('instSign', 'vec3');
+    const across: any = lu.x.sub(CAB_SIGN.x / 1024).div(CAB_SIGN.w / 1024), number: any = step(float(CAB_SIGN.lamp), float(0.5).sub(float(0.5).sub(across).abs())); // 1 on the medallion number, 0 on the OFF DUTY lamps
+    const lamp: any = mix(number, float(1).sub(number), step(sg.z, float(0)));
+    m.emissiveNode = lt.rgb.mul(sg.abs()).mul(lamp).mul(step(float(1), sg.x)).mul(inR).mul(step(float(CAB_SIGN.x / 1024), lu.x)).mul(step(float(CAB_ROUNDEL_SLOT - 0.5), li));
+  }
   m.aoNode = lod1AO();
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
 }

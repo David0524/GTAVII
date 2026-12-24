@@ -120,8 +120,7 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
     case 'unit': {
       const c = canvas(256, 96), g = c.getContext('2d')!;
       g.fillStyle = '#111'; g.font = `bold 92px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
-      const n = `${1 + Math.floor(r() * 9)}${String.fromCharCode(65 + Math.floor(r() * 12))}${Math.floor(10 + r() * 89)}`;
-      g.fillText(n, 128, 50);
+      g.fillText(medallion(r), 128, 50);
       return { c, emissive: false };
     }
     case 'police': {
@@ -131,7 +130,11 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       return { c, emissive: false };
     }
     case 'taxiSign': {
-      const c = canvas(256, 80); cabSign(c.getContext('2d')!);
+      const c = canvas(256, 117); cabSign(c.getContext('2d')!, medallion(rng(seed * 7919 + 'unit'.length)));
+      return { c, emissive: true };
+    }
+    case 'offDuty': {
+      const c = canvas(160, 135); offDutyLens(c.getContext('2d')!);
       return { c, emissive: true };
     }
     case 'destSign': {
@@ -461,11 +464,25 @@ export function rollDoor(g: CanvasRenderingContext2D, r: () => number) {
 export function fleetLiveryIndex(seed: number): number {
   return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
 }
-/** A cab's roof sign face, 256 x 80 px. */
-function cabSign(g: CanvasRenderingContext2D) {
-  g.fillStyle = '#f2ead0'; g.fillRect(0, 0, 256, 80);
-  g.fillStyle = '#1a1612'; g.font = `70px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
-  g.fillText('TAXI', 128, 44);
+/** A cab's medallion number (door, fender and roof light all draw it from the same seed): digit, letter, two digits. */
+function medallion(r: () => number) { return `${1 + Math.floor(r() * 9)}${String.fromCharCode(65 + Math.floor(r() * 12))}${Math.floor(10 + r() * 89)}`; }
+/** The middle of a cab's roof light, 256 x 117 px: the medallion number, lit while the cab is free. */
+function cabSign(g: CanvasRenderingContext2D, number: string) {
+  g.fillStyle = '#f2ead0'; g.fillRect(0, 0, 256, 117);
+  g.fillStyle = '#1a1612'; g.font = `bold 100px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.fillText(number, 128, 63, 240);
+}
+/** One OFF DUTY lamp beside it, 160 x 135 px: dark letters on an amber lens. */
+function offDutyLens(g: CanvasRenderingContext2D) {
+  g.fillStyle = '#c9822e'; g.fillRect(0, 0, 160, 135);
+  g.fillStyle = '#1a1612'; g.fillRect(0, 0, 5, 135); g.fillRect(155, 0, 5, 135);
+  g.font = `bold 58px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.fillText('OFF', 80, 40, 136); g.fillText('DUTY', 80, 99, 136);
+}
+/** The whole roof light in one strip, 256 x 54 px, for the traffic atlas (one stock number: unreadable at its range). */
+function cabSignStrip(g: CanvasRenderingContext2D) {
+  const part = (x: number, w: number, W: number, H: number, f: () => void) => { g.save(); g.translate(x, 0); g.scale(w / W, 54 / H); f(); g.restore(); };
+  part(0, 65, 160, 135, () => offDutyLens(g)); part(191, 65, 160, 135, () => offDutyLens(g)); part(66, 124, 256, 117, () => cabSign(g, '4E26'));
 }
 /** The Stalemate Cab door roundel, 256 px square, 120 px radius. */
 function cabRoundel(g: CanvasRenderingContext2D) {
@@ -581,7 +598,7 @@ export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length + 1;
 /** The atlas slot after the box trucks' liveries: the cab's door roundel, in the middle quarter of the 4:1 strip. */
 export const CAB_ROUNDEL_SLOT = FLEET_LIVERIES.length;
 /** The cab's roof sign face in the same strip (of 1024 x 256, y down), right of the roundel. */
-export const CAB_SIGN = { x: 680, y: 74, w: 336, h: 105 } as const;
+export const CAB_SIGN = { x: 680, y: 92, w: 336, h: 71, /** share of the width each OFF DUTY lamp takes */ lamp: 65.5 / 256 } as const;
 /**
  * Every fleet livery in one shared texture for the instanced LOD1 boxes: 512x128 a slot (~3.4 MB with mips),
  * or 256x64 (~0.85 MB) when `half` (Low). Drawn at half or a quarter of the decal's scale, redrawn once the period fonts load.
@@ -594,7 +611,7 @@ export function fleetAtlas(half = false): THREE.CanvasTexture {
   const paint = () => {
     g.clearRect(0, 0, W, H * FLEET_ATLAS_SLOTS);
     FLEET_LIVERIES.forEach((id, k) => { g.save(); g.translate(0, k * H); g.scale(W / 1024, H / 256); fleetLivery(g, id, rng(k * 131 + 17)); g.restore(); });
-    g.save(); g.translate(0, CAB_ROUNDEL_SLOT * H); g.scale(W / 1024, H / 256); g.translate(384, 0); cabRoundel(g); g.translate(CAB_SIGN.x - 384, CAB_SIGN.y); g.scale(CAB_SIGN.w / 256, CAB_SIGN.h / 80); cabSign(g); g.restore();
+    g.save(); g.translate(0, CAB_ROUNDEL_SLOT * H); g.scale(W / 1024, H / 256); g.translate(384, 0); cabRoundel(g); g.translate(CAB_SIGN.x - 384, CAB_SIGN.y); g.scale(CAB_SIGN.w / 256, CAB_SIGN.h / 54); cabSignStrip(g); g.restore();
   };
   paint();
   const atlas = new THREE.CanvasTexture(c);
@@ -678,7 +695,7 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number, o
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */
-export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other', shared = false, deepCabin = false, paint = 0xffffff): { group: THREE.Group; setLit(on: boolean): void; dispose(): void } {
+export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other', shared = false, deepCabin = false, paint = 0xffffff): { group: THREE.Group; setLit(on: boolean, cab?: { roof: boolean; offDuty: boolean }): void; dispose(): void } {
   const group = new THREE.Group();
   group.name = 'decals';
   const pc = new THREE.Color(paint), onDark = pc.r * 0.299 + pc.g * 0.587 + pc.b * 0.114 < DARK_PAINT;
@@ -707,7 +724,7 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), m);
     if (deep) mesh.userData.ownMat = true;
     else if (shared) { bindTex(mesh, tex); if (emissive) bindNum(mesh, 'objEmis', practical ? 0.55 : dayLit ? DAY_LIT : 0); }
-    if (emissive && !practical) { lit.push(mesh); if (dayLit) mesh.userData.dayLit = true; if (cabin) mesh.userData.litLevel = deep ? BUS_CABIN.nightLit : CABIN_LIT; }
+    if (emissive && !practical) { lit.push(mesh); mesh.userData.sign = a.kind; if (dayLit) mesh.userData.dayLit = true; if (cabin) mesh.userData.litLevel = deep ? BUS_CABIN.nightLit : CABIN_LIT; }
     geos.push(mesh.geometry);
     mesh.position.set(...a.pos);
     mesh.lookAt(a.pos[0] + a.normal[0], a.pos[1] + a.normal[1], a.pos[2] + a.normal[2]);
@@ -717,9 +734,10 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
   }
   // geometries are tracked here, not found by walking the group: door lettering is re-parented onto
   // the door pivots (Vehicle), so a group walk missed those and leaked them
-  const setLit = (on: boolean) => {
+  const setLit = (on: boolean, cab?: { roof: boolean; offDuty: boolean }) => {
     for (const l of lit) {
-      const v = on ? (l.userData.litLevel ?? 1.2) : l.userData.dayLit ? DAY_LIT : 0;
+      const k = l.userData.sign, up = on && (k === 'taxiSign' ? !cab || (cab.roof && !cab.offDuty) : k === 'offDuty' ? !!cab?.offDuty : true);
+      const v = up ? (l.userData.litLevel ?? 1.2) : l.userData.dayLit ? DAY_LIT : 0;
       if (shared && !l.userData.ownMat) bindNum(l, 'objEmis', v);
       else (l.material as THREE.MeshStandardNodeMaterial).emissiveIntensity = v;
     }

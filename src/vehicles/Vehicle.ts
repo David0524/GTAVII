@@ -294,7 +294,7 @@ export class Vehicle implements Lightable {
   private burnT = 0; private fireHeat = 0;
   private episode = { dv: 0, applied: 0, quiet: 1, emitted: false, carReported: false, front0: 0, ev: null as Omit<ImpactEvent, 'speedChange' | 'severity' | 'damage'> | null };
   private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null, veh: { impulse: 0, other: null as RAPIER.Collider | null, point: new THREE.Vector3(), normal: new THREE.Vector3() } };
-  private lights = { head: false, hazard: false, beacon: false, dome: false };
+  private lights = { head: false, hazard: false, beacon: false, dome: false, roof: true, offDuty: false };
   private candDome: { pos: THREE.Vector3; scale?: number } = { pos: new THREE.Vector3() };
   private candDash = { pos: new THREE.Vector3() };
   private domeLocal: THREE.Vector3 | null = null;
@@ -683,7 +683,8 @@ export class Vehicle implements Lightable {
   private emit(type: VehicleEventType, e: unknown) { this.listeners.get(type)?.forEach((cb) => cb(e)); }
 
   /** Optional: headlights / hazard flashers / police beacon. */
-  setLights(o: Partial<{ head: boolean; hazard: boolean; beacon: boolean; dome: boolean }>) { Object.assign(this.lights, o); }
+  /** `roof`: a cab's medallion number lit (free); `offDuty`: the two OFF DUTY lamps instead. */
+  setLights(o: Partial<{ head: boolean; hazard: boolean; beacon: boolean; dome: boolean; roof: boolean; offDuty: boolean }>) { Object.assign(this.lights, o); }
   /** The cabin dome lamp: on with any door open (or switched on), cabin cars only. */
   get domeOn(): boolean { return this.stage !== 'destroyed' && !!this.domeLocal && (this.lights.dome || this.doors.some((d) => d.angle > 0.08)); }
   /** Optional: force the brake lights (AI parked etc.); null = follow the brake input. */
@@ -2136,7 +2137,7 @@ export class Vehicle implements Lightable {
     L.dome.value = this.domeOn ? 2.2 : 0;
     L.meter.value = alive && this.engine.running ? 1.3 : 0;
     // lit signs (a cab's roof light, a bus destination) are on whenever the engine runs or the lamps are on
-    this.decals.setLit(alive && (this.lights.head || this.engine.running));
+    this.decals.setLit(alive && (this.lights.head || this.engine.running), { roof: this.lights.roof, offDuty: this.lights.offDuty });
     if (this.beaconMesh) {
       const phase = (this.t * 2.4) % 1;
       const k = alive && this.lights.beacon ? (phase < 0.35 ? 6 : 0.3) : 0.05;

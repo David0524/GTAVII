@@ -264,7 +264,7 @@ export class CarLightPool {
       // A ~24 deg cone with a wide soft edge (full only within ~6 deg of the axis), aimed nearly level
       // 20 m down the road: the road under the first few metres sits in the soft edge, so the
       // inverse-square near field no longer blows out (oversight P1: soft cone, aimed down the road)
-      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.42, 0.75, 2);
+      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.42, 1, 2);
       s.castShadow = shadowsOnFirst && i === 0;
       if (s.castShadow) { s.shadow.mapSize.set(512, 512); s.shadow.camera.near = 0.3; s.shadow.bias = -0.0008; }
       this.object.add(s, s.target);
