@@ -1754,7 +1754,7 @@
       ],
       "mission": "mission.side_coop_thief",
       "title": "Who Took the Champion?",
-      "note": "Roofs over W 29th St",
+      "note": "W 29th St & 8th Ave",
       "side": true,
       "when": {
         "sideFound": "mission.side_coop_thief"
