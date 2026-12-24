@@ -37,7 +37,7 @@ Every camera stands on a sidewalk, a crossing, a path or a roof with a way up, i
 
 | View | Where (x, z), time | Waits for |
 |---|---|---|
-| Flatiron prow at golden hour | -31, -92, 17:45 (`goldfar`): the whole building, sun almost down to the shops, Fifth's west sidewalk with people: survey/madison_flatiron_1745.jpg. Closer and later (`gold1845`) it is half shade and half sky | oversight's look; 7 |
+| Flatiron prow at golden hour | -28.6, -83.5 (from -31, -92 a lamp of the 1974 layout would cross the building), 17:45 (`goldfar`): the whole building, sun almost down to the shops, Fifth's west sidewalk with people: survey/madison_flatiron_1745.jpg. Closer and later (`gold1845`) it is half shade and half sky | oversight's look; 7 |
 | 23rd St shops at night with neon | -90, -41.8, 21:50 | 5 (the pawnshop is the nearest window) |
 | Wet street after rain | -29, -42, 18:00 rain (it stood in the roadway at -22, -33 before) | the wet street is in integration's build; not judged by exteriors yet |
 | Under the plane trees at noon | 62, -92, 12:00 | 1; the lawn and bark are new in integration's build, not judged yet |
@@ -66,3 +66,18 @@ Nothing below is in the game yet. A new or changed outline also changes the plai
 
 Then, front by front, rowKit's guesses on E 23rd and E 22nd are replaced by what the photographs show (1350, 2790, 1830, 2870, 1865 have descriptions). Still to come from research: 186 Fifth, the Flatiron,
 200 Fifth, 1107 Broadway and the two Met Life buildings, from older library photographs.
+
+Heights before later additions (GREW.md; owners' figures from filings, good to a storey) and 1107 Broadway:
+
+| Building | Then | In the game | To do |
+|---|---|---|---|
+| 1107 Broadway (4354, 4355) | 16 storeys, 66.4 m; light, nearly white; flat top, **no projecting cornice**; wide show windows on floors 2 and 3 (C) | 67.8 and 71.5 m, a deep cornice, an arcaded top | rebuild the front; it is in the final pictures |
+| Footbridge over W 24th St, 1107 to 200 Fifth | closed, high up; in the 1980s photograph, year not found | nothing | build once its year or a comparable is found, or mark it as a guess |
+| 20 E 23rd (851/59) | about 15 m (12.2 m by the filing, but five window levels) | lofts | with the row above |
+| 1115 Broadway (2560) | 14 storeys, 43.9 m | 50.3 m | lower |
+| 25 E 22nd (2837) | 4 storeys, 17.1 m | 26.1 m, plain map house | lower |
+| 21 E 26th (245) | 5 storeys, 16.8 m | 25.3 m, plain map house | lower |
+| 18 W 23rd (3587) | 5 storeys, 15.2 m | 20.6 m | lower |
+| 168 Fifth (3109) | 5 storeys, 12.2 m | 21.4 m | lower |
+
+After lowering any of them: `tools/exteriors/sides.ts` (a taller neighbor may stand open on that side).

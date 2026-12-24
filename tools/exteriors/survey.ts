@@ -7,7 +7,7 @@ type View = { at: [number, number, number]; to: [number, number, number] };
 export const GROUPS: { time: string; weather: string; views: Record<string, View> }[] = process.env.VIEWS ? JSON.parse(fs.readFileSync(process.env.VIEWS, 'utf8')) : [
   { time: '18:20', weather: 'clear', views: { goldw: { at: [-31, 1.7, -58], to: [2, 34, 4] }, goldw2: { at: [-30, 1.7, -108], to: [0, 30, -4] }, skymet: { at: [-28.8, 1.7, -74], to: [160, 72, -100] }, skymet2: { at: [22, 1.7, -78], to: [160, 74, -100] }, goldsky: { at: [-24, 1.7, -160], to: [0, 30, -5] } } },
   // 184 Fifth's roof (3665): up its front fire escape and the ladder at (-32.8, 0.35), or its stairs. 1107 Broadway's by its stairs
-  { time: '17:45', weather: 'clear', views: { goldfar: { at: [-31, 1.7, -92], to: [2, 27, -4] }, goldnear: { at: [-28.8, 1.7, -60], to: [-6, 14, -6] } } },
+  { time: '17:45', weather: 'clear', views: { goldfar: { at: [-28.6, 1.7, -83.5], to: [2, 27, -4] }, goldnear: { at: [-28.8, 1.7, -60], to: [-6, 14, -6] } } },
   { time: '18:45', weather: 'clear', views: { gold1845: { at: [-28.8, 1.7, -60], to: [2, 34, 4] }, roof184_1845: { at: [-33.6, 33.1, -4.5], to: [90, 42, -70] }, met1845: { at: [-28.8, 1.7, -74], to: [160, 66, -100] }, roof1107: { at: [-56, 69.4, -146], to: [70, 45, -60] } } },
   { time: '19:10', weather: 'clear', views: { above: { at: [30, 60, 40], to: [40, 0, -200] }, wall40g: { at: [-22, 1.7, -40], to: [-46, 14, -16] }, wall80g: { at: [-5, 1.7, -70], to: [-48, 18, -14] }, gold1910: { at: [-28.8, 1.7, -60], to: [2, 34, 4] }, roof184_1910: { at: [-33.6, 33.1, -4.5], to: [90, 42, -70] } } },
   { time: '19:30', weather: 'clear', views: { gold1930: { at: [-28.8, 1.7, -60], to: [2, 34, 4] }, roof184_1930: { at: [-33.6, 33.1, -4.5], to: [90, 42, -70] } } },
