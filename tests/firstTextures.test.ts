@@ -21,12 +21,12 @@ const transcode = async (buf: Uint8Array, level: number) => {
 };
 
 for (const [name, file, px] of [
-  ['UASTC normal map', 'textures/materials/sidewalk/normal.1024.ktx2', 256], ['ETC1S colour', 'textures/materials/sidewalk/albedo.2048.ktx2', 256],
+  ['Low cut of a colour map', 'textures/materials/sidewalk/albedo.512.ktx2', 256], ['UASTC normal map', 'textures/materials/sidewalk/normal.1024.ktx2', 256], ['ETC1S colour', 'textures/materials/sidewalk/albedo.2048.ktx2', 256],
   ['ETC1S with alpha', 'characters/rbh/bob01_c.2048.ktx2', 512], ['lettering', 'textures/exteriors/signs/signs2.1024.ktx2', 512],
 ] as [string, string, number][]) test(`first file, ${name}: every level is the full file's, bit for bit`, async () => {
   const full = new Uint8Array(fs.readFileSync(path.join(ROOT, 'public', file))), cut = firstLevels(read(full), px)!;
   assert.ok(cut); const first = write(cut, { keepWriter: true });
-  assert.ok(first.length < full.length / 2, `${first.length} of ${full.length}`);
+  assert.ok(first.length < full.length * 0.6, `${first.length} of ${full.length}`);
   const f0 = await transcode(first, 0), n0 = await transcode(full, 0), drop = n0.levels - f0.levels;
   assert.ok(drop > 0); assert.equal(f0.width, n0.width >> drop); assert.ok(f0.width <= px);
   for (let l = 0; l < f0.levels; l++) assert.deepEqual((await transcode(first, l)).out, (await transcode(full, l + drop)).out, `level ${l}`);

@@ -19,6 +19,10 @@ export const FIRST: [string, number][] = [
   ['textures/exteriors/', 256], ['textures/materials/', 256], ['vegetation/tex/', 256], ['vehicles/ktx2/', 256], ['characters/rbh/', 512],
 ];
 
+/** Low shows these at 256 px, taken from the 512 file (main.ts setTextureCap): <base>.low.ktx2 is that file's own levels of 256 and
+ *  below. Not the first file: its levels come down from 2048 in more steps and are a little softer. */
+export const LOW: { in: string[]; not: string[] } = { in: ['textures/exteriors/', 'textures/materials/', 'vegetation/'], not: ['textures/exteriors/signs/'] };
+
 /** Largest tier worth sending, where a larger one is never sampled. A texture's level 0 is used only when one screen pixel covers
  *  less than one of its texels: nearer than (screen px per metre at 1 m) / (texels per metre). At 1440p and 60 degrees that is
  *  1247 px: rubber (9 repeats a metre, vehicles/gen/materials.ts) needs its 2048 within 7 cm, 1024 within 14 cm; leather
@@ -35,7 +39,7 @@ export function firstLevels(c: KTX2Container, px: number): KTX2Container | null 
 }
 
 export function buildFirst(pub: string) {
-  const bases: Record<string, { k: string; t: number[]; f?: number }> = {}; let from = 0, to = 0, n = 0;
+  const bases: Record<string, { k: string; t: number[]; f?: number; l?: number }> = {}; let from = 0, to = 0, n = 0;
   const walk = (dir: string) => {
     for (const e of fs.readdirSync(path.join(pub, dir), { withFileTypes: true })) {
       const rel = `${dir}/${e.name}`;
@@ -51,6 +55,10 @@ export function buildFirst(pub: string) {
       if (px && top > px && fs.existsSync(src)) {
         const buf = fs.readFileSync(src), cut = firstLevels(read(buf), px);
         if (cut) { const out = write(cut, { keepWriter: true }); fs.writeFileSync(path.join(pub, `${base}.first.ktx2`), out); rec.f = px; from += buf.length; to += out.length; n++; }
+      }
+      const small = path.join(pub, `${base}.512.ktx2`);
+      if (LOW.in.some((p) => base.startsWith(p)) && !LOW.not.some((p) => base.startsWith(p)) && fs.existsSync(small)) {
+        const cut = firstLevels(read(fs.readFileSync(small)), 256); if (cut) { fs.writeFileSync(path.join(pub, `${base}.low.ktx2`), write(cut, { keepWriter: true })); rec.l = 1; }
       }
       bases[base] = rec;
     }

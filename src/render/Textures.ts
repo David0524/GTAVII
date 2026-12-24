@@ -40,7 +40,7 @@ export function ktx2Loader(renderer: THREE.Renderer): Promise<KTX2LoaderT> {
 export function ktx2Name(url: string): string { const p = url.split('?')[0].split('/').filter(Boolean); return 'ktx2:' + p.slice(-2).join('/'); }
 
 /** textures/first.json (tools/load/first.ts, build step): every texture's kind, tiers and first-file size in one request. */
-type Listed = { k: TextureKind; t: number[]; f?: number };
+type Listed = { k: TextureKind; t: number[]; f?: number; /** a cut of the 512 file for Low */ l?: number };
 let listP: Promise<Record<string, Listed> | null> | null = null;
 const list = () => listP ??= typeof location !== 'undefined' && /[?&]firsttex=0/.test(location.search) ? Promise.resolve(null)
   : fetch(`${import.meta.env.BASE_URL}textures/first.json`).then((r) => (r.ok && /json/.test(r.headers.get('content-type') ?? '') ? r.json() : null)).catch(() => null);
@@ -142,11 +142,12 @@ export async function loadTexture(renderer: THREE.Renderer, base: string, o: { q
     const l = await ktx2Loader(renderer);
     const want = tierOrder(m.tiers, o.quality)[0], low = !!cap && cap.prefixes.some((p) => base.startsWith(p)) && !cap.except.some((p) => base.startsWith(p));
     // the small first file now, the tier's own later into the same texture (fineTextures.ts); a tier no larger than the
-    // first file, or capped to it (Low), is done with the first alone
-    if (L?.f && o.full !== true && want > L.f) {
+    // first file is fetched itself. Low's capped maps have a cut of their own and nothing follows
+    if (low && cap!.px === 256 && L?.l) try { return finish(await l.loadAsync(`${url}.low.ktx2`)); } catch { /* the 512 file, capped, below */ }
+    if (L?.f && !low && o.full !== true && want > L.f) {
       try {
         const t = finish(await l.loadAsync(`${url}.first.ktx2`));
-        if (!(low && cap!.px <= L.f) && o.upload !== false) fineLater(renderer, l, t, `${url}.${want}.ktx2`, base);
+        if (o.upload !== false) fineLater(renderer, l, t, `${url}.${want}.ktx2`, base);
         return t;
       } catch { /* the tier itself, below */ }
     }
