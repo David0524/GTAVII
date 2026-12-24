@@ -85,7 +85,7 @@ const block = async (s: Side, ks: number[], night: boolean, real: boolean, settl
     g.__drop(!real);
     g.__wait = async (n: number) => { for (let k = 0; k < n; k++) { const d = T.drawnFrames; await new Promise<void>((res) => { const t = () => (T.drawnFrames > d ? res() : requestAnimationFrame(t)); requestAnimationFrame(t); }); } };
     g.__finish = () => { const gl = T.renderer.backend?.gl ?? T.renderer.getContext?.(); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return !!gl; };
-    await g.__wait(settleN); return g.__finish();
+    if (settleN > 20) await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(settleN); return g.__finish();
   }, { pose: poses(ks[0]), night, real, settleN });
   const p0 = ticks(s.gpu);
   const F = await s.page.evaluate(async ({ ks, P, night }) => {
