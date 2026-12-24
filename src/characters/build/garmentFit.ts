@@ -258,8 +258,8 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
   } }
   if (g.hung) {
     const N = weldedNormals(Q, g.idx, null); if (performance.now() - tS > SLICE_MS) yield;
-    const cf = creaseField(Q, g, body); for (let v = 0; v < n; v++) if (g.hung[v] === 2) cf.crease[v * 2] = 0;
-    return { pos: Q, nrm: N, crease: cf.crease, creaseAxis: cf.axis, stats: { ms: performance.now() - t0, pushed: 0, maxPush: 0 } };
+    return { pos: Q, nrm: N, // (its folds are the cloth's own: none generated)
+      stats: { ms: performance.now() - t0, pushed: 0, maxPush: 0 } };
   }
   tag('fit: slots/weights');
   // tint slots from UV rectangles can catch a stray island: the double-breasted suit's trouser rectangle (slot 2) also
@@ -507,7 +507,7 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
     const L = (k: string) => JI[`${k}_${s}`];
     sites.push([L('lowerarm'), L('hand'), 0.07, [0, 0, 1], 1.0, [L('upperarm'), L('lowerarm')]]); // inside of the elbow
     sites.push([L('hand'), L('lowerarm'), 0.07, null, 0.8, [L('lowerarm'), L('hand')]]); // sleeve stack over the wrist
-    sites.push([L('calf'), L('foot'), 0.08, [0, 0, -1], 0.9, [L('thigh'), L('calf')]]); // back of the knee
+    if (OLD_FOLDS) sites.push([L('calf'), L('foot'), 0.08, [0, 0, -1], 0.9, [L('thigh'), L('calf')]]); // back of the knee (a ragged lump on a straight leg and a bent one alike: oversight on board 184)
     sites.push([L('foot'), L('calf'), 0.09, [0, 0, 1], 0.9, [L('calf'), L('foot')]]); // trouser break over the shoe
     sites.push([L('thigh'), L('calf'), 0.08, [0, 0, 1], 0.3, [JI.pelvis, L('thigh')]]); // front of the hip
     sites.push([L('upperarm'), L('lowerarm'), 0.06, [0, -1, 0], 0.7, [L('clavicle'), L('upperarm')]]); // under the arm
