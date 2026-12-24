@@ -229,7 +229,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return max(smoothstep(fw.add(0.065), float(0.065).sub(fw.mul(0.5)), e), smoothstep(fw.add(0.03), float(0.03).sub(fw.mul(0.5)), rail)).mul(step(0.01, H));
   };
   const sashShade = (py: N, H: N): N => float(1).sub(smoothstep(0.14, 0.0, H.mul(0.52).sub(0.03).sub(py)).mul(step(py, H.mul(0.52))).mul(0.55).mul(step(0.01, H))); // the upper sash stands proud: a shadow on the lower
-  const sashColour = (seed: N): N => { const p: N = fract(seed.mul(3.7)); return mix(mix(vec3(0.38, 0.35, 0.29), vec3(0.12, 0.085, 0.06), step(0.5, p)), vec3(0.09, 0.11, 0.09), step(0.82, p)); };
+  const sashColour = (seed: N): N => { const p: N = fract(seed.mul(3.7)); return mix(mix(mix(vec3(0.38, 0.35, 0.29), vec3(0.12, 0.085, 0.06), step(0.5, p)), vec3(0.09, 0.11, 0.09), step(0.78, p)), vec3(0.44, 0.45, 0.46), step(0.92, p)); }; // cream, brown, green; one in twelve replaced in bare aluminum
 
   if ((def.kind === 'window' || def.kind === 'shop') && ctx.simpleGlass) {
     const lit: N = step(0.5, vc.r), seed: N = vc.r.sub(lit.mul(0.5)).div(0.49);
@@ -385,6 +385,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const sash: N = sashMask(px, py, halfW, paneH, sashLift(seed, paneH)), sc: N = sashColour(seed);
       m.colorNode = mix(m.colorNode, sc, sash); m.roughnessNode = mix(m.roughnessNode, float(0.6), sash);
       m.emissiveNode = mix(m.emissiveNode.mul(sashShade(py, paneH)), sc.mul(ctx.lampAt ? ctx.lampAt(normalWorld) : float(0)), sash);
+      // painted over: a washroom, a stockroom, a floor nobody rents; the lower sash more often than both. House paint on glass, brushed, in the wall's own light
+      const pk: N = fract(seed.mul(83.1)), over: N = step(pk, 0.05).mul(max(step(py, paneH.mul(0.52)), step(pk, 0.015))).mul(step(0.01, paneH)).mul(float(1).sub(sash));
+      const coat: N = mix(mix(vec3(0.36, 0.35, 0.3), vec3(0.16, 0.21, 0.17), step(0.35, fract(pk.mul(191)))), vec3(0.2, 0.2, 0.2), step(0.7, fract(pk.mul(191)))).mul(sin(px.mul(41).add(sin(py.mul(3)).mul(2))).mul(0.03).add(0.97));
+      m.colorNode = mix(m.colorNode, coat, over); m.roughnessNode = mix(m.roughnessNode, float(0.55), over); m.emissiveNode = mix(m.emissiveNode, coat.mul(ctx.lampAt ? ctx.lampAt(normalWorld) : float(0)), over);
     }
     return m;
   }
@@ -680,9 +684,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     }
     if (def.blocks) {
       // architectural terra cotta is set in blocks: joints that thin out with distance instead of flickering, and a shade per block from the kiln (gone by 140 m, or it would be a grid)
-      const bu: N = uv(), row: N = bu.y.div(0.48), ro: N = floor(row), col: N = bu.x.div(0.96).add(fract(ro.mul(0.5))), away: N = positionWorld.sub(cameraPosition).length();
-      const fu: N = fract(col), fv: N = fract(row), jw: N = max(float(0.014), away.mul(0.0014)), jd: N = min(min(fu, float(1).sub(fu)).mul(0.96), min(fv, float(1).sub(fv)).mul(0.48));
-      const wall: N = step(abs(T.normalWorldGeometry.y), 0.5), joint: N = smoothstep(jw, float(0), jd).mul(float(0.014).div(jw)).mul(0.55), shade: N = hash(ro.mul(57.0).add(floor(col))).sub(0.5).mul(0.13).mul(smoothstep(140, 50, away));
+      const bu: N = uv(), [bw, bh] = def.grain ?? [0.96, 0.48], row: N = bu.y.div(bh), ro: N = floor(row), col: N = bu.x.div(bw).add(fract(ro.mul(0.5))), away: N = positionWorld.sub(cameraPosition).length();
+      const fu: N = fract(col), fv: N = fract(row), jw: N = max(float(0.014), away.mul(0.0014)), jd: N = min(min(fu, float(1).sub(fu)).mul(bw), min(fv, float(1).sub(fv)).mul(bh));
+      const wall: N = step(abs(T.normalWorldGeometry.y), 0.5), joint: N = smoothstep(jw, float(0), jd).mul(float(0.014).div(jw)).mul(K(def.blocks)).mul(/ashlar/.test(def.set ?? '') && plainFar ? plainFar : 1), // (the ashlar set has joints of its own near by)
+        shade: N = hash(ro.mul(57.0).add(floor(col))).sub(0.5).mul(0.13).mul(smoothstep(140, 50, away));
       alb = alb.mul(float(1).add(shade.sub(joint).mul(wall))); }
     let worn: N = float(1); // enamel: 1 where its paint has failed
     if (def.weather) {
