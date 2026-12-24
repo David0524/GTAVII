@@ -55,3 +55,6 @@ Compared with local 9.3.4 (ea523d31). WebGL2, SwiftShader, New Game, dialogue + 
 | Herald Sq 14:00, loop ms | 12.5 | 30.6 |
 
 That is about twice 9.3.4, and it contradicts the table at the top. It may be the machine during that one run. Two more interleaved pairs on WebGL2 and two on WebGPU are running. No verdict before them.
+
+### Texture memory over a long roam (gate added by oversight, 12-24)
+15X reported 437 -> 1,104 MB over a 30-minute roam through seven places; not checked here yet. Test: `tools/perf/texroam.ts`, seven places and back to the first, 30 minutes, every live texture listed once a minute with the scene branch that uses it, or as "held" when nothing in the scene does. Pass: after coming back, no more than 10% above the first visit, and never above 700 MB on High.
