@@ -331,3 +331,5 @@ Not checked yet: Medium and Low with the switch on, a real graphics card, hitche
 - **Hats without side walls or brim** (25, 114, probably the peaks of caps). The rule that leaves spectacles out of the mesh took every hat triangle that starts at eye height. Now all three corners must be at the eyes and within the width of the face.
 
 All 172 are being baked again with this. The people in 58416a8b7 still have these faults.
+
+**To do, from sim 4de0c3f82 (not merged yet):** draw `PedView.umbrella`; look at `act:readPaper/smoke/lean/waitSomeone/talk/shelter` in the street (does `lean_wall` leave a gap to the building?); an innocent person picks the dropped bag up again. Sim filmed the tackle on 3cd80cd5e: drop, slide, lying and getting up look right. Corner (-7.7, -43.8) is a queue at a long red: measure two minutes after loading.
