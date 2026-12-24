@@ -15,7 +15,7 @@ export interface Shared {
   /** outgoing light per surfel, layer × rgb (albedo × irradiance), filled by the main thread between passes */
   sOut: Float32Array; sPrev: Float32Array; direct: Float32Array; albedo: Float32Array; layers: number; missOut: number[];
   /** probes */
-  pPos: Float32Array; probeRays: number; pSky: Float32Array; pA: Float32Array; pB: Float32Array; pValid: Uint8Array;
+  pPos: Float32Array; probeRays: number; pSky: Float32Array; pA: Float32Array; pB: Float32Array; pC: Float32Array; pValid: Uint8Array;
 }
 export const SP = 4;
 const S = workerData as Shared, tr = new Tracer(S.bvh), N = S.normal;
@@ -90,25 +90,27 @@ function bounce(a: number, b: number) {
   }
 }
 function probes(a: number, b: number) {
-  const n = S.probeRays, L = S.layers * 3, A = new Float64Array(L), B = new Float64Array(S.layers * 3), O = S.sOut;
+  const n = S.probeRays, L = S.layers * 3, A = new Float64Array(L), B = new Float64Array(S.layers * 3), C = new Float64Array(S.layers), D2 = new Float64Array(S.layers), O = S.sOut;
   for (let p = a; p < b; p++) {
     seed = (p * 2654435761 + 77) >>> 0; const x = S.pPos[p * 3], y = S.pPos[p * 3 + 1], z = S.pPos[p * 3 + 2], u0 = rnd(), v0 = rnd();
-    let back = 0, sa = 0, sx = 0, sy = 0, sz = 0, m = 0; A.fill(0); B.fill(0);
+    let back = 0, sa = 0, sx = 0, sy = 0, sz = 0, sc = 0, sd = 0, m = 0; A.fill(0); B.fill(0); C.fill(0); D2.fill(0);
     for (; m < n; m++) {
       if (m === 48 && back > 14) break; // inside a building or under the ground
       const dy = 1 - 2 * ((u0 + m * R2[0]) % 1), q = Math.sqrt(1 - dy * dy), phi = ((v0 + m * R2[1]) % 1) * 6.283185307, dx = q * Math.cos(phi), dz = q * Math.sin(phi);
       const h = see(x, y, z, dx, dy, dz);
       if (h === -2) { back++; continue; } if (h === -4) continue;
-      if (h === -1) { sa++; sx += dx; sy += dy; sz += dz; continue; }
+      // the fit to the six axes (format.ts): a = the mean of their irradiances, c = up and down against the sides, d = along x against along z
+      const ay = Math.abs(dy), as = Math.abs(dx) + Math.abs(dz), wa = (ay + as) * (2 / 3), wc = 2 * ay - as, wd = Math.abs(dx) - Math.abs(dz);
+      if (h === -1) { sa += wa; sc += wc; sd += wd; sx += dx; sy += dy; sz += dz; continue; }
       const o = h * L;
-      for (let l = 0; l < S.layers; l++) { const i = l * 3, r = h < 0 ? S.missOut[i] : O[o + i], g = h < 0 ? S.missOut[i + 1] : O[o + i + 1], bl = h < 0 ? S.missOut[i + 2] : O[o + i + 2]; A[i] += r; A[i + 1] += g; A[i + 2] += bl; const Y = r * 0.2126 + g * 0.7152 + bl * 0.0722; B[i] += Y * dx; B[i + 1] += Y * dy; B[i + 2] += Y * dz; }
+      for (let l = 0; l < S.layers; l++) { const i = l * 3, r = h < 0 ? S.missOut[i] : O[o + i], g = h < 0 ? S.missOut[i + 1] : O[o + i + 1], bl = h < 0 ? S.missOut[i + 2] : O[o + i + 2]; A[i] += r * wa; A[i + 1] += g * wa; A[i + 2] += bl * wa; const Y = r * 0.2126 + g * 0.7152 + bl * 0.0722; C[l] += Y * wc; D2[l] += Y * wd; B[i] += Y * dx; B[i + 1] += Y * dy; B[i + 2] += Y * dz; }
     }
     if (m < n || back > n * 0.25) continue;
-    S.pValid[p] = 1; // sky radiance 1/π, surfels radiate out/π: a = mean, b = 2 × mean(·ω)
-    S.pSky[p * 4] = sa / n; S.pSky[p * 4 + 1] = (2 * sx) / n; S.pSky[p * 4 + 2] = (2 * sy) / n; S.pSky[p * 4 + 3] = (2 * sz) / n;
+    S.pValid[p] = 1; // sky radiance 1/π, surfels radiate out/π: a = mean(·(|x|+|y|+|z|) 2/3), b = 2 × mean(·ω), c = mean(·(2|y| - |x| - |z|)), d = mean(·(|x| - |z|))
+    S.pSky[p * 4] = sa / n; S.pSky[p * 4 + 1] = (2 * sx) / n; S.pSky[p * 4 + 2] = (2 * sy) / n; S.pSky[p * 4 + 3] = (2 * sz) / n; const W = p * (S.layers + 1) * 2; S.pC[W] = sc / n; S.pC[W + 1] = sd / n; for (let l = 0; l < S.layers; l++) { S.pC[W + 2 + l * 2] = C[l] / n; S.pC[W + 3 + l * 2] = D2[l] / n; }
     for (let i = 0; i < L; i++) { S.pA[p * L + i] = A[i] / n; S.pB[p * L + i] = (2 * B[i]) / n; }
-    // the windows' direct light: radiance over solid angle e, as E(n) = a + b·n with a = ∫L/4, b = ∫L·ω/2 (the same L1 fit as above)
-    if (S.shops.length) shopLight(x, y, z, 12, (e, dx, dy, dz, w) => { const o = p * L + L - 3; for (let i = 0; i < 3; i++) S.pA[o + i] += (e * w[12 + i]) / 4; const Y = (e * (w[12] * 0.2126 + w[13] * 0.7152 + w[14] * 0.0722)) / 2; S.pB[o] += Y * dx; S.pB[o + 1] += Y * dy; S.pB[o + 2] += Y * dz; });
+    // the windows' direct light: radiance over solid angle e, by the same fit
+    if (S.shops.length) shopLight(x, y, z, 12, (e, dx, dy, dz, w) => { const o = p * L + L - 3, ay = Math.abs(dy), as = Math.abs(dx) + Math.abs(dz); for (let i = 0; i < 3; i++) S.pA[o + i] += (e * w[12 + i] * (ay + as)) / 6; const Y = (e * (w[12] * 0.2126 + w[13] * 0.7152 + w[14] * 0.0722)) / 2; S.pB[o] += Y * dx; S.pB[o + 1] += Y * dy; S.pB[o + 2] += Y * dz; S.pC[W + S.layers * 2] += (Y / 2) * (2 * ay - as); S.pC[W + S.layers * 2 + 1] += (Y / 2) * (Math.abs(dx) - Math.abs(dz)); });
   }
 }
 parentPort!.on('message', (m: { kind: 'surfels' | 'bounce' | 'probes'; a: number; b: number; layers?: number; missOut?: number[] }) => {
