@@ -44,7 +44,7 @@ const FLATIRON = [0, 0] as const;
 const JAY_HOURS: [number, number][] = [[0, 0], [6, 0.4], [9, 1], [12, 0.6], [18, 0.3], [24, 0]];
 /** A strike as the game drew it (weather's src/world/storm.ts): metres, radians atan2(z, x), a bolt to the ground or a glow in the cloud. */
 export interface SeenStrike { distance: number; bearing: number; ground: boolean; strokes?: readonly { t: number; k: number }[] }
-export interface StormLike { listeners: Set<(s: SeenStrike) => void> }
+export interface StormLike { listeners: { add(f: (s: SeenStrike) => void): unknown; delete(f: (s: SeenStrike) => void): boolean } }
 /** The Flatiron corner wind, one knob: `strength` scales every term (gust depth and speed, the earlier whistle, the wind
  *  bed, buffeting; 0 = off, 1 = as heard in shots/audio/madison_ab.ogg), `radius` is how far from the prow it reaches (m). */
 export const FLATIRON_WIND = { strength: 1, radius: 70 };
