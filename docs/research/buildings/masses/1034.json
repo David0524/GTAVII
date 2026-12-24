@@ -1,0 +1,369 @@
+{
+ "note": "Block 1034: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"ready\": false means: do not take the old building out yet. \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/1034.json",
+ "buildings": [
+  {
+   "building": 920072,
+   "new": true,
+   "replaces": [
+    2874,
+    2875
+   ],
+   "lot": "1034/33",
+   "name": null,
+   "address": "691 Eighth Avenue",
+   "built": null,
+   "storeys": 5,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.6,
+     "ring": [
+      [
+       -916.1,
+       -1682
+      ],
+      [
+       -909.8,
+       -1682
+      ],
+      [
+       -909.8,
+       -1680.8
+      ],
+      [
+       -906.3,
+       -1680.8
+      ],
+      [
+       -906.3,
+       -1681.8
+      ],
+      [
+       -905.5,
+       -1681.9
+      ],
+      [
+       -905.5,
+       -1682
+      ],
+      [
+       -905.5,
+       -1683
+      ],
+      [
+       -904.5,
+       -1683
+      ],
+      [
+       -904.5,
+       -1681.9
+      ],
+      [
+       -897.8,
+       -1681.9
+      ],
+      [
+       -897.7,
+       -1674.6
+      ],
+      [
+       -906.2,
+       -1674.6
+      ],
+      [
+       -906.2,
+       -1675.9
+      ],
+      [
+       -909.9,
+       -1675.9
+      ],
+      [
+       -909.9,
+       -1674.6
+      ],
+      [
+       -916.2,
+       -1674.6
+      ],
+      [
+       -917,
+       -1675.5
+      ],
+      [
+       -924.7,
+       -1675.5
+      ],
+      [
+       -924.8,
+       -1681.2
+      ],
+      [
+       -916.8,
+       -1681.3
+      ],
+      [
+       -916.1,
+       -1682
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 2874: about 283 of 713 m2"
+  },
+  {
+   "building": 920073,
+   "new": true,
+   "replaces": [
+    2874
+   ],
+   "lot": "1034/34",
+   "name": "Cameo (opened 1915 as the Ideal; later Adonis, Playpen)",
+   "address": "693-697 Eighth Avenue, Cameo theater",
+   "built": "1915 (Cinema Treasures), Eisendrath & Horwitz",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 10.1,
+     "ring": [
+      [
+       -926.1,
+       -1697.3
+      ],
+      [
+       -922.7,
+       -1697.4
+      ],
+      [
+       -922.7,
+       -1695.3
+      ],
+      [
+       -901.5,
+       -1695.4
+      ],
+      [
+       -901.5,
+       -1697.3
+      ],
+      [
+       -897.9,
+       -1697.4
+      ],
+      [
+       -897.8,
+       -1681.9
+      ],
+      [
+       -904.5,
+       -1681.9
+      ],
+      [
+       -904.5,
+       -1683
+      ],
+      [
+       -905.5,
+       -1683
+      ],
+      [
+       -905.5,
+       -1682
+      ],
+      [
+       -909.8,
+       -1682
+      ],
+      [
+       -916.1,
+       -1682
+      ],
+      [
+       -925.1,
+       -1682
+      ],
+      [
+       -928.6,
+       -1684.1
+      ],
+      [
+       -928.7,
+       -1697.3
+      ],
+      [
+       -926.1,
+       -1697.3
+      ]
+     ]
+    }
+   ],
+   "ready": false,
+   "notReadyBecause": "ground under the replaced building stays empty, its other houses are not outlined yet: 2874: about 283 of 713 m2"
+  },
+  {
+   "building": 920074,
+   "new": true,
+   "replaces": [],
+   "lot": "1034/56",
+   "name": null,
+   "address": "348-350 West 44th Street",
+   "built": "1930 (city tax record, not checked)",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 9.4,
+     "ring": [
+      [
+       -1073.6,
+       -1705.1
+      ],
+      [
+       -1073.6,
+       -1701.2
+      ],
+      [
+       -1073.5,
+       -1692.4
+      ],
+      [
+       -1081.1,
+       -1692.4
+      ],
+      [
+       -1081.1,
+       -1699.4
+      ],
+      [
+       -1081.1,
+       -1705.1
+      ],
+      [
+       -1073.6,
+       -1705.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  },
+  {
+   "building": 920075,
+   "new": true,
+   "replaces": [],
+   "lot": "1034/55",
+   "name": null,
+   "address": "346 West 44th Street",
+   "built": "1930 (city tax record, not checked)",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.5,
+     "ring": [
+      [
+       -1065.8,
+       -1705.1
+      ],
+      [
+       -1065.7,
+       -1703
+      ],
+      [
+       -1065.7,
+       -1690.2
+      ],
+      [
+       -1065.6,
+       -1677.4
+      ],
+      [
+       -1065.6,
+       -1674.7
+      ],
+      [
+       -1065.6,
+       -1674.5
+      ],
+      [
+       -1073.4,
+       -1674.5
+      ],
+      [
+       -1073.4,
+       -1674.5
+      ],
+      [
+       -1073.4,
+       -1674.7
+      ],
+      [
+       -1073.5,
+       -1688.4
+      ],
+      [
+       -1073.5,
+       -1692.4
+      ],
+      [
+       -1073.6,
+       -1701.2
+      ],
+      [
+       -1073.6,
+       -1705.1
+      ],
+      [
+       -1065.8,
+       -1705.1
+      ]
+     ]
+    }
+   ],
+   "ready": true
+  }
+ ],
+ "open": [
+  {
+   "address": "306-320 West 44th Street",
+   "building": [
+    2872,
+    2873
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 392,
+   "address": "324 West 44th Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 393,
+   "address": "324 West 44th Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

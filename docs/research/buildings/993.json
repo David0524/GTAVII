@@ -1,0 +1,288 @@
+[
+ {
+  "lot": {
+   "1974": "1-993-1",
+   "today": "1-993-1"
+  },
+  "gameId": 1121,
+  "address": "561-565 Seventh Avenue, northwest corner of W 40th",
+  "name": null,
+  "built": "1925 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 78.7,
+  "heightSource": "city footprint record",
+  "storeys": 21,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Dark brick tower over a white base of two to three stories with a row of large round arches at the ground and square windows above."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 1",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "21 stories is the city record; not countable in the photo"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game's lower floors are plain limestone and terracotta paired windows. Real: a white base with big round arches under a dark shaft.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-3",
+   "today": "1-993-3"
+  },
+  "gameId": 2759,
+  "address": "567 Seventh Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 14.7,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Narrow dark front with wide ribbon windows on the upper floors over a food shop signboard."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 3",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.7 m here, without a front of its own yet. Four stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-5",
+   "today": "1-993-5"
+  },
+  "gameId": 2643,
+  "address": "143 West 40th Street",
+  "name": null,
+  "built": "1964 (city tax record)",
+  "demolished": null,
+  "heightM": 22.9,
+  "heightSource": "city footprint record",
+  "storeys": 8,
+  "footprint": null,
+  "use": "Parking garage",
+  "front": {
+   "all": "Open parking garage: stacked dark decks and pale spandrel bands, a large PARK sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 5",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "About seven decks visible; 8 is the city height record's count"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 22.9 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-7",
+   "today": "1-993-7"
+  },
+  "gameId": 724,
+  "address": "1431 Broadway, Emerson Building",
+  "name": "Emerson Building",
+  "built": "1924 (city tax record)",
+  "demolished": null,
+  "heightM": 42.5,
+  "heightSource": "city footprint record",
+  "storeys": 12,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Narrow tan and bronze-colored front with close-set piers, on a two-story base of tall pale columns."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0007.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 7",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 42.5 m here, without a front of its own yet. About 12 stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-8",
+   "today": "1-993-8"
+  },
+  "gameId": 3146,
+  "address": "1435-1439 Broadway",
+  "name": null,
+  "built": "1965 (city tax record)",
+  "demolished": null,
+  "heightM": 23.0,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "White modern block with long dark ribbon windows, shops below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 8",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 23.0 m here, without a front of its own yet. The photo shows six stories; the map's part data says 8 floors.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-55",
+   "today": "1-993-55"
+  },
+  "gameId": "5232-5246",
+  "address": "1441 Broadway",
+  "name": null,
+  "built": "1929 (city tax record)",
+  "demolished": null,
+  "heightM": 128.6,
+  "heightSource": "city footprint record",
+  "storeys": 33,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Tall setback tower of brick with vertical window strips over a stone base of several stories with tall bays."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 55",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "33 stories is the city record; not countable"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map draws this as many tower parts up to 128.6 m; the front was not compared.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-993-104",
+   "today": "1-993-104"
+  },
+  "gameId": 2300,
+  "address": "147 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 13.1,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Narrow white painted brick house, three windows to a floor, flag pole, big signboards over the two lower floors."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs are later than what may have been there.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00993/0104.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 993 lot 104",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.1 m here, without a front of its own yet. Four stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

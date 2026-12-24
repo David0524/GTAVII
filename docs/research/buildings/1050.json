@@ -1,0 +1,467 @@
+[
+ {
+  "lot": {
+   "1974": "1-1050-29",
+   "today": "1-1050-29"
+  },
+  "gameId": 1122,
+  "address": "541-547 Ninth Avenue, northwest corner of W 40th",
+  "name": null,
+  "built": "between 1854 and 1859 (National Register form)",
+  "demolished": null,
+  "heightM": 13.7,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Pre-law tenements over food shops",
+  "front": {
+   "all": "Four-story Italianate brick row, tan to gray-brown in the photo joined as one: twelve bays of single windows on the avenue, five on W 40th, taller windows on the second floor, stone lintels and sills, wood cornice with scroll brackets. Shops all along."
+  },
+  "sides": null,
+  "shops1974": [
+   {
+    "what": "Sam's Ninth Avenue Meat Market (543 in 1940; closed 1978)",
+    "year": "to 1978",
+    "source": "National Register form"
+   },
+   {
+    "what": "Casa-Italian Bakery, 545",
+    "year": "1950 to 2003",
+    "source": "National Register form"
+   },
+   {
+    "what": "Friendly Farmer sidewalk fruit and vegetable stand in front of 541-547",
+    "year": "1938 to 1995",
+    "source": "National Register form"
+   },
+   {
+    "what": "A plain fruit market in 547",
+    "year": "1950s to 1987",
+    "source": "National Register form"
+   },
+   {
+    "what": "Sanitary Fish Market, later SeaBreeze, 541",
+    "year": "1940 and later; year of the name change not given",
+    "source": "National Register form"
+   }
+  ],
+  "changes": "Brick on the avenue partly replaced 1984; sills and lintels replaced 1996.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01050/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1050 lot 29",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Paddy's Market Historic District, National Register form (draft of August 2021)",
+    "link": "https://www.clintonhousing.org/what-we-do/uploads/pdf/2021.08.25%20Paddy's%20Market%20NR%20with%20watermark.pdf",
+    "page": "29-30"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game covers the whole lot with a 19.3 m, six-floor building. Real: the corner row is four stories (about 13.7 m); only the part to the west on W 40th is six.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1050-29",
+   "today": "1-1050-29"
+  },
+  "gameId": 1122,
+  "address": "West 40th Street part of lot 29, west of the corner row",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 19.3,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Six-story red brick tenement with close-set windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01050/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1050 lot 29",
+    "date": "1983-88",
+    "shows": "Left of the corner row",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "Six stories and 19.3 m fit this part.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1050-26",
+   "today": "1-1050-26"
+  },
+  "gameId": 697,
+  "address": "407 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Red brick tenement, fire escape, arched stone lintels, pale painted ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01050/0026.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1050 lot 26",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. Five stories are seen.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1050-25",
+   "today": "1-1050-25"
+  },
+  "gameId": 865,
+  "address": "409 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 14.7,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "No usable photo: the file under this lot shows a building on West 57th Street."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "1980s photo is mislabeled; city record says 4 stories"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 14.7 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1050-6",
+   "today": "1-1050-6"
+  },
+  "gameId": 4920,
+  "address": "455 West 40th Street (NYC Community College, Voorhees Campus)",
+  "name": "Voorhees Campus, New York City Community College",
+  "built": "1958 (city tax record)",
+  "demolished": null,
+  "heightM": 28.2,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "College",
+  "front": {
+   "all": "Gray-blue college block with long bands of windows and thin white stripes, stepped parts."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Sign in the 1980s reads NYCTC.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01050/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1050 lot 6",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 28.2 m here, without a front of its own yet. Six stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1050-13",
+   "today": "1-1050-13"
+  },
+  "gameId": null,
+  "address": "441 West 40th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Bus ramps",
+  "front": {
+   "all": "Elevated bus ramp of the Port Authority on steel posts; no building."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01050/0013.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1050 lot 13",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map has no building at this point.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1050-32",
+   "today": "1-1050-32"
+  },
+  "gameId": null,
+  "address": "Under the ramps off West 41st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Ramp structure",
+  "front": {
+   "all": "Fenced space under the ramp structure."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01050/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1050 lot 32",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "No building.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1050-1",
+   "today": "1-1050-7502"
+  },
+  "gameId": "4069, 4070, 4071, 4033, 4032",
+  "address": "538-550 Tenth Avenue",
+  "name": null,
+  "built": "1962 (city footprint record)",
+  "demolished": null,
+  "heightM": 23.8,
+  "heightSource": "city footprint record",
+  "storeys": 8,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Slab with long dark ribbon windows on the long side, pale blank end wall and a stair tower on the roof."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Under 21 sign (youth shelter) in the 1980s photo is later than 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01050/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1050 lot 1",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Use in 1974",
+   "Which city footprint (23.8 m, filed under lot 61, or 16 to 20 m under lot 1) is which wing"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has tenement and loft stand-ins of 15 to 47 m here. Real: an eight-story slab built 1962.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1050-61",
+   "today": "1-1050-61"
+  },
+  "gameId": null,
+  "address": "554 Tenth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Parking lot with a tall blank wall beside it in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01050/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1050 lot 61",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The footprint record lists a 1962 building on lot 61 that may be the slab at 538-550; the 1980s lot 61 photo shows parking.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1050-158",
+   "today": "1-1050-158"
+  },
+  "gameId": 353,
+  "address": "454 West 41st Street",
+  "name": null,
+  "built": "1950 (city tax record)",
+  "demolished": null,
+  "heightM": 7.0,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Low building, barely visible in the photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01050/0158.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1050 lot 158",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Stories from the city record; not countable"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 7.0 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1050-7501",
+   "today": "1-1050-7501"
+  },
+  "gameId": 2153,
+  "address": "440 West 41st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Not there in 1974: built 1988. No record of what stood before."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "What stood on the lot in 1974"
+  ],
+  "verdict": "should not exist",
+  "verdictWhy": "The map has a 50 m, 14-floor stand-in; the building on this lot dates from 1988.",
+  "grade": 1,
+  "visibility": 0.067,
+  "mayHaveChanged": null
+ }
+]

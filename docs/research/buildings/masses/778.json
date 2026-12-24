@@ -475,11 +475,9 @@
    "why": "no single outline in the city records for this house; place it by its house number"
   },
   {
+   "building": 4063,
    "address": "250 West 29th Street",
-   "building": [
-    4063
-   ],
-   "why": "no single outline in the city records for this house; place it by its house number"
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
   }
  ]
 }

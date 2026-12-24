@@ -1,0 +1,1161 @@
+[
+ {
+  "lot": {
+   "1974": "1-1033-29",
+   "today": "1-1033-29"
+  },
+  "gameId": 1382,
+  "address": "661-667 Eighth Avenue, northwest corner of W 42nd",
+  "name": null,
+  "built": "1972 (city tax record; the footprint record agrees)",
+  "demolished": null,
+  "heightM": 9.0,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Bank branch of the Franklin Savings Bank",
+  "front": {
+   "all": "Low branch bank at the corner: brown brick walls with few openings, a deep pale concrete roof band carried out on the corner, a row of dark high windows under it, a tall dark entrance slot."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s photo: sign of American Savings Bank. New York Magazine of 12 January 1976 (as quoted by Daytonian in Manhattan) mocked the branch and mentions a painted mural on it.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 29",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Daytonian in Manhattan, The Lost Franklin Savings Bank (2013)",
+    "link": "https://daytoninmanhattan.blogspot.com/2013/03/the-lost-franklin-savings-bank-42nd-st.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Sign and mural on the branch in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a two-story green-painted shop house with 7 bays of windows on each side. Real: a brown brick bank with a deep concrete roof band and almost no windows. Height 9 m is right.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-32",
+   "today": "1-1033-7502"
+  },
+  "gameId": 72,
+  "address": "669 Eighth Avenue / 303 West 42nd Street",
+  "name": null,
+  "built": "12 stories of 1928 (city tax record for 303 W 42nd) or a new building of 1972 (city footprint record): see openQuestions",
+  "demolished": null,
+  "heightM": 56.7,
+  "heightSource": "city footprint record",
+  "storeys": 12,
+  "footprint": null,
+  "use": "Offices and bank sign",
+  "front": {
+   "all": "L-shaped slab wrapping the corner bank, one wing on 42nd and one on Eighth Avenue: alternating broad red and white horizontal bands, one band to a floor, a white end wall with thin vertical red stripes, and FRANKLIN SAVINGS BANK in dark letters on a white band at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Show World Center took the lower floors in the mid 1970s (Untapped Cities and others; sources disagree, 1975 to 1977). Not there for certain in summer 1974.",
+  "photos": [
+   {
+    "link": "https://cinematreasures.org/theaters/8428/photos",
+    "archive": "Cinema Treasures, photo of W 42nd Street (local file p42/ct_276498.jpg)",
+    "callNumber": null,
+    "date": "1975",
+    "shows": "The banded tower with FRANKLIN SA... west of Eighth Avenue",
+    "rights": "not stated; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 32",
+    "date": "1983-88",
+    "shows": "Both wings and the sign from the corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Daytonian in Manhattan, The Lost 1888 Home Bank, No. 303 W 42nd (12-story building of 1928)",
+    "link": "https://daytoninmanhattan.blogspot.com/2014/03/the-lost-1888-home-bank-no-303-w-42nd.html",
+    "page": null
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Whether the banded tower is the 1928 12-story building reclad, or newer: the records disagree",
+   "The 1973 photo p42/ct_481188.jpg does not show it clearly (the pale tower in it is farther off)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a cream terracotta loft with arched windows (56.7 m). Real: red and white banded slabs with the bank's name at the top, standing in the 1975 photo.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1033-25",
+   "today": "1-1033-7501"
+  },
+  "gameId": "4053, 4052",
+  "address": "305-313 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Open parking lot in the 1980s, with the dark brick union building of W 43rd seen behind."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 25",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s",
+   "What stood here in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-ins of 29 m (and 15 m behind) here. Every picture we have shows a car park, from the 1980s.",
+  "grade": 1,
+  "visibility": 0.009,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-22",
+   "today": "1-1033-22"
+  },
+  "gameId": 1003,
+  "address": "319 West 42nd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.5,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Brick tenement over a shop, fire escape; part of the bays painted pale blue in the 1980s. Flat cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: supply company (327), restaurant (325), others not legible.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0022.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 22",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.5 m here, without a front of its own yet. The photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-21",
+   "today": "1-1033-21"
+  },
+  "gameId": 531,
+  "address": "321 West 42nd Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Dark brick tenement over shops, fire escape, cornice with a raised middle gable. White boards on several windows in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: supply company (327), restaurant (325), others not legible.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0021.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 21",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. The photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-20",
+   "today": "1-1033-20"
+  },
+  "gameId": 2254,
+  "address": "323 West 42nd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Brownish brick tenement over shops, four window bays, stone lintels, fire escape on the middle bays, dark bracketed cornice. Twin of 325."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: supply company (327), restaurant (325), others not legible.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 20",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.8 m here, without a front of its own yet. The photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-19",
+   "today": "1-1033-19"
+  },
+  "gameId": 2038,
+  "address": "325 West 42nd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18.1,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Twin of 323: brick tenement over a restaurant front, fire escape on the middle bays, dark cornice with a small gable."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: supply company (327), restaurant (325), others not legible.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 19",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. The photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-18",
+   "today": "1-1033-18"
+  },
+  "gameId": 2396,
+  "address": "327 West 42nd Street",
+  "name": null,
+  "built": "1910 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 18.1,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement over shops",
+  "front": {
+   "all": "Red brick tenement over a shop, round-arched windows on the top floor, iron balconies and fire escape, a tall stepped pediment over the cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: supply company (327), restaurant (325), others not legible.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 18",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.1 m here, without a front of its own yet. The photo shows 5 stories, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-17",
+   "today": "1-1033-17"
+  },
+  "gameId": 3206,
+  "address": "329 West 42nd Street, Holy Cross rectory",
+  "name": "Holy Cross Church rectory",
+  "built": "1885, Lawrence J. O'Connor (environmental statement)",
+  "demolished": null,
+  "heightM": 17.7,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Rectory",
+  "front": {
+   "all": "Narrow red brick house with rows of round-arched windows, raised entrance, stone belt courses and a bracketed cornice; four stories over a raised basement."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0017.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 17",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards Rezoning, Final Generic EIS, chapter 9 (historic resources)",
+    "link": "local copy docs/hy9.pdf (public environmental statement)",
+    "page": "9-12 to 9-15"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.7 m here, without a front of its own yet. Five levels are seen, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-49",
+   "today": "1-1033-49"
+  },
+  "gameId": "2345",
+  "address": "333 West 42nd Street, Holy Cross Church",
+  "name": "Church of the Holy Cross",
+  "built": "1870, Henry Engelbert",
+  "demolished": null,
+  "heightM": 22.2,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Catholic church",
+  "front": {
+   "all": "Brick and stone church: a central peaked-roof nave front with a big arched window and a gabled stone porch, between corner towers set off by recessed side entrances; a dome over the crossing farther back."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards Rezoning, Final Generic EIS, chapter 9 (historic resources)",
+    "link": "local copy docs/hy9.pdf (public environmental statement)",
+    "page": "9-12 to 9-15"
+   },
+   {
+    "what": "Wikipedia, Holy Cross Church (Manhattan)",
+    "link": "https://en.wikipedia.org/wiki/Holy_Cross_Church_(Manhattan)",
+    "page": null
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "No photograph of the church front was checked; stories are not counted"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a six-floor house front with plain single windows in three parts. Real: a red brick church with a peaked nave, one large arched window and two towers.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1033-9",
+   "today": "1-1033-9"
+  },
+  "gameId": "1203, 1204",
+  "address": "349 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Parking lot in the 1980s; a tall blank side wall stands next to it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0009.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 9",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has two tenement stand-ins (19 m and 15 m) here. The only picture, from the 1980s, shows a car park and the records list no building.",
+  "grade": 1,
+  "visibility": 0.025,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-6",
+   "today": "1-1033-6"
+  },
+  "gameId": 205,
+  "address": "351-359 West 42nd Street",
+  "name": null,
+  "built": "1929 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 65.5,
+  "heightSource": "city footprint record",
+  "storeys": 20,
+  "footprint": null,
+  "use": "Hotel (today's owner name is Holland Hotel; 1974 use not checked)",
+  "front": {
+   "all": "Tall dark brown brick tower with narrow windows in many bays and setbacks near the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0006.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 6",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Stories not countable in the photo: 20 is the city record",
+   "Name and use in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "Height 65.5 m and about 20 stories fit. The game's limestone base could not be checked: the photo does not show the lower floors clearly.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-101",
+   "today": "1-1033-1"
+  },
+  "gameId": "2961, 2962",
+  "address": "361-365 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 8.5,
+  "heightSource": "city demolition filing",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shops, upper floor let",
+  "front": {
+   "all": "Two-story yellow painted brick: a row of wide dark windows above a shop front, plain flat parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: carpeting and lumber store, an arts center upstairs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0101.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 101",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Game match is by position only"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has 15 m and 19 m tenement stand-ins here. Real: a two-story building, about 8.5 m (demolition filing, 28 ft).",
+  "grade": 1,
+  "visibility": 0.057,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-1",
+   "today": "1-1033-1"
+  },
+  "gameId": 2961,
+  "address": "582 Ninth Avenue, northeast corner of W 42nd",
+  "name": null,
+  "built": null,
+  "demolished": "2002 (demolition filing)",
+  "heightM": 12.2,
+  "heightSource": "city demolition filing",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shops and rooms",
+  "front": {
+   "all": "White painted brick corner house, three window bays on the avenue and a long side on 42nd, plain lintels, a light cornice, shop front with a signboard round the corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 1",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws one brown brick row of 7 bays each way, three floors. Real: a white painted house of four stories, narrower than the drawn block; 584-586 beside it is a separate house.",
+  "grade": 2,
+  "visibility": 0.057,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-2",
+   "today": "1-1033-1"
+  },
+  "gameId": 2961,
+  "address": "584-586 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": "2002 (demolition filing)",
+  "heightM": 10.7,
+  "heightSource": "city demolition filing",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shops and flats",
+  "front": {
+   "all": "Four stories of cream painted brick with plain square windows over a card and gift shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 2",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game covers this and the corner with one brown brick stand-in of 15 m. Real: a separate pale house of about 10.7 m (35 ft).",
+  "grade": 2,
+  "visibility": 0.057,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-64",
+   "today": "1-1033-64"
+  },
+  "gameId": 745,
+  "address": "592 Ninth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.3,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "all": "Pale painted house over a coffee and tea shop, mostly hidden by a street tree."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: Empire Coffee and Tea (592), pizza (594), Georgetown Deli (596).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0064.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 64",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.3 m here, without a front of its own yet. Four stories are seen, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-63",
+   "today": "1-1033-63"
+  },
+  "gameId": 525,
+  "address": "594 Ninth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.9,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "all": "Cream painted brick, three bays, stone lintels, shop below with a pizza sign."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: Empire Coffee and Tea (592), pizza (594), Georgetown Deli (596).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 63",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.9 m here, without a front of its own yet. Four stories are seen, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-162",
+   "today": "1-1033-162"
+  },
+  "gameId": 907,
+  "address": "596 Ninth Avenue",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 13.4,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "all": "Cream painted house, windows in even bays, second floor with a wide glazed band over a deli."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: Empire Coffee and Tea (592), pizza (594), Georgetown Deli (596).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0162.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 162",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. Four stories are seen, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-161",
+   "today": "1-1033-161"
+  },
+  "gameId": 2958,
+  "address": "598 Ninth Avenue, southeast corner of W 43rd",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 12.5,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Tenement over a shop",
+  "front": {
+   "all": "Dark painted brick house with fire escape, flat cornice, blank and windowed side on W 43rd."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: Empire Coffee and Tea (592), pizza (594), Georgetown Deli (596).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0161.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 161",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 12.5 m here, without a front of its own yet. Four stories are seen, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-36",
+   "today": "1-1033-7503"
+  },
+  "gameId": 1852,
+  "address": "671-677 Eighth Avenue, southwest corner of W 43rd",
+  "name": null,
+  "built": "1928 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 23.2,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Lofts over shops",
+  "front": {
+   "eighthAvenue": "White terracotta loft, three very wide bays of grouped windows with dark brown spandrels, a string course under the top two floors, fluted piers, plain parapet with a low shaped crest.",
+   "west43rd": "Long plain side of the same pale wall with many single windows."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: grocery, stationery, a tall vertical FISH sign.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 36",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws five floors of dark red-brown with paired windows, 9 bays by 5. Real: six stories of white terracotta, three wide bays on the avenue.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-49",
+   "today": "1-1033-49"
+  },
+  "gameId": 1336,
+  "address": "332 West 43rd Street, Holy Cross School",
+  "name": "Holy Cross School",
+  "built": "1887, Lawrence J. O'Connor",
+  "demolished": null,
+  "heightM": 22.9,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": "Parish school",
+  "front": {
+   "all": "Red brick Romanesque school: a six-story middle part with round-arched windows between narrow five-story side bays with round windows; two big arched entrance porches with stone trim; corbelled cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 49",
+    "date": "1983-88",
+    "shows": "The school front on W 43rd",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#713160f-a",
+    "archive": "NYPL, shown by OldNYC",
+    "callNumber": "713160f-a",
+    "date": "1931",
+    "shows": "W 43rd south side with the school and convent",
+    "rights": "NYPL; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards Rezoning, Final Generic EIS, chapter 9 (historic resources)",
+    "link": "local copy docs/hy9.pdf (public environmental statement)",
+    "page": "9-12 to 9-15"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The map shows this as part of a 22.9 m block without its own front (ids 1336, 2345). Real: a red brick school with arched windows and two arched doors on W 43rd.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1033-48",
+   "today": "1-1033-48"
+  },
+  "gameId": 864,
+  "address": "330 West 43rd Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.9,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Brick tenement, four bays, fire escape in the middle, pale cornice; dark ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 48",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.9 m here, without a front of its own yet. Five stories are seen, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-46",
+   "today": "1-1033-46"
+  },
+  "gameId": 2677,
+  "address": "326-328 West 43rd Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.3,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Wide buff brick tenement with arched stone-trimmed windows on two floors, fire escape, green-gray cornice, dark ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 46",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. Five stories are seen, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-45",
+   "today": "1-1033-45"
+  },
+  "gameId": 2699,
+  "address": "324 West 43rd Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.3,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Dark brick tenement with arched windows, fire escape, heavy dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 45",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet. Five stories are seen, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": null,
+   "today": "1-1033-7501"
+  },
+  "gameId": "4051, 4052",
+  "address": "306-310 West 43rd Street, Martin Luther King Jr. Labor Center (union 1199)",
+  "name": "Martin Luther King Jr. Labor Center",
+  "built": "opened fall 1970; design 1967, Julius Stein",
+  "demolished": "demolition filed 2020",
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 15,
+  "footprint": null,
+  "use": "Union headquarters",
+  "front": {
+   "all": "Tall dark brown brick office tower; a mosaic mural by Anton Refregier on the street front (1970)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 25",
+    "date": "1983-88",
+    "shows": "The building seen from 42nd Street across the parking lot",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "1199SEIU magazine, Saying goodbye to the house that caregivers built",
+    "link": "https://1199seiu.org/news/saying-goodbye-house-caregivers-built",
+    "page": null
+   },
+   {
+    "what": "Docomomo NY/Tri-State letter",
+    "link": "https://wp.docomomo-nytri.org/wp-content/uploads/2020/08/Docomomo-1199-Letter.pdf",
+    "page": null
+   }
+  ],
+  "confidence": "D",
+  "openQuestions": [
+   "The street front itself was not seen in a picture; no height on record",
+   "Stories (15) are from Docomomo, not counted",
+   "That the dark tower in the lot 25 photo is this building is our reading from its position"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-ins of 40 m and 15 m here. A 15-story union building stood from fall 1970.",
+  "grade": 1,
+  "visibility": 0.027,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-41",
+   "today": "1-1033-7501"
+  },
+  "gameId": "4052",
+  "address": "314-322 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": "Parking",
+  "front": {
+   "all": "Open parking with a steel deck in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 41",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 15 m stand-in here; the 1980s photo shows parking.",
+  "grade": 1,
+  "visibility": 0.002,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1033-61",
+   "today": "1-1033-109"
+  },
+  "gameId": "707, 1102",
+  "address": "600 Ninth Avenue / south side of W 43rd",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Parking lot in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01033/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1033 lot 61",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has low stand-ins (8 m) here; the only picture shows a car park.",
+  "grade": 1,
+  "visibility": 0.026,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

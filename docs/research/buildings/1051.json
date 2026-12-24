@@ -1,0 +1,953 @@
+[
+ {
+  "lot": {
+   "1974": "1-1051-36",
+   "today": "1-1051-36"
+  },
+  "gameId": 3471,
+  "address": "581 Ninth Avenue / 400 West 42nd Street, southwest corner",
+  "name": null,
+  "built": null,
+  "demolished": "2012 (demolition filing)",
+  "heightM": 14.6,
+  "heightSource": "city demolition filing",
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Dark painted corner house with a large painted or mounted advertisement on the upper wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 36",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Stories hard to count in the dark paint",
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 36 m, nine-floor loft stand-in here. Real: a four-story house, about 14.6 m.",
+  "grade": 1,
+  "visibility": 0.094,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-138",
+   "today": "1-1051-138"
+  },
+  "gameId": 3471,
+  "address": "406 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "2013 (demolition filing)",
+  "heightM": 9.1,
+  "heightSource": "city demolition filing",
+  "storeys": 3,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Dark brick house of three stories."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0138.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 138",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map's 36 m stand-in covers it. Real: three stories, about 9 m.",
+  "grade": 1,
+  "visibility": 0.094,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-40",
+   "today": "1-1051-40"
+  },
+  "gameId": 1335,
+  "address": "414 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 16.8,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Dark brick tenement, stone lintels, fire escape, cornice; small shop with a canopy."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0040.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 40",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game's five-story front of 16.8 m fits in height; it has no fire escape, and the brick in the photo is dark, not buff terracotta.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-41",
+   "today": "1-1051-41"
+  },
+  "gameId": 173,
+  "address": "416-418 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "2001 (demolition filing)",
+  "heightM": 8.5,
+  "heightSource": "city demolition filing",
+  "storeys": 2,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Wide two-story brick building: a tall upper floor with a long row of windows, pale band over the shop fronts."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0041.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 41",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 15 m tenement stand-in. Real: two stories, about 8.5 m.",
+  "grade": 1,
+  "visibility": 0.037,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-43",
+   "today": "1-1051-43"
+  },
+  "gameId": 1653,
+  "address": "420 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "2000 (demolition filing)",
+  "heightM": 15.2,
+  "heightSource": "city demolition filing",
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Dark brick tenement, four bays, stone lintels, cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign at street level begins INTAR (theater). Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0043.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 43",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has only a one-floor 4.7 m stand-in here. Real: five stories, about 15 m.",
+  "grade": 1,
+  "visibility": 0.018,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-44",
+   "today": "1-1051-44"
+  },
+  "gameId": 1653,
+  "address": "422 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "2000 (demolition filing)",
+  "heightM": 6.1,
+  "heightSource": "city demolition filing",
+  "storeys": 2,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Low building mostly hidden by street trees."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 44",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Stories not countable; 2 is the demolition filing",
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a one-floor stand-in; the filing gives two stories, 6 m.",
+  "grade": 1,
+  "visibility": 0.018,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-45",
+   "today": "1-1051-45"
+  },
+  "gameId": 1653,
+  "address": "424 West 42nd Street, corner of Dyer Avenue",
+  "name": null,
+  "built": null,
+  "demolished": "2000 (demolition filing)",
+  "heightM": 9.1,
+  "heightSource": "city demolition filing",
+  "storeys": 3,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Dark brick corner building with large windows, a side wall on Dyer Avenue painted pale with a billboard frame on top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: South Street Theatre. Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0045.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 45",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The photo suggests more than the filed 3 stories",
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a one-floor stand-in of 4.7 m. Real: three stories or more, about 9 m.",
+  "grade": 1,
+  "visibility": 0.018,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-49",
+   "today": "1-1051-49"
+  },
+  "gameId": 184,
+  "address": "432 West 42nd Street, corner of Dyer Avenue",
+  "name": null,
+  "built": null,
+  "demolished": "2005 (demolition filing)",
+  "heightM": 16.8,
+  "heightSource": "city demolition filing",
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Narrow black-painted brick building, four bays, four floors over a tall shop floor, side wall with fire escape on Dyer Avenue."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s: black paint and Caffe Bonne sign. Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0049.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 49",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has an eight-floor 29 m loft stand-in. Real: five stories, about 17 m.",
+  "grade": 1,
+  "visibility": 0.059,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-50",
+   "today": "1-1051-50"
+  },
+  "gameId": 184,
+  "address": "434 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "2005 (demolition filing)",
+  "heightM": 5.5,
+  "heightSource": "city demolition filing",
+  "storeys": 1,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "One-story white tiled entrance with a small open court behind, in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0050.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 50",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether this low front existed in 1974",
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map's 29 m stand-in covers it. The 1980s photo and the filing give one story.",
+  "grade": 1,
+  "visibility": 0.059,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-51",
+   "today": "1-1051-51"
+  },
+  "gameId": 184,
+  "address": "436 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "2005 (demolition filing)",
+  "heightM": 5.5,
+  "heightSource": "city demolition filing",
+  "storeys": 1,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Garage entrance with a row of red arrow signs."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0051.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 51",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map's 29 m stand-in covers it. Real: one story.",
+  "grade": 1,
+  "visibility": 0.059,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-53",
+   "today": "1-1051-53"
+  },
+  "gameId": 182,
+  "address": "440-442 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "2005 (demolition filing)",
+  "heightM": 12.2,
+  "heightSource": "city demolition filing",
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Dark front with three floors of wide grouped windows and a cornice over the ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Nat Horne (theater). Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0053.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 53",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Four stories seen; the filing says five",
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has 29 m stand-ins. Real: about four to five stories, 12 m.",
+  "grade": 1,
+  "visibility": 0.002,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-57",
+   "today": "1-1051-57"
+  },
+  "gameId": 181,
+  "address": "444-450 West 42nd Street",
+  "name": null,
+  "built": null,
+  "demolished": "2005 (demolition filing)",
+  "heightM": 7.6,
+  "heightSource": "city demolition filing",
+  "storeys": null,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "New theater front of the 1980s (John Houseman Theater Center); not the 1974 front."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Theatre Row opened from 1975 to 1978 in the old houses on this side of 42nd Street; before that the block is described as a street of prostitution and peep shows (michaelminn.net). No source found gives the use of each house in summer 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0057.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 57",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Michael Minn, Theatre Row",
+    "link": "https://michaelminn.net/newyork/theatres/theatre-row/index.html",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "The 1974 front",
+   "Use of the house in summer 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 19 m stand-in; the filing gives three stories, 7.6 m.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-1",
+   "today": "1-1051-1"
+  },
+  "gameId": "180, 181",
+  "address": "454-468 Tenth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Pale industrial block with three long ribbon windows over a blank ground floor."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "The rounded rooftop addition in the 1980s photo may be later.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 1",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the building looked like this in 1974",
+   "Date and height"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-ins of 26 m and 19 m here. Real: a low block of about four stories with ribbon windows.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-135",
+   "today": "1-1051-135"
+  },
+  "gameId": 3471,
+  "address": "579 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": "2012 (demolition filing)",
+  "heightM": 14.6,
+  "heightSource": "city demolition filing",
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Tan brick, three bays, plain windows, black signboard over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: League of Mutual Taxi Owners (577-579), a beef company (573-575).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0135.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 135",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has tall loft stand-ins (22 to 36 m) here. Real: 4 stories.",
+  "grade": 1,
+  "visibility": 0.094,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-35",
+   "today": "1-1051-35"
+  },
+  "gameId": "3471, 3472",
+  "address": "577 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": "2012 (demolition filing)",
+  "heightM": 14.6,
+  "heightSource": "city demolition filing",
+  "storeys": 3,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Tan brick with two floors of wide windows over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: League of Mutual Taxi Owners (577-579), a beef company (573-575).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0035.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 35",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has tall loft stand-ins (22 to 36 m) here. Real: 3 stories. The filing says four stories.",
+  "grade": 1,
+  "visibility": 0.094,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-33",
+   "today": "1-1051-33"
+  },
+  "gameId": 3472,
+  "address": "573-575 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": "2013 (demolition filing)",
+  "heightM": 12.2,
+  "heightSource": "city demolition filing",
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Cream painted brick tenement with fire escape, dark cornice, meat company signboard."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: League of Mutual Taxi Owners (577-579), a beef company (573-575).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 33",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has tall loft stand-ins (22 to 36 m) here. Real: 4 stories.",
+  "grade": 1,
+  "visibility": 0.025,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-32",
+   "today": "1-1051-32"
+  },
+  "gameId": 3472,
+  "address": "571 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": "2013 (demolition filing)",
+  "heightM": 3.7,
+  "heightSource": "city demolition filing",
+  "storeys": 1,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "One-story pale box."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: League of Mutual Taxi Owners (577-579), a beef company (573-575).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 32",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has tall loft stand-ins (22 to 36 m) here. Real: 1 stories.",
+  "grade": 1,
+  "visibility": 0.025,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-31",
+   "today": "1-1051-31"
+  },
+  "gameId": 3473,
+  "address": "567-569 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": "2014 (demolition filing)",
+  "heightM": 4.6,
+  "heightSource": "city demolition filing",
+  "storeys": 1,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Open lot with a vegetable stand under a striped tent."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s signs: League of Mutual Taxi Owners (577-579), a beef company (573-575).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 31",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has tall loft stand-ins (22 to 36 m) here. Real: an open-fronted stand or one low shed.",
+  "grade": 1,
+  "visibility": 0.067,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-29",
+   "today": "1-1051-29"
+  },
+  "gameId": 3841,
+  "address": "420 West 41st Street (photo captioned 563 West 41st)",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Low dark structures by the ramps in the 1980s; the lot's new buildings date from 2000-02."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 29",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "What stood here in 1974"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 22 m tenement stand-in; no 1974 building is on record.",
+  "grade": 1,
+  "visibility": 0.05,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1051-8",
+   "today": "1-1051-8"
+  },
+  "gameId": null,
+  "address": "429 West 41st Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Street and ramps; no building identified."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0008.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 8",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [
+   "What stood here in 1974"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "No record of a building.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1051-16",
+   "today": "1-1051-16"
+  },
+  "gameId": null,
+  "address": "Dyer Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Ramp",
+  "front": {
+   "all": "Ramp and retaining structure."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01051/0016.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1051 lot 16",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "No building.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]

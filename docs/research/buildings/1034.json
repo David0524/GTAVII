@@ -1,0 +1,1256 @@
+[
+ {
+  "lot": {
+   "1974": "1-1034-29",
+   "today": "1-1034-29"
+  },
+  "gameId": 2259,
+  "address": "681-685 Eighth Avenue, northwest corner of W 43rd",
+  "name": "State Bank and Trust Company building (Manufacturers Trust from 1929)",
+  "built": "1927-28, Dennison & Hirons",
+  "demolished": null,
+  "heightM": 23.2,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Bank and shops",
+  "front": {
+   "all": "Art Deco bank of white stone: flat fluted pilasters on a one-story base, tall recessed dark window strips with metal spandrels between them, colored terracotta capitals, a thin dentil band and slight cornice. Three strips on the avenue, more on W 43rd."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Second Stage Theatre renovated the inside in 1999 (statement).",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0029.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 29",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "No. 7 Subway Extension, Hudson Yards Rezoning, Final Generic EIS, chapter 9 (historic resources)",
+    "link": "local copy docs/hy9.pdf (public environmental statement)",
+    "page": "9-12 to 9-15"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Floors are not clearly countable in the photo: 3 is the environmental statement's number",
+   "The statement calls it limestone; in the photo it reads very white"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws five floors of dark brown with paired windows. Real: a three-story white limestone bank with tall window strips, 23.2 m.",
+  "grade": 2,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-31",
+   "today": "1-1034-31"
+  },
+  "gameId": 1002,
+  "address": "687 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 13.6,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Bar and rooms",
+  "front": {
+   "all": "Narrow white painted brick house, three windows to a floor, a large second-floor window, bar front below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: O'Donnell's.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0031.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 31",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.6 m here, without a front of its own yet. Four stories are seen, which fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-32",
+   "today": "1-1034-32"
+  },
+  "gameId": 3034,
+  "address": "689 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 16.0,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Shop and rooms",
+  "front": {
+   "all": "Narrow dark brick house with fire escape; second floor front painted white; awning below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0032.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 32",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Four or five stories"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 16.0 m here, without a front of its own yet. The photo shows four stories; the city record says five.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-33",
+   "today": "1-1034-37"
+  },
+  "gameId": "2874, 2875",
+  "address": "691 Eighth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": "2007 (demolition filing)",
+  "heightM": 18.6,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Shop with offices or rooms",
+  "front": {
+   "all": "Narrow tall brick house: arched windows on the fourth floor, a wide glazed second floor, yellow sign over the shop."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: adult entertainment.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0033.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 33",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong building",
+  "verdictWhy": "The map covers this with 15 m and 22 m stand-ins of another shape. Real: a narrow five-story house, 18.6 m.",
+  "grade": 1,
+  "visibility": 0.007,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-34",
+   "today": "1-1034-37"
+  },
+  "gameId": 2874,
+  "address": "693-697 Eighth Avenue, Cameo theater",
+  "name": "Cameo (opened 1915 as the Ideal; later Adonis, Playpen)",
+  "built": "1915 (Cinema Treasures), Eisendrath & Horwitz",
+  "demolished": "2007",
+  "heightM": 10.1,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Movie theater",
+  "front": {
+   "all": "Theater front in brick and white trim: a great central arch with a deep window rising above the parapet, paired white columns, two pedimented windows with ovals over them, marquee reading cameo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0034.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 34",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Cinema Treasures, theater 7531",
+    "link": "https://cinematreasures.org/theaters/7531",
+    "page": null
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Name on the marquee in summer 1974 (a Cameo photo dated February 1970 is listed on Cinema Treasures; not seen by us)",
+   "Stories: about three in height, counted from a theater front"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has a 15 m tenement stand-in here. Real: a low movie house with a big arched front, about 10 m.",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-36",
+   "today": "1-1034-37"
+  },
+  "gameId": 2874,
+  "address": "699 Eighth Avenue, southwest corner of W 44th",
+  "name": "Globe Hotel (city footprint record)",
+  "built": null,
+  "demolished": "2007 (demolition filing)",
+  "heightM": 15.8,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Hotel rooms over shops",
+  "front": {
+   "all": "Tan brick corner house: three windows to a floor on the avenue, about eleven along W 44th, stone lintels, dark heavy cornice, small shops with signs all round."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: camera shop.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0036.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 36",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.2 m here, without a front of its own yet. Four stories and 15.8 m on record fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-37",
+   "today": "1-1034-37"
+  },
+  "gameId": "2872, 2873",
+  "address": "306-320 West 44th Street",
+  "name": null,
+  "built": null,
+  "demolished": "2007-08",
+  "heightM": 30.5,
+  "heightSource": "city footprint record",
+  "storeys": 10,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "A ten-story building wrapped in scaffold netting in the 1980s, plain grid of windows, sign on the roof."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 37",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Stories not surely countable through the netting",
+   "Its look in 1974, before the work"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has tenement stand-ins of 22 m and 19 m here. Real: a building of about 10 stories, 30.5 m.",
+  "grade": 1,
+  "visibility": 0.013,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-27",
+   "today": "1-1034-27"
+  },
+  "gameId": 1605,
+  "address": "309 West 43rd Street",
+  "name": null,
+  "built": "1920 (city tax record, not checked)",
+  "demolished": null,
+  "heightM": 17.6,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Pale painted stone and brick tenement, four bays, columned doorway, fire escape, bracketed cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0027.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 27",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.6 m here, without a front of its own yet. Five stories are seen.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-20",
+   "today": "1-1034-20"
+  },
+  "gameId": 2298,
+  "address": "323 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 18.3,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Tan brick and stone tenement, fire escape, dark cornice; twin of 325."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0020.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 20",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.3 m here, without a front of its own yet. Five stories are seen.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-19",
+   "today": "1-1034-19"
+  },
+  "gameId": 1334,
+  "address": "325 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 18.3,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Tan brick and stone tenement, four bays, fire escape, dark cornice."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0019.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 19",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.3 m here, without a front of its own yet. Five stories are seen.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-18",
+   "today": "1-1034-18"
+  },
+  "gameId": 2198,
+  "address": "327 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 15.5,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Dark brick house with fire escape and cornice, long blank side wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0018.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 18",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "327: map height 15.5 m is low for five stories"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.5 m here, without a front of its own yet. Five stories are seen.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-10",
+   "today": "1-1034-10"
+  },
+  "gameId": 2991,
+  "address": "331 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 18.7,
+  "heightSource": "city footprint record",
+  "storeys": "5 (city footprint record; no photo)",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "No 1980s photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.7 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1034-9",
+   "today": "1-1034-9"
+  },
+  "gameId": "1992, 3190",
+  "address": "333-335 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 17.3,
+  "heightSource": "city footprint record",
+  "storeys": "5 (city footprint record; no photo)",
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "No 1980s photo."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 17.3 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1034-7",
+   "today": "1-1034-7"
+  },
+  "gameId": null,
+  "address": "337 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": null,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "No record of what stood here."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [],
+  "records": [],
+  "confidence": "E",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "Built 1988; the map has nothing here, and we found no record or photo of 1974.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1034-5",
+   "today": "1-1034-5"
+  },
+  "gameId": 381,
+  "address": "341-355 West 43rd Street, McCaffrey Playground",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 4.3,
+  "heightSource": "city footprint record",
+  "storeys": 0,
+  "footprint": null,
+  "use": "City playground",
+  "front": {
+   "all": "Playground with iron fence and large trees; a one-story rest room house (1939)."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0005.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 5",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map has only a 4.3 m building here, which fits the playground house.",
+  "grade": null,
+  "visibility": 0.008,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-103",
+   "today": "1-1034-103"
+  },
+  "gameId": 3901,
+  "address": "357 West 43rd Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 11.9,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Dwelling",
+  "front": {
+   "all": "Plain buff brick house, three bays, flat parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0103.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 103",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Three or four stories"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 11.9 m here, without a front of its own yet. The photo shows four levels of windows; the city record says three.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-1",
+   "today": "1-1034-1"
+  },
+  "gameId": 702,
+  "address": "602 Ninth Avenue, northeast corner of W 43rd",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 3.0,
+  "heightSource": "city footprint record",
+  "storeys": 1,
+  "footprint": null,
+  "use": "Shop",
+  "front": {
+   "all": "One-story corner shop in painted brick with signboards on both sides."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: thrift shop.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 1",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 3.0 m here, without a front of its own yet. One story fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-101",
+   "today": "1-1034-101"
+  },
+  "gameId": 2593,
+  "address": "604 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 15.9,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": "Tenement",
+  "front": {
+   "all": "Hidden behind a sidewalk shed and timber frame in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0101.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 101",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Front not visible; stories not countable"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1034-2",
+   "today": "1-1034-2"
+  },
+  "gameId": 699,
+  "address": "606 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 15.9,
+  "heightSource": "city footprint record",
+  "storeys": null,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Hidden behind the same sidewalk shed."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 2",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "D",
+  "openQuestions": [
+   "Front not visible; stories not countable (city record 4)"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": null
+ },
+ {
+  "lot": {
+   "1974": "1-1034-3",
+   "today": "1-1034-3"
+  },
+  "gameId": 1546,
+  "address": "608 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 13.4,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Pale painted brick, three bays, shop below, partly hidden by a tree."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0003.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 3",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Count partly hidden by the tree"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 13.4 m here, without a front of its own yet. Four stories fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-4",
+   "today": "1-1034-4"
+  },
+  "gameId": 2332,
+  "address": "610-612 Ninth Avenue",
+  "name": null,
+  "built": "1958 (city tax record)",
+  "demolished": null,
+  "heightM": 3.9,
+  "heightSource": "city footprint record",
+  "storeys": 1,
+  "footprint": null,
+  "use": "Supermarket",
+  "front": {
+   "all": "One-story brick supermarket with a wide glass front and a white signboard."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: Victoria Super Market.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0004.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 4",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "The map's 3.9 m one-story building fits.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-63",
+   "today": "1-1034-63"
+  },
+  "gameId": 2428,
+  "address": "614-616 Ninth Avenue",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 7.0,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shops",
+  "front": {
+   "all": "Two-story tan brick with diamond ornaments, two wide windows upstairs, shops below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s sign: furniture store.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0063.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 63",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 7.0 m here, without a front of its own yet. Two stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-61",
+   "today": "1-1034-61"
+  },
+  "gameId": 3135,
+  "address": "618-620 Ninth Avenue, southeast corner of W 44th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 10.5,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Shop and flats",
+  "front": {
+   "all": "Three-story corner house painted olive tan, large windows on one face and narrow ones on the other, striped awning round the corner, plain parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0061.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 61",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 10.5 m here, without a front of its own yet. Three stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-60",
+   "today": "1-1034-60"
+  },
+  "gameId": 2908,
+  "address": "356 West 44th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 18.2,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Brick tenement with fire escape over a shop front with a canopy."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0060.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 60",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 18.2 m here, without a front of its own yet. Five stories are seen.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-59",
+   "today": "1-1034-59"
+  },
+  "gameId": "1906, 846",
+  "address": "354 West 44th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 15.9,
+  "heightSource": "city footprint record",
+  "storeys": 5,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Dark brick tenement with a stoop and fire escape; lower floors in deep shadow."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0059.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 59",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Four or five stories"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 15.9 m here, without a front of its own yet. The dark photo shows about five levels; the city record says four.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-58",
+   "today": "1-1034-58"
+  },
+  "gameId": 1060,
+  "address": "352 West 44th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 7.5,
+  "heightSource": "city footprint record",
+  "storeys": 2,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Two stories, a wide band of upstairs windows over a blue signboard."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0058.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 58",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 7.5 m here, without a front of its own yet. Two stories fit.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-56",
+   "today": "1-1034-7502"
+  },
+  "gameId": null,
+  "address": "348-350 West 44th Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": "2022-23",
+  "heightM": 9.4,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": "Supply business and garage",
+  "front": {
+   "all": "Three-story house painted dark gray with yellow sills, three bays, and a one-story garage of the same paint beside it."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "1980s paint and sign may be later than 1974.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0056.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 56",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has nothing here. The house and garage stood (1930; demolished 2023).",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-55",
+   "today": "1-1034-7502"
+  },
+  "gameId": null,
+  "address": "346 West 44th Street",
+  "name": null,
+  "built": "1930 (city tax record, not checked)",
+  "demolished": "2022-23",
+  "heightM": 8.5,
+  "heightSource": "city footprint record",
+  "storeys": 3,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Three-story white painted house, three windows to a floor, shop below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0055.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 55",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "missing",
+  "verdictWhy": "The map has nothing here. A three-story house stood (demolished 2023).",
+  "grade": 1,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-48",
+   "today": "1-1034-48"
+  },
+  "gameId": 2931,
+  "address": "332-344 West 44th Street",
+  "name": null,
+  "built": "1959 (city tax record)",
+  "demolished": null,
+  "heightM": 8.5,
+  "heightSource": "city footprint record",
+  "storeys": 4,
+  "footprint": null,
+  "use": "Parking garage",
+  "front": {
+   "all": "Open parking garage with yellow-brown corrugated deck fronts over a patterned block wall at street level."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 48",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Levels against the 8.5 m on record"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 8.5 m here, without a front of its own yet. The photo shows about four levels; the height may be low.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-46",
+   "today": "1-1034-46"
+  },
+  "gameId": 77,
+  "address": "328-330 West 44th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 19.0,
+  "heightSource": "city footprint record",
+  "storeys": 6,
+  "footprint": null,
+  "use": null,
+  "front": {
+   "all": "Narrow tall building; the photo shows mostly its blank side wall."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0046.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 46",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Stories from the city record; the front is not visible"
+  ],
+  "verdict": "not compared",
+  "verdictWhy": "The map has a building of 19.0 m here, without a front of its own yet.",
+  "grade": null,
+  "visibility": null,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ },
+ {
+  "lot": {
+   "1974": "1-1034-44",
+   "today": "1-1034-44"
+  },
+  "gameId": "392, 393",
+  "address": "324 West 44th Street",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "heightSource": null,
+  "storeys": 0,
+  "footprint": null,
+  "use": "Parking lot",
+  "front": {
+   "all": "Parking lot in the 1980s."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/01034/0044.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 1034 lot 44",
+    "date": "1983-88",
+    "shows": "The front",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Whether the lot was already cleared in summer 1974: the photo is from the 1980s"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The map has stand-ins of 19 m and 5 m here; the only picture shows a car park.",
+  "grade": 1,
+  "visibility": 0.002,
+  "mayHaveChanged": "Seen in the 1980s only. Shop fronts, signs, awnings, sashes, wall paint and cleaned stone may be later than 1974; shape, stories, bays, window openings and brick are safer."
+ }
+]
