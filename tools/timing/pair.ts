@@ -7,6 +7,8 @@
  *   more than two, each against the first: --sides='<dist>;<dist>?vehinst=0;<dist>?vehone=0'  (up to 4 on Low, 2 on High: memory)
  *   --stations=4 stands still at 4 spots instead of walking, each warmed first: use it on High, where a walk of few frames streams and builds all the time
  *   --spots='x,z,yaw;x,z,yaw' stands at given spots instead (yaw in degrees); cars within 60 m are counted
+ *   --pace=1.5 walks at a player's speed (m/s): a real-time walk of --walksec=20 s a stretch with draws dropped (main thread: typical, 99th
+ *   percentile, longest, frames over 50 ms), and pictures every 0.9 m. Without it the walk jumps metres a frame, and loading counts too much.
  *   --warm=60 seconds of running with draws dropped after loading. The replay's own check (__T74.lean.fault) is printed for every side.
  *   --reps=2 runs every block twice; a side may end in #spin=10,gpu=100 for a known extra load
  *   proof: --spinB=10 (ms of main thread a frame on B), --gpuB=200 (extra pixel work on B)
@@ -77,7 +79,7 @@ const open = async (name: string, dir: string, q: string, spin: number, gpu: num
   await page.evaluate('__freeze(true)');
   return { name, page, gpu: gpuOf(server.process().pid!), errors, close: async () => { await Promise.race([server.kill(), new Promise((r) => setTimeout(r, 10_000))]); } };
 };
-const poses = (k: number) => { if (SPOTS) { const [x, z, yaw] = SPOTS[Math.floor((k % HALF) / SEG)]; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, yaw, 2]; } const t = ST ? (Math.floor((k % HALF) / SEG) + 0.5) / ST : (k % HALF) / HALF, [x, z, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)); return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x, -(z2 - z)) * 180 / Math.PI).toFixed(1), 2]; };
+const poses = (k: number) => { if (PACE) { const j = k % HALF, nb = Math.ceil(HALF / SEG), b = Math.floor(j / SEG); return along(LEN * (b + 0.3) / nb + (j % SEG) * 0.9); } if (SPOTS) { const [x, z, yaw] = SPOTS[Math.floor((k % HALF) / SEG)]; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, yaw, 2]; } const t = ST ? (Math.floor((k % HALF) / SEG) + 0.5) / ST : (k % HALF) / HALF, [x, z, h] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)); return [x, +(h + heightAt(x, z) + 0.15).toFixed(2), z, +(-Math.atan2(x2 - x, -(z2 - z)) * 180 / Math.PI).toFixed(1), 2]; };
 /** one block: thaw, two frames thrown away, the timed frames, wait for the renderer to finish, freeze */
 const block = async (s: Side, ks: number[], night: boolean, real: boolean, settleN = real ? 3 : 6) => {
   const settle = await s.page.evaluate(async ({ pose, night, real, settleN }) => {
@@ -96,6 +98,19 @@ const block = async (s: Side, ks: number[], night: boolean, real: boolean, settl
   }, { ks, P: ks.map(poses), night });
   return { F, pix: (ticks(s.gpu) - p0) / ks.length, settle };
 };
+/** a real-time walk with draws dropped: the camera goes by the clock, so streets load as they do for a player */
+const LEN = ROUTE.slice(1).reduce((a, b, i) => a + Math.hypot(b[0] - ROUTE[i][0], b[1] - ROUTE[i][1]), 0), PACE = +(opt.pace ?? 0), WALK = +(opt.walksec ?? 20);
+const along = (m: number) => { let i = 0, left = Math.max(0, Math.min(m, LEN - 0.01)); for (;;) { const a = ROUTE[i], b = ROUTE[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (left < d) { const f = left / d, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f; return [x, +(1.85 + heightAt(x, z)).toFixed(2), z, +(-Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI).toFixed(1), 2]; } left -= d; i++; } };
+const stroll = async (s: Side, from: number, night: boolean) => {
+  const P = Array.from({ length: Math.ceil(PACE * WALK / 0.1) + 1 }, (_, i) => along(from + i * 0.1));
+  return s.page.evaluate(async ({ P, night, pace, sec }) => {
+    const g = globalThis as any, T = g.__T74, E = g.__ev; g.__freeze(false); g.__drop(true); T.worldClock.minutes = night ? 22 * 60 + 30 : 13 * 60; T.setCamera(...P[0]);
+    await Promise.race([T.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]); await g.__wait(60);
+    const t0 = performance.now(), out: number[] = []; let cpu = E.cpu;
+    while (performance.now() - t0 < sec * 1000) { T.setCamera(...P[Math.min(P.length - 1, Math.floor((performance.now() - t0) / 1000 * pace / 0.1))]); g.__proof(); await g.__wait(1); out.push(+(E.cpu - cpu).toFixed(1)); cpu = E.cpu; }
+    g.__drop(false); g.__freeze(true); return out;
+  }, { P, night, pace: PACE, sec: WALK });
+};
 const med = (l: number[]) => { const a = [...l].sort((x, y) => x - y); return a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2; };
 let seedR = 7; const rnd = () => ((seedR = (seedR * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
 /** median ratio B/A - 1 in %, with a 95% range from resampling */
@@ -113,7 +128,7 @@ const busy = +(1 - (c1[3] + c1[4] - c0[3] - c0[4]) / c1.reduce((s, v, i) => s + 
 type Rec = { real: Frame[]; main: Frame[]; pix: number[] };
 const w0 = cpus();
 const R: Rec[] = S.map(() => ({ real: [], main: [], pix: [] }));
-let turn = 0, finished = true;
+let turn = 0, finished = true; const W: { night: boolean; seg: number; f: number[] }[][] = S.map(() => []);
 /** every side goes first equally often, and the direction flips */
 const order = () => { const n = S.length, t = turn++, l = S.map((_, i) => (i + (t >> 1)) % n); return t % 2 ? l.reverse() : l; };
 for (const night of [false, true]) {
@@ -128,6 +143,7 @@ for (const night of [false, true]) {
     continue;
   }
   for (let n = 0; n < REPS; n++) for (const ks of segs) for (const i of order()) { const r = await block(S[i], ks, night, true); R[i].real.push(...r.F); R[i].pix.push(r.pix); finished &&= r.settle; }
+  if (PACE) { const nb = +(opt.stretches ?? 4); for (let n = 0; n < REPS; n++) for (let b = 0; b < nb; b++) for (const i of order()) W[i].push({ night, seg: b, f: await stroll(S[i], LEN * (b + 0.3) / nb, night) }); continue; }
   for (let m = 0; m < MAIN; m++) for (const ks of segs) for (const i of order()) R[i].main.push(...(await block(S[i], ks, night, false)).F);
 }
 const w1 = cpus(), stolen = +(((w1[7] - w0[7]) / w1.slice(0, 8).reduce((s, v, i) => s + v - w0[i], 0)) * 100).toFixed(1); // % of CPU time the host gave to others
@@ -136,14 +152,18 @@ const blocks = (a: Rec, b: Rec) => Array.from({ length: Math.ceil(a.real.length 
 // main: the median over rounds for each pose first
 const mainOf = (o: Rec, night?: boolean) => { const m = new Map<string, number[]>(); for (const f of o.main) if (night === undefined || f.night === night) { const k = `${f.night}${f.k}`; (m.get(k) ?? m.set(k, []).get(k)!).push(f.cpu); } return [...m.keys()].sort().map((k) => med(m.get(k)!)); };
 const msOf = (o: Rec, night?: boolean) => o.real.filter((f) => night === undefined || f.night === night).map((f) => f.ms);
+const pct = (l: number[], p: number) => { const a = [...l].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; };
+const tail = (l: number[]) => ({ n: l.length, typical: +med(l).toFixed(1), p99: +pct(l, 0.99).toFixed(1), longest: +Math.max(...l).toFixed(1), over50: +(100 * l.filter((x) => x > 50).length / l.length).toFixed(2) });
+const tails = S.map((s, i) => ({ side: s.name, frame: tail(msOf(R[i])), main: tail(PACE ? W[i].flatMap((w) => w.f) : R[i].main.map((f) => f.cpu)), busyMsPerSecond: PACE ? Math.round(W[i].reduce((a, w) => a + w.f.reduce((x, y) => x + y, 0), 0) / (W[i].length * WALK)) : undefined }));
 const against = (a: Rec, b: Rec) => { const h = a.pix.length / 2; return {
   frame: cmp(msOf(a), msOf(b)), frameDay: cmp(msOf(a, false), msOf(b, false)), frameNight: cmp(msOf(a, true), msOf(b, true)),
-  main: cmp(mainOf(a), mainOf(b)), mainDay: cmp(mainOf(a, false), mainOf(b, false)), mainNight: cmp(mainOf(a, true), mainOf(b, true)),
+  ...(PACE ? { main: cmp(W[R.indexOf(a)].map((w) => med(w.f)), W[R.indexOf(b)].map((w) => med(w.f))), main99: cmp(W[R.indexOf(a)].map((w) => pct(w.f, 0.99)), W[R.indexOf(b)].map((w) => pct(w.f, 0.99))) } : { main: cmp(mainOf(a), mainOf(b)), mainDay: cmp(mainOf(a, false), mainOf(b, false)), mainNight: cmp(mainOf(a, true), mainOf(b, true)) }),
   pix: cmp(a.pix, b.pix), pixDay: cmp(a.pix.slice(0, h), b.pix.slice(0, h)), pixNight: cmp(a.pix.slice(h), b.pix.slice(h)),
   cars: cmp(a.real.map((f) => f.cars! + 1e-6), b.real.map((f) => f.cars! + 1e-6)), draws: cmp(a.real.map((f) => f.draws), b.real.map((f) => f.draws)), tris: cmp(a.real.map((f) => f.tris), b.real.map((f) => f.tris)) }; };
 const faults = await Promise.all(S.map((s) => s.page.evaluate(() => { const l = (globalThis as any).__T74.lean; return l ? String(l.fault ?? null) : 'no lean'; })));
-const res = { faults, stations: ST, sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), raw: R };
+const res = { faults, stations: ST, sides: S.map((s) => s.name), tier: TIER, frames: N, loadS: +loaded.toFixed(1), totalS: Math.round((Date.now() - t0) / 1000), busyWhenFrozen: busy, stolenPct: stolen, reps: REPS, freeGB, finished, against: S.slice(1).map((s, i) => ({ side: s.name, blocks: blocks(R[0], R[i + 1]), ...against(R[0], R[i + 1]) })), errors: S.map((s) => s.errors), tails, strolls: W, raw: R };
 if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(res));
 console.log(`== ${TIER}, ${N} frames each, ${res.totalS} s (load ${res.loadS}), ${(busy * 100).toFixed(0)}% busy frozen, ${freeGB} GB free, host took ${stolen}%, page errors ${res.errors.map((e) => e.length).join('/')}, finish ${finished}, replay fault ${faults.join('/')}`);
-for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}\n  frame ratio by block: ${c.blocks.join(' ')}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'mainDay', 'mainNight', 'pix', 'cars', 'draws', 'tris'] as const) { const x = c[k]; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
+for (const t of tails) console.log(`  ${t.side}: frame typical ${t.frame.typical}, p99 ${t.frame.p99}, longest ${t.frame.longest} (${t.frame.n}) | main typical ${t.main.typical}, p99 ${t.main.p99}, longest ${t.main.longest}, over 50 ms ${t.main.over50}% (${t.main.n})${t.busyMsPerSecond !== undefined ? `, busy ${t.busyMsPerSecond} ms/s` : ''}`);
+for (const c of res.against) { console.log(`A ${S[0].name} | B ${c.side}\n  frame ratio by block: ${c.blocks.join(' ')}`); for (const k of ['frame', 'frameDay', 'frameNight', 'main', 'main99', 'mainDay', 'mainNight', 'pix', 'cars', 'draws', 'tris'] as const) { const x = (c as unknown as Record<string, ReturnType<typeof cmp> | undefined>)[k]; if (!x) continue; console.log(`  ${k.padEnd(11)} A ${String(x.a).padStart(9)}  B ${String(x.b).padStart(9)}  diff ${String(x.diff).padStart(7)}  ${x.pct >= 0 ? '+' : ''}${x.pct}%  (${x.lo} to ${x.hi})`); } }
 await Promise.all(S.map((s) => s.close())); process.exit(finished && res.errors.every((e) => !e.length) ? 0 : 1);
