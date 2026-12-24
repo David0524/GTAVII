@@ -21,6 +21,9 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   herald: { at: [-331, 1.7, -912], to: [-331, 3, -945] },
   sky: { at: [-16, 1.7, -135], to: [2, 34, -5] },            // down Fifth to the Flatiron, open sky
   above: { at: [30, 170, 60], to: [70, 0, -330] },            // over Madison Square, for cloud shadows
+  vent5: { at: [-22, 1.7, 580], to: [-18, 3, 551] },          // three of the single manholes
+  vent6: { at: [-333, 1.7, -345], to: [-333, 3, -373] },
+  ventpark: { at: [297, 1.7, -925], to: [297, 3, -955] },
   avenue: { at: [-20, 1.7, -70], to: [-14, 13, -230] },       // up Fifth
   sunset: { at: [-16, 1.7, -31], to: [-90, 12, -31] },        // west down 23rd
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
