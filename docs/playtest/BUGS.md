@@ -24,7 +24,10 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - "Press E to talk." and "E Take cover" show while driving. UI, gameplay.
 - Mayhew follows the stolen car on foot during Mission 1 and does not get in. `img/P_drive_companion_on_foot.jpg`. Gameplay.
 - A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
-- Mayhew stands behind the cigar store's window while Teddy is on the sidewalk 2 m away: he may walk through glass and walls when he follows. `img/P_mayhew_behind_glass.jpg`. Gameplay, sim.
+- Inside the cigar store in the Flatiron the camera stays out on the sidewalk and looks at him through the window (2 games). `img/P_camera_outside_shop.jpg`. Engine (camera). (An earlier note here said Mayhew walked through the glass; that was wrong, both men were inside.)
+- A beat cop punched 3 times from 1.2 m loses no health and nobody reacts; the player was packed into a crowd at a crossing, so it may be a miss. Being tested. Gameplay.
+- Running into people on foot goes out on the radio as "a reckless driver", with the player's description. Gameplay.
+- The cigar store in the Flatiron has a clerk and a counter but nothing to buy; the nearest of the 21 working shops is about 730 m from the start. Interiors, gameplay.
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
 
 - Gridlock at Fifth Ave and 23rd St: a bus, a wagon and a van stand in the crossing from about 8:56 to at least 9:12 PM on the clock (checked by vehicle id from 9:08), the player standing still at the curb. `img/P_gridlock_910.jpg`. Sim.
