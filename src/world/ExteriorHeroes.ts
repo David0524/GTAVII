@@ -90,7 +90,9 @@ const MILE_ON = typeof location !== 'undefined' && new URLSearchParams(location.
 
 /** Shadows come from three light casters a hero (heroWorker HeroCast), not from its walls: 600 k triangles for sixty fronts were cast into every
  *  cascade. The houses (not the whole row) within CAST_NEAR cast their window reliefs and real ironwork too, the others simplified fire escapes. ?heroshadow=full: the old way (A/B) */
-const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchParams(location.search).get('heroshadow') !== 'full'), CAST_NEAR = 26, CAST_FAR = 30;
+const LIGHT_CAST = MERGE && (typeof location === 'undefined' || new URLSearchParams(location.search).get('heroshadow') !== 'full'), CAST_NEAR = 26, CAST_FAR = 30,
+  /** past this even the simple fire escapes cast nothing: a rail's shadow at that distance is less than a texel of the shadow map (99 houses' escapes were half of all casters) */
+  IRON_END = 110, IRON_BACK = 100;
 /** a caster whose parts (houses) come and go with the distance: index runs [start, count, x0, x1, z0, z1] */
 interface ByPart { mesh: THREE.Mesh; full: Uint32Array; parts: Float32Array; on: Uint8Array; /** cast the parts near the camera, or the others */ want: 'near' | 'far' }
 
@@ -457,7 +459,7 @@ export class ExteriorHeroes {
   }
   private byPart(mesh: THREE.Mesh, a: CastArrays, want: ByPart['want']): ByPart {
     mesh.geometry.index!.setUsage(THREE.DynamicDrawUsage); mesh.geometry.setDrawRange(0, 0); mesh.visible = false;
-    return { mesh, full: a.index.slice(), parts: a.parts!, on: new Uint8Array(a.parts!.length / 6).fill(2), want };
+    return { mesh, full: a.index.slice(), parts: a.parts!, on: new Uint8Array(a.parts!.length / 6).fill(3), want };
   }
   private casters(name: string, cast: HeroCast): { group: THREE.Group; byPart: ByPart[] } {
     const group = new THREE.Group(), byPart: ByPart[] = []; group.name = name;
@@ -474,12 +476,12 @@ export class ExteriorHeroes {
   private writeParts(c: ByPart, cam: { x: number; z: number }, on: number, off: number) {
     const P = c.parts, n = c.on.length; let moved = false;
     for (let i = 0; i < n; i++) {
-      const o = i * 6, d = Math.hypot(Math.max(P[o + 2] - cam.x, 0, cam.x - P[o + 3]), Math.max(P[o + 4] - cam.z, 0, cam.z - P[o + 5])), now = d < (c.on[i] === 1 ? off : on) ? 1 : 0;
+      const o = i * 6, d = Math.hypot(Math.max(P[o + 2] - cam.x, 0, cam.x - P[o + 3]), Math.max(P[o + 4] - cam.z, 0, cam.z - P[o + 5])), now = d < (c.on[i] === 1 ? off : on) ? 1 : d > (c.on[i] === 2 ? IRON_BACK : IRON_END) ? 2 : 0; // near, farther off, out of reach
       if (now !== c.on[i]) { c.on[i] = now; moved = true; }
     }
     if (!moved) return;
     const ix = c.mesh.geometry.index!, out = ix.array as Uint32Array; let k = 0;
-    for (let i = 0; i < n; i++) if ((c.on[i] === 1) === (c.want === 'near')) { out.set(c.full.subarray(P[i * 6], P[i * 6] + P[i * 6 + 1]), k); k += P[i * 6 + 1]; }
+    for (let i = 0; i < n; i++) if (c.on[i] === (c.want === 'near' ? 1 : 0)) { out.set(c.full.subarray(P[i * 6], P[i * 6] + P[i * 6 + 1]), k); k += P[i * 6 + 1]; }
     ix.needsUpdate = true; c.mesh.geometry.setDrawRange(0, k); c.mesh.visible = k > 0;
   }
 
