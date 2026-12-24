@@ -19,8 +19,12 @@ Build played: engine `654e2fa9`, seed 1974, WebGL2 Low, 960x540 unless said. Sof
 - "Press E to talk." and "E Take cover" show while driving. UI, gameplay.
 - Mayhew follows the stolen car on foot during Mission 1 and does not get in. `img/P_drive_companion_on_foot.jpg`. Gameplay.
 - A woman punched in the street runs, then is strolling again within seconds about 5 m away; the woman next to her does not react. Sim, gameplay.
-- The evening sky gets brighter after sunset: 36/33/43 at 8:30 PM, 112/102/130 at 8:40 PM, same camera, standing still (it had been darkening from 8:15 to 8:20). `img/P_sky_830_840.jpg`. Weather, engine.
+- The evening sky gets brighter after sunset: 36/33/43 at 8:30 PM, 112/102/130 at 8:40 PM and 144/125/153 at 9:03 PM, same camera, standing still (it had been darkening from 8:15 to 8:20). `img/P_sky_830_840.jpg`. Weather, engine.
 - F9 is quick load (UI) and also the developer overlay (engine). From the code, not pressed yet.
+
+- Gridlock at Fifth Ave and 23rd St: a bus, a wagon and a van stand in the crossing from about 8:56 to at least 9:12 PM on the clock (checked by vehicle id from 9:08), the player standing still at the curb. `img/P_gridlock_910.jpg`. Sim.
+- Continue while inside a shop: for the first seconds the view is from the street, the front is shut and Mayhew's arm sticks through the door; the room comes later. The same for any save made indoors is likely but not seen. `img/P_continue_indoors_outside_view.jpg`. Engine, interiors.
+- No way to ride a taxi or the subway: gameplay has `hailCab`, `boardCab`, `enterSubway`, `rideSubwayTo`, and nothing in the UI or engine calls them to start a ride (from the code; being tried in play). Gameplay, UI, engine.
 
 ## Steps
 - **B00** New game, skip the scene, Esc → System → Saves → Slot 1 → Save, reload the page, Continue. The save says M1 is `active`; `MissionRuntime` only begins `available` missions and nothing resumes an active one. By the code autosaves carry the same state (every 90 s and on leaving), but only a manual save was tried. Fix: `src/mission/MissionRuntime.ts` (`capture`, `loaded`, `resumeSaved`) and a `mission` save section in `src/main.ts`; test `tests/missionSaved.test.ts`. A main mission resumes at its saved objective, or from the top for an older save. The walk also goes on at the corner it had reached (`0f0af53a`). A sweep that saves and continues at every step of M1 and M2 is running (`tools/playtest/saveHook.cjs`, `saveSweep.cjs`); until it reports, late saves are unproven. Pictures: `img/B00_*`.
