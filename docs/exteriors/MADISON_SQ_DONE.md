@@ -1,73 +1,47 @@
-# Madison Square: the finish line
+# Madison Square: what is still missing
 
-Done means every line below is true **in one engine build, on High and Ultra**, and then the eight views are shot for the user.
-Kept by exteriors. Last judged 2026-12-23 from a survey on High (`tools/exteriors/survey.ts`, `?look=hdr`, 1280x720, WebGL2 on
-SwiftShader, engine 1ac82792 plus exteriors' unmerged patches). Nothing here has been judged on WebGPU, and Ultra was not in this survey.
+Done means: every line of the first list is closed **in one build, on High and Ultra**, and the eight views are shot from it for the user.
+Kept by exteriors. Last judged 2026-12-24, High, WebGL2, on integration's branch (engine 9.4) with KIT 1.2. The fronts have not been seen on WebGPU yet, and Ultra only at one
+spot since 1.1. The bar is docs/briefs/PHOTOREAL_STANDARD.md; no line here has had the critic's or oversight's pass unless it says so.
 
-States: **done** = seen in-game and passed by oversight · **seen** = seen in-game, not passed yet · **open**
+## Missing before the eight pictures can be shot (most visible first)
 
-## The three weakest things today
+| # | What | Owner | State |
+|---|---|---|---|
+| 1 | Daylight: noon and open shade are far too dark in the default look | integration (look critic's levels, baked light) | in the picture-only build. My trial with those levels on W 23rd St looks right: brick, glass and shade all read |
+| 2 | Sidewalk like woven cloth; curb trash; gutters | streets | finished on their branch, not merged. Must land with KIT 1.1 or later, or the curbs are empty |
+| 3 | People: skin-tight clothes, helmet hair, twins side by side | characters, crowd | open |
+| 4 | Cabs that pull over | traffic | fixed on their branch (42c21ccf0), not merged. Without it there is no taxi picture |
+| 5 | Shop rooms: a second window frame and pane behind the real one (dark posts that stop at 2.9 m), oversized brick in the pawnshop, thin stock | interiors | exact place sent 2026-12-24 |
+| 6 | Trucks and vans fill the lens at the Fifth Avenue spots | exteriors | choose the moment: the survey shoots three frames |
+| 7 | Gray veil over the Flatiron at golden hour | engine (glow), weather (haze) | open |
+| 8 | Low is 23% slower than allowed in integration's build | integration, all | being measured; no effect on High pictures, but it blocks the release |
+| 9 | Ultra's close-up fronts are not merged: 90 to 140 draws against 35 | exteriors | next after KIT 1.2 |
+| 10 | The final bake was made before KIT 1.2: painted, stone and gate colors changed a little | baked lighting, exteriors | to be judged: walls have not moved |
 
-1. **The block is dim at noon.** With facade paint at real reflectance (passed), sunlit limestone is still mid-grey where it should be near
-   white. That is exposure and sky light: engine and baked lighting have it.
-2. **There is no wet street** in engine's build: `weather=rain` gives a grey sky over a dry road. The weather chat has started it.
-3. **No taxi at the curb yet.** Traffic's cabs now pull in properly on their branch; the picture waits for both branches in one build.
+## Closed on the fronts
 
-## Building fronts and shops
-
-| Item | State | Owner |
-|---|---|---|
-| Flatiron, 186 Fifth, 200 Fifth, 1107 Broadway, 12 W 23rd | seen | exteriors |
-| The Flatiron's color (`survey/flatiron_color.jpg`): cream terracotta beside its limestone, both red/blue 1.29 on screen | seen | exteriors |
-| No sky or sun through a facade | done in the model, tested (`tests/exteriorsClosed.test.ts`); the fix for 9.4 is `docs/patches/facade_gaps_9_4.patch` | engine to merge |
-| The other 29 fronts, from the row kit (`survey/row_w23.jpg`, `lofts.jpg`) | design and materials passed; waits for engine's merge (`docs/patches/exteriors_heroes.patch`) | engine |
-| 2814: the 1966 fire site as a vacant lot (`survey/lot2814.jpg`) | seen; interiors removes eight old shops whose signs still float there, engine later moves the collision to the fence | interiors, engine |
-| Live shops at 200 Fifth (`live/live_shops_hdr.jpg`) | passed; the black surround is gone, rooms switched on in the hand-over | engine to merge |
-| Rooms behind the new fronts | open: Nos. 14 to 22 W 23rd first (`docs/exteriors/row_bays.json`) | interiors |
-| White and black slivers under 200 Fifth's shopfronts | done: each doorstep sits at its own shop's floor | exteriors |
-| No blank sign panels | done: all 6,582 planned signs are lettered | exteriors |
-| No white speckle | seen: gone from the piers, a few bright dots left on two sills | exteriors |
-| No pavement in shops | seen | engine |
-| Shop light on the sidewalk (`survey/shoplight.jpg`) | seen: one soft pool per window, mullion shadows, follows the slope | exteriors |
-| Lit windows at night: varied, no glow on the wall (`survey/night_186fifth.jpg`) | seen | exteriors |
-| Distance versions of the fronts (`survey/ultra_swap.jpg`) | seen: full detail under 45 m, High's version to 110 m, flat windows beyond; 333 k to 485 k triangles a view on Ultra with 54 fronts, 878 k without | engine to merge |
-| The streets behind (`survey/streets_behind.jpg`) | seen: 25 more fronts from the row kit | engine to merge |
-| Lot-line walls over the low roofs, with old painted signs (`survey/lot_walls.jpg`) | seen | exteriors |
-| Met Life's tower and blocks, 41 Madison (`survey/met_life.jpg`) | seen; the clock's hands don't move (always ten past ten) | exteriors |
-
-## Light and sky
-
-| Item | State | Owner |
-|---|---|---|
-| Baked lighting (bounce, contact shadows) | open | baked lighting |
-| Neutral HDR look as the default | open: behind `?look=hdr` | engine |
-| Night: neon, lit windows, street lamps | seen: strong at the shops; street lamps still barely touch the fronts (request 11b) | engine |
-| Rain, wet asphalt, reflections | open | weather |
-
-## Park, people, traffic, street
-
-| Item | State | Owner |
-|---|---|---|
-| Plane trees | seen: trunks and leaves hold up close | vegetation |
-| Lawn | seen: too saturated a green beside everything else, and it ends in a hard edge at the path | vegetation |
-| People at every distance | seen: good mid-distance; they cross in one packed column while some sidewalks stand empty | characters, crowd |
-| Cars, trucks, the taxi | seen: vans and box trucks are plain white boxes; no close taxi shot yet | vehicles |
-| Newsstand, meters, mailbox, hydrant, phones | seen | exteriors |
-| Trash with variety: cans, bags, boxes, crates, tied newspapers | seen: 343 pieces the game itself places, none within about 4 m of a crossing (the trash on boards before 2026-12-23 was put there by the board tool) | exteriors, engine to merge |
-| Subway stairs | seen | exteriors |
-| PERF's desktop gate, on this block, with everything above in | open | PERF |
+| What | Where to see it |
+|---|---|
+| 60 fronts, Met Life with moving clock hands, the lot at 2814, no gaps in any wall (tests) | survey/row_w23.jpg, met_life.jpg, lot2814.jpg |
+| Shadows from light stand-ins, 285k to 12-18k triangles, same edges | survey/kit11_shadows_light_vs_full.jpg |
+| No visible pop at 90 and 260 m, noon and 21:50 (still pictures of both versions, not a drive) | survey/kit11_no_pop.jpg |
+| Shop glass: 8% straight on, no repeated picture, rooms lit by day (KIT 1.2) | survey/kit12_views.jpg |
+| Limestone like dressed stone; rust only at edges and feet; upper windows with shades, curtains, open sashes; each sign once a front; muted side walls (KIT 1.2) | survey/kit12_views.jpg |
 
 ## The eight views
 
 Every camera stands on a sidewalk, a crossing or a path. The sim runs; nothing is hidden or moved but the HUD.
 
-| View | Where (x, z) | Ready? |
+| View | Where (x, z), time | Waits for |
 |---|---|---|
-| Flatiron prow at golden hour | 8, -62, 19:20 | nearly |
-| 23rd St shops at night with neon | -90, -41.8, 21:50 | ready to judge |
-| Wet street after rain | -22, -33, 18:00 rain | no: no wet street exists |
-| Under the plane trees at noon | 62, -92, 12:00 | nearly: the lawn |
-| A doorway looking out | -79.0, -13.2, from No. 14 W 23rd's shop, 12:00 | camera placed; waits for the merge |
-| A taxi at the curb | -58, -20.5 | no: no taxi came; needs a spot by a taxi stand |
-| A busy sidewalk at eye level | -27, 48 (Fifth Ave north) works better than -52, -42.5 | nearly |
-| A wide skyline | -16, -135, 19:20 | nearly |
+| Flatiron prow at golden hour | 8, -62, 19:20 | 1, 7 |
+| 23rd St shops at night with neon | -90, -41.8, 21:50 | 5 (the pawnshop is the nearest window) |
+| Wet street after rain | -22, -33, 18:00 rain | the wet street is in integration's build; not judged by exteriors yet |
+| Under the plane trees at noon | 62, -92, 12:00 | 1; the lawn and bark are new in integration's build, not judged yet |
+| A doorway looking out | -79.0, -13.2 in No. 14's shop, 12:00 | 1, 2 |
+| A taxi at the curb | W 23rd north curb about -98, -20, 14:00, seed 1974 | 1, 2, 4 |
+| A busy sidewalk at eye level | -52, -42.5 or -27, 48, 12:00 | 1, 2, 3 |
+| A wide skyline | -16, -135, 19:20 | 1, 7 |
+
+Penn Station's Seventh Avenue stair railings wait for engine to cut the ground there; they are not in any of the eight views.

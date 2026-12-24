@@ -79,7 +79,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   relief: { set: null, tile: 1, color: [0, 0, 0] }, // casters only (facade.ts shadowProxy): the wall planes round the openings, for the shadow in a window's reveal
   shadowiron: { set: null, tile: 1, color: [0, 0, 0] }, // casters only: fire escapes as a few slats and rails, for fronts farther off
   spikes: { set: null, tile: 1, color: [0.22, 0.22, 0.21], roughness: 0.35, metalness: 0.8, kind: 'spikes', doubleSide: true },
-  paint: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.5, metalness: 0.1, kind: 'paint' }, // painted cast iron and sheet steel: colour × grime in the vertex colour, chips to rust and primer
+  paint: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.74, metalness: 0.1, kind: 'paint' }, // painted cast iron and sheet steel: colour × grime in the vertex colour, chips to rust and primer
   upperletters: { set: null, tile: 1, png: 'textures/exteriors/signs/upperletters.png', roughness: 0.3, metalness: 0.75, kind: 'lettering' }, // loft gold leaf, inside the glass
   fascia: { set: null, tile: 1, png: 'textures/exteriors/signs/fascia.png', roughness: 0.55 }, // painted shop fascia boards
   neon: { set: null, tile: 1, png: 'textures/exteriors/signs/neon.png', kind: 'neon' }, // window neon: tube mask in alpha, colour in the vertex colour
