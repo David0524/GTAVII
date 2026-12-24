@@ -1874,6 +1874,7 @@ async function main() {
     },
     player: () => player.pos,
     teleport: (x, y, z, h) => { player.teleport(x, y, z, h); orbit.snap(player.pos, h); },
+    floor: () => physics.ray(player.pos.x, player.pos.y + 0.9, player.pos.z, 0, -1, 0, 1.6, player.collider) !== null,
     freeze: (f) => { elevFrozen = f; },
     fade: (a) => { elevFade.style.opacity = String(a); },
     choose: (prompt, choices) => new Promise((resolve) => uiEvents.emit('choices', { prompt, choices, resolve })),
