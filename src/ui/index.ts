@@ -66,6 +66,8 @@ export interface UiRoot {
   /** Open a screen by name: 'hud', 'map', 'pockets', 'paper', 'business', 'record', 'saves', 'settings', 'credits', 'shop', 'leads', 'weapons', 'choices', 'wait', 'sleep', 'carlot' (param lot), 'cars', 'home'. */
   show(name: string, params?: Record<string, string>): void;
   update(dt: number): void;
+  /** something stands between the player and the street: a card, a film, a menu */
+  readonly covered: boolean;
   readonly paused: boolean;
   toast(text: string): void;
   register(name: string, open: (params: Record<string, string>) => void): void;
@@ -267,6 +269,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
       if (hud.visible) hud.update(dt);
     },
+    /** something stands between the player and the street: a card, a film, a menu */
+    get covered() { return root.state !== 'play' || !!Modal.current || hub.open || hud.cardUp || cinema.playing; },
     get paused() { return root.state !== 'play' || !!(Modal.current && Modal.current !== choices); },
   };
   /** the offer; taken: black, the day in the house type, and the city on that day */

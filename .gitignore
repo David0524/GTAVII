@@ -66,3 +66,4 @@ shots/ui/subaudit/
 
 # mission play: raw run folders (every frame, traces); the board (shots/missions/*.jpg) and the record (docs/bot_runs/) are committed
 shots/missions/*/
+tools/characters/drape/__pycache__/

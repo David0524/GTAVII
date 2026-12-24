@@ -30,3 +30,10 @@ export function lightInVolume(v: NonNullable<CellOut['irradiance']>, x: number, 
   if (kl > 1e-6) { out.dir[0] = kx / kl; out.dir[1] = ky / kl; out.dir[2] = kz / kl; } else { out.dir[0] = 0; out.dir[1] = 1; out.dir[2] = 0; }
   return out;
 }
+
+/** The rooms' soft limit for strong light (material.ts: above 0.6 it is pressed toward 1.5), for a person: beside a window a white shirt is as
+ *  bright as the white wall next to it and no brighter. Hue and the balance of key and fill stay. */
+export function softLimit(o: PersonLight): PersonLight {
+  const lum = (c: readonly number[]) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], most = Math.max(lum(o.fillUp), lum(o.fillDown), (lum(o.fillUp) + lum(o.fillDown)) / 2 + lum(o.key)), over = most - 0.6; if (over <= 0) return o;
+  const k = (0.6 + over / (1 + over / 0.9)) / most; for (const c of [o.fillUp, o.fillDown, o.key]) for (let i = 0; i < 3; i++) c[i] *= k; return o;
+}

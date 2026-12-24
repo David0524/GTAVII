@@ -308,6 +308,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "rita"
+     }
     ]
    },
    "actors": {
@@ -515,6 +520,11 @@
       "focusM": 1.66,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "delphine"
      }
     ]
    },
@@ -730,6 +740,14 @@
       "focusM": 2.33,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "delphine"
+     },
+     {
+      "actor": "tina"
      }
     ]
    },
@@ -975,6 +993,11 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "tina"
+     }
     ]
    },
    "actors": {
@@ -1187,6 +1210,11 @@
       "focusM": 2.31,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "delphine"
      }
     ]
    },

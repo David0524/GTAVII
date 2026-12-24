@@ -284,6 +284,12 @@
       "fStop": 2.8,
       "ease": "linear"
      }
+    ],
+    "sees": [
+     {
+      "actor": "yiannis",
+      "from": 1.5
+     }
     ]
    },
    "actors": {
@@ -449,6 +455,11 @@
       "focusM": 1.36,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "nick"
      }
     ]
    },
@@ -624,6 +635,11 @@
       "focusM": 2.2,
       "fStop": 2.8,
       "ease": "linear"
+     }
+    ],
+    "sees": [
+     {
+      "actor": "eleni"
      }
     ]
    },

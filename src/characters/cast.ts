@@ -4,7 +4,7 @@
  * (heightCm, skinHex, hairHex); build, hair and per-act wardrobe text are read with a small
  * keyword parser on top of the 1974 generators. The three leads have hand-tuned builds in heroes.ts.
  */
-import { kitFor } from './wardrobe/kits';
+import { kitFor, hungKit } from './wardrobe/kits';
 import { generateAppearance, MIN_STATURE, type FacialHair, type HairStyle } from './body/appearance';
 import { generateOutfit, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
@@ -281,7 +281,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
   sets.default = () => outfit;
   // close-up cast: each set on the modelled garment kit that fits it (colours from the sheet), else our pieces
   const sex = female ? 0 : 1;
-  const onKit = (o: Outfit) => { if (o.modelled === undefined) { const k = kitFor(o, sex, seed); o.modelled = k ? { id: k.id, keep: k.keep, style: k.style } : null; } return o; };
+  const onKit = (o: Outfit) => { if (o.modelled === undefined) { const k = hungKit(o, sex) ?? kitFor(o, sex, seed); o.modelled = k ? { id: k.id, keep: k.keep, style: k.style } : null; } return o; };
   for (const k of Object.keys(sets)) { const f = sets[k]; sets[k] = (s: number) => onKit(f(s)); }
   onKit(outfit);
   return { appearance, outfit, wardrobeSets: sets };

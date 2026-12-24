@@ -188,17 +188,26 @@ const DRESS: Record<string, Dress> = {
   },
   // Kallis salon (fur showroom): Kallis's desk
   'interior.kallis_salon': (k, b) => {
-    at(k, b, () => { P.desk(k, { x: b[3] - 1.2, z: b[5] - 1.4, yaw: 0 }, 1.4, 0.7, M.woodDark); P.chair(k, { x: b[3] - 1.2, z: b[5] - 0.8, yaw: Math.PI }); });
-    k.slot('kallis', b[3] - 1.2, b[1], b[5] - 0.8, Math.PI);
-    k.marker('prop', b[3] - 1.2, b[1] + 0.8, b[5] - 1.4, "Kallis's desk");
+    at(k, b, () => { P.desk(k, { x: b[3] - 1.2, z: b[5] - 1.95, yaw: 0 }, 1.4, 0.7, M.woodDark); P.chair(k, { x: b[3] - 0.7, z: b[5] - 0.6, yaw: 0.25 }); });
+    k.slot('kallis', b[3] - 1.35, b[1], b[5] - 0.75, Math.PI);   // behind the desk, facing the room and the street door
+    k.marker('prop', b[3] - 1.2, b[1] + 0.8, b[5] - 1.6, "Kallis's desk");
   },
   // Iron Gate: Nick's table is the last booth of the row (gen/food.ts booth row: 1.85 m booths from 1.9 m inside the front),
   // he sits on its far side, facing the street door. M20 has him in a booth here on the house phone
   'interior.iron_gate': (k, b) => { let z = b[2] + 1.9; while (z + 1.85 * 2 < b[5] - 0.5) z += 1.85; const x = b[3] - 0.6; k.marker('wait', x, b[1] + 0.5, z + 0.36, "Nick's table (the corner booth)"); k.slot('nick_varelas', x, b[1], z + 1.85 - 0.36, Math.PI, { pose: 'sit', seat: 0.5 }); k.slot('nick_guest', x, b[1], z + 0.36, 0, { pose: 'sit', seat: 0.5 }); /* across from him: Lisle in M21, Teddy in M29 (narrative); empty unless a scene fills it */ },
   // Herald Square lunch counter (U-shaped counter: the diner kind's counter run)
-  'interior.herald_lunch_counter': (k, b) => { k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.0, (b[2] + b[5]) / 2, 'U-shaped counter (the fur salon is one floor up)'); },
+  'interior.herald_lunch_counter': (k, b) => { k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.0, (b[2] + b[5]) / 2, 'U-shaped counter (the fur salon is one floor up)');
+    // M12: Ruth on the second stool from the end, Teddy beside her (Delphine photographs the two); empty unless a scene fills them
+    const st = k.stools, n = st.length; if (n > 3) for (const [role, q] of [['ruth_calloway', st[n - 2]], ['teddy_arce', st[n - 3]]] as const) k.slot(role, q[0], b[1], q[1], q[2], { pose: 'sit', seat: q[3] }); },
   // Hanyang House: dining room and the back room for the kye meetings
-  'interior.hanyang_house': (k, b) => { k.marker('wait', b[3] - 1.2, b[1] + 0.5, b[5] - 0.8, 'back room (kye meetings)'); },
+  'interior.hanyang_house': (k, b) => { k.marker('wait', b[3] - 1.2, b[1] + 0.5, b[5] - 0.8, 'back room (kye meetings)');
+    // the back room: Mrs. Baek's table for the kye, four chairs, and the gray steel cabinet with the ledger at her elbow (M23, M31)
+    const bi = k.cells.findIndex((c) => c.name === 'back'); if (bi < 0) return; const prev = k.cur, B = k.cells[bi].box, y = B[1], tx = B[0] + 1.75, tz = (B[2] + B[5]) / 2; k.use(bi);
+    P.table(k, { x: tx, z: tz, yaw: 0 }, 1.1, 0.75, tint(M.formicaCream, '#c9c2b0'));
+    for (const [dx, dz, a] of [[-0.86, 0, Math.PI / 2], [0.86, 0, -Math.PI / 2], [0.1, -0.72, 0], [0.1, 0.72, Math.PI]]) P.chair(k, { x: tx + dx, z: tz + dz, yaw: a + Math.PI }, M.wood);
+    P.fileCabinet(k, { x: B[0] + 0.69, z: tz + 0.85, yaw: -Math.PI / 2 }); k.bbox(tx - 0.2, y + 0.77, tz + 0.05, 0.16, 0.02, 0.11, 0.1, tint(M.paper, '#3c2a22'), 0.004);
+    k.slot('mi_sook_baek', tx - 0.86, y, tz, Math.PI / 2, { pose: 'sit', seat: 0.46 }); k.slot('kye_guest', tx + 0.86, y, tz, -Math.PI / 2, { pose: 'sit', seat: 0.46 });
+    k.marker('prop', B[0] + 0.3, y + 1.0, tz + 0.85, 'the steel cabinet (the kye ledger)'); k.use(prev); },
   // Shamrock Rail (8th Ave bar): the bar kind; Royal Cafeteria: the diner kind (self-service line marker)
   'interior.shamrock_rail': (k, b) => { k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.6, b[5] - 0.05, 1.4, 0.35, 0, -1); },
   'interior.royal_cafeteria': (k, b) => { k.shop = 'shop.royal_cafeteria'; k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)', { yaw: 0, shop: 'shop.royal_cafeteria' });

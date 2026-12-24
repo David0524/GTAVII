@@ -1,0 +1,104 @@
+From 0a4122e0c51a73f75b0063def4e4dcfd9e6e9d97 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:46:31 +0000
+Subject: [PATCH] Whoever is set down in a doorway by a change of lead stands
+ clear in front of it
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ9DrKEE8czNWzoqrDJ
+---
+ src/engine/streetSpot.ts | 11 ++++++++++-
+ src/main.ts              |  8 ++++++--
+ tests/streetSpot.test.ts |  8 ++++++++
+ 3 files changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/src/engine/streetSpot.ts b/src/engine/streetSpot.ts
+index dc599d536..321927a1c 100644
+--- a/src/engine/streetSpot.ts
++++ b/src/engine/streetSpot.ts
+@@ -4,7 +4,7 @@
+  */
+ import type { Ray } from './sceneFrame';
+ type P = { x: number; y: number; z: number };
+-export interface StreetSpots { /** somebody standing there would stand in a thing, a post or a wall */ taken(q: P): boolean; /** the nearest wall to lean on: where he stands and which way he faces, his back to it */ wall(q: P): (P & { yaw: number }) | null }
++export interface StreetSpots { /** somebody standing there would stand in a thing, a post or a wall */ taken(q: P): boolean; /** the nearest wall to lean on: where he stands and which way he faces, his back to it */ wall(q: P): (P & { yaw: number }) | null; /** the nearest open place to set somebody down: a meter clear all round, level with where he was to be, in the open (`out`); null when he has it already, or none within 5 m */ open(q: P, out: (q: P) => boolean): P | null }
+ /** half a body's width, and how far off the wall he stands who leans on it (m) */
+ const BODY = 0.28, BACK = 0.3;
+ 
+@@ -28,5 +28,14 @@ export function streetSpots(ray: Ray, things: () => readonly { x: number; z: num
+       }
+       return null;
+     },
++    open(c, out) {
++      const free = (q: P) => out(q) && !inThing(q) && Array.from({ length: 8 }, (_, k) => k * Math.PI / 4).every((a) => hit(q, a, 1) === null);
++      if (free(c)) return null;
++      for (let r = 0.5; r <= 5; r += 0.5) for (let k = 0; k < 16; k++) {
++        const x = c.x + Math.sin(k * Math.PI / 8) * r, z = c.z + Math.cos(k * Math.PI / 8) * r, d = ray(x, c.y + 1.5, z, 0, -1, 0, 2.5); if (d === null) continue;
++        const q = { x, y: c.y + 1.5 - d, z }; if (Math.abs(q.y - c.y) <= 0.4 && free(q)) return q;
++      }
++      return null;
++    },
+   };
+ }
+diff --git a/src/main.ts b/src/main.ts
+index ccd23ee69..bad8f218d 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1241,6 +1241,7 @@ async function main() {
+   /** what a scene's people may not stand in: gathered when the signal heads are up, else with the map's own poles */
+   let sidewalkThings: { x: number; z: number; r: number }[] | null = null;
+   const thingsOnSidewalk = () => { if (sidewalkThings) return sidewalkThings; const heads = signals as SignalHeads | null, list = [...furniture.obstacles(!heads, true), ...(heads?.obstacles() ?? [])]; if (heads) sidewalkThings = list; return list; };
++  const street = streetSpots((x, y, z, dx, dy, dz, len) => physics.ray(x, y, z, dx, dy, dz, len, player.collider), thingsOnSidewalk);
+   const castStage = createCastStage({
+     ready: () => !!chars,
+     spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
+@@ -1254,7 +1255,7 @@ async function main() {
+     inside: (room) => !!insideWhere?.ids.includes(room),
+     player: () => player.pos, road: (x, z) => heightAt(x, z),
+     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
+-    street: streetSpots((x, y, z, dx, dy, dz, len) => physics.ray(x, y, z, dx, dy, dz, len, player.collider), thingsOnSidewalk),
++    street,
+     benches: () => parks.benches, lamps: () => outdoorLamps,
+   });
+   /** the man a mission has the player chasing, for gameplay's tackle */
+@@ -1678,7 +1679,8 @@ async function main() {
+       // one wallet (gameplay request 16): mission pay goes to gameplay's inventory, which every shop/bribe spends
+       money: () => gp?.g.inv.ensure(party.activeId).money ?? 0,
+       payLead,
+-      giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
++      // cartridges are counted by the round and handed over by the box ("box of 50"): the revolver of M7 came with one
++      giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; const d = g.reg.item(item); g.inv.give(party.activeId, item, d.kind === 'ammo' ? d.rounds ?? 1 : 1); return true; },
+       setDate: (date) => { worldClock.date = date; },
+       setWeather: (w) => { worldClock.weather = w; },
+       scene: (mission, objective, script) => ui.missionScene(mission, objective, script),
+@@ -1695,6 +1697,8 @@ async function main() {
+           if (cut !== 'hard') await wait(550);
+           const ok = changeLead(lead, to);
+           for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
++          // a place's mark is its door, in the line of the front: he was set down between the jambs, the camera in the wall behind him (M26 o6, the Corwin)
++          if (ok && to && player.active) { const p = player.pos, out = (q: { x: number; y: number; z: number }) => !interiors?.inside(q.x, q.y + 0.1, q.z) && physics.ray(q.x, q.y + 1.8, q.z, 0, 1, 0, 60, player.collider) === null; const q = street.open({ x: p.x, y: p.y, z: p.z }, out); if (q) { player.teleport(q.x, q.y, q.z, party.active.at.heading); Object.assign(party.active.at, q); } }
+           return ok;
+         } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
+       },
+diff --git a/tests/streetSpot.test.ts b/tests/streetSpot.test.ts
+index 0f2d57423..ae4687fdc 100644
+--- a/tests/streetSpot.test.ts
++++ b/tests/streetSpot.test.ts
+@@ -22,6 +22,14 @@ test('wall: he stands 30 cm off it with his back to it, not against a lamp post;
+   assert.equal(streetSpots(rayIn([POST]), () => []).wall({ x: 8, y: 0.15, z: 1.2 }), null);
+ });
+ 
++test('open: who is set down in a doorway steps out in front of it, not into the house; who has room stays', () => {
++  // a front along z = 0 (the house at z < 0) with a door recess at x -0.6..0.6, the ground level everywhere
++  const walls = rayIn([[-20, -1, -0.6, 0], [0.6, -1, 20, 0]]), ray = (x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number) => (dy < 0 ? (y <= len ? y : null) : walls(x, y, z, dx, dy, dz, len));
++  const s = streetSpots(ray, () => [{ x: 0, z: 1.5, r: 0.4 }]), out = (q: { z: number }) => q.z > 0;
++  const q = s.open({ x: 0, y: 0, z: -0.2 }, out)!; assert.ok(q && q.z >= 0.7 && Math.hypot(q.x, q.z - 1.5) > 0.6 && Math.hypot(q.x, q.z + 0.2) <= 3, JSON.stringify(q));
++  assert.equal(s.open({ x: 5, y: 0, z: 4 }, out), null); assert.equal(s.open({ x: 0, y: 0, z: -0.2 }, () => false), null);
++});
++
+ function rig(boxes: number[][], things: { x: number; z: number; r: number }[]) {
+   const bodies = new Map<string, { o: THREE.Object3D; acts: string[] }>();
+   const s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 40 }), road: () => 0, ground: (x) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 20), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, street: streetSpots(rayIn(boxes), () => things),
+-- 
+2.43.0
+

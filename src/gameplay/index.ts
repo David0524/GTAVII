@@ -30,7 +30,7 @@ import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type Stor
 import { PhoneDirectory, SlipBox, CallLines, fillSlip, whyNotText, DIME_CENTS, type Slip, type CallContext, type CantCall } from './meta/phoneDirectory';
 import { RandomEvents, NEW_GAME_GRACE_MIN, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
-import { FIGHT, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
+import { BLADE, FIGHT, FAIR_START_S, type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
@@ -282,6 +282,13 @@ export class Gameplay {
   private pendingShots: { shooter: string; ray: ShotRay }[] = [];
   private crimeSeq = 1;
   /** the last blow on each man, and the crime it belongs to */
+  /** who swung at the player before he had touched him, and whom he struck first (game time): hitting back is no crime of his */
+  private readonly swung = new Map<string, number>(); private readonly hitFirst = new Map<string, number>();
+  /** he began it: a man of a story fight does, and so does whoever swung first */
+  begunBy(id: string): boolean {
+    const a = this.ai.agents.get(id); if (!a || a.faction === 'police') return false; if (this.combatObj && !this.combatObj.done && this.combatObj.ids.includes(id)) return true;
+    const t = this.swung.get(id); return t !== undefined && this.time - t < Gameplay.BRAWL.seconds;
+  }
   private readonly beatings = new Map<string, { id: number; t: number }>();
   private lastShotsCrime = -1e9;
   private lastMenace = -1e9;
@@ -579,11 +586,19 @@ export class Gameplay {
     // the player's weapons for this fight (narrative item ids); the first melee one is in hand for a melee fight
     const lead = this.player.lead; let inHand: string | null = null;
     for (const it of o.weapons ?? []) {
-      const wid = this.reg.weapons.has(it) ? it : ITEM_WEAPON[it]; if (!wid || !this.reg.weapons.has(wid)) continue;
+      // the item's own weapon first: ITEM_WEAPON's names are placeholders no item of the story's catalogue carries, so he
+      // was handed nothing and every gunfight began with his fists (mission play: M26 o8b)
+      const wid = this.weaponForItem(it)?.id; if (!wid) continue;
       const item = this.reg.itemForWeapon(wid); if (item && !this.inv.has(lead, item.id)) this.inv.give(lead, item.id);
+      // and a gun the step counts on is one he can fire: loaded, with three more loads in his pocket
+      const w = this.reg.weapon(wid), l = this.inv.ensure(lead);
+      if (w.class !== 'melee' && w.ammo && this.inv.weapons(lead).includes(wid)) { const mag = w.magazine ?? 6, short = mag * 3 - this.inv.count(lead, w.ammo); if (!l.loaded.get(wid)) { l.loaded.set(wid, mag); this.guns.delete(wid); } if (short > 0) this.inv.give(lead, w.ammo, short); }
       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
     }
     if (inHand) this.equip(inHand);
+    // a firefight the story sends him into: the gun it puts in his hand is loaded, with three cylinders to spare. (Teddy's revolver comes back to him
+    // empty in M7 with one loose round, and he stood before three and four armed men in M14 and M18 with a gun that clicked)
+    if (inHand && (o.mode === 'firefight' || o.mode === 'survive')) this.roundsFor(inHand);
     // no place of its own (the engine anchors it on the player, at street ground height): the fight starts in front of him,
     // at his own floor height (a lobby is not the street's level), short of any wall (first-hour bot: M1's stick-up man
     // spawned 3 m due 'north' of the desk, behind the lobby wall, and could never be reached)
@@ -592,9 +607,15 @@ export class Gameplay {
     if (exact && !onPlayer && o.mode === 'takedown') { const dx = anchor[0] - pp[0], dz = anchor[2] - pp[2], L = Math.hypot(dx, dz); yaw = Math.atan2(-dx, -dz); anchor = [anchor[0] - (dx / L) * 3, anchor[1], anchor[2] - (dz / L) * 3]; }
     else if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0, onPlayer: onPlayer && o.mode !== 'takedown' };
-    this.spawnWave();
+    this.ai.freshFight(FAIR_START_S); this.fairUntil = this.time + FAIR_START_S; this.spawnWave();
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
+  }
+  /** the gun's chamber full and at least three more loads of its rounds in his pockets; what he has beyond that stays */
+  private roundsFor(weapon: string) {
+    const w = this.reg.weapon(weapon), lead = this.player!.lead, full = w.magazine ?? 0; if (!full || !w.ammo) return;
+    this.inv.ensure(lead).loaded.set(weapon, full); const g = this.guns.get(weapon); if (g) g.loaded = full;
+    const short = full * 3 - this.inv.reserve(lead, weapon); if (short > 0) this.inv.give(lead, w.ammo, short);
   }
   /**
    * Spawn spots for a fight with no place of its own (anchored on the player), each with a clear line from him:
@@ -641,6 +662,13 @@ export class Gameplay {
    * Whoever starts within 8 m of the player starts on floor he can walk to, clear of walls, furniture, him and each other. A place that is not
    * is changed for the nearest that is (tools/gameplay/fightCheck.ts: in M2's corridor two starts in three had a mover in the wall).
    */
+  /** a ring round a spot in a passage three meters wide puts men in its walls: such a one is drawn in toward the spot until he fits (none fits: as it was) */
+  private nearAnchor(spots: V3[], c: V3): V3[] {
+    const out: V3[] = []; if (Math.abs(this.player!.position()[1] - c[1]) > 3 || this.bodyRoom(c[0], c[1], c[2]) === null) return spots;
+    const fits = (x: number, z: number) => { const d = Math.hypot(x - c[0], z - c[2]), y = this.bodyRoom(x, c[1], z); return y !== null && out.every((o) => Math.hypot(o[0] - x, o[2] - z) >= 0.8) && (d < 0.1 || ![0.5, 1.2].some((h) => this.world.ray([c[0], c[1] + h, c[2]], [(x - c[0]) / d, 0, (z - c[2]) / d], d, this.player!.id))) ? y : null; };
+    for (const s of spots) { let at = s; for (const k of [1, 0.8, 0.6, 0.45, 0.3, 0.15, 0]) { const x = c[0] + (s[0] - c[0]) * k, z = c[2] + (s[2] - c[2]) * k, y = fits(x, z); if (y !== null) { at = [x, y, z]; break; } } out.push(at); }
+    return out;
+  }
   private onOpenFloor(spots: V3[]): V3[] {
     const p = this.player!.position(), out: V3[] = []; let floor: ReturnType<Gameplay['floorRound']> | null = null;
     for (const s of spots) {
@@ -995,6 +1023,15 @@ export class Gameplay {
   /** first-need teaching (meta/teach.ts): `teach {verb}` at the first need, `taught {verb}` at the first use */
   readonly teach = new Teach((t, e) => this.emit(t, e));
   private teachT = 0; private heatSeen = false; private playerHits = 0;
+  /** a fight of the story has just begun: he cannot be hurt yet */
+  private fairUntil = 0; private unseen = false;
+  /** seconds he is left alone when the picture comes back */
+  static BACK_S = 0.8;
+  /**
+   * The player can't see or do anything: a black screen, an elevator ride, a card, a film. Nobody hurts him then, nor in the first moment after
+   * (the movers beat Teddy from 60 to 17 behind the elevator's black). The engine sets it every frame.
+   */
+  setUnseen(on: boolean) { if (on === this.unseen) return; this.unseen = on; if (!on) { this.fairUntil = Math.max(this.fairUntil, this.time + Gameplay.BACK_S); if (this.combatObj) this.ai.freshFight(Gameplay.BACK_S); } }
   private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean; /** fighters of this wave that found room, when it spawned, and the retries of one that found none */ waveIds?: number; waveAt?: number; retryAt?: number; firstTry?: number } | null = null;
   /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
   readonly archetypeCombat = new Map<string, NarrativeCombat>();
@@ -1013,7 +1050,7 @@ export class Gameplay {
     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
     C.waveIds = 0; C.waveAt = this.time;
     const pl = this.player?.position(), marked = C.wave === 0 && C.o.spots && C.o.spots.length >= w.length && pl && C.o.spots.every((q) => Math.abs(q[1] - pl[1]) < 2.5 && Math.hypot(q[0] - pl[0], q[2] - pl[2]) > 1.2 && Math.hypot(q[0] - pl[0], q[2] - pl[2]) < 30) ? C.o.spots.slice(0, w.length) : null;
-    const spots = marked ?? this.onOpenFloor(C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave));
+    const spots = marked ?? this.onOpenFloor(C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : this.nearAnchor(spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave), C.anchor));
     w.forEach((t, i) => {
       const base = withNarrative(fighterFor(t, C.o.mode), t.archetype ? this.archetypeCombat.get(t.archetype) : undefined, (it) => this.weaponForItem(it));
       // the objective's enemyWeapons win over the archetype's (in turn across the fighters)
@@ -1192,6 +1229,8 @@ export class Gameplay {
     }
     this.combatObj = null;
   }
+  /** he has gone down, or is under arrest: whoever fought him lets go, and nobody waits for him where he comes to himself */
+  private fightsOver() { for (const b of this.brawls.values()) b.until = -Infinity; this.swung.clear(); for (const a of this.ai.agents.values()) if (a.alive && a.faction !== 'police' && (a.state === 'charge' || a.state === 'melee')) { a.state = 'idle'; a.target = null; } }
   /** A new job begins: whoever was beaten in the last one's fights is gone (M1's stick-up man stood in the lobby through M2's scene). */
   sweepFighters() { const live = new Set(this.combatObj?.ids ?? []); for (const id of [...this.ai.agents.keys()]) if (id.startsWith('obj.') && !live.has(id)) { this.ai.remove(id); this.melee.remove(id); this.healthSys.remove(id); this.actors.delete(id); } }
   // ------------------------------------------------------------------ disarm and dropped guns
@@ -1250,9 +1289,11 @@ export class Gameplay {
     };
   }
   // ------------------------------------------------------------------ photo objectives (missions/photo.ts)
-  private photo: { o: PhotoObjective & { spottedM?: number }; state: 'pending' | 'taken' | 'spotted'; seenT: number } | null = null;
+  private photo: { o: PhotoObjective & { spottedM?: number }; state: 'pending' | 'taken' | 'spotted'; seenT: number; /** seconds since it began, and whether he has been out of the man's reach since */ t?: number; off?: boolean } | null = null;
   /** seconds a subject has to look at the photographer from too close before he knows */
   static PHOTO_SPOT_S = 1.2;
+  /** beside the place the man comes to: this long to get out of his reach (s) */
+  static PHOTO_LEAVE_S = 20;
   /** A photo objective begins: true once its people are in the world (bindCast). `spottedM`: closer than this, face to face, he notices. */
   beginPhoto(o: PhotoObjective & { spottedM?: number }): boolean {
     if (!o.place && [o.subject, o.with].some((id) => id && !this.photoFind(id))) return false;
@@ -1284,7 +1325,9 @@ export class Gameplay {
     const s = this.cast.get(P.o.subject), p = this.player.position(); if (!s) return;
     const q = s.pos(), dx = p[0] - q[0], dz = p[2] - q[2], d = Math.hypot(dx, dz), y = s.yaw();
     const sees = d < P.o.spottedM && (-Math.sin(y) * dx - Math.cos(y) * dz) / (d || 1) > 0.3 && this.photoClear([q[0], q[1] + 1.6, q[2]], [p[0], p[1] + 1.5, p[2]]);
-    P.seenT = sees ? P.seenT + dt : 0; if (P.seenT >= Gameplay.PHOTO_SPOT_S) P.state = 'spotted';
+    // he comes to where the player stands talking (Wurtz to Ricky's bench, M13): time to step away before it counts
+    P.t = (P.t ?? 0) + dt; if (d > P.o.spottedM) P.off = true;
+    P.seenT = sees && (P.off || P.t > Gameplay.PHOTO_LEAVE_S) ? P.seenT + dt : 0; if (P.seenT >= Gameplay.PHOTO_SPOT_S) P.state = 'spotted';
   }
   private pedPruneT = 1;
   /**
@@ -1816,10 +1859,10 @@ export class Gameplay {
   /** the whole state as each step of the running job began (money, pockets, rounds in the gun, health), as text: a retry goes back to the step */
   private stepSaves = new Map<string, string>();
   stepCheckpoint(key: string) { this.stepSaves.set(key, JSON.stringify(this.serialize())); }
-  /** Back to how it was when that step began; false: no such save. Nobody starts again on his last legs: at least 60% of his health. */
+  /** Back to how it was when that step began; false: no such save. He starts again whole, and not bleeding. */
   retryStep(key: string): boolean {
     const c = this.stepSaves.get(key); if (!c) return false; const r = this.retryState.serialize(); this.deserialize(JSON.parse(c)); this.retryState.restore(r); this.retryState.retrying = true; this.retryState.mid = null;
-    const h = this.player ? this.healthSys.state(this.player.id) : null; if (h && h.hp < h.maxHp * 0.6) this.healthSys.heal(this.player!.id, h.maxHp * 0.6 - h.hp);
+    const h = this.player ? this.healthSys.state(this.player.id) : null; if (h) { h.bleeds = []; if (h.hp < h.maxHp) this.healthSys.heal(this.player!.id, h.maxHp - h.hp); }
     return true;
   }
   /** mid-objective checkpoints and skip-on-retry (missions/runtime.ts RetryState) */
@@ -2313,6 +2356,8 @@ export class Gameplay {
     if (this.ctxCache?.key === key) return this.ctxCache.v;
     const v = this.contextAction(); this.ctxCache = { key, v }; return v;
   }
+  /** is the player in a fight now? (his guard is up: engine/fightShow) */
+  get inFight(): boolean { return !!this.player && this.fightOn(this.player.position()); }
   /** somebody of a fight is on his feet, on this floor and near, and knows of the player */
   private fightOn(p: readonly number[]): boolean {
     for (const a of this.ai.agents.values()) if (a.alive && !a.knockedOut && !a.wounded && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee' && !this.ai.unaware(a.id) && Math.abs(a.pos[1] - p[1]) < 2.5 && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 12) return true;
@@ -2743,7 +2788,8 @@ export class Gameplay {
     for (const h of r.actorHits) {
       const target = this.actors.get(h.actorId);
       if (byPlayer && this.player) learn(this.inv.ensure(this.player.lead).skills, h.region === 'head' ? 'headshot' : 'shotHit');
-      const res = this.applyDamage(h.actorId, { amount: h.damage, region: h.region, source: r.shooter, type: 'bullet', power: r.shot.power });
+      const lv = h.actorId === this.player?.id ? this.ai.agents.get(r.shooter)?.level : undefined;
+      const res = this.applyDamage(h.actorId, { amount: h.damage * (lv ? FIGHT[lv].shot : 1), region: h.region, source: r.shooter, type: 'bullet', power: r.shot.power });
       if (h.actorId === this.player?.id) this.lastThreatAt = this.time;
       this.emit('hit', { target: h.actorId, region: h.region, damage: res?.dealt ?? 0, downed: !!res?.downed, point: h.point, shooter: r.shooter, from: shooter?.pos() ?? null, killed: res?.killed, through: h.through,
         // for characters' hit(region, {from: dir, heavy}): the bullet's direction of travel; heavy = a big calibre or a close shotgun
@@ -2768,7 +2814,10 @@ export class Gameplay {
 
   private applyDamage(id: string, d: { amount: number; region?: string; source?: string; type: DamageType; bleed?: number; power?: number; /** bare hands: he is out cold, not dead */ fists?: boolean }) {
     { const ag = this.ai.agents.get(id); if (ag && ag.holdUp) ag.holdUp = false; }
-    if (this.childPeds.has(id)) return null;
+    if (this.childPeds.has(id) || (id === this.player?.id && (this.unseen || (this.time < this.fairUntil && d.source && this.ai.agents.has(d.source))))) return null;
+    // a story fight, and somebody of the scene stands in it (Yiannis between his coats, M14): the other side's stray shots do not kill him, before the
+    // player has even turned round. The player's own do
+    if (this.cast.has(id) && this.combatObj && !this.combatObj.done && this.combatObj.o.mode !== 'defend' && d.source && this.combatObj.ids.includes(d.source)) return null;
     const before = this.healthSys.state(id);
     if (!before || before.dead) return null;
     if (id === this.ringOpponent && before.hp - d.amount * 1.5 <= 0) d = { ...d, amount: Math.max(0, (before.hp - 5) / 1.5) }; // never lethal in the ring
@@ -2842,8 +2891,9 @@ export class Gameplay {
       // a blow on a gunman who has you held up rocks him: the tutorial's 'stagger, then a heavy knocks the gun out'
       // (first-hour bot: a light hit only broke the hold-up, and he put three rounds into Teddy at arm's length)
       const heldUp = !!this.ai.agents.get(h.target)?.holdUp; // read before the damage clears it
-      const lv = h.target === this.player?.id ? this.ai.agents.get(h.attacker)?.level : undefined;
-      const res = this.applyDamage(h.target, { amount: h.damage * (lv ? FIGHT[lv].damage : 1), region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed, fists: ((w) => (typeof w === 'string' ? w : w.id) === 'weapon.fists')(h.attacker === this.player?.id ? this.pc.weapon : this.ai.agents.get(h.attacker)?.melee ?? 'weapon.fists') });
+      const lv = h.target === this.player?.id && this.ai.agents.has(h.attacker) ? this.ai.agents.get(h.attacker)!.level ?? 'normal' : undefined;
+      const w0 = h.attacker === this.player?.id ? this.pc.weapon : this.ai.agents.get(h.attacker)?.melee ?? 'weapon.fists', bare = (typeof w0 === 'string' ? w0 : w0.id) === 'weapon.fists', foe = h.attacker === this.player?.id ? this.ai.agents.get(h.target) : undefined;
+      const res = this.applyDamage(h.target, { amount: h.damage * (lv ? FIGHT[lv].damage * (bare ? FIGHT[lv].fists : (typeof w0 === 'string' ? this.reg.weapon(w0) : w0).family === 'blade' ? BLADE : 1) : 1) * (bare && foe && foe.faction !== 'police' ? FIGHT[foe.level ?? 'normal'].fists : 1), region: h.region, source: h.attacker, type: 'melee', bleed: h.bleed, fists: bare });
       { const ag = this.ai.agents.get(h.target), tf = this.melee.fighters.get(h.target); if (heldUp && ag?.gun && tf && h.attacker === this.player?.id && !h.blocked && tf.state !== 'down') this.melee.stagger(tf, HOLDUP_STAGGER); }
       this.emit('hit', { target: h.target, region: h.region, damage: res?.dealt ?? 0, melee: h.kind, blocked: h.blocked, counter: h.counter, shooter: h.attacker, from: this.actors.get(h.attacker)?.pos() ?? null, killed: res?.killed,
         // the blow's direction (the push it gives) and whether it's heavy (a heavy, a kick, or a counter) for characters' hit()
@@ -2857,10 +2907,12 @@ export class Gameplay {
         if (c !== undefined && this.time - c <= Gameplay.CONFRONT.window) { this.confronts.delete(n); this.startBrawl(n, 'shoved'); return; } }
       if (h.attacker === this.player?.id && t && !h.blocked && !this.sanctioned) {
         const armed = this.reg.weapon(this.pc.weapon).class === 'melee' && this.pc.weapon !== 'weapon.fists';
-        this.crime(t.kind === 'cop' ? 'assault_officer' : res?.killed ? 'homicide' : armed ? 'assault_weapon' : 'assault', { victim: t.id });
+        // blows given back are no business of the police: nobody phones about the man who was attacked (oversight: 'Searching' after a brawl he didn't start)
+        const own = t.kind !== 'cop' && !res?.killed && this.begunBy(h.target); if (!own) { this.hitFirst.set(h.target, this.time); this.crime(t.kind === 'cop' ? 'assault_officer' : res?.killed ? 'homicide' : armed ? 'assault_weapon' : 'assault', { victim: t.id }); }
         if (t.kind === 'ped') this.port.command(t.id, { type: 'flee', fromX: this.player!.position()[0], fromZ: this.player!.position()[2] });
       }
     });
+    this.melee.on('windup', (e: { id: string }) => { const a = this.ai.agents.get(e.id); if (!a || a.faction === 'police' || this.time - (this.hitFirst.get(e.id) ?? -Infinity) < Gameplay.BRAWL.seconds) return; for (const [k, t] of this.swung) if (this.time - t > 120) this.swung.delete(k); this.swung.set(e.id, this.time); });
     for (const k of ['windup', 'parried', 'guardBroken', 'stagger', 'knockdown', 'dodge', 'grab', 'release', 'whiff'] as const) this.melee.on(k, (e: any) => this.emit('melee', { ...e, attack: e.kind, kind: k }));
     this.melee.on('slam', (e) => { if (this.props.get(e.surface)) this.damageProp(e.surface, e.damage * 2, 'melee', e.attacker); this.emit('melee', { kind: 'slam', ...e }); });
     this.melee.on('weaponBroken', (e) => { if (e.id === this.player?.id) { const item = this.reg.itemForWeapon(e.weapon); if (item) this.inv.take(this.player.lead, item.id); this.equip('weapon.fists'); } this.emit('melee', { kind: 'weaponBroken', ...e }); });
@@ -2919,8 +2971,10 @@ export class Gameplay {
     this.wireStats();
     this.session.attach((t, fn) => this.on(t as any, fn), () => this.player?.id ?? null);
     // the time lost passes for the world (reports age, units go back to their beats, shops restock), then the cut
-    this.outcomes.on('wasted', (e) => { this.passTime(e.hoursLost, 'hospital'); this.emit('wasted', { ...e, checkpoint: !!this.checkpointSave, debtTotal: this.outcomes.debt.get(e.lead) ?? 0 }); });
-    this.outcomes.on('arrested', (e) => { this.equip('weapon.fists'); this.emit('arrested', e); });
+    this.outcomes.on('wasted', (e) => {
+      // the street fight that put him down is over: the hospital can be within walkAway of it, and the man stood there swinging as he woke (playtest)
+      this.fightsOver(); this.passTime(e.hoursLost, 'hospital'); this.emit('wasted', { ...e, checkpoint: !!this.checkpointSave, debtTotal: this.outcomes.debt.get(e.lead) ?? 0 }); });
+    this.outcomes.on('arrested', (e) => { this.fightsOver(); this.equip('weapon.fists'); this.emit('arrested', e); });
     this.outcomes.on('released', (e) => { if (e.how === 'desk' && this.player) this.policeSys.clearOnFile(this.player.id, e.precinct, 'desk'); this.passTime(e.hoursLost, 'custody'); this.emit('released', e); });
     this.outcomes.on('debtPaid', (e) => this.emit('notice', { kind: 'debtPaid', ...e }));
     this.outcomes.on('deskRefused', (e) => this.emit('notice', { kind: 'deskRefused', ...e }));

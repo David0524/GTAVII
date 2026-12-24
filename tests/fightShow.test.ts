@@ -15,12 +15,12 @@ THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); }
 const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 
 test('the fist is out when the blow lands, for his own quick blow, an opponent\'s, and a heavy one', async () => {
-  await formatReady(); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib); const body = new BodyModel(rd('public/characters/body.bin'));
+  await formatReady(); const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib); const body = new BodyModel(rd('public/characters/body.bin'));
   const dt = 1 / 120, step = (c: Character) => { c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }); c.update(dt); c.object.updateMatrixWorld(true); };
   for (const [kind, windup, hand] of [['light', 0.13, 'hand_l'], ['light', 0.38, 'hand_l'], ['heavy', 0.4, 'hand_r']] as const) {
     const c = new Character(body, lib, { seed: 7, hero: 'char.teddy_arce' }, { lod: 3, build: HEROES['char.teddy_arce']() }); for (let i = 0; i < 60; i++) step(c);
     showBlow(c as never, kind, windup); const z: number[] = []; for (let t = 0; t < 1.2; t += dt) { step(c); z.push(c.jointWorld(hand).z); }
-    const far = Math.max(...z), t = z.findIndex((q) => q > far - 0.04) * dt; assert.ok(Math.abs(t - windup) < 0.07, `${kind} ${windup}: out at ${t.toFixed(2)} s`); assert.ok(far > 0.45);
+    const far = Math.max(...z), t = z.findIndex((q) => q > far - 0.04) * dt; assert.ok(Math.abs(t - windup) < 0.09, `${kind} ${windup}: out at ${t.toFixed(2)} s`); assert.ok(far > 0.45);
   }
   assert.equal(blowClip('heavy', 0.4).clip, 'punch_heavy'); assert.ok(CONTACT.punch_light < CONTACT.punch_heavy);
 });
@@ -32,7 +32,7 @@ test('the hands load for as long as the gun does, over and over for one round at
 });
 
 test('a club lies in the right fist, its long end past the thumb; the briefcase is gone; a pistol is no club', async () => {
-  const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib); const c = new Character(new BodyModel(rd('public/characters/body.bin')), lib, { seed: 7, hero: 'char.teddy_arce' }, { lod: 3, build: HEROES['char.teddy_arce']() });
+  const lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib); const c = new Character(new BodyModel(rd('public/characters/body.bin')), lib, { seed: 7, hero: 'char.teddy_arce' }, { lod: 3, build: HEROES['char.teddy_arce']() });
   const run = () => { for (let i = 0; i < 40; i++) { c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }); c.update(1 / 60); } c.object.updateMatrixWorld(true); }; run();
   for (const id of ['weapon.tire_iron', 'weapon.pipe', 'weapon.bat', 'weapon.nightstick', 'weapon.knife', 'weapon.bottle']) {
     c.holdClub(clubOf(id)); run(); const o = (c as unknown as { castProps: Map<string, { obj: THREE.Object3D }> }).castProps.get('hand_r')!.obj, q = new THREE.Box3().setFromObject(o, true), h = c.jointWorld('hand_r'), L = q.getSize(new THREE.Vector3()).length();

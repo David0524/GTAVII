@@ -8,6 +8,7 @@
 import { M, tint, type Mat } from '../kit/materials';
 import * as G from '../kit/propsGap';
 import { facadeOpenings } from '../facade';
+import { wholeShop } from '../slice';
 import { WALL_T, PARTY, type GenCtx } from './common';
 import { smokeStain } from '../kit/wear';
 import { wornLane } from './heroes/pennDress';
@@ -19,7 +20,7 @@ export const isSliceShopUnit = (id: string) => /^b\d+s\d+$/.test(id);
 
 export function windowDisplay(c: GenCtx) {
   const { k, unit: u } = c;
-  if (SKIP.has(u.kind) || ((u.kind === 'clothing' || u.kind === 'barber') && u.w > 5 && u.d > 10)) return;   // (rowShops2.ts dresses its own windows)
+  if (SKIP.has(u.kind) || wholeShop(u)) return;   // (rowShops2.ts dresses its own windows)
   const wins = facadeOpenings(u, c.b.year, c.b.fh).filter((q) => q.kind === 'window');
   const hh = (a: number, b: number) => { const v = Math.sin(a * 12.9898 + b * 78.233 + u.w * 3.1) * 43758.5453; return v - Math.floor(v); };
   const pv = k.cur; k.use(0);

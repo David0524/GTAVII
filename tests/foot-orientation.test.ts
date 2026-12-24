@@ -14,7 +14,7 @@ test('walking feet follow the clip on flat ground and tilt by the slope only', a
   THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never;
   await formatReady();
   const rd = (f: string) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
-  const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); registerAuthored(lib);
+  const body = new BodyModel(rd('public/characters/body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('public/characters/anims.bin')); lib.addContainer(rd('public/characters/moves.bin')); registerAuthored(lib);
   const DT = 1 / 60, rnd = Math.random;
   try {
     for (const slope of [0, 0.15]) {
