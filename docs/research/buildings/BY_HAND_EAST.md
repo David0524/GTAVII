@@ -14,3 +14,6 @@ of New York, the New York Public Library's own site. For a person with a browser
 | 826, lot 1 | 736-748 Sixth Avenue at W 24th | Was it already a parking lot in 1974? |
 | 832, lots 17 and 27 | 1241-1251 Broadway; 15-23 W 30th | Parking lot and parking deck with the inflated dome: already there in 1974? |
 | 825, W 23rd and Sixth | Museum of the City of New York, Edmund Gillon, accession 2013.3.2.1556 and 24UAKVJOW0S | W 23rd Street fronts about 1974 to 1977 |
+| 824, lot 1 | 696-712 Sixth Avenue, W 22nd to W 23rd (McCreery store, demolished 1975) | Storeys, height, front; how far the demolition was in summer 1974 |
+| 836, lot 83 | 1330 Broadway | Which corner the white 5-storey building stood on, its outline |
+| 824, lot 44 | 186 Fifth Avenue | Color of the paint in 1974 |
