@@ -1,0 +1,47 @@
+# References: the street crowd
+
+For content only (who was there, what they wore and carried, how they stood), never for colour, and no real person's face. How skin, cloth and light should look is judged on modern photographs (PHOTOREAL_STANDARD.md), not on these.
+
+## Photographs looked at (National Archives, DOCUMERICA, through Wikimedia Commons)
+
+| photograph | taken | licence | what it shows |
+|---|---|---|---|
+| [Commuters head for home at rush hour near the docks of the staten island ferries in batter](https://commons.wikimedia.org/wiki/File:COMMUTERS_HEAD_FOR_HOME_AT_RUSH_HOUR_NEAR_THE_DOCKS_OF_THE_STATEN_ISLAND_FERRIES_IN_BATTERY_PARK,_LOWER_MANHATTAN...._-_NARA_-_549906.tif) | May 1973 | Public domain | Battery Park, rush hour, crossing: **the main count below** |
+| [Pedestrians wait at curb on seventh avenue](https://commons.wikimedia.org/wiki/File:PEDESTRIANS_WAIT_AT_CURB_ON_SEVENTH_AVENUE_-_NARA_-_549855.jpg) | April 1973 | Public domain | Seventh Avenue, waiting at the curb, cool day: coats, one fedora in about nine, umbrellas and paper bags in hand |
+| [Sidewalks of east 35th street blossomed with tempting displays at this june block party. n](https://commons.wikimedia.org/wiki/File:SIDEWALKS_OF_EAST_35TH_STREET_BLOSSOMED_WITH_TEMPTING_DISPLAYS_AT_THIS_JUNE_BLOCK_PARTY._NO_MOTOR_TRAFFIC_WAS_ALLOWED..._-_NARA_-_551691.jpg) | June 1973 | Public domain | East 35th St, block party, warm Saturday: about 35 adults, short sleeves, shirts worn out, shoulder bags |
+| [Block party on east 35th street between lexington and madison avenues. street was closed t](https://commons.wikimedia.org/wiki/File:BLOCK_PARTY_ON_EAST_35TH_STREET_BETWEEN_LEXINGTON_AND_MADISON_AVENUES._STREET_WAS_CLOSED_TO_MOTOR_TRAFFIC_AND_GIVEN..._-_NARA_-_551686.jpg) | June 1973 | Public domain | the same street from above: how loosely people stand when nobody is hurrying |
+| [In the heart of midtown manhattan-42nd street between 7th and 8th avenues](https://commons.wikimedia.org/wiki/File:IN_THE_HEART_OF_MIDTOWN_MANHATTAN-42ND_STREET_BETWEEN_7TH_AND_8TH_AVENUES_-_NARA_-_549872.jpg) | April 1973 | Public domain | 42nd St between 7th and 8th: standing under the marquees, along the wall, not in the middle |
+| [42nd street, just west of seventh avenue, new york.](https://commons.wikimedia.org/wiki/File:42nd_Street,_just_west_of_Seventh_Avenue,_New_York._-_NARA_-_554297.jpg) | August 1973 | Public domain | 42nd St west of 7th, August: shirtsleeves, knots of two to four |
+| [Midtown traffic congestion and jaywalking pedestrians](https://commons.wikimedia.org/wiki/File:MIDTOWN_TRAFFIC_CONGESTION_AND_JAYWALKING_PEDESTRIANS_-_NARA_-_549863.jpg) | Taken in April 1973 | Public domain | midtown, jaywalking between stopped cars, cold |
+| [Pedestrian threads way amid stalled traffic in midtown manhattan](https://commons.wikimedia.org/wiki/File:PEDESTRIAN_THREADS_WAY_AMID_STALLED_TRAFFIC_IN_MIDTOWN_MANHATTAN_-_NARA_-_549868.jpg) | April 1973 | Public domain | midtown, one person threading through stalled traffic |
+| [In battery park, lower manhattan](https://commons.wikimedia.org/wiki/File:IN_BATTERY_PARK,_LOWER_MANHATTAN_-_NARA_-_549909.jpg) | May 1973 | Public domain | Battery Park, noon: sitting on steps, a balloon seller |
+| [Subway car at rush hour. this is one of the newer, cleaner cars](https://commons.wikimedia.org/wiki/File:SUBWAY_CAR_AT_RUSH_HOUR._THIS_IS_ONE_OF_THE_NEWER,_CLEANER_CARS_-_NARA_-_554328.jpg) | August 1973 | Public domain | subway at rush hour: nearly everyone reads or looks down |
+
+Found but of no use for counting: *Timelaps New York Street* (1976, CC BY-NC-ND, archive.org; from a car, hardly anyone in it), *RFD Greenwich Village* (1969, archive.org; staged). Footage of real walking is still missing: the movement chat looks for it.
+
+## The count: Battery Park, May 1973, end of the working day
+
+40 adults clear enough to judge, counted by eye by one reader; give or take three in any row. One place, one hour, near the ferries: more women and more office clothes than an average street.
+
+| | photograph | our 167 | first 90 | to do |
+|---|---|---|---|---|
+| women | 27 of 40 | 40% | half | keep half |
+| hats, men and women | **0 of 40** (April: 1 of about 9; June block party: 2 of about 35) | 11% | 16% | **down to about 4%**, straw sun hats rare |
+| women in a skirt or dress | 12 of about 20 seen to the knee | 48% | 49% | fine |
+| skirts reaching the calf or lower | **0 of 12**; half end above the knee, half at it | **41%** (one kit, 13 people) | 41% | the kit has to end at the knee (characters); no minis on our side, so nobody reads as a girl |
+| women in trousers | 7 or 8 of 20, often wide and in a strong colour | 52% | 51% | fine |
+| women with a jacket, cardigan or coat | about half (a May evening) | 10% | 16% | more on cool days and evenings |
+| women with a handbag or shopping bag | 15 of 27 at least | 72% | 78% | fine |
+| men in a jacket | 9 of 13 | 40% | 49% | commuters at rush hour: about two in three |
+| men carrying something | 4 or 5 of 13, more often a shop's paper or plastic bag than a briefcase | 35% | 33% | more shopping bags, fewer briefcases |
+| newspaper or papers in hand | 5 of 40 | 10% | 7% | fine |
+
+What else it shows: hardly anyone walks in step or side by side in a row; most are alone, pairs are close (half a metre) and talk; the crossing fills its whole width; hands are rarely empty; nobody swings the arms wide.
+
+## Numbers from studies
+
+- Of the people in W. H. Whyte's street films of about 1980 (New York, Boston, Philadelphia) roughly **67% walked alone**; by 2010 they walked 15% faster and lingered half as long. Source: summaries of NBER working paper 33185 by [Yale](https://hixon.yale.edu/story/city-streets-are-shifting-social-hubs-throughways) and [MIT](https://sap.mit.edu/node/437). The paper itself could not be opened from here, so its tables, the definition of a group and the speed in m/s are **not checked**.
+
+## Still to find
+
+Madison Square itself; night and rain; winter is out of scope; at least two pieces of footage of people walking; counts from three more places (Fifth Avenue at lunch, the garment district, 42nd Street in the evening).
