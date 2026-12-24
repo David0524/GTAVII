@@ -78,7 +78,7 @@ export function dressCoopLobby(k: Kit, b: LobbyBox) {
       const wire = tint(M.chrome, '#9a9a94'); for (const y of [0.3, 0.62, 0.92]) for (const [ax, az, bx, bz] of [[-0.24, -0.28, 0.24, -0.28], [0.24, -0.28, 0.24, 0.28], [0.24, 0.28, -0.24, 0.28], [-0.24, 0.28, -0.24, -0.28]]) k.tube([cx + ax, y, cz + az], [cx + bx, y, cz + bz], 0.008, wire, 4);
       for (const [ax, az] of [[-0.24, -0.28], [0.24, -0.28], [0.24, 0.28], [-0.24, 0.28]]) { k.tube([cx + ax, 0.06, cz + az], [cx + ax, 0.92, cz + az], 0.009, wire, 4); k.cyl(cx + ax, 0, cz + az, 0.03, 0.06, M.rubber, 8); }
       k.box(cx - 0.22, 0.31, cz - 0.26, cx + 0.22, q ? 0.7 : 0.55, cz + 0.26, tint(M.fabricCamel, q ? '#d8d0c0' : '#8a9ab0'), { collide: 'cover' }); }
-    for (const rx of [b.x0 + 1.6, b.x1 - 1.6]) if (Math.abs(rx - b.door) > 1.6) P.radiator(k, { x: rx, z: WALL_T + 0.14, yaw: Math.PI }, 1.1);
+    for (const rx of [b.x0 + 1.6, b.x1 - 1.6]) if (Math.abs(rx - b.door) > 1.6) P.radiator(k, { x: rx, z: WALL_T + 0.14, yaw: Math.PI }, 1.1, tint(M.enamelCream, '#b8b098'));
     // fire hose cabinet, house rules in a frame, the wall phone to the porter
     k.box(b.x1 - 0.13, 0.95, b.zl - 1.5, b.x1, 1.75, b.zl - 0.95, tint(M.paintRed, '#a02018'), { occlude: false }); k.box(b.x1 - 0.135, 1.02, b.zl - 1.43, b.x1 - 0.13, 1.68, b.zl - 1.02, tint(M.steel, '#3a3a36'), { occlude: false });
   });

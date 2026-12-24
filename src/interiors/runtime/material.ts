@@ -41,7 +41,16 @@ const noise2 = Fn(([p]: [N]) => {
   const a = h21(i), b = h21(i.add(vec2(1, 0))), c = h21(i.add(vec2(0, 1))), d = h21(i.add(vec2(1, 1)));
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 });
+/** x15 lever 2' kill switch: ?intLite=0 restores the always-evaluated wear, stain and scuff noise */
+const LITE = typeof location === 'undefined' || new URLSearchParams(location.search).get('intLite') !== '0';
 const fbm = Fn(([p]: [N]) => noise2(p).mul(0.55).add(noise2(p.mul(2.7)).mul(0.3)).add(noise2(p.mul(7.1)).mul(0.15)));
+/**
+ * Where grime is looked up: xy = the surface in metres (a wall: along it and up; a floor or ceiling: x and z), z = 1 on a wall.
+ * Wrapped before hashing (see fbm). It used to add height to both x and z, so every stain on a wall ran diagonally.
+ */
+const grimeAt = (): N => { const n = abs(normalWorld), wall = step(n.y, float(0.5)); return vec3(mod(mix(positionWorld.xz, vec2(mix(positionWorld.x, positionWorld.z, step(n.z, n.x)), positionWorld.y), wall), float(37)), wall); };
+/** soft blotches; on a wall also runs that go straight down, narrow across and metres long */
+const grimeOf = (w: N): N => fbm(w.xy.mul(vec2(0.9, mix(float(0.9), float(0.55), w.z)))).mul(0.6).add(fbm(w.xy.mul(mix(vec2(4.3, 4.3), vec2(2.3, 0.2), w.z))).mul(0.4));
 /** grout/line mask: 1 on tile, 0 in a line of width w (in cell units) */
 const lines = Fn(([f, w]: [N, N]) => {
   const a = smoothstep(float(0), w, f.x).mul(smoothstep(float(0), w, float(1).sub(f.x)));
@@ -364,7 +373,12 @@ function albedoNode(ultra = false) {
       const r = positionViewDirection.negate().reflect(normalView);
       const fox = smoothstep(0.62, 0.78, fbm(uvv.mul(5.5).add(2.3)));
       const band = smoothstep(-0.25, 0.55, r.y).mul(0.55).add(0.35);
-      col.assign(vec3(0.62, 0.58, 0.5).mul(band).mul(float(1).sub(fox.mul(0.55))).mul(fbm(uvv.mul(1.3)).mul(0.2).add(0.85)));
+      // the authored tint now scales it (oversight Arden v4: "the mirror reads as a pale plaster wall"): the kit's default
+      // mirror colour (#8f9490) is 1, so untinted mirrors are as before; a smoked bar mirror tints down to ~0.2
+      // only a clearly darkened tint counts (oversight sweep, 17 Dec): the grades' value shift (0.74-1) and light tints leave
+      // mirrors exactly as before; a smoked tint (ratio luminance under ~0.6) blends in fully
+      const rM = min(c.div(vec3(0.561, 0.58, 0.565)), vec3(1)), tintK = mix(vec3(1), rM, float(1).sub(smoothstep(0.55, 0.75, dot(rM, vec3(0.3, 0.59, 0.11)))));
+      col.assign(vec3(0.62, 0.58, 0.5).mul(band).mul(float(1).sub(fox.mul(0.55))).mul(fbm(uvv.mul(1.3)).mul(0.2).add(0.85)).mul(tintK));
       // what it reflects (oversight: "gray slabs"): a soft picture of a room 3.4 m deep, found along the reflected ray, so it slides
       // as the player moves: ceiling, a wall with a rail and dark dado, the shapes of furniture and people-height clutter, lamps, a bright window
       const rw = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorld)), k = float(3.4).div(max(length(rw.xz), float(0.18)));
@@ -378,7 +392,7 @@ function albedoNode(ultra = false) {
       const dado = mix(wall0, wall0.mul(vec3(0.5, 0.44, 0.38)), step(hy, float(-0.42))), wallC = mix(mix(mix(dado, vec3(0.13, 0.08, 0.05), door), vec3(0.09, 0.065, 0.045), inF(0)), vec3(0.36, 0.33, 0.27).mul(pw.mul(0.8).add(0.5)), inF(0.035));
       const room = mix(mix(wallC, vec3(0.66, 0.68, 0.66), winB), mix(vec3(0.1, 0.075, 0.055), vec3(0.2, 0.13, 0.09), noise2(vec2(al.mul(2.3), 4.4))), stuff).mul(select(hy.lessThan(-0.36).and(hy.greaterThan(-0.42)), float(0.55), float(1)));
       const below = mix(room, vec3(0.13, 0.105, 0.085), smoothstep(-1.2, -1.45, hy)), pic = mix(below, vec3(0.47, 0.44, 0.37), smoothstep(1.15, 1.3, hy)).add(vec3(1.0, 0.84, 0.6).mul(lampB));
-      col.assign(pic.mul(1.3).mul(float(1).sub(fox.mul(0.16))));
+      col.assign(pic.mul(1.3).mul(float(1).sub(fox.mul(0.16))).mul(tintK));
     });
     // 18 baize felt
     If(id.equal(18), () => { col.assign(c.mul(noise2(uvv.mul(90)).mul(0.12).add(0.9))); });
@@ -494,23 +508,50 @@ function albedoNode(ultra = false) {
       // the lobby terrazzo's brass divider strips on a 1.5 m grid (cast-in-place terrazzo is poured in strip-divided panels)
       If(id.equal(5).and(variant.greaterThan(3.5)), () => { col.assign(mix(vec3(0.34, 0.25, 0.12), col, lines(fract(uvv.div(1.5)), float(0.003)))); });
     });
-    // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
-    // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
-    const wp = mod(positionWorld.xz.add(positionWorld.y.mul(0.37)), float(37));
-    const grime = fbm(wp.mul(0.9)).mul(0.6).add(fbm(wp.mul(4.3)).mul(0.4));
-    const wear = pat.z.mul(smoothstep(0.35, 0.85, grime)).mul(0.35);
-    // water stains on ceilings and upper walls: tide-marked rings (dark edge, paler centre) that grow with wear (grade)
-    const ceilingish = smoothstep(-0.4, -0.8, normalWorld.y);
-    const sp = mod(positionWorld.xz, float(41)).mul(0.55);
-    const blob = fbm(sp.add(vec2(13.1, 7.7)));
-    const amt = smoothstep(0.55, 0.95, pat.z);           // only worn and derelict surfaces carry stains
-    const ring = smoothstep(0.52, 0.63, blob).mul(float(1).sub(smoothstep(0.65, 0.8, blob)));   // v3: soft tide marks, not cut-outs
-    const inner = smoothstep(0.6, 0.78, blob);
-    const stain = ceilingish.mul(amt).mul(ring.mul(0.32).add(inner.mul(0.1)));
-    // fallen plaster (derelict): lath-brown patches with a pale broken edge
-    const lath = ceilingish.mul(step(0.97, pat.z)).mul(smoothstep(0.7, 0.82, fbm(sp.mul(1.7).add(3.3))));
-    const stained = mix(col.mul(float(1).sub(wear)), col.mul(vec3(0.72, 0.6, 0.42)), stain);
-    return mix(stained, col.mul(vec3(0.62, 0.5, 0.38)), lath.mul(0.6));   // peeling: a soft darker patch, not a hole
+    if (!LITE) {
+      // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
+      // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
+      const wp = grimeAt();
+      const grime = grimeOf(wp);
+      const wear = pat.z.mul(smoothstep(0.35, 0.85, grime)).mul(0.35);
+      // water stains on ceilings and upper walls: tide-marked rings (dark edge, paler centre) that grow with wear (grade)
+      const ceilingish = smoothstep(-0.4, -0.8, normalWorld.y);
+      const sp = mod(positionWorld.xz, float(41)).mul(0.55);
+      const blob = fbm(sp.add(vec2(13.1, 7.7)));
+      const amt = smoothstep(0.55, 0.95, pat.z);           // only worn and derelict surfaces carry stains
+      const ring = smoothstep(0.52, 0.63, blob).mul(float(1).sub(smoothstep(0.65, 0.8, blob)));   // v3: soft tide marks, not cut-outs
+      const inner = smoothstep(0.6, 0.78, blob);
+      const stain = ceilingish.mul(amt).mul(ring.mul(0.32).add(inner.mul(0.1)));
+      // fallen plaster (derelict): lath-brown patches with a pale broken edge
+      const lath = ceilingish.mul(step(0.97, pat.z)).mul(smoothstep(0.7, 0.82, fbm(sp.mul(1.7).add(3.3))));
+      const stained = mix(col.mul(float(1).sub(wear)), col.mul(vec3(0.72, 0.6, 0.42)), stain);
+      return mix(stained, col.mul(vec3(0.62, 0.5, 0.38)), lath.mul(0.6));   // peeling: a soft darker patch, not a hole
+    }
+    // x15 lever 2' (PERF: interiors are fragment-bound): the same terms, each computed only where it can show. Grime needs
+    // wear (pat.z), the stains a worn ceiling, the fallen plaster a derelict one; 12 noise lookups a pixel were paid
+    // everywhere. Identical output where a term is zero; ?intLite=0 restores the old path
+    const wp = grimeAt();
+    const res = vec3(col).toVar();
+    If(pat.z.greaterThan(0.001), () => {
+      const grime = grimeOf(wp);
+      const wear = pat.z.mul(smoothstep(0.35, 0.85, grime)).mul(0.35);
+      res.assign(col.mul(float(1).sub(wear)));
+      If(pat.z.greaterThan(0.55).and(normalWorld.y.lessThan(-0.4)), () => {
+        const ceilingish = smoothstep(-0.4, -0.8, normalWorld.y);
+        const sp = mod(positionWorld.xz, float(41)).mul(0.55);
+        const blob = fbm(sp.add(vec2(13.1, 7.7)));
+        const amt = smoothstep(0.55, 0.95, pat.z);
+        const ring = smoothstep(0.52, 0.63, blob).mul(float(1).sub(smoothstep(0.65, 0.8, blob)));
+        const inner = smoothstep(0.6, 0.78, blob);
+        const stain = ceilingish.mul(amt).mul(ring.mul(0.32).add(inner.mul(0.1)));
+        res.assign(mix(res, col.mul(vec3(0.72, 0.6, 0.42)), stain));
+        If(pat.z.greaterThanEqual(0.97), () => {
+          const lath = ceilingish.mul(smoothstep(0.7, 0.82, fbm(sp.mul(1.7).add(3.3))));
+          res.assign(mix(res, col.mul(vec3(0.62, 0.5, 0.38)), lath.mul(0.6)));
+        });
+      });
+    });
+    return res;
   })();
 }
 
@@ -546,7 +587,9 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const isPol = (o.ultra ? floor(pat.x.add(0.5)).equal(5).or(floor(pat.x.add(0.5)).equal(1)).or(floor(pat.x.add(0.5)).equal(4)) : floor(pat.x.add(0.5)).equal(5)).and(normalWorld.y.greaterThan(0.7));   // Ultra: waxed tile and lino shine too
   const vy = clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1);
   const scuff = (Fn(() => fbm(mod(positionWorld.xz, float(29)).mul(0.6)))()).mul(0.5).add(0.5);
-  const polish = select(isPol, float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(scuff).mul(select(pat.y.greaterThan(1.5), float(0.85), float(0.55))), float(0));   // marble (variant 2) polished higher
+  const polishOf = (sc: N) => float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(sc).mul(select(pat.y.greaterThan(1.5), float(0.85), float(0.55)));   // marble (variant 2) polished higher
+  // x15 lever 2': the scuff noise only on polished floors (it was evaluated on every pixel)
+  const polish = LITE ? Fn(() => { const p = float(0).toVar(); If(isPol, () => { p.assign(polishOf(fbm(mod(positionWorld.xz, float(29)).mul(0.6)).mul(0.5).add(0.5))); }); return p; })() : select(isPol, polishOf(scuff), float(0));
   const mirrorAdd = select(floor(pat.x.add(0.5)).equal(17), albedo.mul(lampPower.mul(0.16).add(0.04)), vec3(0));   // antiqued mirrors carry the room's light
   // Ultra (photoreal slice): a gloss term from the scans' own roughness and normals, so polished marble, vinyl, chrome,
   // brass and enamel catch the room's light at grazing angles (a fresnel sheen on the baked lamp + window light; metals
@@ -623,7 +666,12 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const azR = atan(gRv.x, gRv.z), sash = step(0.55, fract(azR.mul(38))).mul(step(0.45, fract(gRv.y.mul(26))));
   const facing = winG.mul(mix(float(0.22), float(0.42), sash)).mul(mix(float(1), float(0.8), h21(floor(vec2(azR.mul(6), 1.3)))));
   const reflC = select(gRv.y.greaterThan(0), mix(facing, winG.mul(0.75), smoothstep(0.18, 0.5, gRv.y)), winG.mul(0.1));
-  const reflW = upright.mul(min(fres.mul(0.45).add(0.05), float(o.low ? 0.16 : 0.32))), glassColR = mix(glassCol, reflC, reflW);
+  // the authored tint scales the pane (oversight Arden v4: booth panes "flat white cards"): the kit's default glass colour
+  // (#9fb0aa) is 1, so untinted panes are as before; a smoky pane darkens its body and, less, its reflection
+  // only a clearly darkened tint counts (oversight sweep, 17 Dec): grade value shifts and light tints leave panes exactly as
+  // before (no brightening); smoky panes (ratio luminance under ~0.6) blend in fully
+  const rG = min(attribute('color', 'vec3').div(vec3(0.624, 0.69, 0.667)), vec3(1)), tintG = mix(vec3(1), rG, float(1).sub(smoothstep(0.55, 0.75, dot(rG, vec3(0.3, 0.59, 0.11)))));
+  const reflW = upright.mul(min(fres.mul(0.45).add(0.05), float(o.low ? 0.16 : 0.32))), glassColR = mix(glassCol.mul(tintG), reflC.mul(tintG.add(0.5).div(1.5)), reflW);
   const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)).add(reflW.mul(0.35)), 0, 0.85);
   // 28 projector beam (v3): a pale shaft through the haze, brightest near the port, soft at its edges, dust motes drifting,
   // flickering with the film's 18 fps shutter. uv.x = 0 at the port .. 1 at the screen, uv.y = -1..1 across the face
@@ -798,12 +846,17 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
 /** Art cards drawn in code (runtime/artCards.ts: printed notices, directories, magazine covers, slats, letter boards): the
  *  canvas texture at a paper-under-room-light level, held against the street's night iris like the room itself. One
  *  program for every card (the map is a uniform), so a room full of paper costs no compile. */
+const NO_WINDOW = new THREE.Color(0, 0, 0);
 export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial();
   const tx = texture(map), ex = min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05))));
   // lit = a backlit sign face (Penn m09: "lit faces"): the light letters emit (about 2.6x, into bloom), the dark ground stays
   // dark; an emitter, so no viewer adaptation
-  m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(ex).mul(viewAdapt);
+  // paper follows its room's lamps (a shut shop after dusk is at 0.35): without this, packaging and notices glowed in a dark
+  // pawnshop. Daylight through the windows keeps a floor under it. A mesh with no look (warm-up, gallery art) stays at 1
+  const lampK = uniform(1).onObjectUpdate(({ object }) => { const k = object?.userData.cardLook as InteriorLook | undefined; return k ? Math.min(1, k.lampPower + 0.25 * (k.day ?? 0)) : 1; });
+  const winC = uniform(new THREE.Color(0, 0, 0)).onObjectUpdate(({ object }) => (object?.userData.cardLook as InteriorLook | undefined)?.window ?? NO_WINDOW);
+  m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(attribute('color', 'vec3').x.mul(lampK).add(winC.mul(attribute('color', 'vec3').y))).mul(ex).mul(viewAdapt);   // vertex colour r = the card's lamp shade, g = its daylight (ArtSlotOut.shade, sky): paper picks up the room's light level
   m.opacityNode = tx.a; m.alphaTest = 0.5;   // cut-out cards (the Low showcase impostors); opaque paper is unaffected
   m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
   return m;

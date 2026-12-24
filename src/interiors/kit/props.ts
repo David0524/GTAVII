@@ -44,13 +44,16 @@ export const toWorld = (f: Frame, x: number, z: number): [number, number] => {
 };
 
 // ---------------------------------------------------------------- seating
-export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 0.72) {
+/** Returns false when the seat is torn off its post (nobody can sit there). */
+export function stool(k: Kit, x: number, z: number, seat: Mat = M.vinylRed, h = 0.72): boolean {
   k.cyl(x, 0, z, 0.2, 0.03, M.chrome, 10);
   k.cyl(x, 0.03, z, 0.035, h - 0.1, M.chrome, 6, { top: false });
   // derelict/worn: a seat torn off its post; otherwise tape or splits on the vinyl
-  if (k.wr.chance([0.25, 0.07, 0, 0, 0][k.grade])) k.cyl(x, h - 0.1, z, 0.06, 0.02, M.steel, 8);
+  const torn = k.wr.chance([0.25, 0.07, 0, 0, 0][k.grade]);
+  if (torn) k.cyl(x, h - 0.1, z, 0.06, 0.02, M.steel, 8);
   else { k.cyl(x, h - 0.08, z, 0.19, 0.08, mismatch(k, seat), 12); seatWear(k, { x, z, yaw: k.wr.range(0, 6.28) }, -0.12, -0.12, 0.12, 0.12, h); }
   k.collider({ c: [x, h / 2, z], h: [0.18, h / 2, 0.18], yaw: 0 });
+  return !torn;
 }
 export function chair(k: Kit, f: Frame, mat: Mat = M.wood, seat: Mat = mat) {
   recordFrame(k, 'chair', f, -0.21, -0.21, 0.21, 0.21, 0, 0.9);
@@ -256,7 +259,12 @@ function goodsColour(r: number, kind: string): Mat {
 export function displayCase(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; goods?: 'jewelry' | 'deli' | 'pastry' | 'watches' | 'candy' | 'cigars'; base?: Mat } = {}) {
   const h = o.h ?? 1.0, d = o.d ?? 0.65, base = o.base ?? M.woodDark;
   pbox(k, f, 0, 0, 0, len, 0.55, d, base, { collide: 'cover' });
-  pbox(k, f, 0, 0.55, 0.02, len, 0.58, d - 0.02, M.paper);
+  const jewel = (o.goods ?? 'jewelry') === 'jewelry' || o.goods === 'watches';
+  pbox(k, f, 0, 0.55, 0.02, len, 0.58, d - 0.02, jewel ? tint(M.fabricBrown, '#3a1018') : M.paper);   // jewelry/watches on dark velvet
+  if (jewel && len > 0.5) {   // slice sidewalk review ("the cases are empty grey slabs"): the painted goods atlas's jewelry row standing at the back of the case, under the glass
+    const [cx, cz] = toWorld(f, len / 2, d - 0.1);
+    k.artSlot('packaging', cx, 0.58 + 0.16, cz, len - 0.1, 0.3, -Math.sin(f.yaw), -Math.cos(f.yaw), undefined, undefined, 'int.case.goods_row10'); { const a = k.art[k.art.length - 1]; if (a) a.text = `${f.x.toFixed(1)}:${f.z.toFixed(1)}`; }
+  }
   // glass front (sloped look via a front pane + top pane), chrome edges
   pbox(k, f, 0, 0.58, 0, len, h, 0.012, M.glass, { glass: true, occlude: false });
   pbox(k, f, 0, h - 0.012, 0, len, h, d, M.glass, { glass: true, occlude: false });
@@ -339,9 +347,19 @@ export function neonSign(k: Kit, x: number, y: number, z: number, w: number, mat
 }
 
 // ---------------------------------------------------------------- appliances & fixtures
-export function radiator(k: Kit, f: Frame, len = 0.9) {
-  for (let x = 0; x < len; x += k.low ? 0.14 : 0.07) pbox(k, f, x, 0.08, 0, x + (k.low ? 0.1 : 0.05), 0.7, 0.18, M.enamelCream, { occlude: false });   // Low: half the fins, twice as wide
-  pbox(k, f, 0, 0, 0.02, len, 0.08, 0.16, M.enamelCream, { occlude: false });
+export function radiator(k: Kit, f: Frame, len = 0.9, paint: Mat = tint(M.enamelCream, '#a8a08c', { wear: 1 })) {
+  // cast-iron column radiator (oversight Arden v3: "a flat white block"): rounded columns in relief between top and bottom
+  // hubs, painted and chipped, on two feet, a dark contact smudge on the floor under it
+  const step = k.low ? 0.14 : 0.07, iron = tint(M.black, '#2a2622');
+  const B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat, r: number) => { const [wx, wz] = toWorld(f, (x0 + x1) / 2, (z0 + z1) / 2); k.bbox(wx, (y0 + y1) / 2, wz, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, f.yaw, m, r); };
+  for (let x = 0; x < len; x += step) {
+    B(x, 0.12, 0.03, x + step * 0.72, 0.66, 0.15, paint, k.low ? 0.01 : 0.022);
+    B(x + step * 0.1, 0.18, 0.0, x + step * 0.62, 0.6, 0.18, paint, k.low ? 0.01 : 0.02);   // the column's front and back bulge
+  }
+  B(-0.01, 0.62, 0.05, len, 0.7, 0.13, paint, 0.03); B(-0.01, 0.1, 0.05, len, 0.16, 0.13, paint, 0.03);   // hubs
+  for (const fx of [0.04, len - 0.08]) pbox(k, f, fx, 0, 0.05, fx + 0.05, 0.1, 0.13, iron, { occlude: false });          // feet
+  pbox(k, f, -0.05, 0.001, -0.06, len + 0.05, 0.003, 0.24, tint(M.black, '#1a1612'), { occlude: false });                // contact smudge
+  pbox(k, f, len * 0.3, 0.4, -0.001, len * 0.3 + 0.03, 0.46, 0.0005, tint(M.black, '#3a3028'), { occlude: false });     // a chip
 }
 export function cigaretteMachine(k: Kit, f: Frame) {
   // 1960s pull-knob vendor: cabinet, lit marquee header, a window of pack faces in rows, a chrome knob under each column,
@@ -386,9 +404,9 @@ export function sink(k: Kit, f: Frame) {
   pbox(k, f, -0.04, 0, 0.0, 0.04, 0.7, 0.08, M.porcelain, { occlude: false });
   pbox(k, f, -0.03, 0.85, 0.12, 0.03, 1.0, 0.16, M.chrome, { occlude: false });
 }
-export function mirror(k: Kit, f: Frame, w: number, h: number, y: number) {
+export function mirror(k: Kit, f: Frame, w: number, h: number, y: number, glass: Mat = M.mirror) {
   pbox(k, f, -w / 2 - 0.04, y - 0.04, 0.0, w / 2 + 0.04, y + h + 0.04, 0.03, M.woodDark, { occlude: false });
-  pbox(k, f, -w / 2, y, -0.005, w / 2, y + h, 0.0, M.mirror, { occlude: false });
+  pbox(k, f, -w / 2, y, -0.005, w / 2, y + h, 0.0, glass, { occlude: false });
 }
 /** Round schoolroom wall clock (steel rim, white face, hour ticks, hands at ten past ten), face along (nx, nz). */
 export function wallClock(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
@@ -480,7 +498,51 @@ export function rollingRack(k: Kit, f: Frame, len = 1.5, fill = 0.85) {
   for (const x of [0, len]) { pbox(k, f, x - 0.015, 0.1, -0.015, x + 0.015, 1.7, 0.015, M.chrome, { occlude: false }); pbox(k, f, x - 0.02, 0, -0.3, x + 0.02, 0.1, 0.3, M.chrome, { occlude: false }); }
   pbox(k, f, 0, 1.68, -0.015, len, 1.71, 0.015, M.chrome, { occlude: false });
   const r = k.rng, col = r.pick([M.fabricCamel, M.fabricRust, M.fabricBrown, M.fabricPlaid, M.fabricDenim, M.fabricOlive, tint(M.fabricBrown, '#c9b48a'), tint(M.fabricBrown, '#2a2a3a')]);
-  for (let x = 0.05; x < len - 0.04; x += 0.05) if (r.next() < fill) pbox(k, f, x, r.range(0.55, 0.9), -0.24, x + 0.035, 1.66, 0.24, r.chance(0.8) ? col : r.pick([M.fabricRust, M.paper]), { occlude: false });
+  // garments, v3 (oversight: "narrow coats: uniform width and spacing; vary the types per rail, let them bunch and overlap,
+  // turn some"). Each one is a lofted shell on a wire hanger, drawn from a hash of its slot, so the shared rolls are those of
+  // the old boards. Types: a coat, a dress (pinched waist, flared hem), a blouse or shirt (short, short sleeves), trousers
+  // folded over the hanger bar, and a shirt in a dry-cleaner's bag. Hems are curved and folds deepen toward them; each
+  // garment swings from its hook, is pushed along the rail into bunches and gaps, and some are turned on their hooks.
+  const hsh = (q: number) => { const v = Math.sin(q * 127.1 + f.x * 3.17 + f.z * 1.71) * 43758.5453; return v - Math.floor(v); };
+  const PAL = [M.fabricCamel, M.fabricRust, M.fabricBrown, M.fabricPlaid, M.fabricDenim, M.fabricOlive, tint(M.fabricBrown, '#c9b48a'), tint(M.fabricBrown, '#2a2a3a'), tint(M.fabricCamel, '#e8e0cc'), tint(M.fabricDenim, '#7a96b8'), tint(M.fabricRust, '#a8324a'), tint(M.fabricOlive, '#3a5a4a')];
+  const BAG = tint(M.glass, '#dfe6e8'), rackMix = hsh(len * 7.7);
+  for (let x = 0.05; x < len - 0.04; x += 0.05) if (r.next() < fill) {
+    const bot0 = r.range(0.55, 0.9), m0 = r.chance(0.8) ? col : r.pick([M.fabricRust, M.paper]), lean = ((x * 37.1) % 1 - 0.5) * 0.012;
+    const h1 = hsh(x), h2 = hsh(x + 0.31), h3 = hsh(x + 0.77);
+    const type = rackMix < 0.3 ? (h1 < 0.75 ? 0 : h1 < 0.9 ? 3 : 4) : rackMix < 0.6 ? (h1 < 0.5 ? 1 : h1 < 0.85 ? 2 : 4) : Math.floor(h1 * 4.99);   // coat racks, dress-and-blouse racks, mixed racks
+    const m = h2 < 0.55 ? m0 : PAL[Math.floor(h3 * PAL.length)];   // runs of the rail's colour, broken by others
+    const cx = x + 0.0175 + (h2 - 0.5) * 0.035, turn = h3 < 0.35 ? (h3 - 0.175) * 3.2 : (h3 - 0.5) * 0.25;   // bunched along the rail; a third turned on the hook
+    const ct = Math.cos(turn), st = Math.sin(turn);
+    const at = (lx: number, z: number, y: number): [number, number, number] => { const dx = lx - cx, [wx, wz] = toWorld(f, cx + dx * ct - z * st, dx * st + z * ct); return [wx, y, wz]; };
+    const [hx, , hz] = at(cx, 0, 0); k.tube([hx, 1.69, hz], [hx, 1.62, hz], 0.003, M.chrome, 4);   // the hook
+    if (!k.low) { k.tube(at(cx, -0.2, 1.56), [hx, 1.62, hz], 0.003, M.chrome, 3); k.tube(at(cx, 0.2, 1.56), [hx, 1.62, hz], 0.003, M.chrome, 3); if (type === 3) k.tube(at(cx, -0.2, 1.5), at(cx, 0.2, 1.5), 0.003, M.chrome, 3); }   // wire shoulders (and the trouser bar)
+    const sw = lean * 4 + Math.sin(x * 91.7) * 0.012, ph = (x * 13.37) % 6.283;
+    const bot = type === 1 ? Math.max(0.38, bot0 - 0.2) : type === 2 || type === 4 ? 0.98 + h2 * 0.12 : type === 3 ? 0.92 + h2 * 0.1 : bot0;
+    const prof: [number, number, number][] =
+      type === 1 ? [[bot, 0.25, 0.014], [bot + 0.22, 0.2, 0.018], [1.16, 0.13, 0.02], [1.3, 0.15, 0.024], [1.5, 0.19, 0.02], [1.585, 0.11, 0.012]]
+      : type === 2 || type === 4 ? [[bot, 0.19, 0.016], [bot + 0.12, 0.185, 0.02], [1.4, 0.19, 0.024], [1.53, 0.2, 0.02], [1.585, 0.12, 0.013]]
+      : type === 3 ? [[bot, 0.17, 0.02], [(bot + 1.46) / 2, 0.17, 0.024], [1.46, 0.17, 0.022], [1.505, 0.16, 0.01]]
+      : [[bot, 0.205, 0.017], [bot + 0.14, 0.198, 0.022], [(bot + 1.48) / 2, 0.19, 0.026], [1.44, 0.2, 0.026], [1.53, 0.215, 0.022], [1.585, 0.125, 0.015]];
+    const S = k.low ? 6 : 12;
+    const shell = (pr: [number, number, number][], grow: number, mat: Mat, glass: boolean) => {
+      const use = k.low && pr.length > 4 ? [pr[0], pr[2], pr[pr.length - 2], pr[pr.length - 1]] : pr;
+      k.loft(use.map(([y, W, T], i) => {
+        const fold = Math.max(0, (1.3 - y) / Math.max(0.2, 1.3 - bot)), ring: [number, number, number][] = [];
+        for (let j = 0; j < S; j++) {
+          const a = (j / S) * Math.PI * 2, s2 = Math.sin(a), z = (W + grow) * (1 + fold * 0.06) * s2;
+          const yy = i === 0 ? y - 0.012 * Math.abs(s2) + 0.008 * Math.sin(ph + s2 * 3) : y;   // the hem: sides a touch lower, a little uneven
+          ring.push(at(cx + sw * (1.6 - yy) + (T + grow) * Math.cos(a) * (1 + (glass ? 0.2 : 0.7) * fold * Math.sin(s2 * 7.5 + ph)), z, yy));
+        }
+        return ring;
+      }), mat, { capStart: true, capEnd: true, flip: true, glass });
+    };
+    shell(prof, 0, m, false);
+    if (type === 4 && !k.low) shell([[0.84, 0.215, 0.03], [1.2, 0.21, 0.032], [1.53, 0.215, 0.028], [1.6, 0.11, 0.01]], 0.012, BAG, true);   // the cleaner's bag, longer than the shirt
+    if (!k.low && (type === 0 || type === 2)) for (const sz of [-1, 1]) {   // sleeves: long on coats, short on blouses
+      const sy0 = type === 0 ? Math.max(bot + 0.1, 0.95) : 1.28, sl = sw * (1.6 - (sy0 + 1.5) / 2), zc = sz * (type === 0 ? 0.215 : 0.2);
+      const p = at(cx + sl, zc, 0); k.obox(p[0], (sy0 + 1.5) / 2, p[2], 0.01, (1.5 - sy0) / 2, 0.028, f.yaw + turn, m, { occlude: false });
+    }
+  }
   k.collider({ c: [toWorld(f, len / 2, 0)[0], 0.85, toWorld(f, len / 2, 0)[1]], h: [len / 2, 0.85, 0.28], yaw: f.yaw, cover: true });
 }
 export function sewingMachine(k: Kit, f: Frame) {
