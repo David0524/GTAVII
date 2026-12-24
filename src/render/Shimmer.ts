@@ -22,8 +22,8 @@ export function shimmer(hdr: any, color: any, depth: any, camera: THREE.Perspect
         const D: any = W.sub(cameraPosition).div(dist).toVar(), flat: any = smoothstep(-0.021, -0.009, D.y).mul(smoothstep(0.35, 0.05, up)).mul(heat.k as any).toVar();
         If(flat.greaterThan(0.01).and(D.y.lessThan(0)), () => {
           const R: any = normalize(vec3(D.x, D.y.negate().mul(1.6), D.z)), h: any = (proj as any).mul((view as any).mul(vec4(cameraPosition.add(R.mul(900)), 1))), q: any = h.xy.div(h.w).mul(0.5).add(0.5);
-          const patch: any = smoothstep(0.35, 0.65, (mx_noise_float as any)(vec3(W.x.mul(0.035), W.z.mul(0.035), 2)).mul(0.5).add(0.5)); // it lies in pools
-          c.rgb.assign(mix(c.rgb, color.sample(clamp(vec2(q.x, float(1).sub(q.y)).add(off.mul(2)), 0.001, 0.999)).rgb, flat.mul(patch).mul(0.7)));
+          const patch: any = smoothstep(0.3, 0.8, (mx_noise_float as any)(vec3(W.x.mul(0.011), W.z.mul(0.011), 2)).mul(0.5).add(0.5)); // it lies in a few broad pools
+          c.rgb.assign(mix(c.rgb, color.sample(clamp(vec2(q.x, float(1).sub(q.y)).add(off.mul(2)), 0.001, 0.999)).rgb, flat.mul(patch).mul(0.6)));
         });
       });
     });
