@@ -9,7 +9,7 @@
  * Doors (interiors doorsForChunk), vehicles (player driving) and talkables (mission runtime) bind when
  * those land in the main game; gameplay's own fallbacks cover them until then.
  */
-import { bindStreetSees, type StreetSight } from './streetSees';
+import { bindStreetSees } from './streetSees';
 import { worldClock } from '../world/Clock';
 import * as THREE from 'three/webgpu';
 import { Gameplay, type Quality } from '../gameplay';
@@ -82,7 +82,7 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
 
   let boundLead = o.lead(), aiming = false, firing = false, slideT = 0;
   const carPoses = new Map<string, { x: number; z: number; yaw: number }>();
-  const sees = bindStreetSees(g as never, (e) => { (o.sim as unknown as { street?(e: StreetSight): void } | undefined)?.street?.(e); });
+  let inside = () => false; const sees = bindStreetSees(g as never, (e) => o.sim?.emit(e as never), () => inside());
   const glue: GameplayGlue = {
     g, lastMs: 0,
     update(dt, ctx) {
@@ -91,7 +91,7 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
       g.setClock({ minutes: ctx.minutes, date: worldClock.date }); // the date pays the dated rewards (Vito's at Labor Day)
       // in a car, Driving sets speed/vehicle itself
       g.setContext(ctx.inCar ? { raining: ctx.raining, device: ctx.device } : { speed: Math.hypot(o.player.vel.x, o.player.vel.z), sprinting: ctx.sprinting, raining: ctx.raining, device: ctx.device, crouch: o.player.crouched });
-      g.update(dt); sees.update();
+      g.update(dt); sees.update(dt, o.player.heading);
       glue.lastMs = performance.now() - t0;
     },
     health() {
@@ -152,13 +152,13 @@ export async function createGameplay(o: { quality: Quality; seed?: number; physi
     },
     dashArrived() { const d = glue.dash; glue.dash = null; if (d) (g as unknown as { takeCoverAt?(id: string): unknown }).takeCoverAt?.(d.id); },
     bindAudio(a, indoors) {
+      inside = indoors;
       // weapon → audio tier (audio 13). Gameplay may add an audioTier field to weapon defs; until then, by id
       const tier = (w: string) => /shotgun|coach|pump/.test(w) ? 'shotgun' : /magnum|357|\.44|python/.test(w) ? 'magnum' : /smg|tommy|thompson|grease|mac|auto/.test(w) ? 'auto' : /saturday|\.22|\.25|derringer|junk|zip/.test(w) ? 'cheap' : 'service';
       g.on('shot', (e: { origin: [number, number, number]; dir: [number, number, number]; weapon: string }) => {
         a.gunshot(e.origin, tier(e.weapon), { indoors: indoors() });
         const to: [number, number, number] = [e.origin[0] + e.dir[0] * 60, e.origin[1] + e.dir[1] * 60, e.origin[2] + e.dir[2] * 60];
         a.bulletPass(e.origin, to);
-        o.sim?.emit({ type: 'gunfire', x: e.origin[0], z: e.origin[2] });
       });
       g.on('impact', (e: { point: [number, number, number]; material: string }) => {
         const m = /metal|car/.test(e.material) ? 'car' : /glass/.test(e.material) ? 'glass' : /wood/.test(e.material) ? 'wood' : /concrete|asphalt/.test(e.material) ? 'concrete' : /dirt|soil/.test(e.material) ? 'dirt' : 'brick';

@@ -2965,8 +2965,8 @@ export class Gameplay {
         const own = t.kind !== 'cop' && !res?.killed && this.begunBy(h.target);
         // an officer who sees him strike a man who has not raised a hand yet is another matter
         if (own && !this.swung.has(h.target) && !this.hitFirst.has(h.target) && this.player && this.policeSys.witnessedByUnit('assault', this.suspect()!, this.player.position())) this.hitFirst.set(h.target, this.time);
-        if (!own) { this.hitFirst.set(h.target, this.time); this.crime(t.kind === 'cop' ? 'assault_officer' : res?.killed ? 'homicide' : armed ? 'assault_weapon' : 'assault', { victim: t.id }); }
-        if (t.kind === 'ped') this.port.command(t.id, { type: 'flee', fromX: this.player!.position()[0], fromZ: this.player!.position()[2] });
+        if (!own) { this.hitFirst.set(h.target, this.time); this.crime(t.kind === 'cop' ? 'assault_officer' : res?.killed ? 'homicide' : armed ? 'assault_weapon' : 'assault', { victim: t.id, ...(this.simLike?.reacts && t.kind === 'ped' && !res?.killed ? { memory: null } : {}) }); }
+        if (t.kind === 'ped' && !this.simLike?.reacts) this.port.command(t.id, { type: 'flee', fromX: this.player!.position()[0], fromZ: this.player!.position()[2] });
       }
     });
     this.melee.on('windup', (e: { id: string }) => { const a = this.ai.agents.get(e.id); if (!a || a.faction === 'police' || this.time - (this.hitFirst.get(e.id) ?? -Infinity) < Gameplay.BRAWL.seconds) return; for (const [k, t] of this.swung) if (this.time - t > 120) this.swung.delete(k); this.swung.set(e.id, this.time); });
@@ -4134,6 +4134,8 @@ export class Gameplay {
   readonly confronts = new Map<number, number>();
   private onConfront(e: { id: number; act: string; target: string; x: number; z: number }) {
     if (e.target !== 'player' || !this.player) return;
+    // he has had enough and swings: that is a fight, and he began it
+    if (e.act === 'swing') { if (this.startBrawl(Number(e.id), 'provoked')) this.swung.set(`brawl:${e.id}`, this.time); return; }
     this.confronts.set(Number(e.id), this.time);
     this.emit('notice', { kind: 'confronted', ped: `ped:${e.id}`, act: e.act, at: [e.x, 0, e.z] });
     this.emit('melee', { kind: 'stagger', target: this.player.id, attacker: `ped:${e.id}`, light: true }); // the shove lands: a half-step back
