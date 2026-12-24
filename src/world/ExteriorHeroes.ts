@@ -233,7 +233,7 @@ export class ExteriorHeroes {
   private look = { x: NaN, z: NaN, fx: 0, fz: 0, n: -1 };
   private updateBehind(eye?: THREE.Camera) {
     if (!eye || !MERGE || DRAW_BEHIND) return;
-    const e = eye.matrixWorld.elements, L = this.look, x = e[12], z = e[14], fl = Math.hypot(e[8], e[10]), fx = -e[8] / (fl || 1), fz = -e[10] / (fl || 1), level = fl > 0.75; // (looking steeply up or down, everything round the camera can show)
+    const e = eye.matrixWorld.elements, L = this.look, x = e[12], z = e[14], fl = Math.hypot(e[8], e[10]), fx = -e[8] / (fl || 1), fz = -e[10] / (fl || 1), level = fl > 0.57; // (looking steeply up or down, everything round the camera can show)
     if (L.n === this.heroes.size && Math.hypot(x - L.x, z - L.z) < 3 && (level ? fx * L.fx + fz * L.fz > 0.94 : !L.fx && !L.fz)) return;
     Object.assign(L, { x, z, fx: level ? fx : 0, fz: level ? fz : 0, n: this.heroes.size });
     for (const h of this.heroes.values()) {
@@ -464,8 +464,9 @@ export class ExteriorHeroes {
     for (const [k, a] of Object.entries(cast) as [keyof HeroCast, CastArrays | undefined][]) {
       if (!a) continue;
       const m = this.caster(a, k === 'near' ? [NEAR_LAYER] : k === 'iron' ? [FAR_LAYER] : [NEAR_LAYER, FAR_LAYER]); group.add(m);
-      // (with one layer for every cascade a house casts either its real ironwork or the simple one)
-      if (a.parts && (k === 'near' || NEAR_LAYER === undefined)) byPart.push(this.byPart(m, a, k === 'near' ? 'near' : 'far'));
+      // (with one layer for every cascade a house casts either its real ironwork or the simple one. The stand-in always casts: without it the sun came
+      // through every window of the houses within 26 m)
+      if (a.parts && (k === 'near' || (k === 'iron' && NEAR_LAYER === undefined))) byPart.push(this.byPart(m, a, k === 'near' ? 'near' : 'far'));
     }
     return { group, byPart };
   }

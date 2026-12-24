@@ -92,3 +92,11 @@ test("Ultra's close-ups share one draw per material, and the set before stands u
   t.whole.add(near()[1]); t.step(cam); await soon(); t.step(cam);
   assert.equal(near().length, 1, 'one set'); assert.equal(near()[0].children.length, 1, 'one draw for both'); assert.equal(runs(near()[0]), 6);
 });
+
+test('the closed stand-in casts at any distance; real ironwork takes over from the simple one up close', async () => {
+  const t = setup(true), b = t.h.cuts.find((c) => c.id === A)!.detailRects[0], one = () => ({ position: new Float32Array([b[0], 0, b[2], b[1], 0, b[2], b[0], 9, b[3]]), index: new Uint32Array([0, 1, 2]), parts: new Float32Array([0, 3, b[0], b[1], b[2], b[3]]) });
+  t.h.chunkFull('c', [A]); reply({ ...result(A), cast: { stand: one(), iron: one(), near: one() } }); await soon(); t.step(); t.whole.add(t.sets()[0]); t.step(); await soon();
+  const g = t.parent.children.find((o) => o.name === `exteriors_${A}`)!, casts = () => (g.children as THREE.Mesh[]).map((m) => m.visible && m.geometry.drawRange.count > 0);
+  t.step({ x: b[0], z: b[2] }); assert.deepEqual(casts(), [true, false, true], 'close: stand-in and real ironwork');
+  t.step({ x: b[0] - 60, z: b[2] }); assert.deepEqual(casts(), [true, true, false], 'farther off: stand-in and simple ironwork');
+});
