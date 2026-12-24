@@ -1,0 +1,232 @@
+[
+ {
+  "lot": {
+   "1974": "1-758-37",
+   "today": "1-758-37"
+  },
+  "gameId": 4798,
+  "address": "481-497 Eighth Avenue, W 34th to W 35th",
+  "name": "Hotel New Yorker, closed since April 1972",
+  "built": "1928-30",
+  "demolished": null,
+  "heightM": 134.5,
+  "storeys": 43,
+  "footprint": null,
+  "use": "Empty in summer 1974: closed April 19, 1972, sold in 1976",
+  "front": {
+   "base": "Four stories of pale smooth stone. Seven tall window bays of two floors, with metal panels between the floors; carved Art Deco panels, a flagpole on a carved bracket in the middle, a row of small windows under stone blocks at the fourth floor, a stepped ledge above.",
+   "marquee": "A long flat marquee on chains with a patterned metal edge over the Eighth Avenue entrance (seen in 1930).",
+   "shaft": "Plain light brick; single sash in even rows, slim brick piers. On Eighth one deep, wide light court splits the front into two corner towers from the fourth floor up; two such courts on each side street.",
+   "top": "The corner towers step back again and again to a broad central tower; every step ends in a pale carved parapet."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Rooftop sign on the west side was dark from 1967 to 2005, so no lit sign in 1974.",
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#710161f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "710161f-a",
+    "date": "1929 or 1930",
+    "shows": "The whole tower from the south-east, courts and steps in clear light",
+    "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#1558081",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "1558081",
+    "date": "1930",
+    "shows": "The Eighth Avenue base and marquee, straight on, sharp",
+    "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0037.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 37",
+    "date": "1983-88",
+    "shows": "Pale base and the light courts from W 34th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-19"
+   },
+   {
+    "what": "Wikipedia, New Yorker Hotel: closing, sale and sign dates (noted by exteriors 2)",
+    "link": "https://en.wikipedia.org/wiki/New_Yorker_Hotel"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "Were the ground floor shops open in 1974",
+   "Boarded or lit entrance in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game runs one striped orange-tan wall down to a one-story shop front. Real: a four-story pale stone base with tall windows, then light brick, and a deep court in the middle of Eighth Avenue that the game shows only as a shallow groove."
+ },
+ {
+  "lot": {
+   "1974": "1-758-1",
+   "today": "1-758-1"
+  },
+  "gameId": 1794,
+  "address": "432-434 Ninth Avenue, corner of W 34th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Shops, offices above",
+  "front": {
+   "all": "Two stories of dark brown rough brick with broad paired windows upstairs, a plain ledge and a low parapet, a sign panel on the roof edge. Shops below with bright sign boards."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 1",
+    "date": "1983-88",
+    "shows": "Both fronts from the corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Tenants in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "Shape is right (two stories). The game's wall is buff terracotta, the real one dark brown brick."
+ },
+ {
+  "lot": {
+   "1974": "1-758-25",
+   "today": "1-758-25"
+  },
+  "gameId": 1211,
+  "address": "323-331 West 34th Street",
+  "name": "parking garage",
+  "built": 1956,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Parking garage",
+  "front": {
+   "west34th": "White painted open decks: four stories, long horizontal openings in three bays, a blank strip at the left with a small vertical PARKING sign, one wide car entrance."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 25",
+    "date": "1983-88",
+    "shows": "Whole front, the Manhattan Center beyond",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws three stories of painted brick with 7 to 10 window bays. Real: a white four-story open parking garage."
+ },
+ {
+  "lot": {
+   "1974": "1-758-28",
+   "today": "1-758-28"
+  },
+  "gameId": 1765,
+  "address": "311 West 34th Street",
+  "name": "Manhattan Center (built as the Manhattan Opera House)",
+  "built": "1901-07, front altered 1923",
+  "demolished": null,
+  "heightM": null,
+  "storeys": 9,
+  "footprint": null,
+  "use": "Ballrooms and meeting halls",
+  "front": {
+   "west34th": "Two-story rusticated pale stone base with arched doors and a long flat canopy; above it brown brick, mostly blank, with five bays of small windows in the middle; at the sixth floor paired arched windows with stone columns, stone balconies under them; an attic story on top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0028.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 28",
+    "date": "1983-88",
+    "shows": "Front with canopy and arched windows",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0025.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 25",
+    "date": "1983-88",
+    "shows": "The front from the west",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-20"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Canopy and signs in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws an ordinary limestone loft with 10 bays and 11 stories. Real: a mostly blank brown brick wall over a stone base with arches."
+ },
+ {
+  "lot": {
+   "1974": "1-758-82",
+   "today": "1-758-82"
+  },
+  "gameId": 1144,
+  "address": "440-448 Ninth Avenue, corner of W 35th",
+  "name": null,
+  "built": 1927,
+  "demolished": null,
+  "heightM": null,
+  "storeys": 18,
+  "footprint": null,
+  "use": "Lofts",
+  "front": {
+   "all": "Tan brick loft, large windows in even bays, a three-story paler base, stepped back at the top."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00758/0082.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 758 lot 82",
+    "date": "1983-88",
+    "shows": "Whole building from the avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [],
+  "verdict": "ok",
+  "verdictWhy": "19 stories and even bays in the game; wall should be tan brick above the base, not limestone."
+ }
+]

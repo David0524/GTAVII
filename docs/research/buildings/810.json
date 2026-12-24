@@ -1,0 +1,96 @@
+[
+ {
+  "lot": {
+   "1974": "1-810-1",
+   "today": "1-810-1"
+  },
+  "gameId": 1948,
+  "address": "441-459 Seventh Avenue, W 34th to W 35th",
+  "name": "Macy's, Seventh Avenue side",
+  "built": "1928-31",
+  "demolished": null,
+  "heightM": 61.5,
+  "storeys": 20,
+  "footprint": null,
+  "use": "Department store",
+  "front": {
+   "base": "Light gray stone. Above the shop floor, giant square piers stand well forward; between them each bay is filled for two floors by tall narrow windows with thin stone mullions, then a cross piece with a small carved scroll, then one more floor of windows set deep in shadow. A strong plain ledge closes it at the fourth floor.",
+   "upper": "Above the ledge slim pale piers rise unbroken to the top with dark recessed strips of windows and dark metal panels between them. The whole front reads gray and vertical. No red brick.",
+   "corner": "The end bay at W 34th is a plain stone pavilion with one small window per floor.",
+   "street": "Show windows; flat metal marquee over the avenue entrance with the store's name in standing letters; canopies along W 34th; flagpoles."
+  },
+  "sides": "The 1920s part on W 34th continues the same design in pale stone and pale brick for about a third of the block.",
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://www.vintag.es/2015/02/50-amazing-color-photographs-of-new.html",
+    "archive": "Laura Knight, shown by Vintage Everyday",
+    "callNumber": "caption: 34th Street and 7th Avenue facing North, 1977",
+    "date": "1977",
+    "shows": "Color view up Seventh from W 34th: Macy's whole Seventh Avenue side at the right, the lofts to Times Square",
+    "rights": "photographer's copyright; study only"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00810/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 810 lot 1",
+    "date": "1983-88",
+    "shows": "Seventh Avenue and W 34th sides from the corner",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-20 to 8-22"
+   }
+  ],
+  "confidence": "A",
+  "openQuestions": [
+   "Number of bays on Seventh: about eight are visible, the north end is cut off",
+   "Letters on the marquee: read in part only"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws gray stone for two floors, then red brick with separate windows in threes on every floor. The 1977 color photo shows gray stone piers from the street to the top with dark strips between them, and a base one floor taller."
+ },
+ {
+  "lot": {
+   "1974": "1-810-78",
+   "today": "1-810-78"
+  },
+  "gameId": 680,
+  "address": "461 Seventh Avenue, corner of W 35th",
+  "name": null,
+  "built": null,
+  "demolished": null,
+  "heightM": 8.4,
+  "storeys": 2,
+  "footprint": null,
+  "use": "Stores",
+  "front": {
+   "seventhAvenue": "Two stories in pale painted stone or stucco: broad groups of three tall windows upstairs under a plain ledge; shops below with a striped awning."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00810/0078.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 810 lot 78",
+    "date": "1983-88",
+    "shows": "Corner with both fronts",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Tenants in 1974 (grocery and cigars in the 1980s)"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Two stories, painted, as in the game."
+ }
+]

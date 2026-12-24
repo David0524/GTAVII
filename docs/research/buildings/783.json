@@ -1,0 +1,137 @@
+[
+ {
+  "lot": {
+   "1974": "1-783-70",
+   "today": "1-783-70"
+  },
+  "gameId": "4199 to 4202",
+  "address": "250 West 34th Street",
+  "name": "One Penn Plaza",
+  "built": "1970-72",
+  "demolished": null,
+  "heightM": 229,
+  "storeys": 57,
+  "footprint": null,
+  "use": "Offices",
+  "front": {
+   "all": "Dark tower on lower steps. In the 1980s photos the lower part reads as even horizontal bands, dark glass and lighter panels by turns; from W 34th the tower reads almost black."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00783/0070.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 783 lot 70",
+    "date": "1983-88",
+    "shows": "Tower and lower step from W 34th",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00783/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 783 lot 1",
+    "date": "1983-88",
+    "shows": "The banded lower part from Eighth and W 34th, left",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00783/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 783 lot 48",
+    "date": "1983-88",
+    "shows": "The lower step on W 34th with its tall ground floor columns",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Wikipedia, One Penn Plaza: gray solar glass and anodized aluminum (noted by exteriors 2)",
+    "link": "https://en.wikipedia.org/wiki/One_Penn_Plaza"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Tone of the bands in daylight"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Shape and dark glass agree. Check the lighter bands on the lower steps."
+ },
+ {
+  "lot": {
+   "1974": "1-783-1",
+   "today": "1-783-1"
+  },
+  "gameId": 1784,
+  "address": "460-474 Eighth Avenue, W 33rd to W 34th",
+  "name": "bank pavilion",
+  "built": 1967,
+  "demolished": null,
+  "heightM": 6.3,
+  "storeys": 1,
+  "footprint": null,
+  "use": "Bank (sign in the 1980s photo)",
+  "front": {
+   "eighthAvenue": "One-story glass box under a deep white slab edge that overhangs on all sides; dark tall glass set back beneath, bank's name in small letters on the slab at both ends. Trees at the north end."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00783/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 783 lot 1",
+    "date": "1983-88",
+    "shows": "The whole pavilion with the Garden behind",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Bank's name in 1974"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a two-story brick building with shops and a pawnbroker's LOANS sign. Real: a white-edged modern glass pavilion of 1967."
+ },
+ {
+  "lot": {
+   "1974": "1-783-48",
+   "today": "1-783-48"
+  },
+  "gameId": "155, 479",
+  "address": "Seventh Avenue and W 34th, south-west corner (420 Seventh Avenue; 204 W 34th)",
+  "name": "corner stores",
+  "built": 1969,
+  "demolished": null,
+  "heightM": null,
+  "storeys": "2",
+  "footprint": null,
+  "use": "Stores",
+  "front": {
+   "west34th": "Smooth white and gray modern box, upper part blank with a red and black sign panel, shop windows and a flat canopy below."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00783/0048.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 783 lot 48",
+    "date": "1983-88",
+    "shows": "W 34th side, part",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [],
+  "confidence": "C",
+  "openQuestions": [
+   "Seventh Avenue side not seen"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game has two stories in buff terracotta (155) and a five-story painted brick house with a fire escape (479). The photo shows one modern low block."
+ }
+]

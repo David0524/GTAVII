@@ -1,0 +1,68 @@
+[
+ {
+  "lot": {
+   "1974": "1-755-40",
+   "today": "1-755-7501"
+  },
+  "gameId": "5490, 5491",
+  "address": "421 Eighth Avenue, W 31st to W 33rd, back to Ninth",
+  "name": "General Post Office",
+  "built": "1910-13, west half 1934",
+  "demolished": null,
+  "heightM": 31,
+  "storeys": 4,
+  "footprint": null,
+  "use": "Post office",
+  "front": {
+   "eighthAvenue": "Pale granite: twenty Corinthian columns 53 ft high on a flight of 31 steps the width of the front, between corner pavilions with a half-domed niche; the motto on the frieze; a windowed attic story with a crest of carved leaves.",
+   "sideStreets": "Flat Corinthian pilasters and window bays by turns, arched windows in the pavilions, a dry moat between wall and sidewalk.",
+   "ninthAvenue": "Three large arches with metal grilles in the middle, two of them truck ways."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": null,
+  "photos": [
+   {
+    "link": "https://www.oldnyc.org/#710146f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "710146f-a",
+    "date": "1936",
+    "shows": "Eighth Avenue front from the south, steps, pavilion, attic",
+    "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#712012f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "712012f-a",
+    "date": "1930-01-25",
+    "shows": "W 31st side and corner from above",
+    "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://commons.wikimedia.org/wiki/File:Farley_PO_jeh.JPG",
+    "archive": "Wikimedia Commons",
+    "callNumber": null,
+    "date": "2008-07",
+    "shows": "Eighth Avenue front (looked at by exteriors 2, not by me)",
+    "rights": "public domain"
+   }
+  ],
+  "records": [
+   {
+    "what": "Landmark report LP-0232 (1966)",
+    "link": "https://s-media.nyc.gov/agencies/lpc/lp/0232.pdf"
+   },
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-16 to 8-17"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "How dark the stone was in 1974"
+  ],
+  "verdict": "ok",
+  "verdictWhy": "Columns, steps, pavilions, motto and attic agree with the photos. Still missing in exteriors 2's own list: the moat and its railing."
+ }
+]

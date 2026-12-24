@@ -1,0 +1,70 @@
+[
+ {
+  "lot": {
+   "1974": "1-808-1",
+   "today": "1-808-7501"
+  },
+  "gameId": 4138,
+  "address": "401 Seventh Avenue",
+  "name": "The Statler Hilton in 1974 (Hotel Pennsylvania until 1948 and again later)",
+  "built": 1919,
+  "demolished": "2022-23",
+  "heightM": 78,
+  "storeys": 22,
+  "footprint": null,
+  "use": "Hotel",
+  "front": {
+   "base": "Limestone, four stories: tall square-headed window bays of two floors between flat pilasters, a row of small square windows over each, then a frieze, then one more story of small windows under a ledge. No arches.",
+   "portico": "In the middle of Seventh Avenue a slightly forward block with six Ionic columns, a balustrade over it. Three window bays on each side of it.",
+   "shaft": "Dark reddish brown brick, plain, single windows evenly spaced; at the lowest brick floor every window has a stone frame with a small pediment.",
+   "crown": "Two pale stories with pilasters under a deep cornice; the wings stand open to W 32nd."
+  },
+  "sides": "Four wings with light courts to W 32nd St.",
+  "shops1974": [],
+  "changes": "Four of the six columns were cut off at half height for a wider marquee, date not known. In the 1980s photo a sign panel stands on the portico's ledge and the columns are seen full height above the plaza shrubs.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00781/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 781 lot 2",
+    "date": "1983-88",
+    "shows": "Front from the north-west across the plaza: base, portico, brick shaft",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709747f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709747f-a",
+    "date": "1929-10-04",
+    "shows": "Whole Seventh Avenue front from above, sharp enough to count bays",
+    "rights": "rights as stated by the library, not checked; study only"
+   },
+   {
+    "link": "https://www.oldnyc.org/#709750f-a",
+    "archive": "New York Public Library, Milstein Division, shown by OldNYC",
+    "callNumber": "709750f-a",
+    "date": "1929-10-04",
+    "shows": "The front looking south, with 393 Seventh beside it",
+    "rights": "rights as stated by the library, not checked; study only"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-15 to 8-16"
+   },
+   {
+    "what": "Wikipedia, Hotel Pennsylvania: named The Statler Hilton from 1958 to 1979 (read as a search summary)",
+    "link": "https://en.wikipedia.org/wiki/Hotel_Pennsylvania"
+   }
+  ],
+  "confidence": "B",
+  "openQuestions": [
+   "When the columns were cut",
+   "The marquee and roof signs of 1974; Getty lists a photo of May 1978"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The base in the game has round-arched windows and heavy rusticated blocks. Real: square-headed two-story window bays between pilasters. The marquee and frieze read Hotel Pennsylvania; in 1974 the house was The Statler Hilton, so narrative should decide the name."
+ }
+]

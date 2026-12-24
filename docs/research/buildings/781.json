@@ -1,0 +1,118 @@
+[
+ {
+  "lot": {
+   "1974": "1-781-1",
+   "today": "1-781-1"
+  },
+  "gameId": "4187 (drum), 4188 to 4198 (blocks round it)",
+  "address": "4 Pennsylvania Plaza, Eighth Avenue between W 31st and W 33rd",
+  "name": "Madison Square Garden (1968)",
+  "built": "1963-68",
+  "demolished": null,
+  "heightM": 46,
+  "storeys": "about 10",
+  "footprint": "A plain drum about 425 ft (130 m) across, standing free on an open paved plaza on Eighth, W 31st and W 33rd. No low tier in front of it on Eighth.",
+  "use": "Arena over Penn Station; the Felt Forum, bowling and restaurants below, with a public way in to the Forum from Eighth Avenue (closed only after 1989)",
+  "front": {
+   "drum": "Brown ribbed precast panels from the overhang to the ring, set in groups between slightly paler upright strips. A pale ring with a thin edge on top.",
+   "glassBays": "Where the escalators run, the brown skin is cut from top to bottom by a wide bay of dark glass in a fine grid, slightly forward of the drum. One faces the corner of Eighth and W 33rd, one the corner of Eighth and W 31st. The city's review counts four escalator towers, so two more face the Seventh Avenue side.",
+   "base": "The panels end about one tall story above the plaza; the street floor under them is set back, dark and glazed. A pale canopy edge runs along the foot of the south-west glass bay.",
+   "plaza": "Bare pale paving, square lanterns on dark posts, a round metal-clad vent drum about 4 m high near the Eighth Avenue corner."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Work approved in August 1989 changed the ways in and the escalators. The gray concrete blocks round the drum today are not in either 1980s photo, so they are later.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00781/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 781 lot 1",
+    "date": "1983-88",
+    "shows": "From Eighth and W 31st: drum, the south-west glass bay, canopy, plaza, vent drum, lantern",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00783/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 783 lot 1",
+    "date": "1983-88",
+    "shows": "From Eighth and W 34th: the drum's north-west side with its ring and the north-west glass bay",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Madison Square Garden, City Planning review 13DCP053M (May 2013), project history",
+    "link": "https://www.nyc.gov/assets/planning/download/pdf/applicants/env-review/eas/13dcp053m_eas.pdf",
+    "page": "A-2 to A-3"
+   },
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-18"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "No photo of 1968 to 1979 found that could be opened; Getty lists one of November 19, 1975",
+   "What the Eighth Avenue marquee of 1974 looked like (the one seen in newer photos was permitted in 1997)",
+   "The two glass bays on the east side have not been seen"
+  ],
+  "verdict": "wrong building",
+  "verdictWhy": "The game puts gray concrete blocks and a lower gray tier (ids 4188 to 4198, 23 to 45 m high) round the drum. Taken from today's survey, they hide the drum on Eighth. The 1980s photos show the bare brown drum with dark glass bays there."
+ },
+ {
+  "lot": {
+   "1974": "1-781-2",
+   "today": "1-781-2"
+  },
+  "gameId": "5588, 5589",
+  "address": "2 Pennsylvania Plaza, Seventh Avenue between W 31st and W 33rd",
+  "name": "Two Penn Plaza (1968)",
+  "built": "1963-68",
+  "demolished": null,
+  "heightM": 131.6,
+  "storeys": 29,
+  "footprint": null,
+  "use": "Offices over Penn Station",
+  "front": {
+   "seventhAvenue": "Slab set back and raised above the avenue behind a plaza. Slim pale full-height piers stand forward of dark bronze glass; between them, tall dark windows with narrow metal frames; no shop windows on the front seen in the photo.",
+   "plaza": "Broad low steps up from the sidewalk, big planters and walls faced in tan pebble-surfaced concrete, dense dark shrubs, square lanterns on dark posts."
+  },
+  "sides": null,
+  "shops1974": [],
+  "changes": "Refaced in glass from 2021.",
+  "photos": [
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00781/0002.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 781 lot 2",
+    "date": "1983-88",
+    "shows": "Seventh Avenue plaza looking north: piers and glass, steps, planters, lanterns, the hotel across the avenue",
+    "rights": "City of New York; study only, no commercial use without permission"
+   },
+   {
+    "link": "https://80snyc.bdon.org/photos/1/00783/0001.jpg",
+    "archive": "NYC Municipal Archives, 1980s tax photographs, shown by 80s.nyc",
+    "callNumber": "Manhattan block 783 lot 1",
+    "date": "1983-88",
+    "shows": "The slab's pale grid behind the Garden, from the north-west",
+    "rights": "City of New York; study only, no commercial use without permission"
+   }
+  ],
+  "records": [
+   {
+    "what": "Penn Station area environmental review (Empire State Development, 2022), chapter 8, historic resources",
+    "link": "https://esd.ny.gov/sites/default/files/PSACLUIP-FEIS-08-Historic.pdf",
+    "page": "8-18"
+   }
+  ],
+  "confidence": "C",
+  "openQuestions": [
+   "Where the station entrances and their signs stood on Seventh in 1974",
+   "Whether the plaza looked the same in 1974 (it is original by its look, not proven)"
+  ],
+  "verdict": "wrong front",
+  "verdictWhy": "The game draws a row of lit shop windows at the foot and a brick house beside the tower (425, 'terracotta', 3 stories). Real: steps, planters and dark glass between tall piers."
+ }
+]
