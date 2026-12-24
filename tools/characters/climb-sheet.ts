@@ -1,6 +1,6 @@
 /**
  * A person on a ladder as a drawn mesh, moment by moment, with the ladder; for judging the climb without a browser.
- *   npx tsx tools/characters/climb-sheet.ts out.json [--who char.teddy_arce] [--ladder roof|fire|parapet] [--way up|down] [--n 12] [--from 0] [--to 99] [--front]   then side-sheet.py out.json out.png
+ *   npx tsx tools/characters/climb-sheet.ts out.json [--who char.teddy_arce] [--ladder roof|fire|parapet|shaft] [--way up|down] [--n 12] [--from 0] [--to 99] [--front]   then side-sheet.py out.json out.png
  */
 import fs from 'node:fs';
 const args = process.argv.slice(2), opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
@@ -11,7 +11,7 @@ const { Character } = await import('../../src/characters/Character.ts'), { HEROE
 THREE.TextureLoader.prototype.load = function () { return new THREE.Texture(); } as never; await formatReady();
 const rd = (f: string) => { const b = fs.readFileSync(`public/characters/${f}`); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
 const body = new BodyModel(rd('body.bin')), lib = new AnimLibrary(); lib.addContainer(rd('anims.bin')); lib.addContainer(rd('moves.bin')); registerAuthored(lib);
-const kind = opt('ladder', 'roof'), spec = kind === 'fire' ? { foot: [0, 2.4, 0], ground: 0, first: 0.15, top: 4.2, over: 1, out: [0, -1] } : kind === 'parapet' ? { foot: [0, 0, 0], top: 4.0, land: 3.1, out: [0, -1] } : { foot: [0, 0, 0], top: 3.6, over: 1, out: [0, -1] };
+const kind = opt('ladder', 'roof'), spec = kind === 'fire' ? { foot: [0, 2.4, 0], ground: 0, first: 0.15, top: 4.2, over: 1, out: [0, -1] } : kind === 'shaft' ? { foot: [0, 0, 0], first: 0.25, top: 3.6, over: 0.25, out: [0, -1], exit: [0.95, -0.35] } : kind === 'parapet' ? { foot: [0, 0, 0], top: 4.0, land: 3.1, out: [0, -1] } : { foot: [0, 0, 0], top: 3.6, over: 1, out: [0, -1] };
 const w = opt('who', 'char.teddy_arce'), hero = w.startsWith('char.'), ch = new Character(body, lib, (hero ? { seed: 7, hero: w } : { seed: +w }) as never, (hero ? { lod: 2, build: HEROES[w]() } : { lod: 2 }) as never); ch.setGround(() => null as never);
 const way = opt('way', 'up') === 'up' ? 1 : -1, front = args.includes('--front'), climb = new LadderClimb(spec as never, way > 0 ? 'foot' : 'top', ch.shoulderHeight), DT = 1 / 60, shots: { p: number[]; t: number[]; k: number[] }[] = [];
 const snap = () => {

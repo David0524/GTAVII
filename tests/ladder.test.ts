@@ -7,6 +7,8 @@ import { LadderClimb, PACE, type LadderSpec } from '../src/characters/anim/Ladde
 
 const LADDERS: Record<string, LadderSpec> = {
   roof: { foot: [2, 1, 3], top: 6.4, over: 1, out: [0, -1] }, parapet: { foot: [0, 0, 0], top: 4, land: 3.1, out: [1, 0] },
+  // the elevator shaft of M19: off sideways onto a ledge; the marks interiors gives (first rung 25 cm up, rungs 30 cm past the top)
+  shaft: { foot: [0, 0, 0], first: 0.25, top: 3.6, over: 0.25, out: [1, 0], exit: [0.35, -0.95] },
   fire: { foot: [0, 2.4, 0], ground: 0, first: 0.15, top: 4.2, over: 1, out: [0.6, 0.8] },
 };
 const people = async () => {
@@ -32,7 +34,7 @@ test('up and down each ladder: limbs on the rungs, no part jumps, and it ends wh
     }
     if (fast > 5) bad.push(`${name} ${way} seed ${seed}: ${what} moves ${fast.toFixed(1)} m/s`); assert.ok(held > 50);
     const y = climb.at().root.y, want = way > 0 ? L.land ?? L.top : L.ground ?? L.foot[1]; if (climb.ended !== (way > 0 ? 'top' : 'foot') || Math.abs(y - want) > 0.02) bad.push(`${name} ${way}: ended ${climb.ended} at ${y.toFixed(2)}, wanted ${want}`);
-    if (way > 0 && climb.at().root.clone().sub(new THREE.Vector3(...L.foot)).dot(new THREE.Vector3(L.out[0], 0, L.out[1])) > -0.4) bad.push(`${name}: not off the edge`); c.dispose();
+    if (way > 0 && L.exit) { const r = climb.at().root; if (Math.hypot(r.x - L.exit[0], r.z - L.exit[1]) > 0.02) bad.push(`${name}: ended at ${r.x.toFixed(2)}, ${r.z.toFixed(2)}`); } else if (way > 0 && climb.at().root.clone().sub(new THREE.Vector3(...L.foot)).dot(new THREE.Vector3(L.out[0], 0, L.out[1])) > -0.4) bad.push(`${name}: not off the edge`); c.dispose();
   }
   assert.deepEqual([...new Set(bad)].slice(0, 12), []);
 });

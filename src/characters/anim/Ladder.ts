@@ -24,6 +24,8 @@ export interface LadderSpec {
   over?: number;
   /** the floor behind the top when that is a parapet (y) */
   land?: number;
+  /** where one stands after getting off (x, z), when that is not straight ahead over the ladder's top: a ledge or a roof beside it */
+  exit?: [number, number];
 }
 export interface Limb { p: THREE.Vector3; /** 0: hangs free */ w: number }
 export interface ClimbPose {
@@ -59,11 +61,11 @@ export class LadderClimb {
     const hangs = spec.foot[1] - this.ground > 0.5;
     this.s0 = hangs ? 2 - this.hold : 0;
     // the last state: with something to hold above the top, up to its level; without, the edge at the waist, and over it from there
-    this.s1 = Math.max(this.s0 + 1, Math.floor((spec.top - (spec.over ? 0 : 0.8) - spec.foot[1] - this.first) / this.rung + 1e-6) + 1);
+    this.s1 = Math.max(this.s0 + 1, Math.floor((spec.top - Math.max(0, 0.8 - (spec.over ?? 0)) - spec.foot[1] - this.first) / this.rung + 1e-6) + 1);
     this.s = from === 'foot' ? this.s0 : this.s1; if (from === 'top') { this.phase = 'off'; this.t = this.offT; } else if (hangs) this.phase = 'jump';
   }
   /** seconds to get off (over a parapet: longer) */
-  private get offT() { return this.spec.top - (this.spec.land ?? this.spec.top) > 0.15 ? 1.9 : OFF; }
+  private get offT() { return this.spec.exit ? 1.7 : this.spec.top - (this.spec.land ?? this.spec.top) > 0.15 ? 1.9 : OFF; }
   get hanging() { return this.s0 < 0; }
   /** the height of rung r (1 is the lowest) */
   private rungY(r: number) { return this.spec.foot[1] + this.first + (r - 1) * this.rung; }
@@ -135,11 +137,21 @@ export class LadderClimb {
   /** Off at the top: the left foot over, the weight on it, the right after, and up; hands press down on the edge or the rails, then let go. */
   private getOff(P: ClimbPose) {
     const sp = this.spec, land = sp.land ?? sp.top, over = sp.top - land > 0.15, T = this.t / this.offT, y0 = this.bodyY(this.s1), root0 = P.root.clone(), far = over ? -0.62 : -0.5;
+    if (sp.exit) return this.stepAcross(P, sp.exit, land, T, y0, root0);
     // up first, then in, then (behind a parapet) down
     const up = ease(0, 0.55, T), inw = ease(0.22, 0.95, T), y = y0 + (Math.max(sp.top - (over ? 0.45 : 0.06), y0) - y0) * up; P.root.copy(root0); this.place(P.root, 0, y + (land - y) * ease(0.6, 1, T), HIPS + (far - HIPS) * inw);
     const fold = Math.sin(Math.PI * Math.min(1, T / 0.95)); P.lean = 0.13 + 0.55 * fold * fold; P.twist = 0; P.tip = 0.06 * Math.sin(Math.PI * 2 * T); P.free = ease(0.72, 1, T);
     const step = (q: 'l' | 'r', a: number, b: number) => { const k = ease(a, b, T), f = P.feet[q], p0 = f.p.clone(), arc = Math.sin(Math.PI * Math.min(1, Math.max(0, (T - a) / (b - a)))); this.place(f.p, (q === 'l' ? 1 : -1) * 0.1, land, far - 0.06); f.p.lerp(p0, 1 - k); const clear = sp.top + (over ? 0.12 : 0.06); f.p.y = Math.max(f.p.y, p0.y + (Math.max(clear, land) - p0.y) * Math.min(1, arc * 1.1)); f.w = 1; };
     step('l', 0.05, 0.6); step('r', 0.42, 0.95);
     for (const q of ['l', 'r'] as const) P.hands[q].w = 1 - ease(q === 'l' ? 0.52 : 0.58, q === 'l' ? 0.95 : 1, T);
+  }
+  /** Off to a place beside the ladder: the near foot across, the body after it and round to face the way it goes, the far foot last; the hands hold until the weight is over. */
+  private stepAcross(P: ClimbPose, to: [number, number], land: number, T: number, y0: number, root0: THREE.Vector3) {
+    const E = new THREE.Vector3(to[0], land, to[1]), D = E.clone().sub(root0).setY(0).normalize(), yaw0 = P.yaw, turn = Math.atan2(D.x, D.z) - yaw0, round = Math.atan2(Math.sin(turn), Math.cos(turn)), near = D.dot(this.side) >= 0 ? 'l' : 'r', L = new THREE.Vector3(D.z, 0, -D.x);
+    P.yaw = yaw0 + round * ease(0.3, 0.9, T); P.root.lerpVectors(root0, E, ease(0.2, 0.92, T)); P.root.y = y0 + (land - y0) * ease(0.05, 0.75, T); P.lean = 0.13 + 0.12 * Math.sin(Math.PI * T); P.twist = P.tip = 0; P.free = ease(0.72, 1, T);
+    for (const q of ['l', 'r'] as const) {
+      const [a, b] = q === near ? [0.05, 0.5] : [0.45, 0.92], k = ease(a, b, T), f = P.feet[q], goal = E.clone().addScaledVector(L, q === 'l' ? 0.1 : -0.1).addScaledVector(D, q === near ? 0.08 : 0); f.p.lerp(goal, k); f.p.y += 0.12 * Math.sin(Math.PI * Math.min(1, Math.max(0, (T - a) / (b - a)))); f.w = 1;
+      const h = P.hands[q]; h.w = 1 - (q === near ? ease(0.35, 0.8, T) : ease(0.5, 0.95, T));
+    }
   }
 }
