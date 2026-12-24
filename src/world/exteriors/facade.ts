@@ -43,6 +43,8 @@ export interface FaceSpec {
   doors?: { s: number; w: number; kindId?: number }[];
   /** shop storey: no awnings or painted boards between these two places (m from a): an entrance with its own architecture stands there */
   quiet?: [number, number];
+  /** shop storey: these bays (by index) are freight entrances, level with the sidewalk: steel doors, no glass, no shop sign or awning */
+  freight?: number[];
   /** mansard hips at the start / end corner (street corner) */
   hipA?: boolean; hipB?: boolean;
   /** party walls: exposed from this height (the neighbour's roof) */
@@ -456,6 +458,23 @@ const FASCIA_BY_KIND: Record<number, number[]> = { 6: [3], 7: [3], 8: [3, 2], 11
 const CARDS_BY_KIND: Record<number, number[]> = { 1: [8, 0], 2: [5, 0], 3: [4, 5], 4: [8, 9], 5: [15, 1], 6: [10, 11], 7: [8, 10], 8: [11, 10], 9: [0, 1], 10: [14, 2], 11: [8, 9], 12: [9, 0], 14: [6, 7], 16: [12, 13], 17: [15, 2], 21: [13, 1], 22: [6, 1], 23: [1, 2] };
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
 let QUIET: [number, number] | null = null; // the face's `quiet` stretch, while its shop storey is built
+let FREIGHT: number[] = []; // the face's `freight` bays, while its shop storey is built
+/** a freight entrance from pier to pier: a roll-down door or a pair of steel leaves 22 cm deep, iron guards on the corners the trucks and racks
+ *  scrape, a worn steel sill level with the sidewalk */
+function freightBay(k: Kit, a: number, b: number, h: number, i: number, pierMat: MatKey) {
+  const D = -0.22, top = h - 1.0, roll = i % 2 === 0;
+  if (LOD === 2) { k.col = [2.4, 2.4, 2.3]; k.grime = 0.8; k.wall('iron', a, b, -0.5, top, 0.02); k.col = null; return; } // (Low and the far version never load the gate's slats)
+  k.poly(pierMat, [[a, -0.5, 0], [a, -0.5, D], [a, top, D], [a, top, 0]], [1, 0, 0], 0.5); k.poly(pierMat, [[b, -0.5, D], [b, -0.5, 0], [b, top, 0], [b, top, D]], [-1, 0, 0], 0.5); k.poly(pierMat, [[a, top, 0], [a, top, D], [b, top, D], [b, top, 0]], [0, -1, 0], 0.35);
+  k.grime = 0.55; k.box('iron', a, b, -0.5, 0.012, D - 0.02, 0.03, ['back', 'bottom', 'left', 'right']);
+  if (roll) { k.grime = 0.8; k.wall('gate', a, b, 0, top, D); k.grime = 0.6; k.box('iron', a, b, top - 0.34, top, D, D + 0.17, ['back']); k.box('iron', a, b, 0.012, 0.13, D, D + 0.05, ['back']); for (const [p, q] of [[a, a + 0.07], [b - 0.07, b]]) k.box('iron', p, q, 0, top - 0.34, D, D + 0.08, ['back']); }
+  else { // two steel leaves, dented panels, strap hinges and a kick plate
+    const C: [number, number, number][] = [[0.075, 0.095, 0.085], [0.12, 0.045, 0.035], [0.13, 0.135, 0.14]], m = (a + b) / 2, lh = Math.min(top - 0.5, 3.0); k.col = C[(i + Math.round(h * 10)) % 3]; k.grime = 0.85; k.wall('paint', a, b, 0, top, D, [0.6, 0.6, 0.95, 0.95]);
+    for (const [p, q] of [[a + 0.06, m - 0.015], [m + 0.015, b - 0.06]]) { k.grime = 0.9; k.box('paint', p, q, 0.05, lh, D, D + 0.05, ['back'], 1, 0.6); k.box('paint', p + 0.14, q - 0.14, lh * 0.55, lh - 0.16, D + 0.05, D + 0.07, ['back'], 0.9, 0.75); }
+    k.col = null; k.grime = 0.6; k.box('iron', a + 0.06, b - 0.06, 0.05, 0.36, D + 0.05, D + 0.06, ['back']); k.box('iron', a, b, lh, lh + 0.1, D, D + 0.09, ['back']); k.bar('iron', [m - 0.09, 1.0, D + 0.11], [m - 0.09, 1.35, D + 0.11], 0.03); k.bar('iron', [m + 0.09, 1.0, D + 0.11], [m + 0.09, 1.35, D + 0.11], 0.03);
+  }
+  k.grime = 0.7; for (const [p, q] of [[a - 0.12, a + 0.012], [b - 0.012, b + 0.12]]) k.box('iron', p, q, 0, 1.25, 0.1, 0.135, ['back', 'bottom']); // corner guards
+  k.grime = 0.6;
+}
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0, phase = 0, floors: (number | null)[] | null = null) {
   const pier = 0.55, glassD = -0.35;
   const edges = bays;
@@ -464,6 +483,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.grime = 0.7; k.box(pierMat, s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.92, 0.68); // painted-over piers, dirtiest at kick height
     if (i + 1 >= edges.length) break;
     const a = s + pier / 2, b = edges[i + 1] - pier / 2;
+    if (FREIGHT.includes(i)) { freightBay(k, a, b, h, i, pierMat); continue; }
     // a painted fascia board over most bays (sign-writer's enamel: fascia atlas, 8 boards; every tier, it reads far)
     const fk = entries?.[i]?.kindId ?? 0, fRows = fk ? FASCIA_BY_KIND[fk] ?? [] : [0, 2, 3, 4, 5, 6, 7]; // (row 1, Chock Full o' Nerves, hangs once on the block: CHAIN)
     const board = entries?.[i]?.board;
@@ -776,6 +796,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? door, kindId, board: `${spec.id}:${fI}:${b}` === CHAIN ? 1 : undefined };
         });
         QUIET = face.quiet ?? null;
+        FREIGHT = face.freight ?? [];
         shopFloor(k, L, edgesS, f.h, f.mat ?? 'brick_paint', ents0 || face.doors ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt, spec.phase ?? 0, BAY_FLOORS[`${spec.id}:${fI}`]?.map((v) => (v === null ? null : v - oy)) ?? null);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edgesS[0] - 0.275, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]); k.wall('brick_paint', edgesS[nS] + 0.275, L, -0.5, f.h, 0, [0.72, 0.72, 0.9, 0.9]);
@@ -1021,7 +1042,7 @@ export function heroSignSlots(spec: BuildingSpec, oy: number) {
     const { fr, L } = frameFor(face, oy), e = shopEdges(face, L);
     for (let i = 0; i + 1 < e.length; i++) {
       const s = (e[i] + e[i + 1]) / 2, bw = e[i + 1] - e[i], d = 0.17;
-      if (bw < 2) continue; // a stair door, not a shop
+      if (bw < 2 || face.freight?.includes(i)) continue; // a stair or freight door, not a shop
       out.push({ x: fr.ox + fr.tx * s + fr.nx * d, y: oy + shop.h - 0.54, z: fr.oz + fr.tz * s + fr.nz * d, yaw: Math.atan2(fr.nx, fr.nz), width: bw - 0.55 - 0.1, height: 0.8, face: fi });
     }
   });
