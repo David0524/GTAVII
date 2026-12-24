@@ -8,8 +8,8 @@ import { chromium } from 'playwright';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(`--${k}`); return i >= 0 ? A[i + 1] : d; };
 const dist = path.resolve(opt('dist', 'dist')), out = path.resolve(opt('out', 'shots/look')), gpu = opt('gpu', 'webgl'), times = opt('times', '14:00,22:50').split(','), only = opt('cams', '').split(',').filter(Boolean), [W, H] = opt('size', '1280x720').split('x').map(Number);
-const F = { ox: -278.14, oz: -675.09, y: 0.82 };   // Hotel Corwin: local (x, y, z) -> world (ox - x, y, oz - z); looking inward is yaw 0
-const CAMS = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'lookCams.json'), 'utf8')).filter((c) => !only.length || only.includes(c.name));
+const FRAMES = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'lookFrames.json'), 'utf8'));   // each interior's own frame in the world: x along u, z along n; a camera's yaw 0 looks inward (local +z)
+const CAMS = JSON.parse(fs.readFileSync(opt('camfile', path.join(import.meta.dirname, 'lookCams.json')), 'utf8')).filter((c) => !only.length || only.includes(c.name));
 fs.mkdirSync(out, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => { const f = path.join(dist, decodeURIComponent(new URL(q.url, 'http://x').pathname)), g = f.endsWith('/') ? f + 'index.html' : f; if (!g.startsWith(dist) || !fs.existsSync(g) || fs.statSync(g).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(g)] ?? 'application/octet-stream' }); fs.createReadStream(g).pipe(r); });
@@ -21,11 +21,13 @@ try {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }); page.setDefaultTimeout(600_000);
     page.on('pageerror', (e) => say('[pageerror]', e.message.slice(0, 300))); page.on('console', (m) => { if (m.type() === 'error') say('[error]', m.text().slice(0, 300)); });
     if (gpu === 'webgpu') await page.addInitScript({ path: opt('probe', 'tools/perf/wgpuProbe.js') });
-    const world = (c) => [F.ox - c.at[0], F.y + c.at[1], F.oz - c.at[2], c.yaw, c.pitch ?? 0], c0 = world(CAMS[0]);
-    await page.goto(`${base}?${gpu === 'webgl' ? 'webgl=1&' : ''}quality=${opt('quality', 'high')}&cam=${c0.join(',')}&at=${F.ox - 4},${F.oz - 2},0&time=${time}&timescale=0&title=0&hud=0&adaptive=0&autoq=0&${opt('qs', '')}`);
+    const world = (c) => { const F = FRAMES[c.unit ?? 'interior.corwin_lobby'], [x, y, z] = c.at, a = (c.yaw * Math.PI) / 180, dx = Math.sin(a), dz = Math.cos(a); return [F.ox + F.ux * x + F.nx * z, F.oy + y, F.oz + F.uz * x + F.nz * z, (Math.atan2(-(F.ux * dx + F.nx * dz), -(F.uz * dx + F.nz * dz)) * 180) / Math.PI, c.pitch ?? 0]; }, c0 = world(CAMS[0]);
+    await page.goto(`${base}?${gpu === 'webgl' ? 'webgl=1&' : ''}quality=${opt('quality', 'high')}&cam=${c0.join(',')}&at=${c0[0] + 3},${c0[2] + 2},0&time=${time}&timescale=0&title=0&hud=0&adaptive=0&autoq=0&${opt('qs', '')}`);
     await page.waitForFunction(() => window.__T74, null); say(time, 'game up');
     await page.evaluate(() => window.__T74.whenIdle()); say(time, 'idle');
     for (const c of CAMS) {
+      // the player stands on the same floor, behind the camera and a step aside: people take their places only around the player
+      { const [x, y, z, yaw] = world(c), a = (yaw * Math.PI) / 180, bx = Math.sin(a) * 0.7 + Math.cos(a) * 0.5, bz = Math.cos(a) * 0.7 - Math.sin(a) * 0.5; await page.evaluate(([X, Y, Z, h]) => window.__T74.teleport?.(X, Y, Z, h), [x + bx, y - 1.6, z + bz, yaw]); }
       const st = await page.evaluate(async ([p, wait, wantList]) => {
         const t = window.__T74; t.setCamera(...p);
         const until = performance.now() + wait; let n = 0; while (performance.now() < until || n < 12) { await new Promise((q) => requestAnimationFrame(q)); n++; }

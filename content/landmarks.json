@@ -97,7 +97,7 @@
         {
           "slot": "marquee",
           "text": "MADISON SQUARE GARDEN",
-          "note": "Name band over a three-row changeable-letter board. The renderer sets the card: FRIDAY · 'IRON' EDDIE MALLORY vs. BENNY CRUZ · 10 RDS",
+          "note": "Name band over a three-row changeable-letter board. The renderer sets the card: FRIDAY · 'IRON' EDDIE MALLORY vs. BENNY OKORO · 10 RDS",
           "animate": {
             "night": "lit",
             "effect": "chaser bulbs, 0.4 s step; letterboard static"
@@ -175,10 +175,10 @@
       "signage": [
         {
           "slot": "entrance",
-          "text": "EMPIRE STATE BUILDING",
-          "note": "Stainless Art Deco letters over the Fifth Ave entrance. No rooftop name: the real tower has none either.",
+          "text": "EMPIRE STATE",
+          "note": "Large letters high over the Fifth Ave entrance; the only name on the front. No rooftop name: the real tower has none either.",
           "animate": {
-            "night": "floodlit",
+            "night": "dark until flag.act2_started (the floodlights were off for the fuel shortage from Nov 1973 to early July 1974), floodlit after",
             "effect": "none"
           }
         },

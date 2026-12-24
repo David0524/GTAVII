@@ -68,7 +68,7 @@
     {
       "id": "o5",
       "type": "enter_interior",
-      "text": "Go inside. For once.",
+      "text": "Go into the Corwin lobby. For once.",
       "marker": "interior.corwin_lobby",
       "requireNoHeat": true
     },

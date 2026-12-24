@@ -1237,7 +1237,7 @@
       ],
       "where": "Around the Deuce",
       "hook": "Someone stole the Velvet Moon's marquee letters.",
-      "twist": "Find 20 letters; the owner spells a message on the marquee chosen by you (from a list), visible for the rest of the game.",
+      "twist": "Find 20 letters; the owner spells a message on the marquee chosen by you (from marqueeMessages in content/signs_deuce.json), visible for the rest of the game.",
       "systems": [
         "street text",
         "the Deuce"

@@ -334,3 +334,6 @@ Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped
 | c6.jpg | https://polyhaven.com/a/aviation_museum |
 | c7.jpg | https://polyhaven.com/a/aarfontein_dusk |
 | Head map KTX2 quality tiers `public/characters/rb/<head>_{c,n,o}.{512,1024,2048}.ktx2` (+ `.json` sidecars) for the 39 heads with 2048 masters (the ICT cast, lead_delphine, the ICT Teddy/Nick variants) | Same as each source head (ICT-FaceKit synthesised identities with MakeHuman CC0 skin detail; MIT/CC0) | Re-encodes of the committed `_c/_n/_o.webp` maps by tools/characters/head-ktx2.ts (tools/textures/ktx2.ts; packed `_o` with alpha 255 outside the card triangles), 2026-12-17 | Loaded by quality tier instead of the WebP masters (9.4 texture blocker) |
+
+### Clothes cut and draped here (tools/characters/drape)
+`mh_teddy_khaki`: the shirt, collar, buttons and belt are our own flat pattern hung on Teddy's body by our own cloth solver; no outside asset in them. Its trousers are Toigo's (`toigo_male_suit_tie_and_jacket`, CC0). `mh_nick_navy`: the coat, its lapels, collar, pockets and buttons and the shirt cuffs are ours in the same way; shirt front, tie and trousers are Toigo's (`toigo_male_suit_3`, CC0). Tools used offline only, none of them shipped: numpy, scipy, numba (BSD), Pillow (HPND), Blender's `bpy` package for ray casting (GPL; a tool, its output is ours).

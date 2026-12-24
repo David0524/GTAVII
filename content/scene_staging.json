@@ -67,8 +67,8 @@
       "people": [
         {
           "who": "char.odessa_pruitt",
-          "spot": "by the desk",
-          "pose": "stand",
+          "slot": "resident_lobby",
+          "pose": "sit",
           "faces": "player"
         }
       ]
@@ -641,6 +641,24 @@
         {
           "who": "char.lonnie_gage",
           "spot": "next to him",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.back_stairs",
+      "number": 8,
+      "objective": "o3a",
+      "script": "dlg.m08_stairwell",
+      "lead": "char.delphine_moore",
+      "place": "8th Ave & W 38th St",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.lonnie_gage",
+          "spot": "in her way on the sidewalk",
           "pose": "stand",
           "faces": "player"
         }
@@ -1315,7 +1333,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "at her glass office door",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
@@ -1350,7 +1368,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "across the desk",
+          "slot": "eleni_desk",
           "pose": "sit",
           "faces": "player"
         },
@@ -1498,8 +1516,7 @@
           "pose": "stand",
           "faces": "player"
         }
-      ],
-      "placeNotEntered": true
+      ]
     },
     {
       "mission": "mission.rewiring",
@@ -1614,6 +1631,23 @@
           "who": "char.marjorie_kell",
           "slot": "marjorie",
           "pose": "sit",
+          "faces": "player"
+        }
+      ]
+    },
+    {
+      "mission": "mission.partners_meeting",
+      "number": 20,
+      "objective": "o5a",
+      "script": "dlg.m20_waiter",
+      "lead": "char.nick_varelas",
+      "place": "interior.iron_gate",
+      "mode": "live",
+      "people": [
+        {
+          "who": "npc.chop_house_waiter",
+          "spot": "beside Nick's table with the empty plate",
+          "pose": "stand",
           "faces": "player"
         }
       ]
@@ -1905,7 +1939,7 @@
         },
         {
           "who": "char.jimmy_brannock",
-          "spot": "at the foot of the street stairs",
+          "spot": "on the landing of the street stairs",
           "pose": "stand",
           "faces": "player"
         }
@@ -2410,7 +2444,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "by the door in her traveling suit",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }
@@ -2493,6 +2527,36 @@
     {
       "mission": "mission.lease",
       "number": 31,
+      "objective": "o2a",
+      "script": "dlg.m31_twenty",
+      "lead": "char.delphine_moore",
+      "place": "loc.beauty_shop",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.lonnie_gage",
+          "spot": "in the shop doorway",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "npc.lonnie_crew",
+          "spot": "two men beside him",
+          "pose": "stand",
+          "faces": "player"
+        },
+        {
+          "who": "char.claudette_bijou",
+          "spot": "comes round the corner behind the player with the club's women",
+          "pose": "stand",
+          "faces": "lonnie_gage"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.lease",
+      "number": 31,
       "objective": "o3",
       "script": "dlg.m31_lease",
       "lead": "char.delphine_moore",
@@ -2531,7 +2595,7 @@
       "people": [
         {
           "who": "char.eleni_varelas",
-          "spot": "in the office doorway",
+          "slot": "eleni_desk",
           "pose": "stand",
           "faces": "player"
         }

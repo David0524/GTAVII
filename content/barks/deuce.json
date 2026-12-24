@@ -336,7 +336,7 @@
     {
       "context": "player_running",
       "emotion": "wry",
-      "text": "Slow down, you'll miss the sign that says 'Live Girls.' It's lying anyway."
+      "text": "Slow down, you'll miss the sign that says 'Live Show.' It's lying anyway."
     },
     {
       "context": "player_running",
@@ -565,6 +565,76 @@
       "context": "wanted",
       "emotion": "tense",
       "text": "Side door of the theater. It's never locked. Nothing locks."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Line starts behind the one who's asleep."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Don't tell me the ending. I've slept through it four times."
+    },
+    {
+      "context": "idle",
+      "emotion": "moved",
+      "text": "The Toll Collector. Two hours of exact change. I wept."
+    },
+    {
+      "context": "idle",
+      "emotion": "sly",
+      "text": "I only come for the clam."
+    },
+    {
+      "context": "idle",
+      "emotion": "dry",
+      "text": "Nurse on duty, the sign says. She's watching the picture."
+    },
+    {
+      "context": "idle",
+      "emotion": "helpful",
+      "text": "Balcony's open. Mostly. Bring a hat."
+    },
+    {
+      "context": "idle",
+      "emotion": "pleased",
+      "text": "They ran the reels out of order. It was better."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "Popcorn's from Tuesday. Which Tuesday, they won't say."
+    },
+    {
+      "context": "idle",
+      "emotion": "dry",
+      "text": "Death Takes the Local. Should've taken the express."
+    },
+    {
+      "context": "idle",
+      "emotion": "wry",
+      "text": "First run, second thoughts. That's the Ballyhoo for you."
+    },
+    {
+      "context": "idle",
+      "emotion": "helpful",
+      "text": "Front row's sticky, back row's snoring. Sit in the middle."
+    },
+    {
+      "context": "idle",
+      "emotion": "knowing",
+      "text": "Brain Won't Move Out. I had a roommate like that."
+    },
+    {
+      "context": "idle",
+      "emotion": "proud",
+      "text": "Sheriff of Paramus! He gets 'em all at the mall!"
+    },
+    {
+      "context": "idle",
+      "emotion": "dry",
+      "text": "Triple feature. One plot. They share it."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

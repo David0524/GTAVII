@@ -17,7 +17,7 @@ import { edgeDistance, EDGE } from '../shared/bounds';
 import { policeConnector, policeVehicleTick } from './police';
 import { stepContraflow, stepRam } from './contraflow';
 import { stepChase } from './chasedrive';
-import { deliveryArrived, deliveryEnded, deliveryRate, tryDelivery } from './deliveries';
+import { deliveryArrived, deliveryEnded, deliveryRate, hurryDriver, noDeliveries, tryDelivery } from './deliveries';
 import { destConnector, rideBehaviour, rideStopStarted, rideTurnCallout, responderLeave, serviceBehaviour, serviceStopStarted } from './service';
 
 /** Body length/width by shared vehicle class (src/shared/traffic.ts). */
@@ -219,6 +219,12 @@ function vehicleField(S: SimCore): Field {
 /** Is (x,z) outside the camera's view cone (or no view given → false)? */
 function outOfView(S: SimCore, x: number, z: number): boolean { return hiddenSpawn(S, x, z, 30); }
 
+/** Empty, and going home: about one empty cab in ten, one in three while the day men hand over to the night men (15:30-17:00),
+ *  one in five in the small hours. (By id, no draw from S.rng.) */
+export function goingHome(S: SimCore, v: Vehicle): boolean {
+  if (v.kind !== 'cab' || v.fare || v.hail || v.ride) return false; const m = S.minute, h = Math.sin(v.id * 12.9898) * 43758.5453;
+  return h - Math.floor(h) < (m >= 930 && m < 1020 ? 0.34 : m >= 60 && m < 330 ? 0.2 : 0.1);
+}
 export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
   const { net } = S;
   const F = vehicleField(S), R = F.R;
@@ -270,7 +276,7 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
     // nobody in the roadway there (jaywalkers, people stepping to a cab)
     if (ok) S.pGrid.query(tmp[0], tmp[1], vl / 2 + 4, (i) => { const p = S.peds[i]; if (p && p.alive && p.onRoad && hyp(p.x - tmp[0], p.z - tmp[1]) < vl / 2 + 4) ok = false; });
     if (!ok) continue;
-    makeVehicle(S, kind, vclass, arch, lane, s); n++; budget--; occ[b]++;
+    const nv = makeVehicle(S, kind, vclass, arch, lane, s); nv.offDuty = goingHome(S, nv); n++; budget--; occ[b]++;
     S.stats.spawnedV++;
   }
 }
@@ -341,7 +347,7 @@ export function makeVehicle(S: SimCore, kind: VehicleKind, vclass: VehicleClass,
     state: 'drive', dwell: 0, lat: 0, latTarget: 0, passable: false, lcFrom: -1, lcT: 1, lcCd: S.rng.range(0, 1),
     stopT: 0, waitT: 0, honkCd: S.rng.range(0, 4), greenWait: 0, force: false, pullT: 0, atLine: false, hailFrom: -1, laneWaitT: 0, slip: 0, pslip: 0, cop: null, owner: -1, kerb: 1, dest: null, ride: null, svcT: S.rng.range(10, 40), svcRole: '',
     x: 0, z: 0, yaw: 0, px: 0, pz: 0, pyaw: 0,
-    fare: kind === 'cab' && S.rng.chance(0.5), fareT: S.rng.range(30, 160), hail: null, stopAt: -1, stopLink: -1, stopKind: '',
+    offDuty: false, fare: kind === 'cab' && S.rng.chance(0.5), fareT: S.rng.range(30, 160), hail: null, stopAt: -1, stopLink: -1, stopKind: '',
     dpDone: kind !== 'truck' || !S.rng.chance(0.45), dvDone: false, busServed: -1, blockedBy: '', why: '', edgeD: 0, edgeT: -1, lodN: 0, lodT: 0, chase: undefined, scaredT: 0, _chain: undefined, // (every field up front: one shape)
   };
   if (vclass === 'ice_cream') v.v0f = 0.5;
@@ -927,7 +933,7 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
   // a delivery stop near the camera (deliveries.ts): a shopfront ahead on the kerb side, the driver and his hand truck
   if (v.kind === 'truck' && !v.dvDone && v.state === 'drive' && v.stopLink < 0 && v.vclass !== 'garbage' && L.kind === LinkKind.Lane && L.laneIndex === 0 && !(L.flags & LinkFlag.BusStop)
     && v.lcT >= 1 && (v.x - S.focus.x) ** 2 + (v.z - S.focus.z) ** 2 < 90000) {
-    const r = deliveryRate(S.minute);
+    const r = deliveryRate(S.minute) * (noDeliveries(S) ? 6 : 1); // (none about: the next truck that can, does)
     if (r > 0 && S.rng.chance(r * dt)) tryDelivery(S, v, L);
   }
   // double-parked delivery truck (further out: a plain timed stop)
@@ -946,11 +952,11 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
     v.fareT -= dt;
     if (v.fareT < 0 && v.stopLink < 0 && L.kind === LinkKind.Lane && len - v.s > 45) {
       const lane0 = net.groups.get(L.group)![0];
-      if (net.g.links[lane0].flags & LinkFlag.RightKerbRoom) { v.stopLink = lane0; v.stopAt = Math.min(net.len[lane0] - 15, v.s * (net.len[lane0] / len) + 25); v.stopKind = 'dropoff'; }
+      if (net.g.links[lane0].flags & LinkFlag.RightKerbRoom) { v.stopLink = lane0; v.stopAt = clearKerb(S, v, lane0, Math.min(net.len[lane0] - 15, v.s * (net.len[lane0] / len) + 25), 1, v.s * (net.len[lane0] / len) + 12); v.stopKind = 'dropoff'; }
     }
   }
   // cab: answer hails on this block, or on a block it can turn or continue into (cabbies cruise for fares)
-  if (v.kind === 'cab' && !v.fare && v.state === 'drive' && L.kind === LinkKind.Lane && v.stopLink < 0) cabHails(S, v, L);
+  if (v.kind === 'cab' && !v.fare && !v.offDuty && v.state === 'drive' && L.kind === LinkKind.Lane && v.stopLink < 0) cabHails(S, v, L);
   // bus stop ahead on this block
   if (v.kind === 'bus' && v.state === 'drive' && v.stopLink < 0 && L.kind === LinkKind.Lane) {
     const lane0 = net.groups.get(L.group)![0];
@@ -1033,7 +1039,13 @@ function pullIn(S: SimCore, v: Vehicle, L: Link) {
   if (v.pullT > -1) { if (v.latTarget * v.kerb > 0.36) v.latTarget = 0; return; } // (a siren coming up: the gutter's its way through)
   for (const w of S.occ[v.link]) if (w !== v && w.state !== 'drive' && w.s > v.s - (w.len + v.len) / 2 - 1 && w.s < v.stopAt + (w.len + v.len) / 2) return; // (someone standing there: past them first)
   const clear = !S.parked?.occupied(v.link, v.s - v.len / 2 - 0.5, v.stopAt + v.len / 2 + 1, v.kerb > 0 ? 1 : -1) && !stopTaken(S, v);
-  v.latTarget = v.kerb * (clear ? kerbLatOf(S, v, L) : Math.max(0, (L.width - v.wid) / 2 - 0.1));
+  v.latTarget = v.kerb * (clear ? kerbLatOf(S, v, L) : Math.max(0, (L.width - v.wid) / 2 - (v.kind === 'cab' ? 0.5 : 0.1))); // (a cab leaves room for its door)
+}
+/** a cabbie looks for a free piece of kerb a few steps from where the fare stands, rather than stopping in the lane beside parked cars: that spot, or `p` itself when it's parked solid */
+function clearKerb(S: SimCore, v: Vehicle, lane: number, p: number, side: 1 | -1, lo: number): number {
+  if (!S.parked) return p; const hi = S.net.len[lane] - 6, half = v.len / 2 + 1.1;
+  for (let k = 0; k <= 22; k++) { const q = p + (k & 1 ? (k + 1) / 2 : -k / 2) * 1; if (q < lo || q > hi) continue; if (!S.parked.occupied(lane, q - half, q + half, side)) return q; }
+  return p;
 }
 /** stop for hail h from lane group grp, if there's kerb room ahead: claims it */
 function stopHere(S: SimCore, v: Vehicle, L: Link, grp: number[], h: Hail): boolean {
@@ -1043,7 +1055,7 @@ function stopHere(S: SimCore, v: Vehicle, L: Link, grp: number[], h: Hail): bool
   if (!(net.g.links[lane].flags & (left ? LinkFlag.LeftKerbRoom : LinkFlag.RightKerbRoom))) return false;
   const p = projectS(S, lane, h.x, h.z);
   if (p - v.s * (net.len[lane] / len) < 5 || p > net.len[lane] - 6) return false;
-  h.claimedBy = v.id; v.hail = h; v.stopLink = lane; v.stopAt = p; v.stopKind = 'pickup'; v.kerb = left ? -1 : 1;
+  h.claimedBy = v.id; v.hail = h; v.stopLink = lane; v.stopAt = clearKerb(S, v, lane, p, left ? -1 : 1, v.s * (net.len[lane] / len) + 5); v.stopKind = 'pickup'; v.kerb = left ? -1 : 1;
   return true;
 }
 /** someone else at the kerb by my stop (parked, dwelling, pulled over) */
@@ -1102,7 +1114,7 @@ function endDwell(S: SimCore, v: Vehicle) {
 }
 
 // ------------------------------------------------------------------ lights (VehicleLights bits, src/shared/traffic.ts)
-const L_HEAD = 1, L_BRAKE = 2, L_IND_L = 4, L_IND_R = 8, L_HAZARD = 16, L_ROOF = 64;
+const L_HEAD = 1, L_BRAKE = 2, L_IND_L = 4, L_IND_R = 8, L_HAZARD = 16, L_ROOF = 64, L_OFF = 256;
 function updateLights(S: SimCore, v: Vehicle) {
   const net = S.net, L = net.g.links[v.link];
   let m = 0;
@@ -1117,7 +1129,7 @@ function updateLights(S: SimCore, v: Vehicle) {
     else if (L.kind === LinkKind.Lane && v.next >= 0 && net.len[v.link] - v.s < 45) { const t = net.g.links[v.next].turn; if (t === Turn.Left) m |= L_IND_L; else if (t === Turn.Right) m |= L_IND_R; }
     else if (L.kind === LinkKind.Connector && L.turn !== Turn.Straight) m |= L.turn === Turn.Left ? L_IND_L : L_IND_R;
   }
-  if (v.vclass === 'taxi' && !v.fare) m |= L_ROOF;
+  if (v.vclass === 'taxi' && !v.fare) m |= v.offDuty ? L_OFF : L_ROOF;
   if (v.cop?.siren && !v.cop.quiet) m |= 128 | L_HEAD; // Siren bit (VehicleLights.Siren): light bar + siren audio
   if (v.state === 'onScene' || v.state === 'roadblock') m |= L_HAZARD;
   v.lights = m;
@@ -1182,7 +1194,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
     else if (w.state === 'contraflow' || w.state === 'ramming') S.contraActors.push({ id: `contra${w.id}`, x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.v, vz: -Math.cos(w.yaw) * w.v, radius: w.len / 2, kind: 'vehicle' as const });
   }
   { const lc = S.lcList; let n = 0; for (let k = 0; k < lc.length; k++) { const w = lc[k]; if (w.alive && w.lcT < 1 && w.lcFrom >= 0) lc[n++] = w; } lc.length = n; }
-  RAIN[0] = S.weather === 'rain' ? 0.85 : 1;
+  RAIN[0] = 1 - 0.18 * Math.min(1, S.rain / 0.7);
   for (let i_v = 0, a_v = S.vehicles, v = a_v[0]; i_v < a_v.length; v = a_v[++i_v]) {
     if (!v.alive) continue;
     const every = lodV(S, v);
@@ -1237,7 +1249,7 @@ function stepVehicle(S: SimCore, v: Vehicle, every: number) {
   if (v.state === 'roadblock' || v.state === 'onScene' || v.state === 'boxIn') { v.v = 0; v.acc = 0; v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * 1.4); placeVehicle(S, v); updateLights(S, v); return; }
   if (v.state === 'doubleParked' || v.state === 'curb' || v.state === 'busStop' || v.state === 'incident') {
     v.dwell -= dt; v.v = 0; v.acc = 0;
-    if (v.state === 'doubleParked' && v.dwell > 5) for (const sr of S.sirens) if ((sr.x - v.x) ** 2 + (sr.z - v.z) ** 2 < 900 && hyp(sr.vx, sr.vz) < 0.5) { v.dwell = 5; break; } // (an ambulance stuck behind it: the driver runs back and pulls off)
+    if (v.state === 'doubleParked' && v.dwell > 5) for (const sr of S.sirens) if ((sr.x - v.x) ** 2 + (sr.z - v.z) ** 2 < 900 && hyp(sr.vx, sr.vz) < 0.5) { if (!hurryDriver(S, v)) v.dwell = 5; break; } // (an ambulance stuck behind it: the driver runs back and pulls off)
     if (v.dwell <= 0 && Math.abs(v.lat - v.latTarget) < 0.05) {
       // pull out only when nobody is alongside or closing in from behind in this lane
       let clear = true;

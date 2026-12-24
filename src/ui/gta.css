@@ -113,6 +113,8 @@ body.touch .u-hud .t74-reveal .name { font-size: 16px !important; } body.touch .
 .u-hud .u-note { background: var(--gta-box) !important; border: 0 !important; border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 8px 12px !important; }
 .u-hud .u-note b { font: 600 12px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--gta-yellow) !important; }
 .u-hud .u-turn { background: var(--gta-box) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+/* no wider than the map it stands on: in a small window it ran over the start of the subtitle */
+body:not(.touch) .u-hud .u-turn { max-width: calc(var(--mm-r, 240px) - var(--gta-edge)) !important; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
 .u-hud .u-turn small { font: 600 11px var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.7) !important; }
 body.touch .u-hud .u-radio, body.touch .u-hud .u-notes { bottom: auto !important; top: 30% !important; left: 50% !important; transform: translateX(-50%) !important; max-width: 46vw !important; }
 body.touch .u-hud .u-radio .line { font-size: 12.5px !important; }
@@ -1080,3 +1082,31 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
 /* PERF flags (?grain=0 / ?grain=static): the cutscene grain off, or held still */
 .t74-grain-off .cine-grain { display: none; }
 .t74-grain-static .cine-grain { animation: none; }
+
+/* ---------------------------------------------------------------- where to? (Travel.ts): the subway's stops and a cab's fares.
+   The list is set as the station signs were in 1974 (docs/refs/cinematics.md): black type on white, a black band across the
+   top, upper and lower case; the map takes the rest */
+.u-travel { --tv-w: max(400px, 27vw); position: fixed; inset: 0; z-index: 60; background: #0b1013 !important; pointer-events: auto; color: #fff; }
+.u-travel .t74-foldmap { position: absolute; inset: 0 0 0 var(--tv-w); width: calc(100% - var(--tv-w)); height: 100%; display: block; }
+.u-travel .tv-list { position: absolute; inset: 0 auto 0 0; width: var(--tv-w); box-sizing: border-box; background: #f1f0ec; color: #111; border-top: max(16px, 2vh) solid #111; display: flex; flex-direction: column; padding: max(20px, 2.8vh) 0 max(18px, 2.6vh) var(--safe-l); font: 500 max(17px, 2vh) var(--f-ui); }
+.u-travel header { margin: 0 24px; padding: 0 0 16px; }
+.u-travel h2 { margin: 0; font: 700 max(28px, 3.6vh)/1.1 var(--f-ui); letter-spacing: -.01em; text-wrap: balance; }
+.u-travel header p { margin: 8px 0 0; color: #4a4945; }
+.u-travel .tv-rows { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.u-travel h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding: 16px 24px 6px; font: 600 max(15px, 1.7vh) var(--f-ui); color: #4a4945; letter-spacing: 0; text-transform: none; }
+.u-travel h3 small { font: inherit; font-weight: 400; }
+.u-travel .tv-row, .u-travel .tv-leave { display: flex; width: 100%; flex: none; justify-content: space-between; align-items: center; gap: 16px; min-height: max(48px, 5.2vh); padding: 6px 24px; border: 0; border-radius: 0; background: none; color: #111; font: inherit; text-align: left; cursor: pointer; }
+.u-travel .tv-row b { font-weight: 600; } .u-travel .tv-row span b { font-size: 1.12em; display: block; } .u-travel .tv-row small { display: block; color: #5a5954; font-size: .84em; }
+.u-travel .tv-row em { font-style: normal; white-space: nowrap; color: #333; display: flex; gap: 14px; } .u-travel .tv-row em b { color: #111; }
+.u-travel .short { opacity: .55; }
+.u-travel button.is-focus { background: #111 !important; box-shadow: none !important; outline: 0; } .u-travel button.is-focus, .u-travel button.is-focus :is(b, small, em, em b, span) { color: #fff !important; } .u-travel .short.is-focus { opacity: .75; } .u-travel .a-num, .tv-veil .a-num { font-family: var(--f-ui); font-variant-numeric: tabular-nums; }
+.u-travel .tv-line { margin: 0; padding: 12px 24px; } .u-travel .tv-none { padding: 0 24px; color: #4a4945; }
+.u-travel .tv-leave { border-top: 1px solid #111; margin-top: 8px; }
+.tv-veil { position: fixed; inset: 0; z-index: 70; background: #000; color: #fff; opacity: 0; pointer-events: none; transition: opacity .4s; display: grid; place-items: center; font-family: var(--f-ui); }
+.tv-veil.on { opacity: 1; pointer-events: auto; }
+.tv-veil div { background: #f1f0ec; color: #111; border-top: 18px solid #111; outline: 1px solid #555; padding: 18px 26px 22px; min-width: min(420px, 60vw); } .tv-veil b { display: block; font: 700 max(28px, 4vh)/1.1 var(--f-ui); } .tv-veil span { display: block; margin-top: 8px; font: 500 max(17px, 2.1vh) var(--f-ui); color: #4a4945; }
+@media (max-height: 480px) {
+  .u-travel { --tv-w: calc(310px + var(--safe-l)); } .u-travel .tv-list { border-top-width: 10px; padding-top: 8px; padding-bottom: calc(6px + var(--safe-b, 0px)); font-size: 15px; }
+  .u-travel header { margin: 0 16px; padding: 8px 0; } .u-travel h2 { font-size: 21px; } .u-travel header p { margin-top: 3px; } .u-travel h3 { padding: 8px 16px 2px; font-size: 14px; }
+  .u-travel .tv-row, .u-travel .tv-leave { min-height: 44px; padding: 4px 16px; } .u-travel .tv-leave { margin-top: 0; }
+}

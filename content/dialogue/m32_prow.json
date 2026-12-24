@@ -27,6 +27,60 @@
       "text": "No."
     },
     {
+      "id": "l2d",
+      "speaker": "char.delphine_moore",
+      "emotion": "dry",
+      "text": "Brannock's men think the film's in locker four-eighteen. I left them a photo. Of them."
+    },
+    {
+      "id": "l2wa",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "Calloway picked up Wurtz an hour ago. He asked for his lawyer. It's Lisle.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_prosecutor"
+        ]
+      },
+      "if": "flag.ledger_to_prosecutor"
+    },
+    {
+      "id": "l2wb",
+      "speaker": "char.teddy_arce",
+      "emotion": "dry",
+      "text": "Wurtz bought every paper on Eighth Avenue tonight. They printed more.",
+      "requires": {
+        "all": [
+          "flag.ledger_to_press"
+        ]
+      },
+      "if": "flag.ledger_to_press"
+    },
+    {
+      "id": "l2wc",
+      "speaker": "char.teddy_arce",
+      "emotion": "cold",
+      "text": "Wurtz is parked across Fifth. He tipped his hat to me. I didn't like it.",
+      "requires": {
+        "all": [
+          "flag.ledger_kept"
+        ]
+      },
+      "if": "flag.ledger_kept"
+    },
+    {
+      "id": "l2wd",
+      "speaker": "char.teddy_arce",
+      "emotion": "tired",
+      "text": "Wurtz walks. No book, no case. That's what the fire cost. I know it.",
+      "requires": {
+        "all": [
+          "flag.ledger_burned"
+        ]
+      },
+      "if": "flag.ledger_burned"
+    },
+    {
       "id": "l3a",
       "speaker": "char.teddy_arce",
       "emotion": "quiet",

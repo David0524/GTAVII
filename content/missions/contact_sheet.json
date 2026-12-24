@@ -19,8 +19,8 @@
     "notFlags": [],
     "act": 1,
     "timeWindow": [
-      "12:20",
-      "14:30"
+      "08:00",
+      "10:30"
     ],
     "weather": [
       "clear",
@@ -83,7 +83,7 @@
       "type": "photo",
       "subject": "char.howard_lisle",
       "minScreenFraction": 0.08,
-      "text": "Photograph Lisle at the counter",
+      "text": "Photograph Lisle at lunch",
       "teach": [
         "photo"
       ],
@@ -129,7 +129,7 @@
     {
       "id": "o7b",
       "type": "dialogue",
-      "text": "Carl. With Lisle.",
+      "text": "See who Lisle came to meet",
       "script": "dlg.m05_mayhew",
       "place": "loc.hotel_pennsylvania"
     },

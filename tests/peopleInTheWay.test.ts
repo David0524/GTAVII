@@ -36,3 +36,27 @@ test('who is in the way: a man on his feet is, one who is down is not', () => {
   const a = [...r.g.ai.agents.values()][0]; const p = r.g.actors.get(r.g.player!.id)!.pos(); a.pos = [p[0] + 1, p[1], p[2]];
   assert.equal(r.g.inTheWay().length, 1); a.knockedOut = true; assert.equal(r.g.inTheWay().length, 0); a.knockedOut = false; a.pos[1] = p[1] + 4; assert.equal(r.g.inTheWay().length, 0);
 });
+
+test('with a man on him there is no telephone and no stranger to talk to, and a booth on the street is none for the floor above', () => {
+  const r = rig('char.teddy_arce', { armed: false }), p = r.g.actors.get(r.g.player!.id)!.pos(); r.g.addReportPoint({ id: 'booth', kind: 'payphone', x: p[0] + 1, z: p[2], broken: false });
+  assert.equal(r.g.contextAction()?.kind, 'usePhone');
+  r.g.beginCombatObjective({ id: 'o', mode: 'melee', targets: [{ archetype: 'npc.carrier_muscle', count: 1 }] }, [2, 0, 0]); r.step(0.5);
+  assert.notEqual(r.g.contextAction()?.kind, 'usePhone'); for (const a of r.g.ai.agents.values()) a.knockedOut = true; r.step(0.1); assert.equal(r.g.contextAction()?.kind, 'usePhone', 'when it is over');
+});
+
+test('a tackle: up to the man\'s back by the touch, then a few steps and still; the stick has no say, a wall does', async () => {
+  const go = async (wall: boolean) => {
+    const ph = await floor(); if (wall) { ph.world.createCollider(RAPIER.ColliderDesc.cuboid(3, 2, 0.2).setTranslation(0, 1, -1.5).setCollisionGroups(GROUPS.world)); ph.world.step(); }
+    const p = new PlayerController(ph, 0, 0.05, 0, 0); p.active = true; const V = 4, d = 2.2, touch = (d - 0.62) / 4.5; let man = -d, at = 9; p.rushTo(0, V + (d - 0.62) / touch, touch, 0.4 * (V + 4.5));
+    for (let k = 0; k < 120; k++) { const t = k / 60; p.fixedUpdate(1 / 60, stick(-1), 0, false); ph.world.step(); if (t < touch) man -= V / 60; if (Math.abs(t - touch) < 1 / 120 + 1e-9) at = p.pos.z - man; if (!p.rushing) break; }
+    return { gap: at, end: p.pos.z, man };
+  };
+  const g = await go(false); assert.ok(Math.abs(g.gap - 0.62) < 0.25, `${g.gap.toFixed(2)} m between them at the touch`); assert.ok(g.end < g.man + 0.7 && g.end > g.man - 1.6, `he ends at ${g.end.toFixed(2)}, the man was touched at ${g.man.toFixed(2)}`);
+  assert.ok((await go(true)).end > -1.1, 'not through a wall');
+});
+
+test('a tackle on a man who has stopped: the player is at his back at the touch, not two metres past him', async () => {
+  const ph = await floor(), p = new PlayerController(ph, 0, 0.05, 0, 0); p.active = true; const man = { x: 0.3, z: -1.9 }; let at = 9; p.rushTo(0, 8.5, 0.28, 0.9, 1.1, () => man);
+  for (let k = 0; k < 120 && p.rushing; k++) { p.fixedUpdate(1 / 60, stick(0), 0, false); ph.world.step(); if (k === 17) at = near(p, man); }
+  assert.ok(Math.abs(at - 0.62) < 0.15, `${at.toFixed(2)} m at the touch`); assert.ok(near(p, man) < 0.75, `${near(p, man).toFixed(2)} m at the end`);
+});

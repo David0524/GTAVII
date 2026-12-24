@@ -86,7 +86,7 @@
     {
       "id": "o6",
       "type": "deliver",
-      "text": "Getaway: the money to the Arden",
+      "text": "Lose any tail. Money to the Arden",
       "item": "item.club_cash",
       "to": "interior.arden_back_stairs",
       "midCheckpoint": {
@@ -105,7 +105,8 @@
       "text": "Hide it with Marcus",
       "script": "dlg.m11_marcus",
       "requireNoHeat": true,
-      "marker": "interior.arden_back_stairs"
+      "marker": "interior.arden_back_stairs",
+      "room": "arden_trunk_room"
     }
   ],
   "fail": [

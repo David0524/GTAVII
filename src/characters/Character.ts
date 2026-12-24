@@ -9,27 +9,35 @@ import { shellCardsSteps } from './build/shellCards';
 import { stageTag, tag } from './slice';
 import * as THREE from 'three/webgpu';
 import { criticalSpring } from '../shared/spring';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, dutyFit, type Appearance } from './body/appearance';
+import { dropProp, stepDropped, type DroppedProp } from './props/dropped';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 import { outfitSlotColour, outfitSlotPattern, uniformKit } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
-import { acquireKit, ensureKits, fitGarmentSteps, garmentMeshSteps, readyGarment, releaseKit, requestKit, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
+import { acquireKit, ensureKits, kitStats, fitGarmentSteps, garmentMeshSteps, readyGarment, releaseKit, requestKit, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './heads/scalpHair';
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
-import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { acquireHead, headLive, releaseHead, neckColour, stitched, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, liftHairOffScalpSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
 import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
-import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
+import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
+import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
+import { FaceActor, type FaceInput } from './face/FaceActor';
+import { FaceRig, loadFaceShapes, readyShapes } from './face/FaceRig';
+import { groomMesh, joinGrooms, readyGroom, type Groom } from './face/groom';
+import { cutFor, faceHairFor } from './face/cuts';
+import { twoBoneIK, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
 import { WeaponRig, handProp, aimBroom, type HandPropKind, type CoverState, type WeaponState } from './weaponRig';
 import type { WeaponKind } from './build/weapons';
@@ -61,6 +69,37 @@ export interface CharacterBuild {
 }
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector3(), _m4 = new THREE.Matrix4();
+// footIK scratch (lever 3a: the per-frame path allocates nothing; footIK runs to completion per character, so one set is shared)
+type FootTarget = { pos: THREE.Vector3; n: THREE.Vector3; q: THREE.Quaternion; w: number; yaw: number | null; fy: number };
+const _ikT: Record<'l' | 'r', FootTarget> = { l: { pos: new THREE.Vector3(), n: new THREE.Vector3(), q: new THREE.Quaternion(), w: 1, yaw: null, fy: 0 }, r: { pos: new THREE.Vector3(), n: new THREE.Vector3(), q: new THREE.Quaternion(), w: 1, yaw: null, fy: 0 } };
+const _ikTargets: Record<'l' | 'r', FootTarget | null> = { l: null, r: null }, _ikErrs: Record<'l' | 'r', number> = { l: 0, r: 0 };
+const _fp = new THREE.Vector3(), _knee = new THREE.Vector3();
+const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
+const OLD_MARKS = typeof location !== 'undefined' && location.search.includes('oldmarks');
+const OLD_SWING = typeof location !== 'undefined' && location.search.includes('oldswing');
+/** The stock walk swings the arms wide already: with a gait swing of 1.2 and up the hands came to 70% of the height, an arm out into the
+ *  next person at a stroll. The same mapping as the crowd's baked rings (crowd/templateBuild.ts crowdSwing), so nobody's walk changes
+ *  as they come near. ?oldswing */
+const calmSwing = (swing: number) => Math.min(0.85, 0.3 + 0.42 * swing);
+const OLD_STANCE = typeof location !== 'undefined' && location.search.includes('oldstance');
+const OLD_STAIR = typeof location !== 'undefined' && location.search.includes('oldstair');
+const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
+/** sync spawns wait hidden this long for their kit (?nokithide: shown on our pieces at once, as before) */
+const KIT_HIDE_MS = 1500, OLD_KIT_HIDE = typeof location !== 'undefined' && location.search.includes('nokithide');
+/** turn stepper thresholds: a planted foot this far (m) or this turned (rad) from its stance steps */
+const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 45 * Math.PI / 180;
+const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const _qa = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+/** turns the foot about world up so its heel-to-ball line has this world yaw */
+function yawFootTo(foot: THREE.Bone, ball: THREE.Bone, yaw: number) {
+  foot.updateMatrixWorld(true);
+  const f = worldPos(foot, _v), b = worldPos(ball, _v2);
+  const d = wrapA(yaw - Math.atan2(b.x - f.x, b.z - f.z)); if (Math.abs(d) < 1e-4) return;
+  // world rotation about up, expressed in the foot's parent frame: q_local' = q_parent^-1 * R * q_parent * q_local
+  foot.parent!.getWorldQuaternion(_qa); _qb.setFromAxisAngle(_up, d);
+  foot.quaternion.premultiply(_qc.copy(_qa).invert().multiply(_qb).multiply(_qa));
+  foot.updateMatrixWorld(true);
+}
 
 /** vehicles' Horse.anchors() (world space): what a rider needs of it */
 export interface RideAnchors { saddle: THREE.Matrix4 | null; stirrupL?: THREE.Vector3 | null; stirrupR?: THREE.Vector3 | null; bitL?: THREE.Vector3 | null; bitR?: THREE.Vector3 | null }
@@ -80,9 +119,11 @@ const SIT_RECLINE: [number, number][] = [[JI.spine_01, -0.2], [JI.spine_02, -0.2
 export const FOOT_IK_MAX_STEP = 0.45;
 
 const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.includes('hairout=') ? +new URLSearchParams(location.search).get('hairout')! : 3) / 1000;
-/** our neck's reach above a baked (ICT) head's seam ring, tucked under its neck (m; ?ictband= mm) */
-const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : 22) / 1000;
-const OLD_MARKS = typeof location !== 'undefined' && location.search.includes('oldmarks');
+/** our neck's reach above a baked (ICT) head's seam ring, tucked under its neck (m; ?ictband= mm). 10 mm with assemble's
+ *  level top (board 148: at 22 mm, now that the top is no longer cut low in steps, our neck stood out of the head's
+ *  narrower neck under the chin as a flat slab; ?oldnecktop restores 22 with the stepped cut) */
+const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : typeof location !== 'undefined' && location.search.includes('oldnecktop') ? 22 : 10) / 1000;
+const NO_FACE = typeof location !== 'undefined' && location.search.includes('noface'), FACE_HAIR = /^groomFace$|brow|beard|moust|shell/i;
 export class Character {
   readonly object = new THREE.Group();
   readonly desc: CharacterDesc;
@@ -96,6 +137,8 @@ export class Character {
   private skeleton!: THREE.Skeleton;
   /** loose cloth below the hips on spring bones (dress and coat skirts; anim/SkirtBones.ts) */
   skirt: SkirtBones | null = null;
+  /** the body mesh's own skirt (build/skirtRig.ts): on its bones, or on the legs while seated */
+  private skirtSeat: { rig: SkirtRig; geo: THREE.BufferGeometry; sit: boolean; hung: { j: Uint16Array; w: Float32Array } } | null = null;
   garmentFit: { ms: number; pushed: number; maxPush: number } | null = null;
   private meshes: THREE.SkinnedMesh[] = [];
   private restPelvis!: [number, number, number];
@@ -109,7 +152,9 @@ export class Character {
   private seat: THREE.Matrix4 | null = null;
   private listeners: Record<string, ((e: any) => void)[]> = {};
   private ground: GroundFn | null = null;
-  private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean }> = { l: { pos: new THREE.Vector3(), w: 0, was: false }, r: { pos: new THREE.Vector3(), w: 0, was: false } };
+  private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean; yaw: number; len: number; step: { t: number; dur: number; from: THREE.Vector3; fromYaw: number } | null }> = { l: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, step: null }, r: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, step: null } };
+  /** turn stepper weight (0 walking, 1 standing) and time since the last foot landed */
+  private standW = 0; private sinceStep = 1; private sinceTurn = 9; private lastYawIK = 0; private yawRateIK = 0; private turnFoot: 'l' | 'r' | null = null; private sinceTurnStart = 1;
   private pelvisDrop = 0;
   private sitBlend = 0;
   /** Step smoothing: autostep moves the capsule instantly; the body absorbs it and springs back. */
@@ -128,6 +173,11 @@ export class Character {
   constructor(model: BodyModel, lib: AnimLibrary, desc: CharacterDesc, opts: { lod: number; build?: CharacterBuild; outfitCtx?: Partial<OutfitContext>; heat?: number; prebuilt?: Assembled; appearance?: Appearance; outfit?: Outfit; prebuiltHead?: { joints: Float32Array; neck: NeckData }; /** factory.spawnAsync: build later, in stages (buildAsync) */ deferBuild?: boolean }) {
     this.model = model; this.lib = lib; this.desc = desc; this.lod = opts.lod;
     void this.lib;
+    // the library head this character draws: held while it lives (an evicted head's maps go when nobody holds it); one the
+    // library already disposed can't be drawn: our generated head instead
+    { const rb = desc.overrides?.rbHead as HeadAsset | false | undefined;
+      if (rb && !headLive(rb)) { console.warn(`[characters] ${desc.hero ?? 'ped'}: head ${rb.id} was released before this build: our generated head`); const { rbHead: _r, headTint: _t, ...rest } = desc.overrides!; void _r; void _t; this.desc = desc = { ...desc, overrides: rest }; opts = { ...opts, prebuiltHead: undefined }; }
+      else if (rb) { acquireHead(rb); this.headHeld = rb; } }
     this.appearance = (opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance) ?? generateAppearance(desc.seed);
     this.outfit = (opts.build?.outfit ?? (opts as { outfit?: Outfit }).outfit) ?? generateOutfit(desc.seed ^ 0x5bd1e995, { sex: this.appearance.sex, age: this.appearance.age, archetype: desc.archetype, ...opts.outfitCtx });
     // police and guards: the heaviest tenth trimmed (body/appearance.ts dutyFit); a passed-in appearance is taken as given
@@ -147,6 +197,8 @@ export class Character {
     this.outfitCtx = opts.outfitCtx;
     this.wardrobeSets = opts.build?.wardrobeSets;
     this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`;
+    // named characters' pipelines jump the engine's link queue (src/render/asyncLinks.ts userData.linkPriority; ignored where absent)
+    if (desc.hero) this.object.userData.linkPriority = 1;
     this.prebuiltHead = opts.prebuiltHead ?? null;
     this.heat0 = opts.heat ?? 0.6;
     // deferBuild (factory.spawnAsync): the build runs later in stages (buildAsync), each its own task
@@ -162,6 +214,7 @@ export class Character {
   private kitHeld: string | null = null;
   private kitWait: string | null = null;
   private disposed = false;
+  private headHeld: HeadAsset | null = null;
   private staging = false;
   /** the kits this character's outfit wants (spawnAsync loads them before the build) */
   wantedKits(): string[] { return [this.outfit.modelled?.id, this.uniformWant?.id].filter((x): x is string => !!x); }
@@ -176,14 +229,20 @@ export class Character {
   private waitForKit(id: string) {
     if (this.kitWait === id) return;
     this.kitWait = id;
+    // a character never yet seen (a sync spawn) stays hidden until its kit lands, up to KIT_HIDE_MS (oversight: a late swap
+    // beats an invisible character); one already on screen (a wardrobe change) keeps our pieces until then
+    if (!this.everShown && !OLD_KIT_HIDE) this.kitHideUntil = performance.now() + KIT_HIDE_MS;
     void ensureKits([id]).then(() => {
-      if (this.disposed || this.kitWait !== id || this.deferredPending || this.staging) { if (this.kitWait === id) this.kitWait = null; return; }
+      const show = () => { this.kitHideUntil = 0; };
+      if (this.disposed || this.kitWait !== id || this.deferredPending || this.staging) { if (this.kitWait === id) this.kitWait = null; show(); return; }
       this.kitWait = null;
       const adopted = this.adoptKits();
-      if (!readyGarment(id) || (!adopted && this.outfit.modelled?.id !== id)) return;
-      this.build(); this.applyHands();
+      if (!readyGarment(id) || (!adopted && this.outfit.modelled?.id !== id)) { show(); return; }
+      this.build(); this.applyHands(); show();
     });
   }
+  /** performance.now() until which the character is hidden for its kit (0: shown); set once it has been drawn */
+  private kitHideUntil = 0; private everShown = false; private hiddenForKit = false;
   private deferredPending = false;
   private deferredPrebuilt: Assembled | undefined;
   /** What the build worker needs to assemble this body exactly as build() would (final appearance and outfit after the
@@ -201,11 +260,11 @@ export class Character {
   assembleRequest() {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const gar = this.garmentAsset();
-    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
     const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
     return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, ...(!rb && this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands },
-      head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: !!meta.packed } : null };
+      head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: stitched(meta) } : null };
   }
   private heat0 = 0.6;
   /**
@@ -259,7 +318,7 @@ export class Character {
 
   private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
-    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: this.appearance.gait.swing, bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance) });
+    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: OLD_SWING ? this.appearance.gait.swing : calmSwing(this.appearance.gait.swing), bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance) });
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
@@ -275,7 +334,7 @@ export class Character {
       if (rb && this.prebuiltHead) {
         this.rbFit = fitHead(rb, this.prebuiltHead.joints);
         // ICT heads stitch onto our neck (profile measured in the build worker)
-        this.rbNeck = (rb.meta as { packed?: boolean }).packed ? neckSampler(this.prebuiltHead.neck) : null;
+        this.rbNeck = stitched(rb.meta) ? neckSampler(this.prebuiltHead.neck) : null;
       }
     }
     else {
@@ -285,9 +344,9 @@ export class Character {
       // ICT heads (packed): our body keeps its own neck and the head's neck is stitched onto it.
       // Pulling our neck in to ICT's thinner neck left a lit ledge above the collar where the skin
       // flared back out to the shoulders. Rocketbox heads keep the body-side conform.
-      const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
+      const ict = !!(rb && stitched(rb.meta));
       const gar = this.garmentAsset();
-      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
       this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, ...(this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands });
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
@@ -302,17 +361,26 @@ export class Character {
     // packed (ICT) heads draw on their own; with the sheet's hair (the cast's own identities) our hair is conformed to the
     // head's scalp and drawn beside it (the merged head+hair draw reads Rocketbox textures only)
     const packedRB = !!(rb && (rb.meta as { packed?: boolean }).packed);
-    const sepHair = !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
+    // a 1974 cut grown on the head's own scalp (face/groom.ts); ?oldcuts: the hair before it
+    const pick = packedRB && this.rbFit && this.lod <= 1 ? cutFor(this.desc.hero, this.appearance) : null, groom = pick ? readyGroom(pick.cut) : null, shapes = groom ? readyShapes() : null, cutOn = !!(pick && groom && shapes);
+    const sepHair = !cutOn && !!(packedRB && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
     const merge = !packedRB && !!(rb && this.rbFit && this.desc.overrides?.ourHair && this.asm.hair);
-    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair ? null : this.asm.hair, skeleton, root);
+    // a skirt drawn in the body's own mesh (the near ring's kits and our pieces): on skirt bones of its own (build/skirtRig.ts)
+    this.skirt?.skeleton.dispose(); this.skirt = null;
+    const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near') : null;
+    if (rig) { const pj = JI.pelvis * 3, J = this.asm.joints, pv = rig.skin.pivot; this.skirt = new SkirtBones(bones, skeleton, [pv[0] - J[pj], pv[1] - J[pj + 1], pv[2] - J[pj + 2]], rig.skin, 0, rig.slots, rig.low); }
+    const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair || cutOn ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
+    this.skirtSeat = rig ? { rig, geo: main.geometry, sit: false, hung: { j: new Uint16Array(rig.seated.j.length), w: new Float32Array(rig.seated.w.length) } } : null;
     let hair = hair0;
     // the neck seam: below the head's stitch our body skin is pinker and glossier than the head's neck texture (a
-    // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's measured neck colour
-    // (with its tint) and shed our redness and sheen.
+    // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's neck colour
+    // (neckColour) and shed our redness and sheen.
     if (rb && this.rbFit) {
-      const g = main.geometry, P = g.attributes.position, A = g.attributes.cA, B = g.attributes.cB, M1 = g.attributes.m1;
+      const g = main.geometry, P = g.attributes.position, A = g.attributes.cA, B = g.attributes.cB, M1 = g.attributes.m1, M0 = g.attributes.m0;
+      // (packed heads: the band also sheds our skin detail, materials.ts neckBand; ?oldneckband: colour only)
+      const band = !(typeof location !== 'undefined' && location.search.includes('oldneckband'));
       const tint = (this.desc.overrides?.headTint as [number, number, number] | undefined) ?? [1, 1, 1];
-      const nl = rb.meta.neckRGB.map((c, i) => ((c / 255) <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4) * tint[i]);
+      const nl = neckColour(rb, this.appearance.skin.tone, tint);
       const y1 = this.rbFit.neckBottom + this.asm.lift, y0 = y1 - 0.12;
       if (A && B && M1 && nl.every(Number.isFinite)) for (let v = 0; v < P.count; v++) {
         if (M1.getX(v) !== 0) continue; // skin only
@@ -320,8 +388,9 @@ export class Character {
         const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w);
         A.setXYZ(v, A.getX(v) + (nl[0] - A.getX(v)) * ws, A.getY(v) + (nl[1] - A.getY(v)) * ws, A.getZ(v) + (nl[2] - A.getZ(v)) * ws);
         B.setX(v, B.getX(v) * (1 - ws)); M1.setW(v, M1.getW(v) * (1 - 0.7 * ws));
+        if (band && M0 && M0.getW(v) <= 0) M0.setW(v, -ws);
       }
-      if (A) A.needsUpdate = true; if (B) B.needsUpdate = true; if (M1) M1.needsUpdate = true;
+      if (A) A.needsUpdate = true; if (B) B.needsUpdate = true; if (M1) M1.needsUpdate = true; if (band && M0) M0.needsUpdate = true;
     }
     if (hair) hair.name = 'hair';
     this.meshes = hair ? [main, hair] : [main];
@@ -348,17 +417,51 @@ export class Character {
     }
     // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
     tag('neck samplers');
-    const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
+    const neckS = this.rbNeck && this.rbFit && rb && stitched(rb.meta) && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
     const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
     yield; // (neck samplers)
+    // the head's band lies on our neck as the samplers saw it; our skin from 11 mm under the ring (the head's dropped edge) up then steps 4 mm in, over 6 mm, under it, so the
+    // two never cross: where the band's pull fades the head returns to its own neck, and ours showed through it in teeth
+    // under the jaw (Jimmy, Janos; ?neckdbg: body pixels in the head's band). Below the head's edge our neck is untouched
+    // (no step at the edge). OFF by default (?bodyin=4): it cleared the teeth (Jimmy 444 -> 87 px of our skin in the head's
+    // band) but opened the seam test's edges from low cameras (Mi-sook, Albertine, Odessa), even at 2 mm. ?bodyinlo= (mm)
+    const BODYIN = (typeof location !== 'undefined' && location.search.includes('bodyin=') ? +new URLSearchParams(location.search).get('bodyin')! : packedRB ? 0 : 8) / 1000; // (the Rocketbox heads: their neck is coarse, and ours cut through its flat facets)
+    const BODYIN_LO = (typeof location !== 'undefined' && location.search.includes('bodyinlo=') ? +new URLSearchParams(location.search).get('bodyinlo')! : packedRB ? 11 : 13) / 1000;
+    if (neckS && this.rbFit && BODYIN > 0 && !(typeof location !== 'undefined' && (location.search.includes('nobodyin') || location.search.includes('oldnecktop')))) {
+      const g = main.geometry, P = g.attributes.position, M1 = g.attributes.m1, lift = this.asm.lift, ring = this.rbFit.ringY;
+      const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      if (M1) for (let v = 0; v < P.count; v++) {
+        if (M1.getX(v) !== 0) continue; // skin only
+        const x = P.getX(v), y = P.getY(v) - lift, z = P.getZ(v), r = ring(x, z), w = sm(r - BODYIN_LO, r - BODYIN_LO + 0.006, y);
+        if (!(w > 0) || y > r + 0.05) continue;
+        const s2 = neckS(x, y, z) as { cx: number; cz: number }, dx = x - s2.cx, dz = z - s2.cz, d = Math.hypot(dx, dz);
+        if (!(d > 0.01)) continue;
+        const nd = d - BODYIN * w; P.setX(v, s2.cx + (dx / d) * nd); P.setZ(v, s2.cz + (dz / d) * nd);
+      }
+      P.needsUpdate = true;
+    }
     const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
     else if (rb && this.rbFit) {
       tag('head');
       const hm = yield* headMeshSteps(rb, this.rbFit, skeleton, main.bindMatrix, hopts);
-      this.meshes.push(hm);
+      this.meshes.push(hm); this.faceOn = { mesh: hm, head: rb, scale: this.rbFit.s };
+      // our skin under the head: wherever it pokes out through the head's skin (above the head's bottom edge, where the
+      // band's pull has faded and ICT's thinner neck returns), it is pulled in to 1 mm inside the head, measured on the head
+      // as built. Where the head already covers it nothing moves, so no gap opens at the edge (the uniform ?bodyin step
+      // opened the seam test's low cameras). Stitch gate: "our skin in the head's band". OPT-IN (?underhead) until measured on the gate and the seam test
+      if (packedRB && neckS && typeof location !== 'undefined' && location.search.includes('underhead')) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
       yield; // (the head)
+      { // brows, moustache, sideburns: grown like the hair, moving with the face (FaceRig.ride)
+        const fh = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, gs = fh?.grow.map(readyGroom), S = readyShapes();
+        if (fh && S && gs!.every((g) => g)) { tag('brows'); const m = groomMesh(joinGrooms(gs as Groom[]), S, rb, hm.geometry.attributes.position.array as Float32Array, this.rbFit.s, { colour: fh.colour, grey: fh.grey, gap: fh.gap }, skeleton, main.bindMatrix, gs!.length > 1 ? 1 : fh.share); m.name = 'groomFace'; m.castShadow = false; this.meshes.push(m); yield; }
+      }
+      if (cutOn) {
+        tag('cut'); const hp = hm.geometry.attributes.position.array as Float32Array, h = this.appearance.hair, gm = groomMesh(groom!, shapes!, rb, hp, this.rbFit.s, { colour: pick!.colour ?? h.color, grey: pick!.grey ?? h.grey, gloss: pick!.gloss, curly: pick!.curly }, skeleton, main.bindMatrix);
+        if (this.outfit.hat) pressUnderHat(gm.geometry.attributes.position.array as Float32Array, this.asm.main, JI.Head, KIND.cloth);
+        this.meshes.splice(1, 0, gm); this.asm.hairNear = null; yield; // (cut)
+      }
       if (sepHair) {
         const hp = hm.geometry.attributes.position.array as Float32Array;
         // authored card hair (MakeHuman CC0, build/mhHair.ts) where the style has one and it is loaded: fitted to our
@@ -373,6 +476,7 @@ export class Character {
           const lp = Float32Array.from(fit.pos); for (let v = 0; v < lp.length / 3; v++) lp[v * 3 + 1] += this.asm.lift;
           tag('hair conform');
           const conf = (yield* conformHairToSteps({ position: lp, vertexCount: lp.length / 3 }, hp, rb, this.rbFit, this.asm.lift, MH_HAIR_OUT)).position; // a few mm proud: the forehead poked through the hairline
+          tag('hair lift'); yield* liftHairOffScalpSteps(conf, mg2.idx, hp, rb, this.rbFit, this.asm.lift);
           yield; // (mh hair conform)
           if (this.outfit.hat && !(typeof location !== 'undefined' && location.search.includes('nohatpress'))) pressUnderHat(conf, this.asm.main, JI.Head, KIND.cloth);
           tag('hair mesh');
@@ -416,7 +520,7 @@ export class Character {
       };
     }
     // heads that carry their own scalp-hair weights (ICT) grow the hair from their own scalp
-    if (rb && this.rbFit && !merge && !sepHair && rb.hair) { tag('scalp hair'); const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
+    if (rb && this.rbFit && !merge && !sepHair && !cutOn && rb.hair) { tag('scalp hair'); const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) { sh.name ||= 'scalpHair'; this.meshes.push(sh); } }
     yield; // (hair)
     tag('garments');
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
@@ -433,6 +537,13 @@ export class Character {
       const fb = this.asm.fitBody, fit = yield* fitGarmentSteps(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
       this.skirt?.skeleton.dispose(); this.skirt = null;
       if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift); }
+      // skin under the kit's cloth: a mesh of its own here, so assemble could not look (the cast in tees and jeans: skin came through
+      // both at every bend). ?oldskinhide
+      if (!OLD_SKIN_HIDE) {
+        tag('kit skin hide'); const tris0 = this.asm.main.triangleCount, J = this.asm.joints;
+        const h = yield* hideSkinUnderSteps(this.asm.main, J, { pos: fit.pos, nrm: fit.nrm, idx: ga.idx, lift: this.asm.lift, ...(fit.skin ? {} : { sj: fit.follow?.sj ?? ga.sj, sw: fit.follow?.sw ?? Float32Array.from(ga.sw, (x) => x / 255) }), minY: fit.skin || this.outfit.dress || this.outfit.bottom.kind === 'skirt' ? (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2 : undefined });
+        if (h.dropped) { const m = this.asm.main; main.geometry.setIndex(new THREE.BufferAttribute(m.vertexCount < 65536 ? Uint16Array.from(m.index) : m.index, 1)); this.asm.stats.tris -= tris0 - m.triangleCount; }
+      }
       let uniformTrims: THREE.SkinnedMesh | null = null;
       // uniform kits (build/dutyBelt.ts): the duty belt (police with holster and cuff case), the tie ended at the belt, its knot and
       // the collar points; before the kit's mesh, which takes the tucked tie
@@ -440,7 +551,14 @@ export class Character {
       tag('kit mesh'); yield;
       this.meshes.push(yield* garmentMeshSteps(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit)));
       this.garmentFit = fit.stats;
-      if (uniformTrims) this.meshes.push(uniformTrims);
+      if (typeof location !== 'undefined' && location.search.includes('nokitmesh')) this.meshes[this.meshes.length - 1].visible = false; // ?nokitmesh (with &oldskinhide): the body under the kit
+      // the trims join the body's geometry (same material, skeleton and attributes): as their own mesh they linked a second
+      // copy of the body program (the same code with its functions emitted in another order: 54k chars on the test set,
+      // 140k in the game, engine's link stats "dutyBelt"). ?oldbelt: the separate mesh
+      if (uniformTrims) {
+        const merged = OLD_BELT ? null : mergeGeometries([main.geometry, uniformTrims.geometry], false);
+        if (merged) { main.geometry.dispose(); main.geometry = merged; uniformTrims.geometry.dispose(); } else this.meshes.push(uniformTrims);
+      }
       this.asm.stats.tris += ga.idx.length / 3;
     }
     // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
@@ -467,10 +585,29 @@ export class Character {
     }
   }
 
+  // --- things in the hand (newspaper, bags, briefcase: part of the body mesh) -------------------------------------------
+  private carriedOff: { at: number; tri: number[] }[] = []; private dropped: DroppedProp[] = [];
+  /** Show or hide what is held in the hands (outfit props; not a shoulder bag). Hidden, the hands let go. */
+  setCarried(visible: boolean) {
+    const R = this.asm.carried; if (!R?.length || visible === !this.carriedOff.length) return;
+    const g = this.meshes[0]?.geometry, ix = g?.index; if (!ix) return; const I = ix.array as Uint16Array | Uint32Array;
+    if (!visible) { for (let i = 0; i < I.length; i += 3) { const v = I[i]; if (!R.some((r) => v >= r.v0 && v < r.v1)) continue; this.carriedOff.push({ at: i, tri: [I[i], I[i + 1], I[i + 2]] }); I[i + 1] = I[i + 2] = I[i]; } }
+    else { for (const o of this.carriedOff) { I[o.at] = o.tri[0]; I[o.at + 1] = o.tri[1]; I[o.at + 2] = o.tri[2]; } this.carriedOff.length = 0; }
+    ix.needsUpdate = true;
+    if (visible) this.applyHands(); else this.animator?.setHands('relaxed', 'relaxed');
+  }
+  /** What is held leaves the hands, falls to the ground and lies there (a tackle, a fall); the hands stay empty until
+   *  setCarried(true). vel: the carrier's velocity as it lets go. */
+  dropCarried(vel: [number, number, number] = [0, 0, 0]) {
+    const R = this.asm.carried, body = this.meshes[0] as THREE.SkinnedMesh | undefined; if (!R?.length || this.carriedOff.length || !body?.geometry.index) return;
+    this.object.updateMatrixWorld(true);
+    for (const [n, r] of R.entries()) { const d = dropProp(body, r, vel, n); if (d) { this.dropped.push(d); (this.object.parent ?? this.object).add(d.mesh); } }
+    this.setCarried(false);
+  }
   /** Hands follow the props: handles are gripped, a cigarette is pinched, otherwise relaxed. */
   private applyHands() {
     const p = this.outfit.props;
-    const l = p.some((x) => x === 'handbag' || x === 'tote') ? 'grip' : 'relaxed';
+    const l = p.some((x) => x === 'handbag' || x === 'tote' || x === 'newspaper') ? 'grip' : 'relaxed';
     const r = p.includes('cigarette') ? 'pinch' : p.some((x) => ['briefcase', 'shoppingBag', 'paperBag', 'umbrella'].includes(x)) ? 'grip' : 'relaxed';
     this.animator?.setHands(l, r);
   }
@@ -651,6 +788,25 @@ export class Character {
   /** A melee blow taken on the guard: a short upper-body flinch, no limp, no head snap. */
   blockImpact() { void this.animator.play('block_impact', { blendIn: 0.04 }).catch(() => {}); }
   stop() { this.animator.stop(); }
+  /** speech, expression and blinks (docs/CUTSCENE_PERFORMANCE.md: ActorFrame.visemes, expr, blinks). The first call loads the face shapes;
+   *  heads without them (Rocketbox, generated) ignore it. Cutscene bodies start by themselves, so nobody stares. ?noface */
+  setFace(f: FaceInput) {
+    (this.faceActor ??= new FaceActor(this.desc.seed)).input = f;
+    const on = this.faceOn; if (!on || this.faceFor === on.mesh || !(on.head.meta as { packed?: boolean }).packed || NO_FACE) return;
+    this.faceFor = on.mesh; this.faceRig = null;
+    void loadFaceShapes(import.meta.env.BASE_URL + 'characters/rb/').then((S) => {
+      if (this.disposed || this.faceFor !== on.mesh || this.faceOn !== on) return;
+      const r = new FaceRig(S, on.mesh, on.head, on.scale); for (const m of this.meshes) if (m !== on.mesh && FACE_HAIR.test(m.name)) r.ride(m); this.faceRig = r;
+    }).catch((e) => console.warn('[characters] face shapes', e));
+  }
+  /** the face's shape weights now (jawOpen, mouthPucker, eyeBlink_L...), null while it has none: checks and tools */
+  get faceWeights(): Readonly<Record<string, number>> | null { return this.faceRig?.weights ?? null; }
+  private faceOn: { mesh: THREE.SkinnedMesh; head: HeadAsset; scale: number } | null = null; private faceFor: THREE.SkinnedMesh | null = null;
+  private faceActor: FaceActor | null = null; faceRig: FaceRig | null = null;
+  private faceLayer(dt: number) {
+    if (this.desc.cine && this.faceOn && this.faceFor !== this.faceOn.mesh) this.setFace(this.faceActor?.input ?? {});
+    if (this.faceActor && this.faceRig && this.faceFor === this.faceOn?.mesh) this.faceRig.set(this.faceActor.update(dt, [this.bones[JI.eye_l], this.bones[JI.eye_r]]));
+  }
   lookAt(target: THREE.Vector3 | null) { this.lookTarget = target ? target.clone() : null; }
   /** Hand IK target in world space; weight blends from the animated hand (0) to the target (1). */
   setHandTarget(side: 'l' | 'r', target: THREE.Vector3 | null, weight = 1) { this.handTargets[side] = target ? target.clone() : null; this.handW[side] = weight; }
@@ -753,7 +909,7 @@ export class Character {
    * cutscene placement, teleport). Also done automatically when the root moves more than 1 m in one update.
    */
   resetFootLocks() {
-    for (const side of ['l', 'r'] as const) { const L = this.footLock[side]; L.w = 0; L.was = false; }
+    for (const side of ['l', 'r'] as const) { const L = this.footLock[side]; L.w = 0; L.was = false; L.step = null; }
     this.pelvisDrop = 0; this.stepOff = 0; this.stepVel = 0; this.lastRootY = null;
     this.lastRootPos = null;
   }
@@ -803,6 +959,12 @@ export class Character {
   private emit(type: string, e: any) { for (const cb of this.listeners[type] ?? []) cb(e); }
 
   update(dt: number) {
+    if (this.kitHideUntil || this.hiddenForKit) {
+      if (this.kitHideUntil && performance.now() > this.kitHideUntil) { this.kitHideUntil = 0; kitStats.capHits++; console.warn(`[characters] ${this.object.name}: kit not loaded within ${KIT_HIDE_MS} ms: shown on our pieces until it lands`); }
+      const hide = this.kitHideUntil > 0;
+      if (hide !== this.hiddenForKit) { this.hiddenForKit = hide; for (const m of this.meshes) m.visible = !hide; }
+    }
+    if (!this.hiddenForKit) this.everShown = true;
     const t0 = performance.now();
     const rawDt = dt; dt = Math.min(dt, 0.1);
     if (this.ride) {
@@ -833,7 +995,7 @@ export class Character {
     // a teleport or warp (the root jumped > 1 m in one update, e.g. newGame moving the lead 120 m, a cine cut placing an
     // actor): drop the foot locks and IK history, or the planted feet reach back to the old spot and fold the legs
     // (engine: feet 0.61 m up, kneeling at spawn)
-    { const p = this.object.position; if (this.lastRootPos && Math.hypot(p.x - this.lastRootPos.x, p.y - this.lastRootPos.y, p.z - this.lastRootPos.z) > 1) this.resetFootLocks(); (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
+    { const p = this.object.position; if (this.lastRootPos && Math.sqrt((p.x - this.lastRootPos.x) ** 2 + (p.y - this.lastRootPos.y) ** 2 + (p.z - this.lastRootPos.z) ** 2) > 1) this.resetFootLocks(); (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
     const rootY = this.object.position.y;
     if (this.lastRootY !== null && this.loco.grounded && !this.seat && !this.ride && this.stepSmoothing) {
       const dy = rootY - this.lastRootY;
@@ -888,7 +1050,9 @@ export class Character {
     this.pairIK(dt);
     this.handIK();
     this.lookAtLayer(dt);
+    this.faceLayer(dt);
     this.skirt?.update(this.bones, dt);
+    if (this.skirtSeat && this.skirt) { const S = this.skirtSeat, l = this.skirt.lapNow, sit = S.sit ? l > 0.25 : l > 0.6; if (sit !== S.sit) { S.sit = sit; seatSkirt(S.geo, S.rig, sit, S.hung); } }
     // events
     for (const e of this.animator.drainEvents()) {
       if (e.type === 'footstep' && e.foot) {
@@ -902,6 +1066,7 @@ export class Character {
         this.emit('contact', { type: 'contact', hand: e.data?.hand, what: e.data?.what, position: worldPos(this.bones[JI[hand]], new THREE.Vector3()), character: this } satisfies ContactEvent);
       } else if (e.type === 'hail') this.emit('hail', { type: 'hail', character: this, position: this.object.position.clone() });
     }
+    for (const d of this.dropped) if (!d.rest) stepDropped(d, dt, this.ground);
     this.lastUpdateMs = performance.now() - t0;
   }
 
@@ -910,10 +1075,24 @@ export class Character {
     if (!this.ground) return;
     const lift = this.asm.lift;
     let need = 0;
-    const targets: Record<'l' | 'r', { pos: THREE.Vector3; n: THREE.Vector3; w: number } | null> = { l: null, r: null };
+    const targets = _ikTargets; targets.l = targets.r = null;
+    // standing turn stepper: planted feet hold their spot AND their yaw while the body turns over them; a foot left more than
+    // STEP_POS or STEP_YAW off its stance lifts and steps to it (the other foot down; the turn side's foot first). Without it
+    // the idle's feet stayed locked where they were: a 90° turn left the legs wrung 98° round until the ped walked off
+    // (tools/characters/turn-feet.ts). ?oldturn: the old behaviour
+    this.standW += ((this.animator.standing && !OLD_TURN ? 1 : 0) - this.standW) * Math.min(1, dt * 8);
+    // the body's own yaw rate this frame (the animator's is smoothed: it read 1.5 rad/s while the body already turned at 6,
+    // and a step timed for 1.5 let the planted foot be carried 20 cm)
+    const yawRate = dt > 0 ? wrapA(this.yaw - this.lastYawIK) / dt : 0; this.lastYawIK = this.yaw;
+    this.yawRateIK += (yawRate - this.yawRateIK) * Math.min(1, dt * 30);
+    const stand = this.standW > 0.5, turnRate = this.yawRateIK, root = this.object.position;
+    const errs = _ikErrs; errs.l = errs.r = 0;
+    this.sinceStep += dt; this.sinceTurn = Math.abs(turnRate) > 0.6 ? 0 : this.sinceTurn + dt;
+    // a new turn (after 0.4 s without one) opens with the turn side's foot
+    if (this.sinceTurn > 0.4) { this.turnFoot = null; this.sinceTurnStart = 1; }
     for (const side of ['l', 'r'] as const) {
       const foot = this.bones[JI[`foot_${side}`]], ball = this.bones[JI[`ball_${side}`]];
-      const fp = worldPos(foot, new THREE.Vector3()), bp = worldPos(ball, _v2);
+      const fp = worldPos(foot, _fp), bp = worldPos(ball, _v2);
       const restAnkle = this.asm.joints[JI[`foot_${side}`] * 3 + 1]; // ankle height above the sole incl. shoe lift
       const gh = this.ground(fp.x, fp.z), gt = this.ground(bp.x, bp.z);
       if (!gh) continue;
@@ -923,22 +1102,102 @@ export class Character {
       // a hit far above the character's own base (a rail, a ledge, a car roof beside him) is not ground for a standing foot:
       // the IK lifted Teddy's foot 0.7 m onto the prow rail in M32. Anything over one high step (0.45 m) falls back to the
       // base plane; the step-up itself is the controller's job, not the foot IK's.
-      const cap = (y: number) => (y - rootY > FOOT_IK_MAX_STEP ? rootY : y);
-      const groundY = Math.max(cap(gh.y), gt ? cap(gt.y) : cap(gh.y));
-      const desired = groundY + restAnkle + Math.max(0, animAbove);
+      const ghY = gh.y - rootY > FOOT_IK_MAX_STEP ? rootY : gh.y, gtY = gt ? (gt.y - rootY > FOOT_IK_MAX_STEP ? rootY : gt.y) : ghY;
+      const groundY = Math.max(ghY, gtY);
+      // a foot over ground higher than the body's (the one behind going down, the one ahead going up) only has to clear that
+      // tread: the clip's full lift on top of it folded the knee to 114-131 degrees, a heel at the seat. ?oldstair
+      const high = OLD_STAIR ? 0 : Math.min(1, Math.max(0, (groundY - rootY) / 0.2));
+      // (falling or getting up on a pointed foot: the toe stays on the ground, not 4 cm in it)
+      const toe = this.animator.grounding ? groundY + 0.015 - (bp.y - fp.y) : -Infinity;
+      const desired = Math.max(toe, groundY + restAnkle + Math.max(0, animAbove) * (1 - 0.75 * high));
       // slope normal from heel/toe heights
       _n.set(0, 1, 0);
-      if (gt) { const dz = bp.clone().sub(fp); const l = Math.hypot(dz.x, dz.z) || 1; const slope = (gt.y - gh.y) / l; _n.set(-dz.x / l * slope, 1, -dz.z / l * slope).normalize(); }
+      if (gt) { const dz = _v.subVectors(bp, fp); const l = Math.sqrt(dz.x * dz.x + dz.z * dz.z) || 1; const slope = (gt.y - gh.y) / l; _n.set(-dz.x / l * slope, 1, -dz.z / l * slope).normalize(); }
       const lock = this.footLock[side];
-      const planted = this.animator.planted[side];
-      if (planted && !lock.was) lock.pos.set(fp.x, desired, fp.z);
+      const fy = Math.atan2(bp.x - fp.x, bp.z - fp.z); // the animated foot's yaw (heel to ball)
+      const planted = this.animator.planted[side] || stand;
+      if (planted && !lock.was) { lock.pos.set(fp.x, desired, fp.z); lock.yaw = fy; }
       lock.was = planted;
+      if (!stand) lock.step = null;
       lock.w += ((planted ? 1 : 0) - lock.w) * Math.min(1, dt * 14);
-      const tp = new THREE.Vector3(fp.x, desired, fp.z);
-      if (lock.w > 0.01) tp.lerp(_v.set(lock.pos.x, desired, lock.pos.z), lock.w);
-      targets[side] = { pos: tp, n: _n.clone(), w: 1 };
+      const T = _ikT[side], tp = T.pos.set(fp.x, desired, fp.z);
+      let yawT: number | null = null;
+      if (stand && lock.step) {
+        // a step in flight: from where it lifted to the stance it will land in (the animated foot, carried ahead by the turn
+        // still to come during the step), heel arcing ~6 cm over the ground
+        // (a turn that speeds up mid-step quickens the step)
+        const S = lock.step; S.dur = Math.min(S.dur, stepDur(turnRate)); S.t = Math.min(1, S.t + dt / S.dur);
+        // lift, carry, place: the foot clears the ground before it travels and lands after (travel over the middle 84%; a
+        // smoothstep over the whole step dragged it along the ground at both ends)
+        const tm = Math.min(1, Math.max(0, (S.t - 0.08) / 0.84)), e = tm * tm * (3 - 2 * tm), ahead = turnRate * (1 - S.t) * S.dur * 0.8;
+        const ox = fp.x - root.x, oz = fp.z - root.z, c = Math.cos(ahead), sn = Math.sin(ahead);
+        const lx = root.x + ox * c + oz * sn, lz = root.z - ox * sn + oz * c;
+        // the swing goes round the body (angle and distance about the root), not straight across: a straight line through the
+        // stance crossed the stepping foot over the planted one on a 180° turn
+        const fx = S.from.x - root.x, fz = S.from.z - root.z, r0 = Math.sqrt(fx * fx + fz * fz), r1 = Math.sqrt((lx - root.x) ** 2 + (lz - root.z) ** 2);
+        const a0 = Math.atan2(fx, fz), a = a0 + wrapA(Math.atan2(lx - root.x, lz - root.z) - a0) * e, r = r0 + (r1 - r0) * e;
+        tp.set(root.x + Math.sin(a) * r, desired + Math.sin(Math.PI * S.t) * Math.min(0.07, 0.03 + 0.25 * Math.sqrt((lx - S.from.x) ** 2 + (lz - S.from.z) ** 2)), root.z + Math.cos(a) * r);
+        yawT = S.fromYaw + wrapA(fy + ahead - S.fromYaw) * e;
+        if (S.t >= 1) {
+          lock.pos.set(tp.x, desired, tp.z); lock.yaw = yawT; lock.step = null; this.sinceStep = 0;
+          const g = this.ground?.(tp.x, tp.z);
+          this.emit('footstep', { type: 'footstep', foot: side, position: new THREE.Vector3(tp.x, g?.y ?? desired, tp.z), surface: g?.surface ?? 'concrete', speed: 0.3, character: this } satisfies FootstepEvent);
+        }
+      } else if (lock.w > 0.01) {
+        // a fast turn outruns the steps: the planted foot is carried round rather than the leg wringing round past PIVOT
+        if (stand) {
+          const tw = wrapA(lock.yaw - fy);
+          if (Math.abs(tw) > PIVOT) {
+            // the excess swivels the foot on its ball
+            // (the foot as drawn last frame, after IK flattened it: the animated pose's shorter heel-to-ball line let the ball
+            // slide a few cm per pivot)
+            const len = lock.len || Math.sqrt((bp.x - fp.x) ** 2 + (bp.z - fp.z) ** 2), ny = fy + Math.sign(tw) * PIVOT;
+            const bx = lock.pos.x + Math.sin(lock.yaw) * len, bz = lock.pos.z + Math.cos(lock.yaw) * len;
+            const nx = bx - Math.sin(ny) * len, nz = bz - Math.cos(ny) * len;
+            const sideX = Math.cos(this.yaw), sideZ = -Math.sin(this.yaw), want = side === 'l' ? 1 : -1; // +x of the body is its left
+            // nearing the hips' line, the foot in the air lands now (within ~50 ms) so this one can step: pushing it back out
+            // slid it 10-12 cm on a fast 180°, carrying it round the centre 11-33 cm
+            const lat = ((nx - root.x) * sideX + (nz - root.z) * sideZ) * want;
+            const other = this.footLock[side === 'l' ? 'r' : 'l'].step;
+            if (lat < 0.06 && other) other.dur = Math.min(other.dur, other.t * other.dur + 0.05);
+            lock.yaw = ny; lock.pos.x = nx; lock.pos.z = nz;
+          }
+        }
+        tp.lerp(_v.set(lock.pos.x, desired, lock.pos.z), lock.w); if (stand) yawT = lock.yaw;
+      }
+      // (just after a turn, a tighter stance: the last step squares the feet up. Not otherwise: idle_relaxed's weight shift
+      // moves a foot ~6 cm and stepped every cycle)
+      // (and on a fast turn the next foot goes as soon as it lags: at 7 rad/s, waiting for 25° left the planted foot to be
+      // carried round 30 cm before its step)
+      const ar = Math.abs(turnRate), settled = ar < 0.3 && this.sinceTurn < 1.5 ? 0.7 : ar > 1 ? 1 / (1 + (ar - 1) / 2) : 1;
+      if (stand && !lock.step) errs[side] = Math.sqrt((lock.pos.x - fp.x) ** 2 + (lock.pos.z - fp.z) ** 2) / (STEP_POS * settled) + Math.abs(wrapA(lock.yaw - fy)) / (STEP_YAW * settled);
+      foot.getWorldQuaternion(T.q); T.n.copy(_n); T.w = 1; T.yaw = yawT; T.fy = fy; targets[side] = T;
       need = Math.min(need, desired - fp.y);
       void lift;
+    }
+    // moving feet pass beside each other, never through: side by side they keep a shoe's width between the ankles, the foot in the
+    // air giving way (a sideways drift crossed them, a slow walk brushed them: tools/characters/feet-cross.ts). ?oldstance
+    const tl = targets.l as FootTarget | null, tr = targets.r as FootTarget | null;
+    if (!stand && !OLD_STANCE && tl && tr) {
+      const sx = Math.cos(this.yaw), sz = -Math.sin(this.yaw), L = tl.pos, R = tr.pos, dx = L.x - R.x, dz = L.z - R.z; // (+x of the body is its left)
+      const lat = dx * sx + dz * sz, fore = Math.abs(dx * -sz + dz * sx), min = 0.125 * Math.min(1, Math.max(0, (0.42 - fore) / 0.12)), miss = min - lat;
+      if (miss > 0) {
+        const wl = this.footLock.l.w, wr = this.footLock.r.w, kl = Math.abs(wl - wr) < 0.05 ? 0.5 : wl < wr ? 1 : 0;
+        L.x += sx * miss * kl; L.z += sz * miss * kl; R.x -= sx * miss * (1 - kl); R.z -= sz * miss * (1 - kl);
+        if (kl > 0.4) { this.footLock.l.pos.x += sx * miss * kl; this.footLock.l.pos.z += sz * miss * kl; } if (kl < 0.6) { this.footLock.r.pos.x -= sx * miss * (1 - kl); this.footLock.r.pos.z -= sz * miss * (1 - kl); }
+      }
+    }
+    // start a step: the foot furthest off its stance, once the other is down and has been for a moment
+    if (stand && !this.footLock.l.step && !this.footLock.r.step && this.sinceStep > (Math.abs(turnRate) > 4 ? 0.02 : 0.06)) {
+      const lead: 'l' | 'r' = turnRate > 0 ? 'l' : 'r'; // turning left (+yaw) opens with the left foot
+      // on a turn the feet take turns, the turn side's first, each as soon as it lags (half the threshold): picking the foot
+      // furthest off let the outside foot step twice while the turn side's was carried round 10 cm (fast 180°)
+      const turning = Math.abs(turnRate) > 1;
+      if (turning && this.sinceTurnStart > 0.4 && !this.turnFoot) this.turnFoot = lead;
+      const pick = turning && this.turnFoot ? (errs[this.turnFoot] >= 0.5 ? this.turnFoot : null)
+        : errs.l >= 1 || errs.r >= 1 ? (errs.l > errs.r * 1.15 ? 'l' : errs.r > errs.l * 1.15 ? 'r' : lead) : null;
+      if (pick && turning) this.turnFoot = pick === 'l' ? 'r' : 'l';
+      if (pick) { const L = this.footLock[pick]; L.step = { t: 0, dur: stepDur(turnRate), from: L.pos.clone(), fromYaw: L.yaw }; }
     }
     // lower the pelvis so the lower foot can reach (never raise above the animated height)
     const targetDrop = Math.max(-0.35, need);
@@ -948,9 +1207,13 @@ export class Character {
     for (const side of ['l', 'r'] as const) {
       const t = targets[side]; if (!t) continue;
       const thigh = this.bones[JI[`thigh_${side}`]], calf = this.bones[JI[`calf_${side}`]], foot = this.bones[JI[`foot_${side}`]];
-      const kneeFwd = worldPos(calf, new THREE.Vector3()).add(new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(0.5));
+      // the knee points between the body's facing and the planted foot's (a foot held round by the stepper turns the knee with it)
+      const ky = t.yaw === null ? this.yaw : this.yaw + wrapA(t.yaw - t.fy) * 0.5;
+      const kneeFwd = worldPos(calf, _knee); kneeFwd.x += Math.sin(ky) * 0.5; kneeFwd.z += Math.cos(ky) * 0.5;
       twoBoneIK(thigh, calf, foot, t.pos, kneeFwd, t.w);
-      alignToNormal(foot, t.n, 0.8);
+      if (OLD_ALIGN) alignToNormal(foot, t.n, 0.8); else setFootWorld(foot, t.q, t.n, 0.8);
+      if (t.yaw !== null) yawFootTo(foot, this.bones[JI[`ball_${side}`]], t.yaw);
+      { foot.updateMatrixWorld(true); const f = worldPos(foot, _v), b = worldPos(this.bones[JI[`ball_${side}`]], _v2); this.footLock[side].len = Math.sqrt((b.x - f.x) ** 2 + (b.z - f.z) ** 2); }
     }
   }
 
@@ -974,11 +1237,13 @@ export class Character {
 
   dispose() {
     this.disposed = true;
+    for (const d of this.dropped) d.end(); this.dropped.length = 0;
     if (this.kitHeld) { releaseKit(this.kitHeld); this.kitHeld = null; }
+    if (this.headHeld) { releaseHead(this.headHeld); this.headHeld = null; }
     releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
     for (const m of this.meshes) releaseMesh(m);
-    this.skeleton.dispose();
+    this.skeleton?.dispose(); // a build cancelled before its skeleton (Continue changes the lead): this threw, and the card lifted on an unposed body
     this.object.removeFromParent();
     this.listeners = {};
     void _m4;
@@ -1000,8 +1265,49 @@ export function yieldTask(): Promise<void> {
   }
   return new Promise((r) => setTimeout(r, 0));
 }
+const OLD_BELT = typeof location !== 'undefined' && location.search.includes('oldbelt');
 /** a staged build (buildAsync) still running after this long warns once (?builddeadline= ms); it keeps slicing */
 const BUILD_DEADLINE_MS = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('builddeadline')) : NaN; return Number.isFinite(v) && v > 0 ? v : 6000; })();
+
+/**
+ * Pulls our skin in under an ICT head (see the call). Head skin (hkind 0) radii about the neck axis are binned by angle
+ * (64) and height (2 mm) as the minimum per bin, with the head's lowest skin point per angle as its edge. Our skin vertices
+ * above edge + 1 mm (ramped over 2 mm) and up to 40 mm over the ring, whose radius exceeds the bin's head radius - 1 mm, go
+ * to that radius. Bins the head doesn't reach leave the vertex alone. Positions in the shared bind space of both meshes.
+ */
+function clampUnderHead(body: THREE.BufferGeometry, head: THREE.BufferGeometry, neckS: (x: number, y: number, z: number) => unknown, lift: number, ring: (x: number, z: number) => number) {
+  const HP = head.attributes.position, HK = head.attributes.hkind, P = body.attributes.position, M1 = body.attributes.m1;
+  if (!HP || !P || !M1) return;
+  const NA = 64, DH = 0.002, IN = 0.001;
+  const ang = (dx: number, dz: number) => ((Math.round(((Math.atan2(dz, dx) + Math.PI) / (2 * Math.PI)) * NA) % NA) + NA) % NA;
+  const axis = (x: number, y: number, z: number) => neckS(x, y, z) as { cx: number; cz: number };
+  let y0 = Infinity, y1 = -Infinity;
+  for (let v = 0; v < HP.count; v++) if (!HK || HK.getX(v) < 0.5) { const y = HP.getY(v) - lift; if (y < y0) y0 = y; }
+  y1 = y0 + 0.06;
+  const NH = Math.ceil((y1 - y0) / DH) + 1, rmin = new Float32Array(NA * NH).fill(Infinity), edge = new Float32Array(NA).fill(Infinity);
+  for (let v = 0; v < HP.count; v++) {
+    if (HK && HK.getX(v) >= 0.5) continue;
+    const x = HP.getX(v), y = HP.getY(v) - lift, z = HP.getZ(v); if (y > y1) continue;
+    const c = axis(x, y, z), dx = x - c.cx, dz = z - c.cz, r = Math.hypot(dx, dz), a = ang(dx, dz), h = Math.floor((y - y0) / DH);
+    if (r < rmin[h * NA + a]) rmin[h * NA + a] = r;
+    if (y < edge[a]) edge[a] = y;
+  }
+  let moved = 0;
+  for (let v = 0; v < P.count; v++) {
+    if (M1.getX(v) !== 0) continue; // skin only
+    const x = P.getX(v), y = P.getY(v) - lift, z = P.getZ(v);
+    if (y < y0 || y > Math.min(y1, ring(x, z) + 0.04)) continue;
+    const c = axis(x, y, z), dx = x - c.cx, dz = z - c.cz, d = Math.hypot(dx, dz); if (!(d > 0.01)) continue;
+    const a = ang(dx, dz), e = edge[a]; if (!Number.isFinite(e)) continue;
+    const w = Math.min(1, Math.max(0, (y - e - IN) / DH)); if (!(w > 0)) continue;
+    const h = Math.floor((y - y0) / DH); let rh = Infinity;
+    for (const hh of [h - 1, h, h + 1]) if (hh >= 0 && hh < NH) rh = Math.min(rh, rmin[hh * NA + a]);
+    if (!Number.isFinite(rh) || d <= rh - IN) continue;
+    const nd = d + (rh - IN - d) * w; P.setX(v, c.cx + (dx / d) * nd); P.setZ(v, c.cz + (dz / d) * nd); moved++;
+  }
+  if (moved) P.needsUpdate = true;
+  if (typeof location !== 'undefined' && location.search.includes('underheaddbg')) console.log(`CHAR underhead moved ${moved}`);
+}
 
 /** Arm abduction for wide hips / heavy bodies (radians, +Z lifts the left arm away from the body). */
 export function armGirth(a: Appearance): number {
