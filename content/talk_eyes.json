@@ -3993,6 +3993,33 @@
     "l1": "player"
    }
   },
+  "dlg.side_mayonnaise_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_mayonnaise_2": {
+   "to": {
+    "l1": "player",
+    "l2": "char.abe_melnick",
+    "l3": "char.royce_tackett",
+    "l_bend": "player",
+    "l_bite": "player",
+    "l_swap": "player",
+    "l_end": "player",
+    "l_end2": "char.royce_tackett",
+    "l_end3": "player"
+   }
+  },
+  "dlg.side_mayonnaise_3": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
   "dlg.side_monte_1": {
    "to": {
     "l1": "player",
@@ -4489,6 +4516,41 @@
    "to": {
     "l1": "char.delphine_moore",
     "l2": "npc.ticker_editor"
+   }
+  },
+  "dlg.side_two_sides_1": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player"
+   }
+  },
+  "dlg.side_two_sides_2": {
+   "to": {
+    "l1": "player",
+    "l2": "player",
+    "l3": "player",
+    "l4": "player",
+    "l5": "player"
+   }
+  },
+  "dlg.side_two_sides_3": {
+   "to": {
+    "l1": "player",
+    "l_left": "player",
+    "l_right": "player",
+    "l_mid": "player",
+    "l_end": "player"
+   }
+  },
+  "dlg.side_two_sides_4": {
+   "to": {
+    "l1": "char.ramon_achon",
+    "l2": "char.fermin_lau",
+    "l3": "char.ramon_achon",
+    "l4": "char.fermin_lau",
+    "l5": "char.fermin_lau",
+    "l6": "player"
    }
   },
   "dlg.side_vendor_tipsters_1": {

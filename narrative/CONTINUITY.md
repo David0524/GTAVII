@@ -23,6 +23,7 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `char.delphine_moore` · years on thirty: 6 (char.delphine_moore.sample[2])
 - `char.earl_poole` · years i've written down who: 30 (dlg.m13_earl:l2)
 - `char.ezekiel_barber` · years of heads: 40 (char.ezekiel_barber.sample[1])
+- `char.manny_soto` · years at one grill: 30 (dlg.side_two_sides_1:l1)
 - `char.mi_sook_baek` · years in  kitchen: 3 (dlg.side_buckwheat_3:l2)
 - `char.mi_sook_baek` · years of counting: 7 (dlg.m23_mi_sook:l5)
 - `char.myrna_pelletier` · years i've run  house: 30 (char.myrna_pelletier.sample[1])
