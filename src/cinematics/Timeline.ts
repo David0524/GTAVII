@@ -95,6 +95,8 @@ export class Timeline {
       }
       const mine = this.lines.filter((l) => l.shot === s.id && l.t0 >= st);
       if (trimmed.has(s) && s.waitFor !== 'choice' && mine.length) s.durationSec = Math.min(s.durationSec, Math.max(1.5, Math.round((mine[mine.length - 1].t1 - st + 0.6) * 100) / 100));
+      // the last shot's move back into play waits for the last word (it flew off Mrs. Moretti's face in the middle of her line)
+      if (s.camera?.toGameplay && !(s.film as { fadeOut?: number } | undefined)?.fadeOut && mine.length && !Object.values(scene.cast ?? {}).some((q) => q.after === 'companion') /* walking on with him: he says it over his shoulder */) s.durationSec = Math.max(s.durationSec, Math.round((mine[mine.length - 1].t1 - st + 0.6) * 100) / 100);
       const at = (t: number) => st + (trimmed.has(s) ? Math.min(t, s.durationSec - 0.05) : t); // a shortened shot still fires its cues
       for (const a of s.audio ?? []) if (typeof a === 'object') this.events.push({ t: at(a.t), kind: 'audio', cue: a.cue, shot: s.id });
       for (const c of s.cues ?? []) this.events.push({ t: at(c.t), kind: 'cue', cue: c.cue, data: c.data, shot: s.id });
@@ -161,8 +163,8 @@ export class Timeline {
       const gk = (t: number): CamKey => ({ t, pos: gameplay.pos, look: gameplay.look, lensMm: fovLens(gameplay.fov), focusM: 6, fStop: 5.6 });
       if (shot.camera?.fromGameplay) keys = [gk(0), ...keys.filter((k) => k.t > 0)];
       if (shot.camera?.toGameplay && !(shot.film as { fadeOut?: number } | undefined)?.fadeOut) { // a shot that fades to black holds its frame: play takes over in the dark
-        // its framing holds to its own last key and past it, and the move into play is the last BLEND s, not the whole shot
-        const BLEND = 1.2, at = shot.durationSec - BLEND, own = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]), end = own.find((k) => k.t >= shot.durationSec) ?? own[own.length - 1];
+        // its framing holds to its own last key and past it, and the move into play is the last 1.2 s (less after a late line, which is heard on its speaker), not the whole shot
+        const said = Math.max(0, ...this.lines.filter((l) => l.shot === shot.id).map((l) => l.t1 - this.shotStart[i])), at = Math.min(shot.durationSec - 0.55, Math.max(shot.durationSec - 1.2, said - 0.15)), own = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]), end = own.find((k) => k.t >= shot.durationSec) ?? own[own.length - 1];
         keys = keys.filter((k) => k.t < shot.durationSec);
         if (end && at > (keys[keys.length - 1]?.t ?? 0) + 0.1) keys.push({ ...end, t: at });
         keys.push({ ...gk(shot.durationSec), ease: 'inOut' });
