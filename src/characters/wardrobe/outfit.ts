@@ -245,6 +245,8 @@ function calm(o: Outfit, seed: number, age: number, male: boolean) {
     }
     if (f.pattern !== 'solid' && loudness(f.color2) > LOUD && !kept) f.color2 = quiet(rng, f.color2);
   }
+  // a business suit is never denim (the draw gave young men's suits their jeans' cloth)
+  if (o.outer && o.outer.kind === 'suitJacket' && o.outer.fabric.pattern === 'denim') { Object.assign(o.outer.fabric, { pattern: 'solid', color: jitter(rng, C(rng.pick(['navy', 'charcoal', 'suitBrown', 'suitGrey', 'olive'] as ClothKey[])), 0.04), rough: 0.8, scale: 0.02 }); o.bottom = { ...o.bottom, kind: 'trousers', fabric: o.outer.fabric, flare: CUT.straight }; }
   const s = o.shoes, denim = o.bottom.kind === 'jeans' || o.bottom.kind === 'shorts', dressy = !denim || !!o.outer && o.outer.kind !== 'windbreaker' && o.outer.kind !== 'workJacket' || !!o.tie;
   if (male) {
     if ((s.kind === 'sneaker' || s.kind === 'workBoot') && dressy) Object.assign(s, { kind: rng.pick(['oxford', 'loafer', 'oxford'] as ShoeKind[]), color: rng.weighted([[LEATHER.black, 3], [LEATHER.brown, 3], [LEATHER.oxblood, 1]]), color2: '#2a2018', sole: 0.012, heel: 0.022, shaft: undefined });

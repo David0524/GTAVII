@@ -37,6 +37,8 @@ import type { AnimLibrary } from './anim/AnimLibrary';
 import { hideSkinUnderSteps, OLD_SKIN_HIDE } from './build/skinHide';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import { twoBoneIK, KNEE_SOFT, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
+import { clearCollar } from './build/collarClear';
+import { snapRim } from './heads/rimSnap';
 import { FaceActor, type FaceInput } from './face/FaceActor';
 import { restOf } from './face/rest';
 import { FaceRig, loadFaceShapes, readyShapes } from './face/FaceRig';
@@ -465,6 +467,7 @@ export class Character {
       // as built. Where the head already covers it nothing moves, so no gap opens at the edge (the uniform ?bodyin step
       // opened the seam test's low cameras). Stitch gate: "our skin in the head's band". On for Teddy's new head, whose open collar showed our neck in patches through his; on for all it opened edges on Mi-sook and Odessa (neck-seam test). ?underhead = all
       if (packedRB && neckS && (UNDER_HEAD.has(rb.id) || (typeof location !== 'undefined' && location.search.includes('underhead')))) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
+      if (packedRB && neckS && !(typeof location !== 'undefined' && location.search.includes('oldrim'))) { const ring = this.rbFit.ringY, lift = this.asm.lift; snapRim(main.geometry, hm.geometry, (x, y, z) => neckS(x, y - lift, z) as { cx: number; cz: number }, (x, z) => ring(x, z) + lift + 0.012); }
       yield; // (the head)
       { // brows, moustache, sideburns: grown like the hair, moving with the face (FaceRig.ride)
         const fh = packedRB && this.lod <= 1 ? faceHairFor(this.desc.hero, this.appearance) : null, gs = fh?.grow.map(readyGroom), S = readyShapes();
@@ -548,13 +551,18 @@ export class Character {
     if (ga && this.asm.fitBody) {
       tag('kit fit');
       const fb = this.asm.fitBody, fit = yield* fitGarmentSteps(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
+      // the collar round this neck (our skin's and the head's own); a tie stays where its knot is
+      if (ga.hung && !(typeof location !== 'undefined' && location.search.includes('oldcollar'))) {
+        const J0 = this.asm.joints, nj = JI.neck_01 * 3, hm = this.faceOn?.mesh, m1 = main.geometry.attributes.m1, hk = hm?.geometry.attributes.hkind, q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('collargap')?.split(',').map((x) => +x / 1000) : undefined;
+        clearCollar(fit.pos, this.asm.lift, [J0[nj], J0[nj + 1], J0[nj + 2]], [{ geo: main.geometry, skin: (v) => !m1 || m1.getX(v) === 0 }, ...(hm ? [{ geo: hm.geometry, skin: (v: number) => !hk || hk.getX(v) === 0 }] : [])], { front: q?.[0] ?? 0.002, back: q?.[1] ?? 0.006 });
+      }
       this.skirt?.skeleton.dispose(); this.skirt = null;
       if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift, undefined, undefined, fit.skin.hung); }
       // skin under the kit's cloth: a mesh of its own here, so assemble could not look (the cast in tees and jeans: skin came through
       // both at every bend). ?oldskinhide
       if (!OLD_SKIN_HIDE) {
         tag('kit skin hide'); const tris0 = this.asm.main.triangleCount, J = this.asm.joints;
-        const h = yield* hideSkinUnderSteps(this.asm.main, J, { pos: fit.pos, nrm: fit.nrm, idx: ga.idx, lift: this.asm.lift, openNeck: ga.meta.hang !== undefined, ...(fit.skin ? {} : { sj: fit.follow?.sj ?? ga.sj, sw: fit.follow?.sw ?? Float32Array.from(ga.sw, (x) => x / 255) }), minY: ga.meta.hang && !/slacks/.test(ga.meta.id) ? hemOf(fit.pos) + this.asm.lift + 0.12 : fit.skin || this.outfit.dress || this.outfit.bottom.kind === 'skirt' ? (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2 : undefined }); // (under a draped skirt the thighs go too, down to 12 cm above its hem, as in build/skirtRig.ts: patches of them came through its front)
+        const h = yield* hideSkinUnderSteps(this.asm.main, J, { pos: fit.pos, nrm: fit.nrm, idx: ga.idx, lift: this.asm.lift, seam: this.rbFit ? (x, z) => this.rbFit!.ringY(x, z) + this.asm.lift : undefined, openNeck: ga.meta.hang !== undefined, ...(fit.skin ? {} : { sj: fit.follow?.sj ?? ga.sj, sw: fit.follow?.sw ?? Float32Array.from(ga.sw, (x) => x / 255) }), minY: ga.meta.hang && !/slacks/.test(ga.meta.id) ? hemOf(fit.pos) + this.asm.lift + 0.12 : fit.skin || this.outfit.dress || this.outfit.bottom.kind === 'skirt' ? (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2 : undefined }); // (under a draped skirt the thighs go too, down to 12 cm above its hem, as in build/skirtRig.ts: patches of them came through its front)
         if (h.dropped) { const m = this.asm.main; main.geometry.setIndex(new THREE.BufferAttribute(m.vertexCount < 65536 ? Uint16Array.from(m.index) : m.index, 1)); this.asm.stats.tris -= tris0 - m.triangleCount; }
       }
       let uniformTrims: THREE.SkinnedMesh | null = null;

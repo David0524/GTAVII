@@ -115,12 +115,14 @@ export function outfitSlotColour(o: Outfit) {
   };
 }
 
-const PATTERN_KIT: Record<string, number> = { houndstooth: 2, plaid: 3, check: 4, pinstripe: 5, floral: 6, paisley: 6, geometric: 7 };
+const PATTERN_KIT: Record<string, number> = { houndstooth: 2, plaid: 3, check: 4, pinstripe: 5, floral: 6, paisley: 6, geometric: 7, stripeV: 8, stripeH: 9, denim: 10, tweed: 11, rib: 12 };
+/** the repeat the id stands for (m), rbGarment's PATTERN_REPEAT: the wearer's own, 0.6 to 1.6 of it, travels as the id's fraction */
+const REPEAT = [0, 0.011, 0.011, 0.085, 0.022, 0.014, 0.045, 0.06, 0.012, 0.03, 0.01, 0.006, 0.005];
 /** Woven or printed pattern per tint slot (kits/rbGarment.ts material): id and the second colour, or null for solid. */
 export function outfitSlotPattern(o: Outfit) {
   return (slot: number): { id: number; c2: [number, number, number] } | null => {
     const f = slot === 1 ? (o.dress ? o.bottom.fabric : o.top.fabric) : slot === 2 ? o.bottom.fabric : slot === 3 ? o.outer?.fabric ?? null : null;
     const id = f ? PATTERN_KIT[f.pattern] : undefined;
-    return f && id ? { id, c2: lin(f.color2 ?? f.color) } : null;
+    return f && id ? { id: id + 0.4 * Math.min(1, Math.max(0, f.scale / REPEAT[id] - 0.6)), c2: lin(f.color2 ?? f.color) } : null;
   };
 }
