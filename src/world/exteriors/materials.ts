@@ -97,8 +97,8 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };
 
-/** keys no tier draws today: superseded by 'paint' or 'propsigns', the shadow proxy, and the rooftop kit until engine places it */
-const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow', 'roofkit'];
+/** keys no tier draws today: superseded by 'paint' or 'propsigns', and the shadow proxy */
+const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow'];
 const NOT_AT: Record<0 | 1 | 2, readonly MatKey[]> = {
   0: ['spill'], 1: ['spikes', 'spill'],
   2: ['sash', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],

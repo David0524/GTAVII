@@ -55,7 +55,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const a: N = min.div(mix(float(60), float(720), step(0.5, vc.r))).mul(Math.PI * 2), n: N = T.normalLocal, right: N = vec3(n.z, 0, n.x.negate());
     const x: N = uv().x, y: N = uv().y, c: N = T.cos(a), sn: N = sin(a);
     m.positionNode = T.positionLocal.add(right.mul(y.mul(sn).add(x.mul(c)))).add(vec3(0, 1, 0).mul(y.mul(c).sub(x.mul(sn))));
-    m.colorNode = K3(def.color ?? [0.03, 0.03, 0.03]); m.roughnessNode = K(def.roughness ?? 0.45); m.metalnessNode = float(0);
+    // green = 1: the opal dial itself (uv 0, so it stays put), white by day, lit from behind after dusk but dim enough to read the hands
+    m.colorNode = mix(K3(def.color ?? [0.03, 0.03, 0.03]), vec3(0.74, 0.71, 0.63), vc.g); m.emissiveNode = vec3(1, 0.86, 0.6).mul(vc.g).mul(ctx.lightsOn).mul(0.3); m.roughnessNode = K(def.roughness ?? 0.45); m.metalnessNode = float(0);
     return m;
   }
 
