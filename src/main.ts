@@ -66,7 +66,7 @@ import { HorseViews } from './vehicles/horse/HorseViews';
 import M1_JSON from '../content/missions/dusk_on_broadway.json';
 import { createGroundItems } from './engine/GroundItems';
 import { createBurden, loadAt } from './engine/Burden';
-import { showBlow, showReload } from './engine/fightShow';
+import { clubOf, showBlow, showReload } from './engine/fightShow';
 import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
 import { createAudio } from './engine/AudioGlue';
@@ -773,7 +773,7 @@ async function main() {
         if (e.kind === 'photoTaken' || e.kind === 'photoMissed') uiEvents.emit('photo', { ok: e.kind === 'photoTaken', reason: (e as { why?: 'far' | 'frame' | 'blocked' }).why });
         if (e.kind === 'jammed' || e.kind === 'downed' || e.kind === 'spared' || e.kind === 'cleared' || e.kind === 'revived') uiEvents.emit('combatNotice', { kind: e.kind, onPlayer: e.target === undefined || e.target === 'player' });
       });
-      x.g.melee.on('windup', (e) => { if (e.id === (x.g as unknown as { player: { id: string } | null }).player?.id) showBlow(body as never, e.kind, e.duration); }); // the blow as the rules time it (opponents: CombatantBodies)
+      x.g.melee.on('windup', (e) => { if (e.id === (x.g as unknown as { player: { id: string } | null }).player?.id) showBlow(body as never, clubOf(heldWeapon) ? 'heavy' : e.kind, e.duration); }); // the blow as the rules time it (opponents: CombatantBodies)
       x.g.on('shot', (e: { player?: boolean; jammed?: boolean }) => { if (e.player && !e.jammed) (body as Partial<ArmedBody>).fire?.(); }); // recoil on the player's body only
       // the one context button: "Go in" / "Knock" / "Locked" at interiors' doors (gameplay 15)
       const bindVehicles = () => driving ? x.g.bindVehicles(driving.binding as never) : setTimeout(bindVehicles, 1000);
@@ -886,6 +886,10 @@ async function main() {
         if (e.kind === 'slips' && e.slips?.length) uiEvents.emit('slips', { slips: e.slips as never, how: e.how ?? 'desk' });
         if (e.kind === 'coinReturn') audioGlue?.audio.play('ui.coins'); // the coin clunk when a call rings out or a booth refuses
       });
+      x.g.on('travel', (e: { mode: 'subway' | 'cab' }) => uiEvents.emit('travel', e));
+      x.g.on('cab', (e: { kind: string }) => { const text = e.kind === 'called' ? 'A cab pulls over. Wait at the curb.' : e.kind === 'ready' ? 'Your cab is at the curb.' : e.kind === 'gaveUp' ? 'The cab drove off without you.' : null; if (text) uiEvents.emit('notify', { kind: 'toast', text }); });
+      // the roadway's edge: a curb's height below the sidewalk
+      x.g.atKerb = (px, pz) => player.pos.y - heightAt(px, pz) < 0.1;
       x.g.on('notice', (e: { kind: string; receipt?: unknown }) => { if (e.kind === 'receipt' && e.receipt) uiEvents.emit('receipt', e.receipt as never); });
       if (params.get('tune') === '1') void import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(x.g, (text) => uiEvents.emit('notify', { kind: 'toast', text })));
       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
@@ -1435,6 +1439,25 @@ async function main() {
     // a street vendor's cart (gameplay notice vendorMenu → UI VendorCart): buy and eat or pocket it on the spot
     // the 1974 phone (gameplay 01fb4e7a phoneHost): the booth's dial, the call, the channel read back, kept slips
     get phone() { return (gp?.g as unknown as { phoneHost?(): UiHost['phone'] } | undefined)?.phoneHost?.(); },
+    // subway and cab (gameplay's travelOffer and travelGo, UI's Travel screen): what a cab can be told, the ride, and standing him up again where he comes out
+    get travel() {
+      const G = gp?.g; if (!G) return undefined;
+      const places = () => {
+        const out: { id: string; name: string; x: number; z: number; note?: string }[] = [], w = ui.model.waypoint, t = objective?.target; if (w) out.push({ id: 'mark', name: locator.intersection(w.x, w.z), x: w.x, z: w.z, note: 'The mark on your map' });
+        if (t) out.push({ id: 'job', name: t.label ?? locator.intersection(t.x, t.z), x: t.x, z: t.z, note: 'The job' });
+        for (const h of HOMES.filter((q) => q.lead === party.activeId)) { const e = interiors?.entrance(HERO_CHILDREN[h.interior] ?? h.interior); if (e) out.push({ id: h.interior, name: missions?.where(h.interior)?.name ?? locator.intersection(e.x, e.z), x: e.x, z: e.z, note: 'Your room' }); }
+        for (const id of ['loc.grand_central', 'loc.hotel_pennsylvania', 'loc.herald_sq_store', 'W 42nd St & 8th Ave', 'E 23rd St & 5th Ave', 'W 23rd St & 8th Ave']) { const q = missions?.where(id); if (q) out.push({ id, name: q.name ?? id, x: q.x, z: q.z }); } return out;
+      };
+      return {
+        offer: () => G.travelOffer(places(), loc.crossing || 'The street') as never,
+        go: async (id: string) => {
+          const want = ui.model.waypoint ?? objective?.target ?? undefined, r = G.travelGo(id, places(), want ? { x: want.x, z: want.z } : undefined); if (!r.ok) return r;
+          const at = sim?.sidewalkSpot(r.x, r.z) ?? r; player.teleport(at.x, heightAt(at.x, at.z) + SIDEWALK_H, at.z, player.heading); placeAt(); orbit.snap(player.pos, player.heading);
+          for (let i = 0; i < 150 && !player.active; i++) await new Promise((q) => setTimeout(q, 200)); return { ok: true }; // (the street's own 30 s of play let him go in the end)
+        },
+        cancel: () => G.travelCancel(),
+      };
+    },
     vendorBuy: (vendor, good) => !!(gp?.g as unknown as { buyFromVendor?(v: string, g: string): boolean } | undefined)?.buyFromVendor?.(vendor, good),
     shop: (id) => {
       const g = gp?.g as unknown as { reg: { shops: Map<string, { id: string; name: string; kind: string; stock: { item: string; qty: number }[]; hours?: [string, string] }>; items: Map<string, { name: string; kind: string }> }; shops: { price(s: string, i: string): number | null }; displayName(id: string, f?: string): string } | undefined;
@@ -2127,7 +2150,7 @@ async function main() {
         const ch = body as Partial<ArmedBody>;
         if (ch.setHeldWeapon && gp && !inCar) {
           const w = (gp.g.pc as { weapon?: string } | undefined)?.weapon ?? null;
-          if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); }
+          if (w !== heldWeapon) { heldWeapon = w; ch.setHeldWeapon(w && !/fists/.test(w) ? w : null); (body as unknown as { holdClub?(k: string | null): void }).holdClub?.(clubOf(w)); }
           ch.setAim!(aimingNow, aimingNow ? orbit.pitch : 0);
           if (playing && !frozen && !elevFrozen) {
             loadingShown = showReload(ch as never, gp.g.currentGun(), loadingShown);
@@ -2145,7 +2168,7 @@ async function main() {
         elevators.update(dt);
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
         if ((elevT -= dt) <= 0) {
-          elevT = 0.2; const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
+          elevT = 0.2; const talkOn = !inCar && !!missions?.scenePartner; gp?.g.setStory({ talking: talkOn }); if (gp) { const o = missions?.active?.def.objectives[missions.active.idx]; gp.g.noTravel = companions.length > 0 || !!missions?.active?.busy || /^(follow|escort|chase|race|protect)$/.test(o?.type ?? ''); } elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
           if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); }
             if (storyAct !== narrativeState.act) gp.g.setStory({ act: storyAct = narrativeState.act }); } // no sleeping through a job
           const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;

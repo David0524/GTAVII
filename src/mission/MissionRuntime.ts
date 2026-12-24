@@ -475,7 +475,7 @@ export class MissionRuntime {
     return true;
   }
 
-  private where(ref?: string) {
+  where(ref?: string) {
     if (ref && this.relocated && ref === this.relocated.from) return { x: this.relocated.x, z: this.relocated.z, name: this.places.resolve(ref)?.name ?? ref };
     if (!ref) return null;
     const p = this.places.resolve(this.interiorsById.get(ref)?.address ?? ref);

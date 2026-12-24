@@ -159,7 +159,9 @@ export function createCastStage(d: CastStageDeps) {
     const c = stays ? { x: stays.x, y: stays.y, z: stays.z } : (beside && sidewalkNear(d, beside.x, beside.z)) ?? sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
     const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; };
     const had = s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
-    halfCircle(c, pl, s.actors.length).forEach((q, i) => {
+    // a step and a half from one to the next: the driver and Mr. Baek argued across two and a half metres
+    const n = s.actors.length, r = n < 2 ? 1.7 : Math.max(0.75, Math.min(2.2, 0.7 / Math.sin(Math.PI * 0.4 / (n - 1))));
+    halfCircle(c, pl, n, r).forEach((q, i) => {
       const a = s.actors[i]; if (a.at && (a.ch || a.at.car)) return; // here since the scene before
       const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
       let to = on(q.x, q.z); for (let r = 0.8; !free(to) && r <= 4; r += 0.4) for (let k = 0; k < 16 && !free(to); k++) to = on(c.x + Math.sin(k * Math.PI / 8) * r, c.z + Math.cos(k * Math.PI / 8) * r);
