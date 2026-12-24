@@ -200,7 +200,7 @@ export class AudioSystem {
     if (!this.customStations) {
       try { const r = await fetch(this.baseUrl + 'content/radio.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const defs = stationsFromNarrative(await r.json()); if (defs.length) this.radio.system.setStations(defs); } } catch { /* no content */ }
     }
-    this.vm.hrtfLatency = this.quality.hrtf > 0 ? await measureHrtfLatency(this.runtime.ctx.sampleRate) : 0; // (no HRTF on Low: don't load its database to measure it) this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2);
+    this.vm.hrtfLatency = this.quality.hrtf > 0 ? await measureHrtfLatency(this.runtime.ctx.sampleRate) : 0; this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2); // (no HRTF on Low: don't load its database to measure it)
     await this.bank.init();
     await Promise.all(RESIDENT_GROUPS.map((g) => this.bank.loadGroup(g)));
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
