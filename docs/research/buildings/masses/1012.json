@@ -1,0 +1,68 @@
+{
+ "note": "Block 1012: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/1012.json",
+ "buildings": [
+  {
+   "building": 920001,
+   "new": true,
+   "replaces": [
+    1310
+   ],
+   "lot": "1012/61",
+   "name": null,
+   "address": "636 Eighth Avenue, corner of W 41st",
+   "built": "not known",
+   "storeys": "3 (counted in the photo)",
+   "confidence": "C",
+   "outlineFrom": "corner lot; depth from the photo: assumed",
+   "heightFrom": "three tall stories: assumed",
+   "heightCertain": false,
+   "outlineCertain": false,
+   "parts": [
+    {
+     "id": "body",
+     "top": 14,
+     "ring": [
+      [
+       -866.4,
+       -1454.3
+      ],
+      [
+       -836,
+       -1454.3
+      ],
+      [
+       -836,
+       -1437
+      ],
+      [
+       -866.4,
+       -1437
+      ],
+      [
+       -866.4,
+       -1454.3
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "open": [
+  {
+   "address": "620-628 Eighth Avenue, corner of W 40th",
+   "building": [
+    1310
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "251-261 West 40th Street",
+   "building": [
+    1312,
+    1313
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

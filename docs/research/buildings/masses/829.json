@@ -1,0 +1,26 @@
+{
+ "note": "Block 829: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/829.json",
+ "buildings": [],
+ "open": [
+  {
+   "address": "800-802 Sixth Avenue",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "804-808 Sixth Avenue",
+   "building": [
+    3879
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "810-812 Sixth Avenue, corner of W 28th",
+   "building": [
+    3878
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

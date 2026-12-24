@@ -1,0 +1,167 @@
+{
+ "note": "Game buildings whose height does not fit the stories counted in the photo. \"top\" = stories x 3.5 m + 1 m unless a source is given.",
+ "buildings": [
+  {
+   "building": 3954,
+   "address": "566-568 Seventh Avenue",
+   "block": "1012",
+   "now": 18.7,
+   "storeys": "8 (counted in the photo; city record 9)",
+   "top": 29.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 4121,
+   "address": "341 West 25 Street",
+   "block": "749",
+   "now": 4.8,
+   "storeys": 4,
+   "top": 15.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 390,
+   "address": "333 West 38th Street",
+   "block": "762",
+   "now": 32.7,
+   "storeys": 5,
+   "top": 18.5,
+   "certainty": "assumed"
+  },
+  {
+   "building": 3822,
+   "address": "321 West 38th Street and neighbors",
+   "block": "762",
+   "now": 29.2,
+   "storeys": 4,
+   "top": 15.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 3809,
+   "address": "342-344 West 40th Street",
+   "block": "763",
+   "now": 4.7,
+   "storeys": 6,
+   "top": 22.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 3957,
+   "address": "149 West 28th Street",
+   "block": "804",
+   "now": 10.9,
+   "storeys": 4,
+   "top": 15.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 5123,
+   "address": "117 West 28th Street",
+   "block": "804",
+   "now": 7.0,
+   "storeys": 4,
+   "top": 15.0,
+   "certainty": "assumed"
+  },
+  {
+   "building": 3493,
+   "address": "214 West 39th Street",
+   "block": "788",
+   "now": 49.7,
+   "storeys": 13,
+   "top": 36.6,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 1200,
+   "address": "220 West 28th Street",
+   "block": "777",
+   "now": 46.6,
+   "storeys": 9,
+   "top": 34.7,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 1454,
+   "address": "410 Eighth Avenue",
+   "block": "780",
+   "now": 23.6,
+   "storeys": 4,
+   "top": 12.2,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 404,
+   "address": "345 West 44th Street",
+   "block": "1035",
+   "now": 21.5,
+   "storeys": 3,
+   "top": 11.6,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 309,
+   "address": "485 Seventh Avenue",
+   "block": "812",
+   "now": 54.0,
+   "storeys": 15,
+   "top": 45.7,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 2783,
+   "address": "259 West 22nd Street",
+   "block": "772",
+   "now": 21.3,
+   "storeys": 4,
+   "top": 14.3,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 3484,
+   "address": "236 West 24th Street",
+   "block": "773",
+   "now": 19.0,
+   "storeys": 4,
+   "top": 12.2,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 196,
+   "address": "655 Sixth Avenue",
+   "block": "796",
+   "now": 31.1,
+   "storeys": 5,
+   "top": 25.3,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 2977,
+   "address": "799 Sixth Avenue",
+   "block": "803",
+   "now": 19.5,
+   "storeys": 4,
+   "top": 13.7,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 2976,
+   "address": "801 Sixth Avenue",
+   "block": "803",
+   "now": 19.5,
+   "storeys": 4,
+   "top": 13.7,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  },
+  {
+   "building": 567,
+   "address": "156 West 29th Street",
+   "block": "804",
+   "now": 15.5,
+   "storeys": 3,
+   "top": 11.0,
+   "certainty": "owner's figure in an alteration filing (building research 1, GREW.md), good to about a story"
+  }
+ ]
+}

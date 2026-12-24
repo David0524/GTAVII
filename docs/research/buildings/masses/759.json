@@ -1,0 +1,204 @@
+{
+ "note": "Block 759: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/759.json",
+ "buildings": [
+  {
+   "building": 920010,
+   "new": true,
+   "replaces": [
+    2681
+   ],
+   "lot": "759/55",
+   "name": null,
+   "address": "320-328 West 36th Street",
+   "built": null,
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 7,
+     "ring": [
+      [
+       -972.2,
+       -1062.2
+      ],
+      [
+       -972.1,
+       -1060.5
+      ],
+      [
+       -972.1,
+       -1055.8
+      ],
+      [
+       -972.1,
+       -1051.3
+      ],
+      [
+       -972.1,
+       -1047.9
+      ],
+      [
+       -972,
+       -1037.1
+      ],
+      [
+       -972,
+       -1031.9
+      ],
+      [
+       -982.7,
+       -1031.9
+      ],
+      [
+       -988.5,
+       -1031.9
+      ],
+      [
+       -993.5,
+       -1031.9
+      ],
+      [
+       -997.4,
+       -1031.9
+      ],
+      [
+       -997.4,
+       -1034.1
+      ],
+      [
+       -997.4,
+       -1036.2
+      ],
+      [
+       -997.5,
+       -1062.1
+      ],
+      [
+       -994.6,
+       -1062.2
+      ],
+      [
+       -973.6,
+       -1062.2
+      ],
+      [
+       -972.2,
+       -1062.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 920011,
+   "new": true,
+   "replaces": [
+    315
+   ],
+   "lot": "759/61",
+   "name": "Christ Church Memorial Buildings",
+   "address": "334-344 West 36th Street",
+   "built": "1904-05 (Parish and Schroeder)",
+   "storeys": "4 (church tower; nave about 2 tall stories, parish house behind)",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 22.9,
+     "ring": [
+      [
+       -1048.1,
+       -1056.3
+      ],
+      [
+       -1048.1,
+       -1059.1
+      ],
+      [
+       -1048.1,
+       -1061.4
+      ],
+      [
+       -1042.4,
+       -1061.4
+      ],
+      [
+       -1042.4,
+       -1061.8
+      ],
+      [
+       -1013.5,
+       -1061.9
+      ],
+      [
+       -1013.4,
+       -1058.5
+      ],
+      [
+       -1013.3,
+       -1033.7
+      ],
+      [
+       -1024.1,
+       -1033.7
+      ],
+      [
+       -1045.1,
+       -1033.7
+      ],
+      [
+       -1045.2,
+       -1037.6
+      ],
+      [
+       -1045.2,
+       -1044.4
+      ],
+      [
+       -1046.4,
+       -1044.4
+      ],
+      [
+       -1046.4,
+       -1052.3
+      ],
+      [
+       -1048.1,
+       -1052.3
+      ],
+      [
+       -1048.1,
+       -1056.3
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "open": [
+  {
+   "address": "325 West 35th Street",
+   "building": [
+    3411
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "319 West 35th Street",
+   "building": [
+    3529
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

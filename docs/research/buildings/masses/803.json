@@ -1,0 +1,210 @@
+{
+ "note": "Block 803: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/803.json",
+ "buildings": [
+  {
+   "building": 920022,
+   "new": true,
+   "replaces": [
+    288,
+    3810
+   ],
+   "lot": "803/49",
+   "name": null,
+   "address": "114 West 28th Street",
+   "built": null,
+   "storeys": 4,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 15.0,
+     "ring": [
+      [
+       -393.7,
+       -419.8
+      ],
+      [
+       -393.6,
+       -401.6
+      ],
+      [
+       -393.6,
+       -400.5
+      ],
+      [
+       -393.6,
+       -400.2
+      ],
+      [
+       -393.6,
+       -400.2
+      ],
+      [
+       -393.5,
+       -392.8
+      ],
+      [
+       -399.8,
+       -392.8
+      ],
+      [
+       -399.8,
+       -400
+      ],
+      [
+       -399.8,
+       -400
+      ],
+      [
+       -399.9,
+       -419.8
+      ],
+      [
+       -393.7,
+       -419.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 920023,
+   "new": true,
+   "replaces": [],
+   "lot": "803/58",
+   "name": null,
+   "address": "132 West 28th Street",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 17.7,
+     "ring": [
+      [
+       -459.2,
+       -421.6
+      ],
+      [
+       -459.2,
+       -414.7
+      ],
+      [
+       -460.3,
+       -414.2
+      ],
+      [
+       -460.3,
+       -411.4
+      ],
+      [
+       -459.2,
+       -410.6
+      ],
+      [
+       -459.2,
+       -407.8
+      ],
+      [
+       -460.9,
+       -407.8
+      ],
+      [
+       -460.8,
+       -402
+      ],
+      [
+       -459.2,
+       -402
+      ],
+      [
+       -459.1,
+       -396
+      ],
+      [
+       -466.9,
+       -395.9
+      ],
+      [
+       -466.9,
+       -402.1
+      ],
+      [
+       -465.1,
+       -402.1
+      ],
+      [
+       -465.2,
+       -407.8
+      ],
+      [
+       -466.9,
+       -407.8
+      ],
+      [
+       -466.9,
+       -410.4
+      ],
+      [
+       -466,
+       -411.5
+      ],
+      [
+       -466,
+       -414.3
+      ],
+      [
+       -466.9,
+       -415.3
+      ],
+      [
+       -467,
+       -421.3
+      ],
+      [
+       -467,
+       -421.6
+      ],
+      [
+       -463,
+       -421.6
+      ],
+      [
+       -459.2,
+       -421.6
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "open": [
+  {
+   "address": "112 West 28th Street",
+   "building": [
+    3810
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "134 West 28th Street",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 4031,
+   "address": "140-144 West 28th Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}

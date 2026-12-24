@@ -1,0 +1,64 @@
+{
+ "note": "Block 758: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/758.json",
+ "buildings": [
+  {
+   "building": 920009,
+   "new": true,
+   "replaces": [
+    906
+   ],
+   "lot": "758/14",
+   "name": "West Side Jewish Center",
+   "address": "347-349 West 34th Street",
+   "built": "1924 (city tax record)",
+   "storeys": "about 4, tall",
+   "confidence": "B",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 20.5,
+     "ring": [
+      [
+       -1056.8,
+       -950.4
+      ],
+      [
+       -1056.7,
+       -923.3
+      ],
+      [
+       -1068.7,
+       -923.3
+      ],
+      [
+       -1068.7,
+       -935.5
+      ],
+      [
+       -1068.7,
+       -936.9
+      ],
+      [
+       -1068.8,
+       -950.3
+      ],
+      [
+       -1066.1,
+       -950.3
+      ],
+      [
+       -1056.8,
+       -950.4
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "open": []
+}

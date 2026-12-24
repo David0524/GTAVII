@@ -1,0 +1,76 @@
+{
+ "note": "Block 812: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/812.json",
+ "buildings": [
+  {
+   "building": 920025,
+   "new": true,
+   "replaces": [
+    2231
+   ],
+   "lot": "812/62",
+   "name": "Church of the Holy Innocents",
+   "address": "126-128 West 37th Street",
+   "built": "1869-70, Patrick C. Keely (Wikipedia; city record says 1920, wrong)",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.0,
+     "ring": [
+      [
+       -473.4,
+       -1140.1
+      ],
+      [
+       -473.3,
+       -1128.1
+      ],
+      [
+       -473.3,
+       -1126.9
+      ],
+      [
+       -473.2,
+       -1109.2
+      ],
+      [
+       -477.3,
+       -1109.2
+      ],
+      [
+       -490.9,
+       -1109.1
+      ],
+      [
+       -494.5,
+       -1109.1
+      ],
+      [
+       -494.5,
+       -1115.7
+      ],
+      [
+       -494.7,
+       -1140.1
+      ],
+      [
+       -489.1,
+       -1140.1
+      ],
+      [
+       -473.4,
+       -1140.1
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "open": []
+}

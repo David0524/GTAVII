@@ -1,0 +1,307 @@
+{
+ "note": "Block 784: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/784.json",
+ "buildings": [
+  {
+   "building": 920017,
+   "new": true,
+   "replaces": [
+    4127
+   ],
+   "lot": "784/7",
+   "name": null,
+   "address": "265 West 34th Street",
+   "built": "not known",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.0,
+     "ring": [
+      [
+       -834.7,
+       -954.5
+      ],
+      [
+       -834.7,
+       -953.5
+      ],
+      [
+       -834.7,
+       -947.2
+      ],
+      [
+       -833.7,
+       -947.2
+      ],
+      [
+       -833.6,
+       -923.5
+      ],
+      [
+       -840.1,
+       -923.5
+      ],
+      [
+       -840.2,
+       -947.4
+      ],
+      [
+       -840.7,
+       -947.4
+      ],
+      [
+       -840.7,
+       -954.5
+      ],
+      [
+       -834.7,
+       -954.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 920018,
+   "new": true,
+   "replaces": [
+    2626
+   ],
+   "lot": "784/8",
+   "name": null,
+   "address": "261-263 West 34th Street",
+   "built": "not known",
+   "storeys": 2,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 8.0,
+     "ring": [
+      [
+       -821.6,
+       -953.5
+      ],
+      [
+       -820.2,
+       -953.5
+      ],
+      [
+       -820.2,
+       -940.3
+      ],
+      [
+       -820.1,
+       -923.5
+      ],
+      [
+       -824.2,
+       -923.5
+      ],
+      [
+       -833.6,
+       -923.5
+      ],
+      [
+       -833.7,
+       -947.2
+      ],
+      [
+       -834.7,
+       -947.2
+      ],
+      [
+       -834.7,
+       -953.5
+      ],
+      [
+       -821.6,
+       -953.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 920019,
+   "new": true,
+   "replaces": [
+    4126
+   ],
+   "lot": "784/12",
+   "name": null,
+   "address": "255-257 West 34th Street",
+   "built": "not known",
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 19.5,
+     "ring": [
+      [
+       -799.3,
+       -953.5
+      ],
+      [
+       -799.3,
+       -950.8
+      ],
+      [
+       -799.2,
+       -933.2
+      ],
+      [
+       -799.2,
+       -923.5
+      ],
+      [
+       -802.4,
+       -923.5
+      ],
+      [
+       -805.6,
+       -923.5
+      ],
+      [
+       -805.7,
+       -953.5
+      ],
+      [
+       -799.3,
+       -953.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 920020,
+   "new": true,
+   "replaces": [
+    4129
+   ],
+   "lot": "784/17",
+   "name": null,
+   "address": "245-247 West 34th Street",
+   "built": "not known",
+   "storeys": 3,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 11.5,
+     "ring": [
+      [
+       -770.6,
+       -953.5
+      ],
+      [
+       -764,
+       -953.5
+      ],
+      [
+       -763.9,
+       -936.9
+      ],
+      [
+       -763.9,
+       -923.6
+      ],
+      [
+       -770.9,
+       -923.6
+      ],
+      [
+       -771,
+       -953.5
+      ],
+      [
+       -770.6,
+       -953.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "building": 920021,
+   "new": true,
+   "replaces": [
+    2899
+   ],
+   "lot": "784/50",
+   "name": null,
+   "address": "210 West 35th Street",
+   "built": "1920 (city tax record, not checked)",
+   "storeys": "5 or 6",
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "stories x 3.5 m + 1 m: assumed",
+   "heightCertain": false,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 18.5,
+     "ring": [
+      [
+       -644,
+       -983.3
+      ],
+      [
+       -643.9,
+       -953.4
+      ],
+      [
+       -650.3,
+       -953.4
+      ],
+      [
+       -650.4,
+       -983.3
+      ],
+      [
+       -644,
+       -983.3
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "open": [
+  {
+   "address": "480-484 Eighth Avenue, corner of W 34th",
+   "building": [
+    4128
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "address": "490-492 Eighth Avenue",
+   "building": [
+    61
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

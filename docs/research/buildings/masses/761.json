@@ -1,0 +1,92 @@
+{
+ "note": "Block 761: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/761.json",
+ "buildings": [
+  {
+   "building": 920014,
+   "new": true,
+   "replaces": [
+    3921
+   ],
+   "lot": "761/10",
+   "name": null,
+   "address": "345 West 37th Street",
+   "built": null,
+   "storeys": 6,
+   "confidence": "C",
+   "outlineFrom": "city footprint record",
+   "heightFrom": "city footprint record",
+   "heightCertain": true,
+   "outlineCertain": true,
+   "parts": [
+    {
+     "id": "body",
+     "top": 19.8,
+     "ring": [
+      [
+       -1048.8,
+       -1189
+      ],
+      [
+       -1048.7,
+       -1159.1
+      ],
+      [
+       -1058.8,
+       -1159.1
+      ],
+      [
+       -1059.5,
+       -1159.1
+      ],
+      [
+       -1070,
+       -1159.1
+      ],
+      [
+       -1071.1,
+       -1159.1
+      ],
+      [
+       -1071.1,
+       -1164.8
+      ],
+      [
+       -1071.2,
+       -1177.6
+      ],
+      [
+       -1071.2,
+       -1180.8
+      ],
+      [
+       -1071.2,
+       -1189
+      ],
+      [
+       -1048.8,
+       -1189
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "open": [
+  {
+   "building": 3921,
+   "address": "331-339 West 37th Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 3922,
+   "address": "331-339 West 37th Street",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "address": "310-328 West 38th Street",
+   "building": null,
+   "why": "no single outline in the city records for this house; place it by its house number"
+  }
+ ]
+}

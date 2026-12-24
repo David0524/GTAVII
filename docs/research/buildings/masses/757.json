@@ -1,0 +1,34 @@
+{
+ "note": "Block 757: what stood there in 1974 instead. Meters above the sidewalk, rings in world x, z. \"replaces\" lists game buildings on the same ground. New ids start at 920001 (building research 1 uses 900001 on). \"open\" lists cases that need a person or another source.",
+ "source": "docs/research/buildings/757.json",
+ "buildings": [],
+ "open": [
+  {
+   "address": "325-329 West 33rd Street",
+   "building": [
+    429
+   ],
+   "why": "no single outline in the city records for this house; place it by its house number"
+  },
+  {
+   "building": 2003,
+   "address": "315-319 West 33rd Street, through to W 34th",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 2004,
+   "address": "315-319 West 33rd Street, through to W 34th",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 2005,
+   "address": "315-319 West 33rd Street, through to W 34th",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  },
+  {
+   "building": 2006,
+   "address": "315-319 West 33rd Street, through to W 34th",
+   "why": "open car park in a 1980s photo; not proven for summer 1974: do last, or leave"
+  }
+ ]
+}
