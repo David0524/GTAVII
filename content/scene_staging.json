@@ -2006,7 +2006,7 @@
         },
         {
           "who": "char.jimmy_brannock",
-          "spot": "on the landing of the street stairs",
+          "slot": "street_stair_landing",
           "pose": "stand",
           "faces": "player"
         }
