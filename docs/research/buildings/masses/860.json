@@ -50,9 +50,11 @@
    ]
   },
   {
-   "building": 900045,
-   "new": true,
-   "replaces": [],
+   "building": 3934,
+   "new": false,
+   "replaces": [
+    3934
+   ],
    "lot": "860/12",
    "name": null,
    "address": "15-19 East 30th Street",
@@ -101,7 +103,9 @@
   {
    "building": 900046,
    "new": true,
-   "replaces": [],
+   "replaces": [
+    3934
+   ],
    "lot": "860/12",
    "name": null,
    "address": "15-19 East 30th Street",
@@ -168,8 +172,8 @@
    ]
   },
   {
-   "building": 3934,
-   "new": false,
+   "building": 900050,
+   "new": true,
    "replaces": [
     3934
    ],

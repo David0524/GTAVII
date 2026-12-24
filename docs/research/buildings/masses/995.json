@@ -731,7 +731,8 @@
    "building": 1169,
    "new": false,
    "replaces": [
-    1169
+    1169,
+    1170
    ],
    "lot": "995/29",
    "name": null,
@@ -771,10 +772,11 @@
    ]
   },
   {
-   "building": 900018,
-   "new": true,
+   "building": 1170,
+   "new": false,
    "replaces": [
-    1169
+    1169,
+    1170
    ],
    "lot": "995/29",
    "name": null,
@@ -913,7 +915,8 @@
    "building": 900021,
    "new": true,
    "replaces": [
-    1169
+    1169,
+    1170
    ],
    "lot": "995/35",
    "name": null,
@@ -1159,8 +1162,8 @@
    ]
   },
   {
-   "building": 1170,
-   "new": false,
+   "building": 900051,
+   "new": true,
    "replaces": [
     1170
    ],

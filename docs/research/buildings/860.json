@@ -189,12 +189,16 @@
  },
  {
   "lot": "1-00860-0012",
-  "lotToday": null,
+  "lotToday": [
+   7505
+  ],
   "bin": [
    "1080784",
    "1080782"
   ],
-  "gameId": [],
+  "gameId": [
+   3934
+  ],
   "address": "15-19 East 30th Street",
   "name": null,
   "built": 1915,

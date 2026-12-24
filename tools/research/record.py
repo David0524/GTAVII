@@ -2,7 +2,7 @@
   python3 tools/research/record.py <block> <seen.json>      python3 tools/research/record.py --status
 seen.json: {"intro": "...", "checkedBy": "...", "seen": {"<lot>": {address, name, built, storeys, use, front, sides, shops1974, changes, confidence,
 verdict, why, open, photos1980s (false if none), extraPhotos, bins (only these records), heightM, drop,
-noRecord (the city's records do not list it), gameIds, outline + outlineFrom (with noRecord)}}}. Anything not seen stays out or goes in "open"."""
+noRecord (the city's records do not list it), gameIds, outline + outlineFrom (with noRecord), noMass (reason why the record's outline or height must not be built)}}}. Anything not seen stays out or goes in "open"."""
 import glob, json, os, subprocess, sys
 ROOT = os.path.join(os.path.dirname(__file__), '../..'); OUT = os.path.join(ROOT, 'docs/research/buildings')
 VERDICTS = ['ok', 'mass ok, front not compared', 'wrong front', 'wrong building', 'missing', 'should not exist']
@@ -22,7 +22,7 @@ def masses(block, recs, S):
     M = OUT + '/masses'; os.makedirs(M, exist_ok=True); led = json.load(open(M + '/ids.json')) if os.path.exists(M + '/ids.json') else {}
     used = set(); bl = []; n = {}
     for r in recs:
-        if r['verdict'] not in ('wrong building', 'missing') or not isinstance(r['footprint'], list): continue
+        if r['verdict'] not in ('wrong building', 'missing') or not isinstance(r['footprint'], list) or r.get('noMass'): continue
         for f in r['footprint']:
             k = f"{r['lot']}/{f.get('bin') or r['address']}"; g = next((i for i in r['gameId'] if i not in used), None)
             if g: used.add(g); new = False
@@ -43,7 +43,7 @@ for lot, s in S['seen'].items():
     bs = [b for b in D['buildings'] if b['lot'] == lot and b['stood1974'] != 'no' and (not s.get('bins') or b['bin'] in s['bins'])]
     assert bs or s.get('noRecord'), f'lot {lot}: no building in the records; set noRecord if a photograph alone shows it'
     assert s['confidence'] in 'ABCDE' and s['verdict'] in VERDICTS, lot
-    P = lots.get(lot, {}); ids = s.get('gameIds') or [g['id'] for b in bs for g in b['game'] if g['coversPct'] > 15]; ids = list(dict.fromkeys(ids))
+    P = lots.get(lot, {}); ids = s.get('gameIds') or [g['id'] for b in bs for g in b['game'] if g['coversPct'] > (2 if g['standIn'] else 15)]; ids = list(dict.fromkeys(ids))
     standin = [g for b in bs for g in b['game'] if g['coversPct'] > 15 and g['standIn']]
     r = {'lot': f'1-{block:05d}-{lot:04d}', 'lotToday': None if any(not b['demolished'] for b in bs) else sorted({x['lot'] for x in D['buildings'] if x['stood1974'] == 'no' and set(ids) & {g['id'] for g in x['game']}}) or None,
          'bin': [b['bin'] for b in bs], 'gameId': ids, 'address': s.get('address') or P.get('address'), 'name': s.get('name'),
@@ -52,7 +52,7 @@ for lot, s in S['seen'].items():
          'footprint': [{'bin': b['bin'], 'areaM2': b['areaM2'], 'outline': b['outline']} for b in bs] if bs and s['verdict'] in ('wrong building', 'missing') else ({'areaM2': None, 'outline': s['outline'], 'from': s['outlineFrom']} if s.get('outline') else 'not known' if not bs else 'as in the game'),
          'use': s.get('use'), 'front': s.get('front'), 'sides': s.get('sides'), 'shops1974': s.get('shops1974', []), 'changes': s.get('changes'),
          'photos': ([{'link': f'https://80snyc.bdon.org/photos/1/{block:05d}/{lot:04d}.jpg', 'archive': 'NYC Municipal Archives, 1980s tax photographs, via 80s.nyc', 'callNumber': f'Manhattan block {block} lot {lot}', 'date': 'c. 1982-1987', 'shows': s.get('shows', 'street front, color'), 'rights': 'City of New York; reference only'}] if s.get('photos1980s', True) else []) + s.get('extraPhotos', []),
-         'confidence': s['confidence'], 'openQuestions': s.get('open', []), 'verdict': s['verdict'], 'why': s.get('why')}
+         'confidence': s['confidence'], 'openQuestions': s.get('open', []), 'verdict': s['verdict'], 'why': s.get('why'), **({'noMass': s['noMass']} if s.get('noMass') else {})}
     if isinstance(r['footprint'], dict): r['footprint'] = [r['footprint']]
     recs.append(r); r['_g'] = standin
 recs.sort(key=lambda r: r['lot'])

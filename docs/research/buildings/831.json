@@ -1172,7 +1172,8 @@
   "gameId": [
    367,
    365,
-   366
+   366,
+   364
   ],
   "address": "1205-1227 Broadway, SW corner of W 30th St",
   "name": null,
@@ -1358,7 +1359,8 @@
    "1980s shop signs, not readable."
   ],
   "verdict": "wrong building",
-  "why": "The game has invented buildings here (4 to 14 storeys). The records give one footprint for the whole Broadway end; on the corner stood a 4-storey brick building with shops (demolition filing 42 ft)."
+  "why": "The game has invented buildings here (4 to 14 storeys). The records give one footprint for the whole Broadway end; on the corner stood a 4-storey brick building with shops (demolition filing 42 ft).",
+  "noMass": "one record of 37.8 m for several buildings of 3 to 9 storeys"
  },
  {
   "lot": "1-00831-0078",

@@ -6,7 +6,9 @@
    "building": 4042,
    "new": false,
    "replaces": [
-    4042
+    4042,
+    4043,
+    4041
    ],
    "lot": "830/17",
    "name": null,
@@ -57,7 +59,8 @@
    "building": 4044,
    "new": false,
    "replaces": [
-    4044
+    4044,
+    4045
    ],
    "lot": "830/24",
    "name": null,
