@@ -100,6 +100,10 @@ export class Kit {
       const q: V3[] = flip ? [a[k], b[k], b[k + 1], a[k + 1]] : [a[k], a[k + 1], b[k + 1], b[k]];
       const e1: V3 = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], e2: V3 = [q[3][0] - q[0][0], q[3][1] - q[0][1], q[3][2] - q[0][2]];
       let n: V3 = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+      if (Math.hypot(...n) < 1e-9) { // the quad's first corner is pinched (an arc meeting its springing line): take the normal at the far side
+        const f1: V3 = [q[2][0] - q[1][0], q[2][1] - q[1][1], q[2][2] - q[1][2]], f2: V3 = [q[3][0] - q[1][0], q[3][1] - q[1][1], q[3][2] - q[1][2]];
+        n = [f1[1] * f2[2] - f1[2] * f2[1], f1[2] * f2[0] - f1[0] * f2[2], f1[0] * f2[1] - f1[1] * f2[0]];
+      }
       const l = Math.hypot(...n); if (l < 1e-9) continue; n = [n[0] / l, n[1] / l, n[2] / l];
       this.poly(m, q, n);
     }

@@ -311,6 +311,7 @@ export class World {
     const lod0 = new THREE.Group();
     const b = new THREE.Mesh(toGeometry(m.buildings), this.buildingMat); b.name = 'buildings';
     const g = new THREE.Mesh(toGeometry(m.ground), this.groundMat); g.name = 'ground';
+    b.userData.linkPriority = g.userData.linkPriority = 0.5; // the city before anything standing in it (asyncLinks)
     b.castShadow = b.receiveShadow = true; g.receiveShadow = true;
     const pr = new THREE.Mesh(toGeometry(m.props), this.propMat); pr.name = 'props'; pr.castShadow = true; pr.receiveShadow = true;
     const detail = m.detail.map((d) => { const dm = new THREE.Mesh(toGeometry(d), this.propMat); dm.name = 'detail'; dm.castShadow = true; dm.receiveShadow = true; return dm; });

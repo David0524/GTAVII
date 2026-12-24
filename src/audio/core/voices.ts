@@ -10,6 +10,7 @@ import { CURVES, MIX_GAIN, SPEED_OF_SOUND, airCutoff, distanceGain, type AudioQu
 import type { Mixer } from './mixer';
 import type { AcousticGeometry } from '../acoustics/geometry';
 import { hyp, hyp3 } from './hyp';
+import { AUDIO_PERF, kRate } from './perf';
 
 type Bus = Exclude<BusId, 'master'>;
 
@@ -19,6 +20,8 @@ export interface SourceGraph {
   stop(when: number): void;
   dispose(): void;
   setPitch?(p: number): void;
+  /** Rendering nothing right now (a grating with no train): the voice's chain leaves the graph until it clears. */
+  readonly idle?: boolean;
 }
 
 export interface VoiceOptions {
@@ -60,7 +63,7 @@ export class Voice {
   src: SourceGraph | null = null;
   t0: number; gain: number; stopped = false; keyOnly = false; stopAt = Infinity; audibility = 0; score = 0;
   dist = 0; occGain = 1; occLp = 20000; occCheckedAt = -1; app: Vec3 = [0, 0, 0]; pathLen = 0; pitch = 1;
-  chain: { lp?: BiquadFilterNode; g: GainNode; pan?: PannerNode; send: GainNode; lg: number; ls: number; llp: number; px: number; py: number; pz: number } | null = null;
+  chain: { lp?: BiquadFilterNode; g: GainNode; pan?: PannerNode; send: GainNode; lg: number; ls: number; llp: number; px: number; py: number; pz: number; /** what joins the voice to the mixer, unhooked while the source is idle */ out: AudioNode; to: AudioNode; sendTo: AudioNode; linked: boolean } | null = null;
   constructor(readonly o: VoiceOptions, now: number) { this.t0 = now + Math.max(0, o.delay ?? 0); this.gain = o.gain ?? 1; }
   get positional() { return !!this.o.at; }
   pos(): Vec3 | null { const a = this.o.at; return !a ? null : typeof a === 'function' ? a() : a; }
@@ -240,7 +243,7 @@ export class VoiceManager {
     const keyOnly = !!this.mute && this.mute.test(v.o.name) && (v.o.bus === 'dialogue' || !!v.o.unkeyed); v.keyOnly = keyOnly;
     const busIn = keyOnly ? this.mixer.keyOnly : v.o.unkeyed ? this.mixer.dialogueUnkeyed : v.o.room ? this.mixer.roomIn : street ? this.mixer.streetIn : this.mixer.busIn[v.o.bus];
     if (v.positional) {
-      lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6; lp.frequency.value = 20000;
+      lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6; lp.frequency.value = 20000; kRate(lp);
       pan = ctx.createPanner(); pan.panningModel = hrtf ? 'HRTF' : 'equalpower'; pan.distanceModel = 'linear'; pan.refDistance = 1; pan.maxDistance = 1e5; pan.rolloffFactor = 0;
       const a = v.app; pan.positionX.value = a[0]; pan.positionY.value = a[1]; pan.positionZ.value = a[2];
       src.output.connect(lp).connect(g).connect(pan).connect(busIn);
@@ -249,8 +252,8 @@ export class VoiceManager {
       src.output.connect(g).connect(busIn);
       src.output.connect(send);
     }
-    send.connect(street ? this.mixer.streetSendIn : this.mixer.sendIn[v.o.bus]);
-    v.src = src; v.chain = { lp, g, pan, send, lg: -1, ls: -1, llp: -1, px: NaN, py: NaN, pz: NaN };
+    const sendTo = street ? this.mixer.streetSendIn : this.mixer.sendIn[v.o.bus]; send.connect(sendTo);
+    v.src = src; v.chain = { out: pan ?? g, to: busIn, sendTo, linked: true, lp, g, pan, send, lg: -1, ls: -1, llp: -1, px: NaN, py: NaN, pz: NaN };
     // A delayed voice panned with HRTF starts early by the panner's latency so it lines up with equal-power voices.
     const t0 = hrtf && v.t0 > now ? Math.max(now, v.t0 - this.hrtfLatency) : v.t0; // never skip an attack that's already due
     const offset = Math.max(0, now - t0);
@@ -276,6 +279,8 @@ export class VoiceManager {
 
   private applyParams(v: Voice, dt: number) {
     const c = v.chain!; const now = this.ctx.currentTime;
+    const link = !(AUDIO_PERF.cull && v.src!.idle);
+    if (link !== c.linked) { c.linked = link; if (link) { c.out.connect(c.to); c.send.connect(c.sendTo); } else { c.out.disconnect(c.to); c.send.disconnect(c.sendTo); } }
     let gain = this.mute && this.mute.test(v.o.name) && !v.keyOnly ? 0 : v.gain * MIX_GAIN[v.o.category], wet = CURVES[v.o.category].wet * (v.o.wet ?? 1);
     if (v.positional) {
       const d = Math.max(v.pathLen, v.dist);
