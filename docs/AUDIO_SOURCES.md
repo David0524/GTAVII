@@ -1,12 +1,19 @@
 # AUDIO_SOURCES: provenance of every sound
 
-**Rule (from the brief):** no real recorded music, no commercial sample libraries, no ripped game or
-film audio, no imitation of real voices, stations, jingles or advertisers. Only our own synthesis,
-our own procedural content, or CC0/public-domain recordings, each with a row here.
+**Rule (from the brief):** no real recorded music, no commercial sample libraries, no ripped game or film audio, no
+imitation of real voices, stations, jingles or advertisers. Only our own synthesis, our own procedural content, or
+CC0/public-domain recordings, each with a row here.
 
-**Status (2026-11-26): every sound in the game is synthesised by code in this repository, and the
-speech is rendered offline with eSpeak NG.** No third-party recording, sample, impulse response or
-voice model is used anywhere. There is nothing to attribute and no licence other than the project's own.
+**Status (2026-12-24).** Three kinds of sound ship:
+- **Synthesis:** most sounds are made by code in this repository.
+- **Recordings:** birds, dogs, engines, horns' reference pitches, rain, room air and the distant traffic wash use
+  third-party recordings, all CC0 (Freesound and others), listed below and in `docs/licenses/ASSETS.md`. CC0 asks for no
+  credit; the credits thank Freesound anyway.
+- **Speech:** rendered before release from our own script, in two sets: eSpeak NG (the default; a formant synthesiser, no
+  recorded person inside) and Kokoro-82M v1.0 (Apache License 2.0; stock voices, no real person imitated). The set the user
+  doesn't choose comes out of the download and out of the credits.
+
+Recordings studied but not shipped are in `docs/refs/audio.md`.
 
 ## Audio files in the repository
 

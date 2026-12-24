@@ -187,6 +187,24 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     const lp = new OnePole(900, sr), b = new Brown(r); for (let i = 0; i < o.length; i++) o[i] += lp.lp(b.next()) * 0.25 * Math.sin(Math.PI * i / o.length);
     return fadeOut(normalize(o, 0.7), sr);
   } },
+  /** Small casters on a sidewalk: grit under hard rubber, the frame humming, one wheel that flutters. */
+  'trade.roll': { dur: 4, bake: (s, sr) => {
+    const r = new Rng(s), o = len(4, sr), b = new Brown(r), bp = new Biquad().set('bp', 420, 0.7, sr), hi = new Biquad().set('bp', 2100, 0.8, sr); let g = 0, tick = 0;
+    for (let i = 0; i < o.length; i++) { if (--tick <= 0) { tick = Math.round(sr * r.range(0.004, 0.03)); g = r.range(0.3, 1); } g *= 0.9994; const n = r.bi(); o[i] = bp.run(b.next() * 2 + n * 0.25) * 1.6 + hi.run(n * g) * 0.35 * (1 + 0.6 * Math.sin(2 * Math.PI * 7.3 * i / sr)); }
+    return normalize(o, 0.6); } },
+  /** A clothes rack over a joint: a caster's knock, the pipe frame, wire hangers shivering along the rail. */
+  'trade.rack': { variants: 5, dur: 0.6, bake: (s, sr) => { const r = new Rng(s), o = len(0.6, sr); modal(o, sr, r, 0, [[r.range(240, 340), 0.03, 0.6], [r.range(900, 1300), 0.02, 0.35]], 0.002); for (let k = 0, t = 0.015; k < 9; k++) { t += r.range(0.008, 0.045); modal(o, sr, r, t, [[r.range(2600, 4200), 0.03, 0.09 * (1 - k / 11)], [r.range(5200, 7400), 0.02, 0.05 * (1 - k / 11)]], 0.0004); } return fadeOut(normalize(o, 0.6), sr); } },
+  /** A hand truck over a joint: the wheel drops, the steel plate and the load answer. */
+  'trade.truck': { variants: 5, dur: 0.45, bake: (s, sr) => { const r = new Rng(s), o = len(0.45, sr); modal(o, sr, r, 0, [[r.range(95, 130), 0.06, 0.9], [r.range(320, 430), 0.035, 0.5], [r.range(1500, 1900), 0.02, 0.15]], 0.003); modal(o, sr, r, r.range(0.03, 0.06), [[r.range(500, 700), 0.03, 0.25], [r.range(2100, 2700), 0.015, 0.1]], 0.001); return fadeOut(normalize(o, 0.65), sr); } },
+  /** Under a lit marquee: transformers at twice the mains, and the flasher drum whose contacts make the bulbs chase, about five steps a second. */
+  'trade.marquee': { dur: 5, bake: (s, sr) => marqueeHum(s, sr, true) },
+  'trade.neon': { dur: 5, bake: (s, sr) => marqueeHum(s, sr, false) },
+  /** A galvanized pail set down on concrete, half full: the bail drops after it. */
+  'trade.pail': { variants: 4, dur: 0.8, bake: (s, sr) => { const r = new Rng(s), o = len(0.8, sr), f = r.range(380, 520); modal(o, sr, r, 0, [[f, 0.09, 0.7], [f * 2.3, 0.06, 0.4], [f * 3.9, 0.04, 0.2]], 0.002); const t = r.range(0.1, 0.25); modal(o, sr, r, t, [[r.range(1700, 2300), 0.05, 0.25], [r.range(3300, 4100), 0.03, 0.12]], 0.0006); modal(o, sr, r, t + 0.07, [[r.range(1700, 2300), 0.04, 0.12]], 0.0005); return fadeOut(normalize(o, 0.6), sr); } },
+  /** Water tipped from one pail into another: bubbles, falling in pitch as it fills. */
+  'trade.pour': { variants: 3, dur: 1.8, bake: (s, sr) => { const r = new Rng(s), o = len(1.8, sr), bp = new Biquad().set('bp', 1800, 0.7, sr); for (let i = 0; i < o.length; i++) { const t = i / sr / 1.8; o[i] = bp.run(r.bi()) * 0.12 * Math.sin(Math.PI * Math.min(1, t * 1.1)); } let t = 0.05; while (t < 1.5) { modal(o, sr, r, t, [[r.range(500, 900) * (1 + 0.7 * t), 0.012, r.range(0.1, 0.4)]], 0.0004); t += r.range(0.006, 0.03); } return fadeOut(normalize(o, 0.5), sr); } },
+  /** Shears through a bunch of stems. */
+  'trade.snip': { variants: 4, dur: 0.3, bake: (s, sr) => { const r = new Rng(s), o = len(0.3, sr), hp = new Biquad().set('bp', 3400, 1, sr); for (let i = 0; i < 0.06 * sr; i++) o[i] = hp.run(r.bi()) * (r.next() < 0.08 ? 1 : 0.25) * (i / (0.06 * sr)); modal(o, sr, r, 0.06, [[r.range(3000, 3800), 0.02, 0.5], [r.range(5400, 6600), 0.015, 0.3]], 0.0005); return fadeOut(normalize(o, 0.5), sr); } },
   /** Loading dock: steel dock plate or roll-up door slammed down. */
   'dock.bang': { dur: 2.0, bake: (s, sr) => {
     const r = new Rng(s), o = len(2.0, sr);
@@ -758,6 +776,12 @@ function body(o: Float32Array, sr: number, r: Rng, at: number, amp: number) {
   modal(o, sr, r, at, [[r.range(70, 110), 0.06, 0.5 * amp], [r.range(180, 240), 0.03, 0.25 * amp]], 0.004);
 }
 
+function marqueeHum(s: number, sr: number, chase: boolean): Float32Array {
+  const r = new Rng(s), o = len(5, sr), bp = new Biquad().set('bp', 3600, 0.8, sr), A = [1, 0.55, 0.42, 0.2, 0.16, 0.1, 0.07, 0.05], ph = A.map(() => r.next() * 6.283); // 120 Hz x 600 cycles: the loop closes
+  for (let i = 0; i < o.length; i++) { const t = i / sr; let v = 0; for (let k = 0; k < A.length; k++) v += A[k] * Math.sin(2 * Math.PI * 120 * (k + 1) * t + ph[k]); const c = Math.sin(2 * Math.PI * 60 * t) ** 8; o[i] = v * 0.22 + bp.run(r.bi()) * c * 0.16; }
+  if (chase) for (let k = 0; k < 25; k++) { const t = 0.02 + k * 0.196 + r.range(-0.004, 0.004), a = [0.5, 0.36, 0.42, 0.3][k % 4]; modal(o, sr, r, t, [[1500 + 160 * (k % 4), 0.007, a], [3900, 0.004, a * 0.6], [310, 0.012, a * 0.5]], 0.0005); }
+  return normalize(o, 0.5);
+}
 function thunder(s: number, sr: number, dur: number, near: boolean): Float32Array {
   const r = new Rng(s), o = len(dur, sr), b = new Brown(r), p = new Pink(r);
   const lp = new OnePole(near ? 900 : 300, sr), lp2 = new OnePole(near ? 2500 : 600, sr), hp = new OnePole(25, sr);
