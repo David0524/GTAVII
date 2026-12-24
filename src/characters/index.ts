@@ -153,6 +153,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     const ktx2 = await ktx2P;
     // head maps by KTX2 quality tier where shipped (tools/characters/head-ktx2.ts), so they stay compressed on the GPU (?notiers: the WebP masters, A/B)
     const tiered = ktx2 && opts.renderer && !(typeof location !== 'undefined' && location.search.includes('notiers')) ? (b: string) => loadTexture(opts.renderer!, b, { quality: opts.quality }) : null;
+    if (opts.eagerHeads) HeadLibrary.CAP = Infinity; // (test pages load the whole cast's heads at once: at the game's cap the first ones were evicted before they were built)
     const heads = await new HeadLibrary(base + 'rb/', ktx2, tiered).init();
     // an evicted head leaves the cast map too (the next ensureCastHeads loads it again): it kept every member's head met
     heads.onEvict = (a) => { for (const [id, e] of castHeads) if (e?.asset === a) { castHeads.delete(id); castLoads.delete(id); } };
