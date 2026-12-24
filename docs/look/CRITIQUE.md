@@ -89,10 +89,10 @@ largely gone, and so is the bright wedge across the sky (fault 14). Left is the 
 
 ![golden hour before and after](trial_golden_before_after.jpg)
 
-**Still open: there is too little gold.** Sunlit concrete at 19:15 measures 1.27 red to blue on screen, shade 0.97. The baked light
-delivers 1.9 and 0.7. Calculated, the HDR look's tone curve (AgX) takes such a sunlit wall from 1.42 to 1.26, which accounts for
-the sun side. In shade the curve alone would give 0.85, so something warm still lies over it, probably the evening haze (not
-tested). A tone curve that keeps color (Khronos Neutral, already in the code as `hdr-neutral`) is being tried.
+**Still open: there is too little gold.** Sunlit concrete at 19:15 measures 1.27 red to blue on screen, shade 0.97. I first blamed the
+HDR look's tone curve. **That was wrong:** a curve that passes the light through faithfully gives the same, 1.25 and 0.98. An
+unmodified Khronos Neutral gave 1.38, but only because it subtracts from dark tones, which boosts color. So the gold is missing
+before the tone curve, in the light, the haze or the ground's own color. The tone curve stays as it is.
 
 ### 4. Shop glass hides the shop
 
@@ -143,6 +143,20 @@ and feet. **Cause:** one noise threshold for every object (`src/world/exteriors/
 ![park](crops/12_park_night.jpg)
 
 59% of the picture is pure black, and the lawn has no detail at all. Someone standing there would see paths and trunks.
+
+## Second step for the HDR look: night and bloom
+
+Patch: [night-lift-bloom.patch](patches/night-lift-bloom.patch), on top of integration's light step b19252a1.
+
+- **Shade lift also at night** (the baked-light chat's proposal). Pure black falls from 4.5% to 0.8% of the picture in the rainy street and from
+  59% to 36% in the park; lamps, neon and the lit sidewalk keep their brightness. Left without, right with. The shop pair and the
+  park pair come from different builds, the rain pair differs only in the lift.
+- **Bloom 0.05 instead of 0.228.** Rows from the top: 0.228, 0.10, 0.05, none, with traffic frozen. At 0.228 a sign lays a haze over the whole
+  front; at 0.05 neon keeps a tight glow; at 0 it looks painted.
+- Cost: none. Seen on High, WebGL2 only.
+
+![night lift](trial_night_lift.jpg)
+![bloom](bloom.jpg)
 
 ## 11 to 20
 

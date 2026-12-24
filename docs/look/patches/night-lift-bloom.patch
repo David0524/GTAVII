@@ -1,0 +1,54 @@
+diff --git a/src/render/PostFX.ts b/src/render/PostFX.ts
+index c21bc82a..b8680718 100644
+--- a/src/render/PostFX.ts
++++ b/src/render/PostFX.ts
+@@ -27,6 +27,9 @@ import { wetU } from './wetness';
+ import { shimmer } from './Shimmer';
+ import { SteamNode } from './Steam';
+ 
++/** HDR look: how strongly the eye opens into shade, day and night (?shadelift=<k> for A/B) */
++const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
++
+ export const postUniforms = {
+   gradeAmount: uniform(1),
+   shadowTint: uniform(new THREE.Color(1.1, 0.88, 0.9)),
+@@ -39,7 +42,7 @@ export const postUniforms = {
+   frame: uniform(0),
+   /** the eye's own adjustment to shade (HDR look): how much more of the darkest light is let through, and the exposed scene
+    *  luminance where that has halved. Open shade and sunlit street are seen at once, as they are by someone standing there */
+-  shadeLift: uniform(0), shadeKnee: uniform(0.03),
++  shadeLift: uniform(SHADE_LIFT), shadeKnee: uniform(0.03),
+   bloomStrength: uniform(0.38),
+   midTint: uniform(new THREE.Color(1.12, 0.95, 0.86)), // rose-brown mids (target #794d44)
+   halation: uniform(0.55),
+@@ -66,9 +69,6 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
+  *  contrast is halved */
+ const DAY = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('daylook') : null;
+ 
+-/** HDR look: how strongly the eye opens into shade by day (?shadelift=<k> for A/B) */
+-const SHADE_LIFT = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('shadelift') ?? 0.7) : 0.7;
+-
+ export class PostFX {
+   readonly post: THREE.PostProcessing;
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+@@ -224,7 +224,6 @@ export class PostFX {
+     if (this.bloomNode?.threshold) this.bloomNode.threshold.value = 1.2 - 0.85 * night;
+     this.applyFilm();
+     const P = postUniforms, k = Math.max(blueHour, night * 0.4);
+-    P.shadeLift.value = SHADE_LIFT * (1 - night); // at night the lamps are the picture: weather and streets own those levels
+     P.coolDesat.value = 0.58 + 0.37 * k;
+     (P.shadowTint.value as THREE.Color).setRGB(1.1 - 0.16 * k, 0.88 + 0.08 * k, 0.9 + 0.16 * k);
+   }
+diff --git a/src/render/look.ts b/src/render/look.ts
+index 0c991d7b..493cd121 100644
+--- a/src/render/look.ts
++++ b/src/render/look.ts
+@@ -16,7 +16,7 @@ import { postUniforms, type PostFX } from './PostFX';
+ 
+ const P = postUniforms;
+ const FILM = { grade: P.gradeAmount.value, bloom: P.bloomStrength.value, vignette: P.vignette.value, halation: P.halation.value, grain: P.grain.value };
+-const NEUTRAL = { grade: 0, bloom: P.bloomStrength.value * 0.6, vignette: 0, halation: 0, grain: 0 };
++const NEUTRAL = { grade: 0, bloom: 0.05 /* what the eye itself scatters round neon and lamps: more lays a veil over the whole front, none looks painted (docs/look/bloom.jpg) */, vignette: 0, halation: 0, grain: 0 };
+ const MERCURY_FILM = MERCURY_RGB.clone();
+ const MERCURY_TRUE = new THREE.Color(0.66, 0.9, 0.84); // coated mercury vapour, same luminance as the pre-cooled one
+ const LOOKS = {
