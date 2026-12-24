@@ -14,7 +14,7 @@ for (const [name, drawnFirst, everyFrame] of [['drawn before the full maps come'
   G.location = { search: '', href: 'http://x/' };
   G.OffscreenCanvas = class { constructor(public w: number, public h: number) {} getContext() { let v = 0; return { drawImage: (b: { v: number }) => { v = b.v; }, getImageData: () => ({ data: new Uint8ClampedArray(this.w * this.h * 4).fill(v) }) }; } };
   G.createImageBitmap = async (b: { v: number }) => ({ v: b.v, close() {} });
-  G.fetch = async (u: string) => { urls.push(u); return { ok: true, blob: async () => ({ v: /\/512\//.test(u) ? 50 : 200 }) }; };
+  G.fetch = async (u: string) => { if (/first\.json$/.test(u)) return { ok: false }; urls.push(u); return { ok: true, blob: async () => ({ v: /\/512\//.test(u) ? 50 : 200 }) }; };
   const M = await import(`../src/interiors/runtime/surfaceTextures.ts?${name}`) as typeof import('../src/interiors/runtime/surfaceTextures');
   const n = M.SLOTS.length, a: (number | 'all')[] = [], d: (number | 'all')[] = [];
   resetFine((cb) => { setTimeout(() => { if (everyFrame) { upload(M.albedoArray, a); upload(M.detailArray, d); } cb(); }, 0); });
