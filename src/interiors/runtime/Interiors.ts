@@ -59,6 +59,8 @@ interface Live {
 /** 9.5 near card page kill switch: ?intNear=0 */
 const NEAR_ON = typeof location === 'undefined' || new URLSearchParams(location.search).get('intNear') !== '0';
 
+/** what the ear needs of a door that moves; `at` is the middle of the leaf in the world */
+export interface DoorSound { action: 'open' | 'close' | 'locked'; at: { x: number; y: number; z: number }; material: 'glass' | 'metal' | 'wood'; /** an old building's door */ old: boolean; /** a small shop's bell */ bell: boolean }
 export class Interiors {
   /** the unit whose paper cards are on the near page (Low) */
   private nearId: string | null = null; private nearReady = false; private nearMsAcc = 0;
@@ -86,6 +88,8 @@ export class Interiors {
   /** true when the camera is inside an interior and no street portal is in view (engine may cull the exterior) */
   exteriorHidden = false;
   readonly onBuilt = new Set<(id: string, b: BuiltInterior) => void>();
+  /** a door starts to open or shut, or a locked one is tried (one rattle per approach): for the ear. Nothing is allocated unless one does */
+  readonly onDoor = new Set<(e: DoorSound) => void>();
   /** engine hookup: a live interior was unloaded (its storefront plug shows again) */
   readonly onUnloaded = new Set<(id: string) => void>();
 
@@ -273,6 +277,30 @@ export class Interiors {
     const L = this.live.get(interiorId); if (!L) return [];
     const hy = this.frameYaw(L);
     return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+  }
+  /** a locked door inside a building: open when the job wants the room behind it, and always from within (the furrier's vault had no way in for M14, M15
+   *  and M18, and would have shut behind him) */
+  private letsThrough(L: Live, d: { street: boolean; cellA: number; cellB: number }, at: { x: number; y: number; z: number }): boolean {
+    if (d.street) return false;
+    for (const k of [d.cellA, d.cellB]) { const c = L.built.cells[k]; if (!c?.unit || L.built.cells[k === d.cellA ? d.cellB : d.cellA]?.unit === c.unit) continue;
+      if (c.unit === this.openRoom) return true; const b = c.box; if (at.x > b[0] && at.x < b[3] && at.z > b[2] && at.z < b[5] && at.y > b[1] - 1 && at.y < b[4]) return true; }
+    return false;
+  }
+  /** a unit whose street door is open whatever the hour: the story sends the player there now (missions) */
+  openFor: string | null = null;
+  /** the very room a job has the player in or on his way to: a locked door inside the building that leads to it is open to him */
+  openRoom: string | null = null;
+  /** The middle of a cell's floor by the cell's name (with `near`, its point nearest to there), in the world; null: not built, or no such cell. */
+  cellSpot(interiorId: string, cell: string, near?: { x: number; y: number; z: number }): { x: number; y: number; z: number } | null {
+    const L = this.live.get(interiorId), c = L?.built.cells.find((q) => !q.variant && q.name === cell); if (!L || !c) return null;
+    const b = c.box, v = new THREE.Vector3((b[0] + b[3]) / 2, b[1], (b[2] + b[5]) / 2);
+    if (near) { const q = new THREE.Vector3(near.x, near.y, near.z).applyMatrix4(L.inv), in1 = (x: number, lo: number, hi: number) => (hi - lo < 1.2 ? (lo + hi) / 2 : Math.max(lo + 0.6, Math.min(hi - 0.6, x))); v.x = in1(q.x, b[0], b[3]); v.z = in1(q.z, b[2], b[5]); }
+    v.applyMatrix4(L.matrix); return { x: v.x, y: v.y, z: v.z };
+  }
+  /** The sidewalk just outside a unit's street door, built or not (missions send the player there); null: no such unit. */
+  entrance(unitId: string): { x: number; y: number; z: number } | null {
+    const e = this.units.get(unitId); if (!e) return null;
+    const d = unitDoor(e.u, e.b); return { x: d.x - e.u.nx * 1.5, y: d.y, z: d.z - e.u.nz * 1.5 };
   }
   /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
    *  walk out and arrivals walk in (sim occupancy). */
@@ -732,7 +760,7 @@ export class Interiors {
       if (gn !== gw) { L.group.userData.goodsNear = gn; for (const o of L.group.children) if (o.userData.lod) o.visible = (o.userData.lod === 'near') === gn; }
       if (on !== was || L.group.userData.propsDirty) { L.group.userData.propsOn = on; L.group.userData.propsDirty = false; L.group.traverse((o) => { if (o.userData.prop) o.visible = on; }); } }
     const pw = this.powerAt(L.b, L.unit);
-    const open = isOpen(L.unit.hours, this.clockMin);
+    const open = L.id === this.openFor || isOpen(L.unit.hours, this.clockMin);
     const shop = !isCoreKind(L.unit.kind);
     const m = this.clockMin;
     const day = Math.max(0, Math.min(1, (Math.min(m - 5 * 60, 20 * 60 - m)) / 90)); // 0 night .. 1 day (dawn ~05-06:30, dusk ~18:30-20)
@@ -753,13 +781,18 @@ export class Interiors {
     // doors: open automatically for the player when unlocked; street doors also lock out of hours
     const pl = this.tmpPl.set(player.x, player.y, player.z).applyMatrix4(L.inv);
     for (const d of L.doors) {
-      d.locked = d.out.locked || (d.out.street && shop && !open);
+      d.locked = (d.out.locked && !this.letsThrough(L, d.out, pl)) || (d.out.street && shop && !open);
       const hx = d.out.hinge[0] + Math.cos(d.out.yaw) * d.out.w / 2, hz = d.out.hinge[2] - Math.sin(d.out.yaw) * d.out.w / 2;
       // near: within 1.7 m of the leaf in plan, and the player's y (feet, capsule centre or eye) within 2.5 m of the sill
       const near = Math.hypot(pl.x - hx, pl.z - hz) < 1.7 && pl.y > d.out.hinge[1] - 1.0 && pl.y < d.out.hinge[1] + 2.5;
       const po = this.pendingOpen.get(d.out.id); if (po !== undefined) { d.forced = po; this.pendingOpen.delete(d.out.id); }
+      const wasNear = d.near, wasTarget = d.target;
       d.near = near;
       d.target = (near || (d.forced ?? 0) > performance.now()) && !d.locked ? 1 : 0;
+      if (this.onDoor.size && !/:street.*b$/.test(d.out.id)) {   // (the second leaf of a pair makes no sound of its own)
+        const action = d.target !== wasTarget ? (d.target ? 'open' : 'close') : near && !wasNear && d.locked && d.open < 0.08 ? 'locked' : null;
+        if (action) this.soundDoor(L, d.out, action, hx, hz, shop);
+      }
       const prev = d.open;
       d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 2.4);
       if (d.open !== prev) d.obj.rotation.y = d.out.yaw + d.out.swing * easeDoor(d.open) * 1.7;
@@ -774,6 +807,12 @@ export class Interiors {
         } else if (!shut && d.collider) { this.world.removeCollider(d.collider, false); d.collider = null; }
       }
     }
+  }
+  private soundDoor(L: Live, o: DoorOut, action: DoorSound['action'], hx: number, hz: number, shop: boolean) {
+    const at = new THREE.Vector3(hx, o.hinge[1] + o.h / 2, hz).applyMatrix4(L.matrix), k = L.unit.kind;
+    const e: DoorSound = { action, at: { x: at.x, y: at.y, z: at.z }, material: o.street && o.glazed ? 'glass' : k === 'loft' || k === 'garage' || /basement|fire|gate|service/.test(o.id) ? 'metal' : 'wood',
+      old: k === 'tenement' || k === 'sro' || /corwin|arden/.test(L.id), bell: o.street && shop && k !== 'hero' && k !== 'cinema_lobby' };
+    for (const f of this.onDoor) f(e);
   }
   private frameYaw(L: Live) { return Math.atan2(-L.built.frame.nx, -L.built.frame.nz); }
   private toWorldHeading(L: Live, localYaw: number, _hy: number) {
