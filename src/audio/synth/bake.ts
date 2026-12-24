@@ -187,6 +187,30 @@ export const BAKERS: Record<string, { bake: Baker; dur: number; gain?: number; v
     const lp = new OnePole(900, sr), b = new Brown(r); for (let i = 0; i < o.length; i++) o[i] += lp.lp(b.next()) * 0.25 * Math.sin(Math.PI * i / o.length);
     return fadeOut(normalize(o, 0.7), sr);
   } },
+  /** A stoneware plate set on formica, or on the pile. */
+  'food.plate': { variants: 5, dur: 0.5, bake: (s, sr) => { const r = new Rng(s), o = len(0.5, sr), f = r.range(1500, 2100), n = r.next() < 0.4 ? 2 : 1; for (let k = 0; k < n; k++) modal(o, sr, r, k * r.range(0.05, 0.1), [[f, 0.035, 0.6], [f * 1.72, 0.028, 0.4], [f * 2.6, 0.018, 0.25], [r.range(180, 260), 0.02, 0.4]], 0.0008); return fadeOut(normalize(o, 0.55), sr); } },
+  /** Eggs on a griddle: two cracks, then the fat takes them. */
+  'food.egg': { variants: 3, dur: 5, bake: (s, sr) => { const r = new Rng(s), o = len(5, sr), hp = new Biquad().set('bp', 5200, 0.5, sr); for (const t of [0.05, 0.75]) modal(o, sr, r, t, [[r.range(1900, 2500), 0.006, 0.5], [r.range(700, 950), 0.01, 0.35]], 0.003); let pop = 0; for (let i = Math.round(0.95 * sr); i < o.length; i++) { const t = i / sr - 0.95, k = Math.min(1, t / 0.08) * (0.3 + 0.7 * Math.exp(-t / 1.1)); if (r.next() < 26 / sr) pop = r.range(0.5, 1.6); pop *= 0.9975; o[i] += hp.run(r.bi()) * k * (0.32 + pop); } return fadeOut(normalize(o, 0.45), sr, 1.2); } },
+  /** A steel spatula scraped along the griddle, tapped off at the edge. */
+  'food.scrape': { variants: 4, dur: 0.9, bake: (s, sr) => { const r = new Rng(s), o = len(0.9, sr), bp = new Biquad(), d = r.range(0.25, 0.45); for (let i = 0; i < d * sr; i++) { const u = i / (d * sr); if (i % 32 === 0) bp.set('bp', 2300 + 1500 * u, 2.2, sr); o[i] = bp.run(r.bi()) * Math.sin(Math.PI * Math.min(1, u * 1.2)) * (0.7 + 0.3 * Math.sin(2 * Math.PI * 58 * i / sr)); } for (const t of [d + 0.06, d + 0.17]) modal(o, sr, r, t, [[r.range(2600, 3100), 0.03, 0.6], [r.range(4300, 5200), 0.02, 0.3], [430, 0.02, 0.3]], 0.0006); return fadeOut(normalize(o, 0.5), sr); } },
+  /** The desk bell at the pass: an order is up. */
+  'food.passbell': { variants: 2, dur: 1.6, bake: (s, sr) => { const r = new Rng(s), o = len(1.6, sr), f = 2350; for (const t of r.next() < 0.5 ? [0] : [0, 0.19]) modal(o, sr, r, t, [[f, 0.5, 0.6], [f * 2.32, 0.22, 0.25], [f * 0.5, 0.05, 0.2]], 0.0005); return fadeOut(normalize(o, 0.5), sr, 0.3); } },
+  /** A spoon round a thick cup, then twice on the rim. */
+  'food.spoon': { variants: 4, dur: 1.5, bake: (s, sr) => { const r = new Rng(s), o = len(1.5, sr), n = r.range(4, 7) | 0; for (let k = 0; k < n; k++) modal(o, sr, r, 0.03 + k * r.range(0.13, 0.16), [[r.range(2700, 3300), 0.012, 0.22], [r.range(1100, 1400), 0.014, 0.15]], 0.0005); for (const t of [1.05, 1.17]) modal(o, sr, r, t, [[2950, 0.06, 0.45], [5100, 0.03, 0.2]], 0.0004); return fadeOut(normalize(o, 0.45), sr); } },
+  /** Coffee from a glass pot: the cup's note rises as it fills. */
+  'food.pour': { variants: 3, dur: 2.2, bake: (s, sr) => { const r = new Rng(s), o = len(2.2, sr); let t = 0.05; while (t < 1.8) { modal(o, sr, r, t, [[(700 + 900 * (t / 1.8) ** 1.5) * r.range(0.85, 1.18), 0.01, r.range(0.08, 0.3)]], 0.0004); t += r.range(0.004, 0.018); } modal(o, sr, r, 1.95, [[1700, 0.03, 0.35], [2900, 0.02, 0.2]], 0.0008); return fadeOut(normalize(o, 0.4), sr); } },
+  /** A tower bell: hum, prime, minor tierce, quint and nominal, the clapper's knock, seven seconds dying away. `rate` sets its size. */
+  'wonder.bell': { variants: 1, dur: 7, bake: (s, sr) => { const r = new Rng(s), o = len(7, sr), f = 392; modal(o, sr, r, 0, [[f * 0.5, 3.2, 0.5], [f, 1.9, 0.55], [f * 1.003, 1.8, 0.25], [f * 1.19, 1.6, 0.5], [f * 1.5, 0.9, 0.22], [f * 2, 1.2, 0.5], [f * 2.52, 0.6, 0.18], [f * 3.01, 0.5, 0.2], [f * 4.1, 0.3, 0.12], [f * 5.4, 0.16, 0.08]], 0.002); return fadeOut(normalize(o, 0.7), sr, 0.8); } },
+  /** A knife grinder's brass hand bell, one swing. */
+  'wonder.handbell': { variants: 2, dur: 1.6, bake: (s, sr) => { const r = new Rng(s), o = len(1.6, sr), f = 1240; for (const [t, a] of [[0, 1], [0.13, 0.55]]) modal(o, sr, r, t, [[f, 0.45, 0.6 * a], [f * 2.41, 0.25, 0.4 * a], [f * 3.93, 0.14, 0.25 * a], [f * 5.6, 0.07, 0.12 * a]], 0.0008); return fadeOut(normalize(o, 0.6), sr, 0.3); } },
+  /** Two or three hundred buttons poured from a drawer into a tin scale pan: a long bright rattle, the last few one by one. */
+  'wonder.buttons': { variants: 2, dur: 3.2, bake: (s, sr) => { const r = new Rng(s), o = len(3.2, sr); for (let k = 0; k < 260; k++) { const u = r.next(), t = k > 250 ? 1.9 + (k - 250) * 0.11 + r.range(0, 0.05) : 0.05 + 1.9 * (1 - Math.pow(1 - u, 1.6)), a = r.range(0.08, 0.35); modal(o, sr, r, t, [[r.range(2600, 6200), 0.006, a], [r.range(820, 1150), 0.03, a * 0.5 * (t < 0.6 ? 1 : 0.4)]], 0.0003); } return fadeOut(normalize(o, 0.6), sr, 0.2); } },
+  /** A cellar of sewing machines through a grate: each runs a seam, stops, turns the cloth, runs again. The band under the street keeps the low part. */
+  'wonder.sewing': { variants: 1, dur: 8, bake: (s, sr) => { const r = new Rng(s), o = len(8, sr), lp = new OnePole(1500, sr); for (let m = 0; m < 9; m++) { let t = r.range(-1, 0.5); const f = r.range(150, 260), rate = r.range(24, 38), a = r.range(0.3, 1); while (t < 7.9) { const run = r.range(0.5, 2.6); for (let u = 0; u < run; u += 1 / (rate * Math.min(1, 0.4 + u * 4))) if (t + u > 0 && t + u < 7.97) modalShort(o, sr, r, t + u, f, a); t += run + r.range(0.3, 1.4); } } for (let i = 0; i < o.length; i++) o[i] = lp.lp(o[i]); return normalize(o, 0.5); } },
+  /** A shop fan whose current is gone: the blades' note and the motor's hum sink together, a tick from the cage at the end. */
+  'wonder.fan': { variants: 3, dur: 6, bake: (s, sr) => { const r = new Rng(s), o = len(6, sr), bp = new Biquad(), f0 = r.range(84, 98); let ph = 0, turn = 0; for (let i = 0; i < o.length; i++) { const t = i / sr, k = Math.exp(-t / 1.9), f = f0 * k; ph += f / sr; turn += f / 4 / sr; if (i % 64 === 0) bp.set('bp', 300 + 1500 * k, 0.8, sr); const blade = Math.sin(2 * Math.PI * ph) + 0.45 * Math.sin(4 * Math.PI * ph) + 0.2 * Math.sin(6 * Math.PI * ph); o[i] = blade * 0.35 * k + bp.run(r.bi()) * k * k * (0.5 + 0.5 * Math.sin(2 * Math.PI * ph)) * 0.9 + (Math.floor(turn) !== Math.floor(turn - f / 4 / sr) && k < 0.35 ? 0.5 * k : 0); } return fadeOut(normalize(o, 0.55), sr, 1); } },
+  'wonder.sax.wrong': { variants: 1, dur: 27, bake: (s, sr) => saxBars(s, sr, false) },
+  'wonder.sax.right': { variants: 1, dur: 27, bake: (s, sr) => saxBars(s, sr, true) },
   /** Small casters on a sidewalk: grit under hard rubber, the frame humming, one wheel that flutters. */
   'trade.roll': { dur: 4, bake: (s, sr) => {
     const r = new Rng(s), o = len(4, sr), b = new Brown(r), bp = new Biquad().set('bp', 420, 0.7, sr), hi = new Biquad().set('bp', 2100, 0.8, sr); let g = 0, tick = 0;
@@ -776,6 +800,27 @@ function body(o: Float32Array, sr: number, r: Rng, at: number, amp: number) {
   modal(o, sr, r, at, [[r.range(70, 110), 0.06, 0.5 * amp], [r.range(180, 240), 0.03, 0.25 * amp]], 0.004);
 }
 
+/** One stitch of a machine: the needle bar's knock. */
+function modalShort(o: Float32Array, sr: number, r: Rng, at: number, f: number, a: number) { const i0 = Math.round(at * sr), n = Math.round(0.018 * sr); for (let i = 0; i < n && i0 + i < o.length; i++) { const t = i / sr; o[i0 + i] += a * Math.exp(-t / 0.004) * (Math.sin(2 * Math.PI * f * t) + 0.5 * r.bi()); } }
+/**
+ * Eight bars for a tenor saxophone, ours (B flat minor, 76 to the minute): beats and MIDI notes. In bar six he goes for the G and misses it, a cracked
+ * half step up, every evening; the last evening it is there. Reed as a band-limited pulse whose brightness follows the breath, the horn's resonances after it.
+ */
+const TUNE: [number, number][] = [[0.5, 0], [0.5, 53], [1, 56], [1.5, 60], [0.5, 58], [2, 56], [1, 53], [1, 51], [0.5, 49], [0.5, 53], [0.5, 56], [0.5, 60], [1.5, 63], [0.5, 61], [3, 60], [1, 0], [0.5, 0], [0.5, 58], [1, 61], [1.5, 65], [0.5, 63], [1, 61], [1, 58], [1, 55], [1, 52], [1.5, 53], [0.5, 56], [1, 55], [1, 48], [3, 53], [1, 0]];
+function saxBars(s: number, sr: number, right: boolean): Float32Array {
+  const r = new Rng(s), o = len(27, sr), beat = 60 / 76, R = [new Biquad().set('bp', 520, 1.6, sr), new Biquad().set('bp', 1250, 2, sr), new Biquad().set('bp', 2700, 1.8, sr)], low = new OnePole(900, sr), air = new Biquad().set('bp', 2300, 0.6, sr); let t = 0.3, ph = 0, f = 175, amp = 0;
+  TUNE.forEach(([b, midi], k) => {
+    const wrong = !right && k === 23, dur = b * beat * (k % 5 === 2 ? 1.04 : 1), i0 = Math.round(t * sr), i1 = Math.min(o.length, Math.round((t + dur) * sr)), hold = wrong ? 0.45 : midi ? 1 : 0, note = 440 * 2 ** ((midi + (wrong ? 1 : 0) - 69) / 12), loud = r.range(0.72, 0.95) * (midi > 60 ? 1 : 0.88);
+    for (let i = i0; i < i1; i++) {
+      const u = (i - i0) / sr, x = (i - i0) / (i1 - i0), on = hold && x < Math.min(hold, 1 - 0.05 / dur), scoop = -0.45 * Math.exp(-u / 0.045), vib = u > 0.35 ? 0.16 * Math.min(1, (u - 0.35) / 0.5) * Math.sin(2 * Math.PI * 4.9 * u) : 0, crack = wrong && u > 0.16 ? (Math.sin(2 * Math.PI * 31 * u) > 0.2 ? 12 : 0) : 0;
+      const target = note * 2 ** ((scoop + vib + crack) / 12); if (midi) f += (target - f) * 0.004; amp += ((on ? loud * (0.8 + 0.2 * Math.sin(Math.PI * x)) : 0) - amp) * (on ? 1 / (0.022 * sr) : 1 / (0.05 * sr)); ph += f / sr; ph -= Math.floor(ph);
+      let v = 0; const N = Math.min(22, Math.floor(6500 / f)), roll = 1.55 - 0.65 * amp; for (let h = 1; h <= N; h++) v += Math.sin(2 * Math.PI * h * ph) / Math.pow(h, roll) * (h % 2 ? 1 : 0.82);
+      const n = r.bi(), y = v * amp * amp * 0.5; o[i] = low.lp(y) * 0.55 + R[0].run(y) * 0.8 + R[1].run(y) * 0.75 + R[2].run(y) * 0.4 + air.run(n) * amp * (0.05 + 0.12 * Math.exp(-u / 0.05));
+    }
+    t += dur;
+  });
+  return fadeOut(normalize(o, 0.7), sr, 0.3);
+}
 function marqueeHum(s: number, sr: number, chase: boolean): Float32Array {
   const r = new Rng(s), o = len(5, sr), bp = new Biquad().set('bp', 3600, 0.8, sr), A = [1, 0.55, 0.42, 0.2, 0.16, 0.1, 0.07, 0.05], ph = A.map(() => r.next() * 6.283); // 120 Hz x 600 cycles: the loop closes
   for (let i = 0; i < o.length; i++) { const t = i / sr; let v = 0; for (let k = 0; k < A.length; k++) v += A[k] * Math.sin(2 * Math.PI * 120 * (k + 1) * t + ph[k]); const c = Math.sin(2 * Math.PI * 60 * t) ** 8; o[i] = v * 0.22 + bp.run(r.bi()) * c * 0.16; }

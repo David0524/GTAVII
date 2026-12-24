@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { dayPart } from '../src/audio/world/dayPart'; import { Vendors } from '../src/audio/world/vendors'; import { CrowdReactions } from '../src/audio/world/crowdReactions'; import { roleSpeaker } from '../src/audio/dialogue/voiceKey';
+import { worksHere } from '../src/audio/world/roomTone';
+import { dayPart } from '../src/audio/world/dayPart'; import { Vendors } from '../src/audio/world/vendors'; import { CrowdReactions } from '../src/audio/world/crowdReactions'; import { runAudioTimers } from '../src/audio/world/ambience'; import { roleSpeaker } from '../src/audio/dialogue/voiceKey';
 const world = (o: { rain?: number; power?: string; hour?: number }) => { const said: string[] = [], env = { live: true, weather: { rain: o.rain ?? 0 }, power: () => o.power ?? 'on', clock: { hour: o.hour ?? 14, minutes: (o.hour ?? 14) * 60 }, rng: { next: () => 0.4, range: (a: number) => a }, ctx: { currentTime: 100 }, vm: { listener: { position: [0, 1.6, 0] } }, bank: { groupsLoaded: new Set(['vendors']) }, oneShot() {} }; return { env, said }; };
 const has = (re: RegExp, said: string[]) => async (pool: string, context: string, _at: unknown, emotions?: readonly string[]) => { if (!re.test(`${pool}:${context}`)) return false; said.push(`${pool}:${context}${emotions ? ':mood' : ''}`); return true; };
 const sim = () => { const on: Record<string, ((e: any) => void)[]> = {}; return { on: (t: string, cb: (e: any) => void) => void (on[t] ??= []).push(cb), emit: (t: string, e: unknown) => { for (const f of on[t] ?? []) f(e); } }; };
@@ -25,3 +26,9 @@ test('bumps after ten at night, a gun in hand, and a counterman in the dark', as
   assert.deepEqual(await run({ power: 'off' }, /./, 'pedGreets', { pool: 'barks.shops', context: 'counterman.greet' }), ['daily_change:counterman.blackout']); assert.deepEqual(await run({ power: 'off' }, /./, 'pedGreets', { pool: 'barks.shops', context: 'counterman.wanted' }), ['shops:counterman.wanted']);
 });
 test('each role has its own voice, a vendor the one he calls with', () => { assert.equal(roleSpeaker('hot_dog.rain'), 'npc.vendor_calls'); assert.equal(roleSpeaker('waitress.rain'), 'npc.occupant.waitress'); });
+test('a shot: three people shout, not ten; the next lot three seconds later; from the passers-by if their own pool has no words', async () => {
+  const w = world({}), s = sim(), c = new CrowdReactions(w.env as never, () => null, has(/passerby:shot/, w.said) as never, ''); c.bindSim(s as never); const shot = () => { for (let i = 0; i < 10; i++) s.emit('pedGreets', { pool: 'barks.office', context: 'shot', x: 10 + i, z: 0, react: true }); };
+  shot(); w.env.ctx.currentTime += 1; runAudioTimers(w.env.ctx as never); await rest(); assert.equal(w.said.length, 3); shot(); w.env.ctx.currentTime += 1; runAudioTimers(w.env.ctx as never); await rest(); assert.equal(w.said.length, 3);
+  w.env.ctx.currentTime += 3; shot(); w.env.ctx.currentTime += 1; runAudioTimers(w.env.ctx as never); await rest(); assert.equal(w.said.length, 6);
+});
+test('who works in a room: staff_ roles and the plain trades, not the public', () => { for (const r of ['staff_register', 'counterman', 'cook', 'barber', 'bartender']) assert.ok(worksHere(r), r); for (const r of ['public_patron', 'customer', 'customer_counter', 'customer_booth', 'resident_1']) assert.ok(!worksHere(r), r); });

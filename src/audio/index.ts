@@ -21,6 +21,7 @@ import { EngineGrains } from './vehicles/engineGrains';
 import { ROUTE_DEFAULT_SPEAKER, matchCall, slotEmotion, slotName, speakersFor, splitCall, type CallLine } from './dialogue/routeCalls';
 import { makeNoise, noiseBytes, bufferSource, tickDrifts, type Noise } from './synth/live';
 import { CityMap, weekday } from './world/cityMap';
+import { Wonders } from './world/wonders';
 import { Trade, type MarketPlace, type MarqueeSpot } from './world/trade';
 import { Ambience, runAudioTimers, clearAudioTimers, setTimeoutAudio, type StormLike } from './world/ambience';
 import { VehicleAudio, type AttachedVehicle, type SimLike } from './vehicles/vehicles';
@@ -93,6 +94,9 @@ export class AudioSystem {
    */
   setCover(amount: number, kind: 'canvas' | 'solid' = 'canvas') { this.coverTarget = Math.max(0, Math.min(1, amount || 0)); if (this.env && this.coverTarget > 0) this.env.coverKind = kind; }
   private coverTarget = 0;
+  private wonders: Wonders | null = null;
+  /** A pay phone at `at` rings eight times (wonder 20): how long that takes, and `answered()` when someone lifts it. */
+  payPhone(at: Vec3): { seconds: number; answered(): void } { return this.wonders ? this.wonders.payPhone(at) : { seconds: 0, answered() {} }; }
   private trade: Trade | null = null; private marquees: [readonly MarqueeSpot[], (minutes: number) => boolean] | null = null; private market: MarketPlace | null = null;
   /** The lit theatre fronts one sees (y over the ground), and when they are lit: transformers and the flasher drum behind the chasing bulbs. */
   setMarquees(list: readonly MarqueeSpot[], lit: (minutes: number) => boolean) { this.marquees = [list, lit]; this.trade?.setMarquees(list, lit); }
@@ -245,6 +249,7 @@ export class AudioSystem {
     if (this.gpBound) this.gunfire.bindGameplay(this.gpBound); // bound before load: combat events start now
     this.vendors.groundFn = heightAt; this.crowd.ground = heightAt;
     this.roomTone = new RoomTone(this.env, this.radio.system);
+    this.wonders = new Wonders(this.env); this.wonders.busy = () => !!this.dialogue?.system.sceneHold(1) || (this.gunfire?.recent() ?? false) || (this.chase?.stats.exertion ?? 0) > 0.6;
     this.trade = new Trade(this.env); if (this.sim) this.trade.bindSim(this.sim as never); if (this.marquees) this.trade.setMarquees(...this.marquees); this.trade.setMarket(this.market);
     this.vehicles.blocksAt = this.roadBlocks; this.vehicles.coversNear = this.covers; this.ambience.start(); this.vehicles.start();
     if (this.sim) { this.vehicles.bindSim(this.sim); this.ambience?.bindSim(this.sim); this.dogs?.bindSim(this.sim as never); this.roomTone?.bindSim(this.sim); }
@@ -286,7 +291,7 @@ export class AudioSystem {
     this.radio.system.update(dt); lap('radio');
     this.ambience?.update(dt); lap('ambience');
     this.vehicles.update(dt); lap('vehicles');
-    this.footsteps?.update(dt, this.sim ? this.sim.peds : null, env.interior ? this.sim?.occupants : undefined); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.chase?.update(dt); this.dogs?.update(dt); this.vendors.update(dt); this.trade?.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
+    this.footsteps?.update(dt, this.sim ? this.sim.peds : null, env.interior ? this.sim?.occupants : undefined); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.chase?.update(dt); this.dogs?.update(dt); this.vendors.update(dt); this.trade?.update(dt); this.wonders?.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
     this.vm.update(listener, dt); tickDrifts(env.ctx); lap('voices');
     const ms = performance.now() - t0;
     this.timing.updateMs = ms; this.timing.updateMaxMs = Math.max(this.timing.updateMaxMs, ms); this.timing.frames++; this.timing.sumMs += ms;
@@ -310,7 +315,7 @@ export class AudioSystem {
     // Recorded rain (surfaces, car roof, coat, umbrella): ~5 MB decoded, only while it rains or the streets are wet.
     if (this.recordings && this.bank.recFamilies.length && (this.weatherTarget !== 'clear' || this.env.weather.rain > 0 || this.env.weather.wet > 0.05)) want.push('recrain');
     if (this.horses > 0) want.push('horse');
-    if (this.trade?.near) want.push('trade');
+    if (this.trade?.near) want.push('trade'); if (this.wonders?.near) want.push('wonders');
     this.bank.wanted = new Set(want);
     for (const g of want) if (!this.bank.groupsLoaded.has(g)) void this.bank.loadGroup(g);
   }
@@ -340,7 +345,7 @@ export class AudioSystem {
   setPower(area: string, state: Power) {
     const wasOff = [...this.power.values()].includes('off');
     if (state === 'on') this.power.delete(area); else this.power.set(area, state);
-    if (state === 'off' && !wasOff && this.loaded) this.dispatch.brownout(); // the dispatcher calls the dark signals once per outage
+    if (state === 'off' && !wasOff && this.loaded) { this.dispatch.brownout(); this.wonders?.powerFailed(); } // the dispatcher calls the dark signals once per outage
   }
   private powerAt(x: number, z: number): Power {
     if (!this.power.size) return 'on';
@@ -674,7 +679,7 @@ export class AudioSystem {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
       canyon: this.canyon?.state, hooves: this.hoofCount, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
-      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, dogs: this.dogs ? { ...this.dogs.stats } : null, chase: this.chase ? { ...this.chase.stats } : null, trade: this.trade ? { ...this.trade.stats } : null, fights: this.fights ? { ...this.fights.stats } : null, roomTone: this.roomTone ? { ...this.roomTone.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
+      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, dogs: this.dogs ? { ...this.dogs.stats } : null, chase: this.chase ? { ...this.chase.stats } : null, wonders: this.wonders ? { ...this.wonders.stats } : null, trade: this.trade ? { ...this.trade.stats } : null, fights: this.fights ? { ...this.fights.stats } : null, roomTone: this.roomTone ? { ...this.roomTone.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };
   }

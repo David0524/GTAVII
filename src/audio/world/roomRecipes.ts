@@ -27,6 +27,8 @@ const FRIDGE: Layer = { t: 'tex', noise: 'brown', f: 120, q: 1, am: 0.15, depth:
 const FAN: Layer = { t: 'tex', noise: 'pink', f: 500, q: 0.9, am: 7, depth: 0.25, gain: 0.08 };
 const TYPING: Ev = ['ui.move', 0.35, 0.22, 0.85, 1.1];
 const PHONE: Ev = ['phone.ring', 70, 0.35, 0.95, 1.05];
+/** Behind a lunch counter: plates, eggs on the griddle, the spatula, coffee, spoons, an order up. */
+const COUNTER: Ev[] = [['food.plate', 4.5, 0.32, 0.92, 1.12], ['food.egg', 21, 0.4, 0.95, 1.05], ['food.scrape', 11, 0.28, 0.93, 1.08], ['food.passbell', 34, 0.22, 0.99, 1.01], ['food.spoon', 9, 0.2, 0.92, 1.1], ['food.pour', 17, 0.28, 0.95, 1.05]];
 const REGISTER: Ev = ['register.ring', 40, 0.4, 0.95, 1.05];
 const DOOR: Ev = ['door.slam', 45, 0.25, 0.9, 1.1];
 /** Steam heat: a valve's hiss, and the risers knocking (water hammer). */
@@ -57,7 +59,7 @@ export const RECIPES: Record<string, Recipe> = {
   shoe_repair: { note: 'the finishing wheel, hammering', layers: [{ t: 'tex', noise: 'white', f: 1800, q: 1.5, am: 24, depth: 0.5, gain: 0.08 }], events: [['impact.light', 2.5, 0.12, 2.6, 3]] },
   beauty: { note: 'hood dryers, talk', layers: [{ t: 'tex', noise: 'pink', f: 900, q: 0.8, am: 0.3, depth: 0.1, gain: 0.12 }, { t: 'walla', talkers: 3, density: 0.45, gain: 0.35 }] },
   gym: { note: 'the bag, the speed bag, ropes, a big room', layers: [{ t: 'walla', talkers: 2, density: 0.2, gain: 0.2 }], events: [['impact.light', 1.2, 0.2, 0.7, 0.85], ['foley.cloth', 4, 0.2, 0.9, 1.1]] },
-  diner: { note: 'ceiling fans, the griddle, crockery', layers: [{ t: 'ac', seed: 11 }, { t: 'tex', noise: 'white', f: 5200, q: 0.8, am: 9, depth: 0.6, gain: 0.05 }, { t: 'walla', talkers: 4, density: 0.45, gain: 0.7 }], events: [REGISTER, ['impact.light', 10, 0.12, 2.2, 2.6]] },
+  diner: { note: 'ceiling fans, the griddle, crockery', layers: [{ t: 'ac', seed: 11 }, { t: 'tex', noise: 'white', f: 5200, q: 0.8, am: 9, depth: 0.6, gain: 0.05 }, { t: 'walla', talkers: 4, density: 0.45, gain: 0.7 }], events: [REGISTER, ...COUNTER] },
   union_hall: { note: 'folding chairs, a meeting murmur', layers: [{ t: 'walla', talkers: 6, density: 0.5, gain: 0.45 }, { t: 'hum', gain: 0.5 }], events: [['impact.light', 20, 0.1, 1.4, 1.6]] },
   laundromat: { note: 'dryers turning, a washer on spin', layers: [{ t: 'tex', noise: 'brown', f: 160, q: 0.8, am: 0.9, depth: 0.5, gain: 0.16 }, { t: 'tex', noise: 'pink', f: 600, q: 0.7, am: 0.9, depth: 0.4, gain: 0.08 }], events: [['impact.light', 6, 0.1, 1.6, 1.9]] },
   tailor: { note: 'one sewing machine, the steam press', layers: [{ t: 'tex', noise: 'white', f: 2400, q: 2.5, am: 18, depth: 0.85, gain: 0.08, work: true }], events: [['vendor.steam', 18, 0.35, 1.2, 1.3]] },
@@ -81,7 +83,7 @@ export const HEROES: Record<string, Recipe> = {
   // The cops' bar on 31st St: a long room of low talk, the beer cooler under the counter, glasses, the till.
   'interior.shamrock_rail': { ...RECIPES.bar, note: "the cops' bar: a long narrow room, the beer cooler under the counter, glasses set down, the till", layers: [{ t: 'walla', talkers: 5, density: 0.55, excite: 0.35, gain: 1.0 }, { ...FRIDGE, gain: 0.12 }, { ...FAN, gain: 0.05 }], events: [['glass', 9, 0.1, 1.8, 2.3], ['impact.light', 13, 0.08, 1.9, 2.3], REGISTER, DOOR] },
   // The Eighth Avenue cafeteria: a big tiled room, steam tables, trays and crockery, the cashier's booth.
-  'interior.royal_cafeteria': { ...RECIPES.diner, note: 'a cafeteria: tile and formica, the steam tables hissing, trays and crockery, the change booth', layers: [{ t: 'walla', talkers: 7, density: 0.55, gain: 1.1 }, { t: 'tex', noise: 'white', f: 4600, q: 0.7, am: 0.3, depth: 0.3, gain: 0.05 }, { ...FAN, gain: 0.1 }, { t: 'hum', gain: 0.5 }], events: [['impact.light', 2.6, 0.13, 2.0, 2.7], ['vendor.change', 14, 0.3, 0.95, 1.05], ['fence.rattle', 17, 0.05, 2.6, 3.0], REGISTER, DOOR] },
+  'interior.royal_cafeteria': { ...RECIPES.diner, note: 'a cafeteria: tile and formica, the steam tables hissing, trays and crockery, the change booth', layers: [{ t: 'walla', talkers: 7, density: 0.55, gain: 1.1 }, { t: 'tex', noise: 'white', f: 4600, q: 0.7, am: 0.3, depth: 0.3, gain: 0.05 }, { ...FAN, gain: 0.1 }, { t: 'hum', gain: 0.5 }], events: [['food.plate', 2.8, 0.3, 0.9, 1.15], ['food.spoon', 7, 0.2, 0.92, 1.1], ['food.pour', 16, 0.25, 0.95, 1.05], ['vendor.change', 14, 0.3, 0.95, 1.05], ['fence.rattle', 17, 0.05, 2.6, 3.0], REGISTER, DOOR] },
   'interior.carmen_apartment': { ...RECIPES.home, note: "Carmen's kitchen: the fridge, a pot at a simmer, the clock, the building", layers: [...RECIPES.home.layers, { t: 'tex', noise: 'pink', f: 700, q: 1.4, am: 9, depth: 0.7, gain: 0.03 }] },
   'interior.varelas_vault': { note: 'cold storage: the big compressor, racks of coats deaden everything', reverb: 'bar', layers: [{ t: 'tex', noise: 'brown', f: 90, q: 1.5, am: 0.05, depth: 0.1, gain: 0.25 }, { t: 'hum', gain: 0.6 }] },
   'interior.varelas_office': { ...RECIPES.office, note: "Nick's office over the cutting floor", layers: [...RECIPES.office.layers, { t: 'tex', noise: 'white', f: 2400, q: 2.5, am: 21, depth: 0.85, gain: 0.04, work: true }] },

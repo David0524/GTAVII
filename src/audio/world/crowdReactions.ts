@@ -23,10 +23,10 @@ const LINE_GAP = 3;
 
 export class CrowdReactions {
   private poolOf = new Map<string, Promise<string | null>>();
-  private lastLine = -1e9; private lastAmbient = -1e9;
+  private shouts: number[] = []; private lastLine = -1e9; private lastAmbient = -1e9;
   contentEnabled = true;
   ground: (x: number, z: number) => number = () => 0;
-  stats = { bumps: 0, lines: 0, gotUp: 0, litter: 0, scatters: 0, greets: 0, ambient: 0, daily: 0 };
+  stats = { bumps: 0, lines: 0, gotUp: 0, litter: 0, scatters: 0, greets: 0, ambient: 0, daily: 0, reacts: 0 };
 
   constructor(private env: Env, private steps: () => Footsteps | null, private bark: BarkFn, private baseUrl: string) {}
 
@@ -76,7 +76,15 @@ export class CrowdReactions {
    * `pedGreets {pool, context}`: greet, greet_known, antagonize, fear, complain, player_running. Within 20 m, one line
    * every 4 s at most (shares the bump gap). A missing context falls back (greet_known -> greet, antagonize -> complain).
    */
-  private greet(e: { pool?: string; context?: string; x: number; z: number; ambient?: boolean }) {
+  private greet(e: { pool?: string; context?: string; x: number; z: number; ambient?: boolean; react?: boolean }) {
+    // A shot, a blow, a car on the sidewalk, someone down (sim/react.ts): up to three voices at once, then room for the next lot; heard farther
+    // than talk. Wordless screams (`pedReacts`) wait until the game says who is a man and who is a woman: a wrong voice is worse than none.
+    if (e?.react && e.pool && e.context) {
+      const t = this.env.ctx.currentTime; this.shouts = this.shouts.filter((x) => t - x < 3); if (!this.near(e, 45) || this.shouts.length >= 3) return;
+      const wait = this.shouts.length * this.env.rng.range(0.15, 0.45), pool = e.pool.replace(/^barks\./, ''), ctx = e.context, head: Vec3 = [e.x, this.ground(e.x, e.z) + 1.6, e.z]; this.shouts.push(t); this.lastLine = t;
+      const next: Record<string, string[]> = { shot: ['fear'], gun: ['shot', 'fear'], punch: ['collision'], body: ['worried', 'fear'], bad_driving: ['fear'] };
+      setTimeoutAudio(this.env, wait, () => void (async () => { for (const [p, c] of [[pool, ctx], ['passerby', ctx], ...(next[ctx] ?? []).map((x) => [pool, x])]) if (await this.bark(p, c, () => head)) { this.stats.reacts++; return; } })()); return;
+    }
     if (!e?.pool || !e.context || !this.near(e, e.ambient ? 25 : 20)) return;
     // Ambient lines (sim: idle, rain, heat, brownout, night; ~4-5 per 10 min, to no one in particular) keep their own
     // 20 s spacing, so they never take a greeting's slot and a greeting never swallows one.
