@@ -613,8 +613,8 @@ films = [dict(id='film.' + re.sub(r'[^a-z0-9]+', '_', t.lower().replace("'", '')
 marq = [dict(theater=theater(t), face=f.split('/'), board=b) for t, f, b in rows(MARQUEES, 3)]
 houses = [dict(id='house.' + i, name=n, sign=g, where=w) for i, n, g, w in rows(HOUSES, 4)]
 messages = [dict(id='marqueeMessage.' + i, choice=c.strip('"'), rows=[] if r == '.' else r.split('/')) for i, c, r in rows(MESSAGES, 3)]
-BLOCK = dict(id='sign.deuce_block', kind='tall painted sign', where='over the marquees, W 42nd St, 7th to 8th Aves', text=['42ND STREET', f'{len(marq)} THEATERS', '100 FISTS', 'NO WAITING', 'NO SLEEPING'],
-             look='1950s paint, cream and red on brick, first line largest, one line under another. The number is the count of working marquees.')
+BLOCK = dict(id='sign.deuce_block', kind='tall painted sign', where='east side wall of the New Rotterdam, 214 W 42nd St', text=['42ND STREET', f'{len(marq)} THEATERS', '100 FISTS', 'NO WAITING', 'NO SLEEPING'],
+             look='1950s paint, dark and red on a pale wall, first line largest, one line under another. The number is the count of working marquees.')
 stores = [dict(real=r, name=n, sign=g, note=w) for r, n, g, w in rows(STORES, 4)]
 deuce = [dict(id='shopsign.' + i, name=n, kind=k, sign=s, window=w.split('/')) for i, n, k, s, w in rows(DEUCE, 5)]
 papers = []

@@ -250,7 +250,7 @@
   "blockSign": {
     "id": "sign.deuce_block",
     "kind": "tall painted sign",
-    "where": "over the marquees, W 42nd St, 7th to 8th Aves",
+    "where": "east side wall of the New Rotterdam, 214 W 42nd St",
     "text": [
       "42ND STREET",
       "13 THEATERS",
@@ -258,7 +258,7 @@
       "NO WAITING",
       "NO SLEEPING"
     ],
-    "look": "1950s paint, cream and red on brick, first line largest, one line under another. The number is the count of working marquees."
+    "look": "1950s paint, dark and red on a pale wall, first line largest, one line under another. The number is the count of working marquees."
   },
   "houses": [
     {
