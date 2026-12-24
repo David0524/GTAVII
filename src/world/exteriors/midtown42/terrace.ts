@@ -26,11 +26,13 @@ export const CORNER_WALLS: [number, number][][] = [[[-489.4, -1566.8], [-511.7, 
 /** the northwest corner of 42nd Street and Vanderbilt Avenue (vanderbilt.ts): open ground in the map, a building of 18 storeys until long after 1974 */
 export const VANDERBILT_WALLS: [number, number][][] = [[[209.8, -1626], [210.5, -1565.5], [189.2, -1565.3], [189.6, -1626], [209.8, -1626]]];
 /** the bank at 42nd Street and Eighth Avenue (deuce.ts) stands up to 4 m in front of the map's outline */
+/** and what the map leaves open on the north side: the corner of Eighth, and the gap beside the Velvet Moon */
+export const DEUCE_WALLS: [number, number][][] = [[[-745.95, -1564.5], [-760.7, -1564.5]], [[-843.9, -1564.5], [-867.5, -1564.5], [-867.5, -1594.4]]];
 export const BANK_WALLS: [number, number][][] = [[[-865.4, -1477.3], [-865.4, -1533.1], [-835.1, -1533.1]]];
 type StaticBox = { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number };
 /** a wall 0.6 m thick behind each line, 12 m high: nobody gets into the lot, and a camera or a car stops at the front */
 export function cornerBoxes(on = CORNER_SOLID): StaticBox[] {
-  return on ? [...CORNER_WALLS, ...VANDERBILT_WALLS, ...BANK_WALLS].flatMap((r) => r.slice(1).map((q, i) => { const p = r[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], n = [-t[1], t[0]] /* (into the lot: it stood on the sidewalk until 24 December) */, x = (p[0] + q[0]) / 2 + n[0] * 0.3, z = (p[1] + q[1]) / 2 + n[1] * 0.3; return { x, y: heightAt(x, z) + 5, z, hx: L / 2, hy: 7, hz: 0.3, yaw: Math.atan2(-t[1], t[0]), pitch: 0 }; })) : [];
+  return on ? [...CORNER_WALLS, ...VANDERBILT_WALLS, ...BANK_WALLS, ...DEUCE_WALLS].flatMap((r) => r.slice(1).map((q, i) => { const p = r[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), t = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], n = [-t[1], t[0]] /* (into the lot: it stood on the sidewalk until 24 December) */, x = (p[0] + q[0]) / 2 + n[0] * 0.3, z = (p[1] + q[1]) / 2 + n[1] * 0.3; return { x, y: heightAt(x, z) + 5, z, hx: L / 2, hy: 7, hz: 0.3, yaw: Math.atan2(-t[1], t[0]), pitch: 0 }; })) : [];
 }
 /** Everything this area makes solid that the map doesn't have, as boxes for Physics.addStatic (engine): the terrace and the corner's walls, none while
  *  their switches are off, so the call may stand in main.ts already. Call it after loadTerrain. */

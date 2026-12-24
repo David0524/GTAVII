@@ -15,6 +15,8 @@ Links, dates and what was taken from each: docs/refs/exteriors.md, section "42nd
 
 - 42nd Street, south side, nos. 226 to 258 and the bank at Eighth Avenue (map outlines 797, 796, 795, 794, 813, 3963, 3962), 24 December: widths, storeys and fronts from research 2's record (docs/research/buildings/1013.json, west branch; photographs of 1971 to 1978 and the 1980s, confidence A and B). Heights by eye against the photographs; lot lines scaled by 0.925 to the map's 86.6 m. Not final: pictures beside the photographs are to come, and the names are open with narrative.
 
+- 42nd Street, north side, nos. 233 to 259 and the corner of Eighth (map outlines 281, 280, 279, 278, new 920036), 24 December: from research 2's record (docs/research/buildings/1014.json, west branch; photographs of 1971 to 1978 and the 1980s, A and B, no. 259 C). Widths by house number, heights from the storeys. The white porch on no. 255 is left out: it is only seen in the 1980s. Most shop signs are older ones of narrative's from this street; ARMY SURPLUS and CHOW MEIN are mine until they send names.
+
 ## Where I would look first
 1. The southwest corner of 42nd and Eighth (map id 3842): the 1979 wing goes; what stood there in 1974 I searched for twice and did not find.
 2. The empty corner of Broadway and 42nd (6140 to 6142): invented. The map lost what stood there with the tower of 2000.
