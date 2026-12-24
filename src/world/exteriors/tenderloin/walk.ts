@@ -34,12 +34,29 @@ const GR: P2[] = [GA, GB, GC, GD, GE, GF, GG, GH, GI], GH_: number[] = [4.9, 4.3
 const RUST: V3 = [0.145, 0.105, 0.08], G_TINT: BuildingSpec['tint'] = { paint: RUST, slate: [0.75, 0.72, 0.72], stone: [0.4, 0.4, 0.42], shopfront: [0.6, 0.5, 0.45], brick: [0.55, 0.66, 0.78], brick_paint: [0.75, 0.62, 0.6] };
 const gilsey: BuildingSpec = {
   id: 'tl_gilsey', name: 'Gilsey House', address: '1200 Broadway', gameId: 3313, bbox: boxOf(GR), seat: GR, tint: G_TINT, heads: 'hood', crown: 'bracket', blades: [], phase: 1, reveal: 0.36,
-  floors: [{ kind: 'shop', h: GH_[0], mat: 'brick_paint', trim: 'paint', courseAbove: 0.35 }, ...[1, 2, 3].map((i): FloorSpec => ({ kind: 'single', h: GH_[i], mat: 'paint', trim: 'paint', w: 2.5, sill: 0.6, head: GH_[i] - 0.95, surround: false, courseAbove: 0.4 })), { kind: 'arched', h: GH_[4], mat: 'paint', trim: 'paint', w: 2.2, sill: 0.55, head: GH_[4] - 0.4, surround: false, courseAbove: 0.25 }],
-  cornice: { h: G_CORN, proj: 1.0 }, roofH: G_TOP, piers: { fromFloor: 1, toFloor: 4, mat: 'paint', w: 0.42, proj: 0.34 },
+  floors: [{ kind: 'shop', h: GH_[0], mat: 'brick_paint', trim: 'paint', courseAbove: 0.35 }, ...[1, 2, 3].map((i): FloorSpec => ({ kind: 'single', h: GH_[i], mat: 'paint', trim: 'paint', w: 2.5, sill: 0.6, head: GH_[i] - 0.95, surround: false })), { kind: 'arched', h: GH_[4], mat: 'paint', trim: 'paint', w: 2.2, sill: 0.55, head: GH_[4] - 0.45, surround: false }],
+  cornice: { h: G_CORN, proj: 1.0 }, roofH: G_TOP,
   faces: [st(GA, GB, { bay: 3.65, shopBay: 5, doors: [door(15.15, 8)] }), st(GB, GC, { bay: 3.6, margin: 0.5, shopBay: 4.8 }), st(GC, GD, { bay: 3.4, shopBay: 4.3 }), st(GD, GE, { bay: 4.6, margin: 0.6, shopBay: 5.9 }), st(GE, GF, { bay: 3.5, shopBay: 4.4, doors: [door(3.86, 0)] })],
   lots: [{ a: GF, b: GG, from: 0 }, { a: GG, b: GH, from: 0 }, { a: GH, b: GI, from: 0 }, { a: GI, b: GA, from: 17 }],
 };
+/** the iron front after the LPC's 1970s photograph: pairs of columns on pedestals between the bays, two slim mullions that make each window three, an entablature
+ *  that breaks forward over every pair, a pediment over the middle bay. Too fine for the grammar, so drawn here over its walls and windows */
+function gilseyIron(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
+  for (const f of gilsey.faces) {
+    const { fr, L } = t.frameFor(f.a, f.b, oy), m = f.margin ?? 0.7, n = Math.max(1, Math.round((L - 2 * m) / f.bay!)), bw = (L - 2 * m) / n, mid = n >> 1; k.f = fr; let y = GH_[0];
+    for (let i = 1; i < 5; i++) { const h = GH_[i], top = y + h, sill = y + (i < 4 ? 0.6 : 0.55), head = y + h - (i < 4 ? 0.95 : 0.45), w = i < 4 ? 1.25 : 1.1; k.resetState();
+      if (lod === 2) { k.grime = 0.9; for (let j = 0; j <= n; j++) { const s = m + j * bw; k.wall('paint', Math.max(0, s - 0.45), Math.min(L, s + 0.45), y, top - 0.55, 0.3); } k.grime = 0.75; k.wall('paint', 0, L, top - 0.55, top, 0.42); y = top; continue; }
+      if (i < 4) { k.grime = 0.8; k.box('paint', 0, L, top - 0.62, top - 0.2, 0, 0.3, ['back', 'top'], 1, 0.7); k.grime = 0.9; k.box('paint', -0.1, L + 0.1, top - 0.2, top, 0, 0.52, ['back'], 1, 0.45); }
+      for (let j = 0; j <= n; j++) { const c = m + j * bw; if (i < 4) { k.grime = 0.95; k.box('paint', Math.max(0, c - 0.5), Math.min(L, c + 0.5), top - 0.64, top - 0.18, 0, 0.47, ['back'], 1, 0.6); }
+        for (const e of [-0.25, 0.25]) { const s = c + e; if (s < 0.2 || s > L - 0.2) continue; k.grime = 0.85; k.box('paint', s - 0.2, s + 0.2, y, y + 0.62, 0, 0.46, ['back', 'bottom'], 1, 0.7); k.grime = 1; k.cyl('paint', s, 0.25, y + 0.62, top - 0.86, 0.135, 0.115, 8, [false, false]); k.box('paint', s - 0.19, s + 0.19, top - 0.88, top - 0.62, 0.04, 0.44, ['back', 'top'], 1, 0.7); } }
+      for (let j = 0; j < n; j++) { const c = m + (j + 0.5) * bw; k.grime = 0.8; for (const e of [-0.66, 0.66]) k.box('paint', c + e - 0.075, c + e + 0.075, sill, i < 4 ? head : head - w + Math.sqrt(w * w - 0.55), -0.32, -0.04, ['back', 'bottom', 'top'], 0.9, 0.9);
+        if (j === mid && i < 4 && n > 1) { const u = 1.35, v = head + 0.08; k.grime = 0.95; k.poly('paint', [[c - u, v, 0.34], [c + u, v, 0.34], [c, v + 0.62, 0.34]], [0, 0, 1]); k.strip('paint', [[c - u, v, 0], [c, v + 0.62, 0]], [[c - u, v, 0.34], [c, v + 0.62, 0.34]], true); k.strip('paint', [[c, v + 0.62, 0], [c + u, v, 0]], [[c, v + 0.62, 0.34], [c + u, v, 0.34]], true); } }
+      y = top; }
+  }
+  k.resetState();
+}
 const gilseyTop = part('tl_gilsey_top', gilsey, G_TOP, (k, oy, lod, t) => {
+  gilseyIron(k, oy, lod, t);
   const run = [GA, GB, GC, GD, GE, GF], y0 = G_WALL + G_CORN, q = mansard(k, oy, lod, t, run, y0, G_MAN, 1.9, { every: 3.5, rows: 2, w: 2.0, tall: 2.5, skip: (e) => e === 1 });
   for (const p of [GB, GC, GD, GE]) corniceJoint(k, oy, p, G_WALL, G_CORN, 1.0);
   // the corner tower: slate to a flat top with cresting, a hooded pair of windows, the clock over them
@@ -51,7 +68,7 @@ const gilseyTop = part('tl_gilsey_top', gilsey, G_TOP, (k, oy, lod, t) => {
   // chimney piers through the mansard
   for (const [a, b, at] of [[GA, GB, [0.7, 5.5, 10.6]], [GC, GD, [13.6]], [GE, GF, [6.6, 15.4, 21.4]]] as [P2, P2, number[]][]) { k.f = t.frameFor(a, b, oy).fr; k.resetState(); k.grime = 0.8; for (const s of at) { k.box('paint', s - 0.45, s + 0.45, y0, y0 + G_MAN + 1.6, -1.6, 0.05, ['bottom']); if (lod < 2) k.box('paint', s - 0.6, s + 0.6, y0 + G_MAN + 1.6, y0 + G_MAN + 1.95, -1.75, 0.2, []); } }
   k.resetState(); roofOf(k, [...q, GG, GH, GI], oy + G_TOP - 0.15);
-  drawSign(k, oy, lod, t, { a: GA, b: GB, s: 8, y: 5.0, w: 13.5, h: 0.95, lines: ['CARAVANETTE IMPORTS RATTAN'], style: 'board', ground: [0.4, 0.36, 0.27], ink: [0.05, 0.1, 0.06], out: 0.42 });
+  drawSign(k, oy, lod, t, { a: GA, b: GB, s: 8, y: 5.0, w: 13.5, h: 0.95, lines: ['CARAVANETTE IMPORTS RATTAN'], style: 'board', ground: [0.4, 0.36, 0.27], ink: [0.05, 0.1, 0.06], out: 0.56 });
 });
 
 // ---------------------------------------------------------------- Hotel Breslin
