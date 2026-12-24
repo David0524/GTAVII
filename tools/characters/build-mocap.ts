@@ -10,7 +10,7 @@ import { JOINTS, JOINT_INDEX as JI, NUM_JOINTS } from '../../src/characters/rig.
 import { readContainer, formatReady, writeContainer, type BlobFilter } from '../../src/characters/format.ts';
 import { parseBvh } from './lib/bvh.ts';
 import { perform, type Choreo } from './lib/choreo.ts';
-import { KEYED } from './moves-keyed.ts';
+import { KEYED } from './moves-keyed.ts'; import { REACT } from './moves-react.ts';
 import { glbTake } from './lib/glbTake.ts';
 import { Retargeter, MAP_100STYLE, MAP_ACCAD, MAP_BIPED, BODY_JOINTS, type Take, type Calib } from './lib/retarget.ts';
 
@@ -51,26 +51,34 @@ const strikes = (on: boolean[]) => on.flatMap((v, f) => (f && v && !on[f - 1] ? 
  * What a leg stands on. Skeletons are fitted to markers, each foot a few degrees and each ankle a centimetre or two off, and performers in a studio walk low: left alone the standing
  * knee was bent 17 to 47 degrees. The flat foot is made flat, and the hips ride as high as the knee asks for; where a leg would be too short for that they come down in an arc, as people's do.
  */
+/** the knee over its foot's time on the ground, level walking (Winter 1991; Perry 1992), deg: it gives under the weight and is nearly straight before the heel comes up */
+const GIVES = [5, 10, 17, 18, 13, 9, 6, 5, 7, 12, 20], gives = (u: number) => { const x = Math.min(0.999, Math.max(0, u)) * 10, i = Math.floor(x); return GIVES[i] + (GIVES[i + 1] - GIVES[i]) * (x - i); };
 function stand(L: Loop, knee: number): string {
   const { W, pel, ank } = L, n = W.length, med = (a: number[]) => { const b = [...a].sort((p, q) => p - q); return b.length ? b[b.length >> 1] : 0; }, hip = (s: 'l' | 'r', f: number) => pel[f].clone().add(R.off[JI[`thigh_${s}`]].clone().applyQuaternion(W[f][JI.pelvis]));
   const says: string[] = [], over = { l: [] as number[], r: [] as number[] };
   for (const s of ['l', 'r'] as const) {
     const fo = JI[`foot_${s}`], ba = JI[`ball_${s}`], o = R.off[ba], pitch = (v: THREE.Vector3) => Math.atan2(v.y, Math.hypot(v.x, v.z)); for (let f = 0; f < n; f++) { const z = ank[s][f].z - hip(s, f).z; if (L.on[s][f] && z < 0.12 && z > -0.08) over[s].push(f); }
     const tip = med(over[s].map((f) => pitch(o.clone().applyQuaternion(W[f][fo])) - pitch(o))), up = med(over[s].map((f) => ank[s][f].y)) - R.rest[fo].y;
-    for (let f = 0; f < n; f++) { const v = o.clone().applyQuaternion(W[f][fo]), ax = new THREE.Vector3(v.z, 0, -v.x).normalize(), fix = new THREE.Quaternion().setFromAxisAngle(ax, tip); W[f][fo].premultiply(fix); W[f][ba].premultiply(fix); ank[s][f].y -= up; }
+    for (let f = 0; f < n; f++) { const v = o.clone().applyQuaternion(W[f][fo]), ax = new THREE.Vector3(v.z, 0, -v.x).normalize(), fix = new THREE.Quaternion().setFromAxisAngle(ax, tip); W[f][fo].premultiply(fix); W[f][ba].premultiply(fix); ank[s][f].y -= up;
+      // the ball on the ground, never under it: before the hips are set, or they are set for an ankle that then goes up
+      const y = ank[s][f].y + o.clone().applyQuaternion(W[f][fo]).y, g = R.rest[ba].y; if (y < g) ank[s][f].y += g - y; }
     says.push(`${s} ${(tip * 57.3).toFixed(0)} deg ${(up * 100).toFixed(1)} cm`);
   }
   // the height at which a leg bent by `deg` reaches from this ankle to its hip
   const high = (s: 'l' | 'r', f: number, deg: number) => { const a = R.off[JI[`calf_${s}`]].length(), b = R.off[JI[`foot_${s}`]].length(), h = hip(s, f), d2 = a * a + b * b + 2 * a * b * Math.cos((deg * Math.PI) / 180), x = ank[s][f].x - h.x, z = ank[s][f].z - h.z; return ank[s][f].y + Math.sqrt(Math.max(0.01, d2 - x * x - z * z)) - h.y; };
-  const each = { l: med(over.l.map((f) => high('l', f, knee))), r: med(over.r.map((f) => high('r', f, knee))) }; // (a pelvis fitted a degree askew leaves one leg longer: each side has its own height, passed over while both feet are down)
   const g = [-3, -2, -1, 0, 1, 2, 3].map((k) => Math.exp(-(k * k) / 3)), sum = g.reduce((p, q) => p + q, 0), round = (y: number[]) => y.map((_, f) => g.reduce((q, w, k) => q + w * y[(f + k - 3 + n) % n], 0) / sum);
-  const lift = round(round(pel.map((_, f) => { const a = Math.abs(ank.l[f].z - hip('l', f).z) + (L.on.l[f] ? 0 : 1), b = Math.abs(ank.r[f].z - hip('r', f).z) + (L.on.r[f] ? 0 : 1); return each.l + (each.r - each.l) * ease(0.5 + (a - b) * 2); })));
-  // the foot behind comes up over its ball before the hips go down for it, by 3 cm at most: held flat, it had the other leg land on a bent knee
-  for (const [s, o] of [['l', 'r'], ['r', 'l']] as const) {
-    const up = round(pel.map((_, f) => { const z = ank[s][f].z - hip(s, f).z; return L.on[s][f] && z < 0 ? Math.max(0, Math.min(0.03, Math.min(lift[f], high(o, f, 6)) - high(s, f, 5))) * ease((-z - 0.05) / 0.12) : 0; }));
+  // where each foot is in its time on the ground, 0 at the strike to 1 at toe-off (-1: in the air)
+  const along = (['l', 'r'] as const).map((s) => { const u = new Array<number>(n).fill(-1), on = L.on[s], a = on.findIndex((c, f) => c && !on[(f + n - 1) % n]); for (let i = 0; i < n;) { let e = i; while (e < n && on[(a + e) % n]) e++; for (let q = i; q < e; q++) u[(a + q) % n] = (q - i) / Math.max(1, e - i - 1); i = Math.max(i + 1, e); } return u; });
+  // the hips are where the leg under them asks: each leg says its height, the one with the weight counts; while both feet are down it passes from one to the other
+  const lift = round(pel.map((_, f) => { let y = 0, w = 1e-6; (['l', 'r'] as const).forEach((s, i) => { const u = along[i][f]; if (u < 0) return; const k = 1e-3 + ease(u / 0.22) * (1 - ease((u - 0.72) / 0.2)); y += k * high(s, f, gives(u) + knee); w += k; }); return y / w; }));
+  // the foot behind comes up over its ball before the hips go down for it, by 4.5 cm at most: held flat, it had the other leg land on a bent knee
+  for (const [s, o, i] of [['l', 'r', 0], ['r', 'l', 1]] as const) {
+    const up = round(pel.map((_, f) => { const z = ank[s][f].z - hip(s, f).z; return L.on[s][f] && z < 0 ? Math.max(0, Math.min(0.045, Math.min(lift[f], high(o, f, 5)) - high(s, f, 4))) * ease((-z - 0.08) / 0.12) * (1 - ease((along[i][f] - 0.8) / 0.2)) : 0; }));
     up.forEach((u, f) => { if (u < 1e-4) return; const fo = JI[`foot_${s}`], b = R.off[JI[`ball_${s}`]], v = b.clone().applyQuaternion(W[f][fo]), fix = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(v.z, 0, -v.x).normalize(), Math.asin(Math.min(0.5, u / b.length()))), w = v.clone().applyQuaternion(fix); W[f][fo].premultiply(fix); ank[s][f].add(v).sub(w); });
   }
-  const top = pel.map((_, f) => Math.min(high('l', f, 4), high('r', f, 4))), soft = 0.008;
+  // the leg reaching for its next step rides higher rather than pulling the hips down, and comes to the ground at its strike
+  (['l', 'r'] as const).forEach((s, i) => { const up = pel.map((_, f) => { if (along[i][f] >= 0) return 0; let left = 0; while (left < 6 && along[i][(f + left) % n] < 0) left++; return Math.max(0, Math.min(0.05, lift[f] - high(s, f, 4))) * ease(left / 3.5); }); round(up).forEach((u, f) => { if (along[i][f] < 0) ank[s][f].y += u; }); });
+  const top = pel.map((_, f) => Math.min(high('l', f, 3), high('r', f, 3))), soft = 0.004;
   // (a soft lesser of the two, then rounded off over a few frames: hips never turn a corner)
   const z = round(top.map((t, f) => -soft * Math.log(Math.exp(-lift[f] / soft) + Math.exp(-t / soft)))); pel.forEach((p, f) => { p.y += z[f]; });
   return `, feet leveled ${says.join(' ')}, hips ${(Math.min(...z) * 100).toFixed(1)} to ${(Math.max(...z) * 100).toFixed(1)} cm`;
@@ -157,7 +165,7 @@ function wear(L: Loop, U: Loop) {
  * of trunk, head and arms is ours, set to what people measure (docs/refs/movement-technique.md): the filmed movement goes on around it.
  * lean: the trunk forward of its standing line (deg); neck, gaze: neck and face forward and down; keep: how much of the performer's own mean stance stays; arc: the upper arm's swing, end to end (deg).
  */
-interface Carriage { lean: number; pelvis?: number; neck?: number; gaze?: number; keep?: number; arc?: number; /** where a free arm hangs on average, forward of vertical */ hang?: number; held?: boolean; /** the bend of the knee somebody stands on, as the hips pass over the foot (deg; people 5 to 12, old and lame more) */ knee?: number }
+interface Carriage { /** the step, of the performer's: one filmed striding out steps shorter as the walk of a street */ step?: number; /** each foot this much farther out (cm): a heavy man's base */ base?: number; lean: number; pelvis?: number; neck?: number; gaze?: number; keep?: number; arc?: number; /** where a free arm hangs on average, forward of vertical */ hang?: number; held?: boolean; /** this much more bend in the knee somebody stands on than people have on average (deg; the old and lame) */ knee?: number }
 const XAX = new THREE.Vector3(1, 0, 0), turnX = (deg: number) => new THREE.Quaternion().setFromAxisAngle(XAX, (deg * Math.PI) / 180);
 function carry(W: THREE.Quaternion[][], c: Carriage) {
   const I = new THREE.Quaternion(), keep = c.keep ?? 0.12, mean = (j: number) => { const q = meanQ(W.map((w) => w[j])); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); return q; };
@@ -199,8 +207,8 @@ function encode(W: THREE.Quaternion[][], pel: THREE.Vector3[], ank: Record<'l' |
 }
 /** Standing: Rocketbox takes, 15 a second. They all begin and end in one stance with the feet down, so any of them can follow any other. */
 const STAND: Record<string, string> = {
-  m_calm_1: 'm-idle-neutral-01', m_calm_2: 'm-idle-breathe-02', m_calm_3: 'm-idle-neutral-02', m_look_1: 'm-idle-look-around-01', m_look_2: 'm-idle-look-around-03', m_dust: 'm-idle-dust-01', m_scratch: 'm-idle-scratch-head-01', m_face: 'm-idle-touch-face-02', m_neck: 'm-idle-roll-head-01',
-  f_calm_1: 'f-idle-neutral-02', f_calm_2: 'f-idle-breathe-02', f_calm_3: 'f-idle-neutral-01', f_look_1: 'f-idle-look-around-01', f_look_2: 'f-idle-look-around-03', f_dust: 'f-idle-dust-01', f_hair: 'f-idle-touch-hair-01', f_face: 'f-idle-touch-face-01', f_neck: 'f-idle-roll-head-01',
+  m_calm_1: 'm-idle-neutral-01', m_calm_2: 'm-idle-breathe-02', m_calm_3: 'm-idle-neutral-02', m_look_1: 'm-idle-look-around-01', m_dust: 'm-idle-dust-01', m_scratch: 'm-idle-scratch-head-01', m_face: 'm-idle-touch-face-02',
+  f_calm_1: 'f-idle-neutral-02', f_calm_2: 'f-idle-breathe-02', f_calm_3: 'f-idle-neutral-01', f_look_1: 'f-idle-look-around-01', f_dust: 'f-idle-dust-01', f_hair: 'f-idle-touch-hair-01', f_face: 'f-idle-touch-face-01',
 };
 /** Talking and listening, by mood: the ambient pack (played over whatever the legs do). The library's "sad" takes are copies of others, so there is none. */
 const TALK: Record<string, string> = {
@@ -292,8 +300,10 @@ function rise(name: string, who: string, stand: string, lie: [string, number, nu
   return { info: { name, src: `ACCAD ${who}_${lie[0]} + ${up[0]}`, duration: (n - 1) / fps, frames: n, fps, loop: false, speed: 0, travel: [0, 0, 0], contacts: { l: [[0, 1]], r: [[0, 1]] }, natural: true }, rot, pel: pq };
 }
 function finish(spec: Spec, L: Loop): Out {
+  if (spec.carry?.base) for (const s of ['l', 'r'] as const) for (const p of L.ank[s]) p.x += (s === 'l' ? 0.01 : -0.01) * spec.carry.base;
+  if (spec.carry?.step) { const k = spec.carry.step; L.v *= k; for (const s of ['l', 'r'] as const) for (const p of L.ank[s]) p.z *= k; }
   const { W, pel, ank, m, N, v } = L, n = m * N, dist = v * n, speed = v * FPS;
-  const stood = spec.carry ? stand(L, spec.carry.knee ?? 9) : '';
+  const stood = spec.carry ? stand(L, spec.carry.knee ?? 0) : '';
   // clean feet: while the ankle rests it stays on one spot of the ground (the root moves over it at the clip's speed)
   const ival: Record<'l' | 'r', [number, number][]> = { l: [], r: [] }; let slid = 0, slidN = 0;
   for (const s of ['l', 'r'] as const) {
@@ -336,7 +346,7 @@ for (const s of SPECS) if ((!s.accad || ACCAD) && (!only || only.split(',').incl
 if (ACCAD) for (const [n, f] of [['start_a', 'Male1_B1_StandToWalk'], ['start_b', 'Female1_B01_StandToWalk']]) clips.push(firstStep(n, f));
 // (three people: a fit man, a heavier one who pushes up on his arms, a woman; start and end picked on the hips' height and the trunk's line)
 if (ACCAD) clips.push(rise('rise_prone_a', 'Male1', 'A1_Stand', ['A10_LieToCrouch', 2.5, 4.8], ['A7_Crouch', 3.8, 4.9]), rise('rise_prone_b', 'Male2', 'A1_Stand', ['A10_LieToCrouch', 0.95, 2.95], ['A7_Crouch', 2.75, 1.2]), rise('rise_prone_c', 'Female1', 'A01_Stand', ['A10_LieToCrouch', 0.9, 2.6], ['A07_Crouch', 3.0, 2.0]));
-if (BOX) { for (const [n, f] of Object.entries(STAND)) clips.push(standing(`stand_${n}`, f)); for (const c of KEYED) clips.push(keyed(c)); }
+if (BOX) { for (const [n, f] of Object.entries(STAND)) clips.push(standing(`stand_${n}`, f)); for (const c of [...KEYED, ...REACT]) clips.push(keyed(c)); }
 const blobs: Record<string, ArrayBufferView> = {}, filters: Record<string, BlobFilter> = {};
 clips.forEach((c, i) => { blobs[`rot_${i}`] = c.rot; filters[`rot_${i}`] = { kind: 'delta', stride: BODY_JOINTS.length * 4, seg: c.rot.length }; blobs[`pel_${i}`] = c.pel; filters[`pel_${i}`] = { kind: 'delta', stride: 3, seg: c.pel.length }; });
 const bin = writeContainer({ version: 2, source: '100STYLE (Mason, Starke, Komura 2022), CC BY 4.0; ACCAD Open Motion Project (The Ohio State University), CC BY 3.0; Microsoft Rocketbox, MIT; retargeted, looped and cleaned', numJoints: NUM_JOINTS, joints: BODY_JOINTS.map((j) => JOINTS[j].name), restPelvisHeight: R.rest[JI.pelvis].y, legLength: +(R.off[JI.calf_l].length() + R.off[JI.foot_l].length()).toFixed(5), clips: clips.map((c) => c.info) }, blobs, filters);

@@ -31,8 +31,6 @@ self.onmessage = async (e: MessageEvent) => {
   if (m.type === 'anims') {
     try {
       lib = await AnimLibrary.load(m.url); registerAuthored(lib);
-      // ambient clips (smoking, reading…) when shipped; templates bake without them otherwise (as on the main thread before)
-      try { const r = await fetch(m.ambient); if (r.ok) lib.addContainer(await r.arrayBuffer()); } catch { /* optional */ }
       (self as unknown as Worker).postMessage({ type: 'animsReady' });
     } catch (err) { console.warn('characters: worker anims', err); (self as unknown as Worker).postMessage({ type: 'animsFailed' }); }
     return;

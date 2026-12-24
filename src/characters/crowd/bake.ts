@@ -6,7 +6,7 @@
  */
 import { JOINTS, NUM_JOINTS, crowdJoint } from '../rig';
 import { bakeSkirt, type SkirtRig } from '../build/skirtRig';
-import { Animator, type Personality } from '../anim/Animator';
+import { Animator, reactsOnce, type Personality } from '../anim/Animator';
 import type { AnimLibrary } from '../anim/AnimLibrary';
 
 /** Crowd skeleton: the joints that survive crowdJoint(), in rig order. */
@@ -33,6 +33,16 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'lean', kind: 'action', action: 'lean_wall', seconds: 6, fps: 8 },
   { name: 'hail', kind: 'action', action: 'hail_cab', seconds: 2.6, fps: 15 },
   { name: 'cower', kind: 'action', action: 'cower', seconds: 2, fps: 12 },
+  // bystanders' reactions (act:<name>, tools/characters/moves-react.ts)
+  { name: 'flinch', kind: 'action', action: 'flinch', seconds: 1.1, fps: 14 },
+  { name: 'hands_up', kind: 'action', action: 'hands_up_still', seconds: 5, fps: 4 },
+  { name: 'crouch', kind: 'action', action: 'duck', seconds: 6, fps: 5 },
+  { name: 'hold_face', kind: 'action', action: 'hold_face', seconds: 4, fps: 4 },
+  { name: 'walk_back', kind: 'move', speed: -0.8, fps: 15, overlay: 'back_off' },
+  { name: 'dive', kind: 'action', action: 'dive_l', seconds: 1.3, fps: 14 },
+  { name: 'point', kind: 'action', action: 'point', seconds: 4, fps: 6 },
+  { name: 'kneel', kind: 'action', action: 'kneel_by', seconds: 6, fps: 4 },
+  { name: 'gawk', kind: 'action', action: 'gawk', seconds: 7, fps: 3 },
   { name: 'rubberneck', kind: 'action', action: 'rubberneck', seconds: 4, fps: 10 },
   { name: 'push', kind: 'action', action: 'push_cart', seconds: 2.67, fps: 20 },
   { name: 'wave_off', kind: 'action', action: 'wave_off', seconds: 2.4, fps: 15 },
@@ -79,7 +89,7 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
 /** Baked for every template: idles, locomotion, talk, cower and the knock-down chain. The other actions are spread over
  * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
  * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
-export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up', 'lie_bed']);
+export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'flinch', 'hands_up', 'walk_back', 'stumble', 'fall', 'down', 'get_up', 'lie_bed']);
 export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }, skirt: SkirtRig | null = null): Baked {
   const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
   const keep = (name: string) => {
@@ -109,7 +119,7 @@ export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Pers
     } else {
       for (let i = 0; i < 30; i++) { an.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: 0, mode: 'walk' }, dt); an.update(dt); }
       if (def.action) void an.play(def.action, { loop: true, blendIn: 0.01 }).catch(() => {});
-      for (let i = 0; i < 20; i++) an.update(dt);
+      for (let i = 0; i < (def.action && reactsOnce(def.action) ? 1 : 20); i++) an.update(dt); // (a start or a jump is baked from its first moment)
     }
     const n = Math.max(2, Math.round(seconds * fps));
     const step = seconds / n;

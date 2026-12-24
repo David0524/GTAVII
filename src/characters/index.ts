@@ -198,6 +198,12 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   let ground: GroundFn | null = null;
   const archetypes = new ArchetypeRegistry();
   let ambientP: Promise<string[]> | null = null;
+  const loadAmbientClips = () => {
+    ambientP ??= fetch(base + 'anims_ambient.bin').then((r) => { if (!r.ok) throw new Error(`characters: anims_ambient.bin ${r.status}`); return r.arrayBuffer(); })
+      .then(async (buf) => { const before = new Set(anims.byName.keys()); await anims.addContainerAsync(buf); return [...anims.byName.keys()].filter((k) => !before.has(k)); });
+    return ambientP;
+  };
+  anims.wantAmbient = () => { loadAmbientClips().catch((e) => console.warn(e)); };
   const cast = new Map<string, CastEntry>();
   const castHeads = new Map<string, { asset: HeadAsset; tint: [number, number, number] } | null>(), castHeadIds = new Set<string>();
   const heroLod = opts.quality === 'low' ? 2 : 0, pedLod = opts.quality === 'low' ? 2 : 1;
@@ -459,11 +465,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
       return () => { hair?.removeFromParent(); for (const c of made) c.dispose(); };
     },
-    loadAmbientClips() {
-      ambientP ??= fetch(base + 'anims_ambient.bin').then((r) => { if (!r.ok) throw new Error(`characters: anims_ambient.bin ${r.status}`); return r.arrayBuffer(); })
-        .then(async (buf) => { const before = new Set(anims.byName.keys()); await anims.addContainerAsync(buf); return [...anims.byName.keys()].filter((k) => !before.has(k)); });
-      return ambientP;
-    },
+    loadAmbientClips,
     setClimate(c) { if (c.heat !== undefined) charUniforms.heat.value = c.heat; if (c.wetness !== undefined) charUniforms.wetness.value = c.wetness; },
   };
 }

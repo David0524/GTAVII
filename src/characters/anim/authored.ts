@@ -61,7 +61,7 @@ export function handShape(side: 'l' | 'r', shape: 'relaxed' | 'grip' | 'pinch'):
       ? { index: [14, 12, 6], middle: [18, 14, 8], ring: [55, 70, 35], pinky: [60, 72, 38] }
       : { index: [20, 28, 14], middle: [25, 32, 16], ring: [28, 35, 18], pinky: [30, 36, 18] };
   for (const [f, c] of Object.entries(curls)) { o[`${f}_01_${side}`] = [0, 0, sgn * c[0]]; o[`${f}_02_${side}`] = [0, 0, sgn * c[1]]; o[`${f}_03_${side}`] = [0, 0, sgn * c[2]]; }
-  const thumb = shape === 'grip' ? [30, 35] : [18, 18];
+  const thumb = shape === 'grip' ? [30, 35] : shape === 'pinch' ? [18, 18] : [30, 22];
   o[`thumb_01_${side}`] = [0, sgn * thumb[0], 0]; o[`thumb_02_${side}`] = [0, 0, sgn * thumb[1]]; o[`thumb_03_${side}`] = [0, 0, sgn * 8];
   return o;
 }
@@ -907,6 +907,8 @@ function traversalClips(R: Record<string, Euler>): ClipDef[] {
       { t: 0.5, j: { ...grip, spine_01: [6, 0, 0], neck_01: [-12, 0, 0], upperarm_l: [-120, -5, 12], upperarm_r: [-165, 5, -12], lowerarm_l: [0, 70, 0], lowerarm_r: [0, -20, 0], thigh_l: [-70, 0, -4], calf_l: [95, 0, 0], thigh_r: [-25, 0, 4], calf_r: [40, 0, 0] } },
       { t: 1, j: { ...grip, spine_01: [6, 0, 0], neck_01: [-12, 0, 0], upperarm_l: [-165, -5, 12], upperarm_r: [-120, 5, -12], lowerarm_l: [0, 20, 0], lowerarm_r: [0, -70, 0], thigh_l: [-25, 0, -4], calf_l: [40, 0, 0], thigh_r: [-70, 0, 4], calf_r: [95, 0, 0] } },
     ] },
+    // the body between the rungs: hands and feet are solved onto them (Character.setClimb); the legs hang so where there is none
+    { name: 'ladder_hold', duration: 1, loop: true, base: R, speed: 0, keys: [0, 1].map((t) => ({ t, j: { ...grip, neck_01: [-6, 0, 0] as Euler, upperarm_l: [-125, -5, 12] as Euler, upperarm_r: [-125, 5, -12] as Euler, lowerarm_l: [0, 50, 0] as Euler, lowerarm_r: [0, -50, 0] as Euler, thigh_l: [-14, 0, -4] as Euler, calf_l: [26, 0, 0] as Euler, thigh_r: [-8, 0, 4] as Euler, calf_r: [18, 0, 0] as Euler, foot_l: [18, 0, 0] as Euler, foot_r: [18, 0, 0] as Euler } })) },
     // fire-escape drop ladder: jump, catch the bottom rung with both hands, pull it down
     { name: 'ladder_pull', duration: 1, loop: false, base: R, keys: [
       { t: 0, j: { thigh_l: [-40, 0, 0], calf_l: [70, 0, 0], thigh_r: [-40, 0, 0], calf_r: [70, 0, 0], upperarm_l: [-60, -5, 10], upperarm_r: [-60, 5, -10] }, pelvis: [0, -0.12, 0] },
