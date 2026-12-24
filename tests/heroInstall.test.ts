@@ -81,3 +81,14 @@ test("Ultra's close-up replaces the building only once it is complete", async ()
   t.whole.add(near); t.step(cam); assert.ok(near.visible); assert.equal(t.sets()[0].children[0].visible, false, 'then it takes over');
   t.step({ x: cam.x + 500, z: cam.z }); assert.equal(t.sets()[0].children[0].visible, true);
 });
+
+test("Ultra's close-ups share one draw per material, and the set before stands until the next is complete", async () => {
+  const t = setup(true, 0), mid = (id: string) => { const b = t.h.cuts.find((c) => c.id === id)!.detailRects[0]; return { x: (b[0] + b[1]) / 2, z: (b[2] + b[3]) / 2 }; };
+  const cam = mid(A), C = Object.keys(HERO_GROUPS).filter((id) => id !== A).sort((p, q) => Math.hypot(mid(p).x - cam.x, mid(p).z - cam.z) - Math.hypot(mid(q).x - cam.x, mid(q).z - cam.z))[0];
+  t.h.chunkFull('c', [A, C]); reply(result(A)); reply(result(C)); await soon(); t.step(); for (const s of t.sets()) t.whole.add(s); t.step(); await soon(); for (const s of t.sets()) t.whole.add(s); t.step(); await soon();
+  const near = () => t.parent.children.filter((o) => o.name === 'exteriors_near');
+  t.step(cam); reply(result(A, true)); await soon(); t.step(cam); t.whole.add(near()[0]); t.step(cam); await soon(); const first = near()[0]; assert.equal(runs(first), 3);
+  reply(result(C, true)); await soon(); t.step(cam); assert.equal(near().length, 2); assert.ok(first.visible, 'the first close-up stays while the next links');
+  t.whole.add(near()[1]); t.step(cam); await soon(); t.step(cam);
+  assert.equal(near().length, 1, 'one set'); assert.equal(near()[0].children.length, 1, 'one draw for both'); assert.equal(runs(near()[0]), 6);
+});
