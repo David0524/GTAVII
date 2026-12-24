@@ -87,9 +87,9 @@ export class Timeline {
         }
         const t0 = Math.max(typeof d === 'object' && d.t !== undefined ? d.t : cursor, prev ? prev.t1 + 0.12 - st : -Infinity);
         const beat = typeof d === 'object' ? d.beat ?? 0 : 0, end = t0 + dur + (voiced ? 0 : beat);
-        // the shot holds to its last word, voiced or read: a line that ran half a second on stood under the next person's closed mouth (a film on a screen keeps its own length)
-        const walksOn = !!s.camera?.toGameplay && Object.values(scene.cast ?? {}).some((q) => q.after === 'companion'); // the last words over his shoulder, into play
-        if (!s.screen && !(walksOn && !voiced) && end + (voiced ? 0.35 : 0.1) > s.durationSec) s.durationSec = Math.round((end + (voiced ? 0.35 : 0.1)) * 100) / 100;
+        // the shot holds to the end of a clip; without one a line may run 0.6 s into the next shot, and the shot only holds when
+        // more than a quarter of the reading time would be lost (new lines in a script whose timing was set before them)
+        if (voiced ? end + 0.35 > s.durationSec : end - s.durationSec - 0.6 > dur / 4) s.durationSec = Math.round((end + (voiced ? 0.35 : 0)) * 100) / 100;
         this.lines.push({ t0: st + t0 + beat, t1: st + Math.min(s.durationSec + 0.6, end), ...(voiced && beat ? { clip: st + t0 } : {}), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
         cursor = end + 0.25;
       }
