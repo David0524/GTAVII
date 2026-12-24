@@ -199,7 +199,7 @@ function seamNormals(qp: Uint16Array, idx: ArrayLike<number>, ext: number[]) {
 /** The two Rocketbox leads' photos are far more orange than the tone written down for them (their sheet's), so the tint started from the
  *  wrong colour and left them orange. Median of the skin in the map itself (Teddy's a little less than
  *  all the way: the full correction left his forehead mauve). */
-const SKIN_AS_IS: Record<string, number[]> = { lead_teddy: [199, 137, 93], lead_nick: [206, 140, 105] };
+const SKIN_AS_IS: Record<string, number[]> = { lead_teddy: [199, 137, 93], lead_nick: [203, 150, 115] };
 async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id, tierMaps: string[] = [], tiered: ((urlBase: string) => Promise<THREE.Texture>) | null = null): Promise<HeadAsset> {
   const buf = await (await fetch(`${base}${id}.bin`)).arrayBuffer();
   await formatReady();
