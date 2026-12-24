@@ -17,6 +17,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 | B15 | On a second visit to a shop, Enter walks you out: the focus stays on Leave from last time while the first item looks chosen. With the mouse buying works | 2/2 repeat visits | UI | patched `2f2ed1fc`, not yet seen fixed (first retest spoiled by the mouse resting on Leave) |
 | B16 | **A quick tap of Tab, the weapon wheel, opens the map**, and after a longer hold the mouse no longer turns the view until you click | short taps 2/2, long hold: map 0/1, mouse left free 1/1 | UI, engine (input) | patched `833418cf`, seen fixed: 5 taps from 0.15 to 1.2 s, never the map, the mouse still turns the view |
 | B12 | The evening sky gets about 4 times brighter from 8:30 to 9:03 PM, then goes dark | 2 games | weather | reported |
+| B20 | **It never rains.** Every new game starts clear and nothing changes the weather after that: only a new game, a loaded save and the test address `?weather=` set it. The rain, the wet streets and seven street scenes written for rain are never met, and the missions set in rain (Shoebox, The Car) start dry | the code on engine `619a1846` and integration `374d4226`; clear in every game so far | engine, weather | open |
 | B08 | **There are no taxis in Manhattan.** 20 cab drivers, all in ordinary cars. The payphone's "Radio cab dispatcher" takes 10¢, says "Cab on its way.", and nothing comes; the next try is refused for an hour | 0 cabs in 4 of 4 checks over 20 min; call failed 1/1 | sim | patched `314a2b2d` ; seen fixed in play: 23 of 63 vehicles are cabs. The phone call is still to be tried again |
 | B01 | Title menu and logo read straight through Settings and Saves; labels sit on top of each other | 4/4 opens, 2 runs; still there after 14 s | UI | patched, seen fixed |
 | B02 | An Xbox pad gets PlayStation symbols (✕ ○ OPTIONS, L1/R1) | 1/1 run, and certain from the code | engine (input) | patched, seen fixed |
@@ -52,6 +53,7 @@ Builds played: engine `654e2fa9`, then integration `4667a0b3` with the patches h
 - Waking at the hospital, the first picture is from under the street (feet seen from below), and the mover on the eleventh floor finishes his line ("Stairs are that way, pal") outside the hospital. Engine, audio.
 - With the gun up there is no crosshair or dot on any device. UI.
 - Three shots in the Corwin lobby and nobody there reacts; two of the guests stand on the sofa. Sim, interiors. `img/B17_pad_and_webgpu.jpg`
+- Another tab in front pauses the game and the clock stops; the paused map lays itself out again at 520x900, 1600x500 and 640x360 (1 run). Good, nothing to fix. Play itself after a resize is still to be looked at.
 - Gauze used at full health is gone for nothing. Gameplay.
 
 ## Says it, does it
