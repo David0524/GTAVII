@@ -12,7 +12,7 @@ import { pictureOut } from './ui/screens/PictureOut';
 import { installAsyncLinks } from './render/asyncLinks';
 import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
 import { installNodeBuildStats } from './render/nodeBuildStats';
-import { installLeanDraw } from './render/leanDraw';
+import { installLeanDraw, leanFault } from './render/leanDraw';
 import { installRecordedDraws } from './render/recordedDraws';
 import { PRESETS } from './engine/quality';
 import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
@@ -145,7 +145,9 @@ async function main() {
   installShadowDepthOnly(renderer);
   // 15x trials, off by default: ?lean=1 refreshes only what changed (render/leanDraw.ts), ?recorded=1 also replays the draw
   // commands of settled objects (render/recordedDraws.ts). Both sit under anything that wraps _renderObjectDirect later
-  const lean = params.get('lean') === '1' || params.get('recorded') === '1' ? installLeanDraw(renderer, THREE.TSL) : null;
+  const wantLean = params.get('lean') === '1' || params.get('recorded') === '1', noLean = wantLean ? leanFault(renderer, THREE.REVISION) : null;
+  if (noLean) console.warn('[lean] not installed:', noLean);
+  const lean = wantLean && !noLean ? installLeanDraw(renderer, THREE.TSL) : null;
   const recorded = lean && params.get('recorded') === '1' ? installRecordedDraws(renderer, lean) : null;
   const nodeBuilds = installNodeBuildStats(renderer);
   const frameState = frameStateGuard(renderer);

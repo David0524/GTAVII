@@ -165,7 +165,13 @@ export function installRecordedDraws(renderer: Any, lean: LeanDraw): RecordedDra
   };
   const prev = R.drawingPipeline, begin = B.beginRender;
   R.drawingPipeline = new Lane();
-  B.beginRender = function (ctx: Any) { begin.call(this, ctx); run(ctx); };
+  B.beginRender = function (ctx: Any) { begin.call(this, ctx);
+    const lane: Rec[] | undefined = ctx.lane, held = lane?.length && ctx.laneList ? lane.slice() : null, list = ctx.laneList, scene = ctx.laneScene;
+    try { run(ctx); } catch (e) { // nothing may go missing: this pass draws the held objects the normal way, later frames never hold any
+      lean.fail(e); if (!held) return; lane!.length = 0; ctx.laneList = null;
+      const d = B.get(ctx); if (gpu) d.currentSets = { attributes: {}, bindingGroups: [], pipeline: null, index: null };
+      for (const r of held) R._currentRenderObjectFunction(r.object, scene, ctx.camera, r.object.geometry, r.object.material, null, list.lightsNode, r.ro.clippingContext, null);
+    } };
   D.off = () => { D.on = false; lean.drawn = null; delete B.beginRender; R.drawingPipeline = prev; };
   return D;
 }

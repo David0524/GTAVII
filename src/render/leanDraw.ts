@@ -20,7 +20,9 @@ type Any = any;
 
 export interface LeanDraw { on: boolean; stats: { full: number; medium: number; none: number; epochs: number }; why: Record<string, number> | null; verify: ((ro: Any) => void) | null; off(): void;
   /** updates a render object's values; true = its updateAfter nodes must run */
-  prepare(ro: Any): boolean; drawn: ((ro: Any, scene: Any) => void) | null }
+  prepare(ro: Any): boolean;
+  /** a fault: say so once and hand every later draw back to three */
+  fail(e: unknown): void; fault: string | null; drawn: ((ro: Any, scene: Any) => void) | null }
 
 interface Lean {
   render: number; epoch: number; noneOk: boolean; after: boolean;
@@ -46,8 +48,19 @@ const same = (a: Any, v: Any): boolean => {
 };
 const versionOf = (a: Any): number => (a.isInterleavedBufferAttribute ? a.data.version : a.version);
 
+/** the three release these overrides were written against (tests/leanInternals.test.ts holds the source files' hashes) */
+export const LEAN_REVISION = '187';
+/** null when three is not the release, or lacks a function, that the overrides replace: three's own path stays */
+export function leanFault(R: Any, revision: string): string | null {
+  if (revision !== LEAN_REVISION) return `three r${revision}, written for r${LEAN_REVISION}`;
+  const need: [string, Any, string[]][] = [['renderer', R, ['_renderObjectDirect', '_renderScene']], ['objects', R._objects, ['get']], ['nodes', R._nodes, ['getNodeFrameForRender', 'updateBefore', 'updateAfter']], ['bindings', R._bindings, ['_update', 'getForRender', 'updateForRender']], ['geometries', R._geometries, ['updateForRender']], ['pipelines', R._pipelines, ['updateForRender', 'isReady']], ['attributes', R._attributes, ['update', 'has', 'get']], ['backend', R.backend, ['draw', 'beginRender', 'get']]];
+  for (const [n, o, fs] of need) for (const f of fs) if (typeof o?.[f] !== 'function') return `three has no ${n}.${f}`;
+  if (R.backend.isWebGPUBackend) for (const f of ['beginBundle', 'finishBundle']) if (typeof R.backend[f] !== 'function') return `three has no backend.${f}`;
+  return null;
+}
+
 export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
-  const R = renderer, L: LeanDraw = { on: true, stats: { full: 0, medium: 0, none: 0, epochs: 0 }, why: null, verify: null, off: () => undefined, prepare: () => true, drawn: null };
+  const R = renderer, L: LeanDraw = { on: true, stats: { full: 0, medium: 0, none: 0, epochs: 0 }, why: null, verify: null, off: () => undefined, prepare: () => true, fault: null, fail: (e) => { if (L.fault === null) { L.fault = String((e as Error)?.stack ?? e).slice(0, 600); console.warn('[lean] off after a fault, three draws everything:', e); } L.on = false; }, drawn: null };
   const matrixNodes = new Set<Any>([TSL.modelNormalMatrix, TSL.modelWorldMatrixInverse].filter(Boolean));
   const leanOf = new WeakMap<Any, Lean>(), recOf = new WeakMap<Any, Rec>();
 
@@ -145,7 +158,8 @@ export function installLeanDraw(renderer: Any, TSL: Any): LeanDraw {
     if (!L.on || this._currentRenderBundle !== null) return proto.call(this, object, material, scene, camera, lightsNode, group, clip, passId);
     const ro = this._objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clip, passId);
     ro.drawRange = object.geometry.drawRange; ro.group = group;
-    const after = prepare(ro);
+    let after = true;
+    try { after = prepare(ro); } catch (e) { L.fail(e); this._nodes.updateBefore(ro); this._geometries.updateForRender(ro); this._nodes.updateForRender(ro); this._bindings.updateForRender(ro); } // this very draw takes three's full refresh
     this._pipelines.updateForRender(ro);
     if (this._pipelines.isReady(ro)) { this.backend.draw(ro, this.info); if (after) this._nodes.updateAfter(ro); L.drawn?.(ro, scene); }
   };
