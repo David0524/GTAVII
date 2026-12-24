@@ -54,7 +54,7 @@ function noise(x: number, y: number, z: number) {
   return mix(mix(l(0, 0), l(1, 0), v), mix(l(0, 1), l(1, 1), v), w);
 }
 
-const RUST: RGB = [0.15, 0.055, 0.022], PRIMER: RGB = [0.3, 0.28, 0.23], BLACK: RGB = [0.012, 0.012, 0.011];
+const RUST: RGB = [0.098, 0.052, 0.032], PRIMER: RGB = [0.3, 0.28, 0.23], BLACK: RGB = [0.012, 0.012, 0.011];
 const STEEL: RGB = [0.2, 0.21, 0.195], OLIVE: RGB = [0.085, 0.105, 0.075], YELLOW: RGB = [0.6, 0.33, 0.035], ZINC: RGB = [0.24, 0.24, 0.23];
 const PAPER: RGB[] = [[0.46, 0.42, 0.33], [0.36, 0.33, 0.27], [0.4, 0.23, 0.14], [0.2, 0.25, 0.28]];
 

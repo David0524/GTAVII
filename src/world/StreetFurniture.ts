@@ -17,11 +17,14 @@ import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
 import { PROP_BUILDERS as PROPS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
 import { WORK, WORK_BUILDERS, workPosts } from './streets/workKit';
+import { FLOWERS, FLOWER_BUILDERS, marketOpen } from './streets/flowerKit';
 import { instancedBufferAttribute } from 'three/tsl';
 import { twoColourMask } from './twoColourMask';
-import { mergeCasters, mergePositions } from '../render/shadowCaster';
+import { casterMaterial, mergeCasters } from '../render/shadowCaster';
+import { SHADOW_ONLY_LAYER } from '../render/warmup';
 import { buildSignPole, BLADE_H, BLADE_W, BLADE_Y } from './streets/poleKit';
 import { PoleSet, poleMatrices } from './streets/poleSet';
+import { FarSet, NearPool, type Model } from './streets/propPool';
 
 /** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
 export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
@@ -74,17 +77,19 @@ export function foldFar(type: string, a: KitArrays): KitArrays {
 
 /** What StreetFurniture needs from ExteriorHeroes to dress exteriors' prop kits (exteriors request 7). */
 export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<THREE.Material>; materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> }
-/** One instanced draw: a kit's material slice for (type, lod, seed). `pts` is the type's item list; an instance draws
+/** One instanced draw of a kind that is not pooled: a kit's material slice for (type, lod, seed). `pts` is the type's item list; an instance draws
  *  when its seed and its distance band match. */
-interface KitDraw { type: string; lod: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
+interface KitDraw { type: string; /** -1: one model at every distance */ lod: number; /** drawn within this many meters */ reach?: number; seed: number; mesh: THREE.InstancedMesh; flash?: THREE.InstancedBufferAttribute; casters?: THREE.InstancedMesh[] }
 /** Seeded builders and the seeds kept (exteriors: the meter's VIOLATION dial is seed % 6 === 0, so keep 0). */
-const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], bags: [0, 1], cartons: [0, 1], stack: [0, 1, 3], handtruck: [0, 1] };
+const SEEDS: Record<string, number[]> = { meter: [0, 1, 2, 3], bags: [0, 1], cartons: [0, 1, 2, 3], stack: [0, 1, 2, 3], handtruck: [0, 1], cardboard: [0, 1], flowerpails: [0, 1, 2], flowercurb: [0, 1, 2], flowerbench: [0, 1], flowerplants: [0, 1], flowerboxes: [0, 1] };
 /** what is put out at the curb (tools/streets/curbTrash.ts): foot radius for the walkers, and it draws within TRASH_R */
-const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries(Object.entries(WORK).map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
-const PROP_BUILDERS = { ...PROPS, ...WORK_BUILDERS };
+const TRASH: Record<string, number> = { trashcan: 0.29, bags: 0.4, cartons: 0.45, crates: 0.3, bundles: 0.2, ...Object.fromEntries([...Object.entries(WORK), ...Object.entries(FLOWERS)].map(([t, w]) => [t, w.r])) }, TRASH_R = 130;
+const PROP_BUILDERS = { ...PROPS, ...WORK_BUILDERS, ...FLOWER_BUILDERS };
 /** Where each kit LOD ends (m): the tier's own up close, the next to KIT_MID, the coarsest beyond (Low draws 2 only). A meter or hydrant
  *  past KIT_MID is a few pixels wide and hundreds stand in range. */
-const KIT_NEAR = 24, KIT_MID = 70;
+const KIT_NEAR = 24, KIT_MID = 70, /** pieces one material's pool holds */ NEAR_CAP = 384;
+/** what one sees of the BMT stairs only from their edge */
+const DOWN_THE_STAIRS: string[] = ['well', 'nosing', 'subwaygraf', 'vault', 'halo'];
 const seedOf = (type: string, i: number) => { const s = SEEDS[type]; return s ? s[((i * 2654435761) >>> 0) % s.length] : 0; };
 
 interface FurnitureData { items: [string, number, number, number][]; signals: number[][]; signs: [number, number, number, string, string][] }
@@ -142,8 +147,8 @@ export class StreetFurniture {
   async load(url: string) {
     this.data = await (await fetch(url)).json();
     // after the furniture proper: gameplay's ids are places in that list. Drawn once the kits are in (useKits)
-    // and what the wholesale trade stacks by its doors (tools/streets/shopWork.ts)
-    const more = await Promise.all(['curbtrash.json', 'shopwork.json'].map((f) => fetch(url.replace('furniture.json', f)).then((r) => r.json()).catch((e) => { console.warn(f, e); return []; }))) as [string, number, number, number][][];
+    // and what the wholesale trade stacks by its doors (tools/streets/shopWork.ts), and the signs at the sim's bus stops (busSigns.ts)
+    const more = await Promise.all(['curbtrash.json', 'shopwork.json', 'busstops.json'].map((f) => fetch(url.replace('furniture.json', f)).then((r) => r.json()).catch((e) => { console.warn(f, e); return []; }))) as [string, number, number, number][][];
     for (const t of more) this.data.items.push(...t);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 });
     const byType = new Map<string, [number, number, number, number][]>();
@@ -160,68 +165,88 @@ export class StreetFurniture {
   }
 
   /**
-   * Exteriors request 7: replace the primitive merges with exteriors' prop kits, instanced. Each type is built once per
-   * kit LOD (and per seed for the seeded meter), merged per material; every (type, LOD, seed, material) is one
-   * InstancedMesh. Types without a builder keep the primitives. The 23rd St BMT entrances (SLICE_SUBWAYS) join as
-   * 'subway' items. A type switches over once all its materials resolve, so nothing pops in half-dressed.
+   * Exteriors request 7: the prop kits in place of the primitives. Up close everything of one material is one pooled draw, past that all
+   * kinds together are at most two (streets/propPool.ts), and one plain caster throws every near piece's shadow. Drawn on their own: the
+   * alarm boxes' globes, which flash one by one, and the BMT stairs (SLICE_SUBWAYS, joined as 'subway'), which are holes in the ground.
+   * A kind keeps its primitive when one of its materials fails.
    */
   async useKits(mats: KitMaterials) {
     if (!this.data) return;
-    const base = mats.lod, lods = base === 2 ? [2] : base === 1 ? [1, 2] : [0, 1, 2];
+    const base = mats.lod, near = base === 0 ? [0, 1] : [base];
     setSubwayCut(true); // the pipeline cut the wells out of the ground (exteriors 7(b)): no stand-in plate over them
     SLICE_SUBWAYS.forEach(([x, z, yaw]) => this.data.items.push(['subway', x, z, yaw]));
     const byType = new Map<string, [number, number, number, number][]>();
     this.data.items.forEach(([type, x, z, yaw], i) => { if (PROP_BUILDERS[type]) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]); });
-    // beyond KIT_MID / KIT_NEAR: one folded draw a type, one look for all seeds, no shadow (a hydrant's is a few texels there)
-    const far = (lod: number) => lod === 2 && base < 2, seedsAt = (type: string, lod: number) => (far(lod) ? [0] : SEEDS[type] ?? [0]);
-    let tris = 0;
+    const build = (type: string, lod: number, seed: number) => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); PROP_BUILDERS[type](k, lod as 0 | 1 | 2, seed); return k.finish(); };
+    const kits = new Map<string, KitArrays>(), keys = new Set<MatKey>(); let tris = 0;
+    for (const type of byType.keys()) if (type !== 'subway') for (const lod of near) for (const seed of SEEDS[type] ?? [0]) { const a = build(type, lod, seed); kits.set(`${type}.${lod}.${seed}`, a); for (const k of Object.keys(a) as MatKey[]) if (k !== 'globe') keys.add(k); }
+    const got = new Map<MatKey, THREE.Material>(); await Promise.all([...keys].map((k) => mats.material(k).then((m) => got.set(k, m)).catch((e) => console.warn(`[furniture] material ${k}`, e))));
+    const models = new Map<MatKey, Model[]>(), far: Model[] = [], cast: Model[] = [];
     for (const [type, pts] of byType) {
-      const draws: KitDraw[] = [];
-      try {
-        for (const lod of lods) for (const seed of seedsAt(type, lod)) {
-          const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1);
-          PROP_BUILDERS[type](k, lod as 0 | 1 | 2, seed);
-          for (const [key, a] of Object.entries(far(lod) && type !== 'subway' ? foldFar(type, k.finish()) : k.finish()) as [MatKey, NonNullable<ReturnType<Kit['finish']>[MatKey]>][]) {
-            const g = new THREE.BufferGeometry();
-            g.setAttribute('position', new THREE.BufferAttribute(a.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
-            g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
-            g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere();
-            const n = pts.length;
-            let flash: THREE.InstancedBufferAttribute | undefined, mat: THREE.Material;
-            if (type === 'callbox' && key === 'globe') { flash = new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1); flash.setUsage(THREE.DynamicDrawUsage); mat = await mats.materialWith(key, instancedBufferAttribute(flash)); }
-            else mat = await mats.material(key);
-            const mesh = new THREE.InstancedMesh(g, mat, n); mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false;
-            mesh.castShadow = !(far(lod) && type !== 'subway') && !mat.transparent && !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key); mesh.receiveShadow = true;
-            mesh.name = `${type}.${lod}.${seed}.${key}`;
-            if (lod === base && seed === (SEEDS[type]?.[0] ?? 0)) tris += a.index.length / 3;
-            draws.push({ type, lod, seed, mesh, flash });
-          }
-        }
-      } catch (e) { console.warn(`[furniture] kit ${type}`, e); for (const d of draws) d.mesh.geometry.dispose(); continue; }
+      if (type === 'subway') continue;
+      const mine = [...kits].filter(([k]) => k.startsWith(type + '.')); if (mine.some(([, a]) => (Object.keys(a) as MatKey[]).some((k) => k !== 'globe' && !got.has(k)))) continue;
+      for (const [name, a] of mine) this.nearParts.set(name, (Object.entries(a) as [MatKey, Model][]).filter(([k]) => k !== 'globe').map(([k, m]) => { const l = models.get(k) ?? models.set(k, []).get(k)!; l.push(m); return [k, l.length - 1]; }));
+      tris += (Object.values(mine[0][1]) as Model[]).reduce((n, m) => n + m.index.length / 3, 0);
+      const f = foldFar(type, build(type, 2, 0)).paint; if (f) { this.farOf.set(type, far.length); far.push(f); }
+      // the shadow is the far step's: the outline is the same, and nobody counts a hydrant's bolts in its shadow. A wire basket throws its own
+      if (type !== 'trash') for (const seed of SEEDS[type] ?? [0]) { const c = foldFar(type, build(type, 2, seed)).paint; if (c) { this.castOf.set(`${type}.${seed}`, cast.length); cast.push({ position: c.position, normal: c.normal, index: c.index }); } }
       const old = this.meshes.get(type); if (old) { old.mesh.removeFromParent(); old.mesh.geometry.dispose(); this.meshes.delete(type); }
-      // one shadow caster per (LOD, seed) in place of one per material (render/shadowCaster); it shares the draws' matrices
-      for (const lod of lods) for (const seed of seedsAt(type, lod)) {
-        if (far(lod) && type !== 'subway') continue;
-        const set = draws.filter((d) => d.lod === lod && d.seed === seed); if (!set.length) continue;
-        // the shadow is the far step's: the outline is the same, and nobody counts a hydrant's bolts in its shadow
-        const plain = () => { const k = new Kit(); k.f = frame(0, 0, 0, 1, 0, 0, 1); PROP_BUILDERS[type](k, 2, seed); const a = foldFar(type, k.finish()); return mergePositions(Object.values(a).map((q) => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(q!.position, 3)); b.setIndex(new THREE.BufferAttribute(q!.index, 1)); return b; })); };
-        set[0].casters = mergeCasters(set.map((d) => d.mesh), (full, m) => {
-          const g = type === 'subway' ? full : plain();
-          const c = new THREE.InstancedMesh(g, m, pts.length); c.instanceMatrix = set[0].mesh.instanceMatrix;
-          c.count = 0; c.visible = false; c.frustumCulled = false; c.name = `${type}.${lod}.${seed}.caster`; return c;
-        }, type !== 'subway');
-        this.root.add(...set[0].casters);
-      }
-      for (const d of draws) this.root.add(d.mesh);
-      this.kitDraws.push(...draws); this.kitTypes.add(type);
-      this.kitPts.set(type, pts);
+      this.kitTypes.add(type); this.kitPts.set(type, pts);
     }
-    this.t = 0;
-    return { types: [...this.kitTypes], draws: this.kitDraws.length, tris };
+    for (const [key, l] of models) {
+      const p = new NearPool(`furniture.${key}`, l, got.get(key)!, NEAR_CAP); p.mesh.receiveShadow = true; p.mesh.castShadow = key === 'wire'; this.pools.set(key, p); this.root.add(p.mesh);
+    }
+    if (cast.length) { this.caster = new NearPool('furniture.caster', cast, casterMaterial(THREE.DoubleSide), NEAR_CAP); this.caster.mesh.castShadow = true; this.caster.mesh.layers.set(SHADOW_ONLY_LAYER); this.root.add(this.caster.mesh); }
+    if (far.length) { this.farSet = new FarSet('furniture.far', far, 3000); this.root.add(...this.farSet.meshes); }
+    this.nearBase = base;
+    if (this.kitTypes.has('callbox')) await this.addKit('callbox', byType.get('callbox')!, [[-1, 0, { globe: build('callbox', 1, 0).globe }]], mats).catch((e) => console.warn('[furniture] alarm globes', e));
+    if (byType.has('subway')) await this.addKit('subway', byType.get('subway')!, (base === 2 ? [2] : base === 1 ? [1, 2] : [0, 1, 2]).map((l) => [l, 0, build('subway', l, 0)]), mats).catch((e) => console.warn('[furniture] kit subway', e));
+    this.redo();
+    return { types: [...this.kitTypes], draws: this.pools.size + 2 + this.kitDraws.length, tris };
   }
+  /** a kind drawn on its own, one instanced mesh a step and material */
+  private async addKit(type: string, pts: [number, number, number, number][], steps: [number, number, KitArrays][], mats: KitMaterials) {
+    const n = pts.length, made: KitDraw[] = [];
+    for (const [lod, seed, arrays] of steps) {
+      const set: KitDraw[] = [];
+      for (const [key, a] of Object.entries(arrays) as [MatKey, NonNullable<KitArrays[MatKey]>][]) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(a.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.normal, 3));
+        g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
+        g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere();
+        let flash: THREE.InstancedBufferAttribute | undefined, mat: THREE.Material;
+        if (type === 'callbox') { flash = new THREE.InstancedBufferAttribute(new Float32Array(n).fill(1), 1); flash.setUsage(THREE.DynamicDrawUsage); mat = await mats.materialWith(key, instancedBufferAttribute(flash)); }
+        else mat = await mats.material(key);
+        const mesh = new THREE.InstancedMesh(g, mat, n); mesh.count = 0; mesh.visible = false; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = `${type}.${lod}.${seed}.${key}`;
+        mesh.castShadow = !mat.transparent && !['glass', 'clearglass', 'globe', 'papers', 'propsigns', 'shadow'].includes(key);
+        set.push({ type, lod, seed, mesh, flash, reach: DOWN_THE_STAIRS.includes(key) ? 60 : undefined });
+      }
+      // one shadow caster a step in place of one per material (render/shadowCaster); it shares the draws' matrices
+      const lead = set.find((d) => d.reach === undefined) ?? set[0]; if (!lead) continue;
+      lead.casters = mergeCasters(set.map((d) => d.mesh), (full, m) => { const c = new THREE.InstancedMesh(full, m, n); c.instanceMatrix = lead.mesh.instanceMatrix; c.count = 0; c.visible = false; c.frustumCulled = false; c.name = `${type}.${lod}.${seed}.caster`; return c; });
+      made.push(...set);
+    }
+    for (const d of made) this.root.add(d.mesh, ...(d.casters ?? [])); this.kitDraws.push(...made); this.kitTypes.add(type); this.kitPts.set(type, pts);
+  }
+  private pools = new Map<MatKey, NearPool>();
+  private caster: NearPool | null = null;
+  private farSet: FarSet | null = null;
+  private nearBase: 0 | 1 | 2 = 0;
+  /** `type.step.seed` → its materials and which model in each one's pool */
+  private nearParts = new Map<string, [MatKey, number][]>();
+  private farOf = new Map<string, number>(); private castOf = new Map<string, number>();
+  /** where the camera stood when the lists were made */
+  private stood = new THREE.Vector3(Infinity, 0, 0);
+  private redo() { this.t = 0; this.stood.x = Infinity; }
   private kitPts = new Map<string, [number, number, number, number][]>();
-  /** Every kit mesh, for the warm pass (one instance each draws its program). */
-  kitMeshes(): THREE.InstancedMesh[] { return this.kitDraws.flatMap((d) => [d.mesh, ...(d.casters ?? [])]); }
+  /** Puts one piece of every draw in `g` for the warm pass, so that its program is made; returns what takes them out again */
+  warm(g: THREE.Object3D): () => void {
+    const ms: (THREE.InstancedMesh | THREE.BatchedMesh | THREE.Mesh)[] = [], add = (c: (typeof ms)[number], of: THREE.Object3D) => { c.castShadow = of.castShadow; c.receiveShadow = of.receiveShadow; c.layers.mask = of.layers.mask; c.frustumCulled = false; g.add(c); ms.push(c); };
+    for (const m of this.kitDraws.flatMap((d) => [d.mesh, ...(d.casters ?? [])])) { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); add(c, m); }
+    for (const p of [...this.pools.values(), ...(this.caster ? [this.caster] : [])]) add(p.one(), p.mesh);
+    for (const m of this.farSet?.meshes ?? []) { const c = new THREE.Mesh(m.geometry.clone(), m.material); (c.geometry as THREE.InstancedBufferGeometry).instanceCount = 1; add(c, m); }
+    return () => { for (const c of ms) { c.removeFromParent(); if ('dispose' in c) c.dispose(); } };
+  }
   /** Gameplay witness {kind:'calling', via:'callbox', id:'furn.callbox.<i>', duration}: the box's globe flashes. */
   callboxCall(id: string, seconds: number) {
     const m = /^furn\.callbox\.(\d+)$/.exec(id); if (!m) return false;
@@ -232,7 +257,7 @@ export class StreetFurniture {
   setBroken(id: string, broken = true) {
     const m = /^furn\.[a-z_]+\.(\d+)$/.exec(id); if (!m) return false;
     const i = +m[1]; if (broken) this.broken.add(i); else this.broken.delete(i);
-    this.t = 0; // rebuild the instances next update
+    this.redo();
     return true;
   }
 
@@ -241,7 +266,8 @@ export class StreetFurniture {
     const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...TRASH, ...(includeHydrants ? { hydrant: 0.22 } : {}) };
     const out: { x: number; z: number; r: number }[] = [];
     // a newsstand is 2.7 m by 1.9: two circles along it, not one of its length, which shut the sidewalk beside it
-    for (const [type, x, z, yaw] of this.data?.items ?? []) if (type === 'newsstand') for (const d of [-0.55, 0.55]) out.push({ x: x + Math.cos(yaw) * d, z: z - Math.sin(yaw) * d, r: 1 }); else if (R[type]) out.push({ x, z, r: R[type] });
+    for (const [type, x, z, yaw] of this.data?.items ?? []) if (type === 'newsstand') for (const d of [-0.55, 0.55]) out.push({ x: x + Math.cos(yaw) * d, z: z - Math.sin(yaw) * d, r: 1 });
+      else if (R[type] && (includeSignals || this.market || !FLOWERS[type])) /* the ground's dressing asks once, for everything that will ever stand there */ out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
     // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): five circles r 1.0 along each, every corner of the rect inside one (sim saw corner clips with three)
     for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
@@ -341,12 +367,18 @@ export class StreetFurniture {
     void float;
   }
 
+  /** W 28th's flower market is out from 4:00 to 9:30; true when that changed, so that main.ts tells the walkers */
+  private market = false;
+  setTime(minutes: number): boolean { const open = marketOpen(minutes); if (open === this.market) return false; this.market = open; this.redo(); return true; }
+
   update(dt: number, cam: THREE.Vector3) {
     furnitureUniforms.time.value += dt;
     this.flashTick(dt);
     this.signPoles?.update(cam, dt);
     if ((this.t -= dt) > 0 || !this.data) return;
     this.t = 0.5;
+    if (Math.abs(cam.x - this.stood.x) < 1 && Math.abs(cam.z - this.stood.z) < 1) return; // the lists still hold
+    this.stood.copy(cam);
     const reach = this.quality.name === 'low' ? 140 : this.quality.name === 'medium' ? 240 : 380, R = reach;
     for (const { mesh, pts } of this.meshes.values()) {
       let n = 0;
@@ -357,16 +389,16 @@ export class StreetFurniture {
       }
       mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
     }
+    this.fill(cam, reach);
     for (const d of this.kitDraws) {
-      const pts = this.kitPts.get(d.type)!, R = TRASH[d.type] ? Math.min(TRASH_R, reach) : reach, mesh = d.mesh, base = this.kitLod0(), only = base === 2;
+      const pts = this.kitPts.get(d.type)!, R = Math.min(d.reach ?? reach, reach), mesh = d.mesh, base = this.nearBase, only = base === 2;
       let n = 0;
       for (const [x, z, yaw, i] of pts) {
         if (this.broken.has(i)) continue;
         const dx = x - cam.x, dz = z - cam.z;
         if (Math.abs(dx) > R || Math.abs(dz) > R) continue;
-        if (!(d.lod === 2 && !only) && seedOf(d.type, i) !== d.seed) continue;
         const d2 = dx * dx + dz * dz; // the band this instance is in, as a kit LOD
-        if (!only && (d2 < KIT_NEAR * KIT_NEAR ? base : base === 0 && d2 < KIT_MID * KIT_MID ? 1 : 2) !== d.lod) continue;
+        if (!only && d.lod >= 0 && (d2 < KIT_NEAR * KIT_NEAR ? base : base === 0 && d2 < KIT_MID * KIT_MID ? 1 : 2) !== d.lod) continue;
         this.q.setFromAxisAngle(this.up, yaw); this.p.set(x, heightAt(x, z) + CURB_HEIGHT, z); this.m.compose(this.p, this.q, this.one); mesh.setMatrixAt(n, this.m);
         if (d.flash) d.flash.setX(n, 1);
         this.kitSlot.set(d, this.kitSlot.get(d) ?? []); (this.kitSlot.get(d)!)[n] = i;
@@ -378,7 +410,23 @@ export class StreetFurniture {
     }
   }
   private kitSlot = new Map<KitDraw, number[]>();
-  private kitLod0() { return this.kitDraws.reduce((m, d) => Math.min(m, d.lod), 2); }
+  /** the pooled kinds: near pieces in their steps, everything else (and what no longer fits) in the far set */
+  private fill(cam: THREE.Vector3, reach: number) {
+    if (!this.farSet) return;
+    const base = this.nearBase, mid = base === 0 ? KIT_MID : KIT_NEAR, shade = KIT_MID, pools = [...this.pools.values()], at = { x: 0, y: 0, z: 0, yaw: 0 };
+    for (const p of pools) p.begin(); this.caster?.begin(); this.farSet.begin();
+    for (const [type, pts] of this.kitPts) {
+      const far = this.farOf.get(type); if (far === undefined || (FLOWERS[type] && !this.market)) continue; const R = TRASH[type] ? Math.min(TRASH_R, reach) : reach;
+      for (const [x, z, yaw, i] of pts) {
+        const dx = x - cam.x, dz = z - cam.z; if (Math.abs(dx) > R || Math.abs(dz) > R || this.broken.has(i)) continue;
+        const d2 = dx * dx + dz * dz, seed = seedOf(type, i); at.x = x; at.y = heightAt(x, z) + CURB_HEIGHT; at.z = z; at.yaw = yaw;
+        if (d2 < shade * shade) { const c = this.castOf.get(`${type}.${seed}`); if (c !== undefined) this.caster?.put(c, i, at); }
+        if (d2 < mid * mid) { const parts = this.nearParts.get(`${type}.${d2 < KIT_NEAR * KIT_NEAR ? base : 1}.${seed}`)!; if (parts.every(([k]) => !this.pools.get(k)!.full)) { for (const [k, m] of parts) this.pools.get(k)!.put(m, i, at); continue; } }
+        this.farSet.put(far, at);
+      }
+    }
+    for (const p of pools) p.end(); this.caster?.end(); this.farSet.end();
+  }
   /** Per frame while a call box is in use: its globe blinks (about 1.5 Hz, bright/dim); steady 1 otherwise. */
   private flashTick(dt: number) {
     if (!this.calls.size) return;
