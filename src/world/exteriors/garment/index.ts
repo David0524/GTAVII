@@ -141,7 +141,7 @@ function trade(id: number, parts: BuildingSpec[]): BuildingSpec | null {
   return boards.length + walls.length + blades.length ? signs(`gs${id}`, ground ?? parts[0], boards, walls, blades) : null;
 }
 /** built so far (streets in ./rows.ts); the rest stays engine's shell until its board is judged */
-const READY = /^g_(sev|ei|w37._78)/;
+const READY = /^g_(sev|ei|nin|w3\d[ns]_(78|89))/;
 /** single houses out of runs not built yet: the low roof of the chase behind the Arden */
 const ALSO = new Set([1296]);
 export const AREA_BUILDINGS: Record<string, BuildingSpec> = {}, AREA_GROUPS: Record<string, string[]> = {};
