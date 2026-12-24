@@ -2,6 +2,7 @@
  *  docs/exteriors/CHELSEA.md. A front goes in here only with its record in docs/research/buildings. */
 import type { BuildingSpec } from '../facade';
 import { HOTEL_CHELSEA, HOTEL_GROUPS } from './hotel';
+import { W23_SOUTH, W23_SOUTH_GROUPS } from './w23south';
 
-export const AREA_BUILDINGS: Record<string, BuildingSpec> = { [HOTEL_CHELSEA.id]: HOTEL_CHELSEA };
-export const AREA_GROUPS: Record<string, string[]> = { ...HOTEL_GROUPS };
+export const AREA_BUILDINGS: Record<string, BuildingSpec> = Object.fromEntries([HOTEL_CHELSEA, ...W23_SOUTH].map((s) => [s.id, s]));
+export const AREA_GROUPS: Record<string, string[]> = { ...HOTEL_GROUPS, ...W23_SOUTH_GROUPS };

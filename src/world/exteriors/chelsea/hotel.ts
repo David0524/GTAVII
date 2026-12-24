@@ -19,7 +19,8 @@ const F2 = 4.6, FL = 3.66, F = (n: number) => F2 + (n - 2) * FL; // a storey's f
 const CORN = 29.75, TOP = 30.7, EAVE = 37.2, RIDGE = 43.3;
 const PAIRS = [1.165, 2.695, 4.665, 6.195, 8.135, 9.665, 11.635, 13.165];
 const IRON: V3 = [0.036, 0.04, 0.04], ATTIC: V3 = [0.125, 0.14, 0.145], RED: V3 = [0.33, 0.028, 0.02], BONE: V3 = [0.62, 0.57, 0.45];
-const TINT: BuildingSpec['tint'] = { brick: [0.98, 0.66, 0.56], stone: [2.3, 2.25, 2.15], slate: [1.05, 1.05, 1.1], wire: [0.8, 0.8, 0.8] };
+/** brick against stone as in the pictures of 2022 and 2025 (0.37 : 0.08 : 0.08 of the stone), the stone at about two thirds of today's: fifty years less cleaning */
+const TINT: BuildingSpec['tint'] = { brick: [0.62, 0.26, 0.25], stone: [3.0, 2.95, 2.85], terracotta: [0.5, 0.32, 0.32], slate: [1.05, 1.05, 1.1], wire: [0.8, 0.8, 0.8] };
 
 const lintel = (k: Kit, l: Lod, a: number, b: number, y: number, d: number) => { if (l < 2) { paint(null, 0.92); k.box('stone', a, b, y, y + 0.3, d, d + 0.035, ['back', 'left', 'right'], 1, 0.7); } };
 const door = (c: number, n: number, w = 1.02): Win => ({ c, w, y0: F(n) + 0.02, y1: F(n) + 2.86, door: true });
@@ -205,7 +206,7 @@ function rest(k: Kit, l: Lod, t: FacadeTools, oy: number) {
   k.resetState();
 }
 const farBox = (k: Kit, a: number, b: number, y0: number, y1: number, d: number, bays: number, rows: number, seed: number, c: V3) => { k.col = c; k.grime = 1; k.uvMap = (s, y) => [64 * seed + ((s - a) / (b - a)) * bays, 400 + ((y - y0) / (y1 - y0)) * rows]; k.wall('farwall', a, b, y0, y1, d); k.uvMap = null; k.col = null; };
-const BRICK: V3 = [0.17, 0.05, 0.034];
+const BRICK: V3 = [0.115, 0.024, 0.018];
 function distant(k: Kit, oy: number, t: FacadeTools) {
   const flat = () => { k.uvMap = () => [0, -5]; }, dark: V3 = [0.045, 0.02, 0.017], slate: V3 = [0.075, 0.08, 0.085]; k.f = t.frameFor([X0, Z0], [X1, Z0], oy).fr;
   farBox(k, 0, LEN, 0, F2, 0, 10, 1, 3, [0.05, 0.045, 0.04]); [[0, PAV, 0, 3], [PAV, M0, D, 8], [M0, M1, 0, 3], [M1, W0, D, 8], [W0, LEN, 0, 3]].forEach(([a, b, d, n], i) => farBox(k, a, b, F2, i === 2 ? 41.95 : TOP, d, n, i === 2 ? 10 : 7, 5 + i, BRICK));
